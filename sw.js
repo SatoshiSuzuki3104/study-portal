@@ -1,4 +1,4 @@
-const CACHE='study-portal-v2.6.3';
+const CACHE='study-portal-v2.7.1';
 const ASSETS=['./%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html','./cloud.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('study-portal-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
