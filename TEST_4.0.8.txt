@@ -1,0 +1,55 @@
+Regression (mock browser) 33 cases
+practice missing URL, row source URL excluded
+practice URL after JSON + markdown fence
+practice URL before JSON
+practice separate URL field
+practice duplicate canonical URL
+practice JSON syntax
+practice row count
+practice invalid row type
+practice wrong ID
+practice wrong name
+multiple conflicting URLs
+invalid URL field
+wrong marker type
+multiple registration codes
+practice discovery without URL
+qual combined legacy SP26
+qual URL before code
+qual classification only
+paper discovery without URL
+paper explain missing URL
+paper explain after code
+paper legacy SP34
+paper separate field
+qual duplicate normalized URL
+paper duplicate normalized URL
+clipboard denied manual fallback
+clipboard URL-only plus existing code
+undo preserves prior registrations
+mock save adapter payload
+bookmark auto practice
+bookmark auto qual
+bookmark auto paper
+bookmark manual extraction and denied-copy fallback
+No page errors
+
+New features (mock browser) 16 checks
+448 existing IDs preserved; 191 new unique seeds
+12 cases × 5 persistent stage IDs
+department filter, difficulty/time, dialog mode, stage prompt
+OJT stage registration, handover metadata, card
+stage completion and next stage shares fixed conditions and handover
+metadata fills details, unknown administrative information collapsed
+same conversation supplement, no duplicate URL; conflicts preserved, blank ignored
+explicit adoption of changed field
+multiple links, rename, individual view event, delete link only
+review filters
+equipment-specific prompt
+legacy project and trouble prompts now registerable
+learning type filter
+existing work progress drill-down
+72 mode/theme/viewport combinations: no page overflow
+zero browser exceptions
+
+HTTP test: blocked by environment (ERR_BLOCKED_BY_ADMINISTRATOR); real IndexedDB/Supabase unverified.
