@@ -2,7 +2,7 @@
 import argparse, datetime as dt, math, os, statistics, sys
 import collect as c
 import extra512 as prev
-VERSION='5.1.3'
+VERSION='5.1.3a'
 DOC='https://open-meteo.com/en/docs/dwd-api'
 MARINE_DOC='https://open-meteo.com/en/docs/marine-weather-api'
 MARINE='https://marine-api.open-meteo.com/v1/marine'
@@ -60,6 +60,23 @@ def day_values(s,h,i):
 def rec(s,m,d,v,now,digest,url,loc):
  n,u,k,formula,fn,shift,pressure=ROUTES[s][m]
  r=c.record(s,m,d,'FCST',round(v,6),u,now,digest,url,loc,'モデル予報・24サンプルすべて有効・実測ではない',coverage={'valid_samples':24,'expected_samples':24},extra={'formula':formula,'input_variables':list(k),'model':'marine best_match' if s=='om_wave513' else 'icon_global','aggregation_timezone':'Asia/Tokyo','panel_tilt':30 if s=='om_solar513' else None,'panel_azimuth':0 if s=='om_solar513' else None,'no_observation_substitution':True});r['adapter_version']=VERSION;return r
+# Only these model-dependent variables may be unavailable. Never trust numeric
+# values with unknown units, and never substitute the mean period.
+OPTIONAL_WAVE_FIELDS={'wind_wave_peak_period','swell_wave_peak_period'}
+OPTIONAL_WAVE_METRICS={'SEA.26','SEA.27'}
+def parse_wave_grid(data,start,end,lat,lon):
+ h0=data.get('hourly',{});u0=data.get('hourly_units',{})
+ if not isinstance(h0,dict) or not isinstance(u0,dict):raise ValueError('invalid marine response')
+ fields=FIELDS['om_wave513'].copy();h0=h0.copy();u0=u0.copy();n=24*((end-start).days+1)
+ for k in sorted(OPTIONAL_WAVE_FIELDS):
+  arr=h0.get(k);unit=u0.get(k)
+  if unit in (None,'undefined') and (arr is None or (isinstance(arr,list) and len(arr)==n and all(x is None for x in arr))):
+   print(f'::warning::Marine variable unavailable: {k}; unit={unit!r}; no value saved')
+   fields.pop(k);h0[k]=[None]*n
+  elif unit!=fields[k][0]:raise ValueError(f'unit mismatch {k}: {unit!r} expected s')
+ # All required variables, grid coordinates, timestamps and supplied optional
+ # fields still pass the unchanged strict validator.
+ return prev.parse_grid(dict(data,hourly=h0,hourly_units=u0),fields,start,end,lat,lon)
 def run(s,now,days):
  start=now.astimezone(c.JST).date();end=start+dt.timedelta(days=min(days,3)-1);fetch_end=end+dt.timedelta(days=1) if any(r[5] for r in ROUTES[s].values()) else end
  marine=s=='om_wave513';lat,lon=(34.55,135.15) if marine else (c.LAT,c.LON)
@@ -68,22 +85,26 @@ def run(s,now,days):
  if s=='om_solar513':params.update(tilt=30,azimuth=0)
  data,digest,url=c.fetch(MARINE if marine else c.BASE['om_forecast'],params)
  # Same strict unit/time/coordinate validation as 5.1.2.
- h,grid=prev.parse_grid(data,FIELDS[s],start,fetch_end,lat,lon)
+ h,grid=parse_wave_grid(data,start,fetch_end,lat,lon) if marine else prev.parse_grid(data,FIELDS[s],start,fetch_end,lat,lon)
  loc={'id':f'{"osaka-bay-marine" if marine else "tsukamoto-icon"}:{grid[0]:.4f},{grid[1]:.4f}','name':'大阪湾代表海上モデル格子' if marine else '塚本周辺・ICON Global格子','kind':'grid','latitude':grid[0],'longitude':grid[1]}
  return [rec(s,m,start+dt.timedelta(days=i),v,now,digest,url,loc) for i in range((end-start).days+1) for m,v in day_values(s,h,i*24).items()]
 def main():
  install();p=argparse.ArgumentParser();p.add_argument('--source',choices=SOURCES,required=True);p.add_argument('--mode',choices=['probe','collect'],default='probe');p.add_argument('--days',type=int,default=7);o=p.parse_args()
  if not 1<=o.days<=30:p.error('days 1..30; forecast capped at 3 days')
  if o.mode=='collect' and os.getenv('WORLD_513_ENABLED')!='true':p.error('WORLD_513_ENABLED must be true for writes')
- s=o.source;now=dt.datetime.now(c.UTC);err=None;accepted=0
+ s=o.source;now=dt.datetime.now(c.UTC);err=None;accepted=0;partial=None
  try:
   rows=run(s,now,o.days);missing=set(ROUTES[s])-{r['metric_id'] for r in rows};print(s,'validated records',len(rows),'missing metrics',sorted(missing))
   for r in rows:print(r['metric_id'],r['local_date'],r['value_numeric'],r['canonical_unit'])
   if not rows:raise ValueError('no valid records; no placeholder inserted')
   if o.mode=='collect':
    for i in range(0,len(rows),100):c.db_request('rpc/world500_ingest',{'p_rows':rows[i:i+100]});accepted+=len(rows[i:i+100])
-  if missing:raise ValueError('some requested metrics absent: '+','.join(sorted(missing)))
+  if missing:
+   required_missing=missing-(OPTIONAL_WAVE_METRICS if s=='om_wave513' else set())
+   if required_missing:raise ValueError('some requested metrics absent: '+','.join(sorted(missing)))
+   partial='optional marine metrics unavailable: '+','.join(sorted(missing))
+   print('::warning::'+partial+'; no replacement or zero saved')
  except Exception as ex:err=type(ex).__name__+': '+str(ex)[:500];print(err,file=sys.stderr)
- if o.mode=='collect':c.db_request('rpc/world500_log',{'p_run':{'run_id':c.sha([s,c.iso(now),o.mode]),'source_id':s,'start_at':c.iso(now),'end_at':c.iso(dt.datetime.now(c.UTC)),'status':'failed' if err else 'success','accepted':accepted,'error':err,'adapter_version':VERSION}})
+ if o.mode=='collect':c.db_request('rpc/world500_log',{'p_run':{'run_id':c.sha([s,c.iso(now),o.mode]),'source_id':s,'start_at':c.iso(now),'end_at':c.iso(dt.datetime.now(c.UTC)),'status':'failed' if err else 'partial' if partial else 'success','accepted':accepted,'error':err or partial,'adapter_version':VERSION}})
  if err:sys.exit(1)
 if __name__=='__main__':main()

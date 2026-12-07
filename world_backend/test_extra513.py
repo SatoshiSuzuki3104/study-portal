@@ -29,6 +29,26 @@ class Extra513(unittest.TestCase):
   data=fixture('om_wave513',1);data['hourly_units']['wave_height']='cm'
   with patch.object(c,'fetch',return_value=(data,'hash','url')):
    with self.assertRaises(ValueError):e.run('om_wave513',NOW,1)
+ def test_undefined_peak_period(self):
+  data=fixture('om_wave513',1)
+  for k in e.OPTIONAL_WAVE_FIELDS:data['hourly_units'][k]='undefined';data['hourly'][k]=[None]*24
+  with patch.object(c,'fetch',return_value=(data,'hash','url')):
+   rows=e.run('om_wave513',NOW,1)
+  self.assertEqual(len(rows),6);self.assertTrue(e.OPTIONAL_WAVE_METRICS.isdisjoint(r['metric_id'] for r in rows))
+ def test_undefined_numeric_rejected(self):
+  data=fixture('om_wave513',1);data['hourly_units']['wind_wave_peak_period']='undefined'
+  with patch.object(c,'fetch',return_value=(data,'hash','url')):
+   with self.assertRaisesRegex(ValueError,'unit mismatch'):e.run('om_wave513',NOW,1)
+ def test_missing_peak_column(self):
+  data=fixture('om_wave513',1);del data['hourly_units']['wind_wave_peak_period'];del data['hourly']['wind_wave_peak_period']
+  with patch.object(c,'fetch',return_value=(data,'hash','url')):
+   rows=e.run('om_wave513',NOW,1)
+  self.assertEqual(len(rows),7);self.assertNotIn('SEA.26',{r['metric_id'] for r in rows})
+ def test_partial_main(self):
+  data=fixture('om_wave513',1);data['hourly_units']['wind_wave_peak_period']='undefined';data['hourly']['wind_wave_peak_period']=[None]*24
+  with patch.object(c,'fetch',return_value=(data,'hash','url')):rows=e.run('om_wave513',NOW,1)
+  with patch.object(e,'run',return_value=rows),patch.object(c,'db_request') as db,patch.dict(e.os.environ,{'WORLD_513_ENABLED':'true'}),patch.object(e.sys,'argv',['extra513.py','--source','om_wave513','--mode','collect','--days','1']):e.main()
+  self.assertEqual(db.call_args.args[1]['p_run']['status'],'partial');self.assertEqual(db.call_args.args[1]['p_run']['accepted'],7)
  def test_runs(self):
   for s in e.SOURCES:
    with self.subTest(s=s),patch.object(c,'fetch',return_value=(fixture(s,2 if s in ('om_solar513','om_balance513') else 1),'hash','url')) as f:
