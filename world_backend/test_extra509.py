@@ -1,0 +1,31 @@
+import unittest, datetime as dt
+from unittest.mock import patch
+import extra509 as e, collect as c
+e.install()
+NOW=dt.datetime(2026,12,7,12,tzinfo=c.UTC)
+def event(eid='a',issue='2026-12-07T05:00:00+09:00',mode='発表',mag='5.2',maxi='5-',pref='大阪府',status='通常'):
+ return f'<Report xmlns="urn:test"><Control><Status>{status}</Status></Control><Head><EventID>{eid}</EventID><ReportDateTime>{issue}</ReportDateTime><InfoType>{mode}</InfoType></Head><Body><Earthquake><OriginTime>2026-12-07T04:00:00+09:00</OriginTime><Magnitude>{mag}</Magnitude></Earthquake><Intensity><Observation><MaxInt>{maxi}</MaxInt><Pref><Name>{pref}</Name><MaxInt>1</MaxInt></Pref></Observation></Intensity></Body></Report>'.encode()
+HTML='''<table><tr><th>観測種目</th><th>現象</th><th>2025年</th><th>2026年</th><th>平年値</th></tr><tr><td rowspan="2">さくら</td><td>開花</td><td>3月27日</td><td>3月26日</td><td>3月27日</td></tr><tr><td>満開</td><td>4月4日</td><td>4月3日</td><td>4月4日</td></tr><tr><td rowspan="2">いちょう</td><td>黄葉</td><td>11月25日</td><td>11月27日</td><td>11月22日</td></tr><tr><td>落葉</td><td>12月4日</td><td>12月7日</td><td>12月4日</td></tr><tr><td rowspan="2">かえで</td><td>紅葉</td><td>12月4日</td><td></td><td>12月1日</td></tr><tr><td>落葉</td><td>＞1月4日</td><td></td><td>12月13日</td></tr></table>'''
+class Test509(unittest.TestCase):
+ def test_feed(self):
+  u='https://www.data.jma.go.jp/developer/xml/data/a_VXSE53_b.xml';r=f'<feed xmlns="urn:atom"><entry><link href="{u}"/></entry><entry><link href="{u}"/></entry><entry><link href="https://evil.test/developer/xml/data/VXSE53.xml"/></entry></feed>';self.assertEqual(e.quake_links(r.encode()),[u])
+ def test_event(self):
+  r={r['metric_id']:r for r in e.earthquake([event(),event('b',maxi='6+',mag='6.1',pref='東京都')],NOW,7,'hash')};self.assertEqual(r['EQ.03']['value_numeric'],2);self.assertEqual(r['EQ.04']['value_numeric'],1);self.assertEqual(r['EQ.06']['value_numeric'],6.1);self.assertEqual(r['EQ.07']['value_text'],'6+');self.assertFalse(r['EQ.03']['coverage']['complete_time_window'])
+ def test_rolling_window(self):
+  self.assertEqual(e.earthquake([event()],NOW,7,'hash',earliest_issue=NOW),[])
+  self.assertTrue(e.earthquake([event()],NOW,7,'hash',earliest_issue=NOW-dt.timedelta(days=2)))
+ def test_correction(self):
+  r={r['metric_id']:r for r in e.earthquake([event(),event(issue='2026-12-07T06:00:00+09:00',mode='訂正',mag='4.8')],NOW,7,'hash')};self.assertEqual(r['EQ.03']['value_numeric'],1);self.assertEqual(r['EQ.06']['value_numeric'],4.8)
+ def test_cancel(self):self.assertEqual(e.earthquake([event(),event(issue='2026-12-07T06:00:00+09:00',mode='取消')],NOW,7,'hash'),[])
+ def test_empty_training(self):self.assertEqual(e.earthquake([event(status='訓練')],NOW,7,'hash'),[])
+ def test_invalid_intensity(self):
+  with self.assertRaises(ValueError):e.parse_event(event(maxi='9'))
+ def test_season(self):
+  r=e.season(HTML.encode(),NOW,'hash');self.assertEqual(len(r),10);self.assertEqual({x['metric_id'] for x in r},set(e.ROUTES['jma_season509']));self.assertTrue(any(x['local_date']=='2026-01-04' and x['metric_id']=='BIO.05' for x in r));self.assertTrue(any(x['local_date']=='2026-12-07' and x['metric_id']=='BIO.05' for x in r));self.assertFalse(any(x['metric_id']=='BIO.04' and x['local_date'].startswith('2026') for x in r))
+ def test_season_bad(self):
+  with self.assertRaises(ValueError):e.season(b'<html>maintenance</html>',NOW,'hash')
+ def test_kou(self):self.assertEqual(len(e.KOU),72);self.assertEqual(e.kou(315),'東風解凍');self.assertEqual(e.kou(255),'閉塞成冬');self.assertEqual(e.kou(270),'乃東生');self.assertEqual(e.kou(314.99),'鶏始乳')
+ def test_catalog(self):
+  import json,pathlib
+  a=json.loads((pathlib.Path(__file__).resolve().parents[1]/'world500_catalog.json').read_text())['metrics'];self.assertEqual(len(a),263);self.assertEqual(sum(m['supported'] for m in a),174);self.assertTrue(set().union(*(set(x) for x in e.ROUTES.values()))<={m['id'] for m in a if m['supported']})
+if __name__=='__main__':unittest.main()
