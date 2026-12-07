@@ -1,0 +1,39 @@
+name: World Log astronomy 5.0.4
+on:
+  schedule:
+    - cron: '20 21 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = calculation test; collect = write to Supabase (requires WORLD_ASTRO_ENABLED=true)'
+        type: choice
+        options: [probe, collect]
+        default: probe
+      days:
+        description: 'Historical days including today, 1-30; next 7 days also calculated'
+        default: '7'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: world500-collector
+  cancel-in-progress: false
+jobs:
+  astronomy:
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_ASTRO_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned astronomy calculation library
+        run: python3 -m pip install --only-binary=:all: --require-hashes -r world_backend/requirements-astro504.txt
+      - name: Check known reference dates and record shape
+        run: python3 -m unittest discover -s world_backend -p 'test_astro504.py' -v
+      - name: Calculate or save public astronomy data
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_ASTRO_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          DAYS: ${{ inputs.days || '7' }}
+        run: python3 world_backend/astro504.py --mode "$MODE" --days "$DAYS"
