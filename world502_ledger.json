@@ -2503,7 +2503,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "h",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -2557,7 +2557,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "℃・日",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -2611,7 +2611,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "℃・日",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -2666,7 +2666,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "mm",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -2721,7 +2721,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "h",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -4534,7 +4534,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "K",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -4590,7 +4590,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "K",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -4647,7 +4647,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "g/kg",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -4705,7 +4705,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "g/kg",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9022,7 +9022,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "m",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9076,7 +9076,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "m",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9130,7 +9130,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "m",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9184,7 +9184,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "s",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9238,7 +9238,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "s",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9292,7 +9292,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "s",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9346,7 +9346,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "s",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -9400,7 +9400,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "m",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -15077,7 +15077,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "kWh/m²",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -15131,7 +15131,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "kWh/m²",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -15185,7 +15185,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "kWh/m²",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -15240,7 +15240,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "%",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -15295,7 +15295,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "W/m²",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
@@ -15349,7 +15349,7 @@
     "data_kind": [
       "FCST"
     ],
-    "unit": "℃",
+    "unit": "W/m²",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
