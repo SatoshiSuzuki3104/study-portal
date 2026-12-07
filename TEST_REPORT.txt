@@ -1,3 +1,5 @@
+5.0.1 ブランド差分：全JSとHTML内JSの構文確認、表示名と由来要素の確認、参照JSの存在、manifest ID/start_url/scope/displayの維持、主要12ファイルの旧版バイト一致、アイコン寸法192/512を確認。ブラウザ実機・同期・PWA更新反映は未検証。
+
 Study Portal Ver.5.0.0 検証記録
 
 本番HTTP実行は環境制限 ERR_BLOCKED_BY_ADMINISTRATOR、外部APIはDNSエラー。Chromium set_contentと保存／通信模擬で検証。SQLは実DB未実行。
