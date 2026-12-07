@@ -14,7 +14,8 @@
     "SOC": "社会・公衆衛生",
     "GLB": "全球・世界主要地点",
     "SOIL": "土壌・地表環境",
-    "SOL": "太陽放射・傾斜面日射"
+    "SOL": "太陽放射・傾斜面日射",
+    "WND": "風力・高度別風況"
   },
   "metrics": [
     {
@@ -3414,6 +3415,336 @@
       "stage": "adapter_unverified",
       "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
       "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "AIR.16",
+      "name": "PM2.5 日最大（時別モデル値）",
+      "category": "AIR",
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.17",
+      "name": "PM10 日最大（時別モデル値）",
+      "category": "AIR",
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.18",
+      "name": "NO₂ 日最大（時別モデル値）",
+      "category": "AIR",
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.19",
+      "name": "SO₂ 日最大（時別モデル値）",
+      "category": "AIR",
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.20",
+      "name": "CO 日最大（時別モデル値）",
+      "category": "AIR",
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.21",
+      "name": "O₃ 日最大（時別モデル値）",
+      "category": "AIR",
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.22",
+      "name": "エアロゾル光学的厚さ 日最大",
+      "category": "AIR",
+      "supported": true,
+      "unit": "1",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "AIR.23",
+      "name": "PM2.5／PM10 日平均濃度比",
+      "category": "AIR",
+      "supported": true,
+      "unit": "%",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_air514",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
+    },
+    {
+      "id": "WND.01",
+      "name": "地上80m風速 日平均",
+      "category": "WND",
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_wind514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WND.04",
+      "name": "地上80m 理論風力密度（標準密度）",
+      "category": "WND",
+      "supported": true,
+      "unit": "W/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_wind514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WND.02",
+      "name": "地上120m風速 日平均",
+      "category": "WND",
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_wind514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WND.05",
+      "name": "地上120m 理論風力密度（標準密度）",
+      "category": "WND",
+      "supported": true,
+      "unit": "W/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_wind514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WND.03",
+      "name": "地上180m風速 日平均",
+      "category": "WND",
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_wind514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WND.06",
+      "name": "地上180m 理論風力密度（標準密度）",
+      "category": "WND",
+      "supported": true,
+      "unit": "W/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_wind514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.38",
+      "name": "925hPa相対湿度 日平均",
+      "category": "UP",
+      "supported": true,
+      "unit": "%",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.39",
+      "name": "300hPa相対湿度 日平均",
+      "category": "UP",
+      "supported": true,
+      "unit": "%",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.40",
+      "name": "925hPaジオポテンシャル高度 日平均",
+      "category": "UP",
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.41",
+      "name": "700hPa風向 円平均",
+      "category": "UP",
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.42",
+      "name": "500hPa風向 円平均",
+      "category": "UP",
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.43",
+      "name": "925hPa温位 日平均",
+      "category": "UP",
+      "supported": true,
+      "unit": "K",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.44",
+      "name": "700–500hPa気温減率",
+      "category": "UP",
+      "supported": true,
+      "unit": "℃/km",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.45",
+      "name": "850–700hPa気温減率",
+      "category": "UP",
+      "supported": true,
+      "unit": "℃/km",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_stability514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.49",
+      "name": "非対流性雨量（モデル区分）",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_water514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.50",
+      "name": "対流性雨量（モデル区分）",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_water514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.51",
+      "name": "日内最大3時間降水量",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_water514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.52",
+      "name": "日内最大6時間降水量",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_water514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOIL.13",
+      "name": "土壌水分 0–81cm 層平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_soil514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOIL.14",
+      "name": "土壌水分 0–1cm 日較差",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_soil514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOIL.15",
+      "name": "地温 6cm 日較差",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_soil514",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOIL.16",
+      "name": "地温 18cm 日較差",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.4予報コードあり。実通信・保存は未検証。モデル値・派生計算であり実測ではない。",
+      "candidate_source": "om_soil514",
       "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
     }
   ]
