@@ -1,0 +1,196 @@
+{
+  "version": "5.2.3",
+  "category": "WX",
+  "items": {
+    "WX.01": {
+      "metric_id": "WX.01",
+      "title_ja": "最高気温",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-07",
+      "related_questions": [],
+      "typical_range": null,
+      "figures": [],
+      "title_en": "Daily maximum air temperature",
+      "summary": "一日の地上付近の気温の最高値。生活、冷暖房、屋外作業の判断に役立つ。",
+      "definition": "対象日内で地上2mの気温がとる最高値。PortalのOpen-Meteo系列はモデルの地上2m気温の日別最高であり、気象官署の実測とは区別する。",
+      "purpose": "日内の温度変動と熱環境を把握し、健康管理や設備運転の検討に活用する。",
+      "unit_explanation": "℃は摂氏温度。温度差はKと同じ数値になるが、摂氏の0は絶対零度でないため、摂氏温度の前年比・前日比を百分率で示すことは適切でない。",
+      "factors": [
+        "日射と地表面の熱収支",
+        "雲・風・湿度・地形",
+        "暖気・寒気の移流、都市の人工排熱"
+      ],
+      "high_meaning": "同季節の最高気温が高い場合、暖気や放射条件などの影響が考えられる。単独で原因は特定できない。",
+      "low_meaning": "同条件の最高気温が低い場合、寒気や夜間放射冷却などを検討する。",
+      "example": "冷暖房の設定や屋外作業時の服装を考える際、湿度や風も併せて確認する。",
+      "principle": "地表面が吸収する短波放射、地表面からの長波放射、顕熱・潜熱の交換が地表付近の温度に関係する。空気塊の移流も重要である。",
+      "mechanism": "晴天日には地面の加熱で日中に気温が上がり、夜間には放射冷却で低下しやすい。雲や風、前線通過で極値の時刻は変わる。",
+      "measurement": "観測なら通風された温度計の時系列から最高値を求める。モデル日別変数では提供元の定義・日界・格子に基づく。",
+      "instruments": [
+        "通風式温度計（実測の場合）",
+        "数値予報モデル（Portalの予報系列）"
+      ],
+      "formulas": [
+        {
+          "expression": "Tmax = maxₜ T(t)",
+          "note": "T(t)：対象日内の気温。離散サンプルではサンプリング間隔によって真の極値を取り逃がす場合がある。"
+        }
+      ],
+      "cautions": "モデル格子と観測点、日界、標高、モデルの変更を区別する。最新予報の履歴は発表リードタイムが揃うとは限らない。",
+      "disciplines": [
+        "気象学",
+        "建築環境工学",
+        "熱工学"
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一モデル・格子・日界の保存済み日別極値を比較。公式平年値を別途照合するまでは保存値の記述統計のみ。℃の変化率は出さない。"
+      },
+      "applications": [
+        "空調負荷の見通し",
+        "屋外作業計画",
+        "農業の熱環境"
+      ],
+      "municipal_relevance": "公共施設の冷暖房運用や作業計画の参考。熱中症はWBGT等も確認する。",
+      "electrical_relevance": "空調電力、変圧器・配電機器の周囲温度条件の理解に関連。設計時は設計用外気条件を別途使用する。",
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "地上気象・熱収支"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 4,
+          "theme": "環境・設備"
+        },
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "空調とエネルギー管理"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.02",
+          "relation": "日較差の構成要素"
+        },
+        {
+          "id": "WX.07",
+          "relation": "日較差"
+        },
+        {
+          "id": "WX.19",
+          "relation": "気象条件"
+        }
+      ],
+      "references": [
+        {
+          "title": "Open-Meteo：Weather Forecast API 日別変数",
+          "url": "https://open-meteo.com/en/docs",
+          "checked_at": "2026-12-07"
+        }
+      ]
+    },
+    "WX.02": {
+      "metric_id": "WX.02",
+      "title_ja": "最低気温",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-07",
+      "related_questions": [],
+      "typical_range": null,
+      "figures": [],
+      "title_en": "Daily minimum air temperature",
+      "summary": "一日の地上付近の気温の最低値。生活、冷暖房、屋外作業の判断に役立つ。",
+      "definition": "対象日内で地上2mの気温がとる最低値。PortalのOpen-Meteo系列はモデルの地上2m気温の日別最低であり、気象官署の実測とは区別する。",
+      "purpose": "日内の温度変動と熱環境を把握し、健康管理や設備運転の検討に活用する。",
+      "unit_explanation": "℃は摂氏温度。温度差はKと同じ数値になるが、摂氏の0は絶対零度でないため、摂氏温度の前年比・前日比を百分率で示すことは適切でない。",
+      "factors": [
+        "日射と地表面の熱収支",
+        "雲・風・湿度・地形",
+        "暖気・寒気の移流、都市の人工排熱"
+      ],
+      "high_meaning": "同季節の最低気温が高い場合、暖気や放射条件などの影響が考えられる。単独で原因は特定できない。",
+      "low_meaning": "同条件の最低気温が低い場合、寒気や夜間放射冷却などを検討する。",
+      "example": "冷暖房の設定や屋外作業時の服装を考える際、湿度や風も併せて確認する。",
+      "principle": "地表面が吸収する短波放射、地表面からの長波放射、顕熱・潜熱の交換が地表付近の温度に関係する。空気塊の移流も重要である。",
+      "mechanism": "晴天日には地面の加熱で日中に気温が上がり、夜間には放射冷却で低下しやすい。雲や風、前線通過で極値の時刻は変わる。",
+      "measurement": "観測なら通風された温度計の時系列から最低値を求める。モデル日別変数では提供元の定義・日界・格子に基づく。",
+      "instruments": [
+        "通風式温度計（実測の場合）",
+        "数値予報モデル（Portalの予報系列）"
+      ],
+      "formulas": [
+        {
+          "expression": "Tmin = minₜ T(t)",
+          "note": "T(t)：対象日内の気温。離散サンプルではサンプリング間隔によって真の極値を取り逃がす場合がある。"
+        }
+      ],
+      "cautions": "モデル格子と観測点、日界、標高、モデルの変更を区別する。最新予報の履歴は発表リードタイムが揃うとは限らない。",
+      "disciplines": [
+        "気象学",
+        "建築環境工学",
+        "熱工学"
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一モデル・格子・日界の保存済み日別極値を比較。公式平年値を別途照合するまでは保存値の記述統計のみ。℃の変化率は出さない。"
+      },
+      "applications": [
+        "空調負荷の見通し",
+        "屋外作業計画",
+        "農業の熱環境"
+      ],
+      "municipal_relevance": "公共施設の冷暖房運用や作業計画の参考。熱中症はWBGT等も確認する。",
+      "electrical_relevance": "空調電力、変圧器・配電機器の周囲温度条件の理解に関連。設計時は設計用外気条件を別途使用する。",
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "地上気象・熱収支"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 4,
+          "theme": "環境・設備"
+        },
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "空調とエネルギー管理"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.01",
+          "relation": "日較差の構成要素"
+        },
+        {
+          "id": "WX.07",
+          "relation": "日較差"
+        },
+        {
+          "id": "WX.19",
+          "relation": "気象条件"
+        }
+      ],
+      "references": [
+        {
+          "title": "Open-Meteo：Weather Forecast API 日別変数",
+          "url": "https://open-meteo.com/en/docs",
+          "checked_at": "2026-12-07"
+        }
+      ]
+    }
+  }
+}

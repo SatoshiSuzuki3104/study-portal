@@ -1,0 +1,14 @@
+﻿metric_id,title,url,checked_at
+SW.20,NOAA SWPC：Total Electron Content,https://prod-01-alb-www-swpc.woc.noaa.gov/phenomena/total-electron-content,2026-12-07
+SW.20,NOAA SWPC：GloTEC,https://www.spaceweather.gov/products/glotec,2026-12-07
+SW.20,NOAA NCEI：Total Electron Content,https://www.ncei.noaa.gov/products/space-weather/ionospheric-program/total-electron-content,2026-12-07
+WX.01,Open-Meteo：Weather Forecast API 日別変数,https://open-meteo.com/en/docs,2026-12-07
+WX.02,Open-Meteo：Weather Forecast API 日別変数,https://open-meteo.com/en/docs,2026-12-07
+AIR.01,米国EPA：Particulate Matter Basics,https://www.epa.gov/pm-pollution/particulate-matter-pm-basics,2026-12-07
+AIR.01,Open-Meteo：Air Quality API,https://open-meteo.com/en/docs/air-quality-api,2026-12-07
+SEA.08,気象庁：潮汐観測資料（速報値）の解説,https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html,2026-12-07
+SEA.08,気象庁：潮位観測情報の解説,https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html,2026-12-07
+SEA.09,気象庁：潮汐観測資料（速報値）の解説,https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html,2026-12-07
+SEA.09,気象庁：潮位観測情報の解説,https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html,2026-12-07
+FIN.12,FRED：DGS10,https://fred.stlouisfed.org/series/DGS10,2026-12-07
+FIN.12,米財務省：Treasury Yield Curve Methodology,https://home.treasury.gov/policy-issues/treasury-borrowing/interest-rate-statistics/treasury-yield-curve-methodology,2026-12-07
