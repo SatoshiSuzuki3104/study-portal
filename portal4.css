@@ -138,3 +138,18 @@ body:is(.paper-mode,.practice-mode,.text-mode,.diary-mode,.memory-mode) main{wid
 
 /* NEXUS brand: preserves common page alignment */
 .nexus-about{font-size:11px;line-height:1.45;color:var(--mut);max-width:min(540px,100%);margin-top:3px}.nexus-about summary{cursor:pointer;color:var(--accent)}.nexus-about p{margin:5px 0;overflow-wrap:anywhere}.sp41brand>div{min-width:0}.sp41brand small{display:block;white-space:normal}.sp41brand img{width:54px;height:54px;border-radius:12px}@media(max-width:560px){.sp41brand img{width:48px;height:48px}.nexus-about{max-width:100%}}
+
+/* 5.0.3: compact world log, latest series only; existing detail catalog remains. */
+#world500Metrics.world503-dashboard,.world503-dashboard{display:block;min-width:0}
+.world503-overview{padding:12px 0;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.world503-overview strong,.world503-overview small{display:block;line-height:1.6}
+.world503-group{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;min-width:0}
+.world503-group>summary{cursor:pointer;font-weight:700;padding:4px 0}
+.world503-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:8px;align-items:start}
+.world503-card{min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.world503-card h3{font-size:14px;margin:0 0 4px;line-height:1.4}
+.world503-card small{display:block;color:var(--mut);font-size:11px;line-height:1.5}
+.world503-line{border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+.world503-line strong{display:block;font-size:20px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
+.world503-detail>summary{font-size:11px;cursor:pointer;margin-top:3px}
+@media(max-width:550px){.world503-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world503-card{padding:8px}.world503-line strong{font-size:17px}.world503-group{padding:8px}}
