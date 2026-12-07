@@ -1,4 +1,5 @@
 import unittest,datetime as dt
+from unittest.mock import patch
 import collect as c,extra508 as e
 e.install()
 class Test508(unittest.TestCase):
@@ -39,4 +40,22 @@ class Test508(unittest.TestCase):
   for m,v in {'PWR.01':13877,'PWR.12':4521,'PWR.11':5979,'PWR.15':238,'PWR.16':-1,'PWR.17':2114,'PWR.09':30}.items():self.assertEqual(r[m]['value_numeric'],v)
   self.assertNotIn('PWR.03',r)
   self.assertEqual(r['PWR.01']['extra']['unit_evidence'],'explicit CSV unit')
+ def test_dated_url(self):
+  self.assertEqual(e.demand_url(self.d),'https://www.kansai-td.co.jp/yamasou/juyo_06_20261207.csv')
+ def test_stale_file_rejected(self):
+  with self.assertRaisesRegex(ValueError,'date mismatch'):
+   e.daily_demand(self.demand('2025/12/25'),'x',e.demand_url(self.d),self.now,7,self.d)
+ def test_dated_fetch_and_partial_history(self):
+  def fake(url):
+   if url.endswith('20261205.csv'):raise OSError('missing')
+   day=url[-12:-4];return self.demand(f'{day[:4]}/{day[4:6]}/{day[6:]}'),'x'
+  with patch.object(e,'fetch',side_effect=fake) as f:
+   rows=e.run('kansai_demand',self.now,3)
+  self.assertEqual(f.call_count,3)
+  self.assertEqual({str(r['local_date']) for r in rows},{'2026-12-06','2026-12-07'})
+  self.assertEqual({r['metric_id'] for r in rows},{f'PWR.{i:02d}' for i in range(1,8)})
+ def test_current_missing_not_success(self):
+  with patch.object(e,'fetch',return_value=(self.demand('2025/12/25'),'x')):
+   with self.assertRaisesRegex(ValueError,'current-day demand unavailable'):
+    e.run('kansai_demand',self.now,1)
 if __name__=='__main__':unittest.main()

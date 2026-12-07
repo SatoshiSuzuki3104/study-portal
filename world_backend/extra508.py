@@ -2,9 +2,9 @@
 import argparse,csv,datetime as dt,hashlib,io,json,math,os,re,sys,unicodedata,urllib.request,urllib.parse
 from collections import defaultdict
 import collect as c
-VERSION='5.0.8b'
+VERSION='5.0.8c'
 POWER='https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html'
-DEMAND='https://www.kansai-td.co.jp/yamasou/juyo1_kansai.csv'
+DEMAND='https://www.kansai-td.co.jp/yamasou/juyo_06_{day}.csv'
 MONTH='https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_{month}_06.csv'
 EXPLAIN='https://www.kansai-td.co.jp/denkiyoho/explanation-popup.html'
 HAPI='https://wdc.kugi.kyoto-u.ac.jp/hapi/data'
@@ -222,14 +222,45 @@ def parse_dst(raw,digest,url,now,days):
   by[d][t]=v
  return [rec('kyoto_dst','SW.14',d,min(vals.values()),now,digest,url,'DERIVED',{'aggregation':'hourly minimum','data_version':'速報・暫定・確定が混在し得る'}, {'samples':len(vals),'expected_samples':24,'complete_time_window':len(vals)==24}) for d,vals in sorted(by.items())]
 
+def demand_url(day):
+ return DEMAND.format(day=day.strftime('%Y%m%d'))
+
+def daily_demand(raw,digest,url,now,days,requested):
+ # Verify the actual DATE column, not just the filename or HTTP status.
+ rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and '供給力想定値(万kw)' in h)
+ actual_dates=set()
+ for row in rows[i+1:]:
+  if len(row)<2:continue
+  if [norm(x) for x in row[:2]]==['date','time']:break
+  try:d=localdate(row[0]);localtime(row[1])
+  except (ValueError,IndexError):continue
+  actual_dates.add(d)
+ if actual_dates!={requested}:
+  raise ValueError(f'demand CSV date mismatch: requested={requested}, actual={sorted(str(d) for d in actual_dates)}')
+ return parse_demand(raw,digest,url,now,days)
+
 def run(s,now,days):
  start,end=window(now,days)
  if s=='kansai_demand':
-  raw,digest=fetch(DEMAND);return parse_demand(raw,digest,DEMAND,now,days)
+  out=[];missing=[]
+  for offset in range(days):
+   day=start+dt.timedelta(days=offset);url=demand_url(day)
+   try:
+    raw,digest=fetch(url);daily=daily_demand(raw,digest,url,now,days,day)
+    if not daily:raise ValueError('no completed valid demand interval')
+    out.extend(daily)
+   except (OSError,ValueError) as e:
+    missing.append(str(day));print('kansai_demand unavailable',day,type(e).__name__,str(e)[:250])
+  print('kansai_demand missing requested days',missing)
+  # Current-day absence after the first completed hour is a real failure,
+  # not a successful current-day collection. Past days may be unavailable.
+  if str(end) in missing and now.astimezone(c.JST).hour>=1:
+   raise ValueError('current-day demand unavailable; see dated CSV diagnostics; no values saved by this job')
+  return out
  if s=='kansai_mix':
   months=sorted({(start+dt.timedelta(days=i)).strftime('%Y%m') for i in range(days)});out=[];reference={}
   try:
-   ref,_=fetch(DEMAND);_,_,reference=demand_points(ref,now,days,diagnostic=True)
+   ref,_=fetch(demand_url(end));_,_,reference=demand_points(ref,now,days,diagnostic=True)
   except Exception as e:print('official demand unit reference unavailable:',type(e).__name__,str(e)[:200])
   errors=[]
   for month in months:
