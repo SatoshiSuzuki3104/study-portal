@@ -63,23 +63,23 @@
       "id": "WX.05",
       "name": "最高気温平年差",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：平年値・観測局とモデル格子の対応、同じ基準期間を確定。気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差",
+      "candidate_source": "era5_climate510",
+      "candidate_url": "https://open-meteo.com/en/docs/historical-weather-api"
     },
     {
       "id": "WX.06",
       "name": "最低気温平年差",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：平年値・観測局とモデル格子の対応、同じ基準期間を確定。気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差",
+      "candidate_source": "era5_climate510",
+      "candidate_url": "https://open-meteo.com/en/docs/historical-weather-api"
     },
     {
       "id": "WX.07",
@@ -1504,12 +1504,12 @@
       "id": "SEA.06",
       "name": "潮回り",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。月−太陽黄経差・0時JST、MIRC方式の潮名推算",
+      "candidate_source": "tide_phase510",
+      "candidate_url": "https://www.mirc.jha.or.jp/online/w/w-tide/knowledge/SN-det.html"
     },
     {
       "id": "SEA.07",
@@ -1988,12 +1988,12 @@
       "id": "EQ.15",
       "name": "地球自転LOD",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://datacenter.iers.org/versionMetadata.php?filename=mt%2Feopc04_14.26.txt"
+      "supported": true,
+      "unit": "ms",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。UTC日付0時のLOD（86400秒からの差、Bulletin A速報観測値）",
+      "candidate_source": "iers_lod510",
+      "candidate_url": "https://maia.usno.navy.mil/products/bulletin-a"
     },
     {
       "id": "PWR.01",
@@ -2186,12 +2186,12 @@
       "id": "PWR.18",
       "name": "再エネ比率",
       "category": "PWR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
-      "candidate_source": "kansai_grid",
-      "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
+      "supported": true,
+      "unit": "%",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。最新同時刻の太陽光・風力・一般水力・バイオマス合計÷公表6電源区分合計（地熱・その他・揚水・蓄電池・連系線除外）",
+      "candidate_source": "kansai_renew510",
+      "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html"
     },
     {
       "id": "PWR.19",
@@ -2428,23 +2428,23 @@
       "id": "FIN.20",
       "name": "ビットコイン円",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": "https://docs.coingecko.com/"
+      "supported": true,
+      "unit": "円",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。GMO現物BTCの確定日足終値、取引所日界。公開DBへの保存は利用条件確認まで停止。",
+      "candidate_source": "gmo_btc510",
+      "candidate_url": "https://api.coin.z.com/docs/"
     },
     {
       "id": "FIN.21",
       "name": "イーサリアム円",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": "https://docs.coingecko.com/"
+      "supported": true,
+      "unit": "円",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。GMO現物ETHの確定日足終値、取引所日界。公開DBへの保存は利用条件確認まで停止。",
+      "candidate_source": "gmo_eth510",
+      "candidate_url": "https://api.coin.z.com/docs/"
     },
     {
       "id": "FIN.22",
@@ -2571,23 +2571,23 @@
       "id": "BIO.08",
       "name": "積算気温",
       "category": "BIO",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
-      "candidate_source": "biology",
-      "candidate_url": "https://www.jma.go.jp/"
+      "supported": true,
+      "unit": "℃・日",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。1月1日からの日平均気温の代数和（ERA5）",
+      "candidate_source": "era5_climate510",
+      "candidate_url": "https://open-meteo.com/en/docs/historical-weather-api"
     },
     {
       "id": "BIO.09",
       "name": "有効積算温度",
       "category": "BIO",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
-      "candidate_source": "biology",
-      "candidate_url": "https://www.jma.go.jp/"
+      "supported": true,
+      "unit": "℃・日",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.0取得コードあり。実通信・保存・本番表示未確認。1月1日からの日平均気温の10℃超過分の積算（基準10℃、ERA5）",
+      "candidate_source": "era5_climate510",
+      "candidate_url": "https://open-meteo.com/en/docs/historical-weather-api"
     },
     {
       "id": "BIO.10",
