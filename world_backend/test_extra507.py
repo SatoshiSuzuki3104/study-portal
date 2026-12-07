@@ -8,6 +8,16 @@ class Test507(unittest.TestCase):
  def test_fred_negative_oil(self):self.assertEqual(e.parse_fred('fred_wti',b'DATE,DCOILWTICO\n2026-12-04,-37\n','h','u',self.now,14)[0]['value_numeric'],-37)
  def test_mof(self):
   raw='国債金利情報\n基準日,1年,10年\nR8/12/4,0.1,2.1\n2026/12/07,0.1,2.3\n'.encode('cp932');r=e.parse_jgb(raw,'h','u',self.now,14);self.assertEqual([x['value_numeric'] for x in r],[2.1,2.3])
+ def test_mof_historical_dotted_dates(self):
+  raw='国債金利情報\n基準日,1年,10年\nS61.7.5,1,5\nH1.1.9,1,5\nH31.4.26,1,0.1\nR1.5.7,1,0.1\nR8.12.4,0.1,2.1\nＲ８．１２．７,0.1,2.3\n'.encode('cp932')
+  rows=e.parse_jgb(raw,'h','u',self.now,14)
+  self.assertEqual([(r['local_date'],r['value_numeric']) for r in rows],[('2026-12-04',2.1),('2026-12-07',2.3)])
+ def test_mof_date_formats(self):
+  for raw,expected in [('S61.7.5','1986-07-05'),('H1.1.9','1989-01-09'),('R元.5.7','2019-05-07'),('R8/12/4','2026-12-04'),('2026.12.4','2026-12-04'),('2026-12-4','2026-12-04')]:
+   with self.subTest(raw=raw):self.assertEqual(e.parse_mof_date(raw).isoformat(),expected)
+ def test_mof_bad_date(self):
+  for raw in ('S61.13.5','R0.1.1','R8.2.30'):
+   with self.subTest(raw=raw):self.assertRaises(ValueError,e.parse_mof_date,raw)
  def goes(self,s,channel,v):
   raw=json.dumps([{'time_tag':'2026-12-07T00:00:00Z','energy':channel,'flux':v,'satellite':19},{'time_tag':'2026-12-07T09:00:00Z','energy':channel,'flux':v*10}]).encode();return e.parse_goes(s,raw,'h','u',self.now,14)
  def test_xray(self):

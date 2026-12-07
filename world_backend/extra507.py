@@ -49,6 +49,18 @@ def parse_fred(s,raw,digest,url,now,days):
   out.append(record(s,m,d,value,now,digest,url,{'id':series.lower(),'name':desc,'kind':'market','timezone':'provider observation date'},'公表された観測日ベース・終値/先物とは異なる場合あり・公表遅延あり',{'series_id':series,'date_basis':'FRED observation_date (not publication timestamp)'}))
  return out
 
+def parse_mof_date(value):
+ # MOF historical CSV uses dates such as S61.7.5, H1.1.9 and R8.12.4.
+ value=unicodedata.normalize('NFKC',value).strip()
+ match=re.fullmatch(r'([SHR])(\d{1,2}|元)[./-](\d{1,2})[./-](\d{1,2})',value,re.I)
+ if match:
+  era,year,month,day=match.groups();year=1 if year=='元' else int(year)
+  if year<1:raise ValueError('invalid era year')
+  return dt.date({'S':1925,'H':1988,'R':2018}[era.upper()]+year,int(month),int(day))
+ match=re.fullmatch(r'(\d{4})[./-](\d{1,2})[./-](\d{1,2})',value)
+ if match:return dt.date(*(int(part) for part in match.groups()))
+ raise ValueError('unrecognized date '+value)
+
 def parse_jgb(raw,digest,url,now,days):
  try:text=raw.decode('utf-8-sig')
  except UnicodeDecodeError:text=raw.decode('cp932')
@@ -63,12 +75,9 @@ def parse_jgb(raw,digest,url,now,days):
   if len(row)<=header[1]:continue
   v=row[header[1]].strip();date=row[0].strip()
   if not date or v in ('','-','--','－','N/A'):continue
-  try:
-   if re.fullmatch(r'[HRS]\d{1,2}/\d{1,2}/\d{1,2}',date,re.I):
-    a,b,z=date[1:].split('/');d=dt.date({'H':1988,'R':2018,'S':1925}[date[0].upper()]+int(a),int(b),int(z))
-   else:d=dt.date.fromisoformat(date.replace('/','-')) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',date.replace('/','-')) else dt.datetime.strptime(date,'%Y/%m/%d').date()
+  try:d=parse_mof_date(date)
   except ValueError:
-   if re.match(r'^\d|^[HRS]\d',date):raise ValueError('MOF unrecognized date '+date)
+   if re.match(r'^\d|^[HRS](?:\d|元)',unicodedata.normalize('NFKC',date),re.I):raise ValueError('MOF unrecognized date '+date)
    continue
   if not start<=d<=end:continue
   if d in seen:raise ValueError('MOF duplicate date')
