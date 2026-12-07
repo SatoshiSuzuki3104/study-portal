@@ -1,4 +1,5 @@
-import unittest,datetime as dt
+import unittest,datetime as dt,io
+from contextlib import redirect_stdout
 from unittest.mock import patch
 import collect as c,extra508 as e
 e.install()
@@ -58,4 +59,16 @@ class Test508(unittest.TestCase):
   with patch.object(e,'fetch',return_value=(self.demand('2025/12/25'),'x')):
    with self.assertRaisesRegex(ValueError,'current-day demand unavailable'):
     e.run('kansai_demand',self.now,1)
+ def test_unknown_header_diagnostic_no_save(self):
+  raw='DATE,TIME,需要(MW)\n2026/12/7,0:00,13000\n'.encode();log=io.StringIO()
+  with redirect_stdout(log):
+   with self.assertRaisesRegex(ValueError,'header mismatch'):
+    e.daily_demand(raw,'digest',e.demand_url(self.d),self.now,1,self.d)
+  self.assertIn('5.0.8d',log.getvalue());self.assertIn('需要(MW)',log.getvalue());self.assertIn('candidate headers',log.getvalue())
+ def test_html_response_diagnostic_no_save(self):
+  log=io.StringIO()
+  with redirect_stdout(log):
+   with self.assertRaisesRegex(ValueError,'header mismatch'):
+    e.daily_demand(b'<html>maintenance</html>','digest',e.demand_url(self.d),self.now,1,self.d)
+  self.assertIn('maintenance',log.getvalue());self.assertIn('response prefix',log.getvalue())
 if __name__=='__main__':unittest.main()

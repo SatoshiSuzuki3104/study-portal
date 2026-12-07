@@ -2,7 +2,7 @@
 import argparse,csv,datetime as dt,hashlib,io,json,math,os,re,sys,unicodedata,urllib.request,urllib.parse
 from collections import defaultdict
 import collect as c
-VERSION='5.0.8c'
+VERSION='5.0.8d'
 POWER='https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html'
 DEMAND='https://www.kansai-td.co.jp/yamasou/juyo_06_{day}.csv'
 MONTH='https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_{month}_06.csv'
@@ -227,7 +227,18 @@ def demand_url(day):
 
 def daily_demand(raw,digest,url,now,days,requested):
  # Verify the actual DATE column, not just the filename or HTTP status.
- rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and '供給力想定値(万kw)' in h)
+ try:
+  rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and '供給力想定値(万kw)' in h)
+ except ValueError:
+  print('kansai_demand diagnostic',VERSION,'requested',requested,'url',url,'bytes',len(raw),'sha256',digest)
+  try:
+   text=decode(raw);table=list(csv.reader(io.StringIO(text)))
+   print('kansai_demand public CSV preview',repr([r[:12] for r in table[:12]])[:2200])
+   headers=[(n,r[:20]) for n,r in enumerate(table) if r and any(norm(v) in ('date','time','日付','時刻','年月日','時間') for v in r[:3])]
+   print('kansai_demand candidate headers',repr(headers[:8])[:1800])
+   if not headers:print('kansai_demand response prefix',repr(text[:300]))
+  except (ValueError,csv.Error) as exc:print('kansai_demand preview unavailable',type(exc).__name__,str(exc)[:120])
+  raise
  actual_dates=set()
  for row in rows[i+1:]:
   if len(row)<2:continue
