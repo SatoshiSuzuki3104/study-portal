@@ -1,0 +1,54 @@
+name: World Log quake season and calendar 5.0.9
+on:
+  schedule:
+    - cron: '50 22 * * *'
+    - cron: '50 10 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = read only; collect = save'
+        type: choice
+        options: [probe, collect]
+        default: probe
+      days:
+        description: 'Recent days (1-30), seasonal table includes prior years'
+        type: string
+        default: '7'
+      source:
+        description: 'all or one provider'
+        type: choice
+        options: [all, jma_quake509, jma_season509, astro_calendar509]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: world509-extra
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_509_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [jma_quake509, jma_season509, astro_calendar509]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install astronomy library
+        if: matrix.source == 'astro_calendar509' && (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source)
+        run: python3 -m pip install --require-hashes -r world_backend/requirements-astro504.txt
+      - name: Regression tests
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        run: python3 -m unittest discover -s world_backend -p 'test_extra509.py' -v
+      - name: Probe or save public data
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_509_ENABLED: ${{ vars.WORLD_509_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          DAYS: ${{ inputs.days || '7' }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 world_backend/extra509.py --mode "$MODE" --days "$DAYS" --source "$SOURCE"
