@@ -1762,23 +1762,23 @@
       "id": "SEA.08",
       "name": "実測潮位（時別）",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "cm",
+      "stage": "adapter_unverified",
+      "blocker": "5.2.2取得コードあり。大阪OS・翌日公表速報。原典ファイル実通信・保存未確認。観測基準面と天文潮位基準面を区別。",
+      "candidate_source": "jma_tide_obs522",
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
     {
       "id": "SEA.09",
       "name": "潮位偏差",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "cm",
+      "stage": "adapter_unverified",
+      "blocker": "5.2.2取得コードあり。大阪OS・翌日公表速報。原典ファイル実通信・保存未確認。観測基準面と天文潮位基準面を区別。",
+      "candidate_source": "jma_tide_obs522",
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
     {
       "id": "SEA.10",

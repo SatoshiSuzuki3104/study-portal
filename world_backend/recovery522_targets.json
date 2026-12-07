@@ -1,0 +1,1255 @@
+[
+  {
+    "metric_id": "WX.05",
+    "name": "最高気温平年差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "era5_climate510"
+  },
+  {
+    "metric_id": "WX.06",
+    "name": "最低気温平年差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "era5_climate510"
+  },
+  {
+    "metric_id": "WX.53",
+    "name": "体感温度 日最低",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.54",
+    "name": "体感温度 日最高",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.55",
+    "name": "相対湿度 日最低",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.56",
+    "name": "相対湿度 日最高",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.57",
+    "name": "視程 日最低",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.58",
+    "name": "海面更正気圧 日最低",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.59",
+    "name": "海面更正気圧 日最高",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.60",
+    "name": "全雲量10%以下の時刻数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.61",
+    "name": "弱風時刻数（0.5m/s未満）",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "WX.62",
+    "name": "10m突風速度 日平均",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_surface520"
+  },
+  {
+    "metric_id": "UP.21",
+    "name": "700hPa鉛直流",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_products"
+  },
+  {
+    "metric_id": "UP.28",
+    "name": "LFC",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_products"
+  },
+  {
+    "metric_id": "UP.29",
+    "name": "EL",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_products"
+  },
+  {
+    "metric_id": "UP.46",
+    "name": "925hPa風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.47",
+    "name": "850hPa風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.48",
+    "name": "700hPa風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.49",
+    "name": "500hPa風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.50",
+    "name": "300hPa風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.51",
+    "name": "925hPa気温 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.52",
+    "name": "850hPa気温 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.53",
+    "name": "700hPa気温 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.54",
+    "name": "500hPa気温 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.55",
+    "name": "300hPa気温 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.56",
+    "name": "850hPaジオポテンシャル高度 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.57",
+    "name": "700hPaジオポテンシャル高度 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.58",
+    "name": "500hPaジオポテンシャル高度 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "UP.59",
+    "name": "300hPaジオポテンシャル高度 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_upper520"
+  },
+  {
+    "metric_id": "AST.30",
+    "name": "流星群活動予定",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra511.py",
+    "source_id": "meteor_calendar511"
+  },
+  {
+    "metric_id": "SW.01",
+    "name": "太陽黒点数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "noaa_solar_daily"
+  },
+  {
+    "metric_id": "SW.02",
+    "name": "F10.7太陽電波フラックス",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "noaa_solar_daily"
+  },
+  {
+    "metric_id": "SW.05",
+    "name": "M級以上フレア数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "noaa_solar_daily"
+  },
+  {
+    "metric_id": "SW.20",
+    "name": "電離圏TEC",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "noaa_json"
+  },
+  {
+    "metric_id": "AIR.03",
+    "name": "SPM",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "osaka_air"
+  },
+  {
+    "metric_id": "AIR.05",
+    "name": "NO",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "osaka_air"
+  },
+  {
+    "metric_id": "AIR.06",
+    "name": "NOx",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "osaka_air"
+  },
+  {
+    "metric_id": "AIR.10",
+    "name": "光化学オキシダント",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "osaka_air"
+  },
+  {
+    "metric_id": "AIR.11",
+    "name": "非メタン炭化水素",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "osaka_air"
+  },
+  {
+    "metric_id": "AIR.15",
+    "name": "空間放射線量率",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "osaka_air"
+  },
+  {
+    "metric_id": "AIR.24",
+    "name": "地表付近CO₂モデル濃度 日平均",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_air520"
+  },
+  {
+    "metric_id": "AIR.25",
+    "name": "地表付近メタンモデル濃度 日平均",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_air520"
+  },
+  {
+    "metric_id": "AIR.26",
+    "name": "晴天仮定UV指数 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_air520"
+  },
+  {
+    "metric_id": "AIR.27",
+    "name": "ダストモデル濃度 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_air520"
+  },
+  {
+    "metric_id": "AIR.28",
+    "name": "UV指数6以上の時刻数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_air520"
+  },
+  {
+    "metric_id": "AIR.29",
+    "name": "オゾン 日内最大8時間平均",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_air520"
+  },
+  {
+    "metric_id": "SEA.08",
+    "name": "実測潮位（時別）",
+    "reported_status": "未実装",
+    "adapter": "tide_obs522.py",
+    "source_id": "jma_tide_obs522"
+  },
+  {
+    "metric_id": "SEA.09",
+    "name": "潮位偏差",
+    "reported_status": "未実装",
+    "adapter": "tide_obs522.py",
+    "source_id": "jma_tide_obs522"
+  },
+  {
+    "metric_id": "SEA.16",
+    "name": "海水温平年差",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_tide"
+  },
+  {
+    "metric_id": "SEA.17",
+    "name": "塩分",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_tide"
+  },
+  {
+    "metric_id": "SEA.20",
+    "name": "海水中溶存酸素",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_tide"
+  },
+  {
+    "metric_id": "SEA.26",
+    "name": "風浪ピーク周期 日平均",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra513.py",
+    "source_id": "om_wave513"
+  },
+  {
+    "metric_id": "SEA.27",
+    "name": "うねりピーク周期 日平均",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra513.py",
+    "source_id": "om_wave513"
+  },
+  {
+    "metric_id": "RIV.01",
+    "name": "淀川水位",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.02",
+    "name": "淀川水位前日差",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.03",
+    "name": "淀川流量",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.04",
+    "name": "流域平均雨量",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.05",
+    "name": "上流代表雨量",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.06",
+    "name": "琵琶湖水位",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.07",
+    "name": "琵琶湖水位前日差",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.08",
+    "name": "代表ダム貯水量",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.09",
+    "name": "代表ダム貯水率",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.10",
+    "name": "代表ダム放流量",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.11",
+    "name": "河川水温",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.12",
+    "name": "濁度",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.13",
+    "name": "pH",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.14",
+    "name": "河川電気伝導率",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.15",
+    "name": "洪水危険度区分",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "mlit_river"
+  },
+  {
+    "metric_id": "RIV.17",
+    "name": "淀川下流付近 GloFAS流量予報中央値",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.18",
+    "name": "淀川下流付近 GloFAS流量予報四分位範囲",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.19",
+    "name": "木津川・木津付近 GloFAS流量予報中央値",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.20",
+    "name": "木津川・木津付近 GloFAS流量予報四分位範囲",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.21",
+    "name": "桂川・嵐山付近 GloFAS流量予報中央値",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.22",
+    "name": "桂川・嵐山付近 GloFAS流量予報四分位範囲",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.23",
+    "name": "宇治川・宇治付近 GloFAS流量予報中央値",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "RIV.24",
+    "name": "宇治川・宇治付近 GloFAS流量予報四分位範囲",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "glofas520"
+  },
+  {
+    "metric_id": "EQ.10",
+    "name": "長周期地震動最大階級",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_quake"
+  },
+  {
+    "metric_id": "EQ.11",
+    "name": "津波情報",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_quake"
+  },
+  {
+    "metric_id": "EQ.12",
+    "name": "噴火情報",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_quake"
+  },
+  {
+    "metric_id": "EQ.13",
+    "name": "代表火山火山性地震数",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_quake"
+  },
+  {
+    "metric_id": "EQ.14",
+    "name": "代表火山噴火警戒レベル",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "jma_quake"
+  },
+  {
+    "metric_id": "EQ.15",
+    "name": "地球自転LOD",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "iers_lod510"
+  },
+  {
+    "metric_id": "EQ.16",
+    "name": "全球 M5以上地震数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.17",
+    "name": "全球 M6以上地震数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.18",
+    "name": "全球 M7以上地震数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.19",
+    "name": "全球 M4.5以上 浅発地震数（70km未満）",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.20",
+    "name": "全球 M4.5以上 中深発地震数（70–300km未満）",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.21",
+    "name": "全球 M4.5以上 深発地震数（300km以上）",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.22",
+    "name": "全球 M4.5以上 地震深さ中央値",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_world520"
+  },
+  {
+    "metric_id": "EQ.23",
+    "name": "日本周辺固定矩形 M4以上地震数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_japan520"
+  },
+  {
+    "metric_id": "EQ.24",
+    "name": "日本周辺固定矩形 M5以上地震数",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_japan520"
+  },
+  {
+    "metric_id": "EQ.25",
+    "name": "日本周辺固定矩形 最大マグニチュード（M3以上）",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "usgs_japan520"
+  },
+  {
+    "metric_id": "PWR.03",
+    "name": "関西日電力量",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra508.py",
+    "source_id": "kansai_demand"
+  },
+  {
+    "metric_id": "PWR.19",
+    "name": "JEPX関西エリア価格",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "kansai_grid"
+  },
+  {
+    "metric_id": "PWR.20",
+    "name": "JEPXシステム価格",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "kansai_grid"
+  },
+  {
+    "metric_id": "FIN.01",
+    "name": "日経平均",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.02",
+    "name": "TOPIX",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.03",
+    "name": "東証グロース250指数",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.04",
+    "name": "NYダウ",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.05",
+    "name": "NASDAQ総合",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.06",
+    "name": "S&P500",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.07",
+    "name": "ドル円",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "ecb_fx"
+  },
+  {
+    "metric_id": "FIN.08",
+    "name": "ユーロ円",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "ecb_fx"
+  },
+  {
+    "metric_id": "FIN.09",
+    "name": "ユーロドル",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "ecb_fx"
+  },
+  {
+    "metric_id": "FIN.10",
+    "name": "ポンド円",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "ecb_fx"
+  },
+  {
+    "metric_id": "FIN.11",
+    "name": "日本10年国債利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra507.py",
+    "source_id": "mof_jgb10"
+  },
+  {
+    "metric_id": "FIN.12",
+    "name": "米国10年国債利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra507.py",
+    "source_id": "fred_us10y"
+  },
+  {
+    "metric_id": "FIN.13",
+    "name": "VIX",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.14",
+    "name": "WTI原油",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra507.py",
+    "source_id": "fred_wti"
+  },
+  {
+    "metric_id": "FIN.15",
+    "name": "ブレント原油",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra507.py",
+    "source_id": "fred_brent"
+  },
+  {
+    "metric_id": "FIN.16",
+    "name": "天然ガス",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra507.py",
+    "source_id": "fred_gas"
+  },
+  {
+    "metric_id": "FIN.17",
+    "name": "金",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.18",
+    "name": "銀",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.19",
+    "name": "銅",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.20",
+    "name": "ビットコイン円",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "gmo_btc510"
+  },
+  {
+    "metric_id": "FIN.21",
+    "name": "イーサリアム円",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "gmo_eth510"
+  },
+  {
+    "metric_id": "FIN.22",
+    "name": "日経平均前営業日比",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.23",
+    "name": "ドル円前日比",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra506.py",
+    "source_id": "ecb_fx"
+  },
+  {
+    "metric_id": "FIN.24",
+    "name": "経済指標発表予定",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.25",
+    "name": "経済指標発表値",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "finance"
+  },
+  {
+    "metric_id": "FIN.51",
+    "name": "米国債1か月パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.52",
+    "name": "米国債2か月パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.53",
+    "name": "米国債3か月パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.54",
+    "name": "米国債4か月パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.55",
+    "name": "米国債6か月パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.56",
+    "name": "米国債1年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.57",
+    "name": "米国債2年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.58",
+    "name": "米国債3年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.59",
+    "name": "米国債5年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.60",
+    "name": "米国債7年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.61",
+    "name": "米国債20年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.62",
+    "name": "米国債30年パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.68",
+    "name": "米国債10年−2年利回り差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.69",
+    "name": "米国債10年−3か月利回り差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.70",
+    "name": "米国債30年−5年利回り差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_nom520"
+  },
+  {
+    "metric_id": "FIN.63",
+    "name": "米国債5年実質パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_real520"
+  },
+  {
+    "metric_id": "FIN.64",
+    "name": "米国債7年実質パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_real520"
+  },
+  {
+    "metric_id": "FIN.65",
+    "name": "米国債10年実質パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_real520"
+  },
+  {
+    "metric_id": "FIN.66",
+    "name": "米国債20年実質パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_real520"
+  },
+  {
+    "metric_id": "FIN.67",
+    "name": "米国債30年実質パー利回り",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "treasury_real520"
+  },
+  {
+    "metric_id": "BIO.01",
+    "name": "桜開花",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra509.py",
+    "source_id": "jma_season509"
+  },
+  {
+    "metric_id": "BIO.02",
+    "name": "桜満開",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra509.py",
+    "source_id": "jma_season509"
+  },
+  {
+    "metric_id": "BIO.03",
+    "name": "イチョウ黄葉",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra509.py",
+    "source_id": "jma_season509"
+  },
+  {
+    "metric_id": "BIO.04",
+    "name": "カエデ紅葉",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra509.py",
+    "source_id": "jma_season509"
+  },
+  {
+    "metric_id": "BIO.06",
+    "name": "スギ花粉",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.07",
+    "name": "ヒノキ花粉",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.08",
+    "name": "積算気温",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "era5_climate510"
+  },
+  {
+    "metric_id": "BIO.09",
+    "name": "有効積算温度",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra510.py",
+    "source_id": "era5_climate510"
+  },
+  {
+    "metric_id": "BIO.10",
+    "name": "霜観測",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.11",
+    "name": "セミ初鳴",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.12",
+    "name": "渡り鳥観察",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.13",
+    "name": "野鳥種数",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.14",
+    "name": "昆虫観察",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "BIO.15",
+    "name": "季節観察メモ",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "biology"
+  },
+  {
+    "metric_id": "SOC.01",
+    "name": "インフルエンザ定点報告",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.02",
+    "name": "新型コロナ定点報告",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.03",
+    "name": "感染性胃腸炎定点報告",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.04",
+    "name": "熱中症搬送数",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.05",
+    "name": "食中毒発表",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.06",
+    "name": "交通事故公表件数",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.07",
+    "name": "火災公表件数",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.08",
+    "name": "停電情報",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.09",
+    "name": "断水情報",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.10",
+    "name": "鉄道運行障害",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.11",
+    "name": "航空運航障害",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.12",
+    "name": "大阪市行政発表",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra511.py",
+    "source_id": "osaka_press511"
+  },
+  {
+    "metric_id": "SOC.13",
+    "name": "吹田市行政発表",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra511.py",
+    "source_id": "suita_news511"
+  },
+  {
+    "metric_id": "SOC.14",
+    "name": "科学技術ニュース",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "SOC.15",
+    "name": "法令公布・施行情報",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "social"
+  },
+  {
+    "metric_id": "GLB.01",
+    "name": "全球日最高気温（観測網）",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "global_hourly"
+  },
+  {
+    "metric_id": "GLB.02",
+    "name": "全球日最低気温（観測網）",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "global_hourly"
+  },
+  {
+    "metric_id": "GLB.03",
+    "name": "全球日最高気温（モデル/解析）",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "global_hourly"
+  },
+  {
+    "metric_id": "GLB.04",
+    "name": "全球日最低気温（モデル/解析）",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "global_hourly"
+  },
+  {
+    "metric_id": "GLB.05",
+    "name": "全球平均気温（モデル/解析）",
+    "reported_status": "未実装",
+    "adapter": null,
+    "source_id": "global_hourly"
+  },
+  {
+    "metric_id": "SOIL.17",
+    "name": "地温54cm 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_windsoil520"
+  },
+  {
+    "metric_id": "SOIL.18",
+    "name": "土壌水分27–81cm 日較差",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_windsoil520"
+  },
+  {
+    "metric_id": "WND.07",
+    "name": "地上80m風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_windsoil520"
+  },
+  {
+    "metric_id": "WND.08",
+    "name": "地上120m風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_windsoil520"
+  },
+  {
+    "metric_id": "WND.09",
+    "name": "地上180m風速 日最大",
+    "reported_status": "保存値なし（取得コードあり）",
+    "adapter": "extra520.py",
+    "source_id": "om_windsoil520"
+  }
+]
