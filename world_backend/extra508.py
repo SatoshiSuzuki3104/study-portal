@@ -2,7 +2,7 @@
 import argparse,csv,datetime as dt,hashlib,io,json,math,os,re,sys,unicodedata,urllib.request,urllib.parse
 from collections import defaultdict
 import collect as c
-VERSION='5.0.8d'
+VERSION='5.0.8e'
 POWER='https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html'
 DEMAND='https://www.kansai-td.co.jp/yamasou/juyo_06_{day}.csv'
 MONTH='https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_{month}_06.csv'
@@ -85,10 +85,17 @@ def lookup(h,aliases):
  if len(found)>1:raise ValueError('ambiguous CSV header')
  return found[0] if found else None
 
+DEMAND_CAPACITY_ALIASES=('供給力(万kw)','供給力想定値(万kw)')
+def demand_table(raw):
+ # Exact hourly actual column excludes the separate five-minute table.
+ rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and any(k in h for k in DEMAND_CAPACITY_ALIASES))
+ if h.count('当日実績(万kw)')!=1 or lookup(h,DEMAND_CAPACITY_ALIASES) is None:raise ValueError('ambiguous or missing hourly demand header')
+ return rows,i,h
+
 def demand_points(raw,now,days,diagnostic=False):
- rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and '供給力想定値(万kw)' in h)
+ rows,i,h=demand_table(raw)
  if diagnostic:describe_table(rows,i,'kansai_demand',now,days)
- actual=h.index('当日実績(万kw)');cap=h.index('供給力想定値(万kw)');start,end=window(now,days);by=defaultdict(dict)
+ actual=h.index('当日実績(万kw)');cap=lookup(h,DEMAND_CAPACITY_ALIASES);start,end=window(now,days);by=defaultdict(dict)
  for row in rows[i+1:]:
   if len(row)<2 or not row[0].strip():continue
   if [norm(x) for x in row[:2]]==['date','time']:break
@@ -228,7 +235,7 @@ def demand_url(day):
 def daily_demand(raw,digest,url,now,days,requested):
  # Verify the actual DATE column, not just the filename or HTTP status.
  try:
-  rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and '供給力想定値(万kw)' in h)
+  rows,i,h=demand_table(raw)
  except ValueError:
   print('kansai_demand diagnostic',VERSION,'requested',requested,'url',url,'bytes',len(raw),'sha256',digest)
   try:

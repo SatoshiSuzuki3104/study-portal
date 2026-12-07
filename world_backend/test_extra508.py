@@ -64,11 +64,32 @@ class Test508(unittest.TestCase):
   with redirect_stdout(log):
    with self.assertRaisesRegex(ValueError,'header mismatch'):
     e.daily_demand(raw,'digest',e.demand_url(self.d),self.now,1,self.d)
-  self.assertIn('5.0.8d',log.getvalue());self.assertIn('需要(MW)',log.getvalue());self.assertIn('candidate headers',log.getvalue())
+  self.assertIn('5.0.8e',log.getvalue());self.assertIn('需要(MW)',log.getvalue());self.assertIn('candidate headers',log.getvalue())
  def test_html_response_diagnostic_no_save(self):
   log=io.StringIO()
   with redirect_stdout(log):
    with self.assertRaisesRegex(ValueError,'header mismatch'):
     e.daily_demand(b'<html>maintenance</html>','digest',e.demand_url(self.d),self.now,1,self.d)
   self.assertIn('maintenance',log.getvalue());self.assertIn('response prefix',log.getvalue())
+ def test_current_provider_two_tables(self):
+  # Header transcribed from production diagnostics; sample numerical rows synthetic.
+  raw=('2026/12/7 18:40 UPDATE\nピーク時供給力(万kW),時間帯,供給力情報更新日,供給力情報更新時刻,ピーク時予備率(%),ピーク時使用率(%)\n1982,9:00〜10:00,12/7,18:13,15,87\n\n予想最大電力(万kW),時間帯,予想最大電力情報更新日,予想最大電力情報更新時刻\n1730,9:00〜10:00,12/7,18:13\n\nDATE,TIME,当日実績(万kW),予想値(万kW),使用率(%),供給力(万kW)\n2026/12/7,0:00,1335,1350,90,1473\n2026/12/7,1:00,1281,1300,88,1452\n\nDATE,TIME,当日実績(5分間隔)(万kW),太陽光発電実績(5分間隔)(万kW)\n2026/12/7,0:00,999,0\n2026/12/7,0:05,998,0\n').encode('cp932')
+  r={x['metric_id']:x for x in e.daily_demand(raw,'x',e.demand_url(self.d),self.now,1,self.d)}
+  self.assertEqual(r['PWR.01']['value_numeric'],12810)
+  self.assertEqual(r['PWR.02']['value_numeric'],13350)
+  self.assertEqual(r['PWR.04']['value_numeric'],17300)
+  self.assertEqual(r['PWR.05']['value_numeric'],14520)
+  self.assertAlmostEqual(r['PWR.06']['value_numeric'],12810/14520*100)
+  self.assertAlmostEqual(r['PWR.07']['value_numeric'],(14520-12810)/12810*100)
+  self.assertNotIn('PWR.03',r)
+ def test_five_minute_only_rejected(self):
+  raw='DATE,TIME,当日実績(5分間隔)(万kW),太陽光発電実績(5分間隔)(万kW)\n2026/12/7,0:00,1335,0\n'.encode()
+  with self.assertRaisesRegex(ValueError,'header mismatch'):e.demand_points(raw,self.now,1)
+ def test_new_capacity_complete_day(self):
+  raw=self.demand().decode('cp932').replace('供給力想定値','供給力').encode('cp932')
+  rows=e.daily_demand(raw,'x',e.demand_url(self.d-dt.timedelta(days=1)),self.now,7,self.d-dt.timedelta(days=1))
+  r={x['metric_id']:x for x in rows};self.assertEqual(r['PWR.03']['value_numeric'],242760)
+ def test_ambiguous_capacity_rejected(self):
+  raw='DATE,TIME,当日実績(万kW),供給力(万kW),供給力想定値(万kW)\n2026/12/7,0:00,1335,1473,1473\n'.encode()
+  with self.assertRaisesRegex(ValueError,'ambiguous'):e.demand_points(raw,self.now,1)
 if __name__=='__main__':unittest.main()
