@@ -17,4 +17,14 @@ class Test508(unittest.TestCase):
   with self.assertRaises(ValueError):e.parse_mix('DATE,TIME,原子力,太陽光発電実績\n2026/12/7,12:00,300,100'.encode(),'x',e.POWER,self.now,7)
  def test_dst(self):
   r=e.parse_dst(b'2026-12-07T00:00:00Z,-30\n2026-12-07T01:00:00Z,99999\n2026-12-07T02:00:00Z,-55\n','x',e.HAPI,self.now,7);self.assertEqual(r[0]['value_numeric'],-55);self.assertEqual(r[0]['coverage']['samples'],2)
+ def test_demand_blank_rows_and_seconds(self):
+  raw='DATE,TIME,当日実績(万kW),供給力想定値(万kW)\n\n2026/12/7,0:00:00,1000,2000\n\n2026/12/7,1:00:00,1100,2000\n2026/12/7,2:00,*,2000\n'.encode()
+  r={x['metric_id']:x for x in e.parse_demand(raw,'x',e.DEMAND,self.now,7)};self.assertEqual(r['PWR.01']['value_numeric'],11000)
+ def test_mix_unit_crosscheck(self):
+  h='DATE,TIME,エリア需要,原子力,火力(LNG),火力(石炭),火力(石油),火力(その他),水力,バイオマス,太陽光発電実績,風力発電実績,揚水,蓄電池,連系線'
+  raw=(h+'\n'+'\n'.join(f'2026/12/7,{i}:0{0 if m==0 else 0},1000,300,100,200,3,4,50,20,100,10,-30,-2,10'.replace(f'{i}:00,',f'{i}:{m:02d},') for i in range(3) for m in (0,30))).encode()
+  ref={self.d:{i:(10000,20000) for i in range(3)}}
+  r={x['metric_id']:x for x in e.parse_mix(raw,'x',e.POWER,self.now,7,ref)};self.assertEqual(r['PWR.01']['value_numeric'],10000);self.assertEqual(r['PWR.12']['value_numeric'],3000)
+  with self.assertRaises(ValueError):e.parse_mix(raw,'x',e.POWER,self.now,7,{self.d:{0:(10000,20000)}})
+  with self.assertRaises(ValueError):e.parse_mix(raw,'x',e.POWER,self.now,7,{self.d:{i:(50000,20000) for i in range(3)}})
 if __name__=='__main__':unittest.main()

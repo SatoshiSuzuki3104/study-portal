@@ -2,7 +2,7 @@
 import argparse,csv,datetime as dt,hashlib,io,json,math,os,re,sys,unicodedata,urllib.request,urllib.parse
 from collections import defaultdict
 import collect as c
-VERSION='5.0.8'
+VERSION='5.0.8a'
 POWER='https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html'
 DEMAND='https://www.kansai-td.co.jp/yamasou/juyo1_kansai.csv'
 MONTH='https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_{month}_06.csv'
@@ -36,15 +36,33 @@ def decode(raw):
  raise ValueError('unrecognized CSV encoding')
 def num(s):
  s=norm(str(s)).replace(',','')
- if s in ('','-','--','―','欠測','na','n/a'):return None
+ if s in ('','-','--','―','欠測','na','n/a','*','***','－','―','×'):return None
  x=float(s)
  if not math.isfinite(x):raise ValueError('nonfinite value')
  return x
 
-def localdate(s):return dt.date(*map(int,re.split(r'[/\-]',s.strip())))
+def localdate(s):return dt.date(*map(int,re.split(r'[/\-]',unicodedata.normalize('NFKC',s).strip())))
 def localtime(s):
- h,m=map(int,s.split(':'))
- return dt.time(h,m)
+ parts=list(map(int,unicodedata.normalize('NFKC',s).strip().split(':')))
+ if len(parts) not in (2,3) or len(parts)==3 and parts[2]!=0:raise ValueError('unexpected time')
+ return dt.time(*parts)
+
+def describe_table(rows,i,label,now,days):
+ start,end=window(now,days); dates=[]; samples=[]; outside=[]; in_window=0
+ for row in rows[i+1:]:
+  if len(row)<2:continue
+  if [norm(x) for x in row[:2]]==['date','time']:break
+  try:d=localdate(row[0]);t=localtime(row[1])
+  except (ValueError,IndexError):continue
+  dates.append(d)
+  if len(outside)<2 and any(v.strip() not in ('','0','-','*') for v in row[2:]):outside.append(row[:20])
+  if start<=d<=end:
+   in_window+=1
+   if len(samples)<3 and any(v.strip() not in ('','0','-','*') for v in row[2:]):samples.append(row[:20])
+ print(label,'requested',start,end,'CSV dates',min(dates) if dates else None,max(dates) if dates else None,'rows in window',in_window)
+ print(label,'preamble/header',repr(rows[max(0,i-2):i+2])[:1800])
+ print(label,'sample rows',repr(samples or outside)[:1800])
+
 def rec(s,m,d,v,now,digest,url,kind='OBS',extra=None,coverage=None):
  unit,formula=ROUTES[s][m];loc={'id':'kyoto-dst-global' if s=='kyoto_dst' else 'kansai-area','name':'全球低緯度地磁気観測網' if s=='kyoto_dst' else '関西電力送配電エリア','kind':'index' if s=='kyoto_dst' else 'region','timezone':'Asia/Tokyo'}
  quality='速報・取得範囲の集計・欠測/改訂あり。日内途中の値は確定日値ではない。'
@@ -62,13 +80,15 @@ def lookup(h,aliases):
  if len(found)>1:raise ValueError('ambiguous CSV header')
  return found[0] if found else None
 
-def parse_demand(raw,digest,url,now,days):
+def demand_points(raw,now,days,diagnostic=False):
  rows,i,h=read_table(raw,lambda h:'当日実績(万kw)' in h and '供給力想定値(万kw)' in h)
+ if diagnostic:describe_table(rows,i,'kansai_demand',now,days)
  actual=h.index('当日実績(万kw)');cap=h.index('供給力想定値(万kw)');start,end=window(now,days);by=defaultdict(dict)
  for row in rows[i+1:]:
-  if not row or not row[0].strip():break
+  if len(row)<2 or not row[0].strip():continue
+  if [norm(x) for x in row[:2]]==['date','time']:break
   try:d=localdate(row[0]);t=localtime(row[1])
-  except (ValueError,IndexError):break # next section starts
+  except (ValueError,IndexError):continue # blank or non-data rows
   if not start<=d<=end or len(row)<=max(actual,cap):continue
   a=dt.datetime.combine(d,t,c.JST)
   if t.minute or a+dt.timedelta(hours=1)>now:continue
@@ -77,6 +97,11 @@ def parse_demand(raw,digest,url,now,days):
   if not 0<v<5000 or w is not None and not 0<=w<5000:raise ValueError('unexpected demand/capacity range')
   if t.hour in by[d]:raise ValueError('duplicate demand hour')
   by[d][t.hour]=(v*10,w*10 if w is not None else None)
+ if diagnostic:print('kansai_demand accepted completed hours', {str(d):len(v) for d,v in by.items()})
+ return rows,i,by
+
+def parse_demand(raw,digest,url,now,days):
+ rows,i,by=demand_points(raw,now,days,diagnostic=True);start,end=window(now,days)
  out=[]
  for d,points in by.items():
   hr=max(points);v,w=points[hr];cov={'valid_hours':len(points),'expected_hours':24,'complete_time_window':len(points)==24};extra={'latest_interval_start':f'{d}T{hr:02d}:00+09:00','raw_unit':'万kW','conversion':'×10 MW'}
@@ -95,13 +120,14 @@ def parse_demand(raw,digest,url,now,days):
 # Explicit column aliases; do not infer physical units from magnitude.
 MIX_NAMES={'PWR.08':('太陽光発電実績','太陽光実績'),'PWR.09':('風力発電実績','風力実績'),'PWR.10':('水力','一般水力'),'PWR.12':('原子力',),'PWR.13':('バイオマス',),'PWR.14':('揚水','揚水(+発電)'),'PWR.16':('蓄電池','蓄電池(+放電)'),'PWR.17':('連系線','連系線(+受電)')}
 THERMAL=[('火力(lng)',),('火力(石炭)',),('火力(石油)',),('火力(その他)',)]
-def mix_header(h,rows,i):
+def mix_header(h,rows,i,verified_factor=None):
  # Source CSV may declare one common unit in a preamble, or units in each column.
  pre=' '.join(norm(v) for row in rows[:i] for v in row)
  common=10 if '万kw' in pre else 1 if re.search(r'(?:単位|unit)[:：]?mw',pre) else .001 if re.search(r'(?:単位|unit)[:：]?kw',pre) else None
  if common is None and i+1<len(rows):
   u=[norm(v).strip('()') for v in rows[i+1][2:] if v.strip()]
   if u and len(set(u))==1:common={'万kw':10,'mw':1,'kw':.001}.get(u[0])
+ if common is None:common=verified_factor
  def col(aliases):
   f=[]
   for j,k in enumerate(h):
@@ -113,8 +139,35 @@ def mix_header(h,rows,i):
  if any(x is not None and x[1] is None for x in [*cols.values(),*thermal]):raise ValueError('generation CSV unit not explicitly identified; inspect header: '+str(h)[:350])
  return cols,thermal
 
-def parse_mix(raw,digest,url,now,days):
- rows,i,h=read_table(raw,lambda h:any('原子力' in k for k in h) and any('太陽光' in k for k in h));cols,thermal=mix_header(h,rows,i);start,end=window(now,days);by=defaultdict(dict)
+def match_mix_unit(rows,i,h,reference):
+ # Compare two half-hour means to the same completed hour from the official demand CSV (MW).
+ # No inference from size alone. Require >=3 paired hours; all must agree within 5%.
+ j=lookup(h,('エリア需要','関西エリア需要'))
+ if j is None:return None
+ halves=defaultdict(dict)
+ for row in rows[i+1:]:
+  if len(row)<=j:continue
+  try:d=localdate(row[0]);t=localtime(row[1]);v=num(row[j])
+  except (ValueError,IndexError):continue
+  if d not in reference or t.hour not in reference[d] or t.minute not in (0,30) or v is None or v<=0:continue
+  k=(d,t.hour)
+  if t.minute in halves[k]:raise ValueError('duplicate generation interval in unit validation')
+  halves[k][t.minute]=v
+ pairs=[((v[0]+v[30])/2,reference[d][hr][0]) for (d,hr),v in halves.items() if set(v)=={0,30}]
+ valid=[f for f in (10,1,.001) if len(pairs)>=3 and all(abs(a*f-b)<=max(20,b*.05) for a,b in pairs)]
+ print('kansai_mix unit check: matched hours',len(pairs),'matching conversion factors',valid)
+ return valid[0] if len(valid)==1 else None
+
+def parse_mix(raw,digest,url,now,days,reference=None):
+ rows,i,h=read_table(raw,lambda h:any('原子力' in k for k in h) and any('太陽光' in k for k in h));describe_table(rows,i,'kansai_mix',now,days)
+ unit_evidence='explicit CSV unit'
+ try:cols,thermal=mix_header(h,rows,i)
+ except ValueError as e:
+  if 'unit not explicitly identified' not in str(e):raise
+  factor=match_mix_unit(rows,i,h,reference or {})
+  if factor is None:raise ValueError('generation CSV unit unconfirmed; inspect sample rows and official graph; no values saved') from e
+  cols,thermal=mix_header(h,rows,i,factor);unit_evidence='same-hour comparison to official demand CSV (>=3 hours), raw-to-MW factor '+str(factor)
+ start,end=window(now,days);by=defaultdict(dict)
  for row in rows[i+1:]:
   if len(row)<2:continue
   try:d=localdate(row[0]);t=localtime(row[1])
@@ -139,12 +192,12 @@ def parse_mix(raw,digest,url,now,days):
   ix=max(valid)
   for m,v in points[ix].items():
    if v is None or m=='PWR.01' and v<=0:continue
-   out.append(rec('kansai_mix',m,d,v,now,digest,url,'DERIVED' if m in ('PWR.11','PWR.14','PWR.15') else 'OBS',{'latest_interval_start':f'{d}T{ix//2:02d}:{ix%2*30:02d}+09:00','aggregation':'30分平均・当日最新有効区間'},{'valid_intervals':len(valid),'expected_intervals':48,'complete_time_window':len(valid)==48}))
+   out.append(rec('kansai_mix',m,d,v,now,digest,url,'DERIVED' if m in ('PWR.11','PWR.14','PWR.15') else 'OBS',{'latest_interval_start':f'{d}T{ix//2:02d}:{ix%2*30:02d}+09:00','aggregation':'30分平均・当日最新有効区間','unit_evidence':unit_evidence},{'valid_intervals':len(valid),'expected_intervals':48,'complete_time_window':len(valid)==48}))
   demand=[points[i]['PWR.01'] for i in valid if points[i]['PWR.01'] is not None and points[i]['PWR.01']>0]
   if demand:
    cov={'valid_intervals':len(demand),'expected_intervals':48,'complete_time_window':len(demand)==48}
-   out.append(rec('kansai_mix','PWR.02',d,max(demand),now,digest,url,'DERIVED',coverage=cov))
-   if len(demand)==48:out.append(rec('kansai_mix','PWR.03',d,sum(demand)*.5,now,digest,url,'DERIVED',coverage=cov))
+   out.append(rec('kansai_mix','PWR.02',d,max(demand),now,digest,url,'DERIVED',extra={'unit_evidence':unit_evidence},coverage=cov))
+   if len(demand)==48:out.append(rec('kansai_mix','PWR.03',d,sum(demand)*.5,now,digest,url,'DERIVED',extra={'unit_evidence':unit_evidence},coverage=cov))
  return out
 
 def parse_dst(raw,digest,url,now,days):
@@ -164,9 +217,16 @@ def run(s,now,days):
  if s=='kansai_demand':
   raw,digest=fetch(DEMAND);return parse_demand(raw,digest,DEMAND,now,days)
  if s=='kansai_mix':
-  months=sorted({(start+dt.timedelta(days=i)).strftime('%Y%m') for i in range(days)});out=[]
+  months=sorted({(start+dt.timedelta(days=i)).strftime('%Y%m') for i in range(days)});out=[];reference={}
+  try:
+   ref,_=fetch(DEMAND);_,_,reference=demand_points(ref,now,days,diagnostic=True)
+  except Exception as e:print('official demand unit reference unavailable:',type(e).__name__,str(e)[:200])
+  errors=[]
   for month in months:
-   url=MONTH.format(month=month);raw,digest=fetch(url);out+=parse_mix(raw,digest,url,now,days)
+   url=MONTH.format(month=month);raw,digest=fetch(url)
+   try:out+=parse_mix(raw,digest,url,now,days,reference)
+   except ValueError as e:errors.append(f'{month}: {e}');print('month rejected:',errors[-1])
+  if errors:raise ValueError(' | '.join(errors))
   return out
  a,_=c.span(start);url=HAPI+'?'+urllib.parse.urlencode({'id':'hour_dst','parameters':'dstValue','time.min':c.iso(a),'time.max':c.iso(now),'format':'csv'});raw,digest=fetch(url);return parse_dst(raw,digest,url,now,days)
 
