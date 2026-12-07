@@ -44,9 +44,9 @@
       "supported": true,
       "unit": "℃",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。hourly temperature mean",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.04",
@@ -66,7 +66,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
+      "blocker": "未実装：平年値・観測局とモデル格子の対応、同じ基準期間を確定。気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
       "candidate_source": "jma_obs",
       "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
     },
@@ -77,7 +77,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
+      "blocker": "未実装：平年値・観測局とモデル格子の対応、同じ基準期間を確定。気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
       "candidate_source": "jma_obs",
       "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
     },
@@ -107,12 +107,12 @@
       "id": "WX.09",
       "name": "絶対湿度",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "g/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。absolute humidity from T and dew point",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.10",
@@ -129,12 +129,12 @@
       "id": "WX.11",
       "name": "水蒸気圧",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "hPa",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。vapour pressure from dew point",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.12",
@@ -162,12 +162,12 @@
       "id": "WX.14",
       "name": "気圧前日差",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "hPa",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。daily mean MSL pressure difference",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.15",
@@ -184,12 +184,12 @@
       "id": "WX.16",
       "name": "最大風速",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。max hourly 10m mean wind speed, not gust",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.17",
@@ -206,12 +206,12 @@
       "id": "WX.18",
       "name": "卓越風向",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。speed-weighted vector mean direction",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.19",
@@ -228,12 +228,12 @@
       "id": "WX.20",
       "name": "最大1時間降水量",
       "category": "WX",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "気象庁の局・列・品質・利用条件を確認。モデルと実測を分離",
-      "candidate_source": "jma_obs",
-      "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。max hourly precipitation",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "WX.21",
@@ -459,23 +459,23 @@
       "id": "UP.06",
       "name": "850hPa相当温位",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "K",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。Bolton equivalent potential temperature at 850 hPa",
+      "candidate_source": "om_extra_upper",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.07",
       "name": "850hPa温位",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "K",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。dry potential temperature at 850 hPa",
+      "candidate_source": "om_extra_upper",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.08",
@@ -569,12 +569,12 @@
       "id": "UP.16",
       "name": "850hPa風向",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。circular mean wind direction 850 hPa",
+      "candidate_source": "om_extra_upper",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.17",
@@ -613,12 +613,12 @@
       "id": "UP.20",
       "name": "300hPa風向",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。circular mean wind direction 300 hPa",
+      "candidate_source": "om_extra_upper",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.21",
@@ -627,7 +627,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
+      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
       "candidate_source": "jma_products",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -638,7 +638,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
+      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
       "candidate_source": "jma_products",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -646,12 +646,12 @@
       "id": "UP.23",
       "name": "1000–500hPa層厚",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。1000–500 hPa geopotential thickness",
+      "candidate_source": "om_extra_upper",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.24",
@@ -679,23 +679,23 @@
       "id": "UP.26",
       "name": "CIN",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "J/kg",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。hourly CIN daily maximum magnitude",
+      "candidate_source": "om_extra_conv",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.27",
       "name": "LCL",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。approximate surface parcel LCL height AGL",
+      "candidate_source": "om_extra_surface",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.28",
@@ -704,7 +704,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
+      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
       "candidate_source": "jma_products",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -715,7 +715,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
+      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
       "candidate_source": "jma_products",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -723,12 +723,12 @@
       "id": "UP.30",
       "name": "可降水量",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。total column water vapour daily mean",
+      "candidate_source": "om_extra_conv",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "AST.01",
@@ -1034,7 +1034,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "暦表または計算ライブラリと精度照合",
+      "blocker": "未実装：暦定義・観測条件・公式年間イベント資料の確認。暦表または計算ライブラリと精度照合",
       "candidate_source": "nao",
       "candidate_url": "https://eco.mtk.nao.ac.jp/koyomi/"
     },
@@ -1045,7 +1045,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "暦表または計算ライブラリと精度照合",
+      "blocker": "未実装：暦定義・観測条件・公式年間イベント資料の確認。暦表または計算ライブラリと精度照合",
       "candidate_source": "nao",
       "candidate_url": "https://eco.mtk.nao.ac.jp/koyomi/"
     },
@@ -1056,7 +1056,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "暦表または計算ライブラリと精度照合",
+      "blocker": "未実装：暦定義・観測条件・公式年間イベント資料の確認。暦表または計算ライブラリと精度照合",
       "candidate_source": "nao",
       "candidate_url": "https://eco.mtk.nao.ac.jp/koyomi/"
     },
@@ -1064,23 +1064,23 @@
       "id": "SW.01",
       "name": "太陽黒点数",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "個",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。SESC daily sunspot number UTC",
+      "candidate_source": "noaa_solar_daily",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-cycle-progression"
     },
     {
       "id": "SW.02",
       "name": "F10.7太陽電波フラックス",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "sfu",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。daily F10.7 UTC",
+      "candidate_source": "noaa_solar_daily",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-cycle-progression"
     },
     {
       "id": "SW.03",
@@ -1089,7 +1089,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1100,7 +1100,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1108,89 +1108,89 @@
       "id": "SW.05",
       "name": "M級以上フレア数",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "件",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。M + X class daily flare count UTC",
+      "candidate_source": "noaa_solar_daily",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-cycle-progression"
     },
     {
       "id": "SW.06",
       "name": "太陽風速度",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "km/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。latest valid active spacecraft speed per JST day",
+      "candidate_source": "noaa_plasma",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-wind"
     },
     {
       "id": "SW.07",
       "name": "太陽風密度",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "個/cm³",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。latest valid active proton density per JST day",
+      "candidate_source": "noaa_plasma",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-wind"
     },
     {
       "id": "SW.08",
       "name": "太陽風温度",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "K",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。latest valid active proton temperature per JST day",
+      "candidate_source": "noaa_plasma",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-wind"
     },
     {
       "id": "SW.09",
       "name": "惑星間磁場強度",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "nT",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。latest valid active Bt per JST day",
+      "candidate_source": "noaa_mag",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-wind"
     },
     {
       "id": "SW.10",
       "name": "磁場Bz",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "nT",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。latest valid active Bz GSM per JST day",
+      "candidate_source": "noaa_mag",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-wind"
     },
     {
       "id": "SW.11",
       "name": "太陽風動圧",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "nPa",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。proton-only dynamic pressure at latest valid paired density and speed",
+      "candidate_source": "noaa_plasma",
+      "candidate_url": "https://www.spaceweather.gov/products/solar-wind"
     },
     {
       "id": "SW.12",
       "name": "Kp指数",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "Kp",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。last completed 3-hour interval of JST day, all intervals in details",
+      "candidate_source": "noaa_kp_series",
+      "candidate_url": "https://www.spaceweather.gov/products/planetary-k-index"
     },
     {
       "id": "SW.13",
@@ -1210,7 +1210,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1218,12 +1218,12 @@
       "id": "SW.15",
       "name": "磁気嵐G等級",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "G",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。estimated daily maximum G class from Kp, provisional",
+      "candidate_source": "noaa_kp_series",
+      "candidate_url": "https://www.spaceweather.gov/products/planetary-k-index"
     },
     {
       "id": "SW.16",
@@ -1232,7 +1232,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1243,7 +1243,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1254,7 +1254,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1265,7 +1265,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1276,7 +1276,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "指数別正式製品・UTC区間・品質を確認",
+      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
       "candidate_source": "noaa_json",
       "candidate_url": "https://services.swpc.noaa.gov/json/"
     },
@@ -1309,7 +1309,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
+      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
       "candidate_source": "osaka_air",
       "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
     },
@@ -1331,7 +1331,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
+      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
       "candidate_source": "osaka_air",
       "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
     },
@@ -1342,7 +1342,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
+      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
       "candidate_source": "osaka_air",
       "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
     },
@@ -1386,7 +1386,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
+      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
       "candidate_source": "osaka_air",
       "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
     },
@@ -1397,7 +1397,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
+      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
       "candidate_source": "osaka_air",
       "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
     },
@@ -1427,12 +1427,12 @@
       "id": "AIR.14",
       "name": "AQI（基準名必須）",
       "category": "AIR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "supported": true,
+      "unit": "US AQI",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。daily max of hourly US AQI model, not official daily AQI",
+      "candidate_source": "om_extra_air",
+      "candidate_url": "https://open-meteo.com/en/docs/air-quality-api"
     },
     {
       "id": "AIR.15",
@@ -1441,7 +1441,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "代表局ID・公開機械取得経路・品質・利用許諾の確認",
+      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
       "candidate_source": "osaka_air",
       "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
     },
@@ -1449,56 +1449,56 @@
       "id": "SEA.01",
       "name": "満潮時刻（複数）",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "supported": true,
+      "unit": "JST",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁大阪の天文潮位。実測ではない。GitHubで取得・保存・表示を要確認。",
       "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS"
     },
     {
       "id": "SEA.02",
       "name": "満潮潮位（複数）",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "supported": true,
+      "unit": "cm",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁大阪の天文潮位。実測ではない。GitHubで取得・保存・表示を要確認。",
       "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS"
     },
     {
       "id": "SEA.03",
       "name": "干潮時刻（複数）",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "supported": true,
+      "unit": "JST",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁大阪の天文潮位。実測ではない。GitHubで取得・保存・表示を要確認。",
       "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS"
     },
     {
       "id": "SEA.04",
       "name": "干潮潮位（複数）",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "supported": true,
+      "unit": "cm",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁大阪の天文潮位。実測ではない。GitHubで取得・保存・表示を要確認。",
       "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS"
     },
     {
       "id": "SEA.05",
       "name": "日内潮位差",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "supported": true,
+      "unit": "cm",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁大阪の天文潮位。実測ではない。GitHubで取得・保存・表示を要確認。",
       "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS"
     },
     {
       "id": "SEA.06",
@@ -1507,7 +1507,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
     },
@@ -1515,12 +1515,12 @@
       "id": "SEA.07",
       "name": "推算潮位（時別）",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "supported": true,
+      "unit": "cm",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁大阪の天文潮位。実測ではない。GitHubで取得・保存・表示を要確認。",
       "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS"
     },
     {
       "id": "SEA.08",
@@ -1529,7 +1529,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
     },
@@ -1540,7 +1540,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
     },
@@ -1570,12 +1570,12 @@
       "id": "SEA.12",
       "name": "波向",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。circular mean wave direction",
+      "candidate_source": "om_extra_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.13",
@@ -1617,7 +1617,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
     },
@@ -1628,7 +1628,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
     },
@@ -1636,23 +1636,23 @@
       "id": "SEA.18",
       "name": "海流速度",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。daily mean ocean current speed",
+      "candidate_source": "om_extra_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.19",
       "name": "海流方向",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "°",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。speed-weighted current direction toward",
+      "candidate_source": "om_extra_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.20",
@@ -1661,7 +1661,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "潮位局/海上点・基準面・観測/推算・公表周期を確認",
+      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
     },
@@ -1672,7 +1672,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "本川毛馬（候補局、ID 306041286606130）確認。基準面・機械取得許諾・実値未検証。塚本の代表局として未確定。",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。本川毛馬（候補局、ID 306041286606130）確認。基準面・機械取得許諾・実値未検証。塚本の代表局として未確定。",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606130"
     },
@@ -1683,9 +1683,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "candidate_url": "https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606130"
     },
     {
       "id": "RIV.03",
@@ -1694,9 +1694,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "candidate_url": "https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606090"
     },
     {
       "id": "RIV.04",
@@ -1705,7 +1705,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1716,7 +1716,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1727,9 +1727,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "candidate_url": "https://www.kkr.mlit.go.jp/biwako/bousai/suii.html"
     },
     {
       "id": "RIV.07",
@@ -1738,9 +1738,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "candidate_url": "https://www.kkr.mlit.go.jp/biwako/bousai/suii.html"
     },
     {
       "id": "RIV.08",
@@ -1749,7 +1749,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1760,7 +1760,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1771,7 +1771,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1782,7 +1782,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1793,7 +1793,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1804,7 +1804,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1815,7 +1815,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1826,7 +1826,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "局ID・基準面・許可された機械取得・水質公表周期を確認",
+      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
       "candidate_source": "mlit_river",
       "candidate_url": "https://www1.river.go.jp/"
     },
@@ -1845,12 +1845,12 @@
       "id": "EQ.02",
       "name": "日本周辺M3以上地震数（定義域固定）",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "件",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。USGS M>=3 box 24–46 N, 122–150 E, earthquake only",
+      "candidate_source": "usgs_japan_box",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.03",
@@ -1859,7 +1859,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1870,7 +1870,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1892,7 +1892,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1903,7 +1903,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1936,7 +1936,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1947,7 +1947,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1958,7 +1958,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1969,7 +1969,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1980,7 +1980,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
       "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
     },
@@ -1991,9 +1991,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
+      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
       "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_url": "https://datacenter.iers.org/versionMetadata.php?filename=mt%2Feopc04_14.26.txt"
     },
     {
       "id": "PWR.01",
@@ -2002,7 +2002,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2013,7 +2013,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2024,7 +2024,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2035,7 +2035,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2046,7 +2046,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2057,7 +2057,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2068,7 +2068,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2079,7 +2079,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2090,7 +2090,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2101,7 +2101,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2112,7 +2112,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2123,7 +2123,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2134,7 +2134,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2145,7 +2145,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2156,7 +2156,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2167,7 +2167,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2178,7 +2178,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2189,7 +2189,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
       "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
     },
@@ -2200,9 +2200,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
-      "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
+      "candidate_url": "https://www.jepx.jp/electricpower/market-data/spot/"
     },
     {
       "id": "PWR.20",
@@ -2211,9 +2211,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "CSV列・30分区間・電力量算出・利用条件を確認",
+      "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
       "candidate_source": "kansai_grid",
-      "candidate_url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/past.html"
+      "candidate_url": "https://www.jepx.jp/electricpower/market-data/spot/"
     },
     {
       "id": "FIN.01",
@@ -2222,9 +2222,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://indexes.nikkei.co.jp/nkave"
     },
     {
       "id": "FIN.02",
@@ -2233,9 +2233,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.jpx.co.jp/markets/indices/topix/index.html"
     },
     {
       "id": "FIN.03",
@@ -2244,9 +2244,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.jpx.co.jp/markets/indices/"
     },
     {
       "id": "FIN.04",
@@ -2255,9 +2255,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/DJIA"
     },
     {
       "id": "FIN.05",
@@ -2266,9 +2266,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/NASDAQCOM"
     },
     {
       "id": "FIN.06",
@@ -2277,53 +2277,53 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/SP500"
     },
     {
       "id": "FIN.07",
       "name": "ドル円",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": null
+      "supported": true,
+      "unit": "円/USD",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。ECB EUR cross reference rate",
+      "candidate_source": "ecb_fx",
+      "candidate_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
     },
     {
       "id": "FIN.08",
       "name": "ユーロ円",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": null
+      "supported": true,
+      "unit": "円/EUR",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。ECB reference rate",
+      "candidate_source": "ecb_fx",
+      "candidate_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
     },
     {
       "id": "FIN.09",
       "name": "ユーロドル",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": null
+      "supported": true,
+      "unit": "USD/EUR",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。ECB reference rate",
+      "candidate_source": "ecb_fx",
+      "candidate_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
     },
     {
       "id": "FIN.10",
       "name": "ポンド円",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": null
+      "supported": true,
+      "unit": "円/GBP",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。ECB EUR cross reference rate",
+      "candidate_source": "ecb_fx",
+      "candidate_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
     },
     {
       "id": "FIN.11",
@@ -2332,9 +2332,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm"
     },
     {
       "id": "FIN.12",
@@ -2343,9 +2343,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/DGS10"
     },
     {
       "id": "FIN.13",
@@ -2354,9 +2354,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/VIXCLS"
     },
     {
       "id": "FIN.14",
@@ -2365,9 +2365,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/DCOILWTICO"
     },
     {
       "id": "FIN.15",
@@ -2376,9 +2376,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
     },
     {
       "id": "FIN.16",
@@ -2387,9 +2387,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://fred.stlouisfed.org/series/DHHNGSP"
     },
     {
       "id": "FIN.17",
@@ -2398,9 +2398,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.lbma.org.uk/prices-and-data/precious-metal-prices"
     },
     {
       "id": "FIN.18",
@@ -2409,9 +2409,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.lbma.org.uk/prices-and-data/precious-metal-prices"
     },
     {
       "id": "FIN.19",
@@ -2420,9 +2420,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.lme.com/en/metals/non-ferrous/lme-copper"
     },
     {
       "id": "FIN.20",
@@ -2431,9 +2431,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://docs.coingecko.com/"
     },
     {
       "id": "FIN.21",
@@ -2442,9 +2442,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://docs.coingecko.com/"
     },
     {
       "id": "FIN.22",
@@ -2453,20 +2453,20 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://indexes.nikkei.co.jp/nkave"
     },
     {
       "id": "FIN.23",
       "name": "ドル円前日比",
       "category": "FIN",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
-      "candidate_source": "finance",
-      "candidate_url": null
+      "supported": true,
+      "unit": "円",
+      "stage": "adapter_unverified",
+      "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。USDJPY change vs previous published business day",
+      "candidate_source": "ecb_fx",
+      "candidate_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
     },
     {
       "id": "FIN.24",
@@ -2475,9 +2475,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.e-stat.go.jp/"
     },
     {
       "id": "FIN.25",
@@ -2486,9 +2486,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "ライセンスを満たす正式市場API・休場・市場日を選定",
+      "blocker": "未実装：指数・商品・市場日付・通貨・終値定義と再配布条件を確認。ライセンスを満たす正式市場API・休場・市場日を選定",
       "candidate_source": "finance",
-      "candidate_url": null
+      "candidate_url": "https://www.e-stat.go.jp/"
     },
     {
       "id": "BIO.01",
@@ -2497,7 +2497,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2508,7 +2508,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2519,7 +2519,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2530,7 +2530,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2541,7 +2541,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2552,7 +2552,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2563,7 +2563,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2574,7 +2574,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2585,7 +2585,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2596,7 +2596,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2607,7 +2607,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2618,7 +2618,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2629,7 +2629,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2640,7 +2640,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2651,7 +2651,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "公式観測・季節性・本人観察の区別",
+      "blocker": "未実装：観測地・対象種・季節/年次の公表周期。日次ゼロに置換しない。公式観測・季節性・本人観察の区別",
       "candidate_source": "biology",
       "candidate_url": "https://www.jma.go.jp/"
     },
@@ -2662,7 +2662,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
       "candidate_url": "https://www.mhlw.go.jp/"
     },
@@ -2673,7 +2673,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
       "candidate_url": "https://www.mhlw.go.jp/"
     },
@@ -2684,7 +2684,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
       "candidate_url": "https://www.mhlw.go.jp/"
     },
@@ -2695,9 +2695,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.fdma.go.jp/disaster/heatstroke/post3.html"
     },
     {
       "id": "SOC.05",
@@ -2706,7 +2706,7 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
       "candidate_url": "https://www.mhlw.go.jp/"
     },
@@ -2717,9 +2717,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.npa.go.jp/publications/statistics/koutsuu/index.html"
     },
     {
       "id": "SOC.07",
@@ -2728,9 +2728,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.fdma.go.jp/"
     },
     {
       "id": "SOC.08",
@@ -2739,9 +2739,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.kansai-td.co.jp/"
     },
     {
       "id": "SOC.09",
@@ -2750,9 +2750,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.city.osaka.lg.jp/suido/"
     },
     {
       "id": "SOC.10",
@@ -2761,9 +2761,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.westjr.co.jp/"
     },
     {
       "id": "SOC.11",
@@ -2772,9 +2772,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.mlit.go.jp/koku/"
     },
     {
       "id": "SOC.12",
@@ -2783,9 +2783,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.city.osaka.lg.jp/main/site_policy/0000000148.html"
     },
     {
       "id": "SOC.13",
@@ -2794,9 +2794,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.city.suita.osaka.jp/about/rss.html"
     },
     {
       "id": "SOC.14",
@@ -2805,9 +2805,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://www.jst.go.jp/"
     },
     {
       "id": "SOC.15",
@@ -2816,9 +2816,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "各公表機関の機械可読資料、対象期間、公表日を確認",
+      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
       "candidate_source": "social",
-      "candidate_url": "https://www.mhlw.go.jp/"
+      "candidate_url": "https://laws.e-gov.go.jp/"
     },
     {
       "id": "GLB.01",
@@ -2827,7 +2827,7 @@
       "supported": false,
       "unit": "℃",
       "stage": "not_implemented",
-      "blocker": "全球観測網または全球解析の取得・日界・欠測・面積重みを確認",
+      "blocker": "未実装：全球格子の時刻・面積加重、観測網の網羅性を確認。13都市を全球値に代用しない。全球観測網または全球解析の取得・日界・欠測・面積重みを確認",
       "candidate_source": "global_hourly",
       "candidate_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/"
     },
@@ -2838,7 +2838,7 @@
       "supported": false,
       "unit": "℃",
       "stage": "not_implemented",
-      "blocker": "全球観測網または全球解析の取得・日界・欠測・面積重みを確認",
+      "blocker": "未実装：全球格子の時刻・面積加重、観測網の網羅性を確認。13都市を全球値に代用しない。全球観測網または全球解析の取得・日界・欠測・面積重みを確認",
       "candidate_source": "global_hourly",
       "candidate_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/"
     },
@@ -2849,9 +2849,9 @@
       "supported": false,
       "unit": "℃",
       "stage": "not_implemented",
-      "blocker": "全球格子製品・陸海範囲・時間解像度・面積加重・実データを未確定。主要都市の極値を代用しない。",
+      "blocker": "未実装：全球格子の時刻・面積加重、観測網の網羅性を確認。13都市を全球値に代用しない。全球格子製品・陸海範囲・時間解像度・面積加重・実データを未確定。主要都市の極値を代用しない。",
       "candidate_source": "global_hourly",
-      "candidate_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/"
+      "candidate_url": "https://cds.climate.copernicus.eu/"
     },
     {
       "id": "GLB.04",
@@ -2860,9 +2860,9 @@
       "supported": false,
       "unit": "℃",
       "stage": "not_implemented",
-      "blocker": "全球格子製品・陸海範囲・時間解像度・面積加重・実データを未確定。主要都市の極値を代用しない。",
+      "blocker": "未実装：全球格子の時刻・面積加重、観測網の網羅性を確認。13都市を全球値に代用しない。全球格子製品・陸海範囲・時間解像度・面積加重・実データを未確定。主要都市の極値を代用しない。",
       "candidate_source": "global_hourly",
-      "candidate_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/"
+      "candidate_url": "https://cds.climate.copernicus.eu/"
     },
     {
       "id": "GLB.05",
@@ -2871,9 +2871,9 @@
       "supported": false,
       "unit": "℃",
       "stage": "not_implemented",
-      "blocker": "全球格子製品・陸海範囲・時間解像度・面積加重・実データを未確定。主要都市の極値を代用しない。",
+      "blocker": "未実装：全球格子の時刻・面積加重、観測網の網羅性を確認。13都市を全球値に代用しない。全球格子製品・陸海範囲・時間解像度・面積加重・実データを未確定。主要都市の極値を代用しない。",
       "candidate_source": "global_hourly",
-      "candidate_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/"
+      "candidate_url": "https://cds.climate.copernicus.eu/"
     },
     {
       "id": "GLB.06",
