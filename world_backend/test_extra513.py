@@ -1,0 +1,39 @@
+import datetime as dt, json, pathlib, unittest
+from unittest.mock import patch
+import collect as c, extra513 as e
+D=dt.date(2026,12,7);NOW=dt.datetime(2026,12,7,3,tzinfo=c.UTC)
+def fixture(src,days):
+ fields=e.FIELDS[src];lat,lon=(34.55,135.15) if src=='om_wave513' else (c.LAT,c.LON)
+ values={'°C':10,'%':50,'hPa':1000,'W/m²':100,'m':1,'s':5,'mm':.1}
+ h={k:[values[u]]*(24*days) for k,(u,*_) in fields.items()};h['time']=[(dt.datetime.combine(D,dt.time())+dt.timedelta(hours=i)).isoformat(timespec='minutes') for i in range(24*days)]
+ return dict(latitude=lat,longitude=lon,utc_offset_seconds=32400,hourly=h,hourly_units={k:v[0] for k,v in fields.items()})
+class Extra513(unittest.TestCase):
+ def setUp(self):e.install()
+ def test_solar(self):
+  h=fixture('om_solar513',2)['hourly'];h['direct_normal_irradiance'][0]=900;h['direct_normal_irradiance'][24]=200;h['diffuse_radiation']=[30]*48
+  v=e.day_values('om_solar513',h,0);self.assertEqual(len(v),6);self.assertAlmostEqual(v['SOL.01'],2.5);self.assertAlmostEqual(v['SOL.04'],30)
+ def test_solar_zero(self):
+  h=fixture('om_solar513',2)['hourly'];h['shortwave_radiation']=[0]*48;self.assertNotIn('SOL.04',e.day_values('om_solar513',h,0))
+ def test_thermo(self):
+  h=fixture('om_thermo513',1)['hourly'];v=e.day_values('om_thermo513',h,0);self.assertEqual(len(v),6);self.assertAlmostEqual(v['UP.34'],e.theta(10,700));self.assertGreater(v['UP.36'],0);self.assertGreater(v['UP.37'],v['UP.36']);self.assertEqual(v['WX.41'],10)
+ def test_theta(self):self.assertAlmostEqual(e.theta(0,1000),273.15);self.assertAlmostEqual(e.mix(0,100,1000),3.825,places=2)
+ def test_below_ground(self):
+  h=fixture('om_thermo513',1)['hourly'];h['surface_pressure'][2]=800;v=e.day_values('om_thermo513',h,0);self.assertNotIn('UP.36',v);self.assertIn('UP.37',v)
+ def test_waves(self):
+  h=fixture('om_wave513',1)['hourly'];h['wave_height'][0]=4;v=e.day_values('om_wave513',h,0);self.assertEqual(len(v),8);self.assertEqual(v['SEA.21'],4);self.assertEqual(v['SEA.26'],5)
+ def test_balance(self):
+  h=fixture('om_balance513',2)['hourly'];h['temperature_2m'][0]=-2;h['precipitation'][0]=100;h['precipitation'][24]=1.1;v=e.day_values('om_balance513',h,0);self.assertEqual(len(v),6);self.assertEqual(v['WX.43'],1);self.assertAlmostEqual(v['WX.44'],8.5);self.assertAlmostEqual(v['WX.46'],1)
+ def test_missing(self):
+  h=fixture('om_wave513',1)['hourly'];h['wind_wave_height'][3]=None;v=e.day_values('om_wave513',h,0);self.assertNotIn('SEA.22',v);self.assertNotIn('SEA.23',v);self.assertEqual(len(v),6)
+ def test_unit(self):
+  data=fixture('om_wave513',1);data['hourly_units']['wave_height']='cm'
+  with patch.object(c,'fetch',return_value=(data,'hash','url')):
+   with self.assertRaises(ValueError):e.run('om_wave513',NOW,1)
+ def test_runs(self):
+  for s in e.SOURCES:
+   with self.subTest(s=s),patch.object(c,'fetch',return_value=(fixture(s,2 if s in ('om_solar513','om_balance513') else 1),'hash','url')) as f:
+    rows=e.run(s,NOW,1);self.assertEqual(len(rows),len(e.ROUTES[s]));self.assertTrue(all(r['local_date']==str(D) and r['data_type']=='FCST' for r in rows));self.assertEqual(f.call_args.args[1]['timezone'],'Asia/Tokyo')
+    if s=='om_solar513':self.assertEqual(f.call_args.args[1]['tilt'],30)
+ def test_catalog(self):
+  root=pathlib.Path(__file__).resolve().parents[1];a=json.loads((root/'world500_catalog.json').read_text());b=json.loads((root/'world502_ledger.json').read_text());ids={m['id'] for m in a['metrics']};new=set().union(*(set(x) for x in e.ROUTES.values()));self.assertEqual(len(new),26);self.assertTrue(new<={m['id'] for m in a['metrics'] if m['supported']});self.assertEqual(len(ids),len(a['metrics']));self.assertEqual(ids,{r['metric_id'] for r in b});self.assertGreaterEqual(len(ids),309);self.assertGreaterEqual(sum(x['supported'] for x in a['metrics']),233)
+if __name__=='__main__':unittest.main()

@@ -2366,6 +2366,440 @@
     "operational": false
   },
   {
+    "metric_id": "WX.41",
+    "name": "湿球温度 日平均",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_thermo513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_thermo513",
+        "variable": "wet_bulb_temperature_2m",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "2m湿球温度の24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wet_bulb_temperature_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "2m湿球温度の24時刻平均"
+    ],
+    "formula": "2m湿球温度の24時刻平均",
+    "inputs": [
+      "wet_bulb_temperature_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.42",
+    "name": "湿球温度 日最大",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_thermo513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_thermo513",
+        "variable": "wet_bulb_temperature_2m",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "2m湿球温度の24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wet_bulb_temperature_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "2m湿球温度の24時刻最大"
+    ],
+    "formula": "2m湿球温度の24時刻最大",
+    "inputs": [
+      "wet_bulb_temperature_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.43",
+    "name": "氷点下気温 時間数",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_balance513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_balance513",
+        "variable": "temperature_2m",
+        "unit": "h",
+        "data_kind": "FCST",
+        "aggregation": "毎正時の気温が0℃未満のサンプル数（時間の近似）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "毎正時の気温が0℃未満のサンプル数（時間の近似）"
+    ],
+    "formula": "毎正時の気温が0℃未満のサンプル数（時間の近似）",
+    "inputs": [
+      "temperature_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.44",
+    "name": "暖房度日 基準18℃",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_balance513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_balance513",
+        "variable": "temperature_2m",
+        "unit": "℃・日",
+        "data_kind": "FCST",
+        "aggregation": "max(0,18−日平均気温)",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "max(0,18−日平均気温)"
+    ],
+    "formula": "max(0,18−日平均気温)",
+    "inputs": [
+      "temperature_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.45",
+    "name": "冷房度日 基準24℃",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_balance513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_balance513",
+        "variable": "temperature_2m",
+        "unit": "℃・日",
+        "data_kind": "FCST",
+        "aggregation": "max(0,日平均気温−24)",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "max(0,日平均気温−24)"
+    ],
+    "formula": "max(0,日平均気温−24)",
+    "inputs": [
+      "temperature_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.46",
+    "name": "気候水収支 P−ET₀",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_balance513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_balance513",
+        "variable": "precipitation, et0_fao_evapotranspiration",
+        "unit": "mm",
+        "data_kind": "FCST",
+        "aggregation": "JST日降水量−基準蒸発散量（実際の流出量ではない）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "precipitation",
+      "et0_fao_evapotranspiration"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "JST日降水量−基準蒸発散量（実際の流出量ではない）"
+    ],
+    "formula": "JST日降水量−基準蒸発散量（実際の流出量ではない）",
+    "inputs": [
+      "precipitation",
+      "et0_fao_evapotranspiration"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.47",
+    "name": "高湿度 時間数（90%以上）",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_balance513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_balance513",
+        "variable": "relative_humidity_2m",
+        "unit": "h",
+        "data_kind": "FCST",
+        "aggregation": "毎正時RH≥90%のサンプル数（時間の近似）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "relative_humidity_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "毎正時RH≥90%のサンプル数（時間の近似）"
+    ],
+    "formula": "毎正時RH≥90%のサンプル数（時間の近似）",
+    "inputs": [
+      "relative_humidity_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.48",
+    "name": "露点温度 日最大",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_balance513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_balance513",
+        "variable": "dew_point_2m",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "dew_point_2m"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "dew_point_2m"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
     "metric_id": "UP.01",
     "name": "925hPa気温",
     "category": "UP",
@@ -4062,6 +4496,234 @@
     "validation": "合成試験・本番未検証",
     "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
     "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.34",
+    "name": "700hPa 温位",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_thermo513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_thermo513",
+        "variable": "temperature_700hPa, surface_pressure",
+        "unit": "K",
+        "data_kind": "FCST",
+        "aggregation": "(T+273.15)×(1000/700)^(Rd/cp) の24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_700hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "(T+273.15)×(1000/700)^(Rd/cp) の24時刻平均"
+    ],
+    "formula": "(T+273.15)×(1000/700)^(Rd/cp) の24時刻平均",
+    "inputs": [
+      "temperature_700hPa",
+      "surface_pressure"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.35",
+    "name": "500hPa 温位",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_thermo513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_thermo513",
+        "variable": "temperature_500hPa, surface_pressure",
+        "unit": "K",
+        "data_kind": "FCST",
+        "aggregation": "(T+273.15)×(1000/500)^(Rd/cp) の24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_500hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "(T+273.15)×(1000/500)^(Rd/cp) の24時刻平均"
+    ],
+    "formula": "(T+273.15)×(1000/500)^(Rd/cp) の24時刻平均",
+    "inputs": [
+      "temperature_500hPa",
+      "surface_pressure"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.36",
+    "name": "850hPa 水蒸気混合比（水面基準近似）",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_thermo513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_thermo513",
+        "variable": "temperature_850hPa, relative_humidity_850hPa, surface_pressure",
+        "unit": "g/kg",
+        "data_kind": "FCST",
+        "aggregation": "e=RH×水面飽和水蒸気圧、622e/(850−e) の平均",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_850hPa",
+      "relative_humidity_850hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "e=RH×水面飽和水蒸気圧、622e/(850−e) の平均"
+    ],
+    "formula": "e=RH×水面飽和水蒸気圧、622e/(850−e) の平均",
+    "inputs": [
+      "temperature_850hPa",
+      "relative_humidity_850hPa",
+      "surface_pressure"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.37",
+    "name": "700hPa 水蒸気混合比（水面基準近似）",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_thermo513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_thermo513",
+        "variable": "temperature_700hPa, relative_humidity_700hPa, surface_pressure",
+        "unit": "g/kg",
+        "data_kind": "FCST",
+        "aggregation": "e=RH×水面飽和水蒸気圧、622e/(700−e) の平均",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "temperature_700hPa",
+      "relative_humidity_700hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "e=RH×水面飽和水蒸気圧、622e/(700−e) の平均"
+    ],
+    "formula": "e=RH×水面飽和水蒸気圧、622e/(700−e) の平均",
+    "inputs": [
+      "temperature_700hPa",
+      "relative_humidity_700hPa",
+      "surface_pressure"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -8323,6 +8985,438 @@
     "validation": "合成試験のみ、一部未試験",
     "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
     "evidence": "公式文書候補とソースコード。実通信なし",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.21",
+    "name": "有義波高 日最大",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "wave_height",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wave_height"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "wave_height"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.22",
+    "name": "風浪波高 日平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "wind_wave_height",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の平均",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wind_wave_height"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の平均"
+    ],
+    "formula": "24時刻の平均",
+    "inputs": [
+      "wind_wave_height"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.23",
+    "name": "風浪波高 日最大",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "wind_wave_height",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wind_wave_height"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "wind_wave_height"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.24",
+    "name": "風浪平均周期 日平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "wind_wave_period",
+        "unit": "s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の平均",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wind_wave_period"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の平均"
+    ],
+    "formula": "24時刻の平均",
+    "inputs": [
+      "wind_wave_period"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.25",
+    "name": "全波平均周期 日最大",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "wave_period",
+        "unit": "s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wave_period"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "wave_period"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.26",
+    "name": "風浪ピーク周期 日平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "wind_wave_peak_period",
+        "unit": "s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の平均",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "wind_wave_peak_period"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の平均"
+    ],
+    "formula": "24時刻の平均",
+    "inputs": [
+      "wind_wave_peak_period"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.27",
+    "name": "うねりピーク周期 日平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "swell_wave_peak_period",
+        "unit": "s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の平均",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "swell_wave_peak_period"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の平均"
+    ],
+    "formula": "24時刻の平均",
+    "inputs": [
+      "swell_wave_peak_period"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.28",
+    "name": "うねり波高 日最大",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_wave513",
+    "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_wave513",
+        "variable": "swell_wave_height",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "swell_wave_height"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "大阪湾代表海上格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "swell_wave_height"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/marine-weather-api",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -13946,6 +15040,332 @@
     "validation": "合成試験・本番未検証",
     "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
     "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOL.01",
+    "name": "直達法線日射 日積算",
+    "category": "SOL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_solar513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_solar513",
+        "variable": "direct_normal_irradiance",
+        "unit": "kWh/m²",
+        "data_kind": "FCST",
+        "aggregation": "前1時間平均W/m² × 1h の24個積算 ÷1000",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "direct_normal_irradiance"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "前1時間平均W/m² × 1h の24個積算 ÷1000"
+    ],
+    "formula": "前1時間平均W/m² × 1h の24個積算 ÷1000",
+    "inputs": [
+      "direct_normal_irradiance"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOL.02",
+    "name": "南向き30°傾斜面日射 日積算",
+    "category": "SOL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_solar513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_solar513",
+        "variable": "global_tilted_irradiance",
+        "unit": "kWh/m²",
+        "data_kind": "FCST",
+        "aggregation": "前1時間平均W/m² × 1h の24個積算 ÷1000",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "global_tilted_irradiance"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "前1時間平均W/m² × 1h の24個積算 ÷1000"
+    ],
+    "formula": "前1時間平均W/m² × 1h の24個積算 ÷1000",
+    "inputs": [
+      "global_tilted_irradiance"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOL.03",
+    "name": "大気上端水平面日射 日積算",
+    "category": "SOL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_solar513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_solar513",
+        "variable": "terrestrial_radiation",
+        "unit": "kWh/m²",
+        "data_kind": "FCST",
+        "aggregation": "前1時間平均W/m² × 1h の24個積算 ÷1000",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "terrestrial_radiation"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "前1時間平均W/m² × 1h の24個積算 ÷1000"
+    ],
+    "formula": "前1時間平均W/m² × 1h の24個積算 ÷1000",
+    "inputs": [
+      "terrestrial_radiation"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOL.04",
+    "name": "散乱日射割合",
+    "category": "SOL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_solar513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_solar513",
+        "variable": "diffuse_radiation, shortwave_radiation",
+        "unit": "%",
+        "data_kind": "FCST",
+        "aggregation": "散乱日射積算÷全天日射積算×100（分母0なら欠測）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "diffuse_radiation",
+      "shortwave_radiation"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "散乱日射積算÷全天日射積算×100（分母0なら欠測）"
+    ],
+    "formula": "散乱日射積算÷全天日射積算×100（分母0なら欠測）",
+    "inputs": [
+      "diffuse_radiation",
+      "shortwave_radiation"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOL.05",
+    "name": "全天日射 1時間平均最大",
+    "category": "SOL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_solar513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_solar513",
+        "variable": "shortwave_radiation",
+        "unit": "W/m²",
+        "data_kind": "FCST",
+        "aggregation": "24個の前1時間平均値の最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "shortwave_radiation"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24個の前1時間平均値の最大"
+    ],
+    "formula": "24個の前1時間平均値の最大",
+    "inputs": [
+      "shortwave_radiation"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOL.06",
+    "name": "南向き30°傾斜面日射 1時間平均最大",
+    "category": "SOL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_solar513",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo / underlying models; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_solar513",
+        "variable": "global_tilted_irradiance",
+        "unit": "W/m²",
+        "data_kind": "FCST",
+        "aggregation": "24個の前1時間平均値の最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.1.3"
+      }
+    ],
+    "adapter": "extra513.py",
+    "variable": [
+      "global_tilted_irradiance"
+    ],
+    "parser_version": "5.1.3",
+    "location_id": null,
+    "geometry": "塚本周辺ICON Globalモデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world513-extra.yml / 明示許可後",
+    "aggregation": [
+      "24個の前1時間平均値の最大"
+    ],
+    "formula": "24個の前1時間平均値の最大",
+    "inputs": [
+      "global_tilted_irradiance"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api",
     "last_success": null,
     "next_retry": null,
     "connected": false,

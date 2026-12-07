@@ -13,7 +13,8 @@
     "BIO": "季節・生物",
     "SOC": "社会・公衆衛生",
     "GLB": "全球・世界主要地点",
-    "SOIL": "土壌・地表環境"
+    "SOIL": "土壌・地表環境",
+    "SOL": "太陽放射・傾斜面日射"
   },
   "metrics": [
     {
@@ -457,6 +458,94 @@
       "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
+      "id": "WX.41",
+      "name": "湿球温度 日平均",
+      "category": "WX",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_thermo513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.42",
+      "name": "湿球温度 日最大",
+      "category": "WX",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_thermo513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.43",
+      "name": "氷点下気温 時間数",
+      "category": "WX",
+      "supported": true,
+      "unit": "h",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_balance513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.44",
+      "name": "暖房度日 基準18℃",
+      "category": "WX",
+      "supported": true,
+      "unit": "℃・日",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_balance513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.45",
+      "name": "冷房度日 基準24℃",
+      "category": "WX",
+      "supported": true,
+      "unit": "℃・日",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_balance513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.46",
+      "name": "気候水収支 P−ET₀",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_balance513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.47",
+      "name": "高湿度 時間数（90%以上）",
+      "category": "WX",
+      "supported": true,
+      "unit": "h",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_balance513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "WX.48",
+      "name": "露点温度 日最大",
+      "category": "WX",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_balance513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
       "id": "UP.01",
       "name": "925hPa気温",
       "category": "UP",
@@ -818,6 +907,50 @@
       "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
       "candidate_source": "om_shear512",
       "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "UP.34",
+      "name": "700hPa 温位",
+      "category": "UP",
+      "supported": true,
+      "unit": "K",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_thermo513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.35",
+      "name": "500hPa 温位",
+      "category": "UP",
+      "supported": true,
+      "unit": "K",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_thermo513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.36",
+      "name": "850hPa 水蒸気混合比（水面基準近似）",
+      "category": "UP",
+      "supported": true,
+      "unit": "g/kg",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_thermo513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "UP.37",
+      "name": "700hPa 水蒸気混合比（水面基準近似）",
+      "category": "UP",
+      "supported": true,
+      "unit": "g/kg",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_thermo513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
     },
     {
       "id": "AST.01",
@@ -1753,6 +1886,94 @@
       "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
       "candidate_source": "jma_tide",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+    },
+    {
+      "id": "SEA.21",
+      "name": "有義波高 日最大",
+      "category": "SEA",
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.22",
+      "name": "風浪波高 日平均",
+      "category": "SEA",
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.23",
+      "name": "風浪波高 日最大",
+      "category": "SEA",
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.24",
+      "name": "風浪平均周期 日平均",
+      "category": "SEA",
+      "supported": true,
+      "unit": "s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.25",
+      "name": "全波平均周期 日最大",
+      "category": "SEA",
+      "supported": true,
+      "unit": "s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.26",
+      "name": "風浪ピーク周期 日平均",
+      "category": "SEA",
+      "supported": true,
+      "unit": "s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.27",
+      "name": "うねりピーク周期 日平均",
+      "category": "SEA",
+      "supported": true,
+      "unit": "s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+    },
+    {
+      "id": "SEA.28",
+      "name": "うねり波高 日最大",
+      "category": "SEA",
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_wave513",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "RIV.01",
@@ -3128,6 +3349,72 @@
       "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
       "candidate_source": "om_soil512",
       "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOL.01",
+      "name": "直達法線日射 日積算",
+      "category": "SOL",
+      "supported": true,
+      "unit": "kWh/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOL.02",
+      "name": "南向き30°傾斜面日射 日積算",
+      "category": "SOL",
+      "supported": true,
+      "unit": "kWh/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOL.03",
+      "name": "大気上端水平面日射 日積算",
+      "category": "SOL",
+      "supported": true,
+      "unit": "kWh/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOL.04",
+      "name": "散乱日射割合",
+      "category": "SOL",
+      "supported": true,
+      "unit": "%",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOL.05",
+      "name": "全天日射 1時間平均最大",
+      "category": "SOL",
+      "supported": true,
+      "unit": "W/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
+    },
+    {
+      "id": "SOL.06",
+      "name": "南向き30°傾斜面日射 1時間平均最大",
+      "category": "SOL",
+      "supported": true,
+      "unit": "W/m²",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_solar513",
+      "candidate_url": "https://open-meteo.com/en/docs/dwd-api"
     }
   ]
 }
