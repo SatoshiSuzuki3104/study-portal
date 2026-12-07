@@ -2,7 +2,7 @@ function direct414BookmarkFunction(destination){
   const ID='sp263-panel';
   const previous=document.getElementById(ID);if(previous)previous.remove();
   const panel=document.createElement('div');panel.id=ID;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Study Portal');panel.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;width:min(420px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:16px;box-sizing:border-box;background:#fff;color:#172520;border:2px solid #35745d;border-radius:12px;box-shadow:0 4px 24px #0005;font:14px/1.55 sans-serif;text-align:left;';
-  const head=document.createElement('div');head.textContent='Study Portal 4.1.4｜直接登録';head.style.cssText='font-weight:bold;margin-bottom:8px';panel.append(head);
+  const head=document.createElement('div');head.textContent='Study Portal 4.1.5｜直接登録';head.style.cssText='font-weight:bold;margin-bottom:8px';panel.append(head);
   const close=document.createElement('button');close.type='button';close.textContent='閉じる';close.style.cssText='float:right;padding:4px 8px;color:#172520;background:#eee;border:1px solid #aaa;border-radius:5px';close.onclick=()=>panel.remove();head.prepend(close);
   const status=document.createElement('div');status.textContent='分類データを検索しています…';status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';panel.append(status);document.body.append(panel);
   const controls=document.createElement('div');controls.style.cssText='margin-top:8px';panel.append(controls);
@@ -23,18 +23,53 @@ function direct414BookmarkFunction(destination){
     const a=document.createElement('a');a.href=destination+'#sp414='+encoded;a.target='_blank';a.rel='noopener';a.referrerPolicy='origin';a.style.display='none';document.body.append(a);a.click();a.remove();
     status.textContent='登録用タブを開きました（別タブの結果を確認してください）。\n'+label(m);controls.replaceChildren();button('開かなかった場合・従来のコピー方式',()=>copy(m));
   };
-  const manual=()=>{controls.replaceChildren();status.textContent='分類コードを自動取得できませんでした。解説末尾のコードをコピーして、下に貼り付けるとURLと結合できます。';const t=textarea('','STUDY_PORTAL_META / STUDY_PORTAL_PAPER_META / STUDY_PORTAL_PRACTICE_META ...');button('貼り付けた分類とURLを結合',()=>{const a=unique(extract(t.value));if(a.length===1)copy(a[0]);else status.textContent='有効な登録コードが1件必要です。JSONの閉じ括弧・rowsの件数・種別を確認して、解説末尾のコード全体を貼り付けてください。'});t.addEventListener('paste',e=>{const a=unique(extract(e.clipboardData?.getData('text/plain')));if(a.length===1){e.preventDefault();copy(a[0])}});t.focus()};
+  const manual=(reason='')=>{
+    controls.replaceChildren();status.textContent='分類コードを自動取得できませんでした。'+(reason?'\n'+reason:'')+'\n解説末尾のコード右上のコピーを押し、下の欄に貼り付けてください。Portalへの移動や再コピーは不要です。';
+    const t=textarea('','STUDY_PORTAL_META ...');
+    const submit=raw=>{const a=unique(extract(raw));if(a.length!==1){status.textContent='有効な分類コードが1件必要です。JSONの末尾までコピーしてください。';return}status.textContent='登録先を確認：'+label(a[0]);if(a[0].scope)sendDirect(a[0]);else copy(a[0]);};
+    button('貼り付けたコードで直接登録',()=>submit(t.value));
+    t.focus();
+  };
   try{
-    const rootsOf=base=>{const roots=[base];for(let i=0;i<roots.length&&i<80;i++){const root=roots[i];for(const el of root.querySelectorAll('*')){if(el.id===ID||el.closest?.('#'+ID))continue;if(el.shadowRoot)roots.push(el.shadowRoot);if(el.tagName==='IFRAME')try{if(el.contentDocument)roots.push(el.contentDocument)}catch(e){}}}return roots};
-    const roots=rootsOf(document);const assistants=roots.flatMap(r=>Array.from(r.querySelectorAll('[data-message-author-role="assistant"]'))).filter(e=>!e.closest('#'+ID));
-    if(document.querySelector('button[data-testid="stop-button"],button[aria-label="Stop generating"],button[aria-label="生成を停止"],button[aria-label="回答を停止"]')){status.textContent='回答生成中です。完了してから押してください。';return}const turns=Array.from(document.querySelectorAll('[data-message-author-role]'));if(turns.at(-1)?.getAttribute('data-message-author-role')==='user'){status.textContent='最新の回答がまだありません。回答完了後に押してください。';return}const latest=assistants[assistants.length-1];if(!latest){manual();return}if(/事前照合で停止/.test(String(latest.innerText||latest.textContent||'').slice(0,250))){status.textContent='事前照合で停止した回答です。登録は行いません。';return}const bases=rootsOf(latest);
-    let found=[];for(const r of bases){for(const el of r.querySelectorAll('pre,code,textarea,[data-language]')){if(el.closest?.('#'+ID))continue;found.push(...extract(el.value||el.textContent),...extract(el.innerText))}}
-    if(!found.length){for(const r of bases){const el=r.body||r;found.push(...extract(el.innerText),...extract(el.textContent))}}
-    found=unique(found);
+    // Traverse in document order, including open shadow roots and same-origin frames.
+    // Never search a user prompt or an earlier answer for automatic registration.
+    const roleSel='[data-message-author-role]';
+    const turnSel='[data-testid^="conversation-turn-"],[data-turn-id],article[data-turn],article[data-testid]';
+    const nodes=[],seen=new Set(),parents=new Map();
+    function walk(n,parent=null){if(!n||seen.has(n)||nodes.length>120000)return;seen.add(n);if(n.nodeType===1&&(n.id===ID||n.hidden||n.getAttribute('aria-hidden')==='true'&&n.matches(roleSel+','+turnSel)))return;if(parent)parents.set(n,parent);nodes.push(n);if(n.nodeType===1&&n.shadowRoot)walk(n.shadowRoot,n);for(const c of n.children||[])walk(c,n);if(n.nodeType===1&&n.tagName==='IFRAME')try{walk(n.contentDocument?.documentElement,n)}catch(_){} }
+    walk(document.documentElement);
+    const elements=nodes.filter(n=>n.nodeType===1);
+    const ancestors=n=>{const a=[];for(let x=n;x;x=parents.get(x))a.push(x);return a};
+    const inside=(n,root)=>ancestors(n).includes(root);
+    const role=n=>n.getAttribute('data-message-author-role')||n.getAttribute('data-turn');
+    const visible=n=>{try{return n.getClientRects().length>0&&n.ownerDocument.defaultView.getComputedStyle(n).visibility!=='hidden'}catch(_){return true}};
+    if(elements.some(n=>n.matches('button[data-testid="stop-button"],button[aria-label="Stop generating"],button[aria-label="生成を停止"],button[aria-label="回答を停止"]')&&visible(n))){status.textContent='回答生成中です。完了してから押してください。';return}
+    const messages=elements.filter(n=>n.matches(roleSel+',article[data-turn]')&&['user','assistant'].includes(role(n))&&visible(n));
+    // Outer turn metadata is preferred when an answer has multiple rendering fragments.
+    const latest=messages.at(-1);
+    if(latest&&role(latest)==='user'){status.textContent='最新の回答がまだありません。回答完了後に押してください。';return}
+    if(!latest){manual('最新の回答の範囲を特定できません。過去の回答や質問文を誤登録しないため自動登録を停止しました。');return}
+    let group=ancestors(latest).find(n=>n.nodeType===1&&n.matches(turnSel))||latest;
+    // Reject a wrapper that includes a user turn; use the latest assistant fragment instead.
+    if(messages.some(n=>role(n)==='user'&&inside(n,group)))group=latest;
+    const members=elements.filter(n=>inside(n,group));
+    const whole=String(group.innerText||group.textContent||'');
+    if(/事前照合で停止/.test(whole.slice(0,250))){status.textContent='事前照合で停止した回答です。登録は行いません。';return}
+    // Code may be rendered in a custom component or split across syntax-highlighted spans.
+    const snippets=[];
+    const read=n=>{for(const v of [n.value,n.textContent,n.innerText,n.getAttribute?.('data-code'),n.getAttribute?.('data-clipboard-text')])if(typeof v==='string'&&v.includes('STUDY_PORTAL_'))snippets.push(v)};
+    const codeSel='pre,code,textarea,[data-language],[data-code],[data-clipboard-text],[role="code"],[class*="code-block"],[data-testid*="code"]';
+    for(const n of members)if(n.matches(codeSel))read(n);
+    for(const n of members)if(n.shadowRoot){const v=n.shadowRoot.textContent;if(v?.includes('STUDY_PORTAL_'))snippets.push(v)}
+    for(const n of members)if(n.tagName==='IFRAME')try{read(n.contentDocument.body)}catch(_){}
+    read(group);if(group!==latest)read(latest);
+    // Capture code fragments even when the renderer has no standard pre/code element.
+    for(const n of members){if(n.children.length&&n.children.length<100&&n.textContent?.length<250000&&n.textContent.includes('STUDY_PORTAL_META')&&n!==group)read(n)}
+    const found=unique(snippets.flatMap(extract));
     if(found.length===1){sendDirect(found[0]);return}
-    if(found.length>1){status.textContent='複数の分類データを検出したため直接登録しません。対象を選択して従来のコピー方式を使用してください。';for(const m of found.slice().reverse().slice(0,20))button(label(m),()=>copy(m));button('分類コードを貼り付ける',manual);return}
-    manual();
-  }catch(e){manual();status.textContent='分類の自動検索でエラーが発生しました。コードを貼り付けて結合できます。'}
+    if(found.length>1){status.textContent='最新回答に複数の分類データがあるため自動送信を停止しました。登録したい分類を選択してください。';for(const m of found.slice().reverse().slice(0,20))button(label(m),()=>sendDirect(m));button('分類コードを貼り付ける',()=>manual());return}
+    manual(snippets.length?'分類マーカーは検出しましたが、有効なJSONを取得できませんでした。':'最新回答内で分類マーカーを取得できませんでした。表示領域が分離されている可能性があります。');
+  }catch(e){manual('分類検索エラー：'+String(e.message||e).slice(0,180));}
 }
 /* Direct handoff: only the existing Portal tab writes through the normal importer. */
 (()=>{
