@@ -1,0 +1,50 @@
+name: World Log soil and atmospheric physics 5.1.2
+on:
+  schedule:
+    - cron: '35 9 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = read only; collect = save'
+        type: choice
+        options: [probe, collect]
+        default: probe
+      days:
+        description: 'Forecast days (1-30 input; capped at 3)'
+        type: string
+        default: '7'
+      source:
+        description: 'all or one provider'
+        type: choice
+        options: [all, om_soil512, om_surface512, om_shear512, om_vorticity512]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: world512-extra
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_512_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [om_soil512, om_surface512, om_shear512, om_vorticity512]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression tests
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        run: python3 -m unittest discover -s world_backend -p 'test_extra512.py' -v
+      - name: Probe or save public data
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_512_ENABLED: ${{ vars.WORLD_512_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          DAYS: ${{ inputs.days || '7' }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 world_backend/extra512.py --mode "$MODE" --days "$DAYS" --source "$SOURCE"
