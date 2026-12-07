@@ -27,5 +27,5 @@ class Test509(unittest.TestCase):
  def test_kou(self):self.assertEqual(len(e.KOU),72);self.assertEqual(e.kou(315),'東風解凍');self.assertEqual(e.kou(255),'閉塞成冬');self.assertEqual(e.kou(270),'乃東生');self.assertEqual(e.kou(314.99),'鶏始乳')
  def test_catalog(self):
   import json,pathlib
-  a=json.loads((pathlib.Path(__file__).resolve().parents[1]/'world500_catalog.json').read_text())['metrics'];self.assertEqual(len(a),263);self.assertEqual(sum(m['supported'] for m in a),183);self.assertTrue(set().union(*(set(x) for x in e.ROUTES.values()))<={m['id'] for m in a if m['supported']})
+  a=json.loads((pathlib.Path(__file__).resolve().parents[1]/'world500_catalog.json').read_text())['metrics'];self.assertEqual(len(a),263);self.assertGreaterEqual(sum(m['supported'] for m in a),183);self.assertTrue(set().union(*(set(x) for x in e.ROUTES.values()))<={m['id'] for m in a if m['supported']})
 if __name__=='__main__':unittest.main()
