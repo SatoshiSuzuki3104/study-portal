@@ -2096,6 +2096,276 @@
     "operational": false
   },
   {
+    "metric_id": "WX.36",
+    "name": "水蒸気圧不足量 VPD 日平均",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_surface512",
+        "variable": "vapour_pressure_deficit",
+        "unit": "kPa",
+        "data_kind": "FCST",
+        "aggregation": "24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "vapour_pressure_deficit"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "kPa",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻平均"
+    ],
+    "formula": "24時刻平均",
+    "inputs": [
+      "vapour_pressure_deficit"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.37",
+    "name": "水蒸気圧不足量 VPD 日最大",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_surface512",
+        "variable": "vapour_pressure_deficit",
+        "unit": "kPa",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "vapour_pressure_deficit"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "kPa",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻最大"
+    ],
+    "formula": "24時刻最大",
+    "inputs": [
+      "vapour_pressure_deficit"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.38",
+    "name": "蒸発散量",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_surface512",
+        "variable": "evapotranspiration",
+        "unit": "mm",
+        "data_kind": "FCST",
+        "aggregation": "JST 0時〜翌0時の前1時間量24個合計",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "evapotranspiration"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "mm",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "JST 0時〜翌0時の前1時間量24個合計"
+    ],
+    "formula": "JST 0時〜翌0時の前1時間量24個合計",
+    "inputs": [
+      "evapotranspiration"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.39",
+    "name": "基準蒸発散量 ET₀",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_surface512",
+        "variable": "et0_fao_evapotranspiration",
+        "unit": "mm",
+        "data_kind": "FCST",
+        "aggregation": "JST 0時〜翌0時の前1時間量24個合計・FAO56",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "et0_fao_evapotranspiration"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "mm",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "JST 0時〜翌0時の前1時間量24個合計・FAO56"
+    ],
+    "formula": "JST 0時〜翌0時の前1時間量24個合計・FAO56",
+    "inputs": [
+      "et0_fao_evapotranspiration"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.40",
+    "name": "降水時間数（0.1mm以上）",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_surface512",
+        "variable": "precipitation",
+        "unit": "h",
+        "data_kind": "FCST",
+        "aggregation": "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "precipitation"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "h",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数"
+    ],
+    "formula": "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数",
+    "inputs": [
+      "precipitation"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
     "metric_id": "UP.01",
     "name": "925hPa気温",
     "category": "UP",
@@ -3175,31 +3445,53 @@
     "metric_id": "UP.22",
     "name": "500hPa渦度",
     "category": "UP",
-    "implementation_state": "not_implemented",
-    "source_id": "jma_products",
-    "source_url": "https://www.jma.go.jp/jma/menu/arcdata.html",
-    "license": "要確認（運用有効化前）",
-    "routes": [],
-    "adapter": null,
-    "variable": [],
-    "parser_version": null,
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_vorticity512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_vorticity512",
+        "variable": "wind_speed_500hPa,wind_direction_500hPa,surface_pressure",
+        "unit": "s⁻¹",
+        "data_kind": "FCST",
+        "aggregation": "相対渦度 ζ=[∂v/∂λ−∂(u cosφ)/∂φ]/(R cosφ)、周囲4格子の中心差分・24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "wind_speed_500hPa",
+      "wind_direction_500hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.1.2",
     "location_id": null,
-    "geometry": "未確定",
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
     "datum": null,
-    "data_kind": [],
-    "unit": "未設定",
-    "resolution": "未確定",
-    "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
-    "schedule": "未設定",
-    "aggregation": [],
-    "formula": null,
-    "inputs": null,
-    "history_range": "提供元による・未検証",
-    "backfill_policy": "再解析/USGSのみ期間指定・他は未実装",
-    "required_fields": null,
-    "validation": "合成試験のみ、一部未試験",
-    "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-    "evidence": "公式文書候補とソースコード。実通信なし",
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "s⁻¹",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "相対渦度 ζ=[∂v/∂λ−∂(u cosφ)/∂φ]/(R cosφ)、周囲4格子の中心差分・24時刻平均"
+    ],
+    "formula": "相対渦度 ζ=[∂v/∂λ−∂(u cosφ)/∂φ]/(R cosφ)、周囲4格子の中心差分・24時刻平均",
+    "inputs": [
+      "wind_speed_500hPa",
+      "wind_direction_500hPa",
+      "surface_pressure"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -3584,6 +3876,192 @@
     "validation": "ローカル合成データ試験、GitHub実通信未検証",
     "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。total column water vapour daily mean",
     "evidence": "提供元公式仕様を参照。実通信は未実施",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.31",
+    "name": "850–500hPa 鉛直風シア",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_shear512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_shear512",
+        "variable": "surface_pressure,wind_speed_850hPa,wind_direction_850hPa,wind_speed_500hPa,wind_direction_500hPa",
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の水平風ベクトル差の大きさの平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "surface_pressure",
+      "wind_speed_850hPa",
+      "wind_direction_850hPa",
+      "wind_speed_500hPa",
+      "wind_direction_500hPa"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の水平風ベクトル差の大きさの平均"
+    ],
+    "formula": "24時刻の水平風ベクトル差の大きさの平均",
+    "inputs": [
+      "surface_pressure",
+      "wind_speed_850hPa",
+      "wind_direction_850hPa",
+      "wind_speed_500hPa",
+      "wind_direction_500hPa"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.32",
+    "name": "850–500hPa 気温減率",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_shear512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_shear512",
+        "variable": "surface_pressure,temperature_850hPa,temperature_500hPa,geopotential_height_850hPa,geopotential_height_500hPa",
+        "unit": "℃/km",
+        "data_kind": "FCST",
+        "aggregation": "(T850−T500)/(Z500−Z850)×1000 の24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "surface_pressure",
+      "temperature_850hPa",
+      "temperature_500hPa",
+      "geopotential_height_850hPa",
+      "geopotential_height_500hPa"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃/km",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "(T850−T500)/(Z500−Z850)×1000 の24時刻平均"
+    ],
+    "formula": "(T850−T500)/(Z500−Z850)×1000 の24時刻平均",
+    "inputs": [
+      "surface_pressure",
+      "temperature_850hPa",
+      "temperature_500hPa",
+      "geopotential_height_850hPa",
+      "geopotential_height_500hPa"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.33",
+    "name": "925–850hPa 鉛直風シア",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_shear512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_shear512",
+        "variable": "surface_pressure,wind_speed_925hPa,wind_direction_925hPa,wind_speed_850hPa,wind_direction_850hPa",
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の水平風ベクトル差の大きさの平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "surface_pressure",
+      "wind_speed_925hPa",
+      "wind_direction_925hPa",
+      "wind_speed_850hPa",
+      "wind_direction_850hPa"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の水平風ベクトル差の大きさの平均"
+    ],
+    "formula": "24時刻の水平風ベクトル差の大きさの平均",
+    "inputs": [
+      "surface_pressure",
+      "wind_speed_925hPa",
+      "wind_direction_925hPa",
+      "wind_speed_850hPa",
+      "wind_direction_850hPa"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -12814,6 +13292,660 @@
     "validation": "合成試験のみ、一部未試験",
     "blocker": "13都市モデル格子のJST日集計コードのみ。南極代表局、実測、現地日付、地点編集は未完了。",
     "evidence": "公式文書候補とソースコード。実通信なし",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.01",
+    "name": "地温 0cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_temperature_0cm",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の算術平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_temperature_0cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の算術平均"
+    ],
+    "formula": "24時刻の算術平均",
+    "inputs": [
+      "soil_temperature_0cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.02",
+    "name": "地温 6cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_temperature_6cm",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の算術平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_temperature_6cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の算術平均"
+    ],
+    "formula": "24時刻の算術平均",
+    "inputs": [
+      "soil_temperature_6cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.03",
+    "name": "地温 18cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_temperature_18cm",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の算術平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_temperature_18cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の算術平均"
+    ],
+    "formula": "24時刻の算術平均",
+    "inputs": [
+      "soil_temperature_18cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.04",
+    "name": "地温 54cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_temperature_54cm",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の算術平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_temperature_54cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の算術平均"
+    ],
+    "formula": "24時刻の算術平均",
+    "inputs": [
+      "soil_temperature_54cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.05",
+    "name": "土壌水分 0–1cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_moisture_0_to_1cm",
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の体積含水率平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_moisture_0_to_1cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の体積含水率平均"
+    ],
+    "formula": "24時刻の体積含水率平均",
+    "inputs": [
+      "soil_moisture_0_to_1cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.06",
+    "name": "土壌水分 1–3cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_moisture_1_to_3cm",
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の体積含水率平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_moisture_1_to_3cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の体積含水率平均"
+    ],
+    "formula": "24時刻の体積含水率平均",
+    "inputs": [
+      "soil_moisture_1_to_3cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.07",
+    "name": "土壌水分 3–9cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_moisture_3_to_9cm",
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の体積含水率平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_moisture_3_to_9cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の体積含水率平均"
+    ],
+    "formula": "24時刻の体積含水率平均",
+    "inputs": [
+      "soil_moisture_3_to_9cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.08",
+    "name": "土壌水分 9–27cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_moisture_9_to_27cm",
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の体積含水率平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_moisture_9_to_27cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の体積含水率平均"
+    ],
+    "formula": "24時刻の体積含水率平均",
+    "inputs": [
+      "soil_moisture_9_to_27cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.09",
+    "name": "土壌水分 27–81cm 日平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_moisture_27_to_81cm",
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の体積含水率平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_moisture_27_to_81cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の体積含水率平均"
+    ],
+    "formula": "24時刻の体積含水率平均",
+    "inputs": [
+      "soil_moisture_27_to_81cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.10",
+    "name": "地表面最低温度",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_temperature_0cm",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小値",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_temperature_0cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最小値"
+    ],
+    "formula": "24時刻の最小値",
+    "inputs": [
+      "soil_temperature_0cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.11",
+    "name": "地表面最高温度",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_temperature_0cm",
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大値",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_temperature_0cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "24時刻の最大値"
+    ],
+    "formula": "24時刻の最大値",
+    "inputs": [
+      "soil_temperature_0cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.12",
+    "name": "土壌水分 0–27cm 層平均",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_soil512",
+    "source_url": "https://open-meteo.com/en/docs",
+    "license": "Open-Meteo / DWD ICON Global; CC BY 4.0 data; non-commercial API",
+    "routes": [
+      {
+        "source_id": "om_soil512",
+        "variable": "soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm",
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "各層厚1・2・6・18cmで加重平均し24時刻平均",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.1.2"
+      }
+    ],
+    "adapter": "extra512.py",
+    "variable": [
+      "soil_moisture_0_to_1cm",
+      "soil_moisture_1_to_3cm",
+      "soil_moisture_3_to_9cm",
+      "soil_moisture_9_to_27cm"
+    ],
+    "parser_version": "5.1.2",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次（24時刻）",
+    "publication_rule": "モデル予報・実測ではない",
+    "schedule": "world512-extra.yml / 明示許可後",
+    "aggregation": [
+      "各層厚1・2・6・18cmで加重平均し24時刻平均"
+    ],
+    "formula": "各層厚1・2・6・18cmで加重平均し24時刻平均",
+    "inputs": [
+      "soil_moisture_0_to_1cm",
+      "soil_moisture_1_to_3cm",
+      "soil_moisture_3_to_9cm",
+      "soil_moisture_9_to_27cm"
+    ],
+    "history_range": "本日〜2日先予報",
+    "backfill_policy": "過去日補完なし",
+    "required_fields": "日時・座標・単位・列・数値範囲・全24サンプル",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+    "evidence": "https://open-meteo.com/en/docs",
     "last_success": null,
     "next_retry": null,
     "connected": false,

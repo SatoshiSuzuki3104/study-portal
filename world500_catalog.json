@@ -12,7 +12,8 @@
     "FIN": "経済・金融",
     "BIO": "季節・生物",
     "SOC": "社会・公衆衛生",
-    "GLB": "全球・世界主要地点"
+    "GLB": "全球・世界主要地点",
+    "SOIL": "土壌・地表環境"
   },
   "metrics": [
     {
@@ -401,6 +402,61 @@
       "candidate_url": "https://www.data.jma.go.jp/developer/index.html"
     },
     {
+      "id": "WX.36",
+      "name": "水蒸気圧不足量 VPD 日平均",
+      "category": "WX",
+      "supported": true,
+      "unit": "kPa",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_surface512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "WX.37",
+      "name": "水蒸気圧不足量 VPD 日最大",
+      "category": "WX",
+      "supported": true,
+      "unit": "kPa",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_surface512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "WX.38",
+      "name": "蒸発散量",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_surface512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "WX.39",
+      "name": "基準蒸発散量 ET₀",
+      "category": "WX",
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_surface512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "WX.40",
+      "name": "降水時間数（0.1mm以上）",
+      "category": "WX",
+      "supported": true,
+      "unit": "h",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_surface512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
       "id": "UP.01",
       "name": "925hPa気温",
       "category": "UP",
@@ -635,12 +691,12 @@
       "id": "UP.22",
       "name": "500hPa渦度",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "s⁻¹",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_vorticity512",
+      "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
       "id": "UP.23",
@@ -728,6 +784,39 @@
       "stage": "adapter_unverified",
       "blocker": "5.0.6取得コードあり。外部API実通信・保存・本番表示は未検証。total column water vapour daily mean",
       "candidate_source": "om_extra_conv",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "UP.31",
+      "name": "850–500hPa 鉛直風シア",
+      "category": "UP",
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_shear512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "UP.32",
+      "name": "850–500hPa 気温減率",
+      "category": "UP",
+      "supported": true,
+      "unit": "℃/km",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_shear512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "UP.33",
+      "name": "925–850hPa 鉛直風シア",
+      "category": "UP",
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_shear512",
       "candidate_url": "https://open-meteo.com/en/docs"
     },
     {
@@ -2907,6 +2996,138 @@
       "blocker": "13都市モデル格子のJST日集計コードのみ。南極代表局、実測、現地日付、地点編集は未完了。",
       "candidate_source": "global_hourly",
       "candidate_url": "https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/"
+    },
+    {
+      "id": "SOIL.01",
+      "name": "地温 0cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.02",
+      "name": "地温 6cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.03",
+      "name": "地温 18cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.04",
+      "name": "地温 54cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.05",
+      "name": "土壌水分 0–1cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.06",
+      "name": "土壌水分 1–3cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.07",
+      "name": "土壌水分 3–9cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.08",
+      "name": "土壌水分 9–27cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.09",
+      "name": "土壌水分 27–81cm 日平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.10",
+      "name": "地表面最低温度",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.11",
+      "name": "地表面最高温度",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "SOIL.12",
+      "name": "土壌水分 0–27cm 層平均",
+      "category": "SOIL",
+      "supported": true,
+      "unit": "m³/m³",
+      "stage": "adapter_unverified",
+      "blocker": "5.1.2予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "candidate_source": "om_soil512",
+      "candidate_url": "https://open-meteo.com/en/docs"
     }
   ]
 }

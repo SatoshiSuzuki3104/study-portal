@@ -21,5 +21,5 @@ class Tests(unittest.TestCase):
  def test_future_ignored(self):self.assertEqual(e.feed_rows(fixture([('a','2026-12-05'),('b','2026-12-08')]),'osaka_press511',NOW,7,'fixture'),[])
  def test_catalog(self):
   import pathlib,json
-  p=pathlib.Path(__file__).resolve().parents[1];a=json.loads((p/'world500_catalog.json').read_text())['metrics'];self.assertEqual(len(a),263);self.assertEqual(len({m['id'] for m in a}),263);self.assertGreaterEqual(sum(m['supported'] for m in a),186);self.assertTrue({v[0] for v in e.ROUTES.values()}<={m['id'] for m in a if m['supported']})
+  p=pathlib.Path(__file__).resolve().parents[1];a=json.loads((p/'world500_catalog.json').read_text())['metrics'];self.assertGreaterEqual(len(a),263);self.assertEqual(len({m['id'] for m in a}),len(a));self.assertGreaterEqual(sum(m['supported'] for m in a),186);self.assertTrue({v[0] for v in e.ROUTES.values()}<={m['id'] for m in a if m['supported']})
 if __name__=='__main__':unittest.main()
