@@ -1,8 +1,9 @@
 function direct414BookmarkFunction(destination){
   const ID='sp263-panel';
+  const selected=String(window.getSelection?.()?.toString()||'');
   const previous=document.getElementById(ID);if(previous)previous.remove();
   const panel=document.createElement('div');panel.id=ID;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Study Portal');panel.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;width:min(420px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:16px;box-sizing:border-box;background:#fff;color:#172520;border:2px solid #35745d;border-radius:12px;box-shadow:0 4px 24px #0005;font:14px/1.55 sans-serif;text-align:left;';
-  const head=document.createElement('div');head.textContent='Study Portal 4.1.5｜直接登録';head.style.cssText='font-weight:bold;margin-bottom:8px';panel.append(head);
+  const head=document.createElement('div');head.textContent='Study Portal 4.1.6｜直接登録';head.style.cssText='font-weight:bold;margin-bottom:8px';panel.append(head);
   const close=document.createElement('button');close.type='button';close.textContent='閉じる';close.style.cssText='float:right;padding:4px 8px;color:#172520;background:#eee;border:1px solid #aaa;border-radius:5px';close.onclick=()=>panel.remove();head.prepend(close);
   const status=document.createElement('div');status.textContent='分類データを検索しています…';status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';panel.append(status);document.body.append(panel);
   const controls=document.createElement('div');controls.style.cssText='margin-top:8px';panel.append(controls);
@@ -23,17 +24,22 @@ function direct414BookmarkFunction(destination){
     const a=document.createElement('a');a.href=destination+'#sp414='+encoded;a.target='_blank';a.rel='noopener';a.referrerPolicy='origin';a.style.display='none';document.body.append(a);a.click();a.remove();
     status.textContent='登録用タブを開きました（別タブの結果を確認してください）。\n'+label(m);controls.replaceChildren();button('開かなかった場合・従来のコピー方式',()=>copy(m));
   };
+  const submitOne=raw=>{const a=unique(extract(raw));if(a.length!==1){status.textContent='有効な分類コードが1件必要です。JSONの末尾まで取得してください。';return}status.textContent='登録先を確認：'+label(a[0]);if(a[0].scope)sendDirect(a[0]);else copy(a[0]);};
   const manual=(reason='')=>{
-    controls.replaceChildren();status.textContent='分類コードを自動取得できませんでした。'+(reason?'\n'+reason:'')+'\n解説末尾のコード右上のコピーを押し、下の欄に貼り付けてください。Portalへの移動や再コピーは不要です。';
+    controls.replaceChildren();status.textContent='分類コードを自動取得できませんでした。'+(reason?'\n'+reason:'')+'\nコード右上のコピーを押すと、下のボタンで読み取れます。貼り付けでも登録できます。';
     const t=textarea('','STUDY_PORTAL_META ...');
-    const submit=raw=>{const a=unique(extract(raw));if(a.length!==1){status.textContent='有効な分類コードが1件必要です。JSONの末尾までコピーしてください。';return}status.textContent='登録先を確認：'+label(a[0]);if(a[0].scope)sendDirect(a[0]);else copy(a[0]);};
-    button('貼り付けたコードで直接登録',()=>submit(t.value));
-    t.focus();
+    button('コピー済みコードを読み取る',async()=>{try{const raw=await navigator.clipboard.readText();const a=unique(extract(raw));if(a.length!==1){status.textContent='クリップボードに有効な分類コードが1件見つかりません。コード右上のコピーを押してください。';return}t.value=raw;status.textContent='取得成功。登録先を確認して下のボタンを押してください。\n'+label(a[0]);}catch(e){status.textContent='クリップボードの読み取りが許可されませんでした。下の欄に貼り付けてください。';t.focus();}});
+    button('取得／貼り付けたコードで直接登録',()=>submitOne(t.value));
+  };
+  const choose=(found,reason)=>{
+    controls.replaceChildren();status.textContent=reason+'\n登録したい資格・年度・問番号を確認して選んでください。候補は自動送信しません。';
+    for(const m of found.slice().reverse().slice(0,20))button('登録：'+label(m),()=>sendDirect(m));
+    button('別のコードをコピー／貼り付けて登録',()=>manual());
   };
   try{
     // Traverse in document order, including open shadow roots and same-origin frames.
     // Never search a user prompt or an earlier answer for automatic registration.
-    const roleSel='[data-message-author-role]';
+    const roleSel='[data-message-author-role],[data-message-role],[data-author-role],[data-role],article[data-turn],[data-testid="assistant-message"],[data-testid="user-message"]';
     const turnSel='[data-testid^="conversation-turn-"],[data-turn-id],article[data-turn],article[data-testid]';
     const nodes=[],seen=new Set(),parents=new Map();
     function walk(n,parent=null){if(!n||seen.has(n)||nodes.length>120000)return;seen.add(n);if(n.nodeType===1&&(n.id===ID||n.hidden||n.getAttribute('aria-hidden')==='true'&&n.matches(roleSel+','+turnSel)))return;if(parent)parents.set(n,parent);nodes.push(n);if(n.nodeType===1&&n.shadowRoot)walk(n.shadowRoot,n);for(const c of n.children||[])walk(c,n);if(n.nodeType===1&&n.tagName==='IFRAME')try{walk(n.contentDocument?.documentElement,n)}catch(_){} }
@@ -41,14 +47,32 @@ function direct414BookmarkFunction(destination){
     const elements=nodes.filter(n=>n.nodeType===1);
     const ancestors=n=>{const a=[];for(let x=n;x;x=parents.get(x))a.push(x);return a};
     const inside=(n,root)=>ancestors(n).includes(root);
-    const role=n=>n.getAttribute('data-message-author-role')||n.getAttribute('data-turn');
-    const visible=n=>{try{return n.getClientRects().length>0&&n.ownerDocument.defaultView.getComputedStyle(n).visibility!=='hidden'}catch(_){return true}};
+    const role=n=>{for(const k of ['data-message-author-role','data-message-role','data-author-role','data-role','data-turn']){const r=n.getAttribute(k);if(['user','assistant'].includes(r))return r}const t=n.getAttribute('data-testid');return t==='assistant-message'?'assistant':t==='user-message'?'user':null};
+    const visible=n=>{try{const st=n.ownerDocument.defaultView.getComputedStyle(n);return n.getClientRects().length>0&&st.visibility!=='hidden'&&st.display!=='none'}catch(_){return false}};
     if(elements.some(n=>n.matches('button[data-testid="stop-button"],button[aria-label="Stop generating"],button[aria-label="生成を停止"],button[aria-label="回答を停止"]')&&visible(n))){status.textContent='回答生成中です。完了してから押してください。';return}
-    const messages=elements.filter(n=>n.matches(roleSel+',article[data-turn]')&&['user','assistant'].includes(role(n))&&visible(n));
+    const messages=elements.filter(n=>n.matches(roleSel)&&['user','assistant'].includes(role(n))&&visible(n));
+    const codeSel='pre,code,textarea,[data-language],[data-code],[data-clipboard-text],[role="code"],[class*="code-block"],[data-testid*="code"]';
+    const readValues=n=>[n.value,n.textContent,n.innerText,n.getAttribute?.('data-code'),n.getAttribute?.('data-clipboard-text')].filter(v=>typeof v==='string'&&v.includes('STUDY_PORTAL_')&&v.length<250000);
+    // If ChatGPT does not expose message roles, offer explicit candidates from visible code only.
+    // Never automatically submit an unscoped candidate. Avoid known user turns and editors.
+    const candidates=(after=null)=>{
+      const found=[];const start=after?elements.indexOf(after):0;
+      const eligible=n=>visible(n)&&!ancestors(n).some(a=>a.nodeType===1&&(role(a)==='user'||a.matches('[contenteditable="true"],form,nav,aside,[role="textbox"],header,footer')));
+      const add=n=>{if(!eligible(n))return;for(const v of readValues(n))found.push(...extract(v))};
+      for(let i=Math.max(0,start);i<elements.length;i++){const n=elements[i];if(n.matches(codeSel))add(n);}
+      // Custom renderers may use plain div/span instead of pre/code. Start at the actual marker text node
+      // and use the smallest visible enclosing element with a complete valid JSON object.
+      for(let i=Math.max(0,start);i<elements.length;i++){const n=elements[i];if(!Array.from(n.childNodes||[]).some(t=>t.nodeType===3&&t.nodeValue?.includes('STUDY_PORTAL_')))continue;
+        for(const a of ancestors(n).slice(0,8)){if(a.nodeType!==1||!eligible(a)||['HTML','BODY','MAIN'].includes(a.tagName))break;const v=readValues(a).flatMap(extract);if(v.length){found.push(...v);break}}
+      }
+      return unique(found);
+    };
+    const selectedMeta=unique(extract(selected));
+    if(selectedMeta.length){choose(selectedMeta,'選択範囲から分類コードを取得しました。');return}
     // Outer turn metadata is preferred when an answer has multiple rendering fragments.
     const latest=messages.at(-1);
     if(latest&&role(latest)==='user'){status.textContent='最新の回答がまだありません。回答完了後に押してください。';return}
-    if(!latest){manual('最新の回答の範囲を特定できません。過去の回答や質問文を誤登録しないため自動登録を停止しました。');return}
+    if(!latest){const found=candidates();if(found.length){choose(found,'回答者の識別情報がないため、画面のコードを候補として取得しました。');return}manual('回答者の識別情報がなく、表示中のコードからも取得できませんでした。');return}
     let group=ancestors(latest).find(n=>n.nodeType===1&&n.matches(turnSel))||latest;
     // Reject a wrapper that includes a user turn; use the latest assistant fragment instead.
     if(messages.some(n=>role(n)==='user'&&inside(n,group)))group=latest;
@@ -58,7 +82,6 @@ function direct414BookmarkFunction(destination){
     // Code may be rendered in a custom component or split across syntax-highlighted spans.
     const snippets=[];
     const read=n=>{for(const v of [n.value,n.textContent,n.innerText,n.getAttribute?.('data-code'),n.getAttribute?.('data-clipboard-text')])if(typeof v==='string'&&v.includes('STUDY_PORTAL_'))snippets.push(v)};
-    const codeSel='pre,code,textarea,[data-language],[data-code],[data-clipboard-text],[role="code"],[class*="code-block"],[data-testid*="code"]';
     for(const n of members)if(n.matches(codeSel))read(n);
     for(const n of members)if(n.shadowRoot){const v=n.shadowRoot.textContent;if(v?.includes('STUDY_PORTAL_'))snippets.push(v)}
     for(const n of members)if(n.tagName==='IFRAME')try{read(n.contentDocument.body)}catch(_){}
@@ -68,6 +91,7 @@ function direct414BookmarkFunction(destination){
     const found=unique(snippets.flatMap(extract));
     if(found.length===1){sendDirect(found[0]);return}
     if(found.length>1){status.textContent='最新回答に複数の分類データがあるため自動送信を停止しました。登録したい分類を選択してください。';for(const m of found.slice().reverse().slice(0,20))button(label(m),()=>sendDirect(m));button('分類コードを貼り付ける',()=>manual());return}
+    const extra=candidates(latest).filter(m=>m.scope||m.type==='municipalPractice'||m.mode);if(extra.length){choose(extra,'最新回答の範囲内で取得できなかったため、後続の表示コードを候補として取得しました。');return}
     manual(snippets.length?'分類マーカーは検出しましたが、有効なJSONを取得できませんでした。':'最新回答内で分類マーカーを取得できませんでした。表示領域が分離されている可能性があります。');
   }catch(e){manual('分類検索エラー：'+String(e.message||e).slice(0,180));}
 }
