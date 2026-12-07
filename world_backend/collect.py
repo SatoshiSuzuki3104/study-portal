@@ -2,7 +2,8 @@
 import argparse,datetime as dt,hashlib,json,math,os,re,sys,time,random,urllib.request,urllib.error,urllib.parse
 from collections import defaultdict
 UTC=dt.timezone.utc; JST=dt.timezone(dt.timedelta(hours=9)); VERSION='5.0.2-pilot2'
-USGS_VERSION='5.0.2-usgs-diagnostic1'
+USGS_VERSION='5.0.2-usgs-count2'
+USGS_COUNT='https://earthquake.usgs.gov/fdsnws/event/1/count'
 LAT,LON=34.71,135.47 # approximate public Tsukamoto district representative point, not residence
 BASE={'om_forecast':'https://api.open-meteo.com/v1/forecast','om_archive':'https://archive-api.open-meteo.com/v1/archive','usgs':'https://earthquake.usgs.gov/fdsnws/event/1/query','noaa_swpc':'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'}
 DOC={'om_forecast':'https://open-meteo.com/en/docs','om_archive':'https://open-meteo.com/en/docs/historical-weather-api','usgs':'https://earthquake.usgs.gov/fdsnws/event/1/','noaa_swpc':'https://www.spaceweather.gov/products/planetary-k-index'}
@@ -21,10 +22,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 OPENER=urllib.request.build_opener(NoRedirect())
 def fetch(url,params=None):
  if params:url+='?'+urllib.parse.urlencode(params)
- if not any(url==b or url.startswith(b+'?') for b in BASE.values()):raise ValueError('source allowlist')
+ if not any(url==b or url.startswith(b+'?') for b in [*BASE.values(),USGS_COUNT]):raise ValueError('source allowlist')
  for i in range(3):
   try:
-   with OPENER.open(urllib.request.Request(url,headers={'User-Agent':'StudyPortal-WorldLog/5.0 noncommercial','Accept':'application/json'}),timeout=20) as r:
+   with OPENER.open(urllib.request.Request(url,headers={'User-Agent':'StudyPortal-WorldLog/5.0 noncommercial','Accept':'text/plain' if url.startswith(USGS_COUNT+'?') else 'application/json'}),timeout=20) as r:
     if r.status!=200:raise ValueError('unexpected HTTP status')
     raw=r.read(8_000_001)
     if len(raw)>8_000_000:raise ValueError('response too large')
@@ -88,13 +89,14 @@ def weather(source,now,days,start_override=None,end_override=None):
 class USGSIncomplete(ValueError):
  pass
 
-def parse_usgs(data,digest,url,now,start,end):
+def parse_usgs(data,digest,url,now,start,end,*,external_count=None):
  if not isinstance(data,dict):raise USGSIncomplete('USGS response is not an object')
  f=data.get('features');meta=data.get('metadata',{})
  if data.get('type')!='FeatureCollection':raise USGSIncomplete('USGS unexpected response type '+repr(data.get('type'))[:60])
  if not isinstance(f,list):raise USGSIncomplete('USGS features is not a list')
  if not isinstance(meta,dict):raise USGSIncomplete('USGS metadata is not an object')
  count=meta.get('count')
+ if count is None and external_count is not None:count=external_count
  if type(count) is not int or count!=len(f):raise USGSIncomplete('USGS count mismatch: metadata.count='+repr(count)[:40]+', features='+str(len(f)))
  if len(f)>=20000:raise USGSIncomplete('USGS result reached 20000-event limit')
  buckets=defaultdict(list);seen=set()
@@ -131,7 +133,22 @@ def usgs(now,days,start_override=None,end_override=None):
   params={'format':'geojson','starttime':iso(a),'endtime':last.astimezone(UTC).isoformat(timespec='milliseconds').replace('+00:00','Z'),'minmagnitude':4.5,'limit':20000,'eventtype':'earthquake'}
   try:
    response=fetch(BASE['usgs'],params)
-   rows=parse_usgs(*response,now,lo,hi)
+   data=response[0];count_proof=None
+   if (isinstance(data,dict) and data.get('type')=='FeatureCollection'
+       and isinstance(data.get('features'),list) and isinstance(data.get('metadata',{}),dict)
+       and data.get('metadata',{}).get('count') is None):
+    # The catalog may omit metadata.count. Check the official independent count
+    # endpoint with exactly the same filters, without the query's result limit.
+    count_params={k:v for k,v in params.items() if k not in ('format','limit')}
+    expected,count_hash,count_url=fetch(USGS_COUNT,count_params)
+    if type(expected) is not int or expected<0:
+     raise USGSIncomplete('USGS count endpoint returned an invalid count')
+    actual=len(data['features'])
+    print('usgs count endpoint '+str(lo)+'..'+str(hi)+': expected='+str(expected)+', features='+str(actual))
+    if expected!=actual:
+     raise USGSIncomplete('USGS independent count mismatch: expected='+str(expected)+', features='+str(actual))
+    count_proof={'method':'independent_count','count':expected,'source_url':count_url,'raw_hash':count_hash}
+   rows=parse_usgs(*response,now,lo,hi,external_count=count_proof['count'] if count_proof else None)
   except USGSIncomplete as e:
    print('usgs validation '+str(lo)+'..'+str(hi)+': '+str(e),file=sys.stderr)
    if lo>=hi:raise
@@ -140,6 +157,7 @@ def usgs(now,days,start_override=None,end_override=None):
   for r in rows:
    r['fetched_at']=iso(dt.datetime.now(UTC));r['adapter_version']=USGS_VERSION
    r['extra']['event_type']='earthquake'
+   r['extra']['count_verification']=count_proof or {'method':'metadata.count','count':response[0]['metadata']['count']}
   return rows
  # Bound query size for backfills. No results are sent to DB until all ranges validate.
  rows=[];lo=start
