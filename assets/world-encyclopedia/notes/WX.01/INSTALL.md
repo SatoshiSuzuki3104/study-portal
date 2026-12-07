@@ -1,1 +1,2 @@
-基盤Ver.5.2.8と同時に適用する見本。既存WX.01.json、WX.json、manifest.json、図版は削除しない。個別制作の今後の手順は world_backend/encyclopedia_contract/README.md を参照。
+# 適用条件
+基盤5.2.8導入済み、最新マスタとrev確認後にリポジトリルートへ展開・同一コミット。現行最大revが4以上なら改訂番号を調整して再検証。SQL/Actions変更不要。

@@ -1,5 +1,28 @@
-# WX.01 rev3 検証
-- JSON Schema、正式ID・名称・単位、revision、図版9点、章参照、21数式ブロックの安全構文、5クイズ、21出典、本文等8292字（本文・式注記・確認問題文と解答）を構造検査。合格。
-- 既存のブラウザ模擬試験：4タブ、Wikipedia導入位置、MathJax SVG描画、操作教材、実観測相当の模擬値・比較、390px表示、欠測、系列分離、既存学習状態、旧項目の描画・図版・404復旧。合格。
-- 今回の新規確認先：日本語版「気温」、英語版「Atmospheric temperature」、Open-Meteoの予報API・Historical Weather APIの公開資料。独自要約、逐語引用・画像転載なし。旧20出典は基準版から継承し、全リンク・全主張の独立再監査は今回未実施。既存図版は自作模式図として記録されている。
-- 品質目標90/100：自己採点（正確性17/20、原理14/15、数式9/10、図解13/15、親切さ9/10、数値評価9/10、実務資格9/10、出典3/5、読み物4/5）=87/100。構造と模擬描画は確認したが、旧出典全件再監査・独立査読・本番同期/配信・全端末確認を実施していないため加点しない。科学的/本番検証済みの表示には変更しない。旧解説本文と今回追加の範囲を分け、作成済みとする。
+# WX.01 rev4 暫定改訂検証
+基準：契約v2、実装5.2.8、source commit 3febbd3f1ddc66e522839da1e73ac5796b43b8de、旧見本rev3。GitHub DNS解決失敗につき最新照合未実施。条件付き適用候補。
+
+新規確認：気象庁地上気象観測、大阪月別平年値、Open-Meteo予報API、日本語・英語Wikipedia。旧出典の全件再監査は未実施。図9点継承、気象庁平年値から新規グラフ1点作図。実際のブラウザ数式組版、画像目視、端末・本番回帰試験は未実施。過去問照合未実施につき追加なし。
+
+重要項目の目標30000〜50000字に未達のため作成中。品質90点達成は未確認。暫定自己評価：正確性16/20、原理13/15、数式8/10、図解9/15、親切さ8/10、評価8/10、実務8/10、出典3/5、魅力4/5、計77/100。構造以外を保証しない。
+
+構造検証結果：
+```json
+{
+  "result": "PASS",
+  "basis": "bundled snapshot; latest not verified",
+  "items": [
+    {
+      "id": "WX.01",
+      "revision": 4,
+      "status": "作成中",
+      "characters_text_key": 10461,
+      "math_blocks": 30,
+      "figures": 10,
+      "quizzes": 11,
+      "references": 22
+    }
+  ],
+  "limitations": "Structural checks only; not scientific, source or rendering verification. Snapshot mode does not verify current revision or compatibility."
+}
+
+```
