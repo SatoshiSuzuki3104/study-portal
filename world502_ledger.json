@@ -24162,5 +24162,3029 @@
     "saved": false,
     "display_verified": false,
     "operational": false
+  },
+  {
+    "metric_id": "RES.01",
+    "name": "日本 天然資源レント総額の対GDP比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resources519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.TOTL.RT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_resources519",
+        "variable": "NY.GDP.TOTL.RT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.TOTL.RT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.TOTL.RT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.TOTL.RT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.TOTL.RT.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.02",
+    "name": "日本 石油レントの対GDP比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resources519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_resources519",
+        "variable": "NY.GDP.PETR.RT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.PETR.RT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.PETR.RT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.03",
+    "name": "日本 天然ガスレントの対GDP比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resources519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.NGAS.RT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_resources519",
+        "variable": "NY.GDP.NGAS.RT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.NGAS.RT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.NGAS.RT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.NGAS.RT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.NGAS.RT.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.04",
+    "name": "日本 石炭レントの対GDP比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resources519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.COAL.RT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_resources519",
+        "variable": "NY.GDP.COAL.RT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.COAL.RT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.COAL.RT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.COAL.RT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.COAL.RT.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.05",
+    "name": "日本 鉱物レントの対GDP比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resources519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.MINR.RT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_resources519",
+        "variable": "NY.GDP.MINR.RT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.MINR.RT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.MINR.RT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.MINR.RT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.MINR.RT.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.06",
+    "name": "日本 森林レントの対GDP比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resources519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.FRST.RT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_resources519",
+        "variable": "NY.GDP.FRST.RT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.FRST.RT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.FRST.RT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.FRST.RT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.FRST.RT.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.41",
+    "name": "日本 名目国民総所得 GNI（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GNP.MKTP.CD",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "NY.GNP.MKTP.CD",
+        "unit": "USD",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GNP.MKTP.CD",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GNP.MKTP.CD"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "USD",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GNP.MKTP.CD"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GNP.MKTP.CD / https://data.worldbank.org/summary-terms-of-use / National accounts / OECD / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.42",
+    "name": "日本 1人当たりGNI（Atlas方式）（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.CD",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "NY.GNP.PCAP.CD",
+        "unit": "USD/人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.CD",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GNP.PCAP.CD"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "USD/人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GNP.PCAP.CD"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GNP.PCAP.CD / https://data.worldbank.org/summary-terms-of-use / National accounts / OECD / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.43",
+    "name": "日本 1人当たり実質GDP成長率（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD.ZG",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "NY.GDP.PCAP.KD.ZG",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD.ZG",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.GDP.PCAP.KD.ZG"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.PCAP.KD.ZG"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD.ZG / https://data.worldbank.org/summary-terms-of-use / National accounts / OECD / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.44",
+    "name": "日本 一般政府最終消費支出対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/NE.CON.GOVT.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "NE.CON.GOVT.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NE.CON.GOVT.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NE.CON.GOVT.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NE.CON.GOVT.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NE.CON.GOVT.ZS / https://data.worldbank.org/summary-terms-of-use / National accounts / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.45",
+    "name": "日本 民間部門向け国内信用対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "FS.AST.PRVT.GD.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "FS.AST.PRVT.GD.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "FS.AST.PRVT.GD.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS / https://data.worldbank.org/summary-terms-of-use / IMF IFS / OECD / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.46",
+    "name": "日本 国内上場企業時価総額対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "CM.MKT.LCAP.GD.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "CM.MKT.LCAP.GD.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "CM.MKT.LCAP.GD.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS / https://data.worldbank.org/summary-terms-of-use / World Federation of Exchanges",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.47",
+    "name": "日本 政府税収対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/GC.TAX.TOTL.GD.ZS",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "GC.TAX.TOTL.GD.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/GC.TAX.TOTL.GD.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "GC.TAX.TOTL.GD.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "GC.TAX.TOTL.GD.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/GC.TAX.TOTL.GD.ZS / https://data.worldbank.org/summary-terms-of-use / IMF Government Finance Statistics",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.48",
+    "name": "日本 政府歳入（交付金除外）対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/GC.REV.XGRT.GD.ZS",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "GC.REV.XGRT.GD.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/GC.REV.XGRT.GD.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "GC.REV.XGRT.GD.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "GC.REV.XGRT.GD.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/GC.REV.XGRT.GD.ZS / https://data.worldbank.org/summary-terms-of-use / IMF Government Finance Statistics",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.49",
+    "name": "日本 財・サービス純輸出の対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "NE.RSB.GNFS.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NE.RSB.GNFS.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NE.RSB.GNFS.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS / https://data.worldbank.org/summary-terms-of-use / National accounts / OECD / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.50",
+    "name": "日本 対外直接投資純流出対GDP比（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_economy519",
+    "source_url": "https://data.worldbank.org/indicator/BM.KLT.DINV.WD.GD.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_economy519",
+        "variable": "BM.KLT.DINV.WD.GD.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/BM.KLT.DINV.WD.GD.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "BM.KLT.DINV.WD.GD.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "BM.KLT.DINV.WD.GD.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/BM.KLT.DINV.WD.GD.ZS / https://data.worldbank.org/summary-terms-of-use / IMF BOP / UNCTAD / national sources",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.01",
+    "name": "日本 商品輸出総額（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TX.VAL.MRCH.CD.WT",
+        "unit": "USD",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TX.VAL.MRCH.CD.WT"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "USD",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TX.VAL.MRCH.CD.WT"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT / https://data.worldbank.org/summary-terms-of-use / WTO",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.02",
+    "name": "日本 商品輸入総額（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TM.VAL.MRCH.CD.WT",
+        "unit": "USD",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TM.VAL.MRCH.CD.WT"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "USD",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TM.VAL.MRCH.CD.WT"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT / https://data.worldbank.org/summary-terms-of-use / WTO",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.03",
+    "name": "日本 サービス貿易総額対GDP比（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/BG.GSR.NFSV.GD.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "BG.GSR.NFSV.GD.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/BG.GSR.NFSV.GD.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "BG.GSR.NFSV.GD.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "BG.GSR.NFSV.GD.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/BG.GSR.NFSV.GD.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank WDI / IMF balance of payments",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.04",
+    "name": "日本 商品交易条件指数（2015年=100）（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TT.PRI.MRCH.XD.WD",
+        "unit": "指数",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TT.PRI.MRCH.XD.WD"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "指数",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TT.PRI.MRCH.XD.WD"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD / https://data.worldbank.org/summary-terms-of-use / UNCTAD",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.05",
+    "name": "日本 商品輸出に占める食料品割合（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TX.VAL.FOOD.ZS.UN",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TX.VAL.FOOD.ZS.UN",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TX.VAL.FOOD.ZS.UN",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TX.VAL.FOOD.ZS.UN"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TX.VAL.FOOD.ZS.UN"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/TX.VAL.FOOD.ZS.UN / https://data.worldbank.org/summary-terms-of-use / UN Comtrade / WITS / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.06",
+    "name": "日本 商品輸入に占める食料品割合（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TM.VAL.FOOD.ZS.UN",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TM.VAL.FOOD.ZS.UN"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TM.VAL.FOOD.ZS.UN"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN / https://data.worldbank.org/summary-terms-of-use / UN Comtrade / WITS / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.07",
+    "name": "日本 商品輸出に占める燃料割合（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TX.VAL.FUEL.ZS.UN",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TX.VAL.FUEL.ZS.UN",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TX.VAL.FUEL.ZS.UN",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TX.VAL.FUEL.ZS.UN"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TX.VAL.FUEL.ZS.UN"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/TX.VAL.FUEL.ZS.UN / https://data.worldbank.org/summary-terms-of-use / UN Comtrade / WITS / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.08",
+    "name": "日本 商品輸入に占める燃料割合（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TM.VAL.FUEL.ZS.UN",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TM.VAL.FUEL.ZS.UN"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TM.VAL.FUEL.ZS.UN"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN / https://data.worldbank.org/summary-terms-of-use / UN Comtrade / WITS / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "TRD.09",
+    "name": "日本 商品輸出に占める製造品割合（年次）",
+    "category": "TRD",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_trade519",
+    "source_url": "https://data.worldbank.org/indicator/TX.VAL.MANF.ZS.UN",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_trade519",
+        "variable": "TX.VAL.MANF.ZS.UN",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/TX.VAL.MANF.ZS.UN",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "TX.VAL.MANF.ZS.UN"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "TX.VAL.MANF.ZS.UN"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/TX.VAL.MANF.ZS.UN / https://data.worldbank.org/summary-terms-of-use / UN Comtrade / WITS / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "URB.01",
+    "name": "日本 陸地面積当たり人口密度（年次）",
+    "category": "URB",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_urban519",
+    "source_url": "https://data.worldbank.org/indicator/EN.POP.DNST",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_urban519",
+        "variable": "EN.POP.DNST",
+        "unit": "人/km²",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EN.POP.DNST",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "EN.POP.DNST"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/km²",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EN.POP.DNST"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/EN.POP.DNST / https://data.worldbank.org/summary-terms-of-use / FAO / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "URB.02",
+    "name": "日本 都市人口増加率（年次）",
+    "category": "URB",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_urban519",
+    "source_url": "https://data.worldbank.org/indicator/SP.URB.GROW",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_urban519",
+        "variable": "SP.URB.GROW",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SP.URB.GROW",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SP.URB.GROW"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SP.URB.GROW"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SP.URB.GROW / https://data.worldbank.org/summary-terms-of-use / UN World Urbanization Prospects / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "URB.03",
+    "name": "日本 最大都市人口の都市人口比（年次）",
+    "category": "URB",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_urban519",
+    "source_url": "https://data.worldbank.org/indicator/EN.URB.LCTY.UR.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_urban519",
+        "variable": "EN.URB.LCTY.UR.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EN.URB.LCTY.UR.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "EN.URB.LCTY.UR.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EN.URB.LCTY.UR.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/EN.URB.LCTY.UR.ZS / https://data.worldbank.org/summary-terms-of-use / UN World Urbanization Prospects 2018",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "IND.09",
+    "name": "日本 鉄道路線総延長（年次）",
+    "category": "IND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_transport519",
+    "source_url": "https://data.worldbank.org/indicator/IS.RRS.TOTL.KM",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_transport519",
+        "variable": "IS.RRS.TOTL.KM",
+        "unit": "km",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/IS.RRS.TOTL.KM",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "IS.RRS.TOTL.KM"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "km",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "IS.RRS.TOTL.KM"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/IS.RRS.TOTL.KM / https://data.worldbank.org/summary-terms-of-use / UIC Railisa",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "IND.10",
+    "name": "日本 鉄道旅客輸送人キロ（年次）",
+    "category": "IND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_transport519",
+    "source_url": "https://data.worldbank.org/indicator/IS.RRS.PASG.KM",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_transport519",
+        "variable": "IS.RRS.PASG.KM",
+        "unit": "百万人km",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/IS.RRS.PASG.KM",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "IS.RRS.PASG.KM"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "百万人km",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "IS.RRS.PASG.KM"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/IS.RRS.PASG.KM / https://data.worldbank.org/summary-terms-of-use / UIC Railisa / OECD",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "IND.11",
+    "name": "日本 鉄道貨物輸送トンキロ（年次）",
+    "category": "IND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_transport519",
+    "source_url": "https://data.worldbank.org/indicator/IS.RRS.GOOD.MT.K6",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_transport519",
+        "variable": "IS.RRS.GOOD.MT.K6",
+        "unit": "百万tkm",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/IS.RRS.GOOD.MT.K6",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "IS.RRS.GOOD.MT.K6"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "百万tkm",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "IS.RRS.GOOD.MT.K6"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/IS.RRS.GOOD.MT.K6 / https://data.worldbank.org/summary-terms-of-use / UIC Railisa / OECD",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "IND.12",
+    "name": "日本 登録航空会社の出発便数（年次）",
+    "category": "IND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_transport519",
+    "source_url": "https://data.worldbank.org/indicator/IS.AIR.DPRT",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_transport519",
+        "variable": "IS.AIR.DPRT",
+        "unit": "便",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/IS.AIR.DPRT",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "IS.AIR.DPRT"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "便",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "IS.AIR.DPRT"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/IS.AIR.DPRT / https://data.worldbank.org/summary-terms-of-use / ICAO",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.39",
+    "name": "日本 結核罹患率（人口10万人当たり）（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.TBS.INCD",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.TBS.INCD",
+        "unit": "人/10万人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.TBS.INCD",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.TBS.INCD"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/10万人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.TBS.INCD"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.TBS.INCD / https://data.worldbank.org/summary-terms-of-use / WHO Global Tuberculosis Report",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.40",
+    "name": "日本 妊産婦死亡比（出生10万当たり・モデル推計）（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.STA.MMRT",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.STA.MMRT",
+        "unit": "人/10万出生",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.STA.MMRT",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.STA.MMRT"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/10万出生",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.STA.MMRT"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.STA.MMRT / https://data.worldbank.org/summary-terms-of-use / WHO / UNICEF / UNFPA / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.41",
+    "name": "日本 人口千人当たり看護師・助産師数（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.MED.NUMW.P3",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.MED.NUMW.P3",
+        "unit": "人/千人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.MED.NUMW.P3",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.MED.NUMW.P3"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/千人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.MED.NUMW.P3"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.MED.NUMW.P3 / https://data.worldbank.org/summary-terms-of-use / WHO / OECD / country data",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.42",
+    "name": "日本 1人当たり経常医療支出（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.XPD.CHEX.PC.CD",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.XPD.CHEX.PC.CD",
+        "unit": "USD/人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.XPD.CHEX.PC.CD",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.XPD.CHEX.PC.CD"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "USD/人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.XPD.CHEX.PC.CD"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.XPD.CHEX.PC.CD / https://data.worldbank.org/summary-terms-of-use / WHO Global Health Expenditure Database",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.43",
+    "name": "日本 経常医療支出に占める国内一般政府支出割合（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.XPD.GHED.CH.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.XPD.GHED.CH.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.XPD.GHED.CH.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS / https://data.worldbank.org/summary-terms-of-use / WHO Global Health Expenditure Database",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.44",
+    "name": "日本 15歳以上1人当たり純アルコール消費量（推計）（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.ALC.PCAP.LI",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.ALC.PCAP.LI",
+        "unit": "L/人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.ALC.PCAP.LI",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.ALC.PCAP.LI"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "L/人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.ALC.PCAP.LI"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.ALC.PCAP.LI / https://data.worldbank.org/summary-terms-of-use / WHO Global Health Observatory",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.45",
+    "name": "日本 成人の現在たばこ使用率（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.PRV.SMOK",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.PRV.SMOK",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.PRV.SMOK",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.PRV.SMOK"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.PRV.SMOK"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.PRV.SMOK / https://data.worldbank.org/summary-terms-of-use / WHO Global Health Observatory",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.46",
+    "name": "日本 自殺死亡率（人口10万人当たり）（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.STA.SUIC.P5",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.STA.SUIC.P5",
+        "unit": "人/10万人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.STA.SUIC.P5",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.STA.SUIC.P5"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/10万人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.STA.SUIC.P5"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.STA.SUIC.P5 / https://data.worldbank.org/summary-terms-of-use / WHO Global Health Observatory",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.47",
+    "name": "日本 30～70歳の主要4非感染性疾患による死亡確率（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_health519",
+    "source_url": "https://data.worldbank.org/indicator/SH.DYN.NCOM.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_health519",
+        "variable": "SH.DYN.NCOM.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.DYN.NCOM.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SH.DYN.NCOM.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.DYN.NCOM.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.DYN.NCOM.ZS / https://data.worldbank.org/summary-terms-of-use / WHO Global Health Observatory",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "ENV.07",
+    "name": "日本 絶滅危惧鳥類種数（年次）",
+    "category": "ENV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_biodiversity519",
+    "source_url": "https://data.worldbank.org/indicator/EN.BIR.THRD.NO",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_biodiversity519",
+        "variable": "EN.BIR.THRD.NO",
+        "unit": "種",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EN.BIR.THRD.NO",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "EN.BIR.THRD.NO"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "種",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EN.BIR.THRD.NO"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/EN.BIR.THRD.NO / https://data.worldbank.org/summary-terms-of-use / IUCN / UNEP-WCMC",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "ENV.08",
+    "name": "日本 絶滅危惧哺乳類種数（年次）",
+    "category": "ENV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_biodiversity519",
+    "source_url": "https://data.worldbank.org/indicator/EN.MAM.THRD.NO",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_biodiversity519",
+        "variable": "EN.MAM.THRD.NO",
+        "unit": "種",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EN.MAM.THRD.NO",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "EN.MAM.THRD.NO"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "種",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EN.MAM.THRD.NO"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/EN.MAM.THRD.NO / https://data.worldbank.org/summary-terms-of-use / IUCN / UNEP-WCMC",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "ENV.09",
+    "name": "日本 絶滅危惧魚類種数（年次）",
+    "category": "ENV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_biodiversity519",
+    "source_url": "https://data.worldbank.org/indicator/EN.FSH.THRD.NO",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_biodiversity519",
+        "variable": "EN.FSH.THRD.NO",
+        "unit": "種",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EN.FSH.THRD.NO",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "EN.FSH.THRD.NO"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "種",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EN.FSH.THRD.NO"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/EN.FSH.THRD.NO / https://data.worldbank.org/summary-terms-of-use / FishBase",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WAT.11",
+    "name": "日本 国内再生可能淡水資源総量（年次）",
+    "category": "WAT",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_water519",
+    "source_url": "https://data.worldbank.org/indicator/ER.H2O.INTR.K3",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_water519",
+        "variable": "ER.H2O.INTR.K3",
+        "unit": "十億m³",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/ER.H2O.INTR.K3",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "ER.H2O.INTR.K3"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "十億m³",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ER.H2O.INTR.K3"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/ER.H2O.INTR.K3 / https://data.worldbank.org/summary-terms-of-use / FAO AQUASTAT",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WAT.12",
+    "name": "日本 国内淡水資源に対する年間淡水取水割合（年次）",
+    "category": "WAT",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_water519",
+    "source_url": "https://data.worldbank.org/indicator/ER.H2O.FWTL.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_water519",
+        "variable": "ER.H2O.FWTL.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/ER.H2O.FWTL.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "ER.H2O.FWTL.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ER.H2O.FWTL.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/ER.H2O.FWTL.ZS / https://data.worldbank.org/summary-terms-of-use / FAO AQUASTAT",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "URB.04",
+    "name": "日本 標高5m未満の陸地面積割合（年次）",
+    "category": "URB",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_urban519",
+    "source_url": "https://data.worldbank.org/indicator/AG.LND.EL5M.ZS",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_urban519",
+        "variable": "AG.LND.EL5M.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.LND.EL5M.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "AG.LND.EL5M.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.LND.EL5M.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/AG.LND.EL5M.ZS / https://data.worldbank.org/summary-terms-of-use / NASA SEDAC / CIESIN",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "ENV.10",
+    "name": "日本 WHO指針超過PM2.5曝露人口割合（原典旧基準）（年次）",
+    "category": "ENV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_biodiversity519",
+    "source_url": "https://data.worldbank.org/indicator/EN.ATM.PM25.MC.ZS",
+    "license": "保存保留・利用条件未確認",
+    "routes": [
+      {
+        "source_id": "wb_biodiversity519",
+        "variable": "EN.ATM.PM25.MC.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EN.ATM.PM25.MC.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "EN.ATM.PM25.MC.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EN.ATM.PM25.MC.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/EN.ATM.PM25.MC.ZS / https://data.worldbank.org/summary-terms-of-use / IHME GBD 2017",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.07",
+    "name": "日本 天然資源枯渇費用の対GNI比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_wealth519",
+    "source_url": "https://data.worldbank.org/indicator/NY.ADJ.DRES.GN.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_wealth519",
+        "variable": "NY.ADJ.DRES.GN.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.ADJ.DRES.GN.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.ADJ.DRES.GN.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.ADJ.DRES.GN.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.ADJ.DRES.GN.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.08",
+    "name": "日本 エネルギー資源枯渇費用の対GNI比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_wealth519",
+    "source_url": "https://data.worldbank.org/indicator/NY.ADJ.DNGY.GN.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_wealth519",
+        "variable": "NY.ADJ.DNGY.GN.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.ADJ.DNGY.GN.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.ADJ.DNGY.GN.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.ADJ.DNGY.GN.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.ADJ.DNGY.GN.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.09",
+    "name": "日本 純森林資源枯渇費用の対GNI比（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_wealth519",
+    "source_url": "https://data.worldbank.org/indicator/NY.ADJ.DFOR.GN.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_wealth519",
+        "variable": "NY.ADJ.DFOR.GN.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.ADJ.DFOR.GN.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.ADJ.DFOR.GN.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.ADJ.DFOR.GN.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.ADJ.DFOR.GN.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RES.10",
+    "name": "日本 調整純貯蓄の対GNI比（粒子状物質被害含む）（年次）",
+    "category": "RES",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_wealth519",
+    "source_url": "https://data.worldbank.org/indicator/NY.ADJ.SVNG.GN.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_wealth519",
+        "variable": "NY.ADJ.SVNG.GN.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.ADJ.SVNG.GN.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "NY.ADJ.SVNG.GN.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.ADJ.SVNG.GN.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/NY.ADJ.SVNG.GN.ZS / https://data.worldbank.org/summary-terms-of-use / World Bank Changing Wealth of Nations",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EDU.05",
+    "name": "日本 初等教育教員数（年次）",
+    "category": "EDU",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_education519",
+    "source_url": "https://data.worldbank.org/indicator/SE.PRM.TCHR",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_education519",
+        "variable": "SE.PRM.TCHR",
+        "unit": "人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SE.PRM.TCHR",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SE.PRM.TCHR"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SE.PRM.TCHR"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SE.PRM.TCHR / https://data.worldbank.org/summary-terms-of-use / UNESCO UIS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EDU.06",
+    "name": "日本 初等教育教員1人当たり児童数（年次）",
+    "category": "EDU",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_education519",
+    "source_url": "https://data.worldbank.org/indicator/SE.PRM.ENRL.TC.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_education519",
+        "variable": "SE.PRM.ENRL.TC.ZS",
+        "unit": "人/教員",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SE.PRM.ENRL.TC.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SE.PRM.ENRL.TC.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/教員",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SE.PRM.ENRL.TC.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SE.PRM.ENRL.TC.ZS / https://data.worldbank.org/summary-terms-of-use / UNESCO UIS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "LAB.09",
+    "name": "日本 就業者1人当たり実質GDP（2021年PPP）（年次）",
+    "category": "LAB",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_labor519",
+    "source_url": "https://data.worldbank.org/indicator/SL.GDP.PCAP.EM.KD",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_labor519",
+        "variable": "SL.GDP.PCAP.EM.KD",
+        "unit": "2021国際ドル/人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SL.GDP.PCAP.EM.KD",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SL.GDP.PCAP.EM.KD"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "2021国際ドル/人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SL.GDP.PCAP.EM.KD"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SL.GDP.PCAP.EM.KD / https://data.worldbank.org/summary-terms-of-use / World Bank estimates / ILO / UN / OECD",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "LAB.10",
+    "name": "日本 脆弱な雇用の就業者割合（ILO推計）（年次）",
+    "category": "LAB",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_labor519",
+    "source_url": "https://data.worldbank.org/indicator/SL.EMP.VULN.ZS",
+    "license": "WDI指標ページCC BY 4.0表示確認・追加条項・帰属表示",
+    "routes": [
+      {
+        "source_id": "wb_labor519",
+        "variable": "SL.EMP.VULN.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の日本年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SL.EMP.VULN.ZS",
+        "parser_version": "5.1.9"
+      }
+    ],
+    "adapter": "extra519.py",
+    "variable": [
+      "SL.EMP.VULN.ZS"
+    ],
+    "parser_version": "5.1.9",
+    "location_id": "japan",
+    "geometry": "日本全国（原典の国別定義）",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world519-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の日本年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SL.EMP.VULN.ZS"
+    ],
+    "history_range": "過去15年から最大5有効年",
+    "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
+    "required_fields": "対象年・変数・国・原典単位・値の範囲",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 個別ページCC BY 4.0表示確認・帰属表示必須。",
+    "evidence": "https://data.worldbank.org/indicator/SL.EMP.VULN.ZS / https://data.worldbank.org/summary-terms-of-use / ILO modelled estimates / World Bank",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
   }
 ]

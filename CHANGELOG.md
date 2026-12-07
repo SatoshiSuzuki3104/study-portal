@@ -2,6 +2,87 @@
 
 世界観測日誌の更新履歴・導入手順・試験結果をこのファイルへ集約する。新しいバージョンを先頭に追記し、以前の内容は削除しない。過去の個別ファイルは下部に原文を保存している。旧版の導入手順・検証結果は当時の記録であり、現行版へ再適用する指示ではない。
 
+## 5.1.9 — 天然資源・環境経済・国際貿易・都市交通・公衆衛生
+
+### 導入（現行版）
+1. 5.1.8を適用済みのmainに差分ZIPの階層を保ってアップロードする。SQL、HTML、アイコン、既存学習・日記データは変更しない。並行編集したworld500.js、world500-catalog.js、sw.jsがあれば差分統合する。
+2. Actions > world519-extra.yml > Run workflow: main / probe / periods=5 / source=all。11グループ。各指標の対象年・値・SAVE/PROBE ONLY・警告を確認。緑だけでは全項目成功を保証しない。
+3. Settings > Secrets and variables > Actions > Variables: WORLD_519_ENABLED=trueを追加（他の変数やSecretは変更しない）。
+4. 同じworkflowを新規実行: main / collect / periods=5 / source=all。利用条件保留12項目は保存しない。週次自動実行は金曜07:13 JST（木曜22:13 UTC）。
+5. Portalを再読込し、全527項目の点検・増減比較を確認。日次は前日・7日前・30日前、月次は前月と前年同月、年次は前年。未取得は「-」。本番での保存値を確認する。
+
+### 変更内容
+- 旧471項目の台帳・カタログを変更せず、新規56項目（年次）を追加。全527項目、取得コード451項目（保存保留・未接続を含む）、未実装76項目。28分類。日次等339項目、期間統計188項目。500項目という設計数を突破したが、500項目の本番保存を達成したわけではない。
+- 既存増減比較・全項目点検・日記の期間統計分離・既存取得コードを維持。新規3分類RES、TRD、URB。
+- WDI日本全国・過去15年間から最大5有効年を取得。原典対象年を保存し、当日値に転記しない。旧データしか存在しない場合は原典の対象年を明示する。暦年の終了日で索引。レントは経済的資源収益で採掘量ではない。PM2.5超過割合は原典旧基準、現在のWHO基準に読み替えない。鉄道・自然資源・生物多様性等は更新が古いことがある。
+- WDI API: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 。利用条件: https://data.worldbank.org/summary-terms-of-use 。44指標は個別ページのCC BY 4.0表示を確認した上で保存許可対象、12指標は個別または第三者条件確認まで保存保留。CC BY表示は追加条件すべての確認を意味しない。帰属・出典を保存。
+
+### 新規項目一覧
+| ID | 指標 | WDIコード | 単位 | 保存 |
+|---|---|---|---|---|
+| RES.01 | 天然資源レント総額の対GDP比 | [NY.GDP.TOTL.RT.ZS](https://data.worldbank.org/indicator/NY.GDP.TOTL.RT.ZS) | % | 許可対象 |
+| RES.02 | 石油レントの対GDP比 | [NY.GDP.PETR.RT.ZS](https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS) | % | 許可対象 |
+| RES.03 | 天然ガスレントの対GDP比 | [NY.GDP.NGAS.RT.ZS](https://data.worldbank.org/indicator/NY.GDP.NGAS.RT.ZS) | % | 許可対象 |
+| RES.04 | 石炭レントの対GDP比 | [NY.GDP.COAL.RT.ZS](https://data.worldbank.org/indicator/NY.GDP.COAL.RT.ZS) | % | 許可対象 |
+| RES.05 | 鉱物レントの対GDP比 | [NY.GDP.MINR.RT.ZS](https://data.worldbank.org/indicator/NY.GDP.MINR.RT.ZS) | % | 許可対象 |
+| RES.06 | 森林レントの対GDP比 | [NY.GDP.FRST.RT.ZS](https://data.worldbank.org/indicator/NY.GDP.FRST.RT.ZS) | % | 許可対象 |
+| FIN.41 | 名目国民総所得 GNI | [NY.GNP.MKTP.CD](https://data.worldbank.org/indicator/NY.GNP.MKTP.CD) | USD | 許可対象 |
+| FIN.42 | 1人当たりGNI（Atlas方式） | [NY.GNP.PCAP.CD](https://data.worldbank.org/indicator/NY.GNP.PCAP.CD) | USD/人 | 許可対象 |
+| FIN.43 | 1人当たり実質GDP成長率 | [NY.GDP.PCAP.KD.ZG](https://data.worldbank.org/indicator/NY.GDP.PCAP.KD.ZG) | % | 許可対象 |
+| FIN.44 | 一般政府最終消費支出対GDP比 | [NE.CON.GOVT.ZS](https://data.worldbank.org/indicator/NE.CON.GOVT.ZS) | % | 許可対象 |
+| FIN.45 | 民間部門向け国内信用対GDP比 | [FS.AST.PRVT.GD.ZS](https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS) | % | 許可対象 |
+| FIN.46 | 国内上場企業時価総額対GDP比 | [CM.MKT.LCAP.GD.ZS](https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS) | % | 保留 |
+| FIN.47 | 政府税収対GDP比 | [GC.TAX.TOTL.GD.ZS](https://data.worldbank.org/indicator/GC.TAX.TOTL.GD.ZS) | % | 保留 |
+| FIN.48 | 政府歳入（交付金除外）対GDP比 | [GC.REV.XGRT.GD.ZS](https://data.worldbank.org/indicator/GC.REV.XGRT.GD.ZS) | % | 保留 |
+| FIN.49 | 財・サービス純輸出の対GDP比 | [NE.RSB.GNFS.ZS](https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS) | % | 許可対象 |
+| FIN.50 | 対外直接投資純流出対GDP比 | [BM.KLT.DINV.WD.GD.ZS](https://data.worldbank.org/indicator/BM.KLT.DINV.WD.GD.ZS) | % | 許可対象 |
+| TRD.01 | 商品輸出総額 | [TX.VAL.MRCH.CD.WT](https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT) | USD | 許可対象 |
+| TRD.02 | 商品輸入総額 | [TM.VAL.MRCH.CD.WT](https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT) | USD | 許可対象 |
+| TRD.03 | サービス貿易総額対GDP比 | [BG.GSR.NFSV.GD.ZS](https://data.worldbank.org/indicator/BG.GSR.NFSV.GD.ZS) | % | 許可対象 |
+| TRD.04 | 商品交易条件指数（2015年=100） | [TT.PRI.MRCH.XD.WD](https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD) | 指数 | 保留 |
+| TRD.05 | 商品輸出に占める食料品割合 | [TX.VAL.FOOD.ZS.UN](https://data.worldbank.org/indicator/TX.VAL.FOOD.ZS.UN) | % | 保留 |
+| TRD.06 | 商品輸入に占める食料品割合 | [TM.VAL.FOOD.ZS.UN](https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN) | % | 保留 |
+| TRD.07 | 商品輸出に占める燃料割合 | [TX.VAL.FUEL.ZS.UN](https://data.worldbank.org/indicator/TX.VAL.FUEL.ZS.UN) | % | 許可対象 |
+| TRD.08 | 商品輸入に占める燃料割合 | [TM.VAL.FUEL.ZS.UN](https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN) | % | 保留 |
+| TRD.09 | 商品輸出に占める製造品割合 | [TX.VAL.MANF.ZS.UN](https://data.worldbank.org/indicator/TX.VAL.MANF.ZS.UN) | % | 許可対象 |
+| URB.01 | 陸地面積当たり人口密度 | [EN.POP.DNST](https://data.worldbank.org/indicator/EN.POP.DNST) | 人/km² | 許可対象 |
+| URB.02 | 都市人口増加率 | [SP.URB.GROW](https://data.worldbank.org/indicator/SP.URB.GROW) | % | 許可対象 |
+| URB.03 | 最大都市人口の都市人口比 | [EN.URB.LCTY.UR.ZS](https://data.worldbank.org/indicator/EN.URB.LCTY.UR.ZS) | % | 許可対象 |
+| IND.09 | 鉄道路線総延長 | [IS.RRS.TOTL.KM](https://data.worldbank.org/indicator/IS.RRS.TOTL.KM) | km | 許可対象 |
+| IND.10 | 鉄道旅客輸送人キロ | [IS.RRS.PASG.KM](https://data.worldbank.org/indicator/IS.RRS.PASG.KM) | 百万人km | 許可対象 |
+| IND.11 | 鉄道貨物輸送トンキロ | [IS.RRS.GOOD.MT.K6](https://data.worldbank.org/indicator/IS.RRS.GOOD.MT.K6) | 百万tkm | 許可対象 |
+| IND.12 | 登録航空会社の出発便数 | [IS.AIR.DPRT](https://data.worldbank.org/indicator/IS.AIR.DPRT) | 便 | 許可対象 |
+| SOC.39 | 結核罹患率（人口10万人当たり） | [SH.TBS.INCD](https://data.worldbank.org/indicator/SH.TBS.INCD) | 人/10万人 | 許可対象 |
+| SOC.40 | 妊産婦死亡比（出生10万当たり・モデル推計） | [SH.STA.MMRT](https://data.worldbank.org/indicator/SH.STA.MMRT) | 人/10万出生 | 許可対象 |
+| SOC.41 | 人口千人当たり看護師・助産師数 | [SH.MED.NUMW.P3](https://data.worldbank.org/indicator/SH.MED.NUMW.P3) | 人/千人 | 許可対象 |
+| SOC.42 | 1人当たり経常医療支出 | [SH.XPD.CHEX.PC.CD](https://data.worldbank.org/indicator/SH.XPD.CHEX.PC.CD) | USD/人 | 許可対象 |
+| SOC.43 | 経常医療支出に占める国内一般政府支出割合 | [SH.XPD.GHED.CH.ZS](https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS) | % | 許可対象 |
+| SOC.44 | 15歳以上1人当たり純アルコール消費量（推計） | [SH.ALC.PCAP.LI](https://data.worldbank.org/indicator/SH.ALC.PCAP.LI) | L/人 | 許可対象 |
+| SOC.45 | 成人の現在たばこ使用率 | [SH.PRV.SMOK](https://data.worldbank.org/indicator/SH.PRV.SMOK) | % | 許可対象 |
+| SOC.46 | 自殺死亡率（人口10万人当たり） | [SH.STA.SUIC.P5](https://data.worldbank.org/indicator/SH.STA.SUIC.P5) | 人/10万人 | 許可対象 |
+| SOC.47 | 30～70歳の主要4非感染性疾患による死亡確率 | [SH.DYN.NCOM.ZS](https://data.worldbank.org/indicator/SH.DYN.NCOM.ZS) | % | 許可対象 |
+| ENV.07 | 絶滅危惧鳥類種数 | [EN.BIR.THRD.NO](https://data.worldbank.org/indicator/EN.BIR.THRD.NO) | 種 | 保留 |
+| ENV.08 | 絶滅危惧哺乳類種数 | [EN.MAM.THRD.NO](https://data.worldbank.org/indicator/EN.MAM.THRD.NO) | 種 | 保留 |
+| ENV.09 | 絶滅危惧魚類種数 | [EN.FSH.THRD.NO](https://data.worldbank.org/indicator/EN.FSH.THRD.NO) | 種 | 保留 |
+| WAT.11 | 国内再生可能淡水資源総量 | [ER.H2O.INTR.K3](https://data.worldbank.org/indicator/ER.H2O.INTR.K3) | 十億m³ | 許可対象 |
+| WAT.12 | 国内淡水資源に対する年間淡水取水割合 | [ER.H2O.FWTL.ZS](https://data.worldbank.org/indicator/ER.H2O.FWTL.ZS) | % | 許可対象 |
+| URB.04 | 標高5m未満の陸地面積割合 | [AG.LND.EL5M.ZS](https://data.worldbank.org/indicator/AG.LND.EL5M.ZS) | % | 保留 |
+| ENV.10 | WHO指針超過PM2.5曝露人口割合（原典旧基準） | [EN.ATM.PM25.MC.ZS](https://data.worldbank.org/indicator/EN.ATM.PM25.MC.ZS) | % | 保留 |
+| RES.07 | 天然資源枯渇費用の対GNI比 | [NY.ADJ.DRES.GN.ZS](https://data.worldbank.org/indicator/NY.ADJ.DRES.GN.ZS) | % | 許可対象 |
+| RES.08 | エネルギー資源枯渇費用の対GNI比 | [NY.ADJ.DNGY.GN.ZS](https://data.worldbank.org/indicator/NY.ADJ.DNGY.GN.ZS) | % | 許可対象 |
+| RES.09 | 純森林資源枯渇費用の対GNI比 | [NY.ADJ.DFOR.GN.ZS](https://data.worldbank.org/indicator/NY.ADJ.DFOR.GN.ZS) | % | 許可対象 |
+| RES.10 | 調整純貯蓄の対GNI比（粒子状物質被害含む） | [NY.ADJ.SVNG.GN.ZS](https://data.worldbank.org/indicator/NY.ADJ.SVNG.GN.ZS) | % | 許可対象 |
+| EDU.05 | 初等教育教員数 | [SE.PRM.TCHR](https://data.worldbank.org/indicator/SE.PRM.TCHR) | 人 | 許可対象 |
+| EDU.06 | 初等教育教員1人当たり児童数 | [SE.PRM.ENRL.TC.ZS](https://data.worldbank.org/indicator/SE.PRM.ENRL.TC.ZS) | 人/教員 | 許可対象 |
+| LAB.09 | 就業者1人当たり実質GDP（2021年PPP） | [SL.GDP.PCAP.EM.KD](https://data.worldbank.org/indicator/SL.GDP.PCAP.EM.KD) | 2021国際ドル/人 | 許可対象 |
+| LAB.10 | 脆弱な雇用の就業者割合（ILO推計） | [SL.EMP.VULN.ZS](https://data.worldbank.org/indicator/SL.EMP.VULN.ZS) | % | 許可対象 |
+
+### 検証
+- 旧471行のCSV・JSON台帳、UIカタログ行を維持。ID・名称・新旧WDIコードの重複0。意味上の完全な同義性までは保証しない。
+- 新規15件（全56指標の合成レコード検証を含む）、拡張回帰180件、expanded 10件、collect 13件、tide 4件、計207件合格。旧天文は依存ライブラリなしのため未実施。
+- Chromiumの模擬試験で527項目一覧、451実装項目の合成レコード表示、76未実装表示、前日/7/30日前・前年比較、新規RES.01急増、保存保留の表示、スマホ幅を確認。実機・本番Supabaseには未接続。
+- JavaScript・YAML構文確認。外部API実通信はDNS解決失敗のため未確認。欠測値は0に置換しない。利用条件保留分の実保存は禁止。
+
 ## 5.1.8 — 人口・労働・教育・科学技術・通信・農林水産・公衆衛生・経済エネルギー
 
 ### 導入（現行版）
