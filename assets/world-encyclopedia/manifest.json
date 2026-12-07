@@ -10,12 +10,12 @@
       "file": "WX.json"
     },
     "WX.03": {
-      "status": "未作成",
-      "file": null
+      "status": "作成済み",
+      "file": "WX.json"
     },
     "WX.04": {
-      "status": "未作成",
-      "file": null
+      "status": "作成済み",
+      "file": "WX.json"
     },
     "WX.05": {
       "status": "未作成",
@@ -26,8 +26,8 @@
       "file": null
     },
     "WX.07": {
-      "status": "未作成",
-      "file": null
+      "status": "作成済み",
+      "file": "WX.json"
     },
     "WX.08": {
       "status": "未作成",

@@ -1,11 +1,11 @@
 ﻿metric_id,name,category,content_status,reference_count,full_content_verified,revision
 WX.01,最高気温,WX,作成中,1,False,1
 WX.02,最低気温,WX,作成中,1,False,1
-WX.03,平均気温,WX,未作成,0,False,
-WX.04,気温（時別）,WX,未作成,0,False,
+WX.03,平均気温,WX,作成済み,5,False,1
+WX.04,気温（時別）,WX,作成済み,5,False,1
 WX.05,最高気温平年差,WX,未作成,0,False,
 WX.06,最低気温平年差,WX,未作成,0,False,
-WX.07,日較差,WX,未作成,0,False,
+WX.07,日較差,WX,作成済み,5,False,1
 WX.08,相対湿度,WX,未作成,0,False,
 WX.09,絶対湿度,WX,未作成,0,False,
 WX.10,露点温度,WX,未作成,0,False,

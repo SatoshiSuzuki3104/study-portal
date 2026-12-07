@@ -12,3 +12,18 @@ SEA.09,気象庁：潮汐観測資料（速報値）の解説,https://www.data.j
 SEA.09,気象庁：潮位観測情報の解説,https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html,2026-12-07
 FIN.12,FRED：DGS10,https://fred.stlouisfed.org/series/DGS10,2026-12-07
 FIN.12,米財務省：Treasury Yield Curve Methodology,https://home.treasury.gov/policy-issues/treasury-borrowing/interest-rate-statistics/treasury-yield-curve-methodology,2026-12-07
+WX.03,気象庁：気温、湿度（気象用語）,https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html,2026-12-07
+WX.03,Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）,https://open-meteo.com/en/docs,2026-12-07
+WX.03,Open-Meteo：Historical Weather API（再解析）,https://open-meteo.com/en/docs/historical-weather-api,2026-12-07
+WX.03,気象庁：過去の気象データ・ダウンロード（データの種類と品質）,https://www.data.jma.go.jp/risk/obsdl/top/help1.html,2026-12-07
+WX.03,気象庁：日データの計算方法（日界・観測値）,https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html,2026-12-07
+WX.04,気象庁：気温、湿度（気象用語）,https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html,2026-12-07
+WX.04,Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）,https://open-meteo.com/en/docs,2026-12-07
+WX.04,Open-Meteo：Historical Weather API（再解析）,https://open-meteo.com/en/docs/historical-weather-api,2026-12-07
+WX.04,気象庁：過去の気象データ・ダウンロード（データの種類と品質）,https://www.data.jma.go.jp/risk/obsdl/top/help1.html,2026-12-07
+WX.04,気象庁：日データの計算方法（日界・観測値）,https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html,2026-12-07
+WX.07,気象庁：気温、湿度（気象用語）,https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html,2026-12-07
+WX.07,Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）,https://open-meteo.com/en/docs,2026-12-07
+WX.07,Open-Meteo：Historical Weather API（再解析）,https://open-meteo.com/en/docs/historical-weather-api,2026-12-07
+WX.07,気象庁：過去の気象データ・ダウンロード（データの種類と品質）,https://www.data.jma.go.jp/risk/obsdl/top/help1.html,2026-12-07
+WX.07,気象庁：日データの計算方法（日界・観測値）,https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html,2026-12-07
