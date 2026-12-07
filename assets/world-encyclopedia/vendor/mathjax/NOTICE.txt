@@ -1,0 +1,1 @@
+MathJax 3.2.1 (mathjax-full), Apache License 2.0. Original project: https://github.com/mathjax/MathJax-src . Unmodified distribution tex-svg-full.js. SVG output uses embedded glyph outlines; no separate font files or remote font requests.

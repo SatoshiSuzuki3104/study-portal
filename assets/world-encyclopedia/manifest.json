@@ -2,8 +2,9 @@
   "version": "5.2.4",
   "items": {
     "WX.01": {
-      "status": "作成中",
-      "file": "WX.json"
+      "status": "作成済み",
+      "file": "WX.01.json",
+      "revision": 2
     },
     "WX.02": {
       "status": "作成中",
