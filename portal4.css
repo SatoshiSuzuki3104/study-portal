@@ -153,3 +153,16 @@ body:is(.paper-mode,.practice-mode,.text-mode,.diary-mode,.memory-mode) main{wid
 .world503-line strong{display:block;font-size:20px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
 .world503-detail>summary{font-size:11px;cursor:pointer;margin-top:3px}
 @media(max-width:550px){.world503-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world503-card{padding:8px}.world503-line strong{font-size:17px}.world503-group{padding:8px}}
+
+/* 5.2.7: independent observation and statistics workspaces. */
+body:is(.world527-log-mode,.world527-stats-mode) .layout{grid-template-columns:minmax(0,1fr)}
+body:is(.world527-log-mode,.world527-stats-mode) aside{display:none}
+body.world527-log-mode main>:not(#world527LogPane):not(#global40),body.world527-stats-mode main>:not(#world527StatsPane):not(#global40){display:none!important}
+body:is(.world527-log-mode,.world527-stats-mode) main{width:100%;max-width:1360px;margin-inline:auto;padding-inline:var(--sp41-gutter);box-sizing:border-box}
+#world527LogPane,#world527StatsPane{width:100%;max-width:none;margin:0;min-width:0;box-sizing:border-box}
+#world527LogPane[hidden],#world527StatsPane[hidden],#world500DiaryContent[hidden],#world500LogContent[hidden],#world500StatsContent[hidden]{display:none!important}
+:is(#world527LogPane,#world527StatsPane)>.titlebar{margin:12px 0 14px}
+:is(#world527LogPane,#world527StatsPane) .card{padding:clamp(12px,2vw,24px);border-radius:14px;margin-bottom:16px}
+#world527BundleTools{margin-top:12px}#world527BundleTools>summary{cursor:pointer;color:var(--mut);font-size:13px}#world527BundleTools>.row{margin-top:10px}
+#studyModes{flex-wrap:wrap;max-width:100%}
+@media(max-width:560px){body:is(.world527-log-mode,.world527-stats-mode) main{padding-inline:12px}}
