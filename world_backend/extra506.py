@@ -4,7 +4,7 @@ Date conventions: weather and earthquake JST; NOAA daily indices UTC and ECB pub
 import argparse, collections, datetime as dt, hashlib, json, math, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 import collect as c
 import expanded as x
-VERSION='5.0.6-extra1'
+VERSION='5.0.6-extra2'
 SWPC='https://services.swpc.noaa.gov'
 URLS={
  'om_extra_surface':(c.BASE['om_forecast'],c.DOC['om_forecast'],'Open-Meteo / underlying model providers'),
@@ -14,7 +14,7 @@ URLS={
  'om_extra_marine':(x.DEFS['om_marine'][0],x.DEFS['om_marine'][1],'Open-Meteo / underlying marine models'),
  'noaa_solar_daily':(SWPC+'/text/daily-solar-indices.txt','https://www.spaceweather.gov/products/solar-cycle-progression','NOAA SWPC Daily Solar Data'),
  'noaa_kp_series':(SWPC+'/products/noaa-planetary-k-index.json',c.DOC['noaa_swpc'],'NOAA SWPC estimated Kp'),
- 'noaa_plasma':(SWPC+'/json/rtsw/rtsw_plasma_1m.json','https://www.spaceweather.gov/products/solar-wind','NOAA SWPC RTSW active spacecraft'),
+ 'noaa_plasma':(SWPC+'/json/rtsw/rtsw_wind_1m.json','https://www.spaceweather.gov/products/solar-wind','NOAA SWPC RTSW active spacecraft'),
  'noaa_mag':(SWPC+'/json/rtsw/rtsw_mag_1m.json','https://www.spaceweather.gov/products/solar-wind','NOAA SWPC RTSW active spacecraft'),
  'ecb_fx':('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml','https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html','European Central Bank reference rates'),
  'usgs_japan_box':(c.USGS_COUNT,c.DOC['usgs'],'USGS Earthquake Catalog'),
