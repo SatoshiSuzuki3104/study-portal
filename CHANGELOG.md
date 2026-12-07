@@ -1,0 +1,533 @@
+# NEXUS / Study Portal — CHANGELOG
+
+世界観測日誌の更新履歴・導入手順・試験結果をこのファイルへ集約する。新しいバージョンを先頭に追記し、以前の内容は削除しない。過去の個別ファイルは下部に原文を保存している。旧版の導入手順・検証結果は当時の記録であり、現行版へ再適用する指示ではない。
+
+## 5.1.8 — 人口・労働・教育・科学技術・通信・農林水産・公衆衛生・経済エネルギー
+
+### 導入（現行版）
+1. 5.1.6の取得側と5.1.7の点検・増減比較UIを適用済みであることを前提とする。ZIPの階層を保持してmainへアップロードする。メインHTML・アイコン・SQL・学習や日記のデータには手を加えない。別編集があるworld500.js、world500-catalog.js、sw.js等は差分統合する。
+2. Actions の world518-extra.yml を新規実行：branch=main、mode=probe、periods=5、source=all。9グループの各項目ログ、対象年、警告、欠測を確認する。緑色は全項目の取得成功を保証しない。
+3. 確認後、Settings > Secrets and variables > Actions > Variables で WORLD_518_ENABLED=true を追加。既存変数・Secretは変更しない。
+4. 同じワークフローを mode=collect、periods=5、source=all で新規実行。保存保留の3指標は取得試験のみ。週次自動実行は金曜06:43 JST（木曜21:43 UTC）。
+5. Portalを再読込し、全471項目の点検・増減比較を確認。日次は前日・7日前・30日前、年次は前年。急増・急減・欠測の表示を5.1.7から引き継ぐ。年次の対象期間は当日値に変換しない。
+6. このCHANGELOG.mdをmainの最上位へ置く。統合内容を確認してから旧NEXUS_*_UPDATE.md / .txtを必要に応じ削除する（ZIPをアップロードするだけでは旧ファイルは削除されない）。READMEやIMPLEMENTATION_SPECは削除しない。
+
+### 項目・取得元
+- 旧421項目を保持、新規50項目、全471項目、コード実装395項目（保存保留・本番未確認を含む）、未実装76項目。日次対象339・月次年次対象132。
+- World Bank WDI 日本全国の年次統計を9取得グループに分割。過去15年間から最大5有効年。WDI公式API仕様：https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+- 利用条件：https://data.worldbank.org/summary-terms-of-use 。47指標は個別ページのCC BY 4.0表示を確認した上で保存許可対象。第三者の追加条件・原典の改訂には引き続き留意。LAB.03、ICT.04、AGR.12は個別利用条件確認まで保存しない。原典の帰属を保存する。
+- 研究開発技術者・エネルギー・各種統計は更新遅れや欠測があり得る。総就学率、人口当たり契約数は100を超える場合も有効。意匠は出願に含まれる意匠数で、出願手続件数と区別する。全国の再エネ発電割合は関西日次発電・最終エネルギー再エネ割合と異なる。
+
+| ID | 項目 | 単位 | WDI指標 | 保存 |
+|---|---|---|---|---|
+| SOC.27 | 日本 人口増加率（年次） | % | [SP.POP.GROW](https://data.worldbank.org/indicator/SP.POP.GROW) | 許可設定後可 |
+| SOC.28 | 日本 粗出生率（人口千人当たり）（年次） | 人/千人 | [SP.DYN.CBRT.IN](https://data.worldbank.org/indicator/SP.DYN.CBRT.IN) | 許可設定後可 |
+| SOC.29 | 日本 粗死亡率（人口千人当たり）（年次） | 人/千人 | [SP.DYN.CDRT.IN](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN) | 許可設定後可 |
+| SOC.30 | 日本 純移民数（入国超過）（年次） | 人 | [SM.POP.NETM](https://data.worldbank.org/indicator/SM.POP.NETM) | 許可設定後可 |
+| SOC.31 | 日本 老年従属人口指数（15～64歳人口比）（年次） | % | [SP.POP.DPND.OL](https://data.worldbank.org/indicator/SP.POP.DPND.OL) | 許可設定後可 |
+| SOC.32 | 日本 年少従属人口指数（15～64歳人口比）（年次） | % | [SP.POP.DPND.YG](https://data.worldbank.org/indicator/SP.POP.DPND.YG) | 許可設定後可 |
+| SOC.33 | 日本 0～14歳人口割合（年次） | % | [SP.POP.0014.TO.ZS](https://data.worldbank.org/indicator/SP.POP.0014.TO.ZS) | 許可設定後可 |
+| LAB.01 | 日本 労働力率（15歳以上・ILO推計）（年次） | % | [SL.TLF.CACT.ZS](https://data.worldbank.org/indicator/SL.TLF.CACT.ZS) | 許可設定後可 |
+| LAB.02 | 日本 女性労働力率（15歳以上・ILO推計）（年次） | % | [SL.TLF.CACT.FE.ZS](https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS) | 許可設定後可 |
+| LAB.03 | 日本 男性労働力率（15歳以上・ILO推計）（年次） | % | [SL.TLF.CACT.MA.ZS](https://data.worldbank.org/indicator/SL.TLF.CACT.MA.ZS) | 保留 |
+| LAB.04 | 日本 若年失業率（15～24歳・ILO推計）（年次） | % | [SL.UEM.1524.ZS](https://data.worldbank.org/indicator/SL.UEM.1524.ZS) | 許可設定後可 |
+| LAB.05 | 日本 農林水産業就業者割合（ILO推計）（年次） | % | [SL.AGR.EMPL.ZS](https://data.worldbank.org/indicator/SL.AGR.EMPL.ZS) | 許可設定後可 |
+| LAB.06 | 日本 鉱工業等就業者割合（ILO推計）（年次） | % | [SL.IND.EMPL.ZS](https://data.worldbank.org/indicator/SL.IND.EMPL.ZS) | 許可設定後可 |
+| LAB.07 | 日本 サービス業就業者割合（ILO推計）（年次） | % | [SL.SRV.EMPL.ZS](https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS) | 許可設定後可 |
+| LAB.08 | 日本 就業率（15歳以上人口比・ILO推計）（年次） | % | [SL.EMP.TOTL.SP.ZS](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS) | 許可設定後可 |
+| EDU.01 | 日本 初等教育総就学率（年次） | % | [SE.PRM.ENRR](https://data.worldbank.org/indicator/SE.PRM.ENRR) | 許可設定後可 |
+| EDU.02 | 日本 中等教育総就学率（年次） | % | [SE.SEC.ENRR](https://data.worldbank.org/indicator/SE.SEC.ENRR) | 許可設定後可 |
+| EDU.03 | 日本 高等教育総就学率（年次） | % | [SE.TER.ENRR](https://data.worldbank.org/indicator/SE.TER.ENRR) | 許可設定後可 |
+| EDU.04 | 日本 政府教育支出の対GDP比（年次） | % | [SE.XPD.TOTL.GD.ZS](https://data.worldbank.org/indicator/SE.XPD.TOTL.GD.ZS) | 許可設定後可 |
+| SCI.01 | 日本 人口百万人当たり研究者数（R&D）（年次） | 人/百万人 | [SP.POP.SCIE.RD.P6](https://data.worldbank.org/indicator/SP.POP.SCIE.RD.P6) | 許可設定後可 |
+| SCI.02 | 日本 人口百万人当たり研究開発技術者数（年次） | 人/百万人 | [SP.POP.TECH.RD.P6](https://data.worldbank.org/indicator/SP.POP.TECH.RD.P6) | 許可設定後可 |
+| SCI.03 | 日本 居住者特許出願件数（年次） | 件 | [IP.PAT.RESD](https://data.worldbank.org/indicator/IP.PAT.RESD) | 許可設定後可 |
+| SCI.04 | 日本 非居住者特許出願件数（年次） | 件 | [IP.PAT.NRES](https://data.worldbank.org/indicator/IP.PAT.NRES) | 許可設定後可 |
+| SCI.05 | 日本 居住者意匠出願意匠数（年次） | 意匠数 | [IP.IDS.RSCT](https://data.worldbank.org/indicator/IP.IDS.RSCT) | 許可設定後可 |
+| SCI.06 | 日本 非居住者意匠出願意匠数（年次） | 意匠数 | [IP.IDS.NRCT](https://data.worldbank.org/indicator/IP.IDS.NRCT) | 許可設定後可 |
+| SCI.07 | 日本 科学技術雑誌論文数（年次） | 件 | [IP.JRN.ARTC.SC](https://data.worldbank.org/indicator/IP.JRN.ARTC.SC) | 許可設定後可 |
+| ICT.01 | 日本 人口百人当たり携帯電話契約数（年次） | 契約/百人 | [IT.CEL.SETS.P2](https://data.worldbank.org/indicator/IT.CEL.SETS.P2) | 許可設定後可 |
+| ICT.02 | 日本 人口百人当たり固定電話契約数（年次） | 契約/百人 | [IT.MLT.MAIN.P2](https://data.worldbank.org/indicator/IT.MLT.MAIN.P2) | 許可設定後可 |
+| ICT.03 | 日本 人口百人当たり固定ブロードバンド契約数（年次） | 契約/百人 | [IT.NET.BBND.P2](https://data.worldbank.org/indicator/IT.NET.BBND.P2) | 許可設定後可 |
+| ICT.04 | 日本 人口百万人当たり安全なインターネットサーバー数（年次） | 台/百万人 | [IT.NET.SECR.P6](https://data.worldbank.org/indicator/IT.NET.SECR.P6) | 保留 |
+| AGR.07 | 日本 食料生産指数（2014～2016年=100）（年次） | 指数 | [AG.PRD.FOOD.XD](https://data.worldbank.org/indicator/AG.PRD.FOOD.XD) | 許可設定後可 |
+| AGR.08 | 日本 作物生産指数（2014～2016年=100）（年次） | 指数 | [AG.PRD.CROP.XD](https://data.worldbank.org/indicator/AG.PRD.CROP.XD) | 許可設定後可 |
+| AGR.09 | 日本 畜産生産指数（2014～2016年=100）（年次） | 指数 | [AG.PRD.LVSK.XD](https://data.worldbank.org/indicator/AG.PRD.LVSK.XD) | 許可設定後可 |
+| AGR.10 | 日本 穀物生産量（年次） | t | [AG.PRD.CREL.MT](https://data.worldbank.org/indicator/AG.PRD.CREL.MT) | 許可設定後可 |
+| AGR.11 | 日本 漁獲生産量（養殖を除く）（年次） | t | [ER.FSH.CAPT.MT](https://data.worldbank.org/indicator/ER.FSH.CAPT.MT) | 許可設定後可 |
+| AGR.12 | 日本 養殖生産量（年次） | t | [ER.FSH.AQUA.MT](https://data.worldbank.org/indicator/ER.FSH.AQUA.MT) | 保留 |
+| AGR.13 | 日本 穀物収穫面積（年次） | ha | [AG.LND.CREL.HA](https://data.worldbank.org/indicator/AG.LND.CREL.HA) | 許可設定後可 |
+| AGR.14 | 日本 永年作物栽培地の国土面積割合（年次） | % | [AG.LND.CROP.ZS](https://data.worldbank.org/indicator/AG.LND.CROP.ZS) | 許可設定後可 |
+| AGR.15 | 日本 肥料消費量の国内肥料生産量比（年次） | % | [AG.CON.FERT.PT.ZS](https://data.worldbank.org/indicator/AG.CON.FERT.PT.ZS) | 許可設定後可 |
+| SOC.34 | 日本 新生児死亡率（出生千人当たり）（年次） | 人/千出生 | [SH.DYN.NMRT](https://data.worldbank.org/indicator/SH.DYN.NMRT) | 許可設定後可 |
+| SOC.35 | 日本 乳児死亡率（出生千人当たり）（年次） | 人/千出生 | [SP.DYN.IMRT.IN](https://data.worldbank.org/indicator/SP.DYN.IMRT.IN) | 許可設定後可 |
+| SOC.36 | 日本 DPT予防接種率（12～23か月児）（年次） | % | [SH.IMM.IDPT](https://data.worldbank.org/indicator/SH.IMM.IDPT) | 許可設定後可 |
+| SOC.37 | 日本 麻疹予防接種率（12～23か月児）（年次） | % | [SH.IMM.MEAS](https://data.worldbank.org/indicator/SH.IMM.MEAS) | 許可設定後可 |
+| SOC.38 | 日本 経常医療支出に占める自己負担割合（年次） | % | [SH.XPD.OOPC.CH.ZS](https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS) | 許可設定後可 |
+| PWR.34 | 日本 再エネ発電電力量割合（水力を含む・全国）（年次） | % | [EG.ELC.RNEW.ZS](https://data.worldbank.org/indicator/EG.ELC.RNEW.ZS) | 許可設定後可 |
+| PWR.35 | 日本 人口1人当たりエネルギー使用量（石油換算）（年次） | kg石油換算/人 | [EG.USE.PCAP.KG.OE](https://data.worldbank.org/indicator/EG.USE.PCAP.KG.OE) | 許可設定後可 |
+| FIN.37 | 日本 名目GDP総額（米ドル）（年次） | USD | [NY.GDP.MKTP.CD](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD) | 許可設定後可 |
+| FIN.38 | 日本 中央政府債務の対GDP比（年次） | % | [GC.DOD.TOTL.GD.ZS](https://data.worldbank.org/indicator/GC.DOD.TOTL.GD.ZS) | 許可設定後可 |
+| FIN.39 | 日本 外貨準備等総額（金を含む）（年次） | USD | [FI.RES.TOTL.CD](https://data.worldbank.org/indicator/FI.RES.TOTL.CD) | 許可設定後可 |
+| FIN.40 | 日本 家計・対家計民間非営利団体の最終消費支出対GDP比（年次） | % | [NE.CON.PRVT.ZS](https://data.worldbank.org/indicator/NE.CON.PRVT.ZS) | 許可設定後可 |
+
+### 検証と制限事項
+- 旧421行のJSON・CSV内容は同一。全471 ID・名称の完全重複0件、新規50 WDI変数の重複0件、旧ルート変数との一致0件。科学的な同義性を完全に保証するものではない。
+- 新規単体試験18件合格。拡張取得テスト165件（新規18件を含む）＋collect 13件＋expanded 10件＋tide 4件、計192件合格。旧天文依存試験は今回実行していない。
+- ブラウザ模擬試験：471項目登録、395実装項目への合成レコード表示、未実装76項目の表示、比較・欠測・検索・31日点検・モバイルDOMを確認。実DBで全項目取得できていることを示すものではない。
+- JavaScript構文、YAML構文、旧台帳の維持、ZIP整合性確認。WDI本番APIへの通信試行はローカルDNS解決失敗により未確認。GitHub実行・Supabase保存・実端末表示は要確認。旧5.1.7比較機能は保持。
+- 旧バージョンの個別更新文書は入手できた5.0.3～5.1.7の15件を下部に原文収録（5.0.2以前の独立更新文書は未収録）。個別の修正ZIPの履歴は各当時の文書の記載範囲による。以後、個別UPDATEファイルは配布しない。
+
+---
+
+## 過去の更新履歴（原文アーカイブ）
+
+---
+
+<!-- 原文: NEXUS_517_UPDATE.md -->
+
+# NEXUS 5.1.7 — 全項目点検・増減比較
+
+5.1.6配布版に対する画面専用差分。観測カタログ、取得コード、DBスキーマ、学習・日記データ、HTML、アイコンを変更しない。421項目（うちコード実装345、未実装76）を維持。日次対象339、期間統計82。
+
+## 導入
+1. 5.1.6までのファイルを配置済みであることを確認する。
+2. ZIP内 `world500.js` と `sw.js` を GitHub の最上位（main）に上書きする。サービスワーカーを別途変更している場合は `CACHE` の版番号のみ 5.1.7 に統合する。`world500.js` に別編集がある場合も差分統合する。メインHTML等は上書き不要。
+3. GitHub Pages更新後にPortalを再読み込みし、「世界観測」/「全421項目 点検・増減比較」を開く。全分類を展開、検索、保存値あり/なし、未実装、急変ありで絞り込める。比較日は選択日から計算する。
+4. 「直近30日＋選択日の保存状況を点検」は日次対象についてDB保存行の日数と最新日を検索する（31暦日、上限30,000行、値の品質は未検証）。超過/エラーは表示し、部分結果で全件と断定しない。月次・年次は別の最新期間表示。
+
+## 比較仕様
+- 日次: 選択日と前日、7日前、30日前の厳密な日付。同一項目・提供元・地点・データ種別・単位・モデル・計算式等を一致させ、保存済みの最新取得記録で比較。予報と観測を混在させない。欠測を近い別日で補わない。
+- 月次: 最新保存期間と前月・前年同月。年次: 最新保存対象年と前年。対象期間が選択日までに終了した保存値を使用し、改訂前の当時公表値を再現するものではない。
+- 数値差 = 現在値 − 基準値。正の基準かつ非負値の比率尺度では増減率も表示。割合はポイント差、気温は温度差。循環角は最短角度差（色分けなし）、時刻・分類・文字・該当なし・不完全集計は比較不可。比較不可・保存値なしは `-`。
+- 赤太字↑・青太字↓: 急変の暫定的なUIルール。原則基準値の絶対値に対して10%以上、℃/K 3、割合10ポイント（金利・利回り0.25ポイント）、hPa 5、非循環角15度、Kp 2以上。一般ルールで基準値0は急変判定外。科学的な警報や異常判定ではない。通常差は矢印と差のみ表示。
+- 3基準日の取得は個別に失敗を扱い、現在値の表示を止めない。新規DB書き込みは一切なし。実保存されていない過去値は復元できない。
+
+## 5.1.6の未実施の場合の一貫手順
+Actions `world516-extra.yml`: Branch main / mode probe / periods 5 / source all。成功後に Settings > Secrets and variables > Actions > Variables に `WORLD_516_ENABLED=true` を登録し、Run workflowから mode collect / periods 5 / source all を新規実行。50項目のうち保存許可44、6はprobeのみ。5.1.7自体に新しいworkflowやSQLはない。
+
+## ローカル検証
+- 421 IDの台帳とカタログ一致、重複IDなし、台帳に記載された77取得元のUI登録を照合。
+- Playwright/Chromiumによる模擬DBの試験: 421項目、全345実装項目の模擬保存値、76未実装表示、1/7/30日差、最新改訂、単位・データ種別・地点の分離、欠測・0・角度・負値・分類・暫定値、月次・年次、検索/絞り込み/全展開、31日間点検、1基準日HTTP失敗時の表示継続、モバイル幅のDOM表示。既存5.1.6ブラウザ模擬試験も合格。
+- JavaScript構文チェック。実際のSupabase、GitHub Pages、端末での動作は未確認。試験で使った数値は架空で実測ではない。
+
+---
+
+<!-- 原文: NEXUS_516_UPDATE.md -->
+
+# NEXUS 5.1.6 水道・衛生・エネルギー・産業・環境統計拡張
+
+## 導入
+- 5.1.5適用済み環境への差分（11ファイル）。SQL・メインHTML・アイコンは変更しない。観測JS・SWを別途編集済みなら差分統合する。
+- GitHubへ階層を保持してアップロードする。初回は world516-extra.yml を main / probe / periods=5 / source=all で実行。
+- 全6グループのログで項目別件数、対象年、欠測・警告を確認。保存を許可する場合のみ WORLD_516_ENABLED=true として collect を実行。
+- 自動実行は木曜06:37 JST（UTC水曜21:37）週1回。6グループを最大2並列。WDI年次データのみ。
+- 直近15年の範囲から最大5有効年を取得。公表日不明・改訂あり。当日値に転記しない。
+- WDI公開ページのCC BY 4.0表示と追加条項に従い原典帰属を保存。6項目は原典利用条件追加確認までprobeのみ。
+- 外部API実通信・実DB保存・端末実表示は未確認。ローカルでDNS解決ができなかった。
+
+## 台帳
+旧371行のJSON・CSV・画面カタログの内容は一致。新規50 ID・名称・WDI指標コードは重複なし。旧台帳の変数コードとの完全一致なし。科学的な意味上の完全な重複排除を保証するものではない。
+総421、取得・計算コード345、従来未実装76。実装数には保存保留を含む。期間統計82、日次対象339。
+
+| ID | 項目 | 単位 | WDIコード | 保存 |
+|---|---|---|---|---|
+| WAT.01 | 日本 基礎的飲料水サービス利用人口割合（年次） | % | [SH.H2O.BASW.ZS](https://data.worldbank.org/indicator/SH.H2O.BASW.ZS) | 有効化後可 |
+| WAT.02 | 日本 安全に管理された飲料水サービス利用人口割合（年次） | % | [SH.H2O.SMDW.ZS](https://data.worldbank.org/indicator/SH.H2O.SMDW.ZS) | 有効化後可 |
+| WAT.03 | 日本 基礎的衛生設備サービス利用人口割合（年次） | % | [SH.STA.BASS.ZS](https://data.worldbank.org/indicator/SH.STA.BASS.ZS) | 有効化後可 |
+| WAT.04 | 日本 安全に管理された衛生設備サービス利用人口割合（年次） | % | [SH.STA.SMSS.ZS](https://data.worldbank.org/indicator/SH.STA.SMSS.ZS) | 有効化後可 |
+| WAT.05 | 日本 農業用淡水取水割合（年次） | % | [ER.H2O.FWAG.ZS](https://data.worldbank.org/indicator/ER.H2O.FWAG.ZS) | 有効化後可 |
+| WAT.06 | 日本 生活用淡水取水割合（年次） | % | [ER.H2O.FWDM.ZS](https://data.worldbank.org/indicator/ER.H2O.FWDM.ZS) | 有効化後可 |
+| WAT.07 | 日本 工業用淡水取水割合（年次） | % | [ER.H2O.FWIN.ZS](https://data.worldbank.org/indicator/ER.H2O.FWIN.ZS) | 有効化後可 |
+| WAT.08 | 日本 水ストレス（利用可能淡水資源に対する取水）（年次） | % | [ER.H2O.FWST.ZS](https://data.worldbank.org/indicator/ER.H2O.FWST.ZS) | 有効化後可 |
+| WAT.09 | 日本 淡水取水量当たり実質GDP（2015年米ドル）（年次） | 2015 USD/m³ | [ER.GDP.FWTL.M3.KD](https://data.worldbank.org/indicator/ER.GDP.FWTL.M3.KD) | 有効化後可 |
+| WAT.10 | 日本 人口1人当たり国内再生可能淡水資源量（年次） | m³/人 | [ER.H2O.INTR.PC](https://data.worldbank.org/indicator/ER.H2O.INTR.PC) | 有効化後可 |
+| PWR.22 | 日本 電力アクセス人口割合（年次） | % | [EG.ELC.ACCS.ZS](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS) | 有効化後可 |
+| PWR.23 | 日本 石炭火力発電電力量割合（年次） | % | [EG.ELC.COAL.ZS](https://data.worldbank.org/indicator/EG.ELC.COAL.ZS) | 有効化後可 |
+| PWR.24 | 日本 天然ガス火力発電電力量割合（年次） | % | [EG.ELC.NGAS.ZS](https://data.worldbank.org/indicator/EG.ELC.NGAS.ZS) | 有効化後可 |
+| PWR.25 | 日本 原子力発電電力量割合（年次） | % | [EG.ELC.NUCL.ZS](https://data.worldbank.org/indicator/EG.ELC.NUCL.ZS) | 有効化後可 |
+| PWR.26 | 日本 水力発電電力量割合（年次） | % | [EG.ELC.HYRO.ZS](https://data.worldbank.org/indicator/EG.ELC.HYRO.ZS) | 有効化後可 |
+| PWR.27 | 日本 水力を除く再エネ発電電力量割合（年次） | % | [EG.ELC.RNWX.ZS](https://data.worldbank.org/indicator/EG.ELC.RNWX.ZS) | 有効化後可 |
+| PWR.28 | 日本 送配電損失率（発電電力量比）（年次） | % | [EG.ELC.LOSS.ZS](https://data.worldbank.org/indicator/EG.ELC.LOSS.ZS) | 有効化後可 |
+| PWR.29 | 日本 人口1人当たり電力消費量（年次） | kWh/人 | [EG.USE.ELEC.KH.PC](https://data.worldbank.org/indicator/EG.USE.ELEC.KH.PC) | 有効化後可 |
+| PWR.30 | 日本 一次エネルギー原単位（2021年PPP GDP）（年次） | MJ/2021 PPP USD | [EG.EGY.PRIM.PP.KD](https://data.worldbank.org/indicator/EG.EGY.PRIM.PP.KD) | 保留 |
+| PWR.31 | 日本 化石燃料エネルギー消費割合（年次） | % | [EG.USE.COMM.FO.ZS](https://data.worldbank.org/indicator/EG.USE.COMM.FO.ZS) | 有効化後可 |
+| PWR.32 | 日本 エネルギー純輸入依存率（年次） | % | [EG.IMP.CONS.ZS](https://data.worldbank.org/indicator/EG.IMP.CONS.ZS) | 有効化後可 |
+| PWR.33 | 日本 クリーンな調理用燃料・技術へのアクセス人口割合（年次） | % | [EG.CFT.ACCS.ZS](https://data.worldbank.org/indicator/EG.CFT.ACCS.ZS) | 保留 |
+| FIN.27 | 日本 実質GDP成長率（年次） | % | [NY.GDP.MKTP.KD.ZG](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG) | 有効化後可 |
+| FIN.28 | 日本 消費者物価上昇率（年次） | % | [FP.CPI.TOTL.ZG](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG) | 有効化後可 |
+| FIN.29 | 日本 GDPデフレーター上昇率（年次） | % | [NY.GDP.DEFL.KD.ZG](https://data.worldbank.org/indicator/NY.GDP.DEFL.KD.ZG) | 有効化後可 |
+| FIN.30 | 日本 総固定資本形成の対GDP比（年次） | % | [NE.GDI.FTOT.ZS](https://data.worldbank.org/indicator/NE.GDI.FTOT.ZS) | 有効化後可 |
+| FIN.31 | 日本 国内総貯蓄の対GDP比（年次） | % | [NY.GDS.TOTL.ZS](https://data.worldbank.org/indicator/NY.GDS.TOTL.ZS) | 有効化後可 |
+| FIN.32 | 日本 財・サービス輸出の対GDP比（年次） | % | [NE.EXP.GNFS.ZS](https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS) | 有効化後可 |
+| FIN.33 | 日本 財・サービス輸入の対GDP比（年次） | % | [NE.IMP.GNFS.ZS](https://data.worldbank.org/indicator/NE.IMP.GNFS.ZS) | 有効化後可 |
+| FIN.34 | 日本 経常収支の対GDP比（年次） | % | [BN.CAB.XOKA.GD.ZS](https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS) | 有効化後可 |
+| FIN.35 | 日本 対内直接投資純流入の対GDP比（年次） | % | [BX.KLT.DINV.WD.GD.ZS](https://data.worldbank.org/indicator/BX.KLT.DINV.WD.GD.ZS) | 有効化後可 |
+| FIN.36 | 日本 研究開発支出の対GDP比（年次） | % | [GB.XPD.RSDV.GD.ZS](https://data.worldbank.org/indicator/GB.XPD.RSDV.GD.ZS) | 有効化後可 |
+| IND.01 | 日本 製造業付加価値の対GDP比（年次） | % | [NV.IND.MANF.ZS](https://data.worldbank.org/indicator/NV.IND.MANF.ZS) | 有効化後可 |
+| IND.02 | 日本 鉱工業・建設業等付加価値の対GDP比（年次） | % | [NV.IND.TOTL.ZS](https://data.worldbank.org/indicator/NV.IND.TOTL.ZS) | 有効化後可 |
+| IND.03 | 日本 サービス業付加価値の対GDP比（年次） | % | [NV.SRV.TOTL.ZS](https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS) | 有効化後可 |
+| IND.04 | 日本 農林水産業付加価値の対GDP比（年次） | % | [NV.AGR.TOTL.ZS](https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS) | 有効化後可 |
+| IND.05 | 日本 製造品輸出に占めるハイテク製品割合（年次） | % | [TX.VAL.TECH.MF.ZS](https://data.worldbank.org/indicator/TX.VAL.TECH.MF.ZS) | 有効化後可 |
+| IND.06 | 日本 登録航空会社の航空旅客輸送人数（年次） | 人 | [IS.AIR.PSGR](https://data.worldbank.org/indicator/IS.AIR.PSGR) | 有効化後可 |
+| IND.07 | 日本 登録航空会社の航空貨物輸送量（年次） | 百万t·km | [IS.AIR.GOOD.MT.K1](https://data.worldbank.org/indicator/IS.AIR.GOOD.MT.K1) | 有効化後可 |
+| IND.08 | 日本 港湾コンテナ取扱量（年次） | TEU | [IS.SHP.GOOD.TU](https://data.worldbank.org/indicator/IS.SHP.GOOD.TU) | 有効化後可 |
+| ENV.01 | 日本 人口加重PM2.5年平均曝露濃度（年次） | μg/m³ | [EN.ATM.PM25.MC.M3](https://data.worldbank.org/indicator/EN.ATM.PM25.MC.M3) | 保留 |
+| ENV.02 | 日本 陸域保護地域割合（年次） | % | [ER.LND.PTLD.ZS](https://data.worldbank.org/indicator/ER.LND.PTLD.ZS) | 保留 |
+| ENV.03 | 日本 領海に占める海洋保護地域割合（年次） | % | [ER.MRN.PTMR.ZS](https://data.worldbank.org/indicator/ER.MRN.PTMR.ZS) | 保留 |
+| ENV.04 | 日本 人口1人当たりCO₂排出量（土地利用・林業除外）（年次） | t CO₂e/人 | [EN.GHG.CO2.PC.CE.AR5](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5) | 有効化後可 |
+| ENV.05 | 日本 CH₄排出量（土地利用・林業除外）（年次） | Mt CO₂e | [EN.GHG.CH4.MT.CE.AR5](https://data.worldbank.org/indicator/EN.GHG.CH4.MT.CE.AR5) | 保留 |
+| ENV.06 | 日本 N₂O排出量（土地利用・林業除外）（年次） | Mt CO₂e | [EN.GHG.N2O.MT.CE.AR5](https://data.worldbank.org/indicator/EN.GHG.N2O.MT.CE.AR5) | 有効化後可 |
+| SOC.23 | 日本 人口千人当たり医師数（年次） | 人/千人 | [SH.MED.PHYS.ZS](https://data.worldbank.org/indicator/SH.MED.PHYS.ZS) | 有効化後可 |
+| SOC.24 | 日本 人口千人当たり病床数（年次） | 床/千人 | [SH.MED.BEDS.ZS](https://data.worldbank.org/indicator/SH.MED.BEDS.ZS) | 有効化後可 |
+| SOC.25 | 日本 経常医療支出の対GDP比（年次） | % | [SH.XPD.CHEX.GD.ZS](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS) | 有効化後可 |
+| SOC.26 | 日本 インターネット利用人口割合（年次） | % | [IT.NET.USER.ZS](https://data.worldbank.org/indicator/IT.NET.USER.ZS) | 有効化後可 |
+
+## 検証
+- 新規15件を含むextra系回帰147件、collect 13件、expanded 10件、tide 4件、計174件合格。
+- Chromium模擬DBで日次101＋期間統計74項目を表示。日次0件でも期間統計表示を維持。
+- JSON/CSV/JSカタログ照合、Python/JS/YAML構文検証。
+- 旧天文ライブラリ依存試験は未実行（astronomy未導入）。旧実行済み環境のファイルを維持。
+- 年次統計の有効年や欠測は提供元次第。6項目の保存停止は他項目の保存を妨げない。
+
+## 出典・条件
+- https://data.worldbank.org/summary-terms-of-use
+- https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+- 指標の原典と個別条件は上記WDIリンクおよびコード・管理台帳を参照。
+
+---
+
+<!-- 原文: NEXUS_515_UPDATE.md -->
+
+# NEXUS 5.1.5 — 温室効果ガス・太平洋海面水温・人口・農業統計
+
+## 更新範囲
+5.1.4の配布版を基準とした差分。旧339項目の台帳JSONは全行一致、追加32項目（計371、取得コードあり295、旧未実装76）。実通信・保存済み件数ではない。新規32項目のうち30項目が保存許可対象、2項目は利用条件確認までprobeのみ。
+
+- GHG.01–04: 全球海洋境界層のCO₂、CH₄、N₂O、SF₆の月平均乾燥空気モル分率。GHG.05–08: 同じ各ガスの季節変動除去後の年増加量。NOAA GML公表値と不確かさを保存。
+- SEA.29–36: NOAA CPC OISST v2.1のNiño 1+2、3、4、3.4それぞれ月平均SSTと1991–2020基準の月偏差。大阪湾の海温や公式エルニーニョ判定とは別。
+- SOC.16–22、FIN.26: 日本総人口、高齢化率、合計特殊出生率、出生時平均余命、都市人口割合（国内定義）、5歳未満死亡率、ILOモデル失業率、1人当たり名目GDP（米ドル）。WDI年次統計。
+- AGR.01–06、RIV.16、PWR.21: 日本森林面積割合、農用地面積割合、耕地面積割合、穀物単収、灌漑農地割合、耕地面積当たり肥料消費、全国淡水取水量、最終エネルギー消費の再エネ割合。WDI年次統計。淀川の実測値、関西の電源構成とは異なる。
+
+## 導入
+ZIP内の相対パスのとおり main にアップロード。ルートのworld500.js、world500-catalog.js、world500_catalog.json、world502_ledger.csv/json、sw.jsを上書き。world_backendのextra515.py、test_extra515.py、test_browser515.pyと.github/workflows/world515-extra.ymlを追加。メインHTML、アイコン、既存取得コードは変更しない。並行編集済みの観測JS・SWには差分統合が必要。SQL変更なし。
+
+1. Actions → world515-extra.yml → Run workflow → main / probe / periods 12 / all。今回はdaysではなくperiods。月次は最大12件（指定上限24）、年次は最大5有効年。WDIは直近12年の範囲。11取得元のログを確認する。緑色でも部分欠測を含み得る。
+2. 問題なければ Actions variables の WORLD_515_ENABLED=true を追加し、main / collect / periods 12 / all。既存のSupabase変数・secretを再利用。定期実行は日本時間火曜6:25（cron UTC月曜21:25）。
+3. SOC.21とPWR.21は個別ライセンス表示を確認しきれなかったためprobe専用。公開DBへの保存はコードで禁止している。個別許諾確認後の改修が必要。
+
+## 期間統計の扱い
+対象期間の終了日をlocal_dateの検索キーにし、valid_from/toに原典対象期間のUTC暦日境界を記録する。値は当日値に転記しない。世界観測画面と日記画面に月次・年次統計の独立欄を追加し、選択日以前に終了した期間の最新保存値を12年程度の検索範囲から表示する。原典の発表時刻は不明、表示は現在の改訂値であり過去日時点の公表履歴ではない。日次集計・日記JSON・CSVから除外。日次対象の分母339は維持。期間グラフは終了日を点として扱う。
+
+## 原典
+- https://gml.noaa.gov/ccgg/trends/gl_data.html — NOAA GML、各ガスのデータ原典と出典表記。
+- https://www.cpc.ncep.noaa.gov/data/indices/index.shtml — NOAA CPC、月次OISST v2.1の4海域。
+- https://datahelpdesk.worldbank.org/knowledgebase/articles/889392 — WDI API。
+- https://www.worldbank.org/ext/en/legal/terms-conditions/datasets — WDI利用条件（原データ提供者を併記、第三者条件は個別確認）。各指標ページは台帳・レコード参照。
+
+## 検証・制限
+新規単体17件、旧拡張含む159件の回帰試験合格（旧天文依存テストはライブラリ不足のため除外）。Chromium模擬DBで日次101・期間30項目の表示と分母分離、日記表示を確認。JS/Python/YAML構文と台帳・ZIP整合性確認。既存339行の台帳保持、全371のID/名称完全重複0、新規取得元・変数・集計定義の完全重複0。物理量・地域・期間の意味を照合したが、科学的同義性の全件完全証明ではない。外部へのローカル実通信はDNS制限により不可。本番取得・保存は未検証。WDIが未公表・欠測の場合は値を補わない。河川ローカル観測など旧未実装76項目は継続課題。
+
+---
+
+<!-- 原文: NEXUS_514_UPDATE.md -->
+
+# NEXUS 5.1.4 — 大気化学・風力・高層気象・水循環
+
+## 更新内容
+5.1.3の台帳単位修正と海象単位修正をベースとする差分。既存309項目を保持し、新規30項目を追加（合計339、取得・計算コードあり263、未実装76）。本番取得・保存済みの件数ではない。
+
+- AIR.16–23: PM2.5、PM10、NO2、SO2、CO、O3、AODの日最大（時別モデル値）、PM2.5/PM10の日平均濃度比。
+- WND.01–06: 地上80/120/180mの日平均風速と標準密度1.225kg/m³の理論風力密度。発電実績・設備容量・発電量ではない。
+- UP.38–45: 925/300hPa相対湿度、925hPa高度、700/500hPa風向円平均、925hPa温位、700–500/850–700hPa気温減率。
+- WX.49–52: 大規模系降雨、対流性降雨、日内最大3/6時間降水量。
+- SOIL.13–16: 0–81cm厚さ加重水分、0–1cm水分日較差、6/18cm地温日較差。
+
+## 導入
+ZIPの相対パスどおり、GitHub main に配置する。ルートのworld500.js・world500-catalog.js・world500_catalog.json・world502_ledger.csv/json・sw.jsを更新する。world_backendには新規extra514.py・test_extra514.py・test_browser514.py、.github/workflowsにはworld514-extra.ymlを追加。メインHTMLとアイコンは含めないため、ページタイトルの版番号は5.1.3のままでも観測機能は利用できる。並行変更があるJS・sw.jsは差分統合が必要。
+
+1. Actions → world514-extra.yml → Run workflow → main / probe / days 7 / all。実際の対象は当日を含む最大3日間。降水積算の入力のみ翌日0時まで必要なので1日多く要求。
+2. ログの `missing date/metric` を確認。単位不明、欠測、列不正は関連項目を保存しない。他の有効項目は取得継続。全欠測なら失敗、部分欠測なら警告とpartial（collect時）。緑色でも全項目取得とは限らない。
+3. 問題なければ repository variable `WORLD_514_ENABLED=true` を追加し、main / collect / days 7 / all。既存のSupabase URL/secretを利用。SQL変更不要。
+
+## 検証と制限
+- 新規単体試験14件。新規込み拡張試験115件、collect 13件、expanded 10件、tide 4件、計142件合格。旧天文ライブラリ依存試験は未実行。
+- Chromium模擬DBで101項目を観測画面・日記へ表示、339カタログ維持。JS・YAML構文チェック済み。
+- 既存309行のJSON台帳は単位修正版と完全一致。新規ID・名称・変数/集計記述/単位の完全一致重複なし。意味上は日平均と日最大、高度・深さ、計算目的を区別。全既存項目の科学的同義性を完全に証明したものではない。
+- 公式仕様: https://open-meteo.com/en/docs/air-quality-api 、 https://open-meteo.com/en/docs/dwd-api 。CAMS GlobalおよびICON Globalの予報値。API実通信とSupabase実保存は未検証。非商用利用前提。供給されない指標は欠測。河川実測など既存の未実装76項目は残る。
+
+---
+
+<!-- 原文: NEXUS_513_UPDATE.md -->
+
+# NEXUS Ver.5.1.3 — 太陽放射・海象・大気熱力学
+
+5.1.2配布版に対する差分。既存283項目・台帳全行を保持し、新規26項目（SOL.01–06、UP.34–37、WX.41–48、SEA.21–28）を追加。309項目中233項目に取得・計算コードあり（75.4%）。元の263項目は187項目実装、未実装76項目。実装率は本番保存・運用率とは別。
+
+| source_id | 対象 | 件数 |
+|---|---|---:|
+| om_solar513 | 直達法線・30°南向き傾斜面・大気上端日射の日積算、散乱割合、最大日射 | 6 |
+| om_thermo513 | 700/500hPa温位、850/700hPa水蒸気混合比、湿球温度平均・最大 | 6 |
+| om_wave513 | 有義波高最大、風浪波高平均・最大、風浪平均周期、全波平均周期最大、風浪・うねりピーク周期、うねり波高最大 | 8 |
+| om_balance513 | 氷点下サンプル数、暖房・冷房度日、P−ET0、高湿度サンプル数、露点最大 | 6 |
+
+## 定義と取得条件
+- Open-Meteo Forecast API（ICON Global）と Marine API（best match）。公式仕様 https://open-meteo.com/en/docs/dwd-api および https://open-meteo.com/en/docs/marine-weather-api 。個人・非商用APIを前提。帰属表示を保存。データ利用条件 https://open-meteo.com/en/terms 。
+- すべてモデル予報。塚本周辺と大阪湾代表海上モデル格子の値であり、実測や個々の施設の発電量・航海用の値ではない。
+- 日射・降水・ET0は前1時間値なので、JST 01時〜翌0時の24個を集計。傾斜面は南向き30°固定。散乱割合は全天日射が0の場合、または散乱が全天を超える場合は欠測とする。日射量の単位はkWh/m²。
+- 温位は乾燥空気のポアソン式、水蒸気混合比は水面基準の飽和水蒸気圧近似を使用。地表より下の気圧面は除外。氷点下・高湿度時間数は毎正時サンプル数からの近似。暖房基準18℃、冷房基準24℃。気候水収支は降水量−基準蒸発散量で実流出量ではない。
+- 時刻、座標、単位、数値範囲、全24サンプルを確認。欠測はゼロに置換しない。3日分を上限とし、最大78レコード/回。モデル格子により波浪の一部変数が提供されない場合は、欠測のままエラーログに記録する。
+
+## 導入
+1. ZIPのファイルを対応フォルダに配置。SQL変更なし。既存の取得コードやアイコンは含めない。別チャットで編集した同名画面ファイルがある場合は統合してから上書きする。
+2. Actions > World Log solar, marine and thermodynamics 5.1.3 > Run workflow > main / probe / 7 / all。予報期間は最大3日。4ソースのvalidated recordsおよびmissing metricsを確認する。
+3. 成功後にSettings > Actions variables > WORLD_513_ENABLED=true。collectで実行。毎日18:45 JST頃の定期収集（Actions遅延あり）。
+
+## 検証
+新規11件、extra系全97件、expanded10件、collect13件、潮位4件（計124件）合格。Chromium模擬画面71項目・日記連携成功。旧283台帳行の全内容一致、JS/YAML構文チェック、ZIP整合性確認。天文ライブラリ依存の旧天文試験は未実行。外部API実通信、本番保存、実端末表示、定期運用未検証。海洋波浪変数の実際の提供状況はprobeで確認する。既存の未実装76項目（河川、株価、社会等）は今回未着手。
+
+---
+
+<!-- 原文: NEXUS_512_UPDATE.md -->
+
+# NEXUS Ver.5.1.2 — 土壌・地表環境・大気物理
+
+5.1.1の配布版に対する差分。元の263 IDを削除せず、20の新規IDを追加し、既存UP.22に取得・計算経路を追加。元の263項目のうち187にコードあり（残76）、拡張後283項目中207にコードあり（73.1%）。実保存・実運用数ではない。
+
+| source_id | 対象 | 件数 |
+|---|---|---:|
+| om_soil512 | SOIL.01–12：深さ別地温、土壌水分、地表最低・最高、0–27cm層厚加重平均 | 12 |
+| om_surface512 | WX.36–40：VPD平均・最大、蒸発散、ET0、降水時間数 | 5 |
+| om_shear512 | UP.31–33：850–500hPa風シア、気温減率、925–850hPa風シア | 3 |
+| om_vorticity512 | UP.22：500hPa相対渦度、周囲4格子中心差分 | 1（既存項目） |
+
+## 定義・品質
+- Open-Meteo Forecast API / DWD ICON Global。https://open-meteo.com/en/docs および https://open-meteo.com/en/docs/dwd-api を参照。CC BY 4.0データ・非商用APIの範囲で利用する。個人非商用の前提。地点は塚本周辺の公開代表座標、居住地点ではない。
+- 本日から最大3日間の予報を取得。発表済みモデル初期時刻がAPIにないときは空欄。実測値や過去日再解析として保存しない。
+- 時刻・座標・単位・列・数値範囲・24サンプルの完全性を検証。蒸発散等は前1時間積算値のため翌日00時まで取得。欠測時はその指標を保存せずログへ出力。地中値は都市の実測や個々の土壌条件ではない。
+- 風シアは風向からu,vへ変換し、同時刻のベクトル差を計算して平均。地表より下の気圧面を除外。気温減率は高度差を用いる。
+- 渦度は相対渦度の球面差分による近似。実際の返却格子座標を使用。東西南北格子が重複したり形状が不適切な場合は拒否。絶対渦度ではない。近傍4格子の日平均で、点での直接観測ではない。
+- 未来日も予報として表示。保存許可後は毎日18:35 JST頃に更新（Actions遅延あり）。1回最大63レコード、予報の改訂履歴や既存収集分も含む実容量は別途監視する。
+
+## 導入手順
+1. ZIP内のルートファイル、world_backend、.github/workflowsを対応フォルダに配置。既存の取得コード・SQLは上書きしない。既存テスト5本の固定項目数条件を拡張した。同じ画面ファイルを他チャットで更新した場合は差分を統合してから配置する。アイコン画像は含めない。
+2. Actions > World Log soil and atmospheric physics 5.1.2 > Run workflow > main / probe / 7 / all。days=7でも予報期間は最大3日。4取得元でvalidated recordsとmissing metricsを確認。
+3. 成功後、Settings > Actions variables > WORLD_512_ENABLED=trueを設定しcollect。同じworkflowで実行。SQL変更なし。
+
+## テスト
+新規10件を含むextra系86件・expanded10件・collect13件・潮位4件、合計113件合格。Chromium模擬表示45項目・日記連携合格。全旧263 ID保持、262台帳行不変（UP.22のみ更新）、全283 IDの一致確認。JavaScriptとYAML構文確認。天文テストはastronomy-engineがローカル環境にないため未実行。外部APIの実通信、GitHubの実行、Supabase書込、定期実行、実データ画面は未確認。河川実測、株価、社会統計など元の未実装76項目は引き続き開発対象。旧 build_catalog.py は過去の初期生成用であり実行しないこと。
+
+---
+
+<!-- 原文: NEXUS_511_UPDATE.md -->
+
+# NEXUS Ver.5.1.1 — 行政RSS・流星群暦
+
+5.1.0のローカル配布版を基に3項目追加。全263項目のうち186項目に取得・計算コードあり（70.7%、残77項目）。これは実保存・稼働の件数ではない。
+
+| source_id | 項目 | 内容 |
+|---|---|---|
+| meteor_calendar511 | AST.30 | 国立天文台の一般的な主要11流星群の活動期間と極大日目安。年をまたぐ期間にも対応。日次・将来7日、年別予報や実測ではない。 |
+| osaka_press511 | SOC.12 | 大阪市報道発表RSSの掲載件数・リンク。大阪市RSSはCC BY。全行政発表の完全な件数ではない。 |
+| suita_news511 | SOC.13 | 吹田市公式新着RSSの掲載件数・リンクのみ。報道発表だけの件数ではない。本文・見出しの転載なし。 |
+
+- 流星群: https://www.nao.ac.jp/astro/basic/major-meteor-shower.html
+- 大阪市RSS仕様: https://www.city.osaka.lg.jp/main/site_policy/0000000148.html / https://www.city.osaka.lg.jp/hodoshiryo/rss.xml
+- 吹田市RSS仕様: https://www.city.suita.osaka.jp/about/rss.html / https://www.city.suita.osaka.jp/news.rss
+
+RSS/Atom/RDFを解析し、URLで重複除外。日付・時刻を検証しJSTの日付で集計する。更新日しかない場合は更新日基準であることを明記。最古の日は配信上限で欠落の可能性があるため集計対象外。日付なし、形式不明、外部ドメイン、異常データを拒否。配信なしを0件として保存しない。RSSが正常だが保存可能な日付がなければ0レコードで正常終了する（取得成功と保存成功を区別）。当日は途中の件数であり、全件網羅を保証しない。
+
+## 導入
+- ZIPのルートファイルはリポジトリの最上位、world_backendと.github/workflowsは同名フォルダへ。既存SQL・取得バックエンド変更なし。5.1.0からの差分。他チャット等で同じ画面ファイルを変更していた場合は、上書き前にその差分を統合すること。
+- Actions > World Log municipal feeds and meteor calendar 5.1.1 > Run workflow / main / probe / 7 / all。validated recordsと日付・値のログを確認。
+- 取得確認後にWORLD_511_ENABLED=trueを登録しcollect。毎日18:25 JSTの自動実行（GitHubの実行遅延あり）。
+
+## 検証
+新規9件を含むextra系76件、既存expanded系10件合格。Chromiumの24項目模擬表示・日記連携合格。JS・Python・YAML構文、ZIP整合性確認。旧テストの固定実装件数183を下限183に変更し、新版テストで186以上と全263項目・新規IDを照合。実際のRSS取得、本番DB書込・定期実行は未確認。公式ページからRSS URLは確認できたが、RSS本文はこの環境では取得できなかった。
+
+河川の公式実測、潮位実測、感染症統計、株価等は未実装。GloFASモデル値を淀川の観測値として代用しない。
+
+---
+
+<!-- 原文: NEXUS_510_UPDATE.md -->
+
+# NEXUS 5.1.0 — 平年差・自転・潮回り・再エネ・暗号資産
+
+263項目中183項目に取得・計算コードあり（+9、残り80）。暗号資産2項目は公開DBでの保存・表示条件確認まで書込停止。実運用済み件数ではない。
+
+- era5_climate510: WX.05/06 と BIO.08/09。Open-Meteo Historical API https://open-meteo.com/en/docs/historical-weather-api 。ERA5同一格子1991–2020年の同月同日の平均日最高/最低を計算し、同じモデルの日別再解析値から引く。2/29は閏年のみ。気象庁観測局平年値とは別。取得期間末尾はJST当日−7日。1月1日からの日平均気温の代数和および日平均10℃超過分の積算（℃・日）を算出。日が欠ける場合は積算を保存しない。基準10℃は汎用の例で植物種別閾値ではない。基準期間は10年単位の3リクエスト、現年は年初から対象日まで。外部APIの範囲/レート制約未検証。
+- iers_lod510: EQ.15。IERS/USNO Bulletin A finals2000A.daily https://data.iers.org/products/eop/rapid/daily/finals2000A.daily 、LOD_A列80–86、単位ms、UTC日界・観測側のIフラグのみ、速報値。https://maia.usno.navy.mil/products/bulletin-a 。予測は保存しない。
+- kansai_renew510: PWR.18。既存の5.0.8eの電源別取得を再利用し、同一最新30分の太陽光・風力・一般水力・バイオマス合計をその4区分＋火力＋原子力の6区分合計で割る。地熱・その他・連系線・揚水・蓄電池を含まない参考比率、公式の全電源再エネ比率ではない。https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html 。
+- tide_phase510: SEA.06。Astronomy Engine 2.1.19 による月太陽黄経差、JST 0時、MIRC方式の潮名推算。https://www.mirc.jha.or.jp/online/w/w-tide/knowledge/SN-det.html 。境界資料 https://www.koyomi8.com/moonage_doc.html 。観測された大阪港の潮差ではない。
+- gmo_btc510/gmo_eth510: FIN.20/21。GMOコインPublic API https://api.coin.z.com/docs/ 、現物のBTC・ETH/JPY日足終値、取引所日界の開始日のJST日付。確定した足だけ記録、リアルタイム価格ではない。公開DBへの保存・再配布条件は未確認なので、通常collectではスキップ。許諾を確認した場合のみ WORLD_510_MARKET_ALLOWED=true で書込を許可する。取引API、APIキーは使わない。
+
+## 導入
+ZIPのルートファイルはGitHubの最上位、world_backendと.github/workflowsは同名フォルダへ。既存ワークフローやSQLの変更なし。Actions > World Log climate rotation and markets 5.1.0 > probe / days=14 / source=all。ログを確認後、WORLD_510_ENABLED=true を追加してcollect。定期実行07:55 JST（遅延あり）。暗号資産は上記別途許可がない限りcollectではスキップ。
+
+## 検証
+新規8件・既存86件（天文実ライブラリ試験を除外）を実行。新規を含め単体94件合格。JS/YAML構文、Chromiumの21項目模擬表示と日記表示合格。外部APIの実通信、天文ライブラリ実計算、本番保存・定期収集は未検証。株価指数、河川、全球気温、JEPX、社会統計は未実装。河川有償データ配信を回避しない。旧版バックエンドの取得処理を変更しない。
+
+---
+
+<!-- 原文: NEXUS_509_UPDATE.md -->
+
+# NEXUS 5.0.9 地震・季節観測・暦拡張
+
+263項目のうち174項目に取得または計算コードあり（11項目増、89項目未実装）。5.0.8e電力修正版を前提とし、既存のバックエンドを上書きしない差分。5.0.8の実保存は別途確認すること。
+
+- jma_quake509: 気象庁のPULL型長期Atomフィード https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml と VXSE53（https://xml.kishou.go.jp/xmlpull.html）。EQ.03/04/06/07。震度1以上の国内観測に関する掲載電文のみを地震IDで重複排除し、最新報・訂正・取消を処理。近畿は滋賀・京都・大阪・兵庫・奈良・和歌山の観測有無による。震源域で分類しない。フィード最古日を除外。完全な日別地震カタログではない。掲載なしの日はゼロとしない。フィード外に出た電文・取消後の既保存レコードの完全な訂正追跡は未実装。防災判断は公式情報を利用。
+- jma_season509: 大阪管区気象台 https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html 。BIO.01–05。公開表の全掲載年を、観測日付に保存（指定daysに限定しない）。落葉はイチョウとカエデの別系列。季節外の空欄はゼロにしない。
+- astro_calendar509: AST.28 七十二候（略本暦名、正午JSTの太陽黄経5度区分、立春315度起点）、AST.29 惑星可視候補（朝夕の市民薄明時に高度10度以上の水星・金星・火星・木星・土星、天候・明るさ・地形を考慮しない）。Astronomy Engine 2.1.19。https://eco.mtk.nao.ac.jp/koyomi/ 。過去days日と未来7日。実際の可視性ではない。
+- 既存の過去日参考値パネルでFIN.11/12/14–16・SW.14の取得元フィルターを修正。選択日当日の集計や日記JSONには加えない。
+
+## 導入
+ZIP内のルートファイルはリポジトリ最上位、world_backendと.github/workflowsは同名フォルダへ。既存のextra508.py/test_extra508.pyは変更しない。既存ワークフローを削除しない。Actions > World Log quake season and calendar 5.0.9 > probe / days=7 / source=all。ログを確認し、WORLD_509_ENABLED=true の設定後にcollect。定期実行07:50/19:50 JST（GitHub側の遅延あり）。SQL追加なし。
+
+## 検証・限界
+合成単体試験11件、既存75件、Chromium模擬表示、JS/YAML構文を確認。環境のDNS制約により外部実通信不可、astronomy-engine未導入のため実ライブラリ計算試験未実施。GitHubのprobeで検証する。河川・株価指数・全球気温は未実装。河川の数値配信については https://www.mlit.go.jp/river/event/main/datahaishin/index.html を確認。有償配信や取得制約を回避しない。
+
+---
+
+<!-- 原文: NEXUS_508_UPDATE.md -->
+
+# NEXUS 5.0.8 電力・地磁気拡張
+
+5.0.7の和暦修正を維持。263項目中163項目に取得コードあり（18項目追加、100項目未実装）。今回の18項目は合成データ試験のみで、現行公開ファイルとの実通信は未検証。従来のDB・個人データ・既存ワークフローは削除しない。
+
+## 取得元
+- kansai_demand: 関西電力送配電でんき予報CSV。公開列定義 https://www.kansai-td.co.jp/denkiyoho/explanation-popup.html 。候補URL https://www.kansai-td.co.jp/yamasou/juyo1_kansai.csv は過去の公開資料から特定。現行アクセス・利用条件の確認が必要。
+- kansai_mix: 関西エリア月別需給実績CSV。公式案内 https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html 。候補URLパターン https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_YYYYMM_06.csv は過去の公開資料から特定。現行ファイルの列・単位・URLの実証はprobeで行う。不明な単位は推測しない。
+- kyoto_dst: 京都大学 WDC Kyoto HAPI https://wdc.kugi.kyoto-u.ac.jp/hapi/ 、hour_dst/dstValue。非商用学習・出典表示、提供元の利用規則に従う。速報・暫定値を含む。
+
+## 定義
+PWR.01 最新実績、02 日最大（当日は取得範囲のみ）、03 日電力量（全24時間/48区間のみ）、04 当日ピーク予測、05 同時刻の供給力想定、06 使用率、07 算定予備率（公式広域予備率ではない）、08–17 電源別最新30分平均・正味蓄電池/連系線、SW.14 日内最低Dst。供給力は発電実績合計とは区別する。PWR.18–20、河川等は今回未実装。過去日・未公表・欠測にゼロを挿入しない。
+
+## 導入
+差分ZIPのルート、world_backend、.github/workflowsを対応する場所に上書き。world507-extra.ymlなど既存ワークフローは残す。Actions > World Log power and Dst 5.0.8 > probe / days=7 / source=all。3ジョブの取得結果・欠測・利用条件を確認してから WORLD_508_ENABLED=true を設定し collect を実行。定期実行は07:45・19:45 JSTを設定（GitHub側の遅延あり）。SQL追加不要。probeは書き込みなし。現行CSVへのアクセスに失敗した場合はURL・列を再調査する。
+
+## 試験
+新規合成単体試験6件、既存55件、JS構文、YAML構文、模擬ブラウザ表示合格。天文ライブラリ試験、外部通信、本番保存・表示・定期実行は未検証。
+
+---
+
+<!-- 原文: NEXUS_507_UPDATE.md -->
+
+# NEXUS Ver.5.0.7 — 国債・資源価格・宇宙天気
+
+5.0.6aの参考値表示と5.0.6の修正版を基礎に、11項目・9取得元を追加。263項目の台帳を維持する。145項目に取得経路あり（本番稼働確認済みの件数ではない）。残り118項目は未実装。既存SQL・個人データ・従来ワークフローは変更不要。
+
+## 追加項目
+- FIN.11 財務省の日本10年国債主要年限金利（%） https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm
+- FIN.12 米国10年国債コンスタントマチュリティ利回り（%）：Board of Governors / FRED DGS10
+- FIN.14 WTI現物（USD/bbl）：EIA / FRED DCOILWTICO
+- FIN.15 Brent現物（USD/bbl）：EIA / FRED DCOILBRENTEU
+- FIN.16 Henry Hub天然ガス現物（USD/MMBtu）：EIA / FRED DHHNGSP
+- SW.03 GOES 0.1–0.8nm X線観測最大（W/m²）
+- SW.04 GOES掲載フレア最大クラス（該当イベントがない日は空欄）
+- SW.16、SW.17 NOAA閾値によるS/R相当レベル（公式警報ではない）
+- SW.18、SW.19 GOES積分陽子（>=10MeV）・電子（>=2MeV）フラックスの取得範囲内最大
+
+FREDの元データと利用条件： https://fred.stlouisfed.org/legal/ 、各 series の注記。公開データのみを個人の非商用学習目的で利用し、出典を付与する。財務省の第三者権利等の注意事項も運用時に確認する。相場の日付は提供元の観測日。休日・未公表日はゼロ補完しない。GOESはJST日集計で、当日は部分日、過去も品質・欠測に留意。約7日分のローリング製品で古い日は復元できない。データの値はサンプルで実証しておらず、実HTTPの動作試験が必要。
+
+## 導入
+1. 差分ZIPを解凍し、ルートのファイル、world_backend配下のファイル、.github/workflows/world507-extra.ymlを対応する場所に上書き/追加。既存ファイルやワークフローを削除しない。
+2. GitHub Actionsで World Log finance and space 5.0.7 を開き、probe / days=14 / source=all。9ジョブのログを確認。probeはDBに書き込まない。
+3. 全取得元を確認してから Repository variable WORLD_507_ENABLED=true を作成し、collect / days=14 / source=all。既存のWORLD_SUPABASE_URL・WORLD_SUPABASE_SECRETを利用。定期処理は設定上07:20・19:20 JST（GitHubの遅延あり）。
+4. Portalを再読込し、当日値・参考値・取得元・集計期間を確認。SQLの追加実行は不要。
+
+## 検証
+合成データ単体テスト：新規11件、既存13+10+14+4件合格。JavaScript構文、YAML構文、ブラウザ模擬表示（既存10項目+新規3項目）、台帳263項目を確認。実API通信・Supabase保存・定期運用は未検証。天文ライブラリ再試験は未実施。金融・宇宙天気以外の未実装項目（関西電力、河川等）は本版で追加していない。国交省水文水質DBの自動取得制約を尊重し、許諾された代替手段を要調査。
+
+---
+
+<!-- 原文: NEXUS_506_UPDATE.md -->
+
+# NEXUS 5.0.6 — 一括拡張（2026-12-07）
+
+## 基準
+ユーザー提供 `study-portal-main.zip` (commit b8c40999a91ed4b14f22099cccb85e60e7169f15) を使用。5.0.5の画面修正を統合し、潮位取得の既存修正版を保持。SQL・既存の学習データ・日記・認証・接続設定を変更しない。263項目の定義は全て維持。
+
+## 実装状況
+- ZIP時点の93項目 + 潮位6項目表示修正 = 99項目。
+- 11取得元、36項目の追加経路（平均気温は既存項目に新規取得経路を追加、35項目は純増）。
+- 合計134/263項目に取得・計算コードあり。保存値のある項目数、本番の取得成功率ではない。
+- 残り129項目は未実装。候補提供元・確認事項を全件台帳およびGUIに保持。
+
+## 配置・起動
+1. 差分ZIPのルート10ファイルをリポジトリ最上位に上書き。`NEXUS_506_UPDATE.md` は説明書（任意）。
+2. `world_backend/extra506.py`, `test_extra506.py`, `test_expanded.py`, `test_browser506.py` を `world_backend/` に配置。
+3. `.github/workflows/world506-extra.yml` を `.github/workflows/` に配置。既存の4ワークフローは削除しない。
+4. Actions `World Log extended 5.0.6` → Run workflow → main / probe / 7 / all。probeは書き込みなし。11ジョブの結果を個別確認する。
+5. 提供元利用条件の確認・実通信結果の検証後、`WORLD_EXTRA_ENABLED=true` をRepository variableに設定。collectを実行。日次運用はJST 07:35と18:35。GitHub Actionsのscheduleは遅延しうる。部分失敗は他ジョブと分離する。未対応ソースを成功扱いしない。
+6. Pagesデプロイ成功後、Portalを開いてバージョン5.0.6と潮位を確認。「保存済みデータを再読込」。
+
+## 新規経路
+|取得元|項目ID|
+|---|---|
+|om_extra_surface|WX.03,09,11,14,16,18,20; UP.27|
+|om_extra_upper|UP.06,07,16,20,23|
+|om_extra_conv|UP.26,30|
+|om_extra_air|AIR.14|
+|om_extra_marine|SEA.12,18,19|
+|noaa_solar_daily|SW.01,02,05|
+|noaa_kp_series|SW.12,15|
+|noaa_plasma|SW.06,07,08,11|
+|noaa_mag|SW.09,10|
+|ecb_fx|FIN.07,08,09,10,23|
+|usgs_japan_box|EQ.02|
+
+予報・推算・速報を区別。前日差はモデル予報内の前日平均と当日平均の差。卓越風向は風速重み付きベクトル方向。LCLは地表空気塊の近似高度（地上高）。CINは抑制エネルギーの絶対値の最大。水蒸気量の1 kg/m²は1 mm換算。AQIはUS方式のモデル時別値の日最大。太陽風は最新有効1分値で日平均ではない。太陽日次データはUTC暦日、為替はECB欧州営業日基準、休場日は記録しない。日本周辺地震は固定矩形のUSGSカタログ件数であり、国内有感地震数ではない。
+
+## 検証と制約
+ローカルの既存気象・地震等13件、拡張既存10件、潮位4件、新規14件（合計41件）合格。YAML、JS構文チェック合格。ブラウザ模擬試験で潮位6項目と新規4項目の表示確認、全263項目台帳・日記連携を維持。天文ライブラリはこの環境にないため、天文実計算テスト再実行なし。ユーザーによる5.0.4本番表示は既に確認されている。外部API実通信はこの環境のDNS制約により未検証。新規ソースの通信・実DB書込はGitHub側でprobe/collectが必要。
+
+関西電力の公式ページは確認したが、現行CSVの実ファイルと列を取得できず未実装。河川は観測所IDを確認したが現行時系列データ・再利用条件未確認。全球気温は全格子または観測網の対象定義が必要で、主要13都市の値では代替しない。株価等は再配布条件の確認が必要。社会/生物は週次・随時・季節・本人観察など、日次自動取得できないものをゼロとしない。
+
+## 参照
+- https://open-meteo.com/en/docs
+- https://open-meteo.com/en/docs/air-quality-api
+- https://open-meteo.com/en/docs/marine-weather-api
+- https://services.swpc.noaa.gov/text/daily-solar-indices.txt
+- https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json
+- https://www.spaceweather.gov/products/solar-wind
+- https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
+- https://earthquake.usgs.gov/fdsnws/event/1/
+- https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html
+- https://www1.river.go.jp/cgi-bin/SiteInfoDetail.exe?ID=306041286606130
+
+---
+
+<!-- 原文: NEXUS_505_UPDATE.txt -->
+
+NEXUS 5.0.5 大阪港の天文潮位追加（パイロット）
+既存5.0.4の機能・DBを保持。差分ZIP内のファイルを同名パスにアップロード。
+1. Actions → World Log tide 5.0.5 → mode=probe, days=7。
+2. 成功後、GitHub Actions Variables に WORLD_TIDE_ENABLED=true を追加。
+3. mode=collect, days=7 → Portalで対象日の海洋カテゴリを確認。
+日次06:40 JST予定（GitHub Actions遅延あり）。過去最大30日＋未来7日。
+SEA.01–05,07 の6項目。潮位表基準面の天文潮位であり、実測・高潮予測ではない。日内潮位差は当日の毎時値と満干潮イベントの最大−最小による近似。潮回り・実測潮位・潮位偏差・河川は未実装。
+気象庁公式仕様：https://www.data.jma.go.jp/kaiyou/db/tide/suisan/readme.html
+大阪潮位表：https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS
+固定幅の合成試験で公式表示の参照日を確認。GitHub上で実通信・保存・表示を要確認。既存ワークフロー・SQLは変更不要。
+
+---
+
+<!-- 原文: NEXUS_504_UPDATE.txt -->
+
+NEXUS Ver.5.0.4 天文計算の追加（実行確認前のパイロット）
+5.0.3の表示改善を保持。SQL・既存収集元・既存ワークフローは変更しない。
+差分ZIP内のファイルを同名パスへアップロード。world_backend/の3ファイルと.github/workflows/world504-astro.ymlは必ず該当ディレクトリへ。
+Actions → World Log astronomy 5.0.4 → Run workflow → mode=probe, days=7。依存ライブラリをハッシュ固定してインストールし、参照日試験を実行。probeはDB書き込みなし。
+成功を確認してから Settings → Secrets and variables → Actions → Variables → New repository variable → WORLD_ASTRO_ENABLED=true。続けて mode=collect, days=7。毎日06:20 JST予定（GitHub Actions遅延あり）。過去最大30日＋将来7日の天文計算。既存WORLD_ENABLED_SOURCESは変更不要。
+AST.01–27を計算。既存の日の出/日の入り/可照時間の3項目と別系列、24項目は新規。月齢・照明率等はJST正午、塚本代表点・標高0m。月出入なしは該当なし。計算値であり観測ではない。二十四節気は正午時点の太陽黄経区間。
+ローカルでは依存ライブラリの取得不可のため天文実行試験は未実施。構文と既存テストを確認。GitHubのprobeで初回実行。国立天文台照合、本番保存、表示は未確認。河川・電力・経済は今回未実装。
+
+---
+
+<!-- 原文: NEXUS_503_UPDATE.txt -->
+
+NEXUS Ver.5.0.3 — 世界観測画面の改善版
+既存5.0.2配布ZIPとUSGS count2修正版から作成。今回は表示改善のみ。新規取得元、DBスキーマ、個人データ保存形式、定期ジョブの変更なし。
+変更：世界観測・日記の両方で選択日の保存済み全項目を分類別表示。地点・提供元・データ種別ごと最新スナップショットを採用。各都市を省略しない。未取得項目は別の折りたたみ。可照時間等を時間・分表示。原典・詳細、従来の全263項目台帳と統合JSON機能を維持。
+検証：Node構文チェック、既存Pythonテスト23件、既存ブラウザモック、追加ブラウザモック（複数地点・最新版・時間変換）合格。実Supabase・GitHub Pagesへの展開確認は未実施。
+配布：差分ZIPは同名のフロントエンド7ファイルをリポジトリのルートへ上書きするためのもの。既存バックエンドと.githubはそのまま。SQL不要。全体ZIPは元5.0.2＋修正版USGSを含む復旧用で、GitHub現行版との全体一致は未確認。
