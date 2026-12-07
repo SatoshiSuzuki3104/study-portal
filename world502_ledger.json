@@ -27186,5 +27186,4216 @@
     "saved": false,
     "display_verified": false,
     "operational": false
+  },
+  {
+    "metric_id": "WX.53",
+    "name": "体感温度 日最低",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "apparent_temperature"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "apparent_temperature"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最小"
+    ],
+    "formula": "24時刻の最小",
+    "inputs": [
+      "apparent_temperature"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.54",
+    "name": "体感温度 日最高",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "apparent_temperature"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "apparent_temperature"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "apparent_temperature"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.55",
+    "name": "相対湿度 日最低",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "relative_humidity_2m"
+        ],
+        "unit": "%",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "relative_humidity_2m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最小"
+    ],
+    "formula": "24時刻の最小",
+    "inputs": [
+      "relative_humidity_2m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.56",
+    "name": "相対湿度 日最高",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "relative_humidity_2m"
+        ],
+        "unit": "%",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "relative_humidity_2m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "relative_humidity_2m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.57",
+    "name": "視程 日最低",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "visibility"
+        ],
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "visibility"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最小"
+    ],
+    "formula": "24時刻の最小",
+    "inputs": [
+      "visibility"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.58",
+    "name": "海面更正気圧 日最低",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "pressure_msl"
+        ],
+        "unit": "hPa",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "pressure_msl"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "hPa",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最小"
+    ],
+    "formula": "24時刻の最小",
+    "inputs": [
+      "pressure_msl"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.59",
+    "name": "海面更正気圧 日最高",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "pressure_msl"
+        ],
+        "unit": "hPa",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "pressure_msl"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "hPa",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大"
+    ],
+    "formula": "24時刻の最大",
+    "inputs": [
+      "pressure_msl"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.60",
+    "name": "全雲量10%以下の時刻数",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "cloud_cover"
+        ],
+        "unit": "h",
+        "data_kind": "FCST",
+        "aggregation": "全雲量10%以下の正時数（時間相当）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "cloud_cover"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "h",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全雲量10%以下の正時数（時間相当）"
+    ],
+    "formula": "全雲量10%以下の正時数（時間相当）",
+    "inputs": [
+      "cloud_cover"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全雲量10%以下の正時数（時間相当）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.61",
+    "name": "弱風時刻数（0.5m/s未満）",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "wind_speed_10m"
+        ],
+        "unit": "h",
+        "data_kind": "FCST",
+        "aggregation": "10m風速0.5m/s未満の正時数（時間相当）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_10m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "h",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "10m風速0.5m/s未満の正時数（時間相当）"
+    ],
+    "formula": "10m風速0.5m/s未満の正時数（時間相当）",
+    "inputs": [
+      "wind_speed_10m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。10m風速0.5m/s未満の正時数（時間相当）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WX.62",
+    "name": "10m突風速度 日平均",
+    "category": "WX",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_surface520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_surface520",
+        "variable": [
+          "wind_gusts_10m"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻のモデル突風速度の平均",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_gusts_10m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻のモデル突風速度の平均"
+    ],
+    "formula": "24時刻のモデル突風速度の平均",
+    "inputs": [
+      "wind_gusts_10m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻のモデル突風速度の平均",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.46",
+    "name": "925hPa風速 日最大",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "wind_speed_925hPa",
+          "surface_pressure"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_925hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大（地下気圧面除外）"
+    ],
+    "formula": "24時刻の最大（地下気圧面除外）",
+    "inputs": [
+      "wind_speed_925hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.47",
+    "name": "850hPa風速 日最大",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "wind_speed_850hPa",
+          "surface_pressure"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_850hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大（地下気圧面除外）"
+    ],
+    "formula": "24時刻の最大（地下気圧面除外）",
+    "inputs": [
+      "wind_speed_850hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.48",
+    "name": "700hPa風速 日最大",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "wind_speed_700hPa",
+          "surface_pressure"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_700hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大（地下気圧面除外）"
+    ],
+    "formula": "24時刻の最大（地下気圧面除外）",
+    "inputs": [
+      "wind_speed_700hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.49",
+    "name": "500hPa風速 日最大",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "wind_speed_500hPa",
+          "surface_pressure"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_500hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大（地下気圧面除外）"
+    ],
+    "formula": "24時刻の最大（地下気圧面除外）",
+    "inputs": [
+      "wind_speed_500hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.50",
+    "name": "300hPa風速 日最大",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "wind_speed_300hPa",
+          "surface_pressure"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最大（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_300hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻の最大（地下気圧面除外）"
+    ],
+    "formula": "24時刻の最大（地下気圧面除外）",
+    "inputs": [
+      "wind_speed_300hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最大（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.51",
+    "name": "925hPa気温 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "temperature_925hPa",
+          "surface_pressure"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "temperature_925hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "temperature_925hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.52",
+    "name": "850hPa気温 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "temperature_850hPa",
+          "surface_pressure"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "temperature_850hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "temperature_850hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.53",
+    "name": "700hPa気温 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "temperature_700hPa",
+          "surface_pressure"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "temperature_700hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "temperature_700hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.54",
+    "name": "500hPa気温 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "temperature_500hPa",
+          "surface_pressure"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "temperature_500hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "temperature_500hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.55",
+    "name": "300hPa気温 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "temperature_300hPa",
+          "surface_pressure"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "temperature_300hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "temperature_300hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.56",
+    "name": "850hPaジオポテンシャル高度 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "geopotential_height_850hPa",
+          "surface_pressure"
+        ],
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "geopotential_height_850hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "geopotential_height_850hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.57",
+    "name": "700hPaジオポテンシャル高度 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "geopotential_height_700hPa",
+          "surface_pressure"
+        ],
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "geopotential_height_700hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "geopotential_height_700hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.58",
+    "name": "500hPaジオポテンシャル高度 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "geopotential_height_500hPa",
+          "surface_pressure"
+        ],
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "geopotential_height_500hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "geopotential_height_500hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "UP.59",
+    "name": "300hPaジオポテンシャル高度 日較差",
+    "category": "UP",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_upper520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_upper520",
+        "variable": [
+          "geopotential_height_300hPa",
+          "surface_pressure"
+        ],
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小（地下気圧面除外）",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "geopotential_height_300hPa",
+      "surface_pressure"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小（地下気圧面除外）"
+    ],
+    "formula": "24時刻最大−最小（地下気圧面除外）",
+    "inputs": [
+      "geopotential_height_300hPa",
+      "surface_pressure"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小（地下気圧面除外）",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AIR.24",
+    "name": "地表付近CO₂モデル濃度 日平均",
+    "category": "AIR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_air520",
+    "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_air520",
+        "variable": [
+          "carbon_dioxide"
+        ],
+        "unit": "ppm",
+        "data_kind": "FCST",
+        "aggregation": "24時刻平均（全球観測網平均ではない）",
+        "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "carbon_dioxide"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "ppm",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻平均（全球観測網平均ではない）"
+    ],
+    "formula": "24時刻平均（全球観測網平均ではない）",
+    "inputs": [
+      "carbon_dioxide"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻平均（全球観測網平均ではない）",
+    "evidence": "https://open-meteo.com/en/docs/air-quality-api / Open-Meteo / CAMS Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AIR.25",
+    "name": "地表付近メタンモデル濃度 日平均",
+    "category": "AIR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_air520",
+    "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_air520",
+        "variable": [
+          "methane"
+        ],
+        "unit": "μg/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻平均（質量濃度）",
+        "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "methane"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "μg/m³",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻平均（質量濃度）"
+    ],
+    "formula": "24時刻平均（質量濃度）",
+    "inputs": [
+      "methane"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻平均（質量濃度）",
+    "evidence": "https://open-meteo.com/en/docs/air-quality-api / Open-Meteo / CAMS Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AIR.26",
+    "name": "晴天仮定UV指数 日最大",
+    "category": "AIR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_air520",
+    "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_air520",
+        "variable": [
+          "uv_index_clear_sky"
+        ],
+        "unit": "指数",
+        "data_kind": "FCST",
+        "aggregation": "晴天仮定の24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "uv_index_clear_sky"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "指数",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "晴天仮定の24時刻最大"
+    ],
+    "formula": "晴天仮定の24時刻最大",
+    "inputs": [
+      "uv_index_clear_sky"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。晴天仮定の24時刻最大",
+    "evidence": "https://open-meteo.com/en/docs/air-quality-api / Open-Meteo / CAMS Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AIR.27",
+    "name": "ダストモデル濃度 日最大",
+    "category": "AIR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_air520",
+    "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_air520",
+        "variable": [
+          "dust"
+        ],
+        "unit": "μg/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "dust"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "μg/m³",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大"
+    ],
+    "formula": "24時刻最大",
+    "inputs": [
+      "dust"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大",
+    "evidence": "https://open-meteo.com/en/docs/air-quality-api / Open-Meteo / CAMS Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AIR.28",
+    "name": "UV指数6以上の時刻数",
+    "category": "AIR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_air520",
+    "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_air520",
+        "variable": [
+          "uv_index"
+        ],
+        "unit": "h",
+        "data_kind": "FCST",
+        "aggregation": "UV指数6以上の正時数（時間相当）",
+        "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "uv_index"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "h",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "UV指数6以上の正時数（時間相当）"
+    ],
+    "formula": "UV指数6以上の正時数（時間相当）",
+    "inputs": [
+      "uv_index"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。UV指数6以上の正時数（時間相当）",
+    "evidence": "https://open-meteo.com/en/docs/air-quality-api / Open-Meteo / CAMS Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AIR.29",
+    "name": "オゾン 日内最大8時間平均",
+    "category": "AIR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_air520",
+    "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_air520",
+        "variable": [
+          "ozone"
+        ],
+        "unit": "μg/m³",
+        "data_kind": "FCST",
+        "aggregation": "日内連続8時刻平均の最大（規制判定用ではない）",
+        "source_url": "https://open-meteo.com/en/docs/air-quality-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "ozone"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "μg/m³",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "日内連続8時刻平均の最大（規制判定用ではない）"
+    ],
+    "formula": "日内連続8時刻平均の最大（規制判定用ではない）",
+    "inputs": [
+      "ozone"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。日内連続8時刻平均の最大（規制判定用ではない）",
+    "evidence": "https://open-meteo.com/en/docs/air-quality-api / Open-Meteo / CAMS Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WND.07",
+    "name": "地上80m風速 日最大",
+    "category": "WND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_windsoil520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_windsoil520",
+        "variable": [
+          "wind_speed_80m"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_80m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大"
+    ],
+    "formula": "24時刻最大",
+    "inputs": [
+      "wind_speed_80m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WND.08",
+    "name": "地上120m風速 日最大",
+    "category": "WND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_windsoil520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_windsoil520",
+        "variable": [
+          "wind_speed_120m"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_120m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大"
+    ],
+    "formula": "24時刻最大",
+    "inputs": [
+      "wind_speed_120m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "WND.09",
+    "name": "地上180m風速 日最大",
+    "category": "WND",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_windsoil520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_windsoil520",
+        "variable": [
+          "wind_speed_180m"
+        ],
+        "unit": "m/s",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "wind_speed_180m"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大"
+    ],
+    "formula": "24時刻最大",
+    "inputs": [
+      "wind_speed_180m"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.17",
+    "name": "地温54cm 日較差",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_windsoil520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_windsoil520",
+        "variable": [
+          "soil_temperature_54cm"
+        ],
+        "unit": "℃",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "soil_temperature_54cm"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "℃",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小"
+    ],
+    "formula": "24時刻最大−最小",
+    "inputs": [
+      "soil_temperature_54cm"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOIL.18",
+    "name": "土壌水分27–81cm 日較差",
+    "category": "SOIL",
+    "implementation_state": "adapter_unverified",
+    "source_id": "om_windsoil520",
+    "source_url": "https://open-meteo.com/en/docs/dwd-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "om_windsoil520",
+        "variable": [
+          "soil_moisture_27_to_81cm"
+        ],
+        "unit": "m³/m³",
+        "data_kind": "FCST",
+        "aggregation": "24時刻最大−最小",
+        "source_url": "https://open-meteo.com/en/docs/dwd-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "soil_moisture_27_to_81cm"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "塚本周辺モデル格子",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/m³",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "24時刻最大−最小"
+    ],
+    "formula": "24時刻最大−最小",
+    "inputs": [
+      "soil_moisture_27_to_81cm"
+    ],
+    "history_range": "当日から最大3日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻最大−最小",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.17",
+    "name": "淀川下流付近 GloFAS流量予報中央値",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_median"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_median"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-yodo（応答格子を識別子に付加）",
+    "geometry": "淀川下流付近：モデル河道候補格子（要求座標 34.71, 135.47、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル中央値・UTC原典日、観測所流量ではない"
+    ],
+    "formula": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "inputs": [
+      "river_discharge_median"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.18",
+    "name": "淀川下流付近 GloFAS流量予報四分位範囲",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_p75",
+          "river_discharge_p25"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル75%点−25%点・UTC原典日",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-yodo（応答格子を識別子に付加）",
+    "geometry": "淀川下流付近：モデル河道候補格子（要求座標 34.71, 135.47、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル75%点−25%点・UTC原典日"
+    ],
+    "formula": "アンサンブル75%点−25%点・UTC原典日",
+    "inputs": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル75%点−25%点・UTC原典日",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.19",
+    "name": "木津川・木津付近 GloFAS流量予報中央値",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_median"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_median"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-kizu（応答格子を識別子に付加）",
+    "geometry": "木津川・木津付近：モデル河道候補格子（要求座標 34.74, 135.82、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル中央値・UTC原典日、観測所流量ではない"
+    ],
+    "formula": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "inputs": [
+      "river_discharge_median"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.20",
+    "name": "木津川・木津付近 GloFAS流量予報四分位範囲",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_p75",
+          "river_discharge_p25"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル75%点−25%点・UTC原典日",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-kizu（応答格子を識別子に付加）",
+    "geometry": "木津川・木津付近：モデル河道候補格子（要求座標 34.74, 135.82、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル75%点−25%点・UTC原典日"
+    ],
+    "formula": "アンサンブル75%点−25%点・UTC原典日",
+    "inputs": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル75%点−25%点・UTC原典日",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.21",
+    "name": "桂川・嵐山付近 GloFAS流量予報中央値",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_median"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_median"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-katsura（応答格子を識別子に付加）",
+    "geometry": "桂川・嵐山付近：モデル河道候補格子（要求座標 35.01, 135.68、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル中央値・UTC原典日、観測所流量ではない"
+    ],
+    "formula": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "inputs": [
+      "river_discharge_median"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.22",
+    "name": "桂川・嵐山付近 GloFAS流量予報四分位範囲",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_p75",
+          "river_discharge_p25"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル75%点−25%点・UTC原典日",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-katsura（応答格子を識別子に付加）",
+    "geometry": "桂川・嵐山付近：モデル河道候補格子（要求座標 35.01, 135.68、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル75%点−25%点・UTC原典日"
+    ],
+    "formula": "アンサンブル75%点−25%点・UTC原典日",
+    "inputs": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル75%点−25%点・UTC原典日",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.23",
+    "name": "宇治川・宇治付近 GloFAS流量予報中央値",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_median"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_median"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-uji（応答格子を識別子に付加）",
+    "geometry": "宇治川・宇治付近：モデル河道候補格子（要求座標 34.89, 135.8、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル中央値・UTC原典日、観測所流量ではない"
+    ],
+    "formula": "アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "inputs": [
+      "river_discharge_median"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル中央値・UTC原典日、観測所流量ではない",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.24",
+    "name": "宇治川・宇治付近 GloFAS流量予報四分位範囲",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "glofas520",
+    "source_url": "https://open-meteo.com/en/docs/flood-api",
+    "license": "Open-Meteo CC BY 4.0・非商用無料API・原典帰属",
+    "routes": [
+      {
+        "source_id": "glofas520",
+        "variable": [
+          "river_discharge_p75",
+          "river_discharge_p25"
+        ],
+        "unit": "m³/s",
+        "data_kind": "FCST",
+        "aggregation": "アンサンブル75%点−25%点・UTC原典日",
+        "source_url": "https://open-meteo.com/en/docs/flood-api",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": "glofas-uji（応答格子を識別子に付加）",
+    "geometry": "宇治川・宇治付近：モデル河道候補格子（要求座標 34.89, 135.8、観測局未照合）",
+    "datum": null,
+    "data_kind": [
+      "FCST"
+    ],
+    "unit": "m³/s",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "アンサンブル75%点−25%点・UTC原典日"
+    ],
+    "formula": "アンサンブル75%点−25%点・UTC原典日",
+    "inputs": [
+      "river_discharge_p75",
+      "river_discharge_p25"
+    ],
+    "history_range": "UTC当日から最大7日予報",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。アンサンブル75%点−25%点・UTC原典日",
+    "evidence": "https://open-meteo.com/en/docs/flood-api / Open-Meteo / Copernicus GloFAS",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.16",
+    "name": "全球 M5以上地震数",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "全球 M5以上地震数・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M5以上地震数・JST完了日"
+    ],
+    "formula": "全球 M5以上地震数・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M5以上地震数・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.17",
+    "name": "全球 M6以上地震数",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "全球 M6以上地震数・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M6以上地震数・JST完了日"
+    ],
+    "formula": "全球 M6以上地震数・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M6以上地震数・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.18",
+    "name": "全球 M7以上地震数",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "全球 M7以上地震数・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M7以上地震数・JST完了日"
+    ],
+    "formula": "全球 M7以上地震数・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M7以上地震数・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.19",
+    "name": "全球 M4.5以上 浅発地震数（70km未満）",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "全球 M4.5以上 浅発地震数（70km未満）・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M4.5以上 浅発地震数（70km未満）・JST完了日"
+    ],
+    "formula": "全球 M4.5以上 浅発地震数（70km未満）・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M4.5以上 浅発地震数（70km未満）・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.20",
+    "name": "全球 M4.5以上 中深発地震数（70–300km未満）",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "全球 M4.5以上 中深発地震数（70–300km未満）・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M4.5以上 中深発地震数（70–300km未満）・JST完了日"
+    ],
+    "formula": "全球 M4.5以上 中深発地震数（70–300km未満）・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M4.5以上 中深発地震数（70–300km未満）・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.21",
+    "name": "全球 M4.5以上 深発地震数（300km以上）",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "全球 M4.5以上 深発地震数（300km以上）・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M4.5以上 深発地震数（300km以上）・JST完了日"
+    ],
+    "formula": "全球 M4.5以上 深発地震数（300km以上）・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M4.5以上 深発地震数（300km以上）・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.22",
+    "name": "全球 M4.5以上 地震深さ中央値",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_world520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_world520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "km",
+        "data_kind": "OBS",
+        "aggregation": "全球 M4.5以上 地震深さ中央値・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "km",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "全球 M4.5以上 地震深さ中央値・JST完了日"
+    ],
+    "formula": "全球 M4.5以上 地震深さ中央値・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。全球 M4.5以上 地震深さ中央値・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.23",
+    "name": "日本周辺固定矩形 M4以上地震数",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_japan520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_japan520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "日本周辺固定矩形 M4以上地震数・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "日本周辺固定矩形 M4以上地震数・JST完了日"
+    ],
+    "formula": "日本周辺固定矩形 M4以上地震数・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。日本周辺固定矩形 M4以上地震数・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.24",
+    "name": "日本周辺固定矩形 M5以上地震数",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_japan520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_japan520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "件",
+        "data_kind": "OBS",
+        "aggregation": "日本周辺固定矩形 M5以上地震数・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "件",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "日本周辺固定矩形 M5以上地震数・JST完了日"
+    ],
+    "formula": "日本周辺固定矩形 M5以上地震数・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。日本周辺固定矩形 M5以上地震数・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "EQ.25",
+    "name": "日本周辺固定矩形 最大マグニチュード（M3以上）",
+    "category": "EQ",
+    "implementation_state": "adapter_unverified",
+    "source_id": "usgs_japan520",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "usgs_japan520",
+        "variable": [
+          "mag",
+          "depth",
+          "time"
+        ],
+        "unit": "M",
+        "data_kind": "OBS",
+        "aggregation": "日本周辺固定矩形 最大マグニチュード（M3以上）・JST完了日",
+        "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "全球/日本固定矩形",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "M",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "日本周辺固定矩形 最大マグニチュード（M3以上）・JST完了日"
+    ],
+    "formula": "日本周辺固定矩形 最大マグニチュード（M3以上）・JST完了日",
+    "inputs": [
+      "mag",
+      "depth",
+      "time"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。日本周辺固定矩形 最大マグニチュード（M3以上）・JST完了日",
+    "evidence": "https://earthquake.usgs.gov/fdsnws/event/1/ / USGS Earthquake Catalog",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.51",
+    "name": "米国債1か月パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_1MONTH"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_1MONTH"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_1MONTH"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.52",
+    "name": "米国債2か月パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_2MONTH"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_2MONTH"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_2MONTH"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.53",
+    "name": "米国債3か月パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_3MONTH"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_3MONTH"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_3MONTH"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.54",
+    "name": "米国債4か月パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_4MONTH"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_4MONTH"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_4MONTH"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.55",
+    "name": "米国債6か月パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_6MONTH"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_6MONTH"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_6MONTH"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.56",
+    "name": "米国債1年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_1YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_1YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_1YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.57",
+    "name": "米国債2年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_2YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_2YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_2YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.58",
+    "name": "米国債3年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_3YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_3YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_3YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.59",
+    "name": "米国債5年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_5YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_5YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_5YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.60",
+    "name": "米国債7年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_7YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_7YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_7YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.61",
+    "name": "米国債20年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_20YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_20YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_20YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.62",
+    "name": "米国債30年パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_30YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の公表値・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_30YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の公表値・米国市場日"
+    ],
+    "formula": "米国財務省の公表値・米国市場日",
+    "inputs": [
+      "BC_30YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の公表値・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.68",
+    "name": "米国債10年−2年利回り差",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_10YEAR",
+          "BC_2YEAR"
+        ],
+        "unit": "pt",
+        "data_kind": "OBS",
+        "aggregation": "同一米国市場日のパー利回り差（ポイント）",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_10YEAR",
+      "BC_2YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "pt",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "同一米国市場日のパー利回り差（ポイント）"
+    ],
+    "formula": "同一米国市場日のパー利回り差（ポイント）",
+    "inputs": [
+      "BC_10YEAR",
+      "BC_2YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。同一米国市場日のパー利回り差（ポイント）",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.69",
+    "name": "米国債10年−3か月利回り差",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_10YEAR",
+          "BC_3MONTH"
+        ],
+        "unit": "pt",
+        "data_kind": "OBS",
+        "aggregation": "同一米国市場日のパー利回り差（ポイント）",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_10YEAR",
+      "BC_3MONTH"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "pt",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "同一米国市場日のパー利回り差（ポイント）"
+    ],
+    "formula": "同一米国市場日のパー利回り差（ポイント）",
+    "inputs": [
+      "BC_10YEAR",
+      "BC_3MONTH"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。同一米国市場日のパー利回り差（ポイント）",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.70",
+    "name": "米国債30年−5年利回り差",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_nom520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_nom520",
+        "variable": [
+          "BC_30YEAR",
+          "BC_5YEAR"
+        ],
+        "unit": "pt",
+        "data_kind": "OBS",
+        "aggregation": "同一米国市場日のパー利回り差（ポイント）",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "BC_30YEAR",
+      "BC_5YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "pt",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "同一米国市場日のパー利回り差（ポイント）"
+    ],
+    "formula": "同一米国市場日のパー利回り差（ポイント）",
+    "inputs": [
+      "BC_30YEAR",
+      "BC_5YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。同一米国市場日のパー利回り差（ポイント）",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.63",
+    "name": "米国債5年実質パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_real520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_real520",
+        "variable": [
+          "TC_5YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の実質パー利回り・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "TC_5YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の実質パー利回り・米国市場日"
+    ],
+    "formula": "米国財務省の実質パー利回り・米国市場日",
+    "inputs": [
+      "TC_5YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の実質パー利回り・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.64",
+    "name": "米国債7年実質パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_real520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_real520",
+        "variable": [
+          "TC_7YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の実質パー利回り・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "TC_7YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の実質パー利回り・米国市場日"
+    ],
+    "formula": "米国財務省の実質パー利回り・米国市場日",
+    "inputs": [
+      "TC_7YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の実質パー利回り・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.65",
+    "name": "米国債10年実質パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_real520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_real520",
+        "variable": [
+          "TC_10YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の実質パー利回り・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "TC_10YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の実質パー利回り・米国市場日"
+    ],
+    "formula": "米国財務省の実質パー利回り・米国市場日",
+    "inputs": [
+      "TC_10YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の実質パー利回り・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.66",
+    "name": "米国債20年実質パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_real520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_real520",
+        "variable": [
+          "TC_20YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の実質パー利回り・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "TC_20YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の実質パー利回り・米国市場日"
+    ],
+    "formula": "米国財務省の実質パー利回り・米国市場日",
+    "inputs": [
+      "TC_20YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の実質パー利回り・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.67",
+    "name": "米国債30年実質パー利回り",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "treasury_real520",
+    "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+    "license": "米国政府公表データ・原典帰属",
+    "routes": [
+      {
+        "source_id": "treasury_real520",
+        "variable": [
+          "TC_30YEAR"
+        ],
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "米国財務省の実質パー利回り・米国市場日",
+        "source_url": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed",
+        "parser_version": "5.2.0"
+      }
+    ],
+    "adapter": "extra520.py",
+    "variable": [
+      "TC_30YEAR"
+    ],
+    "parser_version": "5.2.0",
+    "location_id": null,
+    "geometry": "米国市場日",
+    "datum": null,
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "%",
+    "resolution": "日次",
+    "publication_rule": "原典日・発表時刻未確認",
+    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "aggregation": [
+      "米国財務省の実質パー利回り・米国市場日"
+    ],
+    "formula": "米国財務省の実質パー利回り・米国市場日",
+    "inputs": [
+      "TC_30YEAR"
+    ],
+    "history_range": "最大31暦日・過去実績",
+    "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
+    "required_fields": "原典日・単位・値・系列識別・品質",
+    "validation": "ローカル合成試験・本番未検証",
+    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。米国財務省の実質パー利回り・米国市場日",
+    "evidence": "https://home.treasury.gov/treasury-daily-interest-rate-xml-feed / U.S. Department of the Treasury",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
   }
 ]

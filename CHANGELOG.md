@@ -2,6 +2,110 @@
 
 世界観測日誌の更新履歴・導入手順・試験結果をこのファイルへ集約する。新しいバージョンを先頭に追記し、以前の内容は削除しない。過去の個別ファイルは下部に原文を保存している。旧版の導入手順・検証結果は当時の記録であり、現行版へ再適用する指示ではない。
 
+## 5.2.0 — 日次観測・河川モデル・地震・米国債金利
+
+### 導入手順
+1. 5.1.9適用済みのmainへ差分ZIPの階層を保持してアップロード。SQL・HTML・アイコン変更なし。並行編集したworld500.js / world500-catalog.js / sw.jsは差分統合する。
+2. Actions > world520-extra.yml > Run workflow: main / probe / days=31 / source=all。9グループ。個別欠測警告を確認する。
+3. 取得試験成功後、Actions variablesでWORLD_520_ENABLED=trueを追加する。
+4. 同じworkflowを新規実行: main / collect / days=31 / source=all。定期取得は毎日07:33 JST、直近7日分（予報は別の上限）。
+5. Portalを再読み込みし全600項目点検・増減比較を確認。
+
+### 変更内容・制限
+- 73日次指標を追加。600項目登録・524取得コード実装（未検証・既存保存保留含む）・76未実装。旧527項目の台帳およびカタログ全件維持。期間統計188項目、その他412項目。
+- 気象・大気環境は最大3日予報（JST）、河川は最大7日予報（UTC原典日）、USGSは完了したJST日を最大31日、米国債金利は米国市場日を最大31暦日取得する。定期取得は7日指定。休日・欠測は埋めない。
+- GloFASは流量予報のアンサンブル中央値と四分位範囲。要求座標は公的な河川周辺の近似地点で、モデル選択河道と実河川の一致は未検証。観測局の水位・流量を代替せず、別IDを採番。複数地点で同一モデル格子なら重複レコードを除外。
+- USGSはM4.5以上全球、M3以上日本周辺固定矩形のカタログ速報に限定。完全な検索件数確認後だけゼロ件を記録。深さ中央値・最大Mは該当なしなら欠測。
+- 米国財務省XMLは市場日・原典値を保持。既存の米国10年名目金利は追加せず、同じXML内の値は利回り差計算だけに使用。XMLの実応答は未確認。
+- Open-MeteoはCC BY 4.0データ・非商用無料API（帰属表示）。USGSおよび米財務省を出典表示。API実通信はDNS解決失敗のため未検証。CO2・メタン等のモデル提供有無、Treasury XML実列名、GloFAS河道の同定、本番保存は未検証。
+- 新規単体試験15件、拡張取得処理195件＋collect 13件＋expanded 10件＋tide 4件＝222件合格。初回ブラウザ合成試験で600項目・524実装項目・76未実装・前日/7日/30日比較・モバイルDOM合格。河川候補名称更新後の再試験はタイムアウトの場合未確認。旧天文依存試験未実行。
+- 意味上の完全重複排除は保証しない。ID・名称と旧台帳維持は機械照合済み。
+
+### 新規73項目
+
+| ID | 項目 | 単位 | 取得元 |
+|---|---|---|---|
+| WX.53 | 体感温度 日最低 | ℃ | om_surface520 |
+| WX.54 | 体感温度 日最高 | ℃ | om_surface520 |
+| WX.55 | 相対湿度 日最低 | % | om_surface520 |
+| WX.56 | 相対湿度 日最高 | % | om_surface520 |
+| WX.57 | 視程 日最低 | m | om_surface520 |
+| WX.58 | 海面更正気圧 日最低 | hPa | om_surface520 |
+| WX.59 | 海面更正気圧 日最高 | hPa | om_surface520 |
+| WX.60 | 全雲量10%以下の時刻数 | h | om_surface520 |
+| WX.61 | 弱風時刻数（0.5m/s未満） | h | om_surface520 |
+| WX.62 | 10m突風速度 日平均 | m/s | om_surface520 |
+| UP.46 | 925hPa風速 日最大 | m/s | om_upper520 |
+| UP.47 | 850hPa風速 日最大 | m/s | om_upper520 |
+| UP.48 | 700hPa風速 日最大 | m/s | om_upper520 |
+| UP.49 | 500hPa風速 日最大 | m/s | om_upper520 |
+| UP.50 | 300hPa風速 日最大 | m/s | om_upper520 |
+| UP.51 | 925hPa気温 日較差 | ℃ | om_upper520 |
+| UP.52 | 850hPa気温 日較差 | ℃ | om_upper520 |
+| UP.53 | 700hPa気温 日較差 | ℃ | om_upper520 |
+| UP.54 | 500hPa気温 日較差 | ℃ | om_upper520 |
+| UP.55 | 300hPa気温 日較差 | ℃ | om_upper520 |
+| UP.56 | 850hPaジオポテンシャル高度 日較差 | m | om_upper520 |
+| UP.57 | 700hPaジオポテンシャル高度 日較差 | m | om_upper520 |
+| UP.58 | 500hPaジオポテンシャル高度 日較差 | m | om_upper520 |
+| UP.59 | 300hPaジオポテンシャル高度 日較差 | m | om_upper520 |
+| AIR.24 | 地表付近CO₂モデル濃度 日平均 | ppm | om_air520 |
+| AIR.25 | 地表付近メタンモデル濃度 日平均 | μg/m³ | om_air520 |
+| AIR.26 | 晴天仮定UV指数 日最大 | 指数 | om_air520 |
+| AIR.27 | ダストモデル濃度 日最大 | μg/m³ | om_air520 |
+| AIR.28 | UV指数6以上の時刻数 | h | om_air520 |
+| AIR.29 | オゾン 日内最大8時間平均 | μg/m³ | om_air520 |
+| WND.07 | 地上80m風速 日最大 | m/s | om_windsoil520 |
+| WND.08 | 地上120m風速 日最大 | m/s | om_windsoil520 |
+| WND.09 | 地上180m風速 日最大 | m/s | om_windsoil520 |
+| SOIL.17 | 地温54cm 日較差 | ℃ | om_windsoil520 |
+| SOIL.18 | 土壌水分27–81cm 日較差 | m³/m³ | om_windsoil520 |
+| RIV.17 | 淀川下流付近 GloFAS流量予報中央値 | m³/s | glofas520 |
+| RIV.18 | 淀川下流付近 GloFAS流量予報四分位範囲 | m³/s | glofas520 |
+| RIV.19 | 木津川・木津付近 GloFAS流量予報中央値 | m³/s | glofas520 |
+| RIV.20 | 木津川・木津付近 GloFAS流量予報四分位範囲 | m³/s | glofas520 |
+| RIV.21 | 桂川・嵐山付近 GloFAS流量予報中央値 | m³/s | glofas520 |
+| RIV.22 | 桂川・嵐山付近 GloFAS流量予報四分位範囲 | m³/s | glofas520 |
+| RIV.23 | 宇治川・宇治付近 GloFAS流量予報中央値 | m³/s | glofas520 |
+| RIV.24 | 宇治川・宇治付近 GloFAS流量予報四分位範囲 | m³/s | glofas520 |
+| EQ.16 | 全球 M5以上地震数 | 件 | usgs_world520 |
+| EQ.17 | 全球 M6以上地震数 | 件 | usgs_world520 |
+| EQ.18 | 全球 M7以上地震数 | 件 | usgs_world520 |
+| EQ.19 | 全球 M4.5以上 浅発地震数（70km未満） | 件 | usgs_world520 |
+| EQ.20 | 全球 M4.5以上 中深発地震数（70–300km未満） | 件 | usgs_world520 |
+| EQ.21 | 全球 M4.5以上 深発地震数（300km以上） | 件 | usgs_world520 |
+| EQ.22 | 全球 M4.5以上 地震深さ中央値 | km | usgs_world520 |
+| EQ.23 | 日本周辺固定矩形 M4以上地震数 | 件 | usgs_japan520 |
+| EQ.24 | 日本周辺固定矩形 M5以上地震数 | 件 | usgs_japan520 |
+| EQ.25 | 日本周辺固定矩形 最大マグニチュード（M3以上） | M | usgs_japan520 |
+| FIN.51 | 米国債1か月パー利回り | % | treasury_nom520 |
+| FIN.52 | 米国債2か月パー利回り | % | treasury_nom520 |
+| FIN.53 | 米国債3か月パー利回り | % | treasury_nom520 |
+| FIN.54 | 米国債4か月パー利回り | % | treasury_nom520 |
+| FIN.55 | 米国債6か月パー利回り | % | treasury_nom520 |
+| FIN.56 | 米国債1年パー利回り | % | treasury_nom520 |
+| FIN.57 | 米国債2年パー利回り | % | treasury_nom520 |
+| FIN.58 | 米国債3年パー利回り | % | treasury_nom520 |
+| FIN.59 | 米国債5年パー利回り | % | treasury_nom520 |
+| FIN.60 | 米国債7年パー利回り | % | treasury_nom520 |
+| FIN.61 | 米国債20年パー利回り | % | treasury_nom520 |
+| FIN.62 | 米国債30年パー利回り | % | treasury_nom520 |
+| FIN.68 | 米国債10年−2年利回り差 | pt | treasury_nom520 |
+| FIN.69 | 米国債10年−3か月利回り差 | pt | treasury_nom520 |
+| FIN.70 | 米国債30年−5年利回り差 | pt | treasury_nom520 |
+| FIN.63 | 米国債5年実質パー利回り | % | treasury_real520 |
+| FIN.64 | 米国債7年実質パー利回り | % | treasury_real520 |
+| FIN.65 | 米国債10年実質パー利回り | % | treasury_real520 |
+| FIN.66 | 米国債20年実質パー利回り | % | treasury_real520 |
+| FIN.67 | 米国債30年実質パー利回り | % | treasury_real520 |
+
+### 公式資料
+- https://open-meteo.com/en/docs/dwd-api
+- https://open-meteo.com/en/docs/air-quality-api
+- https://open-meteo.com/en/docs/flood-api
+- https://earthquake.usgs.gov/fdsnws/event/1/
+- https://home.treasury.gov/treasury-daily-interest-rate-xml-feed
+
 ## 5.1.9 — 天然資源・環境経済・国際貿易・都市交通・公衆衛生
 
 ### 導入（現行版）
