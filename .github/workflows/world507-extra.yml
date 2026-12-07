@@ -1,0 +1,51 @@
+name: World Log finance and space 5.0.7
+on:
+  schedule:
+    - cron: '20 22 * * *'
+    - cron: '20 10 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = read only; collect = save'
+        type: choice
+        options: [probe, collect]
+        default: probe
+      days:
+        description: 'Recent days (1-30), GOES feed only retains about 7 days'
+        type: string
+        default: '14'
+      source:
+        description: 'all or one provider'
+        type: choice
+        options: [all, mof_jgb10, fred_us10y, fred_wti, fred_brent, fred_gas, goes_xray, goes_proton, goes_electron, goes_flare]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: world507-extra
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_507_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [mof_jgb10, fred_us10y, fred_wti, fred_brent, fred_gas, goes_xray, goes_proton, goes_electron, goes_flare]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression tests
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        run: python3 -m unittest discover -s world_backend -p 'test_extra507.py' -v
+      - name: Probe or save public data
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_507_ENABLED: ${{ vars.WORLD_507_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          DAYS: ${{ inputs.days || '14' }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 world_backend/extra507.py --mode "$MODE" --days "$DAYS" --source "$SOURCE"
