@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.01",
+  "title_ja": "最高気温",
+  "unit": "℃",
+  "revision": 3,
+  "status": "作成済み"
+}

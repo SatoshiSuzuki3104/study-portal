@@ -1,0 +1,8 @@
+【NEXUS 世界観測百科事典・個別制作依頼 v1】
+添付の01_MASTER_PROMPT.txtおよび制作契約 README.md、item.schema.json、status.schema.jsonを厳守。基盤整備はVer.5.2.8で実装済みとするが、現行ソース・対象の最新個別JSON/旧本文・マスタで照合し、確認できない場合は停止して不足を記載すること。
+対象：<正式観測IDまたはキーワードを記入>
+モード：制作（既存項目なら改訂）
+現行リポジトリ： https://github.com/SatoshiSuzuki3104/study-portal （最新コミットまたは添付ZIPを照合）
+制作：Wikipedia導入＋基本解説／原理・数式／数値の評価／実務・資格の4タブ。既存内容を維持・改善し、原典、数式、図解、確認問題、品質評価を含む。対象以外を変更しない。
+納品：リポジトリルート相対パスの差分ZIP。assets/world-encyclopedia/items/<ID>.json と status/<ID>.json を必ずペアにし、必要な figures/<ID>/ と notes/<ID>/ のCHANGELOG.md・VALIDATION.mdを同梱。共有manifest、JS、SW、HTML、SQL、Actions、分類JSON、共有CSVは絶対に含めない。revisionは現行最大+1（未作成は1）。提供済みスキーマとvalidate.pyで検証し、ZIP内パス・内容・参照・出典・数式表示・未検証事項を記録。架空データ・出典・完了表示禁止。
+チャット本文への説明・コード・百科事典本文の出力不要。実際に生成・検証したZIPのリンクのみ（重大な不足・未検証を除く）。

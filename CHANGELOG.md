@@ -1,3 +1,47 @@
+# Ver.5.2.8 — 世界観測百科事典の個別ファイル制作基盤
+
+## 導入手順
+- 基準は添付 `study-portal-main (1).zip`（Ver.5.2.7、GitHub ZIPコメントのコミット `3febbd3f1ddc66e522839da1e73ac5796b43b8de`、SHA-256 `4503f40b73c16378506eb64bed6d70f87bb3e4983cd77f3056df62d66c7ed219`）。ZIPの全ファイルをリポジトリルート相対パスのまま一括アップロード・上書きし、同一コミットにする。古いファイルは削除しない。並行して変更したJS/HTML/SW/CHANGELOGがあれば差分統合する。
+- GitHub Pages配信完了後、PCではCtrl+F5。世界観測からWX.01の解説を開き、Wikipedia導入、4タブ、数式、図、数値評価を確認する。百科事典一覧の整備情報は自動探索で更新される。
+- 今後は制作規格に従う対象ID別ZIPを、同じ階層に追加または対象IDだけ上書きする。items/<ID>.jsonとstatus/<ID>.jsonがペア。異なるIDの制作は共通ファイルを書き換えずに併存。同一IDの並行改訂は競合するため直列化。契約は `world_backend/encyclopedia_contract/README.md`、他チャット用の入力セットZIPは別途添付（GitHubへの一括アップロード用ではない）。
+- SQL、probe、collect、Actions変数、APIキー、GitHub Pages設定、Supabase設定の変更は不要。
+
+## 変更内容
+- 700項目を維持。既存のmanifest/分類別JSON/旧個別JSON/同梱短文を温存し、正式IDから新規個別本文を遅延読込。Wikipedia導入を4タブの前に独立配置。未作成時は未整備の表示のみ。既存MathJaxと図・数値評価・学習状態を利用する。
+- 個別本文の規格・名称/単位/ID・改訂番号を確認。旧版より新しい本文を優先し、破損・同一改訂競合・巻き戻りは前回確認済み版または旧版を優先。新規個別JSONは検証後のみ専用キャッシュに保存。SWのキャッシュ版更新時は従来の百科事典資産を移行する。
+- 一覧は個別statusへのHEAD（存在時GET、HEAD不対応時GET試行）を最大12並列で読み、旧整備台帳と集約。本文の全件取得なし。通常の世界観測・日記・統計表示では一覧探索を行わない。700件のHEADが必要になるため初回の一覧集計には時間がかかり得る。途中経過、通信不能、5分のセッション内再照会抑止と前回確認済み情報の保存を実装。共有索引ファイル・追加ワークフロー・外部API不要。
+- 見本はWX.01 rev3。既存図版9枚を再利用し、Wikipedia導入、比較条件、確認問題、出典1件を追加。他の9既存解説と未作成項目、アイコン、700項目マスタ、取得コード、ワークフロー、認証、日記・統計データは変更しない。
+
+## 検証結果
+- JS構文、JSON Schema、実マスタ照合、参照・図ファイル・ZIPのCRC/パス検査：合格。
+- 既存ナビゲーション模擬試験：8モード、700項目、626統計選択肢、日付共有、日記の不要な観測照会なし、モバイル、ページ例外なし：合格。
+- 既存百科事典回帰試験（新規test_encyclopedia528.py）：700ID、旧10解説、Wiki導入順、4タブ、MathJax、図、操作教材、模擬観測値・30日比較、欠測、系列区別、モバイル、学習保存、404フォールバック、サブパス：合格。元テストのアイコン欠損試験を明示404模擬にし、遅延画像はスクロールして確認。実際のアイコンは不変。
+- 追加の個別制作契約試験：独立2ID、一覧のメタのみ取得、改訂分離、古い版・同一改訂の異なる本文・破損の拒否、模擬Cache Storageを使った新規ローダー・オフライン復旧：合格。高速で閉じて再度開くときのcloseイベント競合を修正。模擬記事はテストコード内のみで公開コンテンツに含めない。
+- 旧MathJax試験：21式+4追加構文、旧20出典の構造、9SVG：合格。
+- 未検証：本番GitHub Pagesへの公開・HEAD応答/キャッシュ遅延、実SWのインストール/更新、実Cache Storage/実機オフライン、Supabase実認証/同期、旧出典全件の独立再監査。実HTTPナビゲーションは環境制限で遮断されたため模擬通信/Cache Storageを使用。個人データは読み取っていない。全機能の本番保証はしない。
+
+## 更新ファイル一覧
+- `world-encyclopedia.js`
+- `world500.js`
+- `sw.js`
+- `技術資格 Study Portal Ver.2.6.html`
+- `CHANGELOG.md`
+- `world_backend/test_encyclopedia528.py`
+- `world_backend/test_encyclopedia_contract528.py`
+- `world_backend/encyclopedia_contract/02_PRODUCTION_REQUEST.txt`
+- `world_backend/encyclopedia_contract/README.md`
+- `world_backend/encyclopedia_contract/baseline.json`
+- `world_backend/encyclopedia_contract/item.schema.json`
+- `world_backend/encyclopedia_contract/status.schema.json`
+- `world_backend/encyclopedia_contract/validate.py`
+- `assets/world-encyclopedia/notes/WX.01/CHANGELOG.md`
+- `assets/world-encyclopedia/notes/WX.01/INSTALL.md`
+- `assets/world-encyclopedia/notes/WX.01/VALIDATION.md`
+- `assets/world-encyclopedia/items/WX.01.json`
+- `assets/world-encyclopedia/status/WX.01.json`
+
+---
+
 # Ver.5.2.7 — 日記・世界観測・観測統計の独立ナビゲーション
 
 ## 導入手順（5.2.6適用済みを前提）
