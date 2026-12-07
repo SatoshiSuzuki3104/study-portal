@@ -1,0 +1,50 @@
+name: World Log annual population science and resources 5.1.8
+on:
+  schedule:
+    - cron: '43 21 * * 4'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = read only; collect = save'
+        type: choice
+        options: [probe, collect]
+        default: probe
+      periods:
+        description: 'Latest valid annual periods (1-5)'
+        type: string
+        default: '5'
+      source:
+        description: 'all or one provider group'
+        type: choice
+        options: [all, wb_agriculture518, wb_digital518, wb_economy518, wb_education518, wb_energy518, wb_health518, wb_labor518, wb_population518, wb_science518]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: world518-extra
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_518_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [wb_agriculture518, wb_digital518, wb_economy518, wb_education518, wb_energy518, wb_health518, wb_labor518, wb_population518, wb_science518]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression tests
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        run: python3 -m unittest discover -s world_backend -p 'test_extra518.py' -v
+      - name: Probe or save public data
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_518_ENABLED: ${{ vars.WORLD_518_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          PERIODS: ${{ inputs.periods || '5' }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 world_backend/extra518.py --mode "$MODE" --periods "$PERIODS" --source "$SOURCE"
