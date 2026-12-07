@@ -2,6 +2,7 @@
 import argparse,datetime as dt,hashlib,json,math,os,re,sys,time,random,urllib.request,urllib.error,urllib.parse
 from collections import defaultdict
 UTC=dt.timezone.utc; JST=dt.timezone(dt.timedelta(hours=9)); VERSION='5.0.2-pilot2'
+USGS_VERSION='5.0.2-usgs-diagnostic1'
 LAT,LON=34.71,135.47 # approximate public Tsukamoto district representative point, not residence
 BASE={'om_forecast':'https://api.open-meteo.com/v1/forecast','om_archive':'https://archive-api.open-meteo.com/v1/archive','usgs':'https://earthquake.usgs.gov/fdsnws/event/1/query','noaa_swpc':'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'}
 DOC={'om_forecast':'https://open-meteo.com/en/docs','om_archive':'https://open-meteo.com/en/docs/historical-weather-api','usgs':'https://earthquake.usgs.gov/fdsnws/event/1/','noaa_swpc':'https://www.spaceweather.gov/products/planetary-k-index'}
@@ -84,9 +85,18 @@ def weather(source,now,days,start_override=None,end_override=None):
  if source=='om_forecast':snapshot=retrieved.astimezone(JST).strftime('%Y-%m-%dT%H:00+09:00')
  return parse_weather(*response,source,retrieved,start,end,snapshot)
 
+class USGSIncomplete(ValueError):
+ pass
+
 def parse_usgs(data,digest,url,now,start,end):
+ if not isinstance(data,dict):raise USGSIncomplete('USGS response is not an object')
  f=data.get('features');meta=data.get('metadata',{})
- if data.get('type')!='FeatureCollection' or not isinstance(f,list) or meta.get('count')!=len(f) or len(f)>=20000:raise ValueError('USGS incomplete result')
+ if data.get('type')!='FeatureCollection':raise USGSIncomplete('USGS unexpected response type '+repr(data.get('type'))[:60])
+ if not isinstance(f,list):raise USGSIncomplete('USGS features is not a list')
+ if not isinstance(meta,dict):raise USGSIncomplete('USGS metadata is not an object')
+ count=meta.get('count')
+ if type(count) is not int or count!=len(f):raise USGSIncomplete('USGS count mismatch: metadata.count='+repr(count)[:40]+', features='+str(len(f)))
+ if len(f)>=20000:raise USGSIncomplete('USGS result reached 20000-event limit')
  buckets=defaultdict(list);seen=set()
  for x in f:
   p=x.get('properties',{});g=x.get('geometry',{});coords=g.get('coordinates');eid=x.get('id')
@@ -113,9 +123,28 @@ def usgs(now,days,start_override=None,end_override=None):
  if start_override is not None:
   if end_override is None or end_override>end or start_override>end_override:raise ValueError('invalid USGS range')
   start,end=start_override,end_override
- a,_=span(start);_,b=span(end)
- response=fetch(BASE['usgs'],{'format':'geojson','starttime':iso(a),'endtime':iso(min(now,b)-dt.timedelta(microseconds=1)),'minmagnitude':4.5,'limit':20000});rows=parse_usgs(*response,now,start,end)
- for r in rows:r['fetched_at']=iso(dt.datetime.now(UTC))
+ def query(lo,hi):
+  a,_=span(lo);_,b=span(hi)
+  # USGS timestamps are milliseconds. Exclude the next day's midnight.
+  last=min(now,b-dt.timedelta(milliseconds=1))
+  if last<a:return []
+  params={'format':'geojson','starttime':iso(a),'endtime':last.astimezone(UTC).isoformat(timespec='milliseconds').replace('+00:00','Z'),'minmagnitude':4.5,'limit':20000,'eventtype':'earthquake'}
+  try:
+   response=fetch(BASE['usgs'],params)
+   rows=parse_usgs(*response,now,lo,hi)
+  except USGSIncomplete as e:
+   print('usgs validation '+str(lo)+'..'+str(hi)+': '+str(e),file=sys.stderr)
+   if lo>=hi:raise
+   mid=lo+(hi-lo)//2
+   return query(lo,mid)+query(mid+dt.timedelta(days=1),hi)
+  for r in rows:
+   r['fetched_at']=iso(dt.datetime.now(UTC));r['adapter_version']=USGS_VERSION
+   r['extra']['event_type']='earthquake'
+  return rows
+ # Bound query size for backfills. No results are sent to DB until all ranges validate.
+ rows=[];lo=start
+ while lo<=end:
+  hi=min(end,lo+dt.timedelta(days=6));rows.extend(query(lo,hi));lo=hi+dt.timedelta(days=1)
  return rows
 
 def parse_noaa(data,digest,url,now):
@@ -159,11 +188,11 @@ def main():
  expanded.install()
  ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['probe','collect','backfill'],default='probe');ap.add_argument('--days',type=int,default=30);ap.add_argument('--sources',default='');args=ap.parse_args()
  if not 1<=args.days<=365:ap.error('days 1–365')
- enabled=set(os.environ.get('WORLD_ENABLED_SOURCES','').split(','))-{''};now=dt.datetime.now(UTC)
+ enabled={x.strip() for x in os.environ.get('WORLD_ENABLED_SOURCES','').split(',') if x.strip()};now=dt.datetime.now(UTC)
  if args.mode!='probe' and not enabled:print('No enabled sources. Run probe and review before enabling.');return
  sources=list(BASE) if args.mode=='probe' else [s for s in BASE if s in enabled]
  if args.sources:
-  wanted=set(args.sources.split(','))
+  wanted={x.strip() for x in args.sources.split(',') if x.strip()}
   if not wanted<=set(BASE):ap.error('unknown source')
   sources=[s for s in sources if s in wanted]
  if args.mode=='backfill':sources=[s for s in sources if s in ('om_archive','usgs','om_hourly_archive','om_cities_archive')]
