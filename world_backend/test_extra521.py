@@ -57,9 +57,28 @@ class Tests(unittest.TestCase):
   with patch.object(c,'fetch',return_value=(a,'h','u')),self.assertRaises(ValueError):e.earthquakes(NOW,1)
  def test_cpc(self):
   for s in [s for s in e.SOURCES if s.startswith('cpc_')]:
-   r,w=e.cpc_parse(s,b'2026 12 04 -1.30\n2026 12 05 -999.0\n2026 12 06 0.25\n',NOW,7,'h','u');self.assertEqual(len(r),2);self.assertEqual(r[-1]['value_numeric'],.25);self.assertEqual(r[0]['data_type'],'ANALYSIS')
+   key=s[4:-3]
+   raw=(f'year,month,day,{key}_index_cdas\n2026,12,04,-1.30\n2026,12,05,-999.0\n2026,12,06,0.25\n').encode()
+   r,w=e.cpc_parse(s,raw,NOW,7,'h','u');self.assertEqual(len(r),2);self.assertEqual(r[-1]['value_numeric'],.25);self.assertEqual(r[0]['data_type'],'ANALYSIS');self.assertTrue(w)
  def test_cpc_no_future(self):
-  r,w=e.cpc_parse('cpc_ao521',b'2026 12 08 0.3\n',NOW,7,'h','u');self.assertFalse(r)
+  r,w=e.cpc_parse('cpc_ao521',b'year,month,day,ao_index_cdas\n2026,12,08,0.3\n',NOW,7,'h','u');self.assertFalse(r)
+ def test_cpc_named_column_and_zero(self):
+  r,w=e.cpc_parse('cpc_ao521','\ufeff day,year,ao_index_cdas,month,other\n06,2026,0,12,9\n05,2026,,12,9\n'.encode(),NOW,7,'h','u');self.assertEqual(len(r),1);self.assertEqual(r[0]['value_numeric'],0);self.assertTrue(w)
+ def test_cpc_reject_wrong_index(self):
+  with self.assertRaisesRegex(ValueError,'header mismatch'):e.cpc_parse('cpc_ao521',b'year,month,day,nao_index_cdas\n2026,12,06,0.1',NOW,7,'h','u')
+ def test_cpc_reject_forecast(self):
+  with self.assertRaisesRegex(ValueError,'header mismatch'):e.cpc_parse('cpc_ao521',b'year,month,day,ao_index_gfs\n2026,12,06,0.1',NOW,7,'h','u')
+ def test_cpc_reject_duplicate(self):
+  with self.assertRaisesRegex(ValueError,'duplicate'):e.cpc_parse('cpc_ao521',b'year,month,day,ao_index_cdas\n2026,12,06,0.1\n2026,12,06,0.2',NOW,7,'h','u')
+ def test_cpc_reject_html_and_malformed(self):
+  for raw in (b'<html>error</html>',b'year,month,day,ao_index_cdas\n2026,12,06'):
+   with self.assertRaises(ValueError):e.cpc_parse('cpc_ao521',raw,NOW,7,'h','u')
+ def test_cpc_current_urls(self):
+  for s in [s for s in e.SOURCES if s.startswith('cpc_')]:
+   key=s[4:-3];url=e.CPC+e.CPC_SPEC[key][1];self.assertIn('.cdas.',url);self.assertTrue(url.endswith('_current.csv'))
+   raw=(f'year,month,day,{key}_index_cdas\n2026,12,06,0.2\n').encode()
+   with patch.object(e,'raw_fetch',return_value=(raw,'h',url)) as fetch:r,w=e.run(s,NOW,7)
+   fetch.assert_called_once_with(url);self.assertEqual(len(r),1)
  def test_treasury(self):
   with patch.object(e.prev,'xml_fetch',side_effect=[(xml('BC'),'n'),(xml('TC',{'TC_5YEAR':'N/A'}),'r')]):r,w=e.treasury(NOW,4)
   self.assertEqual(len(r),4);self.assertTrue(all(x['value_numeric']==2 for x in r));self.assertEqual({x['local_date'] for x in r},{'2026-12-04'})

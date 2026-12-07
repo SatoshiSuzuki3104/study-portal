@@ -1,3 +1,14 @@
+# Ver.5.2.2a — 5.2.1 大気循環指数取得修正（CLM.01–04）
+
+- 5.2.1のAO/AAO/NAO/PNAで旧ASCIIパーサエラー。NOAAの2022-03-03変更通知に従い、公式日次CDAS CSVへ移行。https://www.cpc.ncep.noaa.gov/products/precip/CWlink/teleconnections/daily/scn/ および https://ftp.cpc.ncep.noaa.gov/cwlinks/ 。
+- CSVはyear/month/dayと各指数の`*_index_cdas`列を名称で識別。欠測・異常範囲・未来日を保存しない。重複日、誤った指数列、予報列、HTML、行幅不整合を拒否。ヘッダーと取得可能期間をログ出力。既存ID・他8取得グループの処理を保持。
+- 5.2.1ワークフローに手動source=`cpc_all`を追加。対象4指数のみ処理する。main / probe / days=31 / source=cpc_all → WORLD_521_ENABLED=true → main / collect / days=31 / source=cpc_all。8グループがprobeのみの場合は別途source=allでcollectする。再実行ではなく新規Run workflowを使用。
+- 5.2.2の`world522-recovery.yml`は手動のみ、days=30は復旧対象の希望期間（1–30）。WORLD_522_ENABLEDは新規潮汐観測2項目の保存許可のみ。`world522-tide.yml`の定期実行は毎日14:20 JST、days=7。既存の他取得元は各自のワークフローと許可変数を使用。5.2.1自動実行は毎日07:20 JST、days=7。スケジュールは変更しない。月次/年次統計の5.1.5/5.1.6/5.1.8/5.1.9は週1回。休場日、公開遅延、取得期間の制約、保存制限、未実装のため全項目毎日保存ではない。
+- ローカル試験：test_extra521.py 25件合格、test_extra*.py 全220件合格、Python構文・YAML構造・ZIP整合性確認。実CSVへの通信はDNSエラーで未検証。CSV列名は公開利用例で照合。GitHub本番probe、保存、UIは未確認。項目総数・UI・SQL変更なし。
+- この差分は5.2.2適用済みを想定した統合CHANGELOG付き。5.2.2未適用なら先に5.2.2を適用し、本差分を最後に上書きする。
+
+---
+
 # Ver.5.2.2 — 欠測診断・既存項目の復旧・大阪潮汐観測
 
 - ユーザー提示179項目を集計：103取得コードあり／76未実装。うち73は5.2.0の全新規項目。選択日の欠測と全期間未保存は同義ではない。

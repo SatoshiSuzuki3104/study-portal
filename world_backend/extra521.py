@@ -1,13 +1,13 @@
 """5.2.1: ECB cross rates, marine, solar observations, seismic regions and climate indices.
 All adapters are read-only in probe; absent data are never replaced by zero.
 """
-import argparse, datetime as dt, hashlib, json, math, os, re, statistics as st, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import argparse, csv, io, datetime as dt, hashlib, json, math, os, re, statistics as st, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 import collect as c
 import extra506 as old
 import extra520 as prev
-VERSION='5.2.1'
+VERSION='5.2.1a'
 ECB_DOC=old.URLS['ecb_fx'][1]; ECB=old.URLS['ecb_fx'][0]
 MARINE='https://marine-api.open-meteo.com/v1/marine'; MARINE_DOC='https://open-meteo.com/en/docs/marine-weather-api'
 SWPC='https://services.swpc.noaa.gov'; SWDOC='https://www.spaceweather.gov/products/solar-wind'; SOLAR_DOC='https://www.spaceweather.gov/products/solar-and-geophysical-activity-summary'
@@ -18,7 +18,7 @@ source('ecb_cross521',ECB_DOC,'ECB reference rates; JPY cross calculated by Stud
 for s in ('marine_osaka521','marine_kii521'):source(s,MARINE_DOC,'Open-Meteo / MeteoFrance MFWAM, SMOC (EU Copernicus Marine Service), ECMWF WAM, NOAA GFS, DWD GWAM; non-commercial model forecast','FCST')
 source('solar_plasma521',SWDOC,'NOAA SWPC RTSW primary spacecraft','OBS');source('solar_mag521',SWDOC,'NOAA SWPC RTSW primary spacecraft','OBS');source('solar_daily521',SOLAR_DOC,'NOAA SWPC Daily Solar Data','OBS')
 source('usgs_regions521',prev.DOC_EQ,'USGS Earthquake Catalog','OBS');source('treasury_spread521',prev.DOC_TREAS,'U.S. Treasury; nominal minus real par yield calculated by Study Portal','DERIVED')
-CPC_SPEC={'ao':('北極振動 AO','norm.daily.ao.index.b500101.current.ascii','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/ao_body.html'),'aao':('南極振動 AAO','norm.daily.aao.index.b790101.current.ascii','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/aao/aao_body.html'),'nao':('北大西洋振動 NAO','norm.daily.nao.index.b500101.current.ascii','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/nao_body.html'),'pna':('太平洋・北米パターン PNA','norm.daily.pna.index.b500101.current.ascii','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/pna_body.html')}
+CPC_SPEC={'ao':('北極振動 AO','norm.daily.ao.cdas.z1000.19500101_current.csv','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/ao_body.html'),'aao':('南極振動 AAO','norm.daily.aao.cdas.z700.19790101_current.csv','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/aao/aao_body.html'),'nao':('北大西洋振動 NAO','norm.daily.nao.cdas.z500.19500101_current.csv','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/nao_body.html'),'pna':('太平洋・北米パターン PNA','norm.daily.pna.cdas.z500.19500101_current.csv','https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/pna_body.html')}
 for k,(n,f,d) in CPC_SPEC.items():source('cpc_'+k+'521',d,'NOAA NWS Climate Prediction Center','ANALYSIS')
 def route(s,m,n,u,keys,formula,fn=None):
  assert all(m not in r for r in ROUTES.values());ROUTES[s][m]=dict(name=n,unit=u,keys=list(keys),formula=formula,fn=fn)
@@ -182,17 +182,40 @@ def earthquakes(now,days):
  return out,[]
 
 def cpc_parse(s,raw,now,days,digest,url):
- start,end=window(now,days,c.UTC);out=[];seen=set();m=next(iter(ROUTES[s]));loc={'id':'cpc-'+s[4:-3],'name':'NOAA CPC 大気循環解析','kind':'global'}
- for line in raw.decode('ascii').splitlines():
-  if not line.strip():continue
-  z=line.split()
-  if len(z)!=4:raise ValueError('CPC daily ASCII expected year month day value')
-  d=dt.date(*map(int,z[:3]));v=float(z[3])
-  if d in seen:raise ValueError('duplicate CPC date')
+ # CDAS analysis CSV; never use GFS/GEFS forecast columns or guess by position.
+ key=s[4:-3]; field=key+'_index_cdas'; start,end=window(now,days,c.UTC)
+ out=[];seen=set();missing=[];m=next(iter(ROUTES[s]));loc={'id':'cpc-'+key,'name':'NOAA CPC 大気循環解析','kind':'global'}
+ table=csv.reader(io.StringIO(raw.decode('utf-8-sig')),strict=True)
+ header=next((row for row in table if any(x.strip() for x in row)),[])
+ header=[x.strip().lower() for x in header]
+ print(s,'CDAS CSV header',repr(header[:20]),'source',url,flush=True)
+ required=('year','month','day',field)
+ if len(set(header))!=len(header) or not all(k in header for k in required):
+  raise ValueError('CPC CDAS CSV header mismatch; expected '+repr(required)+'; received '+repr(header[:20]))
+ indices=[header.index(k) for k in required]
+ for row in table:
+  if not any(x.strip() for x in row):continue
+  if len(row)!=len(header):raise ValueError('CPC CDAS row width mismatch at CSV line '+str(table.line_num))
+  y,mo,da,value=(row[i].strip() for i in indices)
+  try:d=dt.date(int(y),int(mo),int(da))
+  except ValueError as exc:raise ValueError('CPC CDAS invalid date at CSV line '+str(table.line_num)) from exc
+  if d in seen:raise ValueError('duplicate CPC date '+str(d))
   seen.add(d)
-  if start<=d<=end and c.number(v,-20,20):out.append(make(s,m,d,v,now,digest,url,loc,extra={'date_basis':'CPC analysis date UTC'},window=span(d)))
- if not seen:raise ValueError('CPC empty data')
- return out,[]
+  if not start<=d<=end:continue
+  if value.lower() in ('','na','nan','null','n/a','missing','--'):
+   missing.append(str(d));continue
+  try:v=float(value)
+  except ValueError as exc:raise ValueError('CPC CDAS invalid index at CSV line '+str(table.line_num)) from exc
+  if not c.number(v,-20,20):missing.append(str(d));continue
+  out.append(make(s,m,d,v,now,digest,url,loc,extra={'date_basis':'CPC analysis date UTC','product':'CDAS','column':field},window=span(d)))
+ if not seen:raise ValueError('CPC CDAS empty data')
+ out.sort(key=lambda r:r['local_date'])
+ print(s,'available dates',min(seen),max(seen),'requested',start,end,'valid rows',len(out),flush=True)
+ warnings=[]
+ if missing:warnings.append('CPC CDAS missing/invalid values: '+','.join(missing))
+ absent=[str(start+dt.timedelta(days=i)) for i in range(days) if start+dt.timedelta(days=i) not in seen]
+ if absent:warnings.append('CPC CDAS dates not yet available: '+','.join(absent))
+ return out,warnings
 
 def treasury_fields(raw,month,keys):
  root=ET.fromstring(raw);ns={'a':'http://www.w3.org/2005/Atom','m':'http://schemas.microsoft.com/ado/2007/08/dataservices/metadata','d':'http://schemas.microsoft.com/ado/2007/08/dataservices'};out={}
