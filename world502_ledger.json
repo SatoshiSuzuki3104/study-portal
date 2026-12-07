@@ -17034,5 +17034,1733 @@
     "saved": false,
     "display_verified": false,
     "operational": false
+  },
+  {
+    "metric_id": "GHG.01",
+    "name": "全球二酸化炭素（CO₂） 月平均濃度",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_co2_monthly515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_co2_monthly515",
+        "variable": "average",
+        "unit": "ppm",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "average"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppm",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "average"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.05",
+    "name": "全球二酸化炭素（CO₂） 年増加量",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_co2_growth515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_co2_growth515",
+        "variable": "ann inc",
+        "unit": "ppm/年",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "ann inc"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppm/年",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ann inc"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.02",
+    "name": "全球メタン（CH₄） 月平均濃度",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_ch4_monthly515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_ch4_monthly515",
+        "variable": "average",
+        "unit": "ppb",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "average"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppb",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "average"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.06",
+    "name": "全球メタン（CH₄） 年増加量",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_ch4_growth515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_ch4_growth515",
+        "variable": "ann inc",
+        "unit": "ppb/年",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "ann inc"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppb/年",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ann inc"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.03",
+    "name": "全球一酸化二窒素（N₂O） 月平均濃度",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_n2o_monthly515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_n2o_monthly515",
+        "variable": "average",
+        "unit": "ppb",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "average"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppb",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "average"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.07",
+    "name": "全球一酸化二窒素（N₂O） 年増加量",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_n2o_growth515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_n2o_growth515",
+        "variable": "ann inc",
+        "unit": "ppb/年",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "ann inc"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppb/年",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ann inc"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.04",
+    "name": "全球六フッ化硫黄（SF₆） 月平均濃度",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_sf6_monthly515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_sf6_monthly515",
+        "variable": "average",
+        "unit": "ppt",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "average"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppt",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "average"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "GHG.08",
+    "name": "全球六フッ化硫黄（SF₆） 年増加量",
+    "category": "GHG",
+    "implementation_state": "adapter_unverified",
+    "source_id": "gml_sf6_growth515",
+    "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "gml_sf6_growth515",
+        "variable": "ann inc",
+        "unit": "ppt/年",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "ann inc"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "global-marine-boundary",
+    "geometry": "global-marine-boundary",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "ppt/年",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ann inc"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.29",
+    "name": "Niño 1+2 海面水温 月平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO1+2_SST",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO1+2_SST"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-1+2",
+    "geometry": "nino-1+2",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO1+2_SST"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.30",
+    "name": "Niño 1+2 海面水温 月平年差",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO1+2_ANOM",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO1+2_ANOM"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-1+2",
+    "geometry": "nino-1+2",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO1+2_ANOM"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.31",
+    "name": "Niño 3 海面水温 月平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO3_SST",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO3_SST"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-3",
+    "geometry": "nino-3",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO3_SST"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.32",
+    "name": "Niño 3 海面水温 月平年差",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO3_ANOM",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO3_ANOM"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-3",
+    "geometry": "nino-3",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO3_ANOM"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.33",
+    "name": "Niño 4 海面水温 月平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO4_SST",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO4_SST"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-4",
+    "geometry": "nino-4",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO4_SST"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.34",
+    "name": "Niño 4 海面水温 月平年差",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO4_ANOM",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO4_ANOM"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-4",
+    "geometry": "nino-4",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO4_ANOM"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.35",
+    "name": "Niño 3.4 海面水温 月平均",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO3.4_SST",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO3.4_SST"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-3.4",
+    "geometry": "nino-3.4",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO3.4_SST"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SEA.36",
+    "name": "Niño 3.4 海面水温 月平年差",
+    "category": "SEA",
+    "implementation_state": "adapter_unverified",
+    "source_id": "cpc_nino515",
+    "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "license": "NOAA公表データ（原典指定の出典表記）",
+    "routes": [
+      {
+        "source_id": "cpc_nino515",
+        "variable": "NINO3.4_ANOM",
+        "unit": "℃",
+        "data_kind": "ANALYSIS",
+        "aggregation": "原典の月次公表値（対象期間終了日で索引）",
+        "source_url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NINO3.4_ANOM"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "nino-3.4",
+    "geometry": "nino-3.4",
+    "datum": null,
+    "data_kind": [
+      "ANALYSIS"
+    ],
+    "unit": "℃",
+    "resolution": "月次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の月次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NINO3.4_ANOM"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.16",
+    "name": "日本 総人口（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SP.POP.TOTL",
+        "unit": "人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SP.POP.TOTL"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SP.POP.TOTL"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.17",
+    "name": "日本 65歳以上人口割合（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SP.POP.65UP.TO.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SP.POP.65UP.TO.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SP.POP.65UP.TO.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.18",
+    "name": "日本 合計特殊出生率（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SP.DYN.TFRT.IN",
+        "unit": "人/女性",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SP.DYN.TFRT.IN"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "人/女性",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SP.DYN.TFRT.IN"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.19",
+    "name": "日本 出生時平均余命（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SP.DYN.LE00.IN",
+        "unit": "年",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SP.DYN.LE00.IN"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "年",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SP.DYN.LE00.IN"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.20",
+    "name": "日本 都市人口割合（国内定義）（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SP.URB.TOTL.IN.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SP.URB.TOTL.IN.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SP.URB.TOTL.IN.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.21",
+    "name": "日本 5歳未満死亡率（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
+    "license": "個別利用条件未確認・保存停止",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SH.DYN.MORT",
+        "unit": "件/出生千人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SH.DYN.MORT"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "件/出生千人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SH.DYN.MORT"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。 利用条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "FIN.26",
+    "name": "日本 1人当たり名目GDP（米ドル）（年次）",
+    "category": "FIN",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "NY.GDP.PCAP.CD",
+        "unit": "USD/人",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "NY.GDP.PCAP.CD"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "USD/人",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "NY.GDP.PCAP.CD"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "SOC.22",
+    "name": "日本 失業率（ILOモデル推計）（年次）",
+    "category": "SOC",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_soc515",
+    "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_soc515",
+        "variable": "SL.UEM.TOTL.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "SL.UEM.TOTL.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "SL.UEM.TOTL.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AGR.01",
+    "name": "日本 森林面積割合（年次）",
+    "category": "AGR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "AG.LND.FRST.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "AG.LND.FRST.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.LND.FRST.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AGR.02",
+    "name": "日本 農用地面積割合（年次）",
+    "category": "AGR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/AG.LND.AGRI.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "AG.LND.AGRI.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.LND.AGRI.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "AG.LND.AGRI.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.LND.AGRI.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/AG.LND.AGRI.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AGR.03",
+    "name": "日本 耕地面積割合（年次）",
+    "category": "AGR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/AG.LND.ARBL.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "AG.LND.ARBL.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.LND.ARBL.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "AG.LND.ARBL.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.LND.ARBL.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/AG.LND.ARBL.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AGR.04",
+    "name": "日本 穀物単収（年次）",
+    "category": "AGR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/AG.YLD.CREL.KG?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "AG.YLD.CREL.KG",
+        "unit": "kg/ha",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.YLD.CREL.KG?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "AG.YLD.CREL.KG"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "kg/ha",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.YLD.CREL.KG"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/AG.YLD.CREL.KG?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AGR.05",
+    "name": "日本 農用地に占める灌漑農地割合（年次）",
+    "category": "AGR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/AG.LND.IRIG.AG.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "AG.LND.IRIG.AG.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.LND.IRIG.AG.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "AG.LND.IRIG.AG.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.LND.IRIG.AG.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/AG.LND.IRIG.AG.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "AGR.06",
+    "name": "日本 耕地面積当たり肥料消費（年次）",
+    "category": "AGR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/AG.CON.FERT.ZS?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "AG.CON.FERT.ZS",
+        "unit": "kg/ha",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/AG.CON.FERT.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "AG.CON.FERT.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "kg/ha",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "AG.CON.FERT.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/AG.CON.FERT.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "RIV.16",
+    "name": "日本 年間淡水取水量（全国）（年次）",
+    "category": "RIV",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/ER.H2O.FWTL.K3?locations=JP",
+    "license": "世界銀行WDI・指標別CC BY 4.0表示／原提供者併記",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "ER.H2O.FWTL.K3",
+        "unit": "十億m³",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/ER.H2O.FWTL.K3?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "ER.H2O.FWTL.K3"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "十億m³",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "ER.H2O.FWTL.K3"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/ER.H2O.FWTL.K3?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
+  },
+  {
+    "metric_id": "PWR.21",
+    "name": "日本 最終エネルギー消費の再エネ割合（年次）",
+    "category": "PWR",
+    "implementation_state": "adapter_unverified",
+    "source_id": "wb_resource515",
+    "source_url": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS?locations=JP",
+    "license": "個別利用条件未確認・保存停止",
+    "routes": [
+      {
+        "source_id": "wb_resource515",
+        "variable": "EG.FEC.RNEW.ZS",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "原典の年次公表値（対象期間終了日で索引）",
+        "source_url": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS?locations=JP",
+        "parser_version": "5.1.5"
+      }
+    ],
+    "adapter": "extra515.py",
+    "variable": [
+      "EG.FEC.RNEW.ZS"
+    ],
+    "parser_version": "5.1.5",
+    "location_id": "japan",
+    "geometry": "japan",
+    "datum": null,
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "%",
+    "resolution": "年次",
+    "publication_rule": "提供元の更新・改訂に従う。発表時刻未提供",
+    "schedule": "world515-extra.yml / 毎週 / 明示許可後",
+    "aggregation": [
+      "原典の年次公表値（対象期間終了日で索引）"
+    ],
+    "formula": "原典公表値",
+    "inputs": [
+      "EG.FEC.RNEW.ZS"
+    ],
+    "history_range": "直近最大24月 / 年次最大5有効年（WDIは過去12年から検索）",
+    "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
+    "required_fields": "期間・変数・値・地域・原典単位定義",
+    "validation": "合成試験・本番未検証",
+    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。 利用条件確認までprobeのみ。",
+    "evidence": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS?locations=JP",
+    "last_success": null,
+    "next_retry": null,
+    "connected": false,
+    "saved": false,
+    "display_verified": false,
+    "operational": false
   }
 ]

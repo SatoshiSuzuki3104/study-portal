@@ -1,4 +1,4 @@
-const CACHE='study-portal-v5.1.4';
+const CACHE='study-portal-v5.1.5';
 const ENTRY='./%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS=[ENTRY,'./cloud.js','./storage.js','./paper.js','./portal4.js','./text417.js','./diary418.js','./world500-catalog.js','./world500.js','./memory.js','./direct414.js','./register414.html','./practice-data.js','./portal4.css','./manifest.webmanifest?v=5.1.3','./icon-192.png?v=5.1.3','./icon-512.png?v=5.1.3'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
