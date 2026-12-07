@@ -16,7 +16,7 @@ on:
       source:
         description: 'all or one provider group'
         type: choice
-        options: [all, ecb_cross521, marine_osaka521, marine_kii521, solar_plasma521, solar_mag521, solar_daily521, usgs_regions521, treasury_spread521, cpc_ao521, cpc_aao521, cpc_nao521, cpc_pna521]
+        options: [all, cpc_all, ecb_cross521, marine_osaka521, marine_kii521, solar_plasma521, solar_mag521, solar_daily521, usgs_regions521, treasury_spread521, cpc_ao521, cpc_aao521, cpc_nao521, cpc_pna521]
         default: all
 permissions:
   contents: read
@@ -36,10 +36,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Regression tests
-        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source || (inputs.source == 'cpc_all' && startsWith(matrix.source, 'cpc_'))
         run: python3 -m unittest discover -s world_backend -p 'test_extra521.py' -v
       - name: Probe or save public data
-        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source || (inputs.source == 'cpc_all' && startsWith(matrix.source, 'cpc_'))
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
