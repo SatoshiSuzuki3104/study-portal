@@ -2,7 +2,7 @@
 import argparse,csv,datetime as dt,hashlib,io,json,math,os,re,sys,unicodedata,urllib.request,urllib.parse
 from collections import defaultdict
 import collect as c
-VERSION='5.0.8a'
+VERSION='5.0.8b'
 POWER='https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html'
 DEMAND='https://www.kansai-td.co.jp/yamasou/juyo1_kansai.csv'
 MONTH='https://www.kansai-td.co.jp/interchange/denkiyoho/area-performance/eria_jukyu_{month}_06.csv'
@@ -41,7 +41,12 @@ def num(s):
  if not math.isfinite(x):raise ValueError('nonfinite value')
  return x
 
-def localdate(s):return dt.date(*map(int,re.split(r'[/\-]',unicodedata.normalize('NFKC',s).strip())))
+def localdate(s):
+ # Reject section titles, numeric summaries and footer rows before calling date().
+ value=unicodedata.normalize('NFKC',s).strip()
+ m=re.fullmatch(r'(\d{4})([/\-])(\d{1,2})\2(\d{1,2})',value)
+ if not m:raise ValueError('not a CSV calendar date')
+ return dt.date(int(m[1]),int(m[3]),int(m[4]))
 def localtime(s):
  parts=list(map(int,unicodedata.normalize('NFKC',s).strip().split(':')))
  if len(parts) not in (2,3) or len(parts)==3 and parts[2]!=0:raise ValueError('unexpected time')
@@ -123,7 +128,12 @@ THERMAL=[('火力(lng)',),('火力(石炭)',),('火力(石油)',),('火力(そ�
 def mix_header(h,rows,i,verified_factor=None):
  # Source CSV may declare one common unit in a preamble, or units in each column.
  pre=' '.join(norm(v) for row in rows[:i] for v in row)
- common=10 if '万kw' in pre else 1 if re.search(r'(?:単位|unit)[:：]?mw',pre) else .001 if re.search(r'(?:単位|unit)[:：]?kw',pre) else None
+ # NFKC normalizes full-width brackets. The actual provider preamble is 単位[MW平均].
+ declared=set()
+ for v in re.findall(r'(?:単位|unit)[:：]?[\[（(]?(万kw|mw|kw)(?:平均)?(?:[\]）)]|(?=\s|$))',pre):
+  declared.add({'万kw':10,'mw':1,'kw':.001}[v])
+ if len(declared)>1:raise ValueError('conflicting generation units')
+ common=next(iter(declared),None)
  if common is None and i+1<len(rows):
   u=[norm(v).strip('()') for v in rows[i+1][2:] if v.strip()]
   if u and len(set(u))==1:common={'万kw':10,'mw':1,'kw':.001}.get(u[0])

@@ -27,4 +27,16 @@ class Test508(unittest.TestCase):
   r={x['metric_id']:x for x in e.parse_mix(raw,'x',e.POWER,self.now,7,ref)};self.assertEqual(r['PWR.01']['value_numeric'],10000);self.assertEqual(r['PWR.12']['value_numeric'],3000)
   with self.assertRaises(ValueError):e.parse_mix(raw,'x',e.POWER,self.now,7,{self.d:{0:(10000,20000)}})
   with self.assertRaises(ValueError):e.parse_mix(raw,'x',e.POWER,self.now,7,{self.d:{i:(50000,20000) for i in range(3)}})
+ def test_non_date_rows(self):
+  raw=('DATE,TIME,当日実績(万kW),供給力想定値(万kW)\n2026/12/7,0:00,1000,2000\n2026,0:00,10,20\n1,2,3,4\n2026/12,1:00,10,20\n2026/12/7,1:00,1100,2000').encode()
+  r={x['metric_id']:x for x in e.parse_demand(raw,'x',e.DEMAND,self.now,7)}
+  self.assertEqual(r['PWR.01']['value_numeric'],11000)
+  for val in ('2026','2026/12','1','2026/13/1','2026/12/1/2','2026/12-1'):
+   with self.assertRaises(ValueError):e.localdate(val)
+ def test_real_mix_preamble_and_row(self):
+  raw=('単位[MW平均]\nDATE,TIME,エリア需要,原子力,火力 (LNG),火力 (石炭),火力 (石油),火力 (その他),水力,地熱,バイオマス,太陽光発電実績,太陽光出力制御量,風力発電実績,風力出力制御量,揚水,蓄電池,連系線,その他,合計\n2026/12/1,0:00,13877,4521,3232,2308,4,435,977,0,365,0,0,30,0,-238,-1,2114,130,13877').encode('cp932')
+  r={x['metric_id']:x for x in e.parse_mix(raw,'x',e.POWER,self.now,7)}
+  for m,v in {'PWR.01':13877,'PWR.12':4521,'PWR.11':5979,'PWR.15':238,'PWR.16':-1,'PWR.17':2114,'PWR.09':30}.items():self.assertEqual(r[m]['value_numeric'],v)
+  self.assertNotIn('PWR.03',r)
+  self.assertEqual(r['PWR.01']['extra']['unit_evidence'],'explicit CSV unit')
 if __name__=='__main__':unittest.main()
