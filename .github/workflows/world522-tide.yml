@@ -1,0 +1,22 @@
+name: World Log Osaka tide observations 5.2.2
+on:
+  schedule:
+    - cron: '20 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: world522-tide
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: vars.WORLD_522_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s world_backend -p 'test_tide_obs522.py'
+      - env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_522_ENABLED: ${{ vars.WORLD_522_ENABLED }}
+        run: python3 world_backend/tide_obs522.py --mode collect --days 7

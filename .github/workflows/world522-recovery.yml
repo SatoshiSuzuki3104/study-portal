@@ -1,0 +1,78 @@
+name: World Log recovery 5.2.2
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+      days:
+        type: string
+        default: '30'
+      source:
+        type: choice
+        options: [all, era5_climate510, om_surface520, om_upper520, meteor_calendar511, noaa_solar_daily, om_air520, jma_tide_obs522, om_wave513, glofas520, iers_lod510, usgs_world520, usgs_japan520, kansai_demand, ecb_fx, mof_jgb10, fred_us10y, fred_wti, fred_brent, fred_gas, gmo_btc510, gmo_eth510, treasury_nom520, treasury_real520, jma_season509, osaka_press511, suita_news511, om_windsoil520]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: world522-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {adapter: extra510.py, source: era5_climate510, flag: WORLD_510_ENABLED}
+          - {adapter: extra520.py, source: om_surface520, flag: WORLD_520_ENABLED}
+          - {adapter: extra520.py, source: om_upper520, flag: WORLD_520_ENABLED}
+          - {adapter: extra511.py, source: meteor_calendar511, flag: WORLD_511_ENABLED}
+          - {adapter: extra506.py, source: noaa_solar_daily, flag: WORLD_EXTRA_ENABLED}
+          - {adapter: extra520.py, source: om_air520, flag: WORLD_520_ENABLED}
+          - {adapter: tide_obs522.py, source: jma_tide_obs522, flag: WORLD_522_ENABLED}
+          - {adapter: extra513.py, source: om_wave513, flag: WORLD_513_ENABLED}
+          - {adapter: extra520.py, source: glofas520, flag: WORLD_520_ENABLED}
+          - {adapter: extra510.py, source: iers_lod510, flag: WORLD_510_ENABLED}
+          - {adapter: extra520.py, source: usgs_world520, flag: WORLD_520_ENABLED}
+          - {adapter: extra520.py, source: usgs_japan520, flag: WORLD_520_ENABLED}
+          - {adapter: extra508.py, source: kansai_demand, flag: WORLD_508_ENABLED}
+          - {adapter: extra506.py, source: ecb_fx, flag: WORLD_EXTRA_ENABLED}
+          - {adapter: extra507.py, source: mof_jgb10, flag: WORLD_507_ENABLED}
+          - {adapter: extra507.py, source: fred_us10y, flag: WORLD_507_ENABLED}
+          - {adapter: extra507.py, source: fred_wti, flag: WORLD_507_ENABLED}
+          - {adapter: extra507.py, source: fred_brent, flag: WORLD_507_ENABLED}
+          - {adapter: extra507.py, source: fred_gas, flag: WORLD_507_ENABLED}
+          - {adapter: extra510.py, source: gmo_btc510, flag: WORLD_510_ENABLED}
+          - {adapter: extra510.py, source: gmo_eth510, flag: WORLD_510_ENABLED}
+          - {adapter: extra520.py, source: treasury_nom520, flag: WORLD_520_ENABLED}
+          - {adapter: extra520.py, source: treasury_real520, flag: WORLD_520_ENABLED}
+          - {adapter: extra509.py, source: jma_season509, flag: WORLD_509_ENABLED}
+          - {adapter: extra511.py, source: osaka_press511, flag: WORLD_511_ENABLED}
+          - {adapter: extra511.py, source: suita_news511, flag: WORLD_511_ENABLED}
+          - {adapter: extra520.py, source: om_windsoil520, flag: WORLD_520_ENABLED}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover and check stored records
+        if: inputs.source == 'all' || inputs.source == matrix.source
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_507_ENABLED: ${{ vars.WORLD_507_ENABLED }}
+          WORLD_508_ENABLED: ${{ vars.WORLD_508_ENABLED }}
+          WORLD_509_ENABLED: ${{ vars.WORLD_509_ENABLED }}
+          WORLD_510_ENABLED: ${{ vars.WORLD_510_ENABLED }}
+          WORLD_511_ENABLED: ${{ vars.WORLD_511_ENABLED }}
+          WORLD_513_ENABLED: ${{ vars.WORLD_513_ENABLED }}
+          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
+          WORLD_522_ENABLED: ${{ vars.WORLD_522_ENABLED }}
+          WORLD_EXTRA_ENABLED: ${{ vars.WORLD_EXTRA_ENABLED }}
+          WORLD_510_MARKET_ALLOWED: ${{ vars.WORLD_510_MARKET_ALLOWED }}
+          MODE: ${{ inputs.mode }}
+          DAYS: ${{ inputs.days }}
+          SOURCE: ${{ matrix.source }}
+          ADAPTER: ${{ matrix.adapter }}
+        run: python3 world_backend/recovery522.py
