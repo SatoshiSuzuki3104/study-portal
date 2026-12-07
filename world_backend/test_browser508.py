@@ -1,0 +1,23 @@
+"""Browser regression: mock database only, never uses real private credentials."""
+from pathlib import Path
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+import datetime as dt,json
+import collect as c, extra506 as e, tide505 as tide, extra507 as f, extra508 as g
+root=Path(__file__).resolve().parents[1];pane=BeautifulSoup((root/'技術資格 Study Portal Ver.2.6.html').read_text(),'html.parser').find(id='diary418Pane');assert pane
+now=dt.datetime.now(c.UTC);d=now.astimezone(c.JST).date();e.install();f.install();g.install()
+rows=tide.records(d,([20]*24,[('06:45',129)],[('11:24',107)]),now,'fixture','https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/2026/OS.txt')
+for source,mid,val in [('om_extra_surface','WX.03',12.5),('noaa_solar_daily','SW.01',80),('ecb_fx','FIN.07',150),('usgs_japan_box','EQ.02',4)]:
+ rows.append(e.rec(source,mid,d,'FCST' if source.startswith('om_') else 'OBS',val,now,'fixture',e.URLS[source][0],{'id':'mock-'+source,'name':'fixture'},'合成テスト'))
+for source,mid,val in [('goes_xray','SW.03',0.00005),('goes_xray','SW.17','R2'),('mof_jgb10','FIN.11',2.1)]:
+ rows.append(f.record(source,mid,d,val,now,'fixture',f.SOURCES[source][0],{'id':'mock-'+source,'name':'fixture'},'合成テスト'))
+rows.append(g.rec("kansai_demand","PWR.01",d,18000,now,"fixture",g.DEMAND));rows.append(g.rec("kyoto_dst","SW.14",d,-45,now,"fixture",g.HAPI));
+rows=[{**{k:r[k] for k in ('record_id','metric_id','local_date','source_id','data_type','location_id','fetched_at')},'payload':r,'revision':1} for r in rows]
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);page=b.new_page(viewport={'width':1100,'height':800});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('https://mock.supabase.co/**',lambda route:route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps(rows if '/world500_records?' in route.request.url else [])))
+ page.set_content(str(pane));page.evaluate("""()=>{document.getElementById('diary418Pane').hidden=false;Object.defineProperty(window,'localStorage',{value:{getItem:()=>JSON.stringify({url:'https://mock.supabase.co',key:'sb_publishable_mock'})}});Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('mock storage')}}});}""")
+ page.add_script_tag(content=(root/'world500-catalog.js').read_text());page.add_script_tag(content=(root/'world500.js').read_text());page.locator('#world500LogTab').click();page.wait_for_timeout(1000)
+ assert '15 / 263' in page.locator('#world500Metrics').text_content(),page.locator('#world500Metrics').text_content()[:300]
+ assert '06:45' in page.locator('#world500Metrics').text_content();assert '12.5' in page.locator('#world500Metrics').text_content();assert '150' in page.locator('#world500Metrics').text_content();assert '太陽黒点数' in page.locator('#world500Metrics').text_content();assert '15' in page.locator('#world502DiarySummary').text_content();assert '5.000e-5' in page.locator('#world500Metrics').text_content();assert 'R2' in page.locator('#world500Metrics').text_content();assert '日本10年国債利回り' in page.locator('#world500Metrics').text_content();assert "関西電力需要" in page.locator("#world500Metrics").text_content();assert "18,000" in page.locator("#world500Metrics").text_content();assert "Dst指数" in page.locator("#world500Metrics").text_content();assert not errors,errors
+ print('Browser mock: 15 metric records including power and Dst displayed in world log and diary; 263 catalog retained.');b.close()

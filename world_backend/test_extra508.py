@@ -1,0 +1,20 @@
+import unittest,datetime as dt
+import collect as c,extra508 as e
+e.install()
+class Test508(unittest.TestCase):
+ def setUp(self):self.now=dt.datetime(2026,12,7,12,tzinfo=c.UTC);self.d=dt.date(2026,12,7)
+ def demand(self,day='2026/12/6',hours=24):
+  return ('予想最大電力(万kW),時間帯\n2200,18:00\nDATE,TIME,当日実績(万kW),予想値(万kW),使用率(%),供給力想定値(万kW)\n'+'\n'.join(f'{day},{i}:00,{1000+i},0,50,2000' for i in range(hours))).encode('cp932')
+ def test_demand_complete(self):
+  rows=e.parse_demand(self.demand(),'x',e.DEMAND,self.now,7);r={x['metric_id']:x for x in rows};self.assertEqual(r['PWR.03']['value_numeric'],sum((1000+i)*10 for i in range(24)));self.assertEqual(r['PWR.01']['value_numeric'],10230);self.assertNotIn('PWR.04',r)
+ def test_demand_partial(self):
+  rows=e.parse_demand(self.demand('2026/12/7'),'x',e.DEMAND,self.now,7);r={x['metric_id']:x for x in rows};self.assertNotIn('PWR.03',r);self.assertEqual(r['PWR.01']['value_numeric'],10200);self.assertEqual(r['PWR.04']['data_type'],'FCST')
+ def test_demand_no_zero(self):
+  raw='DATE,TIME,当日実績(万kW),供給力想定値(万kW)\n2026/12/7,0:00,0,2000'.encode();self.assertEqual(e.parse_demand(raw,'x',e.DEMAND,self.now,7),[])
+ def test_mix(self):
+  raw=('単位:万kW\nDATE,TIME,原子力,火力(LNG),火力(石炭),火力(石油),火力(その他),水力,バイオマス,太陽光発電実績,風力発電実績,揚水,蓄電池,連系線\n2026/12/7,12:00,300,100,200,3,4,50,20,100,10,-30,-2,10').encode('cp932');r={x['metric_id']:x for x in e.parse_mix(raw,'x',e.POWER,self.now,7)};self.assertEqual(len(r),10);self.assertEqual(r['PWR.11']['value_numeric'],3070);self.assertEqual(r['PWR.14']['value_numeric'],0);self.assertEqual(r['PWR.15']['value_numeric'],300);self.assertEqual(r['PWR.16']['value_numeric'],-20)
+ def test_mix_unknown_unit(self):
+  with self.assertRaises(ValueError):e.parse_mix('DATE,TIME,原子力,太陽光発電実績\n2026/12/7,12:00,300,100'.encode(),'x',e.POWER,self.now,7)
+ def test_dst(self):
+  r=e.parse_dst(b'2026-12-07T00:00:00Z,-30\n2026-12-07T01:00:00Z,99999\n2026-12-07T02:00:00Z,-55\n','x',e.HAPI,self.now,7);self.assertEqual(r[0]['value_numeric'],-55);self.assertEqual(r[0]['coverage']['samples'],2)
+if __name__=='__main__':unittest.main()

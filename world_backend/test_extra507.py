@@ -30,5 +30,5 @@ class Test507(unittest.TestCase):
  def test_no_zero_on_null(self):
   raw=b'[{"time_tag":"2026-12-07T00:00:00Z","energy":"0.1-0.8nm","flux":null}]';self.assertEqual(e.parse_goes('goes_xray',raw,'h','u',self.now,14),[])
  def test_catalog(self):
-  p=pathlib.Path(__file__).resolve().parents[1];a=json.loads((p/'world500_catalog.json').read_text())['metrics'];self.assertEqual(len(a),263);self.assertEqual(sum(m['supported'] for m in a),145);self.assertTrue(set.union(*(set(v) for v in e.ROUTES.values()))<={m['id'] for m in a if m['supported']})
+  p=pathlib.Path(__file__).resolve().parents[1];a=json.loads((p/'world500_catalog.json').read_text())['metrics'];self.assertEqual(len(a),263);self.assertEqual(sum(m['supported'] for m in a),163);self.assertTrue(set.union(*(set(v) for v in e.ROUTES.values()))<={m['id'] for m in a if m['supported']})
 if __name__=='__main__':unittest.main()
