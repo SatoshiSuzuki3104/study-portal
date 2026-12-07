@@ -1,7 +1,7 @@
 """Daily World Log v5 pilot. Only fixed public regional data; no personal state."""
 import argparse,datetime as dt,hashlib,json,math,os,re,sys,time,random,urllib.request,urllib.error,urllib.parse
 from collections import defaultdict
-UTC=dt.timezone.utc; JST=dt.timezone(dt.timedelta(hours=9)); VERSION='5.0.0-pilot1'
+UTC=dt.timezone.utc; JST=dt.timezone(dt.timedelta(hours=9)); VERSION='5.0.2-pilot2'
 LAT,LON=34.71,135.47 # approximate public Tsukamoto district representative point, not residence
 BASE={'om_forecast':'https://api.open-meteo.com/v1/forecast','om_archive':'https://archive-api.open-meteo.com/v1/archive','usgs':'https://earthquake.usgs.gov/fdsnws/event/1/query','noaa_swpc':'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'}
 DOC={'om_forecast':'https://open-meteo.com/en/docs','om_archive':'https://open-meteo.com/en/docs/historical-weather-api','usgs':'https://earthquake.usgs.gov/fdsnws/event/1/','noaa_swpc':'https://www.spaceweather.gov/products/planetary-k-index'}
@@ -72,10 +72,13 @@ def parse_weather(data,digest,url,source,now,start,end,snapshot):
    out.append(record(source,'WX.07',day,kind,round(hi-lo,4),'℃',now,digest,url,loc,'同じモデル日別最高−最低',snapshot=snapshot if kind=='FCST' else '',extra={'formula':'WX.01-WX.02','inputs':[hi,lo]}))
  return out
 
-def weather(source,now,days):
+def weather(source,now,days,start_override=None,end_override=None):
  today=now.astimezone(JST).date()
  if source=='om_forecast':start,end=today,today+dt.timedelta(days=7);keys=FORECAST_FIELDS;snapshot=now.astimezone(JST).strftime('%Y-%m-%dT%H:00+09:00')
  else:end=today-dt.timedelta(days=5);start=end-dt.timedelta(days=days-1);keys=ARCHIVE_FIELDS;snapshot=''
+ if start_override is not None:
+  if source!='om_archive' or end_override is None or end_override>end or start_override>end_override:raise ValueError('unsupported archive range')
+  start,end=start_override,end_override
  params={'latitude':LAT,'longitude':LON,'daily':','.join(keys),'timezone':'Asia/Tokyo','wind_speed_unit':'ms','start_date':start.isoformat(),'end_date':end.isoformat(),'models':'era5' if source=='om_archive' else 'best_match'}
  response=fetch(BASE[source],params);retrieved=dt.datetime.now(UTC)
  if source=='om_forecast':snapshot=retrieved.astimezone(JST).strftime('%Y-%m-%dT%H:00+09:00')
@@ -105,9 +108,13 @@ def parse_usgs(data,digest,url,now,start,end):
     r=record('usgs',m,day,'OBS','該当なし',u,now,digest,url,loc,quality,coverage=cov);r['status']='NOT_APPLICABLE';out.append(r)
  return out
 
-def usgs(now,days):
- end=now.astimezone(JST).date();start=end-dt.timedelta(days=days-1);a,_=span(start)
- response=fetch(BASE['usgs'],{'format':'geojson','starttime':iso(a),'endtime':iso(now),'minmagnitude':4.5,'limit':20000});rows=parse_usgs(*response,now,start,end)
+def usgs(now,days,start_override=None,end_override=None):
+ end=now.astimezone(JST).date();start=end-dt.timedelta(days=days-1)
+ if start_override is not None:
+  if end_override is None or end_override>end or start_override>end_override:raise ValueError('invalid USGS range')
+  start,end=start_override,end_override
+ a,_=span(start);_,b=span(end)
+ response=fetch(BASE['usgs'],{'format':'geojson','starttime':iso(a),'endtime':iso(min(now,b)-dt.timedelta(microseconds=1)),'minmagnitude':4.5,'limit':20000});rows=parse_usgs(*response,now,start,end)
  for r in rows:r['fetched_at']=iso(dt.datetime.now(UTC))
  return rows
 
@@ -147,18 +154,25 @@ def db_request(path,payload):
  with OPENER.open(req,timeout=30) as r:return r.read()
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['probe','collect','backfill'],default='probe');ap.add_argument('--days',type=int,default=30);args=ap.parse_args()
+ sys.modules.setdefault('collect',sys.modules[__name__])
+ import expanded
+ expanded.install()
+ ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['probe','collect','backfill'],default='probe');ap.add_argument('--days',type=int,default=30);ap.add_argument('--sources',default='');args=ap.parse_args()
  if not 1<=args.days<=365:ap.error('days 1–365')
  enabled=set(os.environ.get('WORLD_ENABLED_SOURCES','').split(','))-{''};now=dt.datetime.now(UTC)
  if args.mode!='probe' and not enabled:print('No enabled sources. Run probe and review before enabling.');return
  sources=list(BASE) if args.mode=='probe' else [s for s in BASE if s in enabled]
- if args.mode=='backfill':sources=[s for s in sources if s in ('om_archive','usgs')]
+ if args.sources:
+  wanted=set(args.sources.split(','))
+  if not wanted<=set(BASE):ap.error('unknown source')
+  sources=[s for s in sources if s in wanted]
+ if args.mode=='backfill':sources=[s for s in sources if s in ('om_archive','usgs','om_hourly_archive','om_cities_archive')]
  # forecast only at JST morning/evening on schedule; manual workflow can force it.
- if args.mode=='collect' and os.environ.get('WORLD_SCHEDULED')=='true' and now.astimezone(JST).hour not in (6,18):sources=[s for s in sources if s!='om_forecast']
+ if args.mode=='collect' and os.environ.get('WORLD_SCHEDULED')=='true' and now.astimezone(JST).hour not in (6,7,8,18,19,20):sources=[s for s in sources if s not in ('om_forecast','om_hourly','om_air','om_marine','om_cities')]
  for s in sources:
   rid=sha([s,iso(now),args.mode]);started=iso(dt.datetime.now(UTC));rows=[];err=None
   try:
-   rows=weather(s,now,args.days if args.mode in ('probe','backfill') else 7) if s.startswith('om_') else usgs(now,args.days if args.mode in ('probe','backfill') else 7) if s=='usgs' else noaa(now,7)
+   rows=expanded.run(s,now,args.days if args.mode in ('probe','backfill') else 7) if s in expanded.DEFS else weather(s,now,args.days if args.mode in ('probe','backfill') else 7) if s.startswith('om_') else usgs(now,args.days if args.mode in ('probe','backfill') else 7) if s=='usgs' else noaa(now,7)
    if not rows:raise ValueError('no valid records')
    if args.mode!='probe':
     for i in range(0,len(rows),100):db_request('rpc/world500_ingest',{'p_rows':rows[i:i+100]})

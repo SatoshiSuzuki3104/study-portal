@@ -1,3 +1,60 @@
+# NEXUS Ver.5.0.2 — 世界観測統合・接続検証前の部分実装版
+
+## 状態（2026-12-07 JST、配布時）
+
+ユーザー提供「世界観測日誌 完全実装・残機能統合設計仕様書」1.0を完成基準とする。本版は完成ゲート不合格。原255 IDとGLB.01–08の263 IDを全て維持する。取得コードあり69（旧20＋新49、モデル/再解析/暦計算/カタログ集計を含む。全要求を満たしたID数ではない）、取得コードなし194、実通信確認0、実DB保存確認0、実データ端末表示確認0、運用検証0、承認済例外0。AIR.01はモデル側のみ、実測側は未完了。GLB.06–08は13都市のモデル格子のみ。南極代表局未選定。GLB.01–05は未実装。全263の完成目標を変更しない。
+
+## 今回の差分
+
+- `world502_ledger.json/.csv`：263 IDの台帳（未確定値は未確定、各候補の根拠・ブロッカー・実装段階・取得経路）。CSVはUTF-8 BOM付き。`world_backend/build_catalog.py` で生成。
+- `world_backend/expanded.py`：地上/高層気象の時別モデル、大気モデル、大阪湾海洋モデル、13都市の日別予報/再解析。単位・型・地域・JST・日付範囲検査。気圧面が地表下のサンプルは無効化。日平均/最大に時別サンプルを添付。未取得はnullまたはレコードなし。独立した観測時別表ではない。現地日付・全球格子・観測局実測・全時間分解能の要件は残る。ソースの変数/単位は公開仕様を基に実装したが、実通信で照合できていないため既定有効化なし。
+- `world_backend/collect.py`：ソース選択probe、履歴の明示日付範囲、新アダプター呼出し。旧ソースの取得承認設定を再利用。定期予報取得の実行可能時間をJST6〜8時/18〜20時に拡大（厳密な予定台帳ではなく暫定。実取得時刻は保持）。
+- `world_backend/migration_502.sql` / `backfill.py` / `.github/workflows/world502-backfill.yml`：過去日の再開可能なジョブ台帳とサービス専用RPC。4履歴ソースのみ。JST6:30目標（GitHub Actions遅延あり）、30日ローリング、1回最大7日/ソース、日付指定は最大365日、パーサ版単位で冪等キュー。5/30分/2時間の再試行期限、次回ジョブで再開、4xxの一部をblocked。日別ジョブに少なくとも1値保存した状態をsuccessとするが、全項目成功・公開予定分取得率とは異なる。細粒度の欠測キュー・全ソース公表予定・長期訂正・費用制御は未完了。
+- `world500.js`：日記で選択日の観測概要・全分類を読取、後の読込で追加値反映。元の個人日記本文は不変。統合JSONコピー/ダウンロード、日記のみ既存登録コード経由の取込、観測スナップショットは参照のみ（未検証表示、公開観測DB書込なし）、観測CSV、時別モデルサンプル一覧、補完ジョブ状況、複数年期間選択（取得行上限あり）。統合JSONに自己評価履歴・旧版日記を全て復元する機能はない。原バックアップを併用。任意地点・お気に入り・相関・ヒートマップ・日内グラフ・実測予報誤差・手入力観察・管理者UIからのジョブ起動は未実装。統計期間の上限はデータ件数にも依存する。
+- `diary418.js` は日記カードの観測概要ボタン追加のみ。`portal4.js` は日記への遷移時に読込を呼ぶ変更のみ。認証、同期、ストレージ、資格登録、Chrome拡張1.2.4、旧ID・ファイル名・公開URL・ロゴは維持。ブラウザ拡張は今回のZIPに含まず更新不要。直接登録のコード本体は同一。
+
+## 接続・導入順序（利用者による権限操作が必要）
+
+1. 5.0.1の個人データJSON、認知訓練JSON、DBバックアップ、GitHubコミットを保全。既存アプリの公開先・DBを削除しない。まずテスト用Supabase/ブランチで試す。
+2. ZIP全ファイル（`.github` 含む）を同じ公開先へ上書き。既存個人データのためのSQL再実行は不要。世界観測を導入済みなら `world_backend/migration_502.sql` のみ、未導入なら `world_backend/setup.sql` → `world_backend/migration_502.sql` の順でSQL Editorで実行。サービス権限でだけ書込可。SQLは本環境で未実行。検証前に本番で実行しない。
+3. GitHub Repository → Settings → Secrets and variables → Actions。Variables: `WORLD_SUPABASE_URL`（プロジェクトURL）。Secrets: `WORLD_SUPABASE_SECRET`（サーバー用キー。HTML/JS・チャット・リポジトリ本文には絶対に貼らない）。`WORLD_ENABLED_SOURCES` は検証済み・利用条件確認済みソースのカンマ区切り（初回は空のまま）。`WORLD502_BACKFILL_ENABLED` は初回は空/false。既存承認ソースがある場合も新版の再検証前は一時停止推奨。
+4. Actions → Daily World Log pilot → Run workflow → `probe`、`sources` に1ソース（下記）、`days=30`。probeはDB書込なし。実レスポンスの値・単位・地点・期間・欠測・提供元利用許諾を照合、ログを保存する。受理件数だけでは合格ではない。成功したソースだけWORLD_ENABLED_SOURCESへ追加。テストDBにcollectを実行し、実データ端末表示・権限を確認する。probeには合成値を送らない。
+5. 4履歴ソースの接続・費用・許諾とSQL確認後、`WORLD502_BACKFILL_ENABLED=true` を明示設定すると補完workflowが実行可能になる。手動Run workflowで `days=30` または `start=2026-12-07` / `end=対象末日` を指定。過去予報は作らない。追加接続時の実日付反映を確認。ジョブ状況は世界観測→取得元と運用状況。管理者による再取得は現時点ではActions。公開日付ページの「再読込」は読取だけ。
+6. 実データによるT01–T15/A01–A12全件、各ID、7日連続、既存機能の回帰、iPhone/iPadの実機を実施する。正式受入前は接続試験版と表示。
+
+ソース選択（全て現時点では未検証）：
+
+| ID | 内容 | 参照先 |
+|---|---|---|
+| om_forecast | 旧地点日予報・暦 | https://open-meteo.com/en/docs |
+| om_archive | 旧地点日再解析 | https://open-meteo.com/en/docs/historical-weather-api |
+| om_hourly | 地上/高層の時別モデル | https://open-meteo.com/en/docs |
+| om_hourly_archive | 地上時別再解析 | https://open-meteo.com/en/docs/historical-weather-api |
+| om_air | PM2.5等大気モデル（観測局ではない） | https://open-meteo.com/en/docs/air-quality-api |
+| om_marine | 大阪湾海上モデル（潮位局実測ではない） | https://open-meteo.com/en/docs/marine-weather-api |
+| om_cities / om_cities_archive | 13都市モデルJST日値 | 上記気象予報/再解析仕様 |
+| noaa_swpc | NOAA推定Kp | https://www.spaceweather.gov/products/planetary-k-index |
+| usgs | 世界M4.5以上地震カタログ | https://earthquake.usgs.gov/fdsnws/event/1/ |
+
+## 優先残作業の根拠
+
+- PM2.5実測：大阪市は市内測定局と24時間速報の提供を公表。野中小学校等の候補を確認したが、局ID・継続機械取得経路・品質・許諾が未確定。https://www.city.osaka.lg.jp/kankyo/page/0000471521.html 、https://www.city.osaka.lg.jp/kankyo/page/0000600433.html 。確定履歴候補 https://tenbou.nies.go.jp/download/index.html 。
+- 淀川水位：本川毛馬（候補局ID 306041286606130）、枚方（306041286606090）の公開観測所情報を確認。塚本に対応する代表局・水位基準面・継続取得方式は未確定。https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606130 。
+- 全球極値：NOAA GHCNhは全球の陸上固定局時間値を提供する候補。観測網の範囲/欠測/品質/実データ・取得費用を調査し、JST時間窓で集計する必要。日次現地日界/UTC日界の資料をJST極値に代用しない。https://www.ncei.noaa.gov/access/search/datasets/global-historical-climatology-network-hourly/ 。モデル全球格子製品は別途選定し、極値/面積加重平均と陸海範囲を検証。都市一覧から全球極値を推定しない。
+- NOAA太陽風製品は形式変更があるため、旧配列形式だけを前提にしない。最新公式形式、時刻、観測衛星/品質の確認後実装する。
+
+## 費用・ロールバック
+
+実運用量は未計測。追加課金なしの設計目標、費用保証なし。原仕様255日次行で年間93,075行（263なら95,995行、単一地点・単一版の仮定）。モデル予報の版、13都市、日内24サンプル、改訂・ログにより増える。実測使用量、API利用制限、GitHub Actionsの分数、Supabase DBサイズ、書込回数を確認後、頻度・履歴範囲を調整。無断課金・削除はしない。現在は自動容量警告、保持・圧縮の管理機能未実装。無料枠の見込み金額を確定できない。
+
+問題時はActionsで2つの世界観測workflowを停止、Variablesを空/falseにし、GitHubの5.0.1コミットへ戻す。既存個人データに手を加えない。追加SQLは観測専用テーブルのみ。観測データも保全し、破壊的DROPは自動実行しない。旧UIでも既存world500表を読める。復元試験は未実施。
+
+## 完成ゲート
+
+正式受入 T01–T15 = 0/15（部分的な合成・静的試験は別）、A01–A12 = 0/12（A01のID照合のみ部分確認）、未承認例外194以上（69の実運用検証も未完了）。7日連続試験0日。実API直接接続は4エンドポイントDNS失敗、WebでのAPI応答取得も失敗。DB/Actionsの操作権限・実データ取得環境なし。本版は部分実装であり全体の完成納品ではない。
+
+---
+
 # NEXUS Ver.5.0.1 実装仕様書
 
 5.0.1はブランド変更版。機能・DB・保存プロトコルは5.0.0のまま。UIヘッダーの由来説明、HTMLタイトル、PWA manifest表示名、iOSホーム画面名称指定、アイコン192/512、Service Workerキャッシュ版を更新。従来のファイル名・manifest識別子・公開URL・通信形式を維持する。以下は5.0.0の実装仕様・未実装項目・原仕様全文。
