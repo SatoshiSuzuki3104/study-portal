@@ -1,0 +1,184 @@
+{
+  "version": "5.2.4",
+  "category": "SEA",
+  "items": {
+    "SEA.08": {
+      "metric_id": "SEA.08",
+      "title_ja": "実測潮位（時別）",
+      "unit": "cm",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-07",
+      "related_questions": [],
+      "typical_range": null,
+      "figures": [],
+      "title_en": "Observed hourly sea level",
+      "summary": "検潮所における海面の高さ。",
+      "definition": "検潮所の観測基準面からの海面の高さ。Portalは大阪検潮所の毎時速報値を保存する。",
+      "purpose": "沿岸防災・高潮監視や潮汐変動の把握。",
+      "unit_explanation": "cm。実測潮位の基準面を確認する。偏差の正負は天文潮位より高いか低いかを示す。",
+      "factors": [
+        "月・太陽の引力と地球の自転（天文潮位）",
+        "風・気圧・海洋の応答",
+        "地形・水深・海岸構造"
+      ],
+      "high_meaning": "観測基準面からの海面の高さが増える。",
+      "low_meaning": "観測基準面からの海面の高さが下がる。",
+      "example": "台風時は満潮と正の潮位偏差が重なると海面が高くなり得る。",
+      "principle": "潮汐は天体の起潮力と海洋の応答によって生じる周期的な変動。気圧や風による海面変動などが天文潮位に重なる。",
+      "mechanism": "低気圧による吸い上げや風による吹き寄せは海面上昇に寄与し得る。海岸地形によって応答は異なる。",
+      "measurement": "検潮所の時系列観測と公表された天文潮位・潮位偏差を利用する。現行のPortalコードは毎時24値がそろった日だけ代表日平均を数値として保存する。",
+      "instruments": [
+        "検潮装置（水位センサー等。大阪局の具体的機種は未確認）"
+      ],
+      "formulas": [
+        {
+          "expression": "H標高 = H観測基準面 + Z観測基準面",
+          "note": "Z：観測基準面の標高。単位を一致させる。"
+        }
+      ],
+      "cautions": "潮位表基準面と観測基準面を混同しない。速報は訂正される可能性があり、日平均から時間ごとの高潮危険度を断定しない。",
+      "disciplines": [
+        "海洋物理",
+        "水理学",
+        "防災工学"
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同じ検潮所・基準面・完全な24時刻の日平均のみ記述統計に使用。警報・避難の判断には気象庁の正式情報を確認する。"
+      },
+      "applications": [
+        "港湾施設・沿岸防災",
+        "高潮対策",
+        "排水設備の運用検討"
+      ],
+      "municipal_relevance": "河口部の排水・防潮設備や災害時の情報確認に関係する。",
+      "electrical_relevance": "排水ポンプ、遠方監視、非常電源の計画条件として水位を理解する。",
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "高潮・海洋気象"
+        },
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 4,
+          "theme": "建設・上下水道関連"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.09",
+          "relation": "実測潮位と偏差"
+        },
+        {
+          "id": "WX.58",
+          "relation": "気圧変化との関係"
+        }
+      ],
+      "references": [
+        {
+          "title": "気象庁：潮汐観測資料（速報値）の解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html",
+          "checked_at": "2026-12-07"
+        },
+        {
+          "title": "気象庁：潮位観測情報の解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html",
+          "checked_at": "2026-12-07"
+        }
+      ]
+    },
+    "SEA.09": {
+      "metric_id": "SEA.09",
+      "title_ja": "潮位偏差",
+      "unit": "cm",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-07",
+      "related_questions": [],
+      "typical_range": null,
+      "figures": [],
+      "title_en": "Sea level residual",
+      "summary": "天文潮位からの実際の海面のずれ。",
+      "definition": "同じ基準で表した実測潮位から天文潮位を差し引いた値。Portalは気象庁公表の毎時偏差を使用する。",
+      "purpose": "沿岸防災・高潮監視や潮汐変動の把握。",
+      "unit_explanation": "cm。実測潮位の基準面を確認する。偏差の正負は天文潮位より高いか低いかを示す。",
+      "factors": [
+        "月・太陽の引力と地球の自転（天文潮位）",
+        "風・気圧・海洋の応答",
+        "地形・水深・海岸構造"
+      ],
+      "high_meaning": "天文潮位より高い方向の偏差が増える。",
+      "low_meaning": "天文潮位より低い方向へ変化する。",
+      "example": "台風時は満潮と正の潮位偏差が重なると海面が高くなり得る。",
+      "principle": "潮汐は天体の起潮力と海洋の応答によって生じる周期的な変動。気圧や風による海面変動などが天文潮位に重なる。",
+      "mechanism": "低気圧による吸い上げや風による吹き寄せは海面上昇に寄与し得る。海岸地形によって応答は異なる。",
+      "measurement": "検潮所の時系列観測と公表された天文潮位・潮位偏差を利用する。現行のPortalコードは毎時24値がそろった日だけ代表日平均を数値として保存する。",
+      "instruments": [
+        "検潮装置（水位センサー等。大阪局の具体的機種は未確認）"
+      ],
+      "formulas": [
+        {
+          "expression": "η = Hobs − Hast",
+          "note": "η：潮位偏差、Hobs：実測潮位、Hast：同一基準の天文潮位。"
+        }
+      ],
+      "cautions": "潮位表基準面と観測基準面を混同しない。速報は訂正される可能性があり、日平均から時間ごとの高潮危険度を断定しない。",
+      "disciplines": [
+        "海洋物理",
+        "水理学",
+        "防災工学"
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同じ検潮所・基準面・完全な24時刻の日平均のみ記述統計に使用。警報・避難の判断には気象庁の正式情報を確認する。"
+      },
+      "applications": [
+        "港湾施設・沿岸防災",
+        "高潮対策",
+        "排水設備の運用検討"
+      ],
+      "municipal_relevance": "河口部の排水・防潮設備や災害時の情報確認に関係する。",
+      "electrical_relevance": "排水ポンプ、遠方監視、非常電源の計画条件として水位を理解する。",
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "高潮・海洋気象"
+        },
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 4,
+          "theme": "建設・上下水道関連"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.08",
+          "relation": "実測潮位と偏差"
+        },
+        {
+          "id": "WX.58",
+          "relation": "気圧変化との関係"
+        }
+      ],
+      "references": [
+        {
+          "title": "気象庁：潮汐観測資料（速報値）の解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html",
+          "checked_at": "2026-12-07"
+        },
+        {
+          "title": "気象庁：潮位観測情報の解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html",
+          "checked_at": "2026-12-07"
+        }
+      ]
+    }
+  }
+}

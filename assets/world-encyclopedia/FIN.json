@@ -1,0 +1,87 @@
+{
+  "version": "5.2.4",
+  "category": "FIN",
+  "items": {
+    "FIN.12": {
+      "metric_id": "FIN.12",
+      "title_ja": "米国10年国債利回り",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-07",
+      "related_questions": [],
+      "typical_range": null,
+      "figures": [],
+      "title_en": "10-year Treasury Constant Maturity Rate",
+      "abbreviation": "DGS10",
+      "summary": "米国財務省証券の満期10年に対応する市場利回りの指標。",
+      "definition": "FRED DGS10は満期10年のコンスタント・マチュリティ利回り（投資ベース）。特定の10年債そのものの売買価格、クーポン、政策金利ではない。",
+      "purpose": "長期金利の水準や資金調達環境の変化を把握する。",
+      "unit_explanation": "年率%。差はパーセントポイント（pt）で表す。",
+      "factors": [
+        "将来の短期金利予想",
+        "期待インフレ",
+        "期間プレミアムや国債需給"
+      ],
+      "high_meaning": "長期金利が上昇。一般に同じキャッシュフローの固定利付債の価格は下がりやすい。",
+      "low_meaning": "長期金利が低下。金利低下の原因は景気・政策・需給によって異なる。",
+      "example": "固定金利の住宅ローンや企業の長期資金調達の背景を考える参考。直接連動するとは限らない。",
+      "principle": "将来のキャッシュフローを利回りで割り引くと現在価値になる。公表CMTは市場情報から推計したイールドカーブの所定満期の値である。",
+      "mechanism": "債券市場の価格が変化すると利回りも変化する。固定利付債では一般に価格と利回りは逆方向に動く。",
+      "measurement": "FREDのDGS10公表系列を使用する。米国市場の観測日を採用し、公表日・日本の暦日と区別する。",
+      "instruments": [
+        "市場価格データ（物理センサーは対象外）"
+      ],
+      "formulas": [
+        {
+          "expression": "P = Σ CFₜ / (1 + y)ᵗ",
+          "note": "年1回支払いの簡略例。P：価格、CFₜ：t年後の受取額、y：年利回り（小数）。DGS10の直接算出式ではない。"
+        }
+      ],
+      "cautions": "営業日と休場日を区別する。価格・利回り・実質金利を混同しない。",
+      "disciplines": [
+        "金融経済学",
+        "財務管理"
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "market": true,
+        "description": "同一公表系列で前営業日と暦日差を区別する。保存済み営業日値のみの平均。休場日は補間しない。金融商品の売買判断ではない。"
+      },
+      "applications": [
+        "長期金利の把握",
+        "企業の調達環境の理解",
+        "公共事業の経済性検討の背景情報"
+      ],
+      "municipal_relevance": "自治体の資金調達環境を理解する周辺知識。国内地方債の利率とは別。",
+      "electrical_relevance": "設備投資の経済性評価における割引率を学ぶ周辺知識。",
+      "qualifications": [],
+      "related_metrics": [
+        {
+          "id": "FIN.11",
+          "relation": "日本長期金利との比較"
+        },
+        {
+          "id": "FIN.57",
+          "relation": "満期の違い"
+        },
+        {
+          "id": "FIN.65",
+          "relation": "実質金利との区別"
+        }
+      ],
+      "references": [
+        {
+          "title": "FRED：DGS10",
+          "url": "https://fred.stlouisfed.org/series/DGS10",
+          "checked_at": "2026-12-07"
+        },
+        {
+          "title": "米財務省：Treasury Yield Curve Methodology",
+          "url": "https://home.treasury.gov/policy-issues/treasury-borrowing/interest-rate-statistics/treasury-yield-curve-methodology",
+          "checked_at": "2026-12-07"
+        }
+      ]
+    }
+  }
+}
