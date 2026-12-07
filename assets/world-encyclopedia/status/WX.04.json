@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.04",
+  "title_ja": "気温（時別）",
+  "unit": "℃",
+  "revision": 2,
+  "status": "作成中"
+}
