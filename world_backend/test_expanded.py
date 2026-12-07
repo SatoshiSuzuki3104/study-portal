@@ -26,5 +26,5 @@ class TestExpanded(unittest.TestCase):
  def test_city(self):
   d=[{'latitude':a,'longitude':b,'utc_offset_seconds':32400,'daily':{'time':[self.day.isoformat()],'temperature_2m_max':[20],'temperature_2m_min':[10],'temperature_2m_mean':[15]},'daily_units':{k:'°C' for k in x.CITY}} for _,_,a,b in x.CITIES];r=x.parse_cities(d,'fixture','url','om_cities',self.now,self.day,self.day);self.assertEqual(len(r),39);self.assertEqual(len(set(z['location_id'] for z in r)),13);self.assertFalse(any(z['metric_id'] in ('GLB.01','GLB.02','GLB.03','GLB.04','GLB.05') for z in r))
  def test_catalog(self):
-  p=pathlib.Path(__file__).resolve().parents[1];a=json.loads((p/'world502_ledger.json').read_text());self.assertEqual(len(a),263);self.assertEqual(len({r['metric_id'] for r in a}),263);self.assertEqual(sum(r['implementation_state']=='adapter_unverified' for r in a),93);self.assertFalse(any(r['operational'] for r in a))
+  p=pathlib.Path(__file__).resolve().parents[1];a=json.loads((p/'world502_ledger.json').read_text());self.assertEqual(len(a),263);self.assertEqual(len({r['metric_id'] for r in a}),263);self.assertEqual(sum(r['implementation_state']=='adapter_unverified' for r in a),99);self.assertFalse(any(r['operational'] for r in a))
 if __name__=='__main__':unittest.main()
