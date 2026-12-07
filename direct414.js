@@ -3,7 +3,7 @@ function direct414BookmarkFunction(destination){
   const selected=String(window.getSelection?.()?.toString()||'');
   const previous=document.getElementById(ID);if(previous)previous.remove();
   const panel=document.createElement('div');panel.id=ID;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Study Portal');panel.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;width:min(420px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:16px;box-sizing:border-box;background:#fff;color:#172520;border:2px solid #35745d;border-radius:12px;box-shadow:0 4px 24px #0005;font:14px/1.55 sans-serif;text-align:left;';
-  const head=document.createElement('div');head.textContent='Study Portal 4.1.9｜直接登録';head.style.cssText='font-weight:bold;margin-bottom:8px';panel.append(head);
+  const head=document.createElement('div');head.textContent='Study Portal 5.0.0｜直接登録';head.style.cssText='font-weight:bold;margin-bottom:8px';panel.append(head);
   const close=document.createElement('button');close.type='button';close.textContent='閉じる';close.style.cssText='float:right;padding:4px 8px;color:#172520;background:#eee;border:1px solid #aaa;border-radius:5px';close.onclick=()=>panel.remove();head.prepend(close);
   const status=document.createElement('div');status.textContent='分類データを検索しています…';status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';panel.append(status);document.body.append(panel);
   const controls=document.createElement('div');controls.style.cssText='margin-top:8px';panel.append(controls);

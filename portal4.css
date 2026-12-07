@@ -126,3 +126,12 @@ body.diary-mode .layout{grid-template-columns:minmax(0,1fr)}body.diary-mode asid
 
 /* 4.1.9 layout and prompt actions */
 #diary418Pane>.titlebar{margin:12px 0 14px}#diary418Pane .card{padding:clamp(12px,2vw,24px);border-radius:14px;margin-bottom:16px}#diary418Pane h2{font-size:17px;letter-spacing:.01em;margin:0 0 12px}#diary418Pane h3{font-size:15px;margin:14px 0 9px}
+
+/* 5.0.0: one workspace grid; every top-level card shares the same horizontal edges. */
+body:is(.paper-mode,.practice-mode,.text-mode,.diary-mode,.memory-mode) main{width:100%;max-width:1360px;margin-inline:auto;padding-inline:var(--sp41-gutter);box-sizing:border-box}
+#paperPane,#practicePane,#text417Pane,#diary418Pane,#memoryPane{width:100%;max-width:none!important;margin-inline:0!important;min-width:0;box-sizing:border-box}
+#global40{width:100%!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box}
+#paperPane>.card,#practicePane>.card,#text417Pane>.card,#diary418Pane>.card,#memoryPane>.card,#world500DiaryContent>.card,#world500LogContent>.card,#world500StatsContent>.card{width:100%;max-width:none;margin-inline:0;box-sizing:border-box;padding:clamp(12px,2vw,24px);border-radius:14px}
+#paperPane>.titlebar,#practicePane>.titlebar,#text417Pane>.titlebar,#diary418Pane>.titlebar,#memoryPane>.titlebar{width:100%;margin:12px 0 14px;min-width:0}
+.world500-nav label{display:block;max-width:260px;margin-top:10px}.world500-nav input{width:100%}.world500-date{margin-top:10px}.world500-cat{border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0}.world500-cat summary{cursor:pointer;font-weight:600}.world500-item{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.world500-item:last-child{border-bottom:none}.world500-item p{margin:4px 0}.world500-item small{display:block;color:var(--mut);line-height:1.6}.world500-item a{overflow-wrap:anywhere}#world500Chart svg{display:block;width:100%;height:auto;max-height:350px}#world500Metrics{margin:14px 0}.world500-nav button{min-height:36px}.world500-nav [aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
+@media(max-width:560px){body:is(.paper-mode,.practice-mode,.text-mode,.diary-mode,.memory-mode) main{padding-inline:12px}.world500-date button{flex:1 1 auto}#global40{padding:12px!important}.world500-nav label{max-width:none}}

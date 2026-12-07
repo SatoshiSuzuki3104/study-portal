@@ -1,0 +1,159 @@
+Study Portal Ver.5.0.0 検証記録
+
+本番HTTP実行は環境制限 ERR_BLOCKED_BY_ADMINISTRATOR、外部APIはDNSエラー。Chromium set_contentと保存／通信模擬で検証。SQLは実DB未実行。
+
+【新規：画面・登録模擬テスト】
+startup errors []
+1600 modePaper edges 150 1300 global (150, 1300) card 150 1300 overflow False
+1600 modePractice edges 150 1300 global (150, 1300) card 150 1300 overflow False
+1600 modeText edges 150 1300 global (150, 1300) card 150 1300 overflow False
+1600 modeDiary edges 150 1300 global (150, 1300) card 150 1300 overflow False
+1600 modeMemory edges 150 1300 global None card 150 1300 overflow False
+1100 modePaper edges 22 1056 global (22, 1056) card 22 1056 overflow False
+1100 modePractice edges 22 1056 global (22, 1056) card 22 1056 overflow False
+1100 modeText edges 22 1056 global (22, 1056) card 22 1056 overflow False
+1100 modeDiary edges 22 1056 global (22, 1056) card 22 1056 overflow False
+1100 modeMemory edges 22 1056 global None card 22 1056 overflow False
+768 modePaper edges 15.4 737.3 global (15.4, 737.3) card 15.4 737.3 overflow False
+768 modePractice edges 15.4 737.3 global (15.4, 737.3) card 15.4 737.3 overflow False
+768 modeText edges 15.4 737.3 global (15.4, 737.3) card 15.4 737.3 overflow False
+768 modeDiary edges 15.4 737.3 global (15.4, 737.3) card 15.4 737.3 overflow False
+768 modeMemory edges 15.4 737.3 global None card 15.4 737.3 overflow False
+375 modePaper edges 12 351 global (12, 351) card 12 351 overflow False
+375 modePractice edges 12 351 global (12, 351) card 12 351 overflow False
+375 modeText edges 12 351 global (12, 351) card 12 351 overflow False
+375 modeDiary edges 12 351 global (12, 351) card 12 351 overflow False
+375 modeMemory edges 12 351 global None card 12 351 overflow False
+PASS prepare/open test (window mocked)
+register テキスト解説登録（9ページ）｜気象予報士合格テキスト｜1-3 予報及び警報｜P194-202
+PASS text registration
+catalog 12 255 既存Supabaseの接続設定が必要です ｜ 未取得の値は表示しません。候補台帳のみ利用可能。
+PASS diary prompt tail e":{"value":null,"reason":""}},"verified":false}]}
+
+【日記記述欄】この下に今日の出来事・感想をマイクで自由に入力してください。
+
+diary register 日記を保存しました（1行・5行・10行・詳しいまとめ）｜2026-12-07 日記
+PASS diary date link, original diary registration and graph
+PASS mock read displays forecast separately
+errors []
+
+【新規：取得パーサ単体テスト（全て合成入力）】
+test_archive_not_observation (__main__.Test.test_archive_not_observation) ... ok
+test_forecast_separate_from_calc (__main__.Test.test_forecast_separate_from_calc) ... ok
+test_max_below_min (__main__.Test.test_max_below_min) ... ok
+test_missing_not_zero (__main__.Test.test_missing_not_zero) ... ok
+test_noaa_interval (__main__.Test.test_noaa_interval) ... ok
+test_noaa_wrong_schema (__main__.Test.test_noaa_wrong_schema) ... ok
+test_snapshot_ids (__main__.Test.test_snapshot_ids) ... ok
+test_usgs_boundary (__main__.Test.test_usgs_boundary) ... ok
+test_usgs_truncated (__main__.Test.test_usgs_truncated) ... ok
+test_usgs_zero_and_correction (__main__.Test.test_usgs_zero_and_correction) ... ok
+test_utc_boundary (__main__.Test.test_utc_boundary) ... ok
+test_wrong_location (__main__.Test.test_wrong_location) ... ok
+test_wrong_units (__main__.Test.test_wrong_units) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.005s
+
+OK
+
+
+【旧版の報告：TEST_4.0.9.txt】
+4.0.9 test log (Chromium mock)
+
+mock browser startup
+PASS practice missing URL, row source URL excluded
+PASS practice URL after JSON + markdown fence
+PASS practice URL before JSON
+PASS practice separate URL field
+PASS practice duplicate canonical URL
+PASS practice JSON syntax
+PASS practice row count
+PASS practice invalid row type
+PASS practice wrong ID
+PASS practice wrong name
+PASS multiple conflicting URLs
+PASS invalid URL field
+PASS wrong marker type
+PASS multiple registration codes
+PASS practice discovery without URL
+PASS qual combined legacy SP26
+PASS qual URL before code
+PASS qual classification only
+PASS paper discovery without URL
+PASS paper explain missing URL
+PASS paper explain after code
+PASS paper legacy SP34
+PASS paper separate field
+PASS qual duplicate normalized URL
+PASS paper duplicate normalized URL
+PASS clipboard denied manual fallback
+PASS clipboard URL-only plus existing code
+PASS undo preserves prior registrations
+PASS mock save adapter payload
+PASS bookmark auto practice
+PASS bookmark auto qual
+PASS bookmark auto paper
+PASS bookmark manual extraction and denied-copy fallback
+TOTAL 33 no page errors
+
+PASS 448 existing IDs preserved; 191 new unique seeds
+PASS 12 cases × 5 persistent stage IDs
+PASS department filter, difficulty/time, dialog mode, stage prompt
+PASS OJT stage registration, handover metadata, card
+PASS stage completion and next stage shares fixed conditions and handover
+PASS metadata fills details, unknown administrative information collapsed
+PASS same conversation supplement, no duplicate URL; conflicts preserved, blank ignored
+PASS explicit adoption of changed field
+PASS multiple links, rename, individual view event, delete link only
+PASS review filters
+PASS equipment-specific prompt
+PASS legacy project and trouble prompts now registerable
+PASS learning type filter
+PASS existing work progress drill-down
+PASS 72 mode/theme/viewport combinations: no page overflow
+PASS zero browser exceptions
+TOTAL 16
+
+PASS 639 seeds and ledger schema
+PASS legacy link preserved without pretending structured data
+PASS legacy handover and provisional prompt
+PASS existing conversation supplementation and dedupe
+PASS structured data and document passed to stage 2
+PASS stage 2 accepted
+PASS quantity mismatch rejected atomically
+PASS explained deviation accepted and still flagged
+PASS fixed data protected
+PASS unexplained changed value blocked
+PASS explicit change and provenance retained
+PASS upstream revision flags downstream, old ledgers and explanations preserved
+PASS stale packet rejected
+PASS undo restores earlier ledger and downstream validity
+PASS all five stages and contract arithmetic / spec checks
+PASS spec mismatch rejected
+PASS ledger UI screenshot
+PASS 4 viewport widths and zero page errors
+TOTAL 18
+
+Static: all JS and inline scripts parse; manifest JSON valid; storage/cloud/paper/practice-data/icons byte identical to 4.0.8.
+Real HTTP/GitHub/IndexedDB/Supabase/iOS/ChatGPT not tested. Prior 16-feature regression ran before final minor layout and validation refinement; final registration and ledger tests ran afterward.
+ZIP: UTF-8 Japanese entry and CRC check.
+
+
+【旧版の報告：TEST_4.1.7.txt】
+Ver.4.1.7 テスト結果
+・Node core: 15チェック通過（ページ範囲、全角・非連続・重複、無効範囲、共通エンベロープ、マーカー、URL不足、テンプレート拒否、ページ・版・ID不一致、重複リンク、別リンク、プロンプトの既存URL非出力、旧3形式、拡張側検証、送信元不一致拒否）。
+・Chromium模擬ページ: 実際のHTML・CSSと主要JSを読み込み、保存はスタブ。例の書籍でP194-P202準備→共通登録→9ページ表示→同じURL再登録拒否（重複なし）→verified=false拒否→異なるページ拒否→保存スタブから再描画→範囲内P195検索→学習完了を確認。375/768pxで水平オーバーフローなし。資格・論文・実務・認知モードに切替可能、pageerror 0件。
+・通常のURLアクセスはERR_BLOCKED_BY_ADMINISTRATOR。実際のIndexedDB/Supabase/本番ChatGPT/拡張機能インストール/実機でのテストは未実施。
+・ZIPはPython zipfileで作成。日本語名の中央ディレクトリ・ローカルヘッダーのUTF-8ビット11、CRC、展開名・展開後バイト列、起動先参照を検査。
+
+
+【旧版の報告：TEST_4.1.8.txt】
+4.1.8 実行済みテスト
+Node: 14/14（書籍名だけの準備、v2解析、非連続ページ、逆順拒否、依頼ID・書籍・確認根拠不一致拒否、登録・重複防止、未確認情報は集計外、v1互換、日記マーカー、nullと0区別、異常日付/点数/行数拒否、同日更新・自己評価・履歴保持、旧登録種別維持、拡張機能のv1/v2対応・日記拒否）。
+Chromium模擬ChatGPT: 従来の20/20の取得テスト通過。
+Chromium模擬Portal: 書籍のみ準備、P194-202を9ページとして登録、重複防止、数値欄によるP203までの編集で10ページ・リンク保持、P203検索、日記プロンプト生成・登録、10行表示、AI推定と自己評価の点描画、375/768px横幅、資格・論文・実務・記憶への切替、起動/操作中のページエラー0件。保存はスタブ、画像読取結果は架空入力。
+JavaScript構文: 全JSをnode --checkで検査。
+本番ChatGPT、画像認識、Chrome拡張の実インストール、実IndexedDB・Supabase、Windows/iPad/iPhone実機は未検証。
+
+【最終再検証】全外部・インラインJS構文正常、HTML ID重複なし、参照先ファイル存在。4.1.9の storage/cloud/paper/portal4/memory/practice-data・アイコン2枚はバイト一致。再度模擬画面・13パーサ試験を通過。
