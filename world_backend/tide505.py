@@ -1,7 +1,7 @@
 """JMA Osaka annual astronomical tide predictions; not measured water levels."""
 import argparse, calendar, datetime as dt, hashlib, os, sys, urllib.request
 import collect as c
-SOURCE='jma_tide'; VERSION='5.0.5-tide1'
+SOURCE='jma_tide'; VERSION='5.0.5-tide2'
 DOC='https://www.data.jma.go.jp/kaiyou/db/tide/suisan/readme.html'
 PAGE='https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS'
 LOC={'id':'jma-tide:OS','name':'大阪港・気象庁潮位表（OS）','kind':'station','latitude':34+39/60,'longitude':135+26/60,'timezone':'Asia/Tokyo','datum':'潮位表基準面（標高とは異なる）'}
@@ -17,8 +17,8 @@ def parse(text,year):
   def events(start):
    result=[]
    for i in range(start,start+28,7):
-    t,v=int(line[i:i+4]),int(line[i+4:i+7]);hh,mm=divmod(t,100)
-    if (t,v)==(9999,999):continue
+    hh,mm,v=int(line[i:i+2]),int(line[i+2:i+4]),int(line[i+4:i+7])
+    if (hh,mm,v)==(99,99,999):continue
     if not (0<=hh<24 and 0<=mm<60 and -500<=v<=500):raise ValueError('invalid tide event')
     result.append((f'{hh:02}:{mm:02}',v))
    if result!=sorted(result) or len({t for t,v in result})!=len(result):raise ValueError('event order/duplicate')
