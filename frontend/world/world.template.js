@@ -3787,6 +3787,9 @@
       p.quality_flag === 'NOAA sounding-derived; missing levels not substituted'
     );
   }
+  function upperReferenceTime(row) {
+    return String(row.payload.extra?.nominal_time || '');
+  }
   async function loadUpperGapReference(id, date, connection) {
     const [source, kind] = upperGapSources[id];
     const common = {
@@ -3799,11 +3802,8 @@
     };
     async function find(bound) {
       for (let offset = 0; offset < 1000; offset += 100) {
-        const rows = await req(
-          'world500_records',
-          { ...common, local_date: bound, offset },
-          connection,
-        );
+        const params = { ...common, local_date: bound, offset };
+        const rows = await req('world500_records', params, connection);
         const valid = rows.filter((row) => validUpperGapReference(row, id));
         if (valid.length) {
           const day = valid[0].local_date;
@@ -3811,9 +3811,7 @@
             .filter((row) => row.local_date === day)
             .sort(
               (a, b) =>
-                String(b.payload.extra?.nominal_time || '').localeCompare(
-                  String(a.payload.extra?.nominal_time || ''),
-                ) ||
+                upperReferenceTime(b).localeCompare(upperReferenceTime(a)) ||
                 String(b.payload.fetched_at).localeCompare(String(a.payload.fetched_at)),
             )
             .slice(0, 1);
