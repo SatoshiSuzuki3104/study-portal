@@ -13,7 +13,8 @@ test('FFT recovers an exact eight-day sinusoid and conserves normalized power', 
   const peak = result.bins.reduce((a, b) => (a.powerFraction > b.powerFraction ? a : b));
   assert.equal(peak.periodDays, 8);
   assert.ok(Math.abs(peak.powerFraction - 1) < 1e-12);
-  assert.ok(Math.abs(result.bins.reduce((s, b) => s + b.powerFraction, 0) - 1) < 1e-12);
+  const power = result.bins.reduce((s, b) => s + b.powerFraction, 0);
+  assert.ok(Math.abs(power - 1) < 1e-12);
 });
 
 test('Nyquist power is not counted twice', () => {
@@ -32,7 +33,8 @@ test('FFT rejects gaps, constants and unsupported sample lengths explicitly', ()
 
 test('additive seasonal decomposition recovers linear trend and even-period factors', () => {
   const factors = [-3, 1, 3, -1];
-  const result = analysis.seasonal(series(40, (i) => 10 + 2 * i + factors[i % 4]), 4);
+  const values = series(40, (i) => 10 + 2 * i + factors[i % 4]);
+  const result = analysis.seasonal(values, 4);
   assert.equal(result.status, 'descriptive_only');
   assert.equal(result.points[0].trend, null);
   assert.equal(result.points.at(-1).residual, null);
@@ -46,7 +48,8 @@ test('additive seasonal decomposition recovers linear trend and even-period fact
 
 test('odd seasonal periods and insufficient cycles are handled explicitly', () => {
   const factors = [-1, 0, 1];
-  const result = analysis.seasonal(series(18, (i) => 2 * i + factors[i % 3]), 3);
+  const values = series(18, (i) => 2 * i + factors[i % 3]);
+  const result = analysis.seasonal(values, 3);
   assert.equal(result.status, 'descriptive_only');
   assert.ok(Math.abs(result.points[7].residual) < 1e-12);
   assert.equal(analysis.seasonal(series(8, (i) => i), 3).status, 'insufficient_cycles');
