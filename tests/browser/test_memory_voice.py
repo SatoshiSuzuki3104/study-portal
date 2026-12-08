@@ -74,19 +74,28 @@ def main():
         assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
         page.evaluate("""() => {
             const result = [{transcript: '一二三'}];
-            result.isFinal = true;
+            result.isFinal = false;
             window.mockRecognition.onresult({results: [result]});
         }""")
         assert page.locator("#memVoiceQuickText").input_value() == "一二三"
         page.locator("#memVoiceQuickStop").click()
+        assert page.locator("#memVoiceQuickText").input_value() == "一二三"
+        assert "残しました" in page.locator("#memVoiceQuickStatus").inner_text()
         assert before == page.evaluate("JSON.stringify(localStorage)")
         assert page.locator("#memResponse").input_value() == ""
         page.locator("#memVoiceQuickRemote").click()
-        page.evaluate("window.mockRecognition.stop = () => {}")
+        page.evaluate("""() => {
+            window.mockRecognition.stop = () => {};
+            const result = [{transcript: "四五六"}];
+            result.isFinal = false;
+            window.mockRecognition.onresult({results: [result]});
+        }""")
+        assert page.locator("#memVoiceQuickText").input_value() == "一二三 四五六"
         page.locator("#memVoiceQuickStop").click()
         assert "終了中" in page.locator("#memVoiceQuickStatus").inner_text()
         page.locator("#memVoiceQuickStop").click()
         assert "再試行" in page.locator("#memVoiceQuickStatus").inner_text()
+        assert page.locator("#memVoiceQuickText").input_value() == "一二三 四五六"
         page.locator("#memVoiceQuickRemote").click()
         assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
         page.locator("#memVoiceQuickStop").click()
