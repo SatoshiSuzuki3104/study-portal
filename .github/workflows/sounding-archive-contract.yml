@@ -1,0 +1,32 @@
+name: Detailed sounding archive contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/sounding_archive.py'
+      - 'world_backend/test_sounding_archive.py'
+      - '.github/workflows/sounding-archive-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_sounding_archive.py -v
+      - name: Build archive from real JMA sounding
+        run: |
+          mkdir -p sounding-archive-output
+          python world_backend/jma_detailed_sounding_probe.py --station 47778 --date 2026-09-26 --hour 21 > sounding-archive-output/profiles.json
+          python world_backend/sounding_archive.py sounding-archive-output/profiles.json --output sounding-archive-output/bundle.json
+          python world_backend/sounding_archive.py sounding-archive-output/bundle.json --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-jma-sounding-archive
+          path: sounding-archive-output/
+          retention-days: 14
