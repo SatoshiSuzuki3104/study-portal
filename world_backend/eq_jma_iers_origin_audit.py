@@ -420,7 +420,6 @@ def probe_origins(now, getter):
         raise SystemExit("origin probe has unresolved sources")
 
 
-
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     today = now.astimezone(JST).date()
