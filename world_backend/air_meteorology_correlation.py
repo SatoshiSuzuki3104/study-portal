@@ -122,8 +122,7 @@ def correlation_or_none(x, y):
 def correlation_diagnostics(x, y, days, coefficient):
     rank_r = correlation_or_none(average_ranks(x), average_ranks(y))
     leave_one_out = [
-        correlation_or_none(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :])
-        for i in range(len(days))
+        correlation_or_none(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :]) for i in range(len(days))
     ]
     valid = [(i, value) for i, value in enumerate(leave_one_out) if value is not None]
     influential = max(valid, key=lambda item: abs(item[1] - coefficient)) if valid else None
