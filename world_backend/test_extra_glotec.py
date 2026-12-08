@@ -15,11 +15,11 @@ class GlotecTest(unittest.TestCase):
             "geometry": {"type": "Point", "coordinates": [137.5, 33.75]},
             "properties": {"tec": value, "quality_flag": flag},
         }
+        filler = {"geometry": {"type": "Point", "coordinates": [0, 0]}}
         return {
             "type": "FeatureCollection",
             "time_tag": "2026-12-08T05:45:00Z",
-            "features": [{"geometry": {"type": "Point", "coordinates": [0, 0]}}] * 5183
-            + [target],
+            "features": [filler] * 5183 + [target],
         }
 
     def test_analysis_not_observation(self):
