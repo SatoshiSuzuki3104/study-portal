@@ -102,3 +102,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Ver.6.1 stability phase A
 - Preserve previous app cache if encyclopedia migration fails instead of deleting it after a caught error. Rotate app cache identifier without changing the public release label or persistent study storage. No DB or provider changes.
 - Add a quota-failure regression and a real Chromium Service Worker/Cache Storage test using synthetic app assets on localhost. Verify install, control, recovery from HTTP 503, and the stable entry redirect. This is not a full offline production app or iOS test.
+
+## Ver.6.1 parallel UI integration
+- Imported main a3f30a9's Command Center HTML, CSS and browser tests byte-for-byte. Preserve the eight visible module names and existing IDs; test four themes and four viewport widths.
+- The previous push CI passed static/core, providers and browser tests. Naming check flagged the standard-library HTTP handler do_GET method; add a single scoped N802 exception for the required dispatch name rather than changing the naming baseline.

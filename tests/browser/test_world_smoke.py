@@ -10,6 +10,48 @@ ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
+def check_command_center(browser, document):
+    header = document.select_one("header.nexus-command-center")
+    assert header is not None
+    markup = (
+        "<!doctype html><html><head>"
+        + "".join(str(style) for style in document.head.find_all("style"))
+        + "</head><body>"
+        + str(header)
+        + "</body></html>"
+    )
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(markup)
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    expected = {
+        "modeQual": "技術学習",
+        "modePractice": "技術実務",
+        "modePaper": "学術探究",
+        "modeText": "文献学習",
+        "modeDiary": "人生記録",
+        "modeWorld": "世界観測",
+        "modeWorldStats": "世界解析",
+        "modeMemory": "認知訓練",
+    }
+    assert page.locator("#studyModes button").count() == len(expected)
+    for button_id, name in expected.items():
+        button = page.locator(f"#{button_id}")
+        assert button.locator(".nexus-module-name").inner_text() == name
+        assert button.locator(".nexus-module-en").inner_text()
+        assert button.locator("svg").count() == 1
+    assert page.locator("#studyModes [aria-pressed=true]").count() == 1
+    for theme in ("dark", "light", "green", "sepia"):
+        page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+        for width in (1200, 768, 390, 320):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert all(page.locator(f"#{button_id}").is_visible() for button_id in expected)
+    page.locator("#modeWorldStats").focus()
+    assert page.locator("#modeWorldStats").evaluate("(button) => button.matches(':focus-visible')")
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -17,6 +59,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_command_center(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))

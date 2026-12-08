@@ -15,7 +15,7 @@ WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
+    def do_GET(self):  # noqa: N802 - BaseHTTPRequestHandler dispatch contract
         path = self.path.split("?", 1)[0]
         if not path.startswith(PREFIX):
             self.send_error(404)
