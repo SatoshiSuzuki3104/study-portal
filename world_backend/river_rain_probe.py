@@ -65,9 +65,8 @@ def parse(page, day, now, digest, url):
 def main():
     now = dt.datetime.now(UTC)
     day = now.astimezone(JST).date() - dt.timedelta(days=1)
-    url = BASE + "?" + urllib.parse.urlencode(
-        dict(prec_no=61, block_no="0928", year=day.year, month=day.month, day="", view="a1")
-    )
+    params = dict(prec_no=61, block_no="0928", year=day.year, month=day.month, day="", view="a1")
+    url = BASE + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "NEXUS public daily rainfall probe/1"})
     with urllib.request.urlopen(req, timeout=30) as response:
         if response.status != 200 or response.geturl() != url:
@@ -76,14 +75,14 @@ def main():
     if len(raw) > 2_000_000:
         raise ValueError("response too large")
     rows = []
+    page = raw.decode("utf-8")
+    digest = hashlib.sha256(raw).hexdigest()
     for offset in range(7):
         target = day - dt.timedelta(days=offset)
         if target.month != day.month:
             break
         try:
-            rows.append(
-                parse(raw.decode("utf-8"), target, now, hashlib.sha256(raw).hexdigest(), url)
-            )
+            rows.append(parse(page, target, now, digest, url))
         except ValueError as exc:
             if str(exc) != "missing or quality-qualified rainfall; do not fill":
                 raise
