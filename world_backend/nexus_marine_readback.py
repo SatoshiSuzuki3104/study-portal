@@ -7,6 +7,7 @@ import re
 import urllib.parse
 import urllib.request
 
+
 def verify_saved(expected, actual):
     """Compare the complete semantic payload; idempotent ingest may retain old fetch metadata."""
     ignored = {"fetched_at", "raw_hash", "source_url"}
