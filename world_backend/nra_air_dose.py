@@ -242,7 +242,7 @@ def rendered_discovery(today, days):
                 page.wait_for_timeout(2500)
                 page.wait_for_function(
                     r"""() => Array.from(document.querySelectorAll('a[href]')).some(
-                    a => /air-dose-level-survey\\/\\d{4}-\\d{2}\\/\\d+|192_\\d{8}_\\d{8}\\.pdf/
+                    a => /air-dose-level-survey\/\d{4}-\d{2}\/\d+|192_\d{8}_\d{8}\.pdf/
                     .test(a.href))""",
                     timeout=12000,
                 )
