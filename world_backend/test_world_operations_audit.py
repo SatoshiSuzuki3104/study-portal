@@ -142,7 +142,8 @@ class TestOperationsAudit(unittest.TestCase):
 
         result = inspect_source("a", NOW, fetch)
         self.assertEqual(
-            result["diagnostics"]["signals"], ["provider_dates_unavailable", "license_hold"]
+            result["diagnostics"]["signals"],
+            ["provider_dates_unavailable", "license_hold"],
         )
         self.assertNotIn("SECRET_FIXTURE", str(result))
         self.assertEqual(
