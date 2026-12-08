@@ -156,3 +156,13 @@ test('reference date labels consistently mark other days and period statistics',
   const yearly = stats.referenceDateLabel('2024-12-31', selected, '2024年');
   assert.equal(yearly, '2024年（選択日とは別）');
 });
+
+test('upper-air observations at 09 and 21 JST remain separate across dates', () => {
+  const morning = record(10, { nominal_time: '2026-12-08T00:00:00Z' }, { metric_id: 'UP.02' });
+  const evening = record(15, { nominal_time: '2026-12-08T12:00:00Z' }, { metric_id: 'UP.02' });
+  const previous = record(12, { nominal_time: '2026-12-07T00:00:00Z' }, { metric_id: 'UP.02' });
+  assert.equal(stats.latestByKey([morning, evening]).size, 2);
+  assert.equal(stats.latestSeries([morning, evening]).length, 2);
+  assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
+  assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
+});

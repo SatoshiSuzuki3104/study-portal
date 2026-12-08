@@ -612,10 +612,15 @@ function createObservationStatistics(metricMap, periodicIds) {
   function observationFirst(rs) {
     return [...rs].sort((a, b) => weatherSeriesRank(a) - weatherSeriesRank(b));
   }
+  function soundingSlot(r) {
+    const stamp = r.payload.extra?.nominal_time;
+    if (!r.metric_id.startsWith('UP.') || !stamp || !Number.isFinite(Date.parse(stamp))) return '';
+    return new Date(stamp).toISOString().slice(11, 16);
+  }
   function latestSeries(rs) {
     let map = new Map();
     for (let r of rs) {
-      let k = [r.source_id, r.data_type, r.location_id].join('|'),
+      let k = [r.source_id, r.data_type, r.location_id, soundingSlot(r)].join('|'),
         old = map.get(k);
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) map.set(k, r);
     }
@@ -650,6 +655,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       e.formula || '',
       e.date_basis || '',
       e.aggregation_timezone || '',
+      soundingSlot(r),
     ]);
   }
   function latestByKey(rs) {
@@ -878,6 +884,27 @@ function createObservationStatistics(metricMap, periodicIds) {
   let marineSamplingReference = [],
     marineSamplingChecked = new Set(),
     marineSamplingFailed = new Set();
+  const upperStations = {
+    47401: ['北海道', '稚内'],
+    47412: ['北海道', '札幌'],
+    47418: ['北海道', '釧路'],
+    47582: ['東北', '秋田'],
+    47600: ['中部', '輪島'],
+    47646: ['関東', '館野（つくば）'],
+    47678: ['関東', '八丈島'],
+    47741: ['中国', '松江'],
+    47778: ['近畿', '潮岬'],
+    47807: ['九州・沖縄', '福岡'],
+    47827: ['九州・沖縄', '鹿児島'],
+    47909: ['九州・沖縄', '名瀬／本茶峠'],
+    47918: ['九州・沖縄', '石垣島'],
+    47945: ['九州・沖縄', '南大東島'],
+    47971: ['関東', '父島'],
+    47991: ['関東', '南鳥島'],
+  };
+  let upperStation = '47778';
+  let upperStationOpen = false;
+  const upperStationCache = new Map();
   const upperGapSources = {
     'UP.21': ['om_ecmwf_vertical', 'FCST', 'm/s'],
     'UP.28': ['noaa_igra_derived', 'DERIVED', 'm'],
@@ -5212,6 +5239,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           }
           group.append(el('summary', summary));
           if (code === 'AST') group.append(astronomyRegionControl(grouped, 'audit'));
+          if (code === 'UP') group.append(upperStationPanel());
           if (code === 'SEA') {
             group.append(
               el(
@@ -7535,6 +7563,146 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
     throw Error('過去の保存値の検索上限に達しました');
   }
+  function upperStationRows(rows, station, date) {
+    const valid = rows.filter((r) => {
+      const p = r.payload;
+      const location = p?.location;
+      const extra = p?.extra;
+      const jma = r.source_id === 'jma_upper_air' && r.location_id === 'jma-upper-' + station;
+      const igra =
+        r.source_id === 'noaa_igra_derived' &&
+        r.data_type === 'DERIVED' &&
+        r.location_id === 'igra-JAM000' + station;
+      return (
+        r.metric_id.startsWith('UP.') &&
+        r.local_date <= date &&
+        validate([r], r.local_date).length &&
+        numeric(r) &&
+        !partialRecord(r) &&
+        location?.station_id === station &&
+        ['OBS', 'DERIVED'].includes(r.data_type) &&
+        (r.data_type === 'OBS' || extra?.parent_data_type === 'OBS') &&
+        Number.isFinite(Date.parse(extra?.nominal_time)) &&
+        (jma || igra)
+      );
+    });
+    const series = new Map();
+    for (const row of valid) {
+      const key = comparisonKey(row);
+      const old = series.get(key);
+      if (
+        !old ||
+        row.local_date > old.local_date ||
+        (row.local_date === old.local_date &&
+          String(row.payload.fetched_at) > String(old.payload.fetched_at))
+      ) {
+        series.set(key, row);
+      }
+    }
+    return [...series.values()].sort((a, b) => {
+      const byMetric = a.metric_id.localeCompare(b.metric_id);
+      return byMetric || a.payload.extra.nominal_time.localeCompare(b.payload.extra.nominal_time);
+    });
+  }
+  async function loadUpperStation(station, date, connection) {
+    if (!Object.hasOwn(upperStations, station) || !validDate(date)) {
+      throw Error('観測地点または日付が不正です');
+    }
+    const end = date > today() ? today() : date;
+    const params = {
+      select: '*',
+      location_id: 'in.(jma-upper-' + station + ',igra-JAM000' + station + ')',
+      source_id: 'in.(jma_upper_air,noaa_igra_derived)',
+      local_date: 'gte.' + shift(end, -30),
+      and: '(local_date.lte.' + end + ')',
+      order: 'record_id.asc',
+    };
+    const rows = await allRows('world500_records', params, connection, 5000);
+    return upperStationRows(rows, station, date);
+  }
+  function upperStationPanel() {
+    const panel = el('details', '', 'world503-group');
+    panel.open = upperStationOpen;
+    panel.append(el('summary', '実測・観測由来データを地点別に確認'));
+    const controls = el('div', '', 'world517-controls');
+    const select = el('select');
+    select.setAttribute('aria-label', '高層気象の観測地点');
+    const regions = new Map();
+    for (const [id, [region, name]] of Object.entries(upperStations)) {
+      if (!regions.has(region)) {
+        const group = el('optgroup');
+        group.label = region;
+        regions.set(region, group);
+        select.append(group);
+      }
+      regions.get(region).append(new Option(name, id));
+    }
+    select.value = upperStation;
+    const reload = el('button', '再取得');
+    reload.type = 'button';
+    const body = el('div');
+    controls.append(select, reload);
+    const guide = el('small', '国内16地点の9時・21時観測（モデル予報とは別）');
+    panel.append(controls, guide, body);
+    let requestId = 0;
+    async function draw(force = false) {
+      const serial = ++requestId;
+      const station = select.value;
+      const date = currentDate || $('world500Date').value;
+      const connection = cfg();
+      if (!connection) {
+        body.replaceChildren(el('small', 'Supabase接続設定が必要です'));
+        return;
+      }
+      const key = connection.root + '|' + date + '|' + station;
+      body.replaceChildren(el('small', '観測地点の保存値を確認中…'));
+      if (force) upperStationCache.delete(key);
+      if (!upperStationCache.has(key)) {
+        upperStationCache.set(key, loadUpperStation(station, date, connection));
+      }
+      try {
+        const rows = await upperStationCache.get(key);
+        if (serial !== requestId) return;
+        const heading = upperStations[station].join('・') + ' ｜ ' + rows.length + '系列';
+        body.replaceChildren(el('small', heading));
+        if (!rows.length) {
+          body.append(el('small', '選択日・過去30日に有効な観測の保存値なし'));
+          return;
+        }
+        for (const row of rows) {
+          const metric = metricMap.get(row.metric_id);
+          const line = el('div', '', 'world503-line');
+          const label = row.data_type === 'OBS' ? '実測' : '観測由来の計算値';
+          const suffix = row.local_date === date ? '' : '（選択日とは別）';
+          const observationTime = fmt(row.payload.extra.nominal_time) + ' 観測' + suffix;
+          line.append(
+            el('strong', row.metric_id + ' ' + metric.name + ' ｜ ' + displayValue(row)),
+            el('small', observationTime),
+            el('small', fmt(row.payload.fetched_at) + ' 取得 ｜ ' + label),
+            el('small', sources[row.source_id][0]),
+            rowDetail(row),
+          );
+          body.append(line);
+        }
+      } catch (error) {
+        upperStationCache.delete(key);
+        if (serial === requestId) {
+          body.replaceChildren(el('small', '観測地点の照会失敗：' + error.message));
+        }
+      }
+    }
+    panel.ontoggle = () => {
+      upperStationOpen = panel.open;
+      if (panel.open) void draw();
+    };
+    select.onchange = () => {
+      upperStation = select.value;
+      void draw();
+    };
+    reload.onclick = () => void draw(true);
+    if (panel.open) void draw();
+    return panel;
+  }
   function validUpperGapReference(row, id) {
     const spec = upperGapSources[id];
     const p = row?.payload;
@@ -8884,6 +9052,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     marineFutureReference = [];
     marineFutureChecked = new Set();
     upperGapReference = [];
+    upperStationCache.clear();
     upperGapChecked = new Set();
     upperGapFailed = new Set();
     recentChecked = new Set();
