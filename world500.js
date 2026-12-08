@@ -91,6 +91,10 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jma_osaka_temp_live: [
+      '気象庁 大阪観測所・気温実測速報',
+      'https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_readme_new.html',
+    ],
     om_forecast: ['Open-Meteo 予報', 'https://open-meteo.com/en/docs'],
     om_archive: ['Open-Meteo 再解析', 'https://open-meteo.com/en/docs/historical-weather-api'],
     noaa_swpc: ['NOAA SWPC 推定Kp', 'https://www.spaceweather.gov/products/planetary-k-index'],
