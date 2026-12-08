@@ -1,0 +1,13 @@
+{"version":"air07-regions-p3","verified_catalog_as_of":"2026-04-01","sources":{"status":"https://taiki.kankyo.pref.osaka.jp/status/","station":"https://taiki.kankyo.pref.osaka.jp/download/secchi/","daily":"https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/?day=&itemSelect=0","forecast":"https://open-meteo.com/en/docs/air-quality-api"},"stations":[
+{"code":"252","region":"大阪市","area":"西淀川区","owner":"大阪市","name":"出来島小学校","type":"自排","address":"大阪市西淀川区出来島2-2-24"},
+{"code":"202","region":"大阪市","area":"此花区","owner":"大阪市","name":"此花区役所","type":"一般","address":"大阪市此花区春日出北1-8-4"},
+{"code":"107","region":"大阪市","area":"中央区","owner":"大阪府","name":"国設大阪","type":"一般","address":"大阪市中央区大手前4-1-67"},
+{"code":"208","region":"大阪市","area":"城東区","owner":"大阪市","name":"聖賢小学校","type":"一般","address":"大阪市城東区新喜多2-4-35"},
+{"code":"210","region":"大阪市","area":"平野区","owner":"大阪市","name":"摂陽中学校","type":"一般","address":"大阪市平野区平野西3-4-7"},
+{"code":"215","region":"大阪市","area":"住之江区","owner":"大阪市","name":"南港中央公園","type":"一般","address":"大阪市住之江区南港東8-5"},
+{"code":"651","region":"豊中市","area":"千里","owner":"豊中市","name":"豊中市千里","type":"自排","address":"豊中市新千里西町1-1-3"},
+{"code":"703","region":"吹田市","area":"北千里","owner":"吹田市","name":"吹田市北千里局","aliases":["吹田市北千里"],"type":"一般","address":"吹田市藤白台1-1-50"},
+{"code":"753","region":"吹田市","area":"寿町","owner":"吹田市","name":"吹田簡易裁判所","type":"自排","address":"吹田市寿町1-5-5"},
+{"code":"302","region":"堺市","area":"西区","owner":"堺市","name":"浜寺","type":"一般","address":"堺市西区浜寺船尾町西5-60"},
+{"code":"304","region":"堺市","area":"堺区","owner":"堺市","name":"三宝","type":"一般","address":"堺市堺区三宝町5-286"}
+],"forecast_points":[{"id":"tsukamoto","region":"大阪市","name":"塚本周辺（既存系列）","lat":34.71,"lon":135.47,"legacy":true},{"id":"osaka-central","region":"大阪市","name":"大阪市中心部（代表座標）","lat":34.69,"lon":135.50},{"id":"toyonaka","region":"豊中市","name":"豊中市中心部（代表座標）","lat":34.78,"lon":135.47},{"id":"suita","region":"吹田市","name":"吹田市中心部（代表座標）","lat":34.76,"lon":135.52},{"id":"sakai","region":"堺市","name":"堺市中心部（代表座標）","lat":34.57,"lon":135.48}]}
