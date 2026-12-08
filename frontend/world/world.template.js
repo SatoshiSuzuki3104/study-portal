@@ -129,6 +129,10 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jepx_spot_daily: [
+      '日本卸電力取引所（JEPX）',
+      'https://www.jepx.jp/electricpower/market-data/spot/',
+    ],
     noaa_igra_derived: [
       'NOAA IGRA 観測由来・安定度指標',
       'https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive',

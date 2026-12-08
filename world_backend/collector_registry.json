@@ -93,6 +93,7 @@
     }
   },
   "direct": {
+    "world-jepx-spot.yml": "jepx_spot.py",
     "world-air07-regions.yml": "air07_regions.py",
     "world-air07.yml": "air07_obs.py",
     "world-jma-osaka-daily.yml": "jma_osaka_daily.py",
