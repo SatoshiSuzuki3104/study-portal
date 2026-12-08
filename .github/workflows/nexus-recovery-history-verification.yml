@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - '.github/workflows/world-recovery-history-verification.yml'
+      - '.github/workflows/nexus-recovery-history-verification.yml'
       - 'world_backend/world_recovery_*.py'
       - 'world_backend/test_world_recovery_*.py'
 permissions:
