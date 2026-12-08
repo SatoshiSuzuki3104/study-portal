@@ -108,3 +108,101 @@ test('AI response is validated and uncertainty is not scored', async () => {
   };
   await assert.rejects(c.grade('質問', ['照合'], '照合します'));
 });
+
+test('interim recognition appears immediately and only final text enters answer without duplicates', () => {
+  let instance;
+  class Local {
+    constructor() {
+      this.processLocally = false;
+      instance = this;
+    }
+    start() {}
+    abort() {}
+  }
+  const c = load({ window: { SpeechRecognition: Local } });
+  const target = { value: '先に入力' };
+  const statuses = [];
+  assert.equal(
+    c.voice.start(target, (s) => statuses.push(s)),
+    true,
+  );
+  assert.equal(instance.interimResults, true);
+  instance.onaudiostart();
+  assert.match(statuses.at(-1), /マイク接続済み/);
+  const item = (transcript, isFinal) => Object.assign([{ transcript }], { isFinal });
+  instance.onresult({ results: [item('こんにちは', false)] });
+  assert.match(statuses.at(-1), /こんにちは/);
+  assert.equal(target.value, '先に入力');
+  instance.onresult({ results: [item('こんにちは', true), item('世界', false)] });
+  assert.equal(target.value, '先に入力 こんにちは');
+  instance.onresult({ results: [item('こんにちは', true), item('世界', true)] });
+  assert.equal(target.value, '先に入力 こんにちは 世界');
+  instance.onresult({ results: [item('こんにちは', true), item('世界', true)] });
+  assert.equal(target.value, '先に入力 こんにちは 世界');
+  instance.onend();
+  assert.equal(c.voice.busy(), false);
+});
+test('standard recognition requires explicit permission and permitted synthetic practice', () => {
+  let starts = 0,
+    prompts = 0,
+    allow = false,
+    instance;
+  class Remote {
+    constructor() {
+      instance = this;
+    }
+    start() {
+      starts++;
+    }
+    abort() {}
+  }
+  const c = load({
+    window: {
+      SpeechRecognition: Remote,
+      confirm: () => {
+        prompts++;
+        return allow;
+      },
+    },
+  });
+  const target = { value: '' };
+  assert.equal(
+    c.voice.start(target, () => {}, { remote: true }),
+    false,
+  );
+  assert.equal(prompts, 0);
+  assert.equal(
+    c.voice.start(target, () => {}, { remote: true, allowRemote: true }),
+    false,
+  );
+  assert.equal(starts, 0);
+  allow = true;
+  assert.equal(
+    c.voice.start(target, () => {}, { remote: true, allowRemote: true }),
+    true,
+  );
+  assert.equal(starts, 1);
+  assert.equal('processLocally' in instance, false);
+  c.voice.cancel();
+});
+test('microphone errors show specific cause and release session', () => {
+  let instance;
+  class Local {
+    constructor() {
+      this.processLocally = false;
+      instance = this;
+    }
+    start() {}
+  }
+  const c = load({ window: { SpeechRecognition: Local } });
+  const statuses = [],
+    ended = [];
+  assert.equal(
+    c.voice.start({ value: '' }, (s) => statuses.push(s), { ended: (ok) => ended.push(ok) }),
+    true,
+  );
+  instance.onerror({ error: 'language-not-supported' });
+  assert.match(statuses.at(-1), /言語パック/);
+  assert.equal(c.voice.busy(), false);
+  assert.deepEqual(ended, [false]);
+});
