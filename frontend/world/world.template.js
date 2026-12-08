@@ -648,6 +648,7 @@
   let periodReference = [],
     periodStatus = '',
     recentReference = [],
+    recentReferenceByMetric = new Map(),
     referenceStatus = '',
     current = [],
     currentDate = '',
@@ -3722,10 +3723,13 @@
   }
   function storedReferenceRows(id) {
     const date = currentDate || $('world500Date').value;
-    const rows = astronomyRows(id, recentReference, astronomySelection);
+    const rows = astronomyRows(id, recentReferenceByMetric.get(id) || [], astronomySelection);
     const past = latestPastReference(rows, id, date);
     if (past.length) return past;
-    return marinePeakIds.has(id) ? marineReferenceRows(id) : [];
+    if (!marinePeakIds.has(id)) return [];
+    const future = marineFutureReference.filter((r) => r.metric_id === id);
+    const day = future.map((r) => r.local_date).sort()[0];
+    return latestSeries(future.filter((r) => r.local_date === day));
   }
   function appendStoredReference(container, row) {
     const line = el('div', '', 'world503-line');
@@ -3742,7 +3746,6 @@
   }
   function missingStatus(m) {
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
-    const window = marineSamplingIds.has(m.id) ? '180日' : '30日';
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
     const past = storedReferenceRows(m.id);
@@ -3750,7 +3753,7 @@
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
     return recentChecked.has(m.id)
       ? '選択日以前に有効保存値なし（未公表/欠測/未実行等）'
-      : '選択日なし・過去' + window + '未確認';
+      : '選択日なし・最新保存値未確認';
   }
   function referencePanel(root, grouped) {
     let missing = WORLD500_CATALOG.filter(
@@ -3759,7 +3762,7 @@
     if (!missing.length) return;
     let section = el('details', '', 'world503-group');
     section.open = true;
-    section.append(el('summary', '過去の最新保存値（選択日とは別）'));
+    section.append(el('summary', '最新保存値・予報参考値（選択日とは別）'));
     section.append(
       el(
         'p',
@@ -4644,7 +4647,10 @@
         let x = el('div', '', 'world500-item');
         x.append(
           iconHeader524(m.id, el('strong', m.id + '　' + m.name), encButton(m.id)),
-          el('small', m.supported ? '取得コードあり・運用状況は保存値・ログ参照' : '未実装'),
+          el(
+            'small',
+            m.supported ? '取得コードあり・運用状況は保存値・ログ参照' : '未実装',
+          ),
           el('small', m.blocker || ''),
         );
         if (periodicIds.has(m.id)) {
@@ -4672,14 +4678,18 @@
         if (code === 'WX') rs = observationFirst(rs);
         if (m.id === 'AIR.07') {
           x.append(air07Panel(rs));
-          if (!rs.length) for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
+          if (!rs.length) {
+            for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
+          }
           attachMetricKinds(x, m.id, rs);
           d.append(x);
           continue;
         }
         if (osakaAirSupports(m.id)) {
           x.append(osakaAirPanel(m.id, rs));
-          if (!rs.length) for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
+          if (!rs.length) {
+            for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
+          }
           attachMetricKinds(x, m.id, rs);
           d.append(x);
           continue;
@@ -4782,6 +4792,7 @@
     periodReference = [];
     periodStatus = '期間統計：未読込';
     recentReference = [];
+    recentReferenceByMetric = new Map();
     marineFutureReference = [];
     marineFutureChecked = new Set();
     recentChecked = new Set();
@@ -4924,9 +4935,7 @@
         }
         // Search older stored observations only for metrics without a usable recent reference.
         // Fetch newest dates first; bounded pages protect the browser and preserve cancellation.
-        const olderIds = missingIds.filter(
-          (id) => !latestPastReference(refRows, id, date).length,
-        );
+        const olderIds = missingIds.filter((id) => !latestPastReference(refRows, id, date).length);
         let nextOlder = 0;
         async function loadOlder() {
           while (serial === token && nextOlder < olderIds.length) {
@@ -4980,6 +4989,7 @@
           }
         }
         await Promise.all(Array.from({ length: Math.min(4, olderIds.length) }, loadOlder));
+        failed = olderIds.filter((id) => !checked.has(id)).length;
         let futureRows = [],
           futureChecked = new Set();
         const peakIds = missingIds.filter((id) => marinePeakIds.has(id));
@@ -5048,6 +5058,12 @@
         periodReference = periodRows;
         periodStatus = periodError;
         recentReference = refRows;
+        recentReferenceByMetric = new Map();
+        for (const row of refRows) {
+          if (!recentReferenceByMetric.has(row.metric_id))
+            recentReferenceByMetric.set(row.metric_id, []);
+          recentReferenceByMetric.get(row.metric_id).push(row);
+        }
         marineFutureReference = futureRows;
         marineFutureChecked = futureChecked;
         recentChecked = checked;

@@ -124,8 +124,9 @@ function createObservationStatistics(metricMap, periodicIds) {
         (numeric(r) ||
           (typeof r.payload.value_text === 'string' && r.payload.value_text.trim() !== '')),
     );
-    const day = candidates.reduce((latest, r) => (r.local_date > latest ? r.local_date : latest), '');
-    return observationFirst([...latestByKey(candidates.filter((r) => r.local_date === day)).values()]);
+    const day = candidates.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === day)).values()];
+    return observationFirst(result);
   }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
