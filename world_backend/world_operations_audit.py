@@ -1,0 +1,158 @@
+"""Read-only operational evidence for the existing world observation ledger."""
+
+import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import re
+import urllib.parse
+import urllib.request
+
+from nexus_core import UTC
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKFILL_SOURCES = {"om_archive", "om_hourly_archive", "om_cities_archive", "usgs"}
+
+
+def timestamp(value):
+    parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timezone missing")
+    return parsed.astimezone(UTC)
+
+
+def check_log(rows, source, now, accepted_only=False):
+    if not isinstance(rows, list) or len(rows) > 1:
+        raise ValueError("invalid query response")
+    if not rows:
+        return None
+    row = rows[0]
+    if row["source_id"] != source or timestamp(row["end_at"]) > now:
+        raise ValueError("source or timestamp mismatch")
+    if type(row["accepted"]) is not int or row["accepted"] < 0:
+        raise ValueError("invalid accepted count")
+    if accepted_only and (row["status"] != "success" or row["accepted"] == 0):
+        raise ValueError("invalid accepted success")
+    return {
+        "end_at": row["end_at"],
+        "status": row["status"],
+        "accepted": row["accepted"],
+    }
+
+
+def fetch_log(source, accepted_only):
+    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
+        raise ValueError("server configuration missing")
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", source):
+        raise ValueError("invalid source ID")
+    headers = {"apikey": key, "Accept": "application/json"}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    params = {
+        "select": "source_id,end_at,status,accepted",
+        "source_id": "eq." + source,
+        "order": "end_at.desc,run_id.asc",
+        "limit": 1,
+    }
+    if accepted_only:
+        params.update(status="eq.success", accepted="gt.0")
+    url = root + "/rest/v1/world500_runs?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=12) as response:
+        return json.load(response)
+
+
+def inspect_source(source, now, fetch):
+    result = {"source_id": source}
+    try:
+        latest = check_log(fetch(source, False), source, now)
+        accepted = check_log(fetch(source, True), source, now, accepted_only=True)
+        if accepted and (not latest or timestamp(accepted["end_at"]) > timestamp(latest["end_at"])):
+            raise ValueError("inconsistent log snapshots")
+        result.update(latest=latest, last_accepted=accepted)
+        result["status"] = (
+            "no_log"
+            if latest is None
+            else latest["status"]
+            if latest["status"] in {"success", "partial", "failed"}
+            else "unknown"
+        )
+        result["hours_since_accepted"] = (
+            int((now - timestamp(accepted["end_at"])).total_seconds() // 3600) if accepted else None
+        )
+    except Exception as exc:
+        result.update(status="query_error", reason=type(exc).__name__)
+    return result
+
+
+def metric_metadata(item):
+    routes = item["routes"]
+    groups = {}
+    for route in routes:
+        key = (route["data_kind"], route["unit"])
+        groups.setdefault(key, set()).add(route["source_id"])
+    alternatives = [
+        {"data_kind": kind, "unit": unit, "sources": sorted(sources)}
+        for (kind, unit), sources in sorted(groups.items())
+        if len(sources) > 1
+    ]
+    history = sorted(
+        {
+            route["source_id"]
+            for route in routes
+            if route["source_id"] in BACKFILL_SOURCES and route["data_kind"] != "FCST"
+        }
+    )
+    return {
+        "metric_id": item["metric_id"],
+        "category": item["category"],
+        "implementation_state": item["implementation_state"],
+        "resolution": item.get("resolution"),
+        "publication_rule": item.get("publication_rule"),
+        "backfill_policy": item.get("backfill_policy"),
+        "routes": sorted({route["source_id"] for route in routes}),
+        "historical_job_source_candidates": history,
+        "same_kind_unit_source_candidates": alternatives,
+        "publication_deadline_status": "not_verified",
+    }
+
+
+def audit(ledger, now, fetch=fetch_log):
+    metrics = [metric_metadata(item) for item in ledger]
+    ids = [item["metric_id"] for item in metrics]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate metric IDs")
+    sources = sorted({source for item in metrics for source in item["routes"]})
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda source: inspect_source(source, now, fetch), sources))
+    return {
+        "checked_at": now.isoformat(),
+        "scope": "ledger routes and saved run logs; not observation-value freshness or verification",
+        "metric_count": len(metrics),
+        "routed_metrics": sum(bool(item["routes"]) for item in metrics),
+        "source_count": len(sources),
+        "source_status_counts": dict(Counter(item["status"] for item in results)),
+        "metrics": metrics,
+        "sources": results,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", default="world-operations-audit.json")
+    args = parser.parse_args()
+    ledger = json.loads((ROOT / "world502_ledger.json").read_text(encoding="utf-8"))
+    report = audit(ledger, dt.datetime.now(UTC))
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report["source_status_counts"], ensure_ascii=False))
+    if report["source_status_counts"].get("query_error"):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
