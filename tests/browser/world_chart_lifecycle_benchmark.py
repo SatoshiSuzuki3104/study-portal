@@ -44,6 +44,26 @@ ENTER = """tab => {
 }"""
 
 
+# Page-side readiness check: return only primitives, not DOM handles.
+NATIVE_READY = """async () => {
+    const deadline = performance.now() + 30000;
+    const card = document.querySelector('#world500Chart [data-chart-id="WX.01"]');
+    if (!card) throw Error('WX.01 card missing');
+    card.scrollIntoView({block:'center',inline:'nearest'});
+    while (performance.now() < deadline) {
+        const svg = card.querySelector('svg');
+        if (svg) {
+            const rect = svg.getBoundingClientRect();
+            const style = getComputedStyle(svg);
+            if (rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' &&
+                style.display !== 'none') return performance.now() - window.fixtureStart;
+        }
+        await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    throw Error('SVG not visible: ' + card.innerText);
+}"""
+
+
 def snapshot(page, cdp):
     # Forced GC is diagnostic only. It cannot characterize native WebKit or real device memory.
     attached = page.evaluate("""() => ({
@@ -64,7 +84,9 @@ def snapshot(page, cdp):
     }
 
 
-def benchmark(browser, markup, width, rounds, release_on_exit):
+def benchmark(browser, markup, width, rounds, variant):
+    release_on_exit = variant == "release_on_exit"
+    native_probe = variant == "native_probe"
     page = browser.new_page(viewport={"width": width, "height": 900})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -90,24 +112,36 @@ def benchmark(browser, markup, width, rounds, release_on_exit):
         for index in range(rounds + 2):
             page.evaluate("""() => {window.fixtureStart = performance.now()}""")
             page.evaluate(ENTER, "stats")
-            card = page.locator('#world500Chart [data-chart-id="WX.01"]')
-            card.scroll_into_view_if_needed()
-            plot = card.locator("svg")
-            try:
-                plot.first.wait_for(state="visible")
-            except Exception as exc:
-                status = page.locator("#world500ChartStatus").inner_text()
-                detail = card.inner_text()
-                raise AssertionError(
-                    f"width={width}; cycle={index}; status={status!r}; "
-                    f"card={detail!r}; errors={errors}"
-                ) from exc
-            elapsed = page.evaluate("performance.now() - window.fixtureStart")
+            if native_probe:
+                elapsed = page.evaluate(NATIVE_READY)
+            else:
+                card = page.locator('#world500Chart [data-chart-id="WX.01"]')
+                card.scroll_into_view_if_needed()
+                plot = card.locator("svg")
+                try:
+                    plot.first.wait_for(state="visible")
+                except Exception as exc:
+                    status = page.locator("#world500ChartStatus").inner_text()
+                    detail = card.inner_text()
+                    raise AssertionError(
+                        f"width={width}; cycle={index}; status={status!r}; "
+                        f"card={detail!r}; errors={errors}"
+                    ) from exc
+                elapsed = page.evaluate("performance.now() - window.fixtureStart")
             opened = snapshot(page, cdp)
             assert opened["chartSvg"] > 0
-            assert "2024-03-01" in page.locator("#world500ChartStatus").inner_text()
+            if native_probe:
+                assert page.evaluate(
+                    """document.getElementById('world500ChartStatus')
+                        .textContent.includes('2024-03-01')"""
+                )
+            else:
+                assert "2024-03-01" in page.locator("#world500ChartStatus").inner_text()
             page.evaluate(ENTER, "diary")
-            assert page.locator("#world527StatsPane").is_hidden()
+            if native_probe:
+                assert page.evaluate("document.getElementById('world527StatsPane').hidden")
+            else:
+                assert page.locator("#world527StatsPane").is_hidden()
             if release_on_exit:
                 # Experimental intervention only, not a change to application code.
                 page.evaluate("""() => {
@@ -124,7 +158,8 @@ def benchmark(browser, markup, width, rounds, release_on_exit):
         assert not errors, errors
         return {
             "width": width,
-            "variant": "release_on_exit" if release_on_exit else "baseline",
+            "variant": variant,
+            "readiness": "page-side rAF" if native_probe else "Playwright locator",
             "initial": before,
             "medianReadyMs": median(sample["readyMs"] for sample in samples),
             "samples": samples,
@@ -156,12 +191,13 @@ def main():
                 "browser": browser.version,
                 "timing": "wall time until SVG visible, including scroll and polling; not paint",
                 "memory": "Chromium CDP JS heap and DOM counters after forced GC; not process RSS",
+                "gcCallsPerSnapshot": 1,
                 "warmupRounds": 2,
                 "rounds": args.rounds,
                 "results": [
-                    benchmark(browser, markup, width, args.rounds, release)
+                    benchmark(browser, markup, width, args.rounds, variant)
                     for width in (1200, 390)
-                    for release in (False, True)
+                    for variant in ("baseline", "release_on_exit", "native_probe")
                 ],
             }
         finally:
