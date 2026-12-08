@@ -3,7 +3,9 @@ const nexusVoicePractice = (() => {
   let active = null,
     oralActive = false;
   let probe = null;
-  const isAppleMobile = () => /iPhone|iPad|iPod/.test(window.navigator?.userAgent || '') || (window.navigator?.platform === 'MacIntel' && window.navigator?.maxTouchPoints > 1);
+  const isAppleMobile = () =>
+    /iPhone|iPad|iPod/.test(window.navigator?.userAgent || '') ||
+    (window.navigator?.platform === 'MacIntel' && window.navigator?.maxTouchPoints > 1);
   const speechClass = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   function cancel() {
     if (probe) probe.stop('マイク入力確認を中止しました。');
@@ -91,22 +93,40 @@ const nexusVoicePractice = (() => {
       r.nexusClearTimer = clearWatchdog;
       const arm = (ms, message) => {
         clearWatchdog();
-        watchdog = window.setTimeout?.(() => {
-          if (active !== r) return;
-          cancel();
-          status(message);
-        }, ms) ?? null;
+        watchdog =
+          window.setTimeout?.(() => {
+            if (active !== r) return;
+            cancel();
+            status(message);
+          }, ms) ?? null;
       };
-      const idle = () => arm(30000, '音声認識から応答がありません。マイクを解放しました。再試行するかキーボード音声入力を使ってください。');
+      const idle = () =>
+        arm(
+          30000,
+          '音声認識から応答がありません。マイクを解放しました。再試行するかキーボード音声入力を使ってください。',
+        );
       const valid = () => active === r && options.allowed?.() !== false;
       r.onstart = () => {
-        if (valid()) { idle(); status(shortMode ? 'iPhone互換モード：短い一文を話してください。自動終了後、続けて開始できます。' : '認識開始。話してください。'); }
+        if (valid()) {
+          idle();
+          status(
+            shortMode
+              ? 'iPhone互換モード：短い一文を話してください。自動終了後、続けて開始できます。'
+              : '認識開始。話してください。',
+          );
+        }
       };
       r.onaudiostart = () => {
-        if (valid()) { idle(); status('マイク接続済み。話してください。'); }
+        if (valid()) {
+          idle();
+          status('マイク接続済み。話してください。');
+        }
       };
       r.onspeechstart = () => {
-        if (valid()) { idle(); status('音声を検出しました。文字起こし中…'); }
+        if (valid()) {
+          idle();
+          status('音声を検出しました。文字起こし中…');
+        }
       };
       r.onresult = (e) => {
         if (!valid()) return;
@@ -136,7 +156,9 @@ const nexusVoicePractice = (() => {
         if (active !== r) return;
         active = null;
         clearWatchdog();
-        try { r.abort(); } catch (_) {}
+        try {
+          r.abort();
+        } catch (_) {}
         const messages = {
           'not-allowed':
             'マイク権限が拒否されました。アドレスバーのサイト設定とOSのマイク権限を確認してください。',
@@ -145,7 +167,8 @@ const nexusVoicePractice = (() => {
           'language-not-supported':
             '端末内日本語言語パックが未導入または非対応です。日本語音声認識を準備してください。',
           'audio-capture': 'マイクが見つかりません。OSの入力デバイスを確認してください。',
-          'no-speech': '認識サービスが音声を検出できませんでした。マイク入力レベルを確認してください。iPhoneではSafari直接表示やキーボード音声入力も試せます。',
+          'no-speech':
+            '認識サービスが音声を検出できませんでした。マイク入力レベルを確認してください。iPhoneではSafari直接表示やキーボード音声入力も試せます。',
           network: '音声認識サービスの通信に失敗しました。',
           aborted: '音声入力を中止しました。',
         };
@@ -160,13 +183,18 @@ const nexusVoicePractice = (() => {
         clearWatchdog();
         status(
           transcript
-            ? (shortMode ? '一文の認識終了。続きはもう一度開始してください。' : '音声終了。誤認識があれば訂正してから採点してください。')
+            ? shortMode
+              ? '一文の認識終了。続きはもう一度開始してください。'
+              : '音声終了。誤認識があれば訂正してから採点してください。'
             : '文字起こしがありません。マイク設定・言語パックを確認してください。',
         );
         options.ended?.(Boolean(transcript));
       };
       status('マイク開始要求中。ブラウザの許可を確認してください。');
-      arm(25000, 'マイク許可後も認識開始の応答がありません。セッションを解除しました。Safariで直接開くか、キーボード音声入力を試してください。');
+      arm(
+        25000,
+        'マイク許可後も認識開始の応答がありません。セッションを解除しました。Safariで直接開くか、キーボード音声入力を試してください。',
+      );
       r.start();
       return true;
     } catch (e) {
@@ -176,7 +204,10 @@ const nexusVoicePractice = (() => {
     }
   }
   function finish() {
-    if (probe) { probe.stop('マイク入力確認を中止しました。'); return; }
+    if (probe) {
+      probe.stop('マイク入力確認を中止しました。');
+      return;
+    }
     const r = active;
     if (!r) return;
     r.nexusClearTimer?.();
@@ -197,18 +228,28 @@ const nexusVoicePractice = (() => {
     }
   }
   async function checkLevel(status) {
-    if (active || oralActive || probe || document.hidden) { status('先に音声入力を終了してください。'); return; }
+    if (active || oralActive || probe || document.hidden) {
+      status('先に音声入力を終了してください。');
+      return;
+    }
     const media = window.navigator?.mediaDevices;
     const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!media?.getUserMedia || !Audio) { status('このブラウザでは入力レベル確認が利用できません。'); return; }
-    let stream = null, context = null, timer = null, interval = null, closed = false;
+    if (!media?.getUserMedia || !Audio) {
+      status('このブラウザでは入力レベル確認が利用できません。');
+      return;
+    }
+    let stream = null,
+      context = null,
+      timer = null,
+      interval = null,
+      closed = false;
     let peak = 0;
     const stop = (message) => {
       if (closed) return;
       closed = true;
       window.clearTimeout(timer);
       window.clearInterval(interval);
-      stream?.getTracks().forEach(track => track.stop());
+      stream?.getTracks().forEach((track) => track.stop());
       if (context) context.close().catch(() => {});
       probe = null;
       status(message);
@@ -218,9 +259,15 @@ const nexusVoicePractice = (() => {
       context = new Audio();
       const resume = context.resume().catch(() => {});
       status('マイクの許可を確認してください。入力レベルのみを端末内で測定します。');
-      timer = window.setTimeout(() => stop('マイク許可・入力開始の応答がありません。再試行できます。'), 25000);
-      const input = await media.getUserMedia({audio:true,video:false});
-      if (closed) { input.getTracks().forEach(track => track.stop()); return; }
+      timer = window.setTimeout(
+        () => stop('マイク許可・入力開始の応答がありません。再試行できます。'),
+        25000,
+      );
+      const input = await media.getUserMedia({ audio: true, video: false });
+      if (closed) {
+        input.getTracks().forEach((track) => track.stop());
+        return;
+      }
       stream = input;
       await resume;
       if (closed) return;
@@ -232,12 +279,24 @@ const nexusVoicePractice = (() => {
       status('5秒間、普通の声で話してください。録音・送信はしません。');
       interval = window.setInterval(() => {
         analyser.getFloatTimeDomainData(samples);
-        const rms = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
+        const rms = Math.sqrt(
+          samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
+        );
         peak = Math.max(peak, rms);
         status('入力レベル：' + Math.round(Math.min(1, rms * 5) * 100) + '%（目安）');
       }, 150);
-      timer = window.setTimeout(() => stop(peak >= 0.008 ? 'マイク入力を検出しました。認識できない場合は音声認識サービス側の問題が考えられます。' : '入力信号が弱い、または未検出です。マイク・Bluetooth・サイト権限を確認してください。'), 5000);
-    } catch (e) { stop('マイク入力確認に失敗しました。 [' + (e?.name || 'unknown') + ']'); }
+      timer = window.setTimeout(
+        () =>
+          stop(
+            peak >= 0.008
+              ? 'マイク入力を検出しました。認識できない場合は音声認識サービス側の問題が考えられます。'
+              : '入力信号が弱い、または未検出です。マイク・Bluetooth・サイト権限を確認してください。',
+          ),
+        5000,
+      );
+    } catch (e) {
+      stop('マイク入力確認に失敗しました。 [' + (e?.name || 'unknown') + ']');
+    }
   }
   window.addEventListener('pagehide', cancel);
   document.addEventListener('visibilitychange', () => {
@@ -1207,7 +1266,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     if (quickLevel) {
       quickLevel.disabled = false;
       quickLevel.onclick = () => {
-        if (stage === 'present' || voiceGradeAbort) { showQuickStatus('問題提示中・採点中は確認できません。'); return; }
+        if (stage === 'present' || voiceGradeAbort) {
+          showQuickStatus('問題提示中・採点中は確認できません。');
+          return;
+        }
         nexusVoicePractice.checkLevel(showQuickStatus);
       };
     }
