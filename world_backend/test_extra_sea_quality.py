@@ -133,9 +133,7 @@ class TestSeaQualityAudit(unittest.TestCase):
         self.assertEqual(
             cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "unverified"
         )
-        self.assertEqual(
-            cross_checks(definitions, {}, NOW)["sst_min_max"]["status"], "unverified"
-        )
+        self.assertEqual(cross_checks(definitions, {}, NOW)["sst_min_max"]["status"], "unverified")
 
     def test_hourly_mean_replay(self):
         from sea_quality_audit import replay_hourly_mean
@@ -185,7 +183,8 @@ class TestSeaQualityAudit(unittest.TestCase):
         )
         records["SEA.41"][0]["payload"]["coverage"]["valid_samples"] = 23
         self.assertEqual(
-            cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "unverified"
+            cross_checks(definitions, records, NOW)["current_vector_bound"]["status"],
+            "unverified",
         )
 
     def test_run_stopped(self):
