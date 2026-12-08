@@ -1,4 +1,4 @@
-const CACHE = 'study-portal-v6.0-stability2';
+const CACHE = 'study-portal-v6.0-stability3';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
@@ -99,7 +99,8 @@ self.addEventListener('fetch', (event) => {
   )
     return;
   const root = new URL(self.registration.scope),
-    isApp = ASSETS.some((a) => new URL(a, root).pathname === u.pathname);
+    appAsset = ASSETS.find((a) => new URL(a, root).pathname === u.pathname),
+    isApp = Boolean(appAsset);
   const isLegacyEntry =
     event.request.mode === 'navigate' &&
     (u.pathname === root.pathname || u.pathname === new URL('./index.html', root).pathname);
@@ -119,6 +120,9 @@ self.addEventListener('fetch', (event) => {
     return;
   event.respondWith(
     (async () => {
+      // App files are static: store at the declared precache URL, not arbitrary query variants.
+      // Encyclopedia and world icon requests keep their exact URL/revision identity.
+      const cacheKey = isApp ? new URL(appAsset, root).href : event.request;
       const c = await openAppCache(),
         controller = new AbortController(),
         timeout = setTimeout(() => controller.abort(), 4500);
@@ -127,7 +131,7 @@ self.addEventListener('fetch', (event) => {
         network = await fetch(event.request, { cache: 'no-cache', signal: controller.signal });
         if (network.ok) {
           try {
-            await c?.put(event.request, network.clone());
+            await c?.put(cacheKey, network.clone());
           } catch (_) {}
           return network;
         }
@@ -141,7 +145,7 @@ self.addEventListener('fetch', (event) => {
         } catch (_) {}
         return network;
       }
-      const saved = await matchSafely(c, event.request, { ignoreSearch: !isEncy && !isIcon });
+      const saved = await matchSafely(c, cacheKey);
       if (saved?.ok) return saved;
       if (isEncy) {
         const retained = await retainedEncyclopediaMatch(event.request);

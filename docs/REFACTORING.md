@@ -110,3 +110,8 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Ver.6.1 stability phase B
 - Prior integrated UI commit ed35d22 passed both push and PR quality gates. No UI markup or labels changed in this batch.
 - Allow live requests even if opening Cache Storage fails, and return the recovery HTML if navigation cache reads fail offline. Generic encyclopedia assets can use retained caches after failed migration; application JS and individual verified items cannot use that fallback. Rotate the app cache identifier for the new worker. Three regression cases cover storage unavailable, read failure and retained resource retrieval. No IndexedDB, localStorage, DB or collector changes.
+
+## Ver.6.1 stability phase C
+- Imported latest main 1d0b868 UI and responsive tests unchanged in merge 74f126c. Previous PWA phase B passed push and PR CI.
+- Cache static app files at the declared precache key rather than duplicating them for every query version. Network URLs are unchanged; encyclopedia resources and world icons retain exact revision keys. Add two regression tests. The change bounds app-shell entry growth only, not total browser storage.
+- Add read-only legacy_inventory.py to report root-level historical artifact sizes and literal filename references. The scan is conservative; a reference does not prove active use and no reference does not prove safe deletion. No files removed, no UI or storage schema changes.

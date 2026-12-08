@@ -199,3 +199,32 @@ test('retained encyclopedia cache is usable after migration failure without mixi
   assert.equal(await (await w.fetchEvent(scope + 'world500.js')).text(), 'app');
   assert.equal(w.fetchEvent(scope + 'assets/world-encyclopedia/items/WX.01.json'), undefined);
 });
+
+test('versioned app requests share a declared cache key without changing network URLs', async () => {
+  const requests = [];
+  const w = worker(async (request) => {
+    requests.push(request.url);
+    return new Response('fresh app');
+  });
+  await w.lifecycle('install');
+  const initial = w.stores.get(w.config.CACHE).size;
+  for (const version of ['6.0', '6.1', '6.2']) {
+    const url = scope + 'world500.js?v=' + version;
+    assert.equal(await (await w.fetchEvent(url)).text(), 'fresh app');
+  }
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2], scope + 'world500.js?v=6.2');
+  assert.equal(w.stores.get(w.config.CACHE).size, initial);
+  assert.equal(await (await w.store(w.config.CACHE).match(scope + 'world500.js')).text(), 'fresh app');
+});
+
+test('encyclopedia resources keep distinct revision cache keys', async () => {
+  const w = worker(async (request) => new Response(request.url));
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  for (const version of ['1', '2']) {
+    await w.fetchEvent(item + '?v=' + version);
+  }
+  const c = w.store(w.config.CACHE);
+  assert.equal(await (await c.match(item + '?v=1')).text(), item + '?v=1');
+  assert.equal(await (await c.match(item + '?v=2')).text(), item + '?v=2');
+});
