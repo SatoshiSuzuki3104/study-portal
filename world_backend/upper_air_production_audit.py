@@ -64,7 +64,14 @@ def stored_values(rows, day):
             or row.get("local_date") != day.isoformat()
             or any(
                 p.get(k) != row.get(k)
-                for k in ("record_id", "metric_id", "source_id", "data_type", "location_id", "local_date")
+                for k in (
+                    "record_id",
+                    "metric_id",
+                    "source_id",
+                    "data_type",
+                    "location_id",
+                    "local_date",
+                )
             )
             or p.get("canonical_unit") != "℃"
             or extra.get("pressure_hpa") != 850
@@ -99,7 +106,8 @@ def audit(day, rows, now, fetch=probe, live=True):
                     official = [
                         row["values"]["temperature"]["value"]
                         for row in observations
-                        if dt.datetime.fromisoformat(row["nominal_time"]).astimezone(JST).date() == day
+                        if dt.datetime.fromisoformat(row["nominal_time"]).astimezone(JST).date()
+                        == day
                         and "temperature" in row["values"]
                     ]
                     if len(official) != 1:
