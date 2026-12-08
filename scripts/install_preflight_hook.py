@@ -5,10 +5,10 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-HOOK = '''#!/bin/sh
+HOOK = """#!/bin/sh
 # NEXUS preflight hook (opt-in)
 exec "${NEXUS_PYTHON:-python}" scripts/preflight.py
-'''
+"""
 
 
 def main():
