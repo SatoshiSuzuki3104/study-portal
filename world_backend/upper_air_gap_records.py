@@ -21,6 +21,7 @@ from upper_air_gap_probe import igra, velocity
 
 MODEL = "om_ecmwf_vertical"
 IGRA = "noaa_igra_derived"
+IGRA_ROOT = "https://www.ncei.noaa.gov/pub/data/igra/derived/derived-por/"
 VERSION = "upper-air-gap-records-1"
 METRICS = {f"UP.{i:02}" for i in range(1, 60)}
 DOCS = {
@@ -153,9 +154,7 @@ def igra_records(raw_rows, now):
             or raw["height_reference"] != "above surface (AGL)"
             or not number(raw["value"], 0, 35000)
             or (raw["station_name"], raw["region"]) != (name, region)
-            or not raw["source_url"].startswith(
-                "https://www.ncei.noaa.gov/pub/data/igra/derived/derived-por/"
-            )
+            or not raw["source_url"].startswith(IGRA_ROOT)
         ):
             raise ValueError("invalid IGRA sounding provenance")
         seen.add((metric, station, when))
@@ -233,9 +232,8 @@ def verify_saved(rows, read=db_get):
     ids = sorted(expected)
     for offset in range(0, len(ids), 20):
         batch = ids[offset : offset + 20]
-        stored = read(
-            {"select": "record_id,payload", "record_id": "in.(" + ",".join(batch) + ")"}
-        )
+        query = {"select": "record_id,payload", "record_id": "in.(" + ",".join(batch) + ")"}
+        stored = read(query)
         if len(stored) != len(batch) or {row["record_id"] for row in stored} != set(batch):
             raise ValueError("readback missing or duplicate records")
         for stored_row in stored:
