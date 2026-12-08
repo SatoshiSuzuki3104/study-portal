@@ -2222,9 +2222,35 @@ function createObservationDashboard({
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
   }
+  function astroSharedMetric(id) {
+    return [
+      'AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28',
+    ].includes(id);
+  }
+  function preferSharedAstroRows(rows) {
+    const keys = new Set(
+      rows.filter(isSharedAstroRow).map((r) => JSON.stringify([r.metric_id, r.local_date])),
+    );
+    return rows.filter((r) => {
+      if (isSharedAstroRow(r)) return true;
+      const key = JSON.stringify([r.metric_id, r.local_date]);
+      return r.data_type !== 'CALC' || !keys.has(key);
+    });
+  }
+  function isSharedAstroRow(row) {
+    return (
+      astroSharedMetric(row.metric_id) &&
+      row.location_id === 'astro-common:jst' &&
+      row.data_type === 'CALC' &&
+      row.payload?.extra?.spatial_scope === 'common_jst'
+    );
+  }
   function preferredAstroLocations(card, kind, candidates, selected) {
     if (card.category !== 'AST' || !Array.isArray(selected)) return null;
     const result = new Set();
+    if (kind === 'CALC' && card.metrics.some((metric) => astroSharedMetric(metric.id))) {
+      result.add('astro-common:jst');
+    }
     if (card.metrics.some((metric) => metric.id !== 'AST.30')) {
       for (const id of selected) {
         if (id === 'tsukamoto-model-grid') {
@@ -4166,8 +4192,9 @@ function createObservationDashboard({
                 }
               }
             }
-            allSeries = card.style === 'event' ? [] : collectSeries(rows, card, cardKind);
-            eventRows = card.style === 'event' ? collectEvents(rows, card, cardKind) : [];
+            const shown = preferred && card.category === 'AST' ? preferSharedAstroRows(rows) : rows;
+            allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
+            eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
             offset = 0;
             if (panel.parentNode === unavailable) {
               familyGrid.append(panel);
@@ -7787,7 +7814,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     for (let id of missing) {
       let m = metricMap.get(id),
         card = el('article', '', 'world503-card'),
-        rs = allReferences.filter((r) => r.metric_id === id),
+        candidates = allReferences.filter((r) => r.metric_id === id),
+        rs = astronomyRows(id, candidates, astronomySelection),
         day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
       card.append(
         iconHeader524(
@@ -7811,7 +7839,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         for (let r of latestSeries(rs.filter((r) => r.local_date === day))) {
           let line = el('div', '', 'world503-line');
           line.append(
-            el('strong', displayValue(r)),
+            ...observationValueHeading(r),
             el('small', '対象日 ' + referenceDateLabel(r.local_date, currentDate)),
             el('small', fmt(r.payload.fetched_at) + ' 取得'),
             el('small', sources[r.source_id][0] + ' ｜ ' + types[r.data_type]),
@@ -8311,14 +8339,57 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
 
   const astronomyLocations = [
-    ['tsukamoto-astro:34.7100,135.4700', '大阪・塚本'],
-    ['naoj-astro:osaka', '大阪府・大阪'],
-    ['naoj-astro:kyoto', '京都府・京都'],
-    ['naoj-astro:hyogo', '兵庫県・神戸'],
-    ['naoj-astro:nara', '奈良県・奈良'],
-    ['naoj-astro:shiga', '滋賀県・大津'],
-    ['naoj-astro:wakayama', '和歌山県・和歌山'],
-    ['tsukamoto-model-grid', '塚本周辺（モデル格子）'],
+    ['tsukamoto-astro:34.7100,135.4700', '大阪・塚本', '近畿'],
+    ['naoj-astro:hokkaido', '北海道・札幌', '北海道・東北'],
+    ['naoj-astro:aomori', '青森県・青森', '北海道・東北'],
+    ['naoj-astro:iwate', '岩手県・盛岡', '北海道・東北'],
+    ['naoj-astro:miyagi', '宮城県・仙台', '北海道・東北'],
+    ['naoj-astro:akita', '秋田県・秋田', '北海道・東北'],
+    ['naoj-astro:yamagata', '山形県・山形', '北海道・東北'],
+    ['naoj-astro:fukushima', '福島県・福島', '北海道・東北'],
+    ['naoj-astro:ibaraki', '茨城県・水戸', '関東'],
+    ['naoj-astro:tochigi', '栃木県・宇都宮', '関東'],
+    ['naoj-astro:gunma', '群馬県・前橋', '関東'],
+    ['naoj-astro:saitama', '埼玉県・さいたま', '関東'],
+    ['naoj-astro:chiba', '千葉県・千葉', '関東'],
+    ['naoj-astro:tokyo', '東京都・東京', '関東'],
+    ['naoj-astro:kanagawa', '神奈川県・横浜', '関東'],
+    ['naoj-astro:niigata', '新潟県・新潟', '中部'],
+    ['naoj-astro:toyama', '富山県・富山', '中部'],
+    ['naoj-astro:ishikawa', '石川県・金沢', '中部'],
+    ['naoj-astro:fukui', '福井県・福井', '中部'],
+    ['naoj-astro:yamanashi', '山梨県・甲府', '中部'],
+    ['naoj-astro:nagano', '長野県・長野', '中部'],
+    ['naoj-astro:gifu', '岐阜県・岐阜', '中部'],
+    ['naoj-astro:shizuoka', '静岡県・静岡', '中部'],
+    ['naoj-astro:aichi', '愛知県・名古屋', '中部'],
+    ['naoj-astro:mie', '三重県・津', '中部'],
+    ['naoj-astro:shiga', '滋賀県・大津', '近畿'],
+    ['naoj-astro:kyoto', '京都府・京都', '近畿'],
+    ['naoj-astro:osaka', '大阪府・大阪', '近畿'],
+    ['naoj-astro:hyogo', '兵庫県・神戸', '近畿'],
+    ['naoj-astro:nara', '奈良県・奈良', '近畿'],
+    ['naoj-astro:wakayama', '和歌山県・和歌山', '近畿'],
+    ['naoj-astro:tottori', '鳥取県・鳥取', '中国・四国'],
+    ['naoj-astro:shimane', '島根県・松江', '中国・四国'],
+    ['naoj-astro:okayama', '岡山県・岡山', '中国・四国'],
+    ['naoj-astro:hiroshima', '広島県・広島', '中国・四国'],
+    ['naoj-astro:yamaguchi', '山口県・山口', '中国・四国'],
+    ['naoj-astro:tokushima', '徳島県・徳島', '中国・四国'],
+    ['naoj-astro:kagawa', '香川県・高松', '中国・四国'],
+    ['naoj-astro:ehime', '愛媛県・松山', '中国・四国'],
+    ['naoj-astro:kochi', '高知県・高知', '中国・四国'],
+    ['naoj-astro:fukuoka', '福岡県・福岡', '九州・沖縄'],
+    ['naoj-astro:saga', '佐賀県・佐賀', '九州・沖縄'],
+    ['naoj-astro:nagasaki', '長崎県・長崎', '九州・沖縄'],
+    ['naoj-astro:kumamoto', '熊本県・熊本', '九州・沖縄'],
+    ['naoj-astro:oita', '大分県・大分', '九州・沖縄'],
+    ['naoj-astro:miyazaki', '宮崎県・宮崎', '九州・沖縄'],
+    ['naoj-astro:kagoshima', '鹿児島県・鹿児島', '九州・沖縄'],
+    ['naoj-astro:okinawa', '沖縄県・那覇', '九州・沖縄'],
+    ['naoj-astro:nemuro', '北海道・根室', '北海道・東北'],
+    ['naoj-astro:ogasawara', '東京都・小笠原', '関東'],
+    ['tsukamoto-model-grid', '塚本周辺（モデル格子）', '近畿'],
   ];
   const astronomyStorageKey = 'nexus.world.astronomyLocations.v1';
   function normalizeAstronomySelection(value) {
@@ -8333,10 +8404,19 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
   }
   let astronomySelection = restoreAstronomySelection();
+  const astronomySearch = new Map();
+  const astronomyCommonMetrics = new Set([
+    'AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28',
+  ]);
 
   function astronomyRows(id, rows, selection) {
     if (!id.startsWith('AST.') || id === 'AST.30') return rows;
+    const commonDates = new Set(
+      rows.filter((r) => isAstronomyCommon(id, r)).map((r) => r.local_date),
+    );
     return rows.filter((r) => {
+      if (isAstronomyCommon(id, r)) return true;
+      if (commonDates.has(r.local_date) && r.data_type === 'CALC') return false;
       const gridSource = r.source_id === 'om_forecast';
       const legacyGrid = gridSource && r.location_id.startsWith('tsukamoto-grid:');
       const point = legacyGrid ? 'tsukamoto-model-grid' : r.location_id;
@@ -8344,6 +8424,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (r.data_type === 'CALC') return true;
       return id === 'AST.29' && r.data_type === 'FCST' && r.source_id === 'om_forecast';
     });
+  }
+
+  function isAstronomyCommon(id, row) {
+    return (
+      astronomyCommonMetrics.has(id) &&
+      row.location_id === 'astro-common:jst' &&
+      row.data_type === 'CALC' &&
+      row.payload?.extra?.spatial_scope === 'common_jst'
+    );
   }
 
   function astronomyLocationName(row) {
@@ -8377,16 +8466,49 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const panel = document.querySelector('[data-astro-control="' + control + '"]');
     const buttons = [...(panel?.querySelectorAll('[data-astro-key]') || [])];
     const target = buttons.find((node) => node.dataset.astroKey === key);
+    if (target?.closest('details[data-astro-region]')) {
+      target.closest('details[data-astro-region]').open = true;
+    }
     target?.focus({ preventScroll: true });
   }
 
   function astronomyRegionControl(grouped, control) {
     const panel = el('div', '', 'world503-line world-astro-regions');
     panel.dataset.astroControl = control;
+    const search = el('input');
+    search.type = 'search';
+    search.placeholder = '都道府県・都市名で検索';
+    search.setAttribute('aria-label', '天文地点を検索');
+    search.value = astronomySearch.get(control) || '';
     const choices = el('div', '', 'world517-controls');
     choices.setAttribute('role', 'group');
     choices.setAttribute('aria-label', '天文・暦の表示地点（複数選択）');
-    for (const [id, name] of astronomyLocations) {
+    const areas = el('div');
+    const groups = new Map();
+    const counts = new Map();
+    for (const metric of WORLD500_CATALOG) {
+      if (metric.category !== 'AST' || astronomyCommonMetrics.has(metric.id)) continue;
+      if (metric.id === 'AST.30') continue;
+      for (const row of grouped.get(metric.id) || []) {
+        if (row.data_type !== 'CALC') continue;
+        const id = row.location_id.startsWith('tsukamoto-grid:')
+          ? 'tsukamoto-model-grid'
+          : row.location_id;
+        if (!counts.has(id)) counts.set(id, new Set());
+        counts.get(id).add(metric.id);
+      }
+    }
+    for (const [id, name, area] of astronomyLocations) {
+      if (!groups.has(area)) {
+        const detail = el('details');
+        detail.dataset.astroRegion = area;
+        detail.open = area === '近畿';
+        const body = el('div', '', 'world517-controls');
+        detail.append(el('summary', area), body);
+        areas.append(detail);
+        groups.set(area, { detail, body, labels: [] });
+      }
+      const group = groups.get(area);
       const label = el('label');
       label.style.cssText = 'display:inline-flex;align-items:center;gap:4px;white-space:normal';
       const check = el('input');
@@ -8399,9 +8521,30 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           : astronomySelection.filter((point) => point !== id);
         updateAstronomySelection(next, control, id);
       };
-      label.append(check, el('span', name));
-      choices.append(label);
+      const count = counts.get(id)?.size || 0;
+      const state = count ? '（' + count + '/21）' : '（選択日未保存）';
+      label.append(check, el('span', name + state));
+      group.labels.push({ id, name, label });
+      group.body.append(label);
+      if (check.checked) group.detail.open = true;
     }
+    function applySearch() {
+      const query = search.value.trim().toLowerCase();
+      astronomySearch.set(control, search.value);
+      for (const [area, group] of groups) {
+        let matches = 0;
+        for (const item of group.labels) {
+          const show = !query || (item.name + ' ' + item.id + ' ' + area).toLowerCase().includes(query);
+          item.label.hidden = !show;
+          item.label.style.display = show ? 'inline-flex' : 'none';
+          if (show) matches++;
+        }
+        group.detail.hidden = !matches;
+        if (query && matches) group.detail.open = true;
+      }
+    }
+    search.oninput = applySearch;
+    applySearch();
     for (const [key, label, ids] of [
       ['all', '全選択', astronomyLocations.map(([id]) => id)],
       ['none', '全解除', []],
@@ -8420,9 +8563,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const status = astronomySelection.length + '地点選択 ｜ 地点別保存値 ' + count + ' / ';
     panel.append(
       el('strong', '表示地点（複数選択）'),
+      search,
       choices,
+      areas,
       el('small', status + metrics.length),
-      el('small', '時刻は日本標準時。選択は端末に保存。流星群活動暦は地点共通です。'),
+      el('small', '未保存地点も選択可。選択は端末に保存し、時刻は日本標準時です。'),
+      el('small', '全国共通値は保存済みの共通行がある日に限り一件だけ表示します。'),
     );
     return panel;
   }

@@ -1129,9 +1129,35 @@ function createObservationDashboard({
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
   }
+  function astroSharedMetric(id) {
+    return [
+      'AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28',
+    ].includes(id);
+  }
+  function preferSharedAstroRows(rows) {
+    const keys = new Set(
+      rows.filter(isSharedAstroRow).map((r) => JSON.stringify([r.metric_id, r.local_date])),
+    );
+    return rows.filter((r) => {
+      if (isSharedAstroRow(r)) return true;
+      const key = JSON.stringify([r.metric_id, r.local_date]);
+      return r.data_type !== 'CALC' || !keys.has(key);
+    });
+  }
+  function isSharedAstroRow(row) {
+    return (
+      astroSharedMetric(row.metric_id) &&
+      row.location_id === 'astro-common:jst' &&
+      row.data_type === 'CALC' &&
+      row.payload?.extra?.spatial_scope === 'common_jst'
+    );
+  }
   function preferredAstroLocations(card, kind, candidates, selected) {
     if (card.category !== 'AST' || !Array.isArray(selected)) return null;
     const result = new Set();
+    if (kind === 'CALC' && card.metrics.some((metric) => astroSharedMetric(metric.id))) {
+      result.add('astro-common:jst');
+    }
     if (card.metrics.some((metric) => metric.id !== 'AST.30')) {
       for (const id of selected) {
         if (id === 'tsukamoto-model-grid') {
@@ -3073,8 +3099,9 @@ function createObservationDashboard({
                 }
               }
             }
-            allSeries = card.style === 'event' ? [] : collectSeries(rows, card, cardKind);
-            eventRows = card.style === 'event' ? collectEvents(rows, card, cardKind) : [];
+            const shown = preferred && card.category === 'AST' ? preferSharedAstroRows(rows) : rows;
+            allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
+            eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
             offset = 0;
             if (panel.parentNode === unavailable) {
               familyGrid.append(panel);
