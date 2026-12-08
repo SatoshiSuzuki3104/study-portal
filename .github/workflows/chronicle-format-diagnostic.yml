@@ -111,7 +111,9 @@ jobs:
                       page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=markup) if route.request.url == "http://localhost:8765/" else route.abort())
                       page.goto("http://localhost:8765/")
                       assert page.evaluate("document.characterSet") == "UTF-8"
-                      assert "自己評価" in page.locator("#diary418Source").inner_text(), "Japanese text decoded incorrectly"
+                      options = page.locator("#diary418Source option").all_text_contents()
+                      assert options == ["自己評価・AI推定を比較", "自己評価のみ", "AI推定のみ"], ("Japanese option text mismatch", options)
+                      assert page.locator("#diary418Source").input_value() == "both"
                       page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
                       page.add_script_tag(content=stubs)
                       page.add_script_tag(content=(root / "diary418.js").read_text(encoding="utf-8"))
