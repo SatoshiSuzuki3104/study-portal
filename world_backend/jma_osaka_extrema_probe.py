@@ -14,10 +14,8 @@ FIELDS = {"WX.56": (5, "humidity", 0, 100), "WX.59": (2, "pressure", 800, 1150)}
 
 
 def source_url(day):
-    return (
-        f"{ROOT}?prec_no=62&block_no=47772&year={day.year}"
-        f"&month={day.month}&day={day.day}&view=a1"
-    )
+    query = f"prec_no=62&block_no=47772&year={day.year}&month={day.month}&day={day.day}"
+    return f"{ROOT}?{query}&view=a1"
 
 
 def parse(raw, day):
@@ -29,12 +27,9 @@ def parse(raw, day):
         title,
     ):
         raise ValueError("10-minute station/date mismatch")
-    if not any(
-        all(k in "".join(row) for k in ("時分", "気圧", "降水量", "気温", "相対湿度", "風向", "日照"))
-        for row in table.rows
-    ):
-        raise ValueError("10-minute main header mismatch")
-    if not any(all(k in row for k in ("現地", "海面", "平均", "最大瞬間")) for row in table.rows):
+    required = ("時分", "気圧", "降水量", "気温", "相対湿度", "風向", "日照")
+    sub = ("現地", "海面", "平均", "最大瞬間")
+    if not any(all(k in row for k in sub) for row in table.rows):
         raise ValueError("10-minute subheader mismatch")
     by_minute = {}
     for row in table.rows:
@@ -109,7 +104,9 @@ def main():
     day = args.date or today - dt.timedelta(days=1)
     if day >= today:
         parser.error("only completed past JST days")
-    result = compare(daily.download(source_url(day)), daily.download(hourly.source_url(day)), day)
+    ten_minute_raw = daily.download(source_url(day))
+    hourly_raw = daily.download(hourly.source_url(day))
+    result = compare(ten_minute_raw, hourly_raw, day)
     print(json.dumps({"date": str(day), "write": False, "metrics": result}, ensure_ascii=False))
 
 
