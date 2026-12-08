@@ -58,10 +58,12 @@ function prepareScienceDailyInput(series, start, end) {
     rows.push(prepared.map((s) => s.values.get(t)));
   }
   const metadata = prepared.map(({ values, ...info }) => info);
-  const dailySeries = prepared.map((s) =>
-    Array.from(s.values, ([t, value]) => [new Date(t * dayMs).toISOString().slice(0, 10), value])
-      .sort((a, b) => a[0].localeCompare(b[0])),
-  );
+  const dailySeries = prepared.map((s) => {
+    const entries = Array.from(s.values, ([t, value]) => {
+      return [new Date(t * dayMs).toISOString().slice(0, 10), value];
+    });
+    return entries.sort((a, b) => a[0].localeCompare(b[0]));
+  });
   return {
     schema: 'nexus.daily-analysis.v1',
     start,
