@@ -561,3 +561,30 @@ test('signed bars include zero and tiny nonzero values remain visible', () => {
   const constant = d.bounds([{ values: new Map([['a', 15]]) }], null, 'line');
   assert.ok(constant.lo < 15 && constant.hi > 15);
 });
+
+test('astronomy charts inherit selected observation points without substituting other places', () => {
+  const card = { category: 'AST', metrics: [{ id: 'AST.01' }] };
+  const kyoto = 'naoj-astro:kyoto';
+  const nara = 'naoj-astro:nara';
+  const grid = 'tsukamoto-grid:34.7500,135.5000';
+  const prefer = (selected) =>
+    Array.from(d.preferredAstroLocations(card, 'CALC', [nara, grid], selected));
+  assert.deepEqual(prefer([kyoto]), [kyoto]);
+  assert.deepEqual(prefer([kyoto, 'tsukamoto-model-grid']), [kyoto, grid]);
+  assert.deepEqual(prefer([]), []);
+  assert.equal(d.preferredAstroLocations({ category: 'WX' }, 'OBS', [], [kyoto]), null);
+});
+
+test('common meteor calendar remains independent of selected points and weather type', () => {
+  const card = { category: 'AST', metrics: [{ id: 'AST.30' }] };
+  const selected = ['naoj-astro:kyoto'];
+  assert.deepEqual(
+    Array.from(d.preferredAstroLocations(card, 'CALC', [], selected)),
+    ['meteor_calendar511'],
+  );
+  assert.deepEqual(Array.from(d.preferredAstroLocations(card, 'FCST', [], selected)), []);
+  assert.equal(
+    d.displayLocation('naoj-astro:kyoto', '京都府・京都・国立天文台基準座標（標高0m）'),
+    '京都府・京都・国立天文台基準座標',
+  );
+});
