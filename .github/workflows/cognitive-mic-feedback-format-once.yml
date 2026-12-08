@@ -1,0 +1,33 @@
+name: Cognitive microphone isolated formatter
+on:
+  push:
+    branches: [ci/cognitive-mic-feedback-format-20261208]
+    paths: [.github/workflows/cognitive-mic-feedback-format-once.yml]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.ref == 'refs/heads/ci/cognitive-mic-feedback-format-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Format and test only microphone changes
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          files=(memory.js nexus-ai/voice.test.cjs)
+          node node_modules/prettier/bin/prettier.cjs --debug-check "${files[@]}"
+          node node_modules/prettier/bin/prettier.cjs --write "${files[@]}"
+          node node_modules/prettier/bin/prettier.cjs --check "${files[@]}"
+          node --test nexus-ai/*.test.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "${files[@]}"
+          if ! git diff --cached --quiet; then
+            git commit -m 'style: format microphone feedback fix'
+            git push origin HEAD:refs/heads/ci/cognitive-mic-feedback-format-20261208
+          fi
