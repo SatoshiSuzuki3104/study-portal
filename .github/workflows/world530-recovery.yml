@@ -1,0 +1,63 @@
+name: NEXUS missing data recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/world530-recovery.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = read only; collect = existing approved write gates only'
+        type: choice
+        options: [probe, collect]
+        default: probe
+permissions:
+  contents: read
+concurrency:
+  group: world530-recovery
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {family: '516', source: wb_economy516}
+          - {family: '518', source: wb_economy518}
+          - {family: '519', source: wb_economy519}
+          - {family: '519', source: wb_trade519}
+          - {family: '519', source: wb_wealth519}
+          - {family: '520', source: usgs_world520}
+          - {family: '520', source: usgs_japan520}
+          - {family: '520', source: treasury_nom520}
+          - {family: '520', source: treasury_real520}
+          - {family: '521', source: ecb_cross521}
+          - {family: '521', source: solar_plasma521}
+          - {family: '521', source: solar_mag521}
+          - {family: '521', source: solar_daily521}
+          - {family: '521', source: usgs_regions521}
+          - {family: '521', source: treasury_spread521}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recovery and provider regression tests
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: |
+          python3 -m unittest discover -s world_backend -p test_extra_recovery530.py -v
+          python3 -m unittest discover -s world_backend -p "test_extra${FAMILY}.py" -v
+      - name: Recover approved data and audit source-specific stored dates
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_516_ENABLED: ${{ vars.WORLD_516_ENABLED }}
+          WORLD_518_ENABLED: ${{ vars.WORLD_518_ENABLED }}
+          WORLD_519_ENABLED: ${{ vars.WORLD_519_ENABLED }}
+          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
+          WORLD_521_ENABLED: ${{ vars.WORLD_521_ENABLED }}
+          FAMILY: ${{ matrix.family }}
+          SOURCE: ${{ matrix.source }}
+          MODE: ${{ inputs.mode || 'collect' }}
+        run: python3 world_backend/recovery530.py

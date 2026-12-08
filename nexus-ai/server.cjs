@@ -12,21 +12,29 @@ const OLLAMA = 'http://127.0.0.1:11434/api/chat';
 function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetch }) {
   localModel(model);
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid session token');
-  if (origin !== DEFAULT_ORIGIN && !/^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/.test(origin)) throw new Error('Unsupported origin');
+  if (origin !== DEFAULT_ORIGIN && !/^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/.test(origin))
+    throw new Error('Unsupported origin');
   let busy = false;
 
   return http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
     const allowed = req.headers.origin === origin && req.headers.host === HOST + ':' + PORT;
-    const headers = allowed ? {
-      'Access-Control-Allow-Origin': origin,
-      'Vary': 'Origin',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'authorization, content-type',
-      'Access-Control-Allow-Private-Network': 'true',
-    } : {};
+    const headers = allowed
+      ? {
+          'Access-Control-Allow-Origin': origin,
+          Vary: 'Origin',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'authorization, content-type',
+          'Access-Control-Allow-Private-Network': 'true',
+        }
+      : {};
     function send(status, body) {
       if (res.destroyed || res.writableEnded) return;
-      res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      res.writeHead(status, {
+        ...headers,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
       res.end(status === 204 ? undefined : JSON.stringify(body));
     }
     if (!allowed) return send(403, { error: 'origin_denied' });
@@ -35,13 +43,17 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
     if (req.method !== 'POST') return send(405, { error: 'method_denied' });
     const actual = Buffer.from(req.headers.authorization || '');
     const expected = Buffer.from('Bearer ' + token);
-    if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return send(401, { error: 'unauthorized' });
+    if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected))
+      return send(401, { error: 'unauthorized' });
     if (req.url === '/v1/status') return send(200, { version: VERSION, model, busy });
     if (busy) return send(429, { error: 'busy' });
-    if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(415, { error: 'content_type' });
+    if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || ''))
+      return send(415, { error: 'content_type' });
     busy = true;
     const controller = new AbortController();
-    const abort = () => { if (!res.writableEnded) controller.abort(); };
+    const abort = () => {
+      if (!res.writableEnded) controller.abort();
+    };
     res.on('close', abort);
     const timer = setTimeout(() => controller.abort(), 120000);
     try {
@@ -49,15 +61,25 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
       const chunks = [];
       for await (const chunk of req) {
         bytes += chunk.length;
-        if (bytes > 32768) { send(413, { error: 'body_too_large' }); req.destroy(); return; }
+        if (bytes > 32768) {
+          send(413, { error: 'body_too_large' });
+          req.destroy();
+          return;
+        }
         chunks.push(chunk);
       }
       let input;
-      try { input = validateRequest(JSON.parse(Buffer.concat(chunks).toString('utf8')), model); }
-      catch (_) { return send(400, { error: 'invalid_request' }); }
+      try {
+        input = validateRequest(JSON.parse(Buffer.concat(chunks).toString('utf8')), model);
+      } catch (_) {
+        return send(400, { error: 'invalid_request' });
+      }
       const upstream = await fetchImpl(OLLAMA, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(makePayload(input)), signal: controller.signal, redirect: 'error',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(makePayload(input)),
+        signal: controller.signal,
+        redirect: 'error',
       });
       if (!upstream.ok) return send(502, { error: 'ollama_unavailable' });
       // Bound the local model response; never forward raw upstream errors or prompts.
@@ -84,7 +106,9 @@ if (require.main === module) {
     process.exit(1);
   }
   if (process.env.NEXUS_OLLAMA_LOCAL_CONFIRMED !== '1') {
-    console.error('Disable Ollama cloud features, restart Ollama and verify its log; then set NEXUS_OLLAMA_LOCAL_CONFIRMED=1.');
+    console.error(
+      'Disable Ollama cloud features, restart Ollama and verify its log; then set NEXUS_OLLAMA_LOCAL_CONFIRMED=1.',
+    );
     process.exit(1);
   }
   const token = crypto.randomBytes(32).toString('hex');
