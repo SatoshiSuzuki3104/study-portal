@@ -538,16 +538,22 @@ def check_metric_kind_selection(browser):
     stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
     date_start = stats.index("  function referenceDateLabel(")
     date_end = stats.index("  function displayValue(", date_start)
+    partial_start = stats.index("  function partialRecord(")
+    partial_end = stats.index("  function deltaText(", partial_start)
     page.add_script_tag(
-        content=stats[date_start:date_end] + source[heading_start:heading_end] + source[start:end]
+        content=stats[date_start:date_end]
+        + stats[partial_start:partial_end]
+        + source[heading_start:heading_end]
+        + source[start:end]
     )
     page.evaluate("""() => {
         const rows = [
             {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
-             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12,fetched_at:'2026-12-02T00:00:00Z'}},
+             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12,fetched_at:'2026-12-02T00:00:00Z',coverage:{valid_hours:12,expected:24}}},
             {metric_id:'WX.01', data_type:'FCST', source_id:'model',
              local_date:'2026-12-08', location_id:'osaka', payload:{value_numeric:15}},
         ];
+        window.fixtureRows = rows;
         installIconStyle524();
         const button = el('button', '観測解説');
         button.dataset.encyclopedia = 'WX.01';
@@ -597,12 +603,30 @@ def check_metric_kind_selection(browser):
     assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
     assert "2026-12-02T00:00:00Z 取得" in page.locator("#metric").inner_text()
     assert "比較欄" not in page.locator("#metric").inner_text()
+    assert "暫定・資料不足・品質未確認の参考値（比較対象外）" in page.locator(
+        "#metric"
+    ).inner_text()
     selector.select_option("FCST")
     assert "（予報値）" == page.locator(".world-metric-kind").inner_text()
     assert "15 ℃" in page.locator("#metric").inner_text()
     assert "12 ℃" not in page.locator("#metric").inner_text()
     assert "選択日とは別" not in page.locator("#metric").inner_text()
     assert "比較欄" in page.locator("#metric").inner_text()
+    assert "比較対象外" not in page.locator("#metric").inner_text()
+    page.evaluate("""() => {
+        const card = document.getElementById('metric');
+        fixtureRows[1].payload.coverage = {valid_hours:12,expected:24};
+        card.replaceChildren(
+            iconHeader524('WX.01', el('strong', '最高気温')),
+            el('div', '全種別')
+        );
+        card.lastElementChild.id = 'original';
+        attachMetricKinds(card, 'WX.01', fixtureRows);
+    }""")
+    assert selector.input_value() == "FCST"
+    assert "15 ℃" in page.locator("#metric").inner_text()
+    assert "比較対象外" in page.locator("#metric").inner_text()
+    assert "比較欄" not in page.locator("#metric").inner_text()
     selector.select_option("ALL")
     assert page.locator("#original").is_visible()
     page.close()
@@ -664,6 +688,7 @@ def check_observation_row_detail(browser):
     assert "有効時間数（valid_hours）：0" in coverage.inner_text()
     assert "期待数（expected）：24" in coverage.inner_text()
     assert "unknown_key：false" in coverage.inner_text()
+    assert coverage.locator("pre").count() == 0
     coverage.get_by_text("原データ（JSON）", exact=True).click()
     assert json.loads(coverage.locator("pre").inner_text()) == {
         "valid_hours": 0,
