@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -63,6 +64,31 @@ class WorldIconAuditTests(unittest.TestCase):
     def test_duplicate(self):
         (self.directory / "WX.02.png").write_bytes((self.directory / "WX.01.png").read_bytes())
         self.assert_error("duplicate bytes")
+
+    def test_byte_budget_report(self):
+        report = self.report()
+        total = sum(path.stat().st_size for path in self.directory.glob("*.png"))
+        self.assertEqual(report["total_bytes"], total)
+        self.assertEqual(report["remaining_bytes"], report["budget_bytes"] - total)
+
+    def test_total_budget_boundary(self):
+        total = self.report()["total_bytes"]
+        with patch("scripts.check_world_icons.ICON_TOTAL_MAX_BYTES", total):
+            self.assertEqual(self.report()["errors"], [])
+        with patch("scripts.check_world_icons.ICON_TOTAL_MAX_BYTES", total - 1):
+            self.assert_error("Icon total byte limit exceeded")
+
+    def test_single_icon_budget(self):
+        size = (self.directory / "WX.01.png").stat().st_size
+        with patch("scripts.check_world_icons.ICON_MAX_BYTES", size - 1):
+            self.assert_error("Icon byte limit exceeded: WX.01.png")
+
+    def test_single_icon_warning(self):
+        size = (self.directory / "WX.01.png").stat().st_size
+        with patch("scripts.check_world_icons.ICON_WARN_BYTES", size - 1):
+            report = self.report()
+            self.assertEqual(report["errors"], [])
+            self.assertTrue(any("Large icon: WX.01.png" in item for item in report["warnings"]))
 
     def test_catalog_duplicate(self):
         self.catalog["metrics"].append({"id": "WX.01"})

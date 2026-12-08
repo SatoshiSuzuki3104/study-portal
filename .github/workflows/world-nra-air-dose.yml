@@ -5,6 +5,13 @@ on:
       - 'world_backend/nra_air_dose.py'
       - 'world_backend/test_nra_air_dose.py'
       - '.github/workflows/world-nra-air-dose.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/nra_air_dose.py'
+      - 'world_backend/test_nra_air_dose.py'
+      - 'world_backend/nexus_readback.py'
+      - '.github/workflows/world-nra-air-dose.yml'
   schedule:
     - cron: '35 8,20 * * *'
   workflow_dispatch:
@@ -40,10 +47,10 @@ jobs:
       - env:
           REPORT_URL: ${{ inputs.url || 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf' }}
           AUTO: ${{ github.event_name != 'workflow_dispatch' || inputs.auto }}
-          MODE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'collect' || 'probe' }}
-          WORLD_NRA_AIR_DOSE_ENABLED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'true' || 'false' }}
-          WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_SUPABASE_URL || '' }}
-          WORLD_SUPABASE_SECRET: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && secrets.WORLD_SUPABASE_SECRET || '' }}
+          MODE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'collect' || 'probe' }}
+          WORLD_NRA_AIR_DOSE_ENABLED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'true' || 'false' }}
+          WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && vars.WORLD_SUPABASE_URL || '' }}
+          WORLD_SUPABASE_SECRET: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && secrets.WORLD_SUPABASE_SECRET || '' }}
         run: |
           args=(--mode "$MODE")
           if [ "$AUTO" = true ]; then

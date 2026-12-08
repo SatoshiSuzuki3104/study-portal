@@ -9,6 +9,8 @@ from unittest.mock import patch
 from sea_readback import audit_marine_rows, verify_saved
 from sea_water import (
     STATIONS,
+    STATION_DMS,
+    station_coordinates,
     annual_page,
     discover,
     fiscal_year,
@@ -37,6 +39,16 @@ def fixture():
 
 
 class TestSeaWater(unittest.TestCase):
+    def test_registered_coordinates(self):
+        self.assertEqual(set(STATION_DMS), set(STATIONS))
+        self.assertEqual(len(STATION_DMS), 15)
+        self.assertAlmostEqual(station_coordinates("A-2")["latitude"], 34.53166667)
+        self.assertAlmostEqual(station_coordinates("A-2")["longitude"], 135.30388889)
+        self.assertEqual(station_coordinates("C-9")["longitude"], 135.14138889)
+        for station in STATIONS:
+            loc = station_coordinates(station)
+            self.assertTrue(34 < loc["latitude"] < 35 and 135 < loc["longitude"] < 136)
+
     def test_fiscal_year_boundary(self):
         self.assertEqual(fiscal_year(dt.date(2027, 3, 31)), 2026)
         self.assertEqual(fiscal_year(dt.date(2027, 4, 1)), 2027)

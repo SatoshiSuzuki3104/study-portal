@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -538,16 +539,22 @@ def check_metric_kind_selection(browser):
     stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
     date_start = stats.index("  function referenceDateLabel(")
     date_end = stats.index("  function displayValue(", date_start)
+    partial_start = stats.index("  function partialRecord(")
+    partial_end = stats.index("  function deltaText(", partial_start)
     page.add_script_tag(
-        content=stats[date_start:date_end] + source[heading_start:heading_end] + source[start:end]
+        content=stats[date_start:date_end]
+        + stats[partial_start:partial_end]
+        + source[heading_start:heading_end]
+        + source[start:end]
     )
     page.evaluate("""() => {
         const rows = [
             {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
-             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12,fetched_at:'2026-12-02T00:00:00Z'}},
+             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12,fetched_at:'2026-12-02T00:00:00Z',coverage:{valid_hours:12,expected:24}}},
             {metric_id:'WX.01', data_type:'FCST', source_id:'model',
              local_date:'2026-12-08', location_id:'osaka', payload:{value_numeric:15}},
         ];
+        window.fixtureRows = rows;
         installIconStyle524();
         const button = el('button', '観測解説');
         button.dataset.encyclopedia = 'WX.01';
@@ -597,12 +604,29 @@ def check_metric_kind_selection(browser):
     assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
     assert "2026-12-02T00:00:00Z 取得" in page.locator("#metric").inner_text()
     assert "比較欄" not in page.locator("#metric").inner_text()
+    warning = "暫定・資料不足・品質未確認の参考値（比較対象外）"
+    assert warning in page.locator("#metric").inner_text()
     selector.select_option("FCST")
     assert "（予報値）" == page.locator(".world-metric-kind").inner_text()
     assert "15 ℃" in page.locator("#metric").inner_text()
     assert "12 ℃" not in page.locator("#metric").inner_text()
     assert "選択日とは別" not in page.locator("#metric").inner_text()
     assert "比較欄" in page.locator("#metric").inner_text()
+    assert "比較対象外" not in page.locator("#metric").inner_text()
+    page.evaluate("""() => {
+        const card = document.getElementById('metric');
+        fixtureRows[1].payload.coverage = {valid_hours:12,expected:24};
+        card.replaceChildren(
+            iconHeader524('WX.01', el('strong', '最高気温')),
+            el('div', '全種別')
+        );
+        card.lastElementChild.id = 'original';
+        attachMetricKinds(card, 'WX.01', fixtureRows);
+    }""")
+    assert selector.input_value() == "FCST"
+    assert "15 ℃" in page.locator("#metric").inner_text()
+    assert "比較対象外" in page.locator("#metric").inner_text()
+    assert "比較欄" not in page.locator("#metric").inner_text()
     selector.select_option("ALL")
     assert page.locator("#original").is_visible()
     page.close()
@@ -631,7 +655,7 @@ def check_observation_row_detail(browser):
         window.dataLink = (_, name) => el('a', name);
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
-    start = source.index("  function observationCoverageDetail(")
+    start = source.index("  function appendObservationDetailOnOpen(")
     end = source.index("  async function loadSourceRunHistory(", start)
     page.add_script_tag(content=source[start:end])
     page.evaluate("""() => {
@@ -643,10 +667,12 @@ def check_observation_row_detail(browser):
                 valid_from: '2026-12-07T00:00:00Z',
                 valid_to: '2026-12-08T00:00:00Z',
                 quality_flag: 'provisional', coverage: {valid_hours: 0, expected: 24, unknown_key: false},
-                raw_hash: 'abc123'
+                raw_hash: 'abc123', canonical_unit: '℃',
+                extra: {hourly_values: [0, null, 12], samples: {'2026-12-07T00:00:00Z': 0}}
             }
         };
         const fixture = document.getElementById('fixture');
+        window.detailFixture = row;
         fixture.append(rowDetail(row, {compact:true}), rowDetail(row));
     }""")
     compact = page.locator(".world-row-detail").first
@@ -664,13 +690,51 @@ def check_observation_row_detail(browser):
     assert "有効時間数（valid_hours）：0" in coverage.inner_text()
     assert "期待数（expected）：24" in coverage.inner_text()
     assert "unknown_key：false" in coverage.inner_text()
+    assert coverage.locator("pre").count() == 0
     coverage.get_by_text("原データ（JSON）", exact=True).click()
     assert json.loads(coverage.locator("pre").inner_text()) == {
         "valid_hours": 0,
         "expected": 24,
         "unknown_key": False,
     }
+    hourly_label = page.get_by_text("時別サンプル（JST、欠測は空欄）", exact=True)
+    hourly = compact.locator("details").filter(has=hourly_label)
+    assert hourly.locator("small").count() == 0
+    hourly.locator("summary").click()
+    hourly.locator("small").first.wait_for()
+    assert hourly.locator("small").all_text_contents() == [
+        "00:00　0 ℃",
+        "01:00　—",
+        "02:00　12 ℃",
+    ]
+    hourly.locator("summary").click()
+    hourly.locator("summary").click()
+    assert hourly.locator("small").count() == 3
+    samples_label = page.get_by_text("時系列サンプル", exact=True)
+    samples = compact.locator("details").filter(has=samples_label)
+    assert samples.locator("small").count() == 0
+    samples.locator("summary").click()
+    assert "0 Kp" in samples.locator("small").inner_text()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    counts = page.evaluate("""() => {
+        const root = document.createElement('div');
+        const row = structuredClone(detailFixture);
+        row.payload.extra.hourly_values = Array.from({length:24}, (_, i) => i);
+        const begin = performance.now();
+        for (let i = 0; i < 100; i++) root.append(rowDetail(row, {compact:true}));
+        const elapsed = performance.now() - begin;
+        const pending = [...root.querySelectorAll('details')].filter(
+            node => node.firstElementChild?.textContent.startsWith('時別サンプル')
+        );
+        return {
+            groups: pending.length,
+            sampleNodes: pending.reduce((sum, node) => sum + node.querySelectorAll('small').length, 0),
+            elapsedMs: elapsed
+        };
+    }""")
+    assert counts["groups"] == 100
+    assert counts["sampleNodes"] == 0
+    print(f"Lazy hourly fixture: 2400 deferred sample nodes; build {counts['elapsedMs']:.1f} ms")
     page.close()
 
 
@@ -755,6 +819,10 @@ def check_marine_saved_coverage(browser):
     assert not page.locator("#sample details").evaluate("node => node.open")
     page.locator("#sample summary").click()
     assert "32.8" in page.locator("#sample details").inner_text()
+    page.get_by_label("海洋水質の観測層").select_option("bottom")
+    assert page.locator("#sample > strong").inner_text() == "32.8"
+    page.get_by_label("海洋水質の観測層").select_option("lowest")
+    assert page.locator("#sample > strong").inner_text() == "選択した地点・層の採水値なし"
     assert "2026-10-01（選択日とは別）" in page.locator("#sample details").inner_text()
     page.close()
 
@@ -926,6 +994,62 @@ def check_upper_station_rows(browser):
     assert result[1]["date"] == "2026-12-07"
     assert result[1]["levels"][2]["values"] == [2, None, None]
     page.close()
+
+
+def check_analysis_category_audit(page):
+    """Check common card structure across all categories without a live database."""
+    root = page.locator("#world500Chart")
+    groups = page.evaluate("WORLD500_GROUPS")
+    categories = page.evaluate(
+        "Array.from(new Set(WORLD500_CATALOG.filter(m => m.supported).map(m => m.category)))"
+    )
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    output = Path(destination) if destination else None
+    if output:
+        output.mkdir(parents=True, exist_ok=True)
+    report = []
+    for category in categories:
+        root.get_by_label("分野", exact=True).select_option(category)
+        assert root.get_by_role("heading", name=groups[category], exact=True).count() == 1
+        cards = root.locator(".world500-chart-card")
+        assert cards.count() > 0, category
+        details = cards.evaluate_all("""nodes => nodes.map(node => ({
+            id: node.dataset.chartId,
+            title: node.querySelector('h4')?.textContent || '',
+            controls: Boolean(node.querySelector('.world500-card-controls')),
+            status: Boolean(node.querySelector('.world500-card-status')),
+            actions: Boolean(node.querySelector('.world500-chart-actions'))
+        }))""")
+        assert all(
+            item["id"]
+            and item["title"].endswith(("日別", "月次", "年次"))
+            and item["controls"]
+            and item["status"]
+            and item["actions"]
+            for item in details
+        ), (category, details)
+        assert len({item["id"] for item in details}) == len(details), category
+        for width, height in [(390, 844), (1200, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            overflow = cards.evaluate_all("""nodes => nodes
+                .filter(node => node.getClientRects().length)
+                .filter(node => node.scrollWidth > node.clientWidth + 1)
+                .map(node => node.dataset.chartId)""")
+            assert not overflow, (category, width, overflow)
+            if output:
+                root.get_by_label("分野", exact=True).scroll_into_view_if_needed()
+                page.screenshot(path=str(output / f"{category}-{width}.png"), animations="disabled")
+        report.append({"category": category, "name": groups[category], "cards": len(details)})
+    if output:
+        (output / "coverage.json").write_text(
+            json.dumps(
+                {"mode": "isolated fixture", "categories": report}, ensure_ascii=False, indent=2
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    root.get_by_label("分野", exact=True).select_option("all")
+    print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
 
 
 def main():
@@ -1170,8 +1294,25 @@ def main():
         first.get_by_label("拡大開始日").fill("2024-02-29")
         first.get_by_role("button", name="期間を拡大", exact=True).click()
         assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        current_plot = first.locator("svg.world500-interactive-plot")
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-02-28'}))"""
+        )
+        assert "表示期間外" in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") == "hidden"
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-03-01'}))"""
+        )
+        assert "表示期間外" not in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") is None
+        first.get_by_role("button", name="全解除", exact=True).click()
+        first.get_by_role("button", name="全選択", exact=True).click()
+        assert first.get_by_label("拡大開始日").input_value() == "2024-02-29"
         first.get_by_role("button", name="全期間に戻す").click()
         zoom_plot = first.locator("svg.world500-interactive-plot")
+        zoom_plot.scroll_into_view_if_needed()
         drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
             const p=svg.createSVGPoint(); p.x=x; p.y=120;
             const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
@@ -1217,6 +1358,10 @@ def main():
         average.select_option("0")
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         assert page.get_by_role("button", name="比較候補を更新").is_visible()
+        assert page.get_by_label("比較系列A", exact=True).is_visible()
+        assert page.get_by_label("比較系列B", exact=True).is_visible()
+        assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
+        assert page.get_by_text("R² =", exact=False).is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
@@ -1245,6 +1390,7 @@ def main():
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
+        check_analysis_category_audit(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
