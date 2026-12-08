@@ -2,11 +2,14 @@
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import re
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
-from jma_upper_air_probe import JST, STATIONS, probe
+from jma_upper_air_probe import JST, ROOT, STATIONS, Table, parse, probe
 from upper_air_gap_records import db_get
 
 METRIC = "UP.02"
@@ -89,15 +92,79 @@ def stored_values(rows, day):
     return result, rejected
 
 
-def audit(day, rows, now, fetch=probe, live=True):
+def inspect_missing_slot(station, day, hour, now, opener=urlopen):
+    """Read the original table cell even when no numeric observation was parsed."""
+    url = (
+        ROOT
+        + "?"
+        + urlencode(
+            {
+                "atm": 850,
+                "day": "",
+                "hour": hour,
+                "month": day.month,
+                "point": station,
+                "view": "",
+                "year": day.year,
+            }
+        )
+    )
+    request = Request(url, headers={"User-Agent": "StudyPortal-NEXUS/1.0"})
+    with opener(request, timeout=25) as response:
+        raw = response.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("observation table too large")
+    observations = parse(raw, station, day.year, day.month, hour, 850, now)
+    table = Table()
+    table.feed(raw.decode("utf-8-sig"))
+    cells = [
+        row[2]
+        for row in table.rows
+        if len(row) == 6 and row[0].isdigit() and int(row[0]) == day.day
+    ]
+    if len(cells) > 1:
+        raise ValueError("duplicate day")
+    official = [
+        row["values"]["temperature"]["value"]
+        for row in observations
+        if dt.datetime.fromisoformat(row["nominal_time"]).date() == day
+        and "temperature" in row["values"]
+    ]
+    result = {
+        "source_url": url,
+        "raw_hash": hashlib.sha256(raw).hexdigest(),
+        "raw_temperature": cells[0] if cells else None,
+        "official": official[0] if len(official) == 1 else None,
+    }
+    if len(official) == 1:
+        result["status"] = "missing_saved"
+    elif not cells:
+        result["status"] = "official_not_listed"
+    elif cells[0] in ("", "///", "--", "×"):
+        result["status"] = "official_missing_marker"
+    else:
+        result["status"] = "official_unusable_cell"
+    return result
+
+
+def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
     stored, rejected = stored_values(rows, day)
     entries = []
     for station in STATIONS:
         for hour in (9, 21):
             values = stored.get((station, hour), [])
             item = {"station": station, "hour_jst": hour, "saved": values, "official": None}
-            if len(values) != 1:
-                item["status"] = "missing" if not values else "duplicate"
+            if not values:
+                if not live:
+                    item["status"] = "missing"
+                else:
+                    try:
+                        item.update(inspect(station, day, hour, now))
+                    except Exception as exc:
+                        item["status"] = "official_error"
+                        item["error_type"] = type(exc).__name__
+            elif len(values) != 1:
+                item["status"] = "duplicate"
             elif not live:
                 item["status"] = "saved_unverified"
             else:
@@ -106,9 +173,14 @@ def audit(day, rows, now, fetch=probe, live=True):
                     official = [
                         row["values"]["temperature"]["value"]
                         for row in observations
-                        if dt.datetime.fromisoformat(row["nominal_time"]).astimezone(JST).date()
-                        == day
+                        if dt.datetime.fromisoformat(row["nominal_time"])
+                        == dt.datetime.combine(day, dt.time(hour), JST)
+                        and row["station_id"] == station
+                        and row["pressure_hpa"] == 850
+                        and row["source_id"] == "jma_upper_air"
+                        and row["data_type"] == "OBS"
                         and "temperature" in row["values"]
+                        and row["values"]["temperature"]["unit"] == "℃"
                     ]
                     if len(official) != 1:
                         item["status"] = "official_unavailable"
@@ -131,6 +203,10 @@ def audit(day, rows, now, fetch=probe, live=True):
         "saved_slots": sum(len(x["saved"]) == 1 for x in entries),
         "matched_slots": sum(x["status"] == "matched" for x in entries),
         "rejected_rows": rejected,
+        "missing_saved_slots": sum(x["status"] == "missing_saved" for x in entries),
+        "official_missing_marker_slots": sum(
+            x["status"] == "official_missing_marker" for x in entries
+        ),
         "entries": entries,
     }
 
@@ -139,11 +215,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat)
     parser.add_argument("--saved-only", action="store_true")
+    parser.add_argument("--diagnose-missing", action="store_true")
     args = parser.parse_args()
     now = dt.datetime.now(JST)
     day = args.date or now.date() - dt.timedelta(days=1)
     if day >= now.date():
         parser.error("audit a completed JST day")
+    if args.diagnose_missing:
+        if args.saved_only:
+            parser.error("diagnostic requires the official source")
+        slots = (("47778", 21), ("47807", 9), ("47909", 21), ("47945", 9))
+        for station, hour in slots:
+            result = inspect_missing_slot(station, day, hour, now)
+            print(json.dumps({"station": station, "hour_jst": hour, **result}, ensure_ascii=False))
+        return
     report = audit(day, read_day(day), now, live=not args.saved_only)
     print(json.dumps(report, ensure_ascii=False, allow_nan=False))
     if (
