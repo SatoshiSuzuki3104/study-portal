@@ -28,7 +28,9 @@ def main():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", lambda route: route.abort())
-        page.route(url, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup))
+        page.route(
+            url, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup)
+        )
         page.goto(url)
         page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
         page.evaluate("""() => {
