@@ -1,11 +1,14 @@
 """Synthetic fixture following JMA's published daily table column layout."""
 
 import datetime as dt
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 import collect as c
 import jma_osaka_daily as jma
+import jma_osaka_common as common
 
 
 def fixture(layout, values, name="大阪", year=2026):
@@ -77,6 +80,52 @@ class DailyTests(unittest.TestCase):
         rows = jma.parse(fixture(layout, values), self.day, self.now, layout)
         return {r["metric_id"]: r for r in rows}
 
+    def test_every_jma_osaka_output_has_a_declared_ledger_route(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "world502_ledger.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        by_id = {item["metric_id"]: item for item in ledger}
+
+        import jma_osaka_hourly as hourly
+
+        direct = set(common.FIELDS["main"]) | set(common.FIELDS["detail"])
+        daily_derived = {"WX.07", "WX.44", "WX.45"}
+        normal_derived = {"WX.05", "WX.06"}
+        hourly_derived = set(hourly.ROUTES)
+        expected = direct | daily_derived | normal_derived | hourly_derived
+
+        self.assertEqual(len(expected), 31)
+        self.assertTrue(expected <= set(by_id))
+
+        for metric in sorted(expected):
+            with self.subTest(metric=metric):
+                entry = by_id[metric]
+                routes = [route for route in entry["routes"] if route["source_id"] == common.SOURCE]
+                self.assertEqual(len(routes), 1)
+                route = routes[0]
+                expected_kind = "OBS" if metric in direct else "DERIVED"
+                self.assertEqual(route["data_kind"], expected_kind)
+                self.assertEqual(route["unit"], entry["unit"])
+                self.assertEqual(route["location_id"], "jma-osaka-47772")
+                self.assertEqual(route["station_id"], "47772")
+                self.assertTrue(
+                    route["source_url"].startswith("https://www.data.jma.go.jp/stats/etrn/view/")
+                )
+                self.assertIn(
+                    route["parser_version"],
+                    {
+                        "jma-osaka-daily-1",
+                        "jma-osaka-hourly-1",
+                        "jma-osaka-normal-departure-1",
+                    },
+                )
+                self.assertIn(expected_kind, entry["data_kind"])
+                if metric in normal_derived:
+                    self.assertIn("auxiliary_source_url", route)
+                    self.assertEqual(route["normal_baseline"], "1991-2020")
+                if metric in hourly_derived:
+                    self.assertEqual(route["expected_samples"], 24)
+                    self.assertEqual(route["valid_samples_required"], 24)
+
     def test_shared_station_contract(self):
         import jma_osaka_common as common
         import jma_osaka_hourly as hourly
@@ -84,7 +133,15 @@ class DailyTests(unittest.TestCase):
 
         for module in (hourly.daily, normals.daily):
             self.assertIs(module, common)
-        for name in ("SOURCE", "DOC", "LOC", "ROOT", "FIELDS", "DailyTable", "normal_value"):
+        for name in (
+            "SOURCE",
+            "DOC",
+            "LOC",
+            "ROOT",
+            "FIELDS",
+            "DailyTable",
+            "normal_value",
+        ):
             self.assertIs(getattr(jma, name), getattr(common, name))
         self.assertEqual(c.DOC[common.SOURCE], common.DOC)
         self.assertIn("気象庁", c.ATTR[common.SOURCE])
@@ -119,6 +176,8 @@ class DailyTests(unittest.TestCase):
             for row in jma.parse(raw, day, self.now, layout):
                 rows[row["metric_id"]] = row
         expected = {
+            "WX.01": (20.8, "℃"),
+            "WX.02": (12.9, "℃"),
             "WX.03": (17.1, "℃"),
             "WX.08": (61, "%"),
             "WX.11": (11.7, "hPa"),
@@ -199,7 +258,12 @@ class DailyTests(unittest.TestCase):
                     jma.save_and_verify([row])
 
     def test_completeness_requires_every_expected_metric(self):
-        for layout, count in (("main", 16), ("detail", 2), ("normal", 2), ("hourly", 9)):
+        for layout, count in (
+            ("main", 18),
+            ("detail", 2),
+            ("normal", 2),
+            ("hourly", 9),
+        ):
             with self.subTest(layout=layout):
                 rows = [{"metric_id": metric} for metric in sorted(jma.expected_metrics(layout))]
                 self.assertEqual(len(rows), count)
