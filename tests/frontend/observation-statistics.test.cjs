@@ -131,3 +131,15 @@ test('coverage separates selected-day and past values', () => {
   const incomplete = stats.savedCoverage(metrics, selected, empty, empty);
   assert.deepEqual(incomplete, { selected: 28, available: 28, unchecked: 12, total: 41 });
 });
+
+test('latest past numeric reference uses target date, not fetch date or future data', () => {
+  const past = record(-0.403, {}, { local_date: '2026-11-30', data_type: 'ANALYSIS' });
+  const older = record(-3.153, {}, { local_date: '2026-11-08' });
+  const future = record(99, {}, { local_date: '2026-12-09' });
+  const missing = record(null, {}, { local_date: '2026-12-07' });
+  const partial = record(22, { day_complete: false }, { local_date: '2026-12-07' });
+  const rows = [older, future, missing, partial, past];
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-12-08'), [past]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-30'), [older]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-08'), []);
+});
