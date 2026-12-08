@@ -11,6 +11,8 @@ from space_weather_audit import (
     assess,
     audit,
     classification_evidence,
+    history_audit,
+    read_pages,
     manifest,
 )
 
@@ -164,6 +166,62 @@ class SpaceWeatherAuditTest(unittest.TestCase):
         self.assertEqual(result["status"], "stored")
         self.assertIn("DERIVED", result["kind_review"])
         self.assertEqual(result["data_type"], "OBS")
+
+    def test_history_pages_do_not_stop_at_short_response(self):
+        def read(table, params):
+            return [params["offset"]] if params["offset"] < 3 else []
+
+        self.assertEqual(read_pages(read, "test", {}, "id.asc"), [0, 1, 2])
+        with self.assertRaises(ValueError):
+            read_pages(read, "test", {}, "id.asc", limit=2)
+
+    def test_history_checks_revisions_and_target_collisions(self):
+        rows = {}
+        for metric, (source, proposed) in SCIENTIFIC_KIND.items():
+            record = row(metric)
+            p = record["payload"]
+            identity = [source, metric, record["location_id"], record["local_date"]]
+            record["record_id"] = p["record_id"] = sha([*identity, "OBS", ""])
+            record["revision"] = 1
+            rows[metric] = record
+        record = rows["SW.11"]
+        record["revision"] = 2
+        revisions = [{"revision": 1, "payload": dict(record["payload"])}]
+        candidate = classification_evidence("SW.11", record)["candidate_record_id"]
+        collision = False
+
+        def read(table, params):
+            if params.get("offset", 0):
+                return []
+            if "metric_id" in params:
+                return [rows[params["metric_id"][3:]]]
+            rid = params["record_id"][3:]
+            if table == "world500_revisions" and rid == record["record_id"]:
+                return revisions
+            if collision and rid == candidate:
+                return [{"record_id": candidate}]
+            return []
+
+        report = history_audit(NOW, read)
+        self.assertEqual(report["status"], "preflight_clear")
+        self.assertFalse(report["snapshot_consistent"])
+        self.assertEqual(report["candidate_count"], 6)
+        collision = True
+        revisions.clear()
+        report = history_audit(NOW, read)
+        self.assertEqual(report["status"], "review_required")
+        reasons = [issue["reason"] for issue in report["issues"]]
+        self.assertIn("revision sequence mismatch", reasons)
+        self.assertIn("target occupied: world500_records", reasons)
+        self.assertIn("target occupied: world500_revisions", reasons)
+
+    def test_history_query_error_cannot_pass(self):
+        def read(table, params):
+            raise TimeoutError("private detail")
+
+        report = history_audit(NOW, read)
+        self.assertEqual(report["status"], "review_required")
+        self.assertNotIn("private detail", str(report))
 
 
 if __name__ == "__main__":
