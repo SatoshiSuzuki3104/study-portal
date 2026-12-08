@@ -1063,3 +1063,8 @@ NEXUS Ver.5.0.3 — 世界観測画面の改善版
 変更：世界観測・日記の両方で選択日の保存済み全項目を分類別表示。地点・提供元・データ種別ごと最新スナップショットを採用。各都市を省略しない。未取得項目は別の折りたたみ。可照時間等を時間・分表示。原典・詳細、従来の全263項目台帳と統合JSON機能を維持。
 検証：Node構文チェック、既存Pythonテスト23件、既存ブラウザモック、追加ブラウザモック（複数地点・最新版・時間変換）合格。実Supabase・GitHub Pagesへの展開確認は未実施。
 配布：差分ZIPは同名のフロントエンド7ファイルをリポジトリのルートへ上書きするためのもの。既存バックエンドと.githubはそのまま。SQL不要。全体ZIPは元5.0.2＋修正版USGSを含む復旧用で、GitHub現行版との全体一致は未確認。
+
+## NEXUS fast1 – Osaka observation overview
+- Fetch daily station/metric index and one representative per metric, preserving all other series; load all stations and comparison days only on detail open.
+- Show cached overview while refreshing, then render before historical/reference queries complete. Full JSON/CSV/diary exports query all records on demand. No schema or collector changes.
+- Comparison errors and offline cache are labeled; selected stations are never substituted across locations.
