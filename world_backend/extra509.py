@@ -475,15 +475,19 @@ def volcano_counts(raw, now, days, digest):
                     if not match:
                         continue
                     month, day = map(int, match.groups())
-                    year = publication.year - int((month, day) > (publication.month, publication.day))
+                    previous_year = (month, day) > (publication.month, publication.day)
+                    year = publication.year - int(previous_year)
                     observed = dt.date(year, month, day)
                     if not 0 <= (publication.date() - observed).days <= 65:
                         raise ValueError("volcano date outside published window")
                     dates[index] = observed
-                if not dates or list(dates.values()) != [
-                    min(dates.values()) + dt.timedelta(days=offset)
-                    for offset in range(len(dates))
-                ]:
+                if not dates:
+                    raise ValueError("volcano dates missing")
+                first_date = min(dates.values())
+                expected_dates = [
+                    first_date + dt.timedelta(days=offset) for offset in range(len(dates))
+                ]
+                if list(dates.values()) != expected_dates:
                     raise ValueError("nonconsecutive volcano dates")
                 continue
             if "地震回数" not in row:
