@@ -5,6 +5,10 @@ on:
   push:
     branches: ['refactor/**']
   workflow_dispatch:
+concurrency:
+  # Keep PR merge checks independent from branch and manual runs.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
