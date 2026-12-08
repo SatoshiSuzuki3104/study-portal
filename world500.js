@@ -2999,7 +2999,8 @@ function createObservationDashboard({
         observed,
       });
     }
-    if (!evaluations.length) return '判定保留（有効な変動評価対象なし）。';
+    if (!evaluations.length)
+      return '判定保留（有効な変動評価対象なし）。' + factComment(series, card, start, end);
     const best = evaluations.slice().sort((a, b) => b.score - a.score)[0];
     if (
       !incomplete &&
@@ -3015,7 +3016,8 @@ function createObservationDashboard({
         return '判定保留（実測以外、またはデータ種別未確認）。';
       return factComment(series, card, start, end);
     }
-    if (best.points.length < 3) return '判定保留（有効な記録が3点未満）。';
+    if (best.points.length < 3)
+      return '判定保留（有効な記録が3点未満）。' + factComment([best.s], card, start, end);
     const { s, name, first, last, min, max, jump, jumpSize, overall } = best;
     let a = first,
       b = last;

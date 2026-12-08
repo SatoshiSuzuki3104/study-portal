@@ -225,6 +225,7 @@ test('observation commentary uses only actual finite records and distinguishes m
     '2024-01-01',
     '2024-01-03',
   );
+  assert.match(msg, /判定保留/);
   assert.match(msg, /20→10/);
   assert.match(msg, /対象3日のうち2日/);
   assert.doesNotMatch(msg, /原因|異常/);
