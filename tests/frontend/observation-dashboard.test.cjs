@@ -642,3 +642,13 @@ test('typed vertical profiles keep humidity and wind maxima separate', () => {
     assert.ok(profiles[0].every((p) => type.levels.some(([id]) => id === p.s.id)));
   }
 });
+
+test('cross-domain candidates exclude forecasts, monthly series and directions', () => {
+  const card = { metrics: [{ id: 'WX.01' }], period: 'day', style: 'line' };
+  const series = d.collectSeries([row('WX.01', 10)], card, 'OBS');
+  assert.equal(d.crossDomainEligible(series, card, 'OBS').length, 1);
+  assert.equal(d.crossDomainEligible(series, card, 'FCST').length, 0);
+  assert.equal(d.crossDomainEligible(series, { ...card, period: 'month' }, 'OBS').length, 0);
+  assert.equal(d.crossDomainEligible(series, { ...card, style: 'rose' }, 'OBS').length, 0);
+  assert.equal(d.crossDomainEligible([{ ...series[0], unit: '°' }], card, 'OBS').length, 0);
+});
