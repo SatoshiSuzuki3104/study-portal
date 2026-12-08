@@ -5,10 +5,15 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from world_icon_design_audit import design_report, measure
+from world_icon_design_audit import (
+    assign_detail_candidates,
+    design_report,
+    detail_metrics,
+    measure,
+)
 
 
 class WorldIconDesignTests(unittest.TestCase):
@@ -37,6 +42,40 @@ class WorldIconDesignTests(unittest.TestCase):
         self.assertIn("small_motif", result["flags"])
         self.assertIn("off_center", result["flags"])
         self.assertIn("low_coverage", result["flags"])
+
+    def test_blur_reduces_strong_interior_edges(self):
+        image = Image.new("RGBA", (120, 120), (255, 255, 255, 255))
+        draw = ImageDraw.Draw(image)
+        for x in range(0, 120, 8):
+            draw.rectangle((x, 0, x + 3, 119), fill=(0, 0, 0, 255))
+        sharp = detail_metrics(image)
+        blurred = detail_metrics(image.filter(ImageFilter.GaussianBlur(3)))
+        self.assertGreater(sharp["strong_edge_fraction"], blurred["strong_edge_fraction"])
+
+    def test_transparency_edges_and_hidden_rgb_excluded(self):
+        image = Image.new("RGBA", (120, 120), (255, 0, 0, 0))
+        ImageDraw.Draw(image).rectangle((20, 20, 99, 99), fill=(0, 0, 0, 255))
+        result = detail_metrics(image)
+        self.assertEqual(result["mean_edge_delta"], 0)
+        self.assertEqual(result["strong_edge_fraction"], 0)
+
+    def test_insufficient_visible_pairs(self):
+        image = Image.new("RGBA", (120, 120))
+        image.putpixel((1, 1), (255, 255, 255, 255))
+        self.assertIsNone(detail_metrics(image)["strong_edge_fraction"])
+
+    def test_detail_candidates_relative_to_category(self):
+        rows = [
+            {"category": "WX", "detail": {"strong_edge_fraction": i / 100}} for i in range(20)
+        ]
+        rows.extend(
+            {"category": "UP", "detail": {"strong_edge_fraction": 0.0}} for _ in range(10)
+        )
+        rows.append({"category": "CLM", "detail": {"strong_edge_fraction": 0.0}})
+        assign_detail_candidates(rows)
+        self.assertEqual(sum(row["detail_review_candidate"] for row in rows), 2)
+        self.assertTrue(rows[0]["detail_review_candidate"])
+        self.assertFalse(rows[-1]["detail_review_candidate"])
 
     def test_report_never_rewrites_original(self):
         self.save_icon((4, 4, 115, 115))
