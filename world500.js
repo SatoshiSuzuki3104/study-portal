@@ -5552,9 +5552,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   function upperAuditMatches(record, region, kind) {
     if (!record.metric_id.startsWith('UP.')) return true;
     const locationRegion =
-      record.payload.location?.region || (/^tsukamoto(?:-|$)/.test(record.location_id) ? '近畿' : '');
+      record.payload.location?.region ||
+      (/^tsukamoto(?:-|$)/.test(record.location_id) ? '近畿' : '');
     return (
-      (region === 'all' || locationRegion === region) && (kind === 'all' || record.data_type === kind)
+      (region === 'all' || locationRegion === region) &&
+      (kind === 'all' || record.data_type === kind)
     );
   }
   function indexComparisons() {
@@ -5860,7 +5862,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
           if (!has && !period) {
-            const past = [...(priorByMetric.get(m.id) || []), ...recentReference].filter(inUpperScope);
+            const past = [...(priorByMetric.get(m.id) || []), ...recentReference].filter(
+              inUpperScope,
+            );
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
@@ -5869,7 +5873,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
             }
             if (Object.hasOwn(upperGapSources, m.id)) {
-              fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id && inUpperScope(r));
+              fallbackRows = upperGapReference.filter(
+                (r) => r.metric_id === m.id && inUpperScope(r),
+              );
             }
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
@@ -6024,9 +6030,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                 'small',
                 days?.size
                   ? (code === 'UP' ? '全地域・全種別の保存行あり ' : '保存行あり ') +
-                    days.size +
-                    '/31日 ｜ 最終 ' +
-                    [...days].sort().at(-1)
+                      days.size +
+                      '/31日 ｜ 最終 ' +
+                      [...days].sort().at(-1)
                   : '31日間に保存行なし（品質未検証）',
               ),
             );
