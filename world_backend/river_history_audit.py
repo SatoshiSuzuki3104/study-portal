@@ -46,9 +46,11 @@ def coverage_report(rows, start, end, now):
         hours = [status(midnight + dt.timedelta(hours=h)) for h in range(24)]
         previous = midnight - dt.timedelta(days=1)
         pair = [status(previous), hours[0]]
-        pair_status = (
-            "conflict" if "conflict" in pair else "missing" if "missing" in pair else "available"
-        )
+        pair_status = "available"
+        if "conflict" in pair:
+            pair_status = "conflict"
+        elif "missing" in pair:
+            pair_status = "missing"
         if pair_status == "available":
             if samples[iso(previous)][0][0] != samples[iso(midnight)][0][0]:
                 pair_status = "conflict"
