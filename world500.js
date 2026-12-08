@@ -7130,7 +7130,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
     );
     const distance = (r) => Math.abs(Date.parse(r.local_date) - Date.parse(date));
-    candidates.sort((a, b) => distance(a) - distance(b) || a.local_date.localeCompare(b.local_date));
+    candidates.sort(
+      (a, b) => distance(a) - distance(b) || a.local_date.localeCompare(b.local_date),
+    );
     if (!candidates.length) return [];
     return latestSeries(candidates.filter((r) => r.local_date === candidates[0].local_date));
   }
