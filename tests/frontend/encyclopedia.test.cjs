@@ -1,0 +1,121 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.join(__dirname, '../..');
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const validatorCode = read('frontend/encyclopedia/content-validator.js');
+const repositoryCode = read('frontend/encyclopedia/content-repository.js');
+const fixture = JSON.parse(read('assets/world-encyclopedia/items/WX.01.json'));
+const item = fixture.items['WX.01'];
+const metric = { id: 'WX.01', name: item.title_ja, unit: item.unit, category: 'WX' };
+const validator = vm.runInThisContext(validatorCode + '\ncreateEncyclopediaValidator()');
+
+test('current editorial entry satisfies the content contract', () => {
+  assert.equal(validator.valid528(item, metric), true);
+  assert.equal(validator.valid528({ ...item, unit: 'K' }, metric), false);
+  assert.equal(validator.valid528({ ...item, revision: 0 }, metric), false);
+});
+test('untrusted figure paths and dangling references are rejected', () => {
+  const e = structuredClone(item);
+  const key = Object.keys(e.article.figures)[0];
+  assert.ok(key);
+  e.article.figures[key].path = '../../bad.svg';
+  assert.equal(validator.valid528(e, metric), false);
+  const copy = structuredClone(item);
+  copy.article.sections.basic[0].refs.push('missing-reference');
+  assert.equal(validator.valid528(copy, metric), false);
+});
+test('status identity and allowed item path', () => {
+  const s = {
+    contract_version: 1,
+    metric_id: metric.id,
+    title_ja: metric.name,
+    unit: metric.unit,
+    status: '検証済み',
+    revision: 3,
+  };
+  assert.equal(validator.validStatus528(s, metric), true);
+  assert.equal(validator.validStatus528({ ...s, metric_id: 'WX.02' }, metric), false);
+  assert.throws(() => validator.path528('../x', 'items'), /不正/);
+  assert.equal(validator.path528(metric.id, 'items'), 'items/WX.01.json');
+});
+function repository(fetch) {
+  const store = new Map();
+  const sandbox = {
+    URL,
+    Response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    fetch,
+    console: { warn() {} },
+    caches: {
+      open: async () => ({
+        match: async (k) => store.get(k)?.clone(),
+        put: async (k, v) => store.set(k, v.clone()),
+      }),
+    },
+  };
+  const make = vm.runInNewContext(
+    validatorCode + '\n' + repositoryCode + '\ncreateEncyclopediaRepository',
+    sandbox,
+  );
+  return make(
+    new URL('https://example.invalid/assets/world-encyclopedia/'),
+    '5.2.8',
+    '5.2.4',
+    {},
+    validator,
+  );
+}
+test('verified article survives failed network and rejects stale revision', async () => {
+  let mode = 'current';
+  const r = repository(async (url) => {
+    if (url.includes('manifest.json'))
+      return new Response(JSON.stringify({ version: '5.2.4', items: {} }));
+    if (mode === 'offline') throw Error('offline');
+    const v = structuredClone(fixture);
+    if (mode === 'stale') v.items[metric.id].revision = item.revision - 1;
+    return new Response(JSON.stringify(v));
+  });
+  assert.equal((await r.resolve528({ m: metric })).entry.revision, item.revision);
+  mode = 'stale';
+  let result = await r.resolve528({ m: metric });
+  assert.equal(result.entry.revision, item.revision);
+  assert.match(result.error, /公開版が古い/);
+  mode = 'offline';
+  result = await r.resolve528({ m: metric });
+  assert.equal(result.entry.revision, item.revision);
+  assert.match(result.error, /前回確認済み/);
+});
+test('missing individual file is not a fabricated article', async () => {
+  const r = repository(async (url) =>
+    url.includes('manifest.json')
+      ? new Response(JSON.stringify({ version: '5.2.4', items: {} }))
+      : new Response(null, { status: 404 }),
+  );
+  assert.equal((await r.resolve528({ m: metric })).entry, null);
+});
+test('status uses HEAD and caches metadata, never requests article', async () => {
+  const calls = [];
+  const r = repository(async (url, opts) => {
+    calls.push([url, opts.method || 'GET']);
+    if (opts.method === 'HEAD') return new Response(null);
+    return new Response(
+      JSON.stringify({
+        contract_version: 1,
+        metric_id: metric.id,
+        title_ja: metric.name,
+        unit: metric.unit,
+        status: '検証済み',
+        revision: 3,
+      }),
+    );
+  });
+  assert.equal((await r.status528(metric)).value.revision, 3);
+  assert.equal((await r.status528(metric)).confirmed, true);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every(([url]) => url.includes('/status/')));
+});

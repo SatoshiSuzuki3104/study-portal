@@ -1,0 +1,28 @@
+# NEXUS / Study Portal development rules
+
+Applies to all contributors and AI-assisted development. Read this before edits.
+
+1. Read the current GitHub main commit and relevant files, including this file. Report the exact base SHA. If access fails, stop remote edits; do not silently substitute an old ZIP.
+2. Use a unique task branch and PR for code changes. Never force-push or overwrite concurrent work. Recheck main and affected files before integration; resolve conflicts explicitly. Do not merge until the relevant checks pass and approval/integration policy permits it.
+3. Preserve existing metric IDs, source IDs, units, record IDs, data types, storage keys, public URLs and Supabase RPC/schema contracts. A change to any requires explicit migration and rollback planning.
+4. Keep observation, forecast, reanalysis, calculation and derived series separate. Missing is not zero. Preserve provider timestamps, quality flags, provenance, location and completeness.
+5. Separate behavioral changes from formatting and file moves. Prefer focused commits. Do not edit minified third-party files. Do not run historical migration generators against the current catalog without a reviewed migration.
+6. Catalog master: world500_catalog.json. Browser projection: world500-catalog.js. Update the master first, run python scripts/sync_catalog.py --write, then verify. Do not assume this also regenerates historical ledgers.
+7. No secrets in code, logs, fixtures or PRs. Probe is read-only; production collection and DB migrations require explicit intent. CI must not use production secrets.
+8. Add regression tests with realistic, legally reusable provider fixtures (or clearly identified synthetic fixtures). Report static, unit, integration, browser and production results separately. A green syntax check is not proof of successful data collection.
+9. Preserve PWA loading order and offline behavior; test service-worker/cache changes in isolation. Do not delete old files until consumers and rollback paths are verified.
+10. In every change report: base/head commits, changed files, additions/deletions, WinMerge-style before/after excerpts, reasons, impact, test results, remaining risks, full diff URL and rollback procedure.
+
+Architecture and migration sequencing: docs/REFACTORING.md.
+
+11. `world500.js` is generated. Edit `frontend/world/` source files and run `python scripts/build_world.py --write`; CI checks bundle parity. When importing legacy main changes, port them into the source before regenerating.
+
+12. `world-encyclopedia.js` is generated. Edit `frontend/encyclopedia/` source and run `python scripts/build_encyclopedia.py --write`; keep individual article JSON edits independent of the runtime bundle.
+
+13. `portal4.js` is generated. Edit `frontend/study/` sources and run `python scripts/build_study.py --write`; preserve packet syntax, record paths, registration and undo semantics.
+
+14. Use `python scripts/collector_inventory.py --json` before changing collection workflows. Migrated families use `world_backend/collector_registry.json` and `collector_runner.py`; preserve existing schedule, enable flags, source IDs, and special provider guards until a reviewed migration explicitly changes them.
+
+15. Run the browser-regression CI job before integration; never substitute static syntax checks for browser validation. Use mocked fixtures or blocked network for automated browser tests, and report real service-worker, production DB, and provider tests separately.
+
+16. Style: Python four spaces and snake_case for functions/variables, PascalCase for classes; JavaScript two spaces and camelCase for internal functions/variables, PascalCase for classes, UPPER_CASE for constants. Use descriptive names and preserve external keys, provider identifiers and compatibility exports. Run `python scripts/code_quality.py --format` after installing `tests/requirements-style.txt` and `npm ci`; CI checks formatting and rejects increases in naming violations. Do not expand the baseline to hide new debt. Generated bundles and vendor files are not independently formatted; HTML inline scripts and data assets require a separate reviewed migration.

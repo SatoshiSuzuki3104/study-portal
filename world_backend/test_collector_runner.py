@@ -1,0 +1,89 @@
+"""Offline command and inventory regression tests."""
+
+import importlib.util
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+import collector_runner as runner
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location(
+    "collector_inventory", ROOT / "scripts" / "collector_inventory.py"
+)
+inventory = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(inventory)
+
+
+class RunnerTests(unittest.TestCase):
+    def test_all_migrated_families_preserve_commands(self):
+        for family, config in runner.load_registry().items():
+            with self.subTest(family=family):
+                env = {"MODE": "probe", config["window"].upper(): "7", "SOURCE": "example_source"}
+                self.assertEqual(
+                    runner.command(family, "collect", env),
+                    [
+                        sys.executable,
+                        "world_backend/" + config["adapter"],
+                        "--mode",
+                        "probe",
+                        "--" + config["window"],
+                        "7",
+                        "--source",
+                        "example_source",
+                    ],
+                )
+                self.assertEqual(
+                    runner.command(family, "test", {}),
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        "world_backend",
+                        "-p",
+                        config["test"],
+                        "-v",
+                    ],
+                )
+
+    def test_unknown_family_and_invalid_input(self):
+        with self.assertRaises(ValueError):
+            runner.command("unknown", "test", {})
+        for mode, days, source in (
+            ("bad", "7", "ok"),
+            ("probe", "0", "ok"),
+            ("probe", "7", "--unsafe"),
+        ):
+            with self.subTest(mode=mode, days=days, source=source):
+                with self.assertRaises(ValueError):
+                    runner.command("507", "collect", {"MODE": mode, "DAYS": days, "SOURCE": source})
+
+    def test_exit_status_is_propagated(self):
+        with patch.object(sys, "argv", ["collector_runner", "507", "collect"]):
+            with patch.dict("os.environ", {"MODE": "probe", "DAYS": "7", "SOURCE": "fred_us10y"}):
+                with patch.object(runner.subprocess, "run") as call:
+                    call.return_value.returncode = 4
+                    self.assertEqual(runner.main(), 4)
+                    self.assertEqual(call.call_args.kwargs, {"cwd": ROOT, "check": False})
+
+    def test_inventory_reports_shared_group_and_manual_recovery(self):
+        entries = inventory.inventory()
+        self.assertGreaterEqual(len(entries), 25)
+        by_name = {e["workflow"]: e for e in entries}
+        self.assertEqual(by_name["world529-live.yml"]["cron_utc"], ["55 * * * *"])
+        self.assertIn("WORLD_ENABLED_SOURCES", by_name["world529-live.yml"]["variable_names"])
+        self.assertFalse(by_name["world522-recovery.yml"]["cron_utc"])
+        self.assertIn(
+            "world529-live.yml",
+            inventory.risks(entries)["shared_concurrency_groups"]["world500-collector"],
+        )
+        self.assertEqual(
+            sum(bool(e["runner_families"]) for e in entries), len(runner.load_registry())
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

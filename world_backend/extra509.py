@@ -1,191 +1,522 @@
 """JMA reported earthquake/phenology and astronomical calculations. No private data."""
+
 import argparse, datetime as dt, hashlib, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET, unicodedata
 from collections import defaultdict
 from html.parser import HTMLParser
 import collect as c
-VERSION='5.0.9'
-FEED='https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml'
-SEASON='https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html'
-CAL='https://eco.mtk.nao.ac.jp/koyomi/'
-SOURCES={'jma_quake509':(FEED,'https://xml.kishou.go.jp/xmlpull.html','気象庁 防災情報XML VXSE53'), 'jma_season509':(SEASON,SEASON,'大阪管区気象台 生物季節観測'), 'astro_calendar509':(CAL,CAL,'Astronomy Engine 2.1.19（計算）')}
-ROUTES={'jma_quake509':{'EQ.03':('件','公開VXSE53の国内震度1以上の地震ID数（掲載範囲）'),'EQ.04':('件','同電文の近畿2府4県の震度1以上の地震ID数（掲載範囲）'),'EQ.06':('M','国内有感地震の公表M最大（掲載範囲）'),'EQ.07':('震度','国内有感地震の最大震度（掲載範囲）')},'jma_season509':{'BIO.01':('','大阪の桜開花観測日'),'BIO.02':('','大阪の桜満開観測日'),'BIO.03':('','大阪のイチョウ黄葉観測日'),'BIO.04':('','大阪のカエデ紅葉観測日'),'BIO.05':('','大阪のイチョウ・カエデ落葉観測日')},'astro_calendar509':{'AST.28':('','略本暦名・太陽黄経5度区分、正午JST'),'AST.29':('','市民薄明時の惑星高度10度以上の候補、気象や明るさを考慮しない')}}
-LOC={'jma_quake509':{'id':'jma-japan-reported','name':'日本国内震度観測（近畿は2府4県）','kind':'region'},'jma_season509':{'id':'jma-osaka-phenology','name':'大阪管区気象台・標本木','kind':'station'},'astro_calendar509':{'id':'tsukamoto-astro:34.7100,135.4700','name':'塚本周辺・標準地平線（標高0m）','kind':'calculation_point','latitude':c.LAT,'longitude':c.LON}}
+
+VERSION = "5.0.9"
+FEED = "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
+SEASON = "https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html"
+CAL = "https://eco.mtk.nao.ac.jp/koyomi/"
+SOURCES = {
+    "jma_quake509": (FEED, "https://xml.kishou.go.jp/xmlpull.html", "気象庁 防災情報XML VXSE53"),
+    "jma_season509": (SEASON, SEASON, "大阪管区気象台 生物季節観測"),
+    "astro_calendar509": (CAL, CAL, "Astronomy Engine 2.1.19（計算）"),
+}
+ROUTES = {
+    "jma_quake509": {
+        "EQ.03": ("件", "公開VXSE53の国内震度1以上の地震ID数（掲載範囲）"),
+        "EQ.04": ("件", "同電文の近畿2府4県の震度1以上の地震ID数（掲載範囲）"),
+        "EQ.06": ("M", "国内有感地震の公表M最大（掲載範囲）"),
+        "EQ.07": ("震度", "国内有感地震の最大震度（掲載範囲）"),
+    },
+    "jma_season509": {
+        "BIO.01": ("", "大阪の桜開花観測日"),
+        "BIO.02": ("", "大阪の桜満開観測日"),
+        "BIO.03": ("", "大阪のイチョウ黄葉観測日"),
+        "BIO.04": ("", "大阪のカエデ紅葉観測日"),
+        "BIO.05": ("", "大阪のイチョウ・カエデ落葉観測日"),
+    },
+    "astro_calendar509": {
+        "AST.28": ("", "略本暦名・太陽黄経5度区分、正午JST"),
+        "AST.29": ("", "市民薄明時の惑星高度10度以上の候補、気象や明るさを考慮しない"),
+    },
+}
+LOC = {
+    "jma_quake509": {
+        "id": "jma-japan-reported",
+        "name": "日本国内震度観測（近畿は2府4県）",
+        "kind": "region",
+    },
+    "jma_season509": {
+        "id": "jma-osaka-phenology",
+        "name": "大阪管区気象台・標本木",
+        "kind": "station",
+    },
+    "astro_calendar509": {
+        "id": "tsukamoto-astro:34.7100,135.4700",
+        "name": "塚本周辺・標準地平線（標高0m）",
+        "kind": "calculation_point",
+        "latitude": c.LAT,
+        "longitude": c.LON,
+    },
+}
+
+
 def install():
- for s,(_,doc,attr) in SOURCES.items():c.DOC[s]=doc;c.ATTR[s]=attr
-def rec(s,m,d,v,now,digest,url,kind='OBS',extra=None,coverage=None,loc=None):
- unit,formula=ROUTES[s][m]; r=c.record(s,m,d,kind,v,unit,now,digest,url,loc or LOC[s], '公開資料の取得範囲・訂正あり。未掲載を観測なしとみなさない。' if s!='astro_calendar509' else '幾何学的推算。実際の可視性や季節現象を保証しない。',extra={'formula':formula,**(extra or {})},coverage=coverage);r['adapter_version']=VERSION;return r
+    for s, (_, doc, attr) in SOURCES.items():
+        c.DOC[s] = doc
+        c.ATTR[s] = attr
+
+
+def rec(s, m, d, v, now, digest, url, kind="OBS", extra=None, coverage=None, loc=None):
+    unit, formula = ROUTES[s][m]
+    r = c.record(
+        s,
+        m,
+        d,
+        kind,
+        v,
+        unit,
+        now,
+        digest,
+        url,
+        loc or LOC[s],
+        "公開資料の取得範囲・訂正あり。未掲載を観測なしとみなさない。"
+        if s != "astro_calendar509"
+        else "幾何学的推算。実際の可視性や季節現象を保証しない。",
+        extra={"formula": formula, **(extra or {})},
+        coverage=coverage,
+    )
+    r["adapter_version"] = VERSION
+    return r
+
+
 def fetch(url):
- u=urllib.parse.urlparse(url)
- if u.scheme!='https' or u.hostname!='www.data.jma.go.jp':raise ValueError('source allowlist')
- with c.OPENER.open(urllib.request.Request(url,headers={'User-Agent':'StudyPortal-WorldLog/5.0.9 noncommercial','Accept':'*/*'}),timeout=30) as r:
-  raw=r.read(8_000_001)
-  if r.status!=200 or not raw or len(raw)>8_000_000:raise ValueError('invalid response')
- return raw,hashlib.sha256(raw).hexdigest()
+    u = urllib.parse.urlparse(url)
+    if u.scheme != "https" or u.hostname != "www.data.jma.go.jp":
+        raise ValueError("source allowlist")
+    with c.OPENER.open(
+        urllib.request.Request(
+            url, headers={"User-Agent": "StudyPortal-WorldLog/5.0.9 noncommercial", "Accept": "*/*"}
+        ),
+        timeout=30,
+    ) as r:
+        raw = r.read(8_000_001)
+        if r.status != 200 or not raw or len(raw) > 8_000_000:
+            raise ValueError("invalid response")
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
 def xml(raw):
- if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():raise ValueError('XML DTD not allowed')
- root=ET.fromstring(raw)
- for x in root.iter():x.tag=x.tag.rsplit('}',1)[-1]
- return root
-def text(root,path):return (root.findtext(path) or '').strip()
+    if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
+        raise ValueError("XML DTD not allowed")
+    root = ET.fromstring(raw)
+    for x in root.iter():
+        x.tag = x.tag.rsplit("}", 1)[-1]
+    return root
+
+
+def text(root, path):
+    return (root.findtext(path) or "").strip()
+
+
 def stamp(s):
- v=dt.datetime.fromisoformat(s.replace('Z','+00:00'))
- if v.tzinfo is None:raise ValueError('timezone missing')
- return v
+    v = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    if v.tzinfo is None:
+        raise ValueError("timezone missing")
+    return v
+
+
 def quake_links(raw):
- root=xml(raw)
- if root.tag!='feed':raise ValueError('Atom feed missing')
- links=[]
- for e in root.findall('entry'):
-  for l in e.findall('link'):
-   u=l.get('href','');p=urllib.parse.urlparse(u)
-   if p.scheme=='https' and p.hostname=='www.data.jma.go.jp' and p.path.startswith('/developer/xml/data/') and re.search(r'VXSE53[^/]*\.xml$',p.path):links.append(u)
- if len(set(links))>150:raise ValueError('feed too large for bounded polling')
- return list(dict.fromkeys(links))
-RANK={v:i for i,v in enumerate(['1','2','3','4','5-','5+','6-','6+','7'],1)}
-KINKI={'滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県'}
+    root = xml(raw)
+    if root.tag != "feed":
+        raise ValueError("Atom feed missing")
+    links = []
+    for e in root.findall("entry"):
+        for l in e.findall("link"):
+            u = l.get("href", "")
+            p = urllib.parse.urlparse(u)
+            if (
+                p.scheme == "https"
+                and p.hostname == "www.data.jma.go.jp"
+                and p.path.startswith("/developer/xml/data/")
+                and re.search(r"VXSE53[^/]*\.xml$", p.path)
+            ):
+                links.append(u)
+    if len(set(links)) > 150:
+        raise ValueError("feed too large for bounded polling")
+    return list(dict.fromkeys(links))
+
+
+RANK = {v: i for i, v in enumerate(["1", "2", "3", "4", "5-", "5+", "6-", "6+", "7"], 1)}
+KINKI = {"滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県"}
+
+
 def parse_event(raw):
- r=xml(raw)
- if r.tag!='Report' or text(r,'Control/Status')!='通常':return None
- eid=text(r,'Head/EventID');issue=stamp(text(r,'Head/ReportDateTime') or text(r,'Control/DateTime'));mode=text(r,'Head/InfoType')
- if not eid or mode not in ('発表','訂正','取消'):raise ValueError('unrecognized report header')
- if mode=='取消':return (eid,issue,None)
- origin=text(r,'Body/Earthquake/OriginTime');obs=r.find('Body/Intensity/Observation')
- if not origin or obs is None:return (eid,issue,None)
- maxi=text(obs,'MaxInt')
- if maxi not in RANK:raise ValueError('unrecognized maximum intensity: '+maxi)
- mag=text(r,'Body/Earthquake/Magnitude');mag=float(mag) if re.fullmatch(r'\d+(?:\.\d+)?',mag) else None
- if mag is not None and not 0<=mag<=10:raise ValueError('invalid magnitude')
- prefs=obs.findall('Pref');known=bool(prefs);near=any(text(p,'Name') in KINKI and text(p,'MaxInt') in RANK for p in prefs)
- return eid,issue,{'day':stamp(origin).astimezone(c.JST).date(),'maxi':maxi,'mag':mag,'near':near,'known':known}
-def earthquake(raws,now,days,digest,earliest_issue=None):
- newest={};end=now.astimezone(c.JST).date();start=end-dt.timedelta(days=days-1)
- # Avoid replacing older daily aggregates as the rolling feed drops early reports.
- if earliest_issue is not None:
-  start=max(start,earliest_issue.astimezone(c.JST).date()+dt.timedelta(days=1))
- for raw in raws:
-  item=parse_event(raw)
-  if item:
-   eid,t,data=item
-   if eid not in newest or t>newest[eid][0] or (t==newest[eid][0] and data is None):newest[eid]=(t,data)
- by=defaultdict(list)
- for eid,(_,v) in newest.items():
-  if v and start<=v['day']<=end:by[v['day']].append((eid,v))
- out=[]
- for day,events in sorted(by.items()):
-  cov={'published_events':len(events),'complete_time_window':False};x={'event_ids':[eid for eid,_ in events],'feed_scope':'VXSE53 public retained feed only; not exhaustive'}
-  def add(m,v):out.append(rec('jma_quake509',m,day,v,now,digest,FEED,'DERIVED',x,cov))
-  add('EQ.03',len(events));add('EQ.07',max((v['maxi'] for _,v in events),key=RANK.get))
-  if all(v['known'] for _,v in events):add('EQ.04',sum(v['near'] for _,v in events))
-  if all(v['mag'] is not None for _,v in events):add('EQ.06',max(v['mag'] for _,v in events))
- return out
+    r = xml(raw)
+    if r.tag != "Report" or text(r, "Control/Status") != "通常":
+        return None
+    eid = text(r, "Head/EventID")
+    issue = stamp(text(r, "Head/ReportDateTime") or text(r, "Control/DateTime"))
+    mode = text(r, "Head/InfoType")
+    if not eid or mode not in ("発表", "訂正", "取消"):
+        raise ValueError("unrecognized report header")
+    if mode == "取消":
+        return (eid, issue, None)
+    origin = text(r, "Body/Earthquake/OriginTime")
+    obs = r.find("Body/Intensity/Observation")
+    if not origin or obs is None:
+        return (eid, issue, None)
+    maxi = text(obs, "MaxInt")
+    if maxi not in RANK:
+        raise ValueError("unrecognized maximum intensity: " + maxi)
+    mag = text(r, "Body/Earthquake/Magnitude")
+    mag = float(mag) if re.fullmatch(r"\d+(?:\.\d+)?", mag) else None
+    if mag is not None and not 0 <= mag <= 10:
+        raise ValueError("invalid magnitude")
+    prefs = obs.findall("Pref")
+    known = bool(prefs)
+    near = any(text(p, "Name") in KINKI and text(p, "MaxInt") in RANK for p in prefs)
+    return (
+        eid,
+        issue,
+        {
+            "day": stamp(origin).astimezone(c.JST).date(),
+            "maxi": maxi,
+            "mag": mag,
+            "near": near,
+            "known": known,
+        },
+    )
+
+
+def earthquake(raws, now, days, digest, earliest_issue=None):
+    newest = {}
+    end = now.astimezone(c.JST).date()
+    start = end - dt.timedelta(days=days - 1)
+    # Avoid replacing older daily aggregates as the rolling feed drops early reports.
+    if earliest_issue is not None:
+        start = max(start, earliest_issue.astimezone(c.JST).date() + dt.timedelta(days=1))
+    for raw in raws:
+        item = parse_event(raw)
+        if item:
+            eid, t, data = item
+            if eid not in newest or t > newest[eid][0] or (t == newest[eid][0] and data is None):
+                newest[eid] = (t, data)
+    by = defaultdict(list)
+    for eid, (_, v) in newest.items():
+        if v and start <= v["day"] <= end:
+            by[v["day"]].append((eid, v))
+    out = []
+    for day, events in sorted(by.items()):
+        cov = {"published_events": len(events), "complete_time_window": False}
+        x = {
+            "event_ids": [eid for eid, _ in events],
+            "feed_scope": "VXSE53 public retained feed only; not exhaustive",
+        }
+
+        def add(m, v):
+            out.append(rec("jma_quake509", m, day, v, now, digest, FEED, "DERIVED", x, cov))
+
+        add("EQ.03", len(events))
+        add("EQ.07", max((v["maxi"] for _, v in events), key=RANK.get))
+        if all(v["known"] for _, v in events):
+            add("EQ.04", sum(v["near"] for _, v in events))
+        if all(v["mag"] is not None for _, v in events):
+            add("EQ.06", max(v["mag"] for _, v in events))
+    return out
+
+
 class Tables(HTMLParser):
- def __init__(self):super().__init__(convert_charrefs=True);self.tables=[];self.table=None;self.row=None;self.cell=None
- def handle_starttag(self,tag,attrs):
-  a=dict(attrs)
-  if tag=='table' and self.table is None:self.table=[]
-  elif tag=='tr' and self.table is not None:self.row=[]
-  elif tag in ('td','th') and self.row is not None:self.cell=[[],int(a.get('rowspan','1')),int(a.get('colspan','1'))]
- def handle_data(self,data):
-  if self.cell is not None:self.cell[0].append(data)
- def handle_endtag(self,tag):
-  if tag in ('td','th') and self.cell is not None:
-   self.row.append((''.join(self.cell[0]).strip(),self.cell[1],self.cell[2]));self.cell=None
-  elif tag=='tr' and self.row is not None:self.table.append(self.row);self.row=None
-  elif tag=='table' and self.table is not None:self.tables.append(self.table);self.table=None
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables = []
+        self.table = None
+        self.row = None
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "table" and self.table is None:
+            self.table = []
+        elif tag == "tr" and self.table is not None:
+            self.row = []
+        elif tag in ("td", "th") and self.row is not None:
+            self.cell = [[], int(a.get("rowspan", "1")), int(a.get("colspan", "1"))]
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell[0].append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None:
+            self.row.append(("".join(self.cell[0]).strip(), self.cell[1], self.cell[2]))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.table.append(self.row)
+            self.row = None
+        elif tag == "table" and self.table is not None:
+            self.tables.append(self.table)
+            self.table = None
+
 
 def grid(rows):
- carry={};out=[]
- for cells in rows:
-  line={k:v for k,(v,n) in carry.items()};carry={k:(v,n-1) for k,(v,n) in carry.items() if n>1};i=0
-  for v,rs,cs in cells:
-   while i in line:i+=1
-   for j in range(i,i+cs):
-    line[j]=v
-    if rs>1:carry[j]=(v,rs-1)
-   i+=cs
-  out.append([line.get(k,'') for k in range(max(line,default=-1)+1)])
- return out
-BIO={('さくら','開花'):'BIO.01',('さくら','満開'):'BIO.02',('いちょう','黄葉'):'BIO.03',('かえで','紅葉'):'BIO.04',('いちょう','落葉'):'BIO.05',('かえで','落葉'):'BIO.05'}
-def season(raw,now,digest):
- p=Tables()
- for enc in ('utf-8-sig','cp932'):
-  try:p.feed(raw.decode(enc));break
-  except UnicodeDecodeError:continue
- else:raise ValueError('unknown encoding')
- out=[];seen=set();end=now.astimezone(c.JST).date()
- for table in p.tables:
-  rows=grid(table);years={};species=''
-  for row in rows:
-   row=[re.sub(r'\s+','',unicodedata.normalize('NFKC',v)) for v in row]
-   y={i:int(v[:4]) for i,v in enumerate(row) if re.fullmatch(r'20\d{2}年',v)}
-   if y and '平年値' in row:years=y;continue
-   if not years or not row:continue
-   if row[0] in ('満開','落葉') and species:row=[species]+row
-   if row[0] in {a for a,b in BIO}:species=row[0]
-   elif row[0] not in ('','満開','落葉'):species=''
-   # rowspan-expanded grid normally has species in col0, event col1.
-   event=row[1] if len(row)>1 else ''
-   key=(species,event)
-   if key not in BIO:continue
-   seen.add(key);mid=BIO[key]
-   for i,y in years.items():
-    if i>=len(row) or not row[i]:continue
-    v=row[i];m=re.fullmatch(r'([<>]?)(\d{1,2})月(\d{1,2})日',v)
-    if not m:continue
-    d=dt.date(y+{'<':-1,'>':1,'':0}[m[1]],int(m[2]),int(m[3]))
-    if d>end:continue
-    loc={**LOC['jma_season509'],'id':LOC['jma_season509']['id']+':'+species,'name':LOC['jma_season509']['name']+'・'+species}
-    out.append(rec('jma_season509',mid,d,species+' '+event,now,digest,SEASON,extra={'observation_date':d.isoformat(),'season_year':y},loc=loc))
- if seen!=set(BIO):raise ValueError('season table missing expected rows: '+repr(set(BIO)-seen))
- return out
-# Traditional 1874 Japanese names, in solar-longitude order from Risshun (315 degrees).
-KOU='東風解凍 黄鶯睍睆 魚上氷 土脉潤起 霞始靆 草木萌動 蟄虫啓戸 桃始笑 菜虫化蝶 雀始巣 桜始開 雷乃発声 玄鳥至 鴻雁北 虹始見 葭始生 霜止出苗 牡丹華 蛙始鳴 蚯蚓出 竹笋生 蚕起食桑 紅花栄 麦秋至 螳螂生 腐草為蛍 梅子黄 乃東枯 菖蒲華 半夏生 温風至 蓮始開 鷹乃学習 桐始結花 土潤溽暑 大雨時行 涼風至 寒蝉鳴 蒙霧升降 綿柎開 天地始粛 禾乃登 草露白 鶺鴒鳴 玄鳥去 雷乃収声 蟄虫坏戸 水始涸 鴻雁来 菊花開 蟋蟀在戸 霜始降 霎時施 楓蔦黄 山茶始開 地始凍 金盞香 虹蔵不見 朔風払葉 橘始黄 閉塞成冬 熊蟄穴 鱖魚群 乃東生 麋角解 雪下出麦 芹乃栄 水泉動 雉始雊 款冬華 水沢腹堅 鶏始乳'.split()
-def kou(lon):
- if len(KOU)!=72 or not 0<=lon<360:raise ValueError('invalid solar longitude')
- return KOU[int(((lon-315)%360)//5)]
-def calendar(now,days,a):
- import astro504 as astro
- today=now.astimezone(c.JST).date();out=[];s='astro_calendar509'
- for i in range(1-days,8):
-  d=today+dt.timedelta(days=i);start,end=c.span(d);t=astro.as_time(a,start);noon=astro.as_time(a,start+dt.timedelta(hours=12));obs=a.Observer(c.LAT,c.LON,0);lon=a.SunPosition(noon).elon%360;digest=c.sha([VERSION,d.isoformat(),LOC[s]])
-  out.append(rec(s,'AST.28',d,kou(lon),now,digest,CAL,'CALC',{'solar_longitude_deg':lon,'definition':'略本暦名・5度区分、12:00 JST'}))
-  events=[];detail={}
-  for label,di in [('朝',a.Direction.Rise),('夕',a.Direction.Set)]:
-   x=a.SearchAltitude(a.Body.Sun,obs,di,t,1,-6)
-   if not astro.in_day(x,start,end):raise ValueError('civil twilight unavailable')
-   candidates=[];detail[label]={}
-   for name,body in [('水星',a.Body.Mercury),('金星',a.Body.Venus),('火星',a.Body.Mars),('木星',a.Body.Jupiter),('土星',a.Body.Saturn)]:
-    eq=a.Equator(body,x,obs,True,True);h=a.Horizon(x,obs,eq.ra,eq.dec,a.Refraction.Normal);detail[label][name]=round(h.altitude,2)
-    if h.altitude>=10:candidates.append(name)
-   events.append(label+': '+('・'.join(candidates) or '候補なし'))
-  out.append(rec(s,'AST.29',d,' / '.join(events),now,digest,CAL,'CALC',{'altitudes_deg':detail,'threshold_deg':10,'sun_altitude_deg':-6,'not_actual_visibility':True}))
- return out
+    carry = {}
+    out = []
+    for cells in rows:
+        line = {k: v for k, (v, n) in carry.items()}
+        carry = {k: (v, n - 1) for k, (v, n) in carry.items() if n > 1}
+        i = 0
+        for v, rs, cs in cells:
+            while i in line:
+                i += 1
+            for j in range(i, i + cs):
+                line[j] = v
+                if rs > 1:
+                    carry[j] = (v, rs - 1)
+            i += cs
+        out.append([line.get(k, "") for k in range(max(line, default=-1) + 1)])
+    return out
 
-def run(s,now,days):
- if s=='jma_season509':raw,d=fetch(SEASON);return season(raw,now,d)
- if s=='astro_calendar509':import astronomy as a;return calendar(now,days,a)
- raw,d=fetch(FEED);links=quake_links(raw);raws=[];hashes=[]
- entry_dates=[stamp(text(x,'updated')) for x in xml(raw).findall('entry') if text(x,'updated')]
- if links and not entry_dates:raise ValueError('feed coverage timestamp unavailable')
- earliest=min(entry_dates) if entry_dates else None
- print('jma_quake509 VXSE53 links',len(links),'earliest feed entry',earliest)
- for link in links:
-  r,h=fetch(link);raws.append(r);hashes.append(h)
- return earthquake(raws,now,days,c.sha([d,hashes]),earliest_issue=earliest)
+
+BIO = {
+    ("さくら", "開花"): "BIO.01",
+    ("さくら", "満開"): "BIO.02",
+    ("いちょう", "黄葉"): "BIO.03",
+    ("かえで", "紅葉"): "BIO.04",
+    ("いちょう", "落葉"): "BIO.05",
+    ("かえで", "落葉"): "BIO.05",
+}
+
+
+def season(raw, now, digest):
+    p = Tables()
+    for enc in ("utf-8-sig", "cp932"):
+        try:
+            p.feed(raw.decode(enc))
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        raise ValueError("unknown encoding")
+    out = []
+    seen = set()
+    end = now.astimezone(c.JST).date()
+    for table in p.tables:
+        rows = grid(table)
+        years = {}
+        species = ""
+        for row in rows:
+            row = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", v)) for v in row]
+            y = {i: int(v[:4]) for i, v in enumerate(row) if re.fullmatch(r"20\d{2}年", v)}
+            if y and "平年値" in row:
+                years = y
+                continue
+            if not years or not row:
+                continue
+            if row[0] in ("満開", "落葉") and species:
+                row = [species] + row
+            if row[0] in {a for a, b in BIO}:
+                species = row[0]
+            elif row[0] not in ("", "満開", "落葉"):
+                species = ""
+            # rowspan-expanded grid normally has species in col0, event col1.
+            event = row[1] if len(row) > 1 else ""
+            key = (species, event)
+            if key not in BIO:
+                continue
+            seen.add(key)
+            mid = BIO[key]
+            for i, y in years.items():
+                if i >= len(row) or not row[i]:
+                    continue
+                v = row[i]
+                m = re.fullmatch(r"([<>]?)(\d{1,2})月(\d{1,2})日", v)
+                if not m:
+                    continue
+                d = dt.date(y + {"<": -1, ">": 1, "": 0}[m[1]], int(m[2]), int(m[3]))
+                if d > end:
+                    continue
+                loc = {
+                    **LOC["jma_season509"],
+                    "id": LOC["jma_season509"]["id"] + ":" + species,
+                    "name": LOC["jma_season509"]["name"] + "・" + species,
+                }
+                out.append(
+                    rec(
+                        "jma_season509",
+                        mid,
+                        d,
+                        species + " " + event,
+                        now,
+                        digest,
+                        SEASON,
+                        extra={"observation_date": d.isoformat(), "season_year": y},
+                        loc=loc,
+                    )
+                )
+    if seen != set(BIO):
+        raise ValueError("season table missing expected rows: " + repr(set(BIO) - seen))
+    return out
+
+
+# Traditional 1874 Japanese names, in solar-longitude order from Risshun (315 degrees).
+KOU = "東風解凍 黄鶯睍睆 魚上氷 土脉潤起 霞始靆 草木萌動 蟄虫啓戸 桃始笑 菜虫化蝶 雀始巣 桜始開 雷乃発声 玄鳥至 鴻雁北 虹始見 葭始生 霜止出苗 牡丹華 蛙始鳴 蚯蚓出 竹笋生 蚕起食桑 紅花栄 麦秋至 螳螂生 腐草為蛍 梅子黄 乃東枯 菖蒲華 半夏生 温風至 蓮始開 鷹乃学習 桐始結花 土潤溽暑 大雨時行 涼風至 寒蝉鳴 蒙霧升降 綿柎開 天地始粛 禾乃登 草露白 鶺鴒鳴 玄鳥去 雷乃収声 蟄虫坏戸 水始涸 鴻雁来 菊花開 蟋蟀在戸 霜始降 霎時施 楓蔦黄 山茶始開 地始凍 金盞香 虹蔵不見 朔風払葉 橘始黄 閉塞成冬 熊蟄穴 鱖魚群 乃東生 麋角解 雪下出麦 芹乃栄 水泉動 雉始雊 款冬華 水沢腹堅 鶏始乳".split()
+
+
+def kou(lon):
+    if len(KOU) != 72 or not 0 <= lon < 360:
+        raise ValueError("invalid solar longitude")
+    return KOU[int(((lon - 315) % 360) // 5)]
+
+
+def calendar(now, days, a):
+    import astro504 as astro
+
+    today = now.astimezone(c.JST).date()
+    out = []
+    s = "astro_calendar509"
+    for i in range(1 - days, 8):
+        d = today + dt.timedelta(days=i)
+        start, end = c.span(d)
+        t = astro.as_time(a, start)
+        noon = astro.as_time(a, start + dt.timedelta(hours=12))
+        obs = a.Observer(c.LAT, c.LON, 0)
+        lon = a.SunPosition(noon).elon % 360
+        digest = c.sha([VERSION, d.isoformat(), LOC[s]])
+        out.append(
+            rec(
+                s,
+                "AST.28",
+                d,
+                kou(lon),
+                now,
+                digest,
+                CAL,
+                "CALC",
+                {"solar_longitude_deg": lon, "definition": "略本暦名・5度区分、12:00 JST"},
+            )
+        )
+        events = []
+        detail = {}
+        for label, di in [("朝", a.Direction.Rise), ("夕", a.Direction.Set)]:
+            x = a.SearchAltitude(a.Body.Sun, obs, di, t, 1, -6)
+            if not astro.in_day(x, start, end):
+                raise ValueError("civil twilight unavailable")
+            candidates = []
+            detail[label] = {}
+            for name, body in [
+                ("水星", a.Body.Mercury),
+                ("金星", a.Body.Venus),
+                ("火星", a.Body.Mars),
+                ("木星", a.Body.Jupiter),
+                ("土星", a.Body.Saturn),
+            ]:
+                eq = a.Equator(body, x, obs, True, True)
+                h = a.Horizon(x, obs, eq.ra, eq.dec, a.Refraction.Normal)
+                detail[label][name] = round(h.altitude, 2)
+                if h.altitude >= 10:
+                    candidates.append(name)
+            events.append(label + ": " + ("・".join(candidates) or "候補なし"))
+        out.append(
+            rec(
+                s,
+                "AST.29",
+                d,
+                " / ".join(events),
+                now,
+                digest,
+                CAL,
+                "CALC",
+                {
+                    "altitudes_deg": detail,
+                    "threshold_deg": 10,
+                    "sun_altitude_deg": -6,
+                    "not_actual_visibility": True,
+                },
+            )
+        )
+    return out
+
+
+def run(s, now, days):
+    if s == "jma_season509":
+        raw, d = fetch(SEASON)
+        return season(raw, now, d)
+    if s == "astro_calendar509":
+        import astronomy as a
+
+        return calendar(now, days, a)
+    raw, d = fetch(FEED)
+    links = quake_links(raw)
+    raws = []
+    hashes = []
+    entry_dates = [
+        stamp(text(x, "updated")) for x in xml(raw).findall("entry") if text(x, "updated")
+    ]
+    if links and not entry_dates:
+        raise ValueError("feed coverage timestamp unavailable")
+    earliest = min(entry_dates) if entry_dates else None
+    print("jma_quake509 VXSE53 links", len(links), "earliest feed entry", earliest)
+    for link in links:
+        r, h = fetch(link)
+        raws.append(r)
+        hashes.append(h)
+    return earthquake(raws, now, days, c.sha([d, hashes]), earliest_issue=earliest)
+
+
 def main():
- install();p=argparse.ArgumentParser();p.add_argument('--source',choices=SOURCES,required=True);p.add_argument('--mode',choices=['probe','collect'],default='probe');p.add_argument('--days',type=int,default=7);o=p.parse_args()
- if not 1<=o.days<=30:p.error('days 1..30')
- if o.mode=='collect' and os.getenv('WORLD_509_ENABLED')!='true':p.error('WORLD_509_ENABLED must be true for writes')
- now=dt.datetime.now(c.UTC);accepted=0;err=None
- try:
-  rows=run(o.source,now,o.days)
-  if not rows and o.source!='jma_quake509':raise ValueError('no valid records')
-  print(o.source,'validated records',len(rows),'metrics',sorted({r['metric_id'] for r in rows}),'missing metrics',sorted(set(ROUTES[o.source])-{r['metric_id'] for r in rows}))
-  for m in sorted({r['metric_id'] for r in rows}):
-   r=max((r for r in rows if r['metric_id']==m),key=lambda r:r['local_date']);print(m,r['local_date'],r['value_numeric'] if r['value_numeric'] is not None else r['value_text'])
-  if o.mode=='collect':
-   for i in range(0,len(rows),100):c.db_request('rpc/world500_ingest',{'p_rows':rows[i:i+100]});accepted+=len(rows[i:i+100])
- except Exception as e:err=type(e).__name__+': '+str(e)[:500];print(err,file=sys.stderr)
- if o.mode=='collect':c.db_request('rpc/world500_log',{'p_run':{'run_id':c.sha([o.source,c.iso(now),o.mode]),'source_id':o.source,'start_at':c.iso(now),'end_at':c.iso(dt.datetime.now(c.UTC)),'status':'failed' if err else 'success','accepted':accepted,'error':err,'adapter_version':VERSION}})
- if err:sys.exit(1)
-if __name__=='__main__':main()
+    install()
+    p = argparse.ArgumentParser()
+    p.add_argument("--source", choices=SOURCES, required=True)
+    p.add_argument("--mode", choices=["probe", "collect"], default="probe")
+    p.add_argument("--days", type=int, default=7)
+    o = p.parse_args()
+    if not 1 <= o.days <= 30:
+        p.error("days 1..30")
+    if o.mode == "collect" and os.getenv("WORLD_509_ENABLED") != "true":
+        p.error("WORLD_509_ENABLED must be true for writes")
+    now = dt.datetime.now(c.UTC)
+    accepted = 0
+    err = None
+    try:
+        rows = run(o.source, now, o.days)
+        if not rows and o.source != "jma_quake509":
+            raise ValueError("no valid records")
+        print(
+            o.source,
+            "validated records",
+            len(rows),
+            "metrics",
+            sorted({r["metric_id"] for r in rows}),
+            "missing metrics",
+            sorted(set(ROUTES[o.source]) - {r["metric_id"] for r in rows}),
+        )
+        for m in sorted({r["metric_id"] for r in rows}):
+            r = max((r for r in rows if r["metric_id"] == m), key=lambda r: r["local_date"])
+            print(
+                m,
+                r["local_date"],
+                r["value_numeric"] if r["value_numeric"] is not None else r["value_text"],
+            )
+        if o.mode == "collect":
+            for i in range(0, len(rows), 100):
+                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
+                accepted += len(rows[i : i + 100])
+    except Exception as e:
+        err = type(e).__name__ + ": " + str(e)[:500]
+        print(err, file=sys.stderr)
+    if o.mode == "collect":
+        c.db_request(
+            "rpc/world500_log",
+            {
+                "p_run": {
+                    "run_id": c.sha([o.source, c.iso(now), o.mode]),
+                    "source_id": o.source,
+                    "start_at": c.iso(now),
+                    "end_at": c.iso(dt.datetime.now(c.UTC)),
+                    "status": "failed" if err else "success",
+                    "accepted": accepted,
+                    "error": err,
+                    "adapter_version": VERSION,
+                }
+            },
+        )
+    if err:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
