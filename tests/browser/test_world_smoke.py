@@ -253,7 +253,8 @@ def check_activity_chart_readout(browser, document):
 def check_metric_kind_selection(browser):
     page = browser.new_page()
     page.set_content(
-        '<div id="metric"><div class="world524-card-title"><strong>最高気温</strong></div>'
+        '<div id="metric"><div class="world524-card-head">'
+        '<div class="world524-card-title"><strong>最高気温</strong></div></div>'
         '<div id="original">全種別</div></div>'
     )
     page.evaluate("""() => {
@@ -369,8 +370,9 @@ def main():
         assert explain.evaluate(
             """node => {
                 const button = node.getBoundingClientRect();
-                const title = node.previousElementSibling.getBoundingClientRect();
-                return button.left - title.right >= 7 || button.top >= title.bottom;
+                const rects = Array.from(node.previousElementSibling.getClientRects());
+                return rects.every(title => button.left - title.right >= 7 ||
+                    button.top >= title.bottom || button.bottom <= title.top);
             }"""
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
