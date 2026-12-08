@@ -3,6 +3,7 @@ import argparse,datetime as dt,hashlib,json,math,os,re,sys,time,random,urllib.re
 from collections import defaultdict
 from nexus_core import UTC, JST, iso, span, sha, number
 from nexus_records import build_record
+from nexus_collection_plan import parse_source_ids, select_sources
 from nexus_adapters import open_meteo, usgs_catalog, noaa_space_weather
 from nexus_adapters.usgs_catalog import USGSIncomplete
 
@@ -90,16 +91,11 @@ def main():
  expanded.install()
  ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['probe','collect','backfill'],default='probe');ap.add_argument('--days',type=int,default=30);ap.add_argument('--sources',default='');args=ap.parse_args()
  if not 1<=args.days<=365:ap.error('days 1–365')
- enabled={x.strip() for x in os.environ.get('WORLD_ENABLED_SOURCES','').split(',') if x.strip()};now=dt.datetime.now(UTC)
+ enabled=parse_source_ids(os.environ.get('WORLD_ENABLED_SOURCES',''));now=dt.datetime.now(UTC)
  if args.mode!='probe' and not enabled:print('No enabled sources. Run probe and review before enabling.');return
- sources=list(BASE) if args.mode=='probe' else [s for s in BASE if s in enabled]
- if args.sources:
-  wanted={x.strip() for x in args.sources.split(',') if x.strip()}
-  if not wanted<=set(BASE):ap.error('unknown source')
-  sources=[s for s in sources if s in wanted]
- if args.mode=='backfill':sources=[s for s in sources if s in ('om_archive','usgs','om_hourly_archive','om_cities_archive')]
- # forecast only at JST morning/evening on schedule; manual workflow can force it.
- if args.mode=='collect' and os.environ.get('WORLD_SCHEDULED')=='true' and now.astimezone(JST).hour not in (6,7,8,18,19,20):sources=[s for s in sources if s not in ('om_forecast','om_hourly','om_air','om_marine','om_cities')]
+ try:
+  sources=select_sources(BASE,args.mode,enabled,args.sources,scheduled=os.environ.get('WORLD_SCHEDULED')=='true',local_hour=now.astimezone(JST).hour)
+ except ValueError as e:ap.error(str(e))
  for s in sources:
   rid=sha([s,iso(now),args.mode]);started=iso(dt.datetime.now(UTC));rows=[];err=None
   try:
