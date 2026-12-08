@@ -17,7 +17,7 @@ const series = (id, records) => ({
   records,
 });
 
-test('aligns only valid same-day observations across leap day and preserves zero', () => {
+test('aligns valid leap-day observations and preserves zero', () => {
   const a = series('a', [record(start, 0), record('2024-02-29', 2), record(end, 4)]);
   const b = series('b', [record(start, 1), record('2024-03-01', 3), record(end, 5)]);
   const result = prepare([a, b], start, end);
@@ -27,7 +27,7 @@ test('aligns only valid same-day observations across leap day and preserves zero
   assert.equal(result.metadata[0].coverage, 0.75);
   assert.equal(result.contiguous, false);
   assert.equal(JSON.stringify(result.dates), JSON.stringify([start, end]));
-  assert.equal(JSON.stringify(result.rows), JSON.stringify([[0, 1], [4, 5]]));
+  assert.equal(JSON.stringify(result.rows), '[[0,1],[4,5]]');
 });
 
 test('invalid quality and nonfinite values are excluded without imputation', () => {
