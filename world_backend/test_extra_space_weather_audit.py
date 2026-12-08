@@ -418,15 +418,14 @@ class SpaceWeatherAuditTest(unittest.TestCase):
             )
 
     def test_dst_query_and_minimum(self):
-        url = DST_URL + "?" + urllib.parse.urlencode(
-            {
-                "id": "hour_dst",
-                "parameters": "dstValue",
-                "time.min": "2026-12-08T00:00:00Z",
-                "time.max": "2026-12-08T07:00:00Z",
-                "format": "csv",
-            }
-        )
+        params = {
+            "id": "hour_dst",
+            "parameters": "dstValue",
+            "time.min": "2026-12-08T00:00:00Z",
+            "time.max": "2026-12-08T07:00:00Z",
+            "format": "csv",
+        }
+        url = DST_URL + "?" + urllib.parse.urlencode(params)
         self.assertTrue(origin_url_allowed(url))
         self.assertFalse(origin_url_allowed(url + "&id=other"))
         self.assertFalse(origin_url_allowed(url.replace("kyoto-u.ac.jp", "example.invalid")))
