@@ -27,3 +27,15 @@ test('common meteor calendar and unrelated metrics are not region filtered', () 
   assert.equal(filter('AST.30', rows, 'naoj-astro:nara'), rows);
   assert.equal(filter('WX.01', rows, 'naoj-astro:nara'), rows);
 });
+
+test('planet weather forecasts remain separate and match the selected point', () => {
+  const forecast = {
+    location_id: 'naoj-astro:kyoto',
+    data_type: 'FCST',
+    source_id: 'om_forecast',
+  };
+  const data = [...rows, forecast];
+  assert.equal(filter('AST.29', data, 'naoj-astro:kyoto').length, 2);
+  assert.equal(filter('AST.01', data, 'naoj-astro:kyoto').length, 1);
+  assert.equal(filter('AST.29', data, 'naoj-astro:nara').length, 0);
+});

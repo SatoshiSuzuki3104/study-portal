@@ -38,6 +38,14 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return `${v} ${p.canonical_unit || ''}`.trim();
   }
+  function weatherSeriesRank(r) {
+    if (r.data_type === 'OBS') return 0;
+    if (r.data_type === 'FCST') return 2;
+    return 1;
+  }
+  function observationFirst(rs) {
+    return [...rs].sort((a, b) => weatherSeriesRank(a) - weatherSeriesRank(b));
+  }
   function latestSeries(rs) {
     let map = new Map();
     for (let r of rs) {
@@ -45,7 +53,7 @@ function createObservationStatistics(metricMap, periodicIds) {
         old = map.get(k);
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) map.set(k, r);
     }
-    return [...map.values()].sort(
+    const list = [...map.values()].sort(
       (a, b) =>
         (a.payload.location?.name || a.location_id).localeCompare(
           b.payload.location?.name || b.location_id,
@@ -54,6 +62,7 @@ function createObservationStatistics(metricMap, periodicIds) {
         a.data_type.localeCompare(b.data_type) ||
         a.source_id.localeCompare(b.source_id),
     );
+    return list.every((r) => r.metric_id.startsWith('WX.')) ? observationFirst(list) : list;
   }
   const comparisonOffsets = [1, 7, 30];
   const numeric = (r) =>
@@ -207,13 +216,31 @@ function createObservationStatistics(metricMap, periodicIds) {
           : '急変目安：基準値の絶対値に対して10%以上（基準0は判定外・参考ルール）'),
     };
   }
+  function savedCoverage(metrics, selectedIds, recentIds, checkedIds) {
+    let selected = 0,
+      available = 0,
+      unchecked = 0;
+    for (const metric of metrics) {
+      if (selectedIds.has(metric.id)) {
+        selected++;
+        available++;
+      } else if (recentIds.has(metric.id)) {
+        available++;
+      } else if (metric.supported && !checkedIds.has(metric.id)) {
+        unchecked++;
+      }
+    }
+    return { selected, available, unchecked, total: metrics.length };
+  }
   return {
+    savedCoverage,
     today,
     shift,
     fmt,
     validDate,
     displayValue,
     latestSeries,
+    observationFirst,
     comparisonOffsets,
     numeric,
     comparisonKey,

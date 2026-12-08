@@ -103,3 +103,31 @@ test('weather provenance distinguishes model and station series', () => {
     false,
   );
 });
+
+test('weather cards show observations first and forecasts last regardless of input order', () => {
+  const obs = jmaRecord();
+  const forecast = record(14.4, {}, { source_id: 'om_forecast', data_type: 'FCST' });
+  const analysis = record(15, {}, { source_id: 'om_archive', data_type: 'ANALYSIS' });
+  const rows = [forecast, analysis, obs];
+  assert.deepEqual(stats.observationFirst(rows), [obs, analysis, forecast]);
+  assert.deepEqual(stats.latestSeries(rows), [obs, analysis, forecast]);
+  assert.equal(rows[0], forecast);
+});
+
+test('coverage separates selected-day and past values', () => {
+  const metrics = [];
+  const selected = new Set();
+  const recent = new Set();
+  for (let i = 1; i <= 41; i++) {
+    const id = 'SW.' + i;
+    const supported = i !== 20;
+    metrics.push({ id, supported });
+    if (supported && i <= 29) selected.add(id);
+    if (i > 29) recent.add(id);
+  }
+  const result = stats.savedCoverage(metrics, selected, recent, recent);
+  assert.deepEqual(result, { selected: 28, available: 40, unchecked: 0, total: 41 });
+  const empty = new Set();
+  const incomplete = stats.savedCoverage(metrics, selected, empty, empty);
+  assert.deepEqual(incomplete, { selected: 28, available: 28, unchecked: 12, total: 41 });
+});
