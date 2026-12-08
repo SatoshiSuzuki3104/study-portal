@@ -9728,7 +9728,7 @@
   },
   {
     "metric_id": "RIV.08",
-    "name": "代表ダム貯水量",
+    "name": "日吉ダム貯水量",
     "category": "RIV",
     "implementation_state": "not_implemented",
     "source_id": "mlit_river",
@@ -9764,7 +9764,7 @@
   },
   {
     "metric_id": "RIV.09",
-    "name": "代表ダム貯水率",
+    "name": "日吉ダム貯水率",
     "category": "RIV",
     "implementation_state": "not_implemented",
     "source_id": "mlit_river",
@@ -9800,7 +9800,7 @@
   },
   {
     "metric_id": "RIV.10",
-    "name": "代表ダム放流量",
+    "name": "日吉ダム放流量",
     "category": "RIV",
     "implementation_state": "not_implemented",
     "source_id": "mlit_river",
