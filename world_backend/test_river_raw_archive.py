@@ -33,6 +33,21 @@ class RiverRawArchiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 restore_as_of(directory, self.stamp - dt.timedelta(seconds=1))
 
+    def test_real_parser_synthetic_html_replay(self):
+        raw = """
+        枚方(ひらかた)水位観測所
+        氾濫注意水位 1m 避難判断水位 2m 氾濫危険水位 3m
+        <table><tr><th>時刻</th><th>水位(m)</th></tr>
+        <tr><td>12/8 00:00</td><td>-3.63</td></tr>
+        <tr><td>01:00</td><td>-3.61</td></tr></table>
+        <table><tr><th>時刻</th><th>水位(m)</th></tr></table>
+        """.encode("utf-8")
+        archive = create_archive(raw, "utf-8", self.stamp)
+        rows = replay(archive)
+        observed = next(row for row in rows if row["metric_id"] == "RIV.01")
+        self.assertEqual(observed["value_numeric"], -3.61)
+        self.assertEqual(len(observed["extra"]["hourly_samples"]), 2)
+
     @patch("river_raw_archive.gauge.parse")
     def test_modified_archive_is_rejected(self, parser):
         parser.side_effect = self.parse_fixture
