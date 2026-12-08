@@ -48,3 +48,23 @@ test('direction commentary handles north across 360 degrees and event missing da
  assert.match(d.observationComment([s],{style:'rose'},'2024-01-01','2024-01-03'),/北が最多（2\/3件）/);
  assert.match(d.eventComment([]),/未発生と欠測/);
 });
+
+test('quiet daily series returns exactly 日常 but sparse and forecast series do not',()=>{
+ const make=(a)=>({id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map(a.map((v,i)=>['2024-01-0'+(i+1),v]))});
+ const card={style:'line',period:'day'},start='2024-01-01',end='2024-01-07';
+ const stable=make([12,12.3,12,12.1,12.5,12,12.2]);
+ assert.equal(d.observationComment([stable],card,start,end),'日常');
+ assert.notEqual(d.observationComment([make([12,12])],card,start,end),'日常');
+ assert.notEqual(d.observationComment([{...stable,snapshot:'forecast'}],card,start,end),'日常');
+ assert.notEqual(d.observationComment([stable,make([12])],card,start,end),'日常');
+});
+test('comment selects changed series rather than quiet first series and marks influences as unverified hypotheses',()=>{
+ const make=(id,a)=>({id,unit:'℃',source:'fixture',location:'fixture',values:new Map(a.map((v,i)=>['2024-01-0'+(i+1),v]))});
+ const msg=d.observationComment([make('WX.01',[10,10,10,10,10,10,10]),make('WX.02',[18,18,18,8,8,8,8])],{style:'line',period:'day'},'2024-01-01','2024-01-07');
+ assert.match(msg,/最低気温/);assert.match(msg,/18→8/);assert.match(msg,/寒気移流/);assert.match(msg,/仮説・未照合/);
+});
+test('zero-to-spike-to-zero is detected and unknown units do not produce quiet verdict',()=>{
+ const spike={id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map([['2024-01-01',0],['2024-01-02',0],['2024-01-03',12],['2024-01-04',0],['2024-01-05',0],['2024-01-06',0],['2024-01-07',0]])};
+ assert.match(d.observationComment([spike],{style:'line',period:'day'},'2024-01-01','2024-01-07'),/仮説・未照合/);
+ assert.notEqual(d.observationComment([{...spike,unit:'未設定'}],{style:'line',period:'day'},'2024-01-01','2024-01-07'),'日常');
+});

@@ -564,7 +564,7 @@ function fmtNumber(n){return Math.abs(n)>=100000||Math.abs(n)>0&&Math.abs(n)<.00
 function labelSeries(s){return (byId.get(s.id)?.name||s.id)+' ｜ '+(sources[s.source]?.[0]||s.source)+(s.model?' ｜ '+s.model:'')+(s.locationName?' ｜ '+s.locationName:'')}
 function svgNode(svg,tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n}
 // Pure, deterministic chart commentary. No model, network, or causal inference.
-function observationComment(series, card, start, end) {
+function factComment(series, card, start, end) {
   const candidates = series.map((s) => ({
     s,
     points: [...s.values].filter(([date, value]) => date >= start && date <= end && Number.isFinite(value)).sort((a, b) => a[0].localeCompare(b[0])),
@@ -595,6 +595,105 @@ function observationComment(series, card, start, end) {
   if (change === 0 && max[1] === min[1]) return prefix + label + '：保存値はすべて' + fmtNumber(first[1]) + ' ' + unit + '（' + points.length + '件）。';
   return prefix + label + '：' + first[0] + 'から' + last[0] + 'の保存値は' + fmtNumber(first[1]) + '→' + fmtNumber(last[1]) + ' ' + unit + '（差 ' + (change > 0 ? '+' : '') + fmtNumber(change) + '、最大 ' + fmtNumber(max[1]) + ' ' + unit + ' ' + max[0] + coverage + '）。';
 }
+// Heuristic screening of the displayed period, not a climatological or safety standard.
+function commentThreshold(s, name, points) {
+  const unit = s.unit;
+  if (unit === '℃') return 2;
+  if (unit === 'K') return 3;
+  if (unit === 'pt' || /利回り/.test(name) && unit === '%') return 0.25;
+  if (unit === '%') return 5;
+  if (unit === 'hPa') return 4;
+  if (unit === 'm/s') return 3;
+  if (unit === 'km/s') return 100;
+  if (unit === 'mm' && /降水|雨量|水収支/.test(name)) return 5;
+  if (unit === 'Kp') return 1;
+  if (unit === 'M') return 0.5;
+  if (unit === '基準日100') return 3;
+  if (unit === 'MW') return Math.max(200, Math.abs(summary(points.map((p) => p[1])).median) * 0.05);
+  if (unit === '件' || unit === '個') return 1;
+  if (unit === 'μg/m³') return 5;
+  // No guessed physical threshold for unknown units, flags, clocks or arbitrary indices.
+  if (!unit || /^(未設定|無次元|指数|JST|WMO|class|G|S|R|震度|地名|節気|°)$/.test(unit)) return null;
+  const scale = Math.abs(summary(points.map((p) => p[1])).median);
+  return scale > 0 ? scale * 0.05 : null;
+}
+function possibleInfluence(id, name, change) {
+  const family = id.split('.')[0];
+  if (family === 'WX' || family === 'UP' || family === 'GLB') {
+    if (/気温|体感|露点|湿球|温位|層厚/.test(name)) return change < 0 ? '寒気移流・日射減少などの影響が候補。風向と雲量、高層気温を照合したい。' : '暖気移流・日射増加などの影響が候補。風向と雲量、高層気温を照合したい。';
+    if (/気圧/.test(name)) return '高低気圧の移動などが候補。気圧配置と風向の照合が必要。';
+    if (/降水|雨量|雪|水収支|可降水量/.test(name)) return '前線・低気圧・水蒸気流入などが候補。気圧配置と雲・降水の分布を確認したい。';
+    if (/湿度|水蒸気/.test(name)) return '気温変化や水蒸気の移流が候補。露点・風向と合わせて確認したい。';
+    if (/風|渦度/.test(name)) return '気圧傾度や大気循環の変化が候補。気圧・高層風を確認したい。';
+    if (/CAPE|CIN|安定|凝結|気温減率/.test(name)) return '下層の温湿度や上層寒気の影響が候補。鉛直温湿度を確認したい。';
+    return '雲量・日射・気圧配置などの関連データを確認したい。';
+  }
+  if (family === 'AIR') return '排出量・風による輸送・大気の拡散や降雨の影響が候補。風向風速と測定地点を照合したい。';
+  if (family === 'PWR') return '気温・曜日・発電設備の運用などが候補。需要・供給・電源構成の内訳を確認したい。';
+  if (family === 'SW') return '太陽活動や太陽風・惑星間磁場の変化が候補。フレア記録・Bz・Kpを照合したい。';
+  if (family === 'SEA') return /潮位|潮汐|海面高度/.test(name) ? '天文潮汐・気圧・風の影響が候補。推算潮位と実測潮位を照合したい。' : '風・うねり・海流や季節変化が候補。周辺海域の記録を確認したい。';
+  if (family === 'RIV' || family === 'WAT') return '流域降水・貯留・取水や放流の影響が候補。雨量と流域の水管理記録を確認したい。';
+  if (family === 'EQ') return '地震活動の集中や観測・集計条件の影響が候補。震源の時空間分布を確認したい。';
+  if (family === 'FIN') return '金利差・経済指標・需給・市場心理などが候補。発表時刻と関連市場を照合したい。';
+  if (family === 'AST') return '地球の公転・自転や月の軌道による周期変化が候補。暦と計算条件を確認したい。';
+  if (family === 'SOIL' || family === 'AGR') return '気温・降水・日射・土地利用の変化が候補。季節と管理条件を確認したい。';
+  if (family === 'SOL' || family === 'WND') return '気象条件や季節・日射角度の影響が候補。雲量・風況と観測条件を確認したい。';
+  if (family === 'GHG' || family === 'ENV') return '排出・吸収・輸送や集計条件の影響が候補。原典と関連する長期統計を確認したい。';
+  if (family === 'BIO') return '季節・積算温度・観測条件の影響が候補。地点と過去の季節記録を確認したい。';
+  if (family === 'CLM') return '大規模な大気循環・海洋変動との関係を確認したい。';
+  return '制度・人口・経済活動・集計定義などの変化を、原典と関連統計で確認したい。';
+}
+function observationComment(series, card, start, end) {
+  if (!series.length || card.style === 'rose' || card.style === 'clock' || card.style === 'event') return factComment(series, card, start, end);
+  const evaluations = [];
+  let incomplete = 0;
+  const expected = card.period === 'day' ? Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1 : null;
+  for (const s of series) {
+    const points = [...s.values].filter(([date, value]) => date >= start && date <= end && Number.isFinite(value)).sort((a,b)=>a[0].localeCompare(b[0]));
+    const name = byId.get(s.id)?.name || s.id;
+    const threshold = points.length ? commentThreshold(s, name, points) : null;
+    // A quiet verdict requires a well-covered daily window; long-period data need a different baseline.
+    const adequate = card.period === 'day' && Number.isFinite(expected) && expected >= 5 && points.length >= Math.max(5, Math.ceil(expected * 0.8));
+    const circular = s.unit === '°';
+    if (!adequate || !threshold || circular) incomplete++;
+    if (points.length < 2 || !threshold || circular) continue;
+    const first = points[0], last = points.at(-1);
+    const max = points.reduce((a,b)=>b[1]>a[1]?b:a);
+    const min = points.reduce((a,b)=>b[1]<a[1]?b:a);
+    const range = max[1] - min[1];
+    let jump = null;
+    for (let i=1;i<points.length;i++) {
+      const a=points[i-1], b=points[i];
+      const consecutive=card.period==='day' && Date.parse(b[0])-Date.parse(a[0])===86400000;
+      if(consecutive && (!jump || Math.abs(b[1]-a[1])>Math.abs(jump[1][1]-jump[0][1]))) jump=[a,b];
+    }
+    const overall = last[1]-first[1];
+    const jumpSize = jump ? jump[1][1]-jump[0][1] : 0;
+    const score = Math.max(Math.abs(overall), Math.abs(jumpSize), range/2) / threshold;
+    const nonzeroCount = /地震数|発生数|フレア数|件数/.test(name) && points.some(p=>p[1]>0) && points.every(p=>p[1]===first[1]);
+    const forecast = s.snapshot != null || (typeof s.key==='string' && (()=>{try{return JSON.parse(s.key)[3]==='FCST'}catch{return false}})());
+    evaluations.push({s,points,name,threshold,score,range,first,last,min,max,jump,jumpSize,overall,nonzeroCount,forecast});
+  }
+  if (!evaluations.length) return factComment(series, card, start, end);
+  const best=evaluations.slice().sort((a,b)=>b.score-a.score)[0];
+  if (!incomplete && evaluations.length===series.length && evaluations.every(e=>e.range<e.threshold && !e.nonzeroCount && !e.forecast)) return '日常';
+  if (best.score<1) {
+    if(incomplete) return '目立つ変化は確認できないが、期間・記録数・単位などの制約から日常とは判定しない。';
+    if(evaluations.some(e=>e.forecast))return '予報期間内の変化は小さい。実測による確認が必要。';
+    return factComment(series,card,start,end);
+  }
+  if(best.points.length<3)return factComment([best.s],card,start,end);
+  const {s,name,first,last,min,max,jump,jumpSize,overall}=best;
+  let a=first,b=last;
+  if(jump && Math.abs(jumpSize)>=Math.max(Math.abs(overall),best.range/2)){[a,b]=jump}
+  else if(best.range/2>Math.abs(overall)){[a,b]=min[0]<max[0]?[min,max]:[max,min]}
+  const delta=b[1]-a[1], unit=s.unit||'';
+  const location=s.locationName||s.location||'地点不明';
+  const provenance=sources?.[s.source]?.[0]||s.source||'出典不明';
+  const limited=best.points.length<5||incomplete?'（記録・判定条件に制約あり）':'';
+  const evidence=name+'（'+location+'・'+provenance+'）'+a[0]+'→'+b[0]+'：'+fmtNumber(a[1])+'→'+fmtNumber(b[1])+' '+unit+'（'+(delta>0?'+':'')+fmtNumber(delta)+'）'+limited+'。';
+  return evidence+' '+possibleInfluence(s.id,name,delta)+'（仮説・未照合）';
+}
 function eventComment(rows) {
   if (!rows.length) return '有効なイベント記録がありません。未発生と欠測は区別してください。';
   const dates = new Set(rows.map((r) => r.local_date));
@@ -607,6 +706,7 @@ function appendObservationComment(root, value) {
   box.className = 'world500-observation-comment';
   box.style.cssText = 'border-top:1px solid rgba(127,127,127,.24);padding:8px 0;margin-top:8px;font-size:12px;line-height:1.55;overflow-wrap:anywhere';
   box.append(el('strong','自動観測コメント（統計ルール）'),el('p',value,'muted'));
+  if(value==='日常')box.title='表示された日別系列の変動幅が簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
   root.append(box);
 }
 function draw(root,series,card,start,end,auto){
