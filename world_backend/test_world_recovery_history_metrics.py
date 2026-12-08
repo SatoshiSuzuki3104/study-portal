@@ -23,9 +23,7 @@ def incident(identifier, hour, verified=None):
 
 class TestRecoveryHistoryMetrics(unittest.TestCase):
     def test_resolved_and_unresolved(self):
-        result = summarize(
-            [incident("a", 0, 2), incident("b", 1, 5), incident("c", 3)], CUTOFF
-        )
+        result = summarize([incident("a", 0, 2), incident("b", 1, 5), incident("c", 3)], CUTOFF)
         self.assertEqual(result["incident_count"], 3)
         self.assertEqual(result["verified_recovery_count"], 2)
         self.assertEqual(result["unresolved_count"], 1)
