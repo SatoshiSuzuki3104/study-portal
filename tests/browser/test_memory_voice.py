@@ -99,6 +99,41 @@ def main():
         page.locator("#memVoiceQuickRemote").click()
         assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
         page.locator("#memVoiceQuickStop").click()
+        page.evaluate("""() => {
+            window.startCount = 0;
+            window.consentCount = 0;
+            window.confirm = () => { window.consentCount++; return true; };
+            const original = window.SpeechRecognition.prototype.start;
+            window.SpeechRecognition.prototype.start = function () {
+                window.startCount++;
+                original.call(this);
+            };
+        }""")
+        assert page.locator("#memAutoVoice").is_checked()
+        page.locator("#memType").select_option("forward")
+        page.locator("#memModality").select_option("visual")
+        page.locator("#memFixed413").select_option("2")
+        page.locator("#memStart").click()
+        assert page.locator("#memResponseBox").is_hidden()
+        assert page.evaluate("window.startCount") == 0
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        page.wait_for_function("window.startCount === 1")
+        assert page.evaluate("window.consentCount") == 1
+        assert "マイク接続済み" in page.locator("#memStatus").inner_text()
+        page.locator("#memCancel").click()
+        page.locator("#memStart").click()
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        page.wait_for_function("window.startCount === 2")
+        assert page.evaluate("window.consentCount") == 1
+        page.locator("#memCancel").click()
+        page.locator("#memStart").click()
+        page.locator("#memCancel").click()
+        page.wait_for_timeout(2300)
+        assert page.evaluate("window.startCount") == 2
+        page.locator("#memAutoVoice").uncheck()
+        page.locator("#memStart").click()
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        assert page.evaluate("window.startCount") == 2
         assert not errors, errors
         browser.close()
 

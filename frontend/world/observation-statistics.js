@@ -95,6 +95,21 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return m;
   }
+  function latestPastNumeric(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        numeric(r) &&
+        !partialRecord(r) &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
+    );
+    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
+    return observationFirst(result);
+  }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
     if (!validDate(start || '')) return null;
@@ -245,6 +260,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,

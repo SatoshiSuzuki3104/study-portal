@@ -10,9 +10,13 @@ const source = fs.readFileSync(
 );
 const start = source.indexOf('  const astronomyLocations = ');
 const end = source.indexOf('  function astronomyRegionControl(', start);
+const expose = [
+  'filter: astronomyRows',
+  'normalize: normalizeAstronomySelection',
+  'name: astronomyLocationName',
+].join(', ');
 const { filter, normalize, name } = vm.runInNewContext(
-  source.slice(start, end) +
-    '\n({filter: astronomyRows, normalize: normalizeAstronomySelection, name: astronomyLocationName})',
+  source.slice(start, end) + '\n({' + expose + '})',
 );
 const kyoto = 'naoj-astro:kyoto';
 const home = 'tsukamoto-astro:34.7100,135.4700';
@@ -20,7 +24,11 @@ const rows = [
   { location_id: kyoto, data_type: 'CALC' },
   { location_id: home, data_type: 'CALC' },
   { location_id: kyoto, data_type: 'OBS' },
-  { location_id: 'tsukamoto-grid:34.7000,135.5000', source_id: 'om_forecast', data_type: 'CALC' },
+  {
+    location_id: 'tsukamoto-grid:34.7000,135.5000',
+    source_id: 'om_forecast',
+    data_type: 'CALC',
+  },
 ];
 
 test('multi-location selection is exact and can be cleared, without fallback', () => {
@@ -55,8 +63,5 @@ test('only redundant zero elevation is removed from region headings', () => {
     name({ payload: { location: { name: '和歌山県・和歌山・国立天文台基準座標（標高0m）' } } }),
     '和歌山県・和歌山・国立天文台基準座標',
   );
-  assert.equal(
-    name({ payload: { location: { name: '山頂（標高100m）' } } }),
-    '山頂（標高100m）',
-  );
+  assert.equal(name({ payload: { location: { name: '山頂（標高100m）' } } }), '山頂（標高100m）');
 });
