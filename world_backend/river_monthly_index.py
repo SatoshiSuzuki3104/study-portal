@@ -41,7 +41,7 @@ class ReportRows(HTMLParser):
 
 
 def latest_report(page, region, today):
-    """Use the Osaka or Kyoto-city PDF column, not the adjacent ZIP or Kyoto-prefecture PDF."""
+    """Select the published Osaka or Kyoto-city PDF, never its neighboring ZIP file."""
     column = {"osaka": 1, "kyoto_city": 3}[region]
     parser = ReportRows()
     parser.feed(page)
