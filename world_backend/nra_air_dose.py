@@ -214,6 +214,47 @@ def read_index(url):
         return data.decode("utf-8")
 
 
+def rendered_discovery(today, days):
+    # RAMDAS renders archive entries client-side. Keep the same link allowlist,
+    # use an isolated browser, and never pass DB credentials to the page.
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+
+            def filter_resource(route):
+                if route.request.resource_type in ("image", "font", "media"):
+                    route.abort()
+                else:
+                    route.continue_()
+
+            page.route("**/*", filter_resource)
+
+            def fetch(url):
+                html = read_index(url)
+                if any(index_links(html, url)):
+                    return html
+                response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                if response is None or response.status != 200:
+                    raise ValueError("archive navigation failed")
+                page.wait_for_timeout(2500)
+                page.wait_for_function(
+                    r"""() => Array.from(document.querySelectorAll('a[href]')).some(
+                    a => /air-dose-level-survey\\/\\d{4}-\\d{2}\\/\\d+|192_\\d{8}_\\d{8}\\.pdf/
+                    .test(a.href))""",
+                    timeout=12000,
+                )
+                result = page.content()
+                print("rendered archive:", url, "links:", len(page.locator("a[href]").all()))
+                return result
+
+            return discover(today, days, fetch)
+        finally:
+            browser.close()
+
+
 def discover(today, days, fetch=read_index):
     earliest = today - dt.timedelta(days=days - 1)
     months = {(earliest + dt.timedelta(days=i)).strftime("%Y-%m") for i in range(days)}
@@ -281,7 +322,7 @@ def main():
         p.error("WORLD_NRA_AIR_DOSE_ENABLED=true required")
     now = dt.datetime.now(UTC)
     today = now.astimezone(JST).date()
-    urls = discover(today, args.days) if args.auto else [args.url]
+    urls = rendered_discovery(today, args.days) if args.auto else [args.url]
     folder = Path(args.evidence)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
