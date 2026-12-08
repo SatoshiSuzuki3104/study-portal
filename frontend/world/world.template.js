@@ -3381,7 +3381,7 @@
     if (estimatedKp && ['SW.12', 'SW.13', 'SW.15'].includes(id)) return 'ESTIMATE';
     if (source === 'era5_climate510') return 'ANALYSIS_DERIVED';
     if (
-      row.payload?.extra?.parent_data_type === 'OBS' ||
+      (row.data_type === 'DERIVED' && row.payload?.extra?.parent_data_type === 'OBS') ||
       [
         'SW.11',
         'SW.26',
@@ -3400,7 +3400,9 @@
   }
   function metricKinds(rows) {
     const order = Object.keys(metricKindLabels);
-    return [...new Set(rows.map(metricDataKind))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    return [...new Set(rows.map(metricDataKind))].sort(
+      (a, b) => order.indexOf(a) - order.indexOf(b),
+    );
   }
   function attachMetricKinds(card, id, rows) {
     const title = card.querySelector('.world524-card-title');
@@ -3556,7 +3558,11 @@
           card.append(line);
         }
       } else card.append(el('small', '参考値なし・未公表/取得状況は未確定'));
-      attachMetricKinds(card, id, rs.filter((r) => r.local_date === day));
+      attachMetricKinds(
+        card,
+        id,
+        rs.filter((r) => r.local_date === day),
+      );
       grid.append(card);
     }
     section.append(grid);
@@ -3626,7 +3632,11 @@
             card.append(line);
           }
         } else card.append(el('small', '保存済み期間なし・未公表/欠測/利用条件等はログ参照'));
-        attachMetricKinds(card, id, rs.filter((r) => r.local_date === day));
+        attachMetricKinds(
+          card,
+          id,
+          rs.filter((r) => r.local_date === day),
+        );
         grid.append(card);
       }
       group.append(grid);
@@ -4330,7 +4340,11 @@
             ),
           );
           const latestDay = n.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
-          attachMetricKinds(x, m.id, n.filter((r) => r.local_date === latestDay));
+          attachMetricKinds(
+            x,
+            m.id,
+            n.filter((r) => r.local_date === latestDay),
+          );
           d.append(x);
           continue;
         }

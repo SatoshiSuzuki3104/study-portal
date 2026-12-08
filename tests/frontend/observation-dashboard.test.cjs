@@ -479,6 +479,10 @@ test('metric labels distinguish forecast, observation, estimate and derivation',
     'OBS_DERIVED',
   );
   assert.equal(kinds.metricDataKind(record('UP.07', 'FCST', 'om_extra_upper')), 'FCST');
+  assert.equal(
+    kinds.metricDataKind(record('UP.01', 'OBS', 'jma_upper_air', { parent_data_type: 'OBS' })),
+    'OBS',
+  );
   assert.deepEqual(
     Array.from(
       kinds.metricKinds([record('WX.01', 'FCST'), record('WX.01', 'OBS'), record('WX.01', 'OBS')]),
