@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 from copy import deepcopy
 
-from air_quality_audit import METRICS, ROUTES, audit, inspect
+from air_quality_audit import METRICS, ROUTES, audit, inspect, summarize_runs
 
 
 def row(metric="AIR.01", source="osaka_air_all_obs", kind="OBS"):
@@ -82,6 +82,28 @@ class AuditTests(unittest.TestCase):
             valid_to="2026-12-07T01:00:00Z",
         )
         self.assertEqual(inspect(r)[0], "observation_window")
+
+    def test_forecast_cannot_hide_missing_observation(self):
+        fcst = row(source="om_air", kind="FCST")
+        fcst["payload"]["source_url"] = "https://air-quality-api.open-meteo.com/v1/air-quality"
+        result = audit([fcst], dt.date(2026, 12, 8))
+        self.assertIn(
+            {"metric": "AIR.01", "code": "no_valid_observation"},
+            result["alerts"],
+        )
+        self.assertNotIn({"metric": "AIR.01", "code": "no_valid_data"}, result["alerts"])
+
+    def test_stale_observation_and_run_failure(self):
+        result = audit([row()], dt.date(2026, 12, 12))
+        self.assertIn({"metric": "AIR.01", "code": "stale_observation"}, result["alerts"])
+        history = summarize_runs(
+            [
+                {"source_id": "om_air", "end_at": "2026-12-07", "status": "success"},
+                {"source_id": "om_air", "end_at": "2026-12-08", "status": "failed"},
+            ]
+        )
+        self.assertEqual(history["om_air"]["status"], "failed")
+        self.assertEqual(history["nra_air_dose_obs"]["status"], "unconfirmed")
 
 
 if __name__ == "__main__":
