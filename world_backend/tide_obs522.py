@@ -156,7 +156,8 @@ def main():
         failed = False
         try:
             for i in range(0, len(rows), 100):
-                accepted += int(c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]}))
+                batch = rows[i : i + 100]
+                accepted += int(c.db_request("rpc/world500_ingest", {"p_rows": batch}))
             print("DB readback verified", readback(rows))
             print("DB accepted", accepted)
         except Exception as e:
@@ -164,9 +165,8 @@ def main():
             errors.append(type(e).__name__)
             raise
         finally:
-            partial = bool(errors) or len(rows) != 2 * a.days or any(
-                not r["coverage"]["complete_time_window"] for r in rows
-            )
+            incomplete = any(not r["coverage"]["complete_time_window"] for r in rows)
+            partial = bool(errors) or len(rows) != 2 * a.days or incomplete
             status = "failed" if failed or not rows else "partial" if partial else "success"
             c.db_request(
                 "rpc/world500_log",
