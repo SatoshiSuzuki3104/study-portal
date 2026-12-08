@@ -1,0 +1,45 @@
+# NEXUS E-style icon design and maintenance priorities
+
+Priority order: consistent E-style artwork; display and lossless size optimization;
+continuous quality management. Semantic corrections remain important, but should not
+displace these priorities unless an icon is materially misleading.
+
+## Production standard
+
+- Use the existing approved E-style icons as references, not a new visual family.
+- Static transparent PNG, 120 × 120 pixels, RGBA; filename exactly the canonical metric ID.
+- Prefer light blue gradients, clean blue/white edges, simple readable motifs, and short
+  white/blue identifier badges where needed. Preserve category-specific meaningful colors.
+- Keep comparable motifs and badges at consistent visual scale and baseline.
+- Review against white, dark, light-green and sepia backgrounds at actual card size.
+- Avoid arbitrary recoloring, stretched artwork, unnecessary text and heavy decoration.
+- Do not infer design approval from a numerical measurement alone.
+
+## Repeatable measurements
+
+```sh
+python scripts/world_icon_design_audit.py --output reports/world-icons/design-audit.json
+```
+
+CI publishes this JSON alongside the existing review HTML and CSV. The report measures
+alpha bounding boxes (alpha >= 32), left/top/right/bottom margins, coverage, edge proximity,
+centering and small motifs. Thresholds are deliberately advisory: edge margin < 2 px,
+longest motif dimension < 96 px, horizontal margin imbalance > 8 px, vertical imbalance
+> 12 px, or coverage < 30%. Some meaningful shapes legitimately differ.
+
+The report also measures potential lossless PNG savings with Pillow. It compares the
+entire decoded RGBA byte array, excludes files with metadata from savings estimates,
+and never writes back the original images. Reported savings are not realized savings.
+Any later compression change must preserve the decoded pixel array and relevant metadata.
+
+## Display and lifecycle
+
+Existing world card rendering uses lazy loading and asynchronous decoding. The service
+worker uses network-first retrieval with offline fallback for icon URLs. Verify actual
+device layouts and cache recovery separately before claiming display improvements.
+Do not delete unrelated caches or user data. Keep the structural CI and revision-bound
+review ledger active; a changed image or metric identity invalidates old visual approval.
+
+No bulk repaint, compression, production CSS or service worker change is included in this
+measurement phase. Review candidate flags alongside the existing contact sheet before
+changing artwork. A full E-style visual sign-off requires actual image review.
