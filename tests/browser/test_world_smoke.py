@@ -670,6 +670,27 @@ def check_upper_station_rows(browser):
     result = page.evaluate("""() => upperStationRows(rows,'47778','2026-12-08')
         .map(r => r.payload.extra.nominal_time)""")
     assert sorted(result) == ["2026-12-07T12:00:00Z", "2026-12-08T00:00:00Z"]
+    result = page.evaluate("""() => {
+        const candidate = (r,id,pressure) => ({
+            ...r,metric_id:id,payload:{...r.payload,
+                extra:{...r.payload.extra,pressure_hpa:pressure}}
+        });
+        const input = [
+            candidate(rows[0],'UP.03',700),
+            candidate(rows[1],'UP.02',850),
+            candidate(rows[2],'UP.03',700),
+            candidate(rows[3],'UP.03',700),
+            candidate(rows[4],'UP.03',700),
+            candidate(rows[5],'UP.03',700)
+        ];
+        return [upperProfileSnapshot(input,'47778','2026-12-08',9),
+                upperProfileSnapshot(input,'47778','2026-12-08',21)];
+    }""")
+    assert result[0]["date"] == "2026-12-08"
+    assert result[0]["levels"][1]["values"] == [2, None, None]
+    assert result[0]["levels"][2]["values"] == [None, None, None]
+    assert result[1]["date"] == "2026-12-07"
+    assert result[1]["levels"][2]["values"] == [2, None, None]
     page.close()
 
 
