@@ -52,6 +52,7 @@ def first_result(pr):
     runs = pr["runs"]
     if not runs:
         return "not_run", []
+
     def run_order(row):
         return datetime.fromisoformat(row["created_at"]), row["id"]
 

@@ -133,17 +133,21 @@ def capture(start, end, get=api):
     complete_count = totals == {len(unique)}
     coverage = bool(pages) and complete_count and len(unique) < 1000 and not conflicts
     unavailable = sum(run.get("run_attempt") != 1 for run in originals)
-    return pages, originals, {
-        "scope": "observed workflow runs, attempt 1; not true first-pass PR rate",
-        "window_utc": [start, end],
-        "captured_at": datetime.now(timezone.utc).isoformat(),
-        "reported_totals": sorted(totals),
-        "listed_runs": len(unique),
-        "list_coverage_verified": coverage,
-        "unavailable_original_attempts": unavailable,
-        "true_first_pass_pr_percent": None,
-        "daily": daily_trend(originals),
-    }
+    return (
+        pages,
+        originals,
+        {
+            "scope": "observed workflow runs, attempt 1; not true first-pass PR rate",
+            "window_utc": [start, end],
+            "captured_at": datetime.now(timezone.utc).isoformat(),
+            "reported_totals": sorted(totals),
+            "listed_runs": len(unique),
+            "list_coverage_verified": coverage,
+            "unavailable_original_attempts": unavailable,
+            "true_first_pass_pr_percent": None,
+            "daily": daily_trend(originals),
+        },
+    )
 
 
 def render(report):

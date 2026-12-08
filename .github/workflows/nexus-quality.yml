@@ -133,10 +133,6 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
-      # Temporary diagnostics for PR #278 only; remove before integration.
-      - name: Diagnose CI analytics Ruff diff
-        if: failure()
-        run: ruff format --diff scripts/ci_history_export.py scripts/ci_quality_report.py
 
   provider-regression:
     runs-on: ubuntu-24.04
