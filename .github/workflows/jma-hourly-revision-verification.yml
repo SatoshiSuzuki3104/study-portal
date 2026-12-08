@@ -5,6 +5,8 @@ on:
     paths:
       - 'world_backend/jma_osaka_hourly_revisions.py'
       - 'world_backend/test_jma_osaka_hourly_revisions.py'
+      - 'world_backend/jma_osaka_hourly_evidence.py'
+      - 'world_backend/test_jma_osaka_hourly_evidence.py'
       - '.github/workflows/jma-hourly-revision-verification.yml'
   workflow_dispatch:
 permissions:
@@ -21,3 +23,10 @@ jobs:
         run: |
           python3 world_backend/jma_osaka_hourly_revisions.py capture --date 2025-11-02 > /tmp/jma-source.json
           python3 world_backend/jma_osaka_hourly_revisions.py compare /tmp/jma-source.json /tmp/jma-source.json
+      - name: Verify original-byte evidence and reject tampering
+        run: python3 -m unittest discover -s world_backend -p test_jma_osaka_hourly_evidence.py -v
+      - name: Replay public source offline from portable evidence
+        run: |
+          python3 world_backend/jma_osaka_hourly_evidence.py capture --date 2025-11-02 /tmp/jma-evidence.json
+          python3 world_backend/jma_osaka_hourly_evidence.py verify /tmp/jma-evidence.json
+          python3 world_backend/jma_osaka_hourly_evidence.py compare /tmp/jma-evidence.json /tmp/jma-evidence.json
