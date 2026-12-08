@@ -1,4 +1,5 @@
 """Synthetic fixtures for the read-only 10-minute extrema audit."""
+
 import datetime as dt
 import unittest
 
@@ -22,8 +23,17 @@ def ten_fixture(samples, omit=None, qualified=False, mismatch=False):
         if slot == 60 and mismatch:
             pressure = "1020.0"
         values = [
-            f"{slot // 60:02}:{slot % 60:02}", "1000", pressure, rain, temp, rh,
-            wind, "西", "5.0", "西", "",
+            f"{slot // 60:02}:{slot % 60:02}",
+            "1000",
+            pressure,
+            rain,
+            temp,
+            rh,
+            wind,
+            "西",
+            "5.0",
+            "西",
+            "",
         ]
         rows.append(row_html(values))
     return (title + "<table>" + main + sub + "".join(rows) + "</table>").encode()
