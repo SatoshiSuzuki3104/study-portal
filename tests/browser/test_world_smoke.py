@@ -819,6 +819,10 @@ def check_marine_saved_coverage(browser):
     assert not page.locator("#sample details").evaluate("node => node.open")
     page.locator("#sample summary").click()
     assert "32.8" in page.locator("#sample details").inner_text()
+    page.get_by_label("海洋水質の観測層").select_option("bottom")
+    assert page.locator("#sample > strong").inner_text() == "32.8"
+    page.get_by_label("海洋水質の観測層").select_option("lowest")
+    assert page.locator("#sample > strong").inner_text() == "選択した地点・層の採水値なし"
     assert "2026-10-01（選択日とは別）" in page.locator("#sample details").inner_text()
     page.close()
 
