@@ -744,6 +744,10 @@ function createObservationStatistics(metricMap, periodicIds) {
     '大阪府 大阪湾水質調査速報（採水日・層別）',
     'https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html',
   ];
+  sources.pacioos_ww3_kii = [
+    'PacIOOS WAVEWATCH III 紀伊水道モデル',
+    'https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html',
+  ];
   const marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
   const laggedMetrics = new Set([
     'SEA.17',
