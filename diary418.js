@@ -897,18 +897,18 @@ function diary418ComparePanel(root, map, today) {
     if (section.open && !chart.children.length) draw();
   });
 }
+function diary418AnalysisValue(r, key) {
+  if (key === 'questions') return Array.isArray(r.questions) ? r.questions.length : null;
+  const v = r.self?.[key];
+  return Number.isInteger(v) && v >= 0 && v <= 10 ? v : null;
+}
 function diary418PairedDays(map, today, days, xKey, yKey) {
   const start = diary418Shift(today, 1 - days);
-  const metric = (r, key) => {
-    if (key === 'questions') return Array.isArray(r.questions) ? r.questions.length : null;
-    const v = r.self?.[key];
-    return Number.isInteger(v) && v >= 0 && v <= 10 ? v : null;
-  };
   const pairs = [];
   for (const r of map.values()) {
     if (r.deleted || r.date < start || r.date > today) continue;
-    const x = metric(r, xKey);
-    const y = metric(r, yKey);
+    const x = diary418AnalysisValue(r, xKey);
+    const y = diary418AnalysisValue(r, yKey);
     if (x !== null && y !== null) pairs.push({ date: r.date, x, y });
   }
   return pairs.sort((a, b) => a.date.localeCompare(b.date));
@@ -1018,6 +1018,133 @@ function diary418Scatter(root, pairs, xName, yName, questionAxis) {
   }
   root.append(svg, info);
 }
+function diary418Ranks(values) {
+  const sorted = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+  const ranks = Array(values.length);
+  for (let i = 0; i < sorted.length; ) {
+    let j = i + 1;
+    while (j < sorted.length && sorted[j].v === sorted[i].v) j++;
+    for (let k = i; k < j; k++) ranks[sorted[k].i] = (i + 1 + j) / 2;
+    i = j;
+  }
+  return ranks;
+}
+function diary418Spearman(pairs) {
+  if (pairs.length < 10) return null;
+  const x = diary418Ranks(pairs.map((p) => p.x));
+  const y = diary418Ranks(pairs.map((p) => p.y));
+  return diary418Pearson(x.map((v, i) => ({ x: v, y: y[i] })));
+}
+function diary418MovingMean(series, width, minimum) {
+  return series.map((p, i) => {
+    const window = series.slice(Math.max(0, i - width + 1), i + 1);
+    const values = window.map((v) => v.value).filter(Number.isFinite);
+    const n = values.length;
+    const mean =
+      window.length === width && n >= minimum ? values.reduce((a, b) => a + b, 0) / n : null;
+    return { date: p.date, n, mean };
+  });
+}
+function diary418LagPairs(map, today, days, xKey, yKey, lag) {
+  const start = diary418Shift(today, 1 - days);
+  const pairs = [];
+  for (let date = start; date <= today; date = diary418Shift(date, 1)) {
+    const other = diary418Shift(date, lag);
+    if (other < start || other > today) continue;
+    const a = map.get(date);
+    const b = map.get(other);
+    if (!a || !b || a.deleted || b.deleted) continue;
+    const x = diary418AnalysisValue(a, xKey);
+    const y = diary418AnalysisValue(b, yKey);
+    if (x !== null && y !== null) pairs.push({ date, other, x, y });
+  }
+  return pairs;
+}
+function diary418Sensitivity(pairs) {
+  const baseline = pairs.length >= 10 ? diary418Pearson(pairs) : null;
+  if (baseline === null || pairs.length < 11) return null;
+  let greatest = null;
+  for (let i = 0; i < pairs.length; i++) {
+    const r = diary418Pearson(pairs.filter((_, j) => j !== i));
+    if (r === null) return { undefinedAfterRemoval: true, date: pairs[i].date };
+    const change = Math.abs(r - baseline);
+    if (!greatest || change > greatest.change) {
+      greatest = { date: pairs[i].date, change, r };
+    }
+  }
+  return greatest;
+}
+function diary418AdvancedPanel(root, map, today, days, xKey, yKey, pairs) {
+  root.replaceChildren();
+  root.append(el('h3', '順位相関・感度分析・時間差相関'));
+  const format = (v) => (v === null ? '算出なし' : v.toFixed(3));
+  root.append(el('p', 'Spearman ρ（同順位は平均順位）: ' + format(diary418Spearman(pairs))));
+  const sensitivity = diary418Sensitivity(pairs);
+  root.append(
+    el(
+      'p',
+      !sensitivity
+        ? '1日除外感度：算出なし（11ペア以上かつ相関が定義可能な場合）'
+        : sensitivity.undefinedAfterRemoval
+          ? '1日除外感度：' + sensitivity.date + ' を除くと相関が定義できません'
+          : '1日除外感度：最大変化 ' +
+            sensitivity.change.toFixed(3) +
+            ' ｜ ' +
+            sensitivity.date +
+            ' を除いた r = ' +
+            sensitivity.r.toFixed(3),
+    ),
+  );
+  root.append(el('p', '感度分析は記録を削除・外れ値認定する機能ではありません。', 'muted'));
+  const lagLabel = el('label', '時間差（Aの日付に対するBの日付）');
+  const lag = document.createElement('select');
+  for (const value of [-7, -3, -1, 0, 1, 3, 7]) {
+    lag.append(new Option(value + '日', String(value)));
+  }
+  lag.value = '0';
+  lagLabel.append(lag);
+  const lagResult = el('p');
+  lagResult.setAttribute('aria-live', 'polite');
+  const drawLag = () => {
+    const shift = Number(lag.value);
+    const values = diary418LagPairs(map, today, days, xKey, yKey, shift);
+    const possible = Math.max(0, days - Math.abs(shift));
+    lagResult.textContent =
+      '有効ペア ' +
+      values.length +
+      ' / ' +
+      possible +
+      '日 ｜ Pearson r = ' +
+      format(values.length >= 10 ? diary418Pearson(values) : null);
+  };
+  lag.addEventListener('change', drawLag);
+  root.append(
+    lagLabel,
+    lagResult,
+    el('p', '+1日はAの当日とBの翌日を比較。両日とも対象期間内に限定します。', 'muted'),
+    el('p', '複数の時間差を探索しても、有意性や因果は保証されません。', 'muted'),
+  );
+  drawLag();
+  const moving = diary418MovingMean(diary418SelfSeries(map, today, days, yKey), 7, 5);
+  const latest = moving.at(-1);
+  root.append(el('h3', '7日移動平均（自己評価B）'));
+  root.append(
+    el(
+      'p',
+      latest.mean === null
+        ? '直近7日：算出なし（5日以上の有効評価が必要）'
+        : '直近7日：' + latest.mean.toFixed(2) + ' ｜ 有効評価 ' + latest.n + '/7日',
+    ),
+  );
+  const history = el('details');
+  history.append(el('summary', '直近30日の移動平均と有効日数'));
+  for (const row of moving.slice(-30)) {
+    history.append(
+      el('p', row.date + ' ｜ ' + format(row.mean) + ' ｜ ' + row.n + '/7日'),
+    );
+  }
+  root.append(history);
+}
 function diary418MonthlyStats(map, today, key) {
   const year = today.slice(0, 4);
   const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
@@ -1077,6 +1204,7 @@ function diary418AnalysisPanel(root, map, today) {
   result.setAttribute('aria-live', 'polite');
   const quality = el('p', '', 'muted');
   const scatter = el('div');
+  const advanced = el('div');
   const monthly = el('div');
   const draw = () => {
     const days = Number(period.value);
@@ -1105,6 +1233,8 @@ function diary418AnalysisPanel(root, map, today) {
     if (x.value === y.value) scatter.replaceChildren();
     else
       diary418Scatter(scatter, c.pairs, metricName(x.value), metricName(y.value), x.value === 'questions');
+    if (x.value === y.value) advanced.replaceChildren();
+    else diary418AdvancedPanel(advanced, map, today, days, x.value, y.value, c.pairs);
     monthly.replaceChildren(el('h3', today.slice(0, 4) + '年の月別推移：' + metricName(y.value)));
     for (const row of diary418MonthlyStats(map, today, y.value)) {
       const line = el('div', '', 'row');
@@ -1133,6 +1263,7 @@ function diary418AnalysisPanel(root, map, today) {
       'muted',
     ),
     scatter,
+    advanced,
     monthly,
   );
   root.append(section);
