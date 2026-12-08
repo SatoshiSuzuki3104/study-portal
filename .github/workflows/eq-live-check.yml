@@ -29,6 +29,8 @@ jobs:
         source: [jma_longperiod509, jma_disaster509, jma_volcano509, jma_volcano_level509]
     steps:
       - uses: actions/checkout@v4
+      - name: Install pinned provider test dependencies
+        run: python3 -m pip install --require-hashes -r world_backend/requirements-astro504.txt
       - name: Provider regression
         run: python3 -m unittest discover -s world_backend -p test_extra509.py -v
       - name: Read-only official source probe
