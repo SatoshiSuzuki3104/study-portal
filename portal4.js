@@ -2571,15 +2571,17 @@ const modeScroll40 = new Map();
 let cancelModeScroll40 = () => {};
 function restoreModeScroll40(mode) {
   const y = modeScroll40.get(mode) || 0;
-  let frame = 0,
-    timeout = 0,
-    observer;
+  let frame = 0;
+  let timeout = 0;
+  let observer;
   const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   function cancel() {
     cancelAnimationFrame(frame);
     clearTimeout(timeout);
     observer?.disconnect();
-    for (const event of events) window.removeEventListener(event, cancel, true);
+    for (const event of events) {
+      window.removeEventListener(event, cancel, true);
+    }
     cancelModeScroll40 = () => {};
   }
   function attempt() {
@@ -2588,7 +2590,9 @@ function restoreModeScroll40(mode) {
     if (Math.abs(window.scrollY - y) <= 2) cancel();
   }
   cancelModeScroll40 = cancel;
-  for (const event of events) window.addEventListener(event, cancel, { capture: true, passive: true });
+  for (const event of events) {
+    window.addEventListener(event, cancel, { capture: true, passive: true });
+  }
   // World data may enlarge the page after the initial mode switch.
   if (typeof ResizeObserver === 'function') {
     observer = new ResizeObserver(attempt);
