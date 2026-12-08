@@ -95,6 +95,7 @@ class RunnerTests(unittest.TestCase):
                     ["extra513.py", "sea_coverage_probe.py", "tide_obs522.py"],
                 ),
                 ("world-sea-sst.yml", ["sea_sst.py"]),
+                ("world-sea-water.yml", ["sea_water.py"]),
                 ("world530-recovery.yml", ["recovery530.py"]),
             ],
         )

@@ -1861,11 +1861,11 @@
       "id": "SEA.17",
       "name": "塩分",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "大阪湾公式水質資料の塩分列に欠測あり。別観測地点・深度・単位確認後に実装。",
-      "candidate_source": "osaka_bay_water_candidate",
+      "supported": true,
+      "unit": "無次元",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式水質速報、15地点・表/底/最下層、採水日の実測値。塩分は原表単位欄なし。保存・本番表示は未検証。",
+      "candidate_source": "osaka_pref_sea_water",
       "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
@@ -1894,11 +1894,11 @@
       "id": "SEA.20",
       "name": "海水中溶存酸素",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "大阪府掲載の大阪市観測速報でDO数値取得成功。採水日・地点・層・単位を固定し保存アダプタを整備する。",
-      "candidate_source": "osaka_bay_water_candidate",
+      "supported": true,
+      "unit": "mg/L",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式水質速報、15地点・表/底/最下層、採水日の実測値。塩分は原表単位欄なし。保存・本番表示は未検証。",
+      "candidate_source": "osaka_pref_sea_water",
       "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
