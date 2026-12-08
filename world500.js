@@ -4452,6 +4452,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             rs = [...latest.values()];
           } else rs = [...latestByKey(rs).values()];
           if (code === 'WX') rs = observationFirst(rs);
+          rs = astronomyRows(m.id, rs, astronomySelection);
           let has = !!rs.length,
             sharp = rs.some((r) =>
               compareDates(r).some(
@@ -4499,7 +4500,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           let fallbackRows = [];
           if (!has && !period) {
             const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
-            fallbackRows = latestPastNumeric(past, m.id, selectedDate);
+            const selectedPast = astronomyRows(m.id, past, astronomySelection);
+            fallbackRows = latestPastNumeric(selectedPast, m.id, selectedDate);
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
@@ -4526,7 +4528,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               for (const r of fallbackRows) {
                 const line = el('div', '', 'world503-line');
                 line.append(
-                  el('strong', displayValue(r)),
+                  ...observationValueHeading(r),
                   el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'),
                   el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
@@ -4552,7 +4554,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               cell.append(el('small', label + (d ? ' ' + d : '')), el('span', '-'));
               if (d) {
                 for (let r of latestByKey(
-                  (priorByMetric.get(m.id) || []).filter((r) => r.local_date === d),
+                  astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection).filter(
+                    (r) => r.local_date === d,
+                  ),
                 ).values())
                   cell.append(
                     el(
@@ -4572,7 +4576,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             item.append(missingStrip);
             if (m.blocker) item.append(el('small', m.blocker));
             if (!period && !fallbackRows.length) {
-              let past = priorByMetric.get(m.id) || [];
+              let past = astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection);
               if (past.length) {
                 let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
                 item.append(el('small', '比較日の保存あり：' + d));
@@ -4589,7 +4593,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                     ),
                   );
               }
-              let ref = recentReference.filter((r) => r.metric_id === m.id);
+              let ref = astronomyRows(
+                m.id,
+                recentReference.filter((r) => r.metric_id === m.id),
+                astronomySelection,
+              );
               if (ref.length) {
                 let day = ref.reduce((d, r) => (r.local_date > d ? r.local_date : d), '');
                 item.append(el('small', '最新保存日 ' + day + '（選択日とは別）'));
@@ -4608,14 +4616,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             for (let r of rs) {
               let line = el('div', '', 'world503-line');
               line.append(
-                el('strong', displayValue(r)),
+                ...observationValueHeading(r),
                 el(
                   'small',
                   (period
                     ? '対象期間 ' + r.payload.extra.period_label + '（参考値）'
                     : r.local_date) +
                     ' ｜ ' +
-                    (r.payload.location?.name || r.location_id) +
+                    (code === 'AST' && m.id !== 'AST.30'
+                      ? '地点別系列'
+                      : r.payload.location?.name || r.location_id) +
                     ' ｜ ' +
                     types[r.data_type] +
                     ' ｜ ' +
@@ -4669,6 +4679,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
           }
           group.append(el('summary', summary));
+          if (code === 'AST') group.append(astronomyRegionControl(grouped, 'audit'));
           if (code === 'SEA') {
             group.append(
               el(
@@ -6874,8 +6885,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       for (const row of latestSeries(rows.filter((r) => metricDataKind(r) === kind))) {
         const line = el('div', '', 'world503-line');
         line.append(
-          el('strong', displayValue(row)),
-          el('small', row.local_date + ' ｜ ' + (row.payload.location?.name || row.location_id)),
+          ...observationValueHeading(row),
+          el(
+            'small',
+            row.local_date +
+              ' ｜ ' +
+              (row.metric_id.startsWith('AST.') && row.metric_id !== 'AST.30'
+                ? '地点別系列'
+                : row.payload.location?.name || row.location_id),
+          ),
           el('small', label(kind) + ' ｜ ' + (sources[row.source_id]?.[0] || row.source_id)),
           compareStrip(row),
           encButton(id, row),
@@ -7540,51 +7558,118 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
 
   const astronomyLocations = [
-    ['all', '全地点'],
-    ['tsukamoto-astro:34.7100,135.4700', '大阪・塚本（既存）'],
+    ['tsukamoto-astro:34.7100,135.4700', '大阪・塚本'],
     ['naoj-astro:osaka', '大阪府・大阪'],
     ['naoj-astro:kyoto', '京都府・京都'],
     ['naoj-astro:hyogo', '兵庫県・神戸'],
     ['naoj-astro:nara', '奈良県・奈良'],
     ['naoj-astro:shiga', '滋賀県・大津'],
     ['naoj-astro:wakayama', '和歌山県・和歌山'],
+    ['tsukamoto-model-grid', '塚本周辺（モデル格子）'],
   ];
-  let astronomyLocation = 'all';
+  const astronomyStorageKey = 'nexus.world.astronomyLocations.v1';
+  function normalizeAstronomySelection(value) {
+    const ids = Array.isArray(value) ? value : [astronomyLocations[0][0]];
+    return astronomyLocations.map(([id]) => id).filter((id) => ids.includes(id));
+  }
+  function restoreAstronomySelection() {
+    try {
+      return normalizeAstronomySelection(JSON.parse(localStorage.getItem(astronomyStorageKey)));
+    } catch {
+      return normalizeAstronomySelection(null);
+    }
+  }
+  let astronomySelection = restoreAstronomySelection();
 
-  function astronomyRows(id, rows, location) {
-    if (!id.startsWith('AST.') || id === 'AST.30' || location === 'all') return rows;
+  function astronomyRows(id, rows, selection) {
+    if (!id.startsWith('AST.') || id === 'AST.30') return rows;
     return rows.filter((r) => {
-      if (r.location_id !== location) return false;
+      const gridSource = r.source_id === 'om_forecast';
+      const legacyGrid = gridSource && r.location_id.startsWith('tsukamoto-grid:');
+      const point = legacyGrid ? 'tsukamoto-model-grid' : r.location_id;
+      if (!selection.includes(point)) return false;
       if (r.data_type === 'CALC') return true;
       return id === 'AST.29' && r.data_type === 'FCST' && r.source_id === 'om_forecast';
     });
   }
 
-  function astronomyRegionControl(grouped) {
-    const panel = el('div', '', 'world503-line');
-    const select = el('select');
-    select.id = 'worldAstroLocation';
-    select.setAttribute('aria-label', '天文・暦の計算地点');
-    for (const [id, name] of astronomyLocations) {
-      const option = el('option', name);
-      option.value = id;
-      select.append(option);
+  function astronomyLocationName(row) {
+    const name = row.payload.location?.name || row.location_id;
+    return name.replace(/（標高\s*0\s*m）/g, '');
+  }
+
+  function observationValueHeading(row) {
+    if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
+      return [el('strong', displayValue(row))];
     }
-    select.value = astronomyLocation;
-    select.onchange = () => {
-      astronomyLocation = select.value;
-      render();
-    };
+    const heading = el('strong', astronomyLocationName(row), 'world-astro-location-name');
+    heading.style.cssText = 'display:block;color:var(--text);font-size:1em;line-height:1.45';
+    const value = el('strong', displayValue(row).replace(/\s+JST$/, ''), 'world-astro-value');
+    value.style.display = 'block';
+    return [heading, value];
+  }
+
+  function updateAstronomySelection(next, control, key) {
+    astronomySelection = normalizeAstronomySelection(next);
+    try {
+      localStorage.setItem(astronomyStorageKey, JSON.stringify(astronomySelection));
+    } catch {
+      // Storage may be disabled; the current session selection still works.
+    }
+    if (control === 'audit') {
+      auditOpen = true;
+      auditGroups.add('AST');
+    }
+    render();
+    const panel = document.querySelector('[data-astro-control="' + control + '"]');
+    const buttons = [...(panel?.querySelectorAll('[data-astro-key]') || [])];
+    const target = buttons.find((node) => node.dataset.astroKey === key);
+    target?.focus({ preventScroll: true });
+  }
+
+  function astronomyRegionControl(grouped, control) {
+    const panel = el('div', '', 'world503-line world-astro-regions');
+    panel.dataset.astroControl = control;
+    const choices = el('div', '', 'world517-controls');
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', '天文・暦の表示地点（複数選択）');
+    for (const [id, name] of astronomyLocations) {
+      const label = el('label');
+      label.style.cssText = 'display:inline-flex;align-items:center;gap:4px;white-space:normal';
+      const check = el('input');
+      check.type = 'checkbox';
+      check.checked = astronomySelection.includes(id);
+      check.dataset.astroKey = id;
+      check.onchange = () => {
+        const next = check.checked
+          ? [...astronomySelection, id]
+          : astronomySelection.filter((point) => point !== id);
+        updateAstronomySelection(next, control, id);
+      };
+      label.append(check, el('span', name));
+      choices.append(label);
+    }
+    for (const [key, label, ids] of [
+      ['all', '全選択', astronomyLocations.map(([id]) => id)],
+      ['none', '全解除', []],
+      ['home', '塚本のみ', [astronomyLocations[0][0]]],
+    ]) {
+      const button = el('button', label);
+      button.type = 'button';
+      button.dataset.astroKey = key;
+      button.onclick = () => updateAstronomySelection(ids, control, key);
+      choices.append(button);
+    }
     const metrics = WORLD500_CATALOG.filter((m) => m.category === 'AST' && m.id !== 'AST.30');
     const count = metrics.filter((m) => {
-      return astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation).length;
+      return astronomyRows(m.id, grouped.get(m.id) || [], astronomySelection).length;
     }).length;
+    const status = astronomySelection.length + '地点選択 ｜ 地点別保存値 ' + count + ' / ';
     panel.append(
-      el('strong', '天文・暦の計算地点（観測ログ）'),
-      select,
-      el('small', '地点別保存値 ' + count + ' / ' + metrics.length + '項目'),
-      el('small', '標準地平線での計算値。未収集の地点は他地点の値で代用しません。'),
-      el('small', '流星群活動暦（AST.30）は地点共通の参考情報です。'),
+      el('strong', '表示地点（複数選択）'),
+      choices,
+      el('small', status + metrics.length),
+      el('small', '時刻は日本標準時。選択は端末に保存。流星群活動暦は地点共通です。'),
     );
     return panel;
   }
@@ -7612,7 +7697,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ' 表示用レコード ｜ 大阪府は代表局のみ。全局は観測解説で取得。予報・解析・観測を区別。',
       ),
     );
-    root.append(head, astronomyRegionControl(grouped));
+    root.append(head);
     if (!grouped.size) {
       root.append(
         el('p', '選択日の保存値はまだ表示できません。読み込み状況を確認してください。', 'muted'),
@@ -7630,13 +7715,14 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       d.dataset.dashboardGroup = code;
       d.open = !closed.has(code);
       const available = ms.filter((m) => {
-        return astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation).length;
+        return astronomyRows(m.id, grouped.get(m.id) || [], astronomySelection).length;
       }).length;
       const prefix = code === 'AST' ? available + ' / ' : '';
       d.append(el('summary', name + ' ｜ ' + prefix + ms.length + '項目'));
+      if (code === 'AST') d.append(astronomyRegionControl(grouped, 'dashboard'));
       let grid = el('div', '', 'world503-grid');
       for (let m of ms) {
-        const selectedRows = astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation);
+        const selectedRows = astronomyRows(m.id, grouped.get(m.id) || [], astronomySelection);
         const list = latestSeries(selectedRows);
         const card = el('article', '', 'world503-card');
         card.append(
@@ -7665,8 +7751,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         for (let r of list) {
           let line = el('div', '', 'world503-line');
           line.append(
-            el('strong', displayValue(r)),
-            el('small', (r.payload.location?.name || r.location_id) + ' ｜ ' + types[r.data_type]),
+            ...observationValueHeading(r),
+            el(
+              'small',
+              (m.category === 'AST' && m.id !== 'AST.30'
+                ? r.local_date
+                : r.payload.location?.name || r.location_id) +
+                ' ｜ ' +
+                types[r.data_type],
+            ),
             el('small', sources[r.source_id][0] + ' ｜ ' + fmt(r.payload.fetched_at)),
           );
           if (partialRecord(r))
@@ -7717,12 +7810,14 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   function rowDetail(r) {
     let p = r.payload,
       d = el('details');
+    const rawName = p.location?.name || r.location_id;
+    const locationName = r.metric_id.startsWith('AST.') ? astronomyLocationName(r) : rawName;
     d.append(
       el('summary', `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`),
     );
     d.append(
       encButton(r.metric_id, r),
-      el('p', `${p.location?.name || r.location_id} ｜ ${p.quality_flag || '品質不明'}`),
+      el('p', locationName + ' ｜ ' + (p.quality_flag || '品質不明')),
       el('small', `対象区間：${fmt(p.valid_from)} ～ ${fmt(p.valid_to)}（終端を含まない）`),
       el(
         'small',
@@ -7821,6 +7916,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periodReference.some((r) => r.metric_id === m.id)).length}）`,
         ),
       );
+      if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
       for (let m of ms) {
         let x = el('div', '', 'world500-item');
         x.append(
@@ -7847,8 +7943,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           d.append(x);
           continue;
         }
-        let rs = [...(grouped.get(m.id) || [])].sort((a, b) =>
-          b.payload.fetched_at.localeCompare(a.payload.fetched_at),
+        let rs = [...astronomyRows(m.id, grouped.get(m.id) || [], astronomySelection)].sort(
+          (a, b) => b.payload.fetched_at.localeCompare(a.payload.fetched_at),
         );
         if (code === 'WX') rs = observationFirst(rs);
         if (m.id === 'AIR.07') {
