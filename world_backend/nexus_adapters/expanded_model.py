@@ -355,4 +355,6 @@ class ExpandedAdapter:
             parser = self.parse_hourly
             if source in ("om_hourly", "om_hourly_archive"):
                 params.update(wind_speed_unit="ms", models="era5" if archive else "best_match")
-        return parser(*self.ctx.fetch(url, params), source, dt.datetime.now(self.ctx.UTC), start, end)
+        return parser(
+            *self.ctx.fetch(url, params), source, dt.datetime.now(self.ctx.UTC), start, end
+        )
