@@ -127,7 +127,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
     assert.ok(asset);
     assert.ok(await w.store(w.config.CACHE).match(new URL(asset, scope)));
   }
-  assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity68')).text(), 'app');
+  assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
 });
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
   const w = worker();

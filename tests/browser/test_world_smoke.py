@@ -215,11 +215,13 @@ def check_activity_chart_readout(browser, document):
                 if (cls) node.className = cls;
                 return node;
             };
-            window.dates = ['2026-12-06', '2026-12-07', '2026-12-08'];
+            window.dates = Array.from({length:14}, (_, i) =>
+                new Date(Date.UTC(2026, 10, 25 + i)).toISOString().slice(0,10));
             window.series = [
-                {label: '登録', color: '#008b82', nums: [0, 9, 3]},
-                {label: '閲覧', color: '#267c95', nums: [0, 0, 0]},
-                {label: '電験', color: '#8366c9', nums: [0, 4, 0]},
+                {label: '登録', color: '#008b82', nums: dates.map((_,i) =>
+                    ({10:2,12:9,13:3})[i] || 0)},
+                {label: '閲覧', color: '#267c95', nums: dates.map(() => 0)},
+                {label: '電験', color: '#8366c9', nums: dates.map((_,i) => i===12 ? 4 : 0)},
             ];
             window.selectedDay = '';
         }"""
@@ -230,6 +232,11 @@ def check_activity_chart_readout(browser, document):
     assert page.locator("#activityChart .g40legend label").count() == 2
     assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
     assert page.locator("#activityChart polyline").count() == 2
+    labels = page.locator("#activityChart svg text").all_text_contents()
+    assert "11/25" not in labels and "12/02" not in labels and "12/06" not in labels
+    assert {"12/05", "12/07", "12/08"}.issubset(labels)
+    options = page.get_by_label("グラフの日付").locator("option").all_text_contents()
+    assert options == ["日別明細を選択", "2026-12-08", "2026-12-07", "2026-12-05"]
     for width in (900, 390):
         page.set_viewport_size({"width": width, "height": 900})
         page.evaluate(draw)
@@ -241,9 +248,10 @@ def check_activity_chart_readout(browser, document):
         assert "2026-12-07" in tooltip.inner_text()
         assert "9" in tooltip.inner_text() and "4" in tooltip.inner_text()
         page.mouse.move(bounds["x"] + bounds["width"] * 0.15, bounds["y"] + bounds["height"] * 0.5)
-        assert not tooltip.is_visible()
-        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
         assert tooltip.is_visible()
+        assert "2026-12-05" in tooltip.inner_text()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
+        assert "2026-12-07" in tooltip.inner_text()
         page.mouse.click(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
         assert page.evaluate("selectedDay") == "2026-12-07"
         page.mouse.move(0, 0)
@@ -251,11 +259,16 @@ def check_activity_chart_readout(browser, document):
     assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-08｜登録 3"
     page.evaluate("document.getElementById('activityDate').value = dates[0]")
     page.evaluate(draw)
-    assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-06"
-    assert page.locator("#activityChart circle").count() == 3
+    assert "日付を選ぶ" in page.locator("#activityChart .sp41chartfoot small").inner_text()
+    assert page.locator("#activityChart circle").count() == 4
     page.evaluate("sp40Draw($('activityChart'), dates, [series[1]], () => {})")
-    assert page.locator("#activityChart polyline").count() == 0
-    assert "この期間の記録はありません" in page.locator("#activityChart svg").text_content()
+    assert page.locator("#activityChart svg").count() == 0
+    assert page.locator("#activityChart").inner_text() == "データなし"
+    page.evaluate("sp40Draw($('activityChart'), dates, [series[2]], d => {window.selectedDay=d})")
+    assert page.locator("#activityChart circle").count() == 1
+    bounds = page.locator("#activityChart svg").bounding_box()
+    page.mouse.click(bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2)
+    assert page.evaluate("selectedDay") == "2026-12-07"
     page.close()
 
 
@@ -308,6 +321,57 @@ def check_metric_kind_selection(browser):
     page.close()
 
 
+def check_marine_saved_coverage(browser):
+    page = browser.new_page()
+    page.set_content('<div id="sample"></div>')
+    page.evaluate("""() => {
+        window.el = (tag, text) => {
+            const node = document.createElement(tag);
+            node.textContent = text || '';
+            return node;
+        };
+        window.latestSeries = rows => rows;
+        window.displayValue = row => String(row.payload.value_numeric);
+        window.rowDetail = () => el('span');
+        window.sources = {official:['大阪府']};
+        window.periodicIds = new Set();
+        window.marinePeakIds = new Set(['SEA.26', 'SEA.27']);
+        window.recentChecked = new Set(['SEA.17','SEA.20','SEA.26','SEA.27']);
+        window.marineFutureChecked = new Set(['SEA.26','SEA.27']);
+        const row = (id, loc, day, value) => ({
+            metric_id:id, source_id:'official', location_id:loc, local_date:day,
+            payload:{value_numeric:value,location:{name:loc}}
+        });
+        window.recentReference = [
+            row('SEA.17','osaka-pref-sea:A-2:surface','2026-10-01',31.3),
+            row('SEA.17','osaka-pref-sea:A-2:bottom','2026-10-01',32.8),
+            row('SEA.20','osaka-pref-sea:A-2:surface','2026-10-01',7.2)
+        ];
+        window.marineFutureReference = [
+            row('SEA.26','grid','2026-12-09',3.516),
+            row('SEA.27','grid','2026-12-09',6.612)
+        ];
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function marineReferenceRows")
+    end = source.index("  function missingStatus", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => marineSavedCoverage(
+        ['SEA.16','SEA.17','SEA.20','SEA.26','SEA.27'].map(id => ({id,supported:true})),
+        new Set(['SEA.16'])
+    )""")
+    assert result == {"available": 5, "total": 5, "unchecked": 0}
+    page.evaluate("""() => marineSamplingPanel(
+        document.getElementById('sample'), marineReferenceRows('SEA.17'), true
+    )""")
+    assert page.locator("#sample > strong").inner_text() == "31.3"
+    assert "2026-10-01" in page.locator("#sample").inner_text()
+    assert not page.locator("#sample details").evaluate("node => node.open")
+    page.locator("#sample summary").click()
+    assert "32.8" in page.locator("#sample details").inner_text()
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -320,6 +384,7 @@ def main():
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)
+        check_marine_saved_coverage(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))

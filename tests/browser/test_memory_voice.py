@@ -74,22 +74,66 @@ def main():
         assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
         page.evaluate("""() => {
             const result = [{transcript: '一二三'}];
-            result.isFinal = true;
+            result.isFinal = false;
             window.mockRecognition.onresult({results: [result]});
         }""")
         assert page.locator("#memVoiceQuickText").input_value() == "一二三"
         page.locator("#memVoiceQuickStop").click()
+        assert page.locator("#memVoiceQuickText").input_value() == "一二三"
+        assert "残しました" in page.locator("#memVoiceQuickStatus").inner_text()
         assert before == page.evaluate("JSON.stringify(localStorage)")
         assert page.locator("#memResponse").input_value() == ""
         page.locator("#memVoiceQuickRemote").click()
-        page.evaluate("window.mockRecognition.stop = () => {}")
+        page.evaluate("""() => {
+            window.mockRecognition.stop = () => {};
+            const result = [{transcript: "四五六"}];
+            result.isFinal = false;
+            window.mockRecognition.onresult({results: [result]});
+        }""")
+        assert page.locator("#memVoiceQuickText").input_value() == "一二三 四五六"
         page.locator("#memVoiceQuickStop").click()
         assert "終了中" in page.locator("#memVoiceQuickStatus").inner_text()
         page.locator("#memVoiceQuickStop").click()
         assert "再試行" in page.locator("#memVoiceQuickStatus").inner_text()
+        assert page.locator("#memVoiceQuickText").input_value() == "一二三 四五六"
         page.locator("#memVoiceQuickRemote").click()
         assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
         page.locator("#memVoiceQuickStop").click()
+        page.evaluate("""() => {
+            window.startCount = 0;
+            window.consentCount = 0;
+            window.confirm = () => { window.consentCount++; return true; };
+            const original = window.SpeechRecognition.prototype.start;
+            window.SpeechRecognition.prototype.start = function () {
+                window.startCount++;
+                original.call(this);
+            };
+        }""")
+        assert page.locator("#memAutoVoice").is_checked()
+        page.locator("#memType").select_option("forward")
+        page.locator("#memModality").select_option("visual")
+        page.locator("#memFixed413").select_option("2")
+        page.locator("#memStart").click()
+        assert page.locator("#memResponseBox").is_hidden()
+        assert page.evaluate("window.startCount") == 0
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        page.wait_for_function("window.startCount === 1")
+        assert page.evaluate("window.consentCount") == 1
+        assert "マイク接続済み" in page.locator("#memStatus").inner_text()
+        page.locator("#memCancel").click()
+        page.locator("#memStart").click()
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        page.wait_for_function("window.startCount === 2")
+        assert page.evaluate("window.consentCount") == 1
+        page.locator("#memCancel").click()
+        page.locator("#memStart").click()
+        page.locator("#memCancel").click()
+        page.wait_for_timeout(2300)
+        assert page.evaluate("window.startCount") == 2
+        page.locator("#memAutoVoice").uncheck()
+        page.locator("#memStart").click()
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        assert page.evaluate("window.startCount") == 2
         assert not errors, errors
         browser.close()
 

@@ -102,6 +102,15 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    noaa_igra_derived: [
+      'NOAA IGRA 観測由来・安定度指標',
+      'https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive',
+    ],
+    om_ecmwf_vertical: [
+      'Open-Meteo / ECMWF IFS 鉛直流予報',
+      'https://open-meteo.com/en/docs/ecmwf-api',
+    ],
+    jma_upper_air: ['気象庁 高層気象観測', 'https://www.data.jma.go.jp/stats/etrn/upper/'],
     jma_osaka_daily: [
       '気象庁 大阪観測所・日別観測値',
       'https://www.data.jma.go.jp/stats/etrn/index.php',
@@ -215,6 +224,15 @@
   });
   Object.assign(sources, {
     jma_quake509: ['気象庁 防災情報XML VXSE53', 'https://xml.kishou.go.jp/xmlpull.html'],
+    jma_longperiod509: [
+      '気象庁 長周期地震動精査履歴',
+      'https://www.data.jma.go.jp/eew/data/ltpgm_explain/data/past/past_list.html',
+    ],
+    jma_disaster509: ['気象庁 防災情報XML', 'https://xml.kishou.go.jp/xmlpull.html'],
+    jma_volcano_level509: [
+      '気象庁 桜島火山活動の状況',
+      'https://www.data.jma.go.jp/vois/data/report/activity_info/506.html',
+    ],
     jma_volcano509: [
       '気象庁 桜島日別地震回数表',
       'https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506',
@@ -584,6 +602,21 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return m;
   }
+  function latestPastNumeric(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        numeric(r) &&
+        !partialRecord(r) &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
+    );
+    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
+    return observationFirst(result);
+  }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
     if (!validDate(start || '')) return null;
@@ -734,6 +767,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -755,6 +789,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -779,6 +814,9 @@ function createObservationStatistics(metricMap, periodicIds) {
     'https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html',
   ];
   const marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
+  const marinePeakIds = new Set(['SEA.26', 'SEA.27']);
+  let marineFutureReference = [],
+    marineFutureChecked = new Set();
   const laggedMetrics = new Set([
     'SEA.17',
     'SEA.20',
@@ -4394,6 +4432,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           have = 0;
         const missingNames = [];
         const shownMetrics = [];
+        const shownAvailable = new Set();
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
@@ -4431,8 +4470,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             continue;
           count++;
           shownMetrics.push(m);
-          if (has) have++;
-          else missingNames.push(m.id + ' ' + m.name);
+          if (has) {
+            have++;
+            shownAvailable.add(m.id);
+          } else missingNames.push(m.id + ' ' + m.name);
           let item = el('article', '', 'world517-audit-item');
           item.dataset.metricId = m.id;
           item.append(
@@ -4454,8 +4495,42 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                         : missingStatus(m)),
             ),
           );
-          if (!has) {
-            item.append(el('strong', '-'));
+          const referenceRows = !has && code === 'SEA' ? marineReferenceRows(m.id) : [];
+          const selectedDate = currentDate || $('world500Date').value;
+          let fallbackRows = [];
+          if (!has && !period && code !== 'SEA') {
+            const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
+            fallbackRows = latestPastNumeric(past, m.id, selectedDate);
+          }
+          if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
+            marineSamplingPanel(item, has ? rs : referenceRows, !has);
+          } else if (!has && referenceRows.length && marinePeakIds.has(m.id)) {
+            const r = referenceRows[0];
+            item.append(
+              el('strong', displayValue(r)),
+              el('small', r.local_date + ' ｜ 保存済みモデル予報（選択日とは別）'),
+              el(
+                'small',
+                (r.payload.location?.name || r.location_id) + ' ｜ ' + sources[r.source_id][0],
+              ),
+              rowDetail(r),
+            );
+          } else if (!has) {
+            if (fallbackRows.length) {
+              item.append(el('small', '選択日の値なし・以下は過去の参考値'));
+              for (const r of fallbackRows) {
+                const line = el('div', '', 'world503-line');
+                line.append(
+                  el('strong', displayValue(r)),
+                  el('small', '対象日 ' + r.local_date + '（選択日とは別）'),
+                  el('small', '取得時 ' + fmt(r.payload.fetched_at)),
+                  el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
+                  el('small', r.payload.location?.name || r.location_id),
+                  rowDetail(r),
+                );
+                item.append(line);
+              }
+            } else item.append(el('strong', '-'));
             let missingStrip = el('div', '', 'world517-strip');
             for (let [label, d] of period
               ? m.period_type === 'month'
@@ -4491,7 +4566,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             }
             item.append(missingStrip);
             if (m.blocker) item.append(el('small', m.blocker));
-            if (!period) {
+            if (!period && !fallbackRows.length) {
               let past = priorByMetric.get(m.id) || [];
               if (past.length) {
                 let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
@@ -4558,12 +4633,22 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ),
             );
           }
-          attachMetricKinds(item, m.id, rs);
+          const kindRows = has ? rs : referenceRows.concat(fallbackRows);
+          attachMetricKinds(item, m.id, kindRows);
           grid.append(item);
         }
         if (count) {
           const countLabel = name + ' ｜ ' + have + ' / ' + count;
           let summary = countLabel + ' 選択日・期間統計の保存値あり';
+          if (code === 'SEA') {
+            const coverage = marineSavedCoverage(shownMetrics, shownAvailable);
+            summary +=
+              ' ｜ 保存実績 ' +
+              coverage.available +
+              ' / ' +
+              coverage.total +
+              (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
+          }
           if (code === 'SW') {
             const coverage = savedCoverage(
               shownMetrics,
@@ -4579,6 +4664,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
           }
           group.append(el('summary', summary));
+          if (code === 'SEA') {
+            group.append(
+              el(
+                'small',
+                '保存実績：選択日・期間統計、過去30日（採水180日）、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
+                'muted',
+              ),
+            );
+          }
           if (code === 'WX' && missingNames.length) {
             const missingLabel = missingNames.join('、');
             group.append(el('p', '選択日の保存値なし：' + missingLabel));
@@ -6846,9 +6940,62 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     };
     return b;
   }
+  function marineReferenceRows(id) {
+    const past = recentReference.filter((r) => r.metric_id === id);
+    const future = marineFutureReference.filter((r) => r.metric_id === id);
+    const rows = past.length ? past : future;
+    if (!rows.length) return [];
+    const dates = rows.map((r) => r.local_date).sort();
+    const day = past.length ? dates.at(-1) : dates[0];
+    return latestSeries(rows.filter((r) => r.local_date === day));
+  }
+  function marineSavedCoverage(metrics, selected) {
+    const stored = new Set([
+      ...selected,
+      ...recentReference.map((r) => r.metric_id),
+      ...marineFutureReference.map((r) => r.metric_id),
+    ]);
+    const missing = metrics.filter((m) => !stored.has(m.id));
+    return {
+      available: metrics.length - missing.length,
+      total: metrics.length,
+      unchecked: missing.filter(
+        (m) =>
+          m.supported &&
+          (periodicIds.has(m.id) ||
+            !recentChecked.has(m.id) ||
+            (marinePeakIds.has(m.id) && !marineFutureChecked.has(m.id))),
+      ).length,
+    };
+  }
+  function marineSamplingPanel(card, rows, reference) {
+    const ordered = [...rows].sort((a, b) => a.location_id.localeCompare(b.location_id));
+    const first = ordered.find((r) => r.location_id === 'osaka-pref-sea:A-2:surface') || ordered[0];
+    if (!first) return;
+    card.append(
+      el('strong', displayValue(first)),
+      el('small', (first.payload.location?.name || first.location_id) + ' ｜ 実測採水値'),
+      el('small', '採水日 ' + first.local_date + (reference ? '（選択日とは別）' : '')),
+    );
+    const details = el('details');
+    details.append(el('summary', '観測地点・層別の値（' + ordered.length + '件）'));
+    for (const r of ordered) {
+      const line = el('div', '', 'world503-line');
+      line.append(
+        el('strong', displayValue(r)),
+        el('small', r.payload.location?.name || r.location_id),
+        el('small', r.local_date + ' ｜ ' + sources[r.source_id][0]),
+        rowDetail(r),
+      );
+      details.append(line);
+    }
+    card.append(details);
+  }
   function missingStatus(m) {
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
     const window = marineSamplingIds.has(m.id) ? '180日' : '30日';
+    if (marineFutureReference.some((r) => r.metric_id === m.id))
+      return '選択日なし・翌日以降の予報保存あり';
     if (recentReference.some((r) => r.metric_id === m.id))
       return '選択日なし・過去' + window + '保存値あり';
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
@@ -6886,7 +7033,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           el('small', id + ' ｜ 選択日の保存値なし'),
         ),
       );
-      if (day) {
+      if (day && marineSamplingIds.has(id)) {
+        marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)), true);
+      } else if (day) {
         for (let r of latestSeries(rs.filter((r) => r.local_date === day))) {
           let line = el('div', '', 'world503-line');
           line.append(
@@ -7804,6 +7953,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     periodReference = [];
     periodStatus = '期間統計：未読込';
     recentReference = [];
+    marineFutureReference = [];
+    marineFutureChecked = new Set();
     recentChecked = new Set();
     referenceStatus = '過去の参考値：未読込';
     currentDate = date;
@@ -7942,7 +8093,40 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             failed += ids.length;
           }
         }
-        if (failed) refState = '過去の参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
+        let futureRows = [],
+          futureChecked = new Set();
+        const peakIds = missingIds.filter((id) => marinePeakIds.has(id));
+        if (peakIds.length) {
+          try {
+            const start = shift(date, 1),
+              end = shift(date, 3);
+            const future = await allRows(
+              'world500_records',
+              {
+                select: '*',
+                metric_id: 'in.(' + peakIds.join(',') + ')',
+                local_date: 'gte.' + start,
+                and: '(local_date.lte.' + end + ')',
+                data_type: 'eq.FCST',
+                order: 'record_id.asc',
+              },
+              c,
+              5000,
+            );
+            futureRows = future.filter(
+              (r) =>
+                r.local_date >= start &&
+                r.local_date <= end &&
+                peakIds.includes(r.metric_id) &&
+                r.data_type === 'FCST' &&
+                validate([r], r.local_date).length,
+            );
+            futureChecked = new Set(peakIds);
+          } catch (e) {
+            failed += peakIds.length;
+          }
+        }
+        if (failed) refState = '参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
         let periodRows = [],
           periodError = '';
         try {
@@ -7977,6 +8161,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         periodReference = periodRows;
         periodStatus = periodError;
         recentReference = refRows;
+        marineFutureReference = futureRows;
+        marineFutureChecked = futureChecked;
         recentChecked = checked;
         referenceStatus = refState;
         indexComparisons();
