@@ -169,7 +169,8 @@ def write_report(catalog, icon_dir, output_dir, prior=None):
         raise ValueError("Icon integrity failed: " + "; ".join(report["errors"]))
     rows = build_rows(catalog, icon_dir, read_prior(prior))
     output_dir.mkdir(parents=True, exist_ok=True)
-    with (output_dir / "world-icon-review.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+    csv_path = output_dir / "world-icon-review.csv"
+    with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(rows)
