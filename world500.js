@@ -682,6 +682,25 @@ function createObservationStatistics(metricMap, periodicIds) {
     const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
     return observationFirst(result);
   }
+  // Text observations are valid references, but remain excluded from numeric comparisons.
+  function latestPastReference(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r?.payload &&
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        r.payload.status !== 'NOT_APPLICABLE' &&
+        !partialRecord(r) &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')) &&
+        (numeric(r) ||
+          (typeof r.payload.value_text === 'string' && r.payload.value_text.trim() !== '')),
+    );
+    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
+    return observationFirst(result);
+  }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
     if (!validDate(start || '')) return null;
@@ -834,6 +853,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     comparisonKey,
     latestByKey,
     latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -856,7 +876,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
-    latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -5386,7 +5406,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
-              : latestPastNumeric(selectedPast, m.id, selectedDate);
+              : latestPastReference(selectedPast, m.id, selectedDate);
             if (sparseEqIds.has(m.id)) {
               fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
             }
@@ -7912,7 +7932,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       const valid = rows.filter((r) => {
         return r.metric_id === id && r.local_date < before && validate([r], r.local_date).length;
       });
-      const candidate = latestPastNumeric(valid, id, date)[0];
+      const candidate = latestPastReference(valid, id, date)[0];
       if (candidate) {
         const day = candidate.local_date;
         const fullDay = await allRows(
@@ -7921,7 +7941,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           connection,
           5000,
         );
-        const result = latestPastNumeric(validate(fullDay, day), id, date);
+        const result = latestPastReference(validate(fullDay, day), id, date);
         if (!result.length) throw Error('参照日の保存値が変化しました');
         return result;
       }
@@ -8453,7 +8473,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
-    if (recentReference.some((r) => r.metric_id === m.id)) {
+    if (latestPastReference(recentReference, m.id, currentDate).length) {
       return '選択日なし・過去の保存値あり';
     }
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
@@ -8474,7 +8494,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'p',
-        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の最新保存値を表示します。30日以内に有効な保存値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -8484,7 +8504,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       let m = metricMap.get(id),
         card = el('article', '', 'world503-card'),
         candidates = allReferences.filter((r) => r.metric_id === id),
-        rs = astronomyRows(id, candidates, astronomySelection),
+        scoped = astronomyRows(id, candidates, astronomySelection),
+        rs = sparseEqIds.has(id)
+          ? sparseEqReference(id, scoped, currentDate)
+          : latestPastReference(scoped, id, currentDate),
         day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
       card.append(
         iconHeader524(
@@ -10040,7 +10063,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         }
         // Keep the initial 30-day lookup fast; only unresolved metrics need older records.
         const olderIds = dailyIds.filter(
-          (id) => checked.has(id) && !latestPastNumeric(refRows, id, date).length,
+          (id) => checked.has(id) && !latestPastReference(refRows, id, date).length,
         );
         for (let i = 0; i < olderIds.length; i += 4) {
           if (serial !== token) return;

@@ -166,3 +166,28 @@ test('upper-air observations at 09 and 21 JST remain separate across dates', () 
   assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
   assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
 });
+
+test('latest saved reference accepts seasonal text without using it in numeric comparisons', () => {
+  const seasonal = record(null, {}, { local_date: '2026-04-02' });
+  seasonal.payload.value_text = '開花';
+  const invalid = record(99, {}, { local_date: '2026-12-07' });
+  invalid.payload.quality_flag = 'INVALID';
+  const empty = record(null, {}, { local_date: '2026-12-06' });
+  empty.payload.value_text = ' ';
+  const future = record(99, {}, { local_date: '2026-12-09' });
+  const rows = [invalid, future, empty, seasonal];
+  assert.deepEqual(stats.latestPastReference(rows, 'WX.01', '2026-12-08'), [seasonal]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-12-08'), []);
+});
+
+test('latest saved reference does not substitute incomplete observations or missing status', () => {
+  const complete = record(0, {}, { local_date: '2026-12-01' });
+  const partial = record(22, { day_complete: false }, { local_date: '2026-12-07' });
+  const missing = record(null, {}, { local_date: '2026-12-06' });
+  missing.payload.value_text = '欠測';
+  missing.payload.status = 'NOT_APPLICABLE';
+  assert.deepEqual(
+    stats.latestPastReference([partial, missing, complete], 'WX.01', '2026-12-08'),
+    [complete],
+  );
+});
