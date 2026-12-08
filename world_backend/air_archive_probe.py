@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import unicodedata
 import zipfile
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 from air_station_coordinates import match_catalog, parse_station_file
 
@@ -129,12 +131,55 @@ def original_file(path):
     return path.read_bytes()
 
 
+
+def probe_http_transport(out):
+    """Compare Python HTTP connectivity with the Chromium navigation path."""
+    result = {
+        "url": MODERN,
+        "client": "urllib.request",
+        "timeout_seconds": 20,
+        "max_body_bytes": 2_000_000,
+    }
+    request = Request(
+        MODERN,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; NEXUS-AIR-archive-probe/1.0)",
+            "Accept": "text/html,application/xhtml+xml",
+        },
+    )
+    try:
+        with urlopen(request, timeout=20) as response:
+            body = response.read(2_000_001)
+            result.update(
+                {
+                    "status": response.status,
+                    "final_url": response.geturl(),
+                    "content_type": response.headers.get("Content-Type"),
+                    "body_bytes_read": len(body),
+                    "body_truncated": len(body) > 2_000_000,
+                    "body_sha256": hashlib.sha256(body).hexdigest(),
+                }
+            )
+    except (OSError, URLError, TimeoutError) as exc:
+        result.update(
+            {
+                "error_type": type(exc).__name__,
+                "detail": str(exc)[:400],
+            }
+        )
+    (out / "http_transport.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print("Python HTTP transport probe:", result.get("status", result.get("error_type")))
+    return result
+
+
 def main():
     from playwright.sync_api import Error, sync_playwright
 
     out = Path("air_archive_evidence")
     out.mkdir(exist_ok=True)
-    evidence = {}
+    evidence = {"python_http_transport": probe_http_transport(out)}
 
     def save_controls():
         (out / "official_controls.json").write_text(
