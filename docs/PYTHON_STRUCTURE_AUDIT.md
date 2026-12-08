@@ -13,7 +13,8 @@ python -m unittest discover -s tests/quality -p test_python_structure_audit.py -
 - docstringを除いた関数本体のASTが完全一致し、30ノード以上のものを重複候補にする。引数、デコレータ、外部状態、業務上の意味が異なる場合は共通化しない。
 - 条件付きimportや実行されない分岐も含むため、循環候補は実行時エラーの証明ではない。
 - テスト、外部ライブラリ、JavaScript、SQL、DB、ネットワーク、Secretsは対象外。
-- 既存CIは変更しない。専用単体テストの実行結果と既存CIの結果を区別する。
+- 既存の品質ゲートは変更しない。独立した NEXUS audit verification が専用テストを実行し、0件のテストを失敗扱いとする。
+- CIは固定checkoutの実データ構造を分析し、JSONを成果物として保存する。候補件数は品質不合格を意味しない。
 
 ## 改修前の判断
 
