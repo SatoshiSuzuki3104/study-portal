@@ -287,6 +287,7 @@ function diary418Render() {
     .filter((r) => !r.deleted)
     .sort((a, b) => b.date.localeCompare(a.date));
   diary418Draw(rows);
+  diary418ChronicleRender();
   const root = $('diary418List'),
     q = $('diary418Search').value.toLowerCase(),
     month = $('diary418Month').value,
@@ -458,3 +459,235 @@ for (let id of [
   'diary418Length',
 ])
   $(id).addEventListener(id === 'diary418Search' ? 'input' : 'change', diary418Render);
+
+/* CHRONICLE: read-only views of the existing diary records. */
+function diary418Shift(date, delta) {
+  const d = new Date(date + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+function diary418ChronicleInit() {
+  const host = $('world500DiaryContent');
+  const record = $('diary418Open').closest('section');
+  const chart = $('diary418Chart').closest('section');
+  const list = $('diary418List').closest('section');
+  const world = $('world502DiarySummary').closest('section');
+  const root = el('section', '', 'card chronicle-dashboard');
+  root.id = 'diary418Dashboard';
+  const style = el('style');
+  style.textContent = `
+    .chronicle-dashboard .chronicle-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+    .chronicle-dashboard .chronicle-tile{background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+    .chronicle-dashboard .chronicle-value{font-size:22px;font-weight:700;margin:4px 0;overflow-wrap:anywhere}
+    .chronicle-dashboard .chronicle-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
+    .chronicle-dashboard .chronicle-day{min-height:38px;padding:5px;text-align:center;font-size:13px}
+    .chronicle-dashboard .chronicle-day[data-recorded="true"]{background:var(--done-bg);color:var(--done-ink)}
+    .chronicle-dashboard .chronicle-day[aria-current="date"]{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700}
+    .chronicle-dashboard .chronicle-heat-scroll{overflow-x:auto;padding:5px 0}
+    .chronicle-dashboard .chronicle-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;width:max-content}
+    .chronicle-dashboard .chronicle-heat button{padding:0;border-radius:3px;min-width:0;min-height:0;background:var(--inset)}
+    .chronicle-dashboard .chronicle-heat button[data-recorded="true"]{background:var(--accent)}
+    .chronicle-dashboard .chronicle-heat button[aria-current="date"]{outline:2px solid var(--txt)}
+    .chronicle-dashboard .chronicle-past{border-top:1px solid var(--line);padding:10px 0}
+    .chronicle-dashboard .chronicle-past p{margin:6px 0;overflow-wrap:anywhere}
+    .chronicle-dashboard .chronicle-tab[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+    .chronicle-dashboard button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .chronicle-record-help{margin-top:12px}
+  `;
+  document.head.append(style);
+  host.prepend(root, record);
+  host.append(world, chart, list);
+  const help = el('details', '', 'chronicle-record-help');
+  help.append(el('summary', '記録方法・プライバシーについて'));
+  for (const p of [...record.children].filter((node) => node.tagName === 'P' && !node.id))
+    help.append(p);
+  record.append(help);
+  record.querySelector('h2').textContent = '選択日の記録';
+  $('diary418Open').textContent = 'ChatGPTで振り返る ↗';
+  $('diary418PromptBtn').textContent = '記録プロンプトをコピー';
+  list.querySelector('h2').textContent = '人生記録タイムライン';
+  for (const id of [
+    'world500Date',
+    'world500Prev',
+    'world500Yesterday',
+    'world500Today',
+    'world500Tomorrow',
+    'world500Next',
+  ])
+    $(id).addEventListener(id === 'world500Date' ? 'change' : 'click', () =>
+      queueMicrotask(diary418ChronicleRender),
+    );
+  new MutationObserver(diary418ChronicleRender).observe($('world502DiarySummary'), {
+    childList: true,
+    subtree: true,
+  });
+  return root;
+}
+let diary418ChronicleMode = 'calendar';
+let diary418ChronicleMonth = '';
+let diary418ChronicleSelected = '';
+function diary418ChronicleRender() {
+  const root = $('diary418Dashboard') || diary418ChronicleInit();
+  const today = diary418Today();
+  const selected = $('diary418Date').value || today;
+  const rows = Object.values(diary418Data().items)
+    .filter((r) => !r.deleted)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const map = new Map(rows.map((r) => [r.date, r]));
+  const recent = rows.filter(
+    (r) => r.date >= diary418Shift(today, -29) && r.date <= today,
+  );
+  const self = recent
+    .map((r) => r.self?.mood)
+    .filter((v) => Number.isInteger(v) && v >= 0 && v <= 10);
+  let streak = 0;
+  let cursor = map.has(today) ? today : diary418Shift(today, -1);
+  while (map.has(cursor)) {
+    streak++;
+    cursor = diary418Shift(cursor, -1);
+  }
+  if (selected !== diary418ChronicleSelected) {
+    diary418ChronicleSelected = selected;
+    diary418ChronicleMonth = selected.slice(0, 7);
+  }
+  const openDay = (date) => {
+    window.world500OpenDiary?.(date);
+    $('diary418Month').value = date.slice(0, 7);
+    $('diary418Search').value = '';
+    diary418Render();
+    const entry = [...$('diary418List').children].find((node) => node.dataset.date === date);
+    (entry || $('diary418Open')).scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  const button = (label, action, cls = 'small') => {
+    const b = el('button', label, cls);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  };
+  root.replaceChildren(
+    el('div', '05 / CHRONICLE', 'muted'),
+    el('h2', '人生記録ダッシュボード'),
+    el('p', selected + ' ｜ ' + (map.has(selected) ? '記録済み' : '未記録'), 'muted'),
+  );
+  const metrics = el('div', '', 'chronicle-metrics');
+  for (const [label, value, detail] of [
+    ['累計記録', rows.length + '日', '削除済みを除く'],
+    ['連続記録', streak + '日', '今日または昨日まで'],
+    ['質問・学習項目', map.has(selected) ? (map.get(selected).questions?.length || 0) + '件' : '未記録', '選択日の確認済み一覧'],
+    ['平均気分', self.length ? (self.reduce((a, b) => a + b, 0) / self.length).toFixed(1) : '未評価', '直近30日・自己評価 ' + self.length + '日'],
+  ]) {
+    const tile = el('div', '', 'chronicle-tile');
+    tile.append(el('small', label), el('div', value, 'chronicle-value'), el('small', detail));
+    metrics.append(tile);
+  }
+  root.append(metrics);
+  const tabs = el('div', '', 'row');
+  for (const [mode, name] of [
+    ['calendar', 'カレンダー'],
+    ['year', '年間記録'],
+    ['past', '過去の今日'],
+    ['review', '振り返り'],
+  ]) {
+    const b = button(name, () => {
+      diary418ChronicleMode = mode;
+      diary418ChronicleRender();
+    }, 'small chronicle-tab');
+    b.setAttribute('aria-pressed', String(diary418ChronicleMode === mode));
+    tabs.append(b);
+  }
+  root.append(tabs);
+  const dateButton = (date, label, cls) => {
+    const b = button(label, () => openDay(date), cls);
+    b.dataset.recorded = String(map.has(date));
+    b.title = date + '｜' + (map.has(date) ? '記録済み' : '未記録');
+    b.setAttribute('aria-label', b.title);
+    if (date === selected) b.setAttribute('aria-current', 'date');
+    return b;
+  };
+  const month = diary418ChronicleMonth;
+  if (diary418ChronicleMode === 'calendar' || diary418ChronicleMode === 'year') {
+    const yearly = diary418ChronicleMode === 'year';
+    const nav = el('div', '', 'row');
+    const step = (delta) => {
+      const d = new Date(month + '-01T00:00:00Z');
+      d.setUTCMonth(d.getUTCMonth() + delta * (yearly ? 12 : 1));
+      diary418ChronicleMonth = d.toISOString().slice(0, 7);
+      diary418ChronicleRender();
+    };
+    nav.append(
+      button('←', () => step(-1)),
+      el('strong', yearly ? month.slice(0, 4) + '年' : month),
+      button('→', () => step(1)),
+    );
+    root.append(nav);
+    const first = (yearly ? month.slice(0, 4) + '-01' : month) + '-01';
+    const next = new Date(first + 'T00:00:00Z');
+    next.setUTCMonth(next.getUTCMonth() + (yearly ? 12 : 1));
+    const end = next.toISOString().slice(0, 10);
+    const grid = el('div', '', yearly ? 'chronicle-heat' : 'chronicle-calendar');
+    if (!yearly)
+      for (const weekday of ['月', '火', '水', '木', '金', '土', '日'])
+        grid.append(el('small', weekday));
+    const offset = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7;
+    for (let i = 0; i < offset; i++) grid.append(el('span'));
+    let count = 0;
+    for (let date = first; date < end; date = diary418Shift(date, 1)) {
+      if (map.has(date)) count++;
+      grid.append(dateButton(date, yearly ? '' : String(Number(date.slice(-2))), yearly ? 'small' : 'chronicle-day'));
+    }
+    if (yearly) {
+      const scroll = el('div', '', 'chronicle-heat-scroll');
+      scroll.append(grid);
+      root.append(scroll);
+    } else root.append(grid);
+    root.append(el('p', count + '日記録済み ｜ 色付きは記録あり・日付を選ぶとその日の記録へ移動', 'muted'));
+  } else if (diary418ChronicleMode === 'past') {
+    const base = new Date(selected + 'T00:00:00Z');
+    const priorMonth = new Date(base);
+    priorMonth.setUTCDate(1);
+    priorMonth.setUTCMonth(priorMonth.getUTCMonth() - 1);
+    const monthEnd = new Date(priorMonth);
+    monthEnd.setUTCMonth(monthEnd.getUTCMonth() + 1, 0);
+    priorMonth.setUTCDate(Math.min(base.getUTCDate(), monthEnd.getUTCDate()));
+    const priorYear = new Date(base);
+    priorYear.setUTCFullYear(priorYear.getUTCFullYear() - 1);
+    if (priorYear.getUTCMonth() !== base.getUTCMonth()) priorYear.setUTCDate(0);
+    for (const [label, date] of [
+      ['1週間前', diary418Shift(selected, -7)],
+      ['1か月前', priorMonth.toISOString().slice(0, 10)],
+      ['1年前', priorYear.toISOString().slice(0, 10)],
+    ]) {
+      const card = el('div', '', 'chronicle-past');
+      card.append(
+        el('strong', label + ' ｜ ' + date),
+        el('p', map.get(date)?.summary?.one || 'この日の記録はありません。'),
+        button('この日を開く', () => openDay(date)),
+      );
+      root.append(card);
+    }
+  } else {
+    for (const [label, start] of [
+      ['直近7日', diary418Shift(selected, -6)],
+      ['直近30日', diary418Shift(selected, -29)],
+      ['選択年', selected.slice(0, 4) + '-01-01'],
+    ]) {
+      const period = rows.filter((r) => r.date >= start && r.date <= selected);
+      const card = el('div', '', 'chronicle-past');
+      card.append(el('strong', label + ' ｜ ' + period.length + '日記録'));
+      if (!period.length) card.append(el('p', '対象期間の記録がありません。', 'muted'));
+      else {
+        const lines = period.map((r) => r.date + '｜' + (r.summary?.one || 'まとめなし'));
+        const detail = el('details');
+        detail.append(el('summary', '記録された出来事を振り返る'));
+        for (const line of lines) detail.append(el('p', line));
+        card.append(
+          el('p', '確認済み質問・学習項目の延べ件数：' + period.reduce((n, r) => n + (r.questions?.length || 0), 0)),
+          detail,
+          button('振り返り資料をコピー', () => copyGenreText([label, ...lines].join('\n'))),
+        );
+      }
+      root.append(card);
+    }
+    root.append(el('p', '保存済み記録の集計です。AI推定・学習完了・因果関係を新たに判定しません。', 'muted'));
+  }
+}
