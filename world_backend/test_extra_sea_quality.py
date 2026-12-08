@@ -74,6 +74,16 @@ class TestSeaQualityAudit(unittest.TestCase):
         row["payload"]["extra"]["hourly_values"] = [None]
         self.assertEqual(inspect(row, m, NOW)[0], "invalid")
 
+    def test_partial_records_do_not_pass_summary(self):
+        m = catalog()["SEA.08"]
+        row = sample("SEA.08")
+        row["payload"].update(value_numeric=None, value_text="時別値", extra={"hourly_values": [0]})
+        summary = metric_summary(m, [row], NOW)
+        self.assertEqual(summary["counts"]["partial"], 1)
+        self.assertIn("partial_records", summary["alerts"])
+        self.assertIn("no_complete_record", summary["alerts"])
+        self.assertNotIn("no_valid_record", summary["alerts"])
+
     def test_run_stopped(self):
         row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
         self.assertIn("collection_stopped", run_summary("om_marine", [row], NOW)["alerts"])
