@@ -336,13 +336,14 @@ def check_marine_saved_coverage(browser):
         window.displayValue = row => String(row.payload.value_numeric);
         window.rowDetail = () => el('span');
         window.sources = {official:['大阪府']};
+        window.fmt = value => value;
         window.periodicIds = new Set();
         window.marinePeakIds = new Set(['SEA.26', 'SEA.27']);
         window.recentChecked = new Set(['SEA.17','SEA.20','SEA.26','SEA.27']);
         window.marineFutureChecked = new Set(['SEA.26','SEA.27']);
         const row = (id, loc, day, value) => ({
             metric_id:id, source_id:'official', location_id:loc, local_date:day,
-            payload:{value_numeric:value,location:{name:loc}}
+            payload:{value_numeric:value,location:{name:loc},fetched_at:'2026-10-02T00:00:00Z'}
         });
         window.recentReference = [
             row('SEA.17','osaka-pref-sea:A-2:surface','2026-10-01',31.3),
@@ -368,6 +369,7 @@ def check_marine_saved_coverage(browser):
     )""")
     assert page.locator("#sample > strong").inner_text() == "31.3"
     assert "2026-10-01" in page.locator("#sample").inner_text()
+    assert "2026-10-02T00:00:00Z 取得" in page.locator("#sample").inner_text()
     assert not page.locator("#sample details").evaluate("node => node.open")
     page.locator("#sample summary").click()
     assert "32.8" in page.locator("#sample details").inner_text()
