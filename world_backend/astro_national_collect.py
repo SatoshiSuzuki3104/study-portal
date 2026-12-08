@@ -12,9 +12,8 @@ import collect as c
 
 ENABLE = "WORLD_ASTRO_NATIONAL_ENABLED"
 MAX_DAYS = 3
-LEGACY_IDS = frozenset(
-    regional.get_location(region)["id"] for region in ["tsukamoto", *regional.POINTS]
-)
+LEGACY_REGIONS = ("tsukamoto", *regional.POINTS)
+LEGACY_IDS = frozenset(regional.get_location(region)["id"] for region in LEGACY_REGIONS)
 ADDED_IDS = frozenset(regional.get_location(region)["id"] for region in compact.REGIONS) - LEGACY_IDS
 EXPECTED_PER_DAY = len(ADDED_IDS) * len(compact.LOCAL_METRICS) + len(compact.COMMON_METRICS)
 
@@ -27,21 +26,18 @@ def build_extension(now, days):
     for offset in range(days):
         day = today + dt.timedelta(days=offset)
         rows = compact.build_day(day, now)
-        batch = [
-            r
-            for r in rows
-            if r["location_id"] in ADDED_IDS
-            or r["location_id"] == compact.COMMON_LOCATION["id"]
-        ]
+        allowed_ids = ADDED_IDS | {compact.COMMON_LOCATION["id"]}
+        batch = [r for r in rows if r["location_id"] in allowed_ids]
         if len(batch) != EXPECTED_PER_DAY:
             raise ValueError("national pilot row count mismatch")
-        expected = {
-            (point, metric) for point in ADDED_IDS for metric in compact.LOCAL_METRICS
-        } | {(compact.COMMON_LOCATION["id"], metric) for metric in compact.COMMON_METRICS}
+        local = {(point, metric) for point in ADDED_IDS for metric in compact.LOCAL_METRICS}
+        common = {(compact.COMMON_LOCATION["id"], metric) for metric in compact.COMMON_METRICS}
+        expected = local | common
         actual = {(r["location_id"], r["metric_id"]) for r in batch}
-        if actual != expected or any(
+        invalid = any(
             r["data_type"] != "CALC" or r["local_date"] != day.isoformat() for r in batch
-        ):
+        )
+        if actual != expected or invalid:
             raise ValueError("national pilot coverage mismatch")
         output.extend(batch)
     if len({r["record_id"] for r in output}) != len(output):
