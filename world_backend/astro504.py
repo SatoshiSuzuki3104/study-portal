@@ -65,15 +65,16 @@ def in_day(t, start, end):
     return t is not None and start <= moment(t) < end
 
 
-def calculate(day, now, a):
+def calculate(day, now, a, *, location=None):
+    location = LOC if location is None else location
     install()
     start, end = c.span(day)
     t = as_time(a, start)
     noon = as_time(a, start + dt.timedelta(hours=12))
-    obs = a.Observer(c.LAT, c.LON, 0)
+    obs = a.Observer(location["latitude"], location["longitude"], location.get("altitude", 0))
     out = []
     digest = c.sha(
-        {"engine": "2.1.19", "adapter": VERSION, "date": day.isoformat(), "location": LOC}
+        {"engine": "2.1.19", "adapter": VERSION, "date": day.isoformat(), "location": location}
     )
 
     def add(i, v, formula, **extra):
@@ -91,7 +92,7 @@ def calculate(day, now, a):
             now,
             digest,
             DOC,
-            LOC,
+            location,
             "天文計算値・国立天文台未照合・実地地平線や気象の影響を含まない",
             extra={"formula": formula, "engine_version": "2.1.19", **extra},
         )
@@ -140,7 +141,7 @@ def calculate(day, now, a):
             add(j, "当日該当なし", "no upper transit on selected JST day")
             out[-1]["status"] = "NOT_APPLICABLE"
     if not (in_day(sr, start, end) and in_day(ss, start, end) and sr.ut < ss.ut):
-        raise ValueError("sunrise/sunset invalid at Osaka")
+        raise ValueError("sunrise/sunset invalid at calculation point")
     duration = (ss.ut - sr.ut) * 86400
     add(7, duration, "sunset minus sunrise seconds")
     prev = as_time(a, start - dt.timedelta(days=1))

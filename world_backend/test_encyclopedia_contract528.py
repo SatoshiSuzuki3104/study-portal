@@ -172,6 +172,14 @@ with sync_playwright() as p:
     assert d.locator(".world526-quiz").count() == 25
     d.locator('[data-level="L1"]').click()
     title("30秒で理解 ｜ 最高気温")
+    d.get_by_role("heading", name="理解したい深さを選択").click()
+    assert d.is_visible()
+    rect = d.bounding_box()
+    assert rect and rect["x"] > 2
+    page.mouse.click(1, rect["y"] + rect["height"] / 2)
+    d.wait_for(state="hidden")
+    openid("WX.01")
+    title("30秒で理解 ｜ 最高気温")
     close()
     openid("WX.05")
     title("Independent A")

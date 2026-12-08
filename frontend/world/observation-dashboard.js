@@ -1936,6 +1936,7 @@ function createObservationDashboard({
     const wrap = el('label', label + ' '),
       s = el('select');
     for (const [v, t] of items) s.append(new Option(t, v));
+    s.setAttribute('aria-label', label);
     s.value = value;
     s.onchange = () => onchange(s.value);
     wrap.append(s);
@@ -2505,6 +2506,10 @@ function createObservationDashboard({
           } catch (error) {
             if (active()) {
               msg.textContent = '地点検索失敗：' + error.message;
+              const retry = el('button', '地点を再検索');
+              retry.type = 'button';
+              retry.onclick = retryDiscovery;
+              holder.replaceChildren(retry);
               appendObservationComment(chart, '地点を確認できないため判断保留。');
             }
           }
