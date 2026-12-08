@@ -35,19 +35,14 @@ def classify_source_error(exc):
 
 def has_source_evidence(item):
     return (
-        str(item.get("source_url", "")).startswith(
-            "https://www.data.jma.go.jp/stats/etrn/upper/"
-        )
+        str(item.get("source_url", "")).startswith("https://www.data.jma.go.jp/stats/etrn/upper/")
         and re.fullmatch(r"[0-9a-f]{64}", str(item.get("raw_hash", ""))) is not None
     )
 
 
 def has_valid_missing_evidence(item):
     """Require a recognized original marker and immutable source evidence."""
-    return (
-        item.get("raw_temperature") in ("", "///", "--", "×")
-        and has_source_evidence(item)
-    )
+    return item.get("raw_temperature") in ("", "///", "--", "×") and has_source_evidence(item)
 
 
 def classify_diagnosis(item):
@@ -61,9 +56,7 @@ def classify_diagnosis(item):
     ):
         return "NOT_SAVED"
     if status == "official_missing_marker":
-        return (
-            "OFFICIAL_MISSING" if has_valid_missing_evidence(item) else "PARSE_FAILED"
-        )
+        return "OFFICIAL_MISSING" if has_valid_missing_evidence(item) else "PARSE_FAILED"
     if status == "official_not_listed":
         return (
             "NOT_PUBLISHED"
@@ -303,15 +296,11 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                         item["official"] = official[0]
                         item["status"] = (
                             "matched"
-                            if math.isclose(
-                                values[0], official[0], rel_tol=0, abs_tol=1e-6
-                            )
+                            if math.isclose(values[0], official[0], rel_tol=0, abs_tol=1e-6)
                             else "mismatch"
                         )
                         item["classification"] = (
-                            "OBSERVED"
-                            if item["status"] == "matched"
-                            else "MISMATCH"
+                            "OBSERVED" if item["status"] == "matched" else "MISMATCH"
                         )
                     else:
                         item.update(inspect(station, day, hour, now))
@@ -325,9 +314,7 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                                 else "mismatch"
                             )
                             item["classification"] = (
-                                "OBSERVED"
-                                if item["status"] == "matched"
-                                else "MISMATCH"
+                                "OBSERVED" if item["status"] == "matched" else "MISMATCH"
                             )
                         elif diagnosis in ("OFFICIAL_MISSING", "NOT_PUBLISHED"):
                             item["status"] = "official_unavailable"
@@ -342,9 +329,7 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
             entries.append(item)
 
     counts = classification_counts(entries)
-    accounted = (
-        counts["OBSERVED"] + counts["OFFICIAL_MISSING"] + counts["NOT_PUBLISHED"]
-    )
+    accounted = counts["OBSERVED"] + counts["OFFICIAL_MISSING"] + counts["NOT_PUBLISHED"]
     return {
         "date_jst": day.isoformat(),
         "metric": METRIC,
