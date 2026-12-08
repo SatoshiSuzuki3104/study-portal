@@ -3,13 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = fs.readFileSync(
-  path.join(__dirname, '../../frontend/world/osaka-representatives.js'),
-  'utf8',
-);
-const { rowIn, chooseOsakaRepresentatives } = vm.runInNewContext(
-  source + '\n({rowIn, chooseOsakaRepresentatives})',
-);
+const modulePath = path.join(__dirname, '../../frontend/world/osaka-representatives.js');
+const source = fs.readFileSync(modulePath, 'utf8');
+const exportsScript = source + '\n({rowIn, chooseOsakaRepresentatives})';
+const { rowIn, chooseOsakaRepresentatives } = vm.runInNewContext(exportsScript);
 test('Osaka representatives preserve preference and count unique stations', () => {
   const rows = [
     { record_id: 'a', metric_id: 'AIR.07', location_id: 'osaka-air-all:大阪市:出来島小学校' },

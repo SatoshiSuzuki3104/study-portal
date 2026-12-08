@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "world_backend"))
 from nexus_catalog import load_catalog
+
 PROJECTION = ROOT / "world500-catalog.js"
 PATTERN = re.compile(
     r"\s*const WORLD500_GROUPS\s*=\s*(.*?);\s*"

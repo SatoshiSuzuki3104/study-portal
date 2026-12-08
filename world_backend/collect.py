@@ -234,9 +234,7 @@ def main():
         rows = []
         err = None
         try:
-            rows = dispatch_source(
-                sys.modules[__name__], expanded, s, now, args.mode, args.days
-            )
+            rows = dispatch_source(sys.modules[__name__], expanded, s, now, args.mode, args.days)
             if not rows:
                 raise ValueError("no valid records")
             if args.mode != "probe":

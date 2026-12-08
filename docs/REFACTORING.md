@@ -128,3 +128,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 
 ## Ver.6.1 architecture consolidation phase E2
 - Extract Osaka representative selection and record filter encoding from the world template into a pure module; preserve selection priority, counts, compatibility entrypoint and UI. Add two offline regression cases.
+
+## Ver.6.1 phase E3 / integration preparation
+- All 25 collection workflows now use the shared allowlisted runner; preserve existing YAML schedules, gates, environment, test commands and adapter arguments. Offline inventory and provider/core/browser tests passed at 5659011. Live production collection still requires verification.
+- Fix the remaining Python formatting and simplify test setup; preserve all assertions. Import latest main encyclopedia validation note without modification. No changes to UI, metric IDs, schemas or release label.
