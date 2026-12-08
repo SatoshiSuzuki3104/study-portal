@@ -1796,7 +1796,7 @@ function createObservationDashboard({
           if (!value) return '';
           const date = new Date(value);
           if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) || !Number.isFinite(date.getTime()))
-            return labels[index] + '：' + value;
+            return labels[index] + '：' + value + '（JST未確認）';
           const fraction = value.match(/\.(\d+)(?:Z|[+-]\d{2}:\d{2})$/i);
           return (
             labels[index] +
@@ -1978,7 +1978,7 @@ function createObservationDashboard({
       if (!section.open || section.childElementCount > 1) return;
       const shown = eligible.slice(0, 12);
       const rows = heatmapRows(shown, start, end);
-      const explanation = '系列内の最小～最大を着色。灰色は欠測、同一値は中間色。';
+      const explanation = '系列内の最小～最大を着色。灰色は欠測・未取得、同一値は中間色。';
       section.append(el('p', explanation, 'muted'));
       section.append(el('p', '色は系列間で比較不可。', 'muted'));
       const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
@@ -1996,7 +1996,7 @@ function createObservationDashboard({
         cells.forEach(({ date, value }) => {
           const cell = el('button');
           cell.type = 'button';
-          const display = value === null ? '欠測' : fmtNumber(value) + ' ' + shown[i].unit;
+          const display = formatSeriesValue(value, shown[i].unit);
           const label = date + '：' + display;
           cell.title = label;
           cell.setAttribute('aria-label', label);
@@ -2286,6 +2286,10 @@ function createObservationDashboard({
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
   }
+  function formatSeriesValue(value, unit) {
+    if (!Number.isFinite(value)) return '欠測・未取得';
+    return fmtNumber(value) + (unit ? ' ' + unit : '');
+  }
   function astroSharedMetric(id) {
     const ids = ['AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28'];
     return ids.includes(id);
@@ -2341,6 +2345,7 @@ function createObservationDashboard({
           : '';
       return '大阪・塚本周辺（モデル格子）' + suffix;
     }
+    if (id === 'astro-common:jst') return '日本標準時共通（地点によらない暦計算）';
     if (id?.startsWith('naoj-astro:') && name && name !== id) {
       return name.replace(/（標高\s*0\s*m）/g, '');
     }
@@ -2760,6 +2765,7 @@ function createObservationDashboard({
     .world500-observation-comment { --comment-important: #ff9d95; --comment-hypothesis: #9bc7ff; --comment-followup: #8be3b1; }
     :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
     :root:not([data-theme]) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    .world500-observation-comment { border-top:1px solid rgba(127,127,127,.24); padding:12px 0; margin:8px 0; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
     .world500-observation-comment p { margin: 4px 0; }
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
@@ -2777,13 +2783,17 @@ function createObservationDashboard({
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
     #world500Chart .world500-card-controls { display:grid; gap:8px; margin:10px 0; min-width:0; }
-    #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: minmax(8.5em, auto) minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; }
+    #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: 10em minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; }
     #world500Chart .world500-card-controls .world500-select-field { margin:0; }
     #world500Chart .world500-chart-card .world500-select-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; font-size:12px; }
     #world500Chart .world500-chart-card .world500-card-advanced { margin:0; }
     #world500Chart .world500-advanced-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
     #world500Chart .world500-advanced-controls input { max-width:100%; min-width:0; }
     #world500Chart .world500-card-status { font-size:12px; line-height:1.6; margin:8px 0 12px; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-statistics { font-size:12px; line-height:1.65; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-statistics > p { margin:8px 0; }
+    #world500Chart .world500-chart-statistics > small { display:block; margin:6px 0; }
     @media (max-width:400px) { #world500Chart .world500-chart-card .world500-select-field { grid-template-columns:minmax(0,1fr); gap:4px; } }
     #world500Chart .world500-chart-readout { padding:10px 12px; margin:6px 0 14px; border:1px solid rgba(127,127,127,.22); border-radius:8px; font-size:12px; line-height:1.65; }
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
@@ -2925,8 +2935,6 @@ function createObservationDashboard({
     const box = el('div');
     box.setAttribute('role', 'note');
     box.className = 'world500-observation-comment';
-    box.style.cssText =
-      'border-top:1px solid rgba(127,127,127,.24);padding:12px 0;margin:8px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere';
     box.append(el('strong', '自動考察（統計ルール）'));
     if (typeof value === 'string') {
       box.append(el('p', value, 'muted'));
@@ -3029,7 +3037,7 @@ function createObservationDashboard({
         item.append(
           dot,
           el('span', name + ' '),
-          el('strong', Number.isFinite(value) ? fmtNumber(value) + ' ' + s.unit : '欠測・未取得'),
+          el('strong', formatSeriesValue(value, s.unit)),
         );
         if (original) item.append(el('small', original));
         item.append(el('small', '（' + provenance + '）', 'muted'));
@@ -3469,7 +3477,7 @@ function createObservationDashboard({
   }
   function draw(root, series, card, start, end, auto) {
     if (!series.length) {
-      root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
+      root.append(el('p', '有効データなし（対象期間の完全な数値記録なし。欠測を0にしません）。', 'muted'));
       appendObservationComment(root, observationComment(series, card, start, end, true));
       return;
     }
@@ -3502,7 +3510,7 @@ function createObservationDashboard({
           total++;
         }
       if (!total) {
-        root.append(el('p', '数値の方位記録なし', 'muted'));
+        root.append(el('p', '有効データなし（方位記録なし）', 'muted'));
         appendObservationComment(root, '有効な方位値がないため判断保留。');
         return;
       }
@@ -3754,11 +3762,9 @@ function createObservationDashboard({
     appendPressureProfile(root, svg, series);
     attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x);
     appendObservationComment(root, observationComment(series, card, start, end, true));
-    const legend = el('div');
-    legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
+    const legend = el('div', '', 'world500-chart-legend');
     series.forEach((s, i) => {
       const item = el('span');
-      item.style.cssText = 'font-size:12px;overflow-wrap:anywhere';
       const sw = el('span', '● ');
       sw.style.color = s.plotColor || colors[i % colors.length];
       item.title = labelSeries(s);
@@ -3768,7 +3774,7 @@ function createObservationDashboard({
       legend.append(item);
     });
     root.append(legend);
-    const details = el('details');
+    const details = el('details', '', 'world500-chart-statistics');
     details.append(el('summary', '基礎統計・系列条件・相関'));
     for (const s of series) {
       const a = summary(s.values.values());
@@ -4111,7 +4117,7 @@ function createObservationDashboard({
               rows = rows.filter((r) => snapshot(r) === snapshotChoice);
             }
             if (!rows.length) {
-              chart.append(el('p', '有効な時刻・分類・イベントの記録なし', 'muted'));
+              chart.append(el('p', '有効データなし（対象期間の時刻・分類・イベント記録なし）', 'muted'));
               appendObservationComment(chart, eventComment(rows));
               return;
             }
@@ -4195,7 +4201,7 @@ function createObservationDashboard({
             list = list.filter((s) => s.snapshot === snapshotChoice);
           }
           if (!list.length) {
-            chart.append(el('p', '有効な数値系列なし（未取得・欠測・対象外など）。', 'muted'));
+            chart.append(el('p', '有効データなし（未取得・欠測・対象外など）。', 'muted'));
             appendObservationComment(chart, observationComment([], card, start, end));
             return;
           }
@@ -4570,6 +4576,7 @@ function createObservationDashboard({
     commentKeywordParts,
     displayLocation,
     formatSnapshotLabel,
+    formatSeriesValue,
     preferredAstroLocations,
     chartDateAtFraction,
     seriesColor,
