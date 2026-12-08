@@ -23,6 +23,8 @@ const {
   diary418TimelineRows,
   diary418MilestoneInput,
   diary418MilestoneRows,
+  diary418ReportData,
+  diary418SelfSeries,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -122,4 +124,33 @@ test('milestone list omits deleted entries and sorts by actual date', () => {
     c: { date: '2026-12-07', deleted: true },
   });
   assert.deepEqual(Array.from(rows, ([id]) => id), ['b', 'a']);
+});
+
+test('reports count elapsed calendar days and exclude future and deleted records', () => {
+  const map = new Map([
+    ['2024-02-28', { date: '2024-02-28', questions: ['a'] }],
+    ['2024-02-29', { date: '2024-02-29', questions: ['b', 'c'] }],
+    ['2024-03-01', { date: '2024-03-01', questions: ['future'] }],
+    ['2024-02-27', { date: '2024-02-27', deleted: true }],
+    ['2024-01-01', { date: '2024-01-01' }],
+  ]);
+  const monthly = diary418ReportData(map, '2024-02-29', 'month');
+  assert.equal(monthly.days, 29);
+  assert.equal(monthly.rows.length, 2);
+  assert.equal(monthly.questions, 3);
+  const yearly = diary418ReportData(map, '2024-02-29', 'year');
+  assert.equal(yearly.days, 60);
+  assert.equal(yearly.rows.length, 3);
+  assert.equal(diary418ReportData(map, '2024-02-29', 'week').days, 7);
+});
+
+test('comparison preserves zero and missing dates without substituting AI scores', () => {
+  const map = new Map([
+    ['2026-12-06', { self: { mood: 0 } }],
+    ['2026-12-07', { scores: { mood: { value: 8 } } }],
+    ['2026-12-08', { self: { mood: 10 } }],
+  ]);
+  const rows = diary418SelfSeries(map, '2026-12-08', 3, 'mood');
+  assert.deepEqual(Array.from(rows, (r) => r.value), [0, null, 10]);
+  assert.deepEqual(Array.from(rows, (r) => r.date), ['2026-12-06', '2026-12-07', '2026-12-08']);
 });
