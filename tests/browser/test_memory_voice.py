@@ -218,7 +218,9 @@ def main():
         assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
         page.locator("#memCancel").click()
         page.locator("#memVoiceDiagnostic").click()
-        page.wait_for_function("document.getElementById('memVoiceDiagnosticResult').textContent.includes('音声認識API：対応')")
+        page.wait_for_function(
+            "document.getElementById('memVoiceDiagnosticResult').textContent.includes('音声認識API：対応')"
+        )
         page.evaluate("""() => {
             Object.defineProperty(window.navigator, 'userAgent', {configurable:true,value:'iPhone'});
             window.confirm = () => true;
