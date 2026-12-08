@@ -2,7 +2,16 @@ import datetime as dt
 import unittest
 
 from nexus_core import UTC
-from nra_air_dose import REPORT, STATIONS, parse_report, report_dates
+from nra_air_dose import (
+    INDEX,
+    JA_PREFIX,
+    PREFIX,
+    REPORT,
+    STATIONS,
+    discover,
+    parse_report,
+    report_dates,
+)
 
 
 class RadiationTest(unittest.TestCase):
@@ -46,6 +55,23 @@ class RadiationTest(unittest.TestCase):
     def test_external_url_rejected(self):
         with self.assertRaises(ValueError):
             report_dates("https://example.com/192_20261126_20261202.pdf")
+
+
+    def test_discovery_filters_dates_and_deduplicates(self):
+        old = PREFIX + "192_20261126_20261202.pdf"
+        newer = JA_PREFIX + "192_20261126_20261203.pdf"
+        future = PREFIX + "192_20261208_20261209.pdf"
+        detail = INDEX + "2026-12/123"
+        pages = {
+            INDEX + "2026-12": f'<a href="{detail}">entry</a><a href="{future}">future</a>',
+            INDEX + "2026-11": f'<a href="{old}">old</a>',
+            detail: f'<a href="{newer}">corrected</a><a href="https://example.com/fake.pdf">fake</a>',
+        }
+        self.assertEqual(discover(dt.date(2026, 12, 8), 21, pages.__getitem__), [newer])
+
+    def test_no_reports_is_failure(self):
+        with self.assertRaises(ValueError):
+            discover(dt.date(2026, 12, 8), 21, lambda url: "<html>empty</html>")
 
 
 if __name__ == "__main__":
