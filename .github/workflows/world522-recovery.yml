@@ -75,4 +75,4 @@ jobs:
           DAYS: ${{ inputs.days }}
           SOURCE: ${{ matrix.source }}
           ADAPTER: ${{ matrix.adapter }}
-        run: python3 world_backend/recovery522.py
+        run: python3 world_backend/collector_runner.py direct recovery522.py

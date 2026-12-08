@@ -19,4 +19,4 @@ jobs:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
           WORLD_522_ENABLED: ${{ vars.WORLD_522_ENABLED }}
-        run: python3 world_backend/tide_obs522.py --mode collect --days 7
+        run: python3 world_backend/collector_runner.py direct tide_obs522.py --mode collect --days 7
