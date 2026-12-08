@@ -1,4 +1,4 @@
-name: Space weather recovery and source verification
+name: NEXUS - Space weather recovery and source verification
 on:
   pull_request:
     branches: [main]
@@ -19,7 +19,16 @@ concurrency:
   group: space-weather-recovery
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   solar:
+    if: ${{ !((vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -32,19 +41,29 @@ jobs:
       - name: Probe source with no database access
         run: python3 world_backend/extra521.py --source ${{ matrix.source }} --mode probe --days 7
       - name: Save validated source on trusted main only
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_521_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) == 'true'
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_521_ENABLED: ${{ vars.WORLD_521_ENABLED }}
+          WORLD_521_ENABLED: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) }}
         run: python3 world_backend/extra521.py --source ${{ matrix.source }} --mode collect --days 7
       - name: Explicitly report disabled writes
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_521_ENABLED != 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) != 'true'
         run: echo "::warning::WORLD_521_ENABLED is not true; no data saved"
-  tec-schema:
+  tec:
+    if: ${{ !((vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect official NOAA GloTEC JSON metadata only
-        run: python3 world_backend/space_weather_recovery.py
+      - name: Unit tests
+        run: python3 -m unittest discover -s world_backend -p test_extra_glotec.py -v
+      - name: Validate official NOAA GloTEC analysis
+        run: python3 world_backend/space_weather_recovery.py --mode probe
+      - name: Save and read back analysis on trusted main only
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) == 'true'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_521_ENABLED: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) }}
+        run: python3 world_backend/space_weather_recovery.py --mode collect

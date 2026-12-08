@@ -2398,14 +2398,17 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
       header.append(label);
     }
     if (p) {
+      const periodLabel = c.b.periodic(c.id) ? p.extra?.period_label || c.r.local_date : '';
+      const targetDate = c.r.local_date;
+      const suffix = periodLabel || targetDate !== c.day ? '（選択日とは別）' : '';
+      const dateLabel = c.b.referenceDateLabel
+        ? c.b.referenceDateLabel(targetDate, c.day, periodLabel)
+        : (periodLabel || targetDate) + suffix;
       header.append(
         E(
           'small',
-          (c.b.periodic(c.id)
-            ? '対象期間（参考値）：' + (p.extra?.period_label || c.r.local_date)
-            : c.r.local_date === c.day
-              ? '対象日：' + c.r.local_date
-              : '選択日と異なる参考／保存値：' + c.r.local_date) +
+          (periodLabel ? '対象期間：' : '対象日：') +
+            dateLabel +
             ' ｜ ' +
             (p.location?.name || c.r.location_id) +
             ' ｜ ' +

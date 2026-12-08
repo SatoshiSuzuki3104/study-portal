@@ -163,6 +163,64 @@ class AstroTest(unittest.TestCase):
             {f"AST.{i:02}" for i in range(1, 31)},
         )
 
+    def test_national_astronomy_master(self):
+        import astro_location_master as master
+        import astro_regions_probe as regional
+
+        self.assertEqual([row[0] for row in master.PREFECTURES], list(range(1, 48)))
+        self.assertEqual(len(master.POINTS), 47)
+        self.assertEqual(len(regional.POINTS), 6)
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        ids = set()
+        solar = {}
+        for region in [*master.POINTS, *master.EXTRA_POINTS]:
+            with self.subTest(region=region):
+                point = regional.get_location(region)
+                self.assertTrue(26 <= point["latitude"] <= 44)
+                self.assertTrue(127 <= point["longitude"] <= 146)
+                self.assertEqual(point["coordinate_source_url"], master.REFERENCE)
+                rows = regional.calculate_region(region, day, now, a)
+                self.assertEqual(len(rows), 29)
+                expected = {f"AST.{i:02}" for i in range(1, 30)}
+                self.assertEqual({r["metric_id"] for r in rows}, expected)
+                self.assertTrue(all(r["location_id"] == point["id"] for r in rows))
+                self.assertTrue(all(r["data_type"] == "CALC" for r in rows))
+                self.assertTrue(all(r["record_id"] not in ids for r in rows))
+                ids.update(r["record_id"] for r in rows)
+                solar[region] = next(r for r in rows if r["metric_id"] == "AST.07")
+        self.assertEqual(len(ids), 49 * 29)
+        self.assertGreater(solar["okinawa"]["value_numeric"], solar["hokkaido"]["value_numeric"])
+        tokyo = regional.get_location("tokyo")
+        self.assertAlmostEqual(tokyo["latitude"], 35.6581, places=4)
+        self.assertAlmostEqual(tokyo["longitude"], 139.7414, places=4)
+
+    def test_national_naoj_solar_references(self):
+        import astro_regions_probe as regional
+
+        # Official NAOJ daily almanac, Dec 8, 2026; s0112, s1312, s4712.
+        expected = {
+            "nemuro": ("06:37", "15:42", "11:09", 24.0, 121.1, 238.9),
+            "tokyo": ("06:38", "16:28", "11:33", 31.7, 117.6, 242.3),
+            "kagoshima": ("07:05", "17:14", "12:10", 35.7, 116.3, 243.6),
+        }
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        for region, values in expected.items():
+            with self.subTest(region=region):
+                rows = regional.calculate_region(region, day, now, a)
+                data = {r["metric_id"]: r for r in rows}
+                for i, value in enumerate(values, 1):
+                    row = data[f"AST.{i:02}"]
+                    if i <= 3:
+                        actual = dt.time.fromisoformat(row["value_text"])
+                        target = dt.time.fromisoformat(value)
+                        hour_diff = (actual.hour - target.hour) * 60
+                        difference = hour_diff + actual.minute - target.minute
+                        self.assertLessEqual(abs(difference), 1)
+                    else:
+                        self.assertAlmostEqual(row["value_numeric"], value, delta=0.2)
+
 
 if __name__ == "__main__":
     unittest.main()

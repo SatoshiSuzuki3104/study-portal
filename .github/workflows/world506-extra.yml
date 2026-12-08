@@ -1,4 +1,4 @@
-name: World Log extended 5.0.6
+name: NEXUS - Extended observation series
 on:
   schedule:
     - cron: '35 9 * * *'
@@ -25,8 +25,16 @@ concurrency:
   group: world506-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != '' && vars.WORLD_EXTRA_ENABLED != '' && vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != vars.WORLD_EXTRA_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   extended:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_EXTRA_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != '' && vars.WORLD_EXTRA_ENABLED != '' && vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != vars.WORLD_EXTRA_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED || vars.WORLD_EXTRA_ENABLED) == 'true') }}
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -44,7 +52,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_EXTRA_ENABLED: ${{ vars.WORLD_EXTRA_ENABLED }}
+          WORLD_EXTRA_ENABLED: ${{ (vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED || vars.WORLD_EXTRA_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}

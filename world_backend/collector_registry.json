@@ -93,10 +93,12 @@
     }
   },
   "direct": {
+    "world-jepx-spot.yml": "jepx_spot.py",
     "world-air07-regions.yml": "air07_regions.py",
     "world-air07.yml": "air07_obs.py",
     "world-nra-air-dose.yml": "nra_air_dose.py",
     "world-osaka-air-all.yml": "osaka_air_all.py",
+    "world-river-collect.yml": "river_collect.py",
     "world500.yml": "collect.py",
     "world502-backfill.yml": "backfill.py",
     "world504-astro.yml": "astro504.py",
@@ -104,5 +106,133 @@
     "world522-recovery.yml": "recovery522.py",
     "world522-tide.yml": "tide_obs522.py",
     "world529-live.yml": "jma_temperature_live.py"
+  },
+  "setting_aliases": {
+    "WORLD502_BACKFILL_ENABLED": {
+      "canonical": "NEXUS_BACKFILL_ENABLED",
+      "purpose": "過去の気象・地震データの補完",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_EXTRA_ENABLED": {
+      "canonical": "NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED",
+      "purpose": "気象・大気・海洋・宇宙天気・為替・地震の追加系列",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_507_ENABLED": {
+      "canonical": "NEXUS_COLLECT_FINANCE_SPACE_ENABLED",
+      "purpose": "国債・商品価格・GOES宇宙天気",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_508_ENABLED": {
+      "canonical": "NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED",
+      "purpose": "関西電力需給・電源構成・Dst指数",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_509_ENABLED": {
+      "canonical": "NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED",
+      "purpose": "地震・火山・生物季節・暦",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_510_ENABLED": {
+      "canonical": "NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED",
+      "purpose": "ERA5・地球自転・暗号資産・再エネ・潮回り",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_510_MARKET_ALLOWED": {
+      "canonical": "NEXUS_MARKET_DATA_ALLOWED",
+      "purpose": "暗号資産市場データの保存許可（利用条件確認）",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_511_ENABLED": {
+      "canonical": "NEXUS_COLLECT_MUNICIPAL_METEOR_ENABLED",
+      "purpose": "流星群暦・大阪市・吹田市公表情報",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_512_ENABLED": {
+      "canonical": "NEXUS_COLLECT_SOIL_ATMOSPHERIC_ENABLED",
+      "purpose": "土壌・地表・鉛直風シア・渦度",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_513_ENABLED": {
+      "canonical": "NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED",
+      "purpose": "日射・熱力学・波浪・熱収支",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_514_ENABLED": {
+      "canonical": "NEXUS_COLLECT_AIR_WIND_WATER_ENABLED",
+      "purpose": "大気・風・安定度・水・土壌",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_515_ENABLED": {
+      "canonical": "NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED",
+      "purpose": "温室効果ガス・ENSO・社会・資源統計",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_516_ENABLED": {
+      "canonical": "NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED",
+      "purpose": "年次水・エネルギー・経済・産業・環境・健康統計",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_518_ENABLED": {
+      "canonical": "NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED",
+      "purpose": "年次農業・デジタル・教育・人口・科学等統計",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_519_ENABLED": {
+      "canonical": "NEXUS_COLLECT_TRADE_RESOURCES_ENABLED",
+      "purpose": "年次貿易・資源・都市・交通・健康等統計",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_520_ENABLED": {
+      "canonical": "NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED",
+      "purpose": "気象・河川・地震・米国債利回り",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_521_ENABLED": {
+      "canonical": "NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED",
+      "purpose": "海洋・宇宙天気・為替・地震・金利・気候指数",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    },
+    "WORLD_522_ENABLED": {
+      "canonical": "NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED",
+      "purpose": "気象庁潮位観測（潮汐計算とは別）",
+      "kind": "boolean",
+      "default": "disabled",
+      "stage": "compatibility"
+    }
   }
 }

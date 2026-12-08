@@ -1509,12 +1509,12 @@
       "id": "SW.20",
       "name": "電離圏TEC",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "TECU",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA GloTEC同化解析・大阪周辺代表格子の最新瞬時値（実測・日平均ではない）。保存・表示の確認は別途。",
+      "candidate_source": "noaa_glotec",
+      "candidate_url": "https://www.spaceweather.gov/products/glotec"
     },
     {
       "id": "AIR.01",
@@ -2068,7 +2068,7 @@
     },
     {
       "id": "RIV.08",
-      "name": "代表ダム貯水量",
+      "name": "日吉ダム貯水量",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2079,7 +2079,7 @@
     },
     {
       "id": "RIV.09",
-      "name": "代表ダム貯水率",
+      "name": "日吉ダム貯水率",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2090,7 +2090,7 @@
     },
     {
       "id": "RIV.10",
-      "name": "代表ダム放流量",
+      "name": "日吉ダム放流量",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2524,7 +2524,7 @@
       "supported": true,
       "unit": "円/kWh",
       "stage": "adapter_unverified",
-      "blocker": "JEPX翌日市場の受渡日48コマ単純平均（派生値）。公式CSV実通信・利用条件・本番保存・表示未検証。",
+      "blocker": "公式CSVの実通信・48コマ集計確認済み。受渡日の単純平均（派生値）。本番保存・画面検証は未完了。",
       "candidate_source": "jepx_spot_daily",
       "candidate_url": "https://www.jepx.jp/electricpower/market-data/spot/"
     },
@@ -2535,7 +2535,7 @@
       "supported": true,
       "unit": "円/kWh",
       "stage": "adapter_unverified",
-      "blocker": "JEPX翌日市場の受渡日48コマ単純平均（派生値）。公式CSV実通信・利用条件・本番保存・表示未検証。",
+      "blocker": "公式CSVの実通信・48コマ集計確認済み。受渡日の単純平均（派生値）。本番保存・画面検証は未完了。",
       "candidate_source": "jepx_spot_daily",
       "candidate_url": "https://www.jepx.jp/electricpower/market-data/spot/"
     },

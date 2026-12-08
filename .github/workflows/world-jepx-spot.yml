@@ -47,8 +47,6 @@ jobs:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
         run: |
-          if [ "$WORLD_JEPX_ENABLED" = true ]; then
-            python3 world_backend/jepx_spot.py --mode collect
-          else
-            python3 world_backend/jepx_spot.py --mode probe
-          fi
+          mode=probe
+          if [ "$WORLD_JEPX_ENABLED" = true ]; then mode=collect; fi
+          python3 world_backend/collector_runner.py direct jepx_spot.py --mode "$mode"

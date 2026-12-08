@@ -73,7 +73,7 @@ def check_command_center(browser, document):
 def check_quick_learning(browser, document):
     page = browser.new_page()
     page.route("**/*", lambda route: route.abort())
-    ids = ("chat", "quickStudy", "quickNext")
+    ids = ("chat", "quickStudy", "quickNext", "quickReview", "studySourceMode")
     buttons = [document.find(id=button_id) for button_id in ids]
     assert all(button is not None for button in buttons)
     page.set_content("".join(str(button) for button in buttons))
@@ -89,6 +89,7 @@ def check_quick_learning(browser, document):
             window.qual = () => ({id: 'den'});
             window.recordKey = n => n;
             window.answerEntries = n => n === 2 ? [{}] : [];
+            window.studySourceChoices = new Map();
             window.render = () => events.push('render:' + state.sel.q);
             window.copyPrompt = () => events.push('copy:' + state.sel.q);
             window.openUrl = url => events.push(url);
@@ -108,11 +109,115 @@ def check_quick_learning(browser, document):
     ]
     page.evaluate("state.sel.q = 4")
     page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
+    page.evaluate("window.answerEntries = () => [{}]")
+    page.locator("#quickNext").click()
     assert page.evaluate("events.at(-1)") == "notice"
+    page.evaluate("window.answerEntries = () => []; window.portalHasDraft = () => true")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
     page.evaluate("fixtureCount = 0; state.sel.q = 1")
     page.locator("#quickNext").click()
     assert page.evaluate("state.sel.q") == 1
     assert page.evaluate("events.at(-1)") == "notice"
+    page.close()
+
+
+def check_study_source_policy(browser, document):
+    page = browser.new_page()
+    ids = ("studySourceMode", "studySourceHint", "quickStudyHint")
+    page.route("https://study.test/", lambda route: route.fulfill(body="<!doctype html>"))
+    page.goto("https://study.test/")
+    page.set_content("".join(str(document.find(id=key)) for key in ids))
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.data = [{id:'den'}, {id:'radio'}, {id:'fireX'}];
+            window.currentId = 'den';
+            window.local = false;
+            window.fire = false;
+            window.qual = () => ({id: currentId});
+            window.fireLocal = () => fire;
+            window.localMaterial = () => local ? {} : null;
+        }"""
+    )
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("const studySourceChoices=new Map();")
+    end = script.index("function preflightRule()", start)
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("studySourceMode()") == "web"
+    assert "公開資料優先" in page.evaluate("studySourceRule()")
+    page.evaluate("saveStudySourceChoice('den', 'attachment'); renderStudySource()")
+    assert page.locator("#studySourceMode").input_value() == "attachment"
+    assert "公開例・類似問題で代用せず" in page.evaluate("studySourceRule()")
+    page.evaluate("currentId = 'radio'; local = true; renderStudySource()")
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.evaluate("studySourceChoices.set('radio', 'web')")
+    assert page.evaluate("studySourceMode()") == "web"
+    page.evaluate("currentId = 'fireX'; fire = true; renderStudySource()")
+    assert page.locator("#studySourceMode").is_disabled()
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.evaluate("currentId = 'den'; fire = false; local = false; renderStudySource()")
+    assert page.locator("#studySourceMode").input_value() == "attachment"
+    saved = "JSON.parse(localStorage.getItem(studySourcePreferenceKey)).den"
+    assert page.evaluate(saved) == "attachment"
+    page.reload()
+    page.evaluate(
+        """() => {
+            window.data = [{id: 'den'}];
+            window.qual = () => ({id: 'den'});
+            window.fireLocal = () => false;
+            window.localMaterial = () => null;
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.close()
+
+
+def check_study_resume_and_review(browser, document):
+    page = browser.new_page()
+    page.set_content('<div id="answerPanel"></div>')
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function resumeQualification(")
+    end = script.index("function renderNav()", start)
+    page.evaluate(
+        """() => {
+            window.data = [{id:'den',subjects:[{},{}]}, {id:'fireX',subjects:[{}]}];
+            window.state = {sel:{id:'fireX',sub:0,year:'2024',q:1},recent:[
+                {sel:{id:'den',sub:1,year:'2023',q:6}}
+            ]};
+            window.years = () => ['2023','2024'];
+            window.defaultYear = () => '2024';
+            window.render = () => {};
+            window.toast = () => {};
+            window.$ = id => document.getElementById(id);
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.evaluate("resumeQualification('den')")
+    assert page.evaluate("state.sel") == {"id": "den", "sub": 1, "year": "2023", "q": 6}
+    page.evaluate("resumeQualification('den')")
+    assert page.evaluate("state.sel.q") == 6
+    page.evaluate("resumeQualification('fireX')")
+    assert page.evaluate("state.sel.q") == 1
+    start = script.index("function nextReviewQuestion()")
+    end = script.index("function launchNextQuickStudy()", start)
+    page.evaluate(
+        """() => {
+            window.visibleQuestionCount = () => 5;
+            window.recordKey = n => n;
+            window.answerEntries = n => n === 3 ? [] : [{}];
+            window.getrec = n => ({status:n === 5 ? 'review' : 'unseen'});
+            window.questionViewStats = n => ({zero:n === 2 ? 1 : 0});
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("nextReviewQuestion()") == 5
+    page.evaluate("launchNextReview()")
+    assert page.evaluate("state.sel.q") == 5
+    assert page.evaluate("nextReviewQuestion()") == 2
     page.close()
 
 
@@ -296,7 +401,9 @@ def check_metric_kind_selection(browser):
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
     end = source.index("  function iconHeader524", start)
-    page.add_script_tag(content=source[start:end])
+    heading_start = source.index("  function astronomyLocationName(")
+    heading_end = source.index("  function updateAstronomySelection(", heading_start)
+    page.add_script_tag(content=source[heading_start:heading_end] + source[start:end])
     page.evaluate("""() => {
         const rows = [
             {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
@@ -334,13 +441,17 @@ def check_marine_saved_coverage(browser):
         window.displayValue = row => String(row.payload.value_numeric);
         window.rowDetail = () => el('span');
         window.sources = {official:['大阪府']};
+        window.fmt = value => value;
         window.periodicIds = new Set();
         window.marinePeakIds = new Set(['SEA.26', 'SEA.27']);
+        window.marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
+        window.marineSamplingReference = [];
+        window.marineSamplingChecked = new Set();
         window.recentChecked = new Set(['SEA.17','SEA.20','SEA.26','SEA.27']);
         window.marineFutureChecked = new Set(['SEA.26','SEA.27']);
         const row = (id, loc, day, value) => ({
             metric_id:id, source_id:'official', location_id:loc, local_date:day,
-            payload:{value_numeric:value,location:{name:loc}}
+            payload:{value_numeric:value,location:{name:loc},fetched_at:'2026-10-02T00:00:00Z'}
         });
         window.recentReference = [
             row('SEA.17','osaka-pref-sea:A-2:surface','2026-10-01',31.3),
@@ -353,7 +464,12 @@ def check_marine_saved_coverage(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
-    start = source.index("  function marineReferenceRows")
+    stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
+    page.add_script_tag(
+        content=stats
+        + "\nwindow.referenceDateLabel = createObservationStatistics(new Map(), new Set()).referenceDateLabel;"
+    )
+    start = source.index("  async function loadMarineSamplingReference")
     end = source.index("  function missingStatus", start)
     page.add_script_tag(content=source[start:end])
     result = page.evaluate("""() => marineSavedCoverage(
@@ -361,14 +477,150 @@ def check_marine_saved_coverage(browser):
         new Set(['SEA.16'])
     )""")
     assert result == {"available": 5, "total": 5, "unchecked": 0}
+    page.evaluate("""() => {
+        window.today = () => '2026-12-08';
+        window.validate = rows => rows;
+        window.requests = [];
+        window.req = async (table, params) => {
+            requests.push(params);
+            if (params.local_date.startsWith('lt.')) return [];
+            return [{metric_id:'SEA.17',source_id:'osaka_pref_sea_water',data_type:'OBS',
+                local_date:'2026-10-01'}];
+        };
+        window.allRows = async (table, params) => {
+            requests.push(params);
+            return [{...recentReference[0],source_id:'osaka_pref_sea_water',data_type:'OBS'}];
+        };
+    }""")
+    result = page.evaluate("""async () => {
+        const rows = await loadMarineSamplingReference('SEA.17', '2026-01-01', {});
+        return {date:rows[0].local_date, requests:requests.map(r => r.local_date)};
+    }""")
+    assert result == {
+        "date": "2026-10-01",
+        "requests": ["lt.2026-01-01", "lte.2026-12-08", "eq.2026-10-01"],
+    }
     page.evaluate("""() => marineSamplingPanel(
-        document.getElementById('sample'), marineReferenceRows('SEA.17'), true
+        document.getElementById('sample'), marineReferenceRows('SEA.17'), '2026-12-08'
     )""")
     assert page.locator("#sample > strong").inner_text() == "31.3"
-    assert "2026-10-01" in page.locator("#sample").inner_text()
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample").inner_text()
+    assert "2026-10-02T00:00:00Z 取得" in page.locator("#sample").inner_text()
     assert not page.locator("#sample details").evaluate("node => node.open")
     page.locator("#sample summary").click()
     assert "32.8" in page.locator("#sample details").inner_text()
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample details").inner_text()
+    page.close()
+
+
+def check_older_daily_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.shift = () => '2026-11-08';
+        window.validate = (rows, day) => rows.filter(r => r.local_date === day);
+        window.latestPastNumeric = (rows, id, day) => rows.filter(r =>
+            r.metric_id === id && r.local_date < day &&
+            Number.isFinite(r.payload.value_numeric) && !r.payload.invalid);
+        const row = (day, value, invalid=false) => ({
+            metric_id:'SW.36',local_date:day,payload:{value_numeric:value,invalid}
+        });
+        window.req = async (table, params) => {
+            if (params.metric_id === 'eq.SW.99') return [];
+            if (params.local_date !== 'lt.2026-11-08') throw Error('wrong date bound');
+            return [row('2026-11-07',999,true),row('2026-10-31',0)];
+        };
+        window.allRows = async (table, params) => {
+            if (params.local_date !== 'eq.2026-10-31') throw Error('wrong reference day');
+            return [row('2026-10-31',0)];
+        };
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadOlderDailyReference")
+    end = source.index("  function validUpperGapReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => ({
+        saved:await loadOlderDailyReference('SW.36','2026-12-08',{}),
+        empty:await loadOlderDailyReference('SW.99','2026-12-08',{})
+    })""")
+    assert result["saved"][0]["local_date"] == "2026-10-31"
+    assert result["saved"][0]["payload"]["value_numeric"] == 0
+    assert result["empty"] == []
+    page.close()
+
+
+def check_upper_gap_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.upperGapSources = {
+            'UP.21':['om_ecmwf_vertical','FCST','m/s'],
+            'UP.28':['noaa_igra_derived','DERIVED','m'],
+            'UP.29':['noaa_igra_derived','DERIVED','m']
+        };
+        window.today = () => '2026-12-08';
+        window.shift = (day, delta) => {
+            const d = new Date(day + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() + delta);
+            return d.toISOString().slice(0,10);
+        };
+        window.validDate = day => /^\d{4}-\d{2}-\d{2}$/.test(day);
+        window.validate = rows => rows;
+        window.numeric = r => Number.isFinite(r.payload.value_numeric);
+        window.partialRecord = () => false;
+        const forecast = {
+            metric_id:'UP.21',source_id:'om_ecmwf_vertical',data_type:'FCST',
+            local_date:'2026-12-09',
+            payload:{canonical_unit:'m/s',value_numeric:0.12,
+                fetched_at:'2026-12-08T07:27:53Z',
+                coverage:{valid_hours:24,expected:24},
+                extra:{model:'ecmwf_ifs025',pressure_hpa:700},
+                quality_flag:'24 hourly model forecast values; not observation'}
+        };
+        const lfc = {
+            metric_id:'UP.28',source_id:'noaa_igra_derived',data_type:'DERIVED',
+            local_date:'2026-12-06',
+            payload:{canonical_unit:'m',value_numeric:1200,
+                fetched_at:'2026-12-08T07:28:24Z',
+                extra:{parent_data_type:'OBS',height_reference:'AGL',
+                    source_variable:'LFCHGT',nominal_time:'2026-12-06T00:00:00Z'},
+                quality_flag:'NOAA sounding-derived; missing levels not substituted'}
+        };
+        const el = {...lfc,metric_id:'UP.29',payload:{
+            ...lfc.payload,value_numeric:9000,
+            extra:{...lfc.payload.extra,source_variable:'LNBHGT'}}};
+        window.rows = [forecast,lfc,el];
+        window.req = async (table, params) => rows.filter(r =>
+            params.metric_id === 'eq.'+r.metric_id &&
+            params.source_id === 'eq.'+r.source_id &&
+            params.data_type === 'eq.'+r.data_type &&
+            (params.local_date.startsWith('lt.')
+                ? r.local_date < params.local_date.slice(3)
+                : r.local_date <= params.local_date.slice(4))
+        );
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function validUpperGapReference")
+    end = source.index("  async function loadMarineSamplingReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        const ids = ['UP.21','UP.28','UP.29'];
+        const found = await Promise.all(ids.map(id => loadUpperGapReference(id,'2026-12-08',{})));
+        const invalid = {...rows[1],payload:{...rows[1].payload,value_numeric:-99999}};
+        const forecastAsObs = {...rows[0],data_type:'OBS'};
+        return {
+            dates:found.map(list => list[0]?.local_date),
+            values:found.map(list => list[0]?.payload.value_numeric),
+            rejectsMissing:!validUpperGapReference(invalid,'UP.28'),
+            rejectsForecastAsObs:!validUpperGapReference(forecastAsObs,'UP.21')
+        };
+    }""")
+    assert result == {
+        "dates": ["2026-12-09", "2026-12-06", "2026-12-06"],
+        "values": [0.12, 1200, 9000],
+        "rejectsMissing": True,
+        "rejectsForecastAsObs": True,
+    }
     page.close()
 
 
@@ -381,10 +633,14 @@ def main():
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
         check_quick_learning(browser, document)
+        check_study_source_policy(browser, document)
+        check_study_resume_and_review(browser, document)
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)
         check_marine_saved_coverage(browser)
+        check_upper_gap_reference(browser)
+        check_older_daily_reference(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -437,6 +693,17 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        # Sea metrics have exactly one canonical heading, including unavailable records.
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
+        assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
+        assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        page.locator("#world500Metrics [data-marine-audit-link]").click()
+        assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
+        sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
+        assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
+
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
@@ -511,6 +778,13 @@ def main():
         }""")
         page.mouse.move(point["x"], point["y"])
         assert "2024-03-01" in readout.inner_text()
+        tooltip = first.locator(".world500-hover-tooltip")
+        assert tooltip.is_visible()
+        assert "2024-03-01" in tooltip.inner_text() and "30 ℃" in tooltip.inner_text()
+        axis_font = first.locator(".world500-axis-label").first.evaluate(
+            "(node) => parseFloat(getComputedStyle(node).fontSize)"
+        )
+        assert axis_font >= 18
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
@@ -542,13 +816,37 @@ def main():
             )
             == "rgb(255, 157, 149)"
         )
-        assert "固定軸" in first.inner_text()
+        assert page.get_by_label("縦軸", exact=True).input_value() == "auto"
+        assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        layout = page.get_by_label("グラフ配置", exact=True)
+        assert layout.input_value() == "one"
+        page.set_viewport_size({"width": 1800, "height": 900})
+        grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
+        columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        assert grid.evaluate(columns) == 1
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
+        layout.select_option("two")
+        assert page.locator("#world500Chart").get_attribute("data-chart-layout") == "two"
+        assert grid.evaluate(columns) == 2
+        assert plot.get_attribute("data-layout-test") == "preserved"
+        assert "自動軸" in first.inner_text()
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert grid.evaluate(columns) == 1
+        page.set_viewport_size({"width": 1200, "height": 900})
+        layout.select_option("one")
+        assert grid.evaluate(columns) == 1
+        page.get_by_label("縦軸", exact=True).select_option("fixed")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
+            ?.textContent.includes('固定軸')"""
+        )
+        assert "固定軸" in first.inner_text()
         first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
         first.get_by_label("縦軸最大値").fill("60")
