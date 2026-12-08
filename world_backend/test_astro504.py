@@ -34,6 +34,34 @@ class AstroTest(unittest.TestCase):
         self.assertTrue(35000 < d["AST.07"]["value_numeric"] < 36500)
         self.assertTrue(0 <= d["AST.15"]["value_numeric"] <= 31)
 
+    def test_kinki_regional_probe(self):
+        import astro_regions_probe as regional
+
+        day = dt.date(2026, 12, 7)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        ids = set()
+        noon = {}
+        phase = set()
+        for region in ["tsukamoto", *regional.POINTS]:
+            rows = regional.calculate_region(region, day, now, a)
+            self.assertEqual(len(rows), 29)
+            data = {row["metric_id"]: row for row in rows}
+            self.assertEqual(set(data), {f"AST.{i:02}" for i in range(1, 30)})
+            for row in rows:
+                self.assertEqual(row["data_type"], "CALC")
+                self.assertEqual(row["local_date"], str(day))
+                self.assertEqual(row["location_id"], regional.get_location(region)["id"])
+                self.assertEqual(row["fetched_at"], m.c.iso(now))
+                self.assertNotIn(row["record_id"], ids)
+                ids.add(row["record_id"])
+            noon[region] = data["AST.03"]["extra"]["event_utc"]
+            phase.add(data["AST.15"]["value_numeric"])
+            self.assertTrue(data["AST.29"]["extra"]["not_actual_visibility"])
+        self.assertEqual(len(ids), 29 * 7)
+        self.assertEqual(len(phase), 1)
+        self.assertLess(noon["shiga"], noon["hyogo"])
+        self.assertEqual(m.calculate(day, now, a), m.calculate(day, now, a, location=m.LOC))
+
 
 if __name__ == "__main__":
     unittest.main()

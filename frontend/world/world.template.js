@@ -90,6 +90,10 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jma_osaka_temp_live: [
+      '気象庁 大阪観測所・気温実測速報',
+      'https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_readme_new.html',
+    ],
     om_forecast: ['Open-Meteo 予報', 'https://open-meteo.com/en/docs'],
     om_archive: ['Open-Meteo 再解析', 'https://open-meteo.com/en/docs/historical-weather-api'],
     noaa_swpc: ['NOAA SWPC 推定Kp', 'https://www.spaceweather.gov/products/planetary-k-index'],
@@ -585,10 +589,10 @@
     jobs = [],
     token = 0,
     tab = 'diary',
-    chartToken = 0,
     lastFresh = null,
     fromCache = false;
   /* @NEXUS_REPOSITORY@ */
+  /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
@@ -751,6 +755,7 @@
       ),
       nav = $('world527DateNav');
     if (holder && nav) holder.append(nav);
+    if (next !== 'stats') observationDashboard.cancel();
     if (next === 'log') load();
     else if (next === 'stats') chart();
     else renderDiaryWorld(new Map());
@@ -3364,7 +3369,7 @@
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {
@@ -4471,126 +4476,23 @@
       $('world500Status').textContent = '全局JSON出力失敗：' + e.message;
     }
   }
-  async function chart() {
-    let n = ++chartToken,
-      root = $('world500Chart'),
-      status = $('world500ChartStatus'),
-      id = $('world500Metric').value,
-      kind = $('world500Series').value,
-      end = $('world500Date').value;
-    if (!validDate(end)) return;
-    let period = Number($('world500Period').value),
-      start = shift(end, 1 - period);
-    root.replaceChildren();
-    status.textContent = '読み込み中…';
-    try {
-      let rr = await allRows(
-        'world500_records',
-        {
-          select: '*',
-          metric_id: 'eq.' + id,
-          data_type: 'eq.' + kind,
-          local_date: 'gte.' + start,
-          and: '(local_date.lte.' + end + ')',
-          order: 'record_id.asc',
-        },
-        cfg(),
-        5000,
-      );
-      if (n !== chartToken) return;
-      let groups = new Map();
-      for (let r of rr) {
-        if (!validate([r], r.local_date).length || !Number.isFinite(r.payload.value_numeric))
-          continue;
-        let k = [r.source_id, r.location_id, r.payload.canonical_unit].join('|');
-        if (!groups.has(k)) groups.set(k, []);
-        groups.get(k).push(r);
-      }
-      if (!groups.size) {
-        status.textContent = '対象期間・系列の数値記録はありません。';
-        return;
-      }
-      status.textContent = `${start}～${end} JST ｜ ${groups.size}系列（別々のグラフ）`;
-      for (let [k, rows] of groups) {
-        let values = new Map(
-            rows
-              .sort((a, b) => a.payload.fetched_at.localeCompare(b.payload.fetched_at))
-              .map((r) => [r.local_date, r.payload.value_numeric]),
-          ),
-          a = [...values.values()],
-          lo = Math.min(...a),
-          hi = Math.max(...a),
-          span = Math.max(hi - lo, 1),
-          box = el('div', '', 'world500-item');
-        box.append(
-          el('strong', k),
-          el(
-            'p',
-            `${periodicIds.has(id) ? '保存期間 ' + a.length + '件（対象期間終了日に点を表示）' : '有効 ' + a.length + '/' + period + '日'} ｜ 最小 ${lo} ｜ 最大 ${hi} ｜ 平均 ${(a.reduce((s, v) => s + v, 0) / a.length).toFixed(2)}`,
-          ),
-        );
-        let svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 720 250');
-        let put = (tag, attrs, text) => {
-          let e = document.createElementNS(svg.namespaceURI, tag);
-          for (let [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-          if (text !== undefined) e.textContent = text;
-          svg.append(e);
-          return e;
-        };
-        let xx = (i) => 60 + (i * 630) / Math.max(1, period - 1),
-          yy = (v) => 210 - ((v - lo) / span) * 170;
-        for (let i = 0; i <= 4; i++) {
-          let v = lo + (span * i) / 4;
-          put('line', {
-            x1: 60,
-            x2: 690,
-            y1: yy(v),
-            y2: yy(v),
-            stroke: 'currentColor',
-            opacity: '.15',
-          });
-          put(
-            'text',
-            { x: 53, y: yy(v) + 4, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11 },
-            Number(v.toFixed(2)),
-          );
-        }
-        let prev = null;
-        for (let i = 0; i < period; i++) {
-          let d = shift(start, i),
-            v = values.get(d);
-          if (v === undefined) {
-            prev = null;
-            continue;
-          }
-          if (prev)
-            put('line', {
-              x1: xx(prev.i),
-              y1: yy(prev.v),
-              x2: xx(i),
-              y2: yy(v),
-              stroke: '#42846a',
-              'stroke-width': 2,
-            });
-          let point = put('circle', { cx: xx(i), cy: yy(v), r: 3, fill: '#42846a' }),
-            title = document.createElementNS(svg.namespaceURI, 'title');
-          title.textContent = d + ' ' + v;
-          point.append(title);
-          prev = { i, v };
-        }
-        put('text', { x: 60, y: 235, fill: 'currentColor', 'font-size': 12 }, start);
-        put(
-          'text',
-          { x: 690, y: 235, fill: 'currentColor', 'font-size': 12, 'text-anchor': 'end' },
-          end,
-        );
-        box.append(svg);
-        root.append(box);
-      }
-    } catch (e) {
-      if (n === chartToken) status.textContent = e.message;
-    }
+  const observationDashboard = createObservationDashboard({
+    catalog: WORLD500_CATALOG,
+    groups: WORLD500_GROUPS,
+    req,
+    cfg,
+    validate,
+    numeric,
+    partialRecord,
+    shift,
+    validDate,
+    el,
+    $,
+    sources,
+    types,
+  });
+  function chart() {
+    return observationDashboard.render();
   }
 
   function renderDiaryWorld(_grouped) {
@@ -4807,8 +4709,15 @@
   installComparisonStyle();
   installIconStyle524();
   $('world500Metric').replaceChildren(
+    new Option('全項目・分野別ダッシュボード', '__all__'),
     ...WORLD500_CATALOG.filter((m) => m.supported).map((m) => new Option(m.name, m.id)),
   );
+  $('world500Series').append(new Option('モデル予報（スナップショット別）', 'FCST'));
+  for (const id of ['world500Metric', 'world500Series', 'world500Period'])
+    $(id).onchange = () => {
+      if (tab === 'stats') chart();
+    };
+  $('world500ChartGo').textContent = '統計を更新';
   $('world500Date').value = today();
   $('diary418Date').value = today();
   $('world500Date').onchange = (e) => setDate(e.target.value);
@@ -4824,7 +4733,7 @@
   $('world500Export').onclick = exportDay;
   $('world500Search').oninput = render;
   $('world500Filter').onchange = render;
-  $('world500ChartGo').onclick = chart;
+  $('world500ChartGo').onclick = () => observationDashboard.refresh();
   render();
   window.world500SetDate = setDate;
   window.world500OpenDiary = (date) => {

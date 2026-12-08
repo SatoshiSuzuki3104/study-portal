@@ -362,20 +362,22 @@ def kou(lon):
     return KOU[int(((lon - 315) % 360) // 5)]
 
 
-def calendar(now, days, a):
+def calendar(now, days, a, *, location=None, dates=None):
     import astro504 as astro
 
     today = now.astimezone(c.JST).date()
     out = []
     s = "astro_calendar509"
-    for i in range(1 - days, 8):
-        d = today + dt.timedelta(days=i)
+    location = LOC[s] if location is None else location
+    if dates is None:
+        dates = [today + dt.timedelta(days=i) for i in range(1 - days, 8)]
+    for d in dates:
         start, end = c.span(d)
         t = astro.as_time(a, start)
         noon = astro.as_time(a, start + dt.timedelta(hours=12))
-        obs = a.Observer(c.LAT, c.LON, 0)
+        obs = a.Observer(location["latitude"], location["longitude"], location.get("altitude", 0))
         lon = a.SunPosition(noon).elon % 360
-        digest = c.sha([VERSION, d.isoformat(), LOC[s]])
+        digest = c.sha([VERSION, d.isoformat(), location])
         out.append(
             rec(
                 s,
@@ -387,6 +389,7 @@ def calendar(now, days, a):
                 CAL,
                 "CALC",
                 {"solar_longitude_deg": lon, "definition": "略本暦名・5度区分、12:00 JST"},
+                loc=location,
             )
         )
         events = []
@@ -426,6 +429,7 @@ def calendar(now, days, a):
                     "sun_altitude_deg": -6,
                     "not_actual_visibility": True,
                 },
+                loc=location,
             )
         )
     return out

@@ -70,6 +70,52 @@ def check_command_center(browser, document):
     page.close()
 
 
+def check_quick_learning(browser, document):
+    page = browser.new_page()
+    page.route("**/*", lambda route: route.abort())
+    ids = ("chat", "quickStudy", "quickNext")
+    buttons = [document.find(id=button_id) for button_id in ids]
+    assert all(button is not None for button in buttons)
+    page.set_content("".join(str(button) for button in buttons))
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function launchQuickStudy()")
+    end = script.index("\n$('savePrompt')", start)
+    page.evaluate(
+        """() => {
+            window.state = {sel: {q: 1}, chat: {}};
+            window.fixtureCount = 4;
+            window.events = [];
+            window.sub = () => ({count: fixtureCount});
+            window.qual = () => ({id: 'den'});
+            window.recordKey = n => n;
+            window.answerEntries = n => n === 2 ? [{}] : [];
+            window.render = () => events.push('render:' + state.sel.q);
+            window.copyPrompt = () => events.push('copy:' + state.sel.q);
+            window.openUrl = url => events.push(url);
+            window.toast = () => events.push('notice');
+            window.$ = id => document.getElementById(id);
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.locator("#quickStudy").click()
+    assert page.evaluate("events") == ["copy:1", "https://chatgpt.com/"]
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 3
+    assert page.evaluate("events.slice(-3)") == [
+        "render:3",
+        "copy:3",
+        "https://chatgpt.com/",
+    ]
+    page.evaluate("state.sel.q = 4")
+    page.locator("#quickNext").click()
+    assert page.evaluate("events.at(-1)") == "notice"
+    page.evaluate("fixtureCount = 0; state.sel.q = 1")
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
+    assert page.evaluate("events.at(-1)") == "notice"
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -78,6 +124,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
+        check_quick_learning(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -95,7 +142,7 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -130,12 +177,118 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
+        audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
+        explain = audit.locator('button[data-encyclopedia="WX.01"]')
+        assert explain.evaluate("(node) => getComputedStyle(node).marginInlineStart") == "8px"
+        assert explain.evaluate(
+            """node => node.getBoundingClientRect().left -
+                node.previousElementSibling.getBoundingClientRect().right >= 7"""
+        )
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )
         assert page.locator("#world500StatsContent").is_visible()
+        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+        page.evaluate("document.body.classList.add('world527-stats-mode')")
+        # Synthetic daily temperature records; intercept fetch, never use production credentials.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__chartRequests=[];
+            const rows=[];
+            for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]]]){
+                for(let i=0;i<3;i++){
+                    const local_date=['2024-02-28','2024-02-29','2024-03-01'][i];
+                    const source_id='om_archive',location_id='tsukamoto-grid:fixture',data_type='ANALYSIS';
+                    rows.push({record_id:metric_id+local_date,metric_id,local_date,source_id,location_id,data_type,revision:1,payload:{metric_id,local_date,source_id,location_id,data_type,canonical_unit:'℃',value_numeric:values[i],fetched_at:'2024-03-02T00:00:00Z',location:{name:'模擬塚本'},extra:{}}});
+                }
+            }
+            window.fetch=async url=>{
+                const u=new URL(url),p=u.searchParams;window.__chartRequests.push(Object.fromEntries(p));
+                const filter=p.get('metric_id')||''; const ids=filter.startsWith('in.(')&&filter.endsWith(')')?filter.slice(4,-1).split(','):[];
+                const data=rows.filter(r=>ids.includes(r.metric_id));
+                return {ok:true,json:async()=>data};
+            };
+        }""")
+        enter("stats")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        first = page.locator('#world500Chart [data-chart-id="WX.01"]')
+        assert first.locator("svg path").count() >= 3, (
+            "Temperature metrics not overlaid: "
+            + first.inner_text()
+            + " requests="
+            + str(page.evaluate("window.__chartRequests"))
+        )
+        comment = first.locator(".world500-observation-comment")
+        assert comment.is_visible(), "Comment hidden by production stylesheet"
+        assert comment.evaluate("(node) => node.tagName") == "DIV"
+        assert "大阪・塚本周辺（モデル格子）" in first.locator("select").first.inner_text()
+        plot = first.locator("svg.world500-interactive-plot")
+        readout = first.locator(".world500-chart-readout")
+        assert "2024-03-01" in readout.inner_text()
+        assert "30 ℃" in readout.inner_text()
+        plot.focus()
+        page.keyboard.press("ArrowLeft")
+        assert "2024-02-29" in readout.inner_text()
+        assert "22 ℃" in readout.inner_text()
+        page.keyboard.press("ArrowLeft")
+        page.keyboard.press("ArrowLeft")
+        assert "欠測・未取得" in readout.inner_text()
+        point = plot.evaluate("""svg => {
+            const p=svg.createSVGPoint(); p.x=714; p.y=120;
+            const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
+        }""")
+        page.mouse.move(point["x"], point["y"])
+        assert "2024-03-01" in readout.inner_text()
+        plot.dispatch_event(
+            "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
+        )
+        assert "30 ℃" in readout.inner_text()
+        assert comment.locator("strong.world500-comment-important").count() == 1
+        assert comment.locator("span.world500-comment-hypothesis").count() == 2
+        assert comment.locator("span.world500-comment-followup").count() == 2
+        assert "未照合" in comment.inner_text()
+        assert (
+            "保存値の注目変化"
+            not in comment.locator("strong.world500-comment-important").inner_text()
+        )
+        assert (
+            comment.locator("p.world500-comment-hypothesis, p.world500-comment-followup").count()
+            == 0
+        )
+        assert "候補" not in comment.locator("span.world500-comment-hypothesis").first.inner_text()
+        page.evaluate("document.documentElement.dataset.theme='light'")
+        assert (
+            comment.locator(".world500-comment-important").evaluate(
+                "(node) => getComputedStyle(node).color"
+            )
+            == "rgb(166, 27, 27)"
+        )
+        page.evaluate("document.documentElement.dataset.theme='dark'")
+        assert (
+            comment.locator(".world500-comment-important").evaluate(
+                "(node) => getComputedStyle(node).color"
+            )
+            == "rgb(255, 157, 149)"
+        )
+        assert "固定軸" in first.inner_text()
+        assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
+        assert page.locator("#world500Chart [data-theme]").count() > 10
+        requests = page.evaluate("window.__chartRequests")
+        assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
+        assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
+        assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        first.get_by_text("縦軸設定", exact=True).click()
+        first.get_by_label("縦軸最小値").fill("-20")
+        first.get_by_label("縦軸最大値").fill("60")
+        first.get_by_role("button", name="固定範囲を設定").click()
+        assert "手動設定" in first.inner_text()
+        assert "-20" in first.inner_text() and "60" in first.inner_text()
         page.set_viewport_size({"width": 390, "height": 844})
+        page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
         assert page.locator("#world500DiaryContent").is_visible()
         assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
