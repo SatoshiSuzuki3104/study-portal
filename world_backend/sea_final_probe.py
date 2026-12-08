@@ -26,7 +26,8 @@ class Links(HTMLParser):
 
 
 def get(url):
-    with c.OPENER.open(urllib.request.Request(url, headers={"User-Agent": "NEXUS source probe"}), timeout=30) as response:
+    request = urllib.request.Request(url, headers={"User-Agent": "NEXUS source probe"})
+    with c.OPENER.open(request, timeout=30) as response:
         raw = response.read(2_000_001)
         if response.status != 200 or len(raw) > 2_000_000:
             raise ValueError("source response")
