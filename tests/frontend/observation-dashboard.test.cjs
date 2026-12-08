@@ -672,3 +672,18 @@ test('forecast labels show distinct JST timestamps without changing snapshot ide
     'モデル初期時刻：2026/12/08 03:00:00 JST ｜ 発表時刻：2026/12/08 03:00:00 JST',
   );
 });
+
+test('range zoom preserves raw series and includes only requested dates', () => {
+  const values = new Map([
+    ['2024-01-01', 0],
+    ['2024-01-02', 7],
+    ['2024-01-03', 9],
+  ]);
+  const source = [{ id: 'WX.01', values, source: 'fixture' }];
+  const zoomed = d.sliceSeriesRange(source, '2024-01-02', '2024-01-03');
+  assert.equal(zoomed.length, 1);
+  assert.equal(zoomed[0].values.size, 2);
+  assert.equal(zoomed[0].source, 'fixture');
+  assert.equal(values.size, 3);
+  assert.equal(d.sliceSeriesRange(source, '2025-01-01', '2025-01-02').length, 0);
+});
