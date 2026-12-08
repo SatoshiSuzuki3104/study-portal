@@ -62,6 +62,63 @@ class AstroTest(unittest.TestCase):
         self.assertLess(noon["shiga"], noon["hyogo"])
         self.assertEqual(m.calculate(day, now, a), m.calculate(day, now, a, location=m.LOC))
 
+    def test_regional_collection_bounds_and_write_gate(self):
+        from unittest.mock import patch
+
+        import astro_regions_collect as collector
+
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        rows = collector.build_rows(now, 1, a)
+        self.assertEqual(len(rows), 6 * 8 * 29)
+        self.assertEqual(len({r["record_id"] for r in rows}), len(rows))
+        self.assertNotIn(m.LOC["id"], {r["location_id"] for r in rows})
+        self.assertEqual(min(r["local_date"] for r in rows), "2026-12-08")
+        self.assertEqual(max(r["local_date"] for r in rows), "2026-12-15")
+        with self.assertRaises(ValueError):
+            collector.build_rows(now, 31, a)
+        with patch.dict("os.environ", {collector.ENABLE: "false"}):
+            with patch.object(m.c, "db_request") as request:
+                with self.assertRaises(PermissionError):
+                    collector.save_rows(rows)
+                request.assert_not_called()
+        with patch.dict("os.environ", {collector.ENABLE: "true"}):
+            with patch.object(m.c, "db_request", return_value=b"0") as request:
+                self.assertEqual(collector.save_rows(rows), 0)
+                batches = [call.args[1]["p_rows"] for call in request.call_args_list]
+                self.assertEqual(sum(map(len, batches)), len(rows))
+                self.assertTrue(all(0 < len(batch) <= 100 for batch in batches))
+
+    def test_naoj_solar_reference_20261208(self):
+        import astro_regions_probe as regional
+
+        # NAOJ daily almanac, 2026-12-08, same reference points and standard horizon.
+        # Each tuple: rise, set, transit, transit altitude, rise azimuth, set azimuth.
+        # Source: https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s{26..31}12.html
+        expected = {
+            "shiga": ("06:52", "16:45", "11:48", 32.3, 117.4, 242.5),
+            "kyoto": ("06:52", "16:45", "11:49", 32.3, 117.4, 242.5),
+            "osaka": ("06:52", "16:47", "11:50", 32.6, 117.3, 242.6),
+            "hyogo": ("06:53", "16:48", "11:51", 32.6, 117.3, 242.6),
+            "nara": ("06:51", "16:46", "11:48", 32.6, 117.3, 242.6),
+            "wakayama": ("06:52", "16:50", "11:51", 33.1, 117.1, 242.8),
+        }
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        for region, values in expected.items():
+            with self.subTest(region=region):
+                rows = regional.calculate_region(region, day, now, a)
+                data = {r["metric_id"]: r for r in rows}
+                for i, value in enumerate(values, 1):
+                    row = data[f"AST.{i:02}"]
+                    if i <= 3:
+                        actual = dt.time.fromisoformat(row["value_text"])
+                        target = dt.time.fromisoformat(value)
+                        actual_minute = actual.hour * 60 + actual.minute
+                        target_minute = target.hour * 60 + target.minute
+                        self.assertLessEqual(abs(actual_minute - target_minute), 1)
+                    else:
+                        self.assertAlmostEqual(row["value_numeric"], value, delta=0.2)
+
 
 if __name__ == "__main__":
     unittest.main()

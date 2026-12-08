@@ -80,9 +80,8 @@ class DailyTable(HTMLParser):
 
 def source_url(day, layout):
     view = "p1" if layout == "main" else "a2s"
-    return (
-        f"{ROOT}?prec_no=62&block_no=47772&year={day.year}&month={day.month}&day=&view={view}"
-    )
+    query = f"prec_no=62&block_no=47772&year={day.year}&month={day.month}&day=&view={view}"
+    return f"{ROOT}?{query}"
 
 
 def normal_value(raw, metric, spec):
@@ -133,6 +132,11 @@ def parse(raw, day, now, layout):
         value = normal_value(original, metric, spec)
         if value is None:
             continue
+        raw_unit = unit
+        if metric == "WX.24":
+            raw_unit = "h"
+        elif metric == "WX.23":
+            raw_unit = "cm"
         extra = {
             "station_number": "47772",
             "day_complete": True,
@@ -140,7 +144,7 @@ def parse(raw, day, now, layout):
             "source_layout": layout,
             "source_column": index,
             "no_phenomenon": original == "--",
-            "raw_unit": "h" if metric == "WX.24" else "cm" if metric == "WX.23" else unit,
+            "raw_unit": raw_unit,
             "conversion_factor": factor,
         }
         row = c.record(

@@ -15,11 +15,12 @@ def fixture(layout, values, name="大阪"):
         header = "気圧 降水量 気温 蒸気圧 湿度"
         sub = "1時間最大 10分間最大 最高 最低"
     cells = "".join(f"<td>{v}</td>" for v in values)
-    return (
+    page = (
         f"<h3>{name}（大阪府） 2026年11月（日ごとの値）</h3>"
         f"<table><tr><th>{header}</th></tr><tr><th>{sub}</th></tr>"
         f"<tr>{cells}</tr></table>"
-    ).encode()
+    )
+    return page.encode()
 
 
 class DailyTests(unittest.TestCase):
@@ -72,9 +73,8 @@ class DailyTests(unittest.TestCase):
         ]
 
     def parse(self, layout, values):
-        return {
-            r["metric_id"]: r for r in jma.parse(fixture(layout, values), self.day, self.now, layout)
-        }
+        rows = jma.parse(fixture(layout, values), self.day, self.now, layout)
+        return {r["metric_id"]: r for r in rows}
 
     def test_columns_and_units(self):
         rows = self.parse("main", self.main)

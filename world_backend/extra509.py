@@ -1,6 +1,7 @@
 """JMA reported earthquake/phenology and astronomical calculations. No private data."""
 
 import argparse, datetime as dt, hashlib, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET, unicodedata
+import math
 from collections import defaultdict
 from html.parser import HTMLParser
 import collect as c
@@ -9,9 +10,11 @@ VERSION = "5.0.9"
 FEED = "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
 SEASON = "https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html"
 CAL = "https://eco.mtk.nao.ac.jp/koyomi/"
+VOLCANO = "https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506"
 SOURCES = {
     "jma_quake509": (FEED, "https://xml.kishou.go.jp/xmlpull.html", "気象庁 防災情報XML VXSE53"),
     "jma_season509": (SEASON, SEASON, "大阪管区気象台 生物季節観測"),
+    "jma_volcano509": (VOLCANO, VOLCANO, "気象庁 桜島日別地震回数表"),
     "astro_calendar509": (CAL, CAL, "Astronomy Engine 2.1.19（計算）"),
 }
 ROUTES = {
@@ -21,6 +24,7 @@ ROUTES = {
         "EQ.06": ("M", "国内有感地震の公表M最大（掲載範囲）"),
         "EQ.07": ("震度", "国内有感地震の最大震度（掲載範囲）"),
     },
+    "jma_volcano509": {"EQ.13": ("件", "桜島の日別火山性地震回数（気象庁公表速報値、JST完了日）")},
     "jma_season509": {
         "BIO.01": ("", "大阪の桜開花観測日"),
         "BIO.02": ("", "大阪の桜満開観測日"),
@@ -30,7 +34,7 @@ ROUTES = {
     },
     "astro_calendar509": {
         "AST.28": ("", "略本暦名・太陽黄経5度区分、正午JST"),
-        "AST.29": ("", "市民薄明時の惑星高度10度以上の候補、気象や明るさを考慮しない"),
+        "AST.29": ("", "市民薄明時の高度10度以上の候補と光度・離角。気象未評価"),
     },
 }
 LOC = {
@@ -39,6 +43,7 @@ LOC = {
         "name": "日本国内震度観測（近畿は2府4県）",
         "kind": "region",
     },
+    "jma_volcano509": {"id": "jma-volcano-506", "name": "桜島", "kind": "volcano"},
     "jma_season509": {
         "id": "jma-osaka-phenology",
         "name": "大阪管区気象台・標本木",
@@ -394,12 +399,14 @@ def calendar(now, days, a, *, location=None, dates=None):
         )
         events = []
         detail = {}
+        photometry = {}
         for label, di in [("朝", a.Direction.Rise), ("夕", a.Direction.Set)]:
             x = a.SearchAltitude(a.Body.Sun, obs, di, t, 1, -6)
             if not astro.in_day(x, start, end):
                 raise ValueError("civil twilight unavailable")
             candidates = []
             detail[label] = {}
+            photometry[label] = {}
             for name, body in [
                 ("水星", a.Body.Mercury),
                 ("金星", a.Body.Venus),
@@ -409,10 +416,21 @@ def calendar(now, days, a, *, location=None, dates=None):
             ]:
                 eq = a.Equator(body, x, obs, True, True)
                 h = a.Horizon(x, obs, eq.ra, eq.dec, a.Refraction.Normal)
+                magnitude = a.Illumination(body, x).mag
+                elongation = a.AngleFromSun(body, x)
+                if not all(math.isfinite(v) for v in (h.altitude, magnitude, elongation)):
+                    raise ValueError("non-finite planet geometry")
+                if not 0 <= elongation <= 180:
+                    raise ValueError("invalid solar elongation")
                 detail[label][name] = round(h.altitude, 2)
+                photometry[label][name] = {
+                    "magnitude": round(magnitude, 2),
+                    "solar_elongation_deg": round(elongation, 2),
+                    "azimuth_deg": round(h.azimuth, 2),
+                }
                 if h.altitude >= 10:
-                    candidates.append(name)
-            events.append(label + ": " + ("・".join(candidates) or "候補なし"))
+                    candidates.append(f"{name}({magnitude:.1f}等・離角{elongation:.0f}°)")
+            events.append(label + "（高度条件の候補）: " + ("・".join(candidates) or "候補なし"))
         out.append(
             rec(
                 s,
@@ -425,6 +443,9 @@ def calendar(now, days, a, *, location=None, dates=None):
                 "CALC",
                 {
                     "altitudes_deg": detail,
+                    "photometry": photometry,
+                    "weather_evaluated": False,
+                    "light_pollution_evaluated": False,
                     "threshold_deg": 10,
                     "sun_altitude_deg": -6,
                     "not_actual_visibility": True,
@@ -435,7 +456,94 @@ def calendar(now, days, a, *, location=None, dates=None):
     return out
 
 
+def volcano_counts(raw, now, days, digest):
+    """Parse only explicitly labelled daily counts, never cumulative or explosion rows."""
+    for encoding in ("utf-8-sig", "cp932"):
+        try:
+            decoded = raw.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        raise ValueError("unknown volcano table encoding")
+    visible = re.sub(r"\s+", "", re.sub(r"<[^>]+>", " ", decoded))
+    if "桜島の日別地震回数表" not in visible:
+        raise ValueError("wrong volcano table")
+    published = re.findall(r"(20\d{2})年(\d{1,2})月(\d{1,2})日(\d{1,2})時作成", visible)
+    if len(set(published)) != 1:
+        raise ValueError("missing or ambiguous publication time")
+    publication = dt.datetime(*(int(part) for part in published[0]), tzinfo=c.JST)
+    if publication > now:
+        raise ValueError("future publication")
+    end = min(now.astimezone(c.JST).date(), publication.date()) - dt.timedelta(days=1)
+    start = now.astimezone(c.JST).date() - dt.timedelta(days=days)
+    tables = Tables()
+    tables.feed(decoded)
+    results = {}
+    seen = set()
+    for table in tables.tables:
+        dates = {}
+        for raw_row in grid(table):
+            row = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", cell)) for cell in raw_row]
+            if "月/日" in row:
+                dates = {}
+                for index, cell in enumerate(row):
+                    match = re.fullmatch(r"(\d{1,2})/(\d{1,2})", cell)
+                    if not match:
+                        continue
+                    month, day = map(int, match.groups())
+                    previous_year = (month, day) > (publication.month, publication.day)
+                    year = publication.year - int(previous_year)
+                    observed = dt.date(year, month, day)
+                    if not 0 <= (publication.date() - observed).days <= 65:
+                        raise ValueError("volcano date outside published window")
+                    dates[index] = observed
+                if not dates:
+                    raise ValueError("volcano dates missing")
+                first_date = min(dates.values())
+                expected_dates = [
+                    first_date + dt.timedelta(days=offset) for offset in range(len(dates))
+                ]
+                if list(dates.values()) != expected_dates:
+                    raise ValueError("nonconsecutive volcano dates")
+                continue
+            if "地震回数" not in row:
+                continue
+            if not dates or max(dates) >= len(row):
+                raise ValueError("daily volcano row without matching dates")
+            for index, observed in dates.items():
+                if observed in seen:
+                    raise ValueError("duplicate volcano date")
+                seen.add(observed)
+                value = row[index]
+                if value in ("", "-", "欠測", "×", "—"):
+                    continue
+                if not re.fullmatch(r"[0-9]+", value):
+                    raise ValueError("invalid daily volcano count")
+                if start <= observed <= end:
+                    results[observed] = int(value)
+    if not seen or max(seen) != publication.date():
+        raise ValueError("volcano table coverage not established")
+    return [
+        rec(
+            "jma_volcano509",
+            "EQ.13",
+            day,
+            value,
+            now,
+            digest,
+            VOLCANO,
+            extra={"volcano_id": "506", "publication_time": c.iso(publication)},
+            coverage={"complete_time_window": True},
+        )
+        for day, value in sorted(results.items())
+    ]
+
+
 def run(s, now, days):
+    if s == "jma_volcano509":
+        raw, digest = fetch(VOLCANO)
+        return volcano_counts(raw, now, days, digest)
     if s == "jma_season509":
         raw, d = fetch(SEASON)
         return season(raw, now, d)
