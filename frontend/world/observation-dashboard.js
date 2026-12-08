@@ -1032,21 +1032,18 @@ function createObservationDashboard({
     const min = Math.round(a.min * 60);
     const max = Math.round(a.max * 60);
     const pad = Math.max(1, Math.ceil((max - min) * 0.08));
-    const step =
-      [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360].find(
-        (value) => value >= (max - min + 2 * pad) / 4,
-      ) || 360;
+    const target = (max - min + 2 * pad) / 4;
+    const steps = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360];
+    const step = steps.find((value) => value >= target) || 360;
     const lo = Math.max(0, Math.floor((min - pad) / step) * step);
     const hi = Math.min(1440, Math.ceil((max + pad) / step) * step);
     return { lo: lo / 60, hi: hi / 60, step: step / 60, overflow: false };
   }
   function clockTickLabel(value) {
     const minutes = Math.round(value * 60);
-    return (
-      String(Math.floor(minutes / 60)).padStart(2, '0') +
-      ':' +
-      String(minutes % 60).padStart(2, '0')
-    );
+    const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const remainder = String(minutes % 60).padStart(2, '0');
+    return hours + ':' + remainder;
   }
   function axisTickLabel(value, step) {
     if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6))
@@ -2659,9 +2656,7 @@ function createObservationDashboard({
           class: 'world500-axis-label',
           'font-size': 18,
         },
-        card.style === 'clock'
-          ? clockTickLabel(v)
-          : axisTickLabel(v, tickStep),
+        card.style === 'clock' ? clockTickLabel(v) : axisTickLabel(v, tickStep),
       );
     }
     for (let i = 0; i <= 4; i++) {
@@ -3231,9 +3226,7 @@ function createObservationDashboard({
             }
             const clocks = clockSeries(rows);
             if (clocks.length) {
-              chart.append(
-                el('p', '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）', 'muted'),
-              );
+              chart.append(el('p', '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）', 'muted'));
               drawSelectable(
                 chart,
                 clocks,
