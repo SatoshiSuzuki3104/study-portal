@@ -158,7 +158,7 @@ class T(unittest.TestCase):
         spec = a.SPECS["SO2"]
         source_values = ["8888", "9999"] + ["2"] * 22
         parsed = a.parse_daily(daily(spec, source_values), D, spec, [S])[S["id"]]
-        values, quality = parsed
+        values, quality, source_cells = parsed
         self.assertIsNone(values[0])
         self.assertIsNone(values[1])
         self.assertEqual(quality[0], "データ無し")
@@ -171,8 +171,9 @@ class T(unittest.TestCase):
     def test_wind_direction_17_is_undetermined_not_a_direction(self):
         spec = a.SPECS["WD"]
         parsed = a.parse_daily(daily(spec, ["17"] + ["N"] * 23), D, spec, [S])[S["id"]]
-        values, quality = parsed
+        values, quality, source_cells = parsed
         self.assertIsNone(values[0])
+        self.assertEqual(source_cells[0], "17")
         self.assertEqual(quality[0], "風弱く風向不明")
 
     def test_all_units(self):
