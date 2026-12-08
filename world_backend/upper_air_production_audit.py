@@ -273,7 +273,7 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                             item["status"] = "official_unavailable"
                             item["classification"] = "MISMATCH"
                         else:
-                            item["status"] = "official_unusable_cell"
+                            item["status"] = "official_unavailable"
                             item["classification"] = "PARSE_FAILED"
                 except Exception as exc:
                     item["status"] = "official_error"
