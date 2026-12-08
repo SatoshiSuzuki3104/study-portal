@@ -4,7 +4,15 @@ import datetime as dt
 import unittest
 import urllib.error
 
-from sea_water import STATIONS, annual_page, discover, fiscal_year, parse_sheet, workbook_link
+from sea_water import (
+    STATIONS,
+    annual_page,
+    discover,
+    fiscal_year,
+    parse_sheet,
+    verify_saved,
+    workbook_link,
+)
 
 
 def fixture():
@@ -55,6 +63,15 @@ class TestSeaWater(unittest.TestCase):
         self.assertEqual(year, 2026)
         self.assertEqual(page, annual_page(2026))
         self.assertTrue(url.endswith("r08_osakawan_sea_sokuhou.xlsx"))
+
+    def test_readback_value_and_identity(self):
+        row = {"record_id": "a", "value_numeric": 31.3, "fetched_at": "new", "raw_hash": "new"}
+        old = {**row, "fetched_at": "old", "raw_hash": "old"}
+        self.assertEqual(verify_saved([row], [{"record_id": "a", "payload": old}]), 1)
+        with self.assertRaises(ValueError):
+            verify_saved([row], [])
+        with self.assertRaises(ValueError):
+            verify_saved([row], [{"record_id": "a", "payload": {**old, "value_numeric": 99}}])
 
     def test_layers_and_date(self):
         result = parse_sheet("202610", fixture(), dt.date(2026, 12, 8))

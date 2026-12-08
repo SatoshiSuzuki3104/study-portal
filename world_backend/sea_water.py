@@ -14,7 +14,6 @@ import urllib.request
 from html.parser import HTMLParser
 
 import collect as c
-from sea_coverage_probe import WATER_PREF
 
 SOURCE = "osaka_pref_sea_water"
 DOC = "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
@@ -180,7 +179,7 @@ def parse_sheet(name, rows, today):
     return result
 
 
-def records(raw, now, url=WATER_PREF, page=DOC, year=2026):
+def records(raw, now, url, page, year):
     from openpyxl import load_workbook
 
     today = now.astimezone(c.JST).date()
@@ -237,6 +236,44 @@ def records(raw, now, url=WATER_PREF, page=DOC, year=2026):
     return result
 
 
+def verify_saved(expected, actual):
+    """Compare the complete semantic payload; idempotent ingest may retain old fetch metadata."""
+    ignored = {"fetched_at", "raw_hash", "source_url"}
+    wanted = {r["record_id"]: r for r in expected}
+    found = {r["record_id"]: r["payload"] for r in actual}
+    if len(actual) != len(found) or set(wanted) != set(found):
+        raise ValueError("DB readback identity mismatch")
+    for key, row in wanted.items():
+        if {k: v for k, v in row.items() if k not in ignored} != {
+            k: v for k, v in found[key].items() if k not in ignored
+        }:
+            raise ValueError("DB readback value or provenance mismatch")
+    return len(found)
+
+
+def readback(rows):
+    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
+        raise ValueError("DB read credentials not configured")
+    headers = {"apikey": key, "Accept": "application/json"}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    count = 0
+    for i in range(0, len(rows), 50):
+        batch = rows[i : i + 50]
+        params = {
+            "select": "record_id,payload",
+            "record_id": "in.(" + ",".join(r["record_id"] for r in batch) + ")",
+        }
+        url = root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers=headers)
+        with c.OPENER.open(req, timeout=30) as response:
+            actual = json.load(response)
+        count += verify_saved(batch, actual)
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("probe", "collect"), default="probe")
@@ -248,6 +285,7 @@ def main():
     page, url, year = discover(today)
     print("Official workbook", year, url)
     rows = records(get_official(url), now, url, page, year)
+    stale = False
     for mid in ("SEA.17", "SEA.20"):
         subset = [r for r in rows if r["metric_id"] == mid]
         latest = max(r["local_date"] for r in subset)
@@ -255,6 +293,7 @@ def main():
         print(mid, len(subset), "latest", latest, example["location_id"], example["value_numeric"])
         age = (today - dt.date.fromisoformat(latest)).days
         if age > 75:
+            stale = True
             print(f"::warning::{mid} latest sampling is {age} days old; check publication schedule")
     if args.mode == "collect":
         accepted = 0
@@ -263,6 +302,7 @@ def main():
             for i in range(0, len(rows), 100):
                 response = c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
                 accepted += int(json.loads(response))
+            print("DB readback verified", readback(rows))
         except Exception as exc:
             error = type(exc).__name__
             raise
@@ -275,9 +315,9 @@ def main():
                         "source_id": SOURCE,
                         "start_at": c.iso(now),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed" if error else "success",
+                        "status": "failed" if error else "partial" if stale else "success",
                         "accepted": accepted,
-                        "error": error,
+                        "error": error or ("latest sample older than 75 days" if stale else None),
                         "adapter_version": VERSION,
                     }
                 },
