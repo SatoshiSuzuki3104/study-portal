@@ -433,10 +433,7 @@ function diary418Heatmap(root, map, today) {
     grid.append(b);
   }
   wrap.append(grid);
-  heat.append(
-    wrap,
-    el('small', '緑：記録あり ／ 空白：未記録または未来の日付', 'muted'),
-  );
+  heat.append(wrap, el('small', '緑：記録あり ／ 空白：未記録または未来の日付', 'muted'));
   root.append(heat);
 }
 function diary418MonthDays(month) {
@@ -557,7 +554,14 @@ function diary418Timeline(root, map, today, previousYear) {
   root.append(section);
   draw();
 }
-const diary418MilestoneCategories = ['資格', '仕事・実務', '学習・研究', '制作・開発', '生活', 'その他'];
+const diary418MilestoneCategories = [
+  '資格',
+  '仕事・実務',
+  '学習・研究',
+  '制作・開発',
+  '生活',
+  'その他',
+];
 function diary418MilestoneInput(date, category, title, note, today) {
   diary418Date(date);
   if (date > today) throw Error('未来の出来事は登録できません');
@@ -614,16 +618,12 @@ function diary418Milestones(root, today) {
     list.replaceChildren();
     for (const [id, r] of rows.slice(0, limit)) {
       const card = el('div', '', 'card');
-      card.append(
-        el('p', r.date + ' ｜ ' + r.category, 'muted'),
-        el('strong', r.title),
-      );
+      card.append(el('p', r.date + ' ｜ ' + r.category, 'muted'), el('strong', r.title));
       if (r.note) card.append(el('p', r.note));
       const remove = el('button', '削除', 'small');
       remove.type = 'button';
       remove.onclick = () => {
-        if (!confirm('このマイルストーンを削除しますか？ 同期履歴に残る場合があります。'))
-          return;
+        if (!confirm('このマイルストーンを削除しますか？ 同期履歴に残る場合があります。')) return;
         const data = diary418Data();
         data.milestones = {
           ...text417Map(data.milestones),
@@ -667,7 +667,11 @@ function diary418Milestones(root, today) {
     draw();
   };
   section.append(
-    el('p', '日記とは独立した本人登録の記録です。機密情報や他人の個人情報は登録しないでください。', 'muted'),
+    el(
+      'p',
+      '日記とは独立した本人登録の記録です。機密情報や他人の個人情報は登録しないでください。',
+      'muted',
+    ),
     form,
     list,
     more,
@@ -781,7 +785,11 @@ function diary418ReportPanel(root, map, today) {
     status.textContent = '報告書のコピーを要求しました。';
   };
   section.append(
-    el('p', '保存された日記を集計する機能です。AIによる推測や未確認の出来事は含みません。', 'muted'),
+    el(
+      'p',
+      '保存された日記を集計する機能です。AIによる推測や未確認の出来事は含みません。',
+      'muted',
+    ),
     label,
     result,
     copy,
@@ -1039,7 +1047,7 @@ function diary418Scatter(root, pairs, xName, yName, questionAxis) {
 function diary418Ranks(values) {
   const sorted = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
   const ranks = Array(values.length);
-  for (let i = 0; i < sorted.length; ) {
+  for (let i = 0; i < sorted.length;) {
     let j = i + 1;
     while (j < sorted.length && sorted[j].v === sorted[i].v) j++;
     for (let k = i; k < j; k++) ranks[sorted[k].i] = (i + 1 + j) / 2;
@@ -1157,9 +1165,7 @@ function diary418AdvancedPanel(root, map, today, days, xKey, yKey, pairs) {
   const history = el('details');
   history.append(el('summary', '直近30日の移動平均と有効日数'));
   for (const row of moving.slice(-30)) {
-    history.append(
-      el('p', row.date + ' ｜ ' + format(row.mean) + ' ｜ ' + row.n + '/7日'),
-    );
+    history.append(el('p', row.date + ' ｜ ' + format(row.mean) + ' ｜ ' + row.n + '/7日'));
   }
   root.append(history);
 }
@@ -1273,9 +1279,7 @@ function diary418SplitSummary(pairs) {
   const middle = Math.floor(pairs.length / 2);
   const summarize = (rows, key) => {
     const mean = rows.reduce((s, p) => s + p[key], 0) / rows.length;
-    const sd = Math.sqrt(
-      rows.reduce((s, p) => s + (p[key] - mean) ** 2, 0) / (rows.length - 1),
-    );
+    const sd = Math.sqrt(rows.reduce((s, p) => s + (p[key] - mean) ** 2, 0) / (rows.length - 1));
     return { mean, sd, n: rows.length };
   };
   const halves = [pairs.slice(0, middle), pairs.slice(middle)];
@@ -1322,9 +1326,7 @@ function diary418TemporalPanel(root, c, days) {
   table.append(el('summary', '曜日別平均と有効ペア数'));
   for (const [i, g] of weekday.profile.entries()) {
     const name = ['月', '火', '水', '木', '金', '土', '日'][i];
-    table.append(
-      el('p', name + ' ｜ ' + g.n + '組 ｜ A ' + format(g.x) + ' / B ' + format(g.y)),
-    );
+    table.append(el('p', name + ' ｜ ' + g.n + '組 ｜ A ' + format(g.x) + ' / B ' + format(g.y)));
   }
   root.append(
     table,
@@ -1399,11 +1401,8 @@ function diary418TemporalPanel(root, c, days) {
   root.append(bootstrap);
 }
 function diary418Trend(series) {
-  const points = series
-    .map((p, i) => ({ x: i, y: p.value }))
-    .filter((p) => Number.isFinite(p.y));
-  if (series.length < 30 || points.length < 30 || points.length / series.length < 0.8)
-    return null;
+  const points = series.map((p, i) => ({ x: i, y: p.value })).filter((p) => Number.isFinite(p.y));
+  if (series.length < 30 || points.length < 30 || points.length / series.length < 0.8) return null;
   const n = points.length;
   const mx = points.reduce((s, p) => s + p.x, 0) / n;
   const my = points.reduce((s, p) => s + p.y, 0) / n;
@@ -1421,8 +1420,7 @@ function diary418ChangeCandidate(series) {
     sums.push(sums.at(-1) + p.value);
     squares.push(squares.at(-1) + p.value ** 2);
   }
-  const loss = (a, b) =>
-    Math.max(0, squares[b] - squares[a] - (sums[b] - sums[a]) ** 2 / (b - a));
+  const loss = (a, b) => Math.max(0, squares[b] - squares[a] - (sums[b] - sums[a]) ** 2 / (b - a));
   const total = loss(0, n);
   if (total <= 1e-12) return null;
   let best = null;
@@ -1559,8 +1557,7 @@ function diary418ReplaySnapshot(snapshot) {
   )
     throw Error('分析条件が不正です');
   diary418Date(c.end);
-  if (c.start !== diary418Shift(c.end, 1 - c.days))
-    throw Error('分析期間が一致しません');
+  if (c.start !== diary418Shift(c.end, 1 - c.days)) throw Error('分析期間が一致しません');
   if (!Array.isArray(snapshot.input) || snapshot.input.length !== c.days)
     throw Error('入力データ件数が不正です');
   const valid = (v, key) =>

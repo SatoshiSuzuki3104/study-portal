@@ -108,18 +108,15 @@ test('life timeline uses recorded dates only in reverse order for selected year'
     ['2026-12-08', { date: '2026-12-08' }],
   ]);
   const rows = diary418TimelineRows(map, '2026');
-  assert.deepEqual(Array.from(rows, (r) => r.date), ['2026-12-08', '2026-01-01']);
+  assert.deepEqual(
+    Array.from(rows, (r) => r.date),
+    ['2026-12-08', '2026-01-01'],
+  );
   assert.equal(diary418TimelineRows(map, '2024').length, 0);
 });
 
 test('milestones accept only actual dates, known categories and bounded text', () => {
-  const result = diary418MilestoneInput(
-    '2026-12-07',
-    '資格',
-    ' 合格 ',
-    ' メモ ',
-    '2026-12-08',
-  );
+  const result = diary418MilestoneInput('2026-12-07', '資格', ' 合格 ', ' メモ ', '2026-12-08');
   assert.equal(result.title, '合格');
   assert.equal(result.note, 'メモ');
   assert.throws(
@@ -146,7 +143,10 @@ test('milestone list omits deleted entries and sorts by actual date', () => {
     b: { date: '2026-12-08' },
     c: { date: '2026-12-07', deleted: true },
   });
-  assert.deepEqual(Array.from(rows, ([id]) => id), ['b', 'a']);
+  assert.deepEqual(
+    Array.from(rows, ([id]) => id),
+    ['b', 'a'],
+  );
 });
 
 test('reports count elapsed calendar days and exclude future and deleted records', () => {
@@ -174,8 +174,14 @@ test('comparison preserves zero and missing dates without substituting AI scores
     ['2026-12-08', { self: { mood: 10 } }],
   ]);
   const rows = diary418SelfSeries(map, '2026-12-08', 3, 'mood');
-  assert.deepEqual(Array.from(rows, (r) => r.value), [0, null, 10]);
-  assert.deepEqual(Array.from(rows, (r) => r.date), ['2026-12-06', '2026-12-07', '2026-12-08']);
+  assert.deepEqual(
+    Array.from(rows, (r) => r.value),
+    [0, null, 10],
+  );
+  assert.deepEqual(
+    Array.from(rows, (r) => r.date),
+    ['2026-12-06', '2026-12-07', '2026-12-08'],
+  );
 });
 
 test('correlation pairs only valid same-day self scores with a ten-day minimum', () => {
@@ -317,8 +323,14 @@ test('first differences do not bridge missing calendar dates', () => {
   ];
   const differences = diary418DifferencePairs(pairs);
   assert.equal(differences.length, 2);
-  assert.deepEqual(Array.from(differences, (p) => p.x), [2, 0]);
-  assert.deepEqual(Array.from(differences, (p) => p.y), [-3, 4]);
+  assert.deepEqual(
+    Array.from(differences, (p) => p.x),
+    [2, 0],
+  );
+  assert.deepEqual(
+    Array.from(differences, (p) => p.y),
+    [-3, 4],
+  );
 });
 
 test('effective sample size requires full consecutive coverage and bounded autocorrelations', () => {
@@ -345,8 +357,8 @@ test('Fisher reference intervals reject small or perfect samples and widen under
 test('weekday adjustment removes a repeated weekly pattern without inventing observations', () => {
   const pairs = Array.from({ length: 28 }, (_, i) => ({
     date: diary418Shift('2026-01-05', i),
-    x: i % 7 + Math.floor(i / 7),
-    y: i % 7 - Math.floor(i / 7),
+    x: (i % 7) + Math.floor(i / 7),
+    y: (i % 7) - Math.floor(i / 7),
   }));
   const result = diary418WeekdayProfile(pairs);
   assert.equal(result.adjusted, true);
@@ -419,7 +431,7 @@ test('change candidate recovers a synthetic level shift and rejects gaps or cons
 test('weekly decomposition recovers a repeated cycle with unestimated edge trend', () => {
   const series = Array.from({ length: 56 }, (_, i) => ({
     date: diary418Shift('2026-01-05', i),
-    value: 5 + (i % 7 - 3),
+    value: 5 + ((i % 7) - 3),
   }));
   const result = diary418WeeklyDecomposition(series);
   assert.deepEqual(Array.from(result.seasonal), [-3, -2, -1, 0, 1, 2, 3]);
