@@ -45,7 +45,9 @@ const modeScroll40 = new Map();
 let cancelModeScroll40 = () => {};
 function restoreModeScroll40(mode) {
   const y = modeScroll40.get(mode) || 0;
-  let frame = 0, timeout = 0, observer;
+  let frame = 0,
+    timeout = 0,
+    observer;
   const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   function cancel() {
     cancelAnimationFrame(frame);
