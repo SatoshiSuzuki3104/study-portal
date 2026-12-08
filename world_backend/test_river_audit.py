@@ -4,7 +4,13 @@ import datetime as dt
 import unittest
 
 from nexus_core import JST
-from river_audit import ROUTES, annual_status, audit_record, latest_withdrawal, pair_evidence_status
+from river_audit import (
+    ROUTES,
+    annual_status,
+    audit_record,
+    latest_withdrawal,
+    pair_evidence_status,
+)
 from river_collect import prepare_gauge
 from test_river_collect import gauge
 
