@@ -3999,7 +3999,11 @@
 
   function astronomyRows(id, rows, location) {
     if (!id.startsWith('AST.') || id === 'AST.30' || location === 'all') return rows;
-    return rows.filter((r) => r.location_id === location && r.data_type === 'CALC');
+    return rows.filter((r) => {
+      if (r.location_id !== location) return false;
+      if (r.data_type === 'CALC') return true;
+      return id === 'AST.29' && r.data_type === 'FCST' && r.source_id === 'om_forecast';
+    });
   }
 
   function astronomyRegionControl(grouped) {

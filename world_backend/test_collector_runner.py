@@ -90,6 +90,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(
             standalone,
             [
+                ("world-astro-visibility-weather.yml", ["astro_visibility_weather.py"]),
                 (
                     "world-sea-coverage-probe.yml",
                     [
@@ -112,6 +113,7 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(by_name["world530-recovery.yml"]["cron_utc"])
         self.assertFalse(by_name["world-sea-coverage-probe.yml"]["cron_utc"])
         self.assertEqual(by_name["world-sea-sst.yml"]["cron_utc"], ["45 3 * * *"])
+        self.assertEqual(by_name["world-astro-visibility-weather.yml"]["cron_utc"], ["35 21 * * *"])
         self.assertIn("WORLD_SEA_ENABLED", by_name["world-sea-sst.yml"]["variable_names"])
         self.assertTrue(by_name["world530-recovery.yml"]["manual_dispatch"])
         self.assertIn(
