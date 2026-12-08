@@ -10,7 +10,9 @@ const series = (n, fn) => new Map(Array.from({ length: n }, (_, i) => [date(i), 
 test('FFT recovers an exact eight-day sinusoid and conserves normalized power', () => {
   const result = analysis.spectrum(series(64, (i) => 20 + Math.sin((2 * Math.PI * i) / 8)));
   assert.equal(result.status, 'descriptive_only');
-  const peak = result.bins.reduce((a, b) => (a.powerFraction > b.powerFraction ? a : b));
+  const peak = result.bins.reduce((a, b) => {
+    return a.powerFraction > b.powerFraction ? a : b;
+  });
   assert.equal(peak.periodDays, 8);
   assert.ok(Math.abs(peak.powerFraction - 1) < 1e-12);
   const power = result.bins.reduce((s, b) => s + b.powerFraction, 0);
@@ -31,7 +33,7 @@ test('FFT rejects gaps, constants and unsupported sample lengths explicitly', ()
   assert.equal(analysis.spectrum(series(30, (i) => i)).status, 'power_of_two_required');
 });
 
-test('additive seasonal decomposition recovers linear trend and even-period factors', () => {
+test('seasonal decomposition recovers trend and even-period factors', () => {
   const factors = [-3, 1, 3, -1];
   const values = series(40, (i) => 10 + 2 * i + factors[i % 4]);
   const result = analysis.seasonal(values, 4);
