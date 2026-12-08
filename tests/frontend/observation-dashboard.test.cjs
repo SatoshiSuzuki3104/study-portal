@@ -814,3 +814,21 @@ test('MAD flags only exploratory candidates and rejects degenerate samples', () 
   assert.equal(d.madCandidates(new Map([['2024-01-01', 1]])), null);
   assert.equal(d.madCandidates(new Map([...values].map(([date]) => [date, 5]))), null);
 });
+
+test('clock auto axis resolves minute-level changes and respects the day boundary', () => {
+  const values = new Map();
+  values.set('a', 6 + 12 / 60);
+  values.set('b', 6 + 18 / 60);
+  const series = [{ values }];
+  const range = d.clockBounds(series, null);
+  assert.ok(range.lo < 6 + 12 / 60 && range.hi > 6 + 18 / 60);
+  assert.ok(range.hi - range.lo < 0.5);
+  assert.equal(d.clockTickLabel(6 + 12 / 60), '06:12');
+  assert.equal(d.clockTickLabel(24), '24:00');
+  assert.equal(d.clockBounds(series, [0, 24]).hi, 24);
+  for (const value of [0, 23 + 59 / 60]) {
+    const edge = d.clockBounds([{ values: new Map([['a', value]]) }], null);
+    assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
+    assert.ok(edge.lo <= value && value <= edge.hi);
+  }
+});
