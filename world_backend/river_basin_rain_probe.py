@@ -144,15 +144,13 @@ def main():
             capture_output=True,
             timeout=20,
         )
-    rows = parse(
-        result.stdout.decode("utf-8"), now, hashlib.sha256(raw).hexdigest(), year, url
-    )
+    rows = parse(result.stdout.decode("utf-8"), now, hashlib.sha256(raw).hexdigest(), year, url)
     sample = [r for r in rows if r["local_date"] == "2026-11-15"]
     if year == 2026 and (len(sample) != 1 or sample[0]["value_numeric"] != 47.4):
         raise ValueError("visually checked source sample mismatch")
     if not args.all:
         print("valid dated basin rainfall records:", len(rows))
-    print(json.dumps(rows if args.all else rows[-1:], ensure_ascii=False, indent=2, allow_nan=False))
+    print(json.dumps(rows if args.all else sample or rows[-1:], ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
