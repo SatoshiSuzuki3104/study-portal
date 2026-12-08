@@ -41,12 +41,44 @@ class TestPreflightHook(unittest.TestCase):
         )
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         result = subprocess.run(
-            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "blocked"],
+            [
+                "git",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.com",
+                "commit",
+                "-m",
+                "blocked",
+            ],
             cwd=self.root,
             capture_output=True,
             check=False,
         )
         self.assertNotEqual(result.returncode, 0)
+
+    def test_hook_allows_successful_preflight(self):
+        self.assertEqual(self.install(), 0)
+        (self.root / "scripts/preflight.py").write_text(
+            "raise SystemExit(0)\n", encoding="utf-8"
+        )
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        result = subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.com",
+                "commit",
+                "-m",
+                "allowed",
+            ],
+            cwd=self.root,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
 
     def test_custom_hook_path_preserved(self):
         subprocess.run(
