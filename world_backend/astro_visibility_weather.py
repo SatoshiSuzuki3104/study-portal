@@ -15,11 +15,7 @@ DAYS = 8
 
 
 def finite_number(value, lower, upper):
-    return (
-        type(value) in (int, float)
-        and math.isfinite(value)
-        and lower <= value <= upper
-    )
+    return type(value) in (int, float) and math.isfinite(value) and lower <= value <= upper
 
 
 def forecast_samples(data, location):
@@ -60,9 +56,7 @@ def forecast_samples(data, location):
 def near_sample(target, now, samples):
     if target < now:
         return None
-    candidates = [
-        t for t in samples if t >= now and abs(t - target) <= dt.timedelta(minutes=30)
-    ]
+    candidates = [t for t in samples if t >= now and abs(t - target) <= dt.timedelta(minutes=30)]
     if not candidates:
         return None
     stamp = min(candidates, key=lambda t: (abs(t - target), t))
@@ -100,9 +94,7 @@ def build_region_rows(data, location, now, raw_hash, url, engine=astronomy):
                 continue
             visible = sample["horizontal_visibility_m"]
             visibility_text = "視程未提供" if visible is None else f"水平視程{visible / 1000:g}km"
-            labels.append(
-                f"{label}：雲量{sample['cloud_cover_percent']:g}%・{visibility_text}"
-            )
+            labels.append(f"{label}：雲量{sample['cloud_cover_percent']:g}%・{visibility_text}")
         if not any(weather.values()):
             if offset:
                 raise ValueError("missing future twilight forecast")
