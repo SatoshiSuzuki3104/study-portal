@@ -10,8 +10,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from nexus_catalog import load_catalog
-from nexus_core import JST, UTC
-from river_collect import GAUGE, HASH, SOURCES, get_rows
+from nexus_core import JST, UTC, iso
+from river_collect import GAUGE, HASH, SOURCES, STATION, gauge_samples, get_rows
 
 ROUTES = {
     mid: (source, kind, unit)
@@ -152,6 +152,51 @@ def audit_record(row, mid, now):
     return str(day), kind, unit, age, stale
 
 
+def pair_evidence_status(payload, observations, now):
+    """Verify both midnight values against separately saved RIV.01 observations."""
+    if payload.get("location_id") != STATION:
+        return "INVALID"
+    extra = payload["extra"]
+    expected = (
+        (extra["observed_at"], extra["current_m"], payload["raw_hash"]),
+        (extra["previous_at"], extra["previous_m"], extra["previous_raw_hash"]),
+    )
+    samples = {}
+    for row in observations:
+        audit_record(row, "RIV.01", now)
+        observation = row["payload"]
+        if observation["extra"].get("datum") != extra.get("datum"):
+            return "INVALID"
+        samples.update(gauge_samples(observation))
+    missing = False
+    for stamp, value, digest in expected:
+        key = iso(dt.datetime.fromisoformat(stamp))
+        sample = samples.get(key)
+        if sample is None:
+            missing = True
+        elif sample["raw_hash"] != digest or not math.isclose(
+            sample["value"], value, rel_tol=0, abs_tol=1e-9
+        ):
+            return "INVALID"
+    return "EVIDENCE_MISSING" if missing else "PASS"
+
+
+def fetch_pair_evidence(payload):
+    day = dt.date.fromisoformat(payload["local_date"])
+    previous = day - dt.timedelta(days=1)
+    return get_rows(
+        {
+            "select": "*",
+            "metric_id": "eq.RIV.01",
+            "source_id": "eq." + GAUGE,
+            "location_id": "eq." + STATION,
+            "data_type": "eq.OBS",
+            "local_date": f"in.({day},{previous})",
+            "limit": 10,
+        }
+    )
+
+
 def main():
     now = dt.datetime.now(UTC)
     catalog = {m["id"]: m for m in load_catalog()["metrics"] if m["category"] == "RIV"}
@@ -176,6 +221,12 @@ def main():
                 continue
             day, kind, unit, age, stale = audit_record(rows[0], mid, now)
             status = "STALE" if stale else "PASS"
+            if mid == "RIV.02":
+                evidence = pair_evidence_status(
+                    rows[0]["payload"], fetch_pair_evidence(rows[0]["payload"]), now
+                )
+                if evidence != "PASS":
+                    status = evidence
             if mid == "RIV.16":
                 try:
                     published = fetch_latest_withdrawal(now.astimezone(JST).date())
@@ -199,6 +250,7 @@ def main():
         "Latest saved row only; RIV.16 is independently checked against the World Bank.",
         "LATEST_PUBLISHED means the latest official annual value matches; age remains visible.",
         "SOURCE_UNVERIFIED means the annual source could not be independently checked.",
+        "RIV.02 additionally checks both saved RIV.01 samples; missing evidence is not a pass.",
         "Forecast age is time since retrieval; other age is time since observation/period end.",
         "",
         "| ID | Status | Source date | Kind | Age (days) | Unit |",
