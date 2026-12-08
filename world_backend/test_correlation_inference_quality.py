@@ -33,9 +33,7 @@ class InferenceQualityTest(unittest.TestCase):
         self.assertIsNone(effective_sample_size(30, 0.8, 0.8)["effective_n"])
         result = effective_sample_size(30, 0.8, 0.8, ar1_reviewed=True)
         self.assertAlmostEqual(result["effective_n"], 30 * 0.36 / 1.64)
-        self.assertEqual(
-            effective_sample_size(30, -0.8, 0.8, ar1_reviewed=True)["effective_n"], 30
-        )
+        self.assertEqual(effective_sample_size(30, -0.8, 0.8, ar1_reviewed=True)["effective_n"], 30)
 
     def test_fisher_interval_reference_and_gate(self):
         self.assertIsNone(fisher_interval(0.5, 30)["lower"])
