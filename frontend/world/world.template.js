@@ -485,6 +485,7 @@
     priorPeriod,
     compareDates,
     partialRecord,
+    validWeatherProvenance,
     deltaText,
     changeResult,
   } = createObservationStatistics(metricMap, periodicIds);
@@ -492,7 +493,14 @@
     '気象庁 大阪潮汐観測資料速報値',
     'https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/genbo.php?stn=OS',
   ];
+  sources.jma_kii_sst = [
+    '気象庁 紀伊水道・海面水温解析から算出した平年差',
+    'https://www.data.jma.go.jp/kaiyou/data/db/kaikyo/series/engan/engan511.html',
+  ];
   const laggedMetrics = new Set([
+    'SEA.08',
+    'SEA.09',
+    'SEA.16',
     'SW.01',
     'SW.02',
     'SW.05',
@@ -730,6 +738,7 @@
         metricMap.has(x.metric_id) &&
         Object.hasOwn(types, x.data_type) &&
         Object.hasOwn(sources, x.source_id) &&
+        validWeatherProvenance(x) &&
         x.payload.metric_id === x.metric_id &&
         x.payload.local_date === date &&
         x.payload.data_type === x.data_type &&
@@ -4059,8 +4068,8 @@
             el('small', (r.payload.location?.name || r.location_id) + ' ｜ ' + types[r.data_type]),
             el('small', sources[r.source_id][0] + ' ｜ ' + fmt(r.payload.fetched_at)),
           );
-          if (r.payload.coverage?.complete_time_window === false)
-            line.append(el('small', '対象日途中の集計（暫定）'));
+          if (partialRecord(r))
+            line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
           line.append(compareStrip(r), encButton(r.metric_id, r));
           let detail = el('details', '', 'world503-detail');
           detail.append(el('summary', '原典・詳細'), rowDetail(r));
