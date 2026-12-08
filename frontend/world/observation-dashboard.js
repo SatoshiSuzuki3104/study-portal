@@ -1135,9 +1135,8 @@ function createObservationDashboard({
     section.append(el('summary', '分布・箱ひげ図・ヒストグラム'));
     section.addEventListener('toggle', () => {
       if (!section.open || section.childElementCount > 1) return;
-      section.append(
-        el('p', '四分位数は線形補間。ひげは1.5 IQR以内の実値。階級数は√nの切上げ（最大30）。', 'muted'),
-      );
+      const method = '四分位数は線形補間。ひげは1.5 IQR以内の実値。階級数は√nの切上げ（最大30）。';
+      section.append(el('p', method, 'muted'));
       const output = el('div');
       function paint(index) {
         output.replaceChildren();
@@ -1147,10 +1146,7 @@ function createObservationDashboard({
           output.append(el('p', '有効値なし', 'muted'));
           return;
         }
-        output.append(
-          el('p', labelSeries(item)),
-          el('p', 'n=' + stat.n + ' ｜ 単位 ' + item.unit),
-        );
+        output.append(el('p', labelSeries(item)), el('p', 'n=' + stat.n + ' ｜ 単位 ' + item.unit));
         for (const [name, value] of [
           ['最小', stat.min],
           ['第1四分位', stat.q1],
@@ -1170,7 +1166,9 @@ function createObservationDashboard({
         const range = stat.max - stat.min;
         const x = (v) => (range ? 65 + (610 * (v - stat.min)) / range : 370);
         const stroke = { stroke: 'currentColor', 'stroke-width': 2 };
-        put('line', { x1: x(stat.whiskerLow), x2: x(stat.whiskerHigh), y1: 32, y2: 32, ...stroke });
+        const low = x(stat.whiskerLow);
+        const high = x(stat.whiskerHigh);
+        put('line', { x1: low, x2: high, y1: 32, y2: 32, ...stroke });
         for (const v of [stat.whiskerLow, stat.whiskerHigh]) {
           put('line', { x1: x(v), x2: x(v), y1: 18, y2: 46, ...stroke });
         }
@@ -1437,9 +1435,8 @@ function createObservationDashboard({
         const a = list[Number(ai)];
         const b = list[Number(bi)];
         if (ai === bi || JSON.parse(a.key)[3] !== JSON.parse(b.key)[3]) return;
-        lagGraph.append(
-          el('p', '時間差ごとに標本数が異なります。最大相関を因果と解釈しないでください。', 'muted'),
-        );
+        const warning = '時間差ごとに標本数が異なります。最大相関を因果と解釈しないでください。';
+        lagGraph.append(el('p', warning, 'muted'));
         appendLagProfile(lagGraph, lagProfile(a.values, b.values));
       };
       area.append(output, scatter, lagButton, lagGraph, note);
