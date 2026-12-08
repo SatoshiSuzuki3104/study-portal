@@ -74,6 +74,7 @@ jobs:
                       page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
                       page.add_script_tag(content=stubs)
                       page.add_script_tag(content=(root / "diary418.js").read_text(encoding="utf-8"))
+                      print(f'{engine} {width}px before dashboard: {page.evaluate("document.documentElement.scrollWidth")}', flush=True)
                       page.evaluate("""() => {
                         const today = diary418Today();
                         const rows = Array.from({length: 30}, (_, i) => ({
@@ -107,43 +108,61 @@ jobs:
                       assert result == ["一致", True, 6], result
                       assert page.evaluate("saves") == 2, "research must not write diary"
                       assert not errors, errors
-                      measure = """() => ({
-                        viewport: innerWidth,
-                        documentWidth: document.documentElement.scrollWidth,
-                        overflow: Array.from(document.querySelectorAll('#diary418Pane, #diary418Pane *'))
-                          .filter(e => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1)
-                          .filter(e => !e.closest('svg'))
-                          .map(e => ({tag:e.tagName,id:e.id,cls:typeof e.className === 'string' ? e.className : '',
-                            text:(e.textContent || '').trim().slice(0,70),right:Math.round(e.getBoundingClientRect().right),
-                            width:Math.round(e.getBoundingClientRect().width),
-                            scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,
-                            parent:e.parentElement?.tagName,overflowX:getComputedStyle(e).overflowX}))
-                          .filter(e => e.width > 0).slice(0,100)
-                      })"""
+                      measure = """() => {
+                        const viewport = innerWidth;
+                        const rightEdge = e => {
+                          let right = e.getBoundingClientRect().right;
+                          for (let p = e.parentElement; p; p = p.parentElement) {
+                            if (['auto','scroll','hidden','clip'].includes(getComputedStyle(p).overflowX))
+                              right = Math.min(right, p.getBoundingClientRect().right);
+                          }
+                          return right;
+                        };
+                        const describe = e => ({tag:e.tagName,id:e.id,cls:typeof e.className === 'string' ? e.className : '',
+                          type:e.getAttribute('type'),text:(e.textContent || '').trim().slice(0,60),
+                          right:e.getBoundingClientRect().right,visibleRight:rightEdge(e),
+                          width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,
+                          parent:e.parentElement?.id || e.parentElement?.tagName,overflowX:getComputedStyle(e).overflowX});
+                        const overflow = [...document.querySelectorAll('body, body *')]
+                          .filter(e => e.getClientRects().length && rightEdge(e) > viewport + 1)
+                          .map(describe).sort((a,b) => b.visibleRight-a.visibleRight).slice(0,30);
+                        return {viewport,documentWidth:document.documentElement.scrollWidth,overflow};
+                      }"""
                       baseline = page.evaluate(measure)
                       print(f"{engine} {width}px original layout: {baseline}", flush=True)
                       if baseline["documentWidth"] > baseline["viewport"] + 1:
-                          # Candidate only, never counted as a passing original PR.
-                          page.add_style_tag(content="""
-                            #chronicleDashboard, #chronicleDashboard details, #chronicleDashboard form,
-                            #chronicleDashboard .card, #chronicleDashboard .row {
-                              min-width: 0; max-width: 100%; box-sizing: border-box;
-                              overflow-wrap: anywhere;
-                            }
-                            #chronicleDashboard label:has(input:not([type=checkbox])), #chronicleDashboard label:has(select),
-                            #chronicleDashboard label:has(textarea) {
-                              display: flex; flex-direction: column; min-width: 0; max-width: 100%;
-                            }
-                            #chronicleDashboard input:not([type=checkbox]), #chronicleDashboard select,
-                            #chronicleDashboard textarea {
-                              display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
-                            }
-                            #chronicleDashboard svg { display: block; max-width: 100%; height: auto; }
-                          """)
-                          candidate = page.evaluate(measure)
-                          print(f"{engine} {width}px diagnostic CSS candidate: {candidate}", flush=True)
-                          assert candidate["documentWidth"] <= candidate["viewport"] + 1, (engine, width, "candidate still overflows")
                           failures.append((engine, width, baseline["documentWidth"]))
+                          # Measure independent temporary changes; never treat them as passing original layout.
+                          probes = page.evaluate("""() => {
+                            const size = () => document.documentElement.scrollWidth;
+                            const out = [];
+                            const candidates = [
+                              ['dashboard only', '#chronicleDashboard'],
+                              ['legacy pane content', '#world500DiaryContent'],
+                              ['date navigation', '#world527DateNav'],
+                              ['pane title', '#diary418Pane > .titlebar'],
+                              ...[...document.querySelectorAll('#chronicleDashboard > details')].map((e,i) => ['dashboard detail '+i, e]),
+                            ];
+                            for (const [name, selector] of candidates) {
+                              const e = typeof selector === 'string' ? document.querySelector(selector) : selector;
+                              if (!e) continue;
+                              const old = e.style.display;
+                              e.style.display = 'none';
+                              out.push([name,size()]);
+                              e.style.display = old;
+                            }
+                            return out;
+                          }""")
+                          print(f"{engine} {width}px isolation probes (diagnostic only): {probes}", flush=True)
+                          for name, rules in (
+                              ("pane form controls", "#diary418Pane input:not([type=checkbox]), #diary418Pane select, #diary418Pane textarea { max-width:100%; min-width:0; box-sizing:border-box; width:100%; }"),
+                              ("pane labels", "#diary418Pane label { min-width:0; max-width:100%; overflow-wrap:anywhere; }"),
+                              ("pane flex children", "#diary418Pane .row > *, #diary418Pane .titlebar > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }"),
+                              ("heatmap wrapper", "#chronicleDashboard details > div { min-width:0; max-width:100%; }"),
+                          ):
+                              style = page.add_style_tag(content=rules)
+                              print(f"{engine} {width}px {name}: {page.evaluate(measure)}", flush=True)
+                              style.evaluate("(e) => e.remove()")
                       else:
                           print(f"{engine} {width}px original layout and operations PASS", flush=True)
                       page.close()
