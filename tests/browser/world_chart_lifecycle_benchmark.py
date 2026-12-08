@@ -1,0 +1,144 @@
+"""Measure chart lifecycle on local synthetic observations, never production data."""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
+URL = "https://mock.nexus.test/study-portal/chart-lifecycle.html"
+FIXTURE = """() => {
+    const config = JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+    Object.defineProperty(window,'localStorage',{value:{getItem:key=>
+        key==='techStudyPortal.v2.config'?config:null}});
+    Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture cache disabled')}}});
+    window.fixtureRequests = 0;
+    const rows = [20, 22, 30].map((value, index) => {
+        const metric_id='WX.01', source_id='om_archive', location_id='tsukamoto-grid:fixture',
+          data_type='ANALYSIS', local_date=['2024-02-28','2024-02-29','2024-03-01'][index];
+        return {record_id:metric_id+local_date,metric_id,local_date,source_id,location_id,
+          data_type,revision:1,payload:{metric_id,local_date,source_id,location_id,data_type,
+          canonical_unit:'℃',value_numeric:value,fetched_at:'2024-03-02T00:00:00Z',
+          location:{name:'模擬塚本'},extra:{}}};
+    });
+    window.fetch = async url => {
+        window.fixtureRequests++;
+        const p = new URL(url).searchParams;
+        const filter = p.get('metric_id') || '';
+        const ids = filter.startsWith('in.(') ? filter.slice(4,-1).split(',') : [];
+        const kind = p.get('data_type');
+        return {ok:true,json:async()=>rows.filter(r=>ids.includes(r.metric_id)&&
+            (!kind||kind==='eq.'+r.data_type))};
+    };
+}"""
+ENTER = """tab => {
+    const ids = {diary:'diary418Pane',log:'world527LogPane',stats:'world527StatsPane'};
+    for (const [key,id] of Object.entries(ids)) document.getElementById(id).hidden = key!==tab;
+    window.world527Enter(tab);
+}"""
+
+
+def snapshot(page, cdp):
+    # Forced GC is diagnostic only. It cannot characterize native WebKit or real device memory.
+    cdp.send("HeapProfiler.collectGarbage")
+    heap = cdp.send("Runtime.getHeapUsage")
+    nodes = cdp.send("Memory.getDOMCounters")
+    return {
+        "jsHeapUsedBytes": heap["usedSize"],
+        "domNodes": nodes["nodes"],
+        "documents": nodes["documents"],
+        "jsEventListeners": nodes["jsEventListeners"],
+        "chartDescendants": page.locator("#world500Chart *").count(),
+        "chartSvg": page.locator("#world500Chart svg").count(),
+        "fixtureRequests": page.evaluate("window.fixtureRequests"),
+    }
+
+
+def benchmark(browser, markup, width, rounds):
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.route("**/*", lambda route: route.abort())
+        page.route(
+            URL,
+            lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
+        )
+        page.goto(URL)
+        page.evaluate(FIXTURE)
+        for filename in ("world500-catalog.js", "world500.js"):
+            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+        page.evaluate("""() => {
+            world500SetDate('2024-03-01', false);
+            document.getElementById('world500Metric').value = 'WX.01';
+            document.getElementById('world500Series').value = 'ANALYSIS';
+        }""")
+        cdp = page.context.new_cdp_session(page)
+        before = snapshot(page, cdp)
+        samples = []
+        for index in range(rounds + 2):
+            page.evaluate("""() => {window.fixtureStart = performance.now()}""")
+            page.evaluate(ENTER, "stats")
+            plot = page.locator('#world500Chart [data-chart-id="WX.01"] svg')
+            plot.first.wait_for(state="visible")
+            elapsed = page.evaluate("performance.now() - window.fixtureStart")
+            opened = snapshot(page, cdp)
+            assert opened["chartSvg"] > 0
+            assert "2024-03-01" in page.locator("#world500ChartStatus").inner_text()
+            page.evaluate(ENTER, "diary")
+            assert page.locator("#world527StatsPane").is_hidden()
+            closed = snapshot(page, cdp)
+            if index >= 2:
+                samples.append({"readyMs": elapsed, "opened": opened, "closed": closed})
+        assert not errors, errors
+        return {
+            "width": width,
+            "initial": before,
+            "medianReadyMs": median(sample["readyMs"] for sample in samples),
+            "samples": samples,
+        }
+    finally:
+        page.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rounds", type=int, default=5)
+    parser.add_argument("--output", type=Path, default=Path("chart-lifecycle-benchmark.json"))
+    args = parser.parse_args()
+    if not 1 <= args.rounds <= 30:
+        parser.error("--rounds must be 1..30")
+    document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
+    panes = [document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")]
+    assert all(pane is not None for pane in panes)
+    markup = (
+        '<!doctype html><html><head><meta charset="utf-8"></head><body>'
+        + "".join(str(pane) for pane in panes)
+        + "</body></html>"
+    )
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            report = {
+                "fixture": "three synthetic daily WX.01 values, external network blocked",
+                "browser": browser.version,
+                "timing": "wall time until SVG visible, including Playwright polling; not paint",
+                "memory": "Chromium CDP JS heap and DOM counters after forced GC; not process RSS",
+                "warmupRounds": 2,
+                "rounds": args.rounds,
+                "results": [benchmark(browser, markup, width, args.rounds) for width in (1200, 390)],
+            }
+        finally:
+            browser.close()
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for result in report["results"]:
+        print(f"{result['width']}px: median ready {result['medianReadyMs']:.2f} ms")
+
+
+if __name__ == "__main__":
+    main()
