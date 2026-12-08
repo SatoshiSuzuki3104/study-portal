@@ -562,29 +562,66 @@ test('signed bars include zero and tiny nonzero values remain visible', () => {
   assert.ok(constant.lo < 15 && constant.hi > 15);
 });
 
-test('astronomy charts inherit selected observation points without substituting other places', () => {
+test('correlation matrix preserves paired counts and rejects constant and sparse series', () => {
+  const series = [
+    {
+      values: new Map([
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+      ]),
+    },
+    {
+      values: new Map([
+        ['a', 3],
+        ['b', 2],
+        ['c', 1],
+      ]),
+    },
+    {
+      values: new Map([
+        ['a', 0],
+        ['b', 0],
+        ['c', 0],
+      ]),
+    },
+    {
+      values: new Map([
+        ['a', 2],
+        ['d', 4],
+      ]),
+    },
+  ];
+  const matrix = d.correlationMatrix(series);
+  assert.equal(matrix[0][1].r, -1);
+  assert.equal(matrix[1][0].n, 3);
+  assert.equal(matrix[0][2].r, null);
+  assert.equal(matrix[0][3].n, 1);
+  assert.equal(matrix[0][3].r, null);
+  assert.equal(d.correlationMatrix(Array(14).fill(series[0])).length, 12);
+});
+
+test('astronomy charts inherit selected observation points', () => {
   const card = { category: 'AST', metrics: [{ id: 'AST.01' }] };
   const kyoto = 'naoj-astro:kyoto';
   const nara = 'naoj-astro:nara';
   const grid = 'tsukamoto-grid:34.7500,135.5000';
-  const prefer = (selected) =>
-    Array.from(d.preferredAstroLocations(card, 'CALC', [nara, grid], selected));
+  const prefer = (selected) => {
+    return Array.from(d.preferredAstroLocations(card, 'CALC', [nara, grid], selected));
+  };
   assert.deepEqual(prefer([kyoto]), [kyoto]);
   assert.deepEqual(prefer([kyoto, 'tsukamoto-model-grid']), [kyoto, grid]);
   assert.deepEqual(prefer([]), []);
   assert.equal(d.preferredAstroLocations({ category: 'WX' }, 'OBS', [], [kyoto]), null);
 });
 
-test('common meteor calendar remains independent of selected points and weather type', () => {
+test('common meteor calendar remains independent of selected points', () => {
   const card = { category: 'AST', metrics: [{ id: 'AST.30' }] };
   const selected = ['naoj-astro:kyoto'];
-  assert.deepEqual(
-    Array.from(d.preferredAstroLocations(card, 'CALC', [], selected)),
-    ['meteor_calendar511'],
-  );
-  assert.deepEqual(Array.from(d.preferredAstroLocations(card, 'FCST', [], selected)), []);
-  assert.equal(
-    d.displayLocation('naoj-astro:kyoto', '京都府・京都・国立天文台基準座標（標高0m）'),
-    '京都府・京都・国立天文台基準座標',
-  );
+  const calc = d.preferredAstroLocations(card, 'CALC', [], selected);
+  const fcst = d.preferredAstroLocations(card, 'FCST', [], selected);
+  assert.deepEqual(Array.from(calc), ['meteor_calendar511']);
+  assert.deepEqual(Array.from(fcst), []);
+  const name = '京都府・京都・国立天文台基準座標';
+  assert.equal(d.displayLocation('naoj-astro:kyoto', name + '（標高0m）'), name);
 });
