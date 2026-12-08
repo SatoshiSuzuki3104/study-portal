@@ -200,9 +200,8 @@ def check_balanced_study(browser, document):
 def check_activity_chart_readout(browser, document):
     page = browser.new_page(viewport={"width": 900, "height": 900})
     page.route("**/*", lambda route: route.abort())
-    page.set_content(
-        '<div id="activityChart"></div><input id="activityDate" value="2026-12-08">'
-    )
+    markup = '<div id="activityChart"></div><input id="activityDate" value="2026-12-08">'
+    page.set_content(markup)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     script = (ROOT / "portal4.js").read_text(encoding="utf-8")
     start = script.index("const chartHidden40 = new Map();")
@@ -226,17 +225,14 @@ def check_activity_chart_readout(browser, document):
         }"""
     )
     page.add_script_tag(content=script[start:end])
-    page.evaluate(
-        """sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"""
-    )
+    draw = "sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"
+    page.evaluate(draw)
     assert page.locator("#activityChart .g40legend label").count() == 2
     assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
     assert page.locator("#activityChart polyline").count() == 2
     for width in (900, 390):
         page.set_viewport_size({"width": width, "height": 900})
-        page.evaluate(
-            """sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"""
-        )
+        page.evaluate(draw)
         svg = page.locator("#activityChart svg")
         bounds = svg.bounding_box()
         page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
@@ -250,7 +246,7 @@ def check_activity_chart_readout(browser, document):
         assert not tooltip.is_visible()
     page.evaluate("sp40Draw($('activityChart'), dates, [series[1]], () => {})")
     assert page.locator("#activityChart polyline").count() == 0
-    assert "この期間の記録はありません" in page.locator("#activityChart svg").inner_text()
+    assert "この期間の記録はありません" in page.locator("#activityChart svg").text_content()
     page.close()
 
 
