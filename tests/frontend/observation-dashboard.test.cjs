@@ -390,6 +390,7 @@ test('friendly grid names preserve model identity and distinguish other coordina
   assert.match(d.displayLocation('tsukamoto-grid:34.8000,135.5000'), /34.8000/);
   assert.equal(d.displayLocation('station:123', '大阪観測所'), '大阪観測所');
   assert.equal(d.displayLocation('unknown:123'), 'unknown:123');
+  assert.equal(d.displayLocation('astro-common:jst'), '日本標準時共通（地点によらない暦計算）');
 });
 test('cursor selects exact calendar day and clamps at plot edges', () => {
   const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
@@ -666,9 +667,21 @@ test('forecast labels show distinct JST timestamps without changing snapshot ide
   const fetched = JSON.stringify(['', '', '2026-12-07T10:41:34.945870Z']);
   assert.equal(d.formatSnapshotLabel(fetched), '取得時刻：2026/12/07 19:41:34.945870 JST');
   assert.equal(d.formatSnapshotLabel(JSON.stringify(['', '', ''])), '時刻不明');
+  assert.equal(
+    d.formatSnapshotLabel(JSON.stringify(['', '', '2026-12-07T10:41:34'])),
+    '取得時刻：2026-12-07T10:41:34（JST未確認）',
+  );
   const issued = JSON.stringify(['2026-12-07T18:00:00Z', '2026-12-08T03:00:00+09:00', '']);
   assert.equal(
     d.formatSnapshotLabel(issued),
     'モデル初期時刻：2026/12/08 03:00:00 JST ｜ 発表時刻：2026/12/08 03:00:00 JST',
   );
+});
+
+test('series value labels keep zero and distinguish absent values', () => {
+  assert.equal(d.formatSeriesValue(0, '℃'), '0 ℃');
+  assert.equal(d.formatSeriesValue(3, ''), '3');
+  assert.equal(d.formatSeriesValue(null, '℃'), '欠測・未取得');
+  assert.equal(d.formatSeriesValue(undefined, '℃'), '欠測・未取得');
+  assert.equal(d.formatSeriesValue(NaN, '℃'), '欠測・未取得');
 });
