@@ -6,6 +6,8 @@ on:
       - 'world_backend/river_sample_probe.py'
       - 'world_backend/river_rain_probe.py'
       - 'world_backend/river_quality_probe.py'
+      - 'world_backend/river_gauge_probe.py'
+      - 'world_backend/river_basin_rain_probe.py'
       - '.github/workflows/river-observation-probe.yml'
   workflow_dispatch:
 permissions:
@@ -28,3 +30,7 @@ jobs:
         run: python3 world_backend/river_rain_probe.py
       - name: Verify Katsura turbidity and conductivity (no database writes)
         run: python3 world_backend/river_quality_probe.py
+      - name: Verify Hirakata water level, same-hour difference and derived threshold class
+        run: python3 world_backend/river_gauge_probe.py
+      - name: Verify dated Hiyoshi catchment rainfall archive
+        run: python3 world_backend/river_basin_rain_probe.py
