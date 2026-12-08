@@ -9,12 +9,14 @@ from bs4 import BeautifulSoup
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
-VIEWPORTS = ((390, 844), (1200, 900))
+VIEWPORTS = ((390, 844), (768, 1024), (1200, 900))
+THEMES = ("light", "dark", "green", "sepia")
+ENGINES = ("chromium", "webkit")
 CHANNEL_TOLERANCE = 16
 PIXEL_RATIO_LIMIT = 0.001
 
 
-def capture(browser, root, output):
+def capture(browser, root, output, theme):
     output.mkdir(parents=True, exist_ok=True)
     html = root / "技術資格 Study Portal Ver.2.6.html"
     document = BeautifulSoup(html.read_text(encoding="utf-8"), "html.parser")
@@ -22,7 +24,9 @@ def capture(browser, root, output):
         document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")
     ]
     assert all(panes), "Required world panes missing"
-    markup = "<!doctype html><html><head></head><body>"
+    styles = "".join(str(style) for style in document.head.find_all("style"))
+    markup = f'<!doctype html><html lang="ja" data-theme="{theme}"><head>'
+    markup += styles + "</head><body>"
     markup += "".join(str(pane) for pane in panes) + "</body></html>"
     page = browser.new_page(viewport={"width": 1200, "height": 900}, device_scale_factor=1)
     errors = []
@@ -72,7 +76,6 @@ def capture(browser, root, output):
         page.add_script_tag(content=(root / name).read_text(encoding="utf-8"))
     page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
     page.evaluate("""() => {
-        document.documentElement.dataset.theme='light';
         document.body.classList.add('world527-stats-mode');
         for(const id of ['diary418Pane','world527LogPane','world527StatsPane'])
             document.getElementById(id).hidden=id!=='world527StatsPane';
@@ -84,13 +87,26 @@ def capture(browser, root, output):
     categories = page.evaluate(
         "Array.from(new Set(WORLD500_CATALOG.filter(m => m.supported).map(m => m.category)))"
     )
+    palette = page.evaluate("""() => {
+        const style=getComputedStyle(document.documentElement);
+        return ['--bg','--panel','--txt'].map(key=>style.getPropertyValue(key).trim());
+    }""")
+    assert all(palette), (theme, palette)
+    overflow = []
+
+    def save(card, name):
+        for width, height in VIEWPORTS:
+            page.set_viewport_size({"width": width, "height": height})
+            filename = f"{theme}-{name}-{width}.png"
+            if card.evaluate("node => node.scrollWidth > node.clientWidth + 1"):
+                overflow.append(filename)
+            card.screenshot(path=str(output / filename), animations="disabled")
+
     for category in sorted(categories):
         selector.select_option(category)
         card = dashboard.locator(".world500-chart-card").first
         card.wait_for(state="visible")
-        for width, height in VIEWPORTS:
-            page.set_viewport_size({"width": width, "height": height})
-            card.screenshot(path=str(output / f"{category}-{width}.png"), animations="disabled")
+        save(card, category)
     selector.select_option("WX")
     card = dashboard.locator('[data-chart-id="WX.01"]')
     card.evaluate("""node => {
@@ -99,11 +115,10 @@ def capture(browser, root, output):
         observer.callback([{target:node,isIntersecting:true}]);
     }""")
     card.locator("svg.world500-interactive-plot").wait_for(state="visible")
-    for width, height in VIEWPORTS:
-        page.set_viewport_size({"width": width, "height": height})
-        card.screenshot(path=str(output / f"WX-populated-{width}.png"), animations="disabled")
+    save(card, "WX-populated")
     assert not errors, errors
     page.close()
+    return {"palette": palette, "overflow": overflow, "categories": sorted(categories)}
 
 
 def compare_image(baseline, candidate, diff_path):
@@ -154,15 +169,30 @@ def main():
     parser.add_argument("--head", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--engine", choices=ENGINES, default="chromium")
+    parser.add_argument("--themes", nargs="+", choices=THEMES, default=["light"])
     args = parser.parse_args()
+    themes = list(dict.fromkeys(args.themes))
+    layouts = {"base": {}, "head": {}}
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
-        capture(browser, args.base, args.output / "base")
-        capture(browser, args.head, args.output / "head")
+        browser = getattr(playwright, args.engine).launch(headless=True)
+        for label, root in (("base", args.base), ("head", args.head)):
+            for theme in themes:
+                layouts[label][theme] = capture(browser, root, args.output / label, theme)
+            palettes = {tuple(entry["palette"]) for entry in layouts[label].values()}
+            assert len(palettes) == len(themes), (label, layouts[label])
         browser.close()
     results = compare_sets(args.output / "base", args.output / "head", args.output)
     changed = [item for item in results if item["status"] != "within_tolerance"]
+    base_overflow = {name for item in layouts["base"].values() for name in item["overflow"]}
+    head_overflow = {name for item in layouts["head"].values() for name in item["overflow"]}
+    new_overflow = sorted(head_overflow - base_overflow)
     report = {
+        "engine": args.engine,
+        "themes": themes,
+        "viewports": VIEWPORTS,
+        "layout": layouts,
+        "new_overflow": new_overflow,
         "scope": "isolated fixture, first card per category plus populated WX",
         "channel_tolerance": CHANNEL_TOLERANCE,
         "pixel_ratio_limit": PIXEL_RATIO_LIMIT,
@@ -179,6 +209,9 @@ def main():
             file.write("## " + summary + "\n\n")
             for item in changed:
                 file.write(f"- {item['image']}: {item['status']}\n")
+    if new_overflow:
+        print(f"New card overflow: {new_overflow}")
+        raise SystemExit(1)
     if args.strict and changed:
         raise SystemExit(1)
 
