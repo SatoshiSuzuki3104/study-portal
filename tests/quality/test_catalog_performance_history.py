@@ -53,7 +53,8 @@ class CatalogPerformanceHistoryTests(unittest.TestCase):
         self.assertEqual(summarize([record(), record(attempt=2)])["uniqueRunAttempts"], 2)
 
     def test_separate_baselines_and_protocols(self):
-        result = summarize([record(), record(run=2, baseline="c" * 40), record(run=3, protocol="v2")])
+        records = [record(), record(run=2, baseline="c" * 40), record(run=3, protocol="v2")]
+        result = summarize(records)
         self.assertEqual(len(result["cohorts"]), 6)
 
     def test_invalid_is_counted_not_graphed(self):
