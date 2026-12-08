@@ -18,7 +18,9 @@ def capture(browser, root, output):
     output.mkdir(parents=True, exist_ok=True)
     html = root / "技術資格 Study Portal Ver.2.6.html"
     document = BeautifulSoup(html.read_text(encoding="utf-8"), "html.parser")
-    panes = [document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")]
+    panes = [
+        document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")
+    ]
     assert all(panes), "Required world panes missing"
     markup = "<!doctype html><html><head></head><body>"
     markup += "".join(str(pane) for pane in panes) + "</body></html>"
