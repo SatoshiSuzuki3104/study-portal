@@ -92,9 +92,16 @@ class RunnerTests(unittest.TestCase):
             [
                 (
                     "world-sea-coverage-probe.yml",
-                    ["extra513.py", "sea_coverage_probe.py", "tide_obs522.py"],
+                    [
+                        "extra513.py",
+                        "sea_coverage_probe.py",
+                        "sea_final_probe.py",
+                        "tide_obs522.py",
+                    ],
                 ),
                 ("world-sea-sst.yml", ["sea_sst.py"]),
+                ("world-sea-water.yml", ["sea_water.py"]),
+                ("world-sea-wave.yml", ["sea_wave.py", "tide_obs522.py"]),
                 ("world530-recovery.yml", ["recovery530.py"]),
             ],
         )
@@ -105,6 +112,7 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(by_name["world530-recovery.yml"]["cron_utc"])
         self.assertFalse(by_name["world-sea-coverage-probe.yml"]["cron_utc"])
         self.assertEqual(by_name["world-sea-sst.yml"]["cron_utc"], ["45 3 * * *"])
+        self.assertIn("astro_visibility_weather.py", by_name["world504-astro.yml"]["adapters"])
         self.assertIn("WORLD_SEA_ENABLED", by_name["world-sea-sst.yml"]["variable_names"])
         self.assertTrue(by_name["world530-recovery.yml"]["manual_dispatch"])
         self.assertIn(

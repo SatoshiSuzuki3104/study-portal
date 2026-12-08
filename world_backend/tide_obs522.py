@@ -4,7 +4,7 @@ import argparse, datetime as dt, hashlib, os, statistics, sys, urllib.request
 import collect as c
 
 SOURCE = "jma_tide_obs522"
-VERSION = "5.2.2"
+VERSION = "5.2.2-sea-fix1"
 DOC = "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
 STATION = "OS"
 LOC = {
@@ -51,7 +51,7 @@ def parse(text, year, month, product):
 
 def fetch(year, month, product):
     ym = f"{year:04}{month:02}"
-    filename = f"{product}{ym}OS.txt"
+    filename = f"{'z_dep' if product == 'dep' else product}{ym}OS.txt"
     errors = []
     for prefix in (
         "https://www.data.jma.go.jp/kaiyou/data/db/tide/sokuho/",

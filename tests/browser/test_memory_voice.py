@@ -15,7 +15,7 @@ def main():
     assert pane is not None
     del pane["hidden"]
     markup = (
-        "<!doctype html><html><head>"
+        '<!doctype html><html><head><meta charset="utf-8">'
         + "".join(str(style) for style in document.head.find_all("style"))
         + "</head><body>"
         + str(pane)
@@ -28,7 +28,9 @@ def main():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", lambda route: route.abort())
-        page.route(url, lambda route: route.fulfill(content_type="text/html", body=markup))
+        page.route(
+            url, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup)
+        )
         page.goto(url)
         page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
         page.evaluate("""() => {
@@ -54,8 +56,19 @@ def main():
         assert page.locator("#memVoiceQuickLevel").is_visible()
         assert page.locator("#memVoiceQuickLevel").is_enabled()
         assert page.locator("#memPracticeVoiceTools").is_visible()
-        page.locator("#memVoiceQuickLocal").click()
-        assert "非対応" in page.locator("#memVoiceQuickStatus").inner_text()
+        assert page.locator("#memVoiceQuickLocal").count() == 0
+        assert page.locator("#memVoiceQuickRemote").text_content().strip() == "マイク入力"
+        assert (
+            page.locator("#memVoiceQuickRemote").evaluate(
+                "node => getComputedStyle(node).backgroundColor"
+            )
+            == "rgb(8, 127, 91)"
+        )
+        assert (
+            page.locator("#memPracticeVoiceTools button").filter(has_text="マイク入力").count() == 1
+        )
+        assert page.get_by_role("button", name="日本語音声認識を準備").count() == 0
+        assert page.get_by_role("button", name="ブラウザ標準認識", exact=False).count() == 0
         before = page.evaluate("JSON.stringify(localStorage)")
         page.locator("#memVoiceQuickRemote").click()
         assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
@@ -68,6 +81,15 @@ def main():
         page.locator("#memVoiceQuickStop").click()
         assert before == page.evaluate("JSON.stringify(localStorage)")
         assert page.locator("#memResponse").input_value() == ""
+        page.locator("#memVoiceQuickRemote").click()
+        page.evaluate("window.mockRecognition.stop = () => {}")
+        page.locator("#memVoiceQuickStop").click()
+        assert "終了中" in page.locator("#memVoiceQuickStatus").inner_text()
+        page.locator("#memVoiceQuickStop").click()
+        assert "再試行" in page.locator("#memVoiceQuickStatus").inner_text()
+        page.locator("#memVoiceQuickRemote").click()
+        assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
+        page.locator("#memVoiceQuickStop").click()
         assert not errors, errors
         browser.close()
 

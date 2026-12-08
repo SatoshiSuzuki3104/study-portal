@@ -240,13 +240,71 @@ def check_activity_chart_readout(browser, document):
         assert tooltip.is_visible()
         assert "2026-12-07" in tooltip.inner_text()
         assert "9" in tooltip.inner_text() and "4" in tooltip.inner_text()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.15, bounds["y"] + bounds["height"] * 0.5)
+        assert not tooltip.is_visible()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
+        assert tooltip.is_visible()
         page.mouse.click(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
         assert page.evaluate("selectedDay") == "2026-12-07"
         page.mouse.move(0, 0)
         assert not tooltip.is_visible()
+    assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-08｜登録 3"
+    page.evaluate("document.getElementById('activityDate').value = dates[0]")
+    page.evaluate(draw)
+    assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-06"
+    assert page.locator("#activityChart circle").count() == 3
     page.evaluate("sp40Draw($('activityChart'), dates, [series[1]], () => {})")
     assert page.locator("#activityChart polyline").count() == 0
     assert "この期間の記録はありません" in page.locator("#activityChart svg").text_content()
+    page.close()
+
+
+def check_metric_kind_selection(browser):
+    page = browser.new_page()
+    page.set_content(
+        '<div id="metric"><div class="world524-card-head">'
+        '<div class="world524-card-title"><strong>最高気温</strong></div></div>'
+        '<div id="original">全種別</div></div>'
+    )
+    page.evaluate("""() => {
+        window.el = (tag, text, cls) => {
+            const node = document.createElement(tag);
+            node.textContent = text || '';
+            if (cls) node.className = cls;
+            return node;
+        };
+        window.latestSeries = rows => rows;
+        window.displayValue = row => row.payload.value_numeric + ' ℃';
+        window.sources = {};
+        window.compareStrip = () => el('span');
+        window.encButton = () => el('button');
+        window.rowDetail = () => el('div');
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  const metricKindLabels =")
+    end = source.index("  function iconHeader524", start)
+    page.add_script_tag(content=source[start:end])
+    page.evaluate("""() => {
+        const rows = [
+            {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
+             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12}},
+            {metric_id:'WX.01', data_type:'FCST', source_id:'model',
+             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:15}},
+        ];
+        attachMetricKinds(document.getElementById('metric'), 'WX.01', rows);
+    }""")
+    selector = page.get_by_label("WX.01 データ種別")
+    assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
+    selector.select_option("OBS")
+    assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
+    assert "12 ℃" in page.locator("#metric").inner_text()
+    assert "15 ℃" not in page.locator("#metric").inner_text()
+    selector.select_option("FCST")
+    assert "（予報値）" == page.locator(".world-metric-kind").inner_text()
+    assert "15 ℃" in page.locator("#metric").inner_text()
+    assert "12 ℃" not in page.locator("#metric").inner_text()
+    selector.select_option("ALL")
+    assert page.locator("#original").is_visible()
     page.close()
 
 
@@ -319,9 +377,15 @@ def main():
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
         assert explain.evaluate("(node) => getComputedStyle(node).marginInlineStart") == "8px"
         assert explain.evaluate(
-            """node => node.getBoundingClientRect().left -
-                node.previousElementSibling.getBoundingClientRect().right >= 7"""
+            """node => {
+                const button = node.getBoundingClientRect();
+                const rects = Array.from(node.previousElementSibling.getClientRects());
+                return rects.every(title => button.left - title.right >= 7 ||
+                    button.top >= title.bottom || button.bottom <= title.top);
+            }"""
         )
+        assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
+        check_metric_kind_selection(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"

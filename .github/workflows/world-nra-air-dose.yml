@@ -1,0 +1,46 @@
+name: NRA AIR.15 official monitoring post
+on:
+  pull_request:
+    paths:
+      - 'world_backend/nra_air_dose.py'
+      - 'world_backend/test_nra_air_dose.py'
+      - '.github/workflows/world-nra-air-dose.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+      url:
+        type: string
+        description: Official NRA report PDF URL (measurement and publication dates)
+        default: 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf'
+permissions:
+  contents: read
+concurrency:
+  group: world-nra-air-dose
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python3 -m pip install ruff==0.11.13
+      - run: ruff format --diff world_backend/nra_air_dose.py world_backend/test_nra_air_dose.py
+      - run: python3 -m unittest discover -s world_backend -p test_nra_air_dose.py -v
+      - env:
+          REPORT_URL: ${{ inputs.url || 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf' }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode == 'collect' && 'collect' || 'probe' }}
+          WORLD_NRA_AIR_DOSE_ENABLED: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.WORLD_NRA_AIR_DOSE_ENABLED || 'false' }}
+          WORLD_SUPABASE_URL: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode == 'collect' && vars.WORLD_SUPABASE_URL || '' }}
+          WORLD_SUPABASE_SECRET: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode == 'collect' && secrets.WORLD_SUPABASE_SECRET || '' }}
+        run: python3 world_backend/collector_runner.py direct nra_air_dose.py --mode "$MODE" --url "$REPORT_URL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nra-air-dose-evidence
+          path: nra_air_dose_evidence/
+          if-no-files-found: warn
+          retention-days: 30

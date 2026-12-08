@@ -129,7 +129,7 @@
       "title_ja": "日較差",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
@@ -1438,6 +1438,328 @@
             "caption": "青は1月、赤は7月。縦線の両端は観測された日最低・日最高、長さは日較差。気象庁の同地点の短期事例であり季節全体の代表ではない。",
             "source": "自作図／気象庁 DATA、DATA7（2026-12-08確認）"
           }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "日較差は、同じ一日の最高気温と最低気温の差です。最高から最低を引くので負にはなりません。",
+            "晴天で昼間に地面が暖まり、夜に放射冷却が進むと大きくなりやすく、雲や海の影響で小さくなることがあります。",
+            "同じ日界・地点・系列で極値を選びます。日較差だけでは暑さや寒さ、極値の発生時刻は分かりません。"
+          ],
+          "figures": [
+            "range"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "DAI",
+            "OM",
+            "OMH"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日較差は一日の温度変動の幅を示します。仮に最高22℃、最低6℃なら16℃（16 K）。最高−2℃、最低−9℃でも差は+7℃です。同じ日較差でも最高・最低の組合せが違うため、絶対温度や体感、設備負荷を判断するには両方の値と時系列が必要です。",
+            "太陽から地表に入る短波放射は昼間の主なエネルギー供給であり、地面や植生が暖まって空気と熱を交換する。夜間には短波の供給がなくなり、地表は長波放射によって熱を失う。晴れて風が弱い夜に地表付近がよく冷える場合があるのは、この熱の流出を補う輸送が小さいためである。雲が厚い日には昼の短波が減り、夜には雲から下向きの長波が増えることがある。その二方向の働きによって日較差は縮まりやすい。",
+            "気象庁の地上観測では露場などに測器を設置し、電気式温度計と信号変換部を使って気温を得る。温度を感知する素子の温度が空気温度に近づくように、直射日光や周囲からの放射の影響を抑え、空気を通す構造を採用する。図は通風筒の概念断面である。温度計を日なたに裸で置くと、吸収した放射によって素子自身の温度が上がり、空気の温度を正しく表さない場合がある。",
+            "現行台帳ではOpen-Meteoの日別地上2m気温の最高と最低を同一日から引き、予報と解析の系列を区別します。気象庁の観測所日極値とは代表範囲・標本化・品質が異なるので、混ぜて一日の差を計算しません。",
+            "カードに日較差8.4℃とあれば、先に単位を確認し、それが予報なのか解析なのか実測なのかを読む。予報なら対象日と発表・取得時刻を分ける。日較差は日単位の集計であり、取得時刻が現在でも瞬間の気温差ではない。日がまだ終わっていない場合、観測済み期間だけの暫定幅と終日予報の幅は意味が異なる。時間が経てば既存の暫定幅は増える可能性があるが、予報の改訂は増減どちらも起こる。",
+            "仮想の公共施設で最高22℃、最低6℃、日較差16℃と予報される。朝は暖房、昼は日射と内部発熱による過熱が候補となる。設備担当は利用予定と室温ログを確認し、現行の運転設定の範囲で起動時刻を検討する。翌日、室温と消費電力、利用者からの申告を確認して結果を評価する。外気の幅だけで運転設定を変更せず、建物熱容量やゾーニングを考慮する。"
+          ],
+          "figures": [
+            "range",
+            "sensor",
+            "osaka"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "OM",
+            "OMH",
+            "DAI",
+            "NASA",
+            "OBS",
+            "JMAS",
+            "JMAQ",
+            "EXP",
+            "WBGT",
+            "DATA",
+            "DATA7"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "key"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "key"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "key"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "key"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "key"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "key"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
         }
       }
     }
