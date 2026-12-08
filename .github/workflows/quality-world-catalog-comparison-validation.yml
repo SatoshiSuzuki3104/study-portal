@@ -1,0 +1,77 @@
+name: World catalog scoped-render comparison (validation only)
+on:
+  push:
+    branches: [test/world-catalog-comparison]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: catalog-comparison-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Measure baseline and exact PR 237 rendering patch in the same runner
+        run: |
+          set -euo pipefail
+          python tests/browser/world_catalog_benchmark.py --output baseline.json
+          git fetch --no-tags origin 85e17584350ac983c8ffe87bdb8835f847c5ec9d 7297a7af4b8cc3678ce6912427f02d085a1c23d5
+          git diff 85e17584350ac983c8ffe87bdb8835f847c5ec9d 7297a7af4b8cc3678ce6912427f02d085a1c23d5 -- world500.js > /tmp/catalog-scope.patch
+          test -s /tmp/catalog-scope.patch
+          git apply --check /tmp/catalog-scope.patch
+          git apply /tmp/catalog-scope.patch
+          python tests/browser/world_catalog_benchmark.py --output optimized.json
+      - name: Verify no unrelated DOM changes and report paired results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          baseline = json.loads(Path("baseline.json").read_text())
+          optimized = json.loads(Path("optimized.json").read_text())
+          assert baseline["browser"] == optimized["browser"]
+          assert baseline["rounds"] == optimized["rounds"]
+          assert len(baseline["results"]) == len(optimized["results"]) == 2
+          report = []
+          for before, after in zip(baseline["results"], optimized["results"]):
+              assert before["width"] == after["width"]
+              assert before["sampleCount"] == after["sampleCount"] == 30
+              assert [s["query"] for s in before["samples"]] == [s["query"] for s in after["samples"]]
+              roots = ("world500Metrics", "world500Sources", "world500DiaryContent")
+              old = sum(before["mutationTotals"][r]["records"] for r in roots)
+              new = sum(after["mutationTotals"][r]["records"] for r in roots)
+              assert old > 0, "baseline did not reproduce unrelated mutations"
+              assert new == 0, "unrelated DOM mutations persist"
+              assert all(
+                  after["mutationTotals"][root][key] == 0
+                  for root in roots for key in ("records", "added", "removed")
+              )
+              assert after["mutationTotals"]["world500Catalog"]["records"] > 0
+              row = {
+                  "width": before["width"],
+                  "beforeMedianMs": before["medianMs"],
+                  "afterMedianMs": after["medianMs"],
+                  "beforeUnrelatedRecords": old,
+                  "afterUnrelatedRecords": new,
+              }
+              print("PAIRED RESULT:", json.dumps(row))
+              report.append(row)
+          Path("comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: catalog-scope-comparison
+          path: |
+            baseline.json
+            optimized.json
+            comparison.json
+          if-no-files-found: error
