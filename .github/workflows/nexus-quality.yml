@@ -86,7 +86,17 @@ jobs:
         id: chromium_setup
         run: python -m playwright install --with-deps chromium
       - name: World view smoke test (no live DB)
+        env:
+          NEXUS_ANALYSIS_AUDIT_DIR: /tmp/nexus-analysis-audit
         run: python tests/browser/test_world_smoke.py
+      - name: Publish isolated analysis category audit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-analysis-category-audit
+          path: /tmp/nexus-analysis-audit/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Cognitive microphone visibility and mock recognition
         run: python tests/browser/test_memory_voice.py
       - name: Real service worker recovery (isolated local origin)
