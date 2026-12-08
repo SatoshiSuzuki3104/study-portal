@@ -373,6 +373,7 @@ function diary418Dashboard(rows) {
   diary418ActivityPanel(root, today);
   diary418ReportPanel(root, map, today);
   diary418ComparePanel(root, map, today);
+  diary418AnalysisPanel(root, map, today);
   const recall = el('details');
   recall.append(el('summary', '過去の今日・記憶を振り返る'));
   for (const [label, date] of [
@@ -894,6 +895,135 @@ function diary418ComparePanel(root, map, today) {
   root.append(section);
   section.addEventListener('toggle', () => {
     if (section.open && !chart.children.length) draw();
+  });
+}
+function diary418Correlation(map, today, days, xKey, yKey) {
+  const start = diary418Shift(today, 1 - days);
+  const metric = (r, key) => {
+    if (key === 'questions') return Array.isArray(r.questions) ? r.questions.length : null;
+    const v = r.self?.[key];
+    return Number.isInteger(v) && v >= 0 && v <= 10 ? v : null;
+  };
+  const pairs = [];
+  for (const r of map.values()) {
+    if (r.deleted || r.date < start || r.date > today) continue;
+    const x = metric(r, xKey);
+    const y = metric(r, yKey);
+    if (x !== null && y !== null) pairs.push([x, y]);
+  }
+  const n = pairs.length;
+  if (n < 10) return { n, r: null, reason: '有効なペアが10日未満' };
+  const mx = pairs.reduce((s, p) => s + p[0], 0) / n;
+  const my = pairs.reduce((s, p) => s + p[1], 0) / n;
+  let xx = 0;
+  let yy = 0;
+  let xy = 0;
+  for (const [x, y] of pairs) {
+    xx += (x - mx) ** 2;
+    yy += (y - my) ** 2;
+    xy += (x - mx) * (y - my);
+  }
+  if (!xx || !yy) return { n, r: null, reason: 'いずれかの項目の値が一定' };
+  return { n, r: Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy))), reason: '' };
+}
+function diary418MonthlyStats(map, today, key) {
+  const year = today.slice(0, 4);
+  const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
+    const month = year + '-' + String(i + 1).padStart(2, '0');
+    const { dates } = diary418MonthDays(month);
+    return {
+      month,
+      days: dates.filter((date) => date <= today).length,
+      records: 0,
+      n: 0,
+      sum: 0,
+    };
+  });
+  for (const r of map.values()) {
+    if (r.deleted || r.date > today || !r.date.startsWith(year + '-')) continue;
+    const row = months[Number(r.date.slice(5, 7)) - 1];
+    if (!row) continue;
+    row.records++;
+    const v = r.self?.[key];
+    if (Number.isInteger(v) && v >= 0 && v <= 10) {
+      row.n++;
+      row.sum += v;
+    }
+  }
+  return months.map(({ sum, ...row }) => ({ ...row, mean: row.n ? sum / row.n : null }));
+}
+function diary418AnalysisPanel(root, map, today) {
+  const section = el('details');
+  section.id = 'chronicleAnalysis';
+  section.append(el('summary', '長期推移・生活要因の相関（探索的分析）'));
+  const metrics = Object.keys(diary418Metrics);
+  const metricName = (key) =>
+    key === 'questions' ? '日記内の質問・学習項目数' : diary418Metrics[key][0];
+  const field = (name, keys, selected) => {
+    const label = el('label', name);
+    const select = document.createElement('select');
+    select.replaceChildren(...keys.map((key) => new Option(metricName(key), key)));
+    select.value = selected;
+    label.append(select);
+    fields.append(label);
+    return select;
+  };
+  const fields = el('div', '', 'text417fields');
+  const x = field('比較項目 A', ['questions', ...metrics], 'questions');
+  const y = field('比較項目 B（自己評価）', metrics, 'mood');
+  const periodLabel = el('label', '相関の対象期間');
+  const period = document.createElement('select');
+  period.replaceChildren(
+    new Option('30日', '30'),
+    new Option('90日', '90'),
+    new Option('365日', '365'),
+  );
+  period.value = '90';
+  periodLabel.append(period);
+  fields.append(periodLabel);
+  const result = el('p');
+  result.setAttribute('aria-live', 'polite');
+  const monthly = el('div');
+  const draw = () => {
+    const days = Number(period.value);
+    const c = diary418Correlation(map, today, days, x.value, y.value);
+    result.textContent =
+      '有効ペア：' +
+      c.n +
+      ' / ' +
+      days +
+      '日 ｜ ' +
+      (x.value === y.value
+        ? '異なる項目を選んでください'
+        : c.r === null
+          ? '算出なし：' + c.reason
+          : 'Pearson r = ' + c.r.toFixed(3));
+    monthly.replaceChildren(el('h3', today.slice(0, 4) + '年の月別推移：' + metricName(y.value)));
+    for (const row of diary418MonthlyStats(map, today, y.value)) {
+      const line = el('div', '', 'row');
+      line.append(
+        el('span', row.month),
+        el('span', '記録 ' + row.records + '/' + row.days + '日'),
+        el('span', '評価 ' + row.n + '日'),
+        el('strong', row.mean === null ? '平均なし' : '平均 ' + row.mean.toFixed(1)),
+      );
+      monthly.append(line);
+    }
+  };
+  for (const select of [x, y, period]) select.addEventListener('change', draw);
+  section.append(
+    el(
+      'p',
+      '相関は同日の有効な記録だけで計算します。質問数は学習完了数ではありません。10日以上は暫定的な表示条件であり、統計的有意性や因果関係を示しません。',
+      'muted',
+    ),
+    fields,
+    result,
+    monthly,
+  );
+  root.append(section);
+  section.addEventListener('toggle', () => {
+    if (section.open) draw();
   });
 }
 function diary418Render() {
