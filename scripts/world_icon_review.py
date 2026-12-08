@@ -130,10 +130,10 @@ def render_html(rows, groups, icon_dir):
             f'data-semantic="{semantic}" data-design="{design}">'
             f'<img loading="lazy" width="80" height="80" alt="" '
             f'src="data:image/png;base64,{encoded}">'
-            f'<p><strong>{escape(metric_id)}</strong> {escape(row["name"])}</p>'
-            f'<small>単位：{escape(row["unit"]) or "なし"}</small>'
-            f'<small>内容：{LABELS[semantic]} / デザイン：{LABELS[design]}</small>'
-            f'<small>{escape(row["notes"])}</small>'
+            f"<p><strong>{escape(metric_id)}</strong> {escape(row['name'])}</p>"
+            f"<small>単位：{escape(row['unit']) or 'なし'}</small>"
+            f"<small>内容：{LABELS[semantic]} / デザイン：{LABELS[design]}</small>"
+            f"<small>{escape(row['notes'])}</small>"
             "</article>"
         )
     count = len(rows)

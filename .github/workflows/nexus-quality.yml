@@ -114,9 +114,7 @@ jobs:
           python -m pip install -r tests/requirements-style.txt
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
-        run: |
-          ruff format --diff scripts/world_icon_review.py || true
-          python scripts/code_quality.py --check
+        run: python scripts/code_quality.py --check
 
   provider-regression:
     runs-on: ubuntu-24.04
