@@ -389,7 +389,8 @@ test('friendly grid names preserve model identity and distinguish other coordina
   );
   assert.match(d.displayLocation('tsukamoto-grid:34.8000,135.5000'), /34.8000/);
   assert.equal(d.displayLocation('station:123', '大阪観測所'), '大阪観測所');
-  assert.equal(d.displayLocation('unknown:123'), 'unknown:123');
+  assert.equal(d.displayLocation('unknown:123'), '地点名未確認（unknown:123）');
+  assert.equal(d.displayLocation(''), '地点不明');
   assert.equal(d.displayLocation('astro-common:jst'), '日本標準時共通（地点によらない暦計算）');
 });
 test('cursor selects exact calendar day and clamps at plot edges', () => {
@@ -706,4 +707,12 @@ test('series value labels keep zero and distinguish absent values', () => {
   assert.equal(d.formatSeriesValue(null, '℃'), '欠測・未取得');
   assert.equal(d.formatSeriesValue(undefined, '℃'), '欠測・未取得');
   assert.equal(d.formatSeriesValue(NaN, '℃'), '欠測・未取得');
+});
+
+test('event labels preserve original text and zero without duplicate units', () => {
+  assert.equal(d.formatEventValue({ value_text: '06:45', canonical_unit: 'JST' }), '06:45 JST');
+  assert.equal(d.formatEventValue({ value_text: '06:45 JST', canonical_unit: 'JST' }), '06:45 JST');
+  assert.equal(d.formatEventValue({ value_numeric: 0, canonical_unit: '件' }), '0 件');
+  assert.equal(d.formatEventValue({ value_text: 'なし' }), 'なし');
+  assert.equal(d.formatEventValue({ value_numeric: null }), '欠測・未取得');
 });
