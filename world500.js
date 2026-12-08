@@ -2480,6 +2480,14 @@ function createObservationDashboard({
     if (!Number.isFinite(value)) return '欠測・未取得';
     return fmtNumber(value) + (unit ? ' ' + unit : '');
   }
+  function formatEventValue(payload) {
+    const text = typeof payload.value_text === 'string' ? payload.value_text.trim() : '';
+    const numeric = Number.isFinite(payload.value_numeric) ? String(payload.value_numeric) : '';
+    const value = text || numeric;
+    if (!value) return '欠測・未取得';
+    const unit = payload.canonical_unit || '';
+    return unit && !value.endsWith(' ' + unit) ? value + ' ' + unit : value;
+  }
   function astroSharedMetric(id) {
     const ids = ['AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28'];
     return ids.includes(id);
@@ -2539,15 +2547,17 @@ function createObservationDashboard({
     if (id?.startsWith('naoj-astro:') && name && name !== id) {
       return name.replace(/（標高\s*0\s*m）/g, '');
     }
-    return name && name !== id ? name : id || '地点不明';
+    if (name && name !== id) return name;
+    return id ? '地点名未確認（' + id + '）' : '地点不明';
   }
   function labelSeries(s) {
     return (
       (byId.get(s.id)?.name || s.id) +
       ' ｜ ' +
-      (sources[s.source]?.[0] || s.source) +
+      (sources?.[s.source]?.[0] || s.source || '出典不明') +
       (s.model ? ' ｜ ' + s.model : '') +
-      (s.locationName ? ' ｜ ' + s.locationName : '')
+      ' ｜ ' +
+      (s.locationName || displayLocation(s.location))
     );
   }
   function svgNode(svg, tag, attrs, text) {
@@ -2984,6 +2994,7 @@ function createObservationDashboard({
     #world500Chart .world500-advanced-controls input { max-width:100%; min-width:0; }
     #world500Chart .world500-card-status { font-size:12px; line-height:1.6; margin:8px 0 12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-legend > span, #world500Chart .world500-chart-readout-values > span { min-width:0; max-width:100%; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-statistics { font-size:12px; line-height:1.65; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-statistics > p { margin:8px 0; }
     #world500Chart .world500-chart-statistics > small { display:block; margin:6px 0; }
@@ -3123,12 +3134,12 @@ function createObservationDashboard({
       parent.append(el('span', part.text, part.highlight ? 'world500-comment-' + role : ''));
     }
   }
-  function appendObservationComment(root, value) {
+  function appendObservationComment(root, value, heading = '自動考察（統計ルール）') {
     installObservationCommentStyle();
     const box = el('div');
     box.setAttribute('role', 'note');
     box.className = 'world500-observation-comment';
-    box.append(el('strong', '自動考察（統計ルール）'));
+    box.append(el('strong', heading));
     if (typeof value === 'string') {
       box.append(el('p', value, 'muted'));
       if (value === '日常')
@@ -3217,12 +3228,12 @@ function createObservationDashboard({
         dot.style.color = s.plotColor || colors[index % colors.length];
         const name = byId.get(s.id)?.name || s.id;
         const provenance = [
-          s.locationName || s.location || '地点不明',
           sources?.[s.source]?.[0] || s.source || '出典不明',
           s.model,
+          s.locationName || displayLocation(s.location),
         ]
           .filter(Boolean)
-          .join(' / ');
+          .join(' ｜ ');
         const original = s.rawValues?.has(date)
           ? '（原値 ' + s.rawValues.get(date) + ' ' + s.rawUnit + '）'
           : '';
@@ -4153,7 +4164,7 @@ function createObservationDashboard({
         el(
           'p',
           labelSeries(s) +
-            ' ｜ n=' +
+            ' ｜ 有効件数 n=' +
             a.n +
             ' ｜ 最小 ' +
             fmtNumber(a.min) +
@@ -4165,10 +4176,8 @@ function createObservationDashboard({
             fmtNumber(a.median) +
             ' ｜ 標準偏差 ' +
             fmtNumber(a.sd) +
-            ' ｜ ' +
-            s.unit +
-            ' ｜ ' +
-            s.locationName,
+            ' ｜ 単位：' +
+            (s.unit || 'なし'),
         ),
       );
     }
@@ -4185,9 +4194,9 @@ function createObservationDashboard({
                 labelSeries(s) +
                 '：r=' +
                 c.r.toFixed(3) +
-                ' (共通日 n=' +
+                '（共通日 n=' +
                 c.n +
-                '、因果関係を示さない)',
+                '、因果関係を示さない）',
             ),
           );
       }
@@ -4573,7 +4582,7 @@ function createObservationDashboard({
             }
             if (!rows.length) {
               chart.append(el('p', '有効データなし（時刻・分類・イベント記録なし）', 'muted'));
-              appendObservationComment(chart, eventComment(rows));
+              appendObservationComment(chart, eventComment(rows), 'イベント記録の集計');
               return;
             }
             const clocks = clockSeries(rows);
@@ -4590,7 +4599,7 @@ function createObservationDashboard({
                 false,
               );
             }
-            appendObservationComment(chart, eventComment(rows));
+            appendObservationComment(chart, eventComment(rows), 'イベント記録の集計');
             const dates = new Map();
             for (const r of rows) {
               if (!dates.has(r.local_date)) dates.set(r.local_date, []);
@@ -4624,9 +4633,7 @@ function createObservationDashboard({
                     'p',
                     (byId.get(r.metric_id)?.name || r.metric_id) +
                       '：' +
-                      (p.value_text || String(p.value_numeric)) +
-                      ' ' +
-                      (p.canonical_unit || '') +
+                      formatEventValue(p) +
                       ' ｜ ' +
                       (sources[r.source_id]?.[0] || r.source_id) +
                       ' ｜ ' +
@@ -5032,6 +5039,7 @@ function createObservationDashboard({
     displayLocation,
     formatSnapshotLabel,
     formatSeriesValue,
+    formatEventValue,
     preferredAstroLocations,
     chartDateAtFraction,
     seriesColor,
@@ -8032,11 +8040,18 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       (a, b) => order.indexOf(a) - order.indexOf(b),
     );
   }
+  const metricKindSelections = new Map();
   function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし') {
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
     const kinds = metricKinds(rows);
+    const scope = card.classList.contains('world517-audit-item')
+      ? 'audit'
+      : card.classList.contains('world500-item')
+        ? 'catalog'
+        : 'dashboard';
+    const selectionKey = scope + ':' + id;
     const suffix = el('small', '', 'world-metric-kind');
     suffix.style.cssText = 'font-size:.72em;font-weight:400;opacity:.8;white-space:normal';
     const label = (kind) => metricKindLabels[kind];
@@ -8054,7 +8069,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const displays = original.map((node) => node.style.display);
     const filtered = el('div');
     card.append(filtered);
-    select.onchange = () => {
+    const applyKind = () => {
       const kind = select.value;
       const all = kind === 'ALL';
       original.forEach((node, index) => {
@@ -8063,6 +8078,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       filtered.replaceChildren();
       suffix.textContent = '（' + (all ? available : label(kind)) + '）';
       if (all) return;
+      const fragment = document.createDocumentFragment();
       for (const row of latestSeries(rows.filter((r) => metricDataKind(r) === kind))) {
         const line = el('div', '', 'world503-line');
         const periodLabel = row.payload.extra?.period_label || '';
@@ -8083,11 +8099,23 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             row.payload.fetched_at ? fmt(row.payload.fetched_at) + ' 取得' : '取得日時不明',
           ),
         );
-        if (!isReference || periodLabel) line.append(compareStrip(row));
+        if (partialRecord(row))
+          line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
+        else if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row, { compact: true }));
-        filtered.append(line);
+        fragment.append(line);
       }
+      filtered.append(fragment);
     };
+    select.onchange = () => {
+      metricKindSelections.set(selectionKey, select.value);
+      applyKind();
+    };
+    const saved = metricKindSelections.get(selectionKey);
+    if (kinds.includes(saved)) {
+      select.value = saved;
+      applyKind();
+    }
   }
   function iconHeader524(id, ...children) {
     let head = el('div', '', 'world524-card-head'),
@@ -9929,7 +9957,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     } else panel.append(el('small', JSON.stringify(coverage)));
     const raw = el('details');
     raw.append(el('summary', '原データ（JSON）'));
-    raw.append(el('pre', JSON.stringify(coverage, null, 2)));
+    raw.addEventListener('toggle', () => {
+      if (raw.open && !raw.querySelector('pre')) {
+        raw.append(el('pre', JSON.stringify(coverage, null, 2)));
+      }
+    });
     panel.append(raw);
     return panel;
   }

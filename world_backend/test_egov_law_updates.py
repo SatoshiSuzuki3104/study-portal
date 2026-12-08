@@ -2,8 +2,9 @@
 
 import datetime as dt
 import unittest
+from unittest.mock import patch
 
-from egov_law_updates import parse
+from egov_law_updates import collect_days, parse
 from nexus_core import JST
 
 DAY = dt.date(2026, 12, 7)
