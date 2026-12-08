@@ -62,6 +62,32 @@ class AstroTest(unittest.TestCase):
         self.assertLess(noon["shiga"], noon["hyogo"])
         self.assertEqual(m.calculate(day, now, a), m.calculate(day, now, a, location=m.LOC))
 
+    def test_regional_collection_bounds_and_write_gate(self):
+        from unittest.mock import patch
+
+        import astro_regions_collect as collector
+
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        rows = collector.build_rows(now, 1, a)
+        self.assertEqual(len(rows), 6 * 8 * 29)
+        self.assertEqual(len({r["record_id"] for r in rows}), len(rows))
+        self.assertNotIn(m.LOC["id"], {r["location_id"] for r in rows})
+        self.assertEqual(min(r["local_date"] for r in rows), "2026-12-08")
+        self.assertEqual(max(r["local_date"] for r in rows), "2026-12-15")
+        with self.assertRaises(ValueError):
+            collector.build_rows(now, 31, a)
+        with patch.dict("os.environ", {collector.ENABLE: "false"}):
+            with patch.object(m.c, "db_request") as request:
+                with self.assertRaises(PermissionError):
+                    collector.save_rows(rows)
+                request.assert_not_called()
+        with patch.dict("os.environ", {collector.ENABLE: "true"}):
+            with patch.object(m.c, "db_request", return_value=b"0") as request:
+                self.assertEqual(collector.save_rows(rows), 0)
+                batches = [call.args[1]["p_rows"] for call in request.call_args_list]
+                self.assertEqual(sum(map(len, batches)), len(rows))
+                self.assertTrue(all(0 < len(batch) <= 100 for batch in batches))
+
 
 if __name__ == "__main__":
     unittest.main()
