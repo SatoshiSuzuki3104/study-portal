@@ -8,7 +8,7 @@ import re
 import unicodedata
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as et
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html import unescape
 
@@ -56,7 +56,7 @@ def fetch(url):
 
 
 def xml_root(raw):
-    root = et.fromstring(raw)
+    root = ET.fromstring(raw)
     # Strip namespaces only for local-name paths; do not reuse collector parsers.
     for node in root.iter():
         node.tag = node.tag.rsplit("}", 1)[-1]
