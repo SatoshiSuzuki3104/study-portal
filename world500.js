@@ -1133,6 +1133,7 @@ function createObservationDashboard({
   $,
   sources,
   types,
+  getAstronomySelection = () => null,
 }) {
   const byId = new Map(catalog.map((m) => [m.id, m]));
   const specs = [
@@ -2248,6 +2249,25 @@ function createObservationDashboard({
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
   }
+  function preferredAstroLocations(card, kind, candidates, selected) {
+    if (card.category !== 'AST' || !Array.isArray(selected)) return null;
+    const result = new Set();
+    if (card.metrics.some((metric) => metric.id !== 'AST.30')) {
+      for (const id of selected) {
+        if (id === 'tsukamoto-model-grid') {
+          for (const candidate of candidates) {
+            if (candidate.startsWith('tsukamoto-grid:')) result.add(candidate);
+          }
+        } else if (typeof id === 'string' && id) {
+          result.add(id);
+        }
+      }
+    }
+    if (kind === 'CALC' && card.metrics.some((metric) => metric.id === 'AST.30')) {
+      result.add('meteor_calendar511');
+    }
+    return [...result];
+  }
   function displayLocation(id, name = '') {
     if (typeof id === 'string' && id.startsWith('tsukamoto-grid:')) {
       const coordinates = id.slice('tsukamoto-grid:'.length).split(',').map(Number);
@@ -2258,6 +2278,9 @@ function createObservationDashboard({
           ? ' ' + coordinates.map((v) => v.toFixed(4)).join(', ')
           : '';
       return '大阪・塚本周辺（モデル格子）' + suffix;
+    }
+    if (id?.startsWith('naoj-astro:') && name && name !== id) {
+      return name.replace(/（標高\s*0\s*m）/g, '');
     }
     return name && name !== id ? name : id || '地点不明';
   }
@@ -3837,7 +3860,8 @@ function createObservationDashboard({
           eventRows = [],
           snapshotChoice = '',
           offset = 0,
-          sampledLocations = [];
+          sampledLocations = [],
+          preferredLocations = null;
         const locationNames = new Map();
         let locationSelect = null;
         let cardKind = kind;
@@ -4054,6 +4078,13 @@ function createObservationDashboard({
           if (!loc || !active()) return;
           const n = ++serial;
           location = loc;
+          if (loc === '__none__') {
+            chart.replaceChildren();
+            msg.textContent = '観測ログで選択した地点なし。地点を個別に選択できます。';
+            return;
+          }
+          const preferred = loc === '__preferred__';
+          const target = preferred ? preferredLocations : loc;
           msg.textContent = '取得中…';
           chart.replaceChildren();
           try {
@@ -4063,7 +4094,7 @@ function createObservationDashboard({
               start,
               end,
               c,
-              loc === '__sampled__' ? sampledLocations : loc,
+              loc === '__sampled__' ? sampledLocations : target,
               token,
               force,
             );
@@ -4075,7 +4106,7 @@ function createObservationDashboard({
             }
             if (locationSelect) {
               for (const option of locationSelect.options) {
-                if (option.value !== '__sampled__') {
+                if (!['__sampled__', '__preferred__', '__none__'].includes(option.value)) {
                   option.textContent = displayLocation(
                     option.value,
                     locationNames.get(option.value),
@@ -4091,10 +4122,13 @@ function createObservationDashboard({
               familyGrid.append(panel);
               updateUnavailable();
             }
-            msg.textContent =
-              (loc === '__sampled__'
+            const label = preferred
+              ? '観測ログの選択地点（' + preferredLocations.length + '系列地点）'
+              : loc === '__sampled__'
                 ? '候補地点比較（' + sampledLocations.length + '地点）'
-                : displayLocation(loc, locationNames.get(loc))) +
+                : displayLocation(loc, locationNames.get(loc));
+            msg.textContent =
+              label +
               ' ｜ ' +
               (types?.[cardKind] || cardKind) +
               ' ｜ 保存行 ' +
@@ -4104,7 +4138,11 @@ function createObservationDashboard({
                 ? '有効イベント ' + eventRows.length
                 : '有効系列 ' + allSeries.length) +
               '（不完全集計は除外）';
-            msg.title = loc === '__sampled__' ? sampledLocations.join(' / ') : loc;
+            msg.title = preferred
+              ? preferredLocations.join(' / ')
+              : loc === '__sampled__'
+                ? sampledLocations.join(' / ')
+                : loc;
             paint();
           } catch (e) {
             if (active() && n === serial) {
@@ -4119,6 +4157,7 @@ function createObservationDashboard({
           location = '';
           locationSelect = null;
           sampledLocations = [];
+          preferredLocations = null;
           allSeries = [];
           eventRows = [];
           snapshotChoice = '';
@@ -4152,7 +4191,13 @@ function createObservationDashboard({
                 a[0].localeCompare(b[0]),
             )
             .map((entry) => entry[0]);
-          if (locs.length) {
+          preferredLocations = preferredAstroLocations(
+            card,
+            cardKind,
+            locs,
+            getAstronomySelection(),
+          );
+          if (locs.length || preferredLocations !== null) {
             sampledLocations = locs.slice(0, 12);
             const compare =
               card.integrated ||
@@ -4161,6 +4206,12 @@ function createObservationDashboard({
             const options = locs.map((loc) => [loc, displayLocation(loc, locationNames.get(loc))]);
             if (compare && sampledLocations.length > 1)
               options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);
+            if (preferredLocations !== null) {
+              const preferredOption = preferredLocations.length
+                ? ['__preferred__', '観測ログの選択地点（' + preferredLocations.length + '）']
+                : ['__none__', '観測ログの選択地点なし'];
+              options.unshift(preferredOption);
+            }
             locationSelect = addSelect(holder, '地点', options, options[0][0], (value) =>
               load(value),
             );
@@ -4290,6 +4341,7 @@ function createObservationDashboard({
     eventComment,
     commentKeywordParts,
     displayLocation,
+    preferredAstroLocations,
     chartDateAtFraction,
     identity,
     summary,
@@ -7469,7 +7521,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     reload.type = 'button';
     const body = el('div');
     controls.append(select, reload);
-    const guide = el('small', '気象庁国内16地点。モデル予報とは別に9時・21時の観測を表示。');
+    const guide = el('small', '国内16地点の9時・21時観測（モデル予報とは別）');
     panel.append(controls, guide, body);
     let requestId = 0;
     async function draw(force = false) {
@@ -9191,6 +9243,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     $,
     sources,
     types,
+    getAstronomySelection: () => [...astronomySelection],
   });
   function chart() {
     return observationDashboard.render();

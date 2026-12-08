@@ -3878,7 +3878,7 @@
     reload.type = 'button';
     const body = el('div');
     controls.append(select, reload);
-    const guide = el('small', '気象庁国内16地点。モデル予報とは別に9時・21時の観測を表示。');
+    const guide = el('small', '国内16地点の9時・21時観測（モデル予報とは別）');
     panel.append(controls, guide, body);
     let requestId = 0;
     async function draw(force = false) {
@@ -5600,6 +5600,7 @@
     $,
     sources,
     types,
+    getAstronomySelection: () => [...astronomySelection],
   });
   function chart() {
     return observationDashboard.render();
