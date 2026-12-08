@@ -69,3 +69,14 @@ test('mean shift forwards ordered scalar values and segment length', () => {
   });
   assert.equal(methods[0].run(input, { minSegment: 10 }).status, 'candidate_only');
 });
+
+test('unavailable autocorrelation lags cannot masquerade as a successful analysis', () => {
+  const methods = registry({
+    autocorrelation: () => ({ profile: [{ r: null }, { r: null }] }),
+  });
+  assert.equal(methods[0].run(input, {}).status, 'insufficient_data');
+  const partial = registry({
+    autocorrelation: () => ({ profile: [{ r: 1 }, { r: null }] }),
+  });
+  assert.equal(partial[0].run(input, {}).status, 'partial_result');
+});
