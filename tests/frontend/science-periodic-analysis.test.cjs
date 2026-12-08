@@ -5,10 +5,15 @@ const test = require('node:test'),
 const code = fs.readFileSync('frontend/science/periodic-analysis.js', 'utf8');
 const analysis = vm.runInNewContext(code + '\ncreateSciencePeriodicAnalysis()');
 const date = (i) => new Date(Date.UTC(2024, 1, 20 + i)).toISOString().slice(0, 10);
-const series = (n, fn) => new Map(Array.from({ length: n }, (_, i) => [date(i), fn(i)]));
+function series(n, fn) {
+  const entries = Array.from({ length: n }, (_, i) => [date(i), fn(i)]);
+  return new Map(entries);
+}
 
 test('FFT recovers an exact eight-day sinusoid and conserves normalized power', () => {
-  const result = analysis.spectrum(series(64, (i) => 20 + Math.sin((2 * Math.PI * i) / 8)));
+  const step = Math.PI / 4;
+  const values = series(64, (i) => 20 + Math.sin(step * i));
+  const result = analysis.spectrum(values);
   assert.equal(result.status, 'descriptive_only');
   const peak = result.bins.reduce((a, b) => {
     return a.powerFraction > b.powerFraction ? a : b;
@@ -20,7 +25,8 @@ test('FFT recovers an exact eight-day sinusoid and conserves normalized power', 
 });
 
 test('Nyquist power is not counted twice', () => {
-  const result = analysis.spectrum(series(32, (i) => (-1) ** i));
+  const values = series(32, (i) => (i % 2 === 0 ? 1 : -1));
+  const result = analysis.spectrum(values);
   assert.equal(result.bins.at(-1).periodDays, 2);
   assert.ok(Math.abs(result.bins.at(-1).powerFraction - 1) < 1e-12);
 });
@@ -54,6 +60,7 @@ test('odd seasonal periods and insufficient cycles are handled explicitly', () =
   const result = analysis.seasonal(values, 3);
   assert.equal(result.status, 'descriptive_only');
   assert.ok(Math.abs(result.points[7].residual) < 1e-12);
-  assert.equal(analysis.seasonal(series(8, (i) => i), 3).status, 'insufficient_cycles');
+  const short = series(8, (i) => i);
+  assert.equal(analysis.seasonal(short, 3).status, 'insufficient_cycles');
   assert.throws(() => analysis.seasonal(series(20, (i) => i), 0), /invalid period/);
 });
