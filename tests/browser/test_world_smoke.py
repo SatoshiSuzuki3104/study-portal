@@ -1208,6 +1208,15 @@ def main():
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
         assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+        for width, height in [(768, 1024), (1024, 768)]:
+            page.set_viewport_size({"width": width, "height": height})
+            assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+            assert first.locator(".world500-chart-legend").evaluate(
+                "(node) => node.scrollWidth <= node.clientWidth + 1"
+            )
+            assert first.locator(".world500-chart-readout").evaluate(
+                "(node) => node.scrollWidth <= node.clientWidth + 1"
+            )
         page.set_viewport_size({"width": 1200, "height": 900})
         layout.select_option("one")
         assert grid.evaluate(columns) == 1
