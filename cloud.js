@@ -171,6 +171,7 @@
     if (s === '同期済み') window.portalRecommendSynced?.();
     else window.portalRecommendStatus?.(s);
     $('syncBadge').textContent = s;
+    $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
     $('syncDetail').textContent = d;
     $('syncTime').textContent = meta?.syncedAt
       ? '最終同期：' + new Date(meta.syncedAt).toLocaleString('ja-JP')
@@ -835,6 +836,9 @@
     }
   };
   $('cloudToggle').onclick = () => ($('cloudSettings').open = !$('cloudSettings').open);
+  $('cloudSettings').addEventListener('toggle', () => {
+    $('cloudToggle').setAttribute('aria-expanded', String($('cloudSettings').open));
+  });
   $('cloudConfig').onclick = () => {
     if (session) return;
     try {
@@ -1025,9 +1029,13 @@
     try {
       n = window.portalDB.stats();
     } catch (e) {
+      $('cloudPanel').dataset.storageQuiet = 'false';
       $('storageStatus').textContent = '保存領域を取得できません';
       return;
     }
+    $('cloudPanel').dataset.storageQuiet = String(
+      n.ready && !n.fault && !n.pending && !n.remaining,
+    );
     const mb = (x) => (x / 1048576).toFixed(3) + ' MiB';
     $('storageStatus').textContent =
       (n.fault
