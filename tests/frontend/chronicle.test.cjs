@@ -25,6 +25,8 @@ const {
   diary418MilestoneRows,
   diary418ReportData,
   diary418SelfSeries,
+  diary418Correlation,
+  diary418MonthlyStats,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -153,4 +155,49 @@ test('comparison preserves zero and missing dates without substituting AI scores
   const rows = diary418SelfSeries(map, '2026-12-08', 3, 'mood');
   assert.deepEqual(Array.from(rows, (r) => r.value), [0, null, 10]);
   assert.deepEqual(Array.from(rows, (r) => r.date), ['2026-12-06', '2026-12-07', '2026-12-08']);
+});
+
+test('correlation pairs only valid same-day self scores with a ten-day minimum', () => {
+  const map = new Map();
+  for (let i = 1; i <= 10; i++) {
+    const date = '2026-12-' + String(i).padStart(2, '0');
+    map.set(date, { date, questions: Array(i).fill('q'), self: { mood: i, fatigue: 11 - i } });
+  }
+  map.set('2026-12-11', { date: '2026-12-11', questions: [], scores: { mood: { value: 5 } } });
+  const pos = diary418Correlation(map, '2026-12-11', 30, 'questions', 'mood');
+  assert.equal(pos.n, 10);
+  assert.ok(Math.abs(pos.r - 1) < 1e-12);
+  const neg = diary418Correlation(map, '2026-12-11', 30, 'mood', 'fatigue');
+  assert.ok(Math.abs(neg.r + 1) < 1e-12);
+  assert.equal(diary418Correlation(map, '2026-12-11', 7, 'questions', 'mood').r, null);
+});
+
+test('constant values do not produce a correlation coefficient', () => {
+  const map = new Map();
+  for (let i = 1; i <= 10; i++) {
+    const date = '2026-12-' + String(i).padStart(2, '0');
+    map.set(date, { date, self: { mood: 5, fatigue: i } });
+  }
+  const result = diary418Correlation(map, '2026-12-10', 30, 'mood', 'fatigue');
+  assert.equal(result.n, 10);
+  assert.equal(result.r, null);
+  assert.match(result.reason, /一定/);
+});
+
+test('monthly summaries distinguish genuine zero, missing scores and elapsed days', () => {
+  const map = new Map([
+    ['2024-01-01', { date: '2024-01-01', self: { mood: 0 } }],
+    ['2024-01-02', { date: '2024-01-02', scores: { mood: { value: 9 } } }],
+    ['2024-02-01', { date: '2024-02-01', self: { mood: 8 } }],
+    ['2024-02-02', { date: '2024-02-02', self: { mood: 2 }, deleted: true }],
+    ['2024-02-29', { date: '2024-02-29', self: { mood: 9 } }],
+  ]);
+  const rows = diary418MonthlyStats(map, '2024-02-15', 'mood');
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].records, 2);
+  assert.equal(rows[0].n, 1);
+  assert.equal(rows[0].mean, 0);
+  assert.equal(rows[1].days, 15);
+  assert.equal(rows[1].records, 1);
+  assert.equal(rows[1].mean, 8);
 });
