@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'world_backend/river_collect.py'
+      - 'world_backend/river*.py'
       - '.github/workflows/world-river-collect.yml'
   schedule:
     - cron: '17 */6 * * *'
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: python3 -m unittest discover -s world_backend -p test_river_collect.py -v
+      - run: python3 -m unittest discover -s world_backend -p 'test_river*.py' -v
       - name: Collect validated data (main only) and read it back
         env:
           MODE: ${{ github.ref == 'refs/heads/main' && vars.WORLD_RIVER_ENABLED != 'false' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && 'collect' || 'probe' }}
