@@ -84,6 +84,36 @@ class TestSeaQualityAudit(unittest.TestCase):
         self.assertIn("no_complete_record", summary["alerts"])
         self.assertNotIn("no_valid_record", summary["alerts"])
 
+    def test_physical_definition_bounds(self):
+        for mid, value in (
+            ("SEA.10", -1),
+            ("SEA.11", -1),
+            ("SEA.17", -1),
+            ("SEA.20", -1),
+            ("SEA.12", 361),
+            ("SEA.19", -1),
+            ("SEA.15", -274),
+        ):
+            with self.subTest(mid=mid, value=value):
+                row = sample(mid)
+                row["payload"]["value_numeric"] = value
+                self.assertEqual(inspect(row, catalog()[mid], NOW)[0], "invalid")
+
+    def test_physical_bounds_keep_signed_and_zero_values(self):
+        for mid, value in (
+            ("SEA.10", 0),
+            ("SEA.20", 0),
+            ("SEA.12", 360),
+            ("SEA.15", -1.5),
+            ("SEA.16", -2),
+            ("SEA.40", -0.2),
+            ("SEA.09", -5),
+        ):
+            with self.subTest(mid=mid, value=value):
+                row = sample(mid)
+                row["payload"]["value_numeric"] = value
+                self.assertEqual(inspect(row, catalog()[mid], NOW)[0], "valid")
+
     def test_run_stopped(self):
         row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
         self.assertIn("collection_stopped", run_summary("om_marine", [row], NOW)["alerts"])
