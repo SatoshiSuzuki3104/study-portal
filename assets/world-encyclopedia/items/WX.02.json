@@ -7,7 +7,7 @@
       "title_ja": "最低気温",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 7,
+      "revision": 8,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
@@ -1927,6 +1927,350 @@
             "caption": "概念図。夜間の最低気温だけで外気冷房を決定せず、湿度・露点・室内条件・運転仕様を確認する。閾値は施設ごとに設定。",
             "source": "自作工学模式図／熱交換・建築設備の判断例"
           }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "日最低気温は、指定された一日の空気の温度の最小値（℃）です。日の出前に低くなりやすいものの、必ずその時刻とは限りません。",
+            "晴れて風の弱い夜には、地表から熱が放射で失われ、地表付近の空気も冷えやすくなります。",
+            "実測・モデル予報・解析は別系列です。地点・日界・欠測を確認し、日途中の値を確定値としないでください。",
+            "気温が正でも地面などが氷点下になることがあります。最低気温だけでは霜や凍結、低温の持続時間は判断できません。"
+          ],
+          "figures": [
+            "frost"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "FROST",
+            "FAQ",
+            "OM",
+            "OBS"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日最低気温は、定められた日界に含まれる気温のうち最も低い値です。朝6時の気温、日平均、地表面温度とは異なります。日界を変えると最低値の所属日も変わり得ます。例えば、仮に朝の最低が2℃でも、同じ日の23時に−1℃を記録すれば日最低は−1℃です。気温の差1℃は1 Kですが、摂氏温度を比率で比較することは適切ではありません。",
+            "夜は日射による加熱がなく、地表からの長波放射による損失が大きいと地面が冷えます。地面と空気の熱交換によって地表付近の気温も下がります。雲や水蒸気からの下向き長波放射は冷却を抑えることがあります。弱風時には冷たい空気が谷底にたまり、地表に近い層ほど冷たくなる接地逆転が生じる場合があります。風による混合や暖気・寒気の移流も最低気温を左右します。",
+            "観測点では遮熱・通風した温度計で空気の温度を測り、所定の品質管理と日別集計によって最低値を求めます。正時の標本だけでは途中の極値を逃すことがあります。一方、Open-Meteoの地上2m日別最低気温はモデル格子の診断値を時間集約した値であり、観測点の実測値とは異なります。過去の日付の値でもモデル解析・再解析の場合があるため、日付だけで実測とは判断できません。",
+            "数値を読むときは、①単位・日界・対象日、②地点と実測・予報・解析の区別、③対象期間の終了・欠測・品質、④対応する過去値や平年値、の順に確認します。仮に日最低−2℃、対応平年値−5℃なら平年差は+3Kですが、実際の気温は依然として氷点下です。最低値が同じ二日でも低温の持続時間は異なり、設備の熱負荷も変わります。",
+            "公共施設やポンプ場では、外気の最低気温予報に加えて管表面温度、水の滞留、保温材・ヒータ・電源の状態を確認します。制御盤の結露は盤内露点と表面温度を比較して検討します。気温が正でも対象表面が氷点下になる場合があるため、予報だけで安全を保証したり警報を解除したりしません。現場の仕様・管理手順を優先します。"
+          ],
+          "figures": [
+            "balance",
+            "inversion",
+            "provenance"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 比較のものさし"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "FAQ",
+            "OBS",
+            "OM",
+            "ARCHIVE",
+            "INV",
+            "HEAT",
+            "FROST",
+            "NORM"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "key"
+                },
+                {
+                  "index": 9,
+                  "type": "key"
+                },
+                {
+                  "index": 10,
+                  "type": "math"
+                },
+                {
+                  "index": 11,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 11,
+                  "type": "key"
+                },
+                {
+                  "index": 13,
+                  "type": "math"
+                },
+                {
+                  "index": 14,
+                  "type": "math"
+                },
+                {
+                  "index": 15,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 12,
+                  "type": "math"
+                },
+                {
+                  "index": 13,
+                  "type": "figure"
+                },
+                {
+                  "index": 15,
+                  "type": "key"
+                },
+                {
+                  "index": 17,
+                  "type": "math"
+                },
+                {
+                  "index": 18,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 12,
+                  "type": "math"
+                },
+                {
+                  "index": 13,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 比較のものさし",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "key"
+                },
+                {
+                  "index": 8,
+                  "type": "key"
+                },
+                {
+                  "index": 9,
+                  "type": "math"
+                },
+                {
+                  "index": 10,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "key"
+                },
+                {
+                  "index": 10,
+                  "type": "key"
+                },
+                {
+                  "index": 11,
+                  "type": "math"
+                },
+                {
+                  "index": 12,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 10,
+                  "type": "text"
+                },
+                {
+                  "index": 12,
+                  "type": "key"
+                },
+                {
+                  "index": 13,
+                  "type": "key"
+                },
+                {
+                  "index": 14,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
         }
       }
     }
