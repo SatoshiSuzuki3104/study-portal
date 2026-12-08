@@ -6,6 +6,9 @@ on:
       - '.github/workflows/world-operations-audit.yml'
       - 'world_backend/world_operations_audit.py'
       - 'world_backend/world_operations_history.py'
+      - 'world_backend/world_operations_recovery.py'
+      - 'world_backend/test_world_operations_recovery.py'
+      - 'world_backend/recovery530.py'
       - 'world_backend/test_world_operations_history.py'
       - 'world_backend/test_world_operations_audit.py'
       - 'world500_catalog.json'
@@ -16,6 +19,9 @@ on:
       - '.github/workflows/world-operations-audit.yml'
       - 'world_backend/world_operations_audit.py'
       - 'world_backend/world_operations_history.py'
+      - 'world_backend/world_operations_recovery.py'
+      - 'world_backend/test_world_operations_recovery.py'
+      - 'world_backend/recovery530.py'
       - 'world_backend/test_world_operations_history.py'
       - 'world500_catalog.json'
       - 'world502_ledger.json'
@@ -37,6 +43,8 @@ jobs:
         run: python3 -m unittest discover -s world_backend -p test_world_operations_audit.py -v
       - name: Test history comparison without database credentials
         run: python3 -m unittest discover -s world_backend -p test_world_operations_history.py -v
+      - name: Test bounded recovery triage without database credentials
+        run: python3 -m unittest discover -s world_backend -p test_world_operations_recovery.py -v
       - name: Compare catalog and operation ledger without database credentials
         run: python3 world_backend/world_operations_audit.py --metadata-only
   audit:
@@ -88,6 +96,22 @@ jobs:
         with:
           name: world-operations-history
           path: world-operations-history.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Plan bounded recovery triage
+        if: ${{ !cancelled() && hashFiles('world-operations-audit.json') != '' }}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          args=(--audit world-operations-audit.json --output world-operations-recovery.json)
+          if [[ "$EVENT_NAME" == "schedule" ]]; then args+=(--probe); fi
+          PYTHONPATH=world_backend python3 -m world_operations_recovery "${args[@]}"
+      - name: Preserve recovery triage
+        if: ${{ !cancelled() && hashFiles('world-operations-recovery.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-operations-recovery
+          path: world-operations-recovery.json
           retention-days: 30
           if-no-files-found: error
       - name: Preserve operational evidence
