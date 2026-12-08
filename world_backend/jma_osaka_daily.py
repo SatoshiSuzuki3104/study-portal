@@ -294,11 +294,17 @@ def main():
         if args.date
         else [today - dt.timedelta(days=offset) for offset in range(1, args.days + 1)]
     )
+    import jma_osaka_hourly as hourly
     from jma_osaka_normals import departures, normals_url
 
     for day in days:
-        for layout in (*FIELDS, "normal"):
-            url = normals_url(day) if layout == "normal" else source_url(day, layout)
+        for layout in (*FIELDS, "normal", "hourly"):
+            if layout == "normal":
+                url = normals_url(day)
+            elif layout == "hourly":
+                url = hourly.source_url(day)
+            else:
+                url = source_url(day, layout)
             started = dt.datetime.now(c.UTC)
             accepted = 0
             error = None
@@ -310,6 +316,11 @@ def main():
                     if observation_url not in cache:
                         cache[observation_url] = download(observation_url)
                     rows = departures(cache[observation_url], cache[url], day, now)
+                elif layout == "hourly":
+                    rows = hourly.parse(cache[url], day, now)
+                    missing = sorted(set(hourly.ROUTES) - {r["metric_id"] for r in rows})
+                    if missing:
+                        print("incomplete hourly series; not saved", missing, flush=True)
                 else:
                     rows = parse(cache[url], day, now, layout)
                 if args.mode == "collect":
