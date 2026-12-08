@@ -36,7 +36,9 @@ def metric():
 class TestOperationsAudit(unittest.TestCase):
     def test_failure_and_older_success(self):
         def fetch(source, accepted_only):
-            return [row(source, 1, "success", 3)] if accepted_only else [row(source, 5, "failed", 0)]
+            if accepted_only:
+                return [row(source, 1, "success", 3)]
+            return [row(source, 5, "failed", 0)]
 
         result = inspect_source("test", NOW, fetch)
         self.assertEqual(result["status"], "failed")

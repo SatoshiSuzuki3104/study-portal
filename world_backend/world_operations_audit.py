@@ -43,7 +43,7 @@ def check_log(rows, source, now, accepted_only=False):
     }
 
 
-def fetch_log(source, accepted_only):
+def fetch_log(source, accepted_only, now):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
     if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
@@ -56,6 +56,7 @@ def fetch_log(source, accepted_only):
     params = {
         "select": "source_id,end_at,status,accepted",
         "source_id": "eq." + source,
+        "end_at": "lte." + now.isoformat(),
         "order": "end_at.desc,run_id.asc",
         "limit": 1,
     }
@@ -122,7 +123,12 @@ def metric_metadata(item):
     }
 
 
-def audit(ledger, now, fetch=fetch_log):
+def audit(ledger, now, fetch=None):
+    if fetch is None:
+
+        def fetch(source, accepted_only):
+            return fetch_log(source, accepted_only, now)
+
     metrics = [metric_metadata(item) for item in ledger]
     ids = [item["metric_id"] for item in metrics]
     if len(ids) != len(set(ids)):
