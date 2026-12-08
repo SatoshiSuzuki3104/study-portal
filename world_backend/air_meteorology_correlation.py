@@ -116,7 +116,10 @@ def average_ranks(values):
 def correlation_or_none(x, y):
     if len(x) < 2 or min(x) == max(x) or min(y) == max(y):
         return None
-    return statistics.correlation(x, y)
+    # Translate before calculating floating-point means; correlation is translation invariant.
+    centered_x = [value - x[0] for value in x]
+    centered_y = [value - y[0] for value in y]
+    return statistics.correlation(centered_x, centered_y)
 
 
 def correlation_diagnostics(x, y, days, coefficient):

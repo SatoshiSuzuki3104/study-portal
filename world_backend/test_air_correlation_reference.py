@@ -6,6 +6,7 @@ import math
 import random
 import unittest
 from fractions import Fraction
+from unittest.mock import patch
 
 from air_meteorology_correlation import summarize
 from test_air_meteorology_correlation import row
@@ -49,6 +50,7 @@ class IndependentAirCorrelationTest(unittest.TestCase):
             (list(range(1, 13)), [1, 2] * 6),
             ([2, 2, 4, 4, 9, 8, 7, 6, 5, 3, 1, 1], [4, 2, 1, 3, 8, 7, 6, 5, 4, 3, 2, 9]),
             ([10**12 + i for i in range(12)], [10**12 + i * i for i in range(12)]),
+            ([10**15 + i for i in range(12)], [10**15 + i * i for i in range(12)]),
         ]
         for x, y in fixtures:
             with self.subTest(x=x, y=y):
@@ -95,6 +97,20 @@ class IndependentAirCorrelationTest(unittest.TestCase):
 
     def test_exact_closed_form_reference(self):
         self.assertAlmostEqual(reference_pearson(list(range(1, 13)), [1, 2] * 6), 3 / math.sqrt(429))
+        self.assertEqual(reference_pearson([1, 2, 3], [3, 2, 1]), -1)
+        self.assertEqual(reference_pearson([1, 2, 3], [1, 2, 3]), 1)
+        self.assertEqual(reference_pearson([1, 2, 3], [1, 2, 1]), 0)
+        self.assertIsNone(reference_pearson([1, 1, 1], [1, 2, 3]))
+
+    def test_reference_suite_rejects_intentionally_wrong_calculation(self):
+        # Exercise the same assertion used by the independent reference suite.
+        x = list(range(1, 13))
+        y = [1, 2] * 6
+        with patch("air_meteorology_correlation.statistics.correlation", return_value=0.9):
+            pair = selected(summarize(make_rows(x, y), START, START + dt.timedelta(days=11)))
+        self.assertEqual(pair["pearson_r"], 0.9)
+        with self.assertRaises(AssertionError):
+            self.assertAlmostEqual(pair["pearson_r"], reference_pearson(x, y), places=12)
 
 
 if __name__ == "__main__":
