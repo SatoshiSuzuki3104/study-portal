@@ -996,6 +996,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     current = [],
     currentDate = '',
     runs = [],
+    sourceLogState = 'loading',
     jobs = [],
     token = 0,
     tab = 'diary',
@@ -8696,6 +8697,21 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     );
     return d;
   }
+  function sourceLogFreshness(rows, id, now) {
+    const sorted = rows
+      .filter((row) => row.source_id === id && Number.isFinite(Date.parse(row.end_at)))
+      .sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at));
+    const latest = sorted[0];
+    const accepted = sorted.find(
+      (row) => row.status === 'success' && Number(row.accepted) > 0,
+    );
+    const age = accepted ? now - Date.parse(accepted.end_at) : NaN;
+    return {
+      latest,
+      accepted,
+      elapsedHours: Number.isFinite(age) && age >= 0 ? Math.floor(age / 3600000) : null,
+    };
+  }
   function render() {
     let filter = $('world500Filter').value,
       q = $('world500Search').value.trim().toLowerCase();
@@ -8818,16 +8834,40 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
     let sr = $('world500Sources');
     sr.replaceChildren();
+    sr.append(
+      el(
+        'p',
+        '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。',
+        'muted',
+      ),
+    );
+    if (sourceLogState !== 'online') {
+      const stateLabel = {
+        loading: '取得ログを照会中',
+        cached: '端末キャッシュの取得ログ（最新状況未確認）',
+        error: '取得ログの照会失敗（未取得とは断定不可）',
+      };
+      sr.append(el('p', stateLabel[sourceLogState] || '取得ログ未確認', 'muted'));
+    }
     for (let [id, [name, url]] of Object.entries(sources)) {
-      let latest = runs.find((r) => r.source_id === id),
-        x = el('div', '', 'world500-item');
+      const health = sourceLogFreshness(runs, id, Date.now());
+      const latest = health.latest;
+      const x = el('div', '', 'world500-item');
       x.append(
         el('strong', name),
         el(
           'p',
           latest
-            ? `${latest.status === 'success' ? '取得処理成功' : latest.status === 'partial' ? '部分成功・警告あり' : '取得失敗'} ｜ ${fmt(latest.end_at)} ｜ 受理 ${latest.accepted}件`
-            : '実取得記録なし・未有効化または未接続',
+            ? `${latest.status === 'success' ? '取得処理成功' : latest.status === 'partial' ? '部分成功・警告あり' : latest.status === 'failed' ? '取得失敗' : '状態未確定'} ｜ ${fmt(latest.end_at)} ｜ 受理 ${latest.accepted}件`
+            : '照会範囲にログなし（取得の有無は未確定）',
+        ),
+        el(
+          'small',
+          health.accepted
+            ? 'ログ内の最終受理成功：' +
+                fmt(health.accepted.end_at) +
+                (health.elapsedHours === null ? '' : '（約' + health.elapsedHours + '時間前）')
+            : 'ログ内の受理成功日時：未確認',
         ),
         dataLink(url, '提供元仕様 ↗'),
       );
@@ -8866,6 +8906,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       t0 = performance.now();
     current = [];
     runs = [];
+    sourceLogState = 'loading';
     jobs = [];
     osakaDailyCounts = new Map();
     osakaDetailCache.clear();
@@ -8899,6 +8940,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       current = validate(cached.records, date).filter((r) => !periodicIds.has(r.metric_id));
       osakaDailyCounts = new Map(cached.osakaCounts || []);
       runs = cached.runs || [];
+      sourceLogState = 'cached';
       lastFresh = cached.cachedAt;
       fromCache = true;
       $('world500Status').textContent =
@@ -8989,7 +9031,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             'world500_runs',
             { select: 'source_id,end_at,status,accepted,error', order: 'end_at.desc', limit: 100 },
             c,
-          ).catch(() => []),
+          ).catch(() => null),
           req(
             'world502_backfill_jobs',
             {
@@ -9002,12 +9044,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ).catch(() => null),
         ]);
         if (serial !== token) return;
-        runs = logs;
+        sourceLogState = logs === null ? 'error' : 'online';
+        runs = logs || runs;
         jobs = jobRows || [];
         void cachePut({
           key,
           records: rr,
-          runs: logs,
+          runs,
           cachedAt: lastFresh,
           osakaCounts: [...osakaDailyCounts],
         });

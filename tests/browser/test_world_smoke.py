@@ -377,6 +377,35 @@ def check_activity_chart_readout(browser, document):
     page.close()
 
 
+def check_source_log_freshness(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function sourceLogFreshness(")
+    end = source.index("  function render()", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => {
+        const rows = [
+            {source_id:'a',end_at:'2026-12-08T00:00:00Z',status:'success',accepted:5},
+            {source_id:'a',end_at:'2026-12-08T03:00:00Z',status:'success',accepted:0},
+            {source_id:'b',end_at:'2026-12-08T05:00:00Z',status:'success',accepted:10},
+            {source_id:'a',end_at:'2026-12-08T04:00:00Z',status:'failed',accepted:0},
+            {source_id:'a',end_at:'invalid',status:'success',accepted:99}
+        ];
+        const now = Date.parse('2026-12-08T06:00:00Z');
+        const a = sourceLogFreshness(rows,'a',now);
+        const b = sourceLogFreshness(rows,'b',now);
+        const c = sourceLogFreshness(rows,'c',now);
+        return {latest:a.latest.status, accepted:a.accepted.accepted,
+            hours:a.elapsedHours, bHours:b.elapsedHours,
+            empty:c.elapsedHours, future:sourceLogFreshness(rows,'b',0).elapsedHours};
+    }""")
+    assert result == {
+        "latest": "failed", "accepted": 5, "hours": 6,
+        "bHours": 1, "empty": None, "future": None,
+    }
+    page.close()
+
+
 def check_metric_kind_selection(browser):
     page = browser.new_page()
     page.set_content(
@@ -730,6 +759,7 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
+        check_source_log_freshness(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
