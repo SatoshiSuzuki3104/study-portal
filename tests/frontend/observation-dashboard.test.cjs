@@ -68,3 +68,14 @@ test('zero-to-spike-to-zero is detected and unknown units do not produce quiet v
  assert.match(d.observationComment([spike],{style:'line',period:'day'},'2024-01-01','2024-01-07'),/仮説・未照合/);
  assert.notEqual(d.observationComment([{...spike,unit:'未設定'}],{style:'line',period:'day'},'2024-01-01','2024-01-07'),'日常');
 });
+
+test('structured comment distinguishes evidence from hypotheses and follow-up; quiet stays plain',()=>{
+ const stable={id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map(Array.from({length:7},(_,i)=>['2024-01-0'+(i+1),12]))};
+ const changed={...stable,values:new Map(Array.from({length:7},(_,i)=>['2024-01-0'+(i+1),i<3?18:8]))};
+ const card={style:'line',period:'day'},start='2024-01-01',end='2024-01-07';
+ const result=d.observationComment([changed],card,start,end,true);
+ assert.equal(result.kind,'notable');assert.match(result.evidence,/18→8/);assert.doesNotMatch(result.evidence,/寒気/);
+ assert.match(result.hypothesis,/寒気移流/);assert.match(result.followUp,/高層気温/);
+ assert.equal(d.observationComment([stable],card,start,end,true),'日常');
+ assert.match(d.observationComment([{...changed,snapshot:'fixture'}],card,start,end,true).evidence,/予報上の変化/);
+});

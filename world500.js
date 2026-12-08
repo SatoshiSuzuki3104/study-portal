@@ -1526,7 +1526,7 @@ function possibleInfluence(id, name, change) {
   if (family === 'CLM') return '大規模な大気循環・海洋変動との関係を確認したい。';
   return '制度・人口・経済活動・集計定義などの変化を、原典と関連統計で確認したい。';
 }
-function observationComment(series, card, start, end) {
+function observationComment(series, card, start, end, structured = false) {
   if (!series.length || card.style === 'rose' || card.style === 'clock' || card.style === 'event') return factComment(series, card, start, end);
   const evaluations = [];
   let incomplete = 0;
@@ -1575,7 +1575,21 @@ function observationComment(series, card, start, end) {
   const provenance=sources?.[s.source]?.[0]||s.source||'出典不明';
   const limited=best.points.length<5||incomplete?'（記録・判定条件に制約あり）':'';
   const evidence=name+'（'+location+'・'+provenance+'）'+a[0]+'→'+b[0]+'：'+fmtNumber(a[1])+'→'+fmtNumber(b[1])+' '+unit+'（'+(delta>0?'+':'')+fmtNumber(delta)+'）'+limited+'。';
-  return evidence+' '+possibleInfluence(s.id,name,delta)+'（仮説・未照合）';
+  const influence = possibleInfluence(s.id,name,delta);
+  if (!structured) return evidence+' '+influence+'（仮説・未照合）';
+  // Only curated, internally generated sentences are separated here, never arbitrary model output.
+  const sentences = influence.split('。').filter(Boolean);
+  const hypothesis = sentences.filter(sentence => sentence.includes('候補')).map(sentence => sentence+'。').join('');
+  const followUp = sentences.filter(sentence => !sentence.includes('候補')).map(sentence => sentence+'。').join('');
+  const changeLabel = best.forecast ? '予報上の変化' : '保存値の注目変化';
+  return {
+    kind: 'notable',
+    context: name+'（'+location+'・'+provenance+'）'+a[0]+'→'+b[0]+'：',
+    evidence: changeLabel+' '+fmtNumber(a[1])+'→'+fmtNumber(b[1])+' '+unit+'（'+(delta>0?'+':'')+fmtNumber(delta)+'）',
+    limitation: limited,
+    hypothesis,
+    followUp,
+  };
 }
 function eventComment(rows) {
   if (!rows.length) return '有効なイベント記録がありません。未発生と欠測は区別してください。';
@@ -1584,16 +1598,43 @@ function eventComment(rows) {
   const name = byId.get(newest.metric_id)?.name || newest.metric_id;
   return dates.size + '日分・' + rows.length + '件の有効記録。最新対象日は' + newest.local_date + '（' + name + '）。';
 }
+function installObservationCommentStyle() {
+  if (document.getElementById('world500-comment-style')) return;
+  const style = el('style');
+  style.id = 'world500-comment-style';
+  style.textContent = `
+    .world500-observation-comment { --comment-important: #ff9d95; --comment-hypothesis: #9bc7ff; --comment-followup: #8be3b1; }
+    :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    :root:not([data-theme]) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    .world500-observation-comment p { margin: 4px 0; }
+    .world500-comment-important { color: var(--comment-important); font-weight: 750; }
+    .world500-comment-hypothesis { color: var(--comment-hypothesis); }
+    .world500-comment-followup { color: var(--comment-followup); }
+  `;
+  document.head.append(style);
+}
 function appendObservationComment(root, value) {
+  installObservationCommentStyle();
   const box = el('aside');
   box.className = 'world500-observation-comment';
   box.style.cssText = 'border-top:1px solid rgba(127,127,127,.24);padding:8px 0;margin-top:8px;font-size:12px;line-height:1.55;overflow-wrap:anywhere';
-  box.append(el('strong','自動観測コメント（統計ルール）'),el('p',value,'muted'));
-  if(value==='日常')box.title='表示された日別系列の変動幅が簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
+  box.append(el('strong','自動観測コメント（統計ルール）'));
+  if (typeof value === 'string') {
+    box.append(el('p',value,'muted'));
+    if(value==='日常')box.title='表示された日別系列の変動幅が簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
+  } else if (value && value.kind === 'notable') {
+    const evidence = el('p');
+    evidence.append(el('span',value.context),el('strong',value.evidence,'world500-comment-important'));
+    if(value.limitation)evidence.append(el('span',value.limitation,'muted'));
+    box.append(evidence);
+    if(value.hypothesis)box.append(el('p','要因候補（未照合）：'+value.hypothesis,'world500-comment-hypothesis'));
+    if(value.followUp)box.append(el('p','関連確認：'+value.followUp,'world500-comment-followup'));
+    box.title='赤は簡易閾値を超えた注目変化であり、公的な警報や安全判定ではありません。青は未検証の仮説、緑は確認候補です。';
+  }
   root.append(box);
 }
 function draw(root,series,card,start,end,auto){
- if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));appendObservationComment(root,observationComment(series,card,start,end));return}
+ if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));appendObservationComment(root,observationComment(series,card,start,end,true));return}
  const style=card.style==='index'||card.style==='clock'||card.style==='convert'?'line':card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
  if(card.style==='stack'&&style!=='stack')root.append(el('small','電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。','muted'));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 740 270');svg.setAttribute('role','img');svg.setAttribute('aria-label',card.title);svg.style.cssText='width:100%;height:auto;display:block;min-height:150px';
@@ -1604,7 +1645,7 @@ function draw(root,series,card,start,end,auto){
   for(const r of [20,40,60,80])put('circle',{cx:370,cy:125,r,stroke:'currentColor',opacity:.18,fill:'none'});
   for(let i=0;i<16;i++){const a=i*Math.PI/8,r=count[i]/total*80;put('line',{x1:370,y1:125,x2:370+r*Math.sin(a),y2:125-r*Math.cos(a),stroke:colors[0],'stroke-width':9});}
   for(const [t,x,y] of [['N',370,25],['E',470,130],['S',370,232],['W',270,130]])put('text',{x,y,'text-anchor':'middle',fill:'currentColor','font-size':12},t);
-  root.append(el('p','日別卓越風向の頻度（時別風配図ではない）｜ '+labelSeries(series[0])+' ｜ '+total+'日','muted'),svg);appendObservationComment(root,observationComment(series.slice(0,1),card,start,end));return;
+  root.append(el('p','日別卓越風向の頻度（時別風配図ではない）｜ '+labelSeries(series[0])+' ｜ '+total+'日','muted'),svg);appendObservationComment(root,observationComment(series.slice(0,1),card,start,end,true));return;
  }
  const axisKey=JSON.stringify([card.id,series[0].unit]);
  const sums=style==='stack'?new Map([...series[0].values.keys()].map(d=>[d,series.reduce((a,s)=>a+s.values.get(d),0)])):null;
@@ -1635,7 +1676,7 @@ function draw(root,series,card,start,end,auto){
  root.append(svg);
  const legend=el('div');legend.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px';
  series.forEach((s,i)=>{const item=el('span');item.style.cssText='font-size:12px;overflow-wrap:anywhere';const sw=el('span','● ');sw.style.color=colors[i%colors.length];item.append(sw,document.createTextNode(labelSeries(s)));legend.append(item)});root.append(legend);
- appendObservationComment(root,observationComment(series,card,start,end));
+ appendObservationComment(root,observationComment(series,card,start,end,true));
  const details=el('details');details.append(el('summary','基礎統計・系列条件・相関'));
  for(const s of series){const a=summary(s.values.values());if(!a)continue;details.append(el('p',labelSeries(s)+' ｜ n='+a.n+' ｜ 最小 '+fmtNumber(a.min)+' ｜ 最大 '+fmtNumber(a.max)+' ｜ 平均 '+fmtNumber(a.mean)+' ｜ 中央値 '+fmtNumber(a.median)+' ｜ 標準偏差 '+fmtNumber(a.sd)+' ｜ '+s.unit+' ｜ '+s.locationName));}
  if(series.length>=2){const first=series[0];for(const s of series.slice(1)){const c=correlation(first.values,s.values);if(c)details.append(el('small',labelSeries(first)+' × '+labelSeries(s)+'：r='+c.r.toFixed(3)+' (共通日 n='+c.n+'、因果関係を示さない)'))}}
