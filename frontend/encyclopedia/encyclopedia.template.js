@@ -125,6 +125,7 @@
     document.body.append(dialog);
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
+      if (context?.depthSelector) rememberDepth(context);
       serial++;
       context = null;
       if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -1084,6 +1085,11 @@
   ];
   const depthTabs = ['basic', 'theory', 'evaluation', 'practice'];
   const depthMemory = new Map();
+  function rememberDepth(c) {
+    if (!c.entry || c.loading) return;
+    c.depthPositions[c.depth] = dialog.scrollTop;
+    depthMemory.set(c.id, { level: c.depth, tab: c.tab, positions: c.depthPositions });
+  }
   function depthReady(c, level) {
     return level === 'L4' || !!c.entry?.learning_depth?.[level];
   }
@@ -1108,8 +1114,7 @@
         h.tabIndex = -1;
         h.focus({ preventScroll: true });
       }
-      if (Object.hasOwn(c.depthPositions, level))
-        dialog.scrollTop = c.depthPositions[level];
+      if (Object.hasOwn(c.depthPositions, level)) dialog.scrollTop = c.depthPositions[level];
       else body.scrollIntoView({ block: 'start' });
     }
   }
@@ -1158,6 +1163,12 @@
         const node = E('section', null, 'world526-chapter');
         node.append(E('h3', chapter.title));
         for (const block of ref.blocks) renderDepthBlock(node, c, chapter.blocks[block.index]);
+        const sources = E('p', null, 'world526-note');
+        for (const id of chapter.refs) {
+          const source = c.entry.references.find((item) => item.id === id);
+          sources.append(safeLink(source.url, source.organization + ' ' + id), E('span', '　'));
+        }
+        if (chapter.refs.length) node.append(sources);
         node.append(button('専門探究で章全体を読む', () => selectDepth(c, 'L4', ref)));
         wrap.append(node);
       }
@@ -1412,6 +1423,7 @@
   function open(b, id, day, r = null, icon = null, trigger = null) {
     let m = b.metric(id);
     if (!m) return;
+    if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('観測項目詳細解説', trigger),
       rows = b.records(id, day);
     if (r && !rows.includes(r)) rows = [r, ...rows];
@@ -1483,19 +1495,24 @@
           showHeader(c);
           intro.replaceChildren(wikipedia528(c), E('h3', 'Study Portal 専門百科事典'));
           const savedDepth = depthMemory.get(id)?.level;
-          c.depth = savedDepth && depthReady(c, savedDepth)
-            ? savedDepth
-            : c.entry?.learning_depth
-              ? 'L1'
-              : 'L4';
+          c.depth =
+            savedDepth && depthReady(c, savedDepth)
+              ? savedDepth
+              : c.entry?.learning_depth
+                ? 'L1'
+                : 'L4';
           studyFooter(c);
           draw(c);
+          if (savedDepth && Object.hasOwn(c.depthPositions, c.depth)) {
+            dialog.scrollTop = c.depthPositions[c.depth];
+          }
         }
       }
     })();
   }
 
   function index(b, day, trigger) {
+    if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('世界観測百科事典・整備率', trigger);
     context = null;
     body.append(E('p', '整備状況を読み込み中…'));

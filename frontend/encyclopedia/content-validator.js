@@ -45,8 +45,7 @@ function createEncyclopediaValidator() {
       Array.isArray(value) && value.length >= min && value.length <= max;
     const unique = (value) => new Set(value).size === value.length;
     const section = (ref) => {
-      if (!TABS528.includes(ref.tab) || !Number.isInteger(ref.index) || ref.index < 0)
-        return null;
+      if (!TABS528.includes(ref.tab) || !Number.isInteger(ref.index) || ref.index < 0) return null;
       const chapter = entry.article.sections[ref.tab]?.[ref.index];
       return chapter?.title === ref.title ? chapter : null;
     };
@@ -63,7 +62,9 @@ function createEncyclopediaValidator() {
         !item.paragraphs.every((p) => str528(p) && p.length <= 600) ||
         !list(item.figures, figMin, figMax) ||
         !unique(item.figures) ||
-        !item.figures.every((id) => typeof id === 'string' && Object.hasOwn(entry.article.figures, id)) ||
+        !item.figures.every(
+          (id) => typeof id === 'string' && Object.hasOwn(entry.article.figures, id),
+        ) ||
         !list(item.refs, 1, 30) ||
         !unique(item.refs) ||
         !item.refs.every((id) => entry.references.some((r) => r.id === id)) ||
@@ -160,7 +161,7 @@ function createEncyclopediaValidator() {
       )
     )
       return false;
-    return TABS528.every(
+    const validSections = TABS528.every(
       (k) =>
         Array.isArray(e.article.sections[k]) &&
         e.article.sections[k].length &&
@@ -188,7 +189,8 @@ function createEncyclopediaValidator() {
                           ['lag', 'balance'].includes(b.id)),
             ),
         ),
-    ) && validDepth(e);
+    );
+    return validSections && validDepth(e);
   }
   const stable528 = (x) =>
     Array.isArray(x)

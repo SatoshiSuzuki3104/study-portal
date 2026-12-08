@@ -1665,8 +1665,7 @@ function createEncyclopediaValidator() {
       Array.isArray(value) && value.length >= min && value.length <= max;
     const unique = (value) => new Set(value).size === value.length;
     const section = (ref) => {
-      if (!TABS528.includes(ref.tab) || !Number.isInteger(ref.index) || ref.index < 0)
-        return null;
+      if (!TABS528.includes(ref.tab) || !Number.isInteger(ref.index) || ref.index < 0) return null;
       const chapter = entry.article.sections[ref.tab]?.[ref.index];
       return chapter?.title === ref.title ? chapter : null;
     };
@@ -1683,7 +1682,9 @@ function createEncyclopediaValidator() {
         !item.paragraphs.every((p) => str528(p) && p.length <= 600) ||
         !list(item.figures, figMin, figMax) ||
         !unique(item.figures) ||
-        !item.figures.every((id) => typeof id === 'string' && Object.hasOwn(entry.article.figures, id)) ||
+        !item.figures.every(
+          (id) => typeof id === 'string' && Object.hasOwn(entry.article.figures, id),
+        ) ||
         !list(item.refs, 1, 30) ||
         !unique(item.refs) ||
         !item.refs.every((id) => entry.references.some((r) => r.id === id)) ||
@@ -1780,7 +1781,7 @@ function createEncyclopediaValidator() {
       )
     )
       return false;
-    return TABS528.every(
+    const validSections = TABS528.every(
       (k) =>
         Array.isArray(e.article.sections[k]) &&
         e.article.sections[k].length &&
@@ -1808,7 +1809,8 @@ function createEncyclopediaValidator() {
                           ['lag', 'balance'].includes(b.id)),
             ),
         ),
-    ) && validDepth(e);
+    );
+    return validSections && validDepth(e);
   }
   const stable528 = (x) =>
     Array.isArray(x)
@@ -2163,6 +2165,7 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
     document.body.append(dialog);
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
+      if (context?.depthSelector) rememberDepth(context);
       serial++;
       context = null;
       if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -3130,6 +3133,11 @@ const figures525 = {
   ];
   const depthTabs = ['basic', 'theory', 'evaluation', 'practice'];
   const depthMemory = new Map();
+  function rememberDepth(c) {
+    if (!c.entry || c.loading) return;
+    c.depthPositions[c.depth] = dialog.scrollTop;
+    depthMemory.set(c.id, { level: c.depth, tab: c.tab, positions: c.depthPositions });
+  }
   function depthReady(c, level) {
     return level === 'L4' || !!c.entry?.learning_depth?.[level];
   }
@@ -3154,8 +3162,7 @@ const figures525 = {
         h.tabIndex = -1;
         h.focus({ preventScroll: true });
       }
-      if (Object.hasOwn(c.depthPositions, level))
-        dialog.scrollTop = c.depthPositions[level];
+      if (Object.hasOwn(c.depthPositions, level)) dialog.scrollTop = c.depthPositions[level];
       else body.scrollIntoView({ block: 'start' });
     }
   }
@@ -3204,6 +3211,12 @@ const figures525 = {
         const node = E('section', null, 'world526-chapter');
         node.append(E('h3', chapter.title));
         for (const block of ref.blocks) renderDepthBlock(node, c, chapter.blocks[block.index]);
+        const sources = E('p', null, 'world526-note');
+        for (const id of chapter.refs) {
+          const source = c.entry.references.find((item) => item.id === id);
+          sources.append(safeLink(source.url, source.organization + ' ' + id), E('span', '　'));
+        }
+        if (chapter.refs.length) node.append(sources);
         node.append(button('専門探究で章全体を読む', () => selectDepth(c, 'L4', ref)));
         wrap.append(node);
       }
@@ -3458,6 +3471,7 @@ const figures525 = {
   function open(b, id, day, r = null, icon = null, trigger = null) {
     let m = b.metric(id);
     if (!m) return;
+    if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('観測項目詳細解説', trigger),
       rows = b.records(id, day);
     if (r && !rows.includes(r)) rows = [r, ...rows];
@@ -3529,19 +3543,24 @@ const figures525 = {
           showHeader(c);
           intro.replaceChildren(wikipedia528(c), E('h3', 'Study Portal 専門百科事典'));
           const savedDepth = depthMemory.get(id)?.level;
-          c.depth = savedDepth && depthReady(c, savedDepth)
-            ? savedDepth
-            : c.entry?.learning_depth
-              ? 'L1'
-              : 'L4';
+          c.depth =
+            savedDepth && depthReady(c, savedDepth)
+              ? savedDepth
+              : c.entry?.learning_depth
+                ? 'L1'
+                : 'L4';
           studyFooter(c);
           draw(c);
+          if (savedDepth && Object.hasOwn(c.depthPositions, c.depth)) {
+            dialog.scrollTop = c.depthPositions[c.depth];
+          }
         }
       }
     })();
   }
 
   function index(b, day, trigger) {
+    if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('世界観測百科事典・整備率', trigger);
     context = null;
     body.append(E('p', '整備状況を読み込み中…'));

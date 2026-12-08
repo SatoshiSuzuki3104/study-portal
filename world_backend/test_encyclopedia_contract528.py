@@ -155,8 +155,28 @@ with sync_playwright() as p:
     assert not any("/items/" in x[1] for x in calls)
     assert_counts()
     close()
+    openid("WX.01")
+    title("30秒で理解 ｜ 最高気温")
+    assert d.locator('[data-level="L1"]').get_attribute("aria-pressed") == "true"
+    assert d.locator(".world526-article figure").count() == 1
+    d.locator('[data-level="L2"]').click()
+    title("3分で理解 ｜ 最高気温")
+    assert d.locator(".world526-article figure").count() == 3
+    d.locator('[data-level="L3"]').click()
+    title("15分で学習 ｜ 最高気温")
+    assert d.locator(".world526-article figure").count() == 8
+    assert d.locator(".world526-quiz").count() == 5
+    d.locator('[data-level="L4"]').click()
+    assert d.get_by_role("tab").count() == 4
+    d.get_by_role("tab", name="実務・資格").click()
+    assert d.locator(".world526-quiz").count() == 25
+    d.locator('[data-level="L1"]').click()
+    title("30秒で理解 ｜ 最高気温")
+    close()
     openid("WX.05")
     title("Independent A")
+    assert d.locator('[data-level="L1"]').is_disabled()
+    assert d.locator('[data-level="L4"]').get_attribute("aria-pressed") == "true"
     close()
     openid("WX.06")
     title("Independent B")
