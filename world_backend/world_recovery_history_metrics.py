@@ -44,9 +44,7 @@ def summarize(incidents, as_of):
         "verified_recovery_count": len(durations),
         "unresolved_count": len(open_ages),
         "verified_recovery_fraction": len(durations) / total if total else None,
-        "mean_detection_to_verification_hours": (
-            statistics.mean(durations) if durations else None
-        ),
+        "mean_detection_to_verification_hours": statistics.mean(durations) if durations else None,
         "median_detection_to_verification_hours": (
             statistics.median(durations) if durations else None
         ),
