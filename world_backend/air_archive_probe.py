@@ -104,7 +104,7 @@ def download_station_file(page, out):
     for selected in table.locator('input[type="checkbox"]:checked').all():
         selected.uncheck()
     checkbox.check()
-    if table.locator('input:checked').count() != 1:
+    if table.locator("input:checked").count() != 1:
         raise ValueError("station download must contain only one file")
     with page.expect_download(timeout=30000) as event:
         page.locator("#ms_download_file").click()
