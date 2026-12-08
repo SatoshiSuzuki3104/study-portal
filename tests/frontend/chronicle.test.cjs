@@ -27,6 +27,11 @@ const {
   diary418SelfSeries,
   diary418Correlation,
   diary418MonthlyStats,
+  diary418Ranks,
+  diary418Spearman,
+  diary418MovingMean,
+  diary418LagPairs,
+  diary418Sensitivity,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -229,4 +234,60 @@ test('adjacent-day autocorrelation is descriptive and same-metric correlation is
   assert.ok(Math.abs(result.lag.x - 1) < 1e-12);
   assert.ok(Number.isFinite(result.lag.y));
   assert.equal(diary418Correlation(map, '2026-12-12', 30, 'mood', 'mood').r, null);
+});
+
+test('rank correlation uses average ranks for ties and rejects constant series', () => {
+  assert.deepEqual(Array.from(diary418Ranks([4, 1, 4, 2])), [3.5, 1, 3.5, 2]);
+  const pairs = Array.from({ length: 10 }, (_, i) => ({
+    x: Math.floor(i / 2),
+    y: 10 - Math.floor(i / 2),
+  }));
+  assert.ok(Math.abs(diary418Spearman(pairs) + 1) < 1e-12);
+  assert.equal(diary418Spearman(pairs.slice(0, 9)), null);
+  assert.equal(diary418Spearman(pairs.map((p) => ({ ...p, x: 2 }))), null);
+});
+
+test('rolling means preserve zero and require a full calendar window with enough values', () => {
+  const series = [0, null, 2, 3, 4, null, 6, null].map((value, i) => ({
+    date: '2026-12-0' + (i + 1),
+    value,
+  }));
+  const rows = diary418MovingMean(series, 7, 5);
+  assert.equal(rows[5].mean, null);
+  assert.equal(rows[6].n, 5);
+  assert.equal(rows[6].mean, 3);
+  assert.equal(rows[7].n, 4);
+  assert.equal(rows[7].mean, null);
+});
+
+test('lag pairing uses exact calendar days and excludes dates outside the selected interval', () => {
+  const map = new Map([
+    ['2026-12-01', { questions: ['a'] }],
+    ['2026-12-02', { self: { mood: 0 } }],
+    ['2026-12-04', { questions: ['b', 'c'], self: { mood: 8 } }],
+    ['2026-12-05', { self: { mood: 10 } }],
+  ]);
+  const pairs = diary418LagPairs(map, '2026-12-04', 4, 'questions', 'mood', 1);
+  assert.equal(pairs.length, 1);
+  assert.equal(pairs[0].date, '2026-12-01');
+  assert.equal(pairs[0].other, '2026-12-02');
+  assert.equal(pairs[0].y, 0);
+  const reverse = diary418LagPairs(map, '2026-12-04', 4, 'mood', 'questions', -1);
+  assert.equal(reverse.length, 1);
+  assert.equal(reverse[0].date, '2026-12-02');
+});
+
+test('leave-one-day sensitivity identifies influence without changing input records', () => {
+  const pairs = Array.from({ length: 10 }, (_, i) => ({
+    date: 'day-' + i,
+    x: i,
+    y: i,
+  }));
+  pairs.push({ date: 'influential', x: 100, y: -100 });
+  const result = diary418Sensitivity(pairs);
+  assert.equal(result.date, 'influential');
+  assert.ok(result.change > 1);
+  assert.ok(Math.abs(result.r - 1) < 1e-12);
+  assert.equal(pairs.length, 11);
+  assert.equal(diary418Sensitivity(pairs.slice(0, 10)), null);
 });
