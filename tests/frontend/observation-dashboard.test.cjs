@@ -348,6 +348,8 @@ test('structured comment distinguishes evidence from hypotheses and follow-up; q
     end = '2024-01-07';
   const result = d.observationComment([changed], card, start, end, true);
   assert.equal(result.kind, 'notable');
+  assert.match(result.concise, /最高気温が急減/);
+  assert.match(result.concise, /寒気移流.*未照合/);
   assert.match(result.evidence, /18→8/);
   assert.doesNotMatch(result.evidence, /寒気/);
   assert.match(result.hypothesis, /寒気移流/);
@@ -624,4 +626,30 @@ test('common meteor calendar remains independent of selected points', () => {
   assert.deepEqual(Array.from(fcst), []);
   const name = '京都府・京都・国立天文台基準座標';
   assert.equal(d.displayLocation('naoj-astro:kyoto', name + '（標高0m）'), name);
+});
+
+test('cloud cover screens modest daily fluctuations and describes large changes briefly', () => {
+  const make = (values) => ({
+    id: 'WX.雲量',
+    unit: '%',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map(values.map((v, i) => ['2024-01-0' + (i + 1), v])),
+  });
+  const card = { style: 'line', period: 'day' },
+    start = '2024-01-01',
+    end = '2024-01-07';
+  assert.equal(
+    d.observationComment([make([30, 40, 50, 35, 45, 30, 40])], card, start, end, true),
+    '日常',
+  );
+  const changed = d.observationComment(
+    [make([80, 80, 80, 10, 10, 10, 10])],
+    card,
+    start,
+    end,
+    true,
+  );
+  assert.match(changed.concise, /雲量が急減/);
+  assert.match(changed.concise, /湿潤層.*未照合/);
 });
