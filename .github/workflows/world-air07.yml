@@ -1,0 +1,41 @@
+name: AIR.07 SO2 station observations
+on:
+  schedule:
+    - cron: '25 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+      days:
+        type: string
+        default: '2'
+permissions:
+  contents: read
+concurrency:
+  group: world-air07-obs
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_AIR07_OBS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install beautifulsoup4==4.14.3
+      - run: python3 -m unittest discover -s world_backend -p 'test_air07_obs.py'
+      - env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_AIR07_OBS_ENABLED: ${{ vars.WORLD_AIR07_OBS_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          DAYS: ${{ inputs.days || '2' }}
+        run: python3 world_backend/air07_obs.py --mode "$MODE" --days "$DAYS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: air07-source-evidence
+          path: air07_raw/
+          if-no-files-found: warn
+          retention-days: 30
