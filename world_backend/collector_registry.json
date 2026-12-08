@@ -97,6 +97,7 @@
     "world-air07.yml": "air07_obs.py",
     "world-nra-air-dose.yml": "nra_air_dose.py",
     "world-osaka-air-all.yml": "osaka_air_all.py",
+    "world-river-collect.yml": "river_collect.py",
     "world500.yml": "collect.py",
     "world502-backfill.yml": "backfill.py",
     "world504-astro.yml": "astro504.py",

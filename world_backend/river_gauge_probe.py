@@ -84,15 +84,11 @@ def parse(page, now, digest):
     rows = []
     for day in sorted({stamp.date() for stamp in points}):
         stamp = max(stamp for stamp in points if stamp.date() == day)
-        previous = stamp - dt.timedelta(days=1)
         specs = [("RIV.01", points[stamp], "OBS", "日内最新の正時水位")]
         # Gauge-only threshold comparison, not JMA Kikikuru or evacuation advice.
         level = points[stamp]
         stage = sum(level >= threshold for threshold in (caution, evacuation, danger))
         specs.append(("RIV.15", stage, "DERIVED", "枚方水位基準との比較・キキクルではない"))
-        if previous in points:
-            change = points[stamp] - points[previous]
-            specs.append(("RIV.02", change, "DERIVED", "同一観測所・前日同時刻差"))
         for metric, value, kind, definition in specs:
             rows.append(
                 build_record(
@@ -109,12 +105,20 @@ def parse(page, now, digest):
                     "PROVISIONAL_HOURLY",
                     docs_url="https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606090",
                     attribution="国土交通省近畿地方整備局淀川河川事務所",
-                    adapter_version="riv-gauge-probe-1",
+                    adapter_version="riv-gauge-probe-2",
                     extra={
                         "observed_at": iso(stamp),
                         "definition": definition,
                         "datum": "枚方観測所固有の公表水位基準",
-                        "previous_at": iso(previous) if metric == "RIV.02" else None,
+                        "hourly_samples": (
+                            [
+                                {"at": iso(t), "value": float(v), "raw_hash": digest}
+                                for t, v in sorted(points.items())
+                                if t.date() == day
+                            ]
+                            if metric == "RIV.01"
+                            else None
+                        ),
                         "gauge_thresholds_m": [float(caution), float(evacuation), float(danger)]
                         if metric == "RIV.15"
                         else None,

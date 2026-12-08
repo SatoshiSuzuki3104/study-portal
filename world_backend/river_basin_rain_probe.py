@@ -1,5 +1,6 @@
 """Read-only probe of dated official Hiyoshi catchment daily precipitation."""
 
+import argparse
 import calendar
 import datetime as dt
 import hashlib
@@ -74,6 +75,9 @@ def parse(text, now, digest):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--all", action="store_true")
+    args = parser.parse_args()
     req = urllib.request.Request(URL, headers={"User-Agent": "NEXUS public basin report probe/1"})
     with urllib.request.urlopen(req, timeout=30) as response:
         if response.status != 200 or response.geturl() != URL:
@@ -96,8 +100,9 @@ def main():
     sample = [r for r in rows if r["local_date"] == "2026-11-15"]
     if len(sample) != 1 or sample[0]["value_numeric"] != 47.4:
         raise ValueError("visually checked source sample mismatch")
-    print("valid dated basin rainfall records:", len(rows))
-    print(json.dumps(sample, ensure_ascii=False, indent=2, allow_nan=False))
+    if not args.all:
+        print("valid dated basin rainfall records:", len(rows))
+    print(json.dumps(rows if args.all else sample, ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
