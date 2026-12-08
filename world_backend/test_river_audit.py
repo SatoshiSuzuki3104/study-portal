@@ -71,9 +71,7 @@ class RiverAuditTests(unittest.TestCase):
         )
         blank_datum = dict(delta, extra=dict(delta["extra"], datum=""))
         self.assertEqual(pair_evidence_status(blank_datum, rows, now), "INVALID")
-        naive_stamp = dict(
-            delta, extra=dict(delta["extra"], observed_at="2026-12-08T00:00:00")
-        )
+        naive_stamp = dict(delta, extra=dict(delta["extra"], observed_at="2026-12-08T00:00:00"))
         self.assertEqual(pair_evidence_status(naive_stamp, rows, now), "INVALID")
 
     def test_wrong_source_rejected(self):
