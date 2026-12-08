@@ -654,7 +654,7 @@ def check_observation_row_detail(browser):
         window.dataLink = (_, name) => el('a', name);
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
-    start = source.index("  function observationCoverageDetail(")
+    start = source.index("  function appendObservationDetailOnOpen(")
     end = source.index("  async function loadSourceRunHistory(", start)
     page.add_script_tag(content=source[start:end])
     page.evaluate("""() => {
@@ -666,10 +666,12 @@ def check_observation_row_detail(browser):
                 valid_from: '2026-12-07T00:00:00Z',
                 valid_to: '2026-12-08T00:00:00Z',
                 quality_flag: 'provisional', coverage: {valid_hours: 0, expected: 24, unknown_key: false},
-                raw_hash: 'abc123'
+                raw_hash: 'abc123', canonical_unit: '℃',
+                extra: {hourly_values: [0, null, 12], samples: {'2026-12-07T00:00:00Z': 0}}
             }
         };
         const fixture = document.getElementById('fixture');
+        window.detailFixture = row;
         fixture.append(rowDetail(row, {compact:true}), rowDetail(row));
     }""")
     compact = page.locator(".world-row-detail").first
@@ -694,7 +696,44 @@ def check_observation_row_detail(browser):
         "expected": 24,
         "unknown_key": False,
     }
+    hourly_label = page.get_by_text("時別サンプル（JST、欠測は空欄）", exact=True)
+    hourly = compact.locator("details").filter(has=hourly_label)
+    assert hourly.locator("small").count() == 0
+    hourly.locator("summary").click()
+    hourly.locator("small").first.wait_for()
+    assert hourly.locator("small").all_text_contents() == [
+        "00:00　0 ℃",
+        "01:00　—",
+        "02:00　12 ℃",
+    ]
+    hourly.locator("summary").click()
+    hourly.locator("summary").click()
+    assert hourly.locator("small").count() == 3
+    samples_label = page.get_by_text("時系列サンプル", exact=True)
+    samples = compact.locator("details").filter(has=samples_label)
+    assert samples.locator("small").count() == 0
+    samples.locator("summary").click()
+    assert "0 Kp" in samples.locator("small").inner_text()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    counts = page.evaluate("""() => {
+        const root = document.createElement('div');
+        const row = structuredClone(detailFixture);
+        row.payload.extra.hourly_values = Array.from({length:24}, (_, i) => i);
+        const begin = performance.now();
+        for (let i = 0; i < 100; i++) root.append(rowDetail(row, {compact:true}));
+        const elapsed = performance.now() - begin;
+        const pending = [...root.querySelectorAll('details')].filter(
+            node => node.firstElementChild?.textContent.startsWith('時別サンプル')
+        );
+        return {
+            groups: pending.length,
+            sampleNodes: pending.reduce((sum, node) => sum + node.querySelectorAll('small').length, 0),
+            elapsedMs: elapsed
+        };
+    }""")
+    assert counts["groups"] == 100
+    assert counts["sampleNodes"] == 0
+    print(f"Lazy hourly fixture: 2400 deferred sample nodes; build {counts['elapsedMs']:.1f} ms")
     page.close()
 
 
