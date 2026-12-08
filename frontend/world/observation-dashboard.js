@@ -892,6 +892,89 @@ function createObservationDashboard({
       }),
     );
   }
+  function crossDomainEligible(series, card, kind) {
+    if (kind !== 'OBS' || card.period !== 'day') return [];
+    if (['clock', 'rose', 'event'].includes(card.style)) return [];
+    return series.filter((s) => {
+      if (!s.unit || /^(°|度|deg|JST 時)$/.test(s.unit)) return false;
+      if (typeof s.key !== 'string' || !s.location || !s.source) return false;
+      try {
+        const key = JSON.parse(s.key);
+        return key.length === 32 && key[3] === 'OBS' && !key[31];
+      } catch {
+        return false;
+      }
+    });
+  }
+  function crossDomainLabel(s) {
+    const key = JSON.parse(s.key);
+    const basis = [key[17], key[18], key[19], key[20], key[21], key[29]].filter(Boolean);
+    return (
+      labelSeries(s) +
+      ' ｜ ' +
+      s.unit +
+      ' ｜ 実測 ｜ ' +
+      (basis.join(' / ') || '集計条件の記録なし')
+    );
+  }
+  function makeCrossDomainPanel(root) {
+    const section = el('details');
+    section.append(el('summary', '分野横断相関解析（読み込み済み系列）'));
+    const note = '日別実測のみ。地点・出典・集計条件を確認して最大12系列を選択。';
+    section.append(el('p', note, 'muted'));
+    section.append(el('p', '各グラフを読み込むと候補が増えます。追加通信なし。', 'muted'));
+    const options = el('div');
+    options.style.cssText = 'max-height:220px;overflow:auto';
+    const status = el('p', '', 'muted');
+    const result = el('div');
+    const loaded = new Map();
+    const chosen = new Set();
+    function redraw() {
+      if (!section.open) return;
+      const candidates = new Map();
+      for (const list of loaded.values()) {
+        for (const item of list) {
+          if (candidates.size >= 240 && !candidates.has(item.key)) continue;
+          candidates.set(item.key, item);
+        }
+      }
+      for (const key of chosen) if (!candidates.has(key)) chosen.delete(key);
+      options.replaceChildren();
+      result.replaceChildren();
+      status.textContent = '候補 ' + candidates.size + '（上限240）｜ 選択 ' + chosen.size + ' / 12';
+      for (const item of candidates.values()) {
+        const label = el('label');
+        label.style.display = 'block';
+        const check = el('input');
+        check.type = 'checkbox';
+        check.checked = chosen.has(item.key);
+        check.disabled = chosen.size >= 12 && !check.checked;
+        check.onchange = () => {
+          if (check.checked && chosen.size < 12) chosen.add(item.key);
+          else chosen.delete(item.key);
+          redraw();
+        };
+        label.append(check, document.createTextNode(' ' + crossDomainLabel(item)));
+        options.append(label);
+      }
+      const selected = [...chosen].map((key) => candidates.get(key));
+      if (selected.length < 2) {
+        result.append(el('p', '2系列以上を選択してください。', 'muted'));
+        return;
+      }
+      result.append(el('p', '同じ日付の比較です。地点や集計時刻の一致を保証しません。', 'muted'));
+      appendCorrelationMatrix(result, selected, { style: 'line' });
+    }
+    section.append(status, options, result);
+    section.addEventListener('toggle', redraw);
+    root.append(section);
+    return (card, kind, series) => {
+      const list = crossDomainEligible(series, card, kind);
+      if (list.length) loaded.set(card.id, list.slice(0, 240));
+      else loaded.delete(card.id);
+      redraw();
+    };
+  }
   function appendCorrelationMatrix(details, series, card) {
     if (['clock', 'rose', 'event'].includes(card.style)) return;
     const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
@@ -2745,6 +2828,7 @@ function createObservationDashboard({
         'muted',
       ),
     );
+    const publishCrossDomain = makeCrossDomainPanel(root);
     const activate = [],
       panels = makePanels(cards),
       audit = auditClassification();
@@ -3036,6 +3120,7 @@ function createObservationDashboard({
           if (!loc || !active()) return;
           const n = ++serial;
           location = loc;
+          publishCrossDomain(card, cardKind, []);
           if (loc === '__none__') {
             chart.replaceChildren();
             msg.textContent = '観測ログで選択した地点なし。地点を個別に選択できます。';
@@ -3074,6 +3159,7 @@ function createObservationDashboard({
               }
             }
             allSeries = card.style === 'event' ? [] : collectSeries(rows, card, cardKind);
+            publishCrossDomain(card, cardKind, allSeries);
             eventRows = card.style === 'event' ? collectEvents(rows, card, cardKind) : [];
             offset = 0;
             if (panel.parentNode === unavailable) {
@@ -3111,6 +3197,7 @@ function createObservationDashboard({
         }
         async function showLocations(nextKind) {
           cardKind = nextKind;
+          publishCrossDomain(card, cardKind, []);
           serial++;
           location = '';
           locationSelect = null;
@@ -3306,6 +3393,7 @@ function createObservationDashboard({
     summary,
     correlation,
     correlationMatrix,
+    crossDomainEligible,
     heatmapRows,
     bounds,
     canStack,
