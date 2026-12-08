@@ -111,10 +111,7 @@ def capture(start, end, get=api):
     for page in pages:
         totals.add(page["total_count"])
         for run in page["workflow_runs"]:
-            if (
-                run.get("name") != "NEXUS quality gate"
-                or run.get("event") != "pull_request"
-            ):
+            if run.get("name") != "NEXUS quality gate" or run.get("event") != "pull_request":
                 conflicts = True
                 continue
             previous = unique.get(run["id"])
@@ -138,14 +135,9 @@ def capture(start, end, get=api):
         "reported_totals": sorted(totals),
         "listed_runs": len(unique),
         "list_coverage_verified": (
-            bool(pages)
-            and totals == {len(unique)}
-            and len(unique) < 1000
-            and not conflicts
+            bool(pages) and totals == {len(unique)} and len(unique) < 1000 and not conflicts
         ),
-        "unavailable_original_attempts": sum(
-            run.get("run_attempt") != 1 for run in originals
-        ),
+        "unavailable_original_attempts": sum(run.get("run_attempt") != 1 for run in originals),
         "true_first_pass_pr_percent": None,
         "daily": daily_trend(originals),
     }
@@ -174,9 +166,7 @@ def render(report):
             else "未確認"
         )
         queue = row["queue_median_seconds"]
-        queue_text = (
-            "未確認" if queue is None else f"{queue:g} (n={row['queue_sample_count']})"
-        )
+        queue_text = "未確認" if queue is None else f"{queue:g} (n={row['queue_sample_count']})"
         parts.append(
             f"<tr><td>{row['day']}</td><td>{row['completed']}/{row['runs']}</td>"
             f"<td>{bar}</td><td>{row['pending']}/{row['unknown']}</td>"
@@ -204,9 +194,7 @@ def main():
             ("daily.json", report),
         ):
             path = args.output_dir / name
-            path.write_text(
-                json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         (args.output_dir / "daily.html").write_text(render(report), encoding="utf-8")
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))

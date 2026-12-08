@@ -72,8 +72,7 @@ def first_result(pr):
         return "skipped", []
     if conclusion == "failure":
         categories = {
-            STEP_CATEGORIES.get(step, "unclassified")
-            for step in run.get("failed_steps", [])
+            STEP_CATEGORIES.get(step, "unclassified") for step in run.get("failed_steps", [])
         }
         return "failure", sorted(categories or {"unclassified"})
     return "other_non_success", []
