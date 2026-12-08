@@ -33,7 +33,7 @@ STATIONS = {
 }
 LEVELS = (925, 850, 700, 500, 300)
 FIELDS = (
-    ("geopotential_height", "m", -1000, 30000),
+    ("geopotential_height", "m", 1, 30000),
     ("temperature", "℃", -120, 70),
     ("relative_humidity", "%", 0, 100),
     ("wind_speed", "m/s", 0, 200),
@@ -102,6 +102,9 @@ def parse(raw, station, year, month, hour, level, now):
         when = dt.datetime(year, month, day, hour, tzinfo=JST)
         if when > now:
             continue
+        # JMA uses 0 height with all other columns missing for absent soundings.
+        if row[1] == "0" and all(v in ("///", "", "--", "×") for v in row[2:]):
+            continue
         values = {}
         for (field, unit, low, high), value in zip(FIELDS, row[1:]):
             if not re.fullmatch(r"-?\d+(?:\.\d+)?", value):
@@ -132,9 +135,9 @@ def probe(station, year, month, hour, level, now):
     params = urlencode(
         {
             "atm": level,
-            "day": 1,
+            "day": "",
             "hour": hour,
-            "month": f"{month:02}",
+            "month": month,
             "point": station,
             "view": "",
             "year": year,
@@ -173,7 +176,7 @@ def main():
     if args.list:
         print(json.dumps(selected, ensure_ascii=False, indent=2))
         return
-    if not 1 <= args.month <= 12 or not 1900 <= args.year <= now.year:
+    if not 1 <= args.month <= 12 or not 1988 <= args.year <= now.year:
         parser.error("invalid year/month")
     # One request per invocation unless the operator selects an explicit station.
     if len(selected) != 1:
