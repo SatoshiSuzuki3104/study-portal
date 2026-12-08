@@ -1,11 +1,13 @@
 """Independent origin verification regression fixtures."""
 
 import datetime as dt
+import hashlib
 import unittest
 
 from eq_jma_iers_origin_audit import (
     IDS,
     OriginUnavailableError,
+    check_report_identity,
     level_value,
     lod_value,
     longperiod_value,
@@ -61,6 +63,31 @@ class TestEqJmaIersOrigin(unittest.TestCase):
             "最近1週間以内に発表した情報 噴火警戒レベル2"
         )
         self.assertEqual(level_value(page.encode()), 3)
+
+    def test_report_identity(self):
+        url = "https://www.data.jma.go.jp/developer/xml/data/a_VFVO52.xml"
+        raw = (
+            "<Report><Control><Title>噴火に関する火山観測報</Title></Control>"
+            "<Head><EventID>abc</EventID><InfoType>発表</InfoType>"
+            "<ReportDateTime>2026-12-07T04:00:00+09:00</ReportDateTime></Head></Report>"
+        ).encode()
+        report = {
+            "source_url": url,
+            "issued_at": "2026-12-06T19:00:00Z",
+            "event_id": "abc",
+            "action": "発表",
+            "title": "噴火に関する火山観測報",
+            "raw_hash": hashlib.sha256(raw).hexdigest(),
+        }
+        payload = {"issued_at": report["issued_at"], "extra": {"reports": [report]}}
+        check_report_identity(raw, url, payload)
+        with self.assertRaises(OriginUnavailableError):
+            check_report_identity(raw + b"\n", url, payload)
+        with self.assertRaises(OriginUnavailableError):
+            check_report_identity(raw.replace(b"abc", b"def"), url, payload)
+        payload["issued_at"] = "2026-12-06T20:00:00Z"
+        with self.assertRaises(OriginUnavailableError):
+            check_report_identity(raw, url, payload)
 
     def test_lod_observed_not_prediction(self):
         line = list(" " * 100)

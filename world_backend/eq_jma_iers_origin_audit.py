@@ -295,6 +295,34 @@ def lod_value(raw, day):
     return values[0]
 
 
+def check_report_identity(raw, url, payload):
+    """Confirm the original published bulletin, not merely an identical summary."""
+    if url == TSUNAMI:
+        # A living HTML page is not an immutable bulletin; verify dated content separately.
+        issued = instant(payload["issued_at"])
+        expected = dt.datetime(2026, 7, 28, 16, 29, tzinfo=JST)
+        if issued != expected:
+            raise OriginUnavailableError("historical publication time mismatch")
+        return
+    reports = payload.get("extra", {}).get("reports", [])
+    if not isinstance(reports, list) or not reports:
+        raise OriginUnavailableError("saved bulletin evidence missing")
+    latest = max(reports, key=lambda item: (instant(item["issued_at"]), item["source_url"]))
+    if latest["source_url"] != url or instant(latest["issued_at"]) != instant(payload["issued_at"]):
+        raise OriginUnavailableError("stored latest bulletin identity mismatch")
+    node = xml_root(raw)
+    issued = instant(content(node, "Head/ReportDateTime"))
+    if (
+        issued != instant(latest["issued_at"])
+        or content(node, "Head/EventID") != latest["event_id"]
+        or content(node, "Head/InfoType") != latest["action"]
+        or content(node, "Control/Title") != latest["title"]
+    ):
+        raise OriginUnavailableError("official bulletin metadata changed")
+    if hashlib.sha256(raw).hexdigest() != latest["raw_hash"]:
+        raise OriginUnavailableError("official bulletin bytes changed")
+
+
 def reference(metric_id, payload, now, getter, quakes):
     day = dt.date.fromisoformat(payload["local_date"])
     if metric_id in QUAKES:
@@ -306,7 +334,9 @@ def reference(metric_id, payload, now, getter, quakes):
         return longperiod_value(getter(LONG_PERIOD), day)
     if metric_id in {"EQ.11", "EQ.12"}:
         url = payload["source_url"]
-        return report_value(getter(url), url, metric_id, day)
+        raw = getter(url)
+        check_report_identity(raw, url, payload)
+        return report_value(raw, url, metric_id, day)
     if metric_id == "EQ.13":
         return volcano_value(getter(VOLCANO), day)
     if metric_id == "EQ.14":
