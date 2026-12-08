@@ -36,7 +36,6 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/format/nexus-style-20261208
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git rm .github/workflows/nexus-style-bootstrap.yml
           git add -u
           git add package-lock.json docs/naming-baseline.json
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: format first-party source and record existing naming exceptions'

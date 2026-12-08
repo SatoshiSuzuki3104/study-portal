@@ -7,7 +7,7 @@
     "quality:format": "python scripts/code_quality.py --format"
   },
   "devDependencies": {
-    "eslint": "9.22.0",
-    "prettier": "3.5.3"
+    "eslint": "10.16.0",
+    "prettier": "3.10.2"
   }
 }
