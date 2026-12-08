@@ -2294,7 +2294,8 @@ function createObservationDashboard({
   }
   function formatEventValue(payload) {
     const text = typeof payload.value_text === 'string' ? payload.value_text.trim() : '';
-    const value = text || (Number.isFinite(payload.value_numeric) ? String(payload.value_numeric) : '');
+    const numeric = Number.isFinite(payload.value_numeric) ? String(payload.value_numeric) : '';
+    const value = text || numeric;
     if (!value) return '欠測・未取得';
     const unit = payload.canonical_unit || '';
     return unit && !value.endsWith(' ' + unit) ? value + ' ' + unit : value;
@@ -2358,13 +2359,14 @@ function createObservationDashboard({
     if (id?.startsWith('naoj-astro:') && name && name !== id) {
       return name.replace(/（標高\s*0\s*m）/g, '');
     }
-    return name && name !== id ? name : id ? '地点名未確認（' + id + '）' : '地点不明';
+    if (name && name !== id) return name;
+    return id ? '地点名未確認（' + id + '）' : '地点不明';
   }
   function labelSeries(s) {
     return (
       (byId.get(s.id)?.name || s.id) +
       ' ｜ ' +
-      (sources[s.source]?.[0] || s.source) +
+      (sources?.[s.source]?.[0] || s.source || '出典不明') +
       (s.model ? ' ｜ ' + s.model : '') +
       ' ｜ ' +
       (s.locationName || displayLocation(s.location))
@@ -3038,9 +3040,9 @@ function createObservationDashboard({
         dot.style.color = s.plotColor || colors[index % colors.length];
         const name = byId.get(s.id)?.name || s.id;
         const provenance = [
-          s.locationName || s.location || '地点不明',
           sources?.[s.source]?.[0] || s.source || '出典不明',
           s.model,
+          s.locationName || displayLocation(s.location),
         ]
           .filter(Boolean)
           .join(' ｜ ');
