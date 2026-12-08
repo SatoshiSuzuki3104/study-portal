@@ -312,9 +312,7 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                                 else "mismatch"
                             )
                             item["classification"] = (
-                                "OBSERVED"
-                                if item["status"] == "matched"
-                                else "MISMATCH"
+                                "OBSERVED" if item["status"] == "matched" else "MISMATCH"
                             )
                     else:
                         item.update(inspect(station, day, hour, now))
