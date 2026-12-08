@@ -34,6 +34,15 @@ ATTR = {
     "usgs": "USGS Earthquake Catalog",
     "noaa_swpc": "NOAA SWPC estimated planetary Kp",
 }
+
+
+def register_source_metadata(sources):
+    """Register attribution and documentation without changing source URLs."""
+    for source, (_, documentation, attribution) in sources.items():
+        DOC[source] = documentation
+        ATTR[source] = attribution
+
+
 FIELDS = {
     "temperature_2m_max": ("WX.01", "℃", "°C", -90, 65),
     "temperature_2m_min": ("WX.02", "℃", "°C", -90, 65),

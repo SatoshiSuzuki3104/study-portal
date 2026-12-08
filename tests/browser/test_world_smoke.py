@@ -1,5 +1,6 @@
 """Isolated browser smoke test of the generated world bundle and real markup."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -67,6 +68,62 @@ def check_command_center(browser, document):
             assert all(page.locator(f"#{button_id}").is_visible() for button_id in expected)
     page.locator("#modeWorldStats").focus()
     assert page.locator("#modeWorldStats").evaluate("(button) => button.matches(':focus-visible')")
+    page.close()
+
+
+def check_module_scroll(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 600})
+    page.set_content('<main style="height: 3000px"></main>')
+    script = (ROOT / "portal4.js").read_text(encoding="utf-8")
+    start = script.index("const modeScroll40 = new Map();")
+    end = script.index("function setMode40(mode)", start)
+    page.add_script_tag(content="let mode40 = 'qual';\n" + script[start:end])
+    page.evaluate("modeScroll40.set('qual', 1200); restoreModeScroll40('qual')")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.evaluate("mode40 = 'paper'; restoreModeScroll40('paper')")
+    page.wait_for_function("scrollY === 0")
+    page.evaluate("""() => {
+        mode40 = 'qual';
+        document.querySelector('main').style.height = '100px';
+        restoreModeScroll40('qual');
+    }""")
+    page.wait_for_timeout(80)
+    page.evaluate("document.querySelector('main').style.height = '3000px'")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.evaluate("""() => {
+        document.querySelector('main').style.height = '100px';
+        window.scrollTo(0, 0);
+        restoreModeScroll40('qual');
+        window.dispatchEvent(new Event('wheel'));
+        document.querySelector('main').style.height = '3000px';
+    }""")
+    page.wait_for_timeout(80)
+    assert page.evaluate("scrollY") < 100
+    page.close()
+
+
+def check_shared_ui(browser, document):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    ids = ("global40", "paperIndividualImport")
+    page.set_content(
+        "<!doctype html><html><head>"
+        + "".join(str(style) for style in document.head.find_all("style"))
+        + "</head><body><main>"
+        + "".join(str(document.find(id=key)) for key in ids)
+        + "</main></body></html>"
+    )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.locator("#global40").evaluate("(node) => node.inert = false")
+    assert not page.locator("#packet40").is_visible()
+    assert not page.locator("#paperPacket").is_visible()
+    page.locator("#global40 > summary").click()
+    assert page.locator("#packet40").is_visible()
+    page.locator("#global40 > summary").click()
+    page.locator("#paperIndividualImport > summary").click()
+    assert page.locator("#paperPacket").is_visible()
+    assert not page.locator("#paperImportStatus").is_visible()
+    page.locator("#paperImportStatus").evaluate("(node) => node.textContent = '登録不可'")
+    assert page.locator("#paperImportStatus").is_visible()
     page.close()
 
 
@@ -377,6 +434,42 @@ def check_activity_chart_readout(browser, document):
     page.close()
 
 
+def check_source_run_history(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadSourceRunHistory(")
+    end = source.index("  async function inspectSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        window.req = async (table, params) => {
+            if (table !== 'world500_runs' || params.limit !== 1) throw Error('bad query');
+            const source = params.source_id.slice(3);
+            if (source === 'empty') return [];
+            if (source === 'error') throw Error('offline');
+            return [{source_id:source === 'wrong' ? 'other' : source,
+                end_at:'2026-12-01T00:00:00Z',
+                status:params.status === 'eq.success' && params.accepted === 'gt.0'
+                    ? 'success' : 'failed',
+                accepted:params.accepted === 'gt.0' ? 3 : 0}];
+        };
+        const rows = await loadSourceRunHistory('test',{});
+        const empty = await loadSourceRunHistory('empty',{});
+        const errors = await Promise.all(['error','wrong'].map(async id => {
+            try { await loadSourceRunHistory(id,{}); return false; }
+            catch (_) { return true; }
+        }));
+        return {statuses:rows.map(r => r.status), count:rows[1].accepted,
+            empty:empty.length, errors};
+    }""")
+    assert result == {
+        "statuses": ["failed", "success"],
+        "count": 3,
+        "empty": 0,
+        "errors": [True, True],
+    }
+    page.close()
+
+
 def check_source_log_freshness(browser):
     page = browser.new_page()
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
@@ -431,9 +524,12 @@ def check_metric_kind_selection(browser):
         window.compareStrip = () => el('span', '比較欄');
         window.encButton = () => el('button');
         window.iconMissing524 = new Set();
-        window.iconURL524 = id => id === 'WX.01' ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : '';
+        window.iconURL524 = id => id === 'WX.01' ? window.iconFixture : '';
         window.rowDetail = () => el('div');
     }""")
+    icon_data = (ROOT / "assets/world-icons/WX.01.png").read_bytes()
+    icon_fixture = "data:image/png;base64," + base64.b64encode(icon_data).decode("ascii")
+    page.evaluate("url => window.iconFixture = url", icon_fixture)
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
     end = source.index("  function encButton(", start)
@@ -462,18 +558,30 @@ def check_metric_kind_selection(browser):
     selector = page.get_by_label("WX.01 データ種別")
     button = page.locator(".world524-card-title > button")
     icon = page.locator(".world524-icon-slot")
-    for width in (1200, 768, 390, 320):
-        page.set_viewport_size({"width": width, "height": 900})
-        selector.focus()
-        first, second = button.bounding_box(), selector.bounding_box()
-        assert first and second
-        assert first["height"] >= 40 and second["height"] >= 40
-        assert (
-            second["x"] - first["x"] - first["width"] >= 9
-            or second["y"] - first["y"] - first["height"] >= 5
-        ), (width, first, second)
-        assert icon.bounding_box()["width"] <= 80
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    image = icon.locator("img")
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('.world524-icon-slot img');
+            return img && img.complete && img.naturalWidth === 120 && img.naturalHeight === 120;
+        }"""
+    )
+    for theme in ("light", "dark", "green", "sepia"):
+        page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+        for width in (1200, 768, 390, 320):
+            page.set_viewport_size({"width": width, "height": 900})
+            selector.focus()
+            first, second = button.bounding_box(), selector.bounding_box()
+            assert first and second
+            assert first["height"] >= 40 and second["height"] >= 40
+            assert (
+                second["x"] - first["x"] - first["width"] >= 9
+                or second["y"] - first["y"] - first["height"] >= 5
+            ), (theme, width, first, second)
+            bounds = icon.bounding_box()
+            assert bounds and 0 < bounds["width"] <= 80
+            assert abs(bounds["width"] - bounds["height"]) <= 1
+            assert image.evaluate("img => getComputedStyle(img).objectFit") == "contain"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     icon.locator("img").dispatch_event("error")
     assert not icon.is_visible()
     assert page.locator(".world524-card-no-icon").count() == 1
@@ -762,6 +870,8 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
+        check_module_scroll(browser)
+        check_shared_ui(browser, document)
         check_quick_learning(browser, document)
         check_study_source_policy(browser, document)
         check_study_resume_and_review(browser, document)
@@ -850,6 +960,7 @@ def main():
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
         check_source_log_freshness(browser)
+        check_source_run_history(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"

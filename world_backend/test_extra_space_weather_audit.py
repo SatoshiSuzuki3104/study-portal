@@ -1,8 +1,18 @@
 import datetime as dt
 import unittest
 
-from nexus_core import UTC
-from space_weather_audit import DST_NOTE, GOES_NOTE, GOES_SOURCES, IDS, assess, audit, manifest
+from nexus_core import UTC, sha
+from space_weather_audit import (
+    DST_NOTE,
+    GOES_NOTE,
+    GOES_SOURCES,
+    IDS,
+    SCIENTIFIC_KIND,
+    assess,
+    audit,
+    classification_evidence,
+    manifest,
+)
 
 NOW = dt.datetime(2026, 12, 8, 8, tzinfo=UTC)
 ROUTES = manifest()
@@ -116,6 +126,38 @@ class SpaceWeatherAuditTest(unittest.TestCase):
         self.assertEqual(report["counts"]["query_error"], 41)
         self.assertEqual(report["counts"]["missing"], 0)
         self.assertNotIn("private server details", str(report))
+
+    def test_classification_proposes_new_identity_without_writes(self):
+        for metric, (source, proposed) in SCIENTIFIC_KIND.items():
+            record = row(metric)
+            p = record["payload"]
+            identity = [source, metric, record["location_id"], record["local_date"]]
+            self.assertEqual(record["source_id"], source)
+            record["record_id"] = p["record_id"] = sha([*identity, "OBS", ""])
+            result = assess(metric, [record], ROUTES[metric], NOW)
+            self.assertEqual(result["status"], "stored")
+            self.assertEqual(result["scientific_kind"], proposed)
+            self.assertEqual(result["classification_status"], "migration_required")
+            self.assertEqual(result["candidate_record_id"], sha([*identity, proposed, ""]))
+            self.assertEqual(record["data_type"], "OBS")
+            self.assertEqual(p["data_type"], "OBS")
+            self.assertNotEqual(result["candidate_record_id"], record["record_id"])
+
+    def test_classification_does_not_hide_wrong_identity_or_source(self):
+        record = row("SW.11")
+        self.assertEqual(
+            classification_evidence("SW.11", record)["classification_status"],
+            "identity_review_required",
+        )
+        record["source_id"] = "unexpected"
+        self.assertEqual(
+            classification_evidence("SW.11", record)["classification_status"],
+            "source_review_required",
+        )
+        self.assertEqual(
+            classification_evidence("SW.20", row())["classification_status"],
+            "not_reviewed",
+        )
 
     def test_kind_review_does_not_rewrite_stored_data(self):
         result = assess("SW.11", [row("SW.11")], ROUTES["SW.11"], NOW)

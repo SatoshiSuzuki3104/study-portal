@@ -1473,6 +1473,7 @@ $('saveAnswer').onclick = () => {
   let t = $('answerUrl').value;
   if (paperPacketKind(t) === 'paper') {
     paperSetMode(true);
+    $('paperIndividualImport').open = true;
     $('paperPacket').value = t;
     paperImport(false);
     return;

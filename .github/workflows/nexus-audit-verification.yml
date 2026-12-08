@@ -1,0 +1,65 @@
+name: NEXUS audit verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'world_backend/**'
+      - 'tests/quality/**'
+      - '.github/workflows/nexus-audit-verification.yml'
+  push:
+    branches: ['refactor/**']
+    paths:
+      - 'scripts/**'
+      - 'world_backend/**'
+      - 'tests/quality/**'
+      - '.github/workflows/nexus-audit-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run independent audit tests (reject zero tests)
+        run: |
+          python - <<'PY'
+          import unittest
+          suite = unittest.defaultTestLoader.discover("tests/quality", pattern="test_*.py")
+          if suite.countTestCases() == 0:
+              raise SystemExit("No audit tests discovered")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          raise SystemExit(0 if result.wasSuccessful() else 1)
+          PY
+      - name: Analyze immutable checkout
+        run: |
+          python scripts/python_structure_audit.py --ref HEAD > "${RUNNER_TEMP}/python-structure.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads((Path(os.environ["RUNNER_TEMP"]) / "python-structure.json").read_text())
+          if report["module_count"] == 0:
+              raise SystemExit("No source modules audited")
+          keys = ("ambiguous_imports", "possible_cycles", "no_inbound_static_import", "duplicate_body_candidates")
+          print("Commit:", report["commit"])
+          print("Modules:", report["module_count"])
+          print("Import edges:", report["edge_count"])
+          for key in keys:
+              print(key, len(report[key]))
+          print(json.dumps({key: report[key] for key in keys}, ensure_ascii=False, indent=2))
+          PY
+      - name: Publish structure audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-python-structure
+          path: ${{ runner.temp }}/python-structure.json
+          retention-days: 7
+          if-no-files-found: error
