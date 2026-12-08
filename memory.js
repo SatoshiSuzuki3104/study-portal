@@ -1703,7 +1703,19 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     series = { done: 0 };
     start(true);
   };
-  $('memSeriesStop').onclick = () => { endSeries('連続練習を停止しました。'); if (stage !== 'done') reset(); };
+  $('memSeriesStop').onclick = () => {
+    endSeries('連続練習を停止しました。');
+    if (stage === 'present' || stage === 'ready') {
+      reset();
+      endSeries('連続練習を停止しました。');
+    } else if (stage === 'answer') {
+      autoVoiceArmed = false;
+      revealPending = false;
+      nexusVoicePractice.cancelOwner($('memResponse'));
+      $('memReveal').disabled = false;
+      setStatus('連続練習を停止しました。現在の回答は残しています。');
+    }
+  };
   $('memAutoVoice')?.addEventListener('change', () => {
     if (!$('memAutoVoice').checked) autoVoiceArmed = false;
   });
