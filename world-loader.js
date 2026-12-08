@@ -44,6 +44,7 @@
   function script(url) {
     return new Promise((resolve, reject) => {
       const tag = document.createElement('script');
+      tag.charset = 'utf-8';
       tag.src = url;
       tag.onload = resolve;
       tag.onerror = () => {
@@ -97,7 +98,7 @@
         }
         catalogLoaded = true;
       }
-      await script('world500.js?v=6.0-statistics-6');
+      await script('world500.js?v=6.0-regression-8-clock-axis-5');
     } catch (_) {
       state = 'failed';
       show('世界観測を読み込めませんでした。通信を確認してください。', true);

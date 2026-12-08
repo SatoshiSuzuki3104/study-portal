@@ -13,3 +13,7 @@ This PR exercises the actual loader and current world scripts in the isolated Ch
 ## Integration refresh and failure isolation (2026-12-08)
 
 Previous head failed waiting for the log connection-status message after successful lazy initialization and selected date checks. Root cause is not yet confirmed. Keep the complete latest-main eager smoke regression intact and add a separate lazy regression using a new browser page, explicit no-DB fixture and diagnostic status, page errors and unhandled promise errors. No timeout increase or assertion relaxation. Merge latest main into the task branch only; main integration is reserved for Issue #249 coordinator.
+
+## UTF-8 fixture correction (2026-12-08)
+
+Run 48042017337 / job 147393495778 reported a mojibake Supabase setup message, no page errors and no rejected promises. The dynamically fetched classic scripts were served by a synthetic page without an explicit charset. Declare UTF-8 in both HTML and JavaScript fixture responses, assert the document charset, and specify UTF-8 for dynamic scripts. Preserve all Japanese status assertions and existing timeout. Align the staged bundle query with main's clock-axis-5 revision. The live application is still unchanged; the next CI must verify the correction.
