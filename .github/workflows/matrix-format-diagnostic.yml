@@ -1,0 +1,18 @@
+name: Matrix formatter diagnostic
+on:
+  push:
+    branches: [feat/world-analytics-correlation-matrix-20261208]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          node node_modules/prettier/bin/prettier.cjs --write frontend/world/observation-dashboard.js tests/frontend/observation-dashboard.test.cjs
+          git diff -- frontend/world/observation-dashboard.js tests/frontend/observation-dashboard.test.cjs
