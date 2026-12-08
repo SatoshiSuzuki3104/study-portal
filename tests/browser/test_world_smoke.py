@@ -70,6 +70,62 @@ def check_command_center(browser, document):
     page.close()
 
 
+def check_module_scroll(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 600})
+    page.set_content('<main style="height: 3000px"></main>')
+    script = (ROOT / "portal4.js").read_text(encoding="utf-8")
+    start = script.index("const modeScroll40 = new Map();")
+    end = script.index("function setMode40(mode)", start)
+    page.add_script_tag(content="let mode40 = 'qual';\n" + script[start:end])
+    page.evaluate("modeScroll40.set('qual', 1200); restoreModeScroll40('qual')")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.evaluate("mode40 = 'paper'; restoreModeScroll40('paper')")
+    page.wait_for_function("scrollY === 0")
+    page.evaluate("""() => {
+        mode40 = 'qual';
+        document.querySelector('main').style.height = '100px';
+        restoreModeScroll40('qual');
+    }""")
+    page.wait_for_timeout(80)
+    page.evaluate("document.querySelector('main').style.height = '3000px'")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.evaluate("""() => {
+        document.querySelector('main').style.height = '100px';
+        window.scrollTo(0, 0);
+        restoreModeScroll40('qual');
+        window.dispatchEvent(new Event('wheel'));
+        document.querySelector('main').style.height = '3000px';
+    }""")
+    page.wait_for_timeout(80)
+    assert page.evaluate("scrollY") < 100
+    page.close()
+
+
+def check_shared_ui(browser, document):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    ids = ("global40", "paperIndividualImport")
+    page.set_content(
+        "<!doctype html><html><head>"
+        + "".join(str(style) for style in document.head.find_all("style"))
+        + "</head><body><main>"
+        + "".join(str(document.find(id=key)) for key in ids)
+        + "</main></body></html>"
+    )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.locator("#global40").evaluate("(node) => node.inert = false")
+    assert not page.locator("#packet40").is_visible()
+    assert not page.locator("#paperPacket").is_visible()
+    page.locator("#global40 > summary").click()
+    assert page.locator("#packet40").is_visible()
+    page.locator("#global40 > summary").click()
+    page.locator("#paperIndividualImport > summary").click()
+    assert page.locator("#paperPacket").is_visible()
+    assert not page.locator("#paperImportStatus").is_visible()
+    page.locator("#paperImportStatus").evaluate("(node) => node.textContent = '登録不可'")
+    assert page.locator("#paperImportStatus").is_visible()
+    page.close()
+
+
 def check_quick_learning(browser, document):
     page = browser.new_page()
     page.route("**/*", lambda route: route.abort())
@@ -798,6 +854,8 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
+        check_module_scroll(browser)
+        check_shared_ui(browser, document)
         check_quick_learning(browser, document)
         check_study_source_policy(browser, document)
         check_study_resume_and_review(browser, document)
