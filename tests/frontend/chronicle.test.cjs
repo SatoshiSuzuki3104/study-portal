@@ -1,0 +1,125 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+const elements = new Map();
+const context = vm.createContext({
+  $: (id) => {
+    if (!elements.has(id)) {
+      elements.set(id, { replaceChildren() {}, addEventListener() {} });
+    }
+    return elements.get(id);
+  },
+  Option: function Option() {},
+});
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../../diary418.js'), 'utf8'), context);
+const {
+  diary418Shift,
+  diary418PreviousYear,
+  diary418DashboardStats,
+  diary418MonthDays,
+  diary418TimelineRows,
+  diary418MilestoneInput,
+  diary418MilestoneRows,
+} = context;
+
+test('calendar arithmetic crosses months and years without local timezone drift', () => {
+  assert.equal(diary418Shift('2024-03-01', -1), '2024-02-29');
+  assert.equal(diary418Shift('2026-01-01', -1), '2025-12-31');
+  assert.equal(diary418PreviousYear('2024-02-29'), '2023-02-28');
+  assert.equal(diary418PreviousYear('2026-12-08'), '2025-12-08');
+});
+
+test('unrecorded today preserves the streak ending yesterday', () => {
+  const map = new Map([
+    ['2026-12-07', { date: '2026-12-07' }],
+    ['2026-12-06', { date: '2026-12-06' }],
+    ['2026-12-04', { date: '2026-12-04' }],
+  ]);
+  assert.equal(diary418DashboardStats(map, '2026-12-08').streak, 2);
+  assert.equal(diary418DashboardStats(map, '2026-12-09').streak, 0);
+});
+
+test('mean uses only valid self scores including a genuine zero', () => {
+  const map = new Map([
+    ['2026-12-08', { date: '2026-12-08', self: { mood: 0 }, questions: ['a'] }],
+    ['2026-12-07', { date: '2026-12-07', self: { mood: 8 }, questions: ['b', 'c'] }],
+    ['2026-12-06', { date: '2026-12-06', scores: { mood: { value: 10 } } }],
+    ['2026-12-05', { date: '2026-12-05', self: { mood: 11 } }],
+    ['2026-11-08', { date: '2026-11-08', self: { mood: 10 }, questions: ['old'] }],
+  ]);
+  const result = diary418DashboardStats(map, '2026-12-08');
+  assert.equal(result.avg, '4.0');
+  assert.equal(result.scoreDays, 2);
+  assert.equal(result.count, 3);
+  assert.equal(result.recent.length, 4);
+});
+
+test('empty records do not produce a fabricated mean', () => {
+  const result = diary418DashboardStats(new Map(), '2026-12-08');
+  assert.equal(result.avg, '未記録');
+  assert.equal(result.scoreDays, 0);
+  assert.equal(result.count, 0);
+  assert.equal(result.streak, 0);
+});
+
+test('monthly calendar aligns Monday-first and includes leap day', () => {
+  const feb = diary418MonthDays('2024-02');
+  assert.equal(feb.offset, 3);
+  assert.equal(feb.dates.length, 29);
+  assert.equal(feb.dates.at(-1), '2024-02-29');
+  const dec = diary418MonthDays('2026-12');
+  assert.equal(dec.offset, 1);
+  assert.equal(dec.dates.length, 31);
+  assert.equal(diary418MonthDays('2025-02').dates.length, 28);
+});
+
+test('life timeline uses recorded dates only in reverse order for selected year', () => {
+  const map = new Map([
+    ['2026-01-01', { date: '2026-01-01' }],
+    ['2025-12-31', { date: '2025-12-31' }],
+    ['2026-12-08', { date: '2026-12-08' }],
+  ]);
+  const rows = diary418TimelineRows(map, '2026');
+  assert.deepEqual(Array.from(rows, (r) => r.date), ['2026-12-08', '2026-01-01']);
+  assert.equal(diary418TimelineRows(map, '2024').length, 0);
+});
+
+test('milestones accept only actual dates, known categories and bounded text', () => {
+  const result = diary418MilestoneInput(
+    '2026-12-07',
+    '資格',
+    ' 合格 ',
+    ' メモ ',
+    '2026-12-08',
+  );
+  assert.equal(result.title, '合格');
+  assert.equal(result.note, 'メモ');
+  assert.throws(
+    () => diary418MilestoneInput('2026-12-09', '資格', '合格', '', '2026-12-08'),
+    /未来/,
+  );
+  assert.throws(
+    () => diary418MilestoneInput('2026-02-30', '資格', '合格', '', '2026-12-08'),
+    /日付/,
+  );
+  assert.throws(
+    () => diary418MilestoneInput('2026-12-07', '不明', '合格', '', '2026-12-08'),
+    /分類/,
+  );
+  assert.throws(
+    () => diary418MilestoneInput('2026-12-07', '資格', ' ', '', '2026-12-08'),
+    /タイトル/,
+  );
+});
+
+test('milestone list omits deleted entries and sorts by actual date', () => {
+  const rows = diary418MilestoneRows({
+    a: { date: '2026-01-01' },
+    b: { date: '2026-12-08' },
+    c: { date: '2026-12-07', deleted: true },
+  });
+  assert.deepEqual(Array.from(rows, ([id]) => id), ['b', 'a']);
+});
