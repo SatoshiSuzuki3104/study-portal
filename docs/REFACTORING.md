@@ -98,3 +98,37 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Isolated formatting run 47988564896 passed: 101 Python files, 29 JavaScript files, one CSS file; AST/formatter checks and 27 frontend tests passed. Three compatibility entrypoints regenerated.
 - Resolved all 26 initial naming findings: 24 local-variable renames, one descriptive exception with backward-compatible alias, and one line-specific compatibility waiver for USGSIncomplete (preserves the exception name used in run logs). Empty baseline; no unapproved new naming findings accepted. Run the new style gate against this final commit to confirm.
 - Temporary formatting bootstrap is excluded from the integration commit; permanent quality jobs remain read-only. Main, production settings, and data are unchanged.
+
+## Ver.6.1 stability phase A
+- Preserve previous app cache if encyclopedia migration fails instead of deleting it after a caught error. Rotate app cache identifier without changing the public release label or persistent study storage. No DB or provider changes.
+- Add a quota-failure regression and a real Chromium Service Worker/Cache Storage test using synthetic app assets on localhost. Verify install, control, recovery from HTTP 503, and the stable entry redirect. This is not a full offline production app or iOS test.
+
+## Ver.6.1 parallel UI integration
+- Imported main a3f30a9's Command Center HTML, CSS and browser tests byte-for-byte. Preserve the eight visible module names and existing IDs; test four themes and four viewport widths.
+- The previous push CI passed static/core, providers and browser tests. Naming check flagged the standard-library HTTP handler do_GET method; add a single scoped N802 exception for the required dispatch name rather than changing the naming baseline.
+
+## Ver.6.1 stability phase B
+- Prior integrated UI commit ed35d22 passed both push and PR quality gates. No UI markup or labels changed in this batch.
+- Allow live requests even if opening Cache Storage fails, and return the recovery HTML if navigation cache reads fail offline. Generic encyclopedia assets can use retained caches after failed migration; application JS and individual verified items cannot use that fallback. Rotate the app cache identifier for the new worker. Three regression cases cover storage unavailable, read failure and retained resource retrieval. No IndexedDB, localStorage, DB or collector changes.
+
+## Ver.6.1 stability phase C
+- Imported latest main 1d0b868 UI and responsive tests unchanged in merge 74f126c. Previous PWA phase B passed push and PR CI.
+- Cache static app files at the declared precache key rather than duplicating them for every query version. Network URLs are unchanged; encyclopedia resources and world icons retain exact revision keys. Add two regression tests. The change bounds app-shell entry growth only, not total browser storage.
+- Add read-only legacy_inventory.py to report root-level historical artifact sizes and literal filename references. The scan is conservative; a reference does not prove active use and no reference does not prove safe deletion. No files removed, no UI or storage schema changes.
+
+## Ver.6.1 stability phase D
+- Previous phase C passed static/core, provider and browser tests; Ruff rejected legacy_inventory.py formatting. Normalize the flagged script and execute its read-only JSON inventory in CI. No legacy artifacts deleted.
+- Import main 7c2ae9b CSS and HTML unchanged, preserving parallel UI changes.
+- Make storage initialization single-flight for the page lifetime. Close a late IndexedDB connection after an open request was blocked, observe transaction failures alongside requests, verify every migrated value before any matching legacy key is removed, and reject writes when storage is faulted even if the optimistic value matches. Reject undefined serialization. Preserve DB name, keys, schema, recovery retention and export format.
+- Add real Chromium IndexedDB regression on a routed fixture: migration, duplicate init, two queued writes, cross-tab conflict, rejected post-fault write, committed export and reload. No UI, production DB or live user data touched.
+
+## Ver.6.1 architecture consolidation phase E1
+- Introduce a Python canonical metric catalog reader/validator shared by browser projection and adapter contract tests. All existing 700 entries stay unchanged; the original daily weather field declarations are checked against canonical units. Candidate sources are not proof of live observations; further provider/location reconciliation remains open.
+- Extract legacy daily adapter dispatch into a pure dependency-injected module; preserve all modes and collection windows. Fix the pending service worker test formatting without changing assertions.
+
+## Ver.6.1 architecture consolidation phase E2
+- Extract Osaka representative selection and record filter encoding from the world template into a pure module; preserve selection priority, counts, compatibility entrypoint and UI. Add two offline regression cases.
+
+## Ver.6.1 phase E3 / integration preparation
+- All 25 collection workflows now use the shared allowlisted runner; preserve existing YAML schedules, gates, environment, test commands and adapter arguments. Offline inventory and provider/core/browser tests passed at 5659011. Live production collection still requires verification.
+- Fix the remaining Python formatting and simplify test setup; preserve all assertions. Import latest main encyclopedia validation note without modification. No changes to UI, metric IDs, schemas or release label.

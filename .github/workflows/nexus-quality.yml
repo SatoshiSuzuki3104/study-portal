@@ -35,11 +35,13 @@ jobs:
         run: node --test tests/frontend/*.test.cjs
       - name: Collector workflow inventory
         run: python scripts/collector_inventory.py
+      - name: Legacy artifact reference inventory (read-only)
+        run: python scripts/legacy_inventory.py --json
       - name: Catalog parity
         run: python scripts/sync_catalog.py
       - name: Isolated core regression tests
         run: |
-          for test in test_nexus_core.py test_nexus_collection_plan.py test_nexus_adapters.py test_collector_runner.py test_bundle_common.py test_osaka_air_all.py test_collect.py test_expanded.py; do
+          for test in test_nexus_core.py test_nexus_catalog.py test_nexus_dispatch.py test_nexus_collection_plan.py test_nexus_adapters.py test_collector_runner.py test_bundle_common.py test_osaka_air_all.py test_collect.py test_expanded.py; do
             python -m unittest discover -s world_backend -p "$test" -v || exit 1
           done
       - name: JMA regression tests
@@ -65,6 +67,12 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: World view smoke test (no live DB)
         run: python tests/browser/test_world_smoke.py
+      - name: Real service worker recovery (isolated local origin)
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
+        run: python tests/browser/test_pwa_worker.py
+      - name: Real IndexedDB migration and conflict regression
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
+        run: python tests/browser/test_storage.py
       - name: Encyclopedia revision and offline regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python world_backend/test_encyclopedia_contract528.py

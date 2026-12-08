@@ -66,7 +66,21 @@ def command(family, action, env, registry=None):
     ]
 
 
+def direct_command(adapter, args):
+    data = json.loads((BACKEND / "collector_registry.json").read_text(encoding="utf-8"))
+    if adapter not in data["direct"].values():
+        raise ValueError("Unknown direct adapter")
+    return [sys.executable, "world_backend/" + adapter, *args]
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "direct":
+        try:
+            argv = direct_command(sys.argv[2], sys.argv[3:])
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        return subprocess.run(argv, cwd=ROOT, check=False).returncode
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("family", choices=sorted(load_registry()))
     parser.add_argument("action", choices=("test", "collect"))
