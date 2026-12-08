@@ -1,4 +1,6 @@
 import unittest, datetime as dt
+import json
+from pathlib import Path
 import osaka_air_all as a
 import collect as c
 
@@ -118,17 +120,75 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.parse_status(raw.replace("<td>85</td>", "<td>86</td>", 1))
 
+    def test_catalog_mapping_has_no_orphans_or_unit_mismatches(self):
+        rejected = {}
+        mapped = set()
+        valid_specs = set()
+        for code, spec in a.SPECS.items():
+            try:
+                mapped.update(a.validate_metric_mappings(spec))
+                valid_specs.add(code)
+            except ValueError as exc:
+                rejected[code] = str(exc)
+        self.assertEqual(set(rejected), {"CH4", "THC", "TRAF", "WD"})
+        self.assertIn("AIR.30", rejected["CH4"])
+        self.assertIn("AIR.31", rejected["THC"])
+        self.assertIn("AIR.32", rejected["TRAF"])
+        self.assertIn("WX.18", rejected["WD"])
+        self.assertIn("unit mismatch", rejected["WD"])
+        self.assertEqual(len(mapped), 15)
+        self.assertEqual(len(valid_specs), 14)
+
+        ledger_path = Path(__file__).resolve().parents[1] / "world502_ledger.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        by_id = {item["metric_id"]: item for item in ledger}
+        for metric in mapped:
+            with self.subTest(metric=metric):
+                matches = [
+                    route
+                    for route in by_id[metric]["routes"]
+                    if route["source_id"] == a.SOURCE
+                ]
+                self.assertEqual(len(matches), 1)
+                self.assertEqual(matches[0]["data_kind"], "OBS")
+                self.assertEqual(matches[0]["unit"], by_id[metric]["unit"])
+                self.assertEqual(matches[0]["parser_version"], a.VERSION)
+
+    def test_missing_sentinels_from_official_format(self):
+        spec = a.SPECS["SO2"]
+        source_values = ["8888", "9999"] + ["2"] * 22
+        parsed = a.parse_daily(daily(spec, source_values), D, spec, [S])[S["id"]]
+        values, quality = parsed
+        self.assertIsNone(values[0])
+        self.assertIsNone(values[1])
+        self.assertEqual(quality[0], "データ無し")
+        self.assertEqual(quality[1], "機器メンテナンス等")
+        row = a.records(D, S, spec, parsed, N, "hash", "url", "status")[0]
+        self.assertEqual(row["extra"]["hourly_quality"][:2], quality[:2])
+        self.assertEqual(row["extra"]["hourly_raw_values"][:2], [None, None])
+
+    def test_wind_direction_17_is_undetermined_not_a_direction(self):
+        spec = a.SPECS["WD"]
+        parsed = a.parse_daily(daily(spec, ["17"] + ["N"] * 23), D, spec, [S])[S["id"]]
+        values, quality = parsed
+        self.assertIsNone(values[0])
+        self.assertEqual(quality[0], "風弱く風向不明")
+
     def test_all_units(self):
-        for s in a.SPECS.values():
-            vals = ["N" if s["code"] == "WD" else "2"] + [""] * 23
-            rr = a.parse_daily(daily(s, vals, 2), D, s, [S])
-            r = a.records(D, S, s, rr[S["id"]], N, "hash", "url", "status")[0]
-            self.assertEqual(r["coverage"]["valid_hours"], 1)
-            self.assertIsNone(r["value_numeric"])
-            self.assertEqual(
-                r["extra"]["latest_value"], "N" if s["code"] == "WD" else round(2 * s["scale"], 6)
-            )
+        processed = set()
+        for code, spec in a.SPECS.items():
+            try:
+                a.validate_metric_mappings(spec)
+            except ValueError:
+                continue
+            processed.add(code)
+            vals = ["2"] * 24
+            rr = a.parse_daily(daily(spec, vals, 2), D, spec, [S])
+            r = a.records(D, S, spec, rr[S["id"]], N, "hash", "url", "status")[0]
+            self.assertEqual(r["coverage"]["valid_hours"], 24)
+            self.assertEqual(r["value_numeric"], round(2 * spec["scale"], 6) if spec["code"] != "WD" else None)
             self.assertEqual(r["source_id"], a.SOURCE)
+        self.assertEqual(len(processed), 14)
 
     def test_invalid(self):
         s = a.SPECS["SO2"]
