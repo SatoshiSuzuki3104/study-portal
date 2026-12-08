@@ -493,6 +493,7 @@
     validDate,
     displayValue,
     latestSeries,
+    observationFirst,
     comparisonOffsets,
     numeric,
     comparisonKey,
@@ -1105,6 +1106,7 @@
         let grid = el('div', '', 'world517-audit-grid'),
           count = 0,
           have = 0;
+        const missingNames = [];
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
@@ -1124,6 +1126,7 @@
             }
             rs = [...latest.values()];
           } else rs = [...latestByKey(rs).values()];
+          if (code === 'WX') rs = observationFirst(rs);
           let has = !!rs.length,
             sharp = rs.some((r) =>
               compareDates(r).some(
@@ -1141,6 +1144,7 @@
             continue;
           count++;
           if (has) have++;
+          else missingNames.push(m.id + ' ' + m.name);
           let item = el('article', '', 'world517-audit-item');
           item.dataset.metricId = m.id;
           item.append(
@@ -1230,7 +1234,9 @@
             if (rs.some(osakaAirObs)) item.append(el('small', '公式○の追加実測局は観測解説で選択'));
           } else if (osakaAirSupports(m.id)) {
             item.append(osakaAirPanel(m.id, grouped.get(m.id) || []));
-          } else
+          } else {
+            if (code === 'WX' && !rs.some((r) => r.data_type === 'OBS'))
+              item.append(el('small', '実測値なし（以下は別系列）'));
             for (let r of rs) {
               let line = el('div', '', 'world503-line');
               line.append(
@@ -1252,6 +1258,7 @@
               );
               item.append(line);
             }
+          }
           if (historyAudit && !period) {
             let days = historyAudit.get(m.id);
             item.append(
@@ -1268,8 +1275,10 @@
         if (count) {
           group.append(
             el('summary', name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり'),
-            grid,
           );
+          if (code === 'WX' && missingNames.length)
+            group.append(el('p', '選択日の保存値なし：' + missingNames.join('、')));
+          group.append(grid);
           groups.append(group);
         }
       }
@@ -2798,7 +2807,8 @@
       );
     } else panel.append(el('strong', '— 実測未取得'));
     let others = latestSeries(rs.filter((r) => !osakaAirObs(r)));
-    for (const r of others.slice(0, 2)) {
+    const shown = id.startsWith('WX.') ? others : others.slice(0, 2);
+    for (const r of shown) {
       let block = el('div', '', 'world503-line');
       block.append(
         el(
@@ -2811,8 +2821,8 @@
       );
       panel.append(block);
     }
-    if (others.length > 2)
-      panel.append(el('small', 'その他 ' + (others.length - 2) + ' 系列は観測解説で選択'));
+    if (others.length > shown.length)
+      panel.append(el('small', 'その他 ' + (others.length - shown.length) + ' 系列は観測解説で選択'));
     return panel;
   }
   function osakaAirModelPairs(o, f) {
@@ -4261,9 +4271,10 @@
           d.append(x);
           continue;
         }
-        let rs = (grouped.get(m.id) || []).sort((a, b) =>
+        let rs = [...(grouped.get(m.id) || [])].sort((a, b) =>
           b.payload.fetched_at.localeCompare(a.payload.fetched_at),
         );
+        if (code === 'WX') rs = observationFirst(rs);
         if (m.id === 'AIR.07') {
           x.append(air07Panel(rs));
           d.append(x);
