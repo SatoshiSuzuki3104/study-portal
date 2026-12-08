@@ -62,6 +62,36 @@ class CorrelationTest(unittest.TestCase):
         self.assertEqual(result["conflicting_station_metric_days"], 1)
         self.assertEqual(result["evaluated_pairs"], 0)
 
+    def test_sparse_pair_coverage_suppresses_correlation(self):
+        start = dt.date(2026, 11, 1)
+        rows = []
+        for i in range(10):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+        end = start + dt.timedelta(days=29)
+        result = summarize(rows, start, end)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["paired_days"], 10)
+        self.assertEqual(pair["expected_days"], 30)
+        self.assertAlmostEqual(pair["paired_coverage"], 1 / 3)
+        self.assertIsNone(pair["pearson_r"])
+        self.assertIn("欠測が多い", pair["interpretation_ja"])
+
+    def test_coverage_boundary_and_period_exclusion(self):
+        start = dt.date(2026, 11, 1)
+        end = start + dt.timedelta(days=14)
+        rows = []
+        for i in range(13):
+            day = start + dt.timedelta(days=i - 1)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+        result = summarize(rows, start, end)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(result["excluded_rows"], 2)
+        self.assertEqual(pair["expected_days"], 15)
+        self.assertAlmostEqual(pair["paired_coverage"], 0.8)
+        self.assertAlmostEqual(pair["pearson_r"], -1)
+        self.assertEqual(pair["coverage_basis"], "requested_period")
+
     def test_no_claim_when_data_insufficient_or_constant(self):
         self.assertIn("標本数不足", describe(None, 9))
         self.assertIn("変動がなく", describe(None, 10))

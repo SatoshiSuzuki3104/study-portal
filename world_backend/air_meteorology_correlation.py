@@ -37,6 +37,7 @@ WEATHER = {
     "WX.25": ("全天日射量", "MJ/m²", "sum"),
 }
 MIN_PAIRS = 10
+MIN_COVERAGE = 0.8
 
 
 def candidate(row):
@@ -96,9 +97,11 @@ def candidate(row):
     return value
 
 
-def describe(r, n):
+def describe(r, n, coverage=1.0):
     if n < MIN_PAIRS:
         return f"同一局・同日の有効ペアは{n}日。標本数不足のため相関を評価しない。"
+    if coverage < MIN_COVERAGE:
+        return f"有効ペアの期間充足率は{coverage:.0%}。欠測が多いため相関を評価しない。"
     if r is None:
         return "一方の系列に変動がなく、相関係数を算出できない。"
     if abs(r) < 0.3:
@@ -108,13 +111,19 @@ def describe(r, n):
     return f"この期間に{strength}{direction}の線形相関を観察。因果関係は未評価。"
 
 
-def summarize(rows):
+def summarize(rows, start=None, end=None):
+    if (start is None) != (end is None) or (start is not None and start > end):
+        raise ValueError("invalid analysis period")
     values = {}
     conflicts = set()
     excluded = 0
     for row in rows:
         value = candidate(row)
         if value is None:
+            excluded += 1
+            continue
+        day = dt.date.fromisoformat(row["local_date"])
+        if start is not None and not start <= day <= end:
             excluded += 1
             continue
         key = (row["location_id"], row["metric_id"], row["local_date"])
@@ -135,8 +144,13 @@ def summarize(rows):
                 b = series.get((station, weather), {})
                 days = sorted(a.keys() & b.keys())
                 n = len(days)
+                observed_days = sorted(a.keys() | b.keys())
+                period_start = start or dt.date.fromisoformat(observed_days[0])
+                period_end = end or dt.date.fromisoformat(observed_days[-1])
+                expected_days = (period_end - period_start).days + 1
+                coverage = n / expected_days
                 coefficient = None
-                if n >= MIN_PAIRS:
+                if n >= MIN_PAIRS and coverage >= MIN_COVERAGE:
                     x, y = [a[d] for d in days], [b[d] for d in days]
                     if min(x) != max(x) and min(y) != max(y):
                         coefficient = statistics.correlation(x, y)
@@ -146,18 +160,22 @@ def summarize(rows):
                         "pollutant": pollutant,
                         "weather": weather,
                         "paired_days": n,
+                        "expected_days": expected_days,
+                        "paired_coverage": coverage,
+                        "coverage_basis": "requested_period" if start else "observed_pair_span",
                         "pollutant_valid_days": len(a),
                         "weather_valid_days": len(b),
                         "first_pair": days[0] if days else None,
                         "last_pair": days[-1] if days else None,
                         "pearson_r": coefficient,
-                        "interpretation_ja": describe(coefficient, n),
+                        "interpretation_ja": describe(coefficient, n, coverage),
                     }
                 )
     return {
         "scope": "provisional descriptive daily statistics; no causal or significance inference",
         "source_id": SOURCE,
         "minimum_pairs": MIN_PAIRS,
+        "minimum_paired_coverage": MIN_COVERAGE,
         "excluded_rows": excluded,
         "conflicting_station_metric_days": len(conflicts),
         "evaluated_pairs": sum(r["pearson_r"] is not None for r in results),
@@ -217,7 +235,7 @@ def main():
     today = dt.datetime.now(UTC).astimezone(JST).date()
     end = today - dt.timedelta(days=1)
     start = today - dt.timedelta(days=args.days)
-    summary = summarize(fetch_rows(start, end))
+    summary = summarize(fetch_rows(start, end), start, end)
     summary["period_start"] = start.isoformat()
     summary["period_end"] = end.isoformat()
     serialized = json.dumps(summary, ensure_ascii=False, indent=2)
