@@ -6,6 +6,7 @@ import argparse, collections, datetime as dt, hashlib, json, math, os, re, stati
 from pathlib import Path
 from bs4 import BeautifulSoup
 import collect as c
+from nexus_catalog import load_catalog
 from nexus_readback import ingest_verified
 
 SOURCE = "osaka_air_all_obs"
@@ -18,11 +19,37 @@ CODES = list(SPECS)
 c.DOC[SOURCE] = STATUS
 c.ATTR[SOURCE] = "大阪府の大気情報・各所管測定局（速報）"
 DIRECTIONS = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW CALM".split()
-MISSING = {"", "****", "-", "—", "－"}
+CANONICAL_METRICS = {item["id"]: item for item in load_catalog()["metrics"]}
+MISSING_QUALITY = {
+    "": "未受信",
+    "****": "保守等",
+    "-": "未設置・停電等",
+    "—": "未設置・停電等",
+    "－": "未設置・停電等",
+    "8888": "データ無し",
+    "9999": "機器メンテナンス等",
+}
+MISSING = set(MISSING_QUALITY)
+WIND_UNDETERMINED = "17"
 
 
 def norm(x):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(x)))
+
+
+def validate_metric_mappings(spec, catalog=CANONICAL_METRICS):
+    """Reject orphan metric IDs and source/canonical unit mismatches."""
+    missing = [metric for metric in spec["metrics"] if metric not in catalog]
+    if missing:
+        raise ValueError("metric IDs absent from canonical catalog: " + ",".join(missing))
+    mismatched = [
+        f"{metric}:{spec['unit']}!={catalog[metric]['unit']}"
+        for metric in spec["metrics"]
+        if spec["unit"] != catalog[metric]["unit"]
+    ]
+    if mismatched:
+        raise ValueError("canonical unit mismatch: " + ",".join(mismatched))
+    return tuple(spec["metrics"])
 
 
 def key(owner, name):
@@ -208,11 +235,13 @@ def parse_daily(raw, day, spec, stations):
         for s in rawvals:
             if s in MISSING:
                 vals.append(None)
-                quality.append(
-                    "未受信" if s == "" else "保守等" if s == "****" else "未設置・停電等"
-                )
+                quality.append(MISSING_QUALITY[s])
                 continue
             if spec["code"] == "WD":
+                if s == WIND_UNDETERMINED:
+                    vals.append(None)
+                    quality.append("風弱く風向不明")
+                    continue
                 if s not in DIRECTIONS:
                     raise ValueError("unknown direction " + s)
                 vals.append(s)
@@ -242,6 +271,7 @@ def aggregate(vals, method):
 
 
 def records(day, st, spec, data, now, digest, url, status_hash):
+    validate_metric_mappings(spec)
     a, _ = c.span(day)
     raw, quality = data if data is not None else ([None] * 24, ["日報に局行なし"] * 24)
     raw = list(raw)
