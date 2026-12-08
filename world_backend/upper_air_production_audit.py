@@ -211,12 +211,10 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
         # official observation, or by an explicit missing marker in the
         # original JMA cell. Network errors and unexplained gaps stay open.
         "accounted_slots": sum(
-            x["status"] in ("matched", "official_missing_marker")
-            for x in entries
+            x["status"] in ("matched", "official_missing_marker") for x in entries
         ),
         "unresolved_slots": sum(
-            x["status"] not in ("matched", "official_missing_marker")
-            for x in entries
+            x["status"] not in ("matched", "official_missing_marker") for x in entries
         ),
         "entries": entries,
     }
