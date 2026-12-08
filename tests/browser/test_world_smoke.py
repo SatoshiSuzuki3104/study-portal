@@ -517,8 +517,8 @@ def main():
         assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
         assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
         assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
-        assert page.locator('#world500Catalog [data-marine-audit-link]').count() == 1
-        page.locator('#world500Metrics [data-marine-audit-link]').click()
+        assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        page.locator("#world500Metrics [data-marine-audit-link]").click()
         assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
         sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
         assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
