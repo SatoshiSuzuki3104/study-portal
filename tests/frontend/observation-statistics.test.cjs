@@ -105,22 +105,19 @@ test('weather provenance distinguishes model and station series', () => {
 });
 
 test('coverage separates selected-day and past values', () => {
-  const metrics = Array.from({ length: 41 }, (_, i) => ({
-    id: 'SW.' + (i + 1),
-    supported: i !== 19,
-  }));
-  const selected = new Set(metrics.slice(0, 29).filter((m) => m.supported).map((m) => m.id));
-  const recent = new Set(metrics.slice(29).map((m) => m.id));
-  assert.deepEqual(stats.savedCoverage(metrics, selected, recent, recent), {
-    selected: 28,
-    available: 40,
-    unchecked: 0,
-    total: 41,
-  });
-  assert.deepEqual(stats.savedCoverage(metrics, selected, new Set(), new Set()), {
-    selected: 28,
-    available: 28,
-    unchecked: 12,
-    total: 41,
-  });
+  const metrics = [];
+  const selected = new Set();
+  const recent = new Set();
+  for (let i = 1; i <= 41; i++) {
+    const id = 'SW.' + i;
+    const supported = i !== 20;
+    metrics.push({ id, supported });
+    if (supported && i <= 29) selected.add(id);
+    if (i > 29) recent.add(id);
+  }
+  const result = stats.savedCoverage(metrics, selected, recent, recent);
+  assert.deepEqual(result, { selected: 28, available: 40, unchecked: 0, total: 41 });
+  const empty = new Set();
+  const incomplete = stats.savedCoverage(metrics, selected, empty, empty);
+  assert.deepEqual(incomplete, { selected: 28, available: 28, unchecked: 12, total: 41 });
 });
