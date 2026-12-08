@@ -5,7 +5,7 @@ import io
 import unittest
 
 from jma_upper_air_probe import JST, STATIONS
-from upper_air_production_audit import audit, inspect_missing_slot, read_day
+from upper_air_production_audit import audit, audit_complete, inspect_missing_slot, read_day
 
 DAY = dt.date(2026, 9, 26)
 NOW = dt.datetime(2026, 9, 27, tzinfo=JST)
@@ -52,6 +52,63 @@ class AuditTests(unittest.TestCase):
         report = audit(DAY, rows, NOW, fetch=official)
         self.assertEqual(report["matched_slots"], 32)
         self.assertEqual(report["rejected_rows"], 0)
+
+    def test_official_missing_markers_are_resolved_without_numeric_rows(self):
+        missing = {("47778", 21), ("47807", 9), ("47909", 21), ("47945", 9)}
+        rows = [
+            sample(station, hour)
+            for station in STATIONS
+            for hour in (9, 21)
+            if (station, hour) not in missing
+        ]
+
+        def inspect(station, day, hour, now):
+            self.assertIn((station, hour), missing)
+            return {
+                "status": "official_missing_marker",
+                "raw_temperature": "///",
+                "raw_hash": "a" * 64,
+                "source_url": "https://www.data.jma.go.jp/stats/etrn/upper/",
+                "official": None,
+            }
+
+        report = audit(DAY, rows, NOW, fetch=official, inspect=inspect)
+        self.assertEqual(report["expected_slots"], 32)
+        self.assertEqual(report["expected_numeric_slots"], 28)
+        self.assertEqual(report["saved_slots"], 28)
+        self.assertEqual(report["matched_slots"], 28)
+        self.assertEqual(report["official_missing_marker_slots"], 4)
+        self.assertEqual(report["officially_classified_slots"], 32)
+        self.assertEqual(report["unresolved_slots"], 0)
+        self.assertTrue(audit_complete(report, live=True))
+
+        report["entries"][0]["status"] = "official_error"
+        self.assertFalse(audit_complete(report, live=True))
+
+    def test_missing_numeric_observation_is_not_treated_as_officially_absent(self):
+        report = audit(
+            DAY,
+            [sample("47778", 9)],
+            NOW,
+            fetch=official,
+            inspect=lambda *args: {
+                "status": "missing_saved",
+                "official": 10,
+                "raw_temperature": "10.0",
+                "raw_hash": "a" * 64,
+                "source_url": "https://www.data.jma.go.jp/stats/etrn/upper/",
+            },
+        )
+        self.assertEqual(report["official_missing_marker_slots"], 0)
+        self.assertGreater(report["unresolved_slots"], 0)
+        self.assertFalse(audit_complete(report, live=True))
+
+    def test_saved_only_requires_all_numeric_slots(self):
+        rows = [sample(station, hour) for station in STATIONS for hour in (9, 21)]
+        complete = audit(DAY, rows, NOW, live=False)
+        self.assertTrue(audit_complete(complete, live=False))
+        partial = audit(DAY, rows[:-1], NOW, live=False)
+        self.assertFalse(audit_complete(partial, live=False))
 
     def test_wrong_original_observation_is_not_matched(self):
         for field, wrong in (
