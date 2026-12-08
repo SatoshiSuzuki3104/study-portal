@@ -207,8 +207,28 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
         "official_missing_marker_slots": sum(
             x["status"] == "official_missing_marker" for x in entries
         ),
+        # A slot is accounted for only by a stored value that matches the
+        # official observation, or by an explicit missing marker in the
+        # original JMA cell. Network errors and unexplained gaps stay open.
+        "accounted_slots": sum(
+            x["status"] in ("matched", "official_missing_marker")
+            for x in entries
+        ),
+        "unresolved_slots": sum(
+            x["status"] not in ("matched", "official_missing_marker")
+            for x in entries
+        ),
         "entries": entries,
     }
+
+
+def has_fatal_findings(report, saved_only=False):
+    """Return whether the audit has rejected rows or unexplained slot gaps."""
+    if report["rejected_rows"]:
+        return True
+    if saved_only:
+        return report["saved_slots"] != report["expected_slots"]
+    return report["unresolved_slots"] != 0
 
 
 def main():
@@ -231,11 +251,7 @@ def main():
         return
     report = audit(day, read_day(day), now, live=not args.saved_only)
     print(json.dumps(report, ensure_ascii=False, allow_nan=False))
-    if (
-        report["rejected_rows"]
-        or report["saved_slots"] != report["expected_slots"]
-        or (not args.saved_only and report["matched_slots"] != report["expected_slots"])
-    ):
+    if has_fatal_findings(report, saved_only=args.saved_only):
         raise SystemExit(1)
 
 
