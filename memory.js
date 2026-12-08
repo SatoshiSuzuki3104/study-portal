@@ -2308,11 +2308,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       delayedSay('過去の記録がある日付を選択してください。');
       return;
     }
-    if (
-      (v.eventRecallReviews || []).some(
-        (x) => x.sourceDate === sourceDate && x.day === today(),
-      )
-    ) {
+    const reviews = Array.isArray(v.eventRecallReviews) ? v.eventRecallReviews : [];
+    if (reviews.some((x) => x.sourceDate === sourceDate && x.day === today())) {
       delayedSay('この日付は本日すでに照合済みです。別の日付を選択してください。');
       return;
     }
@@ -2368,12 +2365,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         if (v.daily[session.sourceDate]?.event !== session.reference)
           throw Error('元の記録が更新されました。練習をやり直してください');
         if (!Array.isArray(v.eventRecallReviews)) v.eventRecallReviews = [];
-        if (
-          v.eventRecallReviews.some(
-            (x) => x.sourceDate === session.sourceDate && x.day === session.day,
-          )
-        )
-          throw Error('本日の照合は保存済みです');
+        const alreadyReviewed = v.eventRecallReviews.some(
+          (x) => x.sourceDate === session.sourceDate && x.day === session.day,
+        );
+        if (alreadyReviewed) throw Error('本日の照合は保存済みです');
         v.eventRecallReviews.push({
           sourceDate: session.sourceDate,
           day: session.day,
@@ -2412,10 +2407,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       return;
     }
     const reviews = Array.isArray(v.eventRecallReviews) ? v.eventRecallReviews : [];
-    if (
-      delayedSession &&
-      v.daily[delayedSession.sourceDate]?.event !== delayedSession.reference
-    ) {
+    if (delayedSession && v.daily[delayedSession.sourceDate]?.event !== delayedSession.reference) {
       resetDelayed();
       delayedSay('元の記録が変更されたため練習を中止しました。');
     }
