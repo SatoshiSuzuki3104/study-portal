@@ -11,6 +11,7 @@ from pathlib import Path
 
 import astronomy
 import astro504
+import astro_national_collect as national
 import astro_regions_collect as collector
 import astro_regions_probe as regional
 import astro_visibility_weather as weather
@@ -137,7 +138,7 @@ def forecast_rows(day, now, live):
     return result
 
 
-def check_view(day, rows, forecasts=()):
+def check_view(day, rows, forecasts=(), *, national_mode=False):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
@@ -213,6 +214,39 @@ def check_view(day, rows, forecasts=()):
         audit = page.locator('details[data-audit-group="AST"]')
         audit.evaluate("node => node.open = true")
         controls = audit.locator('[data-astro-control="audit"]')
+        if national_mode:
+            for region in ("hokkaido", "tokyo", "okinawa", "nemuro", "ogasawara"):
+                point = regional.get_location(region)["id"]
+                controls.get_by_role("button", name="全解除").click()
+                controls.get_by_label("天文地点を検索").fill(region)
+                controls.locator(f'input[data-astro-key="{point}"]').check()
+                assert "30 / 30" in group.locator(":scope > summary").inner_text()
+                for metric in sorted(national.compact.LOCAL_METRICS):
+                    row = next(
+                        r for r in rows if r["location_id"] == point and r["metric_id"] == metric
+                    )
+                    card = audit.locator(f'[data-metric-id="{metric}"]')
+                    line = card.locator(":scope > .world503-line")
+                    assert line.count() == 1, (region, metric)
+                    name = row["payload"]["location"]["name"].replace("（標高0m）", "")
+                    assert line.locator(".world-astro-location-name").inner_text() == name
+                    value = row["payload"].get("value_text")
+                    if value is not None:
+                        assert value in line.inner_text()
+                for metric in sorted(national.compact.COMMON_METRICS):
+                    card = audit.locator(f'[data-metric-id="{metric}"]')
+                    line = card.locator(":scope > .world503-line")
+                    assert line.count() == 1, (region, metric)
+                    assert "全国共通" in line.inner_text()
+            controls.get_by_label("天文地点を検索").fill("")
+            controls.get_by_role("button", name="全解除").click()
+            for metric in sorted(national.compact.COMMON_METRICS):
+                card = audit.locator(f'[data-metric-id="{metric}"]')
+                assert card.locator(":scope > .world503-line").count() == 1
+            assert not errors, errors
+            browser.close()
+            print("PASS national UI: 5 distant locations, 21 local and 9 common metrics")
+            return
         count = 0
         for region in ["tsukamoto", *regional.POINTS]:
             location = regional.get_location(region)["id"]
@@ -294,11 +328,30 @@ def check_view(day, rows, forecasts=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--national", action="store_true")
     args = parser.parse_args()
     now = dt.datetime.now(c.UTC)
     if not args.live:
         now = dt.datetime(2026, 12, 8, 6, tzinfo=c.UTC)
     day = now.astimezone(c.JST).date()
+    if args.national:
+        expected = national.build_extension(now, 2)
+        if args.live:
+            assert collector.verify_rows(expected) == len(expected)
+            ids = [r["record_id"] for r in expected]
+            added = []
+            for offset in range(0, len(ids), 50):
+                added.extend(collector.read_rows(ids[offset : offset + 50]))
+        else:
+            added = [{**r, "payload": r, "revision": 1} for r in expected]
+        assert len(added) == 1822
+        for offset in range(2):
+            target = day + dt.timedelta(days=offset)
+            local = [r for r in added if r["local_date"] == target.isoformat()]
+            assert len(local) == 911
+            check_view(target, records(target, now, args.live) + local, national_mode=True)
+        print("PASS national two-day database rows" if args.live else "PASS national fixture", 1822)
+        return
     rows = records(day, now, args.live)
     check_view(day, rows)
     tomorrow = day + dt.timedelta(days=1)

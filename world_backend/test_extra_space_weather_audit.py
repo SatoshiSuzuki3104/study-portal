@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 
 from nexus_core import UTC
-from space_weather_audit import IDS, assess, audit, manifest
+from space_weather_audit import DST_NOTE, GOES_NOTE, GOES_SOURCES, IDS, assess, audit, manifest
 
 NOW = dt.datetime(2026, 12, 8, 8, tzinfo=UTC)
 ROUTES = manifest()
@@ -59,6 +59,54 @@ class SpaceWeatherAuditTest(unittest.TestCase):
             record["payload"][key] = value
             result = assess("SW.20", [record], ROUTES["SW.20"], NOW)
             self.assertEqual(result["status"], "invalid")
+
+    def test_actual_goes_and_dst_caveats_are_not_missing(self):
+        for metric in GOES_SOURCES:
+            record = row(metric)
+            record["payload"].update(
+                quality_flag=GOES_NOTE, coverage={"samples": 12, "complete_time_window": False}
+            )
+            result = assess(metric, [record], ROUTES[metric], NOW)
+            self.assertEqual(result["status"], "stored")
+            self.assertEqual(result["quality_status"], "partial")
+        record = row("SW.14")
+        record["payload"].update(
+            quality_flag=DST_NOTE,
+            coverage={"samples": 24, "expected_samples": 24, "complete_time_window": True},
+        )
+        result = assess("SW.14", [record], ROUTES["SW.14"], NOW)
+        self.assertEqual(result["status"], "stored")
+        self.assertEqual(result["quality_status"], "provisional")
+        record["payload"]["coverage"]["samples"] = 18
+        result = assess("SW.14", [record], ROUTES["SW.14"], NOW)
+        self.assertEqual(result["quality_status"], "partial")
+
+    def test_missing_flags_and_unproven_caveats_still_fail(self):
+        for note in ("欠測", "INVALID", "MISSING", "REJECTED", GOES_NOTE + " INVALID"):
+            record = row("SW.03")
+            record["payload"].update(quality_flag=note, coverage={"samples": 12})
+            self.assertEqual(assess("SW.03", [record], ROUTES["SW.03"], NOW)["status"], "invalid")
+        record = row("SW.03")
+        record["payload"].update(quality_flag=GOES_NOTE, coverage={"samples": 0})
+        self.assertEqual(assess("SW.03", [record], ROUTES["SW.03"], NOW)["status"], "invalid")
+        record["payload"]["coverage"] = None
+        self.assertEqual(assess("SW.03", [record], ROUTES["SW.03"], NOW)["status"], "invalid")
+        record = row("SW.20")
+        record["payload"].update(quality_flag=GOES_NOTE, coverage={"samples": 12})
+        self.assertEqual(assess("SW.20", [record], ROUTES["SW.20"], NOW)["status"], "invalid")
+
+    def test_report_preserves_partial_counts(self):
+        def fetch(metric, now):
+            record = row(metric)
+            if metric in GOES_SOURCES:
+                record["payload"].update(
+                    quality_flag=GOES_NOTE, coverage={"samples": 12, "complete_time_window": False}
+                )
+            return [record]
+
+        report = audit(NOW, fetch)
+        self.assertEqual(report["counts"]["stored"], 41)
+        self.assertEqual(report["quality_counts"]["partial"], 6)
 
     def test_unknown_query_is_not_missing(self):
         def fail(metric, now):
