@@ -32,13 +32,24 @@ def plan(report, targets):
     for row in sorted(rows, key=lambda item: item["source_id"]):
         source = row["source_id"]
         status = row["status"]
-        if status not in REVIEW:
+        diagnostics = row.get("diagnostics") or {}
+        zero_success = status == "success" and diagnostics.get("state") == "success_zero"
+        if status not in REVIEW and not zero_success:
             continue
         family = families.get(source)
         if blocked:
             action = "audit_unconfirmed"
         elif status in {"no_log", "unknown", "query_error"}:
             action = "investigate_configuration_or_evidence"
+        elif zero_success:
+            action = "investigate_zero_acceptance"
+        elif set(diagnostics.get("signals", [])) & {
+            "http_rate_limit",
+            "http_access",
+            "license_hold",
+            "provider_dates_unavailable",
+        }:
+            action = "defer_pending_provider_review"
         elif family is None:
             action = "no_reviewed_probe_route"
         else:
