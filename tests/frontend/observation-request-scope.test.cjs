@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const http = require('node:http');
+const { once } = require('node:events');
 const { createRequestScope } = require('../fixtures/observation-request-scope.cjs');
 
 function fixture() {
@@ -25,7 +27,7 @@ function waitForAbort(signal) {
   });
 }
 
-test('scope cancellation aborts both started tasks, rejects new work, and releases timers', async () => {
+test('cancel aborts both tasks, rejects new work, and releases timers', async () => {
   const { timers, options } = fixture();
   const scope = createRequestScope(options);
   const first = scope.run(waitForAbort);
@@ -46,7 +48,7 @@ test('scope cancellation aborts both started tasks, rejects new work, and releas
   });
 });
 
-test('old scope cancellation leaves a new generation and another request owner intact', async () => {
+test('old scope cancellation does not affect new or independent owners', async () => {
   const { timers, options } = fixture();
   const old = createRequestScope(options);
   const fresh = createRequestScope(options);
@@ -67,7 +69,7 @@ test('old scope cancellation leaves a new generation and another request owner i
   assert.equal(timers.size, 0);
 });
 
-test('timeout is per request and cleanup covers successful and rejected body processing', async () => {
+test('per-request timeout and success or failure cleanup', async () => {
   const { timers, options } = fixture();
   const scope = createRequestScope(options);
   const expired = scope.run(waitForAbort);
@@ -91,7 +93,7 @@ test('timeout is per request and cleanup covers successful and rejected body pro
   assert.equal(timers.size, 0);
 });
 
-test('cancellation during simulated response-body read uses the same request signal', async () => {
+test('cancel interrupts simulated body read', async () => {
   const { timers, options } = fixture();
   const scope = createRequestScope(options);
   let bodyStarted = false;
@@ -107,3 +109,54 @@ test('cancellation during simulated response-body read uses the same request sig
   assert.equal(scope.activeCount, 0);
   assert.equal(timers.size, 0);
 });
+
+for (const phase of ['headers', 'body']) {
+  test('native loopback fetch abort during ' + phase, { timeout: 10000 }, async () => {
+    const server = http.createServer((request, response) => {
+      if (phase === 'body') {
+        response.writeHead(200, { 'Content-Type': 'application/json' });
+        response.write('[');
+      }
+    });
+    const scope = createRequestScope({ timeoutMs: 6000 });
+    try {
+      const listening = once(server, 'listening');
+      server.listen(0, '127.0.0.1');
+      await listening;
+      const url = 'http://127.0.0.1:' + server.address().port;
+      const arrived = once(server, 'request', { signal: AbortSignal.timeout(5000) });
+      const bodyStarted = Promise.withResolvers();
+      const work = scope.run(async (signal) => {
+        const response = await fetch(url, { signal });
+        bodyStarted.resolve();
+        return response.json();
+      });
+      const result = Promise.allSettled([work]);
+      const [, response] = await arrived;
+      const closed = once(response, 'close', { signal: AbortSignal.timeout(5000) });
+      // Attach a rejection handler while awaiting the other assertions.
+      const closedResult = Promise.allSettled([closed]);
+      if (phase === 'body') {
+        await Promise.race([
+          bodyStarted.promise,
+          work.then(() => assert.fail('unfinished body unexpectedly resolved')),
+        ]);
+      }
+      assert.equal(scope.activeCount, 1);
+      scope.cancel();
+      const [outcome] = await result;
+      assert.equal(outcome.status, 'rejected');
+      assert.equal(outcome.reason.name, 'AbortError');
+      assert.equal((await closedResult)[0].status, 'fulfilled');
+      assert.equal(response.writableFinished, false);
+      assert.equal(scope.activeCount, 0);
+    } finally {
+      scope.cancel();
+      if (server.listening) {
+        const closed = new Promise((resolve) => server.close(resolve));
+        server.closeAllConnections();
+        await closed;
+      }
+    }
+  });
+}
