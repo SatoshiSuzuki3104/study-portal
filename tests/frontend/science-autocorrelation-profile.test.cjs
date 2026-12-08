@@ -1,16 +1,22 @@
-const test = require('node:test'),
-  assert = require('node:assert/strict'),
-  fs = require('node:fs'),
-  vm = require('node:vm');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const code = fs.readFileSync('frontend/science/autocorrelation-profile.js', 'utf8');
 const profile = vm.runInNewContext(code + '\nscienceAutocorrelationProfile');
-const date = (i) => new Date(Date.UTC(2024, 1, 20 + i)).toISOString().slice(0, 10);
+function date(i) {
+  const time = Date.UTC(2024, 1, 20 + i);
+  return new Date(time).toISOString().slice(0, 10);
+}
 function series(n, fn) {
-  const entries = Array.from({ length: n }, (_, i) => [date(i), fn(i)]);
-  return new Map(entries);
+  const values = new Map();
+  for (let i = 0; i < n; i++) {
+    values.set(date(i), fn(i));
+  }
+  return values;
 }
 
-test('periodic series retains alternating sign and positive period correlation', () => {
+test('periodic series retains correlation signs', () => {
   const step = Math.PI / 3;
   const values = series(60, (i) => Math.sin(step * i));
   const result = profile(values, date(0), date(59), 12);
@@ -19,7 +25,7 @@ test('periodic series retains alternating sign and positive period correlation',
   assert.ok(Math.abs(result.profile[11].r - 1) < 1e-12);
 });
 
-test('missing calendar days reduce paired coverage rather than compressing time', () => {
+test('missing calendar days reduce coverage', () => {
   const values = series(20, (i) => i);
   values.delete(date(9));
   const result = profile(values, date(0), date(19), 2);
@@ -31,16 +37,18 @@ test('missing calendar days reduce paired coverage rather than compressing time'
   assert.ok(Math.abs(result.profile[0].r - 1) < 1e-12);
 });
 
-test('constant values and sparse coverage do not become zero correlation', () => {
-  const constant = profile(series(20, () => 0), date(0), date(19), 1);
+test('constant and sparse series are rejected', () => {
+  const zeros = series(20, () => 0);
+  const constant = profile(zeros, date(0), date(19), 1);
   assert.equal(constant.profile[0].status, 'constant_series');
   assert.equal(constant.profile[0].r, null);
-  const sparse = profile(series(12, (i) => i), date(0), date(39), 1);
+  const few = series(12, (i) => i);
+  const sparse = profile(few, date(0), date(39), 1);
   assert.equal(sparse.profile[0].status, 'insufficient_data');
   assert.equal(sparse.profile[0].r, null);
 });
 
-test('invalid dates and nonfinite values are excluded and invalid periods rejected', () => {
+test('invalid dates and values are excluded', () => {
   const values = series(20, (i) => i);
   values.set('2024-02-30', 10);
   values.set(date(2), NaN);
