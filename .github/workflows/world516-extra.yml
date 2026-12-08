@@ -1,4 +1,4 @@
-name: World Log annual infrastructure and industry 5.1.6
+name: NEXUS - Annual infrastructure and industry statistics
 on:
   schedule:
     - cron: '37 21 * * 3'
@@ -24,8 +24,16 @@ concurrency:
   group: world516-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != '' && vars.WORLD_516_ENABLED != '' && vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != vars.WORLD_516_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_516_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != '' && vars.WORLD_516_ENABLED != '' && vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != vars.WORLD_516_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED || vars.WORLD_516_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_516_ENABLED: ${{ vars.WORLD_516_ENABLED }}
+          WORLD_516_ENABLED: ${{ (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED || vars.WORLD_516_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           PERIODS: ${{ inputs.periods || '5' }}
           SOURCE: ${{ matrix.source }}

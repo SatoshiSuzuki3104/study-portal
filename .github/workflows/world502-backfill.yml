@@ -1,4 +1,4 @@
-name: World Log resumable backfill (pilot)
+name: NEXUS - Historical data backfill
 on:
   schedule:
     - cron: '30 21 * * *'
@@ -20,8 +20,16 @@ concurrency:
   group: world500-collector
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_BACKFILL_ENABLED != '' && vars.WORLD502_BACKFILL_ENABLED != '' && vars.NEXUS_BACKFILL_ENABLED != vars.WORLD502_BACKFILL_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   backfill:
-    if: vars.WORLD502_BACKFILL_ENABLED == 'true' && vars.WORLD_ENABLED_SOURCES != ''
+    if: ${{ !((vars.NEXUS_BACKFILL_ENABLED != '' && vars.WORLD502_BACKFILL_ENABLED != '' && vars.NEXUS_BACKFILL_ENABLED != vars.WORLD502_BACKFILL_ENABLED)) && ((vars.NEXUS_BACKFILL_ENABLED || vars.WORLD502_BACKFILL_ENABLED) == 'true' && vars.WORLD_ENABLED_SOURCES != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

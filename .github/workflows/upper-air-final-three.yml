@@ -1,4 +1,4 @@
-name: Upper-air final three collection
+name: NEXUS - Upper-air vertical and radiosonde collection
 on:
   pull_request:
     branches: [main]
@@ -25,7 +25,16 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('upper-air-ci-{0}', github.event.pull_request.number) || 'world500-collector' }}
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   regression:
+    if: ${{ !((vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED)) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -41,7 +50,7 @@ jobs:
           python world_backend/upper_air_gap_records.py --source igra --mode probe --days 366
   production:
     needs: regression
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: ${{ !((vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED)) && (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -52,7 +61,7 @@ jobs:
       - name: Collect only explicitly enabled sources
         env:
           WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
-          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
+          WORLD_520_ENABLED: ${{ (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED || vars.WORLD_520_ENABLED) }}
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
           MODE: ${{ inputs.mode || 'collect' }}

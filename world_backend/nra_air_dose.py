@@ -6,11 +6,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from html.parser import HTMLParser
 import re
 import subprocess
 import tempfile
 import unicodedata
 import urllib.request
+import urllib.parse
+import urllib.error
 
 import collect as c
 from nexus_core import JST, UTC, iso, number
@@ -20,6 +23,8 @@ SOURCE = "nra_air_dose_obs"
 VERSION = "nra-air-dose-1"
 DOC = "https://radioactivity.nra.go.jp/ja/results/air-dose-level-survey/2026-09"
 PREFIX = "https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/"
+JA_PREFIX = "https://radioactivity.nra.go.jp/cont/ja/results/air-dose-level-survey/"
+INDEX = "https://radioactivity.nra.go.jp/ja/results/air-dose-level-survey/"
 REPORT = PREFIX + "192_20261126_20261202.pdf"
 STATIONS = {
     25: ("Shiga", "Otsu", "滋賀県", "大津市"),
@@ -34,7 +39,8 @@ NUM = r"\d+(?:\.\d+)?"
 
 
 def report_dates(url):
-    m = re.fullmatch(re.escape(PREFIX) + r"\d+_(\d{8})_(\d{8})\.pdf", url)
+    prefixes = "|".join(map(re.escape, (PREFIX, JA_PREFIX)))
+    m = re.fullmatch(rf"(?:{prefixes})\d+_(\d{{8}})_(\d{{8}})\.pdf", url)
     if not m:
         raise ValueError("not an allowlisted NRA report URL")
     day, published = [dt.datetime.strptime(s, "%Y%m%d").date() for s in m.groups()]
@@ -169,31 +175,170 @@ def extract(raw):
     return pages
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--url", default=REPORT)
-    p.add_argument("--mode", choices=["probe", "collect"], default="probe")
-    p.add_argument("--evidence", default="nra_air_dose_evidence")
-    args = p.parse_args()
-    if args.mode == "collect" and os.getenv("WORLD_NRA_AIR_DOSE_ENABLED") != "true":
-        p.error("WORLD_NRA_AIR_DOSE_ENABLED=true required")
-    raw = download(args.url)
-    now = dt.datetime.now(UTC)
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+
+def index_links(html, base):
+    parser = LinkParser()
+    parser.feed(html)
+    pdfs, details = set(), set()
+    for href in parser.links:
+        url, _ = urllib.parse.urldefrag(urllib.parse.urljoin(base, href))
+        try:
+            report_dates(url)
+        except ValueError:
+            if re.fullmatch(re.escape(INDEX) + r"\d{4}-\d{2}/\d+/?", url):
+                details.add(url.rstrip("/"))
+        else:
+            pdfs.add(url)
+    return pdfs, details
+
+
+def read_index(url):
+    if not re.fullmatch(re.escape(INDEX) + r"\d{4}-\d{2}(?:/\d+)?", url):
+        raise ValueError("not an allowlisted NRA index URL")
+    req = urllib.request.Request(url, headers={"User-Agent": "NEXUS radiation observation"})
+    with c.OPENER.open(req, timeout=30) as response:
+        data = response.read(2_000_001)
+        if response.status != 200 or len(data) > 2_000_000:
+            raise ValueError("invalid index response")
+        return data.decode("utf-8")
+
+
+def rendered_discovery(today, days):
+    # RAMDAS renders archive entries client-side. Keep the same link allowlist,
+    # use an isolated browser, and never pass DB credentials to the page.
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+
+            def filter_resource(route):
+                if route.request.resource_type in ("image", "font", "media"):
+                    route.abort()
+                else:
+                    route.continue_()
+
+            page.route("**/*", filter_resource)
+
+            def fetch(url):
+                html = read_index(url)
+                if any(index_links(html, url)):
+                    return html
+                response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                if response is None or response.status != 200:
+                    raise ValueError("archive navigation failed")
+                page.wait_for_timeout(2500)
+                page.wait_for_function(
+                    r"""() => Array.from(document.querySelectorAll('a[href]')).some(
+                    a => /air-dose-level-survey\/\d{4}-\d{2}\/\d+|192_\d{8}_\d{8}\.pdf/
+                    .test(a.href))""",
+                    timeout=12000,
+                )
+                result = page.content()
+                print("rendered archive:", url, "links:", len(page.locator("a[href]").all()))
+                return result
+
+            return discover(today, days, fetch)
+        finally:
+            browser.close()
+
+
+def discover(today, days, fetch=read_index):
+    earliest = today - dt.timedelta(days=days - 1)
+    months = {(earliest + dt.timedelta(days=i)).strftime("%Y-%m") for i in range(days)}
+    pdfs, details = set(), set()
+    for month in sorted(months, reverse=True):
+        index = INDEX + month
+        try:
+            html = fetch(index)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404 and month == today.strftime("%Y-%m"):
+                continue
+            raise
+        found, pages = index_links(html, index)
+        pdfs.update(found)
+        details.update(pages)
+    # A publication page can link to PDFs directly or via individual entries.
+    # Do not synthesize a PDF filename from a date.
+    if len(details) > 100:
+        raise ValueError("too many NRA detail pages")
+    for detail in sorted(details):
+        found, _ = index_links(fetch(detail), detail)
+        pdfs.update(found)
+    by_day = {}
+    for url in sorted(pdfs):
+        day, published = report_dates(url)
+        if earliest <= day <= today and published <= today:
+            old = by_day.get(day)
+            if old is None or (published, url.startswith(PREFIX)) > (
+                report_dates(old)[1],
+                old.startswith(PREFIX),
+            ):
+                by_day[day] = url
+    if not by_day:
+        raise ValueError("no recent published NRA reports discovered")
+    return [by_day[day] for day in sorted(by_day, reverse=True)]
+
+
+def collect_report(url, now, folder):
+    raw = download(url)
     digest = hashlib.sha256(raw).hexdigest()
-    folder = Path(args.evidence)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "report.pdf").write_bytes(raw)
     first, second = extract(raw)
     (folder / "page1.txt").write_text(first, encoding="utf-8")
     (folder / "page2.txt").write_text(second, encoding="utf-8")
-    rows = parse_report(first, second, args.url, now, digest)
+    rows = parse_report(first, second, url, now, digest)
     (folder / "records.json").write_text(
         json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print("validated official readings:", len(rows), "SHA256:", digest)
-    if args.mode == "collect":
-        accepted = json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
-        print("DB inserted/revised:", accepted)
+    return rows
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--url", default=REPORT)
+    p.add_argument("--auto", action="store_true")
+    p.add_argument("--days", type=int, default=21)
+    p.add_argument("--mode", choices=["probe", "collect"], default="probe")
+    p.add_argument("--evidence", default="nra_air_dose_evidence")
+    args = p.parse_args()
+    if not 1 <= args.days <= 31:
+        p.error("days must be 1–31")
+    if args.mode == "collect" and os.getenv("WORLD_NRA_AIR_DOSE_ENABLED") != "true":
+        p.error("WORLD_NRA_AIR_DOSE_ENABLED=true required")
+    now = dt.datetime.now(UTC)
+    today = now.astimezone(JST).date()
+    urls = rendered_discovery(today, args.days) if args.auto else [args.url]
+    folder = Path(args.evidence)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
+    errors = []
+    accepted = 0
+    for url in urls:
+        day, published = report_dates(url)
+        try:
+            rows = collect_report(url, now, folder / f"{day}_{published}")
+            if args.mode == "collect":
+                accepted += json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            errors.append(f"{day}: {type(exc).__name__}")
+    print("reports:", len(urls), "failed:", len(errors), "DB inserted/revised:", accepted)
+    if errors:
+        raise SystemExit("; ".join(errors))
 
 
 if __name__ == "__main__":
