@@ -91,6 +91,10 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jma_osaka_daily: [
+      '気象庁 大阪観測所・日別観測値',
+      'https://www.data.jma.go.jp/stats/etrn/index.php',
+    ],
     jma_osaka_temp_live: [
       '気象庁 大阪観測所・気温実測速報',
       'https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_readme_new.html',
@@ -578,9 +582,32 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return comparisonOffsets.map((n) => [n === 1 ? '前日' : n + '日前', shift(r.local_date, -n)]);
   }
+  function validWeatherProvenance(r) {
+    if (!r?.metric_id?.startsWith('WX.')) return true;
+    if (/^(om_|era5_)/.test(r.source_id) && r.data_type === 'OBS') return false;
+    if (r.source_id !== 'jma_osaka_temp_live') return true;
+    const p = r.payload;
+    return (
+      ['WX.01', 'WX.02'].includes(r.metric_id) &&
+      r.data_type === 'OBS' &&
+      r.location_id === 'jma-osaka-47772' &&
+      p?.canonical_unit === '℃' &&
+      typeof p.value_numeric === 'number' &&
+      Number.isFinite(p.value_numeric) &&
+      p.value_numeric >= -90 &&
+      p.value_numeric <= 65 &&
+      p.extra?.station_number === '47772' &&
+      [4, 5, 8].includes(p.extra?.jma_quality) &&
+      typeof p.extra?.day_complete === 'boolean' &&
+      typeof p.source_url === 'string' &&
+      p.source_url.startsWith('https://www.data.jma.go.jp/stats/')
+    );
+  }
   function partialRecord(r) {
     let c = r?.payload.coverage;
     return (
+      r?.payload.extra?.day_complete === false ||
+      (r?.source_id === 'jma_osaka_temp_live' && r?.payload.extra?.jma_quality !== 8) ||
       r?.payload.extra?.not_complete_daily_total === true ||
       c?.complete_time_window === false ||
       (Number.isFinite(c?.valid_hours) &&
@@ -684,6 +711,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     priorPeriod,
     compareDates,
     partialRecord,
+    validWeatherProvenance,
     deltaText,
     changeResult,
   };
@@ -703,6 +731,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     priorPeriod,
     compareDates,
     partialRecord,
+    validWeatherProvenance,
     deltaText,
     changeResult,
   } = createObservationStatistics(metricMap, periodicIds);
@@ -714,7 +743,14 @@ function createObservationStatistics(metricMap, periodicIds) {
     '気象庁 紀伊水道・海面水温解析から算出した平年差',
     'https://www.data.jma.go.jp/kaiyou/data/db/kaikyo/series/engan/engan511.html',
   ];
+  sources.osaka_pref_sea_water = [
+    '大阪府 大阪湾水質調査速報（採水日・層別）',
+    'https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html',
+  ];
+  const marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
   const laggedMetrics = new Set([
+    'SEA.17',
+    'SEA.20',
     'SEA.08',
     'SEA.09',
     'SEA.16',
@@ -3980,6 +4016,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         metricMap.has(x.metric_id) &&
         Object.hasOwn(types, x.data_type) &&
         Object.hasOwn(sources, x.source_id) &&
+        validWeatherProvenance(x) &&
         x.payload.metric_id === x.metric_id &&
         x.payload.local_date === date &&
         x.payload.data_type === x.data_type &&
@@ -6675,11 +6712,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function missingStatus(m) {
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
-    if (recentReference.some((r) => r.metric_id === m.id)) return '選択日なし・過去30日保存値あり';
+    const window = marineSamplingIds.has(m.id) ? '180日' : '30日';
+    if (recentReference.some((r) => r.metric_id === m.id))
+      return '選択日なし・過去' + window + '保存値あり';
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
     return recentChecked.has(m.id)
-      ? '選択日・過去30日に有効保存値なし（未公表/欠測/未実行等）'
-      : '選択日なし・過去30日未確認';
+      ? '選択日・過去' + window + 'に有効保存値なし（未公表/欠測/未実行等）'
+      : '選択日なし・過去' + window + '未確認';
   }
   function referencePanel(root, grouped) {
     let missing = [...new Set(recentReference.map((r) => r.metric_id))].filter(
@@ -6688,11 +6727,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (!missing.length) return;
     let section = el('details', '', 'world503-group');
     section.open = true;
-    section.append(el('summary', '過去30日の最新保存値（選択日とは別）'));
+    section.append(el('summary', '過去の最新保存値（選択日とは別）'));
     section.append(
       el(
         'p',
-        '全日次項目について、選択日より前の30日間の最新保存値を検索します。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の30日間（大阪湾の採水観測は180日間）の最新保存値を検索します。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -7323,8 +7362,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             el('small', (r.payload.location?.name || r.location_id) + ' ｜ ' + types[r.data_type]),
             el('small', sources[r.source_id][0] + ' ｜ ' + fmt(r.payload.fetched_at)),
           );
-          if (r.payload.coverage?.complete_time_window === false)
-            line.append(el('small', '対象日途中の集計（暫定）'));
+          if (partialRecord(r))
+            line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
           line.append(compareStrip(r), encButton(r.metric_id, r));
           let detail = el('details', '', 'world503-detail');
           detail.append(el('summary', '原典・詳細'), rowDetail(r));
@@ -7703,11 +7742,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ).map((m) => m.id),
           checked = new Set(),
           failed = 0;
-        let end = shift(date, -1),
-          start = shift(date, -30);
-        for (let i = 0; i < missingIds.length; i += 25) {
+        let end = shift(date, -1);
+        const dailyIds = missingIds.filter((id) => !marineSamplingIds.has(id));
+        const marineIds = missingIds.filter((id) => marineSamplingIds.has(id));
+        const batches = [];
+        for (let i = 0; i < dailyIds.length; i += 25)
+          batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
+        if (marineIds.length) batches.push({ ids: marineIds, start: shift(date, -180) });
+        for (const { ids, start } of batches) {
           if (serial !== token) return;
-          let ids = missingIds.slice(i, i + 25);
           try {
             let past = await allRows(
               'world500_records',
@@ -7734,8 +7777,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             failed += ids.length;
           }
         }
-        if (failed)
-          refState = '過去30日の参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
+        if (failed) refState = '過去の参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
         let periodRows = [],
           periodError = '';
         try {
