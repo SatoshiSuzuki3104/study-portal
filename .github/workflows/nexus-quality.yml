@@ -96,11 +96,6 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
-      - name: Diagnose marine formatting
-        if: failure()
-        run: |
-          node node_modules/prettier/bin/prettier.cjs frontend/world/world.template.js > /tmp/formatted-world.js
-          diff -u frontend/world/world.template.js /tmp/formatted-world.js
 
   provider-regression:
     runs-on: ubuntu-24.04

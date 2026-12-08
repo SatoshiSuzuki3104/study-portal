@@ -1414,7 +1414,8 @@
             );
           }
           const kindRows = has ? rs : referenceRows.concat(fallbackRows);
-          const unchecked = !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
+          const unchecked =
+            !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
           const emptyLabel = code === 'SEA' && unchecked ? '保存値未確認' : '保存値なし';
           attachMetricKinds(item, m.id, kindRows, emptyLabel);
           grid.append(item);
@@ -4609,14 +4610,12 @@
     ).length;
     let missing = el('details', '', 'world503-group');
     missing.append(
-      el(
-        'summary',
-        '選択日の保存値なし ' + missingCount + '日次対象項目（海洋は統合一覧）',
-      ),
+      el('summary', '選択日の保存値なし ' + missingCount + '日次対象項目（海洋は統合一覧）'),
     );
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
       let ms = WORLD500_CATALOG.filter(
-        (m) => m.category === code && code !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
+        (m) =>
+          m.category === code && code !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
       );
       if (ms.length) {
         let d = el('details');
