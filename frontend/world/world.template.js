@@ -1201,17 +1201,18 @@
           const referenceRows = !has && code === 'SEA' ? marineReferenceRows(m.id) : [];
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
-          if (!has && !period && code !== 'SEA') {
+          if (!has && !period) {
             const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
             fallbackRows = latestPastNumeric(past, m.id, selectedDate);
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
-          } else if (!has && referenceRows.length && marinePeakIds.has(m.id)) {
+          } else if (!has && !fallbackRows.length && referenceRows.length && marinePeakIds.has(m.id)) {
             const r = referenceRows[0];
             item.append(
               el('strong', displayValue(r)),
               el('small', r.local_date + ' ｜ 保存済みモデル予報（選択日とは別）'),
+              el('small', fmt(r.payload.fetched_at) + ' 取得'),
               el(
                 'small',
                 (r.payload.location?.name || r.location_id) + ' ｜ ' + sources[r.source_id][0],
@@ -1225,8 +1226,8 @@
                 const line = el('div', '', 'world503-line');
                 line.append(
                   el('strong', displayValue(r)),
-                  el('small', '対象日 ' + r.local_date + '（選択日とは別）'),
-                  el('small', '取得時 ' + fmt(r.payload.fetched_at)),
+                  el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'),
+                  el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
                   el('small', r.payload.location?.name || r.location_id),
                   rowDetail(r),
@@ -3679,6 +3680,7 @@
       el('strong', displayValue(first)),
       el('small', (first.payload.location?.name || first.location_id) + ' ｜ 実測採水値'),
       el('small', '採水日 ' + first.local_date + (reference ? '（選択日とは別）' : '')),
+      el('small', fmt(first.payload.fetched_at) + ' 取得'),
     );
     const details = el('details');
     details.append(el('summary', '観測地点・層別の値（' + ordered.length + '件）'));
