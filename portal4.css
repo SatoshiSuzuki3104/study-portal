@@ -2712,8 +2712,8 @@ header.nexus-command-center {
   .nexus-command-center
   #studyModes
   .nexus-module {
-  background: color-mix(in srgb, var(--panel) 89%, var(--module-accent));
-  border-color: color-mix(in srgb, var(--line) 65%, var(--module-accent));
+  background: color-mix(in srgb, var(--panel) 92%, var(--module-accent));
+  border-color: color-mix(in srgb, var(--line) 72%, var(--module-accent));
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
   .nexus-command-center
@@ -2724,21 +2724,21 @@ header.nexus-command-center {
   inset: 0 10px auto;
   height: 2px;
   border-radius: 0 0 2px 2px;
-  background: color-mix(in srgb, var(--panel) 35%, var(--module-accent));
+  background: color-mix(in srgb, var(--panel) 45%, var(--module-accent));
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
   .nexus-command-center
   #studyModes
   .nexus-module:hover {
-  background: color-mix(in srgb, var(--panel) 82%, var(--module-accent));
-  border-color: color-mix(in srgb, var(--line) 35%, var(--module-accent));
+  background: color-mix(in srgb, var(--panel) 86%, var(--module-accent));
+  border-color: color-mix(in srgb, var(--line) 45%, var(--module-accent));
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
   .nexus-command-center
   #studyModes
   .nexus-module[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--panel) 76%, var(--module-accent));
-  border-color: color-mix(in srgb, var(--line) 25%, var(--module-accent));
+  background: color-mix(in srgb, var(--panel) 80%, var(--module-accent));
+  border-color: color-mix(in srgb, var(--line) 35%, var(--module-accent));
   box-shadow: none;
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia']) .nexus-module-top svg {
