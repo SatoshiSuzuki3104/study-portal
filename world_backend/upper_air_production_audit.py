@@ -195,20 +195,60 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                     item["status"] = "official_error"
                     item["error_type"] = type(exc).__name__
             entries.append(item)
+    expected_slots = len(STATIONS) * 2
+    matched_slots = sum(x["status"] == "matched" for x in entries)
+    official_missing_marker_slots = sum(
+        x["status"] == "official_missing_marker" for x in entries
+    )
     return {
         "date_jst": day.isoformat(),
         "metric": METRIC,
         "scope": "850 hPa temperature sentinel; not all upper-air parameters",
-        "expected_slots": len(STATIONS) * 2,
+        "expected_slots": expected_slots,
+        "expected_numeric_slots": expected_slots - official_missing_marker_slots,
         "saved_slots": sum(len(x["saved"]) == 1 for x in entries),
-        "matched_slots": sum(x["status"] == "matched" for x in entries),
+        "matched_slots": matched_slots,
         "rejected_rows": rejected,
         "missing_saved_slots": sum(x["status"] == "missing_saved" for x in entries),
-        "official_missing_marker_slots": sum(
-            x["status"] == "official_missing_marker" for x in entries
-        ),
+        "official_missing_marker_slots": official_missing_marker_slots,
+        "officially_classified_slots": matched_slots + official_missing_marker_slots,
+        "unresolved_slots": expected_slots - matched_slots - official_missing_marker_slots,
         "entries": entries,
     }
+
+
+def audit_complete(report, live=True):
+    """Require one saved value for each numeric source cell, not for official /// markers."""
+    if report["rejected_rows"]:
+        return False
+
+    if not live:
+        return (
+            report["saved_slots"] == report["expected_slots"]
+            and all(item["status"] == "saved_unverified" for item in report["entries"])
+        )
+
+    expected_numeric = report["expected_slots"] - report["official_missing_marker_slots"]
+    allowed_statuses = {"matched", "official_missing_marker"}
+    if any(item["status"] not in allowed_statuses for item in report["entries"]):
+        return False
+
+    marker_entries = [
+        item for item in report["entries"] if item["status"] == "official_missing_marker"
+    ]
+    marker_evidence_valid = all(
+        item.get("raw_temperature") in ("", "///", "--", "×")
+        and bool(item.get("source_url"))
+        and re.fullmatch(r"[0-9a-f]{64}", str(item.get("raw_hash", "")))
+        for item in marker_entries
+    )
+    return (
+        marker_evidence_valid
+        and report["saved_slots"] == expected_numeric
+        and report["matched_slots"] == expected_numeric
+        and report["officially_classified_slots"] == report["expected_slots"]
+        and report["unresolved_slots"] == 0
+    )
 
 
 def main():
@@ -231,11 +271,7 @@ def main():
         return
     report = audit(day, read_day(day), now, live=not args.saved_only)
     print(json.dumps(report, ensure_ascii=False, allow_nan=False))
-    if (
-        report["rejected_rows"]
-        or report["saved_slots"] != report["expected_slots"]
-        or (not args.saved_only and report["matched_slots"] != report["expected_slots"])
-    ):
+    if not audit_complete(report, live=not args.saved_only):
         raise SystemExit(1)
 
 
