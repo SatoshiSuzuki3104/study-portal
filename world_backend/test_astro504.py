@@ -146,6 +146,23 @@ class AstroTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "payload mismatch"):
             collector.verify_rows(rows, corrupt)
 
+    def test_operational_coverage_all_30(self):
+        import astro_regions_collect as collector
+
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        rows = collector.build_complete_rows(now, 1, a)
+        self.assertEqual(len(rows), 204 * 8)
+        self.assertEqual(len({r["record_id"] for r in rows}), len(rows))
+        legacy = [r for r in rows if r["location_id"] == m.LOC["id"]]
+        self.assertEqual(len(legacy), 29 * 8)
+        common = [r for r in rows if r["metric_id"] == "AST.30"]
+        self.assertEqual(len(common), 8)
+        self.assertTrue(all(r["data_type"] == "CALC" for r in common))
+        self.assertEqual(
+            {r["metric_id"] for r in rows},
+            {f"AST.{i:02}" for i in range(1, 31)},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
