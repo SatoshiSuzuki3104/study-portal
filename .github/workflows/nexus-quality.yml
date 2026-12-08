@@ -115,6 +115,12 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
+      - name: Print cognitive formatting diff
+        if: failure()
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --write memory.js
+          ruff format tests/browser/test_memory_voice.py
+          git diff -- memory.js tests/browser/test_memory_voice.py
 
   provider-regression:
     runs-on: ubuntu-24.04

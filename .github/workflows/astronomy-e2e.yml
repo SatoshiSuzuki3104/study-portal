@@ -35,7 +35,9 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PYTHONPATH: world_backend
-        run: python tests/browser/test_astro_production_ui.py
+        run: |
+          python tests/browser/test_astro_production_ui.py
+          python tests/browser/test_astro_production_ui.py --national
       - name: Test real database rows in browser without exposing credentials
         if: github.event_name != 'pull_request'
         env:

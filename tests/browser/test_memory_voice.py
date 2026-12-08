@@ -330,8 +330,16 @@ def main():
         assert saved["oralSelfReviews"][0]["max"] == 10
         assert "120台中12台が不点灯です。" not in str(saved)
         assert "oralReviews" not in saved
+        result.get_by_role("button", name="照合を閉じる").click()
+        review.click()
+        assert result.locator("select").count() == 0
+        assert "記録済み" in oral.inner_text()
         answer.fill("別の回答")
         assert result.locator("select").count() == 0
+        review.click()
+        assert result.locator("select").count() == 0
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["oralSelfReviews"]) == 1
         # Recommendations need three comparable self-reviews, not a single attempt.
         priority = page.locator("#cognitivePracticePriority")
         assert "優先候補なし" in priority.inner_text()
@@ -408,6 +416,47 @@ def main():
         assert len(saved["oralSelfReviews"]) == 4
         start_transfer.click()
         transfer.get_by_role("button", name="応用課題を中止").click()
+        assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
+        # Import only into an empty store; invalid input cannot overwrite current data.
+        import json
+
+        backup = page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')")
+        upload = page.get_by_label("Cognitive LabのバックアップJSON")
+        restore = page.get_by_role("button", name="バックアップを復元")
+        restore_status = page.locator("#cognitiveRestoreStatus")
+        upload.set_input_files(
+            {"name": "backup.json", "mimeType": "application/json", "buffer": backup.encode()}
+        )
+        restore.click()
+        page.wait_for_function(
+            "document.getElementById('cognitiveRestoreStatus').textContent.includes('既存記録')"
+        )
+        assert page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')") == backup
+        page.evaluate("localStorage.removeItem('nexus.cognitiveLab.v1')")
+        invalid = json.loads(backup)
+        invalid["cards"] = [None]
+        upload.set_input_files(
+            {
+                "name": "invalid.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(invalid).encode(),
+            }
+        )
+        restore.click()
+        page.wait_for_function(
+            "document.getElementById('cognitiveRestoreStatus').textContent.includes('形式が不正')"
+        )
+        assert page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')") is None
+        upload.set_input_files(
+            {"name": "backup.json", "mimeType": "application/json", "buffer": backup.encode()}
+        )
+        restore.click()
+        page.wait_for_function(
+            "document.getElementById('cognitiveRestoreStatus').textContent.includes('復元しました')"
+        )
+        assert "日常記録 1件" in restore_status.inner_text()
+        restored = page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')")
+        assert json.loads(restored) == json.loads(backup)
         assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
         # Daily suggestions use today's saved status; a timer never starts automatically.
         menu = page.locator("#cognitiveDailyMenu")

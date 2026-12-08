@@ -3639,6 +3639,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     instructionVisibility.textContent = '課題文を隠す';
     instructionVisibility.disabled = !currentOral();
     oralText.value = '';
+    selfRecorded = false;
     oralInput = 'typed';
     oralResult = null;
     oralOut.replaceChildren();
@@ -3898,6 +3899,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const selfResult = el('div');
   selfResult.id = 'cognitiveOralSelfResult';
   let selfTask = null;
+  let selfRecorded = false;
   function clearSelfReview() {
     selfTask = null;
     selfResult.replaceChildren();
@@ -3905,6 +3907,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   function showSelfReview() {
     if (oralBusy || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
       oralSay('音声入力・読み上げ・採点を終了してから照合してください。');
+      return;
+    }
+    if (selfRecorded) {
+      oralSay('この練習は記録済みです。再練習する場合は回答をクリアして開始してください。');
       return;
     }
     const task = currentOral();
@@ -3935,7 +3941,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     });
     const resultText = note(selfResult, '');
     const saveSelf = button('自己評価を記録', () => {
-      if (selfTask !== attempt || attempt.saved || currentOral() !== task) return;
+      if (selfTask !== attempt || attempt.saved || selfRecorded || currentOral() !== task) return;
       if (oralText.value.trim() !== answer || nexusVoicePractice.busy() || oralBusy) return;
       if (selections.some((select) => select.value === '')) {
         resultText.textContent = 'すべての項目を評価してください。';
@@ -3959,6 +3965,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         })
       ) {
         attempt.saved = true;
+        selfRecorded = true;
         saveSelf.disabled = true;
         for (const select of selections) select.disabled = true;
         resultText.textContent = '自己評価：' + points + '/' + max + '（回答文は保存していません）';
@@ -4566,6 +4573,153 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     refs.append(p);
   }
   note(refs, '復習間隔・課題数は本アプリ独自の練習設定で、医学的な処方ではありません。');
+  const restoreFile = field(refs, 'Cognitive LabのバックアップJSON', 'input', 'file');
+  restoreFile.accept = '.json,application/json';
+  const restoreStatus = note(refs, '');
+  restoreStatus.id = 'cognitiveRestoreStatus';
+  restoreStatus.setAttribute('role', 'status');
+  note(
+    refs,
+    '復元は記録のないブラウザに限ります。既存記録は上書きしません。バックアップには日常記録が含まれるため、安全な場所に保管してください。',
+  );
+  const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const validDate = (value) =>
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+  function validateBackup(v) {
+    if (
+      !isRecord(v) ||
+      v.version !== 1 ||
+      !isRecord(v.daily) ||
+      !Array.isArray(v.cards) ||
+      !Array.isArray(v.reviews)
+    )
+      throw Error('Cognitive Lab v1のバックアップではありません');
+    for (const [key, item] of Object.entries(v.daily)) {
+      if (!validDate(key) || !isRecord(item)) throw Error('日常記録の形式が不正です');
+      for (const fieldName of ['event', 'recall', 'teach', 'plan', 'worsening'])
+        if (item[fieldName] != null && typeof item[fieldName] !== 'string')
+          throw Error('日常記録の文字列が不正です');
+      for (const fieldName of ['sleep', 'fatigue', 'focus', 'minutes', 'match'])
+        if (item[fieldName] != null && !Number.isFinite(item[fieldName]))
+          throw Error('日常記録の数値が不正です');
+    }
+    const ids = new Set();
+    for (const c of v.cards) {
+      if (
+        !isRecord(c) ||
+        typeof c.id !== 'string' ||
+        !c.id ||
+        ids.has(c.id) ||
+        typeof c.front !== 'string' ||
+        typeof c.back !== 'string' ||
+        !validDate(c.due) ||
+        !validDate(c.lastStudy) ||
+        !Number.isInteger(c.step) ||
+        c.step < -1 ||
+        c.step >= intervals.length
+      )
+        throw Error('カードの形式が不正です');
+      if (c.source != null && c.source !== '') {
+        if (typeof c.source !== 'string' || new URL(c.source).protocol !== 'https:')
+          throw Error('カードの参照URLが不正です');
+      }
+      if (c.explanationUrl != null) chatUrl(c.explanationUrl);
+      ids.add(c.id);
+    }
+    for (const key of [
+      'reviews',
+      'dailyVoiceReviews',
+      'eventRecallReviews',
+      'oralReviews',
+      'oralSelfReviews',
+      'transferReviews',
+      'fluencyReviews',
+      'practiceTimeReviews',
+    ]) {
+      if (key !== 'reviews' && v[key] === undefined) continue;
+      if (!Array.isArray(v[key]) || v[key].some((row) => !isRecord(row) || !validDate(row.day)))
+        throw Error('練習履歴の形式が不正です：' + key);
+    }
+    if (
+      v.transferSeen !== undefined &&
+      (!Array.isArray(v.transferSeen) ||
+        v.transferSeen.some((id) => typeof id !== 'string') ||
+        new Set(v.transferSeen).size !== v.transferSeen.length)
+    )
+      throw Error('応用課題の出題記録が不正です');
+    for (const row of v.reviews)
+      if (
+        typeof row.id !== 'string' ||
+        !Number.isFinite(row.interval) ||
+        ![0, 0.5, 1].includes(row.score)
+      )
+        throw Error('復習履歴の内容が不正です');
+    for (const key of ['oralSelfReviews', 'transferReviews'])
+      for (const row of v[key] || [])
+        if (
+          typeof row.task !== 'string' ||
+          !Array.isArray(row.scores) ||
+          !row.scores.length ||
+          row.scores.some((score) => ![0, 1, 2].includes(score)) ||
+          row.max !== row.scores.length * 2 ||
+          row.points !== row.scores.reduce((sum, score) => sum + score, 0)
+        )
+          throw Error('自己評価の内容が不正です');
+    for (const row of v.practiceTimeReviews || [])
+      if (
+        !practiceTypes.some(([type]) => type === row.type) ||
+        !Number.isInteger(row.seconds) ||
+        row.seconds < 1
+      )
+        throw Error('練習時間の記録が不正です');
+    return v;
+  }
+  const restoreButton = button('バックアップを復元', async () => {
+    const file = restoreFile.files?.[0];
+    if (!file || file.size > 5 * 1024 * 1024) {
+      restoreStatus.textContent = '5MB以下のバックアップJSONを選択してください。';
+      return;
+    }
+    if (nexusVoicePractice.busy() || nexusSpeechOutput.busy() || oralBusy || transferSession) {
+      restoreStatus.textContent = '練習・音声処理を終了してから復元してください。';
+      return;
+    }
+    restoreButton.disabled = true;
+    try {
+      const v = validateBackup(JSON.parse(await file.text()));
+      const previous = localStorage.getItem(KEY);
+      if (previous !== null && JSON.stringify(JSON.parse(previous)) !== JSON.stringify(empty()))
+        throw Error('既存記録があります。上書きせず復元を中止しました');
+      if (!confirm('選択したバックアップをこのブラウザに復元しますか？')) return;
+      if (localStorage.getItem(KEY) !== previous) throw Error('記録が更新されたため中止しました');
+      localStorage.setItem(KEY, JSON.stringify(v));
+      resetOral();
+      clearTransfer();
+      resetDelayed();
+      active = null;
+      shown = false;
+      feedback.replaceChildren();
+      fillDaily();
+      renderCards();
+      renderStats();
+      refreshDelayed();
+      renderOralHistory();
+      renderSelfHistory();
+      resetPracticeTimer();
+      renderDailyMenu();
+      restoreStatus.textContent =
+        '復元しました。日常記録 ' + Object.keys(v.daily).length + '件・カード ' + v.cards.length + '枚。';
+      restoreFile.value = '';
+    } catch (e) {
+      restoreStatus.textContent = '復元できません：' + e.message;
+    } finally {
+      restoreButton.disabled = false;
+    }
+  });
+  actions(refs, restoreButton);
   actions(
     refs,
     button('Cognitive LabのJSONを書き出す', () => {
