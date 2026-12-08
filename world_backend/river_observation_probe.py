@@ -52,9 +52,7 @@ def unique_row(text, label, count):
 
 def parse(text, now, digest):
     text = normalize(text)
-    dates = set(
-        re.findall(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*0\s*時\s*現在", text)
-    )
+    dates = set(re.findall(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*0\s*時\s*現在", text))
     headers = ("貯水量", "貯水率", "放流量", "琵琶湖", "前日水位", "当日水位", "6時")
     compact = re.sub(r"\s", "", text)
     if len(dates) != 1 or not all(h in compact for h in headers):
@@ -168,7 +166,9 @@ def main():
             capture_output=True,
             timeout=20,
         )
-    rows = parse(result.stdout.decode("utf-8"), dt.datetime.now(UTC), hashlib.sha256(raw).hexdigest())
+    rows = parse(
+        result.stdout.decode("utf-8"), dt.datetime.now(UTC), hashlib.sha256(raw).hexdigest()
+    )
     print(json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False))
 
 
