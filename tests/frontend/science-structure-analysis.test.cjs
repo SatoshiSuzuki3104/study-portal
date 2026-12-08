@@ -5,7 +5,7 @@ const test = require('node:test'),
 const code = fs.readFileSync('frontend/science/structure-analysis.js', 'utf8');
 const analysis = vm.runInNewContext(code + '\ncreateScienceStructureAnalysis()');
 
-test('PCA recovers rank-one structure independent of positive unit scaling', () => {
+test('PCA recovers rank-one structure after unit scaling', () => {
   const rows = Array.from({ length: 20 }, (_, i) => [i, 100 * i, -i]);
   const result = analysis.pca(rows, 3);
   assert.equal(result.status, 'descriptive_only');
@@ -23,7 +23,8 @@ test('PCA orthogonal inputs have equal eigenvalues and explicit exclusions', () 
   assert.equal(result.n, 20);
   assert.equal(result.excluded, 1);
   for (const c of result.components) assert.ok(Math.abs(c.eigenvalue - 1) < 1e-10);
-  assert.equal(analysis.pca(rows.map((r) => [r[0], 1]), 2).status, 'constant_series');
+  const constant = rows.map((r) => [r[0], 1]);
+  assert.equal(analysis.pca(constant, 2).status, 'constant_series');
 });
 
 test('single mean shift identifies the first index of the new segment', () => {
