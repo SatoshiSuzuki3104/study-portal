@@ -8818,11 +8818,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'summary',
-        '月次・年次統計 ' +
-          periods.size +
-          ' / ' +
-          periodicIds.size +
-          '（選択日とは別）',
+        `月次・年次統計 ${periods.size} / ${periodicIds.size}（選択日とは別）`,
       ),
     );
     section.append(
@@ -8839,17 +8835,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (!ids.length) continue;
       let group = el('details', '', 'world503-group');
       group.open = true;
-      group.append(
-        el(
-          'summary',
-          name +
-            ' ｜ ' +
-            ids.filter((id) => periods.has(id)).length +
-            ' / ' +
-            ids.length +
-            '期間項目',
-        ),
-      );
+      const availableCount = ids.filter((id) => periods.has(id)).length;
+      group.append(el('summary', `${name} ｜ ${availableCount} / ${ids.length}期間項目`));
       let grid = el('div', '', 'world503-grid');
       for (let id of ids) {
         let m = metricMap.get(id),
