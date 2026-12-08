@@ -377,13 +377,45 @@ def check_activity_chart_readout(browser, document):
     page.close()
 
 
+def check_source_log_freshness(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function sourceLogFreshness(")
+    end = source.index("  function render()", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => {
+        const rows = [
+            {source_id:'a',end_at:'2026-12-08T00:00:00Z',status:'success',accepted:5},
+            {source_id:'a',end_at:'2026-12-08T03:00:00Z',status:'success',accepted:0},
+            {source_id:'b',end_at:'2026-12-08T05:00:00Z',status:'success',accepted:10},
+            {source_id:'a',end_at:'2026-12-08T04:00:00Z',status:'failed',accepted:0},
+            {source_id:'a',end_at:'invalid',status:'success',accepted:99}
+        ];
+        const now = Date.parse('2026-12-08T06:00:00Z');
+        const a = sourceLogFreshness(rows,'a',now);
+        const b = sourceLogFreshness(rows,'b',now);
+        const c = sourceLogFreshness(rows,'c',now);
+        return {latest:a.latest.status, accepted:a.accepted.accepted,
+            hours:a.elapsedHours, bHours:b.elapsedHours,
+            empty:c.elapsedHours, future:sourceLogFreshness(rows,'b',0).elapsedHours};
+    }""")
+    assert result == {
+        "latest": "failed",
+        "accepted": 5,
+        "hours": 6,
+        "bHours": 1,
+        "empty": None,
+        "future": None,
+    }
+    page.close()
+
+
 def check_metric_kind_selection(browser):
     page = browser.new_page()
     page.set_content(
-        '<div id="metric"><div class="world524-card-head">'
-        '<div class="world524-card-title"><strong>最高気温</strong></div></div>'
-        '<div id="original">全種別</div></div>'
+        '<div id="metric" style="max-width:440px"><div id="original">全種別</div></div>'
     )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     page.evaluate("""() => {
         window.el = (tag, text, cls) => {
             const node = document.createElement(tag);
@@ -398,11 +430,13 @@ def check_metric_kind_selection(browser):
         window.fmt = value => value;
         window.compareStrip = () => el('span', '比較欄');
         window.encButton = () => el('button');
+        window.iconMissing524 = new Set();
+        window.iconURL524 = id => id === 'WX.01' ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : '';
         window.rowDetail = () => el('div');
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
-    end = source.index("  function iconHeader524", start)
+    end = source.index("  function encButton(", start)
     heading_start = source.index("  function astronomyLocationName(")
     heading_end = source.index("  function updateAstronomySelection(", heading_start)
     stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
@@ -418,9 +452,35 @@ def check_metric_kind_selection(browser):
             {metric_id:'WX.01', data_type:'FCST', source_id:'model',
              local_date:'2026-12-08', location_id:'osaka', payload:{value_numeric:15}},
         ];
-        attachMetricKinds(document.getElementById('metric'), 'WX.01', rows);
+        installIconStyle524();
+        const button = el('button', '観測解説');
+        button.dataset.encyclopedia = 'WX.01';
+        const card = document.getElementById('metric');
+        card.prepend(iconHeader524('WX.01', el('strong', '最高気温'), button));
+        attachMetricKinds(card, 'WX.01', rows);
     }""")
     selector = page.get_by_label("WX.01 データ種別")
+    button = page.locator(".world524-card-title > button")
+    icon = page.locator(".world524-icon-slot")
+    for width in (1200, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        selector.focus()
+        first, second = button.bounding_box(), selector.bounding_box()
+        assert first and second
+        assert first["height"] >= 40 and second["height"] >= 40
+        assert (
+            second["x"] - first["x"] - first["width"] >= 9
+            or second["y"] - first["y"] - first["height"] >= 5
+        ), (width, first, second)
+        assert icon.bounding_box()["width"] <= 80
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    icon.locator("img").dispatch_event("error")
+    assert not icon.is_visible()
+    assert page.locator(".world524-card-no-icon").count() == 1
+    page.evaluate("""() => {
+        document.body.append(iconHeader524('WX.02', el('strong', '最低気温')));
+    }""")
+    assert not page.locator(".world524-icon-slot").last.is_visible()
     assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
     selector.select_option("OBS")
     assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
@@ -768,6 +828,7 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
+        check_source_log_freshness(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
@@ -836,6 +897,17 @@ def main():
         tooltip = first.locator(".world500-hover-tooltip")
         assert tooltip.is_visible()
         assert "2024-03-01" in tooltip.inner_text() and "30 ℃" in tooltip.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in tooltip.inner_text()
+        sync = page.get_by_label("カーソル同期", exact=True)
+        assert sync.input_value() == "theme"
+        sync.select_option("all")
+        plot.focus()
+        page.keyboard.press("ArrowLeft")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") == "2024-02-29"
+        page.keyboard.press("ArrowRight")
+        sync.select_option("off")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") is None
+        sync.select_option("theme")
         axis_font = first.locator(".world500-axis-label").first.evaluate(
             "(node) => parseFloat(getComputedStyle(node).fontSize)"
         )

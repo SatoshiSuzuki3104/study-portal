@@ -24,6 +24,16 @@ KIND_REVIEW = {
     "SW.32": "DERIVED: fraction of valid southward Bz samples",
 }
 UTC_DAILY = {"SW.01", "SW.02", "SW.05", *IDS[32:]}
+GOES_NOTE = "取得範囲内の最大値・速報/部分日・衛星変更や欠測あり・公式警報ではない"
+DST_NOTE = "速報・取得範囲の集計・欠測/改訂あり。日内途中の値は確定日値ではない。"
+GOES_SOURCES = {
+    "SW.03": "goes_xray",
+    "SW.04": "goes_flare",
+    "SW.16": "goes_proton",
+    "SW.17": "goes_xray",
+    "SW.18": "goes_proton",
+    "SW.19": "goes_electron",
+}
 
 
 def manifest():
@@ -43,6 +53,34 @@ def timestamp(value):
     if parsed.tzinfo is None:
         raise ValueError("Timezone missing")
     return parsed.astimezone(UTC)
+
+
+def quality_assessment(metric, row):
+    """Recognize known collector caveats, never a bare missing/invalid flag."""
+    p = row["payload"]
+    note = str(p.get("quality_flag") or "").strip()
+    coverage = p.get("coverage")
+    coverage = coverage if isinstance(coverage, dict) else {}
+    if re.search(r"欠測|INVALID|MISSING|REJECTED", note, re.I):
+        known_goes = GOES_SOURCES.get(metric) == row["source_id"] and note == GOES_NOTE
+        known_dst = metric == "SW.14" and row["source_id"] == "kyoto_dst" and note == DST_NOTE
+        if not (known_goes or known_dst):
+            return "rejected", note
+        samples = coverage.get("samples")
+        if type(samples) is not int or samples <= 0:
+            return "rejected", note
+        if known_dst and (samples > 24 or coverage.get("expected_samples") != 24):
+            return "rejected", note
+        if known_goes or coverage.get("complete_time_window") is not True or samples != 24:
+            return "partial", note
+        return "provisional", note
+    if not note:
+        return "unknown", note
+    if coverage.get("complete_time_window") is False:
+        return "partial", note
+    if "速報" in note or "暫定" in note or "推定" in note:
+        return "provisional", note
+    return "not_flagged", note
 
 
 def inspect_record(row, metric, routes, now):
@@ -83,7 +121,7 @@ def inspect_record(row, metric, routes, now):
         return "missing source URL"
     if not re.fullmatch(r"[0-9a-f]{64}", str(p.get("raw_hash", ""))):
         return "missing raw SHA256"
-    if re.search(r"欠測|INVALID|MISSING|REJECTED", str(p.get("quality_flag", "")), re.I):
+    if quality_assessment(metric, row)[0] == "rejected":
         return "rejected quality"
     return None
 
@@ -100,6 +138,7 @@ def assess(metric, rows, routes, now, limit=100):
         result.update(status="invalid", reason=problem)
         return result
     p = latest["payload"]
+    quality, note = quality_assessment(metric, latest)
     # Compare the provider's UTC day for UTC daily products; allow two days of
     # publication latency. Other records use their existing JST storage day.
     base = now.astimezone(UTC if metric in UTC_DAILY else JST).date()
@@ -118,6 +157,9 @@ def assess(metric, rows, routes, now, limit=100):
         raw_hash=p["raw_hash"],
         record_id=latest["record_id"],
         truncated=len(rows) >= limit,
+        quality_status=quality,
+        quality_note=note,
+        coverage=p.get("coverage"),
     )
     if metric == "SW.20":
         elapsed = now - timestamp(p["valid_from"])
@@ -174,6 +216,10 @@ def audit(now, fetch=fetch_records):
         "checked_at": now.isoformat(),
         "scope": "latest stored record per SW metric; 30-day window; not raw-source revalidation",
         "counts": counts,
+        "quality_counts": {
+            status: sum(row.get("quality_status") == status for row in results)
+            for status in ("partial", "provisional", "not_flagged", "unknown")
+        },
         "metrics": results,
     }
 
@@ -185,8 +231,15 @@ def main():
     report = audit(dt.datetime.now(UTC))
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["counts"], ensure_ascii=False))
+    print("quality caveats:", json.dumps(report["quality_counts"], ensure_ascii=False))
     for row in report["metrics"]:
-        print(row["metric_id"], row["status"], row.get("local_date", ""), row.get("reason", ""))
+        print(
+            row["metric_id"],
+            row["status"],
+            row.get("local_date", ""),
+            row.get("quality_status", ""),
+            row.get("reason", ""),
+        )
     if report["counts"]["stored"] != len(IDS):
         raise SystemExit(1)
 
