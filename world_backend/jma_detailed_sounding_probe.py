@@ -94,16 +94,21 @@ def fetch_profile(station, when, kind):
     if when > dt.datetime.now(JST):
         raise ValueError("future observations are not available")
     endpoint = SPECS[kind][0]
-    url = ROOT + endpoint + "?" + urlencode(
-        {
-            "point": station,
-            "year": when.year,
-            "month": when.month,
-            "day": when.day,
-            "hour": when.hour,
-            "atm": "",
-            "view": "",
-        }
+    url = (
+        ROOT
+        + endpoint
+        + "?"
+        + urlencode(
+            {
+                "point": station,
+                "year": when.year,
+                "month": when.month,
+                "day": when.day,
+                "hour": when.hour,
+                "atm": "",
+                "view": "",
+            }
+        )
     )
     request = Request(url, headers={"User-Agent": "StudyPortal-NEXUS/1.0"})
     with urlopen(request, timeout=25) as response:

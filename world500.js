@@ -1427,6 +1427,11 @@ function createObservationDashboard({
     '#00a1a1',
     '#a64848',
   ];
+  function seriesColor(index) {
+    if (index < colors.length) return colors[index];
+    const hue = ((index - colors.length) * 137.508 + 28) % 360;
+    return 'hsl(' + hue.toFixed(2) + ', 72%, 43%)';
+  }
   const unitRange = {
     '%': [0, 100],
     '℃': [-10, 50],
@@ -2990,6 +2995,12 @@ function createObservationDashboard({
     svg.setAttribute('aria-label', card.title + '。左右キーで日付を選択');
     let selected = null;
     const family = svg.closest('.world500-theme');
+    const dashboard = svg.closest('#world500Chart');
+    function syncTarget() {
+      if (cursorScope === 'all') return dashboard;
+      if (cursorScope === 'theme') return family;
+      return null;
+    }
     function select(date, broadcast = false) {
       if (!date || date < start || date > end || date === selected) return;
       selected = date;
@@ -3004,6 +3015,13 @@ function createObservationDashboard({
         const dot = el('span', '● ');
         dot.style.color = s.plotColor || colors[index % colors.length];
         const name = byId.get(s.id)?.name || s.id;
+        const provenance = [
+          s.locationName || s.location || '地点不明',
+          sources?.[s.source]?.[0] || s.source || '出典不明',
+          s.model,
+        ]
+          .filter(Boolean)
+          .join(' / ');
         const original = s.rawValues?.has(date)
           ? '（原値 ' + s.rawValues.get(date) + ' ' + s.rawUnit + '）'
           : '';
@@ -3014,6 +3032,7 @@ function createObservationDashboard({
           el('strong', Number.isFinite(value) ? fmtNumber(value) + ' ' + s.unit : '欠測・未取得'),
         );
         if (original) item.append(el('small', original));
+        item.append(el('small', '（' + provenance + '）', 'muted'));
         values.append(item);
       }
       tooltip.replaceChildren(el('strong', date + ' JST'));
@@ -3023,11 +3042,14 @@ function createObservationDashboard({
       if (values.children.length > 8)
         tooltip.append(el('small', 'ほか ' + (values.children.length - 8) + ' 系列は直下の一覧'));
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
-      if (broadcast && family) {
-        family.dataset.cursorDate = date;
-        for (const plot of family.querySelectorAll('svg.world500-interactive-plot')) {
-          if (plot !== svg)
-            plot.dispatchEvent(new CustomEvent('nexus-chart-date', { detail: date }));
+      if (broadcast) {
+        const scope = syncTarget();
+        if (scope) {
+          scope.dataset.cursorDate = date;
+          for (const plot of scope.querySelectorAll('svg.world500-interactive-plot')) {
+            if (plot !== svg)
+              plot.dispatchEvent(new CustomEvent('nexus-chart-date', { detail: date }));
+          }
         }
       }
     }
@@ -3078,7 +3100,10 @@ function createObservationDashboard({
       event.preventDefault();
       select(dates[next], true);
     });
-    select(family?.dataset.cursorDate || latest || dates.at(-1));
+    const scope = syncTarget();
+    const savedDate = scope?.dataset.cursorDate;
+    const inRange = savedDate && savedDate >= start && savedDate <= end;
+    select(inRange ? savedDate : latest || dates.at(-1));
   }
   // Match saved identity context. Variable names and pressure level may differ.
   function comparisonContext(series, profile = false) {
@@ -3310,7 +3335,45 @@ function createObservationDashboard({
     plot.addEventListener('nexus-profile-date', (event) => update(event.detail));
   }
   // One plot per comparable unit. Series are selected locally, without querying or mutating data.
-  const selectedSeriesByCard = new Map();
+  const seriesStorageKey = 'nexus.world.analysis.seriesSelection.v1';
+  function parseSeriesPreferences(raw) {
+    if (typeof raw !== 'string' || raw.length > 500000) return new Map();
+    try {
+      const entries = JSON.parse(raw);
+      if (!Array.isArray(entries)) return new Map();
+      const valid = entries.slice(-100).filter((entry) => {
+        if (!Array.isArray(entry) || typeof entry[0] !== 'string') return false;
+        if (entry[0].length > 4000 || !Array.isArray(entry[1])) return false;
+        if (entry[1].length > 1000) return false;
+        return entry[1].every((key) => typeof key === 'string' && key.length <= 4000);
+      });
+      return new Map(valid);
+    } catch {
+      return new Map();
+    }
+  }
+  function readSeriesPreferences() {
+    try {
+      return parseSeriesPreferences(localStorage.getItem(seriesStorageKey));
+    } catch {
+      return new Map();
+    }
+  }
+  const selectedSeriesByCard = readSeriesPreferences();
+  function persistSeriesPreferences(key, chosen) {
+    selectedSeriesByCard.delete(key);
+    selectedSeriesByCard.set(key, [...chosen]);
+    let encoded = JSON.stringify([...selectedSeriesByCard]);
+    while (selectedSeriesByCard.size > 100 || encoded.length > 500000) {
+      selectedSeriesByCard.delete(selectedSeriesByCard.keys().next().value);
+      encoded = JSON.stringify([...selectedSeriesByCard]);
+    }
+    try {
+      localStorage.setItem(seriesStorageKey, encoded);
+    } catch {
+      // Local storage may be unavailable; retain the current in-memory selection.
+    }
+  }
   function drawSelectable(root, series, card, start, end, auto) {
     if (series.length <= 1) {
       draw(root, series, card, start, end, auto);
@@ -3319,12 +3382,12 @@ function createObservationDashboard({
     const key = JSON.stringify([
       card.id,
       series[0].unit,
-      series[0].location,
+      [...new Set(series.map((item) => item.location))].sort(),
       JSON.parse(series[0].key)[3],
     ]);
     const candidates = series.map((item, index) => ({
       ...item,
-      plotColor: colors[index % colors.length],
+      plotColor: seriesColor(index),
     }));
     const saved = selectedSeriesByCard.get(key);
     let chosen = new Set(saved || candidates.slice(0, 12).map((item) => item.key));
@@ -3338,10 +3401,8 @@ function createObservationDashboard({
       'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
     const plot = el('div');
     const checks = [];
-    function redraw() {
-      if (selectedSeriesByCard.size >= 100 && !selectedSeriesByCard.has(key))
-        selectedSeriesByCard.delete(selectedSeriesByCard.keys().next().value);
-      selectedSeriesByCard.set(key, [...chosen]);
+    function redraw(save = false) {
+      if (save) persistSeriesPreferences(key, chosen);
       const visible = candidates.filter((item) => chosen.has(item.key));
       heading.textContent =
         '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
@@ -3360,7 +3421,7 @@ function createObservationDashboard({
         current.key,
         (value) => {
           chosen = new Set([value]);
-          redraw();
+          redraw(true);
         },
       );
     } else {
@@ -3375,7 +3436,7 @@ function createObservationDashboard({
         button.type = 'button';
         button.onclick = () => {
           chosen = new Set(values.map((item) => item.key));
-          redraw();
+          redraw(true);
         };
         actions.append(button);
       }
@@ -3395,7 +3456,7 @@ function createObservationDashboard({
         check.onchange = () => {
           if (check.checked) chosen.add(item.key);
           else chosen.delete(item.key);
-          redraw();
+          redraw(true);
         };
         checks.push([check, item]);
         options.append(label);
@@ -3829,7 +3890,8 @@ function createObservationDashboard({
   let mode = 'all',
     axisMode = 'auto',
     graphMode = 'integrated',
-    chartLayout = readChartLayout();
+    chartLayout = readChartLayout(),
+    cursorScope = 'theme';
   function cancel() {
     generation++;
     if (observer) {
@@ -3855,6 +3917,7 @@ function createObservationDashboard({
       selected = $('world500Metric').value,
       c = cfg();
     root.replaceChildren();
+    delete root.dataset.cursorDate;
     root.dataset.chartLayout = chartLayout;
     installObservationCommentStyle();
     if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
@@ -3923,9 +3986,26 @@ function createObservationDashboard({
         }
       },
     );
+    addSelect(
+      controls,
+      'カーソル同期',
+      [
+        ['theme', '同じテーマ'],
+        ['all', '全グラフ'],
+        ['off', '同期なし'],
+      ],
+      cursorScope,
+      (value) => {
+        cursorScope = value;
+        delete root.dataset.cursorDate;
+        for (const family of root.querySelectorAll('.world500-theme')) {
+          delete family.dataset.cursorDate;
+        }
+      },
+    );
     root.append(
       controls,
-      el('small', '解析表示 rev. layout-3 ｜ 狭い画面は自動で1列', 'muted'),
+      el('small', '解析表示 rev. interaction-4', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
@@ -4492,6 +4572,8 @@ function createObservationDashboard({
     formatSnapshotLabel,
     preferredAstroLocations,
     chartDateAtFraction,
+    seriesColor,
+    parseSeriesPreferences,
     identity,
     summary,
     correlation,
@@ -7497,7 +7579,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (kinds.length < 2) return;
     const select = el('select');
     select.setAttribute('aria-label', id + ' データ種別');
-    select.style.cssText = 'max-width:100%;font-size:.8em;margin-block:4px';
+    select.style.cssText = 'font-size:.8em';
     select.append(new Option('全種別', 'ALL'), ...kinds.map((k) => new Option(label(k), k)));
     title.classList.add('world524-card-title-with-filter');
     title.append(select);
@@ -7546,8 +7628,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       slot = el('div', '', 'world524-icon-slot');
     left.append(...children);
     slot.dataset.iconMetric = id;
-    slot.title = id + '.png';
     head.append(left, slot);
+    const hideIcon = () => {
+      slot.hidden = true;
+      head.classList.add('world524-card-no-icon');
+    };
     let url = iconURL524(id);
     if (url && !iconMissing524.has(id)) {
       let img = el('img');
@@ -7560,10 +7645,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       img.onerror = () => {
         iconMissing524.add(id);
         img.remove();
+        hideIcon();
       };
       slot.append(img);
       img.src = url;
-    }
+    } else hideIcon();
     return head;
   }
   function encIcon(button) {
@@ -7571,7 +7657,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select{min-width:0;flex:0 1 auto}.world524-card-title-with-filter>button[data-encyclopedia]{flex:0 1 auto;margin-inline:0;max-width:100%}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0}.world524-card-no-icon{grid-template-columns:minmax(0,1fr)}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select,.world524-card-title>button[data-encyclopedia]{box-sizing:border-box;min-width:0;min-height:40px;max-width:100%;margin:0;vertical-align:middle;flex:0 1 auto}.world524-card-title:not(.world524-card-title-with-filter)>button[data-encyclopedia]{margin-inline-start:8px;max-width:calc(100% - 8px)}.world524-icon-slot{width:clamp(48px,6vw,80px);aspect-ratio:1;justify-self:end;box-sizing:border-box;border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot[hidden]{display:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {
