@@ -3010,12 +3010,54 @@ function createObservationDashboard({
     ['UP.04', 500],
     ['UP.05', 300],
   ];
-  function pressureProfiles(series, date) {
+  const PROFILE_TYPES = [
+    { title: '高層気温', unit: '℃', levels: PRESSURE_LEVELS, min: -80, max: 40, step: 20 },
+    {
+      title: '高層湿度',
+      unit: '%',
+      levels: [
+        ['UP.08', 850],
+        ['UP.09', 700],
+        ['UP.10', 500],
+      ],
+      min: 0,
+      max: 100,
+      step: 20,
+    },
+    {
+      title: '高層風速',
+      unit: 'm/s',
+      levels: [
+        ['UP.15', 850],
+        ['UP.17', 700],
+        ['UP.18', 500],
+        ['UP.19', 300],
+      ],
+      min: 0,
+      max: 50,
+      step: 10,
+    },
+    {
+      title: '高層風速 日最大',
+      unit: 'm/s',
+      levels: [
+        ['UP.46', 925],
+        ['UP.47', 850],
+        ['UP.48', 700],
+        ['UP.49', 500],
+        ['UP.50', 300],
+      ],
+      min: 0,
+      max: 50,
+      step: 10,
+    },
+  ];
+  function pressureProfiles(series, date, type = PROFILE_TYPES[0]) {
     const profiles = new Map();
     for (const s of series) {
-      const level = PRESSURE_LEVELS.find(([id]) => id === s.id);
+      const level = type.levels.find(([id]) => id === s.id);
       const context = comparisonContext(s, true);
-      if (!level || s.unit !== '℃' || !context) continue;
+      if (!level || s.unit !== type.unit || !context) continue;
       if (!profiles.has(context)) profiles.set(context, []);
       profiles.get(context).push({ s, pressure: level[1], value: s.values.get(date) });
     }
@@ -3027,11 +3069,14 @@ function createObservationDashboard({
       .filter((items) => items.length >= 2);
   }
   function appendPressureProfile(root, plot, series) {
-    if (!series.some((s) => PRESSURE_LEVELS.some(([id]) => id === s.id))) return;
+    for (const type of PROFILE_TYPES) appendTypedPressureProfile(root, plot, series, type);
+  }
+  function appendTypedPressureProfile(root, plot, series, type) {
+    if (!series.some((s) => type.levels.some(([id]) => id === s.id))) return;
     const panel = el('details');
     panel.className = 'world500-pressure-profile';
     panel.open = true;
-    panel.append(el('summary', '高層気温・鉛直プロファイル'));
+    panel.append(el('summary', type.title + '・鉛直プロファイル'));
     const content = el('div');
     panel.append(content);
     root.append(panel);
@@ -3044,7 +3089,7 @@ function createObservationDashboard({
           'muted',
         ),
       );
-      const profiles = pressureProfiles(series, date);
+      const profiles = pressureProfiles(series, date, type);
       if (!profiles.length) {
         content.append(el('p', '同一条件で比較できる気圧面が2点未満です。', 'muted'));
         return;
@@ -3053,11 +3098,16 @@ function createObservationDashboard({
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 740 230');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', '高層気温の鉛直分布 ' + date);
+        svg.setAttribute('aria-label', type.title + 'の鉛直分布 ' + date);
         svg.style.cssText = 'width:100%;height:auto;display:block';
-        const x = (v) => 72 + (643 * (Math.max(-80, Math.min(40, v)) + 80)) / 120;
+        const min = Math.min(type.min, ...items.map((item) => item.value));
+        const max = Math.max(type.max, ...items.map((item) => item.value));
+        const low = Math.floor(min / type.step) * type.step;
+        const high = Math.ceil(max / type.step) * type.step;
+        const step = Math.max(type.step, Math.ceil((high - low) / (6 * type.step)) * type.step);
+        const x = (v) => 72 + (643 * (v - low)) / (high - low);
         const y = (p) => 190 - (168 * Math.log(1000 / p)) / Math.log(1000 / 250);
-        for (const [, pressure] of PRESSURE_LEVELS) {
+        for (const [, pressure] of type.levels) {
           svgNode(svg, 'line', {
             x1: 72,
             x2: 715,
@@ -3079,7 +3129,7 @@ function createObservationDashboard({
             String(pressure),
           );
         }
-        for (const temperature of [-80, -60, -40, -20, 0, 20, 40]) {
+        for (let temperature = low; temperature <= high; temperature += step) {
           svgNode(svg, 'line', {
             x1: x(temperature),
             x2: x(temperature),
@@ -3098,7 +3148,7 @@ function createObservationDashboard({
               'font-size': 11,
               fill: 'currentColor',
             },
-            temperature + '℃',
+            temperature + type.unit,
           );
         }
         svgNode(svg, 'text', { x: 4, y: 14, fill: 'currentColor', 'font-size': 11 }, 'hPa');
@@ -3106,8 +3156,8 @@ function createObservationDashboard({
           const previous = items[index - 1];
           if (
             previous &&
-            PRESSURE_LEVELS.findIndex((level) => level[1] === item.pressure) -
-              PRESSURE_LEVELS.findIndex((level) => level[1] === previous.pressure) ===
+            type.levels.findIndex((level) => level[1] === item.pressure) -
+              type.levels.findIndex((level) => level[1] === previous.pressure) ===
               1
           ) {
             svgNode(svg, 'line', {
@@ -3125,14 +3175,7 @@ function createObservationDashboard({
             r: 4,
             fill: colors[0],
           });
-          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + '℃');
-          if (item.value < -80 || item.value > 40)
-            svgNode(
-              svg,
-              'text',
-              { x: x(item.value), y: y(item.pressure) - 7, 'font-size': 12, fill: colors[0] },
-              item.value < -80 ? '←' : '→',
-            );
+          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + type.unit);
         }
         content.append(el('small', labelSeries(items[0].s), 'muted'), svg);
       }
@@ -4250,6 +4293,7 @@ function createObservationDashboard({
     makeIntegratedCards,
     rangeBands,
     pressureProfiles,
+    PROFILE_TYPES,
     availableKinds,
     makePanels,
     themeFor,
