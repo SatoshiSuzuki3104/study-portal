@@ -3369,7 +3369,7 @@
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {

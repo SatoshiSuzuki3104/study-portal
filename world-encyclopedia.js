@@ -2163,7 +2163,29 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
     main = E('div', null, 'world523-main');
     dialog.append(main);
     document.body.append(dialog);
+    let backdropPressed = false;
+    const outsideDialog = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.target === dialog &&
+        (event.clientX < rect.left ||
+          event.clientX >= rect.right ||
+          event.clientY < rect.top ||
+          event.clientY >= rect.bottom)
+      );
+    };
+    dialog.addEventListener('pointerdown', (event) => {
+      backdropPressed = event.button === 0 && outsideDialog(event);
+    });
+    dialog.addEventListener('pointercancel', () => {
+      backdropPressed = false;
+    });
+    dialog.addEventListener('click', (event) => {
+      if (backdropPressed && dialog.open && outsideDialog(event)) dialog.close();
+      backdropPressed = false;
+    });
     dialog.addEventListener('close', () => {
+      backdropPressed = false;
       if (dialog.open) return;
       if (context?.depthSelector) rememberDepth(context);
       serial++;
