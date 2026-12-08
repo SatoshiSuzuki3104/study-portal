@@ -91,6 +91,12 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jma_upper_air: ['気象庁 高層気象観測', 'https://www.data.jma.go.jp/stats/etrn/upper/'],
+    noaa_igra_derived: [
+      'NOAA IGRA 観測由来・安定度指標',
+      'https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive',
+    ],
+    om_ecmwf_vertical: ['Open-Meteo / ECMWF IFS 鉛直流予報', 'https://open-meteo.com/en/docs/ecmwf-api'],
     jma_osaka_temp_live: [
       '気象庁 大阪観測所・気温実測速報',
       'https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_readme_new.html',
@@ -507,10 +513,15 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return `${v} ${p.canonical_unit || ''}`.trim();
   }
+  function nominalSlot(r) {
+    const stamp = r.payload.extra?.nominal_time;
+    if (!stamp || !Number.isFinite(Date.parse(stamp))) return '';
+    return new Date(stamp).toISOString().slice(11, 16);
+  }
   function latestSeries(rs) {
     let map = new Map();
     for (let r of rs) {
-      let k = [r.source_id, r.data_type, r.location_id].join('|'),
+      let k = [r.source_id, r.data_type, r.location_id, nominalSlot(r)].join('|'),
         old = map.get(k);
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) map.set(k, r);
     }
@@ -544,6 +555,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       e.formula || '',
       e.date_basis || '',
       e.aggregation_timezone || '',
+      nominalSlot(r),
     ]);
   }
   function latestByKey(rs) {
@@ -3817,9 +3829,20 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     auditExpandAll = false,
     auditQuery = '',
     auditFilter = 'all',
+    upperRegion = '近畿',
+    upperKind = 'all',
     historyAudit = null,
     historyAuditStatus = '',
     historyAuditBusy = false;
+  function upperRecordMatches(record) {
+    if (!record.metric_id.startsWith('UP.')) return true;
+    const region =
+      record.payload.location?.region || (/^tsukamoto(?:-|$)/.test(record.location_id) ? '近畿' : '');
+    return (
+      (upperRegion === 'all' || region === upperRegion) &&
+      (upperKind === 'all' || record.data_type === upperKind)
+    );
+  }
   function indexComparisons() {
     comparisonIndex = new Map();
     for (let r of [...comparisonRows, ...periodReference]) {
@@ -4045,7 +4068,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
-            rs = period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || [];
+            rs = (period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || []).filter(
+              upperRecordMatches,
+            );
           if (period) {
             let latest = new Map();
             for (let r of rs) {
@@ -4117,7 +4142,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               cell.append(el('small', label + (d ? ' ' + d : '')), el('span', '-'));
               if (d) {
                 for (let r of latestByKey(
-                  (priorByMetric.get(m.id) || []).filter((r) => r.local_date === d),
+                  (priorByMetric.get(m.id) || []).filter(
+                    (r) => r.local_date === d && upperRecordMatches(r),
+                  ),
                 ).values())
                   cell.append(
                     el(
@@ -4137,7 +4164,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             item.append(missingStrip);
             if (m.blocker) item.append(el('small', m.blocker));
             if (!period) {
-              let past = priorByMetric.get(m.id) || [];
+              let past = (priorByMetric.get(m.id) || []).filter(upperRecordMatches);
               if (past.length) {
                 let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
                 item.append(el('small', '比較日の保存あり：' + d));
@@ -4154,7 +4181,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                     ),
                   );
               }
-              let ref = recentReference.filter((r) => r.metric_id === m.id);
+              let ref = recentReference.filter((r) => r.metric_id === m.id && upperRecordMatches(r));
               if (ref.length) {
                 let day = ref.reduce((d, r) => (r.local_date > d ? r.local_date : d), '');
                 item.append(el('small', '最新保存日 ' + day + '（選択日とは別）'));
@@ -4176,11 +4203,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                   'small',
                   (period
                     ? '対象期間 ' + r.payload.extra.period_label + '（参考値）'
-                    : r.local_date) +
+                    : r.payload.extra?.nominal_time
+                      ? fmt(r.payload.extra.nominal_time)
+                      : r.local_date) +
                     ' ｜ ' +
                     (r.payload.location?.name || r.location_id) +
                     ' ｜ ' +
-                    types[r.data_type] +
+                    (r.data_type === 'DERIVED' && r.payload.extra?.parent_data_type === 'OBS'
+                      ? '観測由来の計算値'
+                      : types[r.data_type]) +
                     ' ｜ ' +
                     sources[r.source_id][0],
                 ),
@@ -4195,7 +4226,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               el(
                 'small',
                 days?.size
-                  ? '保存行あり ' + days.size + '/31日 ｜ 最終 ' + [...days].sort().at(-1)
+                  ? (code === 'UP' ? '全地域・全種別の保存行あり ' : '保存行あり ') +
+                    days.size +
+                    '/31日 ｜ 最終 ' +
+                    [...days].sort().at(-1)
                   : '31日間に保存行なし（品質未検証）',
               ),
             );
@@ -4205,8 +4239,36 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         if (count) {
           group.append(
             el('summary', name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり'),
-            grid,
           );
+          if (code === 'UP') {
+            const upperControls = el('div', '', 'world517-controls');
+            const regionSelect = el('select');
+            regionSelect.setAttribute('aria-label', '高層気象の地域');
+            for (const region of ['all', '北海道', '東北', '関東', '中部', '近畿', '中国', '九州・沖縄']) {
+              regionSelect.append(new Option(region === 'all' ? '全国・全保存地点' : region, region));
+            }
+            regionSelect.value = upperRegion;
+            regionSelect.onchange = () => {
+              upperRegion = regionSelect.value;
+              auditGroups.add('UP');
+              draw();
+            };
+            const kindSelect = el('select');
+            kindSelect.setAttribute('aria-label', '高層気象のデータ種別');
+            kindSelect.append(new Option('全データ種別', 'all'));
+            for (const kind of ['OBS', 'DERIVED', 'ANALYSIS', 'FCST', 'CALC']) {
+              kindSelect.append(new Option(types[kind], kind));
+            }
+            kindSelect.value = upperKind;
+            kindSelect.onchange = () => {
+              upperKind = kindSelect.value;
+              auditGroups.add('UP');
+              draw();
+            };
+            upperControls.append(regionSelect, kindSelect);
+            group.append(upperControls, el('small', '実測地点とモデル格子は別系列。未保存の地域は欠測表示。'));
+          }
+          group.append(grid);
           groups.append(group);
         }
       }

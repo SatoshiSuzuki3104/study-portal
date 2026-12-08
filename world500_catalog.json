@@ -783,12 +783,12 @@
       "id": "UP.21",
       "name": "700hPa鉛直流",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "ECMWF IFS 幾何学的鉛直速度（上向き正）。24時間予報の平均と時別値を保存。実通信確認済み、本番保存・表示は未確認。",
+      "candidate_source": "om_ecmwf_vertical",
+      "candidate_url": "https://open-meteo.com/en/docs/ecmwf-api"
     },
     {
       "id": "UP.22",
@@ -860,23 +860,23 @@
       "id": "UP.28",
       "name": "LFC",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA IGRAの観測由来自由対流高度（地表面からの高さ・AGL）。存在しない場合は欠測。実通信確認済み、本番保存・表示は未確認。",
+      "candidate_source": "noaa_igra_derived",
+      "candidate_url": "https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive"
     },
     {
       "id": "UP.29",
       "name": "EL",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA IGRAの観測由来平衡高度（LNB・地表面からの高さ・AGL）。存在しない場合は欠測。実通信確認済み、本番保存・表示は未確認。",
+      "candidate_source": "noaa_igra_derived",
+      "candidate_url": "https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive"
     },
     {
       "id": "UP.30",
