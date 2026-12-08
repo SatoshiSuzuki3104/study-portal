@@ -173,9 +173,14 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                     official = [
                         row["values"]["temperature"]["value"]
                         for row in observations
-                        if dt.datetime.fromisoformat(row["nominal_time"]).astimezone(JST).date()
-                        == day
+                        if dt.datetime.fromisoformat(row["nominal_time"])
+                        == dt.datetime.combine(day, dt.time(hour), JST)
+                        and row["station_id"] == station
+                        and row["pressure_hpa"] == 850
+                        and row["source_id"] == "jma_upper_air"
+                        and row["data_type"] == "OBS"
                         and "temperature" in row["values"]
+                        and row["values"]["temperature"]["unit"] == "℃"
                     ]
                     if len(official) != 1:
                         item["status"] = "official_unavailable"

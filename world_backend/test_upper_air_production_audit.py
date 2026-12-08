@@ -37,7 +37,11 @@ def official(station, year, month, hour, pressure, now):
     return [
         {
             "nominal_time": dt.datetime.combine(DAY, dt.time(hour), JST).isoformat(),
-            "values": {"temperature": {"value": 10}},
+            "station_id": station,
+            "pressure_hpa": pressure,
+            "source_id": "jma_upper_air",
+            "data_type": "OBS",
+            "values": {"temperature": {"value": 10, "unit": "℃"}},
         }
     ]
 
@@ -48,6 +52,34 @@ class AuditTests(unittest.TestCase):
         report = audit(DAY, rows, NOW, fetch=official)
         self.assertEqual(report["matched_slots"], 32)
         self.assertEqual(report["rejected_rows"], 0)
+
+    def test_wrong_original_observation_is_not_matched(self):
+        for field, wrong in (
+            ("nominal_time", dt.datetime.combine(DAY, dt.time(21), JST).isoformat()),
+            ("station_id", "47646"),
+            ("pressure_hpa", 700),
+            ("source_id", "other"),
+            ("data_type", "FCST"),
+            ("values", {"temperature": {"value": 10, "unit": "K"}}),
+        ):
+            with self.subTest(field=field):
+                def wrong_source(*args):
+                    row = official(*args)[0]
+                    row[field] = wrong
+                    return [row]
+
+                report = audit(
+                    DAY,
+                    [sample("47778", 9)],
+                    NOW,
+                    fetch=wrong_source,
+                    inspect=lambda *args: {"status": "missing_saved"},
+                )
+                self.assertEqual(report["matched_slots"], 0)
+                self.assertEqual(
+                    next(x for x in report["entries"] if x["saved"])["status"],
+                    "official_unavailable",
+                )
 
     def test_missing_duplicate_and_mismatch(self):
         rows = [sample("47778", 9, 11), sample("47646", 21), sample("47646", 21)]
