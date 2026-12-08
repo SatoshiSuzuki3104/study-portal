@@ -151,10 +151,7 @@
       '水資源機構・琵琶湖／日吉ダム日報',
       'https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf',
     ],
-    jma_keihoku_rain_probe: [
-      '気象庁・京北日降水量',
-      'https://www.data.jma.go.jp/stats/etrn/',
-    ],
+    jma_keihoku_rain_probe: ['気象庁・京北日降水量', 'https://www.data.jma.go.jp/stats/etrn/'],
     jwa_hiyoshi_rain_probe: [
       '水資源機構・日吉ダム流域雨量',
       'https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html',
@@ -168,6 +165,10 @@
       'https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html',
     ],
   });
+  for (const [id, , source] of riverRoutes) {
+    const metric = metricMap.get(id);
+    if (metric) metric.candidate_url = sources[source][1];
+  }
   Object.assign(sources, {
     om_hourly: ['Open-Meteo 時別予報', 'https://open-meteo.com/en/docs'],
     om_hourly_archive: [
@@ -4348,7 +4349,7 @@
         `取得：${fmt(p.fetched_at)} ｜ 発表：${fmt(p.issued_at)} ｜ モデル初期：${fmt(p.model_run_at)} ｜ 版 ${r.revision || 1}`,
       ),
     );
-    if (p.extra?.period_label)
+    if (p.extra?.period_label && p.extra?.period_start && p.extra?.period_end_exclusive)
       d.append(
         el(
           'small',
@@ -4384,6 +4385,17 @@
           ),
         );
       d.append(h);
+    }
+    if (r.metric_id.startsWith('RIV.')) {
+      if (p.extra?.observed_at) d.append(el('small', '観測日時：' + fmt(p.extra.observed_at)));
+      if (p.extra?.definition) d.append(el('small', '定義：' + p.extra.definition));
+      if (p.extra?.previous_at) {
+        d.append(el('small', '比較元日時：' + fmt(p.extra.previous_at)));
+        d.append(el('small', '比較元水位：' + p.extra.previous_m + ' m'));
+        d.append(el('small', '比較元SHA-256：' + p.extra.previous_raw_hash));
+      }
+      if (r.metric_id === 'RIV.15' && Array.isArray(p.extra?.stage_labels))
+        d.append(el('small', '水位基準区分：' + p.extra.stage_labels[p.value_numeric]));
     }
     if (p.extra?.sample_time) d.append(el('small', '観測値時刻：' + fmt(p.extra.sample_time)));
     if (p.extra?.date_basis) d.append(el('small', '提供元暦日：' + p.extra.date_basis));
