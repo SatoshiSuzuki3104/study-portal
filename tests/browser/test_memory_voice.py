@@ -270,7 +270,9 @@ def main():
         toggle.click()
         choice.select_option("work-generator-v1")
         assert toggle.inner_text() == "課題文を隠す"
-        assert oral.get_by_text("明日の午前中までに、庁舎の非常用発電設備", exact=False).is_visible()
+        assert oral.get_by_text(
+            "明日の午前中までに、庁舎の非常用発電設備", exact=False
+        ).is_visible()
         assert oral.locator("textarea").input_value() == ""
         # Delayed autobiographical recall uses a real saved record, never an invented event.
         lab = page.locator("#cognitiveDelayedRecall")
