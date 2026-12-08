@@ -18,10 +18,20 @@ def verify_saved(expected, actual):
     if len(expected) != len(wanted) or len(actual) != len(found) or set(wanted) != set(found):
         raise ValueError("DB readback identity mismatch")
     for key, row in wanted.items():
-        if {k: v for k, v in row.items() if k not in ignored} != {
-            k: v for k, v in found[key].items() if k not in ignored
-        }:
-            raise ValueError("DB readback value or provenance mismatch")
+        # The REST request serializes tuples as JSON arrays. Compare wire values,
+        # not Python-only container types; do not ignore changed scientific fields.
+        wire = json.loads(json.dumps(row, allow_nan=False))
+        expected_payload = {k: v for k, v in wire.items() if k not in ignored}
+        actual_payload = {k: v for k, v in found[key].items() if k not in ignored}
+        if expected_payload != actual_payload:
+            fields = sorted(
+                k
+                for k in expected_payload.keys() | actual_payload.keys()
+                if k not in expected_payload
+                or k not in actual_payload
+                or expected_payload[k] != actual_payload[k]
+            )
+            raise ValueError("DB readback value or provenance mismatch: " + ", ".join(fields))
     return len(found)
 
 

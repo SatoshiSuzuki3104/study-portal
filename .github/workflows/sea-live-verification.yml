@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'world_backend/sea_full_verify.py'
+      - 'world_backend/sea_readback.py'
       - '.github/workflows/sea-live-verification.yml'
   pull_request:
     paths:
