@@ -19,16 +19,21 @@ SCHEMA = "nexus-jma-original-evidence-v1"
 
 
 def source_url(station, when, kind):
-    return ROOT + SPECS[kind][0] + "?" + urlencode(
-        {
-            "point": station,
-            "year": when.year,
-            "month": when.month,
-            "day": when.day,
-            "hour": when.hour,
-            "atm": "",
-            "view": "",
-        }
+    return (
+        ROOT
+        + SPECS[kind][0]
+        + "?"
+        + urlencode(
+            {
+                "point": station,
+                "year": when.year,
+                "month": when.month,
+                "day": when.day,
+                "hour": when.hour,
+                "atm": "",
+                "view": "",
+            }
+        )
     )
 
 
