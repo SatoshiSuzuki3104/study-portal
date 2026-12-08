@@ -8,12 +8,8 @@ const date = (i) => new Date(Date.UTC(2024, 1, 20 + i)).toISOString().slice(0, 1
 const series = (n, fn) => new Map(Array.from({ length: n }, (_, i) => [date(i), fn(i)]));
 
 test('periodic series retains alternating sign and positive period correlation', () => {
-  const result = profile(
-    series(60, (i) => Math.sin((2 * Math.PI * i) / 6)),
-    date(0),
-    date(59),
-    12,
-  );
+  const values = series(60, (i) => Math.sin((2 * Math.PI * i) / 6));
+  const result = profile(values, date(0), date(59), 12);
   assert.ok(Math.abs(result.profile[2].r + 1) < 1e-12);
   assert.ok(Math.abs(result.profile[5].r - 1) < 1e-12);
   assert.ok(Math.abs(result.profile[11].r - 1) < 1e-12);
