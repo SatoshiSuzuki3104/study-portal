@@ -150,7 +150,8 @@ class TestOperationsAudit(unittest.TestCase):
         )
         self.assertNotIn("SECRET_FIXTURE", str(result))
         self.assertEqual(
-            result["diagnostics"]["publication_deadline_status"], "not_verified"
+            result["diagnostics"]["publication_deadline_status"],
+            "not_verified",
         )
 
     def test_unknown_log_message_and_transport_are_not_publication_proof(self):
@@ -176,7 +177,8 @@ class TestOperationsAudit(unittest.TestCase):
                 result = inspect_source("a", NOW, fetch)
                 self.assertEqual(result["diagnostics"]["signals"], [expected])
                 self.assertEqual(
-                    result["diagnostics"]["publication_deadline_status"], "not_verified"
+                    result["diagnostics"]["publication_deadline_status"],
+                    "not_verified",
                 )
 
 
