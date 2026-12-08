@@ -1,6 +1,12 @@
 {
   "version": 1,
   "families": {
+    "506": {
+      "workflow": "world506-extra.yml",
+      "adapter": "extra506.py",
+      "test": "test_extra506.py",
+      "window": "days"
+    },
     "507": {
       "workflow": "world507-extra.yml",
       "adapter": "extra507.py",
@@ -11,6 +17,18 @@
       "workflow": "world508-extra.yml",
       "adapter": "extra508.py",
       "test": "test_extra508.py",
+      "window": "days"
+    },
+    "509": {
+      "workflow": "world509-extra.yml",
+      "adapter": "extra509.py",
+      "test": "test_extra509.py",
+      "window": "days"
+    },
+    "510": {
+      "workflow": "world510-extra.yml",
+      "adapter": "extra510.py",
+      "test": "test_extra510.py",
       "window": "days"
     },
     "511": {
@@ -35,6 +53,42 @@
       "workflow": "world514-extra.yml",
       "adapter": "extra514.py",
       "test": "test_extra514.py",
+      "window": "days"
+    },
+    "515": {
+      "workflow": "world515-extra.yml",
+      "adapter": "extra515.py",
+      "test": "test_extra515.py",
+      "window": "periods"
+    },
+    "516": {
+      "workflow": "world516-extra.yml",
+      "adapter": "extra516.py",
+      "test": "test_extra516.py",
+      "window": "periods"
+    },
+    "518": {
+      "workflow": "world518-extra.yml",
+      "adapter": "extra518.py",
+      "test": "test_extra518.py",
+      "window": "periods"
+    },
+    "519": {
+      "workflow": "world519-extra.yml",
+      "adapter": "extra519.py",
+      "test": "test_extra519.py",
+      "window": "periods"
+    },
+    "520": {
+      "workflow": "world520-extra.yml",
+      "adapter": "extra520.py",
+      "test": "test_extra520.py",
+      "window": "days"
+    },
+    "521": {
+      "workflow": "world521-extra.yml",
+      "adapter": "extra521.py",
+      "test": "test_extra521.py",
       "window": "days"
     }
   }

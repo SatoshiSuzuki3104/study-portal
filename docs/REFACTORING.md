@@ -60,3 +60,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Introduced `world_backend/collector_registry.json` and `collector_runner.py` for six daily extended collector families (507, 508, 511–514). Existing workflow schedules, flags, matrices, timeout, step order, and provider-specific guards are unchanged. The shared runner constructs argv without a shell, inherits environment without logging secrets, and returns the adapter exit code.
 - The registry is currently the authority for migrated runner entry points only. YAML is still the scheduling authority; location, source and metric metadata are not yet fully unified. Specialized collection and recovery workflows remain intact.
 - CI adds inventory and offline command tests. No production collection is triggered by the new quality checks.
+
+## Phase 4B / 6B implementation
+- Migrated nine additional extended collector families (506, 509, 510, 515, 516, 518–521), bringing the shared runner to 15 workflows. Both days and periods inputs are preserved. The exact original workflow text is unchanged except for the two runner commands in each file; market consent, optional astronomy dependencies, source-selection expressions, schedule, matrix, concurrency and environment flags remain intact.
+- The preceding merge ported main's Osaka lazy-loading changes into the maintained frontend templates before regenerating bundles. Remaining ten collector workflows require individual review; specialized scripts and manual recovery are intentionally not forced into the common runner.

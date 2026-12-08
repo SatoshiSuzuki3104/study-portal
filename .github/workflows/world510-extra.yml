@@ -40,7 +40,7 @@ jobs:
         run: python3 -m pip install --require-hashes -r world_backend/requirements-astro504.txt
       - name: Regression tests
         if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
-        run: python3 -m unittest discover -s world_backend -p 'test_extra510.py' -v
+        run: python3 world_backend/collector_runner.py 510 test
       - name: Market data write disabled until terms confirmed
         if: startsWith(matrix.source, 'gmo_') && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_510_MARKET_ALLOWED != 'true' && (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source)
         run: echo 'SKIPPED market data write; review terms for public database access first.'
@@ -54,4 +54,4 @@ jobs:
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '14' }}
           SOURCE: ${{ matrix.source }}
-        run: python3 world_backend/extra510.py --mode "$MODE" --days "$DAYS" --source "$SOURCE"
+        run: python3 world_backend/collector_runner.py 510 collect
