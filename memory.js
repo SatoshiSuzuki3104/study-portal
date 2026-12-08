@@ -98,7 +98,10 @@ const nexusVoicePractice = (() => {
         status('外部音声認識を開始しませんでした。');
         return false;
       }
-      if (nexusSpeechOutput.busy()) { status('読み上げ終了後にマイクを開始してください。'); return false; }
+      if (nexusSpeechOutput.busy()) {
+        status('読み上げ終了後にマイクを開始してください。');
+        return false;
+      }
       if ('processLocally' in r) r.processLocally = !options.remote;
       r.lang = 'ja-JP';
       const shortMode = options.remote && isAppleMobile();
@@ -422,9 +425,14 @@ const nexusVoicePractice = (() => {
 const nexusSpeechOutput = (() => {
   let current = null;
   const engine = () => window.speechSynthesis;
-  const localVoice = () => engine()?.getVoices()?.find(v => /^ja(?:-|$)/i.test(v.lang) && v.localService);
+  const localVoice = () =>
+    engine()
+      ?.getVoices()
+      ?.find((v) => /^ja(?:-|$)/i.test(v.lang) && v.localService);
   const warm = () => {
-    try { engine()?.getVoices(); } catch (_) {}
+    try {
+      engine()?.getVoices();
+    } catch (_) {}
   };
   function cancel(owner) {
     if (!current || (owner && current.owner !== owner)) return;
@@ -435,22 +443,28 @@ const nexusSpeechOutput = (() => {
       session.utterance.onstart = null;
       session.utterance.onend = null;
       session.utterance.onerror = null;
-      try { engine()?.cancel(); } catch (_) {}
+      try {
+        engine()?.cancel();
+      } catch (_) {}
     }
   }
   function speak(owner, text, rate, status, ended, failed) {
     cancel();
-    const synth = engine(), U = window.SpeechSynthesisUtterance;
-    if (!synth || !U) { failed('音声非対応です。文字表示で練習できます。'); return; }
-    const session = {owner, timer:null, utterance:null, retries:0};
+    const synth = engine(),
+      U = window.SpeechSynthesisUtterance;
+    if (!synth || !U) {
+      failed('音声非対応です。文字表示で練習できます。');
+      return;
+    }
+    const session = { owner, timer: null, utterance: null, retries: 0 };
     current = session;
     const valid = () => current === session;
-    const fail = message => {
+    const fail = (message) => {
       if (!valid()) return;
       cancel(owner);
       failed(message);
     };
-    const play = voice => {
+    const play = (voice) => {
       if (!valid()) return;
       clearTimeout(session.timer);
       const u = new U(text);
@@ -462,11 +476,16 @@ const nexusSpeechOutput = (() => {
       const live = () => valid() && session.utterance === u;
       const recover = () => {
         if (!live()) return;
-        if (session.retries++ >= 1) { fail('読み上げが開始しませんでした。もう一度課題を開始するか文字表示を選んでください。'); return; }
+        if (session.retries++ >= 1) {
+          fail('読み上げが開始しませんでした。もう一度課題を開始するか文字表示を選んでください。');
+          return;
+        }
         u.onstart = u.onend = u.onerror = null;
         session.utterance = null;
         clearTimeout(session.timer);
-        try { synth.cancel(); } catch (_) {}
+        try {
+          synth.cancel();
+        } catch (_) {}
         status('読み上げを再試行しています…');
         session.timer = setTimeout(() => play(voice), 150);
       };
@@ -475,7 +494,10 @@ const nexusSpeechOutput = (() => {
         started = true;
         clearTimeout(session.timer);
         status('読み上げ中。聞き終えてから回答してください。');
-        session.timer = setTimeout(() => fail('読み上げが完了しませんでした。文字表示でも練習できます。'), 45000);
+        session.timer = setTimeout(
+          () => fail('読み上げが完了しませんでした。文字表示でも練習できます。'),
+          45000,
+        );
       };
       u.onend = () => {
         if (!live()) return;
@@ -493,22 +515,34 @@ const nexusSpeechOutput = (() => {
       try {
         if (synth.paused) synth.resume();
         synth.speak(u);
-      } catch (_) { recover(); }
+      } catch (_) {
+        recover();
+      }
     };
     const deadline = Date.now() + 2500;
     const waitVoice = () => {
       if (!valid()) return;
       let voice;
-      try { voice = localVoice(); } catch (_) {}
-      if (voice) { play(voice); return; }
-      if (Date.now() >= deadline) { fail('端末内の日本語音声が見つかりません。もう一度課題を開始するか文字表示を選んでください。'); return; }
+      try {
+        voice = localVoice();
+      } catch (_) {}
+      if (voice) {
+        play(voice);
+        return;
+      }
+      if (Date.now() >= deadline) {
+        fail(
+          '端末内の日本語音声が見つかりません。もう一度課題を開始するか文字表示を選んでください。',
+        );
+        return;
+      }
       status('日本語音声を準備中…');
       session.timer = setTimeout(waitVoice, 100);
     };
     waitVoice();
   }
   warm();
-  return {speak, cancel, warm, busy: () => !!current};
+  return { speak, cancel, warm, busy: () => !!current };
 })();
 function nexusVoiceButton(node) {
   node.classList.add('primary');
@@ -927,7 +961,9 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       q.text,
       q.type === 'forward' || q.type === 'backward' ? 0.72 : 0.9,
       setStatus,
-      () => { if (id === token && stage === 'present') answerPhase(); },
+      () => {
+        if (id === token && stage === 'present') answerPhase();
+      },
       (message) => {
         if (id !== token || stage !== 'present') return;
         stage = 'ready';
@@ -1590,8 +1626,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   $('memReveal').onclick = reveal;
   $('memCancel').onclick = reset;
   $('memVisual').onclick = () => {
-    if (q && stage === 'ready') { $('memStart').disabled = true; present(true); }
-    else setStatus('文字で開始するには提示方法を「文字」に変更して開始してください。');
+    if (q && stage === 'ready') {
+      $('memStart').disabled = true;
+      present(true);
+    } else setStatus('文字で開始するには提示方法を「文字」に変更して開始してください。');
   };
   $('memType').onchange = reset;
   $('memModality').onchange = reset;
@@ -2936,7 +2974,13 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function beginSpeech(automatic = false) {
     oralReadVersion++;
-    if (pane.hidden || document.hidden || oralBusy || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+    if (
+      pane.hidden ||
+      document.hidden ||
+      oralBusy ||
+      nexusVoicePractice.busy() ||
+      nexusSpeechOutput.busy()
+    ) {
       oralSay('採点または別の音声入力中です。');
       return;
     }
@@ -3226,7 +3270,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     }
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { oralReadVersion++; nexusSpeechOutput.cancel(oralText); }
+    if (document.hidden) {
+      oralReadVersion++;
+      nexusSpeechOutput.cancel(oralText);
+    }
   });
   oralSource.addEventListener('change', reloadOralTasks);
   oralChoice.addEventListener('change', resetOral);
@@ -3273,10 +3320,21 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         0.9,
         oralSay,
         () => {
-          if (auto && oralAutoVoice.checked && version === oralReadVersion && currentOral() === task && !pane.hidden && !document.hidden && !oralBusy) beginSpeech(true);
+          if (
+            auto &&
+            oralAutoVoice.checked &&
+            version === oralReadVersion &&
+            currentOral() === task &&
+            !pane.hidden &&
+            !document.hidden &&
+            !oralBusy
+          )
+            beginSpeech(true);
           else if (version === oralReadVersion) oralSay('読み上げ終了。回答してください。');
         },
-        message => { if (version === oralReadVersion) oralSay(message); },
+        (message) => {
+          if (version === oralReadVersion) oralSay(message);
+        },
       );
     }),
   );
