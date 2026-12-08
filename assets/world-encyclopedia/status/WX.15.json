@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.15",
+  "title_ja": "平均風速",
+  "unit": "m/s",
+  "revision": 2,
+  "status": "作成済み"
+}

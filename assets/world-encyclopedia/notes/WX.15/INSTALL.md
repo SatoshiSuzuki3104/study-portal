@@ -1,0 +1,1 @@
+対象はWX.15改訂2。照合した現行HEADは da2e62b5936f8abbb8b7da6970e5fdbfbe8e81f0。色表示には既存の NEXUS_Encyclopedia_5Color_Update.zip のworld-encyclopedia.jsを併用する。元JS・更新JSのSHA-256はVALIDATION.mdに記載。先行変更があれば共有ファイルは差分をマージする。共有CHANGELOGを丸ごと上書きする必要はない。続いて本ZIPをルート相対で適用する。現行照合後に同じIDの別改訂が入っている場合は内容とrevisionを統合する。
