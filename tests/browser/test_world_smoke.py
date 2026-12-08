@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
-
 def check_command_center(browser, document):
     header = document.select_one("header.nexus-command-center")
     assert header is not None
