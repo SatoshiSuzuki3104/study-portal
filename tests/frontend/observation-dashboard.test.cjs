@@ -760,3 +760,17 @@ test('event labels preserve original text and zero without duplicate units', () 
   assert.equal(d.formatEventValue({ value_text: 'なし' }), 'なし');
   assert.equal(d.formatEventValue({ value_numeric: null }), '欠測・未取得');
 });
+
+test('zoomed moving average includes acquired days before the visible interval', () => {
+  const values = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 3],
+    ['2024-02-29', 6],
+    ['2024-03-01', 9],
+    ['2024-03-03', 100],
+  ]);
+  const result = d.averagesInRange(values, 3, '2024-03-01', '2024-03-03');
+  assert.equal(result.size, 1);
+  assert.equal(result.get('2024-03-01'), 6);
+  assert.equal(values.size, 5);
+});
