@@ -23,8 +23,9 @@ def analyze(profiles, image):
 
 class ReplayTests(unittest.TestCase):
     def test_exact_replay_and_no_overwrite(self):
-        with tempfile.TemporaryDirectory() as tmp, patch(
-            "sounding_analysis_replay.sounding_analysis.analyze", side_effect=analyze
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("sounding_analysis_replay.sounding_analysis.analyze", side_effect=analyze),
         ):
             root = Path(tmp)
             input_path = root / "input.json"
@@ -36,8 +37,9 @@ class ReplayTests(unittest.TestCase):
                 create(input_path, directory)
 
     def test_tampered_input_and_environment(self):
-        with tempfile.TemporaryDirectory() as tmp, patch(
-            "sounding_analysis_replay.sounding_analysis.analyze", side_effect=analyze
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("sounding_analysis_replay.sounding_analysis.analyze", side_effect=analyze),
         ):
             root = Path(tmp)
             input_path = root / "input.json"
