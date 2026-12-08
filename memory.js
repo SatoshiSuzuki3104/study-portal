@@ -1095,11 +1095,41 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     });
   }
   const voiceTools = node('div', '');
+  const quickLocal = $('memVoiceQuickLocal');
+  const quickRemote = $('memVoiceQuickRemote');
+  const quickStop = $('memVoiceQuickStop');
+  const quickText = $('memVoiceQuickText');
+  const quickStatus = $('memVoiceQuickStatus');
+  if (quickLocal && quickRemote && quickStop && quickText && quickStatus) {
+    const showQuickStatus = (message) => {
+      quickStatus.textContent = message;
+    };
+    const startQuick = (remote) => {
+      if (stage === 'present' || voiceGradeAbort) {
+        showQuickStatus('問題提示中・採点中はマイク確認できません。');
+        return;
+      }
+      nexusVoicePractice.start(quickText, showQuickStatus, {
+        remote,
+        allowRemote: true,
+        allowed: () => !p.hidden,
+      });
+    };
+    quickLocal.disabled = false;
+    quickRemote.disabled = false;
+    quickStop.disabled = false;
+    quickLocal.onclick = () => startQuick(false);
+    quickRemote.onclick = () => startQuick(true);
+    quickStop.onclick = () => nexusVoicePractice.finish();
+    showQuickStatus(
+      '音声入力機能を読み込み済み。端末内認識が非対応の場合は標準認識を選択してください。',
+    );
+  }
   voiceTools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
   voiceTools.append(
     btn('日本語音声認識を準備', () => nexusVoicePractice.prepare(setStatus)),
     btn('マイク開始', () => startLegacyVoice(false)),
-    btn('ブラウザ標準認識で開始（外部処理の場合あり）', () => startLegacyVoice(true)),
+    btn('ブラウザ標準認識で回答（外部処理の場合あり）', () => startLegacyVoice(true)),
     btn('マイク終了', () => nexusVoicePractice.finish()),
     btn('回答を自動採点', async () => {
       if (stage !== 'answer' || !q || voiceGradeAbort || nexusVoicePractice.busy()) return;
@@ -1193,8 +1223,9 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }),
   );
+  voiceTools.id = 'memPracticeVoiceTools';
+  $('memResponseBox').before(voiceTools);
   $('memResponseBox').append(
-    voiceTools,
     node(
       'p',
       '端末内認識が使えない場合はブラウザ標準認識（模擬課題のみ）またはWindowsのWin+H等を使用できます。認識途中の文字は状態欄、確定結果は回答欄に表示します。',
