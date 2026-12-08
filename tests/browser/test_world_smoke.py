@@ -836,6 +836,17 @@ def main():
         tooltip = first.locator(".world500-hover-tooltip")
         assert tooltip.is_visible()
         assert "2024-03-01" in tooltip.inner_text() and "30 ℃" in tooltip.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in tooltip.inner_text()
+        sync = page.get_by_label("カーソル同期", exact=True)
+        assert sync.input_value() == "theme"
+        sync.select_option("all")
+        plot.focus()
+        page.keyboard.press("ArrowLeft")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") == "2024-02-29"
+        page.keyboard.press("ArrowRight")
+        sync.select_option("off")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") is None
+        sync.select_option("theme")
         axis_font = first.locator(".world500-axis-label").first.evaluate(
             "(node) => parseFloat(getComputedStyle(node).fontSize)"
         )
