@@ -594,7 +594,9 @@ def check_observation_row_detail(browser):
     assert "unknown_key：false" in coverage.inner_text()
     coverage.get_by_text("原データ（JSON）", exact=True).click()
     assert json.loads(coverage.locator("pre").inner_text()) == {
-        "valid_hours": 0, "expected": 24, "unknown_key": False
+        "valid_hours": 0,
+        "expected": 24,
+        "unknown_key": False,
     }
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.close()
