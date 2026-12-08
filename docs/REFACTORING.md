@@ -125,3 +125,6 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Ver.6.1 architecture consolidation phase E1
 - Introduce a Python canonical metric catalog reader/validator shared by browser projection and adapter contract tests. All existing 700 entries stay unchanged; the original daily weather field declarations are checked against canonical units. Candidate sources are not proof of live observations; further provider/location reconciliation remains open.
 - Extract legacy daily adapter dispatch into a pure dependency-injected module; preserve all modes and collection windows. Fix the pending service worker test formatting without changing assertions.
+
+## Ver.6.1 architecture consolidation phase E2
+- Extract Osaka representative selection and record filter encoding from the world template into a pure module; preserve selection priority, counts, compatibility entrypoint and UI. Add two offline regression cases.
