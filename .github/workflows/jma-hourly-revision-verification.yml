@@ -9,6 +9,8 @@ on:
       - 'world_backend/test_jma_osaka_hourly_evidence.py'
       - 'world_backend/jma_osaka_hourly_archive_capacity.py'
       - 'world_backend/test_jma_osaka_hourly_archive_capacity.py'
+      - 'world_backend/jma_osaka_hourly_backup_audit.py'
+      - 'world_backend/test_jma_osaka_hourly_backup_audit.py'
       - '.github/workflows/jma-hourly-revision-verification.yml'
   workflow_dispatch:
 permissions:
@@ -36,3 +38,5 @@ jobs:
         run: python3 -m unittest discover -s world_backend -p test_jma_osaka_hourly_archive_capacity.py -v
       - name: Measure four public source samples and project capacity
         run: python3 world_backend/jma_osaka_hourly_archive_capacity.py
+      - name: Verify offline backup integrity and simulated primary loss
+        run: python3 -m unittest discover -s world_backend -p test_jma_osaka_hourly_backup_audit.py -v
