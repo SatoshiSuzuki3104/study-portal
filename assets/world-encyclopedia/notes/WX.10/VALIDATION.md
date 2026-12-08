@@ -231,3 +231,41 @@ DATAの2025-08-01 大阪（地点47772）1～24時JSTの公表値。気温、露
   "limitations": "No scientific, originality, evidence, human review or live rendering certification."
 }
 ```
+
+---
+
+# WX.10 露点温度 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 ℃、revision 2→3、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 151 | 1 | — | — |
+| L2 | 878 | 3 | — | — |
+| L3 | 4644 | 7 | 5 | 9 |
+| L4 | 16828 | 20 | 25 | 15 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.10.json、status/WX.10.json、notes/WX.10/CHANGELOG.md、notes/WX.10/VALIDATION.mdのみ。
+
+出典：
+- 気温、湿度: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- Weather Forecast API: https://open-meteo.com/en/docs
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- Dew Point vs Humidity: https://www.weather.gov/arx/why_dewpoint_vs_humidity
+- Glossary: DEW: https://forecast.weather.gov/glossary.php?word=DEW
+- Temperature - Dry Bulb/Wet Bulb/Dew Point: https://www.weather.gov/source/zhu/ZHU_Training_Page/definitions/dry_wet_bulb_definition/dry_wet_bulb.html
+- Determining precipitable water vapour from upper-air temperature, pressure and geopotential height: https://doi.org/10.1002/qj.4609
+- A Simple Accurate Formula for Calculating Saturation Vapor Pressure of Water and Ice: https://doi.org/10.1175/jamc-d-17-0334.1
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- 航空機の運航と航空気象: https://www.data.jma.go.jp/chubu-airport/ymyx/for_aircraft_operation.html
+- Dew point sensing technologies and their performance differences in compressed air applications: https://www.vaisala.com/en/application-note/dew-point-sensing-technologies-and-their-performance-differences-compressed-air-applications
+- Moisture Control Guidance for Building Design, Construction and Maintenance: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100HF07.TXT
+- 過去の気象データ検索 大阪 2025年8月1日 1時間ごとの値: https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?block_no=47772&day=01&month=8&prec_no=62&view=&year=2025
+- Improved Magnus Form Approximation of Saturation Vapor Pressure (Alduchov & Eskridge, 1996): https://journals.ametsoc.org/view/journals/apme/35/4/1520-0450_1996_035_0601_imfaos_2_0_co_2.xml
+- 気象庁ホームページについて: https://www.jma.go.jp/jma/kishou/info/coment.html
+- RIC Japan: https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/instruments-and-methods-of-observation-programme-imop/regional-instrument-centres/ric-japan
+- Novel Solar Absorption Cooling System to Reduce Peak Loads: https://www.energy.gov/cmei/buildings/articles/novel-solar-absorption-cooling-system-reduce-peak-loads

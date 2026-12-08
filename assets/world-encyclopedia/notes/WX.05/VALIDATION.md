@@ -375,3 +375,39 @@ MathJax試験結果：
   "limitations": "No scientific, originality, evidence, human review or live rendering certification."
 }
 ```
+
+---
+
+# WX.05 最高気温平年差 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 ℃、revision 2→3、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 162 | 1 | — | — |
+| L2 | 1046 | 3 | — | — |
+| L3 | 4993 | 7 | 5 | 6 |
+| L4 | 18073 | 23 | 25 | 14 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.05.json、status/WX.05.json、notes/WX.05/CHANGELOG.md、notes/WX.05/VALIDATION.mdのみ。
+
+出典：
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- extra510.py: https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/main/world_backend/extra510.py
+- world500_catalog.json: https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/main/world500_catalog.json
+- 平年値ダウンロード: https://www.data.jma.go.jp/stats/data/mdrr/normal/index.html
+- 気象観測統計の解説 第5章 平年値: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_5.html
+- WMO Climatological Normals: https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/climate-services/wmo-climatological-normals
+- ERA5: 2 metre temperature: https://confluence.ecmwf.int/pages/viewpage.action?pageId=358887899
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- 大阪 2024年8月 日ごとの値: https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year=2024&month=8&day=&view=
+- 大阪 8月 日別平年値 気温: https://ds.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_d.php?block_no=47772&day=&month=08&prec_no=62&view=a2s&year=2024
+- 当サイトで提供する暑さ指数について: https://www.wbgt.env.go.jp/wbgt_detail.php
+- 官庁営繕の技術基準: https://www.mlit.go.jp/gobuild/gobuild_tk2_000017.html
+- University Physics Volume 2 §1.6 Mechanisms of Heat Transfer: https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer
+- Frequent Heat Island Questions and Resources: https://www.epa.gov/heatislands/frequent-heat-island-questions-and-resources
+- 気象観測統計指針 第1部（令和8年8月1日改正）: https://www.jma.go.jp/jma/kishou/know/stats/shishin/shishin_all.pdf#page=138

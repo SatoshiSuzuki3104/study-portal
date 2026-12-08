@@ -91,6 +91,64 @@ class Tests(unittest.TestCase):
         self.assertGreaterEqual(sum(m["supported"] for m in a), 186)
         self.assertTrue({v[0] for v in e.ROUTES.values()} <= {m["id"] for m in a if m["supported"]})
 
+    def test_reviewed_annual_forecast(self):
+        now = dt.datetime(2026, 12, 8, tzinfo=c.UTC)
+        row = e.meteor(now, 1)[0]
+        self.assertIn("2026-12-14 23:00", row["value_text"])
+        self.assertEqual(row["data_type"], "CALC")
+        ref = row["extra"]["annual_references"][0]
+        self.assertFalse(ref["observed"])
+        self.assertIn("/2026/12-topics02.html", ref["source_url"])
+        crossyear = e.annual_reference("しぶんぎ座", dt.date(2026, 12, 29), now.date())
+        self.assertEqual(crossyear["peak_approx_jst"], "2027-01-04 12:00")
+        self.assertIsNone(e.annual_reference("ふたご座", dt.date(2028, 12, 14), now.date()))
+
+    def test_naoj_monthly_calendar_parser(self):
+        import nao_meteor_calendar as nao
+
+        raw = (
+            "<h1>東京の星空・カレンダー・惑星（2027年1月）</h1>"
+            "<table><tr><th>2日</th><td>水星が外合</td></tr>"
+            "<tr><th>4日</th><td>金星が西方最大離角 / "
+            "12時頃、しぶんぎ座流星群が極大（見頃は4日未明）</td></tr>"
+            "<tr><th>8日</th><td>新月</td></tr></table>"
+        ).encode()
+        data = nao.parse_month(raw, 2027, 1, {"しぶんぎ座"})
+        self.assertEqual(data["しぶんぎ座"]["peak_approx_jst"], "2027-01-04 12:00")
+        self.assertFalse(data["しぶんぎ座"]["observed"])
+        with self.assertRaisesRegex(ValueError, "heading/date"):
+            nao.parse_month(raw, 2026, 1, {"しぶんぎ座"})
+        refs, statuses = nao.load_references(dt.date(2026, 12, 29), 1, e.SHOWERS, lambda y, m: raw)
+        self.assertIn((2027, "しぶんぎ座"), refs)
+        self.assertEqual(statuses["2027-01"], "calendar_checked")
+
+    def test_naoj_live_reference_and_failure(self):
+        from unittest.mock import patch
+
+        reference = {
+            "name": "ふたご座流星群",
+            "peak_approx_jst": "2026-12-14 23:00",
+            "source_url": "https://www.nao.ac.jp/astro/sky/2026/12.html",
+            "observed": False,
+        }
+        now = dt.datetime(2026, 12, 8, tzinfo=c.UTC)
+        with patch.object(
+            e.nao_calendar,
+            "load_references",
+            return_value=({(2026, "ふたご座"): reference}, {"2026-12": "calendar_checked"}),
+        ):
+            row = e.meteor(now, 1, live=True)[0]
+            self.assertIn(reference, row["extra"]["annual_references"])
+        with patch.object(
+            e.nao_calendar,
+            "load_references",
+            return_value=({}, {"2026-12": "calendar_unavailable"}),
+        ):
+            row = e.meteor(now, 1, live=True)[0]
+            status = row["extra"]["annual_calendar_status"]["2026-12"]
+            self.assertEqual(status, "calendar_unavailable")
+            self.assertFalse(row["extra"]["annual_forecast"])
+
 
 if __name__ == "__main__":
     unittest.main()

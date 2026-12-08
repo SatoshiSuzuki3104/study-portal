@@ -2759,25 +2759,91 @@ header.nexus-command-center {
 }
 @media (max-width: 680px) {
   header.nexus-command-center {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    min-height: 0;
+    padding-block: 8px;
+  }
+  .nexus-command-center .sp41brand {
+    min-width: 0;
+    gap: 6px;
+  }
+  .nexus-command-center .sp41brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .nexus-command-center .nexus-command-label {
+    display: none;
   }
   .nexus-command-center > .nexus-command-controls {
-    justify-content: flex-start;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+  .nexus-command-center #studyModes {
+    gap: 4px;
   }
   .nexus-command-center #studyModes .nexus-module {
-    min-height: 70px;
-    padding: 7px 6px 10px;
+    min-height: 48px;
+    padding: 5px 4px 7px;
+    gap: 2px;
+    align-items: center;
+    text-align: center;
+  }
+  .nexus-module-top {
+    justify-content: center;
+  }
+  .nexus-module-top svg {
+    width: 17px;
+    height: 17px;
+  }
+  .nexus-module-number,
+  .nexus-module-en {
+    display: none;
   }
   .nexus-module-name {
     font-size: 12px;
-  }
-  .nexus-module-en {
-    font-size: 8px;
-    letter-spacing: 0;
+    white-space: nowrap;
   }
 }
 @media (max-width: 350px) {
   .nexus-command-center #studyModes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .nexus-command-center .theme-control {
+    gap: 2px;
+  }
+}
+
+/* Daily activity hover readout; other module charts keep their existing layout. */
+#activityChart .g40chartscroll {
+  position: relative;
+}
+#activityChart .activity-chart-tooltip {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  max-width: calc(100% - 8px);
+  max-height: calc(100% - 16px);
+  overflow: hidden;
+  padding: 9px 12px;
+  background: var(--panel);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 3px 14px #0002;
+  font-size: 12px;
+  pointer-events: none;
+}
+#activityChart .activity-chart-tooltip[hidden] {
+  display: none;
+}
+#activityChart .activity-chart-tooltip-row {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+#activityChart .activity-chart-tooltip-row b {
+  font-variant-numeric: tabular-nums;
 }

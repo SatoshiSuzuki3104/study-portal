@@ -2,9 +2,10 @@
 
 import argparse, datetime as dt, hashlib, os, statistics, sys, urllib.request
 import collect as c
+from sea_readback import readback
 
 SOURCE = "jma_tide_obs522"
-VERSION = "5.2.2"
+VERSION = "5.2.2-sea-fix1"
 DOC = "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
 STATION = "OS"
 LOC = {
@@ -18,6 +19,8 @@ LOC = {
 
 
 def parse(text, year, month, product):
+    if product not in ("z_hry", "dep"):
+        raise ValueError("unknown JMA tide product")
     width = 3 if product == "z_hry" else 4
     n = 24 * width
     yw = 2 if width == 3 else 4
@@ -51,7 +54,7 @@ def parse(text, year, month, product):
 
 def fetch(year, month, product):
     ym = f"{year:04}{month:02}"
-    filename = f"{product}{ym}OS.txt"
+    filename = f"{'z_dep' if product == 'dep' else product}{ym}OS.txt"
     errors = []
     for prefix in (
         "https://www.data.jma.go.jp/kaiyou/data/db/tide/sokuho/",
@@ -150,14 +153,21 @@ def main():
         print(m, len(rs), "days", max((r["local_date"] for r in rs), default="-"))
     if a.mode == "collect":
         accepted = 0
+        failed = False
         try:
             for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
+                batch = rows[i : i + 100]
+                accepted += int(c.db_request("rpc/world500_ingest", {"p_rows": batch}))
+            print("DB readback verified", readback(rows))
+            print("DB accepted", accepted)
         except Exception as e:
-            errors.append(str(e))
+            failed = True
+            errors.append(type(e).__name__)
             raise
         finally:
+            incomplete = any(not r["coverage"]["complete_time_window"] for r in rows)
+            partial = bool(errors) or len(rows) != 2 * a.days or incomplete
+            status = "failed" if failed or not rows else "partial" if partial else "success"
             c.db_request(
                 "rpc/world500_log",
                 {
@@ -166,11 +176,7 @@ def main():
                         "source_id": SOURCE,
                         "start_at": c.iso(now),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed"
-                        if not rows
-                        else "partial"
-                        if errors or len({r["metric_id"] for r in rows}) < 2
-                        else "success",
+                        "status": status,
                         "accepted": accepted,
                         "error": "; ".join(errors)[:500] or None,
                         "adapter_version": VERSION,

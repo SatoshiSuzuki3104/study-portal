@@ -1,0 +1,61 @@
+name: NRA AIR.15 official monitoring post
+on:
+  pull_request:
+    paths:
+      - 'world_backend/nra_air_dose.py'
+      - 'world_backend/test_nra_air_dose.py'
+      - '.github/workflows/world-nra-air-dose.yml'
+  schedule:
+    - cron: '35 8,20 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+      auto:
+        type: boolean
+        default: true
+        description: Discover recent official reports instead of using the URL
+      url:
+        type: string
+        description: Official NRA report PDF URL (measurement and publication dates)
+        default: 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf'
+permissions:
+  contents: read
+concurrency:
+  group: world-nra-air-dose
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python3 -m pip install ruff==0.11.13 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: ruff format --diff world_backend/nra_air_dose.py world_backend/test_nra_air_dose.py
+      - run: python3 -m unittest discover -s world_backend -p test_nra_air_dose.py -v
+      - env:
+          REPORT_URL: ${{ inputs.url || 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf' }}
+          AUTO: ${{ github.event_name != 'workflow_dispatch' || inputs.auto }}
+          MODE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'collect' || 'probe' }}
+          WORLD_NRA_AIR_DOSE_ENABLED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'true' || 'false' }}
+          WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_SUPABASE_URL || '' }}
+          WORLD_SUPABASE_SECRET: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.mode == 'collect') && secrets.WORLD_SUPABASE_SECRET || '' }}
+        run: |
+          args=(--mode "$MODE")
+          if [ "$AUTO" = true ]; then
+            args+=(--auto --days 21)
+          else
+            args+=(--url "$REPORT_URL")
+          fi
+          python3 world_backend/collector_runner.py direct nra_air_dose.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nra-air-dose-evidence
+          path: nra_air_dose_evidence/
+          if-no-files-found: warn
+          retention-days: 30

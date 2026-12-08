@@ -1,6 +1,8 @@
 """Synthetic quality audit fixtures; no production records."""
 
+import ast
 import copy
+from pathlib import Path
 import unittest
 
 from nexus_catalog import load_catalog, validate_catalog
@@ -39,6 +41,19 @@ class QualityTests(unittest.TestCase):
                 result = audit_row(row, self.index, self.rules)
                 self.assertIn("known_non_observation_labeled_obs", result["issues"])
                 self.assertNotEqual(result["classification"], "unreviewed")
+
+    def test_evidence_symbols_exist(self):
+        root = Path(__file__).resolve().parents[1]
+        for rule in self.rules.values():
+            with self.subTest(metric=rule["metric_id"], source=rule["source_id"]):
+                path = root / rule["evidence_file"]
+                tree = ast.parse(path.read_text(encoding="utf-8"))
+                names = {
+                    node.name
+                    for node in ast.walk(tree)
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                }
+                self.assertIn(rule["evidence_symbol"], names)
 
     def test_source_specific(self):
         row = self.row("SW.12", "unreviewed_source")

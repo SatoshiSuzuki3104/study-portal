@@ -9,7 +9,7 @@
       "title_en": "Absolute humidity (water vapor density)",
       "unit": "g/m³",
       "content_status": "作成済み",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-08",
       "summary": "水蒸気の体積当たりの質量。百分率と区別し、相平衡・計測・設備の水分収支を学ぶ。",
       "definition": "湿り空気の現状態の体積当たりの水蒸気質量。",
@@ -1402,6 +1402,415 @@
           "url": "https://en.wikipedia.org/wiki/Humidity"
         },
         "attribution": "概念を確認し独自に執筆。逐語引用、翻訳、画像転載なし。著者・版・ライセンスはリンク先の履歴と表示を参照。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "本項の絶対湿度は、湿り空気1m³に含まれる水蒸気の質量で、単位はg/m³です。霧の水滴は含みません。",
+            "気温や露点から求められ、同じ水蒸気質量でも空気が膨張すると値は小さくなります。相対湿度とは違う量です。",
+            "空調で使うkg/kg(DA)の重量絶対湿度とは分母が異なります。換算には空気の状態が必要です。Portalの値はモデル由来の算出値です。"
+          ],
+          "figures": [
+            "denominators"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い｜冬の雨と夏の乾いた午後"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜分母を確かめる"
+            }
+          ],
+          "refs": [
+            "NPL",
+            "VAI",
+            "NWS",
+            "OM",
+            "VAP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "絶対湿度は本項では体積絶対湿度、つまり空気の現状態の体積に対する気相の水の質量です。仮に1m³に12g含まれれば12g/m³です。空調の混合比（kg/kg(DA)）は乾き空気の質量、比湿は湿り空気の総質量が分母であり、単位の見かけだけで換算できません。",
+            "空気を密閉したまま暖めたら、絶対湿度は必ず下がるだろうか。剛体の密閉容器では、凝結も漏出もない限り水蒸気の質量も体積も変わらず、密度は一定である。温度上昇により水蒸気の分圧が上がる。一方、可動ピストンがあり全圧を一定に保つ容器では膨張するため、同じ質量の水蒸気が広い空間を占め、密度が低下する。どの境界条件を仮定するかが答えを決める。",
+            "気象観測用の静電容量式湿度計は、吸湿性の薄膜を電極で挟む構造を利用する。周囲の水蒸気と平衡に近づくと薄膜内部の水分状態が変わり、誘電率と電気容量が変わる。容量を電気回路で読み取り、温度補償と校正曲線を適用して相対湿度を出す。センサーが吸着した水の質量を秤で直接測っているわけではない。代表的な製品の公式技術説明を参考にした一般模式断面であり、特定型番の製造図ではない。",
+            "現行台帳のom_extra_surfaceはOpen-Meteoの気温と露点温度から時別の水蒸気密度を計算するモデル予報由来の系列です。気象庁の気温・蒸気圧から再計算する実測教材とは区別します。平均値からの再計算は時別計算の平均と一般に一致しません。",
+            "観測カードの数値を見たときは、まずg/m³であることを確認する。次に、地点の緯度・経度、標高、対象時刻、高さ、発表時刻、モデル名、データ種別、品質情報を調べる。絶対湿度という表示名が同じでも、瞬時値、日平均、日最大、異なる気圧面の値は比較の対象が違う。Portalの取得時刻と予報対象時刻は同じでなく、ある時刻を予報した複数のモデル更新値は独立した実測時系列ではない。",
+            "市庁舎の外気処理。仮定として外気30℃・露点24℃、室内26℃・露点14℃、同じ全圧1000 hPaを入力する。露点からそれぞれの水蒸気圧を求め、混合比の差から必要な除湿量を概算する。冷却コイルを通過した後の露点とドレン排水量を測り、計算と突き合わせる。差が大きい場合は風量、外気混入率、コイル表面条件を確認する。外気のカードだけで設計能力を決めない。"
+          ],
+          "figures": [
+            "denominators",
+            "density_curves",
+            "osaka"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜分母を確かめる"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する｜空気の箱を追いかける"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅｜電気信号から水の量へ"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序｜最初に確認するメタデータ"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ｜五つの現場判断"
+            }
+          ],
+          "refs": [
+            "VAI",
+            "OM",
+            "VAP",
+            "GAS",
+            "EPA",
+            "OBS",
+            "AIR",
+            "CAP",
+            "NIST",
+            "DATA"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜分母を確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "key"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く｜露点から質量へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅｜電気信号から水の量へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 9,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ｜誤差はどこで大きくなるか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 9,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室｜条件を変えて計算する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する｜大阪の一日を読み解く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "text"
+                },
+                {
+                  "index": 10,
+                  "type": "text"
+                },
+                {
+                  "index": 11,
+                  "type": "text"
+                },
+                {
+                  "index": 12,
+                  "type": "text"
+                },
+                {
+                  "index": 13,
+                  "type": "text"
+                },
+                {
+                  "index": 14,
+                  "type": "text"
+                },
+                {
+                  "index": 15,
+                  "type": "text"
+                },
+                {
+                  "index": 16,
+                  "type": "text"
+                },
+                {
+                  "index": 17,
+                  "type": "text"
+                },
+                {
+                  "index": 18,
+                  "type": "text"
+                },
+                {
+                  "index": 19,
+                  "type": "text"
+                },
+                {
+                  "index": 20,
+                  "type": "text"
+                },
+                {
+                  "index": 21,
+                  "type": "text"
+                },
+                {
+                  "index": 22,
+                  "type": "text"
+                },
+                {
+                  "index": 23,
+                  "type": "text"
+                },
+                {
+                  "index": 24,
+                  "type": "text"
+                },
+                {
+                  "index": 25,
+                  "type": "text"
+                },
+                {
+                  "index": 26,
+                  "type": "text"
+                },
+                {
+                  "index": 27,
+                  "type": "text"
+                },
+                {
+                  "index": 28,
+                  "type": "key"
+                },
+                {
+                  "index": 29,
+                  "type": "text"
+                },
+                {
+                  "index": 30,
+                  "type": "text"
+                },
+                {
+                  "index": 31,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ｜五つの現場判断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   }

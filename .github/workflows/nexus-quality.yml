@@ -35,17 +35,37 @@ jobs:
         run: node --test tests/frontend/*.test.cjs
       - name: Collector workflow inventory
         run: python scripts/collector_inventory.py
+      - name: Configuration naming and alias compatibility
+        run: |
+          python scripts/check_config_aliases.py
+          python -m unittest discover -s world_backend -p test_config_aliases.py -v
       - name: Legacy artifact reference inventory (read-only)
         run: python scripts/legacy_inventory.py --json
       - name: Catalog parity
         run: python scripts/sync_catalog.py
+      - name: World icon integrity and regression tests
+        run: |
+          python -m pip install Pillow==12.3.0
+          python scripts/check_world_icons.py
+          python -m unittest discover -s tests -p 'test_world_icon*.py' -v
+          python scripts/world_icon_review.py --output-dir /tmp/nexus-icon-review
+          python scripts/world_icon_design_audit.py --output /tmp/nexus-icon-review/design-audit.json
+      - name: Publish world icon review ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-icon-review
+          path: /tmp/nexus-icon-review/
+          retention-days: 7
+          if-no-files-found: error
       - name: Isolated core regression tests
         run: |
           for test in test_nexus_core.py test_nexus_catalog.py test_nexus_data_quality.py test_nexus_dispatch.py test_nexus_collection_plan.py test_nexus_adapters.py test_collector_runner.py test_bundle_common.py test_osaka_air_all.py test_collect.py test_expanded.py; do
             python -m unittest discover -s world_backend -p "$test" -v || exit 1
           done
       - name: JMA regression tests
-        run: python test_jma_temperature_live.py .
+        run: |
+          python test_jma_temperature_live.py .
+          python -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
 
   browser-regression:
     # Keep Playwright's tested OS stable when ubuntu-latest changes.
@@ -67,6 +87,8 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: World view smoke test (no live DB)
         run: python tests/browser/test_world_smoke.py
+      - name: Cognitive microphone visibility and mock recognition
+        run: python tests/browser/test_memory_voice.py
       - name: Real service worker recovery (isolated local origin)
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python tests/browser/test_pwa_worker.py

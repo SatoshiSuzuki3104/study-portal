@@ -1,0 +1,71 @@
+import datetime as dt
+import unittest
+
+from air_meteorology_correlation import describe, summarize
+from nexus_core import JST
+
+
+def row(metric, day, value, station="a", hours=24):
+    start = dt.datetime.combine(day, dt.time(), JST)
+    end = start + dt.timedelta(days=1)
+    base = {
+        "record_id": f"{station}:{metric}:{day}",
+        "metric_id": metric,
+        "source_id": "osaka_air_all_obs",
+        "location_id": station,
+        "local_date": day.isoformat(),
+        "data_type": "OBS",
+    }
+    return {
+        **base,
+        "payload": {
+            **base,
+            "value_numeric": value,
+            "canonical_unit": "μg/m³" if metric == "AIR.01" else "m/s",
+            "raw_hash": "a" * 64,
+            "source_url": "https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/",
+            "valid_from": start.isoformat(),
+            "valid_to": end.isoformat(),
+            "fetched_at": end.isoformat(),
+            "coverage": {
+                "valid_hours": hours,
+                "expected": 24,
+                "complete_time_window": hours == 24,
+            },
+            "extra": {"value_available": True, "aggregation": "mean"},
+        },
+    }
+
+
+class CorrelationTest(unittest.TestCase):
+    def test_exact_station_day_matching(self):
+        rows = []
+        for i in range(10):
+            day = dt.date(2026, 11, 1) + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+            rows.append(row("WX.15", day, 100, station="other"))
+        result = summarize(rows)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["paired_days"], 10)
+        self.assertAlmostEqual(pair["pearson_r"], -1)
+        self.assertIn("因果関係は未評価", pair["interpretation_ja"])
+
+    def test_incomplete_and_conflicting_day_excluded(self):
+        day = dt.date(2026, 11, 1)
+        rows = [
+            row("AIR.01", day, 0),
+            row("AIR.01", day, 5),
+            row("WX.15", day, 4, hours=23),
+        ]
+        result = summarize(rows)
+        self.assertEqual(result["excluded_rows"], 1)
+        self.assertEqual(result["conflicting_station_metric_days"], 1)
+        self.assertEqual(result["evaluated_pairs"], 0)
+
+    def test_no_claim_when_data_insufficient_or_constant(self):
+        self.assertIn("標本数不足", describe(None, 9))
+        self.assertIn("変動がなく", describe(None, 10))
+
+
+if __name__ == "__main__":
+    unittest.main()

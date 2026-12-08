@@ -7,7 +7,7 @@
       "origin": "derived",
       "formula": "1.67262192369e-6 * proton_density * proton_speed**2",
       "evidence_file": "world_backend/extra506.py",
-      "evidence_symbol": "plasma",
+      "evidence_symbol": "solar_wind",
       "legacy_type": "OBS",
       "proposed_storage_type": "DERIVED",
       "review": "code_reviewed_live_unverified"

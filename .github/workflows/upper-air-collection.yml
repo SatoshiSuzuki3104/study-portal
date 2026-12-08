@@ -1,0 +1,90 @@
+name: Upper-air record collection
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/jma_upper_air_records.py'
+      - 'world_backend/test_jma_upper_air_records.py'
+      - '.github/workflows/upper-air-collection.yml'
+  workflow_dispatch:
+    inputs:
+      station:
+        description: JMA station ID (47778 = Shionomisaki) or all
+        default: '47778'
+        type: string
+      days:
+        description: Lookback days (1–31)
+        default: '7'
+        type: string
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+  schedule:
+    - cron: '40 1,13 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: upper-air-collection
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_jma_upper_air_records.py -v
+  plan:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && contains(vars.WORLD_ENABLED_SOURCES, 'jma_upper_air'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      stations: ${{ steps.stations.outputs.stations }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Select approved JMA station IDs
+        id: stations
+        env:
+          STATION: ${{ inputs.station || 'all' }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          import sys
+          sys.path.insert(0, "world_backend")
+          from jma_upper_air_probe import STATIONS
+          selected = os.environ["STATION"]
+          if selected != "all" and selected not in STATIONS:
+              raise SystemExit("Unknown JMA station")
+          print("stations=" + json.dumps(list(STATIONS) if selected == "all" else [selected]))
+          PY
+  collect:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        station: ${{ fromJSON(needs.plan.outputs.stations) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch approved station observations
+        env:
+          STATION: ${{ matrix.station }}
+          DAYS: ${{ inputs.days || '7' }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python world_backend/jma_upper_air_records.py --station "$STATION" --days "$DAYS" --mode "$MODE"

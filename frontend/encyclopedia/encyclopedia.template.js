@@ -123,7 +123,29 @@
     main = E('div', null, 'world523-main');
     dialog.append(main);
     document.body.append(dialog);
+    let backdropPressed = false;
+    const outsideDialog = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.target === dialog &&
+        (event.clientX < rect.left ||
+          event.clientX >= rect.right ||
+          event.clientY < rect.top ||
+          event.clientY >= rect.bottom)
+      );
+    };
+    dialog.addEventListener('pointerdown', (event) => {
+      backdropPressed = event.button === 0 && outsideDialog(event);
+    });
+    dialog.addEventListener('pointercancel', () => {
+      backdropPressed = false;
+    });
+    dialog.addEventListener('click', (event) => {
+      if (backdropPressed && dialog.open && outsideDialog(event)) dialog.close();
+      backdropPressed = false;
+    });
     dialog.addEventListener('close', () => {
+      backdropPressed = false;
       if (dialog.open) return;
       if (context?.depthSelector) rememberDepth(context);
       serial++;
@@ -336,14 +358,17 @@
       header.append(label);
     }
     if (p) {
+      const periodLabel = c.b.periodic(c.id) ? p.extra?.period_label || c.r.local_date : '';
+      const targetDate = c.r.local_date;
+      const suffix = periodLabel || targetDate !== c.day ? '（選択日とは別）' : '';
+      const dateLabel = c.b.referenceDateLabel
+        ? c.b.referenceDateLabel(targetDate, c.day, periodLabel)
+        : (periodLabel || targetDate) + suffix;
       header.append(
         E(
           'small',
-          (c.b.periodic(c.id)
-            ? '対象期間（参考値）：' + (p.extra?.period_label || c.r.local_date)
-            : c.r.local_date === c.day
-              ? '対象日：' + c.r.local_date
-              : '選択日と異なる参考／保存値：' + c.r.local_date) +
+          (periodLabel ? '対象期間：' : '対象日：') +
+            dateLabel +
             ' ｜ ' +
             (p.location?.name || c.r.location_id) +
             ' ｜ ' +
