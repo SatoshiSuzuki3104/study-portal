@@ -49,6 +49,7 @@ jobs:
           python scripts/check_world_icons.py
           python -m unittest discover -s tests -p 'test_world_icon*.py' -v
           python scripts/world_icon_review.py --output-dir /tmp/nexus-icon-review
+          python scripts/world_icon_design_audit.py --output /tmp/nexus-icon-review/design-audit.json
       - name: Publish world icon review ledger
         uses: actions/upload-artifact@v4
         with:
