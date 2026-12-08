@@ -79,7 +79,7 @@ def check_quick_learning(browser, document):
     page.set_content("".join(str(button) for button in buttons))
     script = HTML.read_text(encoding="utf-8")
     start = script.index("function launchQuickStudy()")
-    end = script.index("\n$('savePrompt')", start)
+    end = script.index("\n$('commitOriginal')", start)
     page.evaluate(
         """() => {
             window.state = {sel: {q: 1}, chat: {}};
@@ -116,6 +116,48 @@ def check_quick_learning(browser, document):
     page.close()
 
 
+def check_compact_prompt(browser, document):
+    card = document.find(id="modePanel").parent
+    page = browser.new_page(viewport={"width": 390, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(str(card))
+    assert page.locator("#modePresets button").count() == 4
+    assert page.locator("#chat").is_visible()
+    assert not page.locator("#prompt").is_visible()
+    assert not page.locator("#modeOptions").is_visible()
+    assert not page.locator("#visual").is_visible()
+    assert not page.locator("#subjectEditor").is_visible()
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function copyPrompt()")
+    end = script.index(";$('copy').onclick=copyPrompt", start)
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.toast = () => {};
+            window.copied = '';
+            $('prompt').value = 'fixture prompt';
+            document.execCommand = command => {
+                if (command !== 'copy') return false;
+                const field = document.activeElement;
+                window.copied = field.value.substring(field.selectionStart, field.selectionEnd);
+                return true;
+            };
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.evaluate("copyPrompt()")
+    assert page.evaluate("copied") == "fixture prompt"
+    assert not page.locator("#prompt").is_visible()
+    page.locator("#promptDetails summary").click()
+    assert page.locator("#prompt").is_visible()
+    assert page.locator("#copy").is_visible()
+    page.locator("#promptAdvanced > summary").click()
+    assert page.locator("#visual").is_visible()
+    assert page.locator("#subjectEditor").is_visible()
+    assert page.locator("#resetPrompt").is_visible()
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -125,6 +167,7 @@ def main():
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
         check_quick_learning(browser, document)
+        check_compact_prompt(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
