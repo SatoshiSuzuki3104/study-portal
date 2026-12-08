@@ -4,7 +4,9 @@ import datetime as dt
 import unittest
 import urllib.error
 
-from sea_readback import verify_saved
+from unittest.mock import patch
+
+from sea_readback import audit_marine_rows, verify_saved
 from sea_water import (
     STATIONS,
     annual_page,
@@ -72,6 +74,23 @@ class TestSeaWater(unittest.TestCase):
             verify_saved([row], [])
         with self.assertRaises(ValueError):
             verify_saved([row], [{"record_id": "a", "payload": {**old, "value_numeric": 99}}])
+
+    def test_marine_only_readback(self):
+        sea = {"metric_id": "SEA.01", "record_id": "a"}
+        weather = {"metric_id": "WX.01", "record_id": "b"}
+        with patch("sea_readback.readback", return_value=1) as check:
+            self.assertEqual(audit_marine_rows([weather]), 0)
+            check.assert_not_called()
+            self.assertEqual(audit_marine_rows([sea, weather]), 1)
+            check.assert_called_once_with([sea])
+        with patch("sea_readback.readback", side_effect=ValueError("mismatch")):
+            with self.assertRaises(ValueError):
+                audit_marine_rows([sea])
+
+    def test_duplicate_expected_identity_rejected(self):
+        row = {"record_id": "a", "value_numeric": 31.3}
+        with self.assertRaises(ValueError):
+            verify_saved([row, row], [{"record_id": "a", "payload": row}])
 
     def test_layers_and_date(self):
         result = parse_sheet("202610", fixture(), dt.date(2026, 12, 8))
