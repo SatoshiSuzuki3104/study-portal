@@ -443,6 +443,8 @@ def compare_origin(metric, row, data, digest):
         if not isinstance(data, list) or not data:
             raise ValueError("empty wind product")
         t = timestamp(extra["sample_time"])
+        if not isinstance(extra.get("spacecraft"), str) or not extra["spacecraft"]:
+            raise ValueError("missing spacecraft identity")
         matched = [
             item
             for item in data
@@ -473,7 +475,11 @@ def compare_origin(metric, row, data, digest):
         intervals = {timestamp(key): val for key, val in saved.items()}
         cutoff = timestamp(p["fetched_at"])
         coverage = p.get("coverage") or {}
-        if len(intervals) != len(saved) or coverage.get("intervals") != len(intervals):
+        if (
+            len(intervals) != len(saved)
+            or coverage.get("intervals") != len(intervals)
+            or coverage.get("expected") != 8
+        ):
             raise ValueError("Kp coverage mismatch")
         for t, value in intervals.items():
             if (
@@ -488,6 +494,14 @@ def compare_origin(metric, row, data, digest):
                 raise ValueError("invalid stored interval")
         if not intervals.keys() <= values.keys():
             return {**result, "status": "origin_unavailable"}
+        eligible = {
+            t
+            for t in values
+            if t.astimezone(JST).date().isoformat() == row["local_date"]
+            and t + dt.timedelta(hours=3) <= cutoff
+        }
+        if eligible != intervals.keys():
+            return {**result, "status": "origin_changed_or_mismatch"}
         if metric == "SW.12" and timestamp(extra["latest_interval"]) != max(intervals):
             raise ValueError("latest interval mismatch")
         if any(not math.isclose(v, values[t], rel_tol=0, abs_tol=1e-9) for t, v in intervals.items()):
@@ -517,11 +531,16 @@ def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
     """Compare current public samples; do not claim the original bytes are archived."""
     results = []
     cache = {}
+    routes = manifest()
     for metric, (_, url) in ORIGIN_ROUTES.items():
         try:
             rows = fetch(metric, now)
             if not rows:
                 results.append({"metric_id": metric, "status": "missing_record"})
+                continue
+            problem = inspect_record(rows[0], metric, routes[metric], now)
+            if problem:
+                results.append({"metric_id": metric, "status": "invalid_record", "reason": problem})
                 continue
             if url not in cache:
                 cache[url] = origin(url)
