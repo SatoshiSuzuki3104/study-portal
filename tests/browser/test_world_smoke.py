@@ -643,9 +643,10 @@ def check_older_daily_reference(browser):
     page.evaluate("""() => {
         window.shift = () => '2026-11-08';
         window.validate = (rows, day) => rows.filter(r => r.local_date === day);
-        window.latestPastNumeric = (rows, id, day) => rows.filter(r =>
-            r.metric_id === id && r.local_date < day &&
-            Number.isFinite(r.payload.value_numeric) && !r.payload.invalid);
+        window.latestPastReference = (rows, id, day) => rows.filter(r =>
+            r.metric_id === id && r.local_date < day && !r.payload.invalid &&
+            (Number.isFinite(r.payload.value_numeric) ||
+                (typeof r.payload.value_text === 'string' && r.payload.value_text.trim())));
         const row = (day, value, invalid=false) => ({
             metric_id:'SW.36',local_date:day,payload:{value_numeric:value,invalid}
         });
