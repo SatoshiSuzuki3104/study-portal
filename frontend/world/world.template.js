@@ -3985,7 +3985,8 @@
   function referencePanel(root, grouped) {
     const allReferences = [...recentReference, ...marineSamplingReference, ...upperGapReference];
     let missing = [...new Set(allReferences.map((r) => r.metric_id))].filter(
-      (id) => !grouped.has(id) && metricMap.get(id)?.category !== 'SEA' && !riverReferenceIds.has(id),
+      (id) =>
+        !grouped.has(id) && metricMap.get(id)?.category !== 'SEA' && !riverReferenceIds.has(id),
     );
     if (!missing.length) return;
     let section = el('details', '', 'world503-group');
