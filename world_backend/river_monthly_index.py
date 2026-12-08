@@ -6,9 +6,7 @@ import urllib.request
 from html.parser import HTMLParser
 
 DOC = "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
-PDF_PATH = re.compile(
-    r"/yodogawa/know/summary/quality/[a-zA-Z0-9_-]+-att/[a-zA-Z0-9_-]+\.pdf"
-)
+PDF_PATH = re.compile(r"/yodogawa/know/summary/quality/[a-zA-Z0-9_-]+-att/[a-zA-Z0-9_-]+\.pdf")
 
 
 class ReportRows(HTMLParser):
