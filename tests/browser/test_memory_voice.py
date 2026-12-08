@@ -216,6 +216,73 @@ def main():
         assert page.locator("#memResponseBox").is_visible()
         assert page.locator("#memResponse").input_value() == "三四"
         assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
+        page.locator("#memCancel").click()
+        page.locator("#memVoiceDiagnostic").click()
+        page.wait_for_function(
+            "document.getElementById('memVoiceDiagnosticResult').textContent.includes('音声認識API：対応')"
+        )
+        page.evaluate("""() => {
+            Object.defineProperty(window.navigator, 'userAgent', {configurable:true,value:'iPhone'});
+            window.confirm = () => true;
+        }""")
+        page.locator("#memVoiceContinue").check()
+        page.locator("#memStart").click()
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        assert page.evaluate("window.mockRecognition.continuous") is False
+        page.evaluate("""() => {
+            window.oldRecognition = window.mockRecognition;
+            const result = [{transcript:'一二'}];
+            result.isFinal = true;
+            window.mockRecognition.onresult({results:[result]});
+            window.mockRecognition.onend();
+        }""")
+        page.wait_for_function("window.mockRecognition !== window.oldRecognition")
+        assert page.locator("#memResponse").input_value() == "一二"
+        page.evaluate("""() => {
+            const result = [{transcript:'三四'}];
+            result.isFinal = true;
+            window.mockRecognition.onresult({results:[result]});
+            window.mockRecognition.onend();
+        }""")
+        page.locator("#memPracticeVoiceTools").get_by_role("button", name="マイク終了").click()
+        count = page.evaluate("window.startCount")
+        page.wait_for_timeout(600)
+        assert page.evaluate("window.startCount") == count
+        assert page.locator("#memResponse").input_value() == "一二 三四"
+        assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
+        # Delayed autobiographical recall uses a real saved record, never an invented event.
+        lab = page.locator("#cognitiveDelayedRecall")
+        assert lab.get_by_role("button", name="想起を開始").is_disabled()
+        page.evaluate("""() => {
+            const t = new Date();
+            const day = new Intl.DateTimeFormat('sv-SE', {
+                timeZone:'Asia/Tokyo', year:'numeric', month:'2-digit', day:'2-digit'
+            }).format(t);
+            const source = new Date(day + 'T12:00:00Z');
+            source.setUTCDate(source.getUTCDate() - 8);
+            const key = source.toISOString().slice(0, 10);
+            localStorage.setItem('nexus.cognitiveLab.v1', JSON.stringify({
+                version:1, daily:{[key]:{event:'架空の検証用記録'}}, cards:[], reviews:[]
+            }));
+            window.dispatchEvent(new StorageEvent('storage', {key:'nexus.cognitiveLab.v1'}));
+        }""")
+        assert "8日前" in lab.locator("select").inner_text()
+        lab.get_by_role("button", name="想起を開始").click()
+        assert lab.locator("pre").is_hidden()
+        assert "架空の検証用記録" not in lab.inner_text()
+        lab.locator("textarea").fill("検証用の回答")
+        lab.get_by_role("button", name="記録を表示して照合").click()
+        assert lab.locator("pre").inner_text() == "架空の検証用記録"
+        assert lab.locator("textarea").evaluate("node => node.readOnly")
+        lab.get_by_role("button", name="一部思い出せた").click()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["eventRecallReviews"]) == 1
+        assert saved["eventRecallReviews"][0]["interval"] == 8
+        assert saved["eventRecallReviews"][0]["score"] == 0.5
+        assert "検証用の回答" not in str(saved)
+        assert "7〜13日：50%（1回）" in lab.inner_text()
+        assert lab.get_by_role("button", name="想起を開始").is_disabled()
+        assert lab.locator("pre").is_hidden()
         assert not errors, errors
         browser.close()
 
