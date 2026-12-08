@@ -2665,7 +2665,7 @@ const figures525 = {
   function isCountMetric(metric) {
     return (
       metric?.unit === '件' ||
-      /件数|地震数|火山性地震数|フレア数|行政発表|活動領域数/.test(metric?.name || '')
+      /件数|地震数|火山性地震数|フレア数|活動領域数/.test(metric?.name || '')
     );
   }
   function displayCountDetailValue(value) {
@@ -2734,7 +2734,7 @@ const figures525 = {
     const arrays = Object.entries(extra).filter(
       ([, value]) => Array.isArray(value) && value.length,
     );
-    let itemizedCount = 0;
+    let objectRowCount = 0;
     for (const [key, values] of arrays) {
       const objectRows = values.filter(
         (value) => value && typeof value === 'object' && !Array.isArray(value),
@@ -2758,11 +2758,11 @@ const figures525 = {
           for (const value of valuesRow) tr.append(E('td', value));
           t.append(tr);
         }
-        body.append(E('h3', '保存された内訳：' + key + '（' + objectRows.length + '件）'), t);
+        body.append(E('h3', '保存された補足配列：' + key + '（' + objectRows.length + 'レコード）'), t);
         if (objectRows.length > 100) {
           body.append(E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'));
         }
-        itemizedCount += objectRows.length;
+        objectRowCount += objectRows.length;
       } else if (values.every((value) => ['string', 'number', 'boolean'].includes(typeof value))) {
         body.append(
           E('h3', '保存された分類・値：' + key),
@@ -2770,18 +2770,18 @@ const figures525 = {
         );
       }
     }
-    if (!itemizedCount) {
+    if (!objectRowCount) {
       body.append(
         E(
           'p',
-          'この保存レコードには個別の事象・発表明細が含まれていません。現在確認できるのは集計値と上記の集計条件・出典情報です。個別一覧が必要な場合は、取得元側の明細データを別途取得・保存する必要があります。',
+          '個別の事象・発表明細として意味づけられたデータ構造は、この画面では確認できません。現在確認できるのは集計値と保存された補足情報です。個別一覧の有無・内容は原典の仕様と取得データを別途照合してください。',
         ),
       );
     } else {
       body.append(
         E(
           'small',
-          '個別内訳は保存済みデータから表示しています。集計値との一致を原典側でも確認してください。',
+          '補足配列のレコードを表示しています。個別事象の明細であること、および集計値との一致は原典側で確認してください。',
         ),
       );
     }
