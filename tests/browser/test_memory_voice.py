@@ -196,10 +196,15 @@ def main():
             window.mockRecognition.onresult({results: [result]});
         }""")
         page.locator("#memReveal").click()
-        page.wait_for_function("document.getElementById('memSeriesStatus').textContent.includes('1 / 5問 完了')")
+        page.wait_for_function(
+            "document.getElementById('memSeriesStatus').textContent.includes('1 / 5問 完了')"
+        )
         assert page.locator("#memResponse").input_value() == "一二"
         assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
-        page.wait_for_function("document.getElementById('memSeriesStatus').textContent === '連続練習：2 / 5問'", timeout=10000)
+        page.wait_for_function(
+            "document.getElementById('memSeriesStatus').textContent === '連続練習：2 / 5問'",
+            timeout=10000,
+        )
         page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
         assert "マイクON" in page.locator("#memVoiceState").inner_text()
         page.evaluate("""() => {

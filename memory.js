@@ -546,7 +546,7 @@ const nexusSpeechOutput = (() => {
     waitVoice();
   }
   warm();
-  return { speak, cancel, warm, busy: () => !!current, owns: owner => current?.owner === owner };
+  return { speak, cancel, warm, busy: () => !!current, owns: (owner) => current?.owner === owner };
 })();
 function nexusVoiceButton(node) {
   node.classList.add('primary');
@@ -782,7 +782,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   let voiceUsed = false,
     voiceGradeAbort = null,
     autoVoiceArmed = false;
-  let series = null, nextTimer = null, revealPending = false, micElapsedTimer = null, micStartedAt = null;
+  let series = null,
+    nextTimer = null,
+    revealPending = false,
+    micElapsedTimer = null,
+    micStartedAt = null;
   function setMicState(state) {
     const label = $('memVoiceState');
     const startButton = $('memVoiceStartButton');
@@ -791,10 +795,21 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     if (state === 'on') micStartedAt = Date.now();
     else if (state === 'off') micStartedAt = null;
     const update = () => {
-      if (label) label.textContent = state === 'on' ? '● マイクON｜' + Math.floor((Date.now() - micStartedAt) / 1000) + '秒' : state === 'pending' ? 'マイク開始待ち' : state === 'stopping' ? 'マイク終了中' : 'マイクOFF';
+      if (label)
+        label.textContent =
+          state === 'on'
+            ? '● マイクON｜' + Math.floor((Date.now() - micStartedAt) / 1000) + '秒'
+            : state === 'pending'
+              ? 'マイク開始待ち'
+              : state === 'stopping'
+                ? 'マイク終了中'
+                : 'マイクOFF';
     };
     if (label) label.style.color = state === 'on' ? '#087f5b' : 'inherit';
-    if (startButton) { startButton.disabled = state !== 'off'; startButton.textContent = state === 'on' ? 'マイク入力中' : 'マイク入力'; }
+    if (startButton) {
+      startButton.disabled = state !== 'off';
+      startButton.textContent = state === 'on' ? 'マイク入力中' : 'マイク入力';
+    }
     update();
     if (state === 'on') micElapsedTimer = setInterval(update, 1000);
   }
@@ -805,7 +820,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     if ($('memSeriesStatus')) $('memSeriesStatus').textContent = message;
   }
   function showSeries() {
-    if (series && $('memSeriesStatus')) $('memSeriesStatus').textContent = '連続練習：' + (series.done + 1) + ' / 5問';
+    if (series && $('memSeriesStatus'))
+      $('memSeriesStatus').textContent = '連続練習：' + (series.done + 1) + ' / 5問';
   }
   try {
     const raw = JSON.parse(localStorage.getItem(key) || 'null');
@@ -928,7 +944,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function reset(keepSeries = false) {
     if (keepSeries !== true) endSeries();
-    else { clearTimeout(nextTimer); nextTimer = null; }
+    else {
+      clearTimeout(nextTimer);
+      nextTimer = null;
+    }
     autoVoiceArmed = false;
     stop();
     q = null;
@@ -1007,7 +1026,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     );
   }
   function start(continueSeries = false) {
-    if ((nexusVoicePractice.busy() && !nexusVoicePractice.owns($('memResponse'))) || (nexusSpeechOutput.busy() && !nexusSpeechOutput.owns(p))) {
+    if (
+      (nexusVoicePractice.busy() && !nexusVoicePractice.owns($('memResponse'))) ||
+      (nexusSpeechOutput.busy() && !nexusSpeechOutput.owns(p))
+    ) {
       setStatus('別の音声処理中です。先に終了してください。');
       endSeries('連続練習を終了しました。');
       return;
@@ -1036,7 +1058,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function reveal() {
     if (stage !== 'answer' || !q) return;
-    if (voiceGradeAbort) { setStatus('採点中です。'); return; }
+    if (voiceGradeAbort) {
+      setStatus('採点中です。');
+      return;
+    }
     if (nexusVoicePractice.owns($('memResponse'))) {
       revealPending = true;
       $('memReveal').disabled = true;
@@ -1044,7 +1069,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       nexusVoicePractice.finish(setStatus, $('memResponse'));
       return;
     }
-    if (nexusVoicePractice.busy()) { setStatus('別の音声入力を終了してください。'); return; }
+    if (nexusVoicePractice.busy()) {
+      setStatus('別の音声入力を終了してください。');
+      return;
+    }
     revealPending = false;
     stage = 'grading';
     $('memReveal').disabled = true;
@@ -1202,9 +1230,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       if (series.done >= 5) endSeries('連続練習：5 / 5問 完了');
       else {
         const currentToken = token;
-        $('memSeriesStatus').textContent = '連続練習：' + series.done + ' / 5問 完了。7秒後に次の課題（中止で停止）。';
+        $('memSeriesStatus').textContent =
+          '連続練習：' + series.done + ' / 5問 完了。7秒後に次の課題（中止で停止）。';
         nextTimer = setTimeout(() => {
-          if (series && token === currentToken && stage === 'done' && !p.hidden && !document.hidden) start(true);
+          if (series && token === currentToken && stage === 'done' && !p.hidden && !document.hidden)
+            start(true);
           else endSeries('連続練習を停止しました。');
         }, 7000);
       }
@@ -1511,7 +1541,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       setStatus('問題の提示・採点が終わってから開始してください。');
       return false;
     }
-    if (nexusVoicePractice.busy() || nexusSpeechOutput.busy()) { setStatus('別の音声処理中です。'); return false; }
+    if (nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+      setStatus('別の音声処理中です。');
+      return false;
+    }
     const id = token;
     setMicState('pending');
     const started = nexusVoicePractice.start($('memResponse'), setStatus, {
@@ -1531,7 +1564,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
             if (token !== id || stage !== 'answer' || p.hidden || document.hidden) return;
             $('memReveal').disabled = false;
             if ($('memResponse').value.trim()) reveal();
-            else setStatus('文字起こしがありません。回答を入力するか、もう一度マイク入力してください。');
+            else
+              setStatus(
+                '文字起こしがありません。回答を入力するか、もう一度マイク入力してください。',
+              );
           }, 0);
         }
       },
