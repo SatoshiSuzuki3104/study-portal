@@ -75,6 +75,18 @@ class TestSeaWater(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_saved([row], [{"record_id": "a", "payload": {**old, "value_numeric": 99}}])
 
+    def test_readback_json_events(self):
+        row = {
+            "record_id": "a",
+            "metric_id": "SEA.01",
+            "extra": {"events": [("08:30", 120)]},
+        }
+        actual = {"record_id": "a", "payload": {**row, "extra": {"events": [["08:30", 120]]}}}
+        self.assertEqual(verify_saved([row], [actual]), 1)
+        actual["payload"]["extra"]["events"][0][1] = 121
+        with self.assertRaisesRegex(ValueError, "extra"):
+            verify_saved([row], [actual])
+
     def test_marine_only_readback(self):
         sea = {"metric_id": "SEA.01", "record_id": "a"}
         weather = {"metric_id": "WX.01", "record_id": "b"}
