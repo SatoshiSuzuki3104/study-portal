@@ -7242,6 +7242,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       const p = r.payload;
       const location = p?.location;
       const extra = p?.extra;
+      const jma = r.source_id === 'jma_upper_air' && r.location_id === 'jma-upper-' + station;
+      const igra =
+        r.source_id === 'noaa_igra_derived' &&
+        r.data_type === 'DERIVED' &&
+        r.location_id === 'igra-JAM000' + station;
       return (
         r.metric_id.startsWith('UP.') &&
         r.local_date <= date &&
@@ -7252,10 +7257,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         ['OBS', 'DERIVED'].includes(r.data_type) &&
         (r.data_type === 'OBS' || extra?.parent_data_type === 'OBS') &&
         Number.isFinite(Date.parse(extra?.nominal_time)) &&
-        ((r.source_id === 'jma_upper_air' && r.location_id === 'jma-upper-' + station) ||
-          (r.source_id === 'noaa_igra_derived' &&
-            r.data_type === 'DERIVED' &&
-            r.location_id === 'igra-JAM000' + station))
+        (jma || igra)
       );
     });
     const series = new Map();
@@ -7267,14 +7269,14 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         row.local_date > old.local_date ||
         (row.local_date === old.local_date &&
           String(row.payload.fetched_at) > String(old.payload.fetched_at))
-      )
+      ) {
         series.set(key, row);
+      }
     }
-    return [...series.values()].sort(
-      (a, b) =>
-        a.metric_id.localeCompare(b.metric_id) ||
-        String(a.payload.extra.nominal_time).localeCompare(String(b.payload.extra.nominal_time)),
-    );
+    return [...series.values()].sort((a, b) => {
+      const byMetric = a.metric_id.localeCompare(b.metric_id);
+      return byMetric || a.payload.extra.nominal_time.localeCompare(b.payload.extra.nominal_time);
+    });
   }
   async function loadUpperStation(station, date, connection) {
     if (!Object.hasOwn(upperStations, station) || !validDate(date)) {
@@ -7345,14 +7347,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const metric = metricMap.get(row.metric_id);
           const line = el('div', '', 'world503-line');
           const label = row.data_type === 'OBS' ? '実測' : '観測由来の計算値';
+          const suffix = row.local_date === date ? '' : '（選択日とは別）';
+          const observationTime = fmt(row.payload.extra.nominal_time) + ' 観測' + suffix;
           line.append(
             el('strong', row.metric_id + ' ' + metric.name + ' ｜ ' + displayValue(row)),
-            el(
-              'small',
-              fmt(row.payload.extra.nominal_time) +
-                ' 観測' +
-                (row.local_date === date ? '' : '（選択日とは別）'),
-            ),
+            el('small', observationTime),
             el('small', fmt(row.payload.fetched_at) + ' 取得 ｜ ' + label),
             el('small', sources[row.source_id][0]),
             rowDetail(row),
