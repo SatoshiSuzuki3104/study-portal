@@ -120,7 +120,8 @@ def main():
     if not 1 <= args.rounds <= 100:
         parser.error("--rounds must be 1..100")
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
-    panes = [document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")]
+    pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
+    panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes)
     markup = (
         "<!doctype html><html><head></head><body>"
@@ -130,6 +131,7 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         try:
+            results = [benchmark(browser, markup, width, args.rounds) for width in (1200, 390)]
             report = {
                 "fixture": "local markup; no saved records; all external requests blocked",
                 "browser": browser.version,
@@ -137,11 +139,12 @@ def main():
                 "mutations": "childList records and direct added/removed node references",
                 "warmupRounds": 2,
                 "rounds": args.rounds,
-                "results": [benchmark(browser, markup, width, args.rounds) for width in (1200, 390)],
+                "results": results,
             }
         finally:
             browser.close()
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    args.output.write_text(output, encoding="utf-8")
     for result in report["results"]:
         print(
             f"{result['width']}px: {result['sampleCount']} samples, "
