@@ -2545,3 +2545,232 @@ body:is(.world527-log-mode, .world527-stats-mode) main {
     padding-inline: 12px;
   }
 }
+
+/* NEXUS Command Center: presentation only; existing mode IDs and handlers stay intact. */
+header.nexus-command-center {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.nexus-command-center .nexus-command-label {
+  display: block;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.nexus-command-center > .nexus-command-controls {
+  width: auto;
+  justify-content: flex-end;
+}
+.nexus-command-center #studyModes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+}
+.nexus-command-center #studyModes .nexus-module {
+  --module-accent: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+  min-height: 76px;
+  padding: 9px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--txt);
+  font-weight: 400;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='academy'] {
+  --module-accent: #7299d9;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='engineering'] {
+  --module-accent: #cba776;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='research'] {
+  --module-accent: #b59bd8;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='library'] {
+  --module-accent: #76b8c6;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='chronicle'] {
+  --module-accent: #d394a2;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='observatory'] {
+  --module-accent: #73bcaa;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='analytics'] {
+  --module-accent: #77b5df;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='cognition'] {
+  --module-accent: #b4a0e4;
+}
+.nexus-command-center #studyModes .nexus-module:hover,
+.nexus-command-center #studyModes .nexus-module[aria-pressed='true'] {
+  border-color: var(--module-accent);
+  background: var(--active-bg);
+}
+.nexus-command-center #studyModes .nexus-module[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--panel) 86%, var(--module-accent));
+}
+.nexus-command-center #studyModes .nexus-module[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 10px 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--module-accent);
+}
+.nexus-command-center #studyModes .nexus-module:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nexus-module-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--mut);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.nexus-module-top svg {
+  width: 20px;
+  height: 20px;
+  color: var(--module-accent);
+}
+.nexus-module-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.nexus-module-en {
+  color: var(--mut);
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.035em;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='academy'] {
+  --module-accent: #527bc9;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='engineering'] {
+  --module-accent: #c29135;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='research'] {
+  --module-accent: #9b61be;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='library'] {
+  --module-accent: #1599aa;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='chronicle'] {
+  --module-accent: #ce6384;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='observatory'] {
+  --module-accent: #399960;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='analytics'] {
+  --module-accent: #329ad7;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='cognition'] {
+  --module-accent: #7874d1;
+}
+/* Soft module identities in light themes, including unselected cards. */
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module {
+  background: color-mix(in srgb, var(--panel) 89%, var(--module-accent));
+  border-color: color-mix(in srgb, var(--line) 65%, var(--module-accent));
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px auto;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: color-mix(in srgb, var(--panel) 35%, var(--module-accent));
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module:hover {
+  background: color-mix(in srgb, var(--panel) 82%, var(--module-accent));
+  border-color: color-mix(in srgb, var(--line) 35%, var(--module-accent));
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--panel) 76%, var(--module-accent));
+  border-color: color-mix(in srgb, var(--line) 25%, var(--module-accent));
+  box-shadow: none;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia']) .nexus-module-top svg {
+  color: color-mix(in srgb, var(--module-accent) 65%, var(--txt));
+  stroke-width: 1.7;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia']) .nexus-module-number,
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia']) .nexus-module-en {
+  color: color-mix(in srgb, var(--module-accent) 25%, var(--txt));
+  font-weight: 500;
+}
+@media (max-width: 680px) {
+  header.nexus-command-center {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nexus-command-center > .nexus-command-controls {
+    justify-content: flex-start;
+  }
+  .nexus-command-center #studyModes .nexus-module {
+    min-height: 70px;
+    padding: 7px 6px 10px;
+  }
+  .nexus-module-name {
+    font-size: 12px;
+  }
+  .nexus-module-en {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 350px) {
+  .nexus-command-center #studyModes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

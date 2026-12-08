@@ -33,3 +33,7 @@ The displayed-series rule engine now returns exactly 日常 only for daily numer
 ## Semantic comment colors
 
 Important stored/forecast changes are bold red; unverified explanatory hypotheses are blue; proposed follow-up evidence is green; ordinary/insufficient text remains muted. Structured segments originate from the rule engine, not arbitrary keyword highlighting. Theme-specific colors respond to dark, light, green and sepia without additional requests. Red is not an official alert; incomplete coverage stays explicit. Existing string-based analysis API and raw data are unchanged. Added synthetic unit and browser color assertions. Current main 7c2ae9b022552c39ec8f60910d53958835d0ba44 checked but not merged into the feature branch; formatting and integration gates remain outstanding. Rollback: revert this commit on the feature branch.
+
+## Keyword-only comments and current main integration
+
+Only numeric changes are bold red; up to two curated terms in each hypothesis and follow-up paragraph are blue and green respectively, with all remaining text using the ordinary theme color. Quiet stays plain. Plain-text DOM construction preserves every character and never injects HTML. Merged main 7c2ae9b022552c39ec8f60910d53958835d0ba44 into the feature branch, preserving Command Center UI and its regression test. New browser assertions cover inline-only highlighting. Full style/naming and browser gate must still pass; no direct main edit or DB change. Rollback: close PR or revert its merge.

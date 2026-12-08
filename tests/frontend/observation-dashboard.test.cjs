@@ -79,3 +79,14 @@ test('structured comment distinguishes evidence from hypotheses and follow-up; q
  assert.equal(d.observationComment([stable],card,start,end,true),'日常');
  assert.match(d.observationComment([{...changed,snapshot:'fixture'}],card,start,end,true).evidence,/予報上の変化/);
 });
+
+test('comment colors only curated keywords and preserves every character',()=>{
+ const text='寒気移流・日射減少などの影響が候補。';
+ const parts=d.commentKeywordParts(text,'hypothesis');
+ assert.equal(parts.map(p=>p.text).join(''),text);
+ assert.equal(parts.filter(p=>p.highlight).map(p=>p.text).join('・'),'寒気移流・日射減少');
+ const check=d.commentKeywordParts('風向風速と風向、高層気温を照合したい。','followup');
+ assert.equal(check.filter(p=>p.highlight).map(p=>p.text).join('・'),'風向風速・風向');
+ assert.equal(check.map(p=>p.text).join(''),'風向風速と風向、高層気温を照合したい。');
+ assert.equal(d.commentKeywordParts('日常','hypothesis').filter(p=>p.highlight).length,0);
+});

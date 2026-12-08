@@ -10,6 +10,66 @@ ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
+def check_command_center(browser, document):
+    header = document.select_one("header.nexus-command-center")
+    assert header is not None
+    markup = (
+        "<!doctype html><html><head>"
+        + "".join(str(style) for style in document.head.find_all("style"))
+        + "</head><body>"
+        + str(header)
+        + "</body></html>"
+    )
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(markup)
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    expected = {
+        "modeQual": "技術学習",
+        "modePractice": "技術実務",
+        "modePaper": "学術探究",
+        "modeText": "文献学習",
+        "modeDiary": "人生記録",
+        "modeWorld": "世界観測",
+        "modeWorldStats": "世界解析",
+        "modeMemory": "認知訓練",
+    }
+    assert page.locator("#studyModes button").count() == len(expected)
+    for button_id, name in expected.items():
+        button = page.locator(f"#{button_id}")
+        assert button.locator(".nexus-module-name").inner_text() == name
+        assert button.locator(".nexus-module-en").inner_text()
+        assert button.locator("svg").count() == 1
+    assert page.locator("#studyModes [aria-pressed=true]").count() == 1
+    for theme in ("dark", "light", "green", "sepia"):
+        page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+        if theme != "dark":
+            colors = page.locator("#studyModes button").evaluate_all(
+                """buttons => buttons.map(button => ({
+                    background: getComputedStyle(button).backgroundColor,
+                    border: getComputedStyle(button).borderTopColor,
+                    accent: getComputedStyle(button, '::before').backgroundColor
+                }))"""
+            )
+            for field in ("background", "border", "accent"):
+                assert len({color[field] for color in colors}) == len(expected), (theme, field)
+            active = page.locator("#studyModes [aria-pressed=true]")
+            selected_color = active.evaluate("button => getComputedStyle(button).backgroundColor")
+            active.evaluate("button => button.setAttribute('aria-pressed', 'false')")
+            assert active.count() == 0
+            unselected = page.locator("#modeQual")
+            normal_color = unselected.evaluate("button => getComputedStyle(button).backgroundColor")
+            assert normal_color != selected_color
+            unselected.evaluate("button => button.setAttribute('aria-pressed', 'true')")
+        for width in (1200, 768, 390, 320):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert all(page.locator(f"#{button_id}").is_visible() for button_id in expected)
+    page.locator("#modeWorldStats").focus()
+    assert page.locator("#modeWorldStats").evaluate("(button) => button.matches(':focus-visible')")
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -17,6 +77,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_command_center(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -94,14 +155,24 @@ def main():
             };
         }""")
         enter("stats")
-        page.wait_for_function("""document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null""")
-        first=page.locator('#world500Chart [data-chart-id="WX.01"]')
-        assert first.locator("svg path").count() >= 3, "Temperature metrics not overlaid: " + first.inner_text() + " requests=" + str(page.evaluate("window.__chartRequests"))
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        first = page.locator('#world500Chart [data-chart-id="WX.01"]')
+        assert first.locator("svg path").count() >= 3, (
+            "Temperature metrics not overlaid: "
+            + first.inner_text()
+            + " requests="
+            + str(page.evaluate("window.__chartRequests"))
+        )
         comment = first.locator(".world500-observation-comment")
         assert comment.locator("strong.world500-comment-important").count() == 1
-        assert comment.locator(".world500-comment-hypothesis").count() == 1
-        assert comment.locator(".world500-comment-followup").count() == 1
+        assert comment.locator("span.world500-comment-hypothesis").count() == 2
+        assert comment.locator("span.world500-comment-followup").count() == 2
         assert "未照合" in comment.inner_text()
+        assert "保存値の注目変化" not in comment.locator("strong.world500-comment-important").inner_text()
+        assert comment.locator("p.world500-comment-hypothesis, p.world500-comment-followup").count() == 0
+        assert "候補" not in comment.locator("span.world500-comment-hypothesis").first.inner_text()
         page.evaluate("document.documentElement.dataset.theme='light'")
         assert comment.locator(".world500-comment-important").evaluate(
             "(node) => getComputedStyle(node).color"
@@ -112,14 +183,14 @@ def main():
         ) == "rgb(255, 157, 149)"
         assert "固定軸" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
-        assert page.locator("#world500Chart [data-theme]").count()>10
-        requests=page.evaluate("window.__chartRequests")
-        assert all(r.get("metric_id","").startswith("in.(") for r in requests)
-        assert all("location_id" in r for r in requests if "payload" in r.get("select",""))
-        assert len(requests)<25, "Offscreen cards eagerly fetched"
+        assert page.locator("#world500Chart [data-theme]").count() > 10
+        requests = page.evaluate("window.__chartRequests")
+        assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
+        assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
+        assert len(requests) < 25, "Offscreen cards eagerly fetched"
         first.get_by_label("縦軸最小値").fill("-20")
         first.get_by_label("縦軸最大値").fill("60")
-        first.get_by_role("button",name="固定範囲を設定").click()
+        first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         page.set_viewport_size({"width": 390, "height": 844})

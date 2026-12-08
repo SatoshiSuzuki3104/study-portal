@@ -1586,6 +1586,8 @@ function observationComment(series, card, start, end, structured = false) {
     kind: 'notable',
     context: name+'（'+location+'・'+provenance+'）'+a[0]+'→'+b[0]+'：',
     evidence: changeLabel+' '+fmtNumber(a[1])+'→'+fmtNumber(b[1])+' '+unit+'（'+(delta>0?'+':'')+fmtNumber(delta)+'）',
+    changeLabel,
+    changeText: fmtNumber(a[1])+'→'+fmtNumber(b[1])+' '+unit+'（'+(delta>0?'+':'')+fmtNumber(delta)+'）',
     limitation: limited,
     hypothesis,
     followUp,
@@ -1613,6 +1615,51 @@ function installObservationCommentStyle() {
   `;
   document.head.append(style);
 }
+// Only known technical terms from curated comments are colored, never entire clauses.
+const COMMENT_KEYWORDS = {
+  hypothesis: [
+    '寒気移流','暖気移流','日射減少','日射増加','高低気圧','水蒸気流入','低気圧','前線',
+    '気温変化','水蒸気の移流','気圧傾度','大気循環','上層寒気','下層の温湿度','排出量',
+    '風による輸送','大気の拡散','降雨','発電設備の運用','曜日','気温','太陽活動','太陽風',
+    '惑星間磁場','天文潮汐','気圧','うねり','海流','季節変化','流域降水','貯留','取水','放流',
+    '地震活動の集中','観測・集計条件','金利差','経済指標','需給','市場心理','地球の公転・自転',
+    '月の軌道','土地利用','日射角度','排出・吸収・輸送','積算温度','集計条件'
+  ],
+  followup: [
+    '高層気温','風向風速','風向','雲量','気圧配置','降水の分布','露点','高層風',
+    '鉛直温湿度','測定地点','電源構成','需要・供給','フレア記録','Bz','Kp','推算潮位',
+    '実測潮位','周辺海域','流域の水管理記録','雨量','震源の時空間分布','発表時刻',
+    '関連市場','暦','計算条件','季節','管理条件','日射','風況','観測条件','原典',
+    '長期統計','過去の季節記録','大気循環','海洋変動','関連統計','地点'
+  ]
+};
+function commentKeywordParts(text, role) {
+  const words = COMMENT_KEYWORDS[role] || [];
+  const parts = [];
+  let cursor = 0, highlighted = 0;
+  while (cursor < text.length && highlighted < 2) {
+    let match = '', index = text.length;
+    for (const word of words) {
+      const position = text.indexOf(word, cursor);
+      if (position >= 0 && (position < index || position === index && word.length > match.length)) {
+        index = position;
+        match = word;
+      }
+    }
+    if (!match) break;
+    if (index > cursor) parts.push({ text: text.slice(cursor, index), highlight: false });
+    parts.push({ text: match, highlight: true });
+    cursor = index + match.length;
+    highlighted++;
+  }
+  if (cursor < text.length) parts.push({ text: text.slice(cursor), highlight: false });
+  return parts;
+}
+function appendCommentKeywords(parent, text, role) {
+  for (const part of commentKeywordParts(text, role)) {
+    parent.append(el('span', part.text, part.highlight ? 'world500-comment-' + role : ''));
+  }
+}
 function appendObservationComment(root, value) {
   installObservationCommentStyle();
   const box = el('aside');
@@ -1624,11 +1671,19 @@ function appendObservationComment(root, value) {
     if(value==='日常')box.title='表示された日別系列の変動幅が簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
   } else if (value && value.kind === 'notable') {
     const evidence = el('p');
-    evidence.append(el('span',value.context),el('strong',value.evidence,'world500-comment-important'));
+    evidence.append(el('span',value.context + value.changeLabel + ' '),el('strong',value.changeText,'world500-comment-important'));
     if(value.limitation)evidence.append(el('span',value.limitation,'muted'));
     box.append(evidence);
-    if(value.hypothesis)box.append(el('p','要因候補（未照合）：'+value.hypothesis,'world500-comment-hypothesis'));
-    if(value.followUp)box.append(el('p','関連確認：'+value.followUp,'world500-comment-followup'));
+    if (value.hypothesis) {
+      const paragraph = el('p','要因候補（未照合）：');
+      appendCommentKeywords(paragraph, value.hypothesis, 'hypothesis');
+      box.append(paragraph);
+    }
+    if (value.followUp) {
+      const paragraph = el('p','関連確認：');
+      appendCommentKeywords(paragraph, value.followUp, 'followup');
+      box.append(paragraph);
+    }
     box.title='赤は簡易閾値を超えた注目変化であり、公的な警報や安全判定ではありません。青は未検証の仮説、緑は確認候補です。';
   }
   root.append(box);
@@ -1750,7 +1805,7 @@ function render(){
  if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{if(token!==generation)return;for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
  else {for(const [panel,open] of activate){const b=el('button','読み込む');b.type='button';b.onclick=open;panel.append(b)}if(activate.length)activate[0][1]()}
 }
-return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,convertGasGrowth,clockSeries,observationComment,eventComment,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
+return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,convertGasGrowth,clockSeries,observationComment,eventComment,commentKeywordParts,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
 }
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
 
