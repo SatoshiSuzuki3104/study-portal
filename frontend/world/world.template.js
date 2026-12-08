@@ -742,6 +742,7 @@
     currentDate = '',
     runs = [],
     sourceLogState = 'loading',
+    sourceHistory = new Map(),
     jobs = [],
     token = 0,
     tab = 'diary',
@@ -5274,6 +5275,42 @@
     );
     return d;
   }
+  async function loadSourceRunHistory(id, connection) {
+    const common = {
+      select: 'source_id,end_at,status,accepted,error',
+      source_id: 'eq.' + id,
+      order: 'end_at.desc,run_id.asc',
+      limit: 1,
+    };
+    const [latest, accepted] = await Promise.all([
+      req('world500_runs', common, connection),
+      req('world500_runs', { ...common, status: 'eq.success', accepted: 'gt.0' }, connection),
+    ]);
+    const valid = (r) => r.source_id === id && Number.isFinite(Date.parse(r.end_at));
+    if (
+      latest.some((r) => !valid(r)) ||
+      accepted.some((r) => !valid(r) || r.status !== 'success' || !(Number(r.accepted) > 0))
+    ) {
+      throw Error('取得元ログの照会結果が不正');
+    }
+    return [...latest, ...accepted];
+  }
+  async function inspectSourceRunHistory(id) {
+    if (sourceHistory.get(id)?.state === 'loading') return;
+    const serial = token;
+    const old = sourceHistory.get(id);
+    sourceHistory.set(id, { state: 'loading', rows: old?.rows || [] });
+    render();
+    try {
+      const rows = await loadSourceRunHistory(id, cfg());
+      if (serial !== token) return;
+      sourceHistory.set(id, { state: 'online', rows });
+    } catch (_) {
+      if (serial !== token) return;
+      sourceHistory.set(id, { state: 'error', rows: old?.rows || [] });
+    }
+    render();
+  }
   function sourceLogFreshness(rows, id, now) {
     const sorted = rows
       .filter((row) => row.source_id === id && Number.isFinite(Date.parse(row.end_at)))
@@ -5425,10 +5462,13 @@
       failed: '取得失敗',
     };
     for (let [id, [name, url]] of Object.entries(sources)) {
-      const health = sourceLogFreshness(runs, id, Date.now());
+      const history = sourceHistory.get(id);
+      const rows = history?.state === 'online' ? history.rows : [...runs, ...(history?.rows || [])];
+      const health = sourceLogFreshness(rows, id, Date.now());
       const latest = health.latest;
       const x = el('div', '', 'world500-item');
       let status = '照会範囲にログなし（取得の有無は未確定）';
+      if (history?.state === 'online') status = '取得元の保存ログなし（取得の有無は未確定）';
       if (latest) {
         const label = runLabels[latest.status] || '状態未確定';
         status = label + ' ｜ ' + fmt(latest.end_at) + ' ｜ 受理 ' + latest.accepted + '件';
@@ -5447,6 +5487,13 @@
         dataLink(url, '提供元仕様 ↗'),
       );
       if (latest?.error) x.append(el('small', latest.error));
+      if (history?.state === 'online') x.append(el('small', '取得元別の保存履歴を照会済み'));
+      if (history?.state === 'error') x.append(el('small', '履歴照会失敗（未保存とは断定不可）'));
+      const button = el('button', history?.state === 'loading' ? '照会中…' : '取得元別の履歴照会');
+      button.type = 'button';
+      button.disabled = history?.state === 'loading';
+      button.onclick = () => void inspectSourceRunHistory(id);
+      x.append(button);
       sr.append(x);
     }
     let j = $('world502Jobs');
@@ -5482,6 +5529,7 @@
     current = [];
     runs = [];
     sourceLogState = 'loading';
+    sourceHistory = new Map();
     jobs = [];
     osakaDailyCounts = new Map();
     osakaDetailCache.clear();

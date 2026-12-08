@@ -377,6 +377,42 @@ def check_activity_chart_readout(browser, document):
     page.close()
 
 
+def check_source_run_history(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadSourceRunHistory(")
+    end = source.index("  async function inspectSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        window.req = async (table, params) => {
+            if (table !== 'world500_runs' || params.limit !== 1) throw Error('bad query');
+            const source = params.source_id.slice(3);
+            if (source === 'empty') return [];
+            if (source === 'error') throw Error('offline');
+            return [{source_id:source === 'wrong' ? 'other' : source,
+                end_at:'2026-12-01T00:00:00Z',
+                status:params.status === 'eq.success' && params.accepted === 'gt.0'
+                    ? 'success' : 'failed',
+                accepted:params.accepted === 'gt.0' ? 3 : 0}];
+        };
+        const rows = await loadSourceRunHistory('test',{});
+        const empty = await loadSourceRunHistory('empty',{});
+        const errors = await Promise.all(['error','wrong'].map(async id => {
+            try { await loadSourceRunHistory(id,{}); return false; }
+            catch (_) { return true; }
+        }));
+        return {statuses:rows.map(r => r.status), count:rows[1].accepted,
+            empty:empty.length, errors};
+    }""")
+    assert result == {
+        "statuses": ["failed", "success"],
+        "count": 3,
+        "empty": 0,
+        "errors": [True, True],
+    }
+    page.close()
+
+
 def check_source_log_freshness(browser):
     page = browser.new_page()
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
@@ -829,6 +865,7 @@ def main():
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
         check_source_log_freshness(browser)
+        check_source_run_history(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
