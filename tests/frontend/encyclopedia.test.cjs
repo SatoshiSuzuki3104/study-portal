@@ -119,3 +119,30 @@ test('status uses HEAD and caches metadata, never requests article', async () =>
   assert.equal(calls.length, 2);
   assert.ok(calls.every(([url]) => url.includes('/status/')));
 });
+
+test('depth pilot keeps legacy entries valid and rejects broken references', () => {
+  assert.equal(validator.valid528(item, metric), true);
+  const legacy = structuredClone(item);
+  delete legacy.learning_depth;
+  assert.equal(validator.valid528(legacy, metric), true);
+  for (const mutate of [
+    (entry) => (entry.learning_depth.L1.figures[0] = '__missing_depth_figure__'),
+    (entry) => (entry.learning_depth.L2.refs[0] = 'missing'),
+    (entry) => (entry.learning_depth.L3.chapters[0].index = 999),
+    (entry) => (entry.learning_depth.L3.chapters[0].title = 'wrong'),
+    (entry) => (entry.learning_depth.L3.chapters[0].blocks[0].type = 'quiz'),
+    (entry) => (entry.learning_depth.L3.chapters[0].blocks[0].index = 999),
+  ]) {
+    const invalid = structuredClone(item);
+    mutate(invalid);
+    assert.equal(validator.valid528(invalid, metric), false);
+  }
+  assert.equal(Object.values(item.article.sections).flat().length, 20);
+  assert.equal(
+    Object.values(item.article.sections)
+      .flat()
+      .flatMap((chapter) => chapter.blocks)
+      .filter((block) => block.type === 'quiz').length,
+    25,
+  );
+});
