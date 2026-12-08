@@ -166,7 +166,8 @@ def main():
     day = now.astimezone(c.JST).date()
     rows = records(day, now, args.live)
     check_view(day, rows)
-    print("PASS", "production database rows" if args.live else "calculation fixture rows", len(rows))
+    mode = "production database rows" if args.live else "calculation fixture rows"
+    print("PASS", mode, len(rows))
 
 
 if __name__ == "__main__":

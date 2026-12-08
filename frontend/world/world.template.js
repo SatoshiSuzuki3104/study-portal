@@ -487,6 +487,7 @@
   );
   /* @NEXUS_STATISTICS@ */
   const {
+    savedCoverage,
     today,
     shift,
     fmt,
@@ -1111,6 +1112,7 @@
           count = 0,
           have = 0;
         const missingNames = [];
+        const shownMetrics = [];
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
@@ -1147,6 +1149,7 @@
           )
             continue;
           count++;
+          shownMetrics.push(m);
           if (has) have++;
           else missingNames.push(m.id + ' ' + m.name);
           let item = el('article', '', 'world517-audit-item');
@@ -1278,7 +1281,22 @@
         }
         if (count) {
           const countLabel = name + ' ｜ ' + have + ' / ' + count;
-          group.append(el('summary', countLabel + ' 選択日・期間統計の保存値あり'));
+          let summary = countLabel + ' 選択日・期間統計の保存値あり';
+          if (code === 'SW') {
+            const coverage = savedCoverage(
+              shownMetrics,
+              new Set(grouped.keys()),
+              new Set(recentReference.map((record) => record.metric_id)),
+              recentChecked,
+            );
+            summary +=
+              ' ｜ 過去30日含む ' +
+              coverage.available +
+              ' / ' +
+              coverage.total +
+              (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
+          }
+          group.append(el('summary', summary));
           if (code === 'WX' && missingNames.length) {
             const missingLabel = missingNames.join('、');
             group.append(el('p', '選択日の保存値なし：' + missingLabel));
