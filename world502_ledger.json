@@ -7971,7 +7971,7 @@
     "data_kind": [
       "OBS"
     ],
-    "unit": "未設定",
+    "unit": "μg/m³",
     "resolution": "未確定",
     "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
     "schedule": "未設定 / world-osaka-air-all.yml (hourly; requires WORLD_OSAKA_AIR_ALL_ENABLED=true)",
@@ -8171,7 +8171,7 @@
     "data_kind": [
       "OBS"
     ],
-    "unit": "未設定",
+    "unit": "ppb",
     "resolution": "未確定",
     "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
     "schedule": "未設定 / world-osaka-air-all.yml (hourly; requires WORLD_OSAKA_AIR_ALL_ENABLED=true)",
@@ -8265,7 +8265,7 @@
     "data_kind": [
       "OBS"
     ],
-    "unit": "未設定",
+    "unit": "ppb",
     "resolution": "未確定",
     "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
     "schedule": "未設定 / world-osaka-air-all.yml (hourly; requires WORLD_OSAKA_AIR_ALL_ENABLED=true)",
@@ -8623,7 +8623,7 @@
     "data_kind": [
       "OBS"
     ],
-    "unit": "未設定",
+    "unit": "ppb",
     "resolution": "未確定",
     "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
     "schedule": "未設定 / world-osaka-air-all.yml (hourly; requires WORLD_OSAKA_AIR_ALL_ENABLED=true)",
@@ -8717,7 +8717,7 @@
     "data_kind": [
       "OBS"
     ],
-    "unit": "未設定",
+    "unit": "ppmC",
     "resolution": "未確定",
     "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
     "schedule": "未設定 / world-osaka-air-all.yml (hourly; requires WORLD_OSAKA_AIR_ALL_ENABLED=true)",
