@@ -36,7 +36,10 @@ def diagnostic_signals(message):
         ("provider_dates_unavailable", r"CPC CDAS dates not yet available:"),
         ("provider_invalid_or_missing", r"CPC CDAS missing/invalid values:"),
         ("license_hold", r"license hold; not saved"),
-        ("no_values_in_window", r"no values in window:|no valid annual values|no valid records"),
+        (
+            "no_values_in_window",
+            r"no values in window:|no valid annual values|no valid records",
+        ),
         ("invalid_numeric", r"invalid numeric value"),
         ("http_rate_limit", r"HTTPError[: ]+HTTP Error 429\b"),
         ("http_access", r"HTTPError[: ]+HTTP Error (401|403)\b"),
