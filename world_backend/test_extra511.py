@@ -91,6 +91,18 @@ class Tests(unittest.TestCase):
         self.assertGreaterEqual(sum(m["supported"] for m in a), 186)
         self.assertTrue({v[0] for v in e.ROUTES.values()} <= {m["id"] for m in a if m["supported"]})
 
+    def test_reviewed_annual_forecast(self):
+        now = dt.datetime(2026, 12, 8, tzinfo=c.UTC)
+        row = e.meteor(now, 1)[0]
+        self.assertIn("2026-12-14 23:00", row["value_text"])
+        self.assertEqual(row["data_type"], "CALC")
+        ref = row["extra"]["annual_references"][0]
+        self.assertFalse(ref["observed"])
+        self.assertIn("/2026/12-topics02.html", ref["source_url"])
+        crossyear = e.annual_reference("しぶんぎ座", dt.date(2026, 12, 29), now.date())
+        self.assertEqual(crossyear["peak_approx_jst"], "2027-01-04 12:00")
+        self.assertIsNone(e.annual_reference("ふたご座", dt.date(2028, 12, 14), now.date()))
+
 
 if __name__ == "__main__":
     unittest.main()

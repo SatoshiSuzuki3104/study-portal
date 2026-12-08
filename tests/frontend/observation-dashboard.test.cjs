@@ -398,3 +398,22 @@ test('cursor selects exact calendar day and clamps at plot edges', () => {
   assert.equal(d.chartDateAtFraction(2, dates), dates[2]);
   assert.equal(d.chartDateAtFraction(0.5, []), null);
 });
+
+test('integrated comparison preserves all supported catalog metrics once', () => {
+  const cards = d.makeCards();
+  const result = d.makeIntegratedCards(cards);
+  const ids = result.flatMap((card) => card.metrics.map((metric) => metric.id));
+  assert.equal(ids.length, cards.flatMap((card) => card.metrics).length);
+  assert.equal(new Set(ids).size, ids.length);
+});
+test('automatic data type discovery counts distinct metrics and preserves separate types', () => {
+  const values = d.availableKinds([
+    { data_type: 'FCST', metric_id: 'AIR.01' },
+    { data_type: 'FCST', metric_id: 'AIR.04' },
+    { data_type: 'OBS', metric_id: 'AIR.01' },
+    { data_type: 'OBS', metric_id: 'AIR.01' },
+  ]);
+  assert.equal(values[0].kind, 'FCST');
+  assert.equal(values[0].count, 2);
+  assert.equal(values[1].count, 1);
+});
