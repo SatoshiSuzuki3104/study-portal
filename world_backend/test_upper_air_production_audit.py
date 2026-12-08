@@ -47,9 +47,7 @@ def official(station, year, month, hour, pressure, now):
             "source_id": "jma_upper_air",
             "data_type": "OBS",
             "values": {"temperature": {"value": 10, "unit": "℃"}},
-            "source_url": (
-                "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
-            ),
+            "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
             "raw_hash": "e" * 64,
         }
     ]
