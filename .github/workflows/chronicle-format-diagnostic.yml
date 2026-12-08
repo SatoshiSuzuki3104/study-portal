@@ -16,9 +16,8 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: |
-          node node_modules/prettier/bin/prettier.cjs --write diary418.js tests/frontend/chronicle.test.cjs
-          git diff -- diary418.js tests/frontend/chronicle.test.cjs
           node node_modules/prettier/bin/prettier.cjs --check diary418.js tests/frontend/chronicle.test.cjs
+          git diff --check
           node --test tests/frontend/chronicle.test.cjs
 
   chronicle-browser:
@@ -27,10 +26,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 14577a9140256f889eefafe6b4ecfbbeaeceafe7
+          ref: feat/chronicle-dashboard-v3
       - uses: actions/checkout@v4
         with:
-          ref: f64f1b3e60fd983a95c999e0775696e551969a33
+          ref: main
           path: baseline-main
       - uses: actions/setup-python@v5
         with:
@@ -41,6 +40,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import subprocess
           from bs4 import BeautifulSoup
           from playwright.sync_api import sync_playwright
           root = Path.cwd()
@@ -59,6 +59,8 @@ jobs:
               return prefix + "<body>" + str(diary) + "</body></html>"
           markup = fixture(root, True)
           baseline_root = root / "baseline-main"
+          print("PR source SHA:", subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(), flush=True)
+          print("main baseline SHA:", subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=baseline_root, text=True).strip(), flush=True)
           stubs = """
           const $ = id => document.getElementById(id);
           const el = (tag, text = '', cls = '') => {
