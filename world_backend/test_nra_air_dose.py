@@ -4,6 +4,7 @@ from copy import deepcopy
 from unittest.mock import patch
 
 from nexus_core import UTC
+from nexus_readback import ingest_verified, verify_saved_rows
 from nra_air_dose import (
     INDEX,
     JA_PREFIX,
@@ -11,10 +12,8 @@ from nra_air_dose import (
     REPORT,
     STATIONS,
     discover,
-    ingest_verified,
     parse_report,
     report_dates,
-    verify_saved_rows,
 )
 
 
@@ -103,14 +102,14 @@ class RadiationTest(unittest.TestCase):
 
     def test_unchanged_records_are_verified_not_counted_as_inserted(self):
         rows = self.parse(*self.fixture())
-        with patch("nra_air_dose.c.db_request", return_value=b"0"):
-            with patch("nra_air_dose.read_saved_rows", return_value=self.saved_rows(rows)):
+        with patch("nexus_readback.c.db_request", return_value=b"0"):
+            with patch("nexus_readback.read_saved_rows", return_value=self.saved_rows(rows)):
                 self.assertEqual(ingest_verified(rows), (0, 6))
 
     def test_ingest_count_is_not_proof_of_persistence(self):
         rows = self.parse(*self.fixture())
-        with patch("nra_air_dose.c.db_request", return_value=b"6"):
-            with patch("nra_air_dose.read_saved_rows", return_value=[]):
+        with patch("nexus_readback.c.db_request", return_value=b"6"):
+            with patch("nexus_readback.read_saved_rows", return_value=[]):
                 with self.assertRaises(ValueError):
                     ingest_verified(rows)
 
