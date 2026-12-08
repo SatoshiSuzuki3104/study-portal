@@ -42,3 +42,20 @@ jobs:
           done
       - name: JMA regression tests
         run: python test_jma_temperature_live.py .
+
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install -r tests/browser/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: World view smoke test (no live DB)
+        run: python tests/browser/test_world_smoke.py
+      - name: Encyclopedia revision and offline regression
+        run: python world_backend/test_encyclopedia_contract528.py

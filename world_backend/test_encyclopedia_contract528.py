@@ -1,6 +1,6 @@
 """Mock network browser test: two independently authored files, index discovery, revisions, offline fallback. No mock articles are installed."""
 from pathlib import Path
-import copy,json,mimetypes,urllib.parse
+import copy,json,mimetypes,urllib.parse,os
 from playwright.sync_api import sync_playwright
 R=Path(__file__).resolve().parents[1]; B=R/'assets/world-encyclopedia'; prefix='/study-portal/'; origin='https://mock.nexus.test'
 master=json.loads((R/'world500_catalog.json').read_text())['metrics']; mm={x['id']:x for x in master}; ids=['WX.01','WX.05','WX.06']; cat=[mm[k] for k in ids]
@@ -20,7 +20,7 @@ def route(q):
  if p.is_file():return q.fulfill(status=200,content_type=mimetypes.guess_type(p.name)[0] or 'application/octet-stream',headers={'Access-Control-Allow-Origin':'*'},body=b'' if q.request.method=='HEAD' else p.read_bytes())
  return q.fulfill(status=404,headers={'Access-Control-Allow-Origin':'*'},body='')
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);page=browser.new_page();page.route(origin+'/**',route);page.on('pageerror',lambda e:errors.append(str(e)))
+ browser=p.chromium.launch(executable_path=os.environ.get('NEXUS_CHROMIUM_EXECUTABLE') or ('/usr/bin/chromium' if Path('/usr/bin/chromium').is_file() else None),headless=True,args=['--no-sandbox']);page=browser.new_page();page.route(origin+'/**',route);page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content('<base href="'+origin+prefix+'"><body></body>');page.evaluate("""()=>{const stores=new Map();Object.defineProperty(window,'caches',{configurable:true,value:{open:async name=>{if(!stores.has(name))stores.set(name,new Map());const m=stores.get(name);return {match:async k=>m.get(k)?.clone(),put:async(k,r)=>m.set(k,r.clone())}}}})}""");page.add_script_tag(content=(R/'world-encyclopedia.js').read_text())
  page.evaluate('''catalog=>{window.bridge={catalog,groups:{WX:'気象'},metric:id=>catalog.find(x=>x.id===id),records:()=>[],study:()=>({}),saveStudy:async()=>{},qualifications:()=>[],missing:()=> '未取得',periodic:()=>false,icon:()=>null}}''',cat)
  d=page.locator('.world523-dialog')
