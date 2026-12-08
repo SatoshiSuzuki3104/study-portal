@@ -185,6 +185,58 @@ def metric_summary(metric, rows, now):
     }
 
 
+def cross_checks(definitions, records, now):
+    """Compare only unique, valid records from identical source snapshots."""
+    rules = (
+        ("sst_min_max", ("SEA.37", "SEA.38"), False),
+        ("wind_wave_mean_max", ("SEA.22", "SEA.23"), False),
+        ("sea_level_min_max", ("SEA.44", "SEA.45"), False),
+        ("sea_level_range", ("SEA.44", "SEA.45", "SEA.46"), True),
+    )
+    result = {}
+    for name, ids, difference in rules:
+        groups = {}
+        for mid in ids:
+            for row in records.get(mid, []):
+                if inspect(row, definitions[mid], now)[0] != "valid":
+                    continue
+                payload = row["payload"]
+                value = payload.get("value_numeric")
+                if not numeric(value):
+                    continue
+                key = (
+                    row["location_id"],
+                    row["local_date"],
+                    row["source_id"],
+                    row["data_type"],
+                    payload["source_url"],
+                    payload["raw_hash"],
+                    timestamp(payload["valid_from"]),
+                    timestamp(payload["valid_to"]),
+                    timestamp(payload["fetched_at"]),
+                    json.dumps(payload.get("coverage"), sort_keys=True),
+                )
+                groups.setdefault(key, {}).setdefault(mid, []).append(value)
+        counts = {"passed": 0, "failed": 0, "unverified": 0}
+        for group in groups.values():
+            if any(len(group.get(mid, [])) != 1 for mid in ids):
+                counts["unverified"] += 1
+                continue
+            values = [group[mid][0] for mid in ids]
+            ok = values[0] <= values[1]
+            if difference:
+                # Provisional tolerance for independently rounded metre values.
+                ok = ok and math.isclose(values[1] - values[0], values[2], rel_tol=0, abs_tol=0.002)
+            counts["passed" if ok else "failed"] += 1
+        result[name] = {
+            **counts,
+            "status": "failed" if counts["failed"] else (
+                "unverified" if counts["unverified"] or not groups else "passed"
+            ),
+        }
+    return result
+
+
 def request(table, params):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
@@ -242,7 +294,10 @@ def main():
     parser.add_argument("--output", default="sea_quality_audit.json")
     args = parser.parse_args()
     now = dt.datetime.now(UTC)
-    metrics = {mid: metric_summary(m, fetch_metric(m), now) for mid, m in catalog().items()}
+    definitions = catalog()
+    records = {mid: fetch_metric(m) for mid, m in definitions.items()}
+    metrics = {mid: metric_summary(m, records[mid], now) for mid, m in definitions.items()}
+    cross = cross_checks(definitions, records, now)
     runs = {}
     for source in sorted(POLICY):
         rows = request(
@@ -260,11 +315,17 @@ def main():
         for alert in item["alerts"]:
             print(f"::warning::{name}: {alert}")
             alerts += 1
+    for name, item in cross.items():
+        if item["failed"]:
+            print(f"::warning::cross-check {name}: {item['failed']} inconsistent groups")
+            alerts += 1
     report = {
         "as_of": now.isoformat(),
         "scope": "latest up to 100 records per canonical metric; structural and freshness audit",
         "thresholds_are_monitoring_heuristics": True,
         "metrics": metrics,
+        "cross_checks": cross,
+        "cross_check_scope": "same snapshot and coverage only; unverified is not passed",
         "runs": runs,
         "metrics_without_alert": sum(not item["alerts"] for item in metrics.values()),
         "alerts": alerts,
