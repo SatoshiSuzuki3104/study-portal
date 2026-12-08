@@ -1,4 +1,4 @@
-"""Browser smoke test against generated production JS, with no live database."""
+"""Isolated browser smoke test of the generated world bundle and real markup."""
 import json
 from pathlib import Path
 
@@ -10,47 +10,87 @@ HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
 def main():
-    pane = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser").find(id="diary418Pane")
-    assert pane is not None, "World observation pane missing"
+    document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
+    pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
+    panes = [document.find(id=pid) for pid in pane_ids]
+    assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
-        unexpected = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        def reject_request(route):
-            unexpected.append(route.request.url)
-            route.abort()
-        page.route("**/*", reject_request)
-        page.set_content(str(pane))
+        page.route("**/*", lambda route: route.abort())
+        page.set_content("".join(str(pane) for pane in panes))
         page.evaluate("""() => {
-            document.getElementById('diary418Pane').hidden=false;
-            Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
             page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
-        page.wait_for_function("typeof window.world500SetDate === 'function'")
+        assert not errors, f"World initialization exceptions: {errors}"
+        assert page.evaluate("typeof window.world500SetDate === 'function'"), "World initialization did not finish"
         count = page.evaluate("WORLD500_CATALOG.length")
         assert count >= len(json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"])
         assert page.locator("#world500Metric option").count() > 0
+
+        def enter(tab):
+            page.evaluate("""tab => {
+                const ids = {diary:'diary418Pane',log:'world527LogPane',stats:'world527StatsPane'};
+                for (const [key,id] of Object.entries(ids)) document.getElementById(id).hidden = key !== tab;
+                world527Enter(tab);
+            }""", tab)
+
+        enter("diary")
         page.evaluate("world500SetDate('2024-03-01', false)")
         assert page.locator("#world500Date").input_value() == "2024-03-01"
         assert page.locator("#diary418Date").input_value() == "2024-03-01"
-        page.evaluate("world527Enter('log')")
+        enter("log")
         page.wait_for_function("document.getElementById('world500Status').textContent.includes('接続設定')")
-        assert not page.locator("#world500LogContent").evaluate("e=>e.hidden")
+        assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
-        page.evaluate("world527Enter('stats')")
+        enter("stats")
         page.wait_for_function("document.getElementById('world500ChartStatus').textContent.includes('接続設定')")
-        assert not page.locator("#world500StatsContent").evaluate("e=>e.hidden")
+        assert page.locator("#world500StatsContent").is_visible()
+        # Synthetic daily temperature records; intercept fetch, never use production credentials.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__chartRequests=[];
+            const rows=[];
+            for(const [metric_id,values] of [['WX.01',[20,22]],['WX.02',[5,6]],['WX.03',[12,14]]]){
+                for(let i=0;i<2;i++){
+                    const local_date=i?'2024-03-01':'2024-02-29';
+                    const source_id='om_archive',location_id='tsukamoto-grid:fixture',data_type='ANALYSIS';
+                    rows.push({record_id:metric_id+local_date,metric_id,local_date,source_id,location_id,data_type,revision:1,payload:{metric_id,local_date,source_id,location_id,data_type,canonical_unit:'℃',value_numeric:values[i],fetched_at:'2024-03-02T00:00:00Z',location:{name:'模擬塚本'},extra:{}}});
+                }
+            }
+            window.fetch=async url=>{
+                const u=new URL(url),p=u.searchParams;window.__chartRequests.push(Object.fromEntries(p));
+                const ids=(p.get('metric_id')||'').replace(/^in\\(|\\)$/g,'').split(',');
+                const data=rows.filter(r=>ids.includes(r.metric_id));
+                return {ok:true,json:async()=>data};
+            };
+        }""")
+        enter("stats")
+        page.wait_for_function("document.querySelector('#world500Chart section svg')!==null")
+        first=page.locator("#world500Chart section").first
+        assert first.locator("svg path").count() >= 3, "Temperature metrics not overlaid"
+        assert "固定軸" in first.inner_text()
+        assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
+        assert page.locator("#world500Chart section").count()>10
+        requests=page.evaluate("window.__chartRequests")
+        assert all(r.get("metric_id","").startswith("in.(") for r in requests)
+        assert all("location_id" in r for r in requests if "payload" in r.get("select",""))
+        assert len(requests)<25, "Offscreen cards eagerly fetched"
+        first.get_by_label("縦軸最小値").fill("-20")
+        first.get_by_label("縦軸最大値").fill("60")
+        first.get_by_role("button",name="固定範囲を設定").click()
+        assert "手動設定" in first.inner_text()
+        assert "-20" in first.inner_text() and "60" in first.inner_text()
         page.set_viewport_size({"width": 390, "height": 844})
-        page.evaluate("world527Enter('diary')")
-        assert not page.locator("#world500DiaryContent").evaluate("e=>e.hidden")
+        enter("diary")
+        assert page.locator("#world500DiaryContent").is_visible()
         assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
         assert not errors, errors
-        # No successful external requests are allowed. Local images may be attempted
-        # by the static markup; aborting them is intentional in this isolated test.
         browser.close()
     print("PASS: generated world JS, current catalog, date sync, three views, missing DB configuration, mobile DOM; all network requests blocked")
 

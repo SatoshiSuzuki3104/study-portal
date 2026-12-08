@@ -1,6 +1,7 @@
 """Generate the compatibility browser entrypoint from the maintained source files."""
 import argparse
 from pathlib import Path
+from bundle_common import compose
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "world"
@@ -9,18 +10,11 @@ HEADER = "/* GENERATED: edit frontend/world sources; run python scripts/build_wo
 
 
 def build():
-    result = (SRC / "world.template.js").read_text(encoding="utf-8")
-    for token, name in (
+    return compose(SRC, "world.template.js", HEADER, (
         ("/* @NEXUS_STATISTICS@ */", "observation-statistics.js"),
         ("/* @NEXUS_REPOSITORY@ */", "observation-repository.js"),
         ("/* @NEXUS_DASHBOARD@ */", "observation-dashboard.js"),
-    ):
-        if result.count(token) != 1:
-            raise SystemExit(f"Expected one placeholder: {token}")
-        result = result.replace(
-            token, (SRC / name).read_text(encoding="utf-8").rstrip()
-        )
-    return HEADER + result
+    ))
 
 
 def main():

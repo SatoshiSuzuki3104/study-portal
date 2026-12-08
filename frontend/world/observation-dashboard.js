@@ -88,7 +88,7 @@ function collectSeries(rows,card,kind){
   if(!r?.payload||!ids.has(r.metric_id)||r.data_type!==kind||!validate([r],r.local_date).length||!numeric(r)||partialRecord(r)||nonnumeric.has(r.payload.canonical_unit))continue;
   if(/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag||'')))continue;
   const p=r.payload,key=identity(r);let s=map.get(key);
-  if(!s){s={key,id:r.metric_id,source:r.source_id,location:r.location_id,locationName:p.location?.name||r.location_id,unit:p.canonical_unit||'',snapshot:kind==='FCST'?snapshot(r):null,model:p.extra?.model||'',dateMap:new Map()};map.set(key,s)}
+  if(!s){s={key,id:r.metric_id,source:r.source_id,location:r.location_id,locationName:p.location?.name||r.location_id,unit:p.canonical_unit||'',snapshot:kind==='FCST'?snapshot(r):null,model:p.extra?.model||'',context:JSON.stringify([p.dataset_id||'',p.adapter_version||'',p.extra?.date_basis||'',p.extra?.aggregation_timezone||'',p.extra?.aggregation||'',p.extra?.aggregation_method||'',p.extra?.aggregation_window||'',p.extra?.time_basis||'',JSON.parse(key).at(-2)]),dateMap:new Map()};map.set(key,s)}
   const old=s.dateMap.get(r.local_date);
   if(!old||String(p.fetched_at||'')>String(old.payload.fetched_at||'')||String(p.fetched_at||'')===String(old.payload.fetched_at||'')&&(r.revision||0)>(old.revision||0))s.dateMap.set(r.local_date,r);
  }
@@ -103,17 +103,17 @@ function bounds(series,fixed,style){
  const span=max-min||Math.max(Math.abs(max)*.1,1),pad=span*.08;return {lo:min-pad,hi:max+pad,overflow:false};
 }
 function canStack(series){
- if(series.length<2||new Set(series.map(s=>s.id)).size!==series.length||new Set(series.map(s=>s.source+'|'+s.location+'|'+s.unit+'|'+s.model+'|'+s.snapshot)).size!==1)return false;
- const dates=[...series[0].values.keys()];return dates.length>0&&series.every(s=>s.values.size===dates.length&&dates.every(d=>s.values.has(d)&&s.values.get(d)>=0));
+ if(series.length<2||new Set(series.map(s=>s.id)).size!==series.length||new Set(series.map(s=>JSON.stringify([s.source,s.location,s.unit,s.model,s.snapshot,s.context]))).size!==1)return false;
+ const dates=[...series[0].values.keys()].sort();return dates.length>0&&dates.every((d,i)=>!i||Date.parse(d)-Date.parse(dates[i-1])===86400000)&&series.every(s=>s.values.size===dates.length&&dates.every(d=>s.values.has(d)&&s.values.get(d)>=0));
 }
-const cache=new Map();let pending=0,queue=[],generation=0,observer=null;
+const cache=new Map(),axisMemory=new Map(),customAxes=new Map();let pending=0,queue=[],generation=0,observer=null;
 function limited(task,token){
  return new Promise((resolve,reject)=>{queue.push({task,token,resolve,reject});pump()});
 }
 function pump(){while(pending<2&&queue.length){const job=queue.shift();if(job.token!==generation){job.reject(Error('cancelled'));continue}pending++;Promise.resolve().then(job.task).then(job.resolve,job.reject).finally(()=>{pending--;pump()})}}
 function cached(key,task,token,force=false){
- const old=cache.get(key);if(!force&&old&&Date.now()-old.at<120000)return old.promise;
- const entry={at:Date.now(),promise:limited(task,token)};cache.set(key,entry);
+ const old=cache.get(key);if(!force&&old&&(old.settled||old.token===token)&&Date.now()-old.at<120000)return old.promise;
+ const entry={at:Date.now(),token,settled:false,promise:limited(task,token)};cache.set(key,entry);entry.promise.then(()=>{entry.settled=true},()=>{});
  while(cache.size>24)cache.delete(cache.keys().next().value);
  entry.promise.catch(()=>{if(cache.get(key)===entry)cache.delete(key)});return entry.promise;
 }
@@ -138,8 +138,8 @@ function labelSeries(s){return (byId.get(s.id)?.name||s.id)+' ｜ '+(sources[s.s
 function svgNode(svg,tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n}
 function draw(root,series,card,start,end,auto){
  if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));return}
- const style=card.style==='stack'&&!canStack(series)?'line':card.style;
- if(card.style==='stack'&&style!=='stack')root.append(el('small','電源別の共通日・共通提供元・非負値が揃わないため、積み上げせず折れ線で表示します。','muted'));
+ const style=card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
+ if(card.style==='stack'&&style!=='stack')root.append(el('small','電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。','muted'));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 740 270');svg.setAttribute('role','img');svg.setAttribute('aria-label',card.title);svg.style.cssText='width:100%;height:auto;display:block;min-height:150px';
  const put=(tag,attrs,text)=>svgNode(svg,tag,attrs,text);
  if(style==='rose'){
@@ -150,11 +150,14 @@ function draw(root,series,card,start,end,auto){
   for(const [t,x,y] of [['N',370,25],['E',470,130],['S',370,232],['W',270,130]])put('text',{x,y,'text-anchor':'middle',fill:'currentColor','font-size':12},t);
   root.append(el('p','日別卓越風向の頻度（時別風配図ではない）｜ '+labelSeries(series[0])+' ｜ '+total+'日','muted'),svg);return;
  }
- let axis=auto?null:card.axis;
+ const axisKey=JSON.stringify([card.id,series[0].unit]);
  const sums=style==='stack'?new Map([...series[0].values.keys()].map(d=>[d,series.reduce((a,s)=>a+s.values.get(d),0)])):null;
- let b=bounds(sums?[{values:sums},...series]:series,axis,style);
+ const domainSeries=sums?[{values:sums},...series]:series;
+ let axis=auto?null:customAxes.get(axisKey)||card.axis||axisMemory.get(axisKey);
+ if(!auto&&!axis){const a=bounds(domainSeries,null,style);axis=[a.lo,a.hi];axisMemory.set(axisKey,axis)}
+ let b=bounds(domainSeries,axis,style);
  if(b.overflow){const warn=el('p','固定軸の範囲外に値があります。矢印で示します。「自動軸」で全値を確認できます。','muted');root.append(warn)}
- if(!axis&&!auto)root.append(el('small','固定範囲未設定のため自動軸（単位・観測対象に適した固定設定を追加可能）。','muted'));
+ if(!auto)root.append(el('small','固定軸 '+fmtNumber(b.lo)+' ～ '+fmtNumber(b.hi)+(customAxes.has(axisKey)?'（手動設定）':card.axis?'（項目標準）':'（初回取得時の範囲・画面内で保持）'),'muted'));
  const x0=72,x1=715,y0=18,y1=220,days=Math.max(1,Math.round((Date.parse(end)-Date.parse(start))/86400000)),x=d=>x0+(x1-x0)*Math.max(0,Math.min(1,(Date.parse(d)-Date.parse(start))/86400000/days)),y=v=>y1-(y1-y0)*(Math.max(b.lo,Math.min(b.hi,v))-b.lo)/(b.hi-b.lo);
  for(let i=0;i<=4;i++){const v=b.lo+(b.hi-b.lo)*i/4;put('line',{x1:x0,x2:x1,y1:y(v),y2:y(v),stroke:'currentColor',opacity:.14});put('text',{x:x0-5,y:y(v)+4,'text-anchor':'end',fill:'currentColor','font-size':11},fmtNumber(v))}
  for(let i=0;i<=4;i++){const d=shift(start,Math.round(days*i/4));put('text',{x:x(d),y:242,'text-anchor':i===0?'start':i===4?'end':'middle',fill:'currentColor','font-size':10},d)}
@@ -180,11 +183,12 @@ function draw(root,series,card,start,end,auto){
  for(const s of series){const a=summary(s.values.values());if(!a)continue;details.append(el('p',labelSeries(s)+' ｜ n='+a.n+' ｜ 最小 '+fmtNumber(a.min)+' ｜ 最大 '+fmtNumber(a.max)+' ｜ 平均 '+fmtNumber(a.mean)+' ｜ 中央値 '+fmtNumber(a.median)+' ｜ 標準偏差 '+fmtNumber(a.sd)+' ｜ '+s.unit+' ｜ '+s.locationName));}
  if(series.length>=2){const first=series[0];for(const s of series.slice(1)){const c=correlation(first.values,s.values);if(c)details.append(el('small',labelSeries(first)+' × '+labelSeries(s)+'：r='+c.r.toFixed(3)+' (共通日 n='+c.n+'、因果関係を示さない)'))}}
  root.append(details);
- const csv=el('button','表示系列CSV');csv.type='button';csv.onclick=()=>{const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['date','metric_id','source_id','location_id','data_type','unit','value','series_identity']];for(const s of series)for(const [d,v] of s.values)rows.push([d,s.id,s.source,s.location,JSON.parse(s.key)[3],s.unit,v,s.key]);const a=el('a');a.download='NEXUS_statistics_'+card.id+'_'+start+'_'+end+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};root.append(csv);
+ const csv=el('button','表示系列CSV');csv.type='button';csv.onclick=()=>{const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},rows=[['date','metric_id','source_id','location_id','data_type','unit','value','series_identity']];for(const s of series)for(const [d,v] of s.values)rows.push([d,s.id,s.source,s.location,JSON.parse(s.key)[3],s.unit,v,s.key]);const a=el('a');a.download='NEXUS_statistics_'+card.id+'_'+start+'_'+end+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};root.append(csv);
 }
 function addSelect(parent,label,items,value,onchange){const wrap=el('label',label+' '),s=el('select');for(const [v,t] of items)s.append(new Option(t,v));s.value=value;s.onchange=()=>onchange(s.value);wrap.append(s);parent.append(wrap);return s}
 let mode='all',axisMode='fixed';
-function cancel(){generation++;if(observer){observer.disconnect();observer=null}pump()}
+function cancel(){generation++;if(observer){observer.disconnect();observer=null}for(const job of queue)job.reject(Error('cancelled'));queue=[];pump()}
+function refresh(){cache.clear();render()}
 function render(){
  cancel();const token=generation,root=$('world500Chart'),status=$('world500ChartStatus'),end=$('world500Date').value,kind=$('world500Series').value,period=Number($('world500Period').value),selected=$('world500Metric').value,c=cfg();
  root.replaceChildren();if(!validDate(end)||!Number.isInteger(period)||period<1||period>3650)return;
@@ -193,7 +197,7 @@ function render(){
  status.textContent=start+' ～ '+end+' JST ｜ '+cards.length+'グラフ枠・順次取得（同時最大2件）｜ 月次・年次は選択期間の対象期間終了日';
  const controls=el('div');controls.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:12px 0';
  addSelect(controls,'分野',[['all','全分野'],...Object.entries(groups)],mode,v=>{mode=v;render()});
- addSelect(controls,'縦軸',[['fixed','固定（設定済み項目）'],['auto','自動調整']],axisMode,v=>{axisMode=v;render()});
+ addSelect(controls,'縦軸',[['fixed','固定（標準・初回・手動範囲）'],['auto','自動調整']],axisMode,v=>{axisMode=v;render()});
  root.append(controls,el('p','代表地点は期間内の取得候補から選択。実測・解析・計算・派生・予報は別表示。空欄や不完全日を補間しません。','muted'));
  const activate=[];
  let lastCategory='';
@@ -211,6 +215,10 @@ function render(){
    const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
    for(const [unit,ss] of unitGroups){
     const sub=el('div');chart.append(sub);
+    if(card.style!=='rose'&&axisMode==='fixed'){
+     const key=JSON.stringify([card.id,unit]),range=customAxes.get(key)||(unit===card.unit?card.axis:null)||axisMemory.get(key);
+     const axisBox=el('div');axisBox.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';const min=el('input'),max=el('input');for(const [input,label,value] of [[min,'縦軸最小値',range?.[0]],[max,'縦軸最大値',range?.[1]]]){input.type='number';input.step='any';input.setAttribute('aria-label',label);input.placeholder=label;input.style.maxWidth='120px';if(Number.isFinite(value))input.value=String(value)}const apply=el('button','固定範囲を設定'),reset=el('button','標準範囲に戻す'),hint=el('small');apply.type=reset.type='button';apply.onclick=()=>{const a=Number(min.value),b=Number(max.value);if(!min.value||!max.value||!Number.isFinite(a)||!Number.isFinite(b)||a>=b){hint.textContent='最小値 < 最大値の数値を指定してください';return}customAxes.set(key,[a,b]);paint()};reset.onclick=()=>{customAxes.delete(key);axisMemory.delete(key);paint()};axisBox.append(min,max,apply,reset,hint);sub.append(axisBox);
+    }
     if(ss.length>12||card.style==='rose'&&ss.length>1){
      const step=card.style==='rose'?1:12;const pageCount=Math.ceil(ss.length/step),page=Math.min(offset,pageCount-1);
      addSelect(sub,'表示系列',Array.from({length:pageCount},(_,i)=>[String(i),String(i*step+1)+'–'+Math.min(ss.length,(i+1)*step)+' / '+ss.length]),String(page),v=>{offset=Number(v);paint()});
@@ -229,8 +237,8 @@ function render(){
   }catch(e){if(active())msg.textContent='地点検索失敗：'+e.message}}
   activate.push([panel,open]);
  }
- if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
+ if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{if(token!==generation)return;for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
  else {for(const [panel,open] of activate){const b=el('button','読み込む');b.type='button';b.onclick=open;panel.append(b)}if(activate.length)activate[0][1]()}
 }
-return {makeCards,collectSeries,identity,summary,correlation,bounds,canStack,render,cancel};
+return {makeCards,collectSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
 }
