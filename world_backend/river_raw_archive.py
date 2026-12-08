@@ -2,7 +2,9 @@
 
 import base64
 import datetime as dt
+import gzip
 import hashlib
+import io
 import json
 import os
 import re
@@ -71,9 +73,13 @@ def save_archive(directory, archive):
     directory.mkdir(parents=True, exist_ok=True)
     body = encode(archive)
     target = directory / (sha(body) + ".json")
+    return write_once(target, body)
+
+
+def write_once(target, body):
     temporary = None
     try:
-        with tempfile.NamedTemporaryFile(dir=directory, delete=False) as handle:
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as handle:
             temporary = Path(handle.name)
             handle.write(body)
             handle.flush()
@@ -126,3 +132,68 @@ def replay(archive):
     if sha(encode(rows)) != archive["parsed_sha256"]:
         raise ValueError("replayed rows differ from recorded rows")
     return rows
+
+
+MAX_BACKUP_BYTES = 64 * 1024 * 1024
+
+
+def create_backup(directory, destination):
+    """Create a bounded gzip bundle of verified archive generations."""
+    entries = []
+    total = 0
+    for path in sorted(Path(directory).glob("*.json")):
+        if path.stat().st_size > MAX_BACKUP_BYTES - total:
+            raise ValueError("archive set exceeds backup size limit")
+        archive = load_archive(path)
+        body = encode(archive)
+        total += len(body)
+        entries.append({"name": path.name, "archive": archive})
+    if not entries:
+        raise ValueError("no archives to back up")
+    body = encode({"schema": SCHEMA, "entries": entries})
+    if len(body) > MAX_BACKUP_BYTES:
+        raise ValueError("backup exceeds size limit")
+    compressed = gzip.compress(body, mtime=0)
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
+    target = destination / (sha(compressed) + ".json.gz")
+    return write_once(target, compressed)
+
+
+def verify_backup(path):
+    """Verify the bundle, filenames and every embedded archive before restoration."""
+    path = Path(path)
+    if not re.fullmatch(r"[0-9a-f]{64}\.json\.gz", path.name):
+        raise ValueError("invalid backup name")
+    if path.stat().st_size > MAX_BACKUP_BYTES:
+        raise ValueError("compressed backup exceeds size limit")
+    compressed = path.read_bytes()
+    if path.name != sha(compressed) + ".json.gz":
+        raise ValueError("backup digest mismatch")
+    with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as handle:
+        body = handle.read(MAX_BACKUP_BYTES + 1)
+    if len(body) > MAX_BACKUP_BYTES:
+        raise ValueError("decompressed backup exceeds size limit")
+    bundle = json.loads(body)
+    entries = bundle["entries"]
+    if bundle["schema"] != SCHEMA or not isinstance(entries, list) or not entries:
+        raise ValueError("invalid backup manifest")
+    seen = set()
+    for entry in entries:
+        archive = entry["archive"]
+        verify(archive)
+        name = sha(encode(archive)) + ".json"
+        if entry["name"] != name or name in seen:
+            raise ValueError("invalid or duplicate archive entry")
+        seen.add(name)
+    return entries
+
+
+def restore_backup(path, destination):
+    """Restore only to a newly created directory; never replace existing data."""
+    entries = verify_backup(path)
+    destination = Path(destination)
+    destination.mkdir(parents=False, exist_ok=False)
+    for entry in entries:
+        save_archive(destination, entry["archive"])
+    return len(entries)
