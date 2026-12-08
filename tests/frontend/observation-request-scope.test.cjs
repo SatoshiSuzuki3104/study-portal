@@ -43,9 +43,8 @@ test('cancel aborts both tasks, rejects new work, and releases timers', async ()
   }
   assert.equal(scope.activeCount, 0);
   assert.equal(timers.size, 0);
-  await assert.rejects(scope.run(() => assert.fail('closed scope ran task')), {
-    name: 'AbortError',
-  });
+  const rejected = scope.run(() => assert.fail('closed scope ran task'));
+  await assert.rejects(rejected, { name: 'AbortError' });
 });
 
 test('old scope cancellation does not affect new or independent owners', async () => {
@@ -80,12 +79,10 @@ test('per-request timeout and success or failure cleanup', async () => {
   assert.equal(scope.activeCount, 1);
   assert.equal(timers.size, 1);
   assert.equal(await scope.run(async () => 42), 42);
-  await assert.rejects(
-    scope.run(async () => {
-      throw Error('body fixture failure');
-    }),
-    /body fixture failure/,
-  );
+  const failed = scope.run(async () => {
+    throw Error('body fixture failure');
+  });
+  await assert.rejects(failed, /body fixture failure/);
   assert.equal(timers.size, 1);
   scope.cancel();
   await results;
@@ -137,10 +134,8 @@ for (const phase of ['headers', 'body']) {
       // Attach a rejection handler while awaiting the other assertions.
       const closedResult = Promise.allSettled([closed]);
       if (phase === 'body') {
-        await Promise.race([
-          bodyStarted.promise,
-          work.then(() => assert.fail('unfinished body unexpectedly resolved')),
-        ]);
+        const unexpected = work.then(() => assert.fail('unfinished body unexpectedly resolved'));
+        await Promise.race([bodyStarted.promise, unexpected]);
       }
       assert.equal(scope.activeCount, 1);
       scope.cancel();
