@@ -878,6 +878,83 @@ function createObservationDashboard({
         (pairs.length * sx.sd * sy.sd),
     };
   }
+  function correlationMatrix(series) {
+    const selected = series.slice(0, 12);
+    return selected.map((a) =>
+      selected.map((b) => {
+        const count = [...a.values].filter(([d, x]) => {
+          return Number.isFinite(x) && Number.isFinite(b.values.get(d));
+        }).length;
+        const result = correlation(a.values, b.values);
+        const r = result && Number.isFinite(result.r) ? Math.max(-1, Math.min(1, result.r)) : null;
+        return { n: count, r };
+      }),
+    );
+  }
+  function appendCorrelationMatrix(details, series, card) {
+    if (['clock', 'rose', 'event'].includes(card.style)) return;
+    const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
+    if (eligible.length < 2) return;
+    const section = el('details');
+    section.append(el('summary', '系列間相関行列'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      const selected = eligible.slice(0, 12);
+      const matrix = correlationMatrix(selected);
+      section.append(el('p', 'Pearson r：共通日だけで計算。因果関係を示しません。', 'muted'));
+      section.append(el('p', '灰色：算出不可（3日未満または定数系列）。', 'muted'));
+      if (eligible.length > 12) section.append(el('p', '先頭12系列を表示。', 'muted'));
+      selected.forEach((s, i) => {
+        section.append(el('p', String(i + 1) + '：' + labelSeries(s), 'muted'));
+      });
+      const wrap = el('div');
+      wrap.style.overflowX = 'auto';
+      const table = el('table');
+      const head = el('tr');
+      head.append(el('th', 'r'));
+      selected.forEach((s, i) => {
+        const th = el('th', String(i + 1));
+        th.scope = 'col';
+        th.title = labelSeries(s);
+        head.append(th);
+      });
+      const thead = el('thead');
+      thead.append(head);
+      table.append(thead);
+      const tbody = el('tbody');
+      matrix.forEach((row, i) => {
+        const tr = el('tr');
+        const th = el('th', String(i + 1));
+        th.scope = 'row';
+        tr.append(th);
+        row.forEach(({ n, r }, j) => {
+          const td = el('td');
+          const coefficient = r === null ? '—' : r.toFixed(2);
+          const button = el('button', coefficient + ' / ' + n);
+          button.type = 'button';
+          button.style.whiteSpace = 'nowrap';
+          button.style.color = '#111827';
+          const opacity = r === null ? 0 : Math.abs(r) * 0.65;
+          const rgb = r < 0 ? '59,130,246' : '239,68,68';
+          button.style.background = r === null ? '#d1d5db' : 'rgba(' + rgb + ',' + opacity + ')';
+          const label = labelSeries(selected[i]) + ' × ' + labelSeries(selected[j]);
+          button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
+          button.setAttribute('aria-label', button.title);
+          button.addEventListener('click', () => {
+            readout.textContent = button.title;
+          });
+          td.append(button);
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+      const readout = el('p', 'セルを選択すると系列名と共通日数を表示します。', 'muted');
+      table.append(tbody);
+      wrap.append(table);
+      section.append(wrap, readout);
+    });
+    details.append(section);
+  }
   // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
   function niceAxisStep(span, integerCounts) {
     const target = span / 4;
@@ -1482,7 +1559,7 @@ function createObservationDashboard({
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
     .world500-comment-followup { color: var(--comment-followup); }
-    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr)); gap:20px; align-items:start; }
+    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,760px),1fr)); gap:20px; align-items:start; }
     #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
@@ -1490,6 +1567,11 @@ function createObservationDashboard({
     #world500Chart .world500-chart-readout { padding:10px 12px; margin:6px 0 14px; border:1px solid rgba(127,127,127,.22); border-radius:8px; font-size:12px; line-height:1.65; }
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
+    #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
+    #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
+    #world500Chart .world500-hover-tooltip span { display:block; }
+    #world500Chart .world500-axis-label { font-size:18px; font-weight:500; }
+    @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:22px; } }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
@@ -1670,7 +1752,12 @@ function createObservationDashboard({
     const heading = el('strong');
     const values = el('div', '', 'world500-chart-readout-values');
     readout.append(heading, values, el('small', 'マウス・タップ・左右キーで日付を選択', 'muted'));
-    root.append(readout);
+    const wrap = el('div', '', 'world500-plot-wrap');
+    const tooltip = el('div', '', 'world500-hover-tooltip');
+    tooltip.hidden = true;
+    root.insertBefore(wrap, svg);
+    wrap.append(svg, tooltip);
+    wrap.after(readout);
     const guide = svgNode(svg, 'line', {
       x1: x0,
       x2: x0,
@@ -1713,6 +1800,12 @@ function createObservationDashboard({
         if (original) item.append(el('small', original));
         values.append(item);
       }
+      tooltip.replaceChildren(el('strong', date + ' JST'));
+      for (const item of [...values.children].slice(0, 8)) {
+        tooltip.append(el('span', item.textContent));
+      }
+      if (values.children.length > 8)
+        tooltip.append(el('small', 'ほか ' + (values.children.length - 8) + ' 系列は直下の一覧'));
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
       if (broadcast && family) {
         family.dataset.cursorDate = date;
@@ -1730,7 +1823,10 @@ function createObservationDashboard({
       point.x = event.clientX;
       point.y = event.clientY;
       const local = point.matrixTransform(matrix.inverse());
-      if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) return;
+      if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) {
+        tooltip.hidden = true;
+        return;
+      }
       if (card.period === 'day') {
         select(chartDateAtFraction((local.x - x0) / (x1 - x0), dates), true);
       } else {
@@ -1739,7 +1835,19 @@ function createObservationDashboard({
         );
         select(nearest, true);
       }
+      tooltip.hidden = false;
+      const rect = wrap.getBoundingClientRect();
+      const left = event.clientX - rect.left;
+      const top = event.clientY - rect.top;
+      const fitsRight = left + tooltip.offsetWidth + 12 <= rect.width;
+      const offset = fitsRight ? left + 12 : left - tooltip.offsetWidth - 12;
+      const maxTop = rect.height - tooltip.offsetHeight;
+      tooltip.style.left = Math.max(0, offset) + 'px';
+      tooltip.style.top = Math.max(0, Math.min(top + 10, maxTop)) + 'px';
     }
+    svg.addEventListener('pointerleave', () => {
+      tooltip.hidden = true;
+    });
     svg.addEventListener('pointermove', pointerDate);
     svg.addEventListener('pointerdown', pointerDate);
     svg.addEventListener('keydown', (event) => {
@@ -2167,9 +2275,18 @@ function createObservationDashboard({
           'muted',
         ),
       );
+    if (!auto && card.style !== 'clock') {
+      const resetAuto = el('button', '自動軸に戻す');
+      resetAuto.type = 'button';
+      resetAuto.onclick = () => {
+        axisMode = 'auto';
+        render();
+      };
+      root.append(resetAuto);
+    }
     const x0 = 72,
       x1 = 715,
-      y0 = 18,
+      y0 = 24,
       y1 = 250,
       days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)),
       x = (d) =>
@@ -2183,7 +2300,14 @@ function createObservationDashboard({
       put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
       put(
         'text',
-        { x: x0 - 5, y: y(v) + 4, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11 },
+        {
+          x: x0 - 5,
+          y: y(v) + 4,
+          'text-anchor': 'end',
+          fill: 'currentColor',
+          class: 'world500-axis-label',
+          'font-size': 18,
+        },
         card.style === 'clock'
           ? String(Math.floor(v)).padStart(2, '0') + ':00'
           : axisTickLabel(v, tickStep),
@@ -2198,14 +2322,15 @@ function createObservationDashboard({
           y: 272,
           'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
           fill: 'currentColor',
-          'font-size': 10,
+          class: 'world500-axis-label',
+          'font-size': 18,
         },
         d,
       );
     }
     put(
       'text',
-      { x: 4, y: 12, fill: 'currentColor', 'font-size': 11 },
+      { x: 4, y: 16, fill: 'currentColor', 'font-size': 16 },
       series[0].unit || '単位なし',
     );
     const barW = Math.max(
@@ -2306,9 +2431,9 @@ function createObservationDashboard({
         });
     });
     root.append(svg);
-    appendObservationComment(root, observationComment(series, card, start, end, true));
     appendPressureProfile(root, svg, series);
     attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x);
+    appendObservationComment(root, observationComment(series, card, start, end, true));
     const legend = el('div');
     legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
     series.forEach((s, i) => {
@@ -2418,6 +2543,7 @@ function createObservationDashboard({
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     appendHeatmap(details, series, card, start, end);
+    appendCorrelationMatrix(details, series, card);
     details.append(csv);
     root.append(details);
   }
@@ -2511,6 +2637,7 @@ function createObservationDashboard({
     );
     root.append(
       controls,
+      el('small', '解析表示 rev. axis-hover-2 ｜ 自動軸が既定', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
@@ -3047,6 +3174,7 @@ function createObservationDashboard({
     identity,
     summary,
     correlation,
+    correlationMatrix,
     heatmapRows,
     bounds,
     canStack,
