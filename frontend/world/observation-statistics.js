@@ -247,7 +247,12 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return { selected, available, unchecked, total: metrics.length };
   }
+  function targetDateLabel(date, selectedDate, periodLabel = '') {
+    const label = periodLabel || date;
+    return label + (periodLabel || date !== selectedDate ? '（選択日とは別）' : '');
+  }
   return {
+    targetDateLabel,
     savedCoverage,
     today,
     shift,

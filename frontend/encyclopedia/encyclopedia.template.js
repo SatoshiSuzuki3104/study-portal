@@ -339,7 +339,7 @@
               ' ｜ ' +
               (r.payload.location?.name || r.location_id) +
               ' ｜ ' +
-              r.local_date,
+              c.b.targetDateLabel(r.local_date, c.day, r.payload.extra?.period_label),
             i,
           ),
         );
@@ -361,11 +361,8 @@
       header.append(
         E(
           'small',
-          (c.b.periodic(c.id)
-            ? '対象期間（参考値）：' + (p.extra?.period_label || c.r.local_date)
-            : c.r.local_date === c.day
-              ? '対象日：' + c.r.local_date
-              : '選択日と異なる参考／保存値：' + c.r.local_date) +
+          (c.b.periodic(c.id) ? '対象期間：' : '対象日：') +
+            c.b.targetDateLabel(c.r.local_date, c.day, p.extra?.period_label) +
             ' ｜ ' +
             (p.location?.name || c.r.location_id) +
             ' ｜ ' +

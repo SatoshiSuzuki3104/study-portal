@@ -143,3 +143,11 @@ test('latest past numeric reference uses target date, not fetch date or future d
   assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-30'), [older]);
   assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-08'), []);
 });
+
+test('reference date label is shared for past, future and period values', () => {
+  const day = '2026-12-08';
+  assert.equal(stats.targetDateLabel(day, day), day);
+  assert.equal(stats.targetDateLabel('2026-12-07', day), '2026-12-07（選択日とは別）');
+  assert.equal(stats.targetDateLabel('2026-12-09', day), '2026-12-09（選択日とは別）');
+  assert.equal(stats.targetDateLabel(day, day, '2026年11月'), '2026年11月（選択日とは別）');
+});
