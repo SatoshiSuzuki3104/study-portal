@@ -15,4 +15,3 @@ def aggregate_day_values(routes, hourly, index):
         if val is not None and math.isfinite(val):
             out[m] = val
     return out
-

@@ -52,8 +52,9 @@ class Extra513(unittest.TestCase):
         }
         expected = {"normal": 276, "shift": 300, "zero": 0}
         for module in (e, extra514):
-            with self.subTest(module=module.__name__), patch.dict(
-                module.ROUTES, {"fixture": routes}
+            with (
+                self.subTest(module=module.__name__),
+                patch.dict(module.ROUTES, {"fixture": routes}),
             ):
                 self.assertEqual(module.day_values("fixture", hourly, 0), expected)
                 self.assertEqual(
