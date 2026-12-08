@@ -5362,7 +5362,8 @@
       }
     } else panel.append(el('small', JSON.stringify(coverage)));
     const raw = el('details');
-    raw.append(el('summary', '原データ（JSON）'), el('pre', JSON.stringify(coverage, null, 2)));
+    raw.append(el('summary', '原データ（JSON）'));
+    raw.append(el('pre', JSON.stringify(coverage, null, 2)));
     panel.append(raw);
     return panel;
   }
@@ -5371,12 +5372,10 @@
       d = el('details', '', 'world-row-detail');
     const rawName = p.location?.name || r.location_id;
     const locationName = r.metric_id.startsWith('AST.') ? astronomyLocationName(r) : rawName;
-    d.append(
-      el(
-        'summary',
-        compact ? '原典・詳細' : `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`,
-      ),
-    );
+    const summary = compact
+      ? '原典・詳細'
+      : `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`;
+    d.append(el('summary', summary));
     const selectedDate = currentDate || $('world500Date').value;
     const periodLabel = periodicIds.has(r.metric_id) ? p.extra?.period_label || r.local_date : '';
     const dateLabel = referenceDateLabel(r.local_date, selectedDate, periodLabel);
