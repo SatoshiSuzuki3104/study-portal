@@ -4258,8 +4258,8 @@
   function astronomyRows(id, rows, selection) {
     if (!id.startsWith('AST.') || id === 'AST.30') return rows;
     return rows.filter((r) => {
-      const legacyGrid =
-        r.source_id === 'om_forecast' && r.location_id.startsWith('tsukamoto-grid:');
+      const gridSource = r.source_id === 'om_forecast';
+      const legacyGrid = gridSource && r.location_id.startsWith('tsukamoto-grid:');
       const point = legacyGrid ? 'tsukamoto-model-grid' : r.location_id;
       if (!selection.includes(point)) return false;
       if (r.data_type === 'CALC') return true;
@@ -4273,8 +4273,9 @@
   }
 
   function observationValueHeading(row) {
-    if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30')
+    if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
       return [el('strong', displayValue(row))];
+    }
     return [
       el('strong', astronomyLocationName(row), 'world-astro-location-name'),
       el('strong', displayValue(row).replace(/\s+JST$/, ''), 'world-astro-value'),
@@ -4294,9 +4295,8 @@
     }
     render();
     const panel = document.querySelector('[data-astro-control="' + control + '"]');
-    const target = [...(panel?.querySelectorAll('[data-astro-key]') || [])].find(
-      (node) => node.dataset.astroKey === key,
-    );
+    const buttons = [...(panel?.querySelectorAll('[data-astro-key]') || [])];
+    const target = buttons.find((node) => node.dataset.astroKey === key);
     target?.focus({ preventScroll: true });
   }
 
@@ -4483,16 +4483,14 @@
   function rowDetail(r) {
     let p = r.payload,
       d = el('details');
+    const rawName = p.location?.name || r.location_id;
+    const locationName = r.metric_id.startsWith('AST.') ? astronomyLocationName(r) : rawName;
     d.append(
       el('summary', `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`),
     );
     d.append(
       encButton(r.metric_id, r),
-      el(
-        'p',
-        (r.metric_id.startsWith('AST.') ? astronomyLocationName(r) : p.location?.name || r.location_id) +
-          ' ｜ ' + (p.quality_flag || '品質不明'),
-      ),
+      el('p', locationName + ' ｜ ' + (p.quality_flag || '品質不明')),
       el('small', `対象区間：${fmt(p.valid_from)} ～ ${fmt(p.valid_to)}（終端を含まない）`),
       el(
         'small',
