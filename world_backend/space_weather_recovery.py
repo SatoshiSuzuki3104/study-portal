@@ -1,4 +1,5 @@
 """Read-only NOAA GloTEC schema inspection. Never write unverified TEC values."""
+
 import datetime as dt
 import json
 import re
@@ -12,7 +13,9 @@ NAME = re.compile(r"glotec_icao_\d{8}T\d{6}Z\.geojson")
 def fetch(url):
     if not url.startswith(BASE):
         raise ValueError("Unexpected source")
-    request = urllib.request.Request(url, headers={"User-Agent": "NEXUS space-weather verification"})
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "NEXUS space-weather verification"}
+    )
     with urllib.request.urlopen(request, timeout=30) as response:
         raw = response.read(12_000_001)
         if response.status != 200 or len(raw) > 12_000_000 or not raw:
