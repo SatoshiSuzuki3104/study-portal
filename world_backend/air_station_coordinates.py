@@ -82,9 +82,11 @@ def match_catalog(catalog, stations):
                 and current["type"] == historic["type"]
             ):
                 matches.append(historic)
-        status = (
-            "unmatched" if not matches else "ambiguous" if len(matches) > 1 else "candidate"
-        )
+        status = "unmatched"
+        if len(matches) > 1:
+            status = "ambiguous"
+        elif len(matches) == 1:
+            status = "candidate"
         match = matches[0] if len(matches) == 1 else None
         if match and match["coordinate_issue"]:
             status = "coordinate_invalid"
@@ -128,7 +130,8 @@ def main():
         "stations": match_catalog(catalog, stations),
         "scope": "historical station metadata candidates; no automatic approvals or database writes",
     }
-    args.output.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    serialized = json.dumps(output, ensure_ascii=False, indent=2)
+    args.output.write_text(serialized, encoding="utf-8")
 
 
 if __name__ == "__main__":
