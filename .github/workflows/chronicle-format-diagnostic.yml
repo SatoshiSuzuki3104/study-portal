@@ -57,7 +57,17 @@ jobs:
               del diary["hidden"]
               prefix = "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>" + "".join(str(s) for s in document.head.find_all("style")) + "</head>"
               if shell:
-                  return prefix + '<body class="diary-mode"><div class="layout"><main>' + str(diary) + '</main></div></body></html>'
+                  # Full production document structure: retain the real header, layout,
+                  # main/sidebar containers, sibling panes, and diary/global panels.
+                  # Strip scripts because the test injects controlled state and the real
+                  # diary module explicitly below; this isolates layout without changing DOM/CSS.
+                  for script in document.find_all("script"):
+                      script.decompose()
+                  body = document.body
+                  classes = set(body.get("class", []))
+                  classes.add("diary-mode")
+                  body["class"] = sorted(classes)
+                  return prefix + str(body) + "</html>"
               return prefix + "<body>" + str(diary) + "</body></html>"
           markup = fixture(root, True)
           baseline_root = root / "baseline-main"
