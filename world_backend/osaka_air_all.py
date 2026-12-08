@@ -232,6 +232,7 @@ def parse_daily(raw, day, spec, stations):
             raise ValueError("station identity duplicate/type mismatch " + k)
         vals = []
         quality = []
+        source_cells = list(rawvals)
         for s in rawvals:
             if s in MISSING:
                 vals.append(None)
@@ -254,7 +255,7 @@ def parse_daily(raw, day, spec, stations):
                 raise ValueError("range")
             vals.append(n)
             quality.append("速報")
-        res[k] = (vals, quality)
+        res[k] = (vals, quality, source_cells)
     return res
 
 
@@ -273,9 +274,20 @@ def aggregate(vals, method):
 def records(day, st, spec, data, now, digest, url, status_hash):
     validate_metric_mappings(spec)
     a, _ = c.span(day)
-    raw, quality = data if data is not None else ([None] * 24, ["日報に局行なし"] * 24)
+    if data is None:
+        raw, quality, source_cells = (
+            [None] * 24,
+            ["日報に局行なし"] * 24,
+            [None] * 24,
+        )
+    elif len(data) == 3:
+        raw, quality, source_cells = data
+    else:
+        raw, quality = data
+        source_cells = list(raw)
     raw = list(raw)
     quality = list(quality)
+    source_cells = list(source_cells)
     values = []
     for i, v in enumerate(raw):
         if v is not None and a + dt.timedelta(hours=i + 1) > now:
@@ -326,6 +338,7 @@ def records(day, st, spec, data, now, digest, url, status_hash):
         "status_url": STATUS,
         "raw_unit": spec["raw_unit"],
         "hourly_raw_values": raw,
+        "source_cell_tokens": source_cells,
         "hourly_quality": quality,
         "hourly_values": values,
         "hourly_start_jst": day.isoformat() + "T00:00",
