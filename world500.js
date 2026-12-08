@@ -1713,10 +1713,11 @@ function createObservationDashboard({
           'muted',
         ),
       );
-      if (eligible.length > shown.length || Date.parse(end) - Date.parse(start) >= 366 * 86400000)
-        section.append(
-          el('p', '先頭12系列・366日まで表示。期間や系列を絞って確認してください。', 'muted'),
-        );
+      const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
+      if (eligible.length > shown.length || truncated) {
+        const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
+        section.append(el('p', message, 'muted'));
+      }
       const palette = ['#d9eaf5', '#a6cee3', '#6baed6', '#3182bd', '#08519c'];
       rows.forEach(({ cells, stats }, i) => {
         const line = el('div');
@@ -1727,16 +1728,16 @@ function createObservationDashboard({
         cells.forEach(({ date, value }) => {
           const cell = el('button');
           cell.type = 'button';
-          const label =
-            date + '：' + (value === null ? '欠測' : fmtNumber(value) + ' ' + shown[i].unit);
+          const display = value === null ? '欠測' : fmtNumber(value) + ' ' + shown[i].unit;
+          const label = date + '：' + display;
           cell.title = label;
           cell.setAttribute('aria-label', label);
-          const ratio =
-            !stats || stats.max === stats.min ? 0.5 : (value - stats.min) / (stats.max - stats.min);
+          const span = stats ? stats.max - stats.min : 0;
+          const ratio = span ? (value - stats.min) / span : 0.5;
           const color = value === null ? '#929292' : palette[Math.min(4, Math.floor(ratio * 5))];
-          cell.style.cssText =
-            'width:16px;height:16px;min-width:16px;padding:0;border:0;border-radius:2px;background:' +
-            color;
+          cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
+          cell.style.borderRadius = '2px';
+          cell.style.background = color;
           cell.onpointerenter = cell.onfocus = cell.onclick = () => {
             readout.textContent = label;
           };
