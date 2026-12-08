@@ -99,7 +99,14 @@ def report(snapshot):
     >>> result["failed_step_categories"]
     {'style': 1, 'unclassified': 1}
     >>> prs[0]["history_complete"] = False
-    >>> report(snapshot)["target_met"] is None
+    >>> incomplete = report(snapshot)
+    >>> incomplete["target_met"] is None
+    True
+    >>> incomplete["first_pass_rate"] is None
+    True
+    >>> round(incomplete["observed_completed_first_attempt_success_rate"], 2)
+    0.95
+    >>> report(dict(snapshot, cohort_complete=False))["first_pass_rate"] is None
     True
     >>> prs[-1]["runs"] = [dict(run, status="queued")]
     >>> report(snapshot)["counts"]["pending"]
@@ -124,14 +131,18 @@ def report(snapshot):
     completed = sum(counts[key] for key in completed_keys)
     rate = counts["success"] / completed if completed else None
     incomplete = any(counts[key] for key in ("unknown", "not_run", "pending"))
-    eligible = snapshot["cohort_complete"] is True and completed >= 20 and not incomplete
+    history_complete = snapshot["cohort_complete"] is True and not incomplete
+    eligible = history_complete and completed >= 20
     return {
         "cohort_start": snapshot["cohort_start"],
         "cohort_end": snapshot["cohort_end"],
         "pr_count": len(prs),
         "counts": dict(sorted(counts.items())),
         "completed_first_attempts": completed,
-        "first_pass_rate": rate,
+        "observed_completed_first_attempt_success_rate": rate,
+        "observed_rate_scope": "completed first attempts in the supplied PR records; may be an incomplete cohort",
+        "first_pass_rate": rate if history_complete else None,
+        "first_pass_rate_complete": history_complete,
         "target": 0.95,
         "target_evaluable": eligible,
         "target_met": rate >= 0.95 if eligible else None,
