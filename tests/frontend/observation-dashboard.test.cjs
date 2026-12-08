@@ -381,3 +381,20 @@ test('comment colors only curated keywords and preserves every character', () =>
   assert.equal(check.map((p) => p.text).join(''), '風向風速と風向、高層気温を照合したい。');
   assert.equal(d.commentKeywordParts('日常', 'hypothesis').filter((p) => p.highlight).length, 0);
 });
+
+test('friendly grid names preserve model identity and distinguish other coordinates', () => {
+  assert.equal(
+    d.displayLocation('tsukamoto-grid:34.7500,135.5000'),
+    '大阪・塚本周辺（モデル格子）',
+  );
+  assert.match(d.displayLocation('tsukamoto-grid:34.8000,135.5000'), /34.8000/);
+  assert.equal(d.displayLocation('station:123', '大阪観測所'), '大阪観測所');
+  assert.equal(d.displayLocation('unknown:123'), 'unknown:123');
+});
+test('cursor selects exact calendar day and clamps at plot edges', () => {
+  const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+  assert.equal(d.chartDateAtFraction(-1, dates), dates[0]);
+  assert.equal(d.chartDateAtFraction(0.5, dates), dates[1]);
+  assert.equal(d.chartDateAtFraction(2, dates), dates[2]);
+  assert.equal(d.chartDateAtFraction(0.5, []), null);
+});

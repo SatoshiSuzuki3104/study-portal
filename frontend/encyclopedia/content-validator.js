@@ -34,6 +34,68 @@ function createEncyclopediaValidator() {
       )
     );
   }
+  function validDepth(entry) {
+    const depth = entry.learning_depth;
+    if (depth === undefined) return true;
+    const shape = (value, keys) =>
+      obj528(value) &&
+      Object.keys(value).length === keys.length &&
+      keys.every((key) => Object.hasOwn(value, key));
+    const list = (value, min, max) =>
+      Array.isArray(value) && value.length >= min && value.length <= max;
+    const unique = (value) => new Set(value).size === value.length;
+    const section = (ref) => {
+      if (!TABS528.includes(ref.tab) || !Number.isInteger(ref.index) || ref.index < 0) return null;
+      const chapter = entry.article.sections[ref.tab]?.[ref.index];
+      return chapter?.title === ref.title ? chapter : null;
+    };
+    if (!shape(depth, ['version', 'L1', 'L2', 'L3']) || depth.version !== 1) return false;
+    for (const [level, seconds, min, max, figMin, figMax] of [
+      ['L1', 30, 3, 4, 1, 1],
+      ['L2', 180, 3, 8, 2, 3],
+    ]) {
+      const item = depth[level];
+      if (
+        !shape(item, ['seconds', 'paragraphs', 'figures', 'chapters', 'refs']) ||
+        item.seconds !== seconds ||
+        !list(item.paragraphs, min, max) ||
+        !item.paragraphs.every((p) => str528(p) && p.length <= 600) ||
+        !list(item.figures, figMin, figMax) ||
+        !unique(item.figures) ||
+        !item.figures.every(
+          (id) => typeof id === 'string' && Object.hasOwn(entry.article.figures, id),
+        ) ||
+        !list(item.refs, 1, 30) ||
+        !unique(item.refs) ||
+        !item.refs.every((id) => entry.references.some((r) => r.id === id)) ||
+        !list(item.chapters, 1, 10) ||
+        !item.chapters.every((ref) => shape(ref, ['tab', 'index', 'title']) && section(ref))
+      )
+        return false;
+    }
+    const item = depth.L3;
+    return (
+      shape(item, ['seconds', 'chapters']) &&
+      item.seconds === 900 &&
+      list(item.chapters, 1, 20) &&
+      item.chapters.every((ref) => {
+        if (!shape(ref, ['tab', 'index', 'title', 'blocks'])) return false;
+        const chapter = section(ref);
+        return (
+          chapter &&
+          list(ref.blocks, 1, 100) &&
+          unique(ref.blocks.map((block) => block?.index)) &&
+          ref.blocks.every(
+            (block) =>
+              shape(block, ['index', 'type']) &&
+              Number.isInteger(block.index) &&
+              block.index >= 0 &&
+              chapter.blocks[block.index]?.type === block.type,
+          )
+        );
+      })
+    );
+  }
   function valid528(e, m) {
     if (
       !obj528(e) ||
@@ -99,7 +161,7 @@ function createEncyclopediaValidator() {
       )
     )
       return false;
-    return TABS528.every(
+    const validSections = TABS528.every(
       (k) =>
         Array.isArray(e.article.sections[k]) &&
         e.article.sections[k].length &&
@@ -128,6 +190,7 @@ function createEncyclopediaValidator() {
             ),
         ),
     );
+    return validSections && validDepth(e);
   }
   const stable528 = (x) =>
     Array.isArray(x)

@@ -112,7 +112,7 @@
   function init() {
     if (dialog) return;
     let style = E('style');
-    style.textContent = `.world523-open{font-size:.8rem;margin:3px 0;padding:4px 8px;cursor:pointer}.world523-dialog{box-sizing:border-box;width:min(880px,95vw);max-width:95vw;max-height:92dvh;padding:0;border:1px solid #8887;border-radius:18px;color:var(--text,var(--fg,CanvasText));background:var(--card,Canvas);overflow:auto;overscroll-behavior:contain}.world523-dialog::backdrop{background:#0009}.world523-main{padding:18px 22px;line-height:1.7;overflow-wrap:anywhere;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.world523-main button,.world523-main select,.world523-main input{font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:9px;padding:5px 10px;max-width:100%;cursor:pointer}.world523-main button:hover{background:#8881}.world523-main button:disabled{opacity:.5;cursor:default}.world523-main a{color:inherit;text-decoration:underline}.world523-main h2{font-size:1.2rem;margin:.2em 0}.world523-main h3{font-size:1rem;margin:1em 0 .3em}.world523-main p{white-space:pre-wrap;margin:.35em 0 .8em}.world523-main small{display:block;opacity:.8}.world523-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.world523-head{display:flex;gap:12px;align-items:center}.world523-icon{flex:none;width:64px;height:64px;object-fit:contain;border-radius:12px;background:#64748b22;display:grid;place-items:center;font-weight:bold}.world523-value{font-size:1.65rem;font-weight:700;color:#1c9988}.world523-tabs,.world523-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.world523-tabs button[aria-selected=true],.world523-actions button[aria-pressed=true]{outline:2px solid #8a5ad2;outline-offset:1px;font-weight:bold}.world523-main table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}.world523-main th,.world523-main td{border-bottom:1px solid #8884;padding:8px 4px;text-align:left;vertical-align:top;white-space:normal}.world523-main th{width:42%}.world523-main figure{margin:12px 0}.world523-main figure img{max-width:100%;height:auto}.world523-main math{font-size:1.2em;max-width:100%;overflow-x:auto}.world523-formula{padding:8px;overflow:auto;text-align:center}.world523-main select{max-width:100%;white-space:normal}.world523-main a{overflow-wrap:anywhere}.world523-footer{border-top:1px solid #8885;margin-top:18px;padding-top:8px}.world523-chart{width:100%;height:auto;max-height:230px}.world523-main :focus-visible{outline:2px solid #8a5ad2;outline-offset:2px}@media(max-width:600px){.world523-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.world523-main{padding:12px}.world523-icon{width:48px;height:48px}.world523-tabs button{flex:1 1 40%;font-size:.85rem}}
+    style.textContent = `.world-depth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}.world523-main .world-depth-card{display:grid;gap:6px;min-height:64px;padding:10px 12px;text-align:left;border:1px solid color-mix(in srgb,var(--depth-color) 35%,transparent);background:color-mix(in srgb,var(--depth-color) 5%,transparent)}.world523-main .world-depth-card[aria-pressed=true]{border:2px solid var(--depth-color);background:color-mix(in srgb,var(--depth-color) 12%,transparent)}.world-depth-card span{font-size:.85em}.world-depth-track{height:4px;border-radius:5px;background:#8883;overflow:hidden}.world-depth-track>span{display:block;height:100%;background:var(--depth-color)}@media(max-width:600px){.world-depth-grid{grid-template-columns:1fr}}.world523-open{font-size:.8rem;margin:3px 0;padding:4px 8px;cursor:pointer}.world523-dialog{box-sizing:border-box;width:min(880px,95vw);max-width:95vw;max-height:92dvh;padding:0;border:1px solid #8887;border-radius:18px;color:var(--text,var(--fg,CanvasText));background:var(--card,Canvas);overflow:auto;overscroll-behavior:contain}.world523-dialog::backdrop{background:#0009}.world523-main{padding:18px 22px;line-height:1.7;overflow-wrap:anywhere;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.world523-main button,.world523-main select,.world523-main input{font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:9px;padding:5px 10px;max-width:100%;cursor:pointer}.world523-main button:hover{background:#8881}.world523-main button:disabled{opacity:.5;cursor:default}.world523-main a{color:inherit;text-decoration:underline}.world523-main h2{font-size:1.2rem;margin:.2em 0}.world523-main h3{font-size:1rem;margin:1em 0 .3em}.world523-main p{white-space:pre-wrap;margin:.35em 0 .8em}.world523-main small{display:block;opacity:.8}.world523-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.world523-head{display:flex;gap:12px;align-items:center}.world523-icon{flex:none;width:64px;height:64px;object-fit:contain;border-radius:12px;background:#64748b22;display:grid;place-items:center;font-weight:bold}.world523-value{font-size:1.65rem;font-weight:700;color:#1c9988}.world523-tabs,.world523-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.world523-tabs button[aria-selected=true],.world523-actions button[aria-pressed=true]{outline:2px solid #8a5ad2;outline-offset:1px;font-weight:bold}.world523-main table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}.world523-main th,.world523-main td{border-bottom:1px solid #8884;padding:8px 4px;text-align:left;vertical-align:top;white-space:normal}.world523-main th{width:42%}.world523-main figure{margin:12px 0}.world523-main figure img{max-width:100%;height:auto}.world523-main math{font-size:1.2em;max-width:100%;overflow-x:auto}.world523-formula{padding:8px;overflow:auto;text-align:center}.world523-main select{max-width:100%;white-space:normal}.world523-main a{overflow-wrap:anywhere}.world523-footer{border-top:1px solid #8885;margin-top:18px;padding-top:8px}.world523-chart{width:100%;height:auto;max-height:230px}.world523-main :focus-visible{outline:2px solid #8a5ad2;outline-offset:2px}@media(max-width:600px){.world523-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.world523-main{padding:12px}.world523-icon{width:48px;height:48px}.world523-tabs button{flex:1 1 40%;font-size:.85rem}}
 .world526-article{font-size:1.04rem;line-height:1.95;max-width:76ch;margin:auto}.world526-article p{margin:.7em 0 1.1em;white-space:pre-wrap}.world526-kicker{font-size:.74rem;font-weight:700;letter-spacing:.10em;color:#178372}.world526-article .world526-title{font-size:1.8rem;line-height:1.45;letter-spacing:.02em;margin:.5em 0}.world526-lead{font-size:1.12em;font-weight:550;border-left:4px solid #178372;padding-left:14px}.world526-toc{background:#64748b0c;border:1px solid #64748b35;padding:14px;border-radius:10px;margin:18px 0}.world526-toc button{display:block;text-align:left;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;white-space:normal}.world526-chapter{padding:20px 0 10px;border-top:1px solid #8884}.world526-chapter h3{font-size:1.3rem;line-height:1.5;margin:.2em 0 .8em;scroll-margin-top:15px}.world526-depth{font-size:.73rem;letter-spacing:.05em;color:#178372;font-weight:700}.world526-equation{overflow-x:auto;max-width:100%;padding:12px 6px;background:#64748b0a;border-radius:8px;line-height:1.6;text-align:center;margin:12px 0 3px}.world526-equation mjx-container{margin:0!important;min-width:max-content}.world526-equation svg{max-width:none}.world526-article mjx-assistive-mml{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}.world526-inline{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.world526-note{font-size:.88rem;opacity:.86;line-height:1.65;margin:.3em 0 1em!important}.world526-figure{margin:20px 0!important;border:1px solid #8883;padding:8px;border-radius:12px}.world526-figure img{display:block;width:100%;border-radius:8px}.world526-figure figcaption{font-size:.88rem;line-height:1.65;margin-top:7px}.world526-key{background:#17837210;border-left:4px solid #178372;padding:12px 15px;border-radius:3px;margin:12px 0}.world526-quiz{padding:12px;border:1px solid #8885;border-radius:8px;margin:15px 0}.world526-quiz summary{cursor:pointer;font-weight:600}.world526-sim{margin:16px 0;padding:14px;background:#64748b09;border:1px solid #8884;border-radius:12px}.world526-sim h4{margin:0 0 10px;font-size:1rem}.world526-sliders label{display:block;margin:10px 0}.world526-sliders input{display:block;width:100%;padding:0;margin:5px 0;accent-color:#178372}.world526-result strong{font-size:1.15em}.world526-sim svg{display:block;width:100%;height:auto}.world526-barrow{font-size:.86rem;margin:6px 0}.world526-track{height:9px;background:#64748b20;border-radius:4px;overflow:hidden}.world526-track i{display:block;height:100%}.world526-main .world526-article{min-width:0}@media(max-width:600px){.world526-article{font-size:1rem;line-height:1.85}.world526-article .world526-title{font-size:1.45rem}.world526-chapter h3{font-size:1.15rem}.world526-sim{padding:10px}}
 
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
@@ -123,8 +123,31 @@
     main = E('div', null, 'world523-main');
     dialog.append(main);
     document.body.append(dialog);
+    let backdropPressed = false;
+    const outsideDialog = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.target === dialog &&
+        (event.clientX < rect.left ||
+          event.clientX >= rect.right ||
+          event.clientY < rect.top ||
+          event.clientY >= rect.bottom)
+      );
+    };
+    dialog.addEventListener('pointerdown', (event) => {
+      backdropPressed = event.button === 0 && outsideDialog(event);
+    });
+    dialog.addEventListener('pointercancel', () => {
+      backdropPressed = false;
+    });
+    dialog.addEventListener('click', (event) => {
+      if (backdropPressed && dialog.open && outsideDialog(event)) dialog.close();
+      backdropPressed = false;
+    });
     dialog.addEventListener('close', () => {
+      backdropPressed = false;
       if (dialog.open) return;
+      if (context?.depthSelector) rememberDepth(context);
       serial++;
       context = null;
       if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -1076,6 +1099,140 @@
     box.append(svg);
     body.append(box);
   }
+  const depthChoices = [
+    ['L1', '30秒で理解', '定義・重要事項・代表図解', '#31946d', 20],
+    ['L2', '3分で理解', '観測原理・発生メカニズム', '#4488d2', 40],
+    ['L3', '15分で学習', '数式・測定機器・データ分析', '#c79a36', 70],
+    ['L4', '専門探究', '全章・図・問題・実務応用', '#9060c5', 100],
+  ];
+  const depthTabs = ['basic', 'theory', 'evaluation', 'practice'];
+  const depthMemory = new Map();
+  function rememberDepth(c) {
+    if (!c.entry || c.loading) return;
+    c.depthPositions[c.depth] = dialog.scrollTop;
+    depthMemory.set(c.id, { level: c.depth, tab: c.tab, positions: c.depthPositions });
+  }
+  function depthReady(c, level) {
+    return level === 'L4' || !!c.entry?.learning_depth?.[level];
+  }
+  function selectDepth(c, level, ref = null) {
+    if (context !== c || !depthReady(c, level)) return;
+    c.depthPositions ??= {};
+    c.depthPositions[c.depth] = dialog.scrollTop;
+    c.depth = level;
+    if (ref) c.tab = depthTabs.indexOf(ref.tab);
+    depthMemory.set(c.id, { level, tab: c.tab, positions: c.depthPositions });
+    draw(c);
+    if (ref) {
+      const h = document.getElementById('world526-chapter-' + ref.index);
+      if (h) {
+        h.tabIndex = -1;
+        h.focus();
+        h.scrollIntoView({ block: 'start' });
+      }
+    } else {
+      const h = body.querySelector('h2, h3');
+      if (h) {
+        h.tabIndex = -1;
+        h.focus({ preventScroll: true });
+      }
+      if (Object.hasOwn(c.depthPositions, level)) dialog.scrollTop = c.depthPositions[level];
+      else body.scrollIntoView({ block: 'start' });
+    }
+  }
+  function renderDepthSelector(c) {
+    const root = c.depthSelector;
+    if (!root) return;
+    const active = root.querySelector(':focus');
+    const activeLevel = active?.dataset.level;
+    root.replaceChildren();
+    root.append(
+      E('h3', '理解したい深さを選択'),
+      E('small', '時間・バーは学習量の目安です（達成率ではありません）。'),
+    );
+    const grid = E('div', null, 'world-depth-grid');
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', '理解したい深さを選択');
+    for (const [level, title, subtitle, color, amount] of depthChoices) {
+      const available = depthReady(c, level);
+      const card = button('', () => selectDepth(c, level));
+      card.className = 'world-depth-card';
+      card.dataset.level = level;
+      card.style.setProperty('--depth-color', color);
+      card.setAttribute('aria-pressed', String(c.depth === level));
+      card.disabled = !available;
+      const label = E('strong', title + (c.depth === level ? '　✓ 選択中' : ''));
+      const note = E('span', available ? subtitle : '準備中');
+      const track = E('span', null, 'world-depth-track');
+      const fill = E('span');
+      fill.style.width = amount + '%';
+      track.setAttribute('aria-hidden', 'true');
+      track.append(fill);
+      card.append(label, note, track);
+      grid.append(card);
+    }
+    root.append(grid);
+    if (activeLevel) root.querySelector('[data-level="' + activeLevel + '"]')?.focus();
+  }
+  function renderDepth(c) {
+    const data = c.entry.learning_depth[c.depth];
+    const wrap = E('article', null, 'world526-article');
+    const choice = depthChoices.find((item) => item[0] === c.depth);
+    wrap.append(E('h2', choice[1] + ' ｜ ' + c.entry.title_ja, 'world526-title'));
+    if (c.depth === 'L3') {
+      for (const ref of data.chapters) {
+        const chapter = c.entry.article.sections[ref.tab][ref.index];
+        const node = E('section', null, 'world526-chapter');
+        node.append(E('h3', chapter.title));
+        for (const block of ref.blocks) renderDepthBlock(node, c, chapter.blocks[block.index]);
+        const sources = E('p', null, 'world526-note');
+        for (const id of chapter.refs) {
+          const source = c.entry.references.find((item) => item.id === id);
+          sources.append(safeLink(source.url, source.organization + ' ' + id), E('span', '　'));
+        }
+        if (chapter.refs.length) node.append(sources);
+        node.append(button('専門探究で章全体を読む', () => selectDepth(c, 'L4', ref)));
+        wrap.append(node);
+      }
+    } else {
+      for (const paragraph of data.paragraphs) prose526(wrap, paragraph);
+      for (const id of data.figures) figure526(wrap, c.entry, id);
+      wrap.append(E('h3', '関連する章'));
+      for (const ref of data.chapters)
+        wrap.append(button(ref.title, () => selectDepth(c, 'L4', ref)));
+      wrap.append(E('h3', 'この解説の出典'));
+      for (const id of data.refs) {
+        const ref = c.entry.references.find((item) => item.id === id);
+        const line = E('p');
+        line.append(safeLink(ref.url, ref.organization + ' ｜ ' + ref.title));
+        wrap.append(line);
+      }
+    }
+    const actions = E('div', null, 'world523-actions');
+    const next = 'L' + (Number(c.depth.slice(1)) + 1);
+    if (next !== 'L4' && depthReady(c, next))
+      actions.append(button('次の深さへ', () => selectDepth(c, next)));
+    actions.append(
+      button('専門探究を開く', () => selectDepth(c, 'L4')),
+      button('出典を見る', () => footer.scrollIntoView({ block: 'start' })),
+    );
+    wrap.append(actions);
+    body.append(wrap);
+    related(body, c);
+  }
+  function renderDepthBlock(node, c, block) {
+    if (block.type === 'text') prose526(node, block.text);
+    else if (block.type === 'key') prose526(node, block.text, 'world526-key');
+    else if (block.type === 'math') mathNode526(node, block.latex, block.note);
+    else if (block.type === 'figure') figure526(node, c.entry, block.id);
+    else if (block.type === 'simulation') sim526(node, block.id);
+    else if (block.type === 'quiz') {
+      const details = E('details', null, 'world526-quiz');
+      details.append(E('summary', '理解度チェック｜' + block.question), E('p', block.answer));
+      node.append(details);
+    }
+  }
+
   function rich526(c) {
     const a = c.entry.article,
       tab = ['basic', 'theory', 'evaluation', 'practice'][c.tab],
@@ -1164,6 +1321,20 @@
   function draw(c) {
     if (context !== c) return;
     body.replaceChildren();
+    if (c.depthSelector) {
+      renderDepthSelector(c);
+      tabbar.hidden = c.depth !== 'L4';
+      tabbar.style.display = tabbar.hidden ? 'none' : '';
+      if (c.depth !== 'L4' && depthReady(c, c.depth)) {
+        body.setAttribute('role', 'region');
+        body.removeAttribute('aria-labelledby');
+        body.setAttribute('aria-label', '段階別学習内容');
+        renderDepth(c);
+        return;
+      }
+      body.setAttribute('role', 'tabpanel');
+      body.removeAttribute('aria-label');
+    }
     body.setAttribute('aria-labelledby', 'world523-tab-' + c.tab);
     for (let [i, b] of [...tabbar.children].entries()) {
       b.setAttribute('aria-selected', String(i === c.tab));
@@ -1274,6 +1445,7 @@
   function open(b, id, day, r = null, icon = null, trigger = null) {
     let m = b.metric(id);
     if (!m) return;
+    if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('観測項目詳細解説', trigger),
       rows = b.records(id, day);
     if (r && !rows.includes(r)) rows = [r, ...rows];
@@ -1285,7 +1457,9 @@
       r: r || rows[0] || null,
       rows,
       icon,
-      tab: 0,
+      tab: depthMemory.get(id)?.tab ?? 0,
+      depth: 'L4',
+      depthPositions: depthMemory.get(id)?.positions || {},
       loading: true,
       entry: null,
       history: null,
@@ -1324,6 +1498,8 @@
     let intro = E('div');
     tabbar.before(intro);
     intro.append(wikipedia528(c), E('h3', 'Study Portal 専門百科事典'));
+    c.depthSelector = E('section');
+    tabbar.before(c.depthSelector);
     studyFooter(c);
     draw(c);
     void loadSeries(c, ticket);
@@ -1340,14 +1516,25 @@
         if (context === c && ticket === serial) {
           showHeader(c);
           intro.replaceChildren(wikipedia528(c), E('h3', 'Study Portal 専門百科事典'));
+          const savedDepth = depthMemory.get(id)?.level;
+          c.depth =
+            savedDepth && depthReady(c, savedDepth)
+              ? savedDepth
+              : c.entry?.learning_depth
+                ? 'L1'
+                : 'L4';
           studyFooter(c);
           draw(c);
+          if (savedDepth && Object.hasOwn(c.depthPositions, c.depth)) {
+            dialog.scrollTop = c.depthPositions[c.depth];
+          }
         }
       }
     })();
   }
 
   function index(b, day, trigger) {
+    if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('世界観測百科事典・整備率', trigger);
     context = null;
     body.append(E('p', '整備状況を読み込み中…'));

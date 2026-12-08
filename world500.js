@@ -1471,7 +1471,7 @@ function createObservationDashboard({
           id: r.metric_id,
           source: r.source_id,
           location: r.location_id,
-          locationName: p.location?.name || r.location_id,
+          locationName: displayLocation(r.location_id, p.location?.name),
           unit: p.canonical_unit || '',
           snapshot: kind === 'FCST' ? snapshot(r) : null,
           model: p.extra?.model || '',
@@ -1562,7 +1562,7 @@ function createObservationDashboard({
           id: r.metric_id,
           source: r.source_id,
           location: r.location_id,
-          locationName: p.location?.name || r.location_id,
+          locationName: displayLocation(r.location_id, p.location?.name),
           model: p.extra?.model || '',
           unit: 'JST 時',
           values: new Map(),
@@ -1751,6 +1751,19 @@ function createObservationDashboard({
     return Math.abs(n) >= 100000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
+  }
+  function displayLocation(id, name = '') {
+    if (typeof id === 'string' && id.startsWith('tsukamoto-grid:')) {
+      const coordinates = id.slice('tsukamoto-grid:'.length).split(',').map(Number);
+      const standard =
+        coordinates.length === 2 && coordinates[0] === 34.75 && coordinates[1] === 135.5;
+      const suffix =
+        coordinates.length === 2 && coordinates.every(Number.isFinite) && !standard
+          ? ' ' + coordinates.map((v) => v.toFixed(4)).join(', ')
+          : '';
+      return '大阪・塚本周辺（モデル格子）' + suffix;
+    }
+    return name && name !== id ? name : id || '地点不明';
   }
   function labelSeries(s) {
     return (
@@ -2170,6 +2183,16 @@ function createObservationDashboard({
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
     .world500-comment-followup { color: var(--comment-followup); }
+    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr)); gap:20px; align-items:start; }
+    #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
+    #world500Chart .world500-chart-card details { margin:10px 0; }
+    #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
+    #world500Chart .world500-chart-readout { padding:10px 12px; margin:6px 0 14px; border:1px solid rgba(127,127,127,.22); border-radius:8px; font-size:12px; line-height:1.65; }
+    #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
+    #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
+    #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+    @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
     document.head.append(style);
   }
@@ -2297,11 +2320,12 @@ function createObservationDashboard({
   }
   function appendObservationComment(root, value) {
     installObservationCommentStyle();
-    const box = el('aside');
+    const box = el('div');
+    box.setAttribute('role', 'note');
     box.className = 'world500-observation-comment';
     box.style.cssText =
-      'border-top:1px solid rgba(127,127,127,.24);padding:8px 0;margin-top:8px;font-size:12px;line-height:1.55;overflow-wrap:anywhere';
-    box.append(el('strong', '自動観測コメント（統計ルール）'));
+      'border-top:1px solid rgba(127,127,127,.24);padding:12px 0;margin:8px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere';
+    box.append(el('strong', '自動考察（統計ルール）'));
     if (typeof value === 'string') {
       box.append(el('p', value, 'muted'));
       if (value === '日常')
@@ -2330,6 +2354,99 @@ function createObservationDashboard({
     }
     root.append(box);
   }
+  function chartDateAtFraction(fraction, dates) {
+    if (!dates.length) return null;
+    const bounded = Math.max(0, Math.min(1, fraction));
+    return dates[Math.round(bounded * (dates.length - 1))];
+  }
+  function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x) {
+    const calendarDays = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const dates =
+      card.period === 'day'
+        ? Array.from({ length: calendarDays + 1 }, (_, i) => shift(start, i))
+        : [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort();
+    if (!dates.length) return;
+    const latest = [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort().at(-1);
+    const readout = el('div', '', 'world500-chart-readout');
+    const heading = el('strong');
+    const values = el('div', '', 'world500-chart-readout-values');
+    readout.append(heading, values, el('small', 'マウス・タップ・左右キーで日付を選択', 'muted'));
+    root.append(readout);
+    const guide = svgNode(svg, 'line', {
+      x1: x0,
+      x2: x0,
+      y1: y0,
+      y2: y1,
+      stroke: 'currentColor',
+      opacity: 0.55,
+      'stroke-dasharray': '4 4',
+      'pointer-events': 'none',
+      'data-chart-guide': 'true',
+    });
+    svg.classList.add('world500-interactive-plot');
+    svg.setAttribute('tabindex', '0');
+    svg.setAttribute('aria-label', card.title + '。左右キーで日付を選択');
+    let selected = null;
+    function select(date) {
+      if (!date || date === selected) return;
+      selected = date;
+      heading.textContent = date + ' JST';
+      readout.dataset.date = date;
+      guide.setAttribute('x1', x(date));
+      guide.setAttribute('x2', x(date));
+      values.replaceChildren();
+      for (const [index, s] of series.entries()) {
+        const value = s.values.get(date);
+        const item = el('span');
+        const dot = el('span', '● ');
+        dot.style.color = colors[index % colors.length];
+        const name = byId.get(s.id)?.name || s.id;
+        const original = s.rawValues?.has(date)
+          ? '（原値 ' + s.rawValues.get(date) + ' ' + s.rawUnit + '）'
+          : '';
+        item.title = labelSeries(s);
+        item.append(
+          dot,
+          el('span', name + ' '),
+          el('strong', Number.isFinite(value) ? fmtNumber(value) + ' ' + s.unit : '欠測・未取得'),
+        );
+        if (original) item.append(el('small', original));
+        values.append(item);
+      }
+    }
+    function pointerDate(event) {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const local = point.matrixTransform(matrix.inverse());
+      if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) return;
+      if (card.period === 'day') {
+        select(chartDateAtFraction((local.x - x0) / (x1 - x0), dates));
+      } else {
+        const nearest = dates.reduce((best, date) =>
+          Math.abs(x(date) - local.x) < Math.abs(x(best) - local.x) ? date : best,
+        );
+        select(nearest);
+      }
+    }
+    svg.addEventListener('pointermove', pointerDate);
+    svg.addEventListener('pointerdown', pointerDate);
+    svg.addEventListener('keydown', (event) => {
+      const index = Math.max(0, dates.indexOf(selected));
+      const next = {
+        ArrowLeft: Math.max(0, index - 1),
+        ArrowRight: Math.min(dates.length - 1, index + 1),
+        Home: 0,
+        End: dates.length - 1,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(dates[next]);
+    });
+    select(latest || dates.at(-1));
+  }
   function draw(root, series, card, start, end, auto) {
     if (!series.length) {
       root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
@@ -2351,10 +2468,10 @@ function createObservationDashboard({
         ),
       );
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 740 270');
+    svg.setAttribute('viewBox', '0 0 740 300');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', card.title);
-    svg.style.cssText = 'width:100%;height:auto;display:block;min-height:150px';
+    svg.style.cssText = 'width:100%;height:auto;display:block;min-height:0';
     const put = (tag, attrs, text) => svgNode(svg, tag, attrs, text);
     if (style === 'rose') {
       const count = Array(16).fill(0);
@@ -2366,6 +2483,7 @@ function createObservationDashboard({
         }
       if (!total) {
         root.append(el('p', '数値の方位記録なし', 'muted'));
+        appendObservationComment(root, '有効な方位値がないため判断保留。');
         return;
       }
       for (const r of [20, 40, 60, 80])
@@ -2452,7 +2570,7 @@ function createObservationDashboard({
     const x0 = 72,
       x1 = 715,
       y0 = 18,
-      y1 = 220,
+      y1 = 250,
       days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)),
       x = (d) =>
         x0 +
@@ -2473,7 +2591,7 @@ function createObservationDashboard({
         'text',
         {
           x: x(d),
-          y: 242,
+          y: 272,
           'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
           fill: 'currentColor',
           'font-size': 10,
@@ -2558,6 +2676,8 @@ function createObservationDashboard({
         });
     });
     root.append(svg);
+    appendObservationComment(root, observationComment(series, card, start, end, true));
+    attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x);
     const legend = el('div');
     legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
     series.forEach((s, i) => {
@@ -2565,11 +2685,13 @@ function createObservationDashboard({
       item.style.cssText = 'font-size:12px;overflow-wrap:anywhere';
       const sw = el('span', '● ');
       sw.style.color = colors[i % colors.length];
-      item.append(sw, document.createTextNode(labelSeries(s)));
+      item.title = labelSeries(s);
+      const name = byId.get(s.id)?.name || s.id;
+      const duplicate = series.filter((other) => other.id === s.id).length > 1;
+      item.append(sw, document.createTextNode(duplicate ? labelSeries(s) : name));
       legend.append(item);
     });
     root.append(legend);
-    appendObservationComment(root, observationComment(series, card, start, end, true));
     const details = el('details');
     details.append(el('summary', '基礎統計・系列条件・相関'));
     for (const s of series) {
@@ -2618,7 +2740,6 @@ function createObservationDashboard({
           );
       }
     }
-    root.append(details);
     const csv = el('button', '表示系列CSV');
     csv.type = 'button';
     csv.onclick = () => {
@@ -2665,7 +2786,8 @@ function createObservationDashboard({
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
-    root.append(csv);
+    details.append(csv);
+    root.append(details);
   }
   function addSelect(parent, label, items, value, onchange) {
     const wrap = el('label', label + ' '),
@@ -2704,6 +2826,7 @@ function createObservationDashboard({
       selected = $('world500Metric').value,
       c = cfg();
     root.replaceChildren();
+    installObservationCommentStyle();
     if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
     if (!c) {
       status.textContent = '既存Supabaseの接続設定が必要です';
@@ -2771,18 +2894,14 @@ function createObservationDashboard({
       const family = el('section', '', 'world500-theme');
       family.dataset.theme = theme.key;
       family.style.cssText =
-        'border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:10px;margin:12px 0;min-width:0';
+        'border:1px solid rgba(127,127,127,.24);border-radius:14px;padding:14px;margin:18px 0;min-width:0';
       family.append(el('h3', theme.title + '（' + theme.metrics.length + '項目）'));
-      const familyGrid = el('div');
-      familyGrid.style.cssText =
-        'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px';
+      const familyGrid = el('div', '', 'world500-theme-grid');
       family.append(familyGrid);
       layout.append(family);
       for (const card of theme.cards) {
-        const panel = el('section', '', 'world500-item');
+        const panel = el('section', '', 'world500-item world500-chart-card');
         panel.dataset.chartId = card.id;
-        panel.style.cssText =
-          'min-height:260px;margin:12px 0;padding:12px;border:1px solid rgba(127,127,127,.28);border-radius:8px;overflow-wrap:anywhere';
         panel.append(
           el(
             'h4',
@@ -2792,11 +2911,18 @@ function createObservationDashboard({
               ' ｜ ' +
               (card.period === 'day' ? '日別' : card.period === 'month' ? '月次' : '年次'),
           ),
+        );
+        const metricDetails = el('details');
+        metricDetails.append(
+          el('summary', '対象項目（' + card.metrics.length + '）'),
           el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
         );
+        panel.append(metricDetails);
         const holder = el('div'),
           msg = el('p', '表示位置に近づくと読み込みます。', 'muted'),
           chart = el('div');
+        holder.style.cssText =
+          'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0';
         panel.append(holder, msg, chart);
         familyGrid.append(panel);
         let started = false,
@@ -2807,6 +2933,8 @@ function createObservationDashboard({
           snapshotChoice = '',
           offset = 0,
           sampledLocations = [];
+        const locationNames = new Map();
+        let locationSelect = null;
         const active = () => token === generation;
         function paint() {
           chart.replaceChildren();
@@ -2887,7 +3015,7 @@ function createObservationDashboard({
                       ' ｜ ' +
                       (sources[r.source_id]?.[0] || r.source_id) +
                       ' ｜ ' +
-                      r.location_id,
+                      displayLocation(r.location_id, p.location?.name),
                   ),
                 );
               }
@@ -2953,6 +3081,7 @@ function createObservationDashboard({
           for (const [unit, ss] of unitGroups) {
             const sub = el('div');
             chart.append(sub);
+            let axisSettings = null;
             if (card.style !== 'rose' && axisMode === 'fixed') {
               const key = JSON.stringify([card.id, unit]),
                 range =
@@ -3000,7 +3129,8 @@ function createObservationDashboard({
                 paint();
               };
               axisBox.append(min, max, apply, reset, hint);
-              sub.append(axisBox);
+              axisSettings = el('details');
+              axisSettings.append(el('summary', '縦軸設定'), axisBox);
             }
             if (ss.length > 12 || (card.style === 'rose' && ss.length > 1)) {
               const step = card.style === 'rose' ? 1 : 12;
@@ -3070,6 +3200,7 @@ function createObservationDashboard({
                 end,
                 axisMode === 'auto',
               );
+            if (axisSettings) sub.append(axisSettings);
           }
         }
         async function load(loc, force = false) {
@@ -3090,13 +3221,29 @@ function createObservationDashboard({
               force,
             );
             if (!active() || n !== serial) return;
+            for (const record of rows) {
+              if (record.payload?.location?.name) {
+                locationNames.set(record.location_id, record.payload.location.name);
+              }
+            }
+            if (locationSelect) {
+              for (const option of locationSelect.options) {
+                if (option.value !== '__sampled__') {
+                  option.textContent = displayLocation(
+                    option.value,
+                    locationNames.get(option.value),
+                  );
+                  option.title = option.value;
+                }
+              }
+            }
             allSeries = card.style === 'event' ? [] : collectSeries(rows, card, kind);
             eventRows = card.style === 'event' ? collectEvents(rows, card, kind) : [];
             offset = 0;
             msg.textContent =
               (loc === '__sampled__'
                 ? '候補地点比較（' + sampledLocations.length + '地点）'
-                : loc) +
+                : displayLocation(loc, locationNames.get(loc))) +
               ' ｜ 保存行 ' +
               rows.length +
               '件 ｜ ' +
@@ -3104,9 +3251,13 @@ function createObservationDashboard({
                 ? '有効イベント ' + eventRows.length
                 : '有効系列 ' + allSeries.length) +
               '（不完全集計は除外）';
+            msg.title = loc === '__sampled__' ? sampledLocations.join(' / ') : loc;
             paint();
           } catch (e) {
-            if (active() && n === serial) msg.textContent = '取得失敗：' + e.message;
+            if (active() && n === serial) {
+              msg.textContent = '取得失敗：' + e.message;
+              appendObservationComment(chart, 'データ取得に失敗したため判断保留。');
+            }
           }
         }
         async function open() {
@@ -3134,16 +3285,13 @@ function createObservationDashboard({
               const compare =
                 card.style === 'index' ||
                 (['EQ', 'RIV', 'SEA', 'GLB'].includes(card.category) && card.metrics.length > 1);
-              const options = locs.map((l) => [l, l]);
+              const options = locs.map((l) => [l, displayLocation(l)]);
               if (compare && sampledLocations.length > 1)
                 options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);
-              const pick = addSelect(
-                holder,
-                '地点候補（最大200行のサンプル）',
-                options,
-                options[0][0],
-                (v) => load(v),
-              );
+              const pick = addSelect(holder, '地点', options, options[0][0], (v) => load(v));
+              locationSelect = pick;
+              pick.title = '保存地点候補（最大200行から抽出）。内部IDは詳細で確認できます。';
+              for (const option of pick.options) option.title = option.value;
               location = pick.value;
             }
             const manual = el('input');
@@ -3156,7 +3304,9 @@ function createObservationDashboard({
             const refresh = el('button', '再取得');
             refresh.type = 'button';
             refresh.onclick = () => load(location, true);
-            holder.append(manual, go, refresh);
+            const advanced = el('details');
+            advanced.append(el('summary', '地点ID・再取得'), manual, go, refresh);
+            holder.append(advanced);
             if (location) await load(location);
             else {
               msg.textContent = '対象期間の保存地点なし。';
@@ -3166,7 +3316,10 @@ function createObservationDashboard({
               );
             }
           } catch (e) {
-            if (active()) msg.textContent = '地点検索失敗：' + e.message;
+            if (active()) {
+              msg.textContent = '地点検索失敗：' + e.message;
+              appendObservationComment(chart, '地点を確認できないため判断保留。');
+            }
           }
         }
         activate.push([panel, open]);
@@ -3234,6 +3387,8 @@ function createObservationDashboard({
     observationComment,
     eventComment,
     commentKeywordParts,
+    displayLocation,
+    chartDateAtFraction,
     identity,
     summary,
     correlation,
@@ -6057,7 +6212,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {
