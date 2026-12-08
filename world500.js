@@ -616,6 +616,23 @@ function createObservationStatistics(metricMap, periodicIds) {
     const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
     return observationFirst(result);
   }
+  // A valid stored sample may be text or a partial observation; do not use it in comparisons.
+  function latestPastReference(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r?.payload &&
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        r.payload.status !== 'NOT_APPLICABLE' &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')) &&
+        (numeric(r) ||
+          (typeof r.payload.value_text === 'string' && r.payload.value_text.trim() !== '')),
+    );
+    const day = candidates.reduce((latest, r) => (r.local_date > latest ? r.local_date : latest), '');
+    return observationFirst([...latestByKey(candidates.filter((r) => r.local_date === day)).values()]);
+  }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
     if (!validDate(start || '')) return null;
@@ -767,6 +784,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     comparisonKey,
     latestByKey,
     latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -788,7 +806,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
-    latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -4501,7 +4519,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           if (!has && !period) {
             const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
-            fallbackRows = latestPastNumeric(selectedPast, m.id, selectedDate);
+            fallbackRows = latestPastReference(selectedPast, m.id, selectedDate);
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
@@ -4535,6 +4553,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                   el('small', r.payload.location?.name || r.location_id),
                   rowDetail(r),
                 );
+                if (partialRecord(r)) line.append(el('small', '暫定・部分観測の参考値'));
                 item.append(line);
               }
             } else item.append(el('strong', '-'));
@@ -7015,22 +7034,42 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
     card.append(details);
   }
+  function storedReferenceRows(id) {
+    const date = currentDate || $('world500Date').value;
+    const rows = astronomyRows(id, recentReference, astronomySelection);
+    const past = latestPastReference(rows, id, date);
+    if (past.length) return past;
+    return marinePeakIds.has(id) ? marineReferenceRows(id) : [];
+  }
+  function appendStoredReference(container, row) {
+    const line = el('div', '', 'world503-line');
+    line.append(
+      ...observationValueHeading(row),
+      el('small', '対象日 ' + row.local_date + '（選択日とは別の参考値）'),
+      el('small', fmt(row.payload.fetched_at) + ' 取得（JST）'),
+      el('small', sources[row.source_id][0] + ' ｜ ' + types[row.data_type]),
+      el('small', row.payload.location?.name || row.location_id),
+    );
+    if (partialRecord(row)) line.append(el('small', '暫定・部分観測の参考値'));
+    line.append(rowDetail(row));
+    container.append(line);
+  }
   function missingStatus(m) {
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
     const window = marineSamplingIds.has(m.id) ? '180日' : '30日';
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
-    if (recentReference.some((r) => r.metric_id === m.id))
-      return '選択日なし・過去' + window + '保存値あり';
+    const past = storedReferenceRows(m.id);
+    if (past.length) return '選択日なし・最新保存値あり（' + past[0].local_date + '）';
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
     return recentChecked.has(m.id)
-      ? '選択日・過去' + window + 'に有効保存値なし（未公表/欠測/未実行等）'
+      ? '選択日以前に有効保存値なし（未公表/欠測/未実行等）'
       : '選択日なし・過去' + window + '未確認';
   }
   function referencePanel(root, grouped) {
-    let missing = [...new Set(recentReference.map((r) => r.metric_id))].filter(
-      (id) => !grouped.has(id),
-    );
+    let missing = WORLD500_CATALOG.filter(
+      (m) => !periodicIds.has(m.id) && !grouped.has(m.id) && storedReferenceRows(m.id).length,
+    ).map((m) => m.id);
     if (!missing.length) return;
     let section = el('details', '', 'world503-group');
     section.open = true;
@@ -7038,7 +7077,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'p',
-        '選択日より前の30日間（大阪湾の採水観測は180日間）の最新保存値を検索します。当日集計・日記JSON・CSVには含めません。',
+        '選択日以前の最新保存値を表示します。予報は対象日を明記します。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -7047,7 +7086,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     for (let id of missing) {
       let m = metricMap.get(id),
         card = el('article', '', 'world503-card'),
-        rs = recentReference.filter((r) => r.metric_id === id),
+        rs = storedReferenceRows(id),
         day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
       card.append(
         iconHeader524(
@@ -7061,14 +7100,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)), true);
       } else if (day) {
         for (let r of latestSeries(rs.filter((r) => r.local_date === day))) {
-          let line = el('div', '', 'world503-line');
-          line.append(
-            el('strong', displayValue(r)),
-            el('small', '対象日 ' + r.local_date + ' ｜ 過去日の参考値'),
-            el('small', sources[r.source_id][0] + ' ｜ ' + types[r.data_type]),
-            rowDetail(r),
-          );
-          card.append(line);
+          appendStoredReference(card, r);
         }
       } else card.append(el('small', '参考値なし・未公表/取得状況は未確定'));
       attachMetricKinds(
@@ -7138,6 +7170,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             line.append(
               el('strong', displayValue(r)),
               el('small', '対象期間 ' + r.payload.extra.period_label + ' ｜ 参考値'),
+              el('small', fmt(r.payload.fetched_at) + ' 取得（JST）'),
               el('small', sources[r.source_id][0]),
               compareStrip(r),
               rowDetail(r),
@@ -7796,6 +7829,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const status = m.supported ? missingStatus(m) : '未実装';
           let p = el('p', m.id + ' ' + m.name);
           p.append(el('small', '（保存値なし）'), el('span', '：' + status));
+          for (const row of storedReferenceRows(m.id)) {
+            p.append(el('small', ' ｜ ' + displayValue(row) + '（対象日 ' + row.local_date + '）'));
+            p.append(el('small', ' ｜ ' + fmt(row.payload.fetched_at) + ' 取得（JST）'));
+          }
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
           d.append(p);
@@ -7921,7 +7958,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         let x = el('div', '', 'world500-item');
         x.append(
           iconHeader524(m.id, el('strong', m.id + '　' + m.name), encButton(m.id)),
-          el('small', m.stage === 'adapter_unverified' ? '取得コードあり・運用未検証' : '未実装'),
+          el('small', m.supported ? '取得コードあり・運用状況は保存値・ログ参照' : '未実装'),
           el('small', m.blocker || ''),
         );
         if (periodicIds.has(m.id)) {
@@ -7949,17 +7986,21 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         if (code === 'WX') rs = observationFirst(rs);
         if (m.id === 'AIR.07') {
           x.append(air07Panel(rs));
+          if (!rs.length) for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
           attachMetricKinds(x, m.id, rs);
           d.append(x);
           continue;
         }
         if (osakaAirSupports(m.id)) {
           x.append(osakaAirPanel(m.id, rs));
+          if (!rs.length) for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
           attachMetricKinds(x, m.id, rs);
           d.append(x);
           continue;
         }
-        if (!rs.length) {
+        if (!rs.length && storedReferenceRows(m.id).length) {
+          for (const row of storedReferenceRows(m.id)) appendStoredReference(x, row);
+        } else if (!rs.length) {
           x.append(
             el(
               'p',
@@ -8195,6 +8236,64 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             failed += ids.length;
           }
         }
+        // Search older stored observations only for metrics without a usable recent reference.
+        // Fetch newest dates first; bounded pages protect the browser and preserve cancellation.
+        const olderIds = missingIds.filter(
+          (id) => !latestPastReference(refRows, id, date).length,
+        );
+        let nextOlder = 0;
+        async function loadOlder() {
+          while (serial === token && nextOlder < olderIds.length) {
+            const id = olderIds[nextOlder++];
+            checked.delete(id);
+            try {
+              let found = false;
+              for (let offset = 0; offset < 500; offset += 100) {
+                if (serial !== token) return;
+                const page = await req(
+                  'world500_records',
+                  {
+                    select: '*',
+                    metric_id: 'eq.' + id,
+                    local_date: 'lt.' + date,
+                    order: 'local_date.desc,record_id.asc',
+                    limit: 100,
+                    offset,
+                  },
+                  c,
+                );
+                const valid = page.filter((r) => validate([r], r.local_date).length);
+                const latest = latestPastReference(valid, id, date);
+                if (latest.length) {
+                  const day = latest[0].local_date;
+                  const sameDay = await allRows(
+                    'world500_records',
+                    {
+                      select: '*',
+                      metric_id: 'eq.' + id,
+                      local_date: 'eq.' + day,
+                      order: 'record_id.asc',
+                    },
+                    c,
+                    5000,
+                  );
+                  refRows.push(...latestPastReference(validate(sameDay, day), id, date));
+                  found = true;
+                  break;
+                }
+                if (page.length < 100) {
+                  found = true;
+                  break;
+                }
+              }
+              if (found) checked.add(id);
+              else failed++;
+            } catch (_) {
+              failed++;
+            }
+          }
+        }
+        await Promise.all(Array.from({ length: Math.min(4, olderIds.length) }, loadOlder));
         let futureRows = [],
           futureChecked = new Set();
         const peakIds = missingIds.filter((id) => marinePeakIds.has(id));

@@ -143,3 +143,22 @@ test('latest past numeric reference uses target date, not fetch date or future d
   assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-30'), [older]);
   assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-08'), []);
 });
+
+test('stored reference accepts old seasonal text and excludes future or invalid values', () => {
+  const seasonal = record(null, {}, { local_date: '2026-04-02' });
+  seasonal.payload.value_text = '開花';
+  const invalid = record(99, {}, { local_date: '2026-12-07' });
+  invalid.payload.quality_flag = 'INVALID';
+  const future = record(99, {}, { local_date: '2026-12-09' });
+  const empty = record(null, {}, { local_date: '2026-12-06' });
+  empty.payload.value_text = '';
+  assert.deepEqual(
+    stats.latestPastReference([future, invalid, empty, seasonal], 'WX.01', '2026-12-08'),
+    [seasonal],
+  );
+});
+test('a partial real sample can be a reference without becoming a daily comparison', () => {
+  const sample = record(0, { day_complete: false }, { local_date: '2026-12-07' });
+  assert.deepEqual(stats.latestPastReference([sample], 'WX.01', '2026-12-08'), [sample]);
+  assert.deepEqual(stats.latestPastNumeric([sample], 'WX.01', '2026-12-08'), []);
+});

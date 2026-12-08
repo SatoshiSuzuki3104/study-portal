@@ -110,6 +110,23 @@ function createObservationStatistics(metricMap, periodicIds) {
     const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
     return observationFirst(result);
   }
+  // A valid stored sample may be text or a partial observation; do not use it in comparisons.
+  function latestPastReference(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r?.payload &&
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        r.payload.status !== 'NOT_APPLICABLE' &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')) &&
+        (numeric(r) ||
+          (typeof r.payload.value_text === 'string' && r.payload.value_text.trim() !== '')),
+    );
+    const day = candidates.reduce((latest, r) => (r.local_date > latest ? r.local_date : latest), '');
+    return observationFirst([...latestByKey(candidates.filter((r) => r.local_date === day)).values()]);
+  }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
     if (!validDate(start || '')) return null;
@@ -261,6 +278,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     comparisonKey,
     latestByKey,
     latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
