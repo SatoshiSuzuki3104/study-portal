@@ -1,38 +1,154 @@
 import datetime as dt, unittest
 import collect as c
+
+
 class Test(unittest.TestCase):
- def setUp(self):self.now=dt.datetime(2026,12,7,3,0,tzinfo=c.UTC);self.day=dt.date(2026,12,7)
- def weather_data(self,source='om_forecast'):
-  keys=c.FORECAST_FIELDS if source=='om_forecast' else c.ARCHIVE_FIELDS
-  d={'daily':{'time':[self.day.isoformat()]},'daily_units':{},'utc_offset_seconds':32400,'latitude':34.71,'longitude':135.47,'elevation':10}
-  for k in keys:
-   d['daily'][k]=[self.day.isoformat()+('T06:50' if k=='sunrise' else 'T16:50')] if k in ('sunrise','sunset') else [10]
-   d['daily_units'][k]=c.FIELDS[k][2] if k in c.FIELDS else 'iso8601'
-  d['daily']['temperature_2m_max']=[15];d['daily']['temperature_2m_min']=[5];d['daily']['weather_code']=[3]
-  return d
- def parse_weather(self,d,source='om_forecast',snapshot='a'):
-  return c.parse_weather(d,'fake-test-only','https://api.open-meteo.com/v1/forecast',source,self.now,self.day,self.day,snapshot)
- def test_forecast_separate_from_calc(self):
-  r=self.parse_weather(self.weather_data());self.assertEqual({x['data_type'] for x in r},{'FCST','CALC'});self.assertEqual(next(x['value_numeric'] for x in r if x['metric_id']=='WX.07'),10);self.assertTrue(all(x['issued_at'] is None for x in r))
- def test_archive_not_observation(self):self.assertEqual({r['data_type'] for r in self.parse_weather(self.weather_data('om_archive'),'om_archive','')},{'ANALYSIS'})
- def test_wrong_units(self):
-  d=self.weather_data();d['daily_units']['precipitation_sum']='inch';self.assertRaises(ValueError,self.parse_weather,d)
- def test_wrong_location(self):
-  d=self.weather_data();d['latitude']=35.9;self.assertRaises(ValueError,self.parse_weather,d)
- def test_max_below_min(self):
-  d=self.weather_data();d['daily']['temperature_2m_max']=[0];self.assertRaises(ValueError,self.parse_weather,d)
- def test_missing_not_zero(self):
-  d=self.weather_data();d['daily']['precipitation_sum']=[None];self.assertFalse(any(r['metric_id']=='WX.19' for r in self.parse_weather(d)))
- def test_snapshot_ids(self):
-  a=self.parse_weather(self.weather_data());b=self.parse_weather(self.weather_data(),snapshot='b');self.assertNotEqual(a[0]['record_id'],b[0]['record_id']);self.assertEqual(a[0]['record_id'],self.parse_weather(self.weather_data())[0]['record_id'])
- def test_utc_boundary(self):
-  a,b=c.span(self.day);self.assertEqual(c.iso(a),'2026-12-06T15:00:00Z');self.assertEqual(c.iso(b),'2026-12-07T15:00:00Z')
- def test_usgs_zero_and_correction(self):
-  r=c.parse_usgs({'type':'FeatureCollection','metadata':{'count':0},'features':[]},'test','https://earthquake.usgs.gov/fdsnws/event/1/query',self.now,self.day,self.day);self.assertEqual(r[0]['value_numeric'],0);self.assertTrue(all(x['status']=='NOT_APPLICABLE' for x in r[1:]))
- def test_usgs_boundary(self):
-  stamp=int(dt.datetime(2026,12,6,15,tzinfo=c.UTC).timestamp()*1000);f={'id':'test-event','properties':{'mag':5.1,'time':stamp,'place':'test only'},'geometry':{'type':'Point','coordinates':[0,0,10]}};r=c.parse_usgs({'type':'FeatureCollection','metadata':{'count':1},'features':[f]},'test','https://earthquake.usgs.gov/fdsnws/event/1/query',self.now,self.day,self.day);self.assertEqual(r[0]['value_numeric'],1);self.assertEqual(r[1]['value_numeric'],5.1)
- def test_usgs_truncated(self):self.assertRaises(ValueError,c.parse_usgs,{'type':'FeatureCollection','metadata':{'count':1},'features':[]},'test','url',self.now,self.day,self.day)
- def test_noaa_interval(self):
-  r=c.parse_noaa([['time_tag','Kp'],['2026-12-06 15:00:00','3'],['2026-12-06 18:00:00','5'],['2026-12-07 03:00:00','9']],'test','url',self.now);self.assertEqual(r[0]['value_numeric'],5);self.assertEqual(r[0]['coverage']['intervals'],2)
- def test_noaa_wrong_schema(self):self.assertRaises(ValueError,c.parse_noaa,[['time','unknown'],['x','5']],'test','url',self.now)
-if __name__=='__main__':unittest.main(verbosity=2)
+    def setUp(self):
+        self.now = dt.datetime(2026, 12, 7, 3, 0, tzinfo=c.UTC)
+        self.day = dt.date(2026, 12, 7)
+
+    def weather_data(self, source="om_forecast"):
+        keys = c.FORECAST_FIELDS if source == "om_forecast" else c.ARCHIVE_FIELDS
+        d = {
+            "daily": {"time": [self.day.isoformat()]},
+            "daily_units": {},
+            "utc_offset_seconds": 32400,
+            "latitude": 34.71,
+            "longitude": 135.47,
+            "elevation": 10,
+        }
+        for k in keys:
+            d["daily"][k] = (
+                [self.day.isoformat() + ("T06:50" if k == "sunrise" else "T16:50")]
+                if k in ("sunrise", "sunset")
+                else [10]
+            )
+            d["daily_units"][k] = c.FIELDS[k][2] if k in c.FIELDS else "iso8601"
+        d["daily"]["temperature_2m_max"] = [15]
+        d["daily"]["temperature_2m_min"] = [5]
+        d["daily"]["weather_code"] = [3]
+        return d
+
+    def parse_weather(self, d, source="om_forecast", snapshot="a"):
+        return c.parse_weather(
+            d,
+            "fake-test-only",
+            "https://api.open-meteo.com/v1/forecast",
+            source,
+            self.now,
+            self.day,
+            self.day,
+            snapshot,
+        )
+
+    def test_forecast_separate_from_calc(self):
+        r = self.parse_weather(self.weather_data())
+        self.assertEqual({x["data_type"] for x in r}, {"FCST", "CALC"})
+        self.assertEqual(next(x["value_numeric"] for x in r if x["metric_id"] == "WX.07"), 10)
+        self.assertTrue(all(x["issued_at"] is None for x in r))
+
+    def test_archive_not_observation(self):
+        self.assertEqual(
+            {
+                r["data_type"]
+                for r in self.parse_weather(self.weather_data("om_archive"), "om_archive", "")
+            },
+            {"ANALYSIS"},
+        )
+
+    def test_wrong_units(self):
+        d = self.weather_data()
+        d["daily_units"]["precipitation_sum"] = "inch"
+        self.assertRaises(ValueError, self.parse_weather, d)
+
+    def test_wrong_location(self):
+        d = self.weather_data()
+        d["latitude"] = 35.9
+        self.assertRaises(ValueError, self.parse_weather, d)
+
+    def test_max_below_min(self):
+        d = self.weather_data()
+        d["daily"]["temperature_2m_max"] = [0]
+        self.assertRaises(ValueError, self.parse_weather, d)
+
+    def test_missing_not_zero(self):
+        d = self.weather_data()
+        d["daily"]["precipitation_sum"] = [None]
+        self.assertFalse(any(r["metric_id"] == "WX.19" for r in self.parse_weather(d)))
+
+    def test_snapshot_ids(self):
+        a = self.parse_weather(self.weather_data())
+        b = self.parse_weather(self.weather_data(), snapshot="b")
+        self.assertNotEqual(a[0]["record_id"], b[0]["record_id"])
+        self.assertEqual(a[0]["record_id"], self.parse_weather(self.weather_data())[0]["record_id"])
+
+    def test_utc_boundary(self):
+        a, b = c.span(self.day)
+        self.assertEqual(c.iso(a), "2026-12-06T15:00:00Z")
+        self.assertEqual(c.iso(b), "2026-12-07T15:00:00Z")
+
+    def test_usgs_zero_and_correction(self):
+        r = c.parse_usgs(
+            {"type": "FeatureCollection", "metadata": {"count": 0}, "features": []},
+            "test",
+            "https://earthquake.usgs.gov/fdsnws/event/1/query",
+            self.now,
+            self.day,
+            self.day,
+        )
+        self.assertEqual(r[0]["value_numeric"], 0)
+        self.assertTrue(all(x["status"] == "NOT_APPLICABLE" for x in r[1:]))
+
+    def test_usgs_boundary(self):
+        stamp = int(dt.datetime(2026, 12, 6, 15, tzinfo=c.UTC).timestamp() * 1000)
+        f = {
+            "id": "test-event",
+            "properties": {"mag": 5.1, "time": stamp, "place": "test only"},
+            "geometry": {"type": "Point", "coordinates": [0, 0, 10]},
+        }
+        r = c.parse_usgs(
+            {"type": "FeatureCollection", "metadata": {"count": 1}, "features": [f]},
+            "test",
+            "https://earthquake.usgs.gov/fdsnws/event/1/query",
+            self.now,
+            self.day,
+            self.day,
+        )
+        self.assertEqual(r[0]["value_numeric"], 1)
+        self.assertEqual(r[1]["value_numeric"], 5.1)
+
+    def test_usgs_truncated(self):
+        self.assertRaises(
+            ValueError,
+            c.parse_usgs,
+            {"type": "FeatureCollection", "metadata": {"count": 1}, "features": []},
+            "test",
+            "url",
+            self.now,
+            self.day,
+            self.day,
+        )
+
+    def test_noaa_interval(self):
+        r = c.parse_noaa(
+            [
+                ["time_tag", "Kp"],
+                ["2026-12-06 15:00:00", "3"],
+                ["2026-12-06 18:00:00", "5"],
+                ["2026-12-07 03:00:00", "9"],
+            ],
+            "test",
+            "url",
+            self.now,
+        )
+        self.assertEqual(r[0]["value_numeric"], 5)
+        self.assertEqual(r[0]["coverage"]["intervals"], 2)
+
+    def test_noaa_wrong_schema(self):
+        self.assertRaises(
+            ValueError, c.parse_noaa, [["time", "unknown"], ["x", "5"]], "test", "url", self.now
+        )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

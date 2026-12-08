@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Regression tests
         if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
-        run: python3 -m unittest discover -s world_backend -p 'test_extra518.py' -v
+        run: python3 world_backend/collector_runner.py 518 test
       - name: Probe or save public data
         if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
         env:
@@ -47,4 +47,4 @@ jobs:
           MODE: ${{ inputs.mode || 'collect' }}
           PERIODS: ${{ inputs.periods || '5' }}
           SOURCE: ${{ matrix.source }}
-        run: python3 world_backend/extra518.py --mode "$MODE" --periods "$PERIODS" --source "$SOURCE"
+        run: python3 world_backend/collector_runner.py 518 collect

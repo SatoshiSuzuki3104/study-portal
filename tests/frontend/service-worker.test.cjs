@@ -1,0 +1,150 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const src = fs.readFileSync(path.join(__dirname, '../../sw.js'), 'utf8');
+const scope = 'https://example.invalid/study-portal/';
+function worker(
+  network = async () => {
+    throw Error('offline');
+  },
+) {
+  const handlers = new Map(),
+    stores = new Map();
+  let claimed = false,
+    skipped = false;
+  const key = (request) => (typeof request === 'string' ? request : request.url || request.href);
+  function store(name) {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const map = stores.get(name);
+    return {
+      addAll: async (requests) => {
+        for (const r of requests) map.set(key(r), new Response('app'));
+      },
+      keys: async () => [...map.keys()].map((url) => new Request(url)),
+      match: async (r, opts) => {
+        let v = map.get(key(r));
+        if (!v && opts?.ignoreSearch) {
+          const u = new URL(key(r));
+          u.search = '';
+          for (const [k, val] of map) {
+            const x = new URL(k);
+            x.search = '';
+            if (x.href === u.href) {
+              v = val;
+              break;
+            }
+          }
+        }
+        return v?.clone();
+      },
+      put: async (r, v) => {
+        map.set(key(r), v.clone());
+      },
+      delete: async (r) => map.delete(key(r)),
+    };
+  }
+  const self = {
+    registration: { scope },
+    location: { origin: new URL(scope).origin },
+    addEventListener: (name, fn) => handlers.set(name, fn),
+    skipWaiting: async () => {
+      skipped = true;
+    },
+    clients: {
+      claim: async () => {
+        claimed = true;
+      },
+    },
+  };
+  const sandbox = {
+    self,
+    URL,
+    Request,
+    Response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    fetch: network,
+    caches: {
+      open: async (name) => store(name),
+      keys: async () => [...stores.keys()],
+      delete: async (name) => stores.delete(name),
+    },
+  };
+  const config = vm.runInNewContext(src + '\n({CACHE,ENTRY,ASSETS})', sandbox);
+  async function lifecycle(name) {
+    let promise;
+    handlers.get(name)({
+      waitUntil: (p) => {
+        promise = p;
+      },
+    });
+    await promise;
+  }
+  function fetchEvent(url, mode = 'cors', method = 'GET') {
+    let promise;
+    handlers.get('fetch')({
+      request: { url, mode, method },
+      respondWith: (p) => {
+        promise = p;
+      },
+    });
+    return promise;
+  }
+  return {
+    config,
+    store,
+    stores,
+    lifecycle,
+    fetchEvent,
+    claimed: () => claimed,
+    skipped: () => skipped,
+  };
+}
+test('install caches all declared app files and preserves compatibility entrypoints', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  assert.equal(w.stores.get(w.config.CACHE).size, w.config.ASSETS.length);
+  assert.equal(w.skipped(), true);
+  for (const file of ['world500.js', 'world-encyclopedia.js', 'portal4.js']) {
+    assert.ok(await w.store(w.config.CACHE).match(scope + file));
+  }
+});
+test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  await w.store('study-portal-old').put(item, new Response('old content'));
+  await w.store('other-app').put(scope + 'other', new Response('unrelated'));
+  await w.lifecycle('activate');
+  assert.equal(await (await w.store(w.config.CACHE).match(item)).text(), 'old content');
+  assert.equal(w.stores.has('study-portal-old'), false);
+  assert.equal(w.stores.has('other-app'), true);
+  assert.equal(w.claimed(), true);
+});
+test('individual items and status bypass generic service worker cache', () => {
+  const w = worker();
+  for (const url of [
+    'assets/world-encyclopedia/items/WX.01.json',
+    'assets/world-encyclopedia/status/WX.01.json',
+  ]) {
+    assert.equal(w.fetchEvent(scope + url), undefined);
+  }
+  assert.equal(w.fetchEvent('https://other.invalid/a'), undefined);
+  assert.equal(w.fetchEvent(scope + 'world500.js', 'cors', 'POST'), undefined);
+});
+test('offline app fallback ignores query version but stays inside app scope', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const response = await w.fetchEvent(scope + 'world500.js?v=test');
+  assert.equal(await response.text(), 'app');
+  assert.equal(w.fetchEvent('https://example.invalid/another/world500.js'), undefined);
+});
+test('legacy navigation redirects to stable entry URL', async () => {
+  const w = worker();
+  const r = await w.fetchEvent(scope, 'navigate');
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), new URL(w.config.ENTRY, scope).href);
+});

@@ -1,0 +1,50 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const src = fs.readFileSync(
+  path.join(__dirname, '../../frontend/world/observation-repository.js'),
+  'utf8',
+);
+function repo(config, fetch) {
+  const sandbox = {
+    localStorage: { getItem: () => JSON.stringify(config) },
+    fetch,
+    AbortController,
+    URLSearchParams,
+    setTimeout,
+    clearTimeout,
+    atob,
+  };
+  return vm.runInNewContext(src + '\ncreateObservationRepository()', sandbox);
+}
+test('rejects missing config and server secret', async () => {
+  const r = repo({ url: 'https://example.supabase.co', key: 'sb_secret_example' });
+  assert.equal(r.cfg(), null);
+  await assert.rejects(r.req('rows', {}, r.cfg()), /接続設定/);
+});
+test('public key accepted and pagination keeps query', async () => {
+  const calls = [];
+  const r = repo(
+    { url: 'https://example.supabase.co/', key: 'sb_publishable_example' },
+    async (url, options) => {
+      calls.push({ url, options });
+      return {
+        ok: true,
+        json: async () => (calls.length === 1 ? Array.from({ length: 500 }, (_, i) => i) : [500]),
+      };
+    },
+  );
+  assert.equal((await r.allRows('rows', { metric_id: 'eq.WX.01' }, r.cfg())).length, 501);
+  assert.equal(new URL(calls[1].url).searchParams.get('offset'), '500');
+  assert.equal(new URL(calls[1].url).searchParams.get('metric_id'), 'eq.WX.01');
+  assert.equal(calls[0].options.headers.apikey, 'sb_publishable_example');
+});
+test('HTTP errors do not become empty success', async () => {
+  const r = repo(
+    { url: 'https://example.supabase.co', key: 'sb_publishable_example' },
+    async () => ({ ok: false, status: 503 }),
+  );
+  await assert.rejects(r.req('rows', {}, r.cfg()), /503/);
+});
