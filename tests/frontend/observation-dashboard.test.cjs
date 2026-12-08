@@ -491,3 +491,21 @@ test('metric labels distinguish forecast, observation, estimate and derivation',
   );
   assert.equal(kinds.metricKinds([]).length, 0);
 });
+
+test('heatmap preserves missing calendar days, zeros and constant values', () => {
+  const series = [
+    {
+      values: new Map([
+        ['2026-01-01', 0],
+        ['2026-01-03', 0],
+      ]),
+    },
+  ];
+  const [result] = d.heatmapRows(series, '2026-01-01', '2026-01-03');
+  assert.equal(result.cells.length, 3);
+  assert.equal(result.cells[0].value, 0);
+  assert.equal(result.cells[1].value, null);
+  assert.equal(result.stats.n, 2);
+  assert.equal(result.stats.max, 0);
+  assert.equal(d.heatmapRows(series, '2026-01-01', '2028-01-01')[0].cells.length, 366);
+});
