@@ -17,7 +17,7 @@ on:
       source:
         description: 'all or one provider'
         type: choice
-        options: [all, jma_quake509, jma_season509, astro_calendar509, jma_volcano509]
+        options: [all, jma_quake509, jma_season509, astro_calendar509, jma_volcano509, jma_longperiod509, jma_disaster509, jma_volcano_level509]
         default: all
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        source: [jma_quake509, jma_season509, astro_calendar509, jma_volcano509]
+        source: [jma_quake509, jma_season509, astro_calendar509, jma_volcano509, jma_longperiod509, jma_disaster509, jma_volcano_level509]
     steps:
       - uses: actions/checkout@v4
       - name: Install astronomy library

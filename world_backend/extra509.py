@@ -3,6 +3,7 @@
 import argparse, datetime as dt, hashlib, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET, unicodedata
 import math
 from collections import defaultdict
+from html import unescape
 from html.parser import HTMLParser
 import collect as c
 
@@ -11,13 +12,24 @@ FEED = "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
 SEASON = "https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html"
 CAL = "https://eco.mtk.nao.ac.jp/koyomi/"
 VOLCANO = "https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506"
+LONG_PERIOD = "https://www.data.jma.go.jp/eew/data/ltpgm_explain/data/past/past_list.html"
+VOLCANO_LEVEL = "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html"
 SOURCES = {
     "jma_quake509": (FEED, "https://xml.kishou.go.jp/xmlpull.html", "気象庁 防災情報XML VXSE53"),
     "jma_season509": (SEASON, SEASON, "大阪管区気象台 生物季節観測"),
     "jma_volcano509": (VOLCANO, VOLCANO, "気象庁 桜島日別地震回数表"),
+    "jma_longperiod509": (LONG_PERIOD, LONG_PERIOD, "気象庁 長周期地震動精査履歴"),
+    "jma_disaster509": (FEED, "https://xml.kishou.go.jp/xmlpull.html", "気象庁 防災情報XML"),
+    "jma_volcano_level509": (VOLCANO_LEVEL, VOLCANO_LEVEL, "気象庁 桜島火山活動の状況"),
     "astro_calendar509": (CAL, CAL, "Astronomy Engine 2.1.19（計算）"),
 }
 ROUTES = {
+    "jma_longperiod509": {"EQ.10": ("階級", "精査済み長周期地震動階級１以上の掲載地震の日別最大")},
+    "jma_disaster509": {
+        "EQ.11": ("", "津波関連公表電文の発表日別最新情報"),
+        "EQ.12": ("", "噴火関連公表電文の発表日別最新情報"),
+    },
+    "jma_volcano_level509": {"EQ.14": ("レベル", "桜島の公式現況ページの警戒レベル")},
     "jma_quake509": {
         "EQ.03": ("件", "公開VXSE53の国内震度1以上の地震ID数（掲載範囲）"),
         "EQ.04": ("件", "同電文の近畿2府4県の震度1以上の地震ID数（掲載範囲）"),
@@ -38,6 +50,9 @@ ROUTES = {
     },
 }
 LOC = {
+    "jma_longperiod509": {"id": "jma-japan-reported", "name": "日本・精査履歴", "kind": "region"},
+    "jma_disaster509": {"id": "jma-japan-reported", "name": "日本・公表電文", "kind": "region"},
+    "jma_volcano_level509": {"id": "jma-volcano-506", "name": "桜島", "kind": "volcano"},
     "jma_quake509": {
         "id": "jma-japan-reported",
         "name": "日本国内震度観測（近畿は2府4県）",
@@ -540,7 +555,199 @@ def volcano_counts(raw, now, days, digest):
     ]
 
 
+def normalized_html(raw):
+    for encoding in ("utf-8-sig", "cp932"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    raise ValueError("unknown JMA page encoding")
+
+
+def longperiod_history(raw, now, digest):
+    tables = Tables()
+    tables.feed(normalized_html(raw))
+    buckets = defaultdict(list)
+    seen = set()
+    for table in tables.tables:
+        columns = None
+        for cells in grid(table):
+            row = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", v)) for v in cells]
+            if "発生日時" in row and "長周期地震動階級" in row:
+                columns = (row.index("発生日時"), row.index("長周期地震動階級"))
+                continue
+            if columns is None or not any(row):
+                continue
+            if max(columns) >= len(row):
+                raise ValueError("short long-period row")
+            when = re.fullmatch(
+                r"(20\d{2})年(\d{1,2})月(\d{1,2})日(\d{1,2})時(\d{1,2})分",
+                row[columns[0]],
+            )
+            grade = re.fullmatch(r"階級([1-4])", row[columns[1]])
+            if not when or not grade:
+                raise ValueError("invalid long-period archive row")
+            origin = dt.datetime(*(int(part) for part in when.groups()), tzinfo=c.JST)
+            if origin > now or origin in seen:
+                raise ValueError("future or duplicate earthquake origin")
+            seen.add(origin)
+            buckets[origin.date()].append((origin, int(grade[1])))
+    if not seen:
+        raise ValueError("long-period archive schema missing")
+    return [
+        rec(
+            "jma_longperiod509",
+            "EQ.10",
+            day,
+            max(grade for _, grade in events),
+            now,
+            digest,
+            LONG_PERIOD,
+            "DERIVED",
+            {
+                "events": [{"origin": c.iso(origin), "class": grade} for origin, grade in events],
+                "positive_class_archive_only": True,
+            },
+            {"complete_time_window": False, "published_events": len(events)},
+        )
+        for day, events in sorted(buckets.items())
+    ]
+
+
+def volcano_level(raw, now, digest):
+    page = normalized_html(raw)
+    visible = unicodedata.normalize("NFKC", unescape(re.sub(r"<[^>]+>", " ", page)))
+    visible = re.sub(r"\s+", "", visible)
+    start = "桜島の活動状況"
+    stop = "最近1週間以内に発表した情報"
+    if "火山活動の状況(桜島)" not in visible or visible.count(start) != 1:
+        raise ValueError("wrong volcano status page")
+    section = visible.split(start, 1)[1].split(stop, 1)
+    if len(section) != 2:
+        raise ValueError("missing current volcano status boundary")
+    matches = re.findall(r"噴火警戒レベル([1-5])(?![0-9])", section[0])
+    if len(matches) != 1:
+        raise ValueError("ambiguous current volcano level")
+    result = rec(
+        "jma_volcano_level509",
+        "EQ.14",
+        now.astimezone(c.JST).date(),
+        int(matches[0]),
+        now,
+        digest,
+        VOLCANO_LEVEL,
+        "DERIVED",
+        {"volcano_id": "506", "status_as_of": c.iso(now), "not_historical_backfill": True},
+        {"complete_time_window": False},
+    )
+    result["quality_flag"] = "気象庁公表警戒状態の取得時点記録・実測ではない"
+    return [result]
+
+
+DISASTER_TYPES = {
+    "VTSE41": ("EQ.11", "津波警報・注意報・予報"),
+    "VTSE51": ("EQ.11", "津波情報"),
+    "VTSE52": ("EQ.11", "沖合の津波観測に関する情報"),
+    "VFVO52": ("EQ.12", "噴火に関する火山観測報"),
+    "VFVO56": ("EQ.12", "噴火速報"),
+}
+
+
+def disaster_links(raw):
+    root = xml(raw)
+    if root.tag != "feed":
+        raise ValueError("Atom feed missing")
+    links = {}
+    for entry in root.findall("entry"):
+        for link in entry.findall("link"):
+            url = link.get("href", "")
+            parsed = urllib.parse.urlparse(url)
+            if parsed.scheme != "https" or parsed.hostname != "www.data.jma.go.jp":
+                continue
+            if not parsed.path.startswith("/developer/xml/data/"):
+                continue
+            match = re.search(r"(VTSE41|VTSE51|VTSE52|VFVO52|VFVO56)[^/]*\.xml$", parsed.path)
+            if match:
+                links[url] = match[1]
+    if len(links) > 200:
+        raise ValueError("disaster feed exceeds polling limit")
+    return links
+
+
+def disaster_reports(items, now, days, digest):
+    end = now.astimezone(c.JST).date()
+    start = end - dt.timedelta(days=days - 1)
+    groups = defaultdict(list)
+    for url, code, raw in items:
+        root = xml(raw)
+        if root.tag != "Report" or text(root, "Control/Status") != "通常":
+            continue
+        metric, expected_title = DISASTER_TYPES[code]
+        title = text(root, "Control/Title")
+        if title != expected_title:
+            raise ValueError("unexpected disaster bulletin title")
+        issue = stamp(text(root, "Head/ReportDateTime"))
+        action = text(root, "Head/InfoType")
+        if issue > now or action not in ("発表", "訂正", "取消"):
+            raise ValueError("invalid disaster bulletin header")
+        day = issue.astimezone(c.JST).date()
+        if not start <= day <= end:
+            continue
+        headline = text(root, "Head/Headline/Text") or text(root, "Body/Comment/Text")
+        if not headline and action != "取消":
+            raise ValueError("missing bulletin headline")
+        groups[metric, day].append(
+            {
+                "code": code,
+                "title": title,
+                "action": action,
+                "issued_at": c.iso(issue),
+                "event_id": text(root, "Head/EventID"),
+                "headline": headline,
+                "source_url": url,
+            }
+        )
+    out = []
+    for (metric, day), reports in sorted(groups.items()):
+        reports.sort(key=lambda item: (item["issued_at"], item["source_url"]))
+        latest = reports[-1]
+        value = latest["title"] + "（" + latest["action"] + "）"
+        if latest["headline"]:
+            value += "：" + latest["headline"][:240]
+        result = rec(
+            "jma_disaster509",
+            metric,
+            day,
+            value,
+            now,
+            digest,
+            latest["source_url"],
+            "DERIVED",
+            {"reports": reports, "not_current_warning_status": True, "date_basis": "issue JST"},
+            {"complete_time_window": False, "published_reports": len(reports)},
+        )
+        result["issued_at"] = latest["issued_at"]
+        result["quality_flag"] = "公開電文の発表履歴・観測値や現在の警報状態ではない"
+        out.append(result)
+    return out
+
+
 def run(s, now, days):
+    if s == "jma_longperiod509":
+        raw, digest = fetch(LONG_PERIOD)
+        return longperiod_history(raw, now, digest)
+    if s == "jma_volcano_level509":
+        raw, digest = fetch(VOLCANO_LEVEL)
+        return volcano_level(raw, now, digest)
+    if s == "jma_disaster509":
+        raw, digest = fetch(FEED)
+        items = []
+        hashes = []
+        for url, code in disaster_links(raw).items():
+            bulletin, raw_hash = fetch(url)
+            items.append((url, code, bulletin))
+            hashes.append(raw_hash)
+        return disaster_reports(items, now, days, c.sha([digest, hashes]))
     if s == "jma_volcano509":
         raw, digest = fetch(VOLCANO)
         return volcano_counts(raw, now, days, digest)
@@ -585,7 +792,7 @@ def main():
     err = None
     try:
         rows = run(o.source, now, o.days)
-        if not rows and o.source != "jma_quake509":
+        if not rows and o.source not in ("jma_quake509", "jma_disaster509"):
             raise ValueError("no valid records")
         print(
             o.source,
