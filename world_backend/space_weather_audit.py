@@ -387,12 +387,8 @@ def origin_time(value):
 
 
 def bounded(value, lo, hi):
-    return (
-        not isinstance(value, bool)
-        and isinstance(value, (int, float))
-        and math.isfinite(value)
-        and lo <= value <= hi
-    )
+    numeric = not isinstance(value, bool) and isinstance(value, (int, float))
+    return numeric and math.isfinite(value) and lo <= value <= hi
 
 
 def kp_origin(data):
@@ -460,9 +456,8 @@ def compare_origin(metric, row, data, digest):
         density, speed = sample.get("proton_density"), sample.get("proton_speed")
         if not bounded(density, 0, 1000) or not bounded(speed, 0, 3000):
             raise ValueError("invalid wind sample")
-        if t.astimezone(JST).date().isoformat() != row["local_date"] or t > timestamp(
-            p["fetched_at"]
-        ):
+        cutoff = timestamp(p["fetched_at"])
+        if t.astimezone(JST).date().isoformat() != row["local_date"] or t > cutoff:
             raise ValueError("wind sample date mismatch")
         # SI conversion: cm^-3 to m^-3, km/s to m/s, Pa to nPa.
         calculated = 1.67262192369e-27 * (density * 1e6) * (speed * 1e3) ** 2 * 1e9
@@ -504,26 +499,25 @@ def compare_origin(metric, row, data, digest):
             return {**result, "status": "origin_changed_or_mismatch"}
         if metric == "SW.12" and timestamp(extra["latest_interval"]) != max(intervals):
             raise ValueError("latest interval mismatch")
-        if any(not math.isclose(v, values[t], rel_tol=0, abs_tol=1e-9) for t, v in intervals.items()):
+        same_values = all(
+            math.isclose(v, values[t], rel_tol=0, abs_tol=1e-9) for t, v in intervals.items()
+        )
+        if not same_values:
             return {**result, "status": "origin_changed_or_mismatch"}
         selected = [values[t] for t in intervals]
-        calculated = (
-            values[max(intervals)]
-            if metric == "SW.12"
-            else max(selected)
-            if metric == "SW.13"
-            else max(0, min(5, math.floor(max(selected)) - 4))
-        )
+        if metric == "SW.12":
+            calculated = values[max(intervals)]
+        elif metric == "SW.13":
+            calculated = max(selected)
+        else:
+            calculated = max(0, min(5, math.floor(max(selected)) - 4))
         result["matched_samples"] = len(intervals)
     stored = result["stored_value"]
     if isinstance(stored, bool) or not isinstance(stored, (int, float)):
         raise ValueError("missing numeric stored value")
     result["recalculated"] = calculated
-    result["status"] = (
-        "matched"
-        if math.isclose(stored, calculated, rel_tol=1e-9, abs_tol=1e-9)
-        else "value_mismatch"
-    )
+    equal = math.isclose(stored, calculated, rel_tol=1e-9, abs_tol=1e-9)
+    result["status"] = "matched" if equal else "value_mismatch"
     return result
 
 
@@ -546,7 +540,11 @@ def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
                 cache[url] = origin(url)
             result = compare_origin(metric, rows[0], *cache[url])
         except Exception as exc:
-            result = {"metric_id": metric, "status": "review_required", "reason": type(exc).__name__}
+            result = {
+                "metric_id": metric,
+                "status": "review_required",
+                "reason": type(exc).__name__,
+            }
         results.append(result)
     return {
         "checked_at": now.isoformat(),
@@ -555,7 +553,6 @@ def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
         "total": len(ORIGIN_ROUTES),
         "metrics": results,
     }
-
 
 
 def audit(now, fetch=fetch_records):
