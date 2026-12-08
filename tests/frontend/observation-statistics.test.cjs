@@ -143,3 +143,13 @@ test('latest past numeric reference uses target date, not fetch date or future d
   assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-30'), [older]);
   assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-08'), []);
 });
+
+test('upper-air observations at 09 and 21 JST remain separate across dates', () => {
+  const morning = record(10, { nominal_time: '2026-12-08T00:00:00Z' }, { metric_id: 'UP.02' });
+  const evening = record(15, { nominal_time: '2026-12-08T12:00:00Z' }, { metric_id: 'UP.02' });
+  const previous = record(12, { nominal_time: '2026-12-07T00:00:00Z' }, { metric_id: 'UP.02' });
+  assert.equal(stats.latestByKey([morning, evening]).size, 2);
+  assert.equal(stats.latestSeries([morning, evening]).length, 2);
+  assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
+  assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
+});
