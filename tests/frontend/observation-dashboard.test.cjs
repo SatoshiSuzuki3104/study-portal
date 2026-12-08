@@ -1,92 +1,383 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const code=fs.readFileSync('frontend/world/observation-dashboard.js','utf8');
-const factory=vm.runInNewContext(code+'\ncreateObservationDashboard');
-const catalog=[{id:'WX.01',name:'最高気温',category:'WX',unit:'℃',supported:true},{id:'WX.02',name:'最低気温',category:'WX',unit:'℃',supported:true},{id:'WX.08',name:'相対湿度',category:'WX',unit:'%',supported:true},{id:'X.1',name:'未分類',category:'X',unit:'kg',supported:true}];
-const d=factory({catalog,groups:{WX:'気象',X:'その他'},validate:r=>r,numeric:r=>Number.isFinite(r.payload.value_numeric),partialRecord:r=>r.payload.partial===true});
-const row=(id,v,date='2026-01-01',extra={},other={})=>({metric_id:id,source_id:'s',location_id:'l',data_type:'OBS',local_date:date,payload:{canonical_unit:'℃',value_numeric:v,fetched_at:'2026-01-03T00:00:00Z',extra,...other}});
-test('all supported metrics exactly once; temperature grouped, humidity separate',()=>{const cards=d.makeCards();assert.equal(cards.length,3);assert.equal(cards[0].metrics.length,2);assert.equal(new Set(cards.flatMap(c=>c.metrics.map(m=>m.id))).size,4)});
-test('different model identities, missing and partial excluded; zero retained',()=>{const card=d.makeCards()[0],s=d.collectSeries([row('WX.01',0),row('WX.01',10,'2026-01-02',{model:'other'}),row('WX.02',null),row('WX.02',3,'2026-01-02',{}, {partial:true})],card,'OBS');assert.equal(s.length,2);assert.equal(s.find(x=>x.values.has('2026-01-01')).values.get('2026-01-01'),0)});
-test('fixed bounds flag overflow instead of discarding value',()=>{const b=d.bounds([{values:new Map([['a',60],['b',-5]])}],[-10,50],'line');assert.equal(b.lo,-10);assert.equal(b.hi,50);assert.equal(b.overflow,true)});
-test('summary and paired correlation',()=>{const s=d.summary([1,2,3]);assert.equal(s.mean,2);assert.equal(s.median,2);assert.equal(d.correlation(new Map([['a',1],['b',2],['c',3]]),new Map([['a',2],['b',4],['c',6]])).r.toFixed(5),'1.00000')});
-test('stack cannot fill missing dates or mix providers',()=>{const a={id:'a',source:'x',location:'l',unit:'MW',values:new Map([['2024-01-01',2]])},b={...a,id:'b',values:new Map([['2024-01-02',2]])};assert.equal(d.canStack([a,b]),false);assert.equal(d.canStack([a,{...b,values:new Map([['2024-01-01',3]])}]),true);assert.equal(d.canStack([a,{...b,source:'y',values:new Map([['2024-01-01',3]])}]),false)});
-test('forecast snapshots are isolated',()=>{const a={...row('WX.01',1),data_type:'FCST'},b={...a,payload:{...a.payload,fetched_at:'2026-01-04T00:00:00Z'}};assert.notEqual(d.identity(a),d.identity(b))});
-
-test('stack rejects gaps and differing aggregation contexts',()=>{const a={id:'a',source:'x',location:'l',unit:'MW',context:'daily',values:new Map([['2024-01-01',2],['2024-01-03',3]])};assert.equal(d.canStack([a,{...a,id:'b'}]),false);const b={...a,values:new Map([['2024-01-01',2]])};assert.equal(d.canStack([b,{...b,id:'c',context:'hourly'}]),false)});
-
-test('every real catalog item has a named theme; supported items exactly once, no singleton theme',()=>{
- const c=vm.runInNewContext(fs.readFileSync('world500-catalog.js','utf8')+'\n({catalog:WORLD500_CATALOG,groups:WORLD500_GROUPS})');
- const template=fs.readFileSync('frontend/world/world.template.js','utf8');
- vm.runInNewContext(template.slice(template.indexOf('  for (const m of ['),template.indexOf('  const metricMap =')),{WORLD500_CATALOG:c.catalog});
- const audit=factory(c).auditClassification();assert.equal(audit.unclassified.length,0);assert.equal(audit.missing.length,0);assert.equal(audit.duplicate,0);assert.equal(audit.orphanPanels.length,0);assert.equal(audit.assigned,audit.supported);assert.ok(audit.cards.length<501);
+const test = require('node:test'),
+  assert = require('node:assert/strict'),
+  fs = require('node:fs'),
+  vm = require('node:vm');
+const code = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+const factory = vm.runInNewContext(code + '\ncreateObservationDashboard');
+const catalog = [
+  { id: 'WX.01', name: '最高気温', category: 'WX', unit: '℃', supported: true },
+  { id: 'WX.02', name: '最低気温', category: 'WX', unit: '℃', supported: true },
+  { id: 'WX.08', name: '相対湿度', category: 'WX', unit: '%', supported: true },
+  { id: 'X.1', name: '未分類', category: 'X', unit: 'kg', supported: true },
+];
+const d = factory({
+  catalog,
+  groups: { WX: '気象', X: 'その他' },
+  validate: (r) => r,
+  numeric: (r) => Number.isFinite(r.payload.value_numeric),
+  partialRecord: (r) => r.payload.partial === true,
+});
+const row = (id, v, date = '2026-01-01', extra = {}, other = {}) => ({
+  metric_id: id,
+  source_id: 's',
+  location_id: 'l',
+  data_type: 'OBS',
+  local_date: date,
+  payload: {
+    canonical_unit: '℃',
+    value_numeric: v,
+    fetched_at: '2026-01-03T00:00:00Z',
+    extra,
+    ...other,
+  },
+});
+test('all supported metrics exactly once; temperature grouped, humidity separate', () => {
+  const cards = d.makeCards();
+  assert.equal(cards.length, 3);
+  assert.equal(cards[0].metrics.length, 2);
+  assert.equal(new Set(cards.flatMap((c) => c.metrics.map((m) => m.id))).size, 4);
+});
+test('different model identities, missing and partial excluded; zero retained', () => {
+  const card = d.makeCards()[0],
+    s = d.collectSeries(
+      [
+        row('WX.01', 0),
+        row('WX.01', 10, '2026-01-02', { model: 'other' }),
+        row('WX.02', null),
+        row('WX.02', 3, '2026-01-02', {}, { partial: true }),
+      ],
+      card,
+      'OBS',
+    );
+  assert.equal(s.length, 2);
+  assert.equal(s.find((x) => x.values.has('2026-01-01')).values.get('2026-01-01'), 0);
+});
+test('fixed bounds flag overflow instead of discarding value', () => {
+  const b = d.bounds(
+    [
+      {
+        values: new Map([
+          ['a', 60],
+          ['b', -5],
+        ]),
+      },
+    ],
+    [-10, 50],
+    'line',
+  );
+  assert.equal(b.lo, -10);
+  assert.equal(b.hi, 50);
+  assert.equal(b.overflow, true);
+});
+test('summary and paired correlation', () => {
+  const s = d.summary([1, 2, 3]);
+  assert.equal(s.mean, 2);
+  assert.equal(s.median, 2);
+  assert.equal(
+    d
+      .correlation(
+        new Map([
+          ['a', 1],
+          ['b', 2],
+          ['c', 3],
+        ]),
+        new Map([
+          ['a', 2],
+          ['b', 4],
+          ['c', 6],
+        ]),
+      )
+      .r.toFixed(5),
+    '1.00000',
+  );
+});
+test('stack cannot fill missing dates or mix providers', () => {
+  const a = {
+      id: 'a',
+      source: 'x',
+      location: 'l',
+      unit: 'MW',
+      values: new Map([['2024-01-01', 2]]),
+    },
+    b = { ...a, id: 'b', values: new Map([['2024-01-02', 2]]) };
+  assert.equal(d.canStack([a, b]), false);
+  assert.equal(d.canStack([a, { ...b, values: new Map([['2024-01-01', 3]]) }]), true);
+  assert.equal(d.canStack([a, { ...b, source: 'y', values: new Map([['2024-01-01', 3]]) }]), false);
+});
+test('forecast snapshots are isolated', () => {
+  const a = { ...row('WX.01', 1), data_type: 'FCST' },
+    b = { ...a, payload: { ...a.payload, fetched_at: '2026-01-04T00:00:00Z' } };
+  assert.notEqual(d.identity(a), d.identity(b));
 });
 
-test('index uses a shared positive reference day, preserves raw data, excludes earlier or nonpositive points',()=>{
- const a={unit:'円/USD',values:new Map([['2024-01-01',100],['2024-01-02',120],['2024-01-03',132]])};
- const b={unit:'円/EUR',values:new Map([['2024-01-02',150],['2024-01-03',165]])};
- const v=d.indexSeries([a,b]);assert.equal(v.base,'2024-01-02');assert.equal(v.series[0].values.get('2024-01-02'),100);assert.ok(Math.abs(v.series[0].values.get('2024-01-03')-110)<1e-9);assert.equal(v.series[0].rawValues.get('2024-01-01'),100);assert.equal(d.indexSeries([a,{...b,values:new Map([['2024-01-02',0]])}]),null);
-});
-test('clock graph accepts single HH:mm JST and leaves multi-event strings in event ledger',()=>{
- const a=row('AST.01',null,'2024-01-01',{}, {canonical_unit:'JST',value_text:'06:30'});
- const b=row('AST.01',null,'2024-01-02',{}, {canonical_unit:'JST',value_text:'06:30 / 17:00'});
- const r=d.clockSeries([a,b]);assert.equal(r.length,1);assert.equal(r[0].values.get('2024-01-01'),6.5);assert.equal(r[0].values.has('2024-01-02'),false);
-});
-
-test('GHG annual growth converts ppm and ppt to ppb without losing zero or negative values',()=>{
- const s=d.convertGasGrowth([{unit:'ppm/年',values:new Map([['d',2],['e',0]])},{unit:'ppt/年',values:new Map([['d',-4]])},{unit:'unknown',values:new Map([['d',3]])}]);
- assert.equal(s[0].unit,'ppb/年');assert.equal(s[0].values.get('d'),2000);assert.equal(s[0].values.get('e'),0);assert.equal(s[1].values.get('d'),-.004);assert.equal(s[1].rawValues.get('d'),-4);assert.equal(s[2].unit,'unknown');
-});
-
-test('observation commentary uses only actual finite records and distinguishes missing days',()=>{
- const s={id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map([['2024-01-01',20],['2024-01-02',null],['2024-01-03',10]])};
- const msg=d.observationComment([s],{style:'line',period:'day'},'2024-01-01','2024-01-03');
- assert.match(msg,/20→10/);assert.match(msg,/対象3日のうち2日/);assert.doesNotMatch(msg,/原因|異常/);
- assert.match(d.observationComment([],{style:'line'},'2024-01-01','2024-01-03'),/判断できません/);
- assert.match(d.observationComment([{...s,values:new Map([['2024-01-01',0]])}],{style:'line'},'2024-01-01','2024-01-03'),/1件のみ/);
-});
-test('direction commentary handles north across 360 degrees and event missing data',()=>{
- const s={id:'WX.18',unit:'°',source:'fixture',location:'fixture',values:new Map([['2024-01-01',359],['2024-01-02',1],['2024-01-03',180]])};
- assert.match(d.observationComment([s],{style:'rose'},'2024-01-01','2024-01-03'),/北が最多（2\/3件）/);
- assert.match(d.eventComment([]),/未発生と欠測/);
+test('stack rejects gaps and differing aggregation contexts', () => {
+  const a = {
+    id: 'a',
+    source: 'x',
+    location: 'l',
+    unit: 'MW',
+    context: 'daily',
+    values: new Map([
+      ['2024-01-01', 2],
+      ['2024-01-03', 3],
+    ]),
+  };
+  assert.equal(d.canStack([a, { ...a, id: 'b' }]), false);
+  const b = { ...a, values: new Map([['2024-01-01', 2]]) };
+  assert.equal(d.canStack([b, { ...b, id: 'c', context: 'hourly' }]), false);
 });
 
-test('quiet daily series returns exactly 日常 but sparse and forecast series do not',()=>{
- const make=(a)=>({id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map(a.map((v,i)=>['2024-01-0'+(i+1),v]))});
- const card={style:'line',period:'day'},start='2024-01-01',end='2024-01-07';
- const stable=make([12,12.3,12,12.1,12.5,12,12.2]);
- assert.equal(d.observationComment([stable],card,start,end),'日常');
- assert.notEqual(d.observationComment([make([12,12])],card,start,end),'日常');
- assert.notEqual(d.observationComment([{...stable,snapshot:'forecast'}],card,start,end),'日常');
- assert.notEqual(d.observationComment([stable,make([12])],card,start,end),'日常');
-});
-test('comment selects changed series rather than quiet first series and marks influences as unverified hypotheses',()=>{
- const make=(id,a)=>({id,unit:'℃',source:'fixture',location:'fixture',values:new Map(a.map((v,i)=>['2024-01-0'+(i+1),v]))});
- const msg=d.observationComment([make('WX.01',[10,10,10,10,10,10,10]),make('WX.02',[18,18,18,8,8,8,8])],{style:'line',period:'day'},'2024-01-01','2024-01-07');
- assert.match(msg,/最低気温/);assert.match(msg,/18→8/);assert.match(msg,/寒気移流/);assert.match(msg,/仮説・未照合/);
-});
-test('zero-to-spike-to-zero is detected and unknown units do not produce quiet verdict',()=>{
- const spike={id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map([['2024-01-01',0],['2024-01-02',0],['2024-01-03',12],['2024-01-04',0],['2024-01-05',0],['2024-01-06',0],['2024-01-07',0]])};
- assert.match(d.observationComment([spike],{style:'line',period:'day'},'2024-01-01','2024-01-07'),/仮説・未照合/);
- assert.notEqual(d.observationComment([{...spike,unit:'未設定'}],{style:'line',period:'day'},'2024-01-01','2024-01-07'),'日常');
-});
-
-test('structured comment distinguishes evidence from hypotheses and follow-up; quiet stays plain',()=>{
- const stable={id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map(Array.from({length:7},(_,i)=>['2024-01-0'+(i+1),12]))};
- const changed={...stable,values:new Map(Array.from({length:7},(_,i)=>['2024-01-0'+(i+1),i<3?18:8]))};
- const card={style:'line',period:'day'},start='2024-01-01',end='2024-01-07';
- const result=d.observationComment([changed],card,start,end,true);
- assert.equal(result.kind,'notable');assert.match(result.evidence,/18→8/);assert.doesNotMatch(result.evidence,/寒気/);
- assert.match(result.hypothesis,/寒気移流/);assert.match(result.followUp,/高層気温/);
- assert.equal(d.observationComment([stable],card,start,end,true),'日常');
- assert.match(d.observationComment([{...changed,snapshot:'fixture'}],card,start,end,true).evidence,/予報上の変化/);
+test('every real catalog item has a named theme; supported items exactly once, no singleton theme', () => {
+  const c = vm.runInNewContext(
+    fs.readFileSync('world500-catalog.js', 'utf8') +
+      '\n({catalog:WORLD500_CATALOG,groups:WORLD500_GROUPS})',
+  );
+  const template = fs.readFileSync('frontend/world/world.template.js', 'utf8');
+  vm.runInNewContext(
+    template.slice(
+      template.indexOf('  for (const m of ['),
+      template.indexOf('  const metricMap ='),
+    ),
+    { WORLD500_CATALOG: c.catalog },
+  );
+  const audit = factory(c).auditClassification();
+  assert.equal(audit.unclassified.length, 0);
+  assert.equal(audit.missing.length, 0);
+  assert.equal(audit.duplicate, 0);
+  assert.equal(audit.orphanPanels.length, 0);
+  assert.equal(audit.assigned, audit.supported);
+  assert.ok(audit.cards.length < 501);
 });
 
-test('comment colors only curated keywords and preserves every character',()=>{
- const text='寒気移流・日射減少などの影響が候補。';
- const parts=d.commentKeywordParts(text,'hypothesis');
- assert.equal(parts.map(p=>p.text).join(''),text);
- assert.equal(parts.filter(p=>p.highlight).map(p=>p.text).join('・'),'寒気移流・日射減少');
- const check=d.commentKeywordParts('風向風速と風向、高層気温を照合したい。','followup');
- assert.equal(check.filter(p=>p.highlight).map(p=>p.text).join('・'),'風向風速・風向');
- assert.equal(check.map(p=>p.text).join(''),'風向風速と風向、高層気温を照合したい。');
- assert.equal(d.commentKeywordParts('日常','hypothesis').filter(p=>p.highlight).length,0);
+test('index uses a shared positive reference day, preserves raw data, excludes earlier or nonpositive points', () => {
+  const a = {
+    unit: '円/USD',
+    values: new Map([
+      ['2024-01-01', 100],
+      ['2024-01-02', 120],
+      ['2024-01-03', 132],
+    ]),
+  };
+  const b = {
+    unit: '円/EUR',
+    values: new Map([
+      ['2024-01-02', 150],
+      ['2024-01-03', 165],
+    ]),
+  };
+  const v = d.indexSeries([a, b]);
+  assert.equal(v.base, '2024-01-02');
+  assert.equal(v.series[0].values.get('2024-01-02'), 100);
+  assert.ok(Math.abs(v.series[0].values.get('2024-01-03') - 110) < 1e-9);
+  assert.equal(v.series[0].rawValues.get('2024-01-01'), 100);
+  assert.equal(d.indexSeries([a, { ...b, values: new Map([['2024-01-02', 0]]) }]), null);
+});
+test('clock graph accepts single HH:mm JST and leaves multi-event strings in event ledger', () => {
+  const a = row('AST.01', null, '2024-01-01', {}, { canonical_unit: 'JST', value_text: '06:30' });
+  const b = row(
+    'AST.01',
+    null,
+    '2024-01-02',
+    {},
+    { canonical_unit: 'JST', value_text: '06:30 / 17:00' },
+  );
+  const r = d.clockSeries([a, b]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].values.get('2024-01-01'), 6.5);
+  assert.equal(r[0].values.has('2024-01-02'), false);
+});
+
+test('GHG annual growth converts ppm and ppt to ppb without losing zero or negative values', () => {
+  const s = d.convertGasGrowth([
+    {
+      unit: 'ppm/年',
+      values: new Map([
+        ['d', 2],
+        ['e', 0],
+      ]),
+    },
+    { unit: 'ppt/年', values: new Map([['d', -4]]) },
+    { unit: 'unknown', values: new Map([['d', 3]]) },
+  ]);
+  assert.equal(s[0].unit, 'ppb/年');
+  assert.equal(s[0].values.get('d'), 2000);
+  assert.equal(s[0].values.get('e'), 0);
+  assert.equal(s[1].values.get('d'), -0.004);
+  assert.equal(s[1].rawValues.get('d'), -4);
+  assert.equal(s[2].unit, 'unknown');
+});
+
+test('observation commentary uses only actual finite records and distinguishes missing days', () => {
+  const s = {
+    id: 'WX.01',
+    unit: '℃',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map([
+      ['2024-01-01', 20],
+      ['2024-01-02', null],
+      ['2024-01-03', 10],
+    ]),
+  };
+  const msg = d.observationComment(
+    [s],
+    { style: 'line', period: 'day' },
+    '2024-01-01',
+    '2024-01-03',
+  );
+  assert.match(msg, /20→10/);
+  assert.match(msg, /対象3日のうち2日/);
+  assert.doesNotMatch(msg, /原因|異常/);
+  assert.match(
+    d.observationComment([], { style: 'line' }, '2024-01-01', '2024-01-03'),
+    /判断できません/,
+  );
+  assert.match(
+    d.observationComment(
+      [{ ...s, values: new Map([['2024-01-01', 0]]) }],
+      { style: 'line' },
+      '2024-01-01',
+      '2024-01-03',
+    ),
+    /1件のみ/,
+  );
+});
+test('direction commentary handles north across 360 degrees and event missing data', () => {
+  const s = {
+    id: 'WX.18',
+    unit: '°',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map([
+      ['2024-01-01', 359],
+      ['2024-01-02', 1],
+      ['2024-01-03', 180],
+    ]),
+  };
+  assert.match(
+    d.observationComment([s], { style: 'rose' }, '2024-01-01', '2024-01-03'),
+    /北が最多（2\/3件）/,
+  );
+  assert.match(d.eventComment([]), /未発生と欠測/);
+});
+
+test('quiet daily series returns exactly 日常 but sparse and forecast series do not', () => {
+  const make = (a) => ({
+    id: 'WX.01',
+    unit: '℃',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map(a.map((v, i) => ['2024-01-0' + (i + 1), v])),
+  });
+  const card = { style: 'line', period: 'day' },
+    start = '2024-01-01',
+    end = '2024-01-07';
+  const stable = make([12, 12.3, 12, 12.1, 12.5, 12, 12.2]);
+  assert.equal(d.observationComment([stable], card, start, end), '日常');
+  assert.notEqual(d.observationComment([make([12, 12])], card, start, end), '日常');
+  assert.notEqual(
+    d.observationComment([{ ...stable, snapshot: 'forecast' }], card, start, end),
+    '日常',
+  );
+  assert.notEqual(d.observationComment([stable, make([12])], card, start, end), '日常');
+});
+test('comment selects changed series rather than quiet first series and marks influences as unverified hypotheses', () => {
+  const make = (id, a) => ({
+    id,
+    unit: '℃',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map(a.map((v, i) => ['2024-01-0' + (i + 1), v])),
+  });
+  const msg = d.observationComment(
+    [make('WX.01', [10, 10, 10, 10, 10, 10, 10]), make('WX.02', [18, 18, 18, 8, 8, 8, 8])],
+    { style: 'line', period: 'day' },
+    '2024-01-01',
+    '2024-01-07',
+  );
+  assert.match(msg, /最低気温/);
+  assert.match(msg, /18→8/);
+  assert.match(msg, /寒気移流/);
+  assert.match(msg, /仮説・未照合/);
+});
+test('zero-to-spike-to-zero is detected and unknown units do not produce quiet verdict', () => {
+  const spike = {
+    id: 'WX.01',
+    unit: '℃',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map([
+      ['2024-01-01', 0],
+      ['2024-01-02', 0],
+      ['2024-01-03', 12],
+      ['2024-01-04', 0],
+      ['2024-01-05', 0],
+      ['2024-01-06', 0],
+      ['2024-01-07', 0],
+    ]),
+  };
+  assert.match(
+    d.observationComment([spike], { style: 'line', period: 'day' }, '2024-01-01', '2024-01-07'),
+    /仮説・未照合/,
+  );
+  assert.notEqual(
+    d.observationComment(
+      [{ ...spike, unit: '未設定' }],
+      { style: 'line', period: 'day' },
+      '2024-01-01',
+      '2024-01-07',
+    ),
+    '日常',
+  );
+});
+
+test('structured comment distinguishes evidence from hypotheses and follow-up; quiet stays plain', () => {
+  const stable = {
+    id: 'WX.01',
+    unit: '℃',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map(Array.from({ length: 7 }, (_, i) => ['2024-01-0' + (i + 1), 12])),
+  };
+  const changed = {
+    ...stable,
+    values: new Map(Array.from({ length: 7 }, (_, i) => ['2024-01-0' + (i + 1), i < 3 ? 18 : 8])),
+  };
+  const card = { style: 'line', period: 'day' },
+    start = '2024-01-01',
+    end = '2024-01-07';
+  const result = d.observationComment([changed], card, start, end, true);
+  assert.equal(result.kind, 'notable');
+  assert.match(result.evidence, /18→8/);
+  assert.doesNotMatch(result.evidence, /寒気/);
+  assert.match(result.hypothesis, /寒気移流/);
+  assert.match(result.followUp, /高層気温/);
+  assert.equal(d.observationComment([stable], card, start, end, true), '日常');
+  assert.match(
+    d.observationComment([{ ...changed, snapshot: 'fixture' }], card, start, end, true).evidence,
+    /予報上の変化/,
+  );
+});
+
+test('comment colors only curated keywords and preserves every character', () => {
+  const text = '寒気移流・日射減少などの影響が候補。';
+  const parts = d.commentKeywordParts(text, 'hypothesis');
+  assert.equal(parts.map((p) => p.text).join(''), text);
+  assert.equal(
+    parts
+      .filter((p) => p.highlight)
+      .map((p) => p.text)
+      .join('・'),
+    '寒気移流・日射減少',
+  );
+  const check = d.commentKeywordParts('風向風速と風向、高層気温を照合したい。', 'followup');
+  assert.equal(
+    check
+      .filter((p) => p.highlight)
+      .map((p) => p.text)
+      .join('・'),
+    '風向風速・風向',
+  );
+  assert.equal(check.map((p) => p.text).join(''), '風向風速と風向、高層気温を照合したい。');
+  assert.equal(d.commentKeywordParts('日常', 'hypothesis').filter((p) => p.highlight).length, 0);
 });

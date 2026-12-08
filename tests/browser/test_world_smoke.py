@@ -170,17 +170,29 @@ def main():
         assert comment.locator("span.world500-comment-hypothesis").count() == 2
         assert comment.locator("span.world500-comment-followup").count() == 2
         assert "未照合" in comment.inner_text()
-        assert "保存値の注目変化" not in comment.locator("strong.world500-comment-important").inner_text()
-        assert comment.locator("p.world500-comment-hypothesis, p.world500-comment-followup").count() == 0
+        assert (
+            "保存値の注目変化"
+            not in comment.locator("strong.world500-comment-important").inner_text()
+        )
+        assert (
+            comment.locator("p.world500-comment-hypothesis, p.world500-comment-followup").count()
+            == 0
+        )
         assert "候補" not in comment.locator("span.world500-comment-hypothesis").first.inner_text()
         page.evaluate("document.documentElement.dataset.theme='light'")
-        assert comment.locator(".world500-comment-important").evaluate(
-            "(node) => getComputedStyle(node).color"
-        ) == "rgb(166, 27, 27)"
+        assert (
+            comment.locator(".world500-comment-important").evaluate(
+                "(node) => getComputedStyle(node).color"
+            )
+            == "rgb(166, 27, 27)"
+        )
         page.evaluate("document.documentElement.dataset.theme='dark'")
-        assert comment.locator(".world500-comment-important").evaluate(
-            "(node) => getComputedStyle(node).color"
-        ) == "rgb(255, 157, 149)"
+        assert (
+            comment.locator(".world500-comment-important").evaluate(
+                "(node) => getComputedStyle(node).color"
+            )
+            == "rgb(255, 157, 149)"
+        )
         assert "固定軸" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
