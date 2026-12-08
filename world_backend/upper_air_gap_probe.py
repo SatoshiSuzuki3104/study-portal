@@ -55,9 +55,8 @@ def parse_igra_headers(lines, station, start, end, now):
         hour = int(line[24:26])
         if hour == 99:
             continue
-        when = dt.datetime(
-            int(line[13:17]), int(line[18:20]), int(line[21:23]), hour, tzinfo=UTC
-        )
+        year, month, day = int(line[13:17]), int(line[18:20]), int(line[21:23])
+        when = dt.datetime(year, month, day, hour, tzinfo=UTC)
         local = when.astimezone(JST)
         if not start <= local.date() <= end or when > now:
             continue
@@ -133,16 +132,18 @@ def parse_velocity(data, latitude, longitude, day, now):
     expected = [f"{day.isoformat()}T{hour:02}:00" for hour in range(24)]
     if hourly["time"] != expected:
         raise ValueError("model hourly time mismatch")
-    if any(not isinstance(hourly[k], list) or len(hourly[k]) != 24 for k in (key, "surface_pressure")):
-        raise ValueError("incomplete model columns")
+    for field in (key, "surface_pressure"):
+        if not isinstance(hourly[field], list) or len(hourly[field]) != 24:
+            raise ValueError("incomplete model columns")
     result = []
     for stamp, value, pressure in zip(expected, hourly[key], hourly["surface_pressure"]):
         if value is None or pressure is None:
             continue
-        if not all(
+        finite = all(
             isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
             for v in (value, pressure)
-        ) or not -100 <= value <= 100 or not 300 <= pressure <= 1100:
+        )
+        if not finite or not -100 <= value <= 100 or not 300 <= pressure <= 1100:
             raise ValueError("invalid model numeric value")
         if pressure < 700:
             continue
