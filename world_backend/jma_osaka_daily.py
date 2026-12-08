@@ -26,7 +26,6 @@ from jma_osaka_common import (
 VERSION = "jma-osaka-daily-1"
 
 
-
 def parse(raw, day, now, layout):
     if day >= now.astimezone(c.JST).date():
         raise ValueError("only completed past days")
