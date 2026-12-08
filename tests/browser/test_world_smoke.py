@@ -446,6 +446,42 @@ def check_marine_saved_coverage(browser):
     page.close()
 
 
+def check_older_daily_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.shift = () => '2026-11-08';
+        window.validate = (rows, day) => rows.filter(r => r.local_date === day);
+        window.latestPastNumeric = (rows, id, day) => rows.filter(r =>
+            r.metric_id === id && r.local_date < day &&
+            Number.isFinite(r.payload.value_numeric) && !r.payload.invalid);
+        const row = (day, value, invalid=false) => ({
+            metric_id:'SW.36',local_date:day,payload:{value_numeric:value,invalid}
+        });
+        window.req = async (table, params) => {
+            if (params.metric_id === 'eq.SW.99') return [];
+            if (params.local_date !== 'lt.2026-11-08') throw Error('wrong date bound');
+            return [row('2026-11-07',999,true),row('2026-10-31',0)];
+        };
+        window.allRows = async (table, params) => {
+            if (params.local_date !== 'eq.2026-10-31') throw Error('wrong reference day');
+            return [row('2026-10-31',0)];
+        };
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadOlderDailyReference")
+    end = source.index("  function validUpperGapReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => ({
+        saved:await loadOlderDailyReference('SW.36','2026-12-08',{}),
+        empty:await loadOlderDailyReference('SW.99','2026-12-08',{})
+    })""")
+    assert result["saved"][0]["local_date"] == "2026-10-31"
+    assert result["saved"][0]["payload"]["value_numeric"] == 0
+    assert result["empty"] == []
+    page.close()
+
+
 def check_upper_gap_reference(browser):
     page = browser.new_page()
     page.set_content("<div></div>")
@@ -536,6 +572,7 @@ def main():
         check_activity_chart_readout(browser, document)
         check_marine_saved_coverage(browser)
         check_upper_gap_reference(browser)
+        check_older_daily_reference(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
