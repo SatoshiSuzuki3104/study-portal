@@ -35,6 +35,10 @@ POLICY = {
 }
 HASH = re.compile(r"[0-9a-f]{64}")
 LIMIT = 100
+# Only definition-level bounds, not regional climatological limits.
+NONNEGATIVE = frozenset({5, 10, 11, 13, 14, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 39, 46, 48, 49, 50, 52, 53, 55})
+DIRECTION = frozenset({12, 19, 42, 43, 51, 56})
+ABSOLUTE_TEMPERATURE = frozenset({15, 29, 31, 33, 35, 37, 38, 54})
 
 
 def catalog():
@@ -102,6 +106,13 @@ def inspect(row, metric, now):
     if value is not None:
         if not numeric(value):
             return "invalid", "nonfinite value"
+        number = int(metric["id"].split(".")[1])
+        if number in NONNEGATIVE and value < 0:
+            return "invalid", "negative physical magnitude"
+        if number in DIRECTION and not 0 <= value <= 360:
+            return "invalid", "direction outside full circle"
+        if number in ABSOLUTE_TEMPERATURE and value < -273.15:
+            return "invalid", "temperature below absolute zero"
         return "valid", None
     if not isinstance(text, str) or not text.strip():
         return "invalid", "missing value"
