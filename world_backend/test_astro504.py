@@ -195,6 +195,32 @@ class AstroTest(unittest.TestCase):
         self.assertAlmostEqual(tokyo["latitude"], 35.6581, places=4)
         self.assertAlmostEqual(tokyo["longitude"], 139.7414, places=4)
 
+    def test_national_naoj_solar_references(self):
+        import astro_regions_probe as regional
+
+        # Official NAOJ daily almanac, Dec 8, 2026; s0112, s1312, s4712.
+        expected = {
+            "nemuro": ("06:37", "15:42", "11:09", 24.0, 121.1, 238.9),
+            "tokyo": ("06:38", "16:28", "11:33", 31.7, 117.6, 242.3),
+            "kagoshima": ("07:05", "17:14", "12:10", 35.7, 116.3, 243.6),
+        }
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        for region, values in expected.items():
+            with self.subTest(region=region):
+                rows = regional.calculate_region(region, day, now, a)
+                data = {r["metric_id"]: r for r in rows}
+                for i, value in enumerate(values, 1):
+                    row = data[f"AST.{i:02}"]
+                    if i <= 3:
+                        actual = dt.time.fromisoformat(row["value_text"])
+                        target = dt.time.fromisoformat(value)
+                        hour_diff = (actual.hour - target.hour) * 60
+                        difference = hour_diff + actual.minute - target.minute
+                        self.assertLessEqual(abs(difference), 1)
+                    else:
+                        self.assertAlmostEqual(row["value_numeric"], value, delta=0.2)
+
 
 if __name__ == "__main__":
     unittest.main()

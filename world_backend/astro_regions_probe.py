@@ -30,7 +30,8 @@ def calculate_region(region, day, now, engine):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--region", choices=["tsukamoto", *master.POINTS, *master.EXTRA_POINTS], default="tsukamoto")
+    regions = ["tsukamoto", *master.POINTS, *master.EXTRA_POINTS]
+    parser.add_argument("--region", choices=regions, default="tsukamoto")
     parser.add_argument("--date", type=dt.date.fromisoformat)
     args = parser.parse_args()
     import astronomy

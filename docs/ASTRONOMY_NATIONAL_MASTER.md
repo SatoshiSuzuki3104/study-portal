@@ -8,3 +8,5 @@
 例: python world_backend/astro_regions_probe.py --region tokyo --date 2026-12-08
 
 全国49地点×29項目=1,421件の一日分を回帰検証する。これは計算処理の網羅性であり、公表値との全項目数値照合、全国本番保存、全国UI対応の達成を意味しない。全国自動保存は行数・通信量・実行時間・DB容量・利用者の地点選択を別工程で確認する。
+
+追加の独立数値照合: 2026年12月8日の根室・東京・鹿児島の太陽出入・南中・高度・方位18件。時刻は1分、角度は0.2度以内。出典は https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s0112.html 、 https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s1312.html 、 https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s4712.html 。
