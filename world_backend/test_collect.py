@@ -1,5 +1,9 @@
 import datetime as dt, unittest
 import collect as c
+import os
+from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 
 
@@ -27,6 +31,17 @@ class Test(unittest.TestCase):
             self.assertEqual(
                 c.ATTR, {"existing": "new-attr", "other": "keep-attr", "added": "added-attr"}
             )
+
+    def test_cli_without_enabled_sources(self):
+        result = subprocess.run(
+            [sys.executable, str(Path(c.__file__)), "--mode", "collect"],
+            env={**os.environ, "WORLD_ENABLED_SOURCES": ""},
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=True,
+        )
+        self.assertIn("No enabled sources.", result.stdout)
 
     def weather_data(self, source="om_forecast"):
         keys = c.FORECAST_FIELDS if source == "om_forecast" else c.ARCHIVE_FIELDS

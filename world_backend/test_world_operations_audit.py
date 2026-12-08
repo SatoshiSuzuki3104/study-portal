@@ -67,7 +67,6 @@ class TestOperationsAudit(unittest.TestCase):
         self.assertEqual(result["routed_metrics"], 1)
         self.assertEqual(result["source_status_counts"], {"no_log": 3})
 
-
     def test_catalog_consistency_detects_mismatches(self):
         item = metric()
         canonical = {
@@ -90,9 +89,8 @@ class TestOperationsAudit(unittest.TestCase):
         self.assertEqual(catalog_consistency(canonical, [item])["issues"], [])
         missing = {**item, "routes": [], "unit": "K"}
         issues = catalog_consistency(canonical, [missing])["issues"]
-        self.assertEqual(
-            {issue["issue"] for issue in issues}, {"field_mismatch", "route_support_mismatch"}
-        )
+        issue_types = {issue["issue"] for issue in issues}
+        self.assertEqual(issue_types, {"field_mismatch", "route_support_mismatch"})
         self.assertEqual(
             catalog_consistency(canonical, [])["issues"],
             [{"metric_id": "WX.01", "issue": "missing_ledger_entry"}],

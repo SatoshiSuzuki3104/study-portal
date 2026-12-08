@@ -1,0 +1,54 @@
+name: Upper-air national production authenticity audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_production_audit.py'
+      - 'world_backend/test_upper_air_production_audit.py'
+      - '.github/workflows/upper-air-production-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_production_audit.py'
+      - '.github/workflows/upper-air-production-audit.yml'
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('upper-air-audit-ci-{0}', github.event.pull_request.number) || 'upper-air-production-audit' }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_upper_air_production_audit.py -v
+  audit:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read production records and compare official JMA values
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: |
+          set -o pipefail
+          python world_backend/upper_air_production_audit.py | tee upper-air-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upper-air-production-audit
+          path: upper-air-audit.json
+          retention-days: 14
