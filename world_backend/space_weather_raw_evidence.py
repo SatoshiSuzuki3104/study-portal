@@ -1,5 +1,6 @@
 """Local content-addressed raw evidence prototype; no network or production DB access."""
 
+import datetime as dt
 import gzip
 import hashlib
 import os
@@ -66,3 +67,93 @@ def store_evidence(root, raw, expected_digest):
 def replay_evidence(root, digest, decoder):
     """Decode verified original bytes, never substitute currently published data."""
     return decoder(read_evidence(root, digest))
+
+
+def reference_from_payload(payload, revision, run_id=None):
+    """Build a minimal record/revision-to-blob link, not a source authentication claim."""
+    if not isinstance(payload, dict) or type(revision) is not int or revision < 1:
+        raise ValueError("invalid record revision")
+    metric = payload.get("metric_id")
+    pattern = r"SW\.(0[1-9]|[12][0-9]|3[0-9]|4[01])"
+    if not isinstance(metric, str) or not re.fullmatch(pattern, metric):
+        raise ValueError("not a space weather metric")
+    for key in ("record_id", "raw_hash"):
+        if not isinstance(payload.get(key), str) or not DIGEST.fullmatch(payload[key]):
+            raise ValueError("invalid " + key)
+    for key in ("source_id", "adapter_version", "fetched_at"):
+        if not isinstance(payload.get(key), str) or not payload[key]:
+            raise ValueError("missing " + key)
+    stamp = dt.datetime.fromisoformat(payload["fetched_at"].replace("Z", "+00:00"))
+    if stamp.tzinfo is None:
+        raise ValueError("missing timestamp timezone")
+    if run_id is not None and (not isinstance(run_id, str) or not DIGEST.fullmatch(run_id)):
+        raise ValueError("invalid run ID")
+    return {
+        "record_id": payload["record_id"],
+        "revision": revision,
+        "metric_id": metric,
+        "source_id": payload["source_id"],
+        "adapter_version": payload["adapter_version"],
+        "fetched_at": stamp.astimezone(dt.timezone.utc).isoformat(),
+        "raw_hash": payload["raw_hash"],
+        "run_id": run_id,
+    }
+
+
+def audit_references(root, references):
+    """Read-only inventory of referenced blobs; each unique digest is verified once."""
+    results = []
+    objects = {}
+    identities = {}
+    for reference in references:
+        try:
+            normalized = reference_from_payload(
+                reference, reference["revision"], reference.get("run_id")
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            results.append({"status": "invalid_reference"})
+            continue
+        key = (normalized["record_id"], normalized["revision"])
+        if key in identities:
+            status = (
+                "duplicate_reference" if identities[key] == normalized else "conflicting_reference"
+            )
+            results.append({**normalized, "status": status})
+            continue
+        identities[key] = normalized
+        digest = normalized["raw_hash"]
+        if digest not in objects:
+            try:
+                raw = read_evidence(root, digest)
+                objects[digest] = {
+                    "status": "verified",
+                    "raw_bytes": len(raw),
+                    "compressed_bytes": evidence_path(root, digest).stat().st_size,
+                }
+            except FileNotFoundError:
+                objects[digest] = {"status": "missing"}
+            except (OSError, EOFError, ValueError):
+                objects[digest] = {"status": "corrupt_or_unreadable"}
+        results.append({**normalized, "status": objects[digest]["status"]})
+    verified = [item for item in objects.values() if item["status"] == "verified"]
+    return {
+        "reference_count": len(results),
+        "verified_references": sum(item["status"] == "verified" for item in results),
+        "unique_referenced_objects": len(objects),
+        "verified_objects": len(verified),
+        "raw_bytes": sum(item["raw_bytes"] for item in verified),
+        "compressed_bytes": sum(item["compressed_bytes"] for item in verified),
+        "references": results,
+        "objects": objects,
+        "scope": "referenced local objects only; no production storage or source authentication",
+    }
+
+
+def capacity_projection(daily_unique_compressed_bytes, days, copies=1):
+    """Scenario estimate from measured unique daily bytes, excluding metadata and overhead."""
+    if any(
+        type(value) is not int or value < 0
+        for value in (daily_unique_compressed_bytes, days, copies)
+    ) or days == 0 or copies == 0:
+        raise ValueError("invalid capacity scenario")
+    return daily_unique_compressed_bytes * days * copies
