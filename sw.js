@@ -1,4 +1,5 @@
-const CACHE = 'study-portal-v6.0-compact-mobile-interaction-4';
+const CACHE = 'study-portal-v6.0-icon-recovery-6';
+const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
@@ -35,11 +36,20 @@ self.addEventListener('activate', (event) =>
   event.waitUntil(
     (async () => {
       const current = await caches.open(CACHE);
-      for (const k of await caches.keys())
+      const iconCache = await openAppCache(ICON_CACHE);
+      for (const k of (await caches.keys()).reverse())
         if (k.startsWith('study-portal-') && k !== CACHE) {
           try {
             const old = await caches.open(k);
             for (const req of await old.keys()) {
+              if (isWorldIcon(new URL(req.url))) {
+                if (!iconCache) throw new Error('Icon cache unavailable');
+                if (!(await iconCache.match(req))) {
+                  const response = await old.match(req);
+                  if (isPngResponse(response)) await iconCache.put(req, response);
+                }
+                continue;
+              }
               if (
                 new URL(req.url).pathname.startsWith(
                   new URL('./assets/world-encyclopedia/', self.registration.scope).pathname,
@@ -61,9 +71,9 @@ self.addEventListener('activate', (event) =>
   ),
 );
 // A disabled or full Cache Storage must not prevent normal online navigation.
-async function openAppCache() {
+async function openAppCache(name = CACHE) {
   try {
-    return await caches.open(CACHE);
+    return await caches.open(name);
   } catch (_) {
     return null;
   }
@@ -75,6 +85,15 @@ async function matchSafely(cache, request, options) {
   } catch (_) {
     return undefined;
   }
+}
+
+function isWorldIcon(url) {
+  const root = new URL('./assets/world-icons/', self.registration.scope);
+  return url.origin === root.origin && url.pathname.startsWith(root.pathname);
+}
+
+function isPngResponse(response) {
+  return response?.ok && /^image\/png(?:\s*;|$)/i.test(response.headers.get('content-type') || '');
 }
 
 // Only generic encyclopedia resources may use a retained migration cache.
@@ -109,7 +128,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const isEncy = u.pathname.startsWith(new URL('./assets/world-encyclopedia/', root).pathname);
-  const isIcon = u.pathname.startsWith(new URL('./assets/world-icons/', root).pathname);
+  const isIcon = isWorldIcon(u);
   if (!isApp && !isEncy && !isIcon) return;
   /* Individual JSON is cached only after schema/revision validation by the encyclopedia loader. */ if (
     isEncy &&
@@ -123,13 +142,13 @@ self.addEventListener('fetch', (event) => {
       // App files are static: store at the declared precache URL, not arbitrary query variants.
       // Encyclopedia and world icon requests keep their exact URL/revision identity.
       const cacheKey = isApp ? new URL(appAsset, root).href : event.request;
-      const c = await openAppCache(),
+      const c = await openAppCache(isIcon ? ICON_CACHE : CACHE),
         controller = new AbortController(),
         timeout = setTimeout(() => controller.abort(), 4500);
       let network;
       try {
         network = await fetch(event.request, { cache: 'no-cache', signal: controller.signal });
-        if (network.ok) {
+        if (network.ok && (!isIcon || isPngResponse(network))) {
           try {
             await c?.put(cacheKey, network.clone());
           } catch (_) {}
@@ -146,7 +165,8 @@ self.addEventListener('fetch', (event) => {
         return network;
       }
       const saved = await matchSafely(c, cacheKey);
-      if (saved?.ok) return saved;
+      if (saved?.ok && (!isIcon || isPngResponse(saved))) return saved;
+      if (isIcon && network?.ok) return new Response(null, { status: 502 });
       if (isEncy) {
         const retained = await retainedEncyclopediaMatch(event.request);
         if (retained) return retained;

@@ -96,6 +96,7 @@
     "world-jepx-spot.yml": "jepx_spot.py",
     "world-air07-regions.yml": "air07_regions.py",
     "world-air07.yml": "air07_obs.py",
+    "world-jma-osaka-daily.yml": "jma_osaka_daily.py",
     "world-nra-air-dose.yml": "nra_air_dose.py",
     "world-osaka-air-all.yml": "osaka_air_all.py",
     "world-river-collect.yml": "river_collect.py",

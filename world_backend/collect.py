@@ -34,6 +34,15 @@ ATTR = {
     "usgs": "USGS Earthquake Catalog",
     "noaa_swpc": "NOAA SWPC estimated planetary Kp",
 }
+
+
+def register_source_metadata(sources):
+    """Register attribution and documentation without changing source URLs."""
+    for source, (_, documentation, attribution) in sources.items():
+        DOC[source] = documentation
+        ATTR[source] = attribution
+
+
 FIELDS = {
     "temperature_2m_max": ("WX.01", "℃", "°C", -90, 65),
     "temperature_2m_min": ("WX.02", "℃", "°C", -90, 65),
@@ -203,6 +212,7 @@ def db_request(path, payload):
 def main():
     sys.modules.setdefault("collect", sys.modules[__name__])
     import expanded
+    from sea_readback import audit_marine_rows
 
     expanded.install()
     ap = argparse.ArgumentParser()
@@ -233,13 +243,17 @@ def main():
         started = iso(dt.datetime.now(UTC))
         rows = []
         err = None
+        accepted = 0
         try:
             rows = dispatch_source(sys.modules[__name__], expanded, s, now, args.mode, args.days)
             if not rows:
                 raise ValueError("no valid records")
             if args.mode != "probe":
                 for i in range(0, len(rows), 100):
-                    db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
+                    batch = rows[i : i + 100]
+                    response = db_request("rpc/world500_ingest", {"p_rows": batch})
+                    accepted += int(response) if s == "om_marine" else len(batch)
+                audit_marine_rows(rows)
             print(
                 s,
                 "validated records",
@@ -262,7 +276,7 @@ def main():
                             "start_at": started,
                             "end_at": iso(dt.datetime.now(UTC)),
                             "status": "failed" if err else "success",
-                            "accepted": 0 if err else len(rows),
+                            "accepted": accepted if s == "om_marine" else 0 if err else len(rows),
                             "error": err,
                             "adapter_version": VERSION,
                         }

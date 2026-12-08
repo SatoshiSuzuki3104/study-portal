@@ -85,7 +85,7 @@ function worker(
       delete: async (name) => stores.delete(name),
     },
   };
-  const config = vm.runInNewContext(src + '\n({CACHE,ENTRY,ASSETS})', sandbox);
+  const config = vm.runInNewContext(src + '\n({CACHE,ICON_CACHE,ENTRY,ASSETS})', sandbox);
   async function lifecycle(name) {
     let promise;
     handlers.get(name)({
@@ -235,4 +235,50 @@ test('encyclopedia resources keep distinct revision cache keys', async () => {
   const c = w.store(w.config.CACHE);
   assert.equal(await (await c.match(item + '?v=1')).text(), item + '?v=1');
   assert.equal(await (await c.match(item + '?v=2')).text(), item + '?v=2');
+});
+
+test('world icons update online, survive activation and remain available offline', async () => {
+  const icon = scope + 'assets/world-icons/WX.01.png';
+  const png = (body) => new Response(body, { headers: { 'Content-Type': 'image/png' } });
+  let state = 'new';
+  const w = worker(async () => {
+    if (state === 'offline') throw Error('offline');
+    if (state === 'missing') return new Response(null, { status: 404 });
+    if (state === 'html')
+      return new Response('not an image', { headers: { 'Content-Type': 'text/html' } });
+    return png(state);
+  });
+  await w.lifecycle('install');
+  await w.store('study-portal-old').put(icon, png('old'));
+  await w.lifecycle('activate');
+  const cache = w.store(w.config.ICON_CACHE);
+  assert.equal(await (await cache.match(icon)).text(), 'old');
+  assert.equal(w.stores.has('study-portal-old'), false);
+  assert.equal(await (await w.fetchEvent(icon)).text(), 'new');
+  state = 'offline';
+  assert.equal(await (await w.fetchEvent(icon)).text(), 'new');
+  state = 'html';
+  assert.equal(await (await w.fetchEvent(icon)).text(), 'new');
+  state = 'missing';
+  assert.equal((await w.fetchEvent(icon)).status, 404);
+  assert.equal(await cache.match(icon), undefined);
+  state = 'offline';
+  assert.equal((await w.fetchEvent(icon)).type, 'error');
+});
+
+test('world icon cache preserves exact revision identity and rejects non-PNG responses', async () => {
+  const icon = scope + 'assets/world-icons/WX.01.png';
+  let offline = false;
+  const w = worker(async (request) => {
+    if (offline) throw Error('offline');
+    if (request.url.endsWith('bad.png')) return new Response('wrong content');
+    return new Response(request.url, { headers: { 'Content-Type': 'image/png' } });
+  });
+  for (const version of ['1', '2']) await w.fetchEvent(icon + '?v=' + version);
+  assert.equal((await w.fetchEvent(scope + 'assets/world-icons/bad.png')).status, 502);
+  offline = true;
+  for (const version of ['1', '2']) {
+    assert.equal(await (await w.fetchEvent(icon + '?v=' + version)).text(), icon + '?v=' + version);
+  }
+  assert.equal((await w.fetchEvent(icon + '?v=3')).type, 'error');
 });

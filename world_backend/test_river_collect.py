@@ -7,6 +7,7 @@ from unittest.mock import patch
 from nexus_core import JST, iso
 from nexus_records import build_record
 import river_collect as river
+from river_monthly_index import latest_report
 
 
 def gauge(day, value):
@@ -73,6 +74,38 @@ class RiverTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 river.save_and_verify([row])
+
+
+class MonthlyIndexTests(unittest.TestCase):
+    def test_latest_published_region(self):
+        page = """
+        <table>
+          <tr><td>2026年10月測定値</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>2026年9月測定値</td>
+            <td><a href="report-att/osaka.pdf">PDF</a></td>
+            <td><a href="report-att/pref.pdf">PDF</a></td>
+            <td><a href="report-att/city.pdf">PDF</a></td>
+            <td><a href="report-att/all.zip">ZIP</a></td>
+          </tr>
+        </table>
+        """
+        today = dt.date(2026, 12, 8)
+        osaka, month = latest_report(page, "osaka", today)
+        city, city_month = latest_report(page, "kyoto_city", today)
+        self.assertTrue(osaka.endswith("/osaka.pdf"))
+        self.assertTrue(city.endswith("/city.pdf"))
+        self.assertEqual(month, (2026, 9))
+        self.assertEqual(city_month, month)
+
+    def test_untrusted_pdf_rejected(self):
+        page = """
+        <tr><td>2026年9月測定値</td>
+          <td><a href="https://example.org/report.pdf">PDF</a></td>
+          <td></td><td></td><td></td>
+        </tr>
+        """
+        with self.assertRaises(ValueError):
+            latest_report(page, "osaka", dt.date(2026, 12, 8))
 
 
 if __name__ == "__main__":

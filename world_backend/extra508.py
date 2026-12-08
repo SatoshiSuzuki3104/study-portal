@@ -3,6 +3,7 @@
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, unicodedata, urllib.request, urllib.parse
 from collections import defaultdict
 import collect as c
+from nexus_core import inclusive_date_window
 
 VERSION = "5.0.8e"
 POWER = "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html"
@@ -56,14 +57,11 @@ ROUTES["kansai_mix"]["PWR.03"] = ("MWh", "48区間の30分電力積算（全区�
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def window(now, days):
-    end = now.astimezone(c.JST).date()
-    return end - dt.timedelta(days=days - 1), end
+    return inclusive_date_window(now, days, c.JST)
 
 
 def fetch(url):
