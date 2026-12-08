@@ -241,7 +241,9 @@ def feed_rows(raw, s, now, days, digest):
         if d > today or t is not None and t > now:
             continue
         # Prefer one official article per URL. Conflicting dates are ambiguous, not silently reassigned.
-        title = fields["title"][0].text.strip() if fields["title"] and fields["title"][0].text else None
+        title = (
+            fields["title"][0].text.strip() if fields["title"] and fields["title"][0].text else None
+        )
         published_at = t.isoformat() if t is not None else None
         item = {"date": d, "date_basis": basis, "title": title, "published_at": published_at}
         if link in items and items[link] != item:
