@@ -7,11 +7,9 @@ from scripts.repository_health import compare, parse_tree, summarize
 
 class RepositoryHealthTests(unittest.TestCase):
     def test_tree_parser_excludes_symlinks_and_submodules(self):
-        raw = (
-            b"100644 blob abc 12\tfile.js\0"
-            b"120000 blob def 5\tlink\0"
-            b"160000 commit xyz -\tmodule\0"
-        )
+        raw = b"100644 blob abc 12\tfile.js\0"
+        raw += b"120000 blob def 5\tlink\0"
+        raw += b"160000 commit xyz -\tmodule\0"
         self.assertEqual(parse_tree(raw), {"file.js": 12})
 
     def test_snapshot_keeps_generated_and_unverified_separate(self):
@@ -25,7 +23,10 @@ class RepositoryHealthTests(unittest.TestCase):
             ".github/workflows/quality.yml": 15,
         }
         catalog = {"groups": {"WX": "weather"}, "metrics": [{"stage": "adapter_unverified"}]}
-        registry = {"families": {"1": {"workflow": "world-a.yml"}}, "direct": {"absent.yml": "a.py"}}
+        registry = {
+            "families": {"1": {"workflow": "world-a.yml"}},
+            "direct": {"absent.yml": "a.py"},
+        }
         report = summarize("abc", files, catalog, registry)
         self.assertEqual(report["authored_js_bytes"], {"frontend/world/world.template.js": 200})
         self.assertEqual(report["generated_js_bytes"], {"world500.js": 500})
