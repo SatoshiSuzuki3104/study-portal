@@ -296,7 +296,9 @@ def check_metric_kind_selection(browser):
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
     end = source.index("  function iconHeader524", start)
-    page.add_script_tag(content=source[start:end])
+    heading_start = source.index("  function astronomyLocationName(")
+    heading_end = source.index("  function updateAstronomySelection(", heading_start)
+    page.add_script_tag(content=source[heading_start:heading_end] + source[start:end])
     page.evaluate("""() => {
         const rows = [
             {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
