@@ -421,25 +421,33 @@ test('automatic data type discovery counts distinct metrics and preserves separa
 test('range bands require matched provenance and never bridge missing or inverted days', () => {
   const card = d.makeCards()[0];
   const records = [
-    row('WX.01', 20, '2026-01-01'), row('WX.02', 10, '2026-01-01'),
-    row('WX.01', 21, '2026-01-02'), row('WX.02', 11, '2026-01-02'),
+    row('WX.01', 20, '2026-01-01'),
+    row('WX.02', 10, '2026-01-01'),
+    row('WX.01', 21, '2026-01-02'),
+    row('WX.02', 11, '2026-01-02'),
     row('WX.01', 22, '2026-01-03'),
-    row('WX.01', 23, '2026-01-04'), row('WX.02', 13, '2026-01-04'),
-    row('WX.01', 14, '2026-01-05'), row('WX.02', 15, '2026-01-05'),
+    row('WX.01', 23, '2026-01-04'),
+    row('WX.02', 13, '2026-01-04'),
+    row('WX.01', 14, '2026-01-05'),
+    row('WX.02', 15, '2026-01-05'),
   ];
   const bands = d.rangeBands(d.collectSeries(records, card, 'OBS'));
   assert.equal(bands.length, 1);
   assert.equal(bands[0].runs.length, 2);
   assert.equal(bands[0].runs[0].length, 2);
   assert.equal(bands[0].runs[1].length, 1);
-  assert.equal(d.rangeBands(d.collectSeries([records[0], {...records[1], source_id: 'other'}], card, 'OBS')).length, 0);
+  assert.equal(
+    d.rangeBands(d.collectSeries([records[0], { ...records[1], source_id: 'other' }], card, 'OBS'))
+      .length,
+    0,
+  );
 });
 test('profile uses only actual levels on the exact date and same provider', () => {
-  const card = { metrics: [{id:'UP.01'}, {id:'UP.02'}, {id:'UP.04'}] };
-  const records = [row('UP.01',10), row('UP.02',5), row('UP.04',-20,'2026-01-02')];
+  const card = { metrics: [{ id: 'UP.01' }, { id: 'UP.02' }, { id: 'UP.04' }] };
+  const records = [row('UP.01', 10), row('UP.02', 5), row('UP.04', -20, '2026-01-02')];
   const profiles = d.pressureProfiles(d.collectSeries(records, card, 'OBS'), '2026-01-01');
   assert.equal(profiles.length, 1);
   assert.equal(profiles[0].length, 2);
   assert.equal(profiles[0][0].pressure, 925);
-  assert.equal(d.pressureProfiles(d.collectSeries(records, card, 'OBS'),'2026-01-02').length,0);
+  assert.equal(d.pressureProfiles(d.collectSeries(records, card, 'OBS'), '2026-01-02').length, 0);
 });

@@ -2290,12 +2290,12 @@
       "id": "EQ.13",
       "name": "代表火山火山性地震数",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "件",
+      "stage": "adapter_unverified",
+      "blocker": "桜島の日別地震回数表を取得。速報値・当日途中値除外。実通信・DB保存・表示は検証後に確定。",
+      "candidate_source": "jma_volcano509",
+      "candidate_url": "https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506"
     },
     {
       "id": "EQ.14",

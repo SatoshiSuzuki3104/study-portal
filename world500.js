@@ -195,6 +195,10 @@
   });
   Object.assign(sources, {
     jma_quake509: ['気象庁 防災情報XML VXSE53', 'https://xml.kishou.go.jp/xmlpull.html'],
+    jma_volcano509: [
+      '気象庁 桜島日別地震回数表',
+      'https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506',
+    ],
     jma_season509: [
       '大阪管区気象台 生物季節観測',
       'https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html',
@@ -1359,18 +1363,40 @@ function createObservationDashboard({
     const comparisonRules = [
       ['高層ジオポテンシャル高度・層厚', 'line', 'm', null, 'UP.11 UP.12 UP.13 UP.14 UP.23 UP.40'],
       ['温位・相当温位', 'line', 'K', [230, 370], 'UP.06 UP.07 UP.34 UP.35 UP.43'],
-      ['高層風速・鉛直風シア', 'line', 'm/s', [0, 50], 'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50'],
-      ['太陽活動・フレア・活動領域数', 'bar', '件', [0, 50], 'SW.05 SW.34 SW.35 SW.36 SW.37 SW.38 SW.39 SW.40 SW.41'],
+      [
+        '高層風速・鉛直風シア',
+        'line',
+        'm/s',
+        [0, 50],
+        'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50',
+      ],
+      [
+        '太陽活動・フレア・活動領域数',
+        'bar',
+        '件',
+        [0, 50],
+        'SW.05 SW.34 SW.35 SW.36 SW.37 SW.38 SW.39 SW.40 SW.41',
+      ],
       ['特許出願件数・科学技術論文数', 'line', '件', null, 'SCI.03 SCI.04 SCI.07'],
       ['原油・天然ガス価格・基準日100', 'index', '基準日100', [50, 200], 'FIN.14 FIN.15 FIN.16'],
     ];
     for (const [title, style, unit, axis, ids] of comparisonRules) {
       const wanted = new Set(ids.split(' '));
-      const matches = result.filter((card) => card.metrics.every((metric) => wanted.has(metric.id)));
+      const matches = result.filter((card) =>
+        card.metrics.every((metric) => wanted.has(metric.id)),
+      );
       if (matches.length < 2 || new Set(matches.map((card) => card.period)).size !== 1) continue;
       const first = matches[0];
       const index = result.indexOf(first);
-      const combined = { ...first, title, style, unit, axis, integrated: true, metrics: matches.flatMap((card) => card.metrics) };
+      const combined = {
+        ...first,
+        title,
+        style,
+        unit,
+        axis,
+        integrated: true,
+        metrics: matches.flatMap((card) => card.metrics),
+      };
       for (const match of matches.slice(1)) result.splice(result.indexOf(match), 1);
       result[index] = combined;
     }
@@ -2522,7 +2548,10 @@ function createObservationDashboard({
     try {
       const key = JSON.parse(series.key);
       if (!Array.isArray(key) || key.length !== 32 || !key[1] || !key[2] || !key[3]) return null;
-      const fields = [1,2,3,4,5,6,7,8,9,10,11,12,16,17,18,19,20,21,22,23,24,25,27,28,29,30,31];
+      const fields = [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29,
+        30, 31,
+      ];
       if (!profile) fields.push(26);
       return JSON.stringify(fields.map((index) => key[index]));
     } catch {
@@ -2530,7 +2559,10 @@ function createObservationDashboard({
     }
   }
   function rangeBands(series) {
-    const pairs = [['WX.01', 'WX.02', '気温'], ['WX.56', 'WX.55', '相対湿度']];
+    const pairs = [
+      ['WX.01', 'WX.02', '気温'],
+      ['WX.56', 'WX.55', '相対湿度'],
+    ];
     const bands = [];
     for (const [highId, lowId, title] of pairs) {
       for (const high of series.filter((s) => s.id === highId && comparisonContext(s))) {
@@ -2556,7 +2588,13 @@ function createObservationDashboard({
     }
     return bands;
   }
-  const PRESSURE_LEVELS = [['UP.01', 925], ['UP.02', 850], ['UP.03', 700], ['UP.04', 500], ['UP.05', 300]];
+  const PRESSURE_LEVELS = [
+    ['UP.01', 925],
+    ['UP.02', 850],
+    ['UP.03', 700],
+    ['UP.04', 500],
+    ['UP.05', 300],
+  ];
   function pressureProfiles(series, date) {
     const profiles = new Map();
     for (const s of series) {
@@ -2568,7 +2606,9 @@ function createObservationDashboard({
     }
     return [...profiles.values()]
       .filter((items) => new Set(items.map((item) => item.pressure)).size === items.length)
-      .map((items) => items.filter((item) => Number.isFinite(item.value)).sort((a, b) => b.pressure - a.pressure))
+      .map((items) =>
+        items.filter((item) => Number.isFinite(item.value)).sort((a, b) => b.pressure - a.pressure),
+      )
       .filter((items) => items.length >= 2);
   }
   function appendPressureProfile(root, plot, series) {
@@ -2582,7 +2622,13 @@ function createObservationDashboard({
     root.append(panel);
     function update(date) {
       content.replaceChildren();
-      content.append(el('small', date + ' JST ｜ 気圧は対数軸。日別保存値の比較であり、瞬時のゾンデ観測ではありません。', 'muted'));
+      content.append(
+        el(
+          'small',
+          date + ' JST ｜ 気圧は対数軸。日別保存値の比較であり、瞬時のゾンデ観測ではありません。',
+          'muted',
+        ),
+      );
       const profiles = pressureProfiles(series, date);
       if (!profiles.length) {
         content.append(el('p', '同一条件で比較できる気圧面が2点未満です。', 'muted'));
@@ -2594,29 +2640,91 @@ function createObservationDashboard({
         svg.setAttribute('role', 'img');
         svg.setAttribute('aria-label', '高層気温の鉛直分布 ' + date);
         svg.style.cssText = 'width:100%;height:auto;display:block';
-        const x = (v) => 72 + 643 * (Math.max(-80, Math.min(40, v)) + 80) / 120;
-        const y = (p) => 190 - 168 * Math.log(1000 / p) / Math.log(1000 / 250);
+        const x = (v) => 72 + (643 * (Math.max(-80, Math.min(40, v)) + 80)) / 120;
+        const y = (p) => 190 - (168 * Math.log(1000 / p)) / Math.log(1000 / 250);
         for (const [, pressure] of PRESSURE_LEVELS) {
-          svgNode(svg, 'line', { x1: 72, x2: 715, y1: y(pressure), y2: y(pressure), stroke: 'currentColor', opacity: .15 });
-          svgNode(svg, 'text', { x: 65, y: y(pressure) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'currentColor' }, String(pressure));
+          svgNode(svg, 'line', {
+            x1: 72,
+            x2: 715,
+            y1: y(pressure),
+            y2: y(pressure),
+            stroke: 'currentColor',
+            opacity: 0.15,
+          });
+          svgNode(
+            svg,
+            'text',
+            {
+              x: 65,
+              y: y(pressure) + 4,
+              'text-anchor': 'end',
+              'font-size': 11,
+              fill: 'currentColor',
+            },
+            String(pressure),
+          );
         }
         for (const temperature of [-80, -60, -40, -20, 0, 20, 40]) {
-          svgNode(svg, 'line', { x1: x(temperature), x2: x(temperature), y1: 22, y2: 190, stroke: 'currentColor', opacity: .12 });
-          svgNode(svg, 'text', { x: x(temperature), y: 208, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, temperature + '℃');
+          svgNode(svg, 'line', {
+            x1: x(temperature),
+            x2: x(temperature),
+            y1: 22,
+            y2: 190,
+            stroke: 'currentColor',
+            opacity: 0.12,
+          });
+          svgNode(
+            svg,
+            'text',
+            {
+              x: x(temperature),
+              y: 208,
+              'text-anchor': 'middle',
+              'font-size': 11,
+              fill: 'currentColor',
+            },
+            temperature + '℃',
+          );
         }
         svgNode(svg, 'text', { x: 4, y: 14, fill: 'currentColor', 'font-size': 11 }, 'hPa');
         for (const [index, item] of items.entries()) {
           const previous = items[index - 1];
-          if (previous && PRESSURE_LEVELS.findIndex((level) => level[1] === item.pressure) - PRESSURE_LEVELS.findIndex((level) => level[1] === previous.pressure) === 1) {
-            svgNode(svg, 'line', { x1: x(previous.value), x2: x(item.value), y1: y(previous.pressure), y2: y(item.pressure), stroke: colors[0], 'stroke-width': 2 });
+          if (
+            previous &&
+            PRESSURE_LEVELS.findIndex((level) => level[1] === item.pressure) -
+              PRESSURE_LEVELS.findIndex((level) => level[1] === previous.pressure) ===
+              1
+          ) {
+            svgNode(svg, 'line', {
+              x1: x(previous.value),
+              x2: x(item.value),
+              y1: y(previous.pressure),
+              y2: y(item.pressure),
+              stroke: colors[0],
+              'stroke-width': 2,
+            });
           }
-          const point = svgNode(svg, 'circle', { cx: x(item.value), cy: y(item.pressure), r: 4, fill: colors[0] });
+          const point = svgNode(svg, 'circle', {
+            cx: x(item.value),
+            cy: y(item.pressure),
+            r: 4,
+            fill: colors[0],
+          });
           svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + '℃');
-          if (item.value < -80 || item.value > 40) svgNode(svg, 'text', { x: x(item.value), y: y(item.pressure) - 7, 'font-size': 12, fill: colors[0] }, item.value < -80 ? '←' : '→');
+          if (item.value < -80 || item.value > 40)
+            svgNode(
+              svg,
+              'text',
+              { x: x(item.value), y: y(item.pressure) - 7, 'font-size': 12, fill: colors[0] },
+              item.value < -80 ? '←' : '→',
+            );
         }
         content.append(el('small', labelSeries(items[0].s), 'muted'), svg);
       }
-      if (profiles.length > 4) content.append(el('small', '先頭4条件を表示。地点・系列を絞って確認してください。', 'muted'));
+      if (profiles.length > 4)
+        content.append(
+          el('small', '先頭4条件を表示。地点・系列を絞って確認してください。', 'muted'),
+        );
     }
     plot.addEventListener('nexus-profile-date', (event) => update(event.detail));
   }
@@ -2786,13 +2894,26 @@ function createObservationDashboard({
       for (const band of bands) {
         for (const run of band.runs) {
           if (run.length < 2) continue;
-          const points = run.map((point) => [x(point.date), y(point.upper)])
-            .concat(run.slice().reverse().map((point) => [x(point.date), y(point.lower)]));
-          const area = put('polygon', { points: points.map((point) => point.join(',')).join(' '), fill: '#7599b8', opacity: .18, 'data-range-band': band.title, 'pointer-events': 'none' });
+          const points = run
+            .map((point) => [x(point.date), y(point.upper)])
+            .concat(
+              run
+                .slice()
+                .reverse()
+                .map((point) => [x(point.date), y(point.lower)]),
+            );
+          const area = put('polygon', {
+            points: points.map((point) => point.join(',')).join(' '),
+            fill: '#7599b8',
+            opacity: 0.18,
+            'data-range-band': band.title,
+            'pointer-events': 'none',
+          });
           svgNode(area, 'title', {}, band.title + '：同一条件の最高・最低保存値の範囲');
         }
       }
-      if (bands.some((band) => band.runs.some((run) => run.length >= 2))) root.append(el('small', '淡い帯：同一条件の最高～最低値（欠測日は接続しません）', 'muted'));
+      if (bands.some((band) => band.runs.some((run) => run.length >= 2)))
+        root.append(el('small', '淡い帯：同一条件の最高～最低値（欠測日は接続しません）', 'muted'));
     }
     let lower = new Map();
     series.forEach((s, i) => {
@@ -4068,7 +4189,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         'summary',
         '全' +
           fullCount +
-          '項目 点検・増減比較 ｜ 保存値あり ' +
+          '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
           (grouped.size + periodicCount) +
           ' / ' +
           fullCount,
@@ -4339,7 +4460,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           grid.append(item);
         }
         if (count) {
-          group.append(el('summary', name + ' ｜ ' + have + ' / ' + count + ' 保存値あり'), grid);
+          group.append(
+            el('summary', name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり'),
+            grid,
+          );
           groups.append(group);
         }
       }
@@ -7036,6 +7160,52 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     return panel;
   }
 
+  const astronomyLocations = [
+    ['all', '全地点'],
+    ['tsukamoto-astro:34.7100,135.4700', '大阪・塚本（既存）'],
+    ['naoj-astro:osaka', '大阪府・大阪'],
+    ['naoj-astro:kyoto', '京都府・京都'],
+    ['naoj-astro:hyogo', '兵庫県・神戸'],
+    ['naoj-astro:nara', '奈良県・奈良'],
+    ['naoj-astro:shiga', '滋賀県・大津'],
+    ['naoj-astro:wakayama', '和歌山県・和歌山'],
+  ];
+  let astronomyLocation = 'all';
+
+  function astronomyRows(id, rows, location) {
+    if (!id.startsWith('AST.') || id === 'AST.30' || location === 'all') return rows;
+    return rows.filter((r) => r.location_id === location && r.data_type === 'CALC');
+  }
+
+  function astronomyRegionControl(grouped) {
+    const panel = el('div', '', 'world503-line');
+    const select = el('select');
+    select.id = 'worldAstroLocation';
+    select.setAttribute('aria-label', '天文・暦の計算地点');
+    for (const [id, name] of astronomyLocations) {
+      const option = el('option', name);
+      option.value = id;
+      select.append(option);
+    }
+    select.value = astronomyLocation;
+    select.onchange = () => {
+      astronomyLocation = select.value;
+      render();
+    };
+    const metrics = WORLD500_CATALOG.filter((m) => m.category === 'AST' && m.id !== 'AST.30');
+    const count = metrics.filter((m) => {
+      return astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation).length;
+    }).length;
+    panel.append(
+      el('strong', '天文・暦の計算地点（観測ログ）'),
+      select,
+      el('small', '地点別保存値 ' + count + ' / ' + metrics.length + '項目'),
+      el('small', '標準地平線での計算値。未収集の地点は他地点の値で代用しません。'),
+      el('small', '流星群活動暦（AST.30）は地点共通の参考情報です。'),
+    );
+    return panel;
+  }
+
   function dashboard(root, grouped) {
     let closed = new Set(
       [...root.querySelectorAll('details[data-dashboard-group]:not([open])')].map(
@@ -7059,7 +7229,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ' 表示用レコード ｜ 大阪府は代表局のみ。全局は観測解説で取得。予報・解析・観測を区別。',
       ),
     );
-    root.append(head);
+    root.append(head, astronomyRegionControl(grouped));
     if (!grouped.size) {
       root.append(
         el('p', '選択日の保存値はまだ表示できません。読み込み状況を確認してください。', 'muted'),
@@ -7069,16 +7239,23 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       return;
     }
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
-      let ms = WORLD500_CATALOG.filter((m) => m.category === code && grouped.has(m.id));
+      let ms = WORLD500_CATALOG.filter(
+        (m) => m.category === code && (code === 'AST' || grouped.has(m.id)),
+      );
       if (!ms.length) continue;
       let d = el('details', '', 'world503-group');
       d.dataset.dashboardGroup = code;
       d.open = !closed.has(code);
-      d.append(el('summary', name + ' ｜ ' + ms.length + '項目'));
+      const available = ms.filter((m) => {
+        return astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation).length;
+      }).length;
+      const prefix = code === 'AST' ? available + ' / ' : '';
+      d.append(el('summary', name + ' ｜ ' + prefix + ms.length + '項目'));
       let grid = el('div', '', 'world503-grid');
       for (let m of ms) {
-        let list = latestSeries(grouped.get(m.id)),
-          card = el('article', '', 'world503-card');
+        const selectedRows = astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation);
+        const list = latestSeries(selectedRows);
+        const card = el('article', '', 'world503-card');
         card.append(
           iconHeader524(
             m.id,
@@ -7096,6 +7273,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           card.append(osakaAirPanel(m.id, grouped.get(m.id)));
           grid.append(card);
           continue;
+        }
+        if (m.category === 'AST' && !list.length) {
+          card.append(el('small', '選択日の対象地点に保存値なし（未収集・該当なし等）'));
         }
         for (let r of list) {
           let line = el('div', '', 'world503-line');
