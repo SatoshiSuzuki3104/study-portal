@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_AIR07_REGIONS_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' || vars.WORLD_AIR07_ALL_OSAKA_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install beautifulsoup4==4.14.3
@@ -28,7 +28,7 @@ jobs:
       - env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_AIR07_REGIONS_ENABLED: ${{ vars.WORLD_AIR07_REGIONS_ENABLED }}
+          WORLD_AIR07_ALL_OSAKA_ENABLED: ${{ vars.WORLD_AIR07_ALL_OSAKA_ENABLED }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '2' }}
           EVENT: ${{ github.event_name }}
