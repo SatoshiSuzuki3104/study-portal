@@ -8,8 +8,11 @@ import re
 import urllib.parse
 import urllib.request
 
+import astro504
 import astro_regions_probe as regional
 import collect as c
+import extra509
+import extra511
 
 ENABLE = "WORLD_ASTRO_REGIONS_ENABLED"
 METRICS = {f"AST.{i:02}" for i in range(1, 30)}
@@ -38,6 +41,24 @@ def build_rows(now, days, engine):
                     raise ValueError("regional record contract violation")
                 ids.add(row["record_id"])
             rows.extend(batch)
+    return rows
+
+
+def build_complete_rows(now, days, engine):
+    rows = build_rows(now, days, engine)
+    today = now.astimezone(c.JST).date()
+    dates = [today + dt.timedelta(days=i) for i in range(1 - days, 8)]
+    extra509.install()
+    extra511.install()
+    for day in dates:
+        rows.extend(astro504.calculate(day, now, engine))
+    rows.extend(extra509.calendar(now, days, engine, dates=dates))
+    rows.extend(extra511.meteor(now, days))
+    expected = (6 * 29 + 30) * len(dates)
+    if len(rows) != expected or len({r["record_id"] for r in rows}) != expected:
+        raise ValueError("incomplete or duplicate astronomy coverage")
+    if any(r["data_type"] != "CALC" for r in rows):
+        raise ValueError("astronomy type mismatch")
     return rows
 
 
@@ -112,17 +133,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["probe", "collect"], default="probe")
     parser.add_argument("--days", type=int, default=7)
+    parser.add_argument("--include-legacy", action="store_true")
     args = parser.parse_args()
     if args.mode == "collect" and os.environ.get(ENABLE) != "true":
         parser.error(ENABLE + " must be true for writes")
     import astronomy
 
     now = dt.datetime.now(c.UTC)
-    rows = build_rows(now, args.days, astronomy)
+    builder = build_complete_rows if args.include_legacy else build_rows
+    rows = builder(now, args.days, astronomy)
     print(
         "regional astronomy CALC",
         "locations",
-        len(regional.POINTS),
+        len(regional.POINTS) + int(args.include_legacy),
         "validated records",
         len(rows),
     )
