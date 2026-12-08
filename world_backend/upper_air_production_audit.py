@@ -94,16 +94,20 @@ def stored_values(rows, day):
 
 def inspect_missing_slot(station, day, hour, now, opener=urlopen):
     """Read the original table cell even when no numeric observation was parsed."""
-    url = ROOT + "?" + urlencode(
-        {
-            "atm": 850,
-            "day": "",
-            "hour": hour,
-            "month": day.month,
-            "point": station,
-            "view": "",
-            "year": day.year,
-        }
+    url = (
+        ROOT
+        + "?"
+        + urlencode(
+            {
+                "atm": 850,
+                "day": "",
+                "hour": hour,
+                "month": day.month,
+                "point": station,
+                "view": "",
+                "year": day.year,
+            }
+        )
     )
     request = Request(url, headers={"User-Agent": "StudyPortal-NEXUS/1.0"})
     with opener(request, timeout=25) as response:

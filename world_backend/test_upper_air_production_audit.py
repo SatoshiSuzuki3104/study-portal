@@ -52,7 +52,10 @@ class AuditTests(unittest.TestCase):
     def test_missing_duplicate_and_mismatch(self):
         rows = [sample("47778", 9, 11), sample("47646", 21), sample("47646", 21)]
         report = audit(
-            DAY, rows, NOW, fetch=official,
+            DAY,
+            rows,
+            NOW,
+            fetch=official,
             inspect=lambda *args: {"status": "missing_saved", "official": 10},
         )
         statuses = [item["status"] for item in report["entries"]]
@@ -83,7 +86,10 @@ class AuditTests(unittest.TestCase):
                 "<td>50</td><td>10</td><td>180</td></tr></table>"
             )
             result = inspect_missing_slot(
-                "47778", DAY, 21, NOW,
+                "47778",
+                DAY,
+                21,
+                NOW,
                 opener=lambda *args, **kwargs: io.BytesIO(html.encode()),
             )
             self.assertEqual(result["status"], status)
