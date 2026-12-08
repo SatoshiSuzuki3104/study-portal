@@ -81,18 +81,31 @@ class RunnerTests(unittest.TestCase):
     def test_inventory_reports_shared_group_and_manual_recovery(self):
         entries = inventory.inventory()
         self.assertGreaterEqual(len(entries), 25)
-        # Recovery 530 uses a standalone, environment-driven entrypoint rather than the runner.
+        # Explicitly inventory standalone recovery and marine source workflows.
         standalone = [
             (e["workflow"], e["adapters"])
             for e in entries
             if not (e["runner_families"] or e["direct_adapters"])
         ]
-        self.assertEqual(standalone, [("world530-recovery.yml", ["recovery530.py"])])
+        self.assertEqual(
+            standalone,
+            [
+                (
+                    "world-sea-coverage-probe.yml",
+                    ["extra513.py", "sea_coverage_probe.py", "tide_obs522.py"],
+                ),
+                ("world-sea-sst.yml", ["sea_sst.py"]),
+                ("world530-recovery.yml", ["recovery530.py"]),
+            ],
+        )
         by_name = {e["workflow"]: e for e in entries}
         self.assertEqual(by_name["world529-live.yml"]["cron_utc"], ["55 * * * *"])
         self.assertIn("WORLD_ENABLED_SOURCES", by_name["world529-live.yml"]["variable_names"])
         self.assertFalse(by_name["world522-recovery.yml"]["cron_utc"])
         self.assertFalse(by_name["world530-recovery.yml"]["cron_utc"])
+        self.assertFalse(by_name["world-sea-coverage-probe.yml"]["cron_utc"])
+        self.assertEqual(by_name["world-sea-sst.yml"]["cron_utc"], ["45 3 * * *"])
+        self.assertIn("WORLD_SEA_ENABLED", by_name["world-sea-sst.yml"]["variable_names"])
         self.assertTrue(by_name["world530-recovery.yml"]["manual_dispatch"])
         self.assertIn(
             "world529-live.yml",
