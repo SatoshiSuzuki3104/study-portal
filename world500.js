@@ -1840,9 +1840,12 @@ function createObservationDashboard({
           cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
           cell.style.borderRadius = '2px';
           cell.style.background = color;
-          cell.onpointerenter = cell.onfocus = cell.onclick = () => {
-            readout.textContent = label;
-          };
+          cell.onpointerenter =
+            cell.onfocus =
+            cell.onclick =
+              () => {
+                readout.textContent = label;
+              };
           grid.append(cell);
         });
         line.append(grid, readout);
