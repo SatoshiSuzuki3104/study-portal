@@ -1,0 +1,23 @@
+name: JMA 10-minute rainfall verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/jma_osaka_rainfall_probe.py'
+      - 'world_backend/test_jma_osaka_rainfall_probe.py'
+      - '.github/workflows/jma-rainfall-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check rainfall parsing and moving windows
+        run: python3 -m unittest discover -s world_backend -p test_jma_osaka_rainfall_probe.py -v
+      - name: Compare historical rainfall against three official tables
+        run: python3 world_backend/jma_osaka_rainfall_probe.py --date 2025-11-02
+      - name: Compare latest completed JST day without database writes
+        run: python3 world_backend/jma_osaka_rainfall_probe.py
