@@ -46,9 +46,7 @@ def summarize(payload):
     ]
     selected.sort(key=lambda run: (run["created_at"], run["id"]))
     states = Counter(outcome(run) for run in selected)
-    completed = Counter(
-        outcome(run) for run in selected if run["status"] == "completed"
-    )
+    completed = Counter(outcome(run) for run in selected if run["status"] == "completed")
     observed = {}
     unlinked = 0
     for run in selected:
