@@ -55,6 +55,47 @@ SHOWERS = [
 ]
 
 
+# Reviewed annual forecasts from NAOJ. Approximate hours, not observed events.
+# Explicit review date prevents replay as a forecast known before this review.
+ANNUAL_REVIEW = dt.date(2026, 12, 8)
+ANNUAL_PEAKS = {
+    (2026, "しぶんぎ座"): (
+        "2026-01-04 06:00",
+        "https://www.nao.ac.jp/astro/sky/2026/01-topics02.html",
+    ),
+    (2026, "ペルセウス座"): (
+        "2026-08-13 11:00",
+        "https://www.nao.ac.jp/astro/sky/2026/08-topics03.html",
+    ),
+    (2026, "ふたご座"): (
+        "2026-12-14 23:00",
+        "https://www.nao.ac.jp/astro/sky/2026/12-topics02.html",
+    ),
+    (2027, "しぶんぎ座"): (
+        "2027-01-04 12:00",
+        "https://www.nao.ac.jp/astro/sky/2027/01-topics03.html",
+    ),
+}
+
+
+def annual_reference(name, day, today):
+    if today < ANNUAL_REVIEW:
+        return None
+    year = day.year + (name == "しぶんぎ座" and day.month == 12)
+    entry = ANNUAL_PEAKS.get((year, name))
+    if entry is None:
+        return None
+    peak, url = entry
+    return {
+        "name": name + "流星群",
+        "peak_approx_jst": peak,
+        "source_url": url,
+        "reviewed_on": ANNUAL_REVIEW.isoformat(),
+        "kind": "published_annual_forecast_reference",
+        "observed": False,
+    }
+
+
 def install():
     for s, (_, doc, attr) in SOURCES.items():
         c.DOC[s] = doc
@@ -88,6 +129,7 @@ def meteor(now, days):
         d = today + dt.timedelta(days=i)
         md = (d.month, d.day)
         active = []
+        annual = []
         for n, a, b, p in SHOWERS:
             if a <= md <= b if a <= b else md >= a or md <= b:
                 active.append(
@@ -98,19 +140,26 @@ def meteor(now, days):
                         "peak_approx": f"{p[0]}/{p[1]}",
                     }
                 )
+                reference = annual_reference(n, d, today)
+                if reference is not None:
+                    annual.append(reference)
         val = (
             "／".join(x["name"] + "（極大目安 " + x["peak_approx"] + "）" for x in active)
             or "主要11群の一般活動期間外"
         )
+        if annual:
+            val += " ｜ 年別公表予報（参考）: " + "／".join(
+                x["name"] + " " + x["peak_approx_jst"] + "頃 JST" for x in annual
+            )
         out.append(
             rec(
                 "meteor_calendar511",
                 d,
                 val,
                 now,
-                c.sha([VERSION, SHOWERS]),
-                {"active": active, "annual_forecast": False},
-                "一般的な活動期の暦参照・観測数や当年の極大予報ではない",
+                c.sha([VERSION, SHOWERS, annual]),
+                {"active": active, "annual_forecast": False, "annual_references": annual},
+                "一般活動暦。年別公表予報は別欄の参考情報であり観測数ではない",
             )
         )
     return out
