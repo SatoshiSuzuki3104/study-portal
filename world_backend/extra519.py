@@ -2,6 +2,7 @@
 
 import argparse, datetime as dt, hashlib, json, os, sys, urllib.parse, urllib.request
 import collect as c
+from nexus_adapters.world_bank import annual_request_url
 
 VERSION = "5.1.9"
 WB = "https://api.worldbank.org/v2/country/JPN/indicator/"
@@ -634,19 +635,7 @@ def install():
 
 
 def request_url(r, now):
-    return (
-        WB
-        + r["variable"]
-        + "?"
-        + urllib.parse.urlencode(
-            {
-                "format": "json",
-                "source": 2,
-                "date": f"{now.year - 15}:{now.year - 1}",
-                "per_page": 50,
-            }
-        )
-    )
+    return annual_request_url(WB, r["variable"], now)
 
 
 def fetch(url):
