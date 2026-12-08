@@ -7,6 +7,8 @@ on:
       - 'world_backend/test_jma_osaka_hourly_revisions.py'
       - 'world_backend/jma_osaka_hourly_evidence.py'
       - 'world_backend/test_jma_osaka_hourly_evidence.py'
+      - 'world_backend/jma_osaka_hourly_archive_capacity.py'
+      - 'world_backend/test_jma_osaka_hourly_archive_capacity.py'
       - '.github/workflows/jma-hourly-revision-verification.yml'
   workflow_dispatch:
 permissions:
@@ -30,3 +32,7 @@ jobs:
           python3 world_backend/jma_osaka_hourly_evidence.py capture --date 2025-11-02 /tmp/jma-evidence.json
           python3 world_backend/jma_osaka_hourly_evidence.py verify /tmp/jma-evidence.json
           python3 world_backend/jma_osaka_hourly_evidence.py compare /tmp/jma-evidence.json /tmp/jma-evidence.json
+      - name: Check compressed restoration and capacity assumptions
+        run: python3 -m unittest discover -s world_backend -p test_jma_osaka_hourly_archive_capacity.py -v
+      - name: Measure four public source samples and project capacity
+        run: python3 world_backend/jma_osaka_hourly_archive_capacity.py
