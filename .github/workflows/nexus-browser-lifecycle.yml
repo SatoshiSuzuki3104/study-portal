@@ -19,6 +19,9 @@ on:
       - 'tests/browser/requirements.txt'
       - '.github/workflows/nexus-browser-lifecycle.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

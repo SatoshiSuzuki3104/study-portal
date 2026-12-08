@@ -90,7 +90,29 @@ def world_cycle(page):
     enter(page, "diary")
 
 
-def audit_world(browser):
+def return_to_date(page, date):
+    page.evaluate("date => world500SetDate(date, false)", date)
+    assert page.locator("#world500Date").input_value() == date
+
+
+def summarize(samples):
+    metrics = {key: value for key, value in samples[0].items() if key != "cycle"}
+    final = {key: samples[-1][key] for key in metrics}
+    tail = samples[-8:]
+    return {
+        "samples": samples,
+        "final_minus_baseline": deltas(metrics, final),
+        "minimum": {key: min(item[key] for item in samples) for key in metrics},
+        "maximum": {key: max(item[key] for item in samples) for key in metrics},
+        "tail_range": {
+            key: max(item[key] for item in tail) - min(item[key] for item in tail)
+            for key in metrics
+        },
+        "tail_first_to_last": {key: tail[-1][key] - tail[0][key] for key in metrics},
+    }
+
+
+def audit_world(browser, cycles):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     panes = [document.find(id=pid) for pid in PANES]
     assert all(pane is not None for pane in panes), "Required panes missing"
@@ -115,25 +137,33 @@ def audit_world(browser):
         assert page.evaluate("typeof window.world527Enter === 'function'")
         assert not errors, errors
         enter(page, "diary")
-        page.evaluate("world500SetDate('2024-03-01', false)")
-        assert page.locator("#world500Date").input_value() == "2024-03-01"
+        return_to_date(page, "2024-03-01")
         for _ in range(2):
             world_cycle(page)
         session = page.context.new_cdp_session(page)
         samples = [{"cycle": 0, **sample(page, session)}]
-        for cycle in range(1, 9):
+        for cycle in range(1, cycles + 1):
+            world_cycle(page)
+            samples.append({"cycle": cycle, **sample(page, session)})
+        fixed = summarize(samples)
+        for _ in range(2):
+            return_to_date(page, "2024-02-29")
+            world_cycle(page)
+            return_to_date(page, "2024-03-01")
+            world_cycle(page)
+        samples = [{"cycle": 0, **sample(page, session)}]
+        for cycle in range(1, cycles + 1):
+            return_to_date(page, "2024-02-29")
+            world_cycle(page)
+            return_to_date(page, "2024-03-01")
             world_cycle(page)
             samples.append({"cycle": cycle, **sample(page, session)})
         assert not errors, errors
-        metrics = {key: value for key, value in samples[0].items() if key != "cycle"}
-        final = {key: samples[-1][key] for key in metrics}
         return {
-            "scenario": "log -> stats -> diary; no DB configuration; fixed date",
-            "warmup_cycles": 2,
-            "samples": samples,
-            "final_minus_baseline": deltas(metrics, final),
-            "minimum": {key: min(item[key] for item in samples) for key in metrics},
-            "maximum": {key: max(item[key] for item in samples) for key in metrics},
+            "scenario": "log -> stats -> diary; no DB configuration",
+            "fixed_date": fixed,
+            "alternating_dates": summarize(samples),
+            "measured_view_transitions": 9 * cycles,
             "page_errors": len(errors),
         }
     finally:
@@ -143,6 +173,7 @@ def audit_world(browser):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--cycles", type=int, default=32, choices=range(8, 65))
     args = parser.parse_args()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
@@ -150,7 +181,7 @@ def main():
             report = {
                 "chromium_version": browser.version,
                 "control": verify_counter_control(browser),
-                "world": audit_world(browser),
+                "world": audit_world(browser, args.cycles),
                 "interpretation": (
                     "Counter validation and scenario completion only. "
                     "Heap/DOM/listener changes are diagnostic observations, not proof of leaks. "
