@@ -78,11 +78,9 @@ export function analyze(sources) {
     files.push(entry);
     let tree;
     try {
-      const sourceType = path.endsWith('.mjs')
-        ? 'module'
-        : path.endsWith('.cjs')
-          ? 'commonjs'
-          : 'script';
+      let sourceType = 'script';
+      if (path.endsWith('.mjs')) sourceType = 'module';
+      else if (path.endsWith('.cjs')) sourceType = 'commonjs';
       tree = parse(source, { ecmaVersion: 'latest', sourceType, loc: true });
     } catch (error) {
       errors.push({ path, message: error.message });
@@ -103,11 +101,8 @@ export function analyze(sources) {
           candidates: matches,
         });
       }
-      if (
-        !['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)
-      ) {
-        continue;
-      }
+      const functionTypes = ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'];
+      if (!functionTypes.includes(node.type)) continue;
       entry.functions += 1;
       if ([...walk(node.body)].length < 30) continue;
       const hash = fingerprint(node.body);
@@ -135,7 +130,9 @@ function main() {
   const paths = git(['ls-tree', '-r', '--name-only', '-z', commit])
     .split('\0')
     .filter(selected);
-  const sources = Object.fromEntries(paths.map((path) => [path, git(['show', commit + ':' + path])]));
+  const sources = Object.fromEntries(
+    paths.map((path) => [path, git(['show', commit + ':' + path])]),
+  );
   const report = { commit, ...analyze(sources) };
   console.log(JSON.stringify(report, null, 2));
   if (!report.fileCount || report.parseErrors.length) process.exitCode = 1;
