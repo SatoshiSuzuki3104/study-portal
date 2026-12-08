@@ -29,7 +29,14 @@ def decode(data):
 
 
 def changed_pixels(before, after):
-    return sum(a != b for a, b in zip(before.getdata(), after.getdata()))
+    if before.mode != after.mode or before.size != after.size:
+        raise ValueError("Incompatible image dimensions or modes")
+    # Compare packed RGB/RGBA pixels without Pillow's deprecated getdata API.
+    stride = len(before.getbands())
+    first, second = before.tobytes(), after.tobytes()
+    return sum(
+        first[i : i + stride] != second[i : i + stride] for i in range(0, len(first), stride)
+    )
 
 
 def composite(image, color):
