@@ -1,0 +1,22 @@
+name: UI format diagnostic (temporary branch only)
+on:
+  push:
+    branches: [ui/format-diagnostic-181]
+permissions:
+  contents: read
+jobs:
+  format-diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Print exact formatting changes
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --write frontend/study/study.template.js
+          git diff -- frontend/study/study.template.js
+          python scripts/build_study.py --write
+          node node_modules/prettier/bin/prettier.cjs --check frontend/study/study.template.js
