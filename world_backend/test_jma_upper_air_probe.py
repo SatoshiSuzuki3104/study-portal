@@ -18,8 +18,7 @@ def fixture(title="潮岬 2025年8月21時 850hPa", rows=None):
     if rows is None:
         rows = [["1", "1500", "15.2", "///", "8", "270"]]
     table = "".join(
-        "<tr>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>"
-        for row in [header] + rows
+        "<tr>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>" for row in [header] + rows
     )
     return f"<h3>{title}</h3><table>{table}</table>".encode()
 
@@ -49,6 +48,20 @@ class UpperAirProbeTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertNotIn("temperature", result[0]["values"])
         self.assertEqual(result[0]["values"]["wind_speed"]["value"], 0)
+
+    def test_official_missing_sounding(self):
+        rows = [["1", "0", "///", "///", "///", "///"]]
+        self.assertEqual(self.parse(fixture(rows=rows)), [])
+
+    def test_official_reference(self):
+        # JMA Shionomisaki, 2026-01-01 09 JST, 850 hPa (published monthly table).
+        raw = fixture(
+            title="潮岬 2026年1月9時 850hPa",
+            rows=[["1", "1435", "-0.6", "2", "16", "298"]],
+        )
+        result = parse(raw, "47778", 2026, 1, 9, 850, dt.datetime(2026, 2, 1, tzinfo=JST))
+        self.assertEqual(result[0]["values"]["temperature"]["value"], -0.6)
+        self.assertEqual(result[0]["values"]["geopotential_height"]["value"], 1435)
 
     def test_invalid_range(self):
         with self.assertRaises(ValueError):
