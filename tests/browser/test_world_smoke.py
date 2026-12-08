@@ -177,6 +177,13 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
+        explain = audit.locator('button[data-encyclopedia="WX.01"]')
+        assert explain.evaluate("(node) => getComputedStyle(node).marginInlineStart") == "8px"
+        assert explain.evaluate(
+            """node => node.getBoundingClientRect().left -
+                node.previousElementSibling.getBoundingClientRect().right >= 7"""
+        )
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
