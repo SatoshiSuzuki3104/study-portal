@@ -58,9 +58,7 @@ def parse_report(first, second, url, now, digest):
         raise ValueError("publication header mismatch")
     if not re.search(rf"\b{day.day}-{MONTHS[day.month-1]}\b", first):
         raise ValueError("observation header mismatch")
-    if not re.search(r"9\s*-\s*10\s*am", first, re.I) or not re.search(
-        r"[μµ]Sv\s*/\s*h", first
-    ):
+    if not re.search(r"9\s*-\s*10\s*am", first, re.I) or not re.search(r"[μµ]Sv\s*/\s*h", first):
         raise ValueError("observation window or unit absent")
     if "47 prefectures" not in first or "47 prefectures" not in second:
         raise ValueError("unexpected report type")
