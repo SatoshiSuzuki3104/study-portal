@@ -65,3 +65,7 @@ Lazy per-chart matrix of at most 12 already loaded numeric series. Pearson r and
 ## Typed pressure profiles
 
 Separate relative humidity (850/700/500 hPa), wind speed (850/700/500/300 hPa), and daily maximum wind speed (925–300 hPa). Retain exact date and identity checks; do not combine different aggregation definitions. No added requests. Axes expand to include finite values without clipping. Daily maximum profiles are not simultaneous soundings. Additional humidity daily-mean levels remain excluded until aggregation parity is verified.
+
+## Cross-domain correlation selection
+
+A render-scoped selector uses already loaded raw daily OBS series, with up to 240 candidates and 12 selected series. No additional requests. Changing a card's location or kind invalidates its prior candidates. Source, location, unit and available aggregation metadata are shown. Pairwise Pearson coefficients use common date labels only, not proof of synchronized observation windows or causality. Forecast, monthly/annual and direction/event series are excluded. Cross-domain selection resets on changing the global view.
