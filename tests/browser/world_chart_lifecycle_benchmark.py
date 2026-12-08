@@ -179,10 +179,19 @@ def benchmark(browser, markup, width, rounds, variant):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rounds", type=int, default=5)
+    parser.add_argument(
+        "--variant",
+        choices=("baseline", "release_on_exit", "native_probe", "native_settled_gc"),
+    )
     parser.add_argument("--output", type=Path, default=Path("chart-lifecycle-benchmark.json"))
     args = parser.parse_args()
-    if not 1 <= args.rounds <= 30:
-        parser.error("--rounds must be 1..30")
+    if not 1 <= args.rounds <= 100:
+        parser.error("--rounds must be 1..100")
+    variants = (
+        (args.variant,)
+        if args.variant
+        else ("baseline", "release_on_exit", "native_probe", "native_settled_gc")
+    )
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     panes = [document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")]
     assert all(pane is not None for pane in panes)
@@ -204,12 +213,7 @@ def main():
                 "results": [
                     benchmark(browser, markup, width, args.rounds, variant)
                     for width in (1200, 390)
-                    for variant in (
-                        "baseline",
-                        "release_on_exit",
-                        "native_probe",
-                        "native_settled_gc",
-                    )
+                    for variant in variants
                 ],
             }
         finally:
@@ -228,10 +232,13 @@ def main():
                 "fixtureRequests",
             )
         }
+        tail = result["samples"][-min(10, len(result["samples"])):]
+        tail_heap_growth = last["jsHeapUsedBytes"] - tail[0]["closed"]["jsHeapUsedBytes"]
         print(
             f"{result['width']}px {result['variant']}: median ready "
             f"{result['medianReadyMs']:.2f} ms; growth={growth}; "
-            f"closed chart nodes={last['chartDescendants']}"
+            f"closed chart nodes={last['chartDescendants']}; "
+            f"last {len(tail)} samples heap growth={tail_heap_growth} B"
         )
 
 
