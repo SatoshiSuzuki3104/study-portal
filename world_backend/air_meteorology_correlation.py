@@ -38,6 +38,7 @@ WEATHER = {
 }
 MIN_PAIRS = 10
 MIN_COVERAGE = 0.8
+SENSITIVITY_LIMIT = 0.3
 
 
 def candidate(row):
@@ -97,13 +98,64 @@ def candidate(row):
     return value
 
 
-def describe(r, n, coverage=1.0):
+def average_ranks(values):
+    order = sorted(range(len(values)), key=values.__getitem__)
+    ranks = [0.0] * len(values)
+    first = 0
+    while first < len(order):
+        end = first + 1
+        while end < len(order) and values[order[end]] == values[order[first]]:
+            end += 1
+        rank = (first + 1 + end) / 2
+        for index in order[first:end]:
+            ranks[index] = rank
+        first = end
+    return ranks
+
+
+def correlation_or_none(x, y):
+    if len(x) < 2 or min(x) == max(x) or min(y) == max(y):
+        return None
+    return statistics.correlation(x, y)
+
+
+def correlation_diagnostics(x, y, days, coefficient):
+    rank_r = correlation_or_none(average_ranks(x), average_ranks(y))
+    leave_one_out = [
+        correlation_or_none(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :])
+        for i in range(len(days))
+    ]
+    valid = [(i, value) for i, value in enumerate(leave_one_out) if value is not None]
+    influential = max(valid, key=lambda item: abs(item[1] - coefficient)) if valid else None
+    max_change = abs(influential[1] - coefficient) if influential else None
+    undefined = len(days) - len(valid)
+    rank_gap = abs(rank_r - coefficient) if rank_r is not None else None
+    sensitive = (
+        undefined > 0
+        or (max_change is not None and max_change >= SENSITIVITY_LIMIT)
+        or (rank_gap is not None and rank_gap >= SENSITIVITY_LIMIT)
+    )
+    return {
+        "spearman_rho": rank_r,
+        "pearson_spearman_gap": rank_gap,
+        "leave_one_out_min": min(value for _, value in valid) if valid else None,
+        "leave_one_out_max": max(value for _, value in valid) if valid else None,
+        "leave_one_out_max_change": max_change,
+        "most_influential_day": days[influential[0]] if influential else None,
+        "leave_one_out_undefined": undefined,
+        "sensitivity_warning": sensitive,
+    }
+
+
+def describe(r, n, coverage=1.0, diagnostics=None):
     if n < MIN_PAIRS:
         return f"同一局・同日の有効ペアは{n}日。標本数不足のため相関を評価しない。"
     if coverage < MIN_COVERAGE:
         return f"有効ペアの期間充足率は{coverage:.0%}。欠測が多いため相関を評価しない。"
     if r is None:
         return "一方の系列に変動がなく、相関係数を算出できない。"
+    if diagnostics and diagnostics["sensitivity_warning"]:
+        return "順位相関または1日除外による結果の変化が大きい、または算出不能。解釈は慎重に。因果関係は未評価。"
     if abs(r) < 0.3:
         return "この期間の線形相関は弱い。因果関係や独立性は判断できない。"
     direction = "正" if r > 0 else "負"
@@ -150,10 +202,12 @@ def summarize(rows, start=None, end=None):
                 expected_days = (period_end - period_start).days + 1
                 coverage = n / expected_days
                 coefficient = None
+                diagnostics = None
                 if n >= MIN_PAIRS and coverage >= MIN_COVERAGE:
                     x, y = [a[d] for d in days], [b[d] for d in days]
-                    if min(x) != max(x) and min(y) != max(y):
-                        coefficient = statistics.correlation(x, y)
+                    coefficient = correlation_or_none(x, y)
+                    if coefficient is not None:
+                        diagnostics = correlation_diagnostics(x, y, days, coefficient)
                 results.append(
                     {
                         "station": station,
@@ -168,7 +222,8 @@ def summarize(rows, start=None, end=None):
                         "first_pair": days[0] if days else None,
                         "last_pair": days[-1] if days else None,
                         "pearson_r": coefficient,
-                        "interpretation_ja": describe(coefficient, n, coverage),
+                        "diagnostics": diagnostics,
+                        "interpretation_ja": describe(coefficient, n, coverage, diagnostics),
                     }
                 )
     return {
@@ -176,6 +231,7 @@ def summarize(rows, start=None, end=None):
         "source_id": SOURCE,
         "minimum_pairs": MIN_PAIRS,
         "minimum_paired_coverage": MIN_COVERAGE,
+        "sensitivity_warning_threshold": SENSITIVITY_LIMIT,
         "excluded_rows": excluded,
         "conflicting_station_metric_days": len(conflicts),
         "evaluated_pairs": sum(r["pearson_r"] is not None for r in results),

@@ -8688,13 +8688,58 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const ordered = [...rows].sort((a, b) => a.location_id.localeCompare(b.location_id));
     const first = ordered.find((r) => r.location_id === 'osaka-pref-sea:A-2:surface') || ordered[0];
     if (!first) return;
-    const label = referenceDateLabel(first.local_date, selectedDate);
-    card.append(
-      el('strong', displayValue(first)),
-      el('small', (first.payload.location?.name || first.location_id) + ' ｜ 実測採水値'),
-      el('small', '採水日 ' + label),
-      el('small', fmt(first.payload.fetched_at) + ' 取得'),
-    );
+    const value = el('strong');
+    const name = el('small');
+    const date = el('small');
+    const fetched = el('small');
+    const coords = el('small');
+    const station = el('select');
+    const layer = el('select');
+    station.setAttribute('aria-label', '海洋水質の観測地点');
+    layer.setAttribute('aria-label', '海洋水質の観測層');
+    const stationCode = (r) => r.location_id.split(':')[1];
+    const stationRows = new Map();
+    for (const r of ordered) {
+      if (!stationRows.has(stationCode(r))) stationRows.set(stationCode(r), r);
+    }
+    for (const [code, r] of stationRows) {
+      const option = el('option', r.payload.location?.name?.split('（')[0] || code);
+      option.textContent = code + ' ' + option.textContent;
+      option.value = code;
+      station.append(option);
+    }
+    for (const [key, label] of [
+      ['surface', '表層'],
+      ['bottom', '底層'],
+      ['lowest', '最下層'],
+    ]) {
+      const option = el('option', label);
+      option.value = key;
+      layer.append(option);
+    }
+    station.value = stationCode(first);
+    layer.value = first.location_id.split(':')[2];
+    const controls = el('div', '', 'world503-line');
+    controls.append(station, layer);
+    const update = () => {
+      const locationId = 'osaka-pref-sea:' + station.value + ':' + layer.value;
+      const row = ordered.find((r) => r.location_id === locationId);
+      const loc = row?.payload.location;
+      value.textContent = row ? displayValue(row) : '選択した地点・層の採水値なし';
+      name.textContent = row ? (loc?.name || row.location_id) + ' ｜ 実測採水値' : '';
+      date.textContent = row ? '採水日 ' + referenceDateLabel(row.local_date, selectedDate) : '';
+      fetched.textContent = row ? fmt(row.payload.fetched_at) + ' 取得' : '';
+      coords.textContent = '';
+      if (Number.isFinite(loc?.latitude) && Number.isFinite(loc?.longitude)) {
+        const lat = loc.latitude.toFixed(5);
+        const lon = loc.longitude.toFixed(5);
+        coords.textContent = '登録地点：北緯 ' + lat + '°・東経 ' + lon + '°';
+      }
+    };
+    station.addEventListener('change', update);
+    layer.addEventListener('change', update);
+    update();
+    card.append(value, name, date, fetched, coords, controls);
     const details = el('details');
     details.append(el('summary', '観測地点・層別の値（' + ordered.length + '件）'));
     for (const r of ordered) {
