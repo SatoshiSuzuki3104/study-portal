@@ -1,0 +1,76 @@
+name: Upper-air final three collection
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_gap_records.py'
+      - 'world_backend/test_upper_air_gap_records.py'
+      - '.github/workflows/upper-air-final-three.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_gap_records.py'
+      - '.github/workflows/upper-air-final-three.yml'
+  schedule:
+    - cron: '45 1 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('upper-air-ci-{0}', github.event.pull_request.number) || 'world500-collector' }}
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Readback and provenance tests (no production credentials)
+        run: python -m unittest discover -s world_backend -p test_upper_air_gap_records.py -v
+      - name: Live source validation (read only)
+        run: |
+          python world_backend/upper_air_gap_records.py --source vertical --mode probe
+          python world_backend/upper_air_gap_records.py --source igra --mode probe --days 366
+  production:
+    needs: regression
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect only explicitly enabled sources
+        env:
+          WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
+          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          MODE: ${{ inputs.mode || 'collect' }}
+        run: |
+          set -uo pipefail
+          status=0
+          run_source() {
+            local source="$1"
+            shift
+            local mode=probe
+            if [ "$MODE" = collect ] && python -c 'import os,sys; sys.exit(sys.argv[1] not in {s.strip() for s in os.getenv("WORLD_ENABLED_SOURCES","").split(",")})' "$source"; then
+              mode=collect
+            else
+              echo "::notice::$source: probe only; production write not enabled or not requested"
+            fi
+            "$@" --mode "$mode" || status=1
+          }
+          run_source om_ecmwf_vertical python world_backend/upper_air_gap_records.py --source vertical
+          run_source noaa_igra_derived python world_backend/upper_air_gap_records.py --source igra --station 47778 --days 366
+          python world_backend/upper_air_gap_records.py --source audit --days 31 || status=1
+          exit "$status"

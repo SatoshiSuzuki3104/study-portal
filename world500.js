@@ -102,6 +102,15 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    noaa_igra_derived: [
+      'NOAA IGRA 観測由来・安定度指標',
+      'https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive',
+    ],
+    om_ecmwf_vertical: [
+      'Open-Meteo / ECMWF IFS 鉛直流予報',
+      'https://open-meteo.com/en/docs/ecmwf-api',
+    ],
+    jma_upper_air: ['気象庁 高層気象観測', 'https://www.data.jma.go.jp/stats/etrn/upper/'],
     jma_osaka_daily: [
       '気象庁 大阪観測所・日別観測値',
       'https://www.data.jma.go.jp/stats/etrn/index.php',
