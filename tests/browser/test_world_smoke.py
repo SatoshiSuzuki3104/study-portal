@@ -43,6 +43,24 @@ def check_command_center(browser, document):
     assert page.locator("#studyModes [aria-pressed=true]").count() == 1
     for theme in ("dark", "light", "green", "sepia"):
         page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+        if theme != "dark":
+            colors = page.locator("#studyModes button").evaluate_all(
+                """buttons => buttons.map(button => ({
+                    background: getComputedStyle(button).backgroundColor,
+                    border: getComputedStyle(button).borderTopColor,
+                    accent: getComputedStyle(button, '::before').backgroundColor
+                }))"""
+            )
+            for field in ("background", "border", "accent"):
+                assert len({color[field] for color in colors}) == len(expected), (theme, field)
+            active = page.locator("#studyModes [aria-pressed=true]")
+            selected_color = active.evaluate("button => getComputedStyle(button).backgroundColor")
+            active.evaluate("button => button.setAttribute('aria-pressed', 'false')")
+            assert active.count() == 0
+            unselected = page.locator("#modeQual")
+            normal_color = unselected.evaluate("button => getComputedStyle(button).backgroundColor")
+            assert normal_color != selected_color
+            unselected.evaluate("button => button.setAttribute('aria-pressed', 'true')")
         for width in (1200, 768, 390, 320):
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
