@@ -83,12 +83,11 @@ const nexusVoicePractice = (() => {
       if (
         options.remote &&
         (options.allowRemote !== true ||
-          !(options.practiceSession === true && !options.sensitive && practiceConsent) &&
-          !window.confirm?.(
+          (options.practiceSession === true && !options.sensitive ? !practiceConsent : !window.confirm?.(
             options.sensitive
               ? '音声が外部の認識サービスへ送信される場合があります。日記や個人情報の入力は慎重に判断し、機密情報は話さないでください。今回の音声入力を許可しますか？（拒否した場合は文字入力できます）'
               : '音声が外部の認識サービスへ送信される場合があります。練習内容のみを話してください。今回の音声入力を許可しますか？',
-          ))
+          )))
       ) {
         status('外部音声認識を開始しませんでした。');
         return false;
@@ -2800,6 +2799,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   let oralBusy = false,
     oralAbort = null,
     oralVersion = 0,
+    oralReadVersion = 0,
     oralResult = null,
     oralStarted = null,
     oralSeconds = null,
@@ -2831,6 +2831,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function cancelOral() {
     oralVersion++;
+    oralReadVersion++;
     stopMic();
     window.speechSynthesis?.cancel();
     if (oralAbort) oralAbort.abort();
@@ -2852,6 +2853,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralSay('回答を入力してください。採点前に正答基準は表示しません。');
   }
   function beginSpeech(automatic = false) {
+    oralReadVersion++;
     if (pane.hidden || document.hidden || oralBusy || nexusVoicePractice.busy()) {
       oralSay('採点または別の音声入力中です。');
       return;
@@ -2889,7 +2891,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   actions(
     oral,
     nexusVoiceButton(button('マイク入力', () => beginSpeech())),
-    button('マイク終了', () => { oralVersion++; nexusVoicePractice.finish(oralSay, oralText); }),
+    button('マイク終了', () => { oralReadVersion++; nexusVoicePractice.finish(oralSay, oralText); }),
   );
   note(
     oral,
@@ -3135,7 +3137,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) oralVersion++; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) oralReadVersion++; });
   oralSource.addEventListener('change', reloadOralTasks);
   oralChoice.addEventListener('change', resetOral);
   actions(
@@ -3172,9 +3174,9 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       u.voice = voice;
       u.lang = 'ja-JP';
       const auto = oralAutoVoice.checked && oralSource.value === 'practice' && !pane.hidden && !document.hidden && nexusVoicePractice.authorizePractice();
-      const version = ++oralVersion;
+      const version = ++oralReadVersion;
       u.onend = () => {
-        if (auto && oralAutoVoice.checked && version === oralVersion && currentOral() === task && !pane.hidden && !document.hidden && !oralBusy) beginSpeech(true);
+        if (auto && oralAutoVoice.checked && version === oralReadVersion && currentOral() === task && !pane.hidden && !document.hidden && !oralBusy) beginSpeech(true);
       };
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
