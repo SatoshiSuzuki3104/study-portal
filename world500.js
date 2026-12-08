@@ -4643,9 +4643,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               item.append(el('small', '選択日の値なし・以下は過去の参考値'));
               for (const r of fallbackRows) {
                 const line = el('div', '', 'world503-line');
+                const dateLabel = referenceDateLabel(r.local_date, selectedDate);
                 line.append(
                   ...observationValueHeading(r),
-                  el('small', '観測・対象日 ' + referenceDateLabel(r.local_date, selectedDate)),
+                  el('small', '観測・対象日 ' + dateLabel),
                   el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
                   el('small', r.payload.location?.name || r.location_id),
@@ -4697,18 +4698,14 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                 let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
                 const label = referenceDateLabel(d, selectedDate);
                 item.append(el('small', '比較日の保存あり：' + label));
-                for (let r of latestByKey(past.filter((r) => r.local_date === d)).values())
+                for (let r of latestByKey(past.filter((r) => r.local_date === d)).values()) {
+                  const sourceLabel = sources[r.source_id][0];
+                  const valueLabel = displayValue(r) + ' ｜ ' + sourceLabel;
                   item.append(
-                    el(
-                      'small',
-                      displayValue(r) +
-                        ' ｜ ' +
-                        sources[r.source_id][0] +
-                        ' ｜ ' +
-                        r.location_id,
-                    ),
+                    el('small', valueLabel + ' ｜ ' + r.location_id),
                     el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   );
+                }
               }
               let ref = astronomyRows(
                 m.id,
@@ -4717,7 +4714,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               );
               if (ref.length) {
                 let day = ref.reduce((d, r) => (r.local_date > d ? r.local_date : d), '');
-                item.append(el('small', '最新保存日 ' + referenceDateLabel(day, selectedDate)));
+                const label = referenceDateLabel(day, selectedDate);
+                item.append(el('small', '最新保存日 ' + label));
                 for (let r of latestSeries(ref.filter((r) => r.local_date === day)))
                   item.append(
                     el('small', displayValue(r) + ' ｜ ' + sources[r.source_id][0]),
