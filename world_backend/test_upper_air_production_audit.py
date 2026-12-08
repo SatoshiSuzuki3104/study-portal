@@ -98,9 +98,7 @@ class AuditTests(unittest.TestCase):
                 "status": "missing_saved",
                 "official": 10,
                 "raw_temperature": "10",
-                "source_url": (
-                    "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
-                ),
+                "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
                 "raw_hash": "c" * 64,
             },
         )
@@ -161,9 +159,7 @@ class AuditTests(unittest.TestCase):
                 "status": "official_missing_marker",
                 "raw_temperature": "///",
                 "official": None,
-                "source_url": (
-                    "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
-                ),
+                "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
                 "raw_hash": "b" * 64,
             }
 
@@ -192,9 +188,7 @@ class AuditTests(unittest.TestCase):
                 "status": "missing_saved",
                 "official": 10,
                 "raw_temperature": "10",
-                "source_url": (
-                    "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
-                ),
+                "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
                 "raw_hash": "d" * 64,
             },
         )
