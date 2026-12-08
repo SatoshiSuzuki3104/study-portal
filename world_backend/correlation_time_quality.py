@@ -68,6 +68,17 @@ def temporal_diagnostics(a, b, start, end):
         elif abs(result["r"]) >= AUTOCORRELATION_WARNING:
             warnings.append("high_lag1_" + name)
     return {
+        "sampling": {
+            "levels": "common_valid_calendar_days",
+            "first_differences": "adjacent_common_valid_calendar_days",
+            "lag1": "adjacent_common_valid_calendar_days",
+            "valid_days_a": len(a),
+            "valid_days_b": len(b),
+            "common_valid_days": len(days),
+            "common_adjacent_pairs": len(adjacent),
+            "expected_days": expected,
+            "expected_adjacent_pairs": expected - 1,
+        },
         "levels": levels,
         "first_differences": differences,
         "lag1_a": auto_a,

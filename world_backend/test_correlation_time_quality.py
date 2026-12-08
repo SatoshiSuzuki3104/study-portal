@@ -33,6 +33,14 @@ class TemporalDiagnosticsTest(unittest.TestCase):
         self.assertEqual(result["first_differences"]["n"], 17)
         self.assertEqual(result["first_differences"]["expected"], 19)
         self.assertAlmostEqual(result["first_differences"]["r"], 1)
+        self.assertEqual(result["sampling"]["valid_days_a"], 20)
+        self.assertEqual(result["sampling"]["valid_days_b"], 19)
+        self.assertEqual(result["sampling"]["common_valid_days"], 19)
+        self.assertEqual(result["sampling"]["common_adjacent_pairs"], 17)
+        self.assertEqual(result["sampling"]["expected_adjacent_pairs"], 19)
+        self.assertEqual(result["sampling"]["lag1"], "adjacent_common_valid_calendar_days")
+        self.assertEqual(result["lag1_a"]["n"], 17)
+        self.assertEqual(result["lag1_b"]["n"], 17)
 
     def test_constant_changes_are_not_zero_correlation(self):
         a = series(range(15))
