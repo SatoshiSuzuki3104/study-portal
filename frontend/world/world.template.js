@@ -1365,11 +1365,7 @@
                   item.append(
                     el(
                       'small',
-                      displayValue(r) +
-                        ' ｜ ' +
-                        sources[r.source_id][0] +
-                        ' ｜ ' +
-                        r.location_id,
+                      displayValue(r) + ' ｜ ' + sources[r.source_id][0] + ' ｜ ' + r.location_id,
                     ),
                   );
               }
