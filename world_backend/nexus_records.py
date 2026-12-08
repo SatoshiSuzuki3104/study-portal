@@ -1,11 +1,28 @@
 """Build the stable observation record contract without network or database access."""
+
 from nexus_core import iso, sha, span
 
 
 def build_record(
-    source, metric, day, kind, value, unit, now, raw_hash, url, location,
-    quality, *, snapshot="", coverage=None, extra=None, raw=None,
-    docs_url, attribution, adapter_version,
+    source,
+    metric,
+    day,
+    kind,
+    value,
+    unit,
+    now,
+    raw_hash,
+    url,
+    location,
+    quality,
+    *,
+    snapshot="",
+    coverage=None,
+    extra=None,
+    raw=None,
+    docs_url,
+    attribution,
+    adapter_version,
 ):
     start, end = span(day)
     payload = {
@@ -43,7 +60,5 @@ def build_record(
         "location": location,
         "extra": extra or {},
     }
-    payload["record_id"] = sha(
-        [source, metric, location["id"], day.isoformat(), kind, snapshot]
-    )
+    payload["record_id"] = sha([source, metric, location["id"], day.isoformat(), kind, snapshot])
     return payload

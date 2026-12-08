@@ -1,4 +1,5 @@
 """Offline command and inventory regression tests."""
+
 import importlib.util
 from pathlib import Path
 import sys
@@ -8,7 +9,9 @@ from unittest.mock import patch
 import collector_runner as runner
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("collector_inventory", ROOT / "scripts" / "collector_inventory.py")
+spec = importlib.util.spec_from_file_location(
+    "collector_inventory", ROOT / "scripts" / "collector_inventory.py"
+)
 inventory = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(inventory)
 
@@ -18,16 +21,42 @@ class RunnerTests(unittest.TestCase):
         for family, config in runner.load_registry().items():
             with self.subTest(family=family):
                 env = {"MODE": "probe", config["window"].upper(): "7", "SOURCE": "example_source"}
-                self.assertEqual(runner.command(family, "collect", env),
-                    [sys.executable, "world_backend/" + config["adapter"],
-                     "--mode", "probe", "--" + config["window"], "7", "--source", "example_source"])
-                self.assertEqual(runner.command(family, "test", {}),
-                    [sys.executable, "-m", "unittest", "discover", "-s", "world_backend", "-p", config["test"], "-v"])
+                self.assertEqual(
+                    runner.command(family, "collect", env),
+                    [
+                        sys.executable,
+                        "world_backend/" + config["adapter"],
+                        "--mode",
+                        "probe",
+                        "--" + config["window"],
+                        "7",
+                        "--source",
+                        "example_source",
+                    ],
+                )
+                self.assertEqual(
+                    runner.command(family, "test", {}),
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        "world_backend",
+                        "-p",
+                        config["test"],
+                        "-v",
+                    ],
+                )
 
     def test_unknown_family_and_invalid_input(self):
         with self.assertRaises(ValueError):
             runner.command("unknown", "test", {})
-        for mode, days, source in (("bad", "7", "ok"), ("probe", "0", "ok"), ("probe", "7", "--unsafe")):
+        for mode, days, source in (
+            ("bad", "7", "ok"),
+            ("probe", "0", "ok"),
+            ("probe", "7", "--unsafe"),
+        ):
             with self.subTest(mode=mode, days=days, source=source):
                 with self.assertRaises(ValueError):
                     runner.command("507", "collect", {"MODE": mode, "DAYS": days, "SOURCE": source})
@@ -47,8 +76,13 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(by_name["world529-live.yml"]["cron_utc"], ["55 * * * *"])
         self.assertIn("WORLD_ENABLED_SOURCES", by_name["world529-live.yml"]["variable_names"])
         self.assertFalse(by_name["world522-recovery.yml"]["cron_utc"])
-        self.assertIn("world529-live.yml", inventory.risks(entries)["shared_concurrency_groups"]["world500-collector"])
-        self.assertEqual(sum(bool(e["runner_families"]) for e in entries), len(runner.load_registry()))
+        self.assertIn(
+            "world529-live.yml",
+            inventory.risks(entries)["shared_concurrency_groups"]["world500-collector"],
+        )
+        self.assertEqual(
+            sum(bool(e["runner_families"]) for e in entries), len(runner.load_registry())
+        )
 
 
 if __name__ == "__main__":

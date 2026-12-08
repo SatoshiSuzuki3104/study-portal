@@ -1,4 +1,5 @@
 """Generate the existing Study Portal browser entrypoint without changing load order."""
+
 import argparse
 from pathlib import Path
 from bundle_common import compose
@@ -6,16 +7,23 @@ from bundle_common import compose
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "study"
 TARGET = ROOT / "portal4.js"
-HEADER = "/* GENERATED: edit frontend/study sources; run python scripts/build_study.py --write. */\n"
+HEADER = (
+    "/* GENERATED: edit frontend/study sources; run python scripts/build_study.py --write. */\n"
+)
 
 
 def build():
-    return compose(SRC, "study.template.js", HEADER, (
-        ("/* @NEXUS_PRACTICE_SEEDS@ */", "practice-seeds.js"),
-        ("/* @NEXUS_PACKET_PARSER@ */", "packet-parser.js"),
-        ("/* @NEXUS_RECORD_PATCH@ */", "record-patch.js"),
-        ("/* @NEXUS_LEDGER_DEFINITIONS@ */", "ledger-definitions.js"),
-    ))
+    return compose(
+        SRC,
+        "study.template.js",
+        HEADER,
+        (
+            ("/* @NEXUS_PRACTICE_SEEDS@ */", "practice-seeds.js"),
+            ("/* @NEXUS_PACKET_PARSER@ */", "packet-parser.js"),
+            ("/* @NEXUS_RECORD_PATCH@ */", "record-patch.js"),
+            ("/* @NEXUS_LEDGER_DEFINITIONS@ */", "ledger-definitions.js"),
+        ),
+    )
 
 
 def main():

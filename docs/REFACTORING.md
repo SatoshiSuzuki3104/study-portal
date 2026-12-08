@@ -88,3 +88,13 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Cache regression repair and collection policy extraction
 - PR CI 47987066556 passed world browser smoke and static/core checks. Encyclopedia cache assertion still concatenated a file URL with a relative path. Resolve the cache key with URL(), assert the cached identity, revision and article title, and wait for the final offline index count rather than an intermediate status. No runtime encyclopedia changes.
 - Extracted the Daily World Log selection policy to nexus_collection_plan.py, retaining registry order, enabled-source gates, backfill allowlist and JST scheduled forecast hours. The caller retains its original early return for an empty enabled set and CLI validation behavior. Added seven offline regression cases; actual collection and schedules are unchanged.
+
+## Style and quality gate consolidation
+- Adopt pinned Ruff, Prettier and ESLint, with EditorConfig. First-party tracked Python, JavaScript and CSS are the formatting scope; generated browser entrypoints are regenerated, vendor code and HTML inline scripts are excluded. Python ASTs must match and JavaScript is checked for formatter stability/semantic equivalence. The paper.js member-chain needs two formatting passes; independent AST validation additionally permits only empty no-op statements in statement lists.
+- Record existing naming exceptions, do not silently rename public identifiers or external field names. Enforce no new violations. Baseline is a debt inventory, not proof that every legacy identifier has been renamed.
+- Add separate style and provider-regression jobs to the existing static/core and browser jobs. Provider fixtures run in isolated processes with the same pinned dependencies as the production collector tests. No collect or secret-dependent step is added. Historical browser test scripts and HTML inline script migration remain separately scoped.
+
+### Naming cleanup and style migration results
+- Isolated formatting run 47988564896 passed: 101 Python files, 29 JavaScript files, one CSS file; AST/formatter checks and 27 frontend tests passed. Three compatibility entrypoints regenerated.
+- Resolved all 26 initial naming findings: 24 local-variable renames, one descriptive exception with backward-compatible alias, and one line-specific compatibility waiver for USGSIncomplete (preserves the exception name used in run logs). Empty baseline; no unapproved new naming findings accepted. Run the new style gate against this final commit to confirm.
+- Temporary formatting bootstrap is excluded from the integration commit; permanent quality jobs remain read-only. Main, production settings, and data are unchanged.
