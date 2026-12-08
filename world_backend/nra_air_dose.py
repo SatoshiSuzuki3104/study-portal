@@ -1,4 +1,5 @@
 """Import NRA published 09:00–10:00 monitoring-post readings, never daily means."""
+
 import argparse
 import datetime as dt
 import hashlib
@@ -82,8 +83,7 @@ def parse_report(first, second, url, now, digest):
         if not (0 <= low <= high and number(height, 0.01, 200) and number(value, 0, 10000)):
             raise ValueError("out of range: " + pref)
         site_lines = [
-            line for line in second.splitlines()
-            if re.match(rf"^\s*{jp_pref}\s*\[{pref}\]", line)
+            line for line in second.splitlines() if re.match(rf"^\s*{jp_pref}\s*\[{pref}\]", line)
         ]
         if len(site_lines) != 1:
             raise ValueError("missing or duplicate station metadata: " + pref)
@@ -111,9 +111,19 @@ def parse_report(first, second, url, now, digest):
             "timezone": "Asia/Tokyo",
         }
         record = build_record(
-            SOURCE, "AIR.15", day, "OBS", value, "μSv/h", now, digest, url,
-            location, "原子力規制委員会公表・9〜10時平均（日平均ではない）",
-            docs_url=DOC, attribution="原子力規制委員会／都道府県報告",
+            SOURCE,
+            "AIR.15",
+            day,
+            "OBS",
+            value,
+            "μSv/h",
+            now,
+            digest,
+            url,
+            location,
+            "原子力規制委員会公表・9〜10時平均（日平均ではない）",
+            docs_url=DOC,
+            attribution="原子力規制委員会／都道府県報告",
             adapter_version=VERSION,
             coverage={"complete_time_window": False, "observed_hours": 1, "expected": 24},
             extra={
@@ -149,10 +159,15 @@ def extract(raw):
         path.write_bytes(raw)
         pages = []
         for page in (1, 2):
-            pages.append(subprocess.run(
-                ["pdftotext", "-layout", "-f", str(page), "-l", str(page), str(path), "-"],
-                check=True, capture_output=True, text=True, timeout=30,
-            ).stdout)
+            pages.append(
+                subprocess.run(
+                    ["pdftotext", "-layout", "-f", str(page), "-l", str(page), str(path), "-"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                ).stdout
+            )
     return pages
 
 
