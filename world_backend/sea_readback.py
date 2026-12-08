@@ -1,5 +1,6 @@
 """Shared marine post-ingest semantic readback, without modifying saved rows."""
 
+from collections import Counter
 import json
 import os
 import re
@@ -44,6 +45,9 @@ def readback(rows):
         with c.OPENER.open(req, timeout=30) as response:
             actual = json.load(response)
         count += verify_saved(batch, actual)
+    for source in sorted({r["source_id"] for r in rows}):
+        metrics = Counter(r["metric_id"] for r in rows if r["source_id"] == source)
+        print("SEA_READBACK_RESULT", json.dumps({"source": source, "metrics": metrics}))
     return count
 
 
