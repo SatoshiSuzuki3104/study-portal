@@ -2,6 +2,7 @@
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -353,6 +354,191 @@ def history_audit(now, read=read_table):
     return report
 
 
+ORIGIN_KP = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+ORIGIN_WIND = "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json"
+ORIGIN_ROUTES = {
+    "SW.11": ("noaa_plasma", ORIGIN_WIND),
+    "SW.12": ("noaa_kp_series", ORIGIN_KP),
+    "SW.13": ("noaa_swpc", ORIGIN_KP),
+    "SW.15": ("noaa_kp_series", ORIGIN_KP),
+}
+
+
+def origin_fetch(url):
+    if url not in (ORIGIN_KP, ORIGIN_WIND):
+        raise ValueError("origin URL not allowed")
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(NoRedirect())
+    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    with opener.open(request, timeout=25) as response:
+        raw = response.read(8_000_001)
+    if not raw or len(raw) > 8_000_000:
+        raise ValueError("invalid origin response size")
+    return json.loads(raw), hashlib.sha256(raw).hexdigest()
+
+
+def origin_time(value):
+    parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
+
+
+def bounded(value, lo, hi):
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+        and lo <= value <= hi
+    )
+
+
+def kp_origin(data):
+    """Independent parser; do not call the production collection adapter."""
+    if not isinstance(data, list) or not data:
+        raise ValueError("empty Kp product")
+    if isinstance(data[0], list):
+        header = data[0]
+        if len(set(header)) != len(header) or not {"time_tag", "Kp"} <= set(header):
+            raise ValueError("Kp header")
+        if any(not isinstance(item, list) or len(item) != len(header) for item in data[1:]):
+            raise ValueError("Kp row shape")
+        data = [dict(zip(header, item)) for item in data[1:]]
+    values = {}
+    for item in data:
+        t = origin_time(item["time_tag"])
+        value = item.get("Kp", item.get("kp_index"))
+        if isinstance(value, bool):
+            raise ValueError("Kp boolean")
+        value = float(value)
+        if (
+            not bounded(value, 0, 9)
+            or t.hour % 3
+            or t.minute
+            or t.second
+            or t.microsecond
+            or t in values
+        ):
+            raise ValueError("invalid or duplicate Kp interval")
+        values[t] = value
+    return values
+
+
+def compare_origin(metric, row, data, digest):
+    p = row["payload"]
+    extra = p.get("extra") or {}
+    result = {
+        "metric_id": metric,
+        "record_id": row["record_id"],
+        "local_date": row["local_date"],
+        "stored_value": p.get("value_numeric"),
+        "original_hash_matches": digest == p.get("raw_hash"),
+        "current_origin_hash": digest,
+    }
+    if (row["source_id"], p.get("source_url")) != ORIGIN_ROUTES[metric]:
+        return {**result, "status": "source_mismatch"}
+    if metric == "SW.11":
+        if not isinstance(data, list) or not data:
+            raise ValueError("empty wind product")
+        t = timestamp(extra["sample_time"])
+        matched = [
+            item
+            for item in data
+            if item.get("active") is True
+            and origin_time(item["time_tag"]) == t
+            and item.get("source") == extra.get("spacecraft")
+        ]
+        if not matched:
+            return {**result, "status": "origin_unavailable"}
+        if len(matched) != 1:
+            raise ValueError("duplicate wind sample")
+        sample = matched[0]
+        density, speed = sample.get("proton_density"), sample.get("proton_speed")
+        if not bounded(density, 0, 1000) or not bounded(speed, 0, 3000):
+            raise ValueError("invalid wind sample")
+        if t.astimezone(JST).date().isoformat() != row["local_date"] or t > timestamp(
+            p["fetched_at"]
+        ):
+            raise ValueError("wind sample date mismatch")
+        # SI conversion: cm^-3 to m^-3, km/s to m/s, Pa to nPa.
+        calculated = 1.67262192369e-27 * (density * 1e6) * (speed * 1e3) ** 2 * 1e9
+        result["matched_samples"] = 1
+    else:
+        values = kp_origin(data)
+        saved = extra.get("interval_start_values" if metric == "SW.13" else "samples")
+        if not isinstance(saved, dict) or not 1 <= len(saved) <= 8:
+            raise ValueError("missing stored Kp interval evidence")
+        intervals = {timestamp(key): val for key, val in saved.items()}
+        cutoff = timestamp(p["fetched_at"])
+        coverage = p.get("coverage") or {}
+        if len(intervals) != len(saved) or coverage.get("intervals") != len(intervals):
+            raise ValueError("Kp coverage mismatch")
+        for t, value in intervals.items():
+            if (
+                not bounded(value, 0, 9)
+                or t.astimezone(JST).date().isoformat() != row["local_date"]
+                or t + dt.timedelta(hours=3) > cutoff
+                or t.hour % 3
+                or t.minute
+                or t.second
+                or t.microsecond
+            ):
+                raise ValueError("invalid stored interval")
+        if not intervals.keys() <= values.keys():
+            return {**result, "status": "origin_unavailable"}
+        if metric == "SW.12" and timestamp(extra["latest_interval"]) != max(intervals):
+            raise ValueError("latest interval mismatch")
+        if any(not math.isclose(v, values[t], rel_tol=0, abs_tol=1e-9) for t, v in intervals.items()):
+            return {**result, "status": "origin_changed_or_mismatch"}
+        selected = [values[t] for t in intervals]
+        calculated = (
+            values[max(intervals)]
+            if metric == "SW.12"
+            else max(selected)
+            if metric == "SW.13"
+            else max(0, min(5, math.floor(max(selected)) - 4))
+        )
+        result["matched_samples"] = len(intervals)
+    stored = result["stored_value"]
+    if isinstance(stored, bool) or not isinstance(stored, (int, float)):
+        raise ValueError("missing numeric stored value")
+    result["recalculated"] = calculated
+    result["status"] = (
+        "matched"
+        if math.isclose(stored, calculated, rel_tol=1e-9, abs_tol=1e-9)
+        else "value_mismatch"
+    )
+    return result
+
+
+def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
+    """Compare current public samples; do not claim the original bytes are archived."""
+    results = []
+    cache = {}
+    for metric, (_, url) in ORIGIN_ROUTES.items():
+        try:
+            rows = fetch(metric, now)
+            if not rows:
+                results.append({"metric_id": metric, "status": "missing_record"})
+                continue
+            if url not in cache:
+                cache[url] = origin(url)
+            result = compare_origin(metric, rows[0], *cache[url])
+        except Exception as exc:
+            result = {"metric_id": metric, "status": "review_required", "reason": type(exc).__name__}
+        results.append(result)
+    return {
+        "checked_at": now.isoformat(),
+        "scope": "four metrics; current source sample comparison, not full original-byte replay",
+        "matched": sum(result["status"] == "matched" for result in results),
+        "total": len(ORIGIN_ROUTES),
+        "metrics": results,
+    }
+
+
+
 def audit(now, fetch=fetch_records):
     routes = manifest()
     results = []
@@ -392,8 +578,19 @@ def audit(now, fetch=fetch_records):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="space-weather-audit.json")
-    parser.add_argument("--history-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--history-only", action="store_true")
+    mode.add_argument("--origin-only", action="store_true")
     args = parser.parse_args()
+    if args.origin_only:
+        report = origin_audit(dt.datetime.now(UTC))
+        Path(args.output).write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(json.dumps(report, ensure_ascii=False))
+        if report["matched"] != report["total"]:
+            raise SystemExit(1)
+        return
     if args.history_only:
         report = history_audit(dt.datetime.now(UTC))
         Path(args.output).write_text(
