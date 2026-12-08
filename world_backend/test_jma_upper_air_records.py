@@ -56,6 +56,16 @@ class RecordTests(unittest.TestCase):
         self.assertNotIn("UP.02", result)
         self.assertNotIn("UP.07", result)
 
+    def test_wrong_unit_and_range_rejected(self):
+        row = sounding()
+        row["values"]["wind_speed"]["unit"] = "km/h"
+        with self.assertRaises(ValueError):
+            records(row, NOW)
+        row = sounding()
+        row["values"]["relative_humidity"]["value"] = 120
+        with self.assertRaises(ValueError):
+            records(row, NOW)
+
     def test_future_and_model_rejected(self):
         with self.assertRaises(ValueError):
             records(sounding(21), dt.datetime(2026, 1, 1, 10, tzinfo=JST))
