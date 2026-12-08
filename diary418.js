@@ -641,7 +641,13 @@ function diary418Milestones(root, today) {
   form.onsubmit = (event) => {
     event.preventDefault();
     try {
-      const item = diary418MilestoneInput(date.value, category.value, title.value, note.value, today);
+      const item = diary418MilestoneInput(
+        date.value,
+        category.value,
+        title.value,
+        note.value,
+        today,
+      );
       const data = diary418Data();
       data.milestones = {
         ...text417Map(data.milestones),
@@ -984,11 +990,23 @@ function diary418Scatter(root, pairs, xName, yName, questionAxis) {
     const y = py(i * 2);
     add('line', { x1: 55, x2: 725, y1: y, y2: y, stroke: 'currentColor', opacity: '.15' });
     add('line', { x1: x, x2: x, y1: 30, y2: 250, stroke: 'currentColor', opacity: '.15' });
-    add('text', { x: 43, y: y + 4, fill: 'currentColor', 'text-anchor': 'end', 'font-size': 12 }, i * 2);
-    add('text', { x, y: 270, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 12 }, (i * xmax) / 5);
+    add(
+      'text',
+      { x: 43, y: y + 4, fill: 'currentColor', 'text-anchor': 'end', 'font-size': 12 },
+      i * 2,
+    );
+    add(
+      'text',
+      { x, y: 270, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 12 },
+      (i * xmax) / 5,
+    );
   }
   add('text', { x: 55, y: 17, fill: 'currentColor', 'font-size': 13 }, yName);
-  add('text', { x: 390, y: 292, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 13 }, xName);
+  add(
+    'text',
+    { x: 390, y: 292, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 13 },
+    xName,
+  );
   const info = el('p', '点に触れると日付・数値を確認できます。重なる点は同じ値です。', 'muted');
   info.setAttribute('aria-live', 'polite');
   const groups = new Map();
@@ -1037,11 +1055,11 @@ function diary418Spearman(pairs) {
 }
 function diary418MovingMean(series, width, minimum) {
   return series.map((p, i) => {
-    const window = series.slice(Math.max(0, i - width + 1), i + 1);
-    const values = window.map((v) => v.value).filter(Number.isFinite);
+    const sample = series.slice(Math.max(0, i - width + 1), i + 1);
+    const values = sample.map((v) => v.value).filter(Number.isFinite);
     const n = values.length;
     const mean =
-      window.length === width && n >= minimum ? values.reduce((a, b) => a + b, 0) / n : null;
+      sample.length === width && n >= minimum ? values.reduce((a, b) => a + b, 0) / n : null;
     return { date: p.date, n, mean };
   });
 }
@@ -1568,7 +1586,8 @@ function diary418ReplaySnapshot(snapshot) {
     (key) => diary418Canonical(snapshot.results?.[key]) === diary418Canonical(replay.results[key]),
   );
   const total = Object.keys(replay.results).length;
-  return { matching, total, matched: matching.length === total, replay };
+  const matched = diary418Canonical(snapshot.results) === diary418Canonical(replay.results);
+  return { matching, total, matched, replay };
 }
 async function diary418VerifyResearch(raw) {
   if (typeof raw !== 'string' || raw.length > 2000000) throw Error('研究報告が大きすぎます');
@@ -1824,7 +1843,13 @@ function diary418AnalysisPanel(root, map, today) {
       lagText(c.lag.y);
     if (x.value === y.value) scatter.replaceChildren();
     else
-      diary418Scatter(scatter, c.pairs, metricName(x.value), metricName(y.value), x.value === 'questions');
+      diary418Scatter(
+        scatter,
+        c.pairs,
+        metricName(x.value),
+        metricName(y.value),
+        x.value === 'questions',
+      );
     if (x.value === y.value) advanced.replaceChildren();
     else {
       diary418AdvancedPanel(advanced, map, today, days, x.value, y.value, c.pairs);
