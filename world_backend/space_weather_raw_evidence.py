@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import zlib
 
 MAX_BYTES = 15_000_000
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -132,7 +133,7 @@ def audit_references(root, references):
                 }
             except FileNotFoundError:
                 objects[digest] = {"status": "missing"}
-            except (OSError, EOFError, ValueError):
+            except (OSError, EOFError, ValueError, zlib.error):
                 objects[digest] = {"status": "corrupt_or_unreadable"}
         results.append({**normalized, "status": objects[digest]["status"]})
     verified = [item for item in objects.values() if item["status"] == "verified"]
@@ -157,3 +158,57 @@ def capacity_projection(daily_unique_compressed_bytes, days, copies=1):
     ) or days == 0 or copies == 0:
         raise ValueError("invalid capacity scenario")
     return daily_unique_compressed_bytes * days * copies
+
+
+def restore_referenced_evidence(source, destination, references):
+    """Copy verified referenced bytes to a distinct local archive, then re-audit.
+
+    A failed preflight does not write. An interrupted copy may leave valid objects;
+    rerun is safe, and a partial restore must not be reported as complete.
+    """
+    source = Path(source).resolve()
+    destination = Path(destination).resolve()
+    if source == destination or source in destination.parents or destination in source.parents:
+        raise ValueError("restore requires disjoint archive directories")
+    references = list(references)
+    before = audit_references(source, references)
+    report = {
+        "status": "preflight_failed",
+        "reference_count": before["reference_count"],
+        "expected_objects": before["unique_referenced_objects"],
+        "copied_or_verified_objects": 0,
+        "source_audit": before,
+    }
+    if not references or before["verified_references"] != len(references):
+        return report
+
+    # Reject existing corrupt destination objects before publishing any new files.
+    for digest in before["objects"]:
+        try:
+            if evidence_path(destination, digest).exists():
+                read_evidence(destination, digest)
+        except (OSError, EOFError, ValueError, zlib.error):
+            report["status"] = "destination_conflict"
+            report["failed_digest"] = digest
+            return report
+
+    for digest in sorted(before["objects"]):
+        try:
+            raw = read_evidence(source, digest)
+            store_evidence(destination, raw, digest)
+        except (OSError, EOFError, ValueError, zlib.error):
+            report["status"] = "copy_incomplete"
+            report["failed_digest"] = digest
+            return report
+        report["copied_or_verified_objects"] += 1
+
+    after = audit_references(destination, references)
+    report["destination_audit"] = after
+    verified = (
+        after["verified_references"] == len(references)
+        and after["verified_objects"] == before["verified_objects"]
+        and set(after["objects"]) == set(before["objects"])
+        and after["raw_bytes"] == before["raw_bytes"]
+    )
+    report["status"] = "restored" if verified else "verification_failed"
+    return report
