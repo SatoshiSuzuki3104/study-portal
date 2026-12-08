@@ -60,9 +60,7 @@ class AstroTest(unittest.TestCase):
         self.assertEqual(len(ids), 29 * 7)
         self.assertEqual(len(phase), 1)
         self.assertLess(noon["shiga"], noon["hyogo"])
-        self.assertEqual(
-            m.calculate(day, now, a), m.calculate(day, now, a, location=m.LOC)
-        )
+        self.assertEqual(m.calculate(day, now, a), m.calculate(day, now, a, location=m.LOC))
 
 
 if __name__ == "__main__":
