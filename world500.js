@@ -5125,7 +5125,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               recentChecked,
             );
             summary +=
-              ' ｜ 過去30日含む ' +
+              ' ｜ 過去の保存値含む ' +
               coverage.available +
               ' / ' +
               coverage.total +
@@ -5137,7 +5137,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             group.append(
               el(
                 'small',
-                '保存実績：選択日・期間統計、過去30日、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
+                '保存実績：選択日・期間統計、過去の保存値、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
                 'muted',
               ),
             );
@@ -7417,6 +7417,39 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     };
     return b;
   }
+  async function loadOlderDailyReference(id, date, connection) {
+    const common = {
+      select: '*',
+      metric_id: 'eq.' + id,
+      order: 'local_date.desc,record_id.asc',
+    };
+    const before = shift(date, -30);
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const rows = await req(
+        'world500_records',
+        { ...common, local_date: 'lt.' + before, limit: 100, offset },
+        connection,
+      );
+      const valid = rows.filter((r) => {
+        return r.metric_id === id && r.local_date < before && validate([r], r.local_date).length;
+      });
+      const candidate = latestPastNumeric(valid, id, date)[0];
+      if (candidate) {
+        const day = candidate.local_date;
+        const fullDay = await allRows(
+          'world500_records',
+          { ...common, local_date: 'eq.' + day },
+          connection,
+          5000,
+        );
+        const result = latestPastNumeric(validate(fullDay, day), id, date);
+        if (!result.length) throw Error('参照日の保存値が変化しました');
+        return result;
+      }
+      if (rows.length < 100) return [];
+    }
+    throw Error('過去の保存値の検索上限に達しました');
+  }
   function validUpperGapReference(row, id) {
     const spec = upperGapSources[id];
     const p = row?.payload;
@@ -7637,15 +7670,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         ? '過去の公表値も未保存（未公表・未取得等）'
         : '過去の公表値を照会中または照会失敗';
     }
-    const window = '30日';
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
-    if (recentReference.some((r) => r.metric_id === m.id))
-      return '選択日なし・過去' + window + '保存値あり';
+    if (recentReference.some((r) => r.metric_id === m.id)) {
+      return '選択日なし・過去の保存値あり';
+    }
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
     return recentChecked.has(m.id)
-      ? '選択日・過去' + window + 'に有効保存値なし（未公表/欠測/未実行等）'
-      : '選択日なし・過去' + window + '未確認';
+      ? '選択日・過去に有効保存値なし（未公表/欠測/未実行等）'
+      : '選択日なし・過去の保存値未確認';
   }
   function referencePanel(root, grouped) {
     const allReferences = [...recentReference, ...marineSamplingReference, ...upperGapReference];
@@ -7660,7 +7693,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'p',
-        '選択日より前の30日間の最新保存値と、直近の長周期地震動・津波情報を表示します。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -9008,6 +9041,23 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           } catch (_) {
             failed++;
           }
+        }
+        // Keep the initial 30-day lookup fast; only unresolved metrics need older records.
+        const olderIds = dailyIds.filter(
+          (id) => checked.has(id) && !latestPastNumeric(refRows, id, date).length,
+        );
+        for (let i = 0; i < olderIds.length; i += 4) {
+          if (serial !== token) return;
+          await Promise.allSettled(
+            olderIds.slice(i, i + 4).map(async (id) => {
+              try {
+                refRows.push(...(await loadOlderDailyReference(id, date, c)));
+              } catch (_) {
+                checked.delete(id);
+                failed++;
+              }
+            }),
+          );
         }
         let futureRows = [],
           futureChecked = new Set();
