@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'world_backend/river_observation_probe.py'
+      - 'world_backend/river_sample_probe.py'
       - '.github/workflows/river-observation-probe.yml'
   workflow_dispatch:
 permissions:
@@ -19,3 +20,5 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Fetch one official bulletin and inspect records (no database writes)
         run: python3 world_backend/river_observation_probe.py
+      - name: Verify fixed official monthly water quality report (no database writes)
+        run: python3 world_backend/river_sample_probe.py
