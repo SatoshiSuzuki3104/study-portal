@@ -35,9 +35,8 @@ class GapTests(unittest.TestCase):
         self.assertEqual(rows[0]["nominal_time"], "2026-01-01T09:00:00+09:00")
 
     def test_missing_levels_are_not_zero(self):
-        rows = list(
-            parse_igra_headers([header(-99999, -99999), b"level"], "47778", DAY, DAY, NOW)
-        )
+        lines = [header(-99999, -99999), b"level"]
+        rows = list(parse_igra_headers(lines, "47778", DAY, DAY, NOW))
         self.assertEqual(rows, [])
 
     def test_station_and_truncated_profile_rejected(self):
