@@ -64,8 +64,11 @@ NATIVE_READY = """async () => {
 }"""
 
 
-def snapshot(page, cdp):
+def snapshot(page, cdp, settled_gc):
     # Forced GC is diagnostic only. It cannot characterize native WebKit or real device memory.
+    if settled_gc:
+        page.evaluate("""() => new Promise(resolve =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)))""")
     attached = page.evaluate("""() => ({
         chartDescendants: document.querySelectorAll("#world500Chart *").length,
         chartSvg: document.querySelectorAll("#world500Chart svg").length,
@@ -73,6 +76,8 @@ def snapshot(page, cdp):
         fixtureRequests: window.fixtureRequests
     })""")
     cdp.send("HeapProfiler.collectGarbage")
+    if settled_gc:
+        cdp.send("HeapProfiler.collectGarbage")
     heap = cdp.send("Runtime.getHeapUsage")
     nodes = cdp.send("Memory.getDOMCounters")
     return {
@@ -86,7 +91,8 @@ def snapshot(page, cdp):
 
 def benchmark(browser, markup, width, rounds, variant):
     release_on_exit = variant == "release_on_exit"
-    native_probe = variant == "native_probe"
+    settled_gc = variant == "native_settled_gc"
+    native_probe = variant in ("native_probe", "native_settled_gc")
     page = browser.new_page(viewport={"width": width, "height": 900})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -107,7 +113,7 @@ def benchmark(browser, markup, width, rounds, variant):
             document.getElementById('world500Series').value = 'ANALYSIS';
         }""")
         cdp = page.context.new_cdp_session(page)
-        before = snapshot(page, cdp)
+        before = snapshot(page, cdp, settled_gc)
         samples = []
         for index in range(rounds + 2):
             page.evaluate("""() => {window.fixtureStart = performance.now()}""")
@@ -128,13 +134,13 @@ def benchmark(browser, markup, width, rounds, variant):
                         f"card={detail!r}; errors={errors}"
                     ) from exc
                 elapsed = page.evaluate("performance.now() - window.fixtureStart")
-            opened = snapshot(page, cdp)
+            opened = snapshot(page, cdp, settled_gc)
             assert opened["chartSvg"] > 0
             if native_probe:
-                assert page.evaluate(
-                    """document.getElementById('world500ChartStatus')
-                        .textContent.includes('2024-03-01')"""
+                status_text = page.evaluate(
+                    "document.getElementById('world500ChartStatus').textContent"
                 )
+                assert "2024-03-01" in status_text
             else:
                 assert "2024-03-01" in page.locator("#world500ChartStatus").inner_text()
             page.evaluate(ENTER, "diary")
@@ -149,7 +155,7 @@ def benchmark(browser, markup, width, rounds, variant):
                     root.replaceChildren();
                     delete root.dataset.cursorDate;
                 }""")
-            closed = snapshot(page, cdp)
+            closed = snapshot(page, cdp, settled_gc)
             if release_on_exit:
                 assert closed["chartDescendants"] == 0
                 assert closed["chartSvg"] == 0
@@ -160,6 +166,8 @@ def benchmark(browser, markup, width, rounds, variant):
             "width": width,
             "variant": variant,
             "readiness": "page-side rAF" if native_probe else "Playwright locator",
+            "gcCallsPerSnapshot": 2 if settled_gc else 1,
+            "animationFramesBeforeGC": 2 if settled_gc else 0,
             "initial": before,
             "medianReadyMs": median(sample["readyMs"] for sample in samples),
             "samples": samples,
@@ -191,13 +199,17 @@ def main():
                 "browser": browser.version,
                 "timing": "wall time until SVG visible, including scroll and polling; not paint",
                 "memory": "Chromium CDP JS heap and DOM counters after forced GC; not process RSS",
-                "gcCallsPerSnapshot": 1,
                 "warmupRounds": 2,
                 "rounds": args.rounds,
                 "results": [
                     benchmark(browser, markup, width, args.rounds, variant)
                     for width in (1200, 390)
-                    for variant in ("baseline", "release_on_exit", "native_probe")
+                    for variant in (
+                        "baseline",
+                        "release_on_exit",
+                        "native_probe",
+                        "native_settled_gc",
+                    )
                 ],
             }
         finally:
