@@ -7442,7 +7442,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         day = rs[0]?.local_date || '';
       }
       if (day && marineSamplingIds.has(id)) {
-        marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)), currentDate);
+        marineSamplingPanel(
+          card,
+          latestSeries(rs.filter((r) => r.local_date === day)),
+          currentDate,
+        );
       } else if (day) {
         for (let r of latestSeries(rs.filter((r) => r.local_date === day))) {
           let line = el('div', '', 'world503-line');

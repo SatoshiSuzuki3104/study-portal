@@ -21,7 +21,7 @@ Architecture and migration sequencing: docs/REFACTORING.md.
 
 13. `portal4.js` is generated. Edit `frontend/study/` sources and run `python scripts/build_study.py --write`; preserve packet syntax, record paths, registration and undo semantics.
 
-14. Use `python scripts/collector_inventory.py --json` before changing collection workflows. Migrated families use `world_backend/collector_registry.json` and `collector_runner.py`; preserve existing schedule, enable flags, source IDs, and special provider guards until a reviewed migration explicitly changes them.
+14. Use `python scripts/collector_inventory.py --json` before changing collection workflows. Follow `docs/CONFIG_NAMING.md` for semantic configuration naming and alias compatibility; do not add new version-number flags or delete legacy settings before migration verification. Migrated families use `world_backend/collector_registry.json` and `collector_runner.py`; preserve existing schedule, enable flags, source IDs, and special provider guards until a reviewed migration explicitly changes them.
 
 15. Run the browser-regression CI job before integration; never substitute static syntax checks for browser validation. Use mocked fixtures or blocked network for automated browser tests, and report real service-worker, production DB, and provider tests separately.
 
