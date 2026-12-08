@@ -1581,7 +1581,7 @@ function createObservationRepository() {
     if (!encScript) {
       encScript = new Promise((resolve, reject) => {
         let sc = el('script');
-        sc.src = './world-encyclopedia.js?v=osakaairfast1';
+        sc.src = './world-encyclopedia.js?v=6.0';
         sc.onload = () =>
           window.WorldEncyclopedia
             ? resolve(window.WorldEncyclopedia)

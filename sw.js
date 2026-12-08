@@ -1,4 +1,4 @@
-const CACHE = 'study-portal-v5.2.8-air07p2-air07p3-air07p4-osakaairallp1-fast1';
+const CACHE = 'study-portal-v6.0';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
@@ -16,7 +16,7 @@ const ASSETS = [
   './register414.html',
   './practice-data.js',
   './portal4.css',
-  './manifest.webmanifest?v=5.1.3',
+  './manifest.webmanifest?v=6.0',
   './icon-192.png?v=5.1.3',
   './icon-512.png?v=5.1.3',
 ];

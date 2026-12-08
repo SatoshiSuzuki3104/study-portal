@@ -10,7 +10,7 @@ function direct414BookmarkFunction(destination) {
   panel.style.cssText =
     'position:fixed;top:12px;right:12px;z-index:2147483647;width:min(420px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:16px;box-sizing:border-box;background:#fff;color:#172520;border:2px solid #35745d;border-radius:12px;box-shadow:0 4px 24px #0005;font:14px/1.55 sans-serif;text-align:left;';
   const head = document.createElement('div');
-  head.textContent = 'NEXUS 5.0.1｜直接登録';
+  head.textContent = 'NEXUS 6.0｜直接登録';
   head.style.cssText = 'font-weight:bold;margin-bottom:8px';
   panel.append(head);
   const close = document.createElement('button');

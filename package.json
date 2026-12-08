@@ -1,7 +1,7 @@
 {
   "name": "nexus-study-portal",
   "private": true,
-  "version": "1.0.0",
+  "version": "6.0.0",
   "scripts": {
     "quality:check": "python scripts/code_quality.py --check",
     "quality:format": "python scripts/code_quality.py --format"
