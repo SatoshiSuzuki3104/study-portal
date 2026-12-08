@@ -127,8 +127,8 @@ def check_quick_learning(browser, document):
 def check_study_source_policy(browser, document):
     page = browser.new_page()
     ids = ("studySourceMode", "studySourceHint", "quickStudyHint")
-    page.route("https://study-preference.test/", lambda route: route.fulfill(body="<!doctype html>"))
-    page.goto("https://study-preference.test/")
+    page.route("https://study.test/", lambda route: route.fulfill(body="<!doctype html>"))
+    page.goto("https://study.test/")
     page.set_content("".join(str(document.find(id=key)) for key in ids))
     page.evaluate(
         """() => {
