@@ -136,10 +136,7 @@ test('daily input rejects non-finite values, duplicate dates, and invalid dates'
   ];
   assert.equal(analysis.spectrum(duplicate).status, 'missing_or_nonconsecutive');
 
-  assert.throws(
-    () => analysis.spectrum([['2024-02-30', 1]]),
-    /invalid date/,
-  );
+  assert.throws(() => analysis.spectrum([['2024-02-30', 1]]), /invalid date/);
 });
 
 test('seasonal decomposition reports numeric overflow instead of returning invalid values', () => {
