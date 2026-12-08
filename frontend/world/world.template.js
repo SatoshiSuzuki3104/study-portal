@@ -5437,6 +5437,7 @@
     $,
     sources,
     types,
+    getAstronomySelection: () => [...astronomySelection],
   });
   function chart() {
     return observationDashboard.render();
