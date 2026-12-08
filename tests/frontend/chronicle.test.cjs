@@ -35,6 +35,9 @@ const {
   diary418DifferencePairs,
   diary418EffectiveSize,
   diary418FisherReference,
+  diary418WeekdayProfile,
+  diary418SplitSummary,
+  diary418BlockReference,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -327,4 +330,49 @@ test('Fisher reference intervals reject small or perfect samples and widen under
   const corrected = diary418FisherReference(0.5, 60, 2.690109527158867);
   assert.ok(corrected.lower < standard.lower);
   assert.ok(corrected.upper > standard.upper);
+});
+
+test('weekday adjustment removes a repeated weekly pattern without inventing observations', () => {
+  const pairs = Array.from({ length: 28 }, (_, i) => ({
+    date: diary418Shift('2026-01-05', i),
+    x: i % 7 + Math.floor(i / 7),
+    y: i % 7 - Math.floor(i / 7),
+  }));
+  const result = diary418WeekdayProfile(pairs);
+  assert.equal(result.adjusted, true);
+  assert.ok(result.profile.every((g) => g.n === 4));
+  assert.ok(Math.abs(result.r + 1) < 1e-12);
+  assert.equal(diary418WeekdayProfile(pairs.slice(1)).adjusted, false);
+});
+
+test('split summary compares sample means and standard deviations without claiming stationarity', () => {
+  const pairs = Array.from({ length: 30 }, (_, i) => ({
+    x: i < 15 ? 1 : 5,
+    y: i,
+  }));
+  const result = diary418SplitSummary(pairs);
+  assert.equal(result[0][0].mean, 1);
+  assert.equal(result[0][1].mean, 5);
+  assert.equal(result[0][1].sd, 0);
+  assert.equal(result[1][0].n, 15);
+  assert.equal(diary418SplitSummary(pairs.slice(1)), null);
+});
+
+test('block resampling is reproducible and rejects missing dates and unsupported lengths', () => {
+  const pairs = Array.from({ length: 84 }, (_, i) => ({
+    date: diary418Shift('2026-01-01', i),
+    x: i % 11,
+    y: (i * 3) % 13,
+  }));
+  const a = diary418BlockReference(pairs, 84, 7);
+  const b = diary418BlockReference(pairs, 84, 7);
+  assert.deepEqual(a, b);
+  assert.equal(a.trials, 500);
+  assert.equal(a.valid, 500);
+  assert.ok(a.lower >= -1 && a.upper <= 1 && a.lower <= a.upper);
+  assert.ok(diary418BlockReference(pairs, 84, 14));
+  assert.equal(diary418BlockReference(pairs.slice(1), 84, 7), null);
+  assert.equal(diary418BlockReference(pairs, 84, 3), null);
+  const gap = pairs.map((p, i) => (i > 20 ? { ...p, date: diary418Shift(p.date, 1) } : p));
+  assert.equal(diary418BlockReference(gap, 84, 7), null);
 });
