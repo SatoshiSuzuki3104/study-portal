@@ -86,7 +86,7 @@ def main():
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
-    print("PASS: real service worker install, Cache Storage, HTTP 503 recovery, offline entry redirect")
+    print("PASS: real service worker install, Cache Storage, HTTP 503 recovery, entry redirect")
 
 
 if __name__ == "__main__":
