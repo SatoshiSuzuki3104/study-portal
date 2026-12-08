@@ -1,0 +1,48 @@
+name: EQ official source live validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/extra509.py'
+      - 'world_backend/eq_live_audit.py'
+      - '.github/workflows/eq-live-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/extra509.py'
+      - 'world_backend/eq_live_audit.py'
+      - '.github/workflows/eq-live-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eq-live-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  official-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [jma_longperiod509, jma_disaster509, jma_volcano509, jma_volcano_level509]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Provider regression
+        run: python3 -m unittest discover -s world_backend -p test_extra509.py -v
+      - name: Read-only official source probe
+        if: github.event_name != 'push'
+        env:
+          SOURCE: ${{ matrix.source }}
+          MODE: probe
+        run: python3 world_backend/eq_live_audit.py
+      - name: Collect and compare DB readback
+        if: github.event_name == 'push'
+        env:
+          SOURCE: ${{ matrix.source }}
+          MODE: collect
+          WORLD_509_ENABLED: ${{ vars.WORLD_509_ENABLED }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/eq_live_audit.py

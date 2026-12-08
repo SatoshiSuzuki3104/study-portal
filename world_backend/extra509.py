@@ -684,7 +684,7 @@ def disaster_reports(items, now, days, digest):
             continue
         metric, expected_title = DISASTER_TYPES[code]
         title = text(root, "Control/Title")
-        if title != expected_title:
+        if title not in (expected_title, expected_title + "a", expected_title + "b"):
             raise ValueError("unexpected disaster bulletin title")
         issue = stamp(text(root, "Head/ReportDateTime"))
         action = text(root, "Head/InfoType")
@@ -694,8 +694,8 @@ def disaster_reports(items, now, days, digest):
         if not start <= day <= end:
             continue
         headline = text(root, "Head/Headline/Text") or text(root, "Body/Comment/Text")
-        if not headline and action != "取消":
-            raise ValueError("missing bulletin headline")
+        if not headline and action != "取消" and root.find("Body") is None:
+            raise ValueError("missing bulletin content")
         groups[metric, day].append(
             {
                 "code": code,
@@ -704,6 +704,8 @@ def disaster_reports(items, now, days, digest):
                 "issued_at": c.iso(issue),
                 "event_id": text(root, "Head/EventID"),
                 "headline": headline,
+                "head_title": text(root, "Head/Title"),
+                "raw_hash": hashlib.sha256(raw).hexdigest(),
                 "source_url": url,
             }
         )
@@ -714,6 +716,8 @@ def disaster_reports(items, now, days, digest):
         value = latest["title"] + "（" + latest["action"] + "）"
         if latest["headline"]:
             value += "：" + latest["headline"][:240]
+        elif latest["head_title"]:
+            value += "：" + latest["head_title"][:240]
         result = rec(
             "jma_disaster509",
             metric,

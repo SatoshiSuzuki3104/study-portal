@@ -168,7 +168,7 @@ class Test509(unittest.TestCase):
             (
                 url + "a_VTSE41.xml",
                 "VTSE41",
-                bulletin("津波警報・注意報・予報", "津波注意報解除"),
+                bulletin("津波警報・注意報・予報a", "津波注意報解除"),
             ),
             (
                 url + "b_VFVO52.xml",
