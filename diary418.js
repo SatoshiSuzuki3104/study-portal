@@ -1380,6 +1380,177 @@ function diary418TemporalPanel(root, c, days) {
   );
   root.append(bootstrap);
 }
+function diary418Trend(series) {
+  const points = series
+    .map((p, i) => ({ x: i, y: p.value }))
+    .filter((p) => Number.isFinite(p.y));
+  if (series.length < 30 || points.length < 30 || points.length / series.length < 0.8)
+    return null;
+  const n = points.length;
+  const mx = points.reduce((s, p) => s + p.x, 0) / n;
+  const my = points.reduce((s, p) => s + p.y, 0) / n;
+  const xx = points.reduce((s, p) => s + (p.x - mx) ** 2, 0);
+  if (!xx) return null;
+  const slope = points.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / xx;
+  return { n, slope, per30Days: slope * 30 };
+}
+function diary418ChangeCandidate(series) {
+  if (series.length < 60 || series.some((p) => !Number.isFinite(p.value))) return null;
+  const n = series.length;
+  const sums = [0];
+  const squares = [0];
+  for (const p of series) {
+    sums.push(sums.at(-1) + p.value);
+    squares.push(squares.at(-1) + p.value ** 2);
+  }
+  const loss = (a, b) =>
+    Math.max(0, squares[b] - squares[a] - (sums[b] - sums[a]) ** 2 / (b - a));
+  const total = loss(0, n);
+  if (total <= 1e-12) return null;
+  let best = null;
+  for (let i = 14; i <= n - 14; i++) {
+    const improvement = Math.max(0, 1 - (loss(0, i) + loss(i, n)) / total);
+    if (!best || improvement > best.improvement) {
+      best = {
+        date: series[i].date,
+        before: sums[i] / i,
+        after: (sums[n] - sums[i]) / (n - i),
+        improvement,
+      };
+    }
+  }
+  return best;
+}
+function diary418WeeklyDecomposition(series) {
+  if (series.length < 56 || series.some((p) => !Number.isFinite(p.value))) return null;
+  const trend = series.map((_, i) =>
+    i < 3 || i + 3 >= series.length
+      ? null
+      : series.slice(i - 3, i + 4).reduce((s, p) => s + p.value, 0) / 7,
+  );
+  const weekday = (date) => (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const sums = Array(7).fill(0);
+  const counts = Array(7).fill(0);
+  series.forEach((p, i) => {
+    if (trend[i] === null) return;
+    const k = weekday(p.date);
+    sums[k] += p.value - trend[i];
+    counts[k]++;
+  });
+  const means = sums.map((v, i) => v / counts[i]);
+  const center = means.reduce((s, v) => s + v, 0) / 7;
+  const seasonal = means.map((v) => v - center);
+  const rows = series.map((p, i) => ({
+    ...p,
+    trend: trend[i],
+    seasonal: seasonal[weekday(p.date)],
+    residual: trend[i] === null ? null : p.value - trend[i] - seasonal[weekday(p.date)],
+  }));
+  return { seasonal, rows };
+}
+function diary418ResearchSnapshot(map, today, days, xKey, yKey) {
+  const start = diary418Shift(today, 1 - days);
+  const input = Array.from({ length: days }, (_, i) => {
+    const date = diary418Shift(start, i);
+    const row = map.get(date);
+    const read = (key) => (row && !row.deleted ? diary418AnalysisValue(row, key) : null);
+    return { date, x: read(xKey), y: read(yKey) };
+  });
+  const series = input.map((p) => ({ date: p.date, value: p.y }));
+  const c = diary418Correlation(map, today, days, xKey, yKey);
+  return {
+    schema: 'chronicle-research-v1',
+    algorithm: 'chronicle-descriptive-2026-12-v1',
+    conditions: {
+      timezone: 'Asia/Tokyo',
+      start,
+      end: today,
+      days,
+      xKey,
+      yKey,
+      source: 'self; questions are diary item counts',
+      missing: 'null; never imputed',
+      trendMin: 30,
+      trendCoverage: 0.8,
+      changeMinDays: 60,
+      changeMinSegment: 14,
+      seasonalPeriod: 7,
+      seasonalMinDays: 56,
+    },
+    input,
+    results: {
+      pearson: c.r,
+      pairs: c.n,
+      coverage: c.coverage,
+      trend: diary418Trend(series),
+      changeCandidate: diary418ChangeCandidate(series),
+      weeklyDecomposition: diary418WeeklyDecomposition(series),
+    },
+    limitations: [
+      'Exploratory descriptive analysis only; no causal or significance claims.',
+      'Change candidate maximizes two-segment mean fit; not a confirmed change point.',
+      'Weekly additive decomposition assumes a stable seven-day pattern.',
+      'Only selected numeric series are included; no diary text.',
+    ],
+  };
+}
+function diary418ResearchPanel(root, map, today, days, xKey, yKey) {
+  root.append(el('h3', 'トレンド・周期分解・変化点候補'));
+  const snapshot = diary418ResearchSnapshot(map, today, days, xKey, yKey);
+  const { trend, changeCandidate, weeklyDecomposition } = snapshot.results;
+  root.append(
+    el(
+      'p',
+      '線形トレンド（30日換算）：' +
+        (trend ? trend.per30Days.toFixed(3) + '点 ｜ n=' + trend.n : '算出条件を満たさない'),
+    ),
+    el(
+      'p',
+      '水準変化候補：' +
+        (changeCandidate
+          ? changeCandidate.date +
+            ' ｜ 平均 ' +
+            changeCandidate.before.toFixed(2) +
+            ' → ' +
+            changeCandidate.after.toFixed(2) +
+            ' ｜ 残差平方和改善率 ' +
+            (changeCandidate.improvement * 100).toFixed(1) +
+            '%'
+          : '算出条件を満たさない、または一定系列'),
+    ),
+    el(
+      'p',
+      '候補は平均水準の二分割で最も適合する日付です。真の変化や有意性を認定しません。',
+      'muted',
+    ),
+  );
+  const detail = el('details');
+  detail.append(el('summary', '7日周期の加法分解（56日以上・欠測なし）'));
+  if (weeklyDecomposition) {
+    weeklyDecomposition.seasonal.forEach((v, i) => {
+      detail.append(
+        el('p', ['月', '火', '水', '木', '金', '土', '日'][i] + ' ｜ 周期成分 ' + v.toFixed(3)),
+      );
+    });
+    detail.append(el('p', '中央7日平均の端点は算出せず、全成分をJSONに含めます。', 'muted'));
+  } else detail.append(el('p', '算出条件を満たさない', 'muted'));
+  root.append(detail);
+  const copy = el('button', '研究報告JSONをコピー', 'small');
+  copy.type = 'button';
+  copy.onclick = () => {
+    if (!confirm('選択した自己評価等の数値と日付をコピーします。外部共有には注意してください。'))
+      return;
+    copyGenreText(JSON.stringify(snapshot, null, 2));
+  };
+  root.append(
+    el(
+      'p',
+      '選択した数値、欠測、対象期間、手法の版、設定、結果を含むJSONを出力します。日記本文は含めません。永続保存は利用者側で行ってください。',
+      'muted',
+    ),
+    copy,
+  );
+}
 function diary418MonthlyStats(map, today, key) {
   const year = today.slice(0, 4);
   const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
@@ -1473,6 +1644,7 @@ function diary418AnalysisPanel(root, map, today) {
       diary418AdvancedPanel(advanced, map, today, days, x.value, y.value, c.pairs);
       diary418InferencePanel(advanced, c, days);
       diary418TemporalPanel(advanced, c, days);
+      diary418ResearchPanel(advanced, map, today, days, x.value, y.value);
     }
     monthly.replaceChildren(el('h3', today.slice(0, 4) + '年の月別推移：' + metricName(y.value)));
     for (const row of diary418MonthlyStats(map, today, y.value)) {
