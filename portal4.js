@@ -4101,7 +4101,13 @@ const sp41Observer =
       })
     : null;
 function sp40Draw(root, days, series, onDay) {
-  if (root.id === 'activityChart') series = series.filter((v) => v.nums.some((n) => n !== 0));
+  if (root.id === 'activityChart') {
+    const recorded = days.map((_, i) => i).filter((i) => series.some((v) => v.nums[i] > 0));
+    days = recorded.map((i) => days[i]);
+    series = series
+      .map((v) => ({ ...v, nums: recorded.map((i) => v.nums[i]) }))
+      .filter((v) => v.nums.some((n) => n > 0));
+  }
   let width = root.clientWidth || 900;
   sp41Charts.set(root, { days, series, onDay, width });
   sp41Observer?.observe(root);
@@ -4109,6 +4115,12 @@ function sp40Draw(root, days, series, onDay) {
   let hidden = chartHidden40.get(root.id) || new Set();
   chartHidden40.set(root.id, hidden);
   root.replaceChildren();
+  if (root.id === 'activityChart' && !days.length) {
+    const empty = el('p', 'データなし', 'muted');
+    empty.style.padding = '12px 0';
+    root.append(empty);
+    return;
+  }
   let legend = el('div', '', 'g40legend');
   root.append(legend);
   for (let v of series) {
@@ -4127,6 +4139,10 @@ function sp40Draw(root, days, series, onDay) {
   }
   let active = series.filter((v) => !hidden.has(v.label)),
     max = 1;
+  if (root.id === 'activityChart' && !active.length) {
+    root.append(el('p', '表示する系列を選択してください', 'muted'));
+    return;
+  }
   for (let v of active) for (let n of v.nums) max = Math.max(max, n);
   let rough = max / 4,
     pow = 10 ** Math.floor(Math.log10(Math.max(rough, 1))),
@@ -4145,7 +4161,10 @@ function sp40Draw(root, days, series, onDay) {
   let scroll = el('div', '', 'g40chartscroll');
   scroll.append(svg);
   root.append(scroll);
-  let x = (i) => left + (i * (w - left - right)) / Math.max(1, days.length - 1),
+  let x = (i) =>
+      root.id === 'activityChart' && days.length === 1
+        ? (left + w - right) / 2
+        : left + (i * (w - left - right)) / Math.max(1, days.length - 1),
     y = (v) => bottom - (v * (bottom - top)) / (step * 4);
   function add(tag, a, t) {
     let e = document.createElementNS(ns, tag);
@@ -4271,6 +4290,7 @@ function sp40Draw(root, days, series, onDay) {
   const dayAt = (event) => {
     const rect = svg.getBoundingClientRect();
     if (!rect.width) return -1;
+    if (root.id === 'activityChart' && days.length === 1) return 0;
     const px = ((event.clientX - rect.left) * w) / rect.width;
     return Math.round(((px - left) / (w - left - right)) * Math.max(1, days.length - 1));
   };
@@ -4985,10 +5005,19 @@ sp34Chart = function (days, span, chosen) {
     if (cum) for (let d of days.keys()) if (d < span[0]) n += val(a, d);
     return { ...a, nums: span.map((d) => (cum ? (n += val(a, d)) : val(a, d))) };
   });
-  sp40Draw(root, span, series, (d) => {
-    $('activityDate').value = d;
-    renderDailyActivity();
-  });
+  // Use actual daily activity, not the cumulative balance, to choose dates.
+  const recorded = span
+    .map((_, i) => i)
+    .filter((i) => kinds.some((kind) => (index.get(span[i] + '|' + kind)?.all || 0) > 0));
+  sp40Draw(
+    root,
+    recorded.map((i) => span[i]),
+    series.map((v) => ({ ...v, nums: recorded.map((i) => v.nums[i]) })),
+    (d) => {
+      $('activityDate').value = d;
+      renderDailyActivity();
+    },
+  );
 };
 $('activityCumulative').onchange = renderDailyActivity;
 $('activitySeriesAll').onclick = () => {
