@@ -6630,8 +6630,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const id = row.metric_id;
     if (row.data_type === 'FCST') return 'FCST';
     if (source.startsWith('wb_')) return 'STAT';
-    if (['noaa_kp_series', 'noaa_swpc'].includes(source) && ['SW.12', 'SW.13', 'SW.15'].includes(id))
-      return 'ESTIMATE';
+    const estimatedKp = ['noaa_kp_series', 'noaa_swpc'].includes(source);
+    if (estimatedKp && ['SW.12', 'SW.13', 'SW.15'].includes(id)) return 'ESTIMATE';
     if (source === 'era5_climate510') return 'ANALYSIS_DERIVED';
     if (
       row.payload?.extra?.parent_data_type === 'OBS' ||
@@ -6652,9 +6652,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     return Object.hasOwn(metricKindLabels, row.data_type) ? row.data_type : 'UNKNOWN';
   }
   function metricKinds(rows) {
-    return [...new Set(rows.map(metricDataKind))].sort(
-      (a, b) => Object.keys(metricKindLabels).indexOf(a) - Object.keys(metricKindLabels).indexOf(b),
-    );
+    const order = Object.keys(metricKindLabels);
+    return [...new Set(rows.map(metricDataKind))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   }
   function attachMetricKinds(card, id, rows) {
     const title = card.querySelector('.world524-card-title');
@@ -6664,7 +6663,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const suffix = el('small', '', 'world-metric-kind');
     suffix.style.cssText = 'font-size:.72em;font-weight:400;opacity:.8;white-space:normal';
     const label = (kind) => metricKindLabels[kind];
-    suffix.textContent = '（' + (kinds.length ? kinds.map(label).join('・') : '保存値なし') + '）';
+    const available = kinds.length ? kinds.map(label).join('・') : '保存値なし';
+    suffix.textContent = '（' + available + '）';
     heading.append(suffix);
     if (kinds.length < 2) return;
     const select = el('select');
@@ -6683,7 +6683,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         node.style.display = all ? displays[index] : 'none';
       });
       filtered.replaceChildren();
-      suffix.textContent = '（' + (all ? kinds.map(label).join('・') : label(kind)) + '）';
+      suffix.textContent = '（' + (all ? available : label(kind)) + '）';
       if (all) return;
       for (const row of latestSeries(rows.filter((r) => metricDataKind(r) === kind))) {
         const line = el('div', '', 'world503-line');
@@ -7444,10 +7444,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         let d = el('details');
         d.append(el('summary', name + ' ' + ms.length + '項目'));
         for (let m of ms) {
-          let p = el(
-            'p',
-            m.id + ' ' + m.name + '（保存値なし）：' + (m.supported ? missingStatus(m) : '未実装'),
-          );
+          const status = m.supported ? missingStatus(m) : '未実装';
+          let p = el('p', m.id + ' ' + m.name);
+          p.append(el('small', '（保存値なし）'), el('span', '：' + status));
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
           d.append(p);
