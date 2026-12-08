@@ -20,6 +20,10 @@ function createObservationStatistics(metricMap, periodicIds) {
     /^\d{4}-\d{2}-\d{2}$/.test(s) &&
     !isNaN(Date.parse(s)) &&
     new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  function referenceDateLabel(date, selectedDate, periodLabel = '') {
+    const suffix = periodLabel || date !== selectedDate ? '（選択日とは別）' : '';
+    return (periodLabel || date) + suffix;
+  }
   function displayValue(r) {
     let p = r.payload,
       v = p.value_numeric ?? p.value_text;
@@ -260,6 +264,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     fmt,
     validDate,
     displayValue,
+    referenceDateLabel,
     latestSeries,
     observationFirst,
     comparisonOffsets,
