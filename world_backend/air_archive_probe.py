@@ -28,6 +28,7 @@ def controls(page):
             tag:e.tagName, id:e.id, name:e.name || '', text:(e.innerText || e.value || '').trim(),
             labels:Array.from(e.labels || []).map(l=>l.textContent.trim()),
             checked:e.checked || false,
+            visible:!!e.getClientRects().length,
             options:e.tagName === 'SELECT'
                 ? Array.from(e.options).map(o=>({text:o.textContent.trim(),value:o.value}))
                 : []
@@ -179,9 +180,16 @@ def main():
                 attempts.append({"status": response.status, "url": page.url})
                 save_controls()
                 break
-            page.locator("#ms_search_button").wait_for(state="visible", timeout=30000)
-            evidence["nies_current"]["controls"] = controls(page)
-            save_controls()
+            try:
+                page.locator("#ms_search_button").wait_for(state="attached", timeout=30000)
+                evidence["nies_current"]["controls"] = controls(page)
+                save_controls()
+                page.locator("#ms_search_button").wait_for(state="visible", timeout=10000)
+            finally:
+                evidence["nies_current"]["controls"] = controls(page)
+                evidence["nies_current"]["page_title"] = page.title()
+                evidence["nies_current"]["page_url"] = page.url
+                save_controls()
             select_station_search(page)
             file = download_station_file(page, out)
             raw = original_file(file)
