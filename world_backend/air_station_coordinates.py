@@ -128,9 +128,7 @@ def main():
         "stations": match_catalog(catalog, stations),
         "scope": "historical station metadata candidates; no automatic approvals or database writes",
     }
-    args.output.write_text(
-        json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    args.output.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
