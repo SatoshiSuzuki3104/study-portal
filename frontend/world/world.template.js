@@ -1277,6 +1277,7 @@
               ),
             );
           }
+          attachMetricKinds(item, m.id, rs);
           grid.append(item);
         }
         if (count) {
@@ -3415,6 +3416,95 @@
       ? new URL('assets/world-icons/' + id + '.png', document.baseURI).href
       : null;
   }
+  // Labels describe persisted rows, never a catalog candidate or an inferred observation.
+  const metricKindLabels = {
+    OBS: '実績値',
+    FCST: '予報値',
+    ANALYSIS: '解析・再解析値',
+    CALC: '推算値',
+    DERIVED: '派生計算値',
+    OBS_DERIVED: '実績由来の計算値',
+    ANALYSIS_DERIVED: '再解析由来の計算値',
+    ESTIMATE: '速報推定値',
+    STAT: '公表統計値',
+    UNKNOWN: '種別未確認',
+  };
+  function metricDataKind(row) {
+    const source = row.source_id || '';
+    const id = row.metric_id;
+    if (row.data_type === 'FCST') return 'FCST';
+    if (source.startsWith('wb_')) return 'STAT';
+    const estimatedKp = ['noaa_kp_series', 'noaa_swpc'].includes(source);
+    if (estimatedKp && ['SW.12', 'SW.13', 'SW.15'].includes(id)) return 'ESTIMATE';
+    if (source === 'era5_climate510') return 'ANALYSIS_DERIVED';
+    if (
+      (row.data_type === 'DERIVED' && row.payload?.extra?.parent_data_type === 'OBS') ||
+      [
+        'SW.11',
+        'SW.26',
+        'FIN.07',
+        'FIN.10',
+        'FIN.23',
+        'FIN.68',
+        'FIN.69',
+        'FIN.70',
+        'SEA.09',
+      ].includes(id) ||
+      /^(ecb_cross|treasury_spread|gml_)/.test(source)
+    )
+      return 'OBS_DERIVED';
+    return Object.hasOwn(metricKindLabels, row.data_type) ? row.data_type : 'UNKNOWN';
+  }
+  function metricKinds(rows) {
+    const order = Object.keys(metricKindLabels);
+    return [...new Set(rows.map(metricDataKind))].sort(
+      (a, b) => order.indexOf(a) - order.indexOf(b),
+    );
+  }
+  function attachMetricKinds(card, id, rows) {
+    const title = card.querySelector('.world524-card-title');
+    const heading = title?.firstElementChild;
+    if (!heading) return;
+    const kinds = metricKinds(rows);
+    const suffix = el('small', '', 'world-metric-kind');
+    suffix.style.cssText = 'font-size:.72em;font-weight:400;opacity:.8;white-space:normal';
+    const label = (kind) => metricKindLabels[kind];
+    const available = kinds.length ? kinds.map(label).join('・') : '保存値なし';
+    suffix.textContent = '（' + available + '）';
+    heading.append(suffix);
+    if (kinds.length < 2) return;
+    const select = el('select');
+    select.setAttribute('aria-label', id + ' データ種別');
+    select.style.cssText = 'max-width:100%;font-size:.8em;margin-block:4px';
+    select.append(new Option('全種別', 'ALL'), ...kinds.map((k) => new Option(label(k), k)));
+    title.append(select);
+    const original = [...card.children].filter((node) => node !== title.parentElement);
+    const displays = original.map((node) => node.style.display);
+    const filtered = el('div');
+    card.append(filtered);
+    select.onchange = () => {
+      const kind = select.value;
+      const all = kind === 'ALL';
+      original.forEach((node, index) => {
+        node.style.display = all ? displays[index] : 'none';
+      });
+      filtered.replaceChildren();
+      suffix.textContent = '（' + (all ? available : label(kind)) + '）';
+      if (all) return;
+      for (const row of latestSeries(rows.filter((r) => metricDataKind(r) === kind))) {
+        const line = el('div', '', 'world503-line');
+        line.append(
+          el('strong', displayValue(row)),
+          el('small', row.local_date + ' ｜ ' + (row.payload.location?.name || row.location_id)),
+          el('small', label(kind) + ' ｜ ' + (sources[row.source_id]?.[0] || row.source_id)),
+          compareStrip(row),
+          encButton(id, row),
+          rowDetail(row),
+        );
+        filtered.append(line);
+      }
+    };
+  }
   function iconHeader524(id, ...children) {
     let head = el('div', '', 'world524-card-head'),
       left = el('div', '', 'world524-card-title'),
@@ -3527,6 +3617,11 @@
           card.append(line);
         }
       } else card.append(el('small', '参考値なし・未公表/取得状況は未確定'));
+      attachMetricKinds(
+        card,
+        id,
+        rs.filter((r) => r.local_date === day),
+      );
       grid.append(card);
     }
     section.append(grid);
@@ -3596,6 +3691,11 @@
             card.append(line);
           }
         } else card.append(el('small', '保存済み期間なし・未公表/欠測/利用条件等はログ参照'));
+        attachMetricKinds(
+          card,
+          id,
+          rs.filter((r) => r.local_date === day),
+        );
         grid.append(card);
       }
       group.append(grid);
@@ -4113,11 +4213,13 @@
         );
         if (m.id === 'AIR.07') {
           card.append(air07Panel(grouped.get(m.id)));
+          attachMetricKinds(card, m.id, list);
           grid.append(card);
           continue;
         }
         if (osakaAirSupports(m.id)) {
           card.append(osakaAirPanel(m.id, grouped.get(m.id)));
+          attachMetricKinds(card, m.id, list);
           grid.append(card);
           continue;
         }
@@ -4139,6 +4241,7 @@
           line.append(detail);
           card.append(line);
         }
+        attachMetricKinds(card, m.id, list);
         grid.append(card);
       }
       d.append(grid);
@@ -4161,7 +4264,9 @@
         let d = el('details');
         d.append(el('summary', name + ' ' + ms.length + '項目'));
         for (let m of ms) {
-          let p = el('p', m.id + ' ' + m.name + '：' + (m.supported ? missingStatus(m) : '未実装'));
+          const status = m.supported ? missingStatus(m) : '未実装';
+          let p = el('p', m.id + ' ' + m.name);
+          p.append(el('small', '（保存値なし）'), el('span', '：' + status));
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
           d.append(p);
@@ -4297,6 +4402,12 @@
                 : '期間統計の保存値なし（専用欄・取得ログ参照）',
             ),
           );
+          const latestDay = n.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+          attachMetricKinds(
+            x,
+            m.id,
+            n.filter((r) => r.local_date === latestDay),
+          );
           d.append(x);
           continue;
         }
@@ -4306,11 +4417,13 @@
         if (code === 'WX') rs = observationFirst(rs);
         if (m.id === 'AIR.07') {
           x.append(air07Panel(rs));
+          attachMetricKinds(x, m.id, rs);
           d.append(x);
           continue;
         }
         if (osakaAirSupports(m.id)) {
           x.append(osakaAirPanel(m.id, rs));
+          attachMetricKinds(x, m.id, rs);
           d.append(x);
           continue;
         }
@@ -4343,6 +4456,7 @@
             }
           }
         }
+        attachMetricKinds(x, m.id, rs);
         d.append(x);
       }
       cat.append(d);
@@ -4815,7 +4929,15 @@
       for (let r of pendingBundle.records) {
         let d = el('div', '', 'world500-item');
         d.append(
-          el('strong', r.metric_id + ' ｜ ' + (metricMap.get(r.metric_id)?.name || '')),
+          el(
+            'strong',
+            r.metric_id +
+              ' ｜ ' +
+              (metricMap.get(r.metric_id)?.name || '') +
+              '（' +
+              metricKindLabels[metricDataKind(r)] +
+              '）',
+          ),
           el(
             'p',
             displayValue(r) + ' ｜ ' + r.source_id + ' ｜ ' + r.location_id + ' ｜ ' + r.data_type,

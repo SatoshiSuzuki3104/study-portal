@@ -9,6 +9,7 @@ on:
       - 'world_backend/nao_meteor_calendar.py'
       - 'world_backend/astro_regions_collect.py'
       - 'world_backend/extra511.py'
+      - 'world_backend/astro_visibility_weather.py'
   workflow_dispatch:
     inputs:
       mode:
@@ -58,3 +59,12 @@ jobs:
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
         run: python3 world_backend/astro_regions_collect.py --mode "$MODE" --days "$DAYS" --include-legacy
+      - name: Save and verify independent twilight weather forecasts
+        if: ${{ vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false' && (github.event_name != 'workflow_dispatch' || (inputs.regions && inputs.mode == 'collect')) }}
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_ASTRO_REGIONS_ENABLED: 'true'
+        run: |
+          python3 -m unittest discover -s world_backend -p 'test_extra_astro_visibility.py' -v
+          python3 world_backend/astro_visibility_weather.py

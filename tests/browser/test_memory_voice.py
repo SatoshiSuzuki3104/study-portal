@@ -15,7 +15,7 @@ def main():
     assert pane is not None
     del pane["hidden"]
     markup = (
-        "<!doctype html><html><head>"
+        '<!doctype html><html><head><meta charset="utf-8">'
         + "".join(str(style) for style in document.head.find_all("style"))
         + "</head><body>"
         + str(pane)
@@ -28,7 +28,7 @@ def main():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", lambda route: route.abort())
-        page.route(url, lambda route: route.fulfill(content_type="text/html", body=markup))
+        page.route(url, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup))
         page.goto(url)
         page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
         page.evaluate("""() => {
