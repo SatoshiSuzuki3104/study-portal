@@ -61,7 +61,7 @@ def evaluate_sample(sample):
         background = composite(layer, background)
     ratio = contrast(foreground, background)
     large = sample["size"] >= 24 or (sample["size"] >= 56 / 3 and sample["weight"] >= 700)
-    minimum = 3 if large else 4.5
+    minimum = 3 if large or sample.get("role") == "series_marker" else 4.5
     return {
         **sample,
         "ratio": ratio,
@@ -88,6 +88,11 @@ class ContrastTests(unittest.TestCase):
         }
         self.assertEqual(evaluate_sample(sample)["status"], "review")
         self.assertEqual(evaluate_sample({**sample, "size": 24})["status"], "pass")
+        marker = evaluate_sample({**sample, "role": "series_marker"})
+        self.assertEqual(marker["minimum"], 3)
+        self.assertEqual(marker["status"], "pass")
+        faint = evaluate_sample({**sample, "role": "series_marker", "color": "rgb(200, 200, 200)"})
+        self.assertEqual(faint["status"], "review")
         self.assertEqual(
             evaluate_sample({**sample, "unsupported": "gradient"})["status"], "unmeasured"
         )
@@ -173,6 +178,16 @@ def audit(browser):
                         :Array.from(node.childNodes).filter(n=>n.nodeType===3)
                             .map(n=>n.textContent).join(' ').trim();
                     if(!text) continue;
+                    // Only the actual series swatches, not arbitrary circle glyphs.
+                    const parent=node.parentElement;
+                    const adjacent=Array.from(parent?.childNodes||[]).some(other=>
+                        other!==node && (other.textContent||'').trim() &&
+                        !['INPUT','SELECT','BUTTON'].includes(other.nodeName));
+                    const seriesContext=node.closest('.world500-chart-legend,.world500-chart-readout-values') ||
+                        (parent?.matches('label') && parent.querySelector('input[type=checkbox]') &&
+                         parent.closest('details'));
+                    const role=node.tagName==='SPAN' && text==='●' && node.style.color &&
+                        adjacent && seriesContext ? 'series_marker' : 'text';
                     const backgrounds=[];
                     let unsupported='';
                     let opaque=false;
@@ -188,7 +203,7 @@ def audit(browser):
                                 /^rgba\\([^)]*,\\s*1\\)$/.test(value);
                         }
                     }
-                    result.push({text:text.slice(0,160),tag:node.tagName,
+                    result.push({text:text.slice(0,160),tag:node.tagName,role,
                         classes:typeof node.className==='string'?node.className:'',
                         color:style.color,backgrounds,unsupported,
                         size:parseFloat(style.fontSize),weight:parseInt(style.fontWeight,10)||400});
@@ -226,13 +241,17 @@ def main():
         results = audit(browser)
         browser.close()
     totals = {status: 0 for status in ("pass", "review", "unmeasured")}
+    by_role = {role: dict.fromkeys(totals, 0) for role in ("text", "series_marker")}
     for group in results:
         for sample in group["samples"]:
             totals[sample["status"]] += 1
+            by_role[sample["role"]][sample["status"]] += 1
+    assert all(sum(counts.values()) for counts in by_role.values()), "Expected text and markers"
     assert totals["pass"] + totals["review"] > 0, "No measurable contrast samples"
     report = {
         "engine": args.engine,
-        "scope": "populated WX.01 HTML text",
+        "scope": "populated WX.01 HTML text and adjacent series markers",
+        "by_role": by_role,
         "totals": totals,
         "groups": results,
     }
@@ -242,9 +261,11 @@ def main():
     )
     summary = f"Contrast audit ({args.engine}): {totals}"
     print(summary)
+    print(f"Contrast by role: {by_role}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
             file.write("## " + summary + "\n\n")
+            file.write(f"By role: `{by_role}`\n\n")
             file.write("Review-only; not a WCAG conformance certification.\n")
 
 
