@@ -40,11 +40,19 @@ jobs:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
         run: python3 world_backend/space_weather_audit.py
+      - name: Inspect full classification history and revisions without writing
+        if: always()
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/space_weather_audit.py --history-only --output space-weather-history.json
       - name: Preserve audit evidence even if some metrics fail
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: space-weather-audit
-          path: space-weather-audit.json
+          path: |
+            space-weather-audit.json
+            space-weather-history.json
           if-no-files-found: warn
           retention-days: 30

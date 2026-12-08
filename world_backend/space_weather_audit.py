@@ -207,18 +207,31 @@ def assess(metric, rows, routes, now, limit=100):
     return result
 
 
-def fetch_records(metric, now):
+def read_table(table, params):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
     if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
         raise ValueError("server configuration missing")
-    if metric not in IDS:
-        raise ValueError("unknown metric")
+    if table not in ("world500_records", "world500_revisions"):
+        raise ValueError("unknown table")
     headers = {"apikey": key, "Accept": "application/json"}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
+    query = urllib.parse.urlencode(params)
+    request = urllib.request.Request(root + "/rest/v1/" + table + "?" + query, headers=headers)
+    with urllib.request.urlopen(request, timeout=20) as response:
+        rows = json.load(response)
+    if not isinstance(rows, list):
+        raise ValueError("invalid database response")
+    return rows
+
+
+def fetch_records(metric, now):
+    if metric not in IDS:
+        raise ValueError("unknown metric")
     day = now.astimezone(JST).date()
-    query = urllib.parse.urlencode(
+    return read_table(
+        "world500_records",
         {
             "metric_id": "eq." + metric,
             "local_date": "gte." + (day - dt.timedelta(days=30)).isoformat(),
@@ -226,14 +239,118 @@ def fetch_records(metric, now):
             "select": "record_id,metric_id,source_id,location_id,data_type,local_date,fetched_at,payload",
             "order": "local_date.desc,fetched_at.desc,record_id.asc",
             "limit": 100,
-        }
+        },
     )
-    request = urllib.request.Request(root + "/rest/v1/world500_records?" + query, headers=headers)
-    with urllib.request.urlopen(request, timeout=20) as response:
-        rows = json.load(response)
-    if not isinstance(rows, list):
-        raise ValueError("invalid database response")
-    return rows
+
+
+HISTORY_FIELDS = (
+    "record_id,metric_id,source_id,location_id,data_type,local_date,fetched_at,payload,revision"
+)
+HISTORY_LIMIT = 20000
+
+
+def read_pages(read, table, params, order, limit=HISTORY_LIMIT):
+    """Enumerate every page, fail closed at the cap; never silently truncate."""
+    rows = []
+    while True:
+        batch = read(
+            table,
+            {**params, "order": order, "limit": 100, "offset": len(rows)},
+        )
+        if not batch:
+            return rows
+        rows.extend(batch)
+        if len(rows) > limit:
+            raise ValueError("history limit exceeded")
+
+
+def history_audit(now, read=read_table):
+    """Read-only migration inventory. Not a transaction-consistent DB snapshot."""
+    report = {
+        "checked_at": now.isoformat(),
+        "scope": "all accessible dates for six classification candidates; no writes",
+        "snapshot_consistent": False,
+        "metrics": [],
+        "issues": [],
+    }
+    issues = report["issues"]
+    candidates = {}
+    routes = manifest()
+    try:
+        for metric in SCIENTIFIC_KIND:
+            rows = read_pages(
+                read,
+                "world500_records",
+                {"metric_id": "eq." + metric, "select": HISTORY_FIELDS},
+                "record_id.asc",
+            )
+            result = {"metric_id": metric, "records": len(rows), "revisions": 0}
+            report["metrics"].append(result)
+            if not rows:
+                issues.append({"metric_id": metric, "reason": "no history"})
+            seen = set()
+            for row in rows:
+                rid = row["record_id"]
+                if rid in seen:
+                    issues.append({"record_id": rid, "reason": "duplicate page record"})
+                    continue
+                seen.add(rid)
+                problem = inspect_record(row, metric, routes[metric], now)
+                if problem:
+                    issues.append({"record_id": rid, "reason": problem})
+                    continue
+                evidence = classification_evidence(metric, row)
+                status = evidence["classification_status"]
+                if status not in ("aligned", "migration_required"):
+                    issues.append({"record_id": rid, "reason": status})
+                    continue
+                candidate = evidence["candidate_record_id"]
+                if candidate in candidates and candidates[candidate] != rid:
+                    issues.append({"record_id": rid, "reason": "candidate ID collision"})
+                candidates[candidate] = rid
+                revision = row.get("revision")
+                if type(revision) is not int or revision < 1:
+                    issues.append({"record_id": rid, "reason": "invalid revision counter"})
+                    continue
+                revisions = read_pages(
+                    read,
+                    "world500_revisions",
+                    {"record_id": "eq." + rid, "select": "record_id,revision,payload"},
+                    "revision.asc",
+                )
+                result["revisions"] += len(revisions)
+                numbers = [item["revision"] for item in revisions]
+                if len(numbers) != revision - 1 or any(
+                    number != index for index, number in enumerate(numbers, 1)
+                ):
+                    issues.append({"record_id": rid, "reason": "revision sequence mismatch"})
+                for item in revisions:
+                    payload = item.get("payload")
+                    if not isinstance(payload, dict) or any(
+                        payload.get(key) != row[key]
+                        for key in (
+                            "record_id",
+                            "metric_id",
+                            "source_id",
+                            "location_id",
+                            "local_date",
+                            "data_type",
+                        )
+                    ):
+                        issues.append({"record_id": rid, "reason": "revision identity mismatch"})
+                if candidate != rid:
+                    for table in ("world500_records", "world500_revisions"):
+                        existing = read(
+                            table,
+                            {"record_id": "eq." + candidate, "select": "record_id", "limit": 1},
+                        )
+                        if existing:
+                            issues.append({"record_id": rid, "reason": "target occupied: " + table})
+    except Exception as exc:
+        issues.append({"reason": "query or schema error: " + type(exc).__name__})
+    report["candidate_count"] = len(candidates)
+    report["status"] = "review_required" if issues else "preflight_clear"
+    return report
 
 
 def audit(now, fetch=fetch_records):
@@ -275,7 +392,17 @@ def audit(now, fetch=fetch_records):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="space-weather-audit.json")
+    parser.add_argument("--history-only", action="store_true")
     args = parser.parse_args()
+    if args.history_only:
+        report = history_audit(dt.datetime.now(UTC))
+        Path(args.output).write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(json.dumps(report, ensure_ascii=False))
+        if report["status"] != "preflight_clear":
+            raise SystemExit(1)
+        return
     report = audit(dt.datetime.now(UTC))
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["counts"], ensure_ascii=False))
