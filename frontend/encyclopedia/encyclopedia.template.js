@@ -643,7 +643,7 @@
     );
     if (!r) {
       body.append(
-        E('p', '選択日に有効な件数データはありません。未取得・未公表・欠測を0件として扱いません。'),
+        E('p', '選択日に有効な保存レコードを確認できません。画面だけでは、原典未公表・収集未実行・取得失敗・保存失敗のどれかを判定できません。収集実行履歴と原典の公開状況を別途照合してください。'),
       );
       section(body, '項目の定義', c.entry?.definition || c.entry?.summary);
       section(body, '集計方法', c.entry?.evaluation_rules?.description);
@@ -666,8 +666,11 @@
       ['データ種別', c.b.type(r)],
       ['取得元', c.b.source(r)],
       ['取得日時', c.b.dateFmt(p.fetched_at)],
-      ['公表日時', c.b.dateFmt(p.issued_at)],
+      ['公表日時', c.b.dateFmt(p.issued_at || extra.publication_time || extra.issued_at)],
+      ['保存状態', p.status || '未記録'],
       ['品質状態', p.quality_flag || '未記録'],
+      ['取得範囲・完全性', p.coverage ? JSON.stringify(p.coverage) : '未記録'],
+      ['原典応答SHA-256', p.raw_hash || '未記録'],
     ]);
     section(body, '何を数えた値か', c.entry?.definition || c.entry?.summary);
     section(body, '集計・判定方法', c.entry?.evaluation_rules?.description);
