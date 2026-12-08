@@ -1059,14 +1059,14 @@ def check_lazy_world_loader(browser, panes):
     page.on("pageerror", lambda error: errors.append(str(error)))
     fixture_url = "https://mock.nexus.test/study-portal/lazy-world.html"
     markup = (
-        "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>"
+        '<!doctype html><html><head><meta charset="utf-8"></head><body>'
         + "".join(str(pane) for pane in panes)
         + "</body></html>"
     )
     page.route("**/*", lambda route: route.abort())
     page.route(
         fixture_url,
-        lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=markup),
+        lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
     )
     page.goto(fixture_url)
     assert page.evaluate("document.characterSet") == "UTF-8"
@@ -1078,7 +1078,9 @@ def check_lazy_world_loader(browser, panes):
     }""")
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
-    bundle_url = fixture_url.replace("lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-5")
+    bundle_url = fixture_url.replace(
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-5"
+    )
 
     def serve_script(route):
         requests.append(route.request.url)
