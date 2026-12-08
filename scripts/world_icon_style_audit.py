@@ -53,7 +53,9 @@ def measure(data):
             "visual_coverage": len(visible) / len(alpha),
             "center_offset": max(abs(cx - 59.5), abs(cy - 59.5)) / 120,
         }
-        return {key: round(value, 6) if value is not None else None for key, value in values.items()}
+        return {
+        key: round(value, 6) if value is not None else None for key, value in values.items()
+    }
 
 
 def compare(rows):
