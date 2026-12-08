@@ -91,6 +91,7 @@ def check_module_scroll(browser):
     page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
     page.evaluate("""() => {
         document.querySelector('main').style.height = '100px';
+        window.scrollTo(0, 0);
         restoreModeScroll40('qual');
         window.dispatchEvent(new Event('wheel'));
         document.querySelector('main').style.height = '3000px';
