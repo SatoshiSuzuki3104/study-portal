@@ -897,7 +897,7 @@ function diary418ComparePanel(root, map, today) {
     if (section.open && !chart.children.length) draw();
   });
 }
-function diary418Correlation(map, today, days, xKey, yKey) {
+function diary418PairedDays(map, today, days, xKey, yKey) {
   const start = diary418Shift(today, 1 - days);
   const metric = (r, key) => {
     if (key === 'questions') return Array.isArray(r.questions) ? r.questions.length : null;
@@ -909,22 +909,114 @@ function diary418Correlation(map, today, days, xKey, yKey) {
     if (r.deleted || r.date < start || r.date > today) continue;
     const x = metric(r, xKey);
     const y = metric(r, yKey);
-    if (x !== null && y !== null) pairs.push([x, y]);
+    if (x !== null && y !== null) pairs.push({ date: r.date, x, y });
   }
+  return pairs.sort((a, b) => a.date.localeCompare(b.date));
+}
+function diary418Pearson(pairs) {
   const n = pairs.length;
-  if (n < 10) return { n, r: null, reason: '有効なペアが10日未満' };
-  const mx = pairs.reduce((s, p) => s + p[0], 0) / n;
-  const my = pairs.reduce((s, p) => s + p[1], 0) / n;
+  if (n < 2) return null;
+  const mx = pairs.reduce((s, p) => s + p.x, 0) / n;
+  const my = pairs.reduce((s, p) => s + p.y, 0) / n;
   let xx = 0;
   let yy = 0;
   let xy = 0;
-  for (const [x, y] of pairs) {
+  for (const { x, y } of pairs) {
     xx += (x - mx) ** 2;
     yy += (y - my) ** 2;
     xy += (x - mx) * (y - my);
   }
-  if (!xx || !yy) return { n, r: null, reason: 'いずれかの項目の値が一定' };
-  return { n, r: Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy))), reason: '' };
+  if (!xx || !yy) return null;
+  return Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
+}
+function diary418Correlation(map, today, days, xKey, yKey) {
+  const pairs = diary418PairedDays(map, today, days, xKey, yKey);
+  const n = pairs.length;
+  const coverage = n / days;
+  const adjacent = { x: [], y: [] };
+  for (let i = 1; i < n; i++) {
+    if (diary418Shift(pairs[i - 1].date, 1) !== pairs[i].date) continue;
+    for (const key of ['x', 'y']) {
+      adjacent[key].push({ x: pairs[i - 1][key], y: pairs[i][key] });
+    }
+  }
+  const lag = {};
+  for (const key of ['x', 'y']) {
+    lag[key] = adjacent[key].length >= 10 ? diary418Pearson(adjacent[key]) : null;
+  }
+  const r = n >= 10 && xKey !== yKey ? diary418Pearson(pairs) : null;
+  const reason =
+    xKey === yKey
+      ? '異なる項目を選んでください'
+      : n < 10
+        ? '有効なペアが10日未満'
+        : r === null
+          ? 'いずれかの項目の値が一定'
+          : '';
+  return { n, r, reason, coverage, pairs, lag, adjacentDays: adjacent.x.length };
+}
+function diary418Scatter(root, pairs, xName, yName, questionAxis) {
+  root.replaceChildren();
+  if (!pairs.length) {
+    root.append(el('p', '散布図：有効なペアなし', 'muted'));
+    return;
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 760 300');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', xName + ' と ' + yName + ' の散布図');
+  svg.style.width = '100%';
+  svg.style.maxHeight = '300px';
+  const add = (tag, attrs, content) => {
+    const node = document.createElementNS(svg.namespaceURI, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (content !== undefined) node.textContent = content;
+    svg.append(node);
+    return node;
+  };
+  const xmax = questionAxis
+    ? Math.max(5, Math.ceil(Math.max(...pairs.map((p) => p.x)) / 5) * 5)
+    : 10;
+  const px = (v) => 55 + (v / xmax) * 670;
+  const py = (v) => 250 - v * 22;
+  for (let i = 0; i <= 5; i++) {
+    const x = px((i * xmax) / 5);
+    const y = py(i * 2);
+    add('line', { x1: 55, x2: 725, y1: y, y2: y, stroke: 'currentColor', opacity: '.15' });
+    add('line', { x1: x, x2: x, y1: 30, y2: 250, stroke: 'currentColor', opacity: '.15' });
+    add('text', { x: 43, y: y + 4, fill: 'currentColor', 'text-anchor': 'end', 'font-size': 12 }, i * 2);
+    add('text', { x, y: 270, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 12 }, (i * xmax) / 5);
+  }
+  add('text', { x: 55, y: 17, fill: 'currentColor', 'font-size': 13 }, yName);
+  add('text', { x: 390, y: 292, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 13 }, xName);
+  const info = el('p', '点に触れると日付・数値を確認できます。重なる点は同じ値です。', 'muted');
+  info.setAttribute('aria-live', 'polite');
+  const groups = new Map();
+  for (const pair of pairs) {
+    const key = pair.x + ':' + pair.y;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(pair);
+  }
+  for (const group of groups.values()) {
+    const p = group[0];
+    const dot = add('circle', {
+      cx: px(p.x),
+      cy: py(p.y),
+      r: Math.min(9, 4 + Math.sqrt(group.length - 1)),
+      fill: '#398c79',
+      opacity: '.8',
+      tabindex: 0,
+    });
+    const detail =
+      xName + ' ' + p.x + ' / ' + yName + ' ' + p.y + ' ｜ ' + group.map((v) => v.date).join('、');
+    dot.setAttribute('aria-label', detail);
+    for (const event of ['pointerenter', 'focus', 'click']) {
+      dot.addEventListener(event, () => {
+        info.textContent = detail;
+      });
+    }
+  }
+  root.append(svg, info);
 }
 function diary418MonthlyStats(map, today, key) {
   const year = today.slice(0, 4);
@@ -983,6 +1075,8 @@ function diary418AnalysisPanel(root, map, today) {
   fields.append(periodLabel);
   const result = el('p');
   result.setAttribute('aria-live', 'polite');
+  const quality = el('p', '', 'muted');
+  const scatter = el('div');
   const monthly = el('div');
   const draw = () => {
     const days = Number(period.value);
@@ -998,6 +1092,19 @@ function diary418AnalysisPanel(root, map, today) {
         : c.r === null
           ? '算出なし：' + c.reason
           : 'Pearson r = ' + c.r.toFixed(3));
+    const lagText = (v) => (v === null ? '算出なし' : v.toFixed(3));
+    quality.textContent =
+      'ペア充足率 ' +
+      (c.coverage * 100).toFixed(1) +
+      '% ｜ 連続日ペア ' +
+      c.adjacentDays +
+      '組 ｜ 1日自己相関 A: ' +
+      lagText(c.lag.x) +
+      ' / B: ' +
+      lagText(c.lag.y);
+    if (x.value === y.value) scatter.replaceChildren();
+    else
+      diary418Scatter(scatter, c.pairs, metricName(x.value), metricName(y.value), x.value === 'questions');
     monthly.replaceChildren(el('h3', today.slice(0, 4) + '年の月別推移：' + metricName(y.value)));
     for (const row of diary418MonthlyStats(map, today, y.value)) {
       const line = el('div', '', 'row');
@@ -1019,6 +1126,13 @@ function diary418AnalysisPanel(root, map, today) {
     ),
     fields,
     result,
+    quality,
+    el(
+      'p',
+      '自己相関は連続する日付の組だけを使用します。時系列依存・季節性・欠測の偏りを補正した検定は未実施です。',
+      'muted',
+    ),
+    scatter,
     monthly,
   );
   root.append(section);
