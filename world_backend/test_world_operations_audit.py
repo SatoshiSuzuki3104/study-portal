@@ -118,7 +118,6 @@ class TestOperationsAudit(unittest.TestCase):
             ("failed", 0, "failed_zero"),
         ):
             with self.subTest(status=status, accepted=accepted):
-
                 def fetch(source, accepted_only):
                     return [] if accepted_only else [row(source, 5, status, accepted)]
 
@@ -149,10 +148,16 @@ class TestOperationsAudit(unittest.TestCase):
         for message, expected in (
             ("HTTPError: HTTP Error 429: Too Many Requests", "http_rate_limit"),
             ("URLError: network failure", "transport_error"),
+            ("HTTPError: HTTP Error 401", "http_access"),
+            ("HTTPError: HTTP Error 403", "http_access"),
+            ("HTTPError: HTTP Error 404", "http_not_found"),
+            ("HTTPError: HTTP Error 503", "http_server"),
+            ("TimeoutError: timed out", "transport_error"),
+            ("ConnectionError: disconnected", "transport_error"),
+            ("HTTPError: HTTP Error 4290", "unclassified_message"),
             ("new failure mode", "unclassified_message"),
         ):
             with self.subTest(message=message):
-
                 def fetch(source, accepted_only):
                     if accepted_only:
                         return []
