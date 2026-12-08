@@ -125,7 +125,9 @@ class TestOperationsAudit(unittest.TestCase):
                 result = inspect_source("a", NOW, fetch)["diagnostics"]
                 self.assertEqual(result["state"], expected)
                 self.assertEqual(result["hours_since_attempt"], 1)
-                self.assertEqual(result["publication_deadline_status"], "not_verified")
+                self.assertEqual(
+                    result["publication_deadline_status"], "not_verified"
+                )
 
     def test_diagnostic_signals_do_not_copy_raw_message(self):
         def fetch(source, accepted_only):
