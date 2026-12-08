@@ -4,7 +4,7 @@ import datetime as dt
 import unittest
 
 from nexus_core import JST
-from river_audit import ROUTES, audit_record
+from river_audit import ROUTES, annual_status, audit_record, latest_withdrawal
 from test_river_collect import gauge
 
 
@@ -19,6 +19,28 @@ class RiverAuditTests(unittest.TestCase):
         now = dt.datetime(2026, 12, 8, 12, tzinfo=JST)
         self.assertFalse(audit_record(row, "RIV.01", now)[-1])
         self.assertTrue(audit_record(row, "RIV.01", now + dt.timedelta(days=3))[-1])
+
+    def test_world_bank_latest_non_null_and_value_match(self):
+        def item(year, value):
+            return {
+                "countryiso3code": "JPN",
+                "indicator": {"id": "ER.H2O.FWTL.K3"},
+                "date": str(year),
+                "value": value,
+            }
+
+        today = dt.date(2026, 12, 8)
+        published = latest_withdrawal(
+            [{"pages": 1}, [item(2025, None), item(2022, 79.7), item(2021, 78.4)]],
+            today,
+        )
+        self.assertEqual(published, (2022, 79.7))
+        payload = {"local_date": "2022-12-31", "value_numeric": 79.7}
+        self.assertEqual(annual_status(payload, published), "LATEST_PUBLISHED")
+        self.assertEqual(annual_status(dict(payload, value_numeric=80), published), "INVALID")
+        self.assertEqual(annual_status(payload, (2023, 80)), "STALE")
+        with self.assertRaises(ValueError):
+            latest_withdrawal([{"pages": 2}, [item(2022, 79.7)]], today)
 
     def test_wrong_source_rejected(self):
         payload = gauge(dt.date(2026, 12, 8), -3.61)
