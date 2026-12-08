@@ -78,3 +78,34 @@ python spec/validate.py --snapshot --pack pack：PASS。python spec/editorial_va
 - assets/world-encyclopedia/notes/WX.15/INSTALL.md
 - assets/world-encyclopedia/notes/WX.15/VALIDATION.md
 - assets/world-encyclopedia/status/WX.15.json
+
+---
+
+# WX.15 平均風速 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 m/s、revision 2→3、status 作成済み。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 171 | 1 | — | — |
+| L2 | 855 | 3 | — | — |
+| L3 | 3890 | 5 | 5 | 3 |
+| L4 | 15603 | 15 | 25 | 5 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.15.json、status/WX.15.json、notes/WX.15/CHANGELOG.md、notes/WX.15/VALIDATION.mdのみ。
+
+出典：
+- 大阪 2018年9月・日ごとの値: https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?block_no=47772&day=&month=9&prec_no=62&view=a4&year=2018
+- 大阪 2018年9月4日・10分ごとの値: https://www.data.jma.go.jp/stats/etrn/view/10min_s1.php?block_no=47772&day=04&month=09&prec_no=62&view=&year=2018
+- 風について: https://www.jma.go.jp/jma/kishou/know/faq/faq2.html
+- 最新の気象データ・風の資料の見方: https://www.data.jma.go.jp/stats/data/mdrr/wind_rct/legend.html
+- 気象庁における瞬間風速の観測方法の変更について: https://www.jma.go.jp/jma/press/0710/26a/syunkan1026.html
+- 風向風速計: https://www.data.jma.go.jp/okinawa/kansyo/kansoku/ground/wind.html
+- Weather Forecast API: https://open-meteo.com/en/docs
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- Small Wind Guidebook: https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook
+- 風: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kaze.html

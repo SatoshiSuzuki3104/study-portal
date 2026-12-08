@@ -68,6 +68,15 @@ def main():
         page.locator("#memVoiceQuickStop").click()
         assert before == page.evaluate("JSON.stringify(localStorage)")
         assert page.locator("#memResponse").input_value() == ""
+        page.locator("#memVoiceQuickRemote").click()
+        page.evaluate("window.mockRecognition.stop = () => {}")
+        page.locator("#memVoiceQuickStop").click()
+        assert "終了中" in page.locator("#memVoiceQuickStatus").inner_text()
+        page.locator("#memVoiceQuickStop").click()
+        assert "再試行" in page.locator("#memVoiceQuickStatus").inner_text()
+        page.locator("#memVoiceQuickRemote").click()
+        assert "マイク接続済み" in page.locator("#memVoiceQuickStatus").inner_text()
+        page.locator("#memVoiceQuickStop").click()
         assert not errors, errors
         browser.close()
 

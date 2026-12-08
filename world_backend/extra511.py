@@ -3,6 +3,7 @@
 import argparse, datetime as dt, email.utils, hashlib, json, os, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from collections import defaultdict
 import collect as c
+import nao_meteor_calendar as nao_calendar
 
 VERSION = "5.1.1"
 NAO = "https://www.nao.ac.jp/astro/basic/major-meteor-shower.html"
@@ -122,14 +123,16 @@ def rec(s, d, v, now, digest, extra, quality):
     return r
 
 
-def meteor(now, days):
+def meteor(now, days, *, live=False):
     today = now.astimezone(c.JST).date()
+    references, statuses = nao_calendar.load_references(today, days, SHOWERS) if live else ({}, {})
     out = []
     for i in range(1 - days, 8):
         d = today + dt.timedelta(days=i)
         md = (d.month, d.day)
         active = []
         annual = []
+        checked = {}
         for n, a, b, p in SHOWERS:
             if a <= md <= b if a <= b else md >= a or md <= b:
                 active.append(
@@ -140,7 +143,11 @@ def meteor(now, days):
                         "peak_approx": f"{p[0]}/{p[1]}",
                     }
                 )
-                reference = annual_reference(n, d, today)
+                year = d.year + int(a > b and md >= a and p[0] < a[0])
+                key = f"{year}-{p[0]:02}"
+                if live:
+                    checked[key] = statuses.get(key, "calendar_unavailable")
+                reference = references.get((year, n)) or annual_reference(n, d, today)
                 if reference is not None:
                     annual.append(reference)
         val = (
@@ -157,8 +164,13 @@ def meteor(now, days):
                 d,
                 val,
                 now,
-                c.sha([VERSION, SHOWERS, annual]),
-                {"active": active, "annual_forecast": False, "annual_references": annual},
+                c.sha([VERSION, SHOWERS, annual, checked]),
+                {
+                    "active": active,
+                    "annual_forecast": False,
+                    "annual_references": annual,
+                    "annual_calendar_status": checked,
+                },
                 "一般活動暦。年別公表予報は別欄の参考情報であり観測数ではない",
             )
         )
@@ -267,7 +279,7 @@ def feed_rows(raw, s, now, days, digest):
 
 def run(s, now, days):
     if s == "meteor_calendar511":
-        return meteor(now, days)
+        return meteor(now, days, live=True)
     url = SOURCES[s][0]
     with c.OPENER.open(
         urllib.request.Request(
