@@ -403,6 +403,11 @@ def check_marine_saved_coverage(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
+    page.add_script_tag(
+        content=stats
+        + "\nwindow.referenceDateLabel = createObservationStatistics(new Map(), new Set()).referenceDateLabel;"
+    )
     start = source.index("  async function loadMarineSamplingReference")
     end = source.index("  function missingStatus", start)
     page.add_script_tag(content=source[start:end])
@@ -435,14 +440,15 @@ def check_marine_saved_coverage(browser):
         "requests": ["lt.2026-01-01", "lte.2026-12-08", "eq.2026-10-01"],
     }
     page.evaluate("""() => marineSamplingPanel(
-        document.getElementById('sample'), marineReferenceRows('SEA.17'), true
+        document.getElementById('sample'), marineReferenceRows('SEA.17'), '2026-12-08'
     )""")
     assert page.locator("#sample > strong").inner_text() == "31.3"
-    assert "2026-10-01" in page.locator("#sample").inner_text()
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample").inner_text()
     assert "2026-10-02T00:00:00Z 取得" in page.locator("#sample").inner_text()
     assert not page.locator("#sample details").evaluate("node => node.open")
     page.locator("#sample summary").click()
     assert "32.8" in page.locator("#sample details").inner_text()
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample details").inner_text()
     page.close()
 
 
