@@ -131,7 +131,8 @@ class Extra513(unittest.TestCase):
             rows = e.run("om_wave513", NOW, 1)
         with (
             patch.object(e, "run", return_value=rows),
-            patch.object(c, "db_request") as db,
+            patch.object(c, "db_request", return_value=b"7") as db,
+            patch.object(e, "audit_marine_rows", return_value=7) as audit,
             patch.dict(e.os.environ, {"WORLD_513_ENABLED": "true"}),
             patch.object(
                 e.sys,
@@ -140,6 +141,7 @@ class Extra513(unittest.TestCase):
             ),
         ):
             e.main()
+        audit.assert_called_once_with(rows)
         self.assertEqual(db.call_args.args[1]["p_run"]["status"], "partial")
         self.assertEqual(db.call_args.args[1]["p_run"]["accepted"], 7)
 

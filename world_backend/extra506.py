@@ -5,6 +5,7 @@ Date conventions: weather and earthquake JST; NOAA daily indices UTC and ECB pub
 import argparse, collections, datetime as dt, hashlib, json, math, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 import collect as c
 from nexus_core import inclusive_date_window
+from sea_readback import audit_marine_rows
 import expanded as x
 
 VERSION = "5.0.6-extra2"
@@ -732,8 +733,10 @@ def main():
             )
         if o.mode == "collect":
             for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
+                batch = rows[i : i + 100]
+                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
+                accepted += int(response) if s == "om_extra_marine" else len(batch)
+            audit_marine_rows(rows)
     except Exception as e:
         err = type(e).__name__ + ": " + str(e)[:180]
         print(err, file=sys.stderr)

@@ -377,6 +377,42 @@ def check_activity_chart_readout(browser, document):
     page.close()
 
 
+def check_source_run_history(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadSourceRunHistory(")
+    end = source.index("  async function inspectSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        window.req = async (table, params) => {
+            if (table !== 'world500_runs' || params.limit !== 1) throw Error('bad query');
+            const source = params.source_id.slice(3);
+            if (source === 'empty') return [];
+            if (source === 'error') throw Error('offline');
+            return [{source_id:source === 'wrong' ? 'other' : source,
+                end_at:'2026-12-01T00:00:00Z',
+                status:params.status === 'eq.success' && params.accepted === 'gt.0'
+                    ? 'success' : 'failed',
+                accepted:params.accepted === 'gt.0' ? 3 : 0}];
+        };
+        const rows = await loadSourceRunHistory('test',{});
+        const empty = await loadSourceRunHistory('empty',{});
+        const errors = await Promise.all(['error','wrong'].map(async id => {
+            try { await loadSourceRunHistory(id,{}); return false; }
+            catch (_) { return true; }
+        }));
+        return {statuses:rows.map(r => r.status), count:rows[1].accepted,
+            empty:empty.length, errors};
+    }""")
+    assert result == {
+        "statuses": ["failed", "success"],
+        "count": 3,
+        "empty": 0,
+        "errors": [True, True],
+    }
+    page.close()
+
+
 def check_source_log_freshness(browser):
     page = browser.new_page()
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
@@ -730,6 +766,27 @@ def check_upper_station_rows(browser):
     result = page.evaluate("""() => upperStationRows(rows,'47778','2026-12-08')
         .map(r => r.payload.extra.nominal_time)""")
     assert sorted(result) == ["2026-12-07T12:00:00Z", "2026-12-08T00:00:00Z"]
+    result = page.evaluate("""() => {
+        const candidate = (r,id,pressure) => ({
+            ...r,metric_id:id,payload:{...r.payload,
+                extra:{...r.payload.extra,pressure_hpa:pressure}}
+        });
+        const input = [
+            candidate(rows[0],'UP.03',700),
+            candidate(rows[1],'UP.02',850),
+            candidate(rows[2],'UP.03',700),
+            candidate(rows[3],'UP.03',700),
+            candidate(rows[4],'UP.03',700),
+            candidate(rows[5],'UP.03',700)
+        ];
+        return [upperProfileSnapshot(input,'47778','2026-12-08',9),
+                upperProfileSnapshot(input,'47778','2026-12-08',21)];
+    }""")
+    assert result[0]["date"] == "2026-12-08"
+    assert result[0]["levels"][1]["values"] == [2, None, None]
+    assert result[0]["levels"][2]["values"] == [None, None, None]
+    assert result[1]["date"] == "2026-12-07"
+    assert result[1]["levels"][2]["values"] == [2, None, None]
     page.close()
 
 
@@ -829,6 +886,7 @@ def main():
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
         check_source_log_freshness(browser)
+        check_source_run_history(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
@@ -951,6 +1009,44 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        favorite = first.get_by_role("button", name="お気に入り登録", exact=True)
+        favorite.click()
+        unfavorite = first.get_by_role("button", name="お気に入り解除")
+        assert unfavorite.get_attribute("aria-pressed") == "true"
+        target = page.get_by_label("表示対象", exact=True)
+        target.select_option("favorites")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        assert page.locator("#world500Chart [data-chart-id]").count() == 1
+        first.get_by_text("期間拡大", exact=True).click()
+        first.get_by_label("拡大開始日").fill("2024-02-29")
+        first.get_by_role("button", name="期間を拡大", exact=True).click()
+        assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        first.get_by_role("button", name="全期間に戻す").click()
+        zoom_plot = first.locator("svg.world500-interactive-plot")
+        drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
+            const p=svg.createSVGPoint(); p.x=x; p.y=120;
+            const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
+        })""")
+        page.mouse.move(drag_points[0]["x"], drag_points[0]["y"])
+        page.keyboard.down("Shift")
+        page.mouse.down()
+        page.mouse.move(drag_points[1]["x"], drag_points[1]["y"], steps=5)
+        page.mouse.up()
+        page.keyboard.up("Shift")
+        zoom_start = first.get_by_label("拡大開始日")
+        assert zoom_start.input_value() > zoom_start.get_attribute("min")
+        first.get_by_role("button", name="全期間に戻す").click()
+        target.select_option("all")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        expand = first.get_by_role("button", name="横幅いっぱいに拡大")
+        expand.click()
+        assert first.get_attribute("data-expanded") == "true"
+        first.get_by_role("button", name="元の幅に戻す").click()
+        assert first.get_attribute("data-expanded") == "false"
         layout = page.get_by_label("グラフ配置", exact=True)
         assert layout.input_value() == "one"
         page.set_viewport_size({"width": 1800, "height": 900})
