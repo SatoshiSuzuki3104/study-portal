@@ -102,9 +102,7 @@ def quake_values(raws, day, expected_ids):
         if node.tag != "Report" or content(node, "Control/Status") != "通常":
             continue
         eid = content(node, "Head/EventID")
-        issue = instant(
-            content(node, "Head/ReportDateTime") or content(node, "Control/DateTime")
-        )
+        issue = instant(content(node, "Head/ReportDateTime") or content(node, "Control/DateTime"))
         action = content(node, "Head/InfoType")
         if not eid or action not in {"発表", "訂正", "取消"}:
             raise ValueError("invalid report identity")
@@ -165,9 +163,7 @@ def table_rows(html):
             cells = []
             for attrs, value in re.findall(r"<t[dh]\b([^>]*)>(.*?)</t[dh]\s*>", row, re.I | re.S):
                 if re.search(r"\b(?:rowspan|colspan)\s*=", attrs, re.I):
-                    spans = re.findall(
-                        r"\b(?:rowspan|colspan)\s*=\s*[\"']?(\d+)", attrs, re.I
-                    )
+                    spans = re.findall(r"\b(?:rowspan|colspan)\s*=\s*[\"']?(\d+)", attrs, re.I)
                     if not spans or any(int(span) != 1 for span in spans):
                         cells.append(None)
                         continue
@@ -220,7 +216,8 @@ def volcano_value(raw, day):
                 if None in headers or None in row or len(row) != len(headers):
                     raise OriginUnavailableError("unsupported volcano table layout")
                 for col, header in enumerate(headers):
-                    if header == f"{day.month}/{day.day}":
+                    date_match = re.fullmatch(r"(\d{1,2})/(\d{1,2})", header)
+                    if date_match and tuple(map(int, date_match.groups())) == (day.month, day.day):
                         if not re.fullmatch(r"\d+", row[col]):
                             raise OriginUnavailableError("missing daily observation")
                         matches.append(int(row[col]))
@@ -328,6 +325,71 @@ def matches(value, payload):
     return type(stored) in (float, int) and math.isclose(stored, value, rel_tol=0, abs_tol=1e-6)
 
 
+def probe_origins(now, getter):
+    """Exercise actual parsers on current public sources, without a stored-value claim."""
+    today = now.astimezone(JST).date()
+    failures = []
+
+    def check(label, compute):
+        try:
+            print("PROBE", label, repr(compute()))
+        except Exception as exc:
+            print("PROBE_UNRESOLVED", label, type(exc).__name__)
+            failures.append(label)
+
+    def recent_lod():
+        raw = getter(IERS)
+        for offset in range(1, 11):
+            try:
+                return lod_value(raw, now.date() - dt.timedelta(days=offset))
+            except OriginUnavailableError:
+                continue
+        raise OriginUnavailableError("no recent observed LOD")
+
+    def latest_longperiod():
+        raw = getter(LONG_PERIOD)
+        dates = []
+        for table in table_rows(decode_html(raw)):
+            for row in table:
+                for cell in row:
+                    if not cell:
+                        continue
+                    match = re.fullmatch(r"(\d{4})年(\d+)月(\d+)日\d+時\d+分", cell)
+                    if match:
+                        day = dt.date(*map(int, match.groups()))
+                        if day <= today:
+                            dates.append(day)
+        if not dates:
+            raise OriginUnavailableError("no dated archive rows")
+        day = max(dates)
+        return str(day), longperiod_value(raw, day)
+
+    def recent_volcano():
+        raw = getter(VOLCANO)
+        for offset in range(1, 8):
+            day = today - dt.timedelta(days=offset)
+            try:
+                return str(day), volcano_value(raw, day)
+            except OriginUnavailableError:
+                continue
+        raise OriginUnavailableError("no recent daily count")
+
+    check("VXSE53 feed links", lambda: len(quake_links(getter(FEED))))
+    check("EQ.10", latest_longperiod)
+    check(
+        "EQ.11 archive",
+        lambda: report_value(getter(TSUNAMI), TSUNAMI, "EQ.11", dt.date(2026, 7, 28)),
+    )
+    check("EQ.13", recent_volcano)
+    check("EQ.14", lambda: level_value(getter(LEVEL)))
+    check("EQ.15", recent_lod)
+    print("Origin probe unresolved", failures)
+    print("Source probe only; no database comparison")
+    if failures:
+        raise SystemExit("origin probe has unresolved sources")
+
+
+
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     today = now.astimezone(JST).date()
@@ -339,16 +401,8 @@ def main():
         return cache[url]
 
     if os.environ.get("EQ_AUDIT_MODE") == "probe":
-        print("JMA retained VXSE53 links", len(quake_links(getter(FEED))))
-        raw = getter(IERS)
-        for offset in range(1, 11):
-            try:
-                value = lod_value(raw, now.date() - dt.timedelta(days=offset))
-            except OriginUnavailableError:
-                continue
-            print("IERS preliminary observation probe", value)
-            return
-        raise OriginUnavailableError("no recent observed LOD")
+        probe_origins(now, getter)
+        return
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
     if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
