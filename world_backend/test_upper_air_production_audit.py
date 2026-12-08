@@ -5,7 +5,12 @@ import io
 import unittest
 
 from jma_upper_air_probe import JST, STATIONS
-from upper_air_production_audit import audit, inspect_missing_slot, read_day
+from upper_air_production_audit import (
+    audit,
+    has_fatal_findings,
+    inspect_missing_slot,
+    read_day,
+)
 
 DAY = dt.date(2026, 9, 26)
 NOW = dt.datetime(2026, 9, 27, tzinfo=JST)
@@ -42,6 +47,8 @@ def official(station, year, month, hour, pressure, now):
             "source_id": "jma_upper_air",
             "data_type": "OBS",
             "values": {"temperature": {"value": 10, "unit": "℃"}},
+            "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
+            "raw_hash": "e" * 64,
         }
     ]
 
@@ -51,6 +58,14 @@ class AuditTests(unittest.TestCase):
         rows = [sample(s, h) for s in STATIONS for h in (9, 21)]
         report = audit(DAY, rows, NOW, fetch=official)
         self.assertEqual(report["matched_slots"], 32)
+        self.assertEqual(report["classification_counts"]["OBSERVED"], 32)
+        self.assertTrue(
+            all(
+                item["source_url"].startswith("https://www.data.jma.go.jp/")
+                and len(item["raw_hash"]) == 64
+                for item in report["entries"]
+            )
+        )
         self.assertEqual(report["rejected_rows"], 0)
 
     def test_wrong_original_observation_is_not_matched(self):
@@ -89,7 +104,13 @@ class AuditTests(unittest.TestCase):
             rows,
             NOW,
             fetch=official,
-            inspect=lambda *args: {"status": "missing_saved", "official": 10},
+            inspect=lambda *args: {
+                "status": "missing_saved",
+                "official": 10,
+                "raw_temperature": "10",
+                "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
+                "raw_hash": "c" * 64,
+            },
         )
         statuses = [item["status"] for item in report["entries"]]
         self.assertIn("duplicate", statuses)
@@ -128,6 +149,145 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(result["status"], status)
             self.assertEqual(result["raw_temperature"], cell)
             self.assertEqual(len(result["raw_hash"]), 64)
+            self.assertIn(
+                result["classification"],
+                ("NOT_SAVED", "OFFICIAL_MISSING", "PARSE_FAILED"),
+            )
+
+    def test_official_missing_markers_account_for_unavailable_slots(self):
+        missing = {("47778", 21), ("47807", 9), ("47909", 21), ("47945", 9)}
+        rows = [
+            sample(station, hour)
+            for station in STATIONS
+            for hour in (9, 21)
+            if (station, hour) not in missing
+        ]
+
+        def inspect(station, day, hour, now):
+            self.assertIn((station, hour), missing)
+            return {
+                "status": "official_missing_marker",
+                "raw_temperature": "///",
+                "official": None,
+                "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
+                "raw_hash": "b" * 64,
+            }
+
+        report = audit(DAY, rows, NOW, fetch=official, inspect=inspect)
+        self.assertEqual(report["expected_slots"], 32)
+        self.assertEqual(report["saved_slots"], 28)
+        self.assertEqual(report["matched_slots"], 28)
+        self.assertEqual(report["official_missing_marker_slots"], 4)
+        self.assertEqual(report["accounted_slots"], 32)
+        self.assertEqual(report["unresolved_slots"], 0)
+        self.assertFalse(has_fatal_findings(report))
+
+    def test_unexplained_missing_slot_remains_a_failure(self):
+        rows = [
+            sample(station, hour)
+            for station in STATIONS
+            for hour in (9, 21)
+            if (station, hour) != ("47778", 21)
+        ]
+        report = audit(
+            DAY,
+            rows,
+            NOW,
+            fetch=official,
+            inspect=lambda *args: {
+                "status": "missing_saved",
+                "official": 10,
+                "raw_temperature": "10",
+                "source_url": ("https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"),
+                "raw_hash": "d" * 64,
+            },
+        )
+        self.assertEqual(report["accounted_slots"], 31)
+        self.assertEqual(report["unresolved_slots"], 1)
+        self.assertTrue(has_fatal_findings(report))
+
+    def test_saved_only_mode_still_requires_all_slots(self):
+        report = {
+            "rejected_rows": 0,
+            "saved_slots": 28,
+            "expected_slots": 32,
+            "unresolved_slots": 0,
+        }
+        self.assertTrue(has_fatal_findings(report, saved_only=True))
+
+    def test_original_day_not_listed_is_not_a_fetch_or_parse_failure(self):
+        html = (
+            "<h1>潮岬2026年9月21時850hPa</h1><table>"
+            "<tr><th>日</th><th>ジオポテンシャル高度(m)</th>"
+            "<th>気温(°C)</th><th>相対湿度(%)</th><th>風速(m/s)</th>"
+            "<th>風向(°)</th></tr>"
+            "<tr><td>25</td><td>1500</td><td>12.5</td>"
+            "<td>50</td><td>10</td><td>180</td></tr></table>"
+        )
+        result = inspect_missing_slot(
+            "47778",
+            DAY,
+            21,
+            NOW,
+            opener=lambda *args, **kwargs: io.BytesIO(html.encode()),
+        )
+        self.assertEqual(result["status"], "official_not_listed")
+        self.assertEqual(result["classification"], "NOT_PUBLISHED")
+        self.assertIsNone(result["raw_temperature"])
+        self.assertTrue(result["source_url"].startswith("https://"))
+        self.assertEqual(len(result["raw_hash"]), 64)
+
+    def test_unrecognized_source_cell_is_parse_failed(self):
+        html = (
+            "<h1>wrong source page</h1><table>"
+            "<tr><th>日</th><th>ジオポテンシャル高度(m)</th>"
+            "<th>気温(°C)</th><th>相対湿度(%)</th><th>風速(m/s)</th>"
+            "<th>風向(°)</th></tr>"
+            "<tr><td>26</td><td>1500</td><td>12.5</td>"
+            "<td>50</td><td>10</td><td>180</td></tr></table>"
+        )
+        report = audit(
+            DAY,
+            [],
+            NOW,
+            inspect=lambda station, day, hour, now: inspect_missing_slot(
+                station,
+                day,
+                hour,
+                now,
+                opener=lambda *args, **kwargs: io.BytesIO(html.encode()),
+            ),
+        )
+        self.assertEqual(report["classification_counts"]["PARSE_FAILED"], 32)
+        self.assertEqual(report["classification_counts"]["FETCH_FAILED"], 0)
+        self.assertEqual(report["unresolved_slots"], 32)
+
+    def test_transport_failure_is_classified_separately_from_parse_failure(self):
+        def fail(*args):
+            raise OSError("network unavailable")
+
+        report = audit(DAY, [], NOW, inspect=fail)
+        self.assertEqual(report["classification_counts"]["FETCH_FAILED"], 32)
+        self.assertEqual(report["classification_counts"]["PARSE_FAILED"], 0)
+        self.assertTrue(all(x["status"] == "official_error" for x in report["entries"]))
+
+    def test_missing_marker_without_source_evidence_is_not_accounted(self):
+        report = audit(
+            DAY,
+            [],
+            NOW,
+            inspect=lambda *args: {
+                "status": "official_missing_marker",
+                "raw_temperature": "///",
+                "official": None,
+                "source_url": "",
+                "raw_hash": "",
+            },
+        )
+        self.assertEqual(report["classification_counts"]["OFFICIAL_MISSING"], 0)
+        self.assertEqual(report["classification_counts"]["PARSE_FAILED"], 32)
+        self.assertEqual(report["accounted_slots"], 0)
+        self.assertTrue(has_fatal_findings(report))
 
     def test_missing_probe_error_is_not_official_missing(self):
         def fail(*args):
