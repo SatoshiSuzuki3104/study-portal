@@ -80,22 +80,23 @@ def save_raw(raw,url,now,folder,label,ext):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['probe','collect'],default='probe');p.add_argument('--days',type=int,default=2);p.add_argument('--forecast',choices=['yes','no'],default='yes');p.add_argument('--raw-dir',default='air07_regions_raw');a=p.parse_args()
     if not 1<=a.days<=7:p.error('days 1..7')
-    if a.mode=='collect' and os.getenv('WORLD_AIR07_REGIONS_ENABLED')!='true':p.error('WORLD_AIR07_REGIONS_ENABLED=true required')
+    if a.mode=='collect' and os.getenv('WORLD_AIR07_ALL_OSAKA_ENABLED')!='true':p.error('WORLD_AIR07_ALL_OSAKA_ENABLED=true required')
     folder=Path(a.raw_dir);folder.mkdir(exist_ok=True,parents=True);start=dt.datetime.now(c.UTC);today=start.astimezone(c.JST).date();rows=[];errors={OBS:[],FCST:[]};counts={OBS:0,FCST:0}
     for i in range(a.days):
         day=today-dt.timedelta(days=i)
         try:raw,url=old.fetch(day);now=dt.datetime.now(c.UTC);digest=save_raw(raw,url,now,folder,str(day)+'_allstations','html')
         except Exception as e:errors[OBS].append(str(day)+': '+str(e));continue
         for s in CAT['stations']:
-            if s['code']=='252':continue # existing collector owns this ID
+            if s['code']=='252' and a.mode=='collect':continue # existing collector owns this ID
             try:
                 r=observation(day,parse_station(raw,day,s),now,digest,url,s)
-                if r is None:raise ValueError('no valid hours')
+                if r is None:
+                    print('::warning::'+str(day)+' '+s['code']+': all hours missing; no record saved');continue
                 rows.append(r);print(day,s['name'],r['coverage']['valid_hours'],'hours')
             except Exception as e:errors[OBS].append(str(day)+' '+s['code']+': '+str(e))
     if a.forecast=='yes':
         for point in CAT['forecast_points']:
-            if point.get('legacy'):continue
+            if point.get('legacy') and a.mode=='collect':continue
             try:
                 raw,url=get_forecast(point,today);now=dt.datetime.now(c.UTC);digest=save_raw(raw,url,now,folder,point['id'],'json');rr=parse_forecast(json.loads(raw),point,today,now,digest,url)
                 if not rr:raise ValueError('no valid forecasts')

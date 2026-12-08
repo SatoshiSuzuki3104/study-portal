@@ -1,3 +1,12 @@
+## AIR.07 p4 — 大阪府全域（2026-12-08）
+- 2026年4月1日の大阪府測定実施状況のSO₂全34局（一般27、自排7）を登録。16市に実測局、27市町村はSO₂実測局なし。公式局番号・住所を設置履歴と照合。豊中603は府台帳の局名不整合を市公式資料の所在地・種別と照合し、日報名「豊中市役所」だけを許容。
+- 43市町村の概略代表座標＋既存塚本の44予報地点。既存系列ID・座標を維持。座標は市町村コード一覧の概略値（0.01度丸め）、測定器位置ではない。
+- 地域・実測/予報選択、局なし表示、最大4系列比較、取得経路、同一格子警告を維持。実測局なしで他地域や予報に自動代用しない。
+- 既存252実測・塚本予報は既存取得担当のまま。probeは全34局・44地点を検査、collectは重複担当を除く。欠測局は警告・保存なし。新規全域取得は WORLD_AIR07_ALL_OSAKA_ENABLED=true で明示有効化（p3の変数は残してよい）。既存データ削除なし、追加SQLなし。
+- 公式出典：https://taiki.kankyo.pref.osaka.jp/status/ 、https://taiki.kankyo.pref.osaka.jp/download/secchi/ 、https://www.city.toyonaka.osaka.jp/machi/kankyoseisaku/hozen_kougai/taiki/taikikankyojoho.html 、https://www.pref.osaka.lg.jp/o040060/shinko/shichoson_gaiyou/index.html 、https://hspnext.sakura.ne.jp/leaflet/todoufuken/html/prefcode.html
+- 本番通信・Supabase保存・配信は未検証。probe原本・利用条件・欠測状況を確認して有効化。
+
+
 ## AIR.07 p3 — 地域・表示系列の選択（先行実装）
 - 実測主表示と従来の予報前日比を維持。観測解説詳細のみ、地域→系統→地点の選択、保存有無、取得スナップショット、原本・時刻・定義・経路、最大4系列の共通時間比較を追加。
 - 大阪府公式日報・測定実施状況（2026年4月）・局台帳に基づく11局（うち252は従来取得を再利用）。豊中市役所は台帳の局名表記不整合があるため今回除外。公式資料 https://taiki.kankyo.pref.osaka.jp/status/ / https://taiki.kankyo.pref.osaka.jp/download/secchi/ / https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/?day=&itemSelect=0

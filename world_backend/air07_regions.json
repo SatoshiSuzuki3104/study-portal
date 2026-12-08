@@ -1,13 +1,658 @@
-{"version":"air07-regions-p3","verified_catalog_as_of":"2026-04-01","sources":{"status":"https://taiki.kankyo.pref.osaka.jp/status/","station":"https://taiki.kankyo.pref.osaka.jp/download/secchi/","daily":"https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/?day=&itemSelect=0","forecast":"https://open-meteo.com/en/docs/air-quality-api"},"stations":[
-{"code":"252","region":"大阪市","area":"西淀川区","owner":"大阪市","name":"出来島小学校","type":"自排","address":"大阪市西淀川区出来島2-2-24"},
-{"code":"202","region":"大阪市","area":"此花区","owner":"大阪市","name":"此花区役所","type":"一般","address":"大阪市此花区春日出北1-8-4"},
-{"code":"107","region":"大阪市","area":"中央区","owner":"大阪府","name":"国設大阪","type":"一般","address":"大阪市中央区大手前4-1-67"},
-{"code":"208","region":"大阪市","area":"城東区","owner":"大阪市","name":"聖賢小学校","type":"一般","address":"大阪市城東区新喜多2-4-35"},
-{"code":"210","region":"大阪市","area":"平野区","owner":"大阪市","name":"摂陽中学校","type":"一般","address":"大阪市平野区平野西3-4-7"},
-{"code":"215","region":"大阪市","area":"住之江区","owner":"大阪市","name":"南港中央公園","type":"一般","address":"大阪市住之江区南港東8-5"},
-{"code":"651","region":"豊中市","area":"千里","owner":"豊中市","name":"豊中市千里","type":"自排","address":"豊中市新千里西町1-1-3"},
-{"code":"703","region":"吹田市","area":"北千里","owner":"吹田市","name":"吹田市北千里局","aliases":["吹田市北千里"],"type":"一般","address":"吹田市藤白台1-1-50"},
-{"code":"753","region":"吹田市","area":"寿町","owner":"吹田市","name":"吹田簡易裁判所","type":"自排","address":"吹田市寿町1-5-5"},
-{"code":"302","region":"堺市","area":"西区","owner":"堺市","name":"浜寺","type":"一般","address":"堺市西区浜寺船尾町西5-60"},
-{"code":"304","region":"堺市","area":"堺区","owner":"堺市","name":"三宝","type":"一般","address":"堺市堺区三宝町5-286"}
-],"forecast_points":[{"id":"tsukamoto","region":"大阪市","name":"塚本周辺（既存系列）","lat":34.71,"lon":135.47,"legacy":true},{"id":"osaka-central","region":"大阪市","name":"大阪市中心部（代表座標）","lat":34.69,"lon":135.50},{"id":"toyonaka","region":"豊中市","name":"豊中市中心部（代表座標）","lat":34.78,"lon":135.47},{"id":"suita","region":"吹田市","name":"吹田市中心部（代表座標）","lat":34.76,"lon":135.52},{"id":"sakai","region":"堺市","name":"堺市中心部（代表座標）","lat":34.57,"lon":135.48}]}
+{
+  "version": "air07-regions-p4",
+  "verified_catalog_as_of": "2026-04-01",
+  "sources": {
+    "status": "https://taiki.kankyo.pref.osaka.jp/status/",
+    "station": "https://taiki.kankyo.pref.osaka.jp/download/secchi/",
+    "daily": "https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/?day=&itemSelect=0",
+    "forecast": "https://open-meteo.com/en/docs/air-quality-api",
+    "municipalities": "https://www.pref.osaka.lg.jp/o040060/shinko/shichoson_gaiyou/index.html",
+    "representative_coordinates": "https://hspnext.sakura.ne.jp/leaflet/todoufuken/html/prefcode.html",
+    "toyonaka_station_confirmation": "https://www.city.toyonaka.osaka.jp/machi/kankyoseisaku/hozen_kougai/taiki/taikikankyojoho.html"
+  },
+  "stations": [
+    {
+      "code": "252",
+      "region": "大阪市",
+      "area": "西淀川区",
+      "owner": "大阪市",
+      "name": "出来島小学校",
+      "type": "自排",
+      "address": "大阪市西淀川区出来島2-2-24"
+    },
+    {
+      "code": "202",
+      "region": "大阪市",
+      "area": "此花区",
+      "owner": "大阪市",
+      "name": "此花区役所",
+      "type": "一般",
+      "address": "大阪市此花区春日出北1-8-4"
+    },
+    {
+      "code": "107",
+      "region": "大阪市",
+      "area": "中央区",
+      "owner": "大阪府",
+      "name": "国設大阪",
+      "type": "一般",
+      "address": "大阪市中央区大手前4-1-67"
+    },
+    {
+      "code": "208",
+      "region": "大阪市",
+      "area": "城東区",
+      "owner": "大阪市",
+      "name": "聖賢小学校",
+      "type": "一般",
+      "address": "大阪市城東区新喜多2-4-35"
+    },
+    {
+      "code": "210",
+      "region": "大阪市",
+      "area": "平野区",
+      "owner": "大阪市",
+      "name": "摂陽中学校",
+      "type": "一般",
+      "address": "大阪市平野区平野西3-4-7"
+    },
+    {
+      "code": "215",
+      "region": "大阪市",
+      "area": "住之江区",
+      "owner": "大阪市",
+      "name": "南港中央公園",
+      "type": "一般",
+      "address": "大阪市住之江区南港東8-5"
+    },
+    {
+      "code": "651",
+      "region": "豊中市",
+      "area": "千里",
+      "owner": "豊中市",
+      "name": "豊中市千里",
+      "type": "自排",
+      "address": "豊中市新千里西町1-1-3"
+    },
+    {
+      "code": "703",
+      "region": "吹田市",
+      "area": "北千里",
+      "owner": "吹田市",
+      "name": "吹田市北千里局",
+      "aliases": [
+        "吹田市北千里"
+      ],
+      "type": "一般",
+      "address": "吹田市藤白台1-1-50"
+    },
+    {
+      "code": "753",
+      "region": "吹田市",
+      "area": "寿町",
+      "owner": "吹田市",
+      "name": "吹田簡易裁判所",
+      "type": "自排",
+      "address": "吹田市寿町1-5-5"
+    },
+    {
+      "code": "302",
+      "region": "堺市",
+      "area": "西区",
+      "owner": "堺市",
+      "name": "浜寺",
+      "type": "一般",
+      "address": "堺市西区浜寺船尾町西5-60"
+    },
+    {
+      "code": "304",
+      "region": "堺市",
+      "area": "堺区",
+      "owner": "堺市",
+      "name": "三宝",
+      "type": "一般",
+      "address": "堺市堺区三宝町5-286"
+    },
+    {
+      "code": "168",
+      "region": "四條畷市",
+      "owner": "大阪府",
+      "name": "国設四條畷",
+      "type": "自排",
+      "address": "四條畷市江瀬美町12-11"
+    },
+    {
+      "code": "109",
+      "region": "茨木市",
+      "owner": "大阪府",
+      "name": "茨木市役所",
+      "type": "一般",
+      "address": "茨木市駅前3-8-13"
+    },
+    {
+      "code": "112",
+      "region": "高石市",
+      "owner": "大阪府",
+      "name": "高石中学校",
+      "type": "一般",
+      "address": "高石市東羽衣6-6-45"
+    },
+    {
+      "code": "121",
+      "region": "富田林市",
+      "owner": "大阪府",
+      "name": "富田林市役所",
+      "type": "一般",
+      "address": "富田林市常盤町1-1"
+    },
+    {
+      "code": "129",
+      "region": "岸和田市",
+      "owner": "大阪府",
+      "name": "岸和田中央公園",
+      "type": "一般",
+      "address": "岸和田市西之内町279-2"
+    },
+    {
+      "code": "301",
+      "region": "堺市",
+      "owner": "堺市",
+      "name": "少林寺",
+      "type": "一般",
+      "address": "堺市堺区少林寺町東4-1-1"
+    },
+    {
+      "code": "305",
+      "region": "堺市",
+      "owner": "堺市",
+      "name": "若松台",
+      "type": "一般",
+      "address": "堺市南区若松台3-34-1"
+    },
+    {
+      "code": "307",
+      "region": "堺市",
+      "owner": "堺市",
+      "name": "石津",
+      "type": "一般",
+      "address": "堺市西区浜寺石津町中2-3-28"
+    },
+    {
+      "code": "311",
+      "region": "堺市",
+      "owner": "堺市",
+      "name": "深井",
+      "type": "一般",
+      "address": "堺市中区深井水池町3214"
+    },
+    {
+      "code": "313",
+      "region": "堺市",
+      "owner": "堺市",
+      "name": "金岡南",
+      "type": "一般",
+      "address": "堺市北区金岡町1182-1"
+    },
+    {
+      "code": "603",
+      "region": "豊中市",
+      "owner": "豊中市",
+      "name": "豊中市役所",
+      "type": "一般",
+      "address": "豊中市中桜塚3丁目6番",
+      "catalog_note": "設置履歴の局名表記に不整合あり。2026年4月測定実施状況と豊中市公式ページの所在地・局種別を照合。日報は豊中市役所・一般局の一致のみ許容。"
+    },
+    {
+      "code": "801",
+      "region": "東大阪市",
+      "owner": "東大阪市",
+      "name": "東大阪市西保健センター",
+      "type": "一般",
+      "address": "東大阪市高井田元町2-8-27"
+    },
+    {
+      "code": "802",
+      "region": "東大阪市",
+      "owner": "東大阪市",
+      "name": "東大阪市六万寺",
+      "type": "一般",
+      "address": "東大阪市南四条町3-33"
+    },
+    {
+      "code": "851",
+      "region": "東大阪市",
+      "owner": "東大阪市",
+      "name": "東大阪市環境衛生検査センター",
+      "type": "自排",
+      "address": "東大阪市西岩田3-3-2"
+    },
+    {
+      "code": "952",
+      "region": "枚方市",
+      "owner": "枚方市",
+      "name": "中振",
+      "type": "自排",
+      "address": "枚方市南中振3-294-8"
+    },
+    {
+      "code": "2151",
+      "region": "高槻市",
+      "owner": "高槻市",
+      "name": "高槻市役所",
+      "type": "自排",
+      "address": "高槻市桃園町2-1"
+    },
+    {
+      "code": "2202",
+      "region": "八尾市",
+      "owner": "八尾市",
+      "name": "八尾市保健所",
+      "type": "一般",
+      "address": "八尾市清水町1-2-5"
+    },
+    {
+      "code": "2203",
+      "region": "八尾市",
+      "owner": "八尾市",
+      "name": "水越",
+      "type": "一般",
+      "address": "八尾市水越3-70"
+    },
+    {
+      "code": "2301",
+      "region": "寝屋川市",
+      "owner": "寝屋川市",
+      "name": "成田",
+      "type": "一般",
+      "address": "寝屋川市成田町3-6"
+    },
+    {
+      "code": "1103",
+      "region": "守口市",
+      "owner": "守口市",
+      "name": "大日測定局",
+      "type": "一般",
+      "address": "守口市大日町3-168"
+    },
+    {
+      "code": "1201",
+      "region": "門真市",
+      "owner": "門真市",
+      "name": "門真市役所",
+      "type": "一般",
+      "address": "門真市中町1-1"
+    },
+    {
+      "code": "1202",
+      "region": "門真市",
+      "owner": "門真市",
+      "name": "門真市南",
+      "type": "一般",
+      "address": "門真市三ツ島1-6"
+    },
+    {
+      "code": "2402",
+      "region": "茨木市",
+      "owner": "茨木市",
+      "name": "耳原小学校",
+      "type": "一般",
+      "address": "茨木市耳原2-20-55"
+    }
+  ],
+  "forecast_points": [
+    {
+      "id": "tsukamoto",
+      "region": "大阪市",
+      "name": "塚本周辺（既存系列）",
+      "lat": 34.71,
+      "lon": 135.47,
+      "legacy": true
+    },
+    {
+      "id": "osaka-central",
+      "region": "大阪市",
+      "name": "大阪市中心部（代表座標）",
+      "lat": 34.69,
+      "lon": 135.5
+    },
+    {
+      "id": "toyonaka",
+      "region": "豊中市",
+      "name": "豊中市中心部（代表座標）",
+      "lat": 34.78,
+      "lon": 135.47
+    },
+    {
+      "id": "suita",
+      "region": "吹田市",
+      "name": "吹田市中心部（代表座標）",
+      "lat": 34.76,
+      "lon": 135.52
+    },
+    {
+      "id": "sakai",
+      "region": "堺市",
+      "name": "堺市中心部（代表座標）",
+      "lat": 34.57,
+      "lon": 135.48
+    },
+    {
+      "id": "osaka-muni-03",
+      "region": "岸和田市",
+      "name": "岸和田市（概略代表座標）",
+      "lat": 34.46,
+      "lon": 135.37
+    },
+    {
+      "id": "osaka-muni-05",
+      "region": "池田市",
+      "name": "池田市（概略代表座標）",
+      "lat": 34.82,
+      "lon": 135.43
+    },
+    {
+      "id": "osaka-muni-07",
+      "region": "泉大津市",
+      "name": "泉大津市（概略代表座標）",
+      "lat": 34.5,
+      "lon": 135.41
+    },
+    {
+      "id": "osaka-muni-08",
+      "region": "高槻市",
+      "name": "高槻市（概略代表座標）",
+      "lat": 34.85,
+      "lon": 135.62
+    },
+    {
+      "id": "osaka-muni-09",
+      "region": "貝塚市",
+      "name": "貝塚市（概略代表座標）",
+      "lat": 34.44,
+      "lon": 135.36
+    },
+    {
+      "id": "osaka-muni-10",
+      "region": "守口市",
+      "name": "守口市（概略代表座標）",
+      "lat": 34.74,
+      "lon": 135.56
+    },
+    {
+      "id": "osaka-muni-11",
+      "region": "枚方市",
+      "name": "枚方市（概略代表座標）",
+      "lat": 34.81,
+      "lon": 135.65
+    },
+    {
+      "id": "osaka-muni-12",
+      "region": "茨木市",
+      "name": "茨木市（概略代表座標）",
+      "lat": 34.82,
+      "lon": 135.57
+    },
+    {
+      "id": "osaka-muni-13",
+      "region": "八尾市",
+      "name": "八尾市（概略代表座標）",
+      "lat": 34.63,
+      "lon": 135.6
+    },
+    {
+      "id": "osaka-muni-14",
+      "region": "泉佐野市",
+      "name": "泉佐野市（概略代表座標）",
+      "lat": 34.41,
+      "lon": 135.33
+    },
+    {
+      "id": "osaka-muni-15",
+      "region": "富田林市",
+      "name": "富田林市（概略代表座標）",
+      "lat": 34.5,
+      "lon": 135.6
+    },
+    {
+      "id": "osaka-muni-16",
+      "region": "寝屋川市",
+      "name": "寝屋川市（概略代表座標）",
+      "lat": 34.77,
+      "lon": 135.63
+    },
+    {
+      "id": "osaka-muni-17",
+      "region": "河内長野市",
+      "name": "河内長野市（概略代表座標）",
+      "lat": 34.46,
+      "lon": 135.56
+    },
+    {
+      "id": "osaka-muni-18",
+      "region": "松原市",
+      "name": "松原市（概略代表座標）",
+      "lat": 34.58,
+      "lon": 135.55
+    },
+    {
+      "id": "osaka-muni-19",
+      "region": "大東市",
+      "name": "大東市（概略代表座標）",
+      "lat": 34.71,
+      "lon": 135.62
+    },
+    {
+      "id": "osaka-muni-20",
+      "region": "和泉市",
+      "name": "和泉市（概略代表座標）",
+      "lat": 34.48,
+      "lon": 135.42
+    },
+    {
+      "id": "osaka-muni-21",
+      "region": "箕面市",
+      "name": "箕面市（概略代表座標）",
+      "lat": 34.83,
+      "lon": 135.47
+    },
+    {
+      "id": "osaka-muni-22",
+      "region": "柏原市",
+      "name": "柏原市（概略代表座標）",
+      "lat": 34.58,
+      "lon": 135.63
+    },
+    {
+      "id": "osaka-muni-23",
+      "region": "羽曳野市",
+      "name": "羽曳野市（概略代表座標）",
+      "lat": 34.56,
+      "lon": 135.61
+    },
+    {
+      "id": "osaka-muni-24",
+      "region": "門真市",
+      "name": "門真市（概略代表座標）",
+      "lat": 34.74,
+      "lon": 135.59
+    },
+    {
+      "id": "osaka-muni-25",
+      "region": "摂津市",
+      "name": "摂津市（概略代表座標）",
+      "lat": 34.78,
+      "lon": 135.56
+    },
+    {
+      "id": "osaka-muni-26",
+      "region": "高石市",
+      "name": "高石市（概略代表座標）",
+      "lat": 34.52,
+      "lon": 135.44
+    },
+    {
+      "id": "osaka-muni-27",
+      "region": "藤井寺市",
+      "name": "藤井寺市（概略代表座標）",
+      "lat": 34.57,
+      "lon": 135.6
+    },
+    {
+      "id": "osaka-muni-28",
+      "region": "東大阪市",
+      "name": "東大阪市（概略代表座標）",
+      "lat": 34.68,
+      "lon": 135.6
+    },
+    {
+      "id": "osaka-muni-29",
+      "region": "泉南市",
+      "name": "泉南市（概略代表座標）",
+      "lat": 34.37,
+      "lon": 135.27
+    },
+    {
+      "id": "osaka-muni-30",
+      "region": "四條畷市",
+      "name": "四條畷市（概略代表座標）",
+      "lat": 34.74,
+      "lon": 135.64
+    },
+    {
+      "id": "osaka-muni-31",
+      "region": "交野市",
+      "name": "交野市（概略代表座標）",
+      "lat": 34.79,
+      "lon": 135.68
+    },
+    {
+      "id": "osaka-muni-32",
+      "region": "大阪狭山市",
+      "name": "大阪狭山市（概略代表座標）",
+      "lat": 34.5,
+      "lon": 135.56
+    },
+    {
+      "id": "osaka-muni-33",
+      "region": "阪南市",
+      "name": "阪南市（概略代表座標）",
+      "lat": 34.36,
+      "lon": 135.24
+    },
+    {
+      "id": "osaka-muni-34",
+      "region": "島本町",
+      "name": "島本町（概略代表座標）",
+      "lat": 34.88,
+      "lon": 135.66
+    },
+    {
+      "id": "osaka-muni-35",
+      "region": "豊能町",
+      "name": "豊能町（概略代表座標）",
+      "lat": 34.92,
+      "lon": 135.49
+    },
+    {
+      "id": "osaka-muni-36",
+      "region": "能勢町",
+      "name": "能勢町（概略代表座標）",
+      "lat": 34.97,
+      "lon": 135.41
+    },
+    {
+      "id": "osaka-muni-37",
+      "region": "忠岡町",
+      "name": "忠岡町（概略代表座標）",
+      "lat": 34.49,
+      "lon": 135.4
+    },
+    {
+      "id": "osaka-muni-38",
+      "region": "熊取町",
+      "name": "熊取町（概略代表座標）",
+      "lat": 34.4,
+      "lon": 135.36
+    },
+    {
+      "id": "osaka-muni-39",
+      "region": "田尻町",
+      "name": "田尻町（概略代表座標）",
+      "lat": 34.39,
+      "lon": 135.29
+    },
+    {
+      "id": "osaka-muni-40",
+      "region": "岬町",
+      "name": "岬町（概略代表座標）",
+      "lat": 34.32,
+      "lon": 135.14
+    },
+    {
+      "id": "osaka-muni-41",
+      "region": "太子町",
+      "name": "太子町（概略代表座標）",
+      "lat": 34.52,
+      "lon": 135.65
+    },
+    {
+      "id": "osaka-muni-42",
+      "region": "河南町",
+      "name": "河南町（概略代表座標）",
+      "lat": 34.49,
+      "lon": 135.63
+    },
+    {
+      "id": "osaka-muni-43",
+      "region": "千早赤阪村",
+      "name": "千早赤阪村（概略代表座標）",
+      "lat": 34.46,
+      "lon": 135.62
+    }
+  ],
+  "municipalities": [
+    "大阪市",
+    "堺市",
+    "岸和田市",
+    "豊中市",
+    "池田市",
+    "吹田市",
+    "泉大津市",
+    "高槻市",
+    "貝塚市",
+    "守口市",
+    "枚方市",
+    "茨木市",
+    "八尾市",
+    "泉佐野市",
+    "富田林市",
+    "寝屋川市",
+    "河内長野市",
+    "松原市",
+    "大東市",
+    "和泉市",
+    "箕面市",
+    "柏原市",
+    "羽曳野市",
+    "門真市",
+    "摂津市",
+    "高石市",
+    "藤井寺市",
+    "東大阪市",
+    "泉南市",
+    "四條畷市",
+    "交野市",
+    "大阪狭山市",
+    "阪南市",
+    "島本町",
+    "豊能町",
+    "能勢町",
+    "忠岡町",
+    "熊取町",
+    "田尻町",
+    "岬町",
+    "太子町",
+    "河南町",
+    "千早赤阪村"
+  ]
+}

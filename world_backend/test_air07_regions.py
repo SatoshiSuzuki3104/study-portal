@@ -6,6 +6,11 @@ def fixture(name=None,owner='大阪市',typ='般',unit='SO2(ppb)',date='2026年1
  vals=vals if vals is not None else ['0','2','-1']+['']*21
  return ('<input name="day" value="'+date+'"><select name="itemSelect"><option value="0" selected>'+unit+'</option></select><table><tr><th>地域</th><th>測定局名</th><th>種別</th>'+''.join(f'<th>{i}時</th>' for i in range(1,25))+'<th>日平均</th></tr><tr><td>'+owner+'</td><td>'+(name or S['name'])+'</td><td>'+typ+'</td>'+''.join(f'<td>{v}</td>' for v in vals)+'<td>1</td></tr></table>').encode()
 class Test(unittest.TestCase):
+ def test_catalog(self):
+  st=a.CAT["stations"];pts=a.CAT["forecast_points"];regions=a.CAT["municipalities"];self.assertEqual(len(st),34);self.assertEqual(len({x["code"] for x in st}),34);self.assertEqual(sum(x["type"]=="一般" for x in st),27);self.assertEqual(len(regions),43);self.assertEqual(len(pts),44);self.assertEqual(set(regions),{x["region"] for x in pts});self.assertEqual(len({x["region"] for x in st}),16)
+ def test_every_station(self):
+  for st in a.CAT["stations"]:
+   raw=fixture(name=st["name"],owner=st["owner"],typ="般" if st["type"]=="一般" else "自");v=a.parse_station(raw,D,st);r=a.observation(D,v,N,"hash","url",st);self.assertEqual(r["location_id"],"osaka-air:"+st["code"])
  def test_station(self):
   v=a.parse_station(fixture(),D,S);r=a.observation(D,v,N,'hash','url',S);self.assertEqual(r['location_id'],'osaka-air:202');self.assertEqual(r['extra']['latest_ppb'],2);self.assertEqual(r['coverage']['valid_hours'],2);self.assertIsNone(r['value_numeric']);self.assertEqual(r['extra']['hourly_raw_ppb'][2],-1)
  def test_reject(self):
