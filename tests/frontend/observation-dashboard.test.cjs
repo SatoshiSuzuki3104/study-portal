@@ -694,3 +694,47 @@ test('favorites only restore catalog IDs and ignore invalid storage', () => {
   assert.equal(saved.has('WX.01'), true);
   assert.equal(d.parseFavorites('invalid').size, 0);
 });
+
+test('daily moving average uses complete consecutive windows and preserves zeros', () => {
+  const values = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 3],
+    ['2024-02-29', 6],
+    ['2024-03-02', 100],
+    ['2024-03-03', 100],
+  ]);
+  const result = d.movingAverage(values, 3);
+  assert.equal(result.size, 1);
+  assert.equal(result.get('2024-02-29'), 3);
+  assert.equal(values.size, 5);
+});
+
+test('daily trend uses elapsed days, not row index, and skips gaps for daily changes', () => {
+  const values = new Map([
+    ['2024-01-01', 0],
+    ['2024-01-02', 2],
+    ['2024-01-05', 8],
+  ]);
+  const result = d.dailyTrend(values);
+  assert.equal(result.slope, 2);
+  assert.equal(result.coverage, 0.6);
+  assert.equal(result.largest.delta, 2);
+  assert.equal(d.dailyTrend(new Map()), null);
+});
+
+test('lag correlation pairs exact dates without filling gaps', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', 5],
+    ['2024-01-04', 2],
+  ]);
+  const b = new Map([
+    ['2024-01-03', 2],
+    ['2024-01-04', 10],
+    ['2024-01-06', 4],
+  ]);
+  const result = d.lagCorrelation(a, b, 2);
+  assert.equal(result.n, 3);
+  assert.ok(Math.abs(result.r - 1) < 1e-10);
+  assert.equal(d.lagCorrelation(a, b, 0), null);
+});
