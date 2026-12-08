@@ -67,3 +67,12 @@ test('latest row per exact key', () => {
   b.payload.fetched_at = '2026-12-08T04:00:00Z';
   assert.equal(stats.latestByKey([b, a]).get(stats.comparisonKey(a)), b);
 });
+test('upper-air nominal observation hours remain separate across days', () => {
+  const morning = record(10, { nominal_time: '2026-12-08T00:00:00Z' });
+  const evening = record(15, { nominal_time: '2026-12-08T12:00:00Z' });
+  const previous = record(12, { nominal_time: '2026-12-07T00:00:00Z' });
+  assert.equal(stats.latestByKey([morning, evening]).size, 2);
+  assert.equal(stats.latestSeries([morning, evening]).length, 2);
+  assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
+  assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
+});
