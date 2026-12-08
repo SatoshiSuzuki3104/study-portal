@@ -40,7 +40,7 @@ class Test509(unittest.TestCase):
         self.assertEqual(r["EQ.07"]["value_text"], "6+")
         details = r["EQ.03"]["extra"]["event_details"]
         self.assertEqual([x["event_id"] for x in details], ["a", "b"])
-        self.assertEqual(details[0]["origin_time"], "2026-12-07T04:00:00+09:00")
+        self.assertEqual(details[0]["origin_time"], "2026-12-06T19:00:00Z")
         self.assertEqual(details[0]["maximum_intensity"], "5-")
         self.assertEqual(details[0]["prefectures"], [{"name": "大阪府", "maximum_intensity": "1"}])
         self.assertFalse(r["EQ.03"]["coverage"]["complete_time_window"])
