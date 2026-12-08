@@ -453,7 +453,14 @@ test('profile uses only actual levels on the exact date and same provider', () =
 });
 
 test('heatmap preserves missing calendar days, zeros and constant values', () => {
-  const series = [{ values: new Map([['2026-01-01', 0], ['2026-01-03', 0]]) }];
+  const series = [
+    {
+      values: new Map([
+        ['2026-01-01', 0],
+        ['2026-01-03', 0],
+      ]),
+    },
+  ];
   const [result] = d.heatmapRows(series, '2026-01-01', '2026-01-03');
   assert.equal(result.cells.length, 3);
   assert.equal(result.cells[0].value, 0);
