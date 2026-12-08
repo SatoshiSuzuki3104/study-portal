@@ -2,6 +2,7 @@
 
 import argparse, datetime as dt, hashlib, os, statistics, sys, urllib.request
 import collect as c
+from sea_readback import readback
 
 SOURCE = "jma_tide_obs522"
 VERSION = "5.2.2-sea-fix1"
@@ -18,6 +19,8 @@ LOC = {
 
 
 def parse(text, year, month, product):
+    if product not in ("z_hry", "dep"):
+        raise ValueError("unknown JMA tide product")
     width = 3 if product == "z_hry" else 4
     n = 24 * width
     yw = 2 if width == 3 else 4
@@ -150,12 +153,15 @@ def main():
         print(m, len(rs), "days", max((r["local_date"] for r in rs), default="-"))
     if a.mode == "collect":
         accepted = 0
+        failed = False
         try:
             for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
+                accepted += int(c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]}))
+            print("DB readback verified", readback(rows))
+            print("DB accepted", accepted)
         except Exception as e:
-            errors.append(str(e))
+            failed = True
+            errors.append(type(e).__name__)
             raise
         finally:
             c.db_request(
@@ -167,9 +173,11 @@ def main():
                         "start_at": c.iso(now),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
                         "status": "failed"
-                        if not rows
+                        if failed or not rows
                         else "partial"
-                        if errors or len({r["metric_id"] for r in rows}) < 2
+                        if errors or len(rows) != 2 * a.days or any(
+                            not r["coverage"]["complete_time_window"] for r in rows
+                        )
                         else "success",
                         "accepted": accepted,
                         "error": "; ".join(errors)[:500] or None,

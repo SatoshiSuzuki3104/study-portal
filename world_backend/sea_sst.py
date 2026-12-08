@@ -6,6 +6,7 @@ import hashlib
 import os
 
 import collect as c
+from sea_readback import readback
 from sea_coverage_probe import NORMAL, TEMP, download, parse_anomalies
 
 SOURCE = "jma_kii_sst"
@@ -71,6 +72,7 @@ def main():
         try:
             response = c.db_request("rpc/world500_ingest", {"p_rows": rows})
             accepted = int(response)
+            print("DB readback verified", readback(rows))
         except Exception as exc:
             error = type(exc).__name__
             raise
@@ -83,9 +85,9 @@ def main():
                         "source_id": SOURCE,
                         "start_at": c.iso(now),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed" if error else "success",
+                        "status": "failed" if error else "success" if len(rows) == args.days else "partial",
                         "accepted": accepted,
-                        "error": error,
+                        "error": error or ("incomplete daily coverage" if len(rows) != args.days else None),
                         "adapter_version": VERSION,
                     }
                 },
