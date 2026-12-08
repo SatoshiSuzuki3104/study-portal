@@ -5,7 +5,12 @@ import io
 import unittest
 
 from jma_upper_air_probe import JST, STATIONS
-from upper_air_production_audit import audit, inspect_missing_slot, read_day
+from upper_air_production_audit import (
+    audit,
+    has_fatal_findings,
+    inspect_missing_slot,
+    read_day,
+)
 
 DAY = dt.date(2026, 9, 26)
 NOW = dt.datetime(2026, 9, 27, tzinfo=JST)
@@ -128,6 +133,62 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(result["status"], status)
             self.assertEqual(result["raw_temperature"], cell)
             self.assertEqual(len(result["raw_hash"]), 64)
+
+    def test_official_missing_markers_account_for_unavailable_slots(self):
+        missing = {("47778", 21), ("47807", 9), ("47909", 21), ("47945", 9)}
+        rows = [
+            sample(station, hour)
+            for station in STATIONS
+            for hour in (9, 21)
+            if (station, hour) not in missing
+        ]
+
+        def inspect(station, day, hour, now):
+            self.assertIn((station, hour), missing)
+            return {
+                "status": "official_missing_marker",
+                "raw_temperature": "///",
+                "official": None,
+            }
+
+        report = audit(DAY, rows, NOW, fetch=official, inspect=inspect)
+        self.assertEqual(report["expected_slots"], 32)
+        self.assertEqual(report["saved_slots"], 28)
+        self.assertEqual(report["matched_slots"], 28)
+        self.assertEqual(report["official_missing_marker_slots"], 4)
+        self.assertEqual(report["accounted_slots"], 32)
+        self.assertEqual(report["unresolved_slots"], 0)
+        self.assertFalse(has_fatal_findings(report))
+
+    def test_unexplained_missing_slot_remains_a_failure(self):
+        rows = [
+            sample(station, hour)
+            for station in STATIONS
+            for hour in (9, 21)
+            if (station, hour) != ("47778", 21)
+        ]
+        report = audit(
+            DAY,
+            rows,
+            NOW,
+            fetch=official,
+            inspect=lambda *args: {
+                "status": "missing_saved",
+                "official": 10,
+            },
+        )
+        self.assertEqual(report["accounted_slots"], 31)
+        self.assertEqual(report["unresolved_slots"], 1)
+        self.assertTrue(has_fatal_findings(report))
+
+    def test_saved_only_mode_still_requires_all_slots(self):
+        report = {
+            "rejected_rows": 0,
+            "saved_slots": 28,
+            "expected_slots": 32,
+            "unresolved_slots": 0,
+        }
+        self.assertTrue(has_fatal_findings(report, saved_only=True))
 
     def test_missing_probe_error_is_not_official_missing(self):
         def fail(*args):
