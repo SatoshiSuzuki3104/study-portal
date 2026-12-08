@@ -28,6 +28,7 @@ jobs:
         run: |
           python scripts/build_world.py
           python scripts/build_encyclopedia.py
+          python scripts/build_study.py
       - name: Frontend unit tests
         run: node --test tests/frontend/*.test.cjs
       - name: Catalog parity

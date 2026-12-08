@@ -49,3 +49,8 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Phase 3B implementation
 - Isolated encyclopedia validation and repository (revision precedence, metadata-only status, verified offline cache) into frontend/encyclopedia modules. Kept rendering, math, and simulations in the UI template and moved the existing bundled fallback content and images into separate source files without editing their contents.
 - Generate the existing world-encyclopedia.js path using python scripts/build_encyclopedia.py --write. No changes to article IDs, JSON files, script URLs, cache keys or service worker. CI verifies generated parity and adds six offline Node tests using the current WX.01 content and mocked responses. Actual browser regression still required before production integration.
+
+## Phase 3C implementation
+- Moved fixed municipal training seeds and project ledger definitions to frontend/study modules, preserving original content verbatim.
+- Extracted study packet parsing with injected conversation URL validation, and record-level capture/diff/apply operations with explicit state. Legacy function names and registration/undo event handlers remain unchanged.
+- Generate portal4.js with python scripts/build_study.py --write. CI checks parity and eight offline unit tests for packet parsing and reversible record patches. Full browser and persistence regression is still required.

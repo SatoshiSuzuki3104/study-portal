@@ -18,3 +18,5 @@ Architecture and migration sequencing: docs/REFACTORING.md.
 11. `world500.js` is generated. Edit `frontend/world/` source files and run `python scripts/build_world.py --write`; CI checks bundle parity. When importing legacy main changes, port them into the source before regenerating.
 
 12. `world-encyclopedia.js` is generated. Edit `frontend/encyclopedia/` source and run `python scripts/build_encyclopedia.py --write`; keep individual article JSON edits independent of the runtime bundle.
+
+13. `portal4.js` is generated. Edit `frontend/study/` sources and run `python scripts/build_study.py --write`; preserve packet syntax, record paths, registration and undo semantics.
