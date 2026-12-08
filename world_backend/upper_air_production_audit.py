@@ -13,6 +13,43 @@ from jma_upper_air_probe import JST, ROOT, STATIONS, Table, parse, probe
 from upper_air_gap_records import db_get
 
 METRIC = "UP.02"
+CLASSIFICATIONS = (
+    "OBSERVED",
+    "OFFICIAL_MISSING",
+    "NOT_PUBLISHED",
+    "FETCH_FAILED",
+    "PARSE_FAILED",
+    "NOT_SAVED",
+    "MISMATCH",
+    "DUPLICATE",
+    "UNVERIFIED",
+)
+
+
+def classify_source_error(exc):
+    """Separate transport failures from failures interpreting a fetched source."""
+    if isinstance(exc, (OSError, TimeoutError)):
+        return "FETCH_FAILED"
+    return "PARSE_FAILED"
+
+
+def has_valid_missing_evidence(item):
+    """Require a recognized original marker and immutable source evidence."""
+    return (
+        item.get("raw_temperature") in ("", "///", "--", "×")
+        and str(item.get("source_url", "")).startswith(
+            "https://www.data.jma.go.jp/stats/etrn/upper/"
+        )
+        and re.fullmatch(r"[0-9a-f]{64}", str(item.get("raw_hash", ""))) is not None
+    )
+
+
+def classification_counts(entries):
+    counts = {name: 0 for name in CLASSIFICATIONS}
+    for item in entries:
+        classification = item.get("classification", "PARSE_FAILED")
+        counts[classification] = counts.get(classification, 0) + 1
+    return counts
 
 
 def read_day(day, read=db_get):
@@ -138,12 +175,18 @@ def inspect_missing_slot(station, day, hour, now, opener=urlopen):
     }
     if len(official) == 1:
         result["status"] = "missing_saved"
+        result["classification"] = "NOT_SAVED"
     elif not cells:
         result["status"] = "official_not_listed"
+        result["classification"] = "NOT_PUBLISHED"
     elif cells[0] in ("", "///", "--", "×"):
         result["status"] = "official_missing_marker"
+        result["classification"] = (
+            "OFFICIAL_MISSING" if has_valid_missing_evidence(result) else "PARSE_FAILED"
+        )
     else:
         result["status"] = "official_unusable_cell"
+        result["classification"] = "PARSE_FAILED"
     return result
 
 
@@ -154,19 +197,25 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
         for hour in (9, 21):
             values = stored.get((station, hour), [])
             item = {"station": station, "hour_jst": hour, "saved": values, "official": None}
-            if not values:
-                if not live:
-                    item["status"] = "missing"
-                else:
-                    try:
-                        item.update(inspect(station, day, hour, now))
-                    except Exception as exc:
-                        item["status"] = "official_error"
-                        item["error_type"] = type(exc).__name__
-            elif len(values) != 1:
+            if not live:
+                item["status"] = "missing" if not values else "saved_unverified"
+                item["classification"] = "UNVERIFIED"
+            elif len(values) > 1:
                 item["status"] = "duplicate"
-            elif not live:
-                item["status"] = "saved_unverified"
+                item["classification"] = "DUPLICATE"
+            elif not values:
+                try:
+                    item.update(inspect(station, day, hour, now))
+                    if (
+                        item.get("classification") == "OFFICIAL_MISSING"
+                        and not has_valid_missing_evidence(item)
+                    ):
+                        item["classification"] = "PARSE_FAILED"
+                        item["status"] = "official_unusable_cell"
+                except Exception as exc:
+                    item["status"] = "official_error"
+                    item["error_type"] = type(exc).__name__
+                    item["classification"] = classify_source_error(exc)
             else:
                 try:
                     observations = fetch(station, day.year, day.month, hour, 850, now)
@@ -182,40 +231,66 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                         and "temperature" in row["values"]
                         and row["values"]["temperature"]["unit"] == "℃"
                     ]
-                    if len(official) != 1:
-                        item["status"] = "official_unavailable"
-                    else:
+                    if len(official) == 1:
                         item["official"] = official[0]
                         item["status"] = (
                             "matched"
                             if math.isclose(values[0], official[0], rel_tol=0, abs_tol=1e-6)
                             else "mismatch"
                         )
+                        item["classification"] = (
+                            "OBSERVED" if item["status"] == "matched" else "MISMATCH"
+                        )
+                    else:
+                        item.update(inspect(station, day, hour, now))
+                        if (
+                            item.get("classification") == "NOT_SAVED"
+                            and isinstance(item.get("official"), (float, int))
+                        ):
+                            item["status"] = (
+                                "matched"
+                                if math.isclose(
+                                    values[0], item["official"], rel_tol=0, abs_tol=1e-6
+                                )
+                                else "mismatch"
+                            )
+                            item["classification"] = (
+                                "OBSERVED" if item["status"] == "matched" else "MISMATCH"
+                            )
+                        elif item.get("classification") in (
+                            "OFFICIAL_MISSING",
+                            "NOT_PUBLISHED",
+                        ):
+                            item["status"] = "official_unavailable"
+                            item["classification"] = "MISMATCH"
+                        elif item.get("classification") == "OFFICIAL_MISSING" and not (
+                            has_valid_missing_evidence(item)
+                        ):
+                            item["status"] = "official_unusable_cell"
+                            item["classification"] = "PARSE_FAILED"
                 except Exception as exc:
                     item["status"] = "official_error"
                     item["error_type"] = type(exc).__name__
+                    item["classification"] = classify_source_error(exc)
             entries.append(item)
+
+    counts = classification_counts(entries)
+    accounted = (
+        counts["OBSERVED"] + counts["OFFICIAL_MISSING"] + counts["NOT_PUBLISHED"]
+    )
     return {
         "date_jst": day.isoformat(),
         "metric": METRIC,
         "scope": "850 hPa temperature sentinel; not all upper-air parameters",
         "expected_slots": len(STATIONS) * 2,
         "saved_slots": sum(len(x["saved"]) == 1 for x in entries),
-        "matched_slots": sum(x["status"] == "matched" for x in entries),
+        "matched_slots": counts["OBSERVED"],
         "rejected_rows": rejected,
-        "missing_saved_slots": sum(x["status"] == "missing_saved" for x in entries),
-        "official_missing_marker_slots": sum(
-            x["status"] == "official_missing_marker" for x in entries
-        ),
-        # A slot is accounted for only by a stored value that matches the
-        # official observation, or by an explicit missing marker in the
-        # original JMA cell. Network errors and unexplained gaps stay open.
-        "accounted_slots": sum(
-            x["status"] in ("matched", "official_missing_marker") for x in entries
-        ),
-        "unresolved_slots": sum(
-            x["status"] not in ("matched", "official_missing_marker") for x in entries
-        ),
+        "missing_saved_slots": counts["NOT_SAVED"],
+        "official_missing_marker_slots": counts["OFFICIAL_MISSING"],
+        "classification_counts": counts,
+        "accounted_slots": accounted,
+        "unresolved_slots": len(entries) - accounted,
         "entries": entries,
     }
 
