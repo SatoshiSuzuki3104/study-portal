@@ -814,3 +814,47 @@ test('MAD flags only exploratory candidates and rejects degenerate samples', () 
   assert.equal(d.madCandidates(new Map([['2024-01-01', 1]])), null);
   assert.equal(d.madCandidates(new Map([...values].map(([date]) => [date, 5]))), null);
 });
+
+test('Spearman uses average ranks for ties and detects monotone nonlinear relations', () => {
+  const pairs = [
+    { x: 1, y: 1 },
+    { x: 1, y: 1 },
+    { x: 2, y: 4 },
+    { x: 3, y: 9 },
+  ];
+  const ranks = d.averageRanks([1, 1, 2, 3]);
+  assert.equal(JSON.stringify(ranks), '[1.5,1.5,3,4]');
+  assert.ok(Math.abs(d.rankCorrelation(pairs).r - 1) < 1e-12);
+  assert.equal(d.rankCorrelation(pairs.map((p) => ({ ...p, x: 1 }))), null);
+});
+
+test('lag profile reports paired sample count even when undefined', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', 2],
+    ['2024-01-03', 3],
+  ]);
+  const profile = d.lagProfile(a, a, 1);
+  assert.equal(profile.length, 3);
+  assert.equal(profile[0].n, 2);
+  assert.equal(profile[0].r, null);
+  assert.equal(profile[1].n, 3);
+  assert.ok(Math.abs(profile[1].r - 1) < 1e-12);
+});
+
+test('distribution retains all values, interpolates quartiles and handles constants', () => {
+  const data = d.distributionSummary([1, 2, 3, 4, 100, NaN]);
+  assert.equal(data.n, 5);
+  assert.equal(data.q1, 2);
+  assert.equal(data.q3, 4);
+  assert.equal(data.whiskerHigh, 4);
+  assert.equal(data.outside, 1);
+  assert.equal(
+    data.bins.reduce((sum, bin) => sum + bin.n, 0),
+    5,
+  );
+  const constant = d.distributionSummary([0, 0, 0]);
+  assert.equal(constant.bins.length, 1);
+  assert.equal(constant.bins[0].n, 3);
+  assert.equal(d.distributionSummary([]), null);
+});
