@@ -2269,8 +2269,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
           change((v) => {
             v.daily[date.value] = d;
           })
-        )
+        ) {
           renderStats();
+          refreshDelayed();
+        }
       } catch (e) {
         say(e.message);
       }
@@ -2280,6 +2282,217 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     daily,
     '疲労や活動後の症状悪化がある日は、課題を減らすか休止してください。未実施は失敗として扱いません。持続する強い疲労や記憶の問題は医療機関に相談してください。',
   );
+  const delayed = section(root, '1-A｜過去の出来事を思い出す');
+  delayed.id = 'cognitiveDelayedRecall';
+  note(
+    delayed,
+    '過去に自分で記録した出来事を、日付だけを手がかりに思い出します。思い出せない場合も練習として記録できます。記録のない日は出題しません。',
+  );
+  const recallDate = field(delayed, '思い出す日付', 'select');
+  const delayedAnswer = field(delayed, '思い出したこと（空欄でも照合できます）', 'textarea');
+  const delayedStatus = note(delayed, '');
+  delayedStatus.setAttribute('role', 'status');
+  const delayedReference = el('pre');
+  delayedReference.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+  delayedReference.hidden = true;
+  delayed.append(delayedReference);
+  const delayedHistory = el('div');
+  let delayedSession = null;
+  const delayedSay = (s) => (delayedStatus.textContent = s);
+  const beginDelayed = button('想起を開始', () => {
+    if (delayedSession || nexusVoicePractice.busy()) return;
+    const v = load(),
+      sourceDate = recallDate.value,
+      reference = v?.daily[sourceDate]?.event;
+    if (!v || typeof reference !== 'string' || !reference.trim() || sourceDate >= today()) {
+      delayedSay('過去の記録がある日付を選択してください。');
+      return;
+    }
+    if (
+      (v.eventRecallReviews || []).some(
+        (x) => x.sourceDate === sourceDate && x.day === today(),
+      )
+    ) {
+      delayedSay('この日付は本日すでに照合済みです。別の日付を選択してください。');
+      return;
+    }
+    delayedSession = { sourceDate, reference, day: today(), revealed: false };
+    delayedAnswer.value = '';
+    recallDate.disabled = true;
+    beginDelayed.disabled = true;
+    delayedAnswer.disabled = false;
+    delayedMic.disabled = false;
+    delayedReveal.disabled = false;
+    delayedSay('記録を見ずに思い出してください。分からない部分を推測する必要はありません。');
+  });
+  const delayedMic = nexusVoiceButton(
+    button('マイク入力', () => {
+      if (!delayedSession || delayedSession.revealed) return;
+      nexusVoicePractice.start(delayedAnswer, delayedSay, {
+        owner: delayed,
+        remote: true,
+        allowRemote: true,
+        sensitive: true,
+        allowed: () => !pane.hidden && !!delayedSession && !delayedSession.revealed,
+      });
+    }),
+  );
+  const delayedReveal = button('記録を表示して照合', () => {
+    if (!delayedSession || delayedSession.revealed) return;
+    if (nexusVoicePractice.busy()) {
+      delayedSay('マイクを終了してから照合してください。');
+      return;
+    }
+    delayedSession.revealed = true;
+    delayedAnswer.readOnly = true;
+    delayedMic.disabled = true;
+    delayedReveal.disabled = true;
+    delayedReference.textContent = delayedSession.reference;
+    delayedReference.hidden = false;
+    for (const b of delayedScores) b.disabled = false;
+    delayedSay('当時の記録と比べて自己評価してください。記録外の出来事の真偽は判定しません。');
+  });
+  const delayedScores = [
+    [0, '思い出せなかった'],
+    [0.5, '一部思い出せた'],
+    [1, 'ほぼすべて思い出せた'],
+  ].map(([score, label]) =>
+    button(label, () => {
+      const session = delayedSession;
+      if (!session?.revealed) return;
+      if (session.day !== today()) {
+        delayedSay('日付が変わりました。中止して新たに練習してください。');
+        return;
+      }
+      const ok = change((v) => {
+        if (v.daily[session.sourceDate]?.event !== session.reference)
+          throw Error('元の記録が更新されました。練習をやり直してください');
+        if (!Array.isArray(v.eventRecallReviews)) v.eventRecallReviews = [];
+        if (
+          v.eventRecallReviews.some(
+            (x) => x.sourceDate === session.sourceDate && x.day === session.day,
+          )
+        )
+          throw Error('本日の照合は保存済みです');
+        v.eventRecallReviews.push({
+          sourceDate: session.sourceDate,
+          day: session.day,
+          interval: days(session.sourceDate, session.day),
+          score,
+          method: 'self',
+        });
+      });
+      if (ok) {
+        resetDelayed();
+        refreshDelayed();
+        delayedSay('自己評価を保存しました。回答文は新たに保存していません。');
+      }
+    }),
+  );
+  function resetDelayed() {
+    nexusVoicePractice.cancelOwner(delayed);
+    delayedSession = null;
+    recallDate.disabled = false;
+    beginDelayed.disabled = false;
+    delayedAnswer.value = '';
+    delayedAnswer.readOnly = false;
+    delayedAnswer.disabled = true;
+    delayedMic.disabled = true;
+    delayedReveal.disabled = true;
+    delayedReference.hidden = true;
+    delayedReference.textContent = '';
+    for (const b of delayedScores) b.disabled = true;
+  }
+  function refreshDelayed() {
+    const v = load();
+    if (!v) {
+      resetDelayed();
+      beginDelayed.disabled = true;
+      delayedSay('記録を読み込めません。');
+      return;
+    }
+    const reviews = Array.isArray(v.eventRecallReviews) ? v.eventRecallReviews : [];
+    if (
+      delayedSession &&
+      v.daily[delayedSession.sourceDate]?.event !== delayedSession.reference
+    ) {
+      resetDelayed();
+      delayedSay('元の記録が変更されたため練習を中止しました。');
+    }
+    if (!delayedSession) {
+      const previous = recallDate.value;
+      const available = Object.keys(v.daily)
+        .filter(
+          (d) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+            d < today() &&
+            Number.isFinite(days(d, today())) &&
+            typeof v.daily[d]?.event === 'string' &&
+            v.daily[d].event.trim() &&
+            !reviews.some((x) => x.sourceDate === d && x.day === today()),
+        )
+        .sort()
+        .reverse();
+      recallDate.replaceChildren();
+      for (const d of available) {
+        const option = el('option', d + '（' + days(d, today()) + '日前）');
+        option.value = d;
+        recallDate.append(option);
+      }
+      recallDate.value = available.includes(previous)
+        ? previous
+        : available.find((d) => days(d, today()) >= 7) || available[0] || '';
+      beginDelayed.disabled = !available.length;
+      if (!available.length) delayedSay('出題できる未照合の過去記録はありません。');
+    }
+    delayedHistory.replaceChildren();
+    delayedHistory.append(el('h4', '日数別の想起練習（自己評価）'));
+    for (const [min, max, label] of [
+      [1, 6, '1〜6日'],
+      [7, 13, '7〜13日'],
+      [14, 29, '14〜29日'],
+      [30, Infinity, '30日以上'],
+    ]) {
+      const group = reviews.filter(
+        (x) => x.interval >= min && x.interval <= max && [0, 0.5, 1].includes(x.score),
+      );
+      note(
+        delayedHistory,
+        label +
+          '：' +
+          (group.length
+            ? Math.round((100 * group.reduce((sum, x) => sum + x.score, 0)) / group.length) +
+              '%（' +
+              group.length +
+              '回）'
+            : '未記録'),
+      );
+    }
+    note(delayedHistory, '自己評価の平均であり、記憶能力の診断値ではありません。');
+  }
+  actions(
+    delayed,
+    beginDelayed,
+    delayedMic,
+    button('マイク終了', () => nexusVoicePractice.finish(delayedSay, delayed)),
+    delayedReveal,
+    button('中止（記録しない）', () => {
+      resetDelayed();
+      refreshDelayed();
+      delayedSay('練習を中止しました。');
+    }),
+  );
+  actions(delayed, ...delayedScores);
+  delayed.append(delayedHistory);
+  resetDelayed();
+  refreshDelayed();
+  new MutationObserver(() => {
+    if (pane.hidden) {
+      nexusVoicePractice.cancelOwner(delayed);
+    } else {
+      refreshDelayed();
+    }
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   const cards = section(root, '2｜自分の知識を間隔反復');
   note(
     cards,
@@ -3739,6 +3952,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         return;
       try {
         localStorage.removeItem(KEY);
+        resetDelayed();
+        refreshDelayed();
         active = null;
         shown = false;
         feedback.replaceChildren();
@@ -3758,9 +3973,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   renderCards();
   renderStats();
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY) {
+    if (e.key === KEY || e.key === null) {
       renderCards();
       renderStats();
+      refreshDelayed();
     }
   });
   new MutationObserver(() => {
