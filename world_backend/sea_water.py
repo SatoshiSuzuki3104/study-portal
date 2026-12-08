@@ -14,6 +14,7 @@ import urllib.request
 from html.parser import HTMLParser
 
 import collect as c
+from sea_readback import readback
 
 SOURCE = "osaka_pref_sea_water"
 DOC = "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
@@ -234,44 +235,6 @@ def records(raw, now, url, page, year):
     if len({r["record_id"] for r in result}) != len(result):
         raise ValueError("duplicate record identity")
     return result
-
-
-def verify_saved(expected, actual):
-    """Compare the complete semantic payload; idempotent ingest may retain old fetch metadata."""
-    ignored = {"fetched_at", "raw_hash", "source_url"}
-    wanted = {r["record_id"]: r for r in expected}
-    found = {r["record_id"]: r["payload"] for r in actual}
-    if len(actual) != len(found) or set(wanted) != set(found):
-        raise ValueError("DB readback identity mismatch")
-    for key, row in wanted.items():
-        if {k: v for k, v in row.items() if k not in ignored} != {
-            k: v for k, v in found[key].items() if k not in ignored
-        }:
-            raise ValueError("DB readback value or provenance mismatch")
-    return len(found)
-
-
-def readback(rows):
-    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
-    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
-    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
-        raise ValueError("DB read credentials not configured")
-    headers = {"apikey": key, "Accept": "application/json"}
-    if not key.startswith("sb_secret_"):
-        headers["Authorization"] = "Bearer " + key
-    count = 0
-    for i in range(0, len(rows), 50):
-        batch = rows[i : i + 50]
-        params = {
-            "select": "record_id,payload",
-            "record_id": "in.(" + ",".join(r["record_id"] for r in batch) + ")",
-        }
-        url = root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(url, headers=headers)
-        with c.OPENER.open(req, timeout=30) as response:
-            actual = json.load(response)
-        count += verify_saved(batch, actual)
-    return count
 
 
 def main():
