@@ -1282,6 +1282,9 @@
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
               : latestPastNumeric(selectedPast, m.id, selectedDate);
+            if (sparseEqIds.has(m.id)) {
+              fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
+            }
             if (Object.hasOwn(upperGapSources, m.id)) {
               fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
             }
@@ -3712,7 +3715,10 @@
                 : row.payload.location?.name || row.location_id),
           ),
           el('small', label(kind) + ' ｜ ' + (sources[row.source_id]?.[0] || row.source_id)),
-          el('small', row.payload.fetched_at ? fmt(row.payload.fetched_at) + ' 取得' : '取得日時不明'),
+          el(
+            'small',
+            row.payload.fetched_at ? fmt(row.payload.fetched_at) + ' 取得' : '取得日時不明',
+          ),
         );
         if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row));
@@ -3885,6 +3891,17 @@
     const latest = await find('lte.' + (kind === 'FCST' ? shift(today(), 3) : today()));
     return latest.filter((row) => row.local_date !== date);
   }
+  // Sparse published earthquake/tsunami events need an unbounded past lookup.
+  const sparseEqIds = new Set(['EQ.10', 'EQ.11']);
+  function sparseEqReference(id, rows, day) {
+    const past = rows.filter((r) => r.metric_id === id && r.local_date < day);
+    const eligible = past.filter((r) => validate([r], r.local_date).length);
+    const latest = eligible
+      .map((r) => r.local_date)
+      .sort()
+      .at(-1);
+    return latest ? latestSeries(eligible.filter((r) => r.local_date === latest)) : [];
+  }
   async function loadMarineSamplingReference(id, date, connection) {
     const common = {
       select: '*',
@@ -4015,6 +4032,13 @@
       if (upperGapFailed.has(m.id)) return '直近保存値の照会失敗（未保存とは断定不可）';
       return upperGapChecked.has(m.id) ? '有効な保存値なし' : '直近の保存値を確認中…';
     }
+    if (sparseEqIds.has(m.id)) {
+      if (recentReference.some((r) => r.metric_id === m.id))
+        return '選択日なし・過去の公表値保存あり';
+      return recentChecked.has(m.id)
+        ? '過去の公表値も未保存（未公表・未取得等）'
+        : '過去の公表値を照会中または照会失敗';
+    }
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
     if (recentReference.some((r) => r.metric_id === m.id)) {
@@ -4038,7 +4062,7 @@
     section.append(
       el(
         'p',
-        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -4843,7 +4867,19 @@
         for (let m of ms) {
           const status = m.supported ? missingStatus(m) : '未実装';
           let p = el('p', m.id + ' ' + m.name);
-          p.append(el('small', '（保存値なし）'), el('span', '：' + status));
+          const day = currentDate || $('world500Date').value;
+          let historical = [];
+          if (sparseEqIds.has(m.id)) historical = sparseEqReference(m.id, recentReference, day);
+          let savedLabel = '（選択日保存値なし）';
+          if (historical.length) savedLabel = '（過去公表値あり）';
+          p.append(el('small', savedLabel));
+          p.append(el('span', '：' + status));
+          for (const r of historical) {
+            const acquired = fmt(r.payload.fetched_at) + ' 取得';
+            const dateLabel = referenceDateLabel(r.local_date, day);
+            const detail = ' ｜ 対象日 ' + dateLabel + ' ｜ ' + acquired;
+            p.append(el('strong', ' ｜ ' + displayValue(r)), el('small', detail));
+          }
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
           d.append(p);
@@ -5275,11 +5311,34 @@
           (id) =>
             !marineSamplingIds.has(id) &&
             !Object.hasOwn(upperGapSources, id) &&
-            !riverReferenceIds.has(id),
+            !riverReferenceIds.has(id) &&
+            !sparseEqIds.has(id),
         );
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
           batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
+        // Query one latest prior record per sparse event, not the entire archive.
+        for (const id of missingIds.filter((id) => sparseEqIds.has(id))) {
+          if (serial !== token) return;
+          try {
+            const past = await req(
+              'world500_records',
+              {
+                select: '*',
+                metric_id: 'eq.' + id,
+                local_date: 'lte.' + end,
+                order: 'local_date.desc,fetched_at.desc,record_id.asc',
+                limit: 20,
+              },
+              c,
+            );
+            const valid = sparseEqReference(id, past, date);
+            refRows.push(...valid);
+            checked.add(id);
+          } catch {
+            failed++;
+          }
+        }
         for (const { ids, start } of batches) {
           if (serial !== token) return;
           try {
