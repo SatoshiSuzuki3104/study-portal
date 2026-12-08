@@ -98,7 +98,11 @@ const nexusVoicePractice = (() => {
         provisional = '';
       active = r;
       r.nexusEnded = options.ended;
-      r.nexusStatus = (message) => status(message + (provisional ? ' 認識途中の文章も回答欄に残しています。確認・訂正してください。' : ''));
+      r.nexusStatus = (message) =>
+        status(
+          message +
+            (provisional ? ' 認識途中の文章も回答欄に残しています。確認・訂正してください。' : ''),
+        );
       r.nexusOwner = options.owner || target;
       r.nexusStopping = false;
       r.nexusStarted = false;
@@ -221,7 +225,11 @@ const nexusVoicePractice = (() => {
           aborted: '音声入力を中止しました。',
         };
         status(
-          (messages[e?.error] || '音声認識に失敗しました。') + ' [' + (e?.error || 'unknown') + ']' + (provisional ? ' 認識途中の文章は回答欄に残しています。確認・訂正してください。' : ''),
+          (messages[e?.error] || '音声認識に失敗しました。') +
+            ' [' +
+            (e?.error || 'unknown') +
+            ']' +
+            (provisional ? ' 認識途中の文章は回答欄に残しています。確認・訂正してください。' : ''),
         );
         r.nexusEnded?.(false);
       };
@@ -233,10 +241,10 @@ const nexusVoicePractice = (() => {
           provisional
             ? '音声終了。認識途中の文章も残しました。確認・訂正してから採点してください。'
             : transcript
-            ? shortMode
-              ? '一文の認識終了。続きはもう一度開始してください。'
-              : '音声終了。誤認識があれば訂正してから採点してください。'
-            : '文字起こしがありません。マイク設定・言語パックを確認してください。',
+              ? shortMode
+                ? '一文の認識終了。続きはもう一度開始してください。'
+                : '音声終了。誤認識があれば訂正してから採点してください。'
+              : '文字起こしがありません。マイク設定・言語パックを確認してください。',
         );
         r.nexusEnded?.(Boolean(transcript));
       };
