@@ -1706,13 +1706,9 @@ function createObservationDashboard({
       if (!section.open || section.childElementCount > 1) return;
       const shown = eligible.slice(0, 12);
       const rows = heatmapRows(shown, start, end);
-      section.append(
-        el(
-          'p',
-          '系列ごとの期間内最小～最大を色表示。灰色は欠測、同一値は中間色。色は系列間で比較不可。',
-          'muted',
-        ),
-      );
+      const explanation = '系列内の最小～最大を着色。灰色は欠測、同一値は中間色。';
+      section.append(el('p', explanation, 'muted'));
+      section.append(el('p', '色は系列間で比較不可。', 'muted'));
       const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
       if (eligible.length > shown.length || truncated) {
         const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
@@ -1734,7 +1730,8 @@ function createObservationDashboard({
           cell.setAttribute('aria-label', label);
           const span = stats ? stats.max - stats.min : 0;
           const ratio = span ? (value - stats.min) / span : 0.5;
-          const color = value === null ? '#929292' : palette[Math.min(4, Math.floor(ratio * 5))];
+          const colorIndex = Math.min(4, Math.floor(ratio * 5));
+          const color = value === null ? '#929292' : palette[colorIndex];
           cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
           cell.style.borderRadius = '2px';
           cell.style.background = color;
