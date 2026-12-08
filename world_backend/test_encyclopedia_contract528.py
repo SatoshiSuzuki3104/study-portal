@@ -48,8 +48,9 @@ with sync_playwright() as p:
  bad=fixture('WX.05',3,'Broken identity');bad['items']['WX.05']['unit']='bad';fixtures['assets/world-encyclopedia/items/WX.05.json']=bad
  openid('WX.05');title('Independent A revised');assert 'データ規格不一致' in d.inner_text();close()
  # Verify validated cache survives a fresh loader instance using mocked Cache Storage (navigation blocked by environment).
- assert page.evaluate("async()=>!!(await (await caches.open('nexus-encyclopedia-verified-v1')).match(document.baseURI+'assets/world-encyclopedia/items/WX.05.json?v=5.2.8'))")
+ cached=page.evaluate("""async()=>{const key=new URL('assets/world-encyclopedia/items/WX.05.json?v=5.2.8',document.baseURI).href;const r=await (await caches.open('nexus-encyclopedia-verified-v1')).match(key);return r?await r.json():null}""")
+ assert cached and cached['metric_id']=='WX.05' and cached['revision']==2 and cached['article']['title']=='Independent A revised',cached
  mode['offline']=True;page.evaluate('()=>document.body.replaceChildren()');page.add_script_tag(content=(R/'world-encyclopedia.js').read_text());page.evaluate('''catalog=>{window.bridge={catalog,groups:{WX:'気象'},metric:id=>catalog.find(x=>x.id===id),records:()=>[],study:()=>({}),saveStudy:async()=>{},qualifications:()=>[],missing:()=> '未取得',periodic:()=>false,icon:()=>null}}''',cat)
- openid('WX.05');title('Independent A revised');assert '前回確認済み' in d.inner_text();close();index();d.get_by_text('件未確認',exact=False).wait_for(timeout=15000);assert_counts();assert not errors,errors
+ openid('WX.05');title('Independent A revised');assert '前回確認済み' in d.inner_text();close();index();d.get_by_text('確認終了。本文は開いた項目だけ取得します。',exact=False).wait_for(timeout=15000);assert '件未確認' in d.inner_text();assert_counts();assert not errors,errors
  browser.close()
 print('PASS: two independently added IDs, metadata-only index, revision isolation, stale/equal-conflict/invalid JSON rejection, mocked Cache Storage across fresh loader/offline, subdirectory routing')

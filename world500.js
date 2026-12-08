@@ -91,14 +91,14 @@ const specs=[
 ['水蒸気圧不足量','line',[0,8],'WX.36 WX.37'],
 ['視程','line',[0,30000],'WX.33 WX.57'],
 ['高層気温','line',[-80,40],'UP.01 UP.02 UP.03 UP.04 UP.05'],
-['高層湿度','line',[0,100],'UP.08 UP.09 UP.10'],
+['高層湿度','line',[0,100],'UP.08 UP.09 UP.10 UP.38 UP.39'],
 ['粒子状物質','line',[0,100],'AIR.01 AIR.02 AIR.16 AIR.17'],
 ['窒素酸化物','line',[0,150],'AIR.04 AIR.05 AIR.06 AIR.18'],
 ['二酸化硫黄','line',[0,100],'AIR.07 AIR.19'],
 ['一酸化炭素','line',[0,3000],'AIR.08 AIR.20'],
-['オゾン','line',[0,250],'AIR.09 AIR.21'],
+['オゾン','line',[0,250],'AIR.09 AIR.21 AIR.29'],
 ['地温','line',[-10,60],'SOIL.01 SOIL.02 SOIL.03 SOIL.04 SOIL.10 SOIL.11'],
-['土壌水分','line',[0,1],'SOIL.05 SOIL.06 SOIL.07 SOIL.08 SOIL.09 SOIL.12'],
+['土壌水分','line',[0,1],'SOIL.05 SOIL.06 SOIL.07 SOIL.08 SOIL.09 SOIL.12 SOIL.13'],
 ['高度別風速','line',[0,50],'WND.01 WND.02 WND.03 WND.07 WND.08 WND.09'],
 ['高度別理論風力密度','line',[0,2000],'WND.04 WND.05 WND.06'],
 ['電力需要・供給力','line',[0,40000],'PWR.01 PWR.02 PWR.04 PWR.05'],
@@ -108,7 +108,7 @@ const specs=[
 ['世界主要地点の気温','line',[-60,60],'GLB.06 GLB.07 GLB.08'],
 ['地震発生数（定義域別）','bar',[0,150],'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17'],
 ['最大マグニチュード（日別）','point',[0,10],'EQ.05 EQ.06'],
-['太陽風磁場','line',[-40,40],'SW.09 SW.10'],
+['太陽風磁場','line',[-40,40],'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
 ['原油価格','line',[0,200],'FIN.14 FIN.15'],
 ['日米国債利回り','line',[-2,10],'FIN.11 FIN.12'],
 ['気候循環指数','line',[-6,6],'CLM.01 CLM.02 CLM.03 CLM.04'],
@@ -121,8 +121,372 @@ const specs=[
 ['居住者・非居住者特許出願','line',null,'SCI.03 SCI.04'],
 ['居住者・非居住者意匠出願','line',null,'SCI.05 SCI.06'],
 ['天然資源レント対GDP比','line',null,'RES.01 RES.02 RES.03 RES.04 RES.05 RES.06'],
-['商品輸出・輸入総額','line',null,'TRD.01 TRD.02']
+['商品輸出・輸入総額','line',null,'TRD.01 TRD.02'],
+["気象現象の継続時間","bar",[0,24],"WX.40 WX.43 WX.47 WX.60 WX.61"],
+["暖房・冷房度日","bar",[0,40],"WX.44 WX.45"],
+["温位・相当温位","line",[230,370],"UP.06 UP.07 UP.43"],
+["鉛直風シア","line",[0,50],"UP.31 UP.33"],
+["気温減率","line",[-5,15],"UP.32 UP.44 UP.45"],
+["高層高度日較差","line",[0,400],"UP.56 UP.57 UP.58 UP.59"],
+["太陽の時刻・薄明","event",null,"AST.01 AST.02 AST.03 AST.09 AST.10 AST.11 AST.12 AST.13 AST.14"],
+["太陽の出没方位","line",[0,360],"AST.05 AST.06"],
+["月の出没・南中時刻","event",null,"AST.17 AST.18 AST.19"],
+["月の出没方位","line",[0,360],"AST.21 AST.22"],
+["月相イベント","event",null,"AST.25 AST.26"],
+["暦・天文イベント","event",null,"AST.27 AST.28 AST.29 AST.30"],
+["太陽風速度","line",[0,1500],"SW.06 SW.21 SW.22"],
+["太陽風陽子密度","line",[0,100],"SW.07 SW.23 SW.24"],
+["太陽風温度","line",[0,2000000],"SW.08 SW.25"],
+["太陽風動圧","line",[0,30],"SW.11 SW.26"],
+["Kp指数","line",[0,9],"SW.12 SW.13"],
+["宇宙天気警報等級","event",null,"SW.04 SW.15 SW.16 SW.17"],
+["X線フレア数","bar",[0,50],"SW.05 SW.35 SW.36 SW.37"],
+["光学フレア件数","bar",[0,50],"SW.38 SW.39 SW.40 SW.41"],
+["粒子光学的厚さ","line",[0,3],"AIR.13 AIR.22"],
+["ダスト濃度","line",[0,500],"AIR.12 AIR.27"],
+["地上炭化水素","line",[0,10],"AIR.11 AIR.30 AIR.31"],
+["満干潮時刻","event",null,"SEA.01 SEA.03"],
+["満干潮位","event",null,"SEA.02 SEA.04"],
+["潮位の日内差・偏差","line",[-200,300],"SEA.05 SEA.09"],
+["潮位時別保存値（集計条件別）","line",[-200,400],"SEA.07 SEA.08"],
+["有義波・風浪・うねり波高","line",[0,15],"SEA.10 SEA.13 SEA.21 SEA.22 SEA.23 SEA.28 SEA.49 SEA.52"],
+["波の周期","line",[0,30],"SEA.11 SEA.14 SEA.24 SEA.25 SEA.26 SEA.27 SEA.50 SEA.53"],
+["海面水温","line",[0,40],"SEA.15 SEA.37 SEA.38 SEA.54"],
+["海流速度","line",[0,5],"SEA.18 SEA.39 SEA.55"],
+["海流東西・南北成分","line",[-5,5],"SEA.40 SEA.41"],
+["波向","rose",[0,100],"SEA.12 SEA.42 SEA.43 SEA.51"],
+["海流方向","rose",[0,100],"SEA.19 SEA.56"],
+["モデル海面高度","line",[-3,3],"SEA.44 SEA.45 SEA.47"],
+["Niño海面水温","line",[10,35],"SEA.29 SEA.31 SEA.33 SEA.35"],
+["Niño海面水温平年差","line",[-5,5],"SEA.30 SEA.32 SEA.34 SEA.36"],
+["深度別地震数","bar",[0,150],"EQ.19 EQ.20 EQ.21"],
+["日本周辺地震数","bar",[0,100],"EQ.23 EQ.24"],
+["地震深さ","point",[0,700],"EQ.08 EQ.22"],
+["地域別M4.5以上地震数","bar",[0,100],"EQ.26 EQ.28 EQ.30 EQ.32 EQ.34 EQ.36 EQ.38 EQ.40 EQ.42 EQ.44 EQ.46 EQ.48"],
+["地域別最大M","point",[0,10],"EQ.27 EQ.29 EQ.31 EQ.33 EQ.35 EQ.37 EQ.39 EQ.41 EQ.43 EQ.45 EQ.47 EQ.49"],
+["蓄電・揚水・連系線潮流","line",[-10000,10000],"PWR.14 PWR.15 PWR.16 PWR.17"],
+["エネルギー消費構成","line",[0,100],"PWR.21 PWR.31"],
+["エネルギーアクセス","line",[0,100],"PWR.22 PWR.33"],
+["米国債名目パー利回り","line",[-2,12],"FIN.51 FIN.52 FIN.53 FIN.54 FIN.55 FIN.56 FIN.57 FIN.58 FIN.59 FIN.60 FIN.61 FIN.62"],
+["米国債実質パー利回り","line",[-5,10],"FIN.63 FIN.64 FIN.65 FIN.66 FIN.67"],
+["米国債イールドスプレッド","line",[-5,5],"FIN.68 FIN.69 FIN.70"],
+["米国債名目実質利回り差","line",[-5,10],"FIN.97 FIN.98 FIN.99 FIN.100 FIN.101"],
+["GDP・一人当たりGDP成長率","line",[-15,15],"FIN.27 FIN.43"],
+["物価上昇率","line",[-10,20],"FIN.28 FIN.29"],
+["投資・貯蓄比率","line",[0,100],"FIN.30 FIN.31"],
+["財サービス貿易・経常収支","line",[-20,60],"FIN.32 FIN.33 FIN.34 FIN.49"],
+["直接投資対GDP比","line",[-20,30],"FIN.35 FIN.50"],
+["GDP・GNI総額","line",null,"FIN.37 FIN.41"],
+["GDP・GNI一人当たり","line",null,"FIN.26 FIN.42"],
+["家計・政府消費対GDP比","line",[0,100],"FIN.40 FIN.44"],
+["政府税収・歳入対GDP比","line",[0,100],"FIN.47 FIN.48"],
+["生物季節観測","event",null,"BIO.01 BIO.02 BIO.03 BIO.04 BIO.05"],
+["積算温度","line",null,"BIO.08 BIO.09"],
+["自治体公表件数","bar",[0,100],"SOC.12 SOC.13"],
+["年齢階級人口割合","line",[0,100],"SOC.17 SOC.33"],
+["出生率・死亡率","line",[0,30],"SOC.28 SOC.29"],
+["従属人口指数","line",[0,120],"SOC.31 SOC.32"],
+["新生児・乳児死亡率","line",[0,50],"SOC.34 SOC.35"],
+["予防接種率","line",[0,100],"SOC.36 SOC.37"],
+["医療人員（人口千人当たり）","line",[0,30],"SOC.23 SOC.41"],
+["医療費負担構成","line",[0,100],"SOC.38 SOC.43"],
+["土壌水分の日較差","line",[0,1],"SOIL.14 SOIL.18"],
+["土地利用割合","line",[0,100],"AGR.01 AGR.02 AGR.03 AGR.14"],
+["漁業・養殖生産量","line",null,"AGR.11 AGR.12"],
+["水資源取水・ストレス","line",[0,200],"WAT.08 WAT.12"],
+["保護地域割合","line",[0,100],"ENV.02 ENV.03"],
+["温室効果ガス排出量","line",null,"ENV.05 ENV.06"],
+["絶滅危惧種数","line",null,"ENV.07 ENV.08 ENV.09"],
+["就学率（総就学率）","line",[0,150],"EDU.01 EDU.02 EDU.03"],
+["研究者・技術者密度","line",null,"SCI.01 SCI.02"],
+["電話・ブロードバンド契約率","line",[0,200],"ICT.01 ICT.02 ICT.03"],
+["天然資源枯渇費用","line",null,"RES.07 RES.08 RES.09"],
+["品目別貿易割合","line",[0,100],"TRD.05 TRD.06 TRD.07 TRD.08 TRD.09"]
 ];
+const themeRules={
+ "WX": [
+  [
+   "気温・体感・熱環境",
+   "01-07 10 34 41-45 48 53-54"
+  ],
+  [
+   "水蒸気・湿度",
+   "08-09 11 36-37 47 55-56"
+  ],
+  [
+   "気圧・気圧変化",
+   "12-14 58-59"
+  ],
+  [
+   "風況・風向",
+   "15-18 61-62"
+  ],
+  [
+   "降水・雪・水収支",
+   "19-23 38-40 46 49-52"
+  ],
+  [
+   "日照・放射・雲・視程・天気",
+   "24-33 35 57 60"
+  ]
+ ],
+ "UP": [
+  [
+   "高層温度・熱力学・安定度",
+   "01-07 24-30 32 43-45"
+  ],
+  [
+   "高層湿度・水蒸気",
+   "08-10 38-39"
+  ],
+  [
+   "高層高度・厚さ",
+   "11-14 23 40 56-59"
+  ],
+  [
+   "高層風・鉛直シア・渦度",
+   "15-22 31 33-37 41-42 46-55"
+  ]
+ ],
+ "AST": [
+  [
+   "太陽・日照・薄明",
+   "01-14 24"
+  ],
+  [
+   "月・月相・月軌道",
+   "15-23 25-26"
+  ],
+  [
+   "暦・天文イベント",
+   "27-30"
+  ]
+ ],
+ "SW": [
+  [
+   "太陽活動・フレア・黒点",
+   "01-05 33-41"
+  ],
+  [
+   "太陽風・惑星間磁場",
+   "06-11 21-32"
+  ],
+  [
+   "地磁気・宇宙天気警報・放射線",
+   "12-20"
+  ]
+ ],
+ "AIR": [
+  [
+   "粒子状物質・ダスト・エアロゾル",
+   "01-03 12-13 16-17 22-23 27"
+  ],
+  [
+   "気体汚染物質・炭化水素・交通",
+   "04-11 18-21 29-32"
+  ],
+  [
+   "大気環境指数・紫外線・温室効果ガス",
+   "14-15 24-26 28"
+  ]
+ ],
+ "SEA": [
+  [
+   "潮汐・海面高度",
+   "01-09 44-47"
+  ],
+  [
+   "波浪・波向・波形",
+   "10-14 21-28 42-43 48-53"
+  ],
+  [
+   "海水温・海流",
+   "15-20 37-41 54-56"
+  ],
+  [
+   "ENSO・熱帯太平洋海水温",
+   "29-36"
+  ]
+ ],
+ "RIV": [
+  [
+   "河川・湖沼・水資源・流量予報",
+   "01-24"
+  ]
+ ],
+ "EQ": [
+  [
+   "地震発生頻度・規模・深度",
+   "01-09 16-49 10-15"
+  ]
+ ],
+ "PWR": [
+  [
+   "電力需給・系統運用",
+   "01-07 14-17 19-20"
+  ],
+  [
+   "電源別発電・再エネ",
+   "08-13 18 23-27 34"
+  ],
+  [
+   "エネルギー利用・効率・アクセス",
+   "21-22 28-33 35"
+  ]
+ ],
+ "FIN": [
+  [
+   "為替・通貨・暗号資産",
+   "07-10 20-21 23 71-96"
+  ],
+  [
+   "金利・国債・利回り差",
+   "11-12 51-70 97-101"
+  ],
+  [
+   "市場指数・商品エネルギー",
+   "01-06 13-19 22 24-25"
+  ],
+  [
+   "マクロ経済・所得・成長・物価",
+   "26-29 37 39 41-43"
+  ],
+  [
+   "国民経済計算・投資・財政・貿易",
+   "30-36 38 40 44-50"
+  ]
+ ],
+ "BIO": [
+  [
+   "生物季節・積算温度",
+   "01-99"
+  ]
+ ],
+ "SOC": [
+  [
+   "自治体・日常の社会指標",
+   "01-15"
+  ],
+  [
+   "人口・出生・死亡・移民",
+   "16-21 27-35"
+  ],
+  [
+   "雇用・情報利用",
+   "22 26"
+  ],
+  [
+   "医療資源・医療費・公衆衛生",
+   "23-25 36-47"
+  ]
+ ],
+ "GLB": [
+  [
+   "世界主要地点・全球気温",
+   "01-99"
+  ]
+ ],
+ "SOIL": [
+  [
+   "土壌温度・水分・地表環境",
+   "01-99"
+  ]
+ ],
+ "SOL": [
+  [
+   "太陽放射・日射",
+   "01-99"
+  ]
+ ],
+ "WND": [
+  [
+   "高度別風況・風力密度",
+   "01-99"
+  ]
+ ],
+ "GHG": [
+  [
+   "全球温室効果ガス濃度・増加量",
+   "01-99"
+  ]
+ ],
+ "AGR": [
+  [
+   "土地利用・作物・肥料・漁業",
+   "01-99"
+  ]
+ ],
+ "WAT": [
+  [
+   "水道・衛生・水資源",
+   "01-99"
+  ]
+ ],
+ "IND": [
+  [
+   "産業構成・技術輸出",
+   "01-05"
+  ],
+  [
+   "交通・物流・輸送インフラ",
+   "06-12"
+  ]
+ ],
+ "ENV": [
+  [
+   "環境曝露・排出量・生物多様性",
+   "01-99"
+  ]
+ ],
+ "LAB": [
+  [
+   "労働力・雇用・生産性",
+   "01-99"
+  ]
+ ],
+ "EDU": [
+  [
+   "就学・教員・教育支出",
+   "01-99"
+  ]
+ ],
+ "SCI": [
+  [
+   "研究開発・知的財産・論文",
+   "01-99"
+  ]
+ ],
+ "ICT": [
+  [
+   "通信・デジタルインフラ",
+   "01-99"
+  ]
+ ],
+ "RES": [
+  [
+   "天然資源レント・枯渇・環境経済",
+   "01-99"
+  ]
+ ],
+ "TRD": [
+  [
+   "国際貿易・輸出入構造",
+   "01-99"
+  ]
+ ],
+ "URB": [
+  [
+   "都市化・人口密度・地形",
+   "01-99"
+  ]
+ ],
+ "CLM": [
+  [
+   "大気循環・気候指数",
+   "01-99"
+  ]
+ ]
+};
 const colors=['#187ca4','#c44d36','#23835b','#8257b8','#ac7416','#b43d84','#4970c5','#627d36','#d07d37','#536477','#00a1a1','#a64848'];
 const unitRange={'%':[0,100],'℃':[-10,50],'m/s':[0,40],'mm':[0,100],'hPa':[0,1100],'W/m²':[0,1200],'Kp':[0,9],'h':[0,24],'s':[0,86400],'°':[0,360]};
 const nonnumeric=new Set(['JST','WMO','class','G','S','R','震度','節気','地名']);
@@ -130,7 +494,7 @@ function makeCards(items=catalog) {
  const allowed=new Map(items.filter(m=>m.supported).map(m=>[m.id,m])),used=new Set(),cards=[];
  for(const [title,style,axis,ids] of specs){
   const buckets=new Map();
-  for(const id of ids.split(' ')){const m=allowed.get(id);if(!m||used.has(id))continue;const k=JSON.stringify([m.category,m.unit,m.period_type||'day']);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);used.add(id)}
+  for(const id of ids.split(' ')){const m=allowed.get(id);if(!m||used.has(id))continue;const k=JSON.stringify([m.category,style==='event'?'event':m.unit,m.period_type||'day']);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);used.add(id)}
   for(const ms of buckets.values())cards.push({id:ms[0].id,title,style,axis,metrics:ms,category:ms[0].category,unit:ms[0].unit,period:ms[0].period_type||'day'});
  }
  // Conservative automatic families: only same physical quantity at different pressure/depth levels.
@@ -143,11 +507,43 @@ function makeCards(items=catalog) {
  }
  for(const ms of families.values())if(ms.length>1){for(const m of ms)used.add(m.id);cards.push({id:ms[0].id,title:ms.map(m=>m.name).join(' / '),style:'line',axis:unitRange[ms[0].unit]||null,metrics:ms,category:ms[0].category,unit:ms[0].unit,period:ms[0].period_type||'day'})}
  for(const m of allowed.values())if(!used.has(m.id)){
-  const style=/風向|波向/.test(m.name)&&m.unit==='°'?'rose':/前日差|偏差|平年差/.test(m.name)?'bar':'line';
+  const style=nonnumeric.has(m.unit)||!m.unit?'event':/風向|波向/.test(m.name)&&m.unit==='°'?'rose':/前日差|偏差|平年差/.test(m.name)?'bar':'line';
   const axis=/前日差|偏差|平年差|収支|増減|利回り|水ストレス|総就学率|増加率/.test(m.name)?null:unitRange[m.unit]||null;
   cards.push({id:m.id,title:m.name,style,axis,metrics:[m],category:m.category,unit:m.unit,period:m.period_type||'day'});
  }
  return cards.sort((a,b)=>Object.keys(groups).indexOf(a.category)-Object.keys(groups).indexOf(b.category)||Number(a.period!=='day')-Number(b.period!=='day'));
+}
+function themeFor(m){
+ const n=Number(m.id.split('.')[1]);
+ for(const [title,ranges] of themeRules[m.category]||[]){
+  if(ranges.split(' ').some(token=>{const [a,b=a]=token.split('-').map(Number);return n>=a&&n<=b}))return {key:m.category+':'+title,title,category:m.category,explicit:true};
+ }
+ return {key:m.category+':未分類',title:(groups[m.category]||m.category)+'・未分類',category:m.category,explicit:false};
+}
+function makePanels(cards){
+ const map=new Map();
+ for(const card of cards){
+  const theme=themeFor(card.metrics[0]);
+  if(!map.has(theme.key))map.set(theme.key,{...theme,cards:[],metrics:[]});
+  const p=map.get(theme.key);p.cards.push(card);p.metrics.push(...card.metrics);
+ }
+ return [...map.values()];
+}
+function auditClassification(items=catalog){
+ const cards=makeCards(items),panels=makePanels(cards),supported=items.filter(m=>m.supported),pending=items.filter(m=>!m.supported),assigned=panels.flatMap(p=>p.metrics.map(m=>m.id)),unclassified=items.filter(m=>!themeFor(m).explicit);
+ return {total:items.length,supported:supported.length,pending:pending.length,assigned:new Set(assigned).size,duplicate:assigned.length-new Set(assigned).size,missing:supported.filter(m=>!assigned.includes(m.id)),unclassified,orphanPanels:panels.filter(p=>p.metrics.length===1),panels,cards};
+}
+function collectEvents(rows,card,kind){
+ const ids=new Set(card.metrics.map(m=>m.id)),latest=new Map();
+ for(const r of rows){
+  if(!r?.payload||!ids.has(r.metric_id)||r.data_type!==kind||!validate([r],r.local_date).length||partialRecord(r)||r.payload.status==='NOT_APPLICABLE')continue;
+  if(/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag||'')))continue;
+  const p=r.payload,value=typeof p.value_text==='string'&&p.value_text.trim()?p.value_text:Number.isFinite(p.value_numeric)?String(p.value_numeric):'';
+  if(!value)continue;
+  const key=JSON.stringify([identity(r),r.local_date]),old=latest.get(key);
+  if(!old||String(p.fetched_at||'')>String(old.payload.fetched_at||'')||String(p.fetched_at||'')===String(old.payload.fetched_at||'')&&(r.revision||0)>(old.revision||0))latest.set(key,r);
+ }
+ return [...latest.values()].sort((a,b)=>b.local_date.localeCompare(a.local_date)||a.metric_id.localeCompare(b.metric_id));
 }
 function identity(r){
  const p=r.payload,e=p.extra||{},l=p.location||{};
@@ -273,17 +669,23 @@ function render(){
  addSelect(controls,'分野',[['all','全分野'],...Object.entries(groups)],mode,v=>{mode=v;render()});
  addSelect(controls,'縦軸',[['fixed','固定（標準・初回・手動範囲）'],['auto','自動調整']],axisMode,v=>{axisMode=v;render()});
  root.append(controls,el('p','代表地点は期間内の取得候補から選択。実測・解析・計算・派生・予報は別表示。空欄や不完全日を補間しません。','muted'));
- const activate=[];
+ const activate=[],panels=makePanels(cards),audit=auditClassification();
+ status.textContent+=' ｜ '+panels.length+'テーマ ｜ カタログ '+audit.total+'項目 / 対応 '+audit.supported+' / 未対応 '+audit.pending+' / 分類外 '+audit.unclassified.length;
+ const layout=el('div');root.append(layout);
  let lastCategory='';
- for(const card of cards){
-  if(card.category!==lastCategory){root.append(el('h3',groups[card.category]||card.category));lastCategory=card.category}
-  const panel=el('section','','world500-item');panel.style.cssText='min-height:260px;margin:12px 0;padding:12px;border:1px solid rgba(127,127,127,.28);border-radius:8px;overflow-wrap:anywhere';
+ for(const theme of panels){
+  if(theme.category!==lastCategory){layout.append(el('h3',groups[theme.category]||theme.category));lastCategory=theme.category}
+  const family=el('section','','world500-theme');family.dataset.theme=theme.key;family.style.cssText='border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:10px;margin:12px 0;min-width:0';
+  family.append(el('h3',theme.title+'（'+theme.metrics.length+'項目）'));
+  const familyGrid=el('div');familyGrid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px';family.append(familyGrid);layout.append(family);
+  for(const card of theme.cards){
+  const panel=el('section','','world500-item');panel.dataset.chartId=card.id;panel.style.cssText='min-height:260px;margin:12px 0;padding:12px;border:1px solid rgba(127,127,127,.28);border-radius:8px;overflow-wrap:anywhere';
   panel.append(el('h4',card.title+' ｜ '+(card.unit||'単位なし')+' ｜ '+(card.period==='day'?'日別':card.period==='month'?'月次':'年次')),el('small',card.metrics.map(m=>m.name).join(' / '),'muted'));
-  const holder=el('div'),msg=el('p','表示位置に近づくと読み込みます。','muted'),chart=el('div');panel.append(holder,msg,chart);root.append(panel);
-  let started=false,serial=0,location='',allSeries=[],snapshotChoice='',offset=0;
+  const holder=el('div'),msg=el('p','表示位置に近づくと読み込みます。','muted'),chart=el('div');panel.append(holder,msg,chart);familyGrid.append(panel);
+  let started=false,serial=0,location='',allSeries=[],eventRows=[],snapshotChoice='',offset=0;
   const active=()=>token===generation;
   function paint(){
-   chart.replaceChildren();let list=allSeries;
+   chart.replaceChildren();if(card.style==='event'){let rows=eventRows;if(kind==='FCST'&&rows.length){const shots=[...new Set(rows.map(snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});rows=rows.filter(r=>snapshot(r)===snapshotChoice)}if(!rows.length){chart.append(el('p','有効な時刻・分類・イベントの記録なし','muted'));return}const dates=new Map();for(const r of rows){if(!dates.has(r.local_date))dates.set(r.local_date,[]);dates.get(r.local_date).push(r)}const ds=[...dates];const pageCount=Math.ceil(ds.length/20);const page=Math.min(offset,pageCount-1);if(pageCount>1)addSelect(chart,'日付ページ',Array.from({length:pageCount},(_,i)=>[String(i),String(i+1)+' / '+pageCount]),String(page),v=>{offset=Number(v);paint()});for(const [date,items] of ds.slice(page*20,(page+1)*20)){const day=el('div');day.style.cssText='border-top:1px solid rgba(127,127,127,.25);padding:6px 0';day.append(el('strong',date));for(const r of items){const p=r.payload;day.append(el('p',(byId.get(r.metric_id)?.name||r.metric_id)+'：'+(p.value_text||String(p.value_numeric))+' '+(p.canonical_unit||'')+' ｜ '+(sources[r.source_id]?.[0]||r.source_id)+' ｜ '+r.location_id))}chart.append(day)}return}let list=allSeries;
    if(kind==='FCST'&&list.length){const shots=[...new Set(list.map(s=>s.snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});list=list.filter(s=>s.snapshot===snapshotChoice)}
    if(!list.length){chart.append(el('p','有効な数値系列なし（未取得・欠測・対象外など）。','muted'));return}
    const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
@@ -300,7 +702,7 @@ function render(){
     }else draw(sub,ss,{...card,axis:unit===card.unit?card.axis:null},start,end,axisMode==='auto');
    }
   }
-  async function load(loc,force=false){if(!loc||!active())return;const n=++serial;location=loc;msg.textContent='取得中…';chart.replaceChildren();try{const rows=await records(card,kind,start,end,c,loc,token,force);if(!active()||n!==serial)return;allSeries=collectSeries(rows,card,kind);offset=0;msg.textContent=loc+' ｜ 保存行 '+rows.length+'件 ｜ 有効系列 '+allSeries.length+'（不完全集計は除外）';paint()}catch(e){if(active()&&n===serial)msg.textContent='取得失敗：'+e.message}}
+  async function load(loc,force=false){if(!loc||!active())return;const n=++serial;location=loc;msg.textContent='取得中…';chart.replaceChildren();try{const rows=await records(card,kind,start,end,c,loc,token,force);if(!active()||n!==serial)return;allSeries=card.style==='event'?[]:collectSeries(rows,card,kind);eventRows=card.style==='event'?collectEvents(rows,card,kind):[];offset=0;msg.textContent=loc+' ｜ 保存行 '+rows.length+'件 ｜ '+(card.style==='event'?'有効イベント '+eventRows.length:'有効系列 '+allSeries.length)+'（不完全集計は除外）';paint()}catch(e){if(active()&&n===serial)msg.textContent='取得失敗：'+e.message}}
   async function open(){if(started||!active())return;started=true;msg.textContent='地点候補を検索中…';try{
    const rows=await discover(card,kind,start,end,c,token);if(!active())return;
    const counts=new Map();for(const r of rows){if(!counts.has(r.location_id))counts.set(r.location_id,new Set());counts.get(r.location_id).add(r.metric_id)}
@@ -310,11 +712,13 @@ function render(){
    if(location)await load(location);else msg.textContent='対象期間の保存地点なし。';
   }catch(e){if(active())msg.textContent='地点検索失敗：'+e.message}}
   activate.push([panel,open]);
+  }
  }
+ const pendingItems=catalog.filter(m=>!m.supported&&(mode==='all'||m.category===mode));if(selected==='__all__'&&pendingItems.length){const pendingBox=el('section','','world500-item');pendingBox.append(el('h3','取得機能未対応 '+pendingItems.length+'項目（値なし・グラフ未描画）'));const pendingGroups=new Map();for(const item of pendingItems){const t=themeFor(item);if(!pendingGroups.has(t.key))pendingGroups.set(t.key,{title:t.title,items:[]});pendingGroups.get(t.key).items.push(item)}for(const group of pendingGroups.values()){const detail=el('details');detail.append(el('summary',group.title+'（'+group.items.length+'）'));for(const item of group.items)detail.append(el('p',item.id+' '+item.name+' ｜ '+(item.blocker||'取得未対応')));pendingBox.append(detail)}root.append(pendingBox)}
  if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{if(token!==generation)return;for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
  else {for(const [panel,open] of activate){const b=el('button','読み込む');b.type='button';b.onclick=open;panel.append(b)}if(activate.length)activate[0][1]()}
 }
-return {makeCards,collectSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
+return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
 }
 const {cfg, req, allRows, cacheGet, cachePut} = createObservationRepository();
 

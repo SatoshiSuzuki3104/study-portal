@@ -75,12 +75,12 @@ def main():
             };
         }""")
         enter("stats")
-        page.wait_for_function("document.querySelector('#world500Chart section svg')!==null")
-        first=page.locator("#world500Chart section").first
-        assert first.locator("svg path").count() >= 3, "Temperature metrics not overlaid"
+        page.wait_for_function("""document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null""")
+        first=page.locator('#world500Chart [data-chart-id="WX.01"]')
+        assert first.locator("svg path").count() >= 3, "Temperature metrics not overlaid: " + first.inner_text() + " requests=" + str(page.evaluate("window.__chartRequests"))
         assert "固定軸" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
-        assert page.locator("#world500Chart section").count()>10
+        assert page.locator("#world500Chart [data-theme]").count()>10
         requests=page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id","").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select",""))

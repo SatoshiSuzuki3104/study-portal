@@ -12,3 +12,10 @@ test('stack cannot fill missing dates or mix providers',()=>{const a={id:'a',sou
 test('forecast snapshots are isolated',()=>{const a={...row('WX.01',1),data_type:'FCST'},b={...a,payload:{...a.payload,fetched_at:'2026-01-04T00:00:00Z'}};assert.notEqual(d.identity(a),d.identity(b))});
 
 test('stack rejects gaps and differing aggregation contexts',()=>{const a={id:'a',source:'x',location:'l',unit:'MW',context:'daily',values:new Map([['2024-01-01',2],['2024-01-03',3]])};assert.equal(d.canStack([a,{...a,id:'b'}]),false);const b={...a,values:new Map([['2024-01-01',2]])};assert.equal(d.canStack([b,{...b,id:'c',context:'hourly'}]),false)});
+
+test('every real catalog item has a named theme; supported items exactly once, no singleton theme',()=>{
+ const c=vm.runInNewContext(fs.readFileSync('world500-catalog.js','utf8')+'\n({catalog:WORLD500_CATALOG,groups:WORLD500_GROUPS})');
+ const template=fs.readFileSync('frontend/world/world.template.js','utf8');
+ vm.runInNewContext(template.slice(template.indexOf('for(const m of [{"id":"AIR.30"'),template.indexOf('const metricMap=')),{WORLD500_CATALOG:c.catalog});
+ const audit=factory(c).auditClassification();assert.equal(audit.unclassified.length,0);assert.equal(audit.missing.length,0);assert.equal(audit.duplicate,0);assert.equal(audit.orphanPanels.length,0);assert.equal(audit.assigned,audit.supported);assert.ok(audit.cards.length<501);
+});

@@ -9,3 +9,7 @@ Dedicated stacked PR initially based on 4947797169fda65718f177a1fb03b95379849277
 - Unit tests use synthetic data; browser tests use mock database responses only. Check generated parity and browser regression before merging. Rollback: close this PR; after integration revert its specific commit without resetting main.
 
 - Incorporated browser fixture origin fix from d7b3690707dcb28d3536cf636c71e6561d3ae550; all provider/DB requests in browser tests are mocked or blocked.
+
+## Semantic classification expansion
+
+All 703 catalog items are assigned to named themes, including 69 unsupported entries shown as a separate pending list. Supported entries occupy 56 thematic panels / 311 chart or event slots, with 176 single-axis slots retained for incompatible units or semantics. No single-metric thematic panel. See docs/OBSERVATION_CLASSIFICATION.md for the full before/after audit. Event values are shown in dated pages rather than coerced to numeric values. Responsive subchart grid; existing bounded query and cache preserved. Browser regression still required.
