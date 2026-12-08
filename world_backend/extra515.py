@@ -2,6 +2,7 @@
 
 import argparse, calendar, datetime as dt, hashlib, json, math, os, sys, urllib.parse, urllib.request
 import collect as c
+from sea_readback import audit_marine_rows
 
 VERSION = "5.1.5"
 GML = "https://gml.noaa.gov/webdata/ccgg/trends/"
@@ -493,8 +494,10 @@ def main():
             if held:
                 warnings.append("license verification pending; not saved " + ",".join(sorted(held)))
             for i in range(0, len(save), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": save[i : i + 100]})
-                accepted += len(save[i : i + 100])
+                batch = save[i : i + 100]
+                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
+                accepted += int(response) if s == "cpc_nino515" else len(batch)
+            audit_marine_rows(save)
         for w in warnings:
             print("::warning::" + w)
     except Exception as e:
