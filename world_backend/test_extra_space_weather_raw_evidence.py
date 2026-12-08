@@ -6,9 +6,12 @@ import tempfile
 import unittest
 
 from space_weather_raw_evidence import (
+    audit_references,
+    capacity_projection,
     digest_of,
     evidence_path,
     read_evidence,
+    reference_from_payload,
     replay_evidence,
     store_evidence,
 )
@@ -53,6 +56,51 @@ class SpaceWeatherRawEvidenceTest(unittest.TestCase):
         for raw in (b"", b"x" * 15_000_001, "not bytes"):
             with self.assertRaises(ValueError):
                 digest_of(raw)
+
+    def test_reference_inventory_deduplicates_bytes_not_revisions(self):
+        raw = b"original"
+        digest = digest_of(raw)
+        payload = {
+            "metric_id": "SW.14",
+            "source_id": "kyoto_dst",
+            "adapter_version": "test",
+            "fetched_at": "2026-12-08T19:00:00+09:00",
+            "record_id": "a" * 64,
+            "raw_hash": digest,
+        }
+        first = reference_from_payload(payload, 1)
+        second = reference_from_payload(payload, 2)
+        self.assertEqual(first["fetched_at"], "2026-12-08T10:00:00+00:00")
+        with tempfile.TemporaryDirectory() as root:
+            store_evidence(root, raw, digest)
+            report = audit_references(root, [first, second])
+            self.assertEqual(report["verified_references"], 2)
+            self.assertEqual(report["verified_objects"], 1)
+            self.assertEqual(report["raw_bytes"], len(raw))
+            self.assertEqual(report["compressed_bytes"], evidence_path(root, digest).stat().st_size)
+            conflict = {**first, "raw_hash": "b" * 64}
+            missing = {**second, "revision": 3, "raw_hash": "b" * 64}
+            report = audit_references(root, [first, first, conflict, missing, {}])
+            self.assertEqual(
+                [item["status"] for item in report["references"]],
+                [
+                    "verified",
+                    "duplicate_reference",
+                    "conflicting_reference",
+                    "missing",
+                    "invalid_reference",
+                ],
+            )
+            evidence_path(root, digest).write_bytes(b"not gzip")
+            report = audit_references(root, [first])
+            self.assertEqual(report["verified_references"], 0)
+            self.assertEqual(report["references"][0]["status"], "corrupt_or_unreadable")
+
+    def test_capacity_scenarios_are_explicit(self):
+        self.assertEqual(capacity_projection(1000, 3650, 2), 7_300_000)
+        for args in ((-1, 3650, 2), (1000, 0, 2), (1000, 3650, 0), (True, 3650, 2)):
+            with self.assertRaises(ValueError):
+                capacity_projection(*args)
 
 
 if __name__ == "__main__":
