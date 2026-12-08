@@ -15,7 +15,13 @@ const context = vm.createContext({
   Option: function Option() {},
 });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../diary418.js'), 'utf8'), context);
-const { diary418Shift, diary418PreviousYear, diary418DashboardStats } = context;
+const {
+  diary418Shift,
+  diary418PreviousYear,
+  diary418DashboardStats,
+  diary418MonthDays,
+  diary418TimelineRows,
+} = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
   assert.equal(diary418Shift('2024-03-01', -1), '2024-02-29');
@@ -55,4 +61,26 @@ test('empty records do not produce a fabricated mean', () => {
   assert.equal(result.scoreDays, 0);
   assert.equal(result.count, 0);
   assert.equal(result.streak, 0);
+});
+
+test('monthly calendar aligns Monday-first and includes leap day', () => {
+  const feb = diary418MonthDays('2024-02');
+  assert.equal(feb.offset, 3);
+  assert.equal(feb.dates.length, 29);
+  assert.equal(feb.dates.at(-1), '2024-02-29');
+  const dec = diary418MonthDays('2026-12');
+  assert.equal(dec.offset, 1);
+  assert.equal(dec.dates.length, 31);
+  assert.equal(diary418MonthDays('2025-02').dates.length, 28);
+});
+
+test('life timeline uses recorded dates only in reverse order for selected year', () => {
+  const map = new Map([
+    ['2026-01-01', { date: '2026-01-01' }],
+    ['2025-12-31', { date: '2025-12-31' }],
+    ['2026-12-08', { date: '2026-12-08' }],
+  ]);
+  const rows = diary418TimelineRows(map, '2026');
+  assert.deepEqual(Array.from(rows, (r) => r.date), ['2026-12-08', '2026-01-01']);
+  assert.equal(diary418TimelineRows(map, '2024').length, 0);
 });
