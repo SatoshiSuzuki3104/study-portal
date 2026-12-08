@@ -20,6 +20,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s world_backend -p test_jepx_spot.py -v
+  provider-probe:
+    if: github.event_name == 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 world_backend/jepx_spot.py --mode probe
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: jepx-probe-evidence
+          path: jepx_evidence/records.json
+          retention-days: 7
   collect:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
