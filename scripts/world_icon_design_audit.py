@@ -87,7 +87,8 @@ def main():
     catalog = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))
     report = design_report(catalog, ROOT / "assets" / "world-icons")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    content = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    args.output.write_text(content, encoding="utf-8")
     print(
         f"Icon design audit: {report['count']} checked; "
         f"{report['flagged_count']} framing candidates; "
