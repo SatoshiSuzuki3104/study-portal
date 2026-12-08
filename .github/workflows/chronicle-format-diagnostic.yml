@@ -17,9 +17,13 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Fetch current main for full PR diff checks
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
       - run: |
+          echo "PR source SHA: $(git rev-parse HEAD)"
+          echo "main baseline SHA: $(git rev-parse refs/remotes/origin/main)"
           node node_modules/prettier/bin/prettier.cjs --check diary418.js tests/frontend/chronicle.test.cjs
-          git diff --check
+          git diff --check refs/remotes/origin/main...HEAD
           node --test tests/frontend/chronicle.test.cjs
 
   chronicle-browser:
