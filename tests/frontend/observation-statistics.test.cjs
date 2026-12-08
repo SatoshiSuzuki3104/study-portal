@@ -67,3 +67,39 @@ test('latest row per exact key', () => {
   b.payload.fetched_at = '2026-12-08T04:00:00Z';
   assert.equal(stats.latestByKey([b, a]).get(stats.comparisonKey(a)), b);
 });
+
+function jmaRecord(extra = {}, changes = {}) {
+  const r = record(12, {
+    day_complete: true,
+    jma_quality: 8,
+    station_number: '47772',
+    ...extra,
+  });
+  r.source_id = 'jma_osaka_temp_live';
+  r.location_id = 'jma-osaka-47772';
+  r.payload.source_url = 'https://www.data.jma.go.jp/stats/data/mdrr/example.csv';
+  return { ...r, ...changes };
+}
+test('JMA incomplete or non-normal daily extrema stay out of daily comparisons', () => {
+  const complete = jmaRecord();
+  assert.equal(stats.partialRecord(complete), false);
+  for (const extra of [{ day_complete: false }, { jma_quality: 4 }, { jma_quality: 5 }]) {
+    const r = jmaRecord(extra);
+    assert.equal(stats.partialRecord(r), true);
+    assert.equal(stats.changeResult(r, complete).text, '-');
+  }
+});
+test('weather provenance distinguishes model and station series', () => {
+  assert.equal(stats.validWeatherProvenance(jmaRecord()), true);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({ jma_quality: 4 })), true);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({ station_number: '99999' })), false);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({ jma_quality: 0 })), false);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({}, { location_id: 'other' })), false);
+  const forecast = record(15, {}, { source_id: 'om_forecast', data_type: 'FCST' });
+  assert.equal(stats.validWeatherProvenance(forecast), true);
+  assert.equal(stats.validWeatherProvenance({ ...forecast, data_type: 'OBS' }), false);
+  assert.equal(
+    stats.validWeatherProvenance({ ...forecast, source_id: 'era5_climate510', data_type: 'OBS' }),
+    false,
+  );
+});

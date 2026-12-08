@@ -574,9 +574,32 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return comparisonOffsets.map((n) => [n === 1 ? '前日' : n + '日前', shift(r.local_date, -n)]);
   }
+  function validWeatherProvenance(r) {
+    if (!r?.metric_id?.startsWith('WX.')) return true;
+    if (/^(om_|era5_)/.test(r.source_id) && r.data_type === 'OBS') return false;
+    if (r.source_id !== 'jma_osaka_temp_live') return true;
+    const p = r.payload;
+    return (
+      ['WX.01', 'WX.02'].includes(r.metric_id) &&
+      r.data_type === 'OBS' &&
+      r.location_id === 'jma-osaka-47772' &&
+      p?.canonical_unit === '℃' &&
+      typeof p.value_numeric === 'number' &&
+      Number.isFinite(p.value_numeric) &&
+      p.value_numeric >= -90 &&
+      p.value_numeric <= 65 &&
+      p.extra?.station_number === '47772' &&
+      [4, 5, 8].includes(p.extra?.jma_quality) &&
+      typeof p.extra?.day_complete === 'boolean' &&
+      typeof p.source_url === 'string' &&
+      p.source_url.startsWith('https://www.data.jma.go.jp/stats/')
+    );
+  }
   function partialRecord(r) {
     let c = r?.payload.coverage;
     return (
+      r?.payload.extra?.day_complete === false ||
+      (r?.source_id === 'jma_osaka_temp_live' && r?.payload.extra?.jma_quality !== 8) ||
       r?.payload.extra?.not_complete_daily_total === true ||
       c?.complete_time_window === false ||
       (Number.isFinite(c?.valid_hours) &&
@@ -663,6 +686,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     priorPeriod,
     compareDates,
     partialRecord,
+    validWeatherProvenance,
     deltaText,
     changeResult,
   };
@@ -681,6 +705,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     priorPeriod,
     compareDates,
     partialRecord,
+    validWeatherProvenance,
     deltaText,
     changeResult,
   } = createObservationStatistics(metricMap, periodicIds);
@@ -3384,6 +3409,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         metricMap.has(x.metric_id) &&
         Object.hasOwn(types, x.data_type) &&
         Object.hasOwn(sources, x.source_id) &&
+        validWeatherProvenance(x) &&
         x.payload.metric_id === x.metric_id &&
         x.payload.local_date === date &&
         x.payload.data_type === x.data_type &&
@@ -6654,8 +6680,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             el('small', (r.payload.location?.name || r.location_id) + ' ｜ ' + types[r.data_type]),
             el('small', sources[r.source_id][0] + ' ｜ ' + fmt(r.payload.fetched_at)),
           );
-          if (r.payload.coverage?.complete_time_window === false)
-            line.append(el('small', '対象日途中の集計（暫定）'));
+          if (partialRecord(r))
+            line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
           line.append(compareStrip(r), encButton(r.metric_id, r));
           let detail = el('details', '', 'world503-detail');
           detail.append(el('summary', '原典・詳細'), rowDetail(r));
