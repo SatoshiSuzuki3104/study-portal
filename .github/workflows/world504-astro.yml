@@ -4,7 +4,11 @@ on:
     - cron: '20 21 * * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/world504-astro.yml']
+    paths:
+      - '.github/workflows/world504-astro.yml'
+      - 'world_backend/nao_meteor_calendar.py'
+      - 'world_backend/astro_regions_collect.py'
+      - 'world_backend/extra511.py'
   workflow_dispatch:
     inputs:
       mode:
