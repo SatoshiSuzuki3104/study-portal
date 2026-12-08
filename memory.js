@@ -3273,6 +3273,59 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ],
     },
   ];
+  oralCases.push(
+    {
+      id: 'explain-breaker-v1',
+      title: '専門用語を一般の人に説明',
+      question:
+        '電気を専門としない施設職員に、漏電遮断器がなぜ必要なのかを説明してください。難しい用語を使う場合は意味も説明してください。',
+      criteria: [
+        '電流が本来の経路から外へ漏れる異常を説明する',
+        '漏電を検出すると電路を遮断することを説明する',
+        '感電などの危険を低減する目的を説明する',
+        'すべての感電事故を防げるとは断定しない',
+      ],
+    },
+    {
+      id: 'summary-lighting-v1',
+      title: '情報の要約・優先順位',
+      question:
+        '学校の照明を調査した結果、120台中12台が不点灯でした。うち3台は避難経路付近です。交換部品の在庫は未確認で、授業中は作業できません。この内容を係長へ短く報告してください。',
+      criteria: [
+        '120台中12台が不点灯という事実を報告する',
+        '避難経路付近の3台を優先確認事項とする',
+        '交換部品の在庫は未確認と伝える',
+        '授業時間を避ける作業条件を伝える',
+        '次の確認や対応案と確認済みの事実を区別する',
+      ],
+    },
+    {
+      id: 'explain-transformer-v1',
+      title: '原理・理由・具体例の説明',
+      question:
+        '変圧器はなぜ交流の電圧を変えられるのか、原理と巻数比の関係を説明し、用途の具体例を一つ挙げてください。',
+      criteria: [
+        '交流電流による変化する磁束を説明する',
+        '電磁誘導により二次巻線に起電力が生じることを説明する',
+        '理想変圧器では電圧比が巻数比に等しいことを示す',
+        '電圧を変換する用途の具体例を挙げる',
+      ],
+    },
+    {
+      id: 'report-unknown-v1',
+      title: '事実・推測・次の行動を区別',
+      question:
+        '施設の分電盤付近で異音がするとの連絡を受けました。発生時刻と原因は不明です。自分はまだ現場を見ていません。上司への報告と、これから確認することを説明してください。',
+      criteria: [
+        '異音は連絡を受けた情報であり自分の確認ではないと区別する',
+        '発生時刻・原因は未確認と伝える',
+        '安全確保と担当者への連絡を優先する',
+        '無断操作や原因の断定を避ける',
+        '発生条件や場所などの確認事項を挙げる',
+      ],
+    },
+  );
+  oral.id = 'cognitiveOralPractice';
   const oralSource = field(oral, '出題元', 'select');
   for (const [value, label] of [
     ['practice', '仮想実務・技術説明'],
@@ -3415,6 +3468,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralInput = 'typed';
     oralResult = null;
     oralOut.replaceChildren();
+    clearSelfReview();
     oralSay('回答を入力してください。採点前に正答基準は表示しません。');
   }
   function beginSpeech(automatic = false) {
@@ -3667,16 +3721,107 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }
   }
+  const selfResult = el('div');
+  selfResult.id = 'cognitiveOralSelfResult';
+  let selfTask = null;
+  function clearSelfReview() {
+    selfTask = null;
+    selfResult.replaceChildren();
+  }
+  function showSelfReview() {
+    if (oralBusy || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+      oralSay('音声入力・読み上げ・採点を終了してから照合してください。');
+      return;
+    }
+    const task = currentOral();
+    const answer = oralText.value.trim();
+    if (!task || !answer) {
+      oralSay('課題を選び、先に自分の言葉で回答してください。');
+      return;
+    }
+    if (selfTask?.task === task && selfTask.answer === answer) return;
+    clearSelfReview();
+    const attempt = { task, answer, saved: false };
+    selfTask = attempt;
+    selfResult.append(el('h4', '自己照合｜説明に含められた内容'));
+    note(selfResult, '自分の回答と基準を見比べて選択してください。AI接続は不要です。');
+    const selections = task.criteria.map((criterion) => {
+      const select = field(selfResult, criterion, 'select');
+      for (const [value, label] of [
+        ['', '未評価'],
+        ['0', '説明できなかった'],
+        ['1', '一部説明できた'],
+        ['2', '十分に説明できた'],
+      ]) {
+        const option = el('option', label);
+        option.value = value;
+        select.append(option);
+      }
+      return select;
+    });
+    const resultText = note(selfResult, '');
+    const saveSelf = button('自己評価を記録', () => {
+      if (selfTask !== attempt || attempt.saved || currentOral() !== task) return;
+      if (oralText.value.trim() !== answer || nexusVoicePractice.busy() || oralBusy) return;
+      if (selections.some((select) => select.value === '')) {
+        resultText.textContent = 'すべての項目を評価してください。';
+        return;
+      }
+      const scores = selections.map((select) => Number(select.value));
+      const points = scores.reduce((sum, score) => sum + score, 0);
+      const max = scores.length * 2;
+      if (
+        change((v) => {
+          if (!Array.isArray(v.oralSelfReviews)) v.oralSelfReviews = [];
+          v.oralSelfReviews.push({
+            day: today(),
+            task: task.id,
+            rubricVersion: 1,
+            method: 'self',
+            points,
+            max,
+            scores,
+          });
+        })
+      ) {
+        attempt.saved = true;
+        saveSelf.disabled = true;
+        for (const select of selections) select.disabled = true;
+        resultText.textContent = '自己評価：' + points + '/' + max + '（回答文は保存していません）';
+        renderSelfHistory();
+      }
+    });
+    actions(selfResult, saveSelf, button('照合を閉じる', clearSelfReview));
+  }
+  const selfHistory = el('div');
+  selfHistory.id = 'cognitiveOralSelfHistory';
+  function renderSelfHistory() {
+    selfHistory.replaceChildren();
+    selfHistory.append(el('h4', '自己評価の履歴（AI採点とは別集計）'));
+    const saved = load()?.oralSelfReviews;
+    const rows = Array.isArray(saved) ? saved : [];
+    const recent = rows.filter((r) => r.method === 'self' && r.max > 0).slice(-10);
+    if (!recent.length) note(selfHistory, '未記録');
+    for (const r of recent) {
+      const title =
+        oralCases.find((task) => task.id === r.task)?.title ||
+        linkedTasks.find((task) => task.id === r.task)?.title ||
+        '登録カード';
+      note(selfHistory, r.day + '｜' + title + '｜' + r.points + '/' + r.max);
+    }
+  }
   const gradeButton = button('ローカルAIで自動採点', gradeOral);
   actions(
     oral,
     gradeButton,
+    button('自分で答え合わせ（AI不要）', showSelfReview),
     button('採点・音声を中止', () => {
       cancelOral();
       oralSay('中止しました。');
     }),
     button('回答をクリア', resetOral),
   );
+  oral.append(selfResult, selfHistory);
   const oralHistory = el('div');
   oral.append(oralHistory);
   function renderOralHistory() {
@@ -3787,6 +3932,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     if (oralBusy) cancelOral();
     oralResult = null;
     oralOut.replaceChildren();
+    clearSelfReview();
   });
   function cancelDailyVoice() {
     nexusVoicePractice.cancelOwner(daily);
@@ -3806,6 +3952,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   reloadOralTasks();
   renderOralHistory();
+  renderSelfHistory();
 
   const fluency = section(root, '5｜言語流暢性・60秒練習');
   note(
@@ -3951,6 +4098,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         feedback.replaceChildren();
         resetOral();
         renderOralHistory();
+        renderSelfHistory();
         fillDaily();
         renderCards();
         renderStats();
@@ -3969,6 +4117,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       renderCards();
       renderStats();
       refreshDelayed();
+      clearSelfReview();
+      renderSelfHistory();
     }
   });
   new MutationObserver(() => {

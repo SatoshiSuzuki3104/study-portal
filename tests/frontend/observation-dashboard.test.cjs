@@ -561,3 +561,42 @@ test('signed bars include zero and tiny nonzero values remain visible', () => {
   const constant = d.bounds([{ values: new Map([['a', 15]]) }], null, 'line');
   assert.ok(constant.lo < 15 && constant.hi > 15);
 });
+
+test('correlation matrix preserves paired counts and rejects constant and sparse series', () => {
+  const series = [
+    {
+      values: new Map([
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+      ]),
+    },
+    {
+      values: new Map([
+        ['a', 3],
+        ['b', 2],
+        ['c', 1],
+      ]),
+    },
+    {
+      values: new Map([
+        ['a', 0],
+        ['b', 0],
+        ['c', 0],
+      ]),
+    },
+    {
+      values: new Map([
+        ['a', 2],
+        ['d', 4],
+      ]),
+    },
+  ];
+  const matrix = d.correlationMatrix(series);
+  assert.equal(matrix[0][1].r, -1);
+  assert.equal(matrix[1][0].n, 3);
+  assert.equal(matrix[0][2].r, null);
+  assert.equal(matrix[0][3].n, 1);
+  assert.equal(matrix[0][3].r, null);
+  assert.equal(d.correlationMatrix(Array(14).fill(series[0])).length, 12);
+});
