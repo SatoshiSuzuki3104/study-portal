@@ -112,7 +112,7 @@ jobs:
       - name: Run current provider suites in isolated processes
         run: |
           result=0
-          for test in test_air07_obs.py test_air07_regions.py test_astro504.py test_tide505.py test_extra*.py test_tide_obs522.py test_recovery522.py; do
+          for test in test_jma_osaka_daily.py test_air07_obs.py test_air07_regions.py test_astro504.py test_tide505.py test_extra*.py test_tide_obs522.py test_recovery522.py; do
             if [ "$test" = 'test_extra*.py' ]; then
               for path in world_backend/test_extra*.py; do
                 python -m unittest discover -s world_backend -p "${path##*/}" -v || result=1
@@ -122,3 +122,6 @@ jobs:
             fi
           done
           exit "$result"
+      - name: JMA Osaka daily live probe (read only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python world_backend/jma_osaka_daily.py --mode probe --days 2
