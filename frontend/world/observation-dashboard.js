@@ -1844,7 +1844,7 @@ function createObservationDashboard({
     const bounded = Math.max(0, Math.min(1, fraction));
     return dates[Math.round(bounded * (dates.length - 1))];
   }
-  function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x) {
+  function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom) {
     const calendarDays = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const dates =
       card.period === 'day'
@@ -1937,13 +1937,24 @@ function createObservationDashboard({
       }
     }
     svg.addEventListener('nexus-chart-date', (event) => select(event.detail));
-    function pointerDate(event) {
+    let drag = null;
+    function localPoint(event) {
       const matrix = svg.getScreenCTM();
       if (!matrix) return;
       const point = svg.createSVGPoint();
       point.x = event.clientX;
       point.y = event.clientY;
-      const local = point.matrixTransform(matrix.inverse());
+      return point.matrixTransform(matrix.inverse());
+    }
+    function pointerDate(event) {
+      const local = localPoint(event);
+      if (!local) return;
+      if (drag) {
+        const px = Math.max(x0, Math.min(x1, local.x));
+        drag.selection.setAttribute('x', Math.min(drag.x, px));
+        drag.selection.setAttribute('width', Math.abs(px - drag.x));
+        return;
+      }
       if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) {
         tooltip.hidden = true;
         return;
@@ -1970,7 +1981,54 @@ function createObservationDashboard({
       tooltip.hidden = true;
     });
     svg.addEventListener('pointermove', pointerDate);
-    svg.addEventListener('pointerdown', pointerDate);
+    svg.addEventListener('pointerdown', (event) => {
+      const local = localPoint(event);
+      if (
+        onZoom &&
+        card.period === 'day' &&
+        event.pointerType === 'mouse' &&
+        event.shiftKey &&
+        event.button === 0 &&
+        local &&
+        local.x >= x0 &&
+        local.x <= x1 &&
+        local.y >= y0 &&
+        local.y <= y1
+      ) {
+        event.preventDefault();
+        tooltip.hidden = true;
+        const selection = svgNode(svg, 'rect', {
+          x: local.x,
+          y: y0,
+          width: 0,
+          height: y1 - y0,
+          fill: '#538cc1',
+          opacity: 0.2,
+          'pointer-events': 'none',
+        });
+        drag = { x: local.x, selection, pointer: event.pointerId };
+        svg.setPointerCapture(event.pointerId);
+        return;
+      }
+      pointerDate(event);
+    });
+    function cancelDrag() {
+      if (!drag) return;
+      drag.selection.remove();
+      drag = null;
+    }
+    svg.addEventListener('pointercancel', cancelDrag);
+    svg.addEventListener('lostpointercapture', cancelDrag);
+    svg.addEventListener('pointerup', (event) => {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      const local = localPoint(event);
+      const first = drag.x;
+      cancelDrag();
+      if (!local || Math.abs(local.x - first) < 5) return;
+      const a = chartDateAtFraction((Math.min(first, local.x) - x0) / (x1 - x0), dates);
+      const b = chartDateAtFraction((Math.max(first, local.x) - x0) / (x1 - x0), dates);
+      if (a && b && a < b) onZoom(a, b);
+    });
     svg.addEventListener('keydown', (event) => {
       const index = Math.max(0, dates.indexOf(selected));
       const next = {
@@ -2272,6 +2330,8 @@ function createObservationDashboard({
     }
     const controls = el('details');
     controls.append(el('summary', '期間拡大'));
+    if (card.period === 'day')
+      controls.append(el('p', 'PC：Shift＋ドラッグでも日付範囲を拡大できます。', 'muted'));
     const from = el('input');
     const to = el('input');
     for (const [input, label, date] of [
@@ -2299,7 +2359,13 @@ function createObservationDashboard({
       }
       note.textContent = a + ' ～ ' + b + '（取得済みデータ・追加通信なし）';
       plot.replaceChildren();
-      draw(plot, sliceSeriesRange(series, a, b), card, a, b, auto);
+      const zoom = (first, last) => {
+        from.value = first;
+        to.value = last;
+        controls.open = true;
+        paint();
+      };
+      draw(plot, sliceSeriesRange(series, a, b), card, a, b, auto, zoom);
     }
     apply.onclick = paint;
     reset.onclick = () => {
@@ -2404,7 +2470,7 @@ function createObservationDashboard({
     root.append(controls, plot);
     redraw();
   }
-  function draw(root, series, card, start, end, auto) {
+  function draw(root, series, card, start, end, auto, onZoom) {
     if (!series.length) {
       root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
       appendObservationComment(root, observationComment(series, card, start, end, true));
@@ -2689,7 +2755,7 @@ function createObservationDashboard({
     });
     root.append(svg);
     appendPressureProfile(root, svg, series);
-    attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x);
+    attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom);
     appendObservationComment(root, observationComment(series, card, start, end, true));
     const legend = el('div');
     legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
@@ -2821,7 +2887,8 @@ function createObservationDashboard({
     try {
       const ids = JSON.parse(raw || '[]');
       if (!Array.isArray(ids)) return new Set();
-      return new Set(ids.filter((id) => typeof id === 'string' && byId.has(id)).slice(0, 1000));
+      const valid = ids.filter((id) => typeof id === 'string' && byId.has(id));
+      return new Set(valid.slice(0, 1000));
     } catch {
       return new Set();
     }
@@ -3078,7 +3145,8 @@ function createObservationDashboard({
           }
         };
         panel.addEventListener('fullscreenchange', () => {
-          full.textContent = document.fullscreenElement === panel ? '全画面を閉じる' : '全画面表示';
+          const active = document.fullscreenElement === panel;
+          full.textContent = active ? '全画面を閉じる' : '全画面表示';
         });
         actions.append(favorite, expand);
         if (typeof panel.requestFullscreen === 'function') actions.append(full);
