@@ -1,0 +1,38 @@
+name: NEXUS - EQ 49 route read-only inventory
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/eq_inventory.py'
+      - 'world_backend/test_extra_eq_inventory.py'
+      - 'world500_catalog.json'
+      - '.github/workflows/eq-inventory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/eq_inventory.py'
+      - 'world_backend/test_extra_eq_inventory.py'
+      - 'world500_catalog.json'
+      - '.github/workflows/eq-inventory.yml'
+  schedule:
+    - cron: '35 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eq-inventory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify audit classifications
+        run: python3 -m unittest discover -s world_backend -p test_extra_eq_inventory.py -v
+      - name: Read-only inventory of stored EQ routes
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/eq_inventory.py
