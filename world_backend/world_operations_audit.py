@@ -69,9 +69,7 @@ def source_diagnostics(result, now):
         "state": state,
         "signals": latest.get("diagnostic_signals", []) if latest else [],
         "hours_since_attempt": (
-            int((now - timestamp(latest["end_at"])).total_seconds() // 3600)
-            if latest
-            else None
+            int((now - timestamp(latest["end_at"])).total_seconds() // 3600) if latest else None
         ),
         "publication_deadline_status": "not_verified",
     }
