@@ -92,6 +92,34 @@
       blocker: '原子力規制委員会公表の9〜10時測定値（日平均ではない）。実通信・保存を検証。',
     });
   }
+  const riverRoutes = [
+    ['RIV.01', 'm', 'mlit_hirakata_gauge_probe'],
+    ['RIV.02', 'm', 'mlit_hirakata_gauge_probe'],
+    ['RIV.03', 'm³/s', 'mlit_yodo_sample_probe'],
+    ['RIV.04', 'mm', 'jwa_hiyoshi_rain_probe'],
+    ['RIV.05', 'mm', 'jma_keihoku_rain_probe'],
+    ['RIV.06', 'm', 'jwa_river_probe'],
+    ['RIV.07', 'm', 'jwa_river_probe'],
+    ['RIV.08', 'm³', 'jwa_river_probe'],
+    ['RIV.09', '%', 'jwa_river_probe'],
+    ['RIV.10', 'm³/s', 'jwa_river_probe'],
+    ['RIV.11', '℃', 'mlit_yodo_sample_probe'],
+    ['RIV.12', '度', 'mlit_katsura_quality_probe'],
+    ['RIV.13', 'pH', 'mlit_yodo_sample_probe'],
+    ['RIV.14', 'mS/m', 'mlit_katsura_quality_probe'],
+    ['RIV.15', '区分', 'mlit_hirakata_gauge_probe'],
+  ];
+  for (const [id, unit, source] of riverRoutes) {
+    const metric = WORLD500_CATALOG.find((m) => m.id === id);
+    if (!metric) continue;
+    Object.assign(metric, {
+      unit,
+      supported: true,
+      stage: 'adapter_unverified',
+      candidate_source: source,
+      blocker: '公式取得・保存経路追加。公表日・観測時刻を保持し、未取得は補造しない。',
+    });
+  }
   const metricMap = new Map(WORLD500_CATALOG.map((x) => [x.id, x]));
   const types = {
     OBS: '観測速報・カタログ速報',
@@ -114,6 +142,32 @@
     noaa_swpc: ['NOAA SWPC 推定Kp', 'https://www.spaceweather.gov/products/planetary-k-index'],
     usgs: ['USGS 地震カタログ', 'https://earthquake.usgs.gov/fdsnws/event/1/'],
   };
+  Object.assign(sources, {
+    mlit_hirakata_gauge_probe: [
+      '国交省・淀川 枚方観測所',
+      'https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html',
+    ],
+    jwa_river_probe: [
+      '水資源機構・琵琶湖／日吉ダム日報',
+      'https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf',
+    ],
+    jma_keihoku_rain_probe: [
+      '気象庁・京北日降水量',
+      'https://www.data.jma.go.jp/stats/etrn/',
+    ],
+    jwa_hiyoshi_rain_probe: [
+      '水資源機構・日吉ダム流域雨量',
+      'https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html',
+    ],
+    mlit_yodo_sample_probe: [
+      '国交省・淀川月次採水／H-Q流量',
+      'https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html',
+    ],
+    mlit_katsura_quality_probe: [
+      '国交省・桂川月次採水',
+      'https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html',
+    ],
+  });
   Object.assign(sources, {
     om_hourly: ['Open-Meteo 時別予報', 'https://open-meteo.com/en/docs'],
     om_hourly_archive: [
@@ -868,6 +922,7 @@
           'www.spaceweather.gov',
           'www.westjr.co.jp',
           'www1.river.go.jp',
+          'www.water.go.jp',
         ].includes(u.hostname)
       ) {
         a.href = u.href;
