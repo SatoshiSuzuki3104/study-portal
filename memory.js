@@ -3787,8 +3787,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         attempt.saved = true;
         saveSelf.disabled = true;
         for (const select of selections) select.disabled = true;
-        resultText.textContent =
-          '自己評価：' + points + '/' + max + '（回答文は保存していません）';
+        resultText.textContent = '自己評価：' + points + '/' + max + '（回答文は保存していません）';
         renderSelfHistory();
       }
     });
