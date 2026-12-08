@@ -4486,8 +4486,7 @@
             failed += ids.length;
           }
         }
-        if (failed)
-          refState = '過去の参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
+        if (failed) refState = '過去の参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
         let periodRows = [],
           periodError = '';
         try {
