@@ -32,7 +32,8 @@ class HourlyRevisionTests(unittest.TestCase):
         self.samples[18][1] = "1.0"
         result = revisions.compare(self.before, self.after(fixture(self.samples)))
         self.assertEqual(result["status"], "TRACKED_FIELDS_CHANGED")
-        self.assertEqual([r["kind"] for r in result["changed_cells"]], ["PHENOMENON_CODE", "NUMERIC"])
+        kinds = [r["kind"] for r in result["changed_cells"]]
+        self.assertEqual(kinds, ["PHENOMENON_CODE", "NUMERIC"])
         metrics = {r["metric_id"]: r["new"] for r in result["affected_hourly_derived_metrics"]}
         self.assertEqual(metrics, {"WX.51": 1.0, "WX.52": 1.0})
 
