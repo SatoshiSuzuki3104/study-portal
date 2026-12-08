@@ -3848,6 +3848,94 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     });
     actions(selfResult, saveSelf, button('照合を閉じる', clearSelfReview));
   }
+  const selfProgress = el('div');
+  selfProgress.id = 'cognitiveOralProgress';
+  selfProgress.append(el('h4', '説明・報告練習の長期推移'));
+  note(
+    selfProgress,
+    '同じ課題・採点基準の自己評価だけを比較します。初回記録は未経験を保証せず、反復成績は実務への転移を保証しません。',
+  );
+  const progressTask = field(selfProgress, '推移を確認する課題', 'select');
+  for (const task of oralCases) {
+    const option = el('option', task.title);
+    option.value = task.id;
+    progressTask.append(option);
+  }
+  const progressPeriod = field(selfProgress, '集計期間', 'select');
+  for (const [value, label] of [
+    ['30', '直近30日'],
+    ['90', '直近90日'],
+  ]) {
+    const option = el('option', label);
+    option.value = value;
+    progressPeriod.append(option);
+  }
+  const progressBody = el('div');
+  selfProgress.append(progressBody);
+  function renderSelfProgress() {
+    progressBody.replaceChildren();
+    const task = oralCases.find((item) => item.id === progressTask.value);
+    const v = load();
+    if (!task || !v) return;
+    const saved = Array.isArray(v.oralSelfReviews) ? v.oralSelfReviews : [];
+    const records = saved
+      .filter(
+        (r) =>
+          r.task === task.id &&
+          r.method === 'self' &&
+          r.rubricVersion === 1 &&
+          typeof r.day === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(r.day) &&
+          r.day <= today() &&
+          Number.isFinite(days(r.day, today())) &&
+          Array.isArray(r.scores) &&
+          r.scores.length === task.criteria.length &&
+          r.scores.every((score) => [0, 1, 2].includes(score)) &&
+          r.max === task.criteria.length * 2 &&
+          r.points === r.scores.reduce((sum, score) => sum + score, 0),
+      )
+      .sort((a, b) => a.day.localeCompare(b.day));
+    if (!records.length) {
+      note(progressBody, '未記録');
+      return;
+    }
+    const first = records[0];
+    const percent = (r) => Math.round((100 * r.points) / r.max);
+    note(progressBody, '初回記録：' + first.day + '｜' + percent(first) + '%');
+    const repeat = records.slice(1);
+    if (!repeat.length) {
+      note(progressBody, '反復記録なし');
+      return;
+    }
+    const latest = repeat[repeat.length - 1];
+    const delta = percent(latest) - percent(first);
+    note(
+      progressBody,
+      '最新反復：' + latest.day + '｜' + percent(latest) + '%（反復 ' + repeat.length + '回）',
+    );
+    note(progressBody, '初回との差：' + (delta > 0 ? '+' : '') + delta + 'ポイント');
+    const length = progressPeriod.value === '90' ? 90 : 30;
+    const dates = Array.from({ length }, (_, i) => plus(today(), i - length + 1));
+    const groups = dates.map((d) => repeat.filter((r) => r.day === d));
+    const values = groups.map((group) =>
+      group.length ? group.reduce((sum, row) => sum + percent(row), 0) / group.length : null,
+    );
+    if (groups.some((group) => group.length)) {
+      chart(progressBody, '反復成績の日別平均（%）', dates, values, 100);
+      note(
+        progressBody,
+        '期間内の反復：' + groups.reduce((sum, group) => sum + group.length, 0) + '回',
+      );
+    } else {
+      note(progressBody, '選択期間内の反復記録なし');
+    }
+    progressBody.append(el('h4', '項目別の初回と最新反復'));
+    task.criteria.forEach((criterion, i) => {
+      note(progressBody, criterion + '：' + first.scores[i] + '/2 → ' + latest.scores[i] + '/2');
+    });
+  }
+  progressTask.addEventListener('change', renderSelfProgress);
+  progressPeriod.addEventListener('change', renderSelfProgress);
   const selfHistory = el('div');
   selfHistory.id = 'cognitiveOralSelfHistory';
   function renderSelfHistory() {
@@ -3855,6 +3943,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     selfHistory.append(el('h4', '自己評価の履歴（AI採点とは別集計）'));
     const saved = load()?.oralSelfReviews;
     const rows = Array.isArray(saved) ? saved : [];
+    renderSelfProgress();
     const recent = rows.filter((r) => r.method === 'self' && r.max > 0).slice(-10);
     if (!recent.length) note(selfHistory, '未記録');
     for (const r of recent) {
@@ -3876,7 +3965,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     }),
     button('回答をクリア', resetOral),
   );
-  oral.append(selfResult, selfHistory);
+  oral.append(selfResult, selfProgress, selfHistory);
   const oralHistory = el('div');
   oral.append(oralHistory);
   function renderOralHistory() {

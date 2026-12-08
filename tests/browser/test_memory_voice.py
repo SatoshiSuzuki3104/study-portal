@@ -332,6 +332,31 @@ def main():
         assert "oralReviews" not in saved
         answer.fill("別の回答")
         assert result.locator("select").count() == 0
+        # Long-term progress separates first recorded and repeated comparable self-reviews.
+        progress = page.locator("#cognitiveOralProgress")
+        progress.get_by_role("combobox", name="推移を確認する課題").select_option(
+            "summary-lighting-v1"
+        )
+        assert "50%" in progress.inner_text()
+        assert "反復記録なし" in progress.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            const first = data.oralSelfReviews[0];
+            data.oralSelfReviews.push(
+                {...first, scores:[2,2,2,1,1], points:8},
+                {...first, rubricVersion:2, scores:[2,2,2,2,2], points:10},
+                {...first, method:'local-ai', scores:[2,2,2,2,2], points:10}
+            );
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "最新反復：" in progress.inner_text()
+        assert "80%（反復 1回）" in progress.inner_text()
+        assert "+30ポイント" in progress.inner_text()
+        assert progress.locator("svg").count() == 1
+        progress.get_by_role("combobox", name="集計期間").select_option("90")
+        assert "期間内の反復：1回" in progress.inner_text()
         assert not errors, errors
         browser.close()
 
