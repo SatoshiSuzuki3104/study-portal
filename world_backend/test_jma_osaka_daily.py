@@ -77,6 +77,18 @@ class DailyTests(unittest.TestCase):
         rows = jma.parse(fixture(layout, values), self.day, self.now, layout)
         return {r["metric_id"]: r for r in rows}
 
+    def test_shared_station_contract(self):
+        import jma_osaka_common as common
+        import jma_osaka_hourly as hourly
+        import jma_osaka_normals as normals
+
+        for module in (hourly.daily, normals.daily):
+            self.assertIs(module, common)
+        for name in ("SOURCE", "DOC", "LOC", "ROOT", "FIELDS", "DailyTable", "normal_value"):
+            self.assertIs(getattr(jma, name), getattr(common, name))
+        self.assertEqual(c.DOC[common.SOURCE], common.DOC)
+        self.assertIn("気象庁", c.ATTR[common.SOURCE])
+
     def test_columns_and_units(self):
         rows = self.parse("main", self.main)
         self.assertEqual(rows["WX.03"]["value_numeric"], 16.7)
