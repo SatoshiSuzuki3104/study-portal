@@ -1,4 +1,85 @@
-/* Study Portal 4.1.1: private, non-diagnostic recall practice. No network or microphone. */
+/* Shared local-only microphone controller for recognition practice. */
+const nexusVoicePractice = (() => {
+  let active = null, oralActive = false;
+  const speechClass = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+  function cancel() {
+    const r = active;
+    active = null;
+    if (r) { try { r.abort(); } catch (_) {} }
+  }
+  async function prepare(status) {
+    const S = speechClass();
+    if (!S || typeof S.available !== 'function') { status('端末内音声認識非対応。文字入力を使用してください。'); return; }
+    try {
+      const state = await S.available({langs:['ja-JP'],processLocally:true});
+      if (state === 'available') { status('端末内日本語音声認識を利用できます。'); return; }
+      if ((state === 'downloadable' || state === 'downloading') && typeof S.install === 'function') {
+        status(await S.install({langs:['ja-JP'],processLocally:true}) ? '日本語音声認識を準備しました。' : '準備できませんでした。'); return;
+      }
+      status('端末内音声認識は利用できません。');
+    } catch (_) { status('音声認識の準備に失敗しました。'); }
+  }
+  function start(target, status, options = {}) {
+    if (active || oralActive || document.hidden || options.allowed?.() === false) return false;
+    const S = speechClass();
+    if (!S) { status('端末内音声認識非対応。文字入力を使用してください。'); return false; }
+    let r;
+    try {
+      r = new S();
+      if (!('processLocally' in r)) { status('端末内音声認識非対応。外部には送信しません。'); return false; }
+      window.speechSynthesis?.cancel();
+      r.processLocally = true; r.lang = 'ja-JP'; r.continuous = true; r.interimResults = false;
+      const initial = target.value; let transcript = '';
+      active = r;
+      r.onresult = e => {
+        if (active !== r || options.allowed?.() === false) return;
+        for(let i=e.resultIndex;i<e.results.length;i++) if(e.results[i].isFinal) transcript += e.results[i][0].transcript + ' ';
+        target.value = (initial + (initial ? ' ' : '') + transcript).slice(0, options.maxLength || 2000);
+        options.changed?.();
+      };
+      r.onerror = () => { if (active !== r) return; active = null; status('音声認識に失敗しました。入力内容を確認してください。'); options.ended?.(); };
+      r.onend = () => { if (active !== r) return; active = null; status('音声終了。誤認識があれば訂正してから採点してください。'); options.ended?.(); };
+      r.start(); status('マイク入力中'); return true;
+    } catch (_) { active = null; status('マイクを開始できません。'); return false; }
+  }
+  function finish() { if (active) { try { active.stop(); } catch (_) { cancel(); } } }
+  window.addEventListener('pagehide', cancel);
+  document.addEventListener('visibilitychange', () => {if(document.hidden)cancel();});
+  return {prepare,start,finish,cancel,busy:()=>!!active,setOralActive:value=>{oralActive=value;}};
+})();
+function nexusVoiceDigits(value) {
+  const text = value.normalize('NFKC').replace(/[\s、。,.・\-]/g,'');
+  const pairs = [['ゼロ','0'],['れい','0'],['零','0'],['いち','1'],['一','1'],['に','2'],['二','2'],['さん','3'],['三','3'],['よん','4'],['し','4'],['四','4'],['ご','5'],['五','5'],['ろく','6'],['六','6'],['なな','7'],['しち','7'],['七','7'],['はち','8'],['八','8'],['きゅう','9'],['く','9'],['九','9']];
+  let out='', i=0;
+  const ordered = pairs.sort((a,b)=>b[0].length-a[0].length);
+  while(i<text.length){
+    if(/[0-9]/.test(text[i])){out+=text[i++];continue;}
+    const hit=ordered.find(([word])=>text.startsWith(word,i));
+    if(!hit)return null;
+    out+=hit[1];i+=hit[0].length;
+  }
+  return out || null;
+}
+function nexusVoiceNormalize(value) {
+  return value.normalize('NFKC').replace(/[\s、。,.！？!?・]/g,'');
+}
+async function nexusVoiceGrade(question, criteria, answer, signal) {
+  const model = document.getElementById('nexusVoiceModel')?.value.trim() || '';
+  const token = document.getElementById('nexusVoiceToken')?.value.trim() || '';
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,100}$/.test(model) || /cloud/i.test(model) || !/^[a-f0-9]{64}$/.test(token)) throw Error('AI音声実務テストのモデル名とトークンを設定してください。');
+  const res = await fetch('http://127.0.0.1:8765/v1/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},credentials:'omit',redirect:'error',cache:'no-store',signal,body:JSON.stringify({model,question,criteria,answer})});
+  if(!res.ok)throw Error('ローカルAI接続エラー');
+  const data=await res.json();
+  if(data.model!==model||data.version!=='1.0.0'||data.uncertain!==false||!Array.isArray(data.items)||data.items.length!==criteria.length)throw Error('採点不確実または形式不正。記録しません。');
+  const seen=new Set(), normalized=nexusVoiceNormalize(answer);
+  const items=data.items.map(x=>{
+    if(!Number.isInteger(x?.id)||x.id<1||x.id>criteria.length||seen.has(x.id)||![0,1,2].includes(x.score)||typeof x.evidence!=='string'||typeof x.feedback!=='string'||(x.score>0&&(!nexusVoiceNormalize(x.evidence)||!normalized.includes(nexusVoiceNormalize(x.evidence)))))throw Error('採点根拠が不正。記録しません。');
+    seen.add(x.id);return {id:x.id,score:x.score,feedback:x.feedback.slice(0,500)};
+  }).sort((a,b)=>a.id-b.id);
+  return {items,model};
+}
+
+/* Study Portal: private, non-diagnostic recall practice; explicit local microphone/AI. */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id),
@@ -123,6 +204,7 @@
     timer = null,
     token = 0,
     storeOK = true;
+  let voiceUsed = false, voiceGradeAbort = null;
   try {
     const raw = JSON.parse(localStorage.getItem(key) || 'null');
     if (raw && Array.isArray(raw.records) && Array.isArray(raw.cards) && raw.levels) data = raw;
@@ -233,6 +315,9 @@
     };
   }
   function stop() {
+    nexusVoicePractice.cancel();
+    if (voiceGradeAbort) voiceGradeAbort.abort();
+    voiceGradeAbort = null;
     token++;
     clearTimeout(timer);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -240,6 +325,7 @@
   function reset() {
     stop();
     q = null;
+    voiceUsed = false;
     stage = 'idle';
     $('memStimulus').textContent = '';
     $('memResponse').value = '';
@@ -349,6 +435,7 @@
   }
   function reveal() {
     if (stage !== 'answer' || !q) return;
+    if(nexusVoicePractice.busy()){setStatus('マイクを終了してから採点してください。');return;}
     stage = 'grading';
     $('memReveal').disabled = true;
     let out = $('memResult');
@@ -357,13 +444,11 @@
     if (q.answer) out.append(node('p', q.answer, 'mem-answer'));
     if (q.parts.length) out.append(node('p', '確認する要素：' + q.parts.join(' ／ ')));
     if (q.type === 'forward' || q.type === 'backward') {
-      let v = $('memResponse')
-        .value.normalize('NFKC')
-        .replace(/[\s、,・-]/g, '');
+      let v = nexusVoiceDigits($('memResponse').value);
       if (v) {
         let good = v === q.answer;
         out.append(node('p', good ? '一致しました。' : '一致しませんでした。'));
-        record(good ? 1 : 0, 1, 'typed');
+        record(good ? 1 : 0, 1, voiceUsed ? 'speech-exact' : 'typed');
         return;
       }
       out.append(node('p', '口頭回答を自分で判定してください。'));
@@ -372,6 +457,11 @@
         btn('一致しなかった', () => record(0, 1, 'self')),
       );
       return;
+    }
+    if(q.type === 'sentence' && $('memResponse').value.trim()){
+      const good=nexusVoiceNormalize($('memResponse').value)===nexusVoiceNormalize(q.answer);
+      out.append(node('p',good?'文が一致しました。':'文字列が一致しません。漢字・読みの違いは誤判定の可能性があります。'));
+      if(good){record(1,1,voiceUsed?'speech-exact':'typed');return;}
     }
     out.append(
       node(
@@ -403,7 +493,8 @@
       ),
     );
   }
-  function record(score, max, method) {
+  function methodLabel(method){return ({self:'自己採点',typed:'入力一致','speech-exact':'音声・照合','local-ai':'ローカルAI'})[method]||method;}
+  function record(score, max, method, model) {
     if (stage !== 'grading' || !q) return;
     stage = 'done';
     let t = q.type,
@@ -428,6 +519,7 @@
       score,
       max,
       method,
+      ...(model ? {model, rubricVersion: 1} : {}),
       modality: q.modality || 'unknown',
       ...extra,
     });
@@ -466,7 +558,7 @@
     $('memResult').append(
       node(
         'p',
-        `記録：${score}/${max}　${method === 'self' ? '自己採点' : '入力一致'}。${t === 'review' ? ' 次回想起：' + q.card.due : ''}`,
+        `記録：${score}/${max}　${methodLabel(method)}。${t === 'review' ? ' 次回想起：' + q.card.due : ''}`,
       ),
     );
     $('memResult')
@@ -506,7 +598,7 @@
       h.append(
         node(
           'div',
-          `${r.day}　${types[r.type]}　難度${r.level}　${r.score}/${r.max}　${r.modality === 'audio' ? '音声' : r.modality === 'visual' ? '文字' : '遅延想起'}・${r.method === 'self' ? '自己採点' : '入力一致'}`,
+          `${r.day}　${types[r.type]}　難度${r.level}　${r.score}/${r.max}　${r.modality === 'audio' ? '音声' : r.modality === 'visual' ? '文字' : '遅延想起'}・${methodLabel(r.method)}`,
           'muted',
         ),
       );
@@ -758,6 +850,42 @@
       ),
     );
   }
+  const voiceTools=node('div','');
+  voiceTools.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
+  voiceTools.append(
+    btn('日本語音声認識を準備',()=>nexusVoicePractice.prepare(setStatus)),
+    btn('マイク開始',()=>{if(stage!=='answer'){setStatus('問題の提示が終わってから開始してください。');return;}nexusVoicePractice.start($('memResponse'),setStatus,{allowed:()=>stage==='answer',changed:()=>{voiceUsed=true;}});}),
+    btn('マイク終了',()=>nexusVoicePractice.finish()),
+    btn('回答を自動採点',async()=>{
+      if(stage!=='answer'||!q||nexusVoicePractice.busy())return;
+      const answer=$('memResponse').value.trim();
+      if(!answer){setStatus('回答を入力してください。');return;}
+      if(['forward','backward'].includes(q.type)){if(!nexusVoiceDigits(answer)){setStatus('数字の文字起こしを確認してください。');return;}reveal();return;}
+      if(q.type==='sentence'&&nexusVoiceNormalize(answer)===nexusVoiceNormalize(q.answer)){reveal();return;}
+      if(q.type==='review'){
+        const words=answer.normalize('NFKC').split(/[\s、,。・]+/).filter(Boolean).map(nexusVoiceNormalize);
+        if(!words.length)return;
+        const score=q.parts.filter(w=>words.includes(nexusVoiceNormalize(w))).length;
+        stage='grading';$('memResult').replaceChildren(node('p','正答：'+q.parts.join('、')),node('p','単語一致 '+score+'/'+q.parts.length+'。表記や分割が違う場合は採点前に訂正してください。'));
+        record(score,q.parts.length,voiceUsed?'speech-exact':'typed');return;
+      }
+      if(voiceGradeAbort||!confirm('模擬回答をPC内AIへ送信します。クラウド機能を無効化済みですか？'))return;
+      const current=q, id=token, criteria=q.type==='sentence'?['文を語順・内容とも正確に復唱する：'+q.answer]:q.parts.slice();
+      const ctrl=new AbortController();voiceGradeAbort=ctrl;
+      const timeout=setTimeout(()=>ctrl.abort(),120000);
+      $('memReveal').disabled=true;setStatus('AI採点中。');
+      try{
+        const result=await nexusVoiceGrade('先に提示した文・指示の再現を採点してください。',criteria,answer,ctrl.signal);
+        if(token!==id||q!==current||stage!=='answer'||$('memResponse').value.trim()!==answer)return;
+        const score=result.items.filter(x=>x.score===2).length;
+        stage='grading';$('memResult').replaceChildren(node('h3','AI採点（参考）'));
+        result.items.forEach(x=>$('memResult').append(node('p',criteria[x.id-1]+'：'+x.score+'/2　'+x.feedback)));
+        record(score,criteria.length,'local-ai',result.model);
+      }catch(e){if(token===id)setStatus(e.message||'AI採点失敗。記録しません。');}
+      finally{clearTimeout(timeout);if(voiceGradeAbort===ctrl){voiceGradeAbort=null;if(stage==='answer')$('memReveal').disabled=false;}}
+    })
+  );
+  $('memResponseBox').append(voiceTools);
   $('memFixed413').onchange = reset;
   $('memStart').onclick = start;
   $('memReveal').onclick = reveal;
@@ -999,7 +1127,24 @@
   const event = field(daily, '今日の出来事（最大3件を目安に、場所・行動・印象）', 'textarea');
   const teach = field(daily, '今日学んだことを資料なしで自分の言葉で説明', 'textarea');
   const plan = field(daily, '明日行うこと・外部メモで確認すること', 'textarea');
+  let dailyGradeAbort = null;
+  const dailyVoiceResult=note(daily,'');
+  for(const [target,label] of [[recall,'昨日の想起'],[event,'今日の出来事'],[teach,'技術説明'],[plan,'予定']]){
+    actions(daily,button(label+'：マイク開始',()=>{if(oralRecognition||oralBusy)return;nexusVoicePractice.start(target,say,{allowed:()=>!pane.hidden});}),button('マイク終了',()=>nexusVoicePractice.finish()));
+  }
+  actions(daily,button('過去の記録とAI照合（任意）',async()=>{
+    if(nexusVoicePractice.busy()||dailyGradeAbort)return;
+    const day=date.value, answer=recall.value.trim(), reference=load()?.daily[plus(day,-1)]?.event;
+    if(!day||!answer||typeof reference!=='string'||!reference.trim()){dailyVoiceResult.textContent='回答と前日の記録が必要です。';return;}
+    const criteria=reference.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    if(criteria.length>3||criteria.some(s=>s.length>450)){dailyVoiceResult.textContent='前日の記録を最大3行・各450文字以内で整理してください。';return;}
+    if(!confirm('個人的な記録と回答をこのPCのローカルAIに送ります。機密情報を含まず、クラウド機能が無効であることを確認してください。'))return;
+    const ctrl=new AbortController();dailyGradeAbort=ctrl;const timeout=setTimeout(()=>ctrl.abort(),120000);
+    dailyVoiceResult.textContent='照合中…';
+    try{const result=await nexusVoiceGrade('記録済みの出来事と回答の内容一致だけを評価する。記録外の出来事の真偽は判定しない。',criteria,answer,ctrl.signal);if(ctrl.signal.aborted||date.value!==day||recall.value.trim()!==answer)return;const full=result.items.filter(x=>x.score===2).length;dailyVoiceResult.textContent='記録との一致：'+full+'/'+criteria.length+'（AI参考値・真偽の判定ではない）。自己評価欄には自動上書きしません。';change(v=>{if(!Array.isArray(v.dailyVoiceReviews))v.dailyVoiceReviews=[];v.dailyVoiceReviews.push({day,points:full,max:criteria.length,model:result.model,method:'local-ai',rubricVersion:1});});}catch(e){if(!ctrl.signal.aborted)dailyVoiceResult.textContent=e.message||'照合できません。';}finally{clearTimeout(timeout);if(dailyGradeAbort===ctrl)dailyGradeAbort=null;}
+  }));
   function fillDaily() {
+    nexusVoicePractice.cancel();if(dailyGradeAbort)dailyGradeAbort.abort();dailyGradeAbort=null;dailyVoiceResult.textContent='';
     const d = load()?.daily[date.value] || {};
     for (const [n, k] of [
       [sleep, 'sleep'],
@@ -1922,8 +2067,10 @@
   oralQuestion.style.whiteSpace = 'pre-wrap';
   oral.append(oralQuestion);
   const oralModel = field(oral, 'Ollamaでインストール済みのローカルモデル名', 'input', 'text');
+  oralModel.id='nexusVoiceModel';
   oralModel.placeholder = '例：qwen3:8b（導入済みの場合）';
   const oralToken = field(oral, 'NEXUS AI起動時のセッショントークン', 'input', 'password');
+  oralToken.id='nexusVoiceToken';
   oralToken.autocomplete = 'off';
   oralToken.maxLength = 64;
   note(
@@ -1969,6 +2116,7 @@
   function stopMic() {
     const r = oralRecognition;
     oralRecognition = null;
+    nexusVoicePractice.setOralActive(false);
     if (r) {
       try {
         r.abort();
@@ -2023,7 +2171,7 @@
     }
   }
   function beginSpeech() {
-    if (oralBusy || oralRecognition) return;
+    if (oralBusy || oralRecognition || nexusVoicePractice.busy()) return;
     const S = speechClass();
     if (!S) {
       oralSay('音声認識非対応。文字入力を使用してください。');
@@ -2043,6 +2191,7 @@
       const original = oralText.value;
       let final = '';
       oralRecognition = r;
+      nexusVoicePractice.setOralActive(true);
       oralStarted = performance.now();
       oralSeconds = null;
       oralInput = 'speech';
@@ -2055,6 +2204,7 @@
       r.onerror = (e) => {
         if (oralRecognition === r) {
           oralRecognition = null;
+          nexusVoicePractice.setOralActive(false);
           oralSay(
             '音声認識できませんでした：' +
               e.error +
@@ -2065,6 +2215,7 @@
       r.onend = () => {
         if (oralRecognition === r) {
           oralRecognition = null;
+          nexusVoicePractice.setOralActive(false);
           oralSeconds = Math.round((performance.now() - oralStarted) / 1000);
           oralSay('音声入力終了。誤認識があれば文字を訂正してください。');
         }
@@ -2073,6 +2224,7 @@
       oralSay('マイク入力中。終了ボタンを押すと停止します。');
     } catch (_) {
       oralRecognition = null;
+      nexusVoicePractice.setOralActive(false);
       oralSay('マイクを開始できません。端末の権限と対応状況を確認してください。');
     }
   }
@@ -2372,9 +2524,11 @@
     oralResult = null;
     oralOut.replaceChildren();
   });
+  function cancelDailyVoice(){nexusVoicePractice.cancel();if(dailyGradeAbort)dailyGradeAbort.abort();dailyGradeAbort=null;}
   window.addEventListener('pagehide', cancelOral);
+  window.addEventListener('pagehide',cancelDailyVoice);
   new MutationObserver(() => {
-    if (pane.hidden) cancelOral();
+    if (pane.hidden) {cancelOral();cancelDailyVoice();}
     else {
       if (oralSource.value !== 'practice') reloadOralTasks();
       renderOralHistory();
@@ -2383,7 +2537,26 @@
   reloadOralTasks();
   renderOralHistory();
 
-  const refs = section(root, '5｜実践の根拠・注意事項');
+  const fluency=section(root,'5｜言語流暢性・60秒練習');
+  note(fluency,'例：動物の名前を60秒で挙げる。文字起こしを1語ずつ空白または読点で分けて確認。語の重複を除いた件数であり、カテゴリーの正確性や臨床的な得点ではありません。');
+  const fluencyText=field(fluency,'回答（単語を区切って入力）','textarea');
+  const fluencyStatus=note(fluency,'');
+  let fluencyTimer=null,fluencyEnd=0;
+  function stopFluency(){if(fluencyTimer)clearTimeout(fluencyTimer);fluencyTimer=null;nexusVoicePractice.cancel();}
+  actions(fluency,button('60秒マイク開始',()=>{
+    if(oralRecognition||oralBusy||nexusVoicePractice.busy()||fluencyTimer)return;
+    fluencyText.value='';fluencyEnd=Date.now()+60000;
+    if(!nexusVoicePractice.start(fluencyText,s=>fluencyStatus.textContent=s,{allowed:()=>!pane.hidden&&Date.now()<=fluencyEnd}))return;
+    fluencyTimer=setTimeout(()=>{fluencyTimer=null;nexusVoicePractice.finish();fluencyStatus.textContent='60秒終了。認識内容を確認して集計してください。';},60000);
+  }),button('中止',()=>{stopFluency();fluencyStatus.textContent='中止しました。';}),button('単語数を集計',()=>{
+    if(fluencyTimer||nexusVoicePractice.busy())return;
+    const words=fluencyText.value.split(/[\s、,。・]+/).map(nexusVoiceNormalize).filter(Boolean);
+    const unique=new Set(words).size;
+    fluencyStatus.textContent='重複除外 '+unique+'語／入力 '+words.length+'語（カテゴリー未判定）。';
+  }));
+  window.addEventListener('pagehide',stopFluency);
+  new MutationObserver(()=>{if(pane.hidden)stopFluency();}).observe(pane,{attributes:true,attributeFilter:['hidden']});
+  const refs = section(root, '6｜実践の根拠・注意事項');
   for (const [label, url] of [
     ['分散学習・想起練習の研究レビュー', 'https://doi.org/10.1038/s44159-022-00089-1'],
     [
