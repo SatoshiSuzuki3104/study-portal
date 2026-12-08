@@ -999,7 +999,9 @@ def check_analysis_category_audit(page):
         report.append({"category": category, "name": groups[category], "cards": len(details)})
     if output:
         (output / "coverage.json").write_text(
-            json.dumps({"mode": "isolated fixture", "categories": report}, ensure_ascii=False, indent=2)
+            json.dumps(
+                {"mode": "isolated fixture", "categories": report}, ensure_ascii=False, indent=2
+            )
             + "\n",
             encoding="utf-8",
         )
