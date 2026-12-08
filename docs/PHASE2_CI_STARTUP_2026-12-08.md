@@ -22,3 +22,7 @@ Next: profile actual local startup, module navigation, repeated world chart redr
 ## Acceptance and rollback
 
 Verify latest PR quality gate and audit workflow; check rapid consecutive pushes to the same PR cancel older checks without canceling the latest PR or another PR. Actual cancellation behavior must be observed on GitHub, not inferred from YAML alone. Revert the change if a required check is canceled incorrectly. No database or user-state changes.
+
+## Integration validation (2026-12-08)
+
+The integration branch now includes main 57a707b43714a4a4323c3efabae75c3a8c60744f. All latest quality steps are retained. For a bounded cancellation experiment, submit this documentation/comment-only follow-up while prior PR runs 48042482585 and 48042482568 and push runs 48042465666 and 48042465808 are queued or running. Inspect both revisions and event types; a completed older run is not evidence of cancellation. The experiment result will be recorded in integration ledger #249. No actual cancellation or speedup is claimed here.
