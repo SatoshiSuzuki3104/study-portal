@@ -604,7 +604,13 @@ test('correlation matrix preserves paired counts and rejects constant and sparse
 test('typed vertical profiles keep humidity and wind maxima separate', () => {
   const ids = ['UP.08', 'UP.09', 'UP.15', 'UP.17', 'UP.47', 'UP.48'];
   const card = { metrics: ids.map((id) => ({ id })) };
-  const series = d.collectSeries(ids.map((id, i) => row(id, i + 1)), card, 'OBS');
+  const series = d.collectSeries(
+    ids.map((id, i) =>
+      row(id, i + 1, '2026-01-01', {}, { canonical_unit: i < 2 ? '%' : 'm/s' }),
+    ),
+    card,
+    'OBS',
+  );
   for (const type of d.PROFILE_TYPES.slice(1)) {
     const profiles = d.pressureProfiles(series, '2026-01-01', type);
     assert.equal(profiles.length, 1);
