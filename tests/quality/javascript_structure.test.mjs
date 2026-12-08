@@ -23,7 +23,8 @@ test('reports literal imports and bundle markers without claiming runtime edges'
 });
 
 test('reports duplicate function bodies but not trivial functions', () => {
-  const body = '{ const a = [1, 2, 3, 4, 5, 6, 7, 8]; return a.map(x => x * 2).filter(x => x > 4).reduce((s, x) => s + x, 0); }';
+  const body =
+    '{ const a = [1, 2, 3, 4, 5, 6, 7, 8]; return a.map(x => x * 2).filter(x => x > 4).reduce((s, x) => s + x, 0); }';
   const report = analyze({
     'a.js': 'function first() ' + body + ' function tiny() { return 1; }',
     'b.js': 'function second() ' + body + ' function tiny() { return 1; }',

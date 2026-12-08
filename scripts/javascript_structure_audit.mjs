@@ -9,7 +9,12 @@ const require = createRequire(import.meta.url);
 const eslintRequire = createRequire(require.resolve('eslint/package.json'));
 const { parse } = eslintRequire('espree');
 const root = fileURLToPath(new URL('../', import.meta.url));
-const generated = new Set(['world500.js', 'world500-catalog.js', 'world-encyclopedia.js', 'portal4.js']);
+const generated = new Set([
+  'world500.js',
+  'world500-catalog.js',
+  'world-encyclopedia.js',
+  'portal4.js',
+]);
 
 export function selected(path) {
   return (
@@ -73,7 +78,11 @@ export function analyze(sources) {
     files.push(entry);
     let tree;
     try {
-      const sourceType = path.endsWith('.mjs') ? 'module' : path.endsWith('.cjs') ? 'commonjs' : 'script';
+      const sourceType = path.endsWith('.mjs')
+        ? 'module'
+        : path.endsWith('.cjs')
+          ? 'commonjs'
+          : 'script';
       tree = parse(source, { ecmaVersion: 'latest', sourceType, loc: true });
     } catch (error) {
       errors.push({ path, message: error.message });
@@ -88,9 +97,15 @@ export function analyze(sources) {
               (target) => paths.has(target),
             )
           : [];
-        entry.explicitImports.push({ line: node.loc.start.line, specifier: value, candidates: matches });
+        entry.explicitImports.push({
+          line: node.loc.start.line,
+          specifier: value,
+          candidates: matches,
+        });
       }
-      if (!['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)) {
+      if (
+        !['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)
+      ) {
         continue;
       }
       entry.functions += 1;

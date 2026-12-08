@@ -977,17 +977,130 @@ function createObservationDashboard({
       largest,
     };
   }
-  function lagCorrelation(a, b, lag) {
-    if (!Number.isInteger(lag) || Math.abs(lag) > 90) return null;
-    const shifted = new Map();
-    for (const p of dailyPoints(b)) {
-      const date = new Date((p.day - lag) * DAY_MS).toISOString().slice(0, 10);
-      shifted.set(date, p.value);
+  function pairedDays(a, b, lag) {
+    if (!Number.isInteger(lag) || Math.abs(lag) > 90) return [];
+    const lookup = new Map(dailyPoints(b).map((p) => [p.day, p]));
+    return dailyPoints(a).flatMap((p) => {
+      const q = lookup.get(p.day + lag);
+      return q ? [{ dateA: p.date, dateB: q.date, x: p.value, y: q.value }] : [];
+    });
+  }
+  function pairRegression(pairs) {
+    if (pairs.length < 3) return null;
+    const a = summary(pairs.map((p) => p.x));
+    const b = summary(pairs.map((p) => p.y));
+    if (!a?.sd || !b?.sd) return null;
+    let xx = 0;
+    let xy = 0;
+    let yy = 0;
+    for (const p of pairs) {
+      const dx = p.x - a.mean;
+      const dy = p.y - b.mean;
+      xx += dx * dx;
+      xy += dx * dy;
+      yy += dy * dy;
     }
-    const validA = new Map(dailyPoints(a).map((p) => [p.date, p.value]));
-    const result = correlation(validA, shifted);
-    if (!result || !Number.isFinite(result.r)) return null;
-    return { n: result.n, r: Math.max(-1, Math.min(1, result.r)) };
+    const slope = xy / xx;
+    const intercept = b.mean - slope * a.mean;
+    const r = Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
+    const rmse = Math.sqrt(
+      pairs.reduce((sum, p) => sum + (p.y - (intercept + slope * p.x)) ** 2, 0) / pairs.length,
+    );
+    if (![slope, intercept, r, rmse].every(Number.isFinite)) return null;
+    return { n: pairs.length, slope, intercept, r, r2: r * r, rmse };
+  }
+  function lagCorrelation(a, b, lag) {
+    const result = pairRegression(pairedDays(a, b, lag));
+    return result ? { n: result.n, r: result.r } : null;
+  }
+  function madCandidates(values, threshold = 3.5) {
+    const points = dailyPoints(values);
+    if (points.length < 10 || !Number.isFinite(threshold) || threshold <= 0) return null;
+    const center = summary(points.map((p) => p.value)).median;
+    const mad = summary(points.map((p) => Math.abs(p.value - center))).median;
+    if (!(mad > 0) || !Number.isFinite(mad)) return null;
+    const candidates = points
+      .map((p) => ({ ...p, score: (0.67448975 * (p.value - center)) / mad }))
+      .filter((p) => Number.isFinite(p.score) && Math.abs(p.score) > threshold)
+      .sort((a, b) => Math.abs(b.score) - Math.abs(a.score) || a.day - b.day);
+    return { n: points.length, center, mad, threshold, candidates };
+  }
+  function appendMadAnalysis(details, series, card) {
+    const eligible = series.filter((item) => isDailyScalar(item, card));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '外れ値候補（MAD）'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      section.append(
+        el('p', '修正Zスコア：0.67448975 ×（値 − 中央値）÷ MAD。絶対値 > 3.5。', 'muted'),
+        el('p', '期間内の分布を基準とする探索的な候補。誤測定・災害とは断定しません。', 'muted'),
+      );
+      for (const item of eligible) {
+        section.append(el('h4', labelSeries(item)));
+        const result = madCandidates(item.values);
+        if (!result) {
+          section.append(el('p', '有効日10日未満、またはMADが0等のため判定保留。', 'muted'));
+          continue;
+        }
+        const info = 'n=' + result.n + ' ｜ 中央値 ' + fmtNumber(result.center);
+        section.append(
+          el('p', info + ' ｜ MAD ' + fmtNumber(result.mad) + ' ' + item.unit),
+          el('p', '外れ値候補 ' + result.candidates.length + '件（上位20件まで表示）'),
+        );
+        for (const p of result.candidates.slice(0, 20)) {
+          const value = p.date + ' ｜ ' + fmtNumber(p.value) + ' ' + item.unit;
+          section.append(el('small', value + ' ｜ 修正Z=' + fmtNumber(p.score)));
+        }
+      }
+    });
+    details.append(section);
+  }
+  function appendScatter(root, pairs, fit, a, b) {
+    if (!fit) return;
+    const xs = summary(pairs.map((p) => p.x));
+    const ys = summary(pairs.map((p) => p.y));
+    const yAt = (x) => fit.intercept + fit.slope * x;
+    const lo = Math.min(ys.min, yAt(xs.min), yAt(xs.max));
+    const hi = Math.max(ys.max, yAt(xs.min), yAt(xs.max));
+    const x = (v) => 80 + (580 * (v - xs.min)) / (xs.max - xs.min);
+    const y = (v) => 248 - (210 * (v - lo)) / (hi - lo);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 740 300');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '散布図と最小二乗回帰直線');
+    svg.style.cssText = 'width:100%;height:auto;display:block';
+    const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
+    for (let i = 0; i <= 4; i++) {
+      const xv = xs.min + ((xs.max - xs.min) * i) / 4;
+      const yv = lo + ((hi - lo) * i) / 4;
+      const grid = { stroke: 'currentColor', opacity: 0.15 };
+      put('line', { x1: x(xv), x2: x(xv), y1: 38, y2: 248, ...grid });
+      put('line', { x1: 80, x2: 660, y1: y(yv), y2: y(yv), ...grid });
+      const xl = { x: x(xv), y: 267, 'text-anchor': 'middle', fill: 'currentColor' };
+      const yl = { x: 74, y: y(yv) + 4, 'text-anchor': 'end', fill: 'currentColor' };
+      put('text', xl, fmtNumber(xv));
+      put('text', yl, fmtNumber(yv));
+    }
+    const step = Math.max(1, Math.ceil(pairs.length / 1000));
+    for (let i = 0; i < pairs.length; i += step) {
+      const p = pairs[i];
+      const point = put('circle', { cx: x(p.x), cy: y(p.y), r: 3, fill: colors[0], opacity: 0.7 });
+      svgNode(point, 'title', {}, p.dateA + ' / ' + p.dateB + ' ｜ ' + p.x + ' / ' + p.y);
+    }
+    put('line', {
+      x1: x(xs.min),
+      x2: x(xs.max),
+      y1: y(yAt(xs.min)),
+      y2: y(yAt(xs.max)),
+      stroke: 'currentColor',
+      'stroke-dasharray': '6 3',
+      'stroke-width': 2,
+    });
+    put('text', { x: 80, y: 20, fill: 'currentColor' }, 'B：' + b.unit);
+    put('text', { x: 660, y: 289, 'text-anchor': 'end', fill: 'currentColor' }, 'A：' + a.unit);
+    root.append(svg);
+    if (step > 1) root.append(el('small', '点のみ間引き。計算は全対応日を使用。', 'muted'));
   }
   function isDailyScalar(series, card) {
     return (
@@ -1068,7 +1181,9 @@ function createObservationDashboard({
       let bi = '1';
       let lag = '0';
       const output = el('p');
+      const scatter = el('div');
       function calculate() {
+        scatter.replaceChildren();
         const a = list[Number(ai)];
         const b = list[Number(bi)];
         const kindA = JSON.parse(a.key)[3];
@@ -1077,9 +1192,22 @@ function createObservationDashboard({
           output.textContent = '異なる系列かつ同じ保存種別を選択してください。';
           return;
         }
-        const result = lagCorrelation(a.values, b.values, Number(lag));
-        const text = result ? 'r = ' + result.r.toFixed(3) + ' ｜ n = ' + result.n : '算出不可';
-        output.textContent = text + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
+        const pairs = pairedDays(a.values, b.values, Number(lag));
+        const fit = pairRegression(pairs);
+        const text = fit ? 'r = ' + fit.r.toFixed(3) : '算出不可（定数系列または標本不足）';
+        output.textContent =
+          text + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
+        if (!fit) return;
+        const sign = fit.slope < 0 ? ' − ' : ' + ';
+        const coefficient = fmtNumber(Math.abs(fit.slope));
+        const formula = 'B = ' + fmtNumber(fit.intercept) + sign + coefficient + ' × A';
+        scatter.append(
+          el('p', '最小二乗回帰（切片あり）：' + formula),
+          el('p', 'R² = ' + fit.r2.toFixed(3) + ' ｜ RMSE = ' + fmtNumber(fit.rmse) + ' ' + b.unit),
+          el('small', 'A：' + labelSeries(a) + ' ｜ B：' + labelSeries(b), 'muted'),
+          el('small', '説明的な当てはめ。予測・因果・有意性を保証しません。', 'muted'),
+        );
+        appendScatter(scatter, pairs, fit, a, b);
       }
       addSelect(area, '比較系列A', items, ai, (value) => {
         ai = value;
@@ -1094,7 +1222,8 @@ function createObservationDashboard({
         lag = value;
         calculate();
       });
-      area.append(output, el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted'));
+      const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
+      area.append(output, scatter, note);
       calculate();
     }
     refresh.onclick = populate;
@@ -2091,8 +2220,20 @@ function createObservationDashboard({
       return null;
     }
     function select(date, broadcast = false) {
-      if (!date || date < start || date > end || date === selected) return;
+      if (!date) return;
+      if (date < start || date > end) {
+        selected = null;
+        heading.textContent = date + ' JST（表示期間外）';
+        readout.dataset.date = date;
+        guide.setAttribute('visibility', 'hidden');
+        values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
+        tooltip.hidden = true;
+        svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
+        return;
+      }
+      if (date === selected) return;
       selected = date;
+      guide.removeAttribute('visibility');
       heading.textContent = date + ' JST';
       readout.dataset.date = date;
       guide.setAttribute('x1', x(date));
@@ -2245,8 +2386,7 @@ function createObservationDashboard({
     });
     const scope = syncTarget();
     const savedDate = scope?.dataset.cursorDate;
-    const inRange = savedDate && savedDate >= start && savedDate <= end;
-    select(inRange ? savedDate : latest || dates.at(-1));
+    select(savedDate || latest || dates.at(-1));
   }
   // Match saved identity context. Variable names and pressure level may differ.
   function comparisonContext(series, profile = false) {
@@ -2525,20 +2665,28 @@ function createObservationDashboard({
       }))
       .filter((item) => item.values.size);
   }
-  function drawRange(root, series, card, start, end, auto) {
+  function averagesInRange(series, window, start, end) {
+    const values = movingAverage(series, window);
+    return new Map([...values].filter(([date]) => date >= start && date <= end));
+  }
+  function drawRange(root, series, card, start, end, auto, view = {}) {
     if (card.style === 'rose') {
       draw(root, series, card, start, end, auto);
       return;
     }
     const controls = el('details');
+    controls.open = Boolean(view.expanded);
+    controls.addEventListener('toggle', () => {
+      view.expanded = controls.open;
+    });
     controls.append(el('summary', '期間拡大'));
     if (card.period === 'day')
       controls.append(el('p', 'PC：Shift＋ドラッグでも日付範囲を拡大できます。', 'muted'));
     const from = el('input');
     const to = el('input');
     for (const [input, label, date] of [
-      [from, '拡大開始日', start],
-      [to, '拡大終了日', end],
+      [from, '拡大開始日', view.start || start],
+      [to, '拡大終了日', view.end || end],
     ]) {
       input.type = 'date';
       input.min = start;
@@ -2551,7 +2699,7 @@ function createObservationDashboard({
     const reset = el('button', '全期間に戻す');
     const note = el('p', '', 'muted');
     const plot = el('div');
-    let averageWindow = 0;
+    let averageWindow = view.averageWindow || 0;
     apply.type = reset.type = 'button';
     function paint() {
       const a = from.value;
@@ -2560,6 +2708,10 @@ function createObservationDashboard({
         note.textContent = '取得済み期間内の開始日・終了日を指定してください。';
         return;
       }
+      view.start = a;
+      view.end = b;
+      view.averageWindow = averageWindow;
+      view.expanded = controls.open;
       note.textContent = a + ' ～ ' + b + '（取得済みデータ・追加通信なし）';
       plot.replaceChildren();
       const zoom = (first, last) => {
@@ -2568,7 +2720,16 @@ function createObservationDashboard({
         controls.open = true;
         paint();
       };
-      draw(plot, sliceSeriesRange(series, a, b), card, a, b, auto, zoom, averageWindow);
+      const visible = sliceSeriesRange(series, a, b);
+      const averages = new Map();
+      if (averageWindow) {
+        for (const item of series) {
+          if (isDailyScalar(item, card)) {
+            averages.set(item.key, averagesInRange(item.values, averageWindow, a, b));
+          }
+        }
+      }
+      draw(plot, visible, card, a, b, auto, zoom, { averageWindow, averages });
     }
     apply.onclick = paint;
     reset.onclick = () => {
@@ -2588,7 +2749,7 @@ function createObservationDashboard({
           ['30', '30日'],
           ['90', '90日'],
         ],
-        '0',
+        String(averageWindow),
         (value) => {
           averageWindow = Number(value);
           paint();
@@ -2625,6 +2786,7 @@ function createObservationDashboard({
       'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
     const plot = el('div');
     const checks = [];
+    const view = {};
     function redraw(save = false) {
       if (save) persistSeriesPreferences(key, chosen);
       const visible = candidates.filter((item) => chosen.has(item.key));
@@ -2632,7 +2794,7 @@ function createObservationDashboard({
         '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
       for (const [check, item] of checks) check.checked = chosen.has(item.key);
       plot.replaceChildren();
-      if (visible.length) drawRange(plot, visible, card, start, end, auto);
+      if (visible.length) drawRange(plot, visible, card, start, end, auto, view);
       else plot.append(el('p', '表示する系列を選択してください。', 'muted'));
     }
     if (card.style === 'rose') {
@@ -2691,7 +2853,8 @@ function createObservationDashboard({
     root.append(controls, plot);
     redraw();
   }
-  function draw(root, series, card, start, end, auto, onZoom, averageWindow = 0) {
+  function draw(root, series, card, start, end, auto, onZoom, options = {}) {
+    const { averageWindow = 0, averages = new Map() } = options;
     if (!series.length) {
       root.append(el('p', '有効データなし（欠測を0にしません）。', 'muted'));
       appendObservationComment(root, observationComment(series, card, start, end, true));
@@ -2779,7 +2942,13 @@ function createObservationDashboard({
             ]),
           )
         : null;
-    const domainSeries = sums ? [{ values: sums }, ...series] : series;
+    const domainSeries = sums ? [{ values: sums }, ...series] : [...series];
+    if (averageWindow && style !== 'stack') {
+      for (const item of series) {
+        const values = averages.get(item.key);
+        if (values?.size) domainSeries.push({ ...item, values });
+      }
+    }
     let axis = auto ? null : customAxes.get(axisKey) || card.axis || axisMemory.get(axisKey);
     if (!auto && !axis) {
       const a = bounds(domainSeries, null, style);
@@ -2978,7 +3147,7 @@ function createObservationDashboard({
       let count = 0;
       series.forEach((item, index) => {
         if (!isDailyScalar(item, card)) return;
-        const averaged = movingAverage(item.values, averageWindow);
+        const averaged = averages.get(item.key) || new Map();
         let path = '';
         let previous = null;
         for (const [date, value] of averaged) {
@@ -3008,7 +3177,7 @@ function createObservationDashboard({
         }
       });
       const message = count
-        ? averageWindow + '日移動平均（破線・表示期間内の連続した有効日だけ）'
+        ? averageWindow + '日移動平均（破線・取得済みの連続有効日から算出）'
         : '移動平均：連続する有効日数が不足しています。';
       root.append(el('small', message, 'muted'));
     }
@@ -3125,6 +3294,7 @@ function createObservationDashboard({
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     appendDailyAnalysis(details, series, card);
+    appendMadAnalysis(details, series, card);
     appendHeatmap(details, series, card, start, end);
     appendCorrelationMatrix(details, series, card);
     details.append(csv);
@@ -3309,7 +3479,7 @@ function createObservationDashboard({
     );
     root.append(
       controls,
-      el('small', '解析表示 rev. statistics-6', 'muted'),
+      el('small', '解析表示 rev. regression-8', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
@@ -3928,8 +4098,12 @@ function createObservationDashboard({
     correlation,
     correlationMatrix,
     movingAverage,
+    averagesInRange,
     dailyTrend,
     lagCorrelation,
+    pairedDays,
+    pairRegression,
+    madCandidates,
     heatmapRows,
     bounds,
     canStack,

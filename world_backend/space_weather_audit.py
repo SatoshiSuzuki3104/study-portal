@@ -1,8 +1,10 @@
 """Read-only daily audit of stored SW.01–41 records; never ingest or repair data."""
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
+import io
 import json
 import math
 import os
@@ -356,16 +358,106 @@ def history_audit(now, read=read_table):
 
 ORIGIN_KP = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
 ORIGIN_WIND = "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json"
+ORIGIN_MAG = "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json"
+ORIGIN_DAILY = "https://services.swpc.noaa.gov/text/daily-solar-indices.txt"
+INSTANT_FIELDS = {
+    "SW.06": ("proton_speed", 0, 3000),
+    "SW.07": ("proton_density", 0, 1000),
+    "SW.08": ("proton_temperature", 0, 1e8),
+    "SW.09": ("bt", 0, 500),
+    "SW.10": ("bz_gsm", -500, 500),
+}
+EARLY_FIELDS = {
+    "SW.21": ("proton_speed", 0, 3000, "mean"),
+    "SW.22": ("proton_speed", 0, 3000, "max"),
+    "SW.23": ("proton_density", 0, 1000, "mean"),
+    "SW.24": ("proton_density", 0, 1000, "max"),
+    "SW.25": ("proton_temperature", 0, 1e8, "mean"),
+    "SW.26": ("proton_density", 0, 1000, "pressure"),
+    "SW.27": ("bt", 0, 500, "mean"),
+    "SW.28": ("bt", 0, 500, "max"),
+    "SW.29": ("bz_gsm", -500, 500, "mean"),
+    "SW.30": ("bz_gsm", -500, 500, "min"),
+    "SW.31": ("by_gsm", -500, 500, "mean"),
+    "SW.32": ("bz_gsm", -500, 500, "southward"),
+}
+DAILY_COLUMNS = {
+    "SW.01": (4,),
+    "SW.02": (3,),
+    "SW.05": (10, 11),
+    "SW.33": (5,),
+    "SW.34": (6,),
+    "SW.35": (9,),
+    "SW.36": (10,),
+    "SW.37": (11,),
+    "SW.38": (12,),
+    "SW.39": (13,),
+    "SW.40": (14,),
+    "SW.41": (15,),
+}
+GOES_BASE = "https://services.swpc.noaa.gov/json/goes/primary/"
+GOES_PRODUCTS = {
+    "goes_xray": "xrays-7-day.json",
+    "goes_flare": "xray-flares-7-day.json",
+    "goes_proton": "integral-protons-7-day.json",
+    "goes_electron": "integral-electrons-7-day.json",
+}
+DST_URL = "https://wdc.kugi.kyoto-u.ac.jp/hapi/data"
+TEC_BASE = "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt/"
+TEC_NAME = re.compile(r"glotec_icao_\d{8}T\d{6}Z\.geojson")
 ORIGIN_ROUTES = {
     "SW.11": ("noaa_plasma", ORIGIN_WIND),
     "SW.12": ("noaa_kp_series", ORIGIN_KP),
     "SW.13": ("noaa_swpc", ORIGIN_KP),
     "SW.15": ("noaa_kp_series", ORIGIN_KP),
+    "SW.14": ("kyoto_dst", DST_URL),
+    "SW.20": ("noaa_glotec", TEC_BASE),
+    **{
+        metric: (source, GOES_BASE + GOES_PRODUCTS[source])
+        for metric, source in GOES_SOURCES.items()
+    },
+    **{
+        metric: ("noaa_plasma", ORIGIN_WIND)
+        if metric in ("SW.06", "SW.07", "SW.08")
+        else ("noaa_mag", ORIGIN_MAG)
+        for metric in INSTANT_FIELDS
+    },
+    **{
+        metric: ("solar_plasma521", ORIGIN_WIND)
+        if int(metric[3:]) <= 26
+        else ("solar_mag521", ORIGIN_MAG)
+        for metric in EARLY_FIELDS
+    },
+    **{
+        metric: ("noaa_solar_daily" if int(metric[3:]) < 33 else "solar_daily521", ORIGIN_DAILY)
+        for metric in DAILY_COLUMNS
+    },
 }
 
 
+def origin_url_allowed(url):
+    if url in (ORIGIN_KP, ORIGIN_WIND, ORIGIN_MAG, ORIGIN_DAILY):
+        return True
+    if url in {GOES_BASE + name for name in GOES_PRODUCTS.values()}:
+        return True
+    if url.startswith(TEC_BASE):
+        return bool(TEC_NAME.fullmatch(url[len(TEC_BASE) :]))
+    parsed = urllib.parse.urlsplit(url)
+    if parsed._replace(query="", fragment="").geturl() != DST_URL or parsed.fragment:
+        return False
+    params = urllib.parse.parse_qs(parsed.query, strict_parsing=True)
+    if set(params) != {"id", "parameters", "time.min", "time.max", "format"}:
+        return False
+    if params["id"] != ["hour_dst"] or params["parameters"] != ["dstValue"]:
+        return False
+    if params["format"] != ["csv"] or any(len(value) != 1 for value in params.values()):
+        return False
+    start, end = (timestamp(params[key][0]) for key in ("time.min", "time.max"))
+    return dt.timedelta(0) < end - start <= dt.timedelta(days=31)
+
+
 def origin_fetch(url):
-    if url not in (ORIGIN_KP, ORIGIN_WIND):
+    if not origin_url_allowed(url):
         raise ValueError("origin URL not allowed")
 
     class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -373,12 +465,15 @@ def origin_fetch(url):
             return None
 
     opener = urllib.request.build_opener(NoRedirect())
-    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    is_text = url == ORIGIN_DAILY or url.startswith(DST_URL + "?")
+    accept = "text/plain" if is_text else "application/json"
+    request = urllib.request.Request(url, headers={"Accept": accept})
     with opener.open(request, timeout=25) as response:
-        raw = response.read(8_000_001)
-    if not raw or len(raw) > 8_000_000:
+        raw = response.read(15_000_001)
+    if not raw or len(raw) > 15_000_000:
         raise ValueError("invalid origin response size")
-    return json.loads(raw), hashlib.sha256(raw).hexdigest()
+    data = raw.decode("utf-8-sig") if is_text else json.loads(raw)
+    return data, hashlib.sha256(raw).hexdigest()
 
 
 def origin_time(value):
@@ -422,20 +517,298 @@ def kp_origin(data):
     return values
 
 
+def daily_origin(metric, row, data):
+    if not isinstance(data, str):
+        raise ValueError("daily product type")
+    required = ("Daily Solar Data", "Sunspot", "10.7cm")
+    if metric >= "SW.33":
+        required += ("Optical",)
+    if not all(word in data for word in required):
+        raise ValueError("daily header mismatch")
+    day = date_of(row["local_date"])
+    p = row["payload"]
+    start = dt.datetime.combine(day, dt.time(), UTC)
+    end = start + dt.timedelta(days=1)
+    if timestamp(p["valid_from"]) != start or timestamp(p["valid_to"]) != end:
+        raise ValueError("daily window mismatch")
+    if start + dt.timedelta(days=1) > timestamp(p["fetched_at"]):
+        raise ValueError("daily product not complete")
+    matches = []
+    for line in data.splitlines():
+        if not re.match(r"^\s*\d{4}\s+\d{1,2}\s+\d{1,2}\s+", line):
+            continue
+        cols = line.split()
+        if len(cols) != 16:
+            raise ValueError("daily column mismatch")
+        if dt.date(*map(int, cols[:3])) == day:
+            matches.append(cols)
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise ValueError("duplicate daily date")
+    values = [int(matches[0][index]) for index in DAILY_COLUMNS[metric]]
+    if any(value < 0 for value in values):
+        return None
+    total = sum(values)
+    if total > (5000 if metric < "SW.33" else 100000):
+        raise ValueError("daily range")
+    return total, 1
+
+
+def early_origin(metric, row, data):
+    p = row["payload"]
+    day = date_of(row["local_date"])
+    start = dt.datetime.combine(day, dt.time(), JST).astimezone(UTC)
+    end = start + dt.timedelta(hours=6)
+    if timestamp(p["valid_from"]) != start or timestamp(p["valid_to"]) != end:
+        raise ValueError("early window mismatch")
+    if end > timestamp(p["fetched_at"]):
+        raise ValueError("early window not complete")
+    if not isinstance(data, list) or not data:
+        raise ValueError("empty wind product")
+    field, lo, hi, operation = EARLY_FIELDS[metric]
+    samples = {}
+    spacecraft = set()
+    seen = set()
+    for item in data:
+        if item.get("active") is not True:
+            continue
+        t = origin_time(item["time_tag"])
+        if not start <= t < end or t.second or t.microsecond:
+            continue
+        if t in seen:
+            raise ValueError("duplicate active minute")
+        seen.add(t)
+        value = item.get(field)
+        if not bounded(value, lo, hi):
+            continue
+        if operation == "pressure":
+            speed = item.get("proton_speed")
+            if not bounded(speed, 0, 3000):
+                continue
+            value = 1.67262192369e-27 * (value * 1e6) * (speed * 1e3) ** 2 * 1e9
+        samples[t] = value
+        spacecraft.add(str(item.get("source", "unknown")))
+    coverage = p.get("coverage") or {}
+    if coverage.get("expected_samples") != 360 or coverage.get("complete_time_window") is not True:
+        raise ValueError("invalid stored coverage")
+    expected = coverage.get("valid_samples")
+    if type(expected) is not int or not 324 <= expected <= 360:
+        raise ValueError("invalid stored sample count")
+    if len(samples) != expected or sorted(spacecraft) != (p.get("extra") or {}).get("spacecraft"):
+        return None
+    values = list(samples.values())
+    if operation == "max":
+        calculated = max(values)
+    elif operation == "min":
+        calculated = min(values)
+    elif operation == "southward":
+        calculated = 100 * sum(value < 0 for value in values) / len(values)
+    else:
+        calculated = math.fsum(values) / len(values)
+    return calculated, len(samples)
+
+
+def source_url_for(metric, row):
+    source, url = ORIGIN_ROUTES[metric]
+    actual = row["payload"].get("source_url")
+    if row["source_id"] != source or not isinstance(actual, str):
+        return None
+    if metric in ("SW.14", "SW.20"):
+        if actual.startswith(url) and origin_url_allowed(actual):
+            return actual
+        return None
+    return url if actual == url else None
+
+
+def goes_origin(metric, row, data):
+    if not isinstance(data, list) or not data:
+        raise ValueError("empty GOES product")
+    p = row["payload"]
+    extra = p.get("extra") or {}
+    coverage = p.get("coverage") or {}
+    start, end = timestamp(coverage["from"]), timestamp(coverage["through"])
+    cutoff = timestamp(p["fetched_at"])
+    day = date_of(row["local_date"])
+    if not start <= end <= cutoff:
+        raise ValueError("GOES coverage timestamps")
+    source = row["source_id"]
+    channels = {
+        "goes_xray": {"0.1-0.8nm"},
+        "goes_proton": {">=10mev", ">10mev"},
+        "goes_electron": {">=2mev", ">2mev"},
+    }
+    if source != "goes_flare" and extra.get("channel") not in channels[source]:
+        raise ValueError("GOES channel evidence")
+    points = []
+    for item in data:
+        if source == "goes_flare":
+            label = item.get("max_class")
+            stamp = item.get("max_time")
+            match = re.fullmatch(r"([ABCMX])(\d+(?:\.\d+)?)", str(label).strip())
+            if not match or not stamp:
+                continue
+            exponent = {"A": -8, "B": -7, "C": -6, "M": -5, "X": -4}[match[1]]
+            value = float(match[2]) * 10.0**exponent
+        else:
+            energy = re.sub(r"\s+", "", str(item.get("energy")).lower())
+            energy = energy.replace("≥", ">=").replace("–", "-")
+            stamp = item.get("time_tag")
+            flux = item.get("flux")
+            if energy not in channels[source] or flux is None or not stamp:
+                continue
+            if isinstance(flux, bool):
+                raise ValueError("GOES boolean flux")
+            value, label = float(flux), None
+        if not bounded(value, 0, 1e12):
+            continue
+        t = origin_time(stamp)
+        if t.astimezone(JST).date() == day and t <= cutoff:
+            points.append((t, value, label, item.get("satellite")))
+    if not points:
+        return None
+    times = {point[0] for point in points}
+    if len(times) != coverage.get("samples") or min(times) != start or max(times) != end:
+        return None
+    maximum = max(point[1] for point in points)
+    peak_time = timestamp(extra["peak_time"])
+    peaks = [
+        point
+        for point in points
+        if point[1] == maximum
+        and point[0] == peak_time
+        and point[3] == extra.get("satellite_at_peak")
+    ]
+    if not peaks:
+        return None
+    if metric == "SW.04":
+        labels = {point[2] for point in peaks}
+        if len(labels) != 1:
+            raise ValueError("ambiguous flare label")
+        value = labels.pop()
+    elif metric == "SW.16":
+        value = "S" + str(sum(maximum >= limit for limit in (10, 100, 1000, 10000, 100000)))
+    elif metric == "SW.17":
+        value = "R" + str(sum(maximum >= limit for limit in (1e-5, 5e-5, 1e-4, 1e-3, 2e-3)))
+    else:
+        value = maximum
+    return value, len(times)
+
+
+def dst_origin(row, data):
+    if not isinstance(data, str):
+        raise ValueError("DST CSV required")
+    p = row["payload"]
+    cutoff = timestamp(p["fetched_at"])
+    day = date_of(row["local_date"])
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(p["source_url"]).query)
+    start, end = (timestamp(query[key][0]) for key in ("time.min", "time.max"))
+    if end > cutoff:
+        raise ValueError("DST query later than collection")
+    values = {}
+    for cols in csv.reader(io.StringIO(data)):
+        if not cols or cols[0].startswith("#"):
+            continue
+        if len(cols) != 2:
+            raise ValueError("DST CSV schema")
+        t = timestamp(cols[0])
+        if t.astimezone(JST).date() != day or t > cutoff:
+            continue
+        if t < start or t > end or t.minute or t.second or t.microsecond:
+            raise ValueError("DST sample timestamp")
+        if cols[1].strip().lower() in ("", "-", "--", "na", "n/a", "*", "***", "欠測"):
+            continue
+        value = float(cols[1])
+        if value == 99999:
+            continue
+        if not bounded(value, -3000, 2000) or t in values:
+            raise ValueError("invalid or duplicate DST hour")
+        values[t] = value
+    coverage = p.get("coverage") or {}
+    if coverage.get("expected_samples") != 24 or not 1 <= len(values) <= 24:
+        return None
+    if len(values) != coverage.get("samples"):
+        return None
+    if coverage.get("complete_time_window") is not (len(values) == 24):
+        raise ValueError("DST coverage mismatch")
+    return min(values.values()), len(values)
+
+
+def tec_origin(row, data):
+    p = row["payload"]
+    extra = p.get("extra") or {}
+    name = p["source_url"][len(TEC_BASE) :]
+    stamp = dt.datetime.strptime(name, "glotec_icao_%Y%m%dT%H%M%SZ.geojson").replace(tzinfo=UTC)
+    if (
+        origin_time(data["time_tag"]) != stamp
+        or timestamp(p["valid_from"]) != stamp
+        or timestamp(p["valid_to"]) != stamp
+        or timestamp(extra["analysis_time_utc"]) != stamp
+        or stamp.astimezone(JST).date().isoformat() != row["local_date"]
+        or stamp > timestamp(p["fetched_at"])
+        or row["location_id"] != "glotec:33.75,137.5"
+        or data.get("type") != "FeatureCollection"
+    ):
+        raise ValueError("TEC grid or timestamp mismatch")
+    features = data.get("features", [])
+    if len(features) != 5184:
+        raise ValueError("TEC grid size")
+    matches = [
+        item
+        for item in features
+        if item.get("geometry", {}).get("type") == "Point"
+        and item["geometry"].get("coordinates") == [137.5, 33.75]
+    ]
+    if len(matches) != 1:
+        raise ValueError("TEC representative point missing or duplicated")
+    props = matches[0]["properties"]
+    flag = props.get("quality_flag")
+    value = props.get("tec")
+    if not bounded(value, 0, 1000) or type(flag) is not int or not 0 <= flag <= 5:
+        raise ValueError("invalid TEC sample")
+    if flag != extra.get("quality_flag"):
+        return None
+    return value, 1
+
+
 def compare_origin(metric, row, data, digest):
     p = row["payload"]
     extra = p.get("extra") or {}
+    stored = p.get("value_numeric")
+    if stored is None:
+        stored = p.get("value_text")
     result = {
         "metric_id": metric,
         "record_id": row["record_id"],
         "local_date": row["local_date"],
-        "stored_value": p.get("value_numeric"),
+        "stored_value": stored,
         "original_hash_matches": digest == p.get("raw_hash"),
         "current_origin_hash": digest,
     }
-    if (row["source_id"], p.get("source_url")) != ORIGIN_ROUTES[metric]:
+    if source_url_for(metric, row) is None:
         return {**result, "status": "source_mismatch"}
-    if metric == "SW.11":
+    if metric in GOES_SOURCES or metric in ("SW.14", "SW.20"):
+        if metric in GOES_SOURCES:
+            computed = goes_origin(metric, row, data)
+        elif metric == "SW.14":
+            computed = dst_origin(row, data)
+        else:
+            computed = tec_origin(row, data)
+        if computed is None:
+            return {**result, "status": "origin_unavailable_or_changed"}
+        calculated, result["matched_samples"] = computed
+    elif metric in DAILY_COLUMNS or metric in EARLY_FIELDS:
+        computed = (
+            daily_origin(metric, row, data)
+            if metric in DAILY_COLUMNS
+            else early_origin(metric, row, data)
+        )
+        if computed is None:
+            return {**result, "status": "origin_unavailable_or_changed"}
+        calculated, result["matched_samples"] = computed
+        if metric in EARLY_FIELDS:
+            result["sample_identity_evidence"] = "window, count, spacecraft; not stored minute list"
+    elif metric == "SW.11" or metric in INSTANT_FIELDS:
         if not isinstance(data, list) or not data:
             raise ValueError("empty wind product")
         t = timestamp(extra["sample_time"])
@@ -453,14 +826,19 @@ def compare_origin(metric, row, data, digest):
         if len(matched) != 1:
             raise ValueError("duplicate wind sample")
         sample = matched[0]
-        density, speed = sample.get("proton_density"), sample.get("proton_speed")
-        if not bounded(density, 0, 1000) or not bounded(speed, 0, 3000):
-            raise ValueError("invalid wind sample")
         cutoff = timestamp(p["fetched_at"])
         if t.astimezone(JST).date().isoformat() != row["local_date"] or t > cutoff:
             raise ValueError("wind sample date mismatch")
-        # SI conversion: cm^-3 to m^-3, km/s to m/s, Pa to nPa.
-        calculated = 1.67262192369e-27 * (density * 1e6) * (speed * 1e3) ** 2 * 1e9
+        if metric == "SW.11":
+            density, speed = sample.get("proton_density"), sample.get("proton_speed")
+            if not bounded(density, 0, 1000) or not bounded(speed, 0, 3000):
+                raise ValueError("invalid wind sample")
+            calculated = 1.67262192369e-27 * (density * 1e6) * (speed * 1e3) ** 2 * 1e9
+        else:
+            field, lo, hi = INSTANT_FIELDS[metric]
+            calculated = sample.get(field)
+            if not bounded(calculated, lo, hi):
+                raise ValueError("invalid wind sample")
         result["matched_samples"] = 1
     else:
         values = kp_origin(data)
@@ -513,10 +891,18 @@ def compare_origin(metric, row, data, digest):
             calculated = max(0, min(5, math.floor(max(selected)) - 4))
         result["matched_samples"] = len(intervals)
     stored = result["stored_value"]
+    if isinstance(calculated, str):
+        result["recalculated"] = calculated
+        result["status"] = "matched" if stored == calculated else "value_mismatch"
+        return result
     if isinstance(stored, bool) or not isinstance(stored, (int, float)):
         raise ValueError("missing numeric stored value")
     result["recalculated"] = calculated
-    equal = math.isclose(stored, calculated, rel_tol=1e-9, abs_tol=1e-9)
+    # Legacy instantaneous collectors round to six decimal places; early windows to ten.
+    tolerance = 5.00001e-7 if metric == "SW.11" or metric in INSTANT_FIELDS else 1e-9
+    if metric in GOES_SOURCES:
+        tolerance = 1e-15
+    equal = math.isclose(stored, calculated, rel_tol=0, abs_tol=tolerance)
     result["status"] = "matched" if equal else "value_mismatch"
     return result
 
@@ -526,7 +912,7 @@ def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
     results = []
     cache = {}
     routes = manifest()
-    for metric, (_, url) in ORIGIN_ROUTES.items():
+    for metric in IDS:
         try:
             rows = fetch(metric, now)
             if not rows:
@@ -535,6 +921,10 @@ def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
             problem = inspect_record(rows[0], metric, routes[metric], now)
             if problem:
                 results.append({"metric_id": metric, "status": "invalid_record", "reason": problem})
+                continue
+            url = source_url_for(metric, rows[0])
+            if url is None:
+                results.append({"metric_id": metric, "status": "source_mismatch"})
                 continue
             if url not in cache:
                 cache[url] = origin(url)
@@ -548,7 +938,7 @@ def origin_audit(now, fetch=fetch_records, origin=origin_fetch):
         results.append(result)
     return {
         "checked_at": now.isoformat(),
-        "scope": "four metrics; current source sample comparison, not full original-byte replay",
+        "scope": "current public source sample comparison, not full original-byte replay",
         "matched": sum(result["status"] == "matched" for result in results),
         "total": len(ORIGIN_ROUTES),
         "metrics": results,
