@@ -242,7 +242,9 @@ def main():
     today = dt.datetime.now(UTC).astimezone(JST).date()
     start = today - dt.timedelta(days=args.days - 1)
     summary = audit(fetch_rows(start, today), today)
-    Path(args.output).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    Path(args.output).write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print("AIR valid metrics:", summary["metrics_with_valid_data"], "/", len(METRICS))
     print("Audit covers:", start, "to", today, "(read-only)")
 
