@@ -94,7 +94,15 @@ class AuditTests(unittest.TestCase):
             rows,
             NOW,
             fetch=official,
-            inspect=lambda *args: {"status": "missing_saved", "official": 10},
+            inspect=lambda *args: {
+                "status": "missing_saved",
+                "official": 10,
+                "raw_temperature": "10",
+                "source_url": (
+                    "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
+                ),
+                "raw_hash": "c" * 64,
+            },
         )
         statuses = [item["status"] for item in report["entries"]]
         self.assertIn("duplicate", statuses)
@@ -183,6 +191,11 @@ class AuditTests(unittest.TestCase):
             inspect=lambda *args: {
                 "status": "missing_saved",
                 "official": 10,
+                "raw_temperature": "10",
+                "source_url": (
+                    "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
+                ),
+                "raw_hash": "d" * 64,
             },
         )
         self.assertEqual(report["accounted_slots"], 31)
