@@ -106,7 +106,9 @@ def rec(s, m, d, v, now, digest, url, kind="OBS", extra=None, coverage=None, loc
 
 def fetch(url):
     u = urllib.parse.urlparse(url)
-    if url != TSUNAMI_ARCHIVE and (u.scheme != "https" or u.hostname != "www.data.jma.go.jp"):
+    if url != TSUNAMI_ARCHIVE and (
+        u.scheme != "https" or u.hostname != "www.data.jma.go.jp"
+    ):
         raise ValueError("source allowlist")
     with c.OPENER.open(
         urllib.request.Request(
@@ -771,7 +773,11 @@ def tsunami_archive(raw, now, digest):
             "not_complete_archive": True,
         },
         {"complete_time_window": False},
-        loc={"id": "jma-japan-tsunami-archive", "name": "日本・過去の津波報道発表", "kind": "region"},
+        loc={
+            "id": "jma-japan-tsunami-archive",
+            "name": "日本・過去の津波報道発表",
+            "kind": "region",
+        },
     )
     row["issued_at"] = c.iso(issue)
     row["quality_flag"] = "過去の公式発表資料・現在の警報状態ではない"
