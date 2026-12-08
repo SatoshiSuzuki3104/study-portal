@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'world_backend/jma_osaka_daily.py'
+      - 'world_backend/jma_osaka_normals.py'
       - '.github/workflows/world-jma-osaka-daily.yml'
   workflow_dispatch:
     inputs:
@@ -30,7 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate parser and save-readback contract
-        run: python3 -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
+        run: |
+          python3 -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
+          python3 -m unittest discover -s world_backend -p test_jma_osaka_normals.py -v
       - name: Collect and verify completed Osaka observations
         env:
           WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.WORLD_SUPABASE_URL || '' }}

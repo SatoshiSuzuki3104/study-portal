@@ -294,16 +294,24 @@ def main():
         if args.date
         else [today - dt.timedelta(days=offset) for offset in range(1, args.days + 1)]
     )
+    from jma_osaka_normals import departures, normals_url
+
     for day in days:
-        for layout in FIELDS:
-            url = source_url(day, layout)
+        for layout in (*FIELDS, "normal"):
+            url = normals_url(day) if layout == "normal" else source_url(day, layout)
             started = dt.datetime.now(c.UTC)
             accepted = 0
             error = None
             try:
                 if url not in cache:
                     cache[url] = download(url)
-                rows = parse(cache[url], day, now, layout)
+                if layout == "normal":
+                    observation_url = source_url(day, "main")
+                    if observation_url not in cache:
+                        cache[observation_url] = download(observation_url)
+                    rows = departures(cache[observation_url], cache[url], day, now)
+                else:
+                    rows = parse(cache[url], day, now, layout)
                 if args.mode == "collect":
                     accepted = save_and_verify(rows)
                 print(day, layout, [(r["metric_id"], r["value_numeric"]) for r in rows])
