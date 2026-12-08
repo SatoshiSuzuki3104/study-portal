@@ -63,7 +63,18 @@ class RiverAuditTests(unittest.TestCase):
         changed = dict(delta, extra=dict(delta["extra"], previous_m=-3.62))
         self.assertEqual(pair_evidence_status(changed, rows, now), "INVALID")
         changed = dict(delta, raw_hash="b" * 64)
-        self.assertEqual(pair_evidence_status(changed, rows, now), "INVALID")
+        self.assertEqual(pair_evidence_status(changed, rows, now), "EVIDENCE_CHANGED")
+        conflicting = gauge(day, -3.60)
+        self.assertEqual(
+            pair_evidence_status(delta, [*rows, dict(conflicting, payload=conflicting)], now),
+            "INVALID",
+        )
+        blank_datum = dict(delta, extra=dict(delta["extra"], datum=""))
+        self.assertEqual(pair_evidence_status(blank_datum, rows, now), "INVALID")
+        naive_stamp = dict(
+            delta, extra=dict(delta["extra"], observed_at="2026-12-08T00:00:00")
+        )
+        self.assertEqual(pair_evidence_status(naive_stamp, rows, now), "INVALID")
 
     def test_wrong_source_rejected(self):
         payload = gauge(dt.date(2026, 12, 8), -3.61)
