@@ -13,6 +13,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 ID_PATTERN = re.compile(r"[A-Z]+\.\d+")
 ICON_SIZE = (120, 120)
+ICON_WARN_BYTES = 32 * 1024
+ICON_MAX_BYTES = 64 * 1024
+ICON_TOTAL_MAX_BYTES = 16 * 1024 * 1024
 
 
 def inspect_png(data):
@@ -69,15 +72,23 @@ def audit(catalog, icon_dir):
             hashes[digest] = name
             inspect_png(data)
             valid += 1
-            if len(data) > 64 * 1024:
+            if len(data) > ICON_MAX_BYTES:
+                errors.append(f"Icon byte limit exceeded: {name} ({len(data)} bytes)")
+            elif len(data) > ICON_WARN_BYTES:
                 warnings.append(f"Large icon: {name} ({len(data)} bytes)")
         except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
             errors.append(f"Invalid icon: {name}: {exc}")
+    total_bytes = sum(sizes.values())
+    if total_bytes > ICON_TOTAL_MAX_BYTES:
+        errors.append(f"Icon total byte limit exceeded: {total_bytes} > {ICON_TOTAL_MAX_BYTES}")
     return {
         "catalog_count": len(ids),
         "png_count": len(actual),
         "valid_count": valid,
-        "total_bytes": sum(sizes.values()),
+        "total_bytes": total_bytes,
+        "budget_bytes": ICON_TOTAL_MAX_BYTES,
+        "remaining_bytes": max(0, ICON_TOTAL_MAX_BYTES - total_bytes),
+        "largest_bytes": max(sizes.values(), default=0),
         "errors": errors,
         "warnings": warnings,
     }
@@ -95,6 +106,10 @@ def main():
         print(
             f"World icons: {report['valid_count']}/{report['catalog_count']} valid; "
             f"{report['png_count']} PNGs; {report['total_bytes']:,} bytes"
+        )
+        print(
+            f"Icon budget: {report['total_bytes']:,}/{report['budget_bytes']:,} bytes; "
+            f"{report['remaining_bytes']:,} bytes remaining"
         )
         for warning in report["warnings"]:
             print(f"WARNING: {warning}")

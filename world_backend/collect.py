@@ -8,6 +8,7 @@ from nexus_collection_plan import parse_source_ids, select_sources
 from nexus_dispatch import dispatch_source
 from nexus_adapters import open_meteo, usgs_catalog, noaa_space_weather
 from nexus_adapters.usgs_catalog import USGSIncomplete
+from nexus_adapters.expanded_model import ExpandedAdapter
 
 VERSION = "5.0.2-pilot2"
 USGS_VERSION = "5.0.2-usgs-count2"
@@ -209,10 +210,21 @@ def db_request(path, payload):
         return r.read()
 
 
+_expanded_adapter = None
+
+
+def get_expanded_adapter():
+    """Share one context-bound adapter with the legacy expanded facade."""
+    global _expanded_adapter
+    if _expanded_adapter is None:
+        _expanded_adapter = ExpandedAdapter(sys.modules[__name__])
+    return _expanded_adapter
+
+
 def main():
     sys.modules.setdefault("collect", sys.modules[__name__])
-    import expanded
-    from sea_readback import audit_marine_rows
+    expanded = get_expanded_adapter()
+    from nexus_marine_readback import audit_marine_rows, readback
 
     expanded.install()
     ap = argparse.ArgumentParser()
@@ -253,7 +265,7 @@ def main():
                     batch = rows[i : i + 100]
                     response = db_request("rpc/world500_ingest", {"p_rows": batch})
                     accepted += int(response) if s == "om_marine" else len(batch)
-                audit_marine_rows(rows)
+                audit_marine_rows(rows, lambda marine: readback(marine, OPENER))
             print(
                 s,
                 "validated records",
