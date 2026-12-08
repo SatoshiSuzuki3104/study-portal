@@ -4348,7 +4348,8 @@ function createObservationDashboard({
             }
             const clocks = clockSeries(rows);
             if (clocks.length) {
-              chart.append(el('p', '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）', 'muted'));
+              const clockNote = '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）';
+              chart.append(el('p', clockNote, 'muted'));
               drawSelectable(
                 chart,
                 clocks,
