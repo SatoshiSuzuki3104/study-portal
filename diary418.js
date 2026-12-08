@@ -198,6 +198,8 @@ function diary418Draw(rows) {
     map = new Map(rows.map((r) => [r.date, r]));
   let svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 760 245');
+  svg.style.maxHeight = '260px';
+  svg.style.width = '100%';
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', diary418Metrics[key][0] + 'の推移、0から10。未記録日は空白');
   const add = (tag, attrs, content) => {
@@ -261,6 +263,15 @@ function diary418Draw(rows) {
       let t = document.createElementNS(svg.namespaceURI, 'title');
       t.textContent = date + ' ' + label + ' ' + v;
       dot.append(t);
+      dot.setAttribute('tabindex', '0');
+      dot.setAttribute('aria-label', t.textContent);
+      const show = () => {
+        const info = $('diary418PointInfo');
+        if (info) info.textContent = t.textContent;
+      };
+      dot.addEventListener('pointerenter', show);
+      dot.addEventListener('focus', show);
+      dot.addEventListener('click', show);
       last = { i, v };
     });
     stats.push(
@@ -272,7 +283,10 @@ function diary418Draw(rows) {
     );
   }
   const root = $('diary418Chart');
-  root.replaceChildren(svg);
+  const info = el('p', '点に触れると日付と評価を表示します。', 'muted');
+  info.id = 'diary418PointInfo';
+  info.setAttribute('aria-live', 'polite');
+  root.replaceChildren(svg, info);
   $('diary418Stats').textContent =
     first +
     '～' +
@@ -282,10 +296,132 @@ function diary418Draw(rows) {
     ' ｜ 欠測は補間しません。' +
     diary418Metrics[key][1];
 }
+/* CHRONICLE: read-only dashboard of saved diary entries. */
+function diary418Shift(date, n) {
+  const d = new Date(date + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function diary418Dashboard(rows) {
+  const pane = $('diary418Pane');
+  if (!pane) return;
+  const today = diary418Today();
+  const map = new Map(rows.filter((r) => r.date <= today).map((r) => [r.date, r]));
+  let root = $('chronicleDashboard');
+  if (!root) {
+    root = el('section', '', 'card');
+    root.id = 'chronicleDashboard';
+    pane.querySelector('.titlebar').after(root);
+  }
+  root.replaceChildren();
+  const header = el('div', '', 'row');
+  header.append(
+    el('h2', '人生記録ダッシュボード'),
+    el('span', today + ' ｜ ' + (map.has(today) ? '記録済み' : '未記録'), 'tag'),
+  );
+  root.append(header);
+  let streak = 0;
+  let day = map.has(today) ? today : diary418Shift(today, -1);
+  while (map.has(day)) {
+    streak++;
+    day = diary418Shift(day, -1);
+  }
+  const recent = [...map.values()].filter((r) => r.date >= diary418Shift(today, -29));
+  const scores = recent
+    .map((r) => r.self?.mood)
+    .filter((v) => Number.isInteger(v) && v >= 0 && v <= 10);
+  const count = recent.reduce((n, r) => n + (r.questions?.length || 0), 0);
+  const avg = scores.length
+    ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)
+    : '未記録';
+  const metrics = el('div', '', 'g40primarymetrics');
+  metrics.style.cssText =
+    'display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0';
+  for (const [label, value] of [
+    ['累計記録日数', map.size + '日'],
+    ['連続記録', streak + '日'],
+    ['直近30日の質問・学習項目', count + '件'],
+    ['自己評価・平均気分（30日）', avg],
+  ]) {
+    const tile = el('div', '', 'card');
+    tile.style.cssText = 'margin:0;padding:12px;min-width:0';
+    tile.append(el('small', label, 'muted'), el('h2', value));
+    metrics.append(tile);
+  }
+  root.append(metrics);
+  diary418Heatmap(root, map, today);
+  const recall = el('details');
+  recall.append(el('summary', '過去の今日・記憶を振り返る'));
+  const lastYear = new Date(today + 'T00:00:00Z');
+  lastYear.setUTCFullYear(lastYear.getUTCFullYear() - 1);
+  for (const [label, date] of [
+    ['1週間前', diary418Shift(today, -7)],
+    ['30日前', diary418Shift(today, -30)],
+    ['1年前', lastYear.toISOString().slice(0, 10)],
+  ]) {
+    const r = map.get(date);
+    const line = el('div', '', 'row');
+    line.append(
+      el('span', label + '（' + date + '）'),
+      el('span', r?.summary?.one || '記録なし', 'muted'),
+    );
+    if (r) {
+      const b = el('button', '開く', 'small');
+      b.type = 'button';
+      b.onclick = () => diary418Focus(date);
+      line.append(b);
+    }
+    recall.append(line);
+  }
+  root.append(recall);
+  const week = el('details');
+  const weekRows = recent.filter((r) => r.date >= diary418Shift(today, -6));
+  week.append(el('summary', '直近7日の振り返り（' + weekRows.length + '日記録）'));
+  for (const r of weekRows) {
+    week.append(el('p', r.date + ' ｜ ' + (r.summary?.one || 'まとめなし')));
+  }
+  if (!weekRows.length) week.append(el('p', '記録なし', 'muted'));
+  root.append(week);
+}
+function diary418Heatmap(root, map, today) {
+  const year = today.slice(0, 4);
+  const heat = el('details');
+  heat.open = true;
+  heat.append(el('summary', year + '年の記録ヒートマップ'));
+  const wrap = el('div');
+  wrap.style.cssText = 'overflow-x:auto;padding:10px 0';
+  const grid = el('div');
+  grid.style.cssText =
+    'display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;width:max-content';
+  const start = year + '-01-01';
+  const offset = (new Date(start + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  for (let i = 0; i < offset; i++) grid.append(el('span'));
+  const nextYear = Number(year) + 1 + '-01-01';
+  for (let day = start; day < nextYear; day = diary418Shift(day, 1)) {
+    const row = map.get(day);
+    const b = el('button', '');
+    b.type = 'button';
+    b.style.cssText =
+      'padding:0;min-width:0;min-height:0;width:12px;height:12px;border-radius:3px;border:1px solid currentColor;' +
+      (row ? 'background:#398c79;color:#398c79;' : 'background:transparent;opacity:.22;');
+    b.title = day + ' ' + (row ? '記録あり' : '未記録');
+    b.setAttribute('aria-label', b.title);
+    b.disabled = !row;
+    if (row) b.onclick = () => diary418Focus(day);
+    grid.append(b);
+  }
+  wrap.append(grid);
+  heat.append(
+    wrap,
+    el('small', '緑：記録あり ／ 空白：未記録（気分や成果の点数ではありません）', 'muted'),
+  );
+  root.append(heat);
+}
 function diary418Render() {
   let rows = Object.values(diary418Data().items)
     .filter((r) => !r.deleted)
     .sort((a, b) => b.date.localeCompare(a.date));
+  diary418Dashboard(rows);
   diary418Draw(rows);
   const root = $('diary418List'),
     q = $('diary418Search').value.toLowerCase(),
