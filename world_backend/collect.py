@@ -1,7 +1,9 @@
 """Daily World Log v5 pilot. Only fixed public regional data; no personal state."""
 import argparse,datetime as dt,hashlib,json,math,os,re,sys,time,random,urllib.request,urllib.error,urllib.parse
 from collections import defaultdict
-UTC=dt.timezone.utc; JST=dt.timezone(dt.timedelta(hours=9)); VERSION='5.0.2-pilot2'
+from nexus_core import UTC, JST, iso, span, sha, number
+
+VERSION='5.0.2-pilot2'
 USGS_VERSION='5.0.2-usgs-count2'
 USGS_COUNT='https://earthquake.usgs.gov/fdsnws/event/1/count'
 LAT,LON=34.71,135.47 # approximate public Tsukamoto district representative point, not residence
@@ -12,11 +14,6 @@ FIELDS={'temperature_2m_max':('WX.01','℃','°C',-90,65),'temperature_2m_min':(
 # A deliberately narrower historical selection. No archive forecast replacement.
 ARCHIVE_FIELDS=['temperature_2m_max','temperature_2m_min','temperature_2m_mean','wind_gusts_10m_max','precipitation_sum','snowfall_sum','sunshine_duration','shortwave_radiation_sum','weather_code']
 FORECAST_FIELDS=[x for x in FIELDS if x!='temperature_2m_mean']+['sunrise','sunset']
-def iso(d):return d.astimezone(UTC).isoformat().replace('+00:00','Z')
-def span(day):
- a=dt.datetime.combine(day,dt.time(),JST);return a,a+dt.timedelta(days=1)
-def sha(x):return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
-def number(x,lo,hi):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) and lo<=x<=hi
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,req,fp,code,msg,headers,newurl):return None
 OPENER=urllib.request.build_opener(NoRedirect())

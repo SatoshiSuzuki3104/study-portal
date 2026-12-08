@@ -1,0 +1,16 @@
+# NEXUS / Study Portal development rules
+
+Applies to all contributors and AI-assisted development. Read this before edits.
+
+1. Read the current GitHub main commit and relevant files, including this file. Report the exact base SHA. If access fails, stop remote edits; do not silently substitute an old ZIP.
+2. Use a unique task branch and PR for code changes. Never force-push or overwrite concurrent work. Recheck main and affected files before integration; resolve conflicts explicitly. Do not merge until the relevant checks pass and approval/integration policy permits it.
+3. Preserve existing metric IDs, source IDs, units, record IDs, data types, storage keys, public URLs and Supabase RPC/schema contracts. A change to any requires explicit migration and rollback planning.
+4. Keep observation, forecast, reanalysis, calculation and derived series separate. Missing is not zero. Preserve provider timestamps, quality flags, provenance, location and completeness.
+5. Separate behavioral changes from formatting and file moves. Prefer focused commits. Do not edit minified third-party files. Do not run historical migration generators against the current catalog without a reviewed migration.
+6. Catalog master: world500_catalog.json. Browser projection: world500-catalog.js. Update the master first, run python scripts/sync_catalog.py --write, then verify. Do not assume this also regenerates historical ledgers.
+7. No secrets in code, logs, fixtures or PRs. Probe is read-only; production collection and DB migrations require explicit intent. CI must not use production secrets.
+8. Add regression tests with realistic, legally reusable provider fixtures (or clearly identified synthetic fixtures). Report static, unit, integration, browser and production results separately. A green syntax check is not proof of successful data collection.
+9. Preserve PWA loading order and offline behavior; test service-worker/cache changes in isolation. Do not delete old files until consumers and rollback paths are verified.
+10. In every change report: base/head commits, changed files, additions/deletions, WinMerge-style before/after excerpts, reasons, impact, test results, remaining risks, full diff URL and rollback procedure.
+
+Architecture and migration sequencing: docs/REFACTORING.md.

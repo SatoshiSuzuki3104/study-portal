@@ -1,0 +1,36 @@
+# NEXUS maintainability migration
+
+Baseline: b24698b49b34247ef30a57609e08226fa44f18c6 (main). 700 metric entries, 24 existing collector workflows. This is a staged refactor, not a replacement product.
+
+## Invariants
+- Preserve GitHub Pages URLs, offline cache, personal learning state and Supabase contracts.
+- Preserve source and metric identity and historical data; no schema migration in phase 1.
+- Production workflow schedules and enabled-source variables remain unchanged.
+- Use independent PRs with explicit dependencies; do not merge unverified code.
+
+## Work packages
+
+| Phase | Target | Acceptance |
+|---|---|---|
+| 1 | Rules, static CI, pure Python primitives, catalog parity | Core regression tests pass; no runtime configuration or DB changes |
+| 2 | Formatting and naming | Formatting-only diffs; Python AST and JS/browser regression checks; stable compatibility exports |
+| 3 | Frontend separation | API, cache, statistics, charts, UI and encyclopedia modules; unchanged UI and storage behavior; browser tests for navigation, offline and mobile |
+| 4 | Source registry and catalog | Canonical source/location/metric metadata; deterministic generation and parity tests; historical ledger migration audited separately |
+| 5 | Backend adapters | Provider-focused modules; legacy entrypoints delegate; real response fixtures, preserved IDs and quality flags |
+| 6 | Workflow rationalization | Map source schedules, flags, dependencies, budgets and concurrency; shared runner; compare run coverage before retiring workflows |
+| 7 | PWA and type safety | Versioned cache strategy, offline/upgrade regression, gradual JSDoc/TypeScript checks |
+| 8 | Cleanup and rollout | Remove confirmed dead files only; staging and production verification; rollback documented |
+
+## Current layout and intended boundaries
+- world500.js: currently API, cache, rendering, state, statistics and source definitions. Split pure statistics first, then IO and view modules. Do not change script loading until legacy browser tests are adapted.
+- world-encyclopedia.js: split validation, loader/cache and rendering; preserve independent per-item content and status files.
+- portal4.js: separate training seed data, registration services and view/state integration.
+- world_backend/collect.py: phase 1 extracts pure time/hash/numeric helpers to nexus_core.py and re-exports existing names.
+- world_backend/extra*.py: migrate provider-by-provider; do not rename all at once.
+- world500_catalog.json is canonical for the browser catalog; historical ledger files have different semantics and are not overwritten by the new projection script.
+
+## Verification
+The phase-1 gate checks syntax, catalog parity, and selected core/JMA tests without production credentials. Existing browser and provider-specific suites need inventory and independent execution; historical tests can encode obsolete item counts. CI configuration does not automatically enforce branch protection. No live provider or database validation is implied.
+
+## Rollback
+Do not force-reset main. Before merge, close the PR if unsuitable. After merge, revert the specific merge/commit with a new reviewed commit, preserving unrelated concurrent changes.

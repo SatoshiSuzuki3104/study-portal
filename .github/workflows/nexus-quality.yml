@@ -1,0 +1,35 @@
+name: NEXUS quality gate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['refactor/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-and-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Python syntax
+        run: python -m compileall -q world_backend scripts
+      - name: JavaScript syntax
+        run: |
+          for file in *.js; do node --check "$file" || exit 1; done
+      - name: Catalog parity
+        run: python scripts/sync_catalog.py
+      - name: Isolated core regression tests
+        run: |
+          for test in test_nexus_core.py test_collect.py test_expanded.py; do
+            python -m unittest discover -s world_backend -p "$test" -v || exit 1
+          done
+      - name: JMA regression tests
+        run: python test_jma_temperature_live.py .

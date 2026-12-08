@@ -22,7 +22,17 @@ class Tests(unittest.TestCase):
  def test_wrong_station(self):
   for raw in [self.raw(amedas='62051'),self.raw(name='豊中'),self.raw(pref='京都府')]:
    with self.assertRaises(ValueError):j.parse(raw,'WX.01',dt.date(2026,12,8),dt.datetime(2026,12,8,12,tzinfo=j.c.JST),'test')
- def test_duplicate(self):
+ def test_duplicate_identical(self):
   raw=self.raw();raw+=raw.splitlines(keepends=True)[1]
-  with self.assertRaisesRegex(ValueError,'count=2'):j.parse(raw,'WX.01',dt.date(2026,12,8),dt.datetime(2026,12,8,12,tzinfo=j.c.JST),'test')
+  row=j.parse(raw,'WX.01',dt.date(2026,12,8),dt.datetime(2026,12,8,12,tzinfo=j.c.JST),'test')
+  self.assertEqual(row['value_numeric'],15.3)
+ def test_duplicate_conflicting(self):
+  raw=self.raw();raw+=self.raw(value='16.3').splitlines(keepends=True)[1]
+  with self.assertRaisesRegex(ValueError,'conflicting Osaka'):j.parse(raw,'WX.01',dt.date(2026,12,8),dt.datetime(2026,12,8,12,tzinfo=j.c.JST),'test')
+ def test_dated_blank_clock(self):
+  raw=self.raw(date=(2026,12,7),hour='').decode('cp932')
+  rows=list(csv.reader(io.StringIO(raw)));rows[1][8]=''
+  buf=io.StringIO();csv.writer(buf).writerows(rows)
+  row=j.parse(buf.getvalue().encode('cp932'),'WX.01',dt.date(2026,12,7),dt.datetime(2026,12,8,12,tzinfo=j.c.JST),j.ROOT+'mxtemsadext1207.csv')
+  self.assertTrue(row['extra']['day_complete'])
 if __name__=='__main__':unittest.main()
