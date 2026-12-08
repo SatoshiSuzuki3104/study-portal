@@ -60,10 +60,8 @@ def records(day, now, live):
 
 def check_view(day, rows):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
-    panes = [
-        document.find(id=pid)
-        for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")
-    ]
+    pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
+    panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes)
     markup = "<!doctype html><html><body>" + "".join(str(p) for p in panes) + "</body></html>"
     fixture_url = "https://mock.nexus.test/study-portal/astronomy-test.html"

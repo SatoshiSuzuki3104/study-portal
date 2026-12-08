@@ -1,0 +1,30 @@
+name: Astronomy weather context
+on:
+  schedule:
+    - cron: '35 21 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/world-astro-visibility-weather.yml'
+      - 'world_backend/astro_visibility_weather.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world500-collector
+  cancel-in-progress: false
+jobs:
+  weather:
+    if: vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --only-binary=:all: --require-hashes -r world_backend/requirements-astro504.txt
+      - run: python3 -m unittest discover -s world_backend -p 'test_extra_astro_visibility.py' -v
+      - name: Save and verify independent weather forecast series
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_ASTRO_REGIONS_ENABLED: 'true'
+        run: python3 world_backend/astro_visibility_weather.py

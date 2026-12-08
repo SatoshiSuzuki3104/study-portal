@@ -1776,7 +1776,7 @@
       "supported": true,
       "unit": "cm",
       "stage": "adapter_unverified",
-      "blocker": "気象庁大阪OS速報・潮位偏差ファイル取得先のHTTP 404を確認。基準面の異なる値による代用は禁止。",
+      "blocker": "気象庁大阪OSの公式速報リンク z_dep を確認。平滑実測潮位と天文潮位の偏差。原典通信・保存の再検証対象。",
       "candidate_source": "jma_tide_obs522",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
@@ -1963,9 +1963,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "Open-Meteo実通信でピーク周期の単位undefined・全欠測を確認。平均周期への代用は禁止。別製品が必要。",
-      "candidate_source": "om_wave513",
-      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+      "blocker": "PacIOOS WW3の紀伊水道付近0.5度格子（34N,135E）。風浪・うねりピーク周期を毎時取得し、24値の日平均。モデルであり実測ではない。実通信・保存の検証対象。",
+      "candidate_source": "pacioos_ww3_kii",
+      "candidate_url": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html"
     },
     {
       "id": "SEA.27",
@@ -1974,9 +1974,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "Open-Meteo実通信でピーク周期の単位undefined・全欠測を確認。平均周期への代用は禁止。別製品が必要。",
-      "candidate_source": "om_wave513",
-      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+      "blocker": "PacIOOS WW3の紀伊水道付近0.5度格子（34N,135E）。風浪・うねりピーク周期を毎時取得し、24値の日平均。モデルであり実測ではない。実通信・保存の検証対象。",
+      "candidate_source": "pacioos_ww3_kii",
+      "candidate_url": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html"
     },
     {
       "id": "SEA.28",
