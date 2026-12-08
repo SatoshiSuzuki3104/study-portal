@@ -468,6 +468,7 @@
   );
   /* @NEXUS_STATISTICS@ */
   const {
+    savedCoverage,
     today,
     shift,
     fmt,
@@ -1077,6 +1078,7 @@
         let grid = el('div', '', 'world517-audit-grid'),
           count = 0,
           have = 0;
+        const shownMetrics = [];
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
@@ -1112,6 +1114,7 @@
           )
             continue;
           count++;
+          shownMetrics.push(m);
           if (has) have++;
           let item = el('article', '', 'world517-audit-item');
           item.dataset.metricId = m.id;
@@ -1238,10 +1241,22 @@
           grid.append(item);
         }
         if (count) {
-          group.append(
-            el('summary', name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり'),
-            grid,
-          );
+          let summary = name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり';
+          if (code === 'SW') {
+            const coverage = savedCoverage(
+              shownMetrics,
+              new Set(grouped.keys()),
+              new Set(recentReference.map((record) => record.metric_id)),
+              recentChecked,
+            );
+            summary +=
+              ' ｜ 過去30日含む ' +
+              coverage.available +
+              ' / ' +
+              coverage.total +
+              (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
+          }
+          group.append(el('summary', summary), grid);
           groups.append(group);
         }
       }

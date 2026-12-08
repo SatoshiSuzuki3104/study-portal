@@ -67,3 +67,24 @@ test('latest row per exact key', () => {
   b.payload.fetched_at = '2026-12-08T04:00:00Z';
   assert.equal(stats.latestByKey([b, a]).get(stats.comparisonKey(a)), b);
 });
+
+test('coverage counts past observations separately and never invents selected-day values', () => {
+  const metrics = Array.from({ length: 41 }, (_, i) => ({
+    id: 'SW.' + (i + 1),
+    supported: i !== 19,
+  }));
+  const selected = new Set(metrics.slice(0, 29).filter((m) => m.supported).map((m) => m.id));
+  const recent = new Set(metrics.slice(29).map((m) => m.id));
+  assert.deepEqual(stats.savedCoverage(metrics, selected, recent, recent), {
+    selected: 28,
+    available: 40,
+    unchecked: 0,
+    total: 41,
+  });
+  assert.deepEqual(stats.savedCoverage(metrics, selected, new Set(), new Set()), {
+    selected: 28,
+    available: 28,
+    unchecked: 12,
+    total: 41,
+  });
+});
