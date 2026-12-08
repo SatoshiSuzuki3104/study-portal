@@ -27,7 +27,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9fb22d65ee36fb28f6afb958b7644f08a95ca5e8
+          ref: 14577a9140256f889eefafe6b4ecfbbeaeceafe7
+      - uses: actions/checkout@v4
+        with:
+          ref: f64f1b3e60fd983a95c999e0775696e551969a33
+          path: baseline-main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -44,7 +48,17 @@ jobs:
           pane = doc.select_one("#diary418Pane")
           assert pane is not None
           del pane["hidden"]
-          markup = "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>" + "".join(str(s) for s in doc.head.find_all("style")) + "</head><body>" + str(pane) + "</body></html>"
+          def fixture(source, shell):
+              document = BeautifulSoup((source / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8"), "html.parser")
+              diary = document.select_one("#diary418Pane")
+              assert diary is not None
+              del diary["hidden"]
+              prefix = "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>" + "".join(str(s) for s in document.head.find_all("style")) + "</head>"
+              if shell:
+                  return prefix + '<body class="diary-mode"><div class="layout"><main>' + str(diary) + '</main></div></body></html>'
+              return prefix + "<body>" + str(diary) + "</body></html>"
+          markup = fixture(root, True)
+          baseline_root = root / "baseline-main"
           stubs = """
           const $ = id => document.getElementById(id);
           const el = (tag, text = '', cls = '') => {
@@ -65,6 +79,31 @@ jobs:
               for engine in ("chromium", "webkit"):
                   browser = getattr(playwright, engine).launch()
                   for width in (320, 390, 768, 1200):
+                      for name, source in (("main", baseline_root), ("PR", root)):
+                          for shell in (False, True):
+                              probe = browser.new_page(viewport={"width": width, "height": 900})
+                              probe_markup = fixture(source, shell)
+                              probe.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=probe_markup) if route.request.url == "http://localhost:8765/" else route.abort())
+                              probe.goto("http://localhost:8765/")
+                              probe.add_style_tag(content=(source / "portal4.css").read_text(encoding="utf-8"))
+                              probe.add_script_tag(content=stubs)
+                              probe.add_script_tag(content=(source / "diary418.js").read_text(encoding="utf-8"))
+                              baseline_width = probe.evaluate("document.documentElement.scrollWidth")
+                              print(f"{engine} {width}px {name} {'shell' if shell else 'isolated'} before dashboard: {baseline_width}", flush=True)
+                              if baseline_width > width + 1:
+                                  cards = probe.evaluate("""() => {
+                                    const out = [];
+                                    for (const e of document.querySelectorAll('#world500DiaryContent > .card, #world500DiaryContent button, #world500DiaryContent input, #world500DiaryContent select, #world500DiaryContent label, #world500DiaryContent details')) {
+                                      const old = e.style.display;
+                                      e.style.display = 'none';
+                                      const w = document.documentElement.scrollWidth;
+                                      e.style.display = old;
+                                      if (w <= innerWidth + 1) out.push({tag:e.tagName,id:e.id,text:e.textContent.trim().slice(0,60),width:w});
+                                    }
+                                    return out;
+                                  }""")
+                                  print(f"{engine} {width}px {name} {'shell' if shell else 'isolated'} legacy element probes: {cards}", flush=True)
+                              probe.close()
                       page = browser.new_page(viewport={"width": width, "height": 900})
                       errors = []
                       page.on("pageerror", lambda err: errors.append(str(err)))
