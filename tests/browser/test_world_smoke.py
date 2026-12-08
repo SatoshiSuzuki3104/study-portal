@@ -1205,6 +1205,13 @@ def main():
         assert abs(kind_box["x"] - location_box["x"]) < 2
         assert plot.get_attribute("data-layout-test") == "preserved"
         assert "自動軸" in first.inner_text()
+        average = first.get_by_label("移動平均", exact=True)
+        average.select_option("7")
+        assert "移動平均：連続する有効日数が不足" in first.inner_text()
+        average.select_option("0")
+        page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        assert page.get_by_role("button", name="比較候補を更新").is_visible()
+        page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
         assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
