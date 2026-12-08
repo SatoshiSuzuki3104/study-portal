@@ -81,8 +81,12 @@ def check_view(day, rows):
                 const config = JSON.stringify({
                     url:'https://fixture.supabase.co',key:'sb_publishable_fixture'
                 });
+                const storage=new Map();
                 Object.defineProperty(window,'localStorage',{
-                    value:{getItem:key=>key==='techStudyPortal.v2.config'?config:null}
+                    value:{
+                        getItem:key=>key==='techStudyPortal.v2.config'?config:storage.get(key)||null,
+                        setItem:(key,value)=>storage.set(key,value)
+                    }
                 });
                 Object.defineProperty(window,'indexedDB',{
                     value:{open:()=>{throw Error('test storage disabled')}}
@@ -127,10 +131,14 @@ def check_view(day, rows):
         )
         group.evaluate("node => node.open = true")
         assert group.locator("article.world503-card").count() == 30
+        audit = page.locator('details[data-audit-group="AST"]')
+        audit.evaluate("node => node.open = true")
+        controls = audit.locator('[data-astro-control="audit"]')
         count = 0
         for region in ["tsukamoto", *regional.POINTS]:
             location = regional.get_location(region)["id"]
-            page.locator("#worldAstroLocation").select_option(location)
+            controls.get_by_role("button", name="全解除").click()
+            controls.locator(f'input[data-astro-key="{location}"]').check()
             assert "30 / 30" in group.locator(":scope > summary").inner_text()
             for row in rows:
                 if row["location_id"] != location:
@@ -141,16 +149,35 @@ def check_view(day, rows):
                 )
                 line = card.locator(":scope > .world503-line")
                 assert card.count() == 1 and line.count() == 1, (region, metric)
-                assert row["payload"]["location"]["name"] in line.inner_text(), (region, metric)
+                name = row["payload"]["location"]["name"].replace("（標高0m）", "")
+                assert line.locator(".world-astro-location-name").inner_text() == name
                 value = row["payload"].get("value_text")
                 if value is not None:
                     assert value in line.inner_text(), (region, metric)
+                audit_card = audit.locator(f'[data-metric-id="{metric}"]')
+                audit_line = audit_card.locator(":scope > .world503-line")
+                assert audit_line.count() == 1, (region, metric)
+                assert audit_line.locator(".world-astro-location-name").inner_text() == name
                 count += 1
             common = group.locator("article.world503-card").filter(
                 has=page.locator('button[data-encyclopedia="AST.30"]')
             )
             assert common.locator(":scope > .world503-line").count() == 1
         assert count == 203
+        controls.get_by_role("button", name="全解除").click()
+        for region in ("kyoto", "wakayama"):
+            point = regional.get_location(region)["id"]
+            controls.locator(f'input[data-astro-key="{point}"]').check()
+        card = audit.locator('[data-metric-id="AST.01"]')
+        assert card.locator(":scope > .world503-line").count() == 2
+        dashboard_controls = group.locator('[data-astro-control="dashboard"]')
+        assert dashboard_controls.locator('input[data-astro-key="naoj-astro:kyoto"]').is_checked()
+        controls.get_by_role("button", name="全解除").click()
+        assert card.locator(":scope > .world503-line").count() == 0
+        assert audit.locator('[data-metric-id="AST.30"] > .world503-line').count() == 1
+        controls.get_by_role("button", name="塚本のみ").click()
+        stored = page.evaluate("localStorage.getItem('nexus.world.astronomyLocations.v1')")
+        assert regional.get_location("tsukamoto")["id"] in stored
         assert not errors, errors
         browser.close()
     print("AST UI verified: 7 selected locations, 203 location values, common AST.30 on all")
