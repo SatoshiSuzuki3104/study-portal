@@ -99,6 +99,32 @@ class Test509(unittest.TestCase):
         self.assertEqual(e.kou(270), "乃東生")
         self.assertEqual(e.kou(314.99), "鶏始乳")
 
+    def test_volcano_counts(self):
+        html = (
+            "<h2>桜島の日別地震回数表</h2><p>2026年12月07日13時作成</p>"
+            "<table><tr><th>月／日</th><th>12/05</th><th>12/06</th><th>12/07</th></tr>"
+            "<tr><td>積算</td><td>10</td><td>10</td><td>19</td></tr>"
+            "<tr><td>地震回数</td><td>4</td><td>0</td><td>9</td></tr>"
+            "<tr><td>爆発</td><td>2</td><td>1</td><td>1</td></tr></table>"
+        )
+        rows = e.volcano_counts(html.encode(), NOW, 3, "hash")
+        self.assertEqual([row["value_numeric"] for row in rows], [4, 0])
+        self.assertEqual({row["metric_id"] for row in rows}, {"EQ.13"})
+        self.assertEqual({row["data_type"] for row in rows}, {"OBS"})
+        self.assertEqual({row["location_id"] for row in rows}, {"jma-volcano-506"})
+        self.assertNotIn("2026-12-07", {row["local_date"] for row in rows})
+        missing = html.replace("<td>4</td>", "<td>欠測</td>")
+        rows = e.volcano_counts(missing.encode(), NOW, 3, "hash")
+        self.assertEqual([row["value_numeric"] for row in rows], [0])
+        for malformed in (
+            html.replace("桜島", "阿蘇山"),
+            html.replace("<td>4</td>", "<td>誤</td>"),
+            html.replace("12/06", "12/05"),
+            html.replace("地震回数</td>", "積算</td>"),
+        ):
+            with self.assertRaises(ValueError):
+                e.volcano_counts(malformed.encode(), NOW, 3, "hash")
+
     def test_catalog(self):
         import json, pathlib
 
