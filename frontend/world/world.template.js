@@ -4623,12 +4623,16 @@
           const historical = sparseEqIds.has(m.id)
             ? sparseEqReference(m.id, recentReference, currentDate || $('world500Date').value)
             : [];
-          p.append(el('small', historical.length ? '（過去公表値あり）' : '（選択日保存値なし）'));
+          const savedLabel = historical.length ? '（過去公表値あり）' : '（選択日保存値なし）';
+          p.append(el('small', savedLabel));
           p.append(el('span', '：' + status));
           for (const r of historical) {
             p.append(
               el('strong', ' ｜ ' + displayValue(r)),
-              el('small', ' ｜ 対象日 ' + r.local_date + ' ｜ ' + fmt(r.payload.fetched_at) + ' 取得'),
+              el(
+                'small',
+                ' ｜ 対象日 ' + r.local_date + ' ｜ ' + fmt(r.payload.fetched_at) + ' 取得',
+              ),
             );
           }
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
