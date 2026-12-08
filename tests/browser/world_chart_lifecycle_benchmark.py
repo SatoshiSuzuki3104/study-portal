@@ -38,6 +38,8 @@ FIXTURE = """() => {
 ENTER = """tab => {
     const ids = {diary:'diary418Pane',log:'world527LogPane',stats:'world527StatsPane'};
     for (const [key,id] of Object.entries(ids)) document.getElementById(id).hidden = key!==tab;
+    document.body.classList.toggle('world527-stats-mode', tab==='stats');
+    document.body.classList.toggle('diary-mode', tab==='diary');
     window.world527Enter(tab);
 }"""
 
@@ -84,8 +86,18 @@ def benchmark(browser, markup, width, rounds):
         for index in range(rounds + 2):
             page.evaluate("""() => {window.fixtureStart = performance.now()}""")
             page.evaluate(ENTER, "stats")
-            plot = page.locator('#world500Chart [data-chart-id="WX.01"] svg')
-            plot.first.wait_for(state="visible")
+            card = page.locator('#world500Chart [data-chart-id="WX.01"]')
+            card.scroll_into_view_if_needed()
+            plot = card.locator("svg")
+            try:
+                plot.first.wait_for(state="visible")
+            except Exception as exc:
+                status = page.locator("#world500ChartStatus").inner_text()
+                detail = card.inner_text()
+                raise AssertionError(
+                    f"width={width}; cycle={index}; status={status!r}; "
+                    f"card={detail!r}; errors={errors}"
+                ) from exc
             elapsed = page.evaluate("performance.now() - window.fixtureStart")
             opened = snapshot(page, cdp)
             assert opened["chartSvg"] > 0
@@ -127,7 +139,7 @@ def main():
             report = {
                 "fixture": "three synthetic daily WX.01 values, external network blocked",
                 "browser": browser.version,
-                "timing": "wall time until SVG visible, including Playwright polling; not paint",
+                "timing": "wall time until SVG visible, including scroll and polling; not paint",
                 "memory": "Chromium CDP JS heap and DOM counters after forced GC; not process RSS",
                 "warmupRounds": 2,
                 "rounds": args.rounds,
