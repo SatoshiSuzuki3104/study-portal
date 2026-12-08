@@ -282,7 +282,6 @@ def previous_day_rows(metrics, today, root, headers):
     return result
 
 
-
 def main():
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
