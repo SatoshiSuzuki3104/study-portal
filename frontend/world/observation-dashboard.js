@@ -1212,6 +1212,26 @@ function createObservationDashboard({
       return { lo: min, hi: max, overflow: false };
     return { lo: lo || 0, hi: hi || 0, step, overflow: false };
   }
+  function clockBounds(series, fixed) {
+    if (fixed) return bounds(series, fixed, 'line');
+    const a = summary(series.flatMap((item) => [...item.values.values()]));
+    if (!a) return { lo: 0, hi: 24, step: 6, overflow: false };
+    const min = Math.round(a.min * 60);
+    const max = Math.round(a.max * 60);
+    const pad = Math.max(1, Math.ceil((max - min) * 0.08));
+    const target = (max - min + 2 * pad) / 4;
+    const steps = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360];
+    const step = steps.find((value) => value >= target) || 360;
+    const lo = Math.max(0, Math.floor((min - pad) / step) * step);
+    const hi = Math.min(1440, Math.ceil((max + pad) / step) * step);
+    return { lo: lo / 60, hi: hi / 60, step: step / 60, overflow: false };
+  }
+  function clockTickLabel(value) {
+    const minutes = Math.round(value * 60);
+    const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const remainder = String(minutes % 60).padStart(2, '0');
+    return hours + ':' + remainder;
+  }
   function axisTickLabel(value, step) {
     if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6))
       return Number(value.toPrecision(12)).toExponential().replace(/\.0+e/, 'e');
@@ -2775,7 +2795,12 @@ function createObservationDashboard({
       axis = [a.lo, a.hi];
       axisMemory.set(axisKey, axis);
     }
-    let b = bounds(domainSeries, axis, style);
+    const b =
+      card.style === 'clock' ? clockBounds(domainSeries, axis) : bounds(domainSeries, axis, style);
+    const formatAxis = (value) =>
+      card.style === 'clock'
+        ? clockTickLabel(value)
+        : axisTickLabel(value, b.step || (b.hi - b.lo) / 4);
     if (b.overflow) {
       const warn = el(
         'p',
@@ -2788,7 +2813,7 @@ function createObservationDashboard({
       root.append(
         el(
           'small',
-          '自動軸 ' + fmtNumber(b.lo) + ' ～ ' + fmtNumber(b.hi) + '（表示系列に合わせて調整）',
+          '自動軸 ' + formatAxis(b.lo) + ' ～ ' + formatAxis(b.hi) + '（表示系列に合わせて調整）',
           'muted',
         ),
       );
@@ -2797,9 +2822,9 @@ function createObservationDashboard({
         el(
           'small',
           '固定軸 ' +
-            fmtNumber(b.lo) +
+            formatAxis(b.lo) +
             ' ～ ' +
-            fmtNumber(b.hi) +
+            formatAxis(b.hi) +
             (customAxes.has(axisKey)
               ? '（手動設定）'
               : card.axis
@@ -2808,7 +2833,7 @@ function createObservationDashboard({
           'muted',
         ),
       );
-    if (!auto && card.style !== 'clock') {
+    if (!auto) {
       const resetAuto = el('button', '自動軸に戻す');
       resetAuto.type = 'button';
       resetAuto.onclick = () => {
@@ -2841,9 +2866,7 @@ function createObservationDashboard({
           class: 'world500-axis-label',
           'font-size': 18,
         },
-        card.style === 'clock'
-          ? String(Math.floor(v)).padStart(2, '0') + ':00'
-          : axisTickLabel(v, tickStep),
+        card.style === 'clock' ? clockTickLabel(v) : axisTickLabel(v, tickStep),
       );
     }
     for (let i = 0; i <= 4; i++) {
@@ -3455,16 +3478,15 @@ function createObservationDashboard({
             }
             const clocks = clockSeries(rows);
             if (clocks.length) {
-              chart.append(
-                el('p', '時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）', 'muted'),
-              );
+              const clockNote = '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）';
+              chart.append(el('p', clockNote, 'muted'));
               drawSelectable(
                 chart,
                 clocks,
                 { ...card, style: 'clock', axis: [0, 24] },
                 start,
                 end,
-                false,
+                axisMode === 'auto',
               );
             }
             appendObservationComment(chart, eventComment(rows));
@@ -3924,6 +3946,8 @@ function createObservationDashboard({
     lagCorrelation,
     heatmapRows,
     bounds,
+    clockBounds,
+    clockTickLabel,
     canStack,
     render,
     cancel,
