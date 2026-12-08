@@ -348,6 +348,8 @@ test('structured comment distinguishes evidence from hypotheses and follow-up; q
     end = '2024-01-07';
   const result = d.observationComment([changed], card, start, end, true);
   assert.equal(result.kind, 'notable');
+  assert.match(result.concise, /最高気温が急減少/);
+  assert.match(result.concise, /寒気移流.*未照合/);
   assert.match(result.evidence, /18→8/);
   assert.doesNotMatch(result.evidence, /寒気/);
   assert.match(result.hypothesis, /寒気移流/);
