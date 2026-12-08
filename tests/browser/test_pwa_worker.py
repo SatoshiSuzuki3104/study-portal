@@ -5,6 +5,7 @@ The local HTTP origin serves synthetic app assets. No production DB or network.
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -12,6 +13,8 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "/study-portal/"
 WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
+HTML = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+STUDY_SCRIPT = re.search(r'src="(portal4\.js\?v=[^"]+)"', HTML).group(1)
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
@@ -27,6 +30,13 @@ class FixtureHandler(BaseHTTPRequestHandler):
             return
         elif path.endswith(".html") or path == PREFIX:
             body, mime = "<!doctype html><title>NEXUS fixture</title>", "text/html"
+        elif path == PREFIX + "portal4.js":
+            body = (
+                "/* current study chart */"
+                if self.path == PREFIX + STUDY_SCRIPT
+                else "/* old study chart */"
+            )
+            mime = "application/javascript"
         elif path.endswith(".js"):
             body, mime = "/* offline fixture asset */", "application/javascript"
         else:
@@ -56,6 +66,8 @@ def main():
             page.goto(base + "fixture.html")
             page.evaluate(
                 """async () => {
+                const old = await caches.open('study-portal-v6.0-stability3');
+                await old.put('./portal4.js', new Response('/* old study chart */'));
                 await navigator.serviceWorker.register('./sw.js');
                 await navigator.serviceWorker.ready;
             }"""
@@ -70,7 +82,19 @@ def main():
             }"""
             )
             assert cached >= 15, cached
+            assert "./" + STUDY_SCRIPT in WORKER
+            assert page.evaluate(
+                """async () => !(await caches.keys()).includes('study-portal-v6.0-stability3')"""
+            )
             server.unavailable = True
+            study_content = page.evaluate(
+                """async path => {
+                    const r = await fetch('./' + path);
+                    return [r.status, await r.text()];
+                }""",
+                STUDY_SCRIPT,
+            )
+            assert study_content == [200, "/* current study chart */"], study_content
             content = page.evaluate(
                 """async () => {
                 const r = await fetch('./world500.js?v=6.0');
