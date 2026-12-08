@@ -2257,34 +2257,34 @@
       "id": "EQ.10",
       "name": "長周期地震動最大階級",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "階級",
+      "stage": "adapter_unverified",
+      "blocker": "発生日・掲載地震のみ、非掲載をゼロにしない。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_longperiod509",
+      "candidate_url": "https://www.data.jma.go.jp/eew/data/ltpgm_explain/data/past/past_list.html"
     },
     {
       "id": "EQ.11",
       "name": "津波情報",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "",
+      "stage": "adapter_unverified",
+      "blocker": "発表日・公開フィード掲載範囲のみ、現在の警報状態ではない。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_disaster509",
+      "candidate_url": "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
     },
     {
       "id": "EQ.12",
       "name": "噴火情報",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "",
+      "stage": "adapter_unverified",
+      "blocker": "発表日・公開フィード掲載範囲のみ、噴火回数ではない。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_disaster509",
+      "candidate_url": "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
     },
     {
       "id": "EQ.13",
@@ -2301,12 +2301,12 @@
       "id": "EQ.14",
       "name": "代表火山噴火警戒レベル",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "レベル",
+      "stage": "adapter_unverified",
+      "blocker": "取得日時点の公表状態・遡及補完なし。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_volcano_level509",
+      "candidate_url": "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html"
     },
     {
       "id": "EQ.15",

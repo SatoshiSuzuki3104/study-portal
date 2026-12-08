@@ -213,6 +213,15 @@
   });
   Object.assign(sources, {
     jma_quake509: ['気象庁 防災情報XML VXSE53', 'https://xml.kishou.go.jp/xmlpull.html'],
+    jma_longperiod509: [
+      '気象庁 長周期地震動精査履歴',
+      'https://www.data.jma.go.jp/eew/data/ltpgm_explain/data/past/past_list.html',
+    ],
+    jma_disaster509: ['気象庁 防災情報XML', 'https://xml.kishou.go.jp/xmlpull.html'],
+    jma_volcano_level509: [
+      '気象庁 桜島火山活動の状況',
+      'https://www.data.jma.go.jp/vois/data/report/activity_info/506.html',
+    ],
     jma_volcano509: [
       '気象庁 桜島日別地震回数表',
       'https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506',
