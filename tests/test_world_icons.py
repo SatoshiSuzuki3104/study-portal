@@ -27,9 +27,7 @@ class WorldIconAuditTests(unittest.TestCase):
         return audit(self.catalog, self.directory)
 
     def assert_error(self, fragment):
-        self.assertTrue(
-            any(fragment in error for error in self.report()["errors"]), self.report()
-        )
+        self.assertTrue(any(fragment in error for error in self.report()["errors"]), self.report())
 
     def test_valid(self):
         result = self.report()
