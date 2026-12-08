@@ -9,9 +9,11 @@ VERSION = "5.0.9"
 FEED = "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
 SEASON = "https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html"
 CAL = "https://eco.mtk.nao.ac.jp/koyomi/"
+VOLCANO = "https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506"
 SOURCES = {
     "jma_quake509": (FEED, "https://xml.kishou.go.jp/xmlpull.html", "気象庁 防災情報XML VXSE53"),
     "jma_season509": (SEASON, SEASON, "大阪管区気象台 生物季節観測"),
+    "jma_volcano509": (VOLCANO, VOLCANO, "気象庁 桜島日別地震回数表"),
     "astro_calendar509": (CAL, CAL, "Astronomy Engine 2.1.19（計算）"),
 }
 ROUTES = {
@@ -21,6 +23,7 @@ ROUTES = {
         "EQ.06": ("M", "国内有感地震の公表M最大（掲載範囲）"),
         "EQ.07": ("震度", "国内有感地震の最大震度（掲載範囲）"),
     },
+    "jma_volcano509": {"EQ.13": ("件", "桜島の日別火山性地震回数（気象庁公表速報値、JST完了日）")},
     "jma_season509": {
         "BIO.01": ("", "大阪の桜開花観測日"),
         "BIO.02": ("", "大阪の桜満開観測日"),
@@ -39,6 +42,7 @@ LOC = {
         "name": "日本国内震度観測（近畿は2府4県）",
         "kind": "region",
     },
+    "jma_volcano509": {"id": "jma-volcano-506", "name": "桜島", "kind": "volcano"},
     "jma_season509": {
         "id": "jma-osaka-phenology",
         "name": "大阪管区気象台・標本木",
@@ -435,7 +439,90 @@ def calendar(now, days, a, *, location=None, dates=None):
     return out
 
 
+def volcano_counts(raw, now, days, digest):
+    """Parse only explicitly labelled daily counts, never cumulative or explosion rows."""
+    for encoding in ("utf-8-sig", "cp932"):
+        try:
+            decoded = raw.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        raise ValueError("unknown volcano table encoding")
+    visible = re.sub(r"\s+", "", re.sub(r"<[^>]+>", " ", decoded))
+    if "桜島の日別地震回数表" not in visible:
+        raise ValueError("wrong volcano table")
+    published = re.findall(r"(20\d{2})年(\d{1,2})月(\d{1,2})日(\d{1,2})時作成", visible)
+    if len(set(published)) != 1:
+        raise ValueError("missing or ambiguous publication time")
+    publication = dt.datetime(*(int(part) for part in published[0]), tzinfo=c.JST)
+    if publication > now:
+        raise ValueError("future publication")
+    end = min(now.astimezone(c.JST).date(), publication.date()) - dt.timedelta(days=1)
+    start = now.astimezone(c.JST).date() - dt.timedelta(days=days)
+    tables = Tables()
+    tables.feed(decoded)
+    results = {}
+    seen = set()
+    for table in tables.tables:
+        dates = {}
+        for raw_row in grid(table):
+            row = [re.sub(r"\s+", "", unicodedata.normalize("NFKC", cell)) for cell in raw_row]
+            if "月/日" in row:
+                dates = {}
+                for index, cell in enumerate(row):
+                    match = re.fullmatch(r"(\d{1,2})/(\d{1,2})", cell)
+                    if not match:
+                        continue
+                    month, day = map(int, match.groups())
+                    year = publication.year - int((month, day) > (publication.month, publication.day))
+                    observed = dt.date(year, month, day)
+                    if not 0 <= (publication.date() - observed).days <= 65:
+                        raise ValueError("volcano date outside published window")
+                    dates[index] = observed
+                if not dates or list(dates.values()) != [
+                    min(dates.values()) + dt.timedelta(days=offset)
+                    for offset in range(len(dates))
+                ]:
+                    raise ValueError("nonconsecutive volcano dates")
+                continue
+            if "地震回数" not in row:
+                continue
+            if not dates or max(dates) >= len(row):
+                raise ValueError("daily volcano row without matching dates")
+            for index, observed in dates.items():
+                if observed in seen:
+                    raise ValueError("duplicate volcano date")
+                seen.add(observed)
+                value = row[index]
+                if value in ("", "-", "欠測", "×", "—"):
+                    continue
+                if not re.fullmatch(r"[0-9]+", value):
+                    raise ValueError("invalid daily volcano count")
+                if start <= observed <= end:
+                    results[observed] = int(value)
+    if not seen or max(seen) != publication.date():
+        raise ValueError("volcano table coverage not established")
+    return [
+        rec(
+            "jma_volcano509",
+            "EQ.13",
+            day,
+            value,
+            now,
+            digest,
+            VOLCANO,
+            extra={"volcano_id": "506", "publication_time": c.iso(publication)},
+            coverage={"complete_time_window": True},
+        )
+        for day, value in sorted(results.items())
+    ]
+
+
 def run(s, now, days):
+    if s == "jma_volcano509":
+        raw, digest = fetch(VOLCANO)
+        return volcano_counts(raw, now, days, digest)
     if s == "jma_season509":
         raw, d = fetch(SEASON)
         return season(raw, now, d)

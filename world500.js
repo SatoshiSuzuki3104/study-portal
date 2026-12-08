@@ -195,6 +195,10 @@
   });
   Object.assign(sources, {
     jma_quake509: ['気象庁 防災情報XML VXSE53', 'https://xml.kishou.go.jp/xmlpull.html'],
+    jma_volcano509: [
+      '気象庁 桜島日別地震回数表',
+      'https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506',
+    ],
     jma_season509: [
       '大阪管区気象台 生物季節観測',
       'https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html',
@@ -3773,7 +3777,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         'summary',
         '全' +
           fullCount +
-          '項目 点検・増減比較 ｜ 保存値あり ' +
+          '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
           (grouped.size + periodicCount) +
           ' / ' +
           fullCount,
@@ -4044,7 +4048,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           grid.append(item);
         }
         if (count) {
-          group.append(el('summary', name + ' ｜ ' + have + ' / ' + count + ' 保存値あり'), grid);
+          group.append(
+            el('summary', name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり'),
+            grid,
+          );
           groups.append(group);
         }
       }
