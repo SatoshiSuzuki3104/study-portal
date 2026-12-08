@@ -143,3 +143,38 @@ python editorial_validate.py --snapshot --pack /tmp/wx7/pack
 
 ### 最終判定
 構造・編集機械PASS、編集自己審査91点、ローカル模擬画面6条件PASS、公開5.2.8ローダー・旧revision 1確認。現行個別revision、実Portalの5色・実画面・オフライン・現在値・学習状態・統合承認は未確認／未達。既存の完成版を無条件に上書きしない。statusは作成中を維持。
+
+---
+
+# WX.07 日較差 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 ℃、revision 2→3、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 143 | 1 | — | — |
+| L2 | 924 | 3 | — | — |
+| L3 | 4466 | 7 | 5 | 7 |
+| L4 | 16733 | 24 | 25 | 13 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.07.json、status/WX.07.json、notes/WX.07/CHANGELOG.md、notes/WX.07/VALIDATION.mdのみ。
+
+出典：
+- 気温、湿度（予報用語）: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- Weather Forecast API: https://open-meteo.com/en/docs
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- 気象観測統計の解説 第3章 品質と均質性: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_3.html
+- 気象観測統計の解説 第4章 要素及び現象ごとの統計値: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_4.html
+- 気象観測統計の解説 第5章 平年値: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_5.html
+- 大阪 2025年1月（日ごとの値）主な要素: https://ds.data.jma.go.jp/stats/etrn/view/daily_s1.php?block_no=47772&day=&month=1&prec_no=62&view=p1s&year=2025
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- Effects of Clouds, Soil Moisture, Precipitation, and Water Vapor on Diurnal Temperature Range (1999): https://journals.ametsoc.org/view/journals/clim/12/8/1520-0442_1999_012_2451_eocsmp_2.0.co_2.xml
+- Climate and Earth’s Energy Budget: https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/
+- University Physics Volume 2 §1.3 Thermal Expansion: https://openstax.org/books/university-physics-volume-2/pages/1-3-thermal-expansion
+- 当サイトで提供する暑さ指数（WBGT）について: https://www.wbgt.env.go.jp/wbgt_detail.php
+- 大阪 2025年7月（日ごとの値）主な要素: https://ds.data.jma.go.jp/stats/etrn/view/daily_s1.php?block_no=47772&day=&month=7&prec_no=62&view=p1s&year=2025
+- Holmes et al. (2008), Estimating the soil temperature profile from a single depth observation: A simple empirical heatflow solution: https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2007WR005994
