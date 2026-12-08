@@ -63,6 +63,7 @@ class AuditTests(unittest.TestCase):
             ("values", {"temperature": {"value": 10, "unit": "K"}}),
         ):
             with self.subTest(field=field):
+
                 def wrong_source(*args):
                     row = official(*args)[0]
                     row[field] = wrong
