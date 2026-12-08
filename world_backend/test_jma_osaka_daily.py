@@ -198,6 +198,26 @@ class DailyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     jma.save_and_verify([row])
 
+    def test_completeness_requires_every_expected_metric(self):
+        for layout, count in (("main", 16), ("detail", 2), ("normal", 2), ("hourly", 9)):
+            with self.subTest(layout=layout):
+                rows = [{"metric_id": metric} for metric in sorted(jma.expected_metrics(layout))]
+                self.assertEqual(len(rows), count)
+                jma.verify_completeness(layout, rows)
+                with self.assertRaisesRegex(ValueError, "missing="):
+                    jma.verify_completeness(layout, rows[:-1])
+                with self.assertRaisesRegex(ValueError, "duplicate_count=1"):
+                    jma.verify_completeness(layout, rows + rows[:1])
+                with self.assertRaisesRegex(ValueError, "unexpected="):
+                    jma.verify_completeness(layout, rows + [{"metric_id": "WX.999"}])
+
+    def test_qualified_field_is_missing_in_completeness_audit(self):
+        self.main[3] = "×"
+        rows = list(self.parse("main", self.main).values())
+        self.assertNotIn("WX.19", {row["metric_id"] for row in rows})
+        with self.assertRaisesRegex(ValueError, "WX.19"):
+            jma.verify_completeness("main", rows)
+
     def test_wrong_station_and_incomplete_day_rejected(self):
         with self.assertRaises(ValueError):
             jma.parse(fixture("main", self.main, "神戸"), self.day, self.now, "main")

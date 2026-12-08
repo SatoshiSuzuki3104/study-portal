@@ -197,6 +197,33 @@ def save_and_verify(rows):
     return len(rows)
 
 
+def expected_metrics(layout):
+    """Expected IDs for a completed Osaka observation batch."""
+    if layout == "main":
+        return set(FIELDS[layout]) | {"WX.07", "WX.44", "WX.45"}
+    if layout == "detail":
+        return set(FIELDS[layout])
+    if layout == "normal":
+        return {"WX.05", "WX.06"}
+    if layout == "hourly":
+        import jma_osaka_hourly as hourly
+
+        return set(hourly.ROUTES)
+    raise ValueError("unknown daily observation layout")
+
+
+def verify_completeness(layout, rows):
+    expected = expected_metrics(layout)
+    actual = {row["metric_id"] for row in rows}
+    missing = sorted(expected - actual)
+    unexpected = sorted(actual - expected)
+    if missing or unexpected or len(rows) != len(actual):
+        raise ValueError(
+            f"incomplete {layout} observations: missing={missing}, "
+            f"unexpected={unexpected}, duplicate_count={len(rows) - len(actual)}"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("probe", "collect"), default="probe")
@@ -246,15 +273,14 @@ def main():
                     rows = departures(cache[observation_url], cache[url], day, now)
                 elif layout == "hourly":
                     rows = hourly.parse(cache[url], day, now)
-                    missing = sorted(set(hourly.ROUTES) - {r["metric_id"] for r in rows})
-                    if missing:
-                        print("incomplete hourly series; not saved", missing, flush=True)
                 else:
                     rows = parse(cache[url], day, now, layout)
                 if args.mode == "collect":
                     accepted = save_and_verify(rows)
                 print(day, layout, [(r["metric_id"], r["value_numeric"]) for r in rows])
                 print("validated", len(rows), "readback", accepted, flush=True)
+                # Keep verified observations, but never report incomplete coverage as success.
+                verify_completeness(layout, rows)
             except Exception as exc:
                 error = f"{type(exc).__name__}: {exc}"[:400]
                 failures.append((str(day), layout, error))
