@@ -13,9 +13,8 @@ else:
 
 
 def encode(record):
-    payload = json.dumps(
-        normalize(record), sort_keys=True, separators=(",", ":"), allow_nan=False
-    )
+    normalized = normalize(record)
+    payload = json.dumps(normalized, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return payload, hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -41,10 +40,8 @@ def append_records(path, records):
                 if existing != (payload, digest):
                     raise ValueError("conflicting or damaged run attempt")
                 continue
-            conn.execute(
-                "INSERT INTO performance_runs VALUES (?, ?, ?, ?)",
-                (run_id, attempt, payload, digest),
-            )
+            params = (run_id, attempt, payload, digest)
+            conn.execute("INSERT INTO performance_runs VALUES (?, ?, ?, ?)", params)
             inserted += 1
         return inserted
 
