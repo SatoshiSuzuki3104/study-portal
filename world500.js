@@ -4503,7 +4503,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
-          } else if (!has && !fallbackRows.length && referenceRows.length && marinePeakIds.has(m.id)) {
+          } else if (
+            !has &&
+            !fallbackRows.length &&
+            referenceRows.length &&
+            marinePeakIds.has(m.id)
+          ) {
             const r = referenceRows[0];
             item.append(
               el('strong', displayValue(r)),
