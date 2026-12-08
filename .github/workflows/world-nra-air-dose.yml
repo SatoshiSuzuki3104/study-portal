@@ -30,14 +30,14 @@ jobs:
       - run: python3 -m unittest discover -s world_backend -p test_nra_air_dose.py -v
       - env:
           REPORT_URL: ${{ inputs.url || 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf' }}
-        run: python3 world_backend/nra_air_dose.py --mode probe --url "$REPORT_URL"
+        run: python3 world_backend/collector_runner.py direct nra_air_dose.py --mode probe --url "$REPORT_URL"
       - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode == 'collect'
         env:
           REPORT_URL: ${{ inputs.url }}
           WORLD_NRA_AIR_DOSE_ENABLED: ${{ vars.WORLD_NRA_AIR_DOSE_ENABLED }}
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-        run: python3 world_backend/nra_air_dose.py --mode collect --url "$REPORT_URL"
+        run: python3 world_backend/collector_runner.py direct nra_air_dose.py --mode collect --url "$REPORT_URL"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
