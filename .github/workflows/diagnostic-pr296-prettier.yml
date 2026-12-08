@@ -1,0 +1,24 @@
+name: PR 296 exact formatting diagnostic
+on:
+  push:
+    branches:
+      - diagnostic/pr296-prettier-07ea438
+permissions:
+  contents: read
+jobs:
+  exact-prettier-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked tools
+        run: npm ci
+      - name: Print exact formatting patch
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --version
+          node node_modules/prettier/bin/prettier.cjs --write tests/frontend/world-analysis-color-numeric-audit.test.cjs
+          git diff -- tests/frontend/world-analysis-color-numeric-audit.test.cjs
+          node node_modules/prettier/bin/prettier.cjs --check tests/frontend/world-analysis-color-numeric-audit.test.cjs
