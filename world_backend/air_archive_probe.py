@@ -7,6 +7,8 @@ A successful acquisition must pass the station-file parser.
 import hashlib
 import json
 from pathlib import Path
+import re
+import unicodedata
 import zipfile
 
 from air_station_coordinates import match_catalog, parse_station_file
@@ -19,9 +21,13 @@ TARGET = "TM20240027.txt"
 
 
 def controls(page):
-    return page.locator("select, button, input[type=submit], input[type=button]").evaluate_all(
+    return page.locator(
+        "select, button, input[type=submit], input[type=button], input[type=checkbox]"
+    ).evaluate_all(
         """nodes => nodes.map(e => ({
             tag:e.tagName, id:e.id, name:e.name || '', text:(e.innerText || e.value || '').trim(),
+            labels:Array.from(e.labels || []).map(l=>l.textContent.trim()),
+            checked:e.checked || false,
             options:e.tagName === 'SELECT'
                 ? Array.from(e.options).map(o=>({text:o.textContent.trim(),value:o.value}))
                 : []
@@ -29,23 +35,83 @@ def controls(page):
     )
 
 
-def select_exact(page, labels):
-    page.wait_for_load_state("domcontentloaded", timeout=30000)
-    page.locator("select").first.wait_for(state="attached", timeout=20000)
-    selects = page.locator("select")
-    choices = []
-    for i in range(selects.count()):
-        select = selects.nth(i)
-        options = select.locator("option").evaluate_all(
-            "nodes => nodes.map(o => ({text:o.textContent.trim(), value:o.value}))"
+def normalize(value):
+    return " ".join(unicodedata.normalize("NFKC", value).split())
+
+
+def station_search_scope(page):
+    # The observed modern page has four search sections. Never use the
+    # monthly/hourly/other sections as a substitute for station metadata.
+    button = page.locator("#ms_search_button")
+    button.wait_for(state="visible", timeout=30000)
+    scope = button.locator("..")
+    for _ in range(12):
+        if scope.locator('button[id$="_search_button"]').count() != 1:
+            break
+        inputs = scope.locator('input[type="checkbox"], input[type="radio"]')
+        choices = inputs.evaluate_all(
+            """nodes => nodes.map(e => ({
+                id:e.id, value:e.value, type:e.type,
+                label:Array.from(e.labels || []).map(l=>l.textContent.trim()).join(' ')
+            }))"""
         )
-        for option in options:
-            if option["text"] in labels:
-                choices.append((select, option["value"]))
-    if len(choices) != 1:
-        raise ValueError("unique archive choice not available")
-    choices[0][0].select_option(value=choices[0][1])
-    page.wait_for_load_state("domcontentloaded", timeout=30000)
+        region = [
+            i for i, item in enumerate(choices) if normalize(item["label"]) in ("大阪府", "大阪")
+        ]
+        years = [
+            i
+            for i, item in enumerate(choices)
+            if re.fullmatch(r"2024(?:年度|年)?(?:\s*\([^)]*\))?", normalize(item["label"]))
+        ]
+        if len(region) == len(years) == 1:
+            return inputs, region[0], years[0]
+        scope = scope.locator("..")
+    raise ValueError("modern station search choices not uniquely identified")
+
+
+def select_station_search(page):
+    inputs, region, year = station_search_scope(page)
+    targets = {region, year}
+    if len(targets) != 2:
+        raise ValueError("station search controls overlap")
+    for i in range(inputs.count()):
+        control = inputs.nth(i)
+        if i not in targets and control.is_checked():
+            if control.get_attribute("type") != "checkbox":
+                raise ValueError("unexpected selected radio in station search")
+            control.uncheck()
+    for i in targets:
+        inputs.nth(i).check()
+    actual = {i for i in range(inputs.count()) if inputs.nth(i).is_checked()}
+    if actual != targets:
+        raise ValueError("station search is not limited to one prefecture and year")
+    page.locator("#ms_search_button").click()
+
+
+def download_station_file(page, out):
+    # Match only the official returned filename; do not construct a URL.
+    pattern = re.compile(r"(?i)\bTM20240027(?:\.txt|\.zip)?\b")
+    row = page.locator("tr").filter(has_text=pattern)
+    row.first.wait_for(state="visible", timeout=30000)
+    if row.count() != 1:
+        raise ValueError("station file result is not unique")
+    (out / "station_search_result.txt").write_text(row.inner_text(), encoding="utf-8")
+    checkbox = row.locator('input[type="checkbox"], input[type="radio"]')
+    if checkbox.count() != 1:
+        raise ValueError("station result selection control not unique")
+    # Exclude additional selections in the same result table.
+    table = row.locator("xpath=ancestor::table[1]")
+    for selected in table.locator('input[type="checkbox"]:checked').all():
+        selected.uncheck()
+    checkbox.check()
+    if table.locator('input:checked').count() != 1:
+        raise ValueError("station download must contain only one file")
+    with page.expect_download(timeout=30000) as event:
+        page.locator("#ms_download_file").click()
+    download = event.value
+    file = out / "download.bin"
+    download.save_as(file)
+    return file
 
 
 def original_file(path):
@@ -85,24 +151,15 @@ def main():
             (out / "official_controls.json").write_text(
                 json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8"
             )
-            page.goto(NIES, wait_until="load", timeout=30000)
-            select_exact(page, ("大阪府", "大阪"))
-            select_exact(page, ("2024", "2024年度", "2024年", "令和6年度", "令和６年度"))
-            button = page.get_by_text("ダウンロード開始", exact=True)
-            button.wait_for(state="visible", timeout=20000)
-            if button.count() != 1:
-                raise ValueError("unique official download control not found")
-            with page.expect_download(timeout=30000) as event:
-                button.click()
-            download = event.value
-            file = out / "download.bin"
-            download.save_as(file)
+            page.goto(MODERN, wait_until="load", timeout=30000)
+            select_station_search(page)
+            file = download_station_file(page, out)
             raw = original_file(file)
             rows = parse_station_file(raw, YEAR)
             (out / TARGET).write_bytes(raw)
             catalog = json.loads(Path(__file__).with_name("air07_regions.json").read_text())
             summary = {
-                "source": NIES,
+                "source": MODERN,
                 "year": YEAR,
                 "original_sha256": hashlib.sha256(raw).hexdigest(),
                 "station_rows": len(rows),
