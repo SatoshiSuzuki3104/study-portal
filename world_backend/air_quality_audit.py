@@ -140,6 +140,9 @@ def audit(rows, today):
     result = {
         metric: {
             "rows": 0,
+            "selected_day_rows": 0,
+            "selected_day_valid_observation_rows": 0,
+            "selected_day_valid_forecast_rows": 0,
             "valid_observation_rows": 0,
             "valid_forecast_rows": 0,
             "complete_numeric_rows": 0,
@@ -158,6 +161,9 @@ def audit(rows, today):
         if item is None:
             continue
         item["rows"] += 1
+        selected = row.get("local_date") == today.isoformat()
+        if selected:
+            item["selected_day_rows"] += 1
         status, issue = inspect(row)
         if issue:
             item["issues"][issue] = item["issues"].get(issue, 0) + 1
@@ -169,9 +175,13 @@ def audit(rows, today):
         kind = row["data_type"]
         day = row["local_date"]
         if kind == "OBS":
+            if selected:
+                item["selected_day_valid_observation_rows"] += 1
             item["valid_observation_rows"] += 1
             item["latest_observation_date"] = max(item["latest_observation_date"] or day, day)
         else:
+            if selected:
+                item["selected_day_valid_forecast_rows"] += 1
             item["valid_forecast_rows"] += 1
             item["latest_forecast_target_date"] = max(
                 item["latest_forecast_target_date"] or day, day
@@ -194,11 +204,69 @@ def audit(rows, today):
         "pm25_daily_reference": pm25.summary(),
         "scope": "structural audit; independent original-source numeric verification not implied",
         "total_metrics": len(METRICS),
+        "coverage": coverage_counts(result),
         "metrics_with_valid_data": sum(
             bool(i["valid_observation_rows"] or i["valid_forecast_rows"]) for i in result.values()
         ),
         "metrics": result,
     }
+
+
+def coverage_counts(metrics):
+    """Never conflate saved rows, valid values, or selected-day values."""
+    return {
+        "selected_day_saved_metrics": sum(bool(i["selected_day_rows"]) for i in metrics.values()),
+        "selected_day_valid_metrics": sum(
+            bool(i["selected_day_valid_observation_rows"] or i["selected_day_valid_forecast_rows"])
+            for i in metrics.values()
+        ),
+        "selected_day_observation_metrics": sum(
+            bool(i["selected_day_valid_observation_rows"]) for i in metrics.values()
+        ),
+        "period_saved_metrics": sum(bool(i["rows"]) for i in metrics.values()),
+        "period_valid_observation_metrics": sum(
+            bool(i["valid_observation_rows"]) for i in metrics.values()
+        ),
+        "period_valid_forecast_only_metrics": sum(
+            bool(i["valid_forecast_rows"] and not i["valid_observation_rows"])
+            for i in metrics.values()
+        ),
+        "expected_observation_metrics": sum(
+            i["observation_route_expected"] for i in metrics.values()
+        ),
+    }
+
+
+def markdown_summary(summary):
+    c = summary["coverage"]
+    lines = [
+        "# 大気環境 本番読み取り専用監査",
+        "",
+        f"対象日: {summary['as_of_jst']} JST",
+        "",
+        "構造・保存状況の監査。原典の全数値との独立照合ではありません。",
+        "",
+        f"- 選択日保存行あり: {c['selected_day_saved_metrics']}/32",
+        f"- 選択日有効値あり: {c['selected_day_valid_metrics']}/32",
+        f"- 対象期間有効値あり: {summary['metrics_with_valid_data']}/32",
+        f"- 対象期間実測あり: {c['period_valid_observation_metrics']}/32",
+        f"- 対象期間予報のみ: {c['period_valid_forecast_only_metrics']}/32",
+        "",
+        "| ID | 当日実測行 | 当日予報行 | 最新実測日 | 異常行 | 未確認行 |",
+        "|---|---:|---:|---|---:|---:|",
+    ]
+    for metric, item in summary["metrics"].items():
+        lines.append(
+            f"| {metric} | {item['selected_day_valid_observation_rows']} "
+            f"| {item['selected_day_valid_forecast_rows']} "
+            f"| {item['latest_observation_date'] or 'なし'} "
+            f"| {item['invalid_rows']} | {item['unreviewed_rows']} |"
+        )
+    lines.extend(["", "## 取得元の最新運転履歴", ""])
+    for source, item in summary.get("collection_runs", {}).items():
+        lines.append(f"- {source}: {item['status']} ({item['latest_run'] or '未確認'})")
+    return "\n".join(lines) + "\n"
+
 
 
 def metric_alerts(metrics):
@@ -329,6 +397,10 @@ def main():
     Path(args.output).write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    step_summary = os.getenv("GITHUB_STEP_SUMMARY")
+    if step_summary:
+        with Path(step_summary).open("a", encoding="utf-8") as stream:
+            stream.write(markdown_summary(summary))
     print("AIR valid metrics:", summary["metrics_with_valid_data"], "/", len(METRICS))
     print("Audit covers:", start, "to", today, "(read-only)")
 
