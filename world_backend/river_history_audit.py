@@ -111,7 +111,8 @@ def main():
     )
     if len(rows) >= 1000:
         raise ValueError("potentially truncated readback; select a shorter interval")
-    print(json.dumps(coverage_report(rows, args.start, args.end, now), ensure_ascii=False, indent=2))
+    report = coverage_report(rows, args.start, args.end, now)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
