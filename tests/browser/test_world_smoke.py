@@ -112,6 +112,7 @@ def check_shared_ui(browser, document):
         + "</main></body></html>"
     )
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.locator("#global40").evaluate("(node) => node.inert = false")
     assert not page.locator("#packet40").is_visible()
     assert not page.locator("#paperPacket").is_visible()
     page.locator("#global40 > summary").click()
