@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -952,6 +953,60 @@ def check_upper_station_rows(browser):
     page.close()
 
 
+def check_analysis_category_audit(page):
+    """Check common card structure across all categories without a live database."""
+    root = page.locator("#world500Chart")
+    groups = page.evaluate("WORLD500_GROUPS")
+    categories = page.evaluate(
+        "Array.from(new Set(WORLD500_CATALOG.filter(m => m.supported).map(m => m.category)))"
+    )
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    output = Path(destination) if destination else None
+    if output:
+        output.mkdir(parents=True, exist_ok=True)
+    report = []
+    for category in categories:
+        root.get_by_label("分野", exact=True).select_option(category)
+        assert root.get_by_role("heading", name=groups[category], exact=True).count() == 1
+        cards = root.locator(".world500-chart-card")
+        assert cards.count() > 0, category
+        details = cards.evaluate_all("""nodes => nodes.map(node => ({
+            id: node.dataset.chartId,
+            title: node.querySelector('h4')?.textContent || '',
+            controls: Boolean(node.querySelector('.world500-card-controls')),
+            status: Boolean(node.querySelector('.world500-card-status')),
+            actions: Boolean(node.querySelector('.world500-chart-actions'))
+        }))""")
+        assert all(
+            item["id"]
+            and item["title"].endswith(("日別", "月次", "年次"))
+            and item["controls"]
+            and item["status"]
+            and item["actions"]
+            for item in details
+        ), (category, details)
+        assert len({item["id"] for item in details}) == len(details), category
+        for width, height in [(390, 844), (1200, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            overflow = cards.evaluate_all("""nodes => nodes
+                .filter(node => node.getClientRects().length)
+                .filter(node => node.scrollWidth > node.clientWidth + 1)
+                .map(node => node.dataset.chartId)""")
+            assert not overflow, (category, width, overflow)
+            if output:
+                root.get_by_label("分野", exact=True).scroll_into_view_if_needed()
+                page.screenshot(path=str(output / f"{category}-{width}.png"), animations="disabled")
+        report.append({"category": category, "name": groups[category], "cards": len(details)})
+    if output:
+        (output / "coverage.json").write_text(
+            json.dumps({"mode": "isolated fixture", "categories": report}, ensure_ascii=False, indent=2)
+            + "\n",
+            encoding="utf-8",
+        )
+    root.get_by_label("分野", exact=True).select_option("all")
+    print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -1263,6 +1318,7 @@ def main():
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
+        check_analysis_category_audit(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
