@@ -240,10 +240,19 @@ def check_activity_chart_readout(browser, document):
         assert tooltip.is_visible()
         assert "2026-12-07" in tooltip.inner_text()
         assert "9" in tooltip.inner_text() and "4" in tooltip.inner_text()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.15, bounds["y"] + bounds["height"] * 0.5)
+        assert not tooltip.is_visible()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
+        assert tooltip.is_visible()
         page.mouse.click(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
         assert page.evaluate("selectedDay") == "2026-12-07"
         page.mouse.move(0, 0)
         assert not tooltip.is_visible()
+    assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-08｜登録 3"
+    page.evaluate("document.getElementById('activityDate').value = dates[0]")
+    page.evaluate(draw)
+    assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-06"
+    assert page.locator("#activityChart circle").count() == 3
     page.evaluate("sp40Draw($('activityChart'), dates, [series[1]], () => {})")
     assert page.locator("#activityChart polyline").count() == 0
     assert "この期間の記録はありません" in page.locator("#activityChart svg").text_content()
