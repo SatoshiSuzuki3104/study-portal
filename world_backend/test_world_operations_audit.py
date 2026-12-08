@@ -118,6 +118,7 @@ class TestOperationsAudit(unittest.TestCase):
             ("failed", 0, "failed_zero"),
         ):
             with self.subTest(status=status, accepted=accepted):
+
                 def fetch(source, accepted_only):
                     return [] if accepted_only else [row(source, 5, status, accepted)]
 
@@ -149,8 +150,7 @@ class TestOperationsAudit(unittest.TestCase):
         )
         self.assertNotIn("SECRET_FIXTURE", str(result))
         self.assertEqual(
-            result["diagnostics"]["publication_deadline_status"],
-            "not_verified",
+            result["diagnostics"]["publication_deadline_status"], "not_verified"
         )
 
     def test_unknown_log_message_and_transport_are_not_publication_proof(self):
@@ -167,6 +167,7 @@ class TestOperationsAudit(unittest.TestCase):
             ("new failure mode", "unclassified_message"),
         ):
             with self.subTest(message=message):
+
                 def fetch(source, accepted_only):
                     if accepted_only:
                         return []
@@ -175,8 +176,7 @@ class TestOperationsAudit(unittest.TestCase):
                 result = inspect_source("a", NOW, fetch)
                 self.assertEqual(result["diagnostics"]["signals"], [expected])
                 self.assertEqual(
-                    result["diagnostics"]["publication_deadline_status"],
-                    "not_verified",
+                    result["diagnostics"]["publication_deadline_status"], "not_verified"
                 )
 
 
