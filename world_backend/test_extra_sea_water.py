@@ -2,8 +2,9 @@
 
 import datetime as dt
 import unittest
+import urllib.error
 
-from sea_water import STATIONS, parse_sheet
+from sea_water import STATIONS, annual_page, discover, fiscal_year, parse_sheet, workbook_link
 
 
 def fixture():
@@ -26,6 +27,35 @@ def fixture():
 
 
 class TestSeaWater(unittest.TestCase):
+    def test_fiscal_year_boundary(self):
+        self.assertEqual(fiscal_year(dt.date(2027, 3, 31)), 2026)
+        self.assertEqual(fiscal_year(dt.date(2027, 4, 1)), 2027)
+
+    def test_link_from_official_heading(self):
+        page = annual_page(2027)
+        html = (
+            '<h3>大阪府</h3><a href="/documents/999/new_water.xlsx">Excel</a>'
+            '<h3>大阪市</h3><a href="/documents/999/city.xlsx">Excel</a>'
+            '<a href="https://example.org/documents/999/wrong.xlsx">wrong</a>'
+        )
+        self.assertEqual(
+            workbook_link(html, page, 2027),
+            "https://www.pref.osaka.lg.jp/documents/999/new_water.xlsx",
+        )
+        with self.assertRaises(ValueError):
+            workbook_link('<h3>大阪市</h3><a href="/documents/999/city.xlsx">Excel</a>', page, 2027)
+
+    def test_unpublished_new_year_falls_back(self):
+        def fetch(url):
+            if url == annual_page(2027):
+                raise urllib.error.HTTPError(url, 404, "Not found", {}, None)
+            return b'<a href="/documents/123/r08_osakawan_sea_sokuhou.xlsx">Excel</a>'
+
+        page, url, year = discover(dt.date(2027, 4, 1), fetch)
+        self.assertEqual(year, 2026)
+        self.assertEqual(page, annual_page(2026))
+        self.assertTrue(url.endswith("r08_osakawan_sea_sokuhou.xlsx"))
+
     def test_layers_and_date(self):
         result = parse_sheet("202610", fixture(), dt.date(2026, 12, 8))
         self.assertEqual(len(result), 90)
