@@ -4759,11 +4759,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             );
           }
           const kindRows = has ? rs : referenceRows.concat(fallbackRows);
-          const emptyLabel =
-            code === 'SEA' &&
-            (!lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked)
-              ? '保存値未確認'
-              : '保存値なし';
+          const unchecked = !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
+          const emptyLabel = code === 'SEA' && unchecked ? '保存値未確認' : '保存値なし';
           attachMetricKinds(item, m.id, kindRows, emptyLabel);
           grid.append(item);
         }
@@ -7844,9 +7841,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       auditQuery = query;
       auditFilter = 'all';
       render();
-      $('world500Metrics')
-        .querySelector('details[data-audit-group="SEA"]')
-        ?.scrollIntoView({ block: 'start' });
+      const group = $('world500Metrics').querySelector('details[data-audit-group="SEA"]');
+      group?.scrollIntoView({ block: 'start' });
     };
     return button;
   }
@@ -7960,15 +7956,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     missing.append(
       el(
         'summary',
-        '選択日の保存値なし ' +
-          missingCount +
-          '日次対象項目（海洋は統合一覧）',
+        '選択日の保存値なし ' + missingCount + '日次対象項目（海洋は統合一覧）',
       ),
     );
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
       let ms = WORLD500_CATALOG.filter(
-        (m) =>
-          m.category === code && code !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
+        (m) => m.category === code && code !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
       );
       if (ms.length) {
         let d = el('details');
