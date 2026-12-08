@@ -106,3 +106,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Ver.6.1 parallel UI integration
 - Imported main a3f30a9's Command Center HTML, CSS and browser tests byte-for-byte. Preserve the eight visible module names and existing IDs; test four themes and four viewport widths.
 - The previous push CI passed static/core, providers and browser tests. Naming check flagged the standard-library HTTP handler do_GET method; add a single scoped N802 exception for the required dispatch name rather than changing the naming baseline.
+
+## Ver.6.1 stability phase B
+- Prior integrated UI commit ed35d22 passed both push and PR quality gates. No UI markup or labels changed in this batch.
+- Allow live requests even if opening Cache Storage fails, and return the recovery HTML if navigation cache reads fail offline. Generic encyclopedia assets can use retained caches after failed migration; application JS and individual verified items cannot use that fallback. Rotate the app cache identifier for the new worker. Three regression cases cover storage unavailable, read failure and retained resource retrieval. No IndexedDB, localStorage, DB or collector changes.

@@ -9,7 +9,7 @@ function worker(
   network = async () => {
     throw Error('offline');
   },
-  { failMigration = false } = {},
+  { failMigration = false, failOpen = false, failRead = false } = {},
 ) {
   const handlers = new Map(),
     stores = new Map();
@@ -25,6 +25,7 @@ function worker(
       },
       keys: async () => [...map.keys()].map((url) => new Request(url)),
       match: async (r, opts) => {
+        if (failRead && name === config.CACHE) throw Error('read failed');
         let v = map.get(key(r));
         if (!v && opts?.ignoreSearch) {
           const u = new URL(key(r));
@@ -76,7 +77,10 @@ function worker(
     clearTimeout,
     fetch: network,
     caches: {
-      open: async (name) => store(name),
+      open: async (name) => {
+        if (failOpen) throw Error('storage unavailable');
+        return store(name);
+      },
       keys: async () => [...stores.keys()],
       delete: async (name) => stores.delete(name),
     },
@@ -166,4 +170,32 @@ test('failed migration retains the previous offline cache', async () => {
   assert.equal(w.stores.has('study-portal-old'), true);
   assert.equal(await (await w.store('study-portal-old').match(item)).text(), 'old content');
   assert.equal(w.claimed(), true);
+});
+
+test('online app request succeeds when Cache Storage is unavailable', async () => {
+  const w = worker(async () => new Response('live app'), { failOpen: true });
+  const response = await w.fetchEvent(scope + 'world500.js');
+  assert.equal(await response.text(), 'live app');
+});
+
+test('offline navigation returns recovery page when cache cannot be opened or read', async () => {
+  for (const options of [{ failOpen: true }, { failRead: true }]) {
+    const w = worker(undefined, options);
+    const response = await w.fetchEvent(new URL(w.config.ENTRY, scope).href, 'navigate');
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /保存データは削除していません/);
+  }
+});
+
+test('retained encyclopedia cache is usable after migration failure without mixing app versions', async () => {
+  const w = worker(undefined, { failMigration: true });
+  await w.lifecycle('install');
+  const old = w.store('study-portal-old');
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  await old.put(item, new Response('retained encyclopedia'));
+  await old.put(scope + 'world500.js', new Response('old app'));
+  await w.lifecycle('activate');
+  assert.equal(await (await w.fetchEvent(item)).text(), 'retained encyclopedia');
+  assert.equal(await (await w.fetchEvent(scope + 'world500.js')).text(), 'app');
+  assert.equal(w.fetchEvent(scope + 'assets/world-encyclopedia/items/WX.01.json'), undefined);
 });
