@@ -9,17 +9,23 @@ const nexusVoicePractice = (() => {
     const nav = window.navigator;
     let permission = '取得不可';
     try {
-      const result = await nav?.permissions?.query({name:'microphone'});
-      permission = ({granted:'許可済み',denied:'拒否',prompt:'未許可・確認待ち'})[result?.state] || '取得不可';
+      const result = await nav?.permissions?.query({ name: 'microphone' });
+      permission =
+        { granted: '許可済み', denied: '拒否', prompt: '未許可・確認待ち' }[result?.state] ||
+        '取得不可';
     } catch (_) {}
     return [
       '音声認識API：' + (speechClass() ? '対応' : '非対応'),
       '安全な接続：' + (window.isSecureContext ? 'はい' : 'いいえ'),
       'マイク権限：' + permission,
-      '入力レベル測定API：' + (nav?.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext) ? '対応' : '非対応'),
-      'ネット接続：' + (nav?.onLine === false ? 'オフライン' : 'オンライン表示（認識サービスへの接続は未確認）'),
+      '入力レベル測定API：' +
+        (nav?.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext)
+          ? '対応'
+          : '非対応'),
+      'ネット接続：' +
+        (nav?.onLine === false ? 'オフライン' : 'オンライン表示（認識サービスへの接続は未確認）'),
       '直近の認識エラー：' + lastVoiceError,
-      '次の確認：入力レベル測定で音声が検出されるか確認。Windowsは入力欄でWin＋Hも利用できます。'
+      '次の確認：入力レベル測定で音声が検出されるか確認。Windowsは入力欄でWin＋Hも利用できます。',
     ].join('\n');
   }
   function authorizePractice() {
@@ -148,7 +154,7 @@ const nexusVoicePractice = (() => {
       target.addEventListener?.('input', manualEdit);
       r.nexusEnded = (ok) => {
         target.removeEventListener?.('input', manualEdit);
-        options.ended?.(ok, {natural: r.nexusNatural === true, shortMode});
+        options.ended?.(ok, { natural: r.nexusNatural === true, shortMode });
       };
       r.nexusClearTimer = clearWatchdog;
       const arm = (ms, message) => {
@@ -257,7 +263,9 @@ const nexusVoicePractice = (() => {
           network: '音声認識サービスの通信に失敗しました。',
           aborted: '音声入力を中止しました。',
         };
-        lastVoiceError = Object.prototype.hasOwnProperty.call(messages, e?.error) ? e.error : 'unknown';
+        lastVoiceError = Object.prototype.hasOwnProperty.call(messages, e?.error)
+          ? e.error
+          : 'unknown';
         status(
           (messages[e?.error] || '音声認識に失敗しました。') +
             ' [' +
@@ -292,7 +300,15 @@ const nexusVoicePractice = (() => {
       return true;
     } catch (e) {
       if (active === r) cancel();
-      lastVoiceError = ['NotAllowedError','InvalidStateError','NotSupportedError','SecurityError','AbortError'].includes(e?.name) ? e.name : 'start-failed';
+      lastVoiceError = [
+        'NotAllowedError',
+        'InvalidStateError',
+        'NotSupportedError',
+        'SecurityError',
+        'AbortError',
+      ].includes(e?.name)
+        ? e.name
+        : 'start-failed';
       status('マイクを開始できません。' + (e?.name ? ' [' + e.name + ']' : ''));
       return false;
     }
@@ -809,9 +825,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     revealPending = false,
     micElapsedTimer = null,
     micStartedAt = null;
-  let reconnectTimer = null, reconnectCount = 0;
+  let reconnectTimer = null,
+    reconnectCount = 0;
   function clearReconnect() {
-    if (reconnectTimer !== null) { clearTimeout(reconnectTimer); reconnectTimer = null; setMicState('off'); }
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+      setMicState('off');
+    }
   }
   function setMicState(state) {
     const label = $('memVoiceState');
@@ -1600,13 +1621,33 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
                 '文字起こしがありません。回答を入力するか、もう一度マイク入力してください。',
               );
           }, 0);
-        } else if (automatic === true && ok && detail?.natural && detail.shortMode && reconnectCount < 3 && $('memAutoVoice')?.checked && $('memVoiceContinue')?.checked && token === id && stage === 'answer' && !p.hidden && !document.hidden) {
+        } else if (
+          automatic === true &&
+          ok &&
+          detail?.natural &&
+          detail.shortMode &&
+          reconnectCount < 3 &&
+          $('memAutoVoice')?.checked &&
+          $('memVoiceContinue')?.checked &&
+          token === id &&
+          stage === 'answer' &&
+          !p.hidden &&
+          !document.hidden
+        ) {
           reconnectCount++;
           setMicState('pending');
           setStatus('続けて話せます。マイク再接続中（' + reconnectCount + '/3）…');
           reconnectTimer = setTimeout(() => {
             reconnectTimer = null;
-            if (token === id && stage === 'answer' && !p.hidden && !document.hidden && $('memAutoVoice')?.checked && $('memVoiceContinue')?.checked) startLegacyVoice(true, true);
+            if (
+              token === id &&
+              stage === 'answer' &&
+              !p.hidden &&
+              !document.hidden &&
+              $('memAutoVoice')?.checked &&
+              $('memVoiceContinue')?.checked
+            )
+              startLegacyVoice(true, true);
             else setMicState('off');
           }, 350);
         }
@@ -1620,11 +1661,12 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const quickStop = $('memVoiceQuickStop');
   const quickLevel = $('memVoiceQuickLevel');
   const quickDiagnostic = $('memVoiceDiagnostic');
-  if (quickDiagnostic) quickDiagnostic.onclick = async () => {
-    const output = $('memVoiceDiagnosticResult');
-    output.textContent = '確認中…';
-    output.textContent = await nexusVoicePractice.diagnostics();
-  };
+  if (quickDiagnostic)
+    quickDiagnostic.onclick = async () => {
+      const output = $('memVoiceDiagnosticResult');
+      output.textContent = '確認中…';
+      output.textContent = await nexusVoicePractice.diagnostics();
+    };
   const quickText = $('memVoiceQuickText');
   const quickStatus = $('memVoiceQuickStatus');
   if (quickRemote && quickStop && quickText && quickStatus) {
@@ -1802,9 +1844,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     }
   };
   $('memAutoVoice')?.addEventListener('change', () => {
-    if (!$('memAutoVoice').checked) { autoVoiceArmed = false; clearReconnect(); }
+    if (!$('memAutoVoice').checked) {
+      autoVoiceArmed = false;
+      clearReconnect();
+    }
   });
-  $('memVoiceContinue')?.addEventListener('change', () => { if (!$('memVoiceContinue').checked) clearReconnect(); });
+  $('memVoiceContinue')?.addEventListener('change', () => {
+    if (!$('memVoiceContinue').checked) clearReconnect();
+  });
   $('memResponse').addEventListener('input', clearReconnect);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
