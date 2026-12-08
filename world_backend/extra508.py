@@ -57,9 +57,7 @@ ROUTES["kansai_mix"]["PWR.03"] = ("MWh", "48区間の30分電力積算（全区�
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def window(now, days):

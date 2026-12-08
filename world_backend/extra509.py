@@ -76,9 +76,7 @@ LOC = {
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def rec(s, m, d, v, now, digest, url, kind="OBS", extra=None, coverage=None, loc=None):
