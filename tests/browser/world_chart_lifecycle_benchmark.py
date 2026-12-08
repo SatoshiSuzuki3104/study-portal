@@ -193,7 +193,9 @@ def main():
         else ("baseline", "release_on_exit", "native_probe", "native_settled_gc")
     )
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
-    panes = [document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")]
+    panes = [
+        document.find(id=pid) for pid in ("diary418Pane", "world527LogPane", "world527StatsPane")
+    ]
     assert all(pane is not None for pane in panes)
     markup = (
         '<!doctype html><html><head><meta charset="utf-8"></head><body>'
@@ -218,7 +220,9 @@ def main():
             }
         finally:
             browser.close()
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     for result in report["results"]:
         first = result["samples"][0]["closed"]
         last = result["samples"][-1]["closed"]
@@ -232,7 +236,7 @@ def main():
                 "fixtureRequests",
             )
         }
-        tail = result["samples"][-min(10, len(result["samples"])):]
+        tail = result["samples"][-min(10, len(result["samples"])) :]
         tail_heap_growth = last["jsHeapUsedBytes"] - tail[0]["closed"]["jsHeapUsedBytes"]
         print(
             f"{result['width']}px {result['variant']}: median ready "
