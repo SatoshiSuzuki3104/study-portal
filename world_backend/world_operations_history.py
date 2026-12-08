@@ -92,9 +92,7 @@ def daily_summary(report):
         "day_jst": now.astimezone(JST).date().isoformat(),
         "checked_at": now.isoformat(),
         "source_counts": dict(Counter(source_state(row) for row in sources.values())),
-        "metric_log_counts": dict(
-            Counter(metric_state(row, sources) for row in metrics.values())
-        ),
+        "metric_log_counts": dict(Counter(metric_state(row, sources) for row in metrics.values())),
     }
 
 
