@@ -1,0 +1,23 @@
+name: World numeric format diagnostic (isolated)
+on:
+  push:
+    branches: ['qa/world-numeric-format-07ea438']
+    paths: ['.github/workflows/world-numeric-format-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  format-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          node node_modules/prettier/bin/prettier.cjs --version
+          node node_modules/prettier/bin/prettier.cjs --write tests/frontend/world-analysis-color-numeric-audit.test.cjs
+          git diff -- tests/frontend/world-analysis-color-numeric-audit.test.cjs
+          node node_modules/prettier/bin/prettier.cjs --check tests/frontend/world-analysis-color-numeric-audit.test.cjs
+          node --test tests/frontend/world-analysis-color-numeric-audit.test.cjs
