@@ -92,7 +92,12 @@ class RunnerTests(unittest.TestCase):
             [
                 (
                     "world-sea-coverage-probe.yml",
-                    ["extra513.py", "sea_coverage_probe.py", "sea_final_probe.py", "tide_obs522.py"],
+                    [
+                        "extra513.py",
+                        "sea_coverage_probe.py",
+                        "sea_final_probe.py",
+                        "tide_obs522.py",
+                    ],
                 ),
                 ("world-sea-sst.yml", ["sea_sst.py"]),
                 ("world-sea-water.yml", ["sea_water.py"]),
