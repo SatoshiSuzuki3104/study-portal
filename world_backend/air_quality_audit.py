@@ -183,6 +183,7 @@ def audit(rows, today):
         item["observation_stale"] = age is not None and age > (7 if metric == "AIR.15" else 2)
     return {
         "as_of_jst": today.isoformat(),
+        "alerts": metric_alerts(result),
         "scope": "structural audit; independent original-source numeric verification not implied",
         "total_metrics": len(METRICS),
         "metrics_with_valid_data": sum(
@@ -190,6 +191,75 @@ def audit(rows, today):
         ),
         "metrics": result,
     }
+
+
+def metric_alerts(metrics):
+    """Missing observations cannot be hidden by the presence of forecast records."""
+    alerts = []
+    for metric, item in metrics.items():
+        if item["invalid_rows"]:
+            alerts.append({"metric": metric, "code": "invalid_records"})
+        if item["unreviewed_rows"]:
+            alerts.append({"metric": metric, "code": "unreviewed_source"})
+        if item["observation_route_expected"] and not item["valid_observation_rows"]:
+            alerts.append({"metric": metric, "code": "no_valid_observation"})
+        elif item["observation_stale"]:
+            alerts.append({"metric": metric, "code": "stale_observation"})
+        if not item["valid_observation_rows"] and not item["valid_forecast_rows"]:
+            alerts.append({"metric": metric, "code": "no_valid_data"})
+    return alerts
+
+
+def summarize_runs(rows):
+    """Expose the latest recorded collection outcome, without sensitive error text."""
+    sources = {source for _, source in ROUTES}
+    result = {source: {"latest_run": None, "status": "unconfirmed"} for source in sorted(sources)}
+    for row in rows:
+        source = row.get("source_id")
+        if source not in result:
+            continue
+        item = result[source]
+        end = row.get("end_at")
+        if not isinstance(end, str) or not end:
+            continue
+        if item["latest_run"] is None or end > item["latest_run"]:
+            status = row.get("status")
+            result[source] = {
+                "latest_run": end,
+                "status": status if status in ("success", "failed", "partial") else "unconfirmed",
+                "reported_accepted": row.get("accepted"),
+            }
+    return result
+
+
+def fetch_runs(start):
+    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
+        raise ValueError("server configuration missing")
+    headers = {"apikey": key, "Accept": "application/json"}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    # Query the most recent run per source, so a busy collector cannot hide another.
+    for source in sorted({source for _, source in ROUTES}):
+        params = {
+            "select": "source_id,end_at,status,accepted",
+            "source_id": "eq." + source,
+            "end_at": f"gte.{start}T00:00:00+09:00",
+            "order": "end_at.desc,run_id.desc",
+            "limit": 1,
+        }
+        req = urllib.request.Request(
+            root + "/rest/v1/world500_runs?" + urllib.parse.urlencode(params), headers=headers
+        )
+        with c.OPENER.open(req, timeout=30) as response:
+            raw = response.read(100_001)
+            if response.status != 200 or len(raw) > 100_000:
+                raise ValueError("invalid run history response")
+        page = json.loads(raw)
+        if not isinstance(page, list) or len(page) > 1:
+            raise ValueError("invalid run history page")
+        yield from page
 
 
 def fetch_rows(start, end):
@@ -242,6 +312,12 @@ def main():
     today = dt.datetime.now(UTC).astimezone(JST).date()
     start = today - dt.timedelta(days=args.days - 1)
     summary = audit(fetch_rows(start, today), today)
+    summary["collection_runs"] = summarize_runs(fetch_runs(start))
+    for alert in summary["alerts"]:
+        print(f"::warning::{alert['metric']}: {alert['code']}")
+    for source, run in summary["collection_runs"].items():
+        if run["status"] != "success":
+            print(f"::warning::{source}: latest run {run['status']}")
     Path(args.output).write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
