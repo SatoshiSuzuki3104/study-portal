@@ -33,9 +33,7 @@ REGIONS = (
     (-49, -33, 165, 180),
     (-30, -12, -180, -170),
 )
-IDS = {"EQ.01", "EQ.02", "EQ.05", "EQ.08", "EQ.09"} | {
-    f"EQ.{i:02}" for i in range(16, 50)
-}
+IDS = {"EQ.01", "EQ.02", "EQ.05", "EQ.08", "EQ.09", *[f"EQ.{i:02}" for i in range(16, 50)]}
 EXPLICIT_NO_EVENT = {"EQ.05", "EQ.08", "EQ.09"}
 
 
@@ -180,9 +178,8 @@ def classify(metric_id, expected, row, event_id):
     if isinstance(expected, str):
         equal = actual == expected
     else:
-        equal = type(actual) in (int, float) and math.isclose(
-            actual, expected, rel_tol=0, abs_tol=1e-6
-        )
+        numeric = type(actual) in (int, float)
+        equal = numeric and math.isclose(actual, expected, rel_tol=0, abs_tol=1e-6)
     return "MATCH" if equal else "REVIEW_DIFFERENCE"
 
 
