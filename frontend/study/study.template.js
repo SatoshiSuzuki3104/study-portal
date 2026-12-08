@@ -1498,7 +1498,7 @@ function sp40Draw(root, days, series, onDay) {
     });
     v.nums.forEach((n, i) => {
       if (days.length > 45 && i !== si) return;
-      if (n === 0 && active.length > 1 && i !== si) return;
+      if (n === 0 && (root.id === 'activityChart' || (active.length > 1 && i !== si))) return;
       let c = add('circle', {
         cx: x(i),
         cy: y(n),
@@ -1529,7 +1529,15 @@ function sp40Draw(root, days, series, onDay) {
       'small',
       si < 0
         ? '日付を選ぶと内訳を確認できます。'
-        : days[si] + '｜' + active.map((v) => v.label + ' ' + (v.nums[si] || 0)).join(' / '),
+        : [
+            days[si],
+            active
+              .filter((v) => root.id !== 'activityChart' || v.nums[si] !== 0)
+              .map((v) => v.label + ' ' + (v.nums[si] || 0))
+              .join(' / '),
+          ]
+            .filter(Boolean)
+            .join('｜'),
     ),
     picker = document.createElement('select');
   picker.setAttribute('aria-label', 'グラフの日付');
@@ -1580,11 +1588,15 @@ function sp40Draw(root, days, series, onDay) {
         hideTooltip();
         return;
       }
+      const nonzero = active.filter((v) => v.nums[i] !== 0);
+      if (!nonzero.length) {
+        hideTooltip();
+        return;
+      }
       cursor.setAttribute('x1', x(i));
       cursor.setAttribute('x2', x(i));
       cursor.setAttribute('visibility', 'visible');
       tooltip.replaceChildren(el('strong', days[i]));
-      const nonzero = active.filter((v) => v.nums[i] !== 0);
       for (const v of nonzero) {
         const item = el('div', '', 'activity-chart-tooltip-row');
         const mark = el('span', '', 'g40swatch');
@@ -1592,7 +1604,6 @@ function sp40Draw(root, days, series, onDay) {
         item.append(mark, el('span', v.label), el('b', String(v.nums[i])));
         tooltip.append(item);
       }
-      if (!nonzero.length) tooltip.append(el('div', '記録 0件'));
       tooltip.hidden = false;
       const frame = scroll.getBoundingClientRect();
       const point = rect.left - frame.left + (x(i) / w) * rect.width;

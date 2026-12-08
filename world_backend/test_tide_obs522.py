@@ -1,5 +1,6 @@
 import unittest, datetime as dt
 import tide_obs522 as t
+from unittest.mock import patch
 
 
 class T(unittest.TestCase):
@@ -11,6 +12,15 @@ class T(unittest.TestCase):
     def test_dep(self):
         s = "".join(f"{v:4}" for v in range(-12, 12)) + "20261206OS"
         self.assertEqual(t.parse(s, 2026, 12, "dep")[dt.date(2026, 12, 6)][0], -12)
+
+    def test_official_deviation_filename(self):
+        with patch.object(t.c.OPENER, "open") as call:
+            response = call.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = ("   1" * 24 + "20261206OS").encode("ascii")
+            data, _, url = t.fetch(2026, 12, "dep")
+            self.assertTrue(url.endswith("/202612/z_dep202612OS.txt"))
+            self.assertEqual(data[dt.date(2026, 12, 6)], [1] * 24)
 
     def test_partial(self):
         s = "   " + " 10" * 23 + "261206OS"
