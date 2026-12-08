@@ -3,10 +3,20 @@
 import datetime as dt
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from nexus_core import JST
-from river_raw_archive import create_archive, load_archive, replay, restore_as_of, save_archive
+from river_raw_archive import (
+    create_archive,
+    create_backup,
+    load_archive,
+    replay,
+    restore_as_of,
+    restore_backup,
+    save_archive,
+    verify_backup,
+)
 
 
 class RiverRawArchiveTests(unittest.TestCase):
@@ -47,6 +57,37 @@ class RiverRawArchiveTests(unittest.TestCase):
         observed = next(row for row in rows if row["metric_id"] == "RIV.01")
         self.assertEqual(observed["value_numeric"], -3.61)
         self.assertEqual(len(observed["extra"]["hourly_samples"]), 2)
+
+    @patch("river_raw_archive.gauge.parse")
+    def test_backup_and_restore_preserve_all_generations(self, parser):
+        parser.side_effect = self.parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = create_archive(b"first", "utf-8", self.stamp)
+            later = self.stamp + dt.timedelta(hours=1)
+            second = create_archive(b"second", "utf-8", later)
+            save_archive(root / "source", first)
+            save_archive(root / "source", second)
+            backup = create_backup(root / "source", root / "backup")
+            self.assertEqual(len(verify_backup(backup)), 2)
+            self.assertEqual(restore_backup(backup, root / "restored"), 2)
+            self.assertEqual(restore_as_of(root / "restored", self.stamp), first)
+            self.assertEqual(restore_as_of(root / "restored", later), second)
+            with self.assertRaises(FileExistsError):
+                restore_backup(backup, root / "restored")
+
+    @patch("river_raw_archive.gauge.parse")
+    def test_corrupt_backup_rejected_before_restoration(self, parser):
+        parser.side_effect = self.parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = create_archive(b"first", "utf-8", self.stamp)
+            save_archive(root / "source", archive)
+            backup = create_backup(root / "source", root / "backup")
+            backup.write_bytes(backup.read_bytes() + b"x")
+            with self.assertRaises(ValueError):
+                restore_backup(backup, root / "restored")
+            self.assertFalse((root / "restored").exists())
 
     @patch("river_raw_archive.gauge.parse")
     def test_modified_archive_is_rejected(self, parser):
