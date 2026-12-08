@@ -24,6 +24,17 @@ def clean(text):
 def parse(page, now, digest):
     if "枚方(ひらかた)水位観測所" not in re.sub(r"\s+", "", clean(page)):
         raise ValueError("wrong station")
+    compact = re.sub(r"\s+", "", clean(page))
+    thresholds = re.search(
+        r"氾濫注意水位(\d+(?:\.\d+)?)m避難判断水位(\d+(?:\.\d+)?)m"
+        r"氾濫危険水位(\d+(?:\.\d+)?)m",
+        compact,
+    )
+    if thresholds is None:
+        raise ValueError("official gauge thresholds absent")
+    caution, evacuation, danger = map(Decimal, thresholds.groups())
+    if not 0 < caution < evacuation < danger:
+        raise ValueError("invalid official threshold ordering")
     tables = re.findall(r"<table\b[^>]*>(.*?)</table>", page, re.S | re.I)
     candidates = []
     for table in tables:
@@ -75,6 +86,10 @@ def parse(page, now, digest):
         stamp = max(stamp for stamp in points if stamp.date() == day)
         previous = stamp - dt.timedelta(days=1)
         specs = [("RIV.01", points[stamp], "OBS", "日内最新の正時水位")]
+        # Gauge-only threshold comparison, not JMA Kikikuru or evacuation advice.
+        level = points[stamp]
+        stage = sum(level >= threshold for threshold in (caution, evacuation, danger))
+        specs.append(("RIV.15", stage, "DERIVED", "枚方水位基準との比較・キキクルではない"))
         if previous in points:
             change = points[stamp] - points[previous]
             specs.append(("RIV.02", change, "DERIVED", "同一観測所・前日同時刻差"))
@@ -86,7 +101,7 @@ def parse(page, now, digest):
                     day,
                     kind,
                     float(value),
-                    "m",
+                    "区分" if metric == "RIV.15" else "m",
                     now,
                     digest,
                     URL,
@@ -99,7 +114,13 @@ def parse(page, now, digest):
                         "observed_at": iso(stamp),
                         "definition": definition,
                         "datum": "枚方観測所固有の公表水位基準",
-                        "previous_at": iso(previous) if kind == "DERIVED" else None,
+                        "previous_at": iso(previous) if metric == "RIV.02" else None,
+                        "gauge_thresholds_m": [float(caution), float(evacuation), float(danger)]
+                        if metric == "RIV.15"
+                        else None,
+                        "stage_labels": ["注意水位未満", "注意", "避難判断", "危険"]
+                        if metric == "RIV.15"
+                        else None,
                     },
                 )
             )
