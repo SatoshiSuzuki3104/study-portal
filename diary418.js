@@ -1224,6 +1224,162 @@ function diary418InferencePanel(root, c, days) {
     ),
   );
 }
+function diary418WeekdayProfile(pairs) {
+  const groups = Array.from({ length: 7 }, () => ({ n: 0, x: 0, y: 0 }));
+  const weekday = (date) => (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  for (const pair of pairs) {
+    const group = groups[weekday(pair.date)];
+    group.n++;
+    group.x += pair.x;
+    group.y += pair.y;
+  }
+  const profile = groups.map((g) => ({
+    n: g.n,
+    x: g.n ? g.x / g.n : null,
+    y: g.n ? g.y / g.n : null,
+  }));
+  const residuals = profile.every((g) => g.n >= 4)
+    ? pairs.map((p) => {
+        const g = profile[weekday(p.date)];
+        return { date: p.date, x: p.x - g.x, y: p.y - g.y };
+      })
+    : [];
+  return {
+    profile,
+    r: residuals.length ? diary418Pearson(residuals) : null,
+    adjusted: residuals.length > 0,
+  };
+}
+function diary418SplitSummary(pairs) {
+  if (pairs.length < 30) return null;
+  const middle = Math.floor(pairs.length / 2);
+  const summarize = (rows, key) => {
+    const mean = rows.reduce((s, p) => s + p[key], 0) / rows.length;
+    const sd = Math.sqrt(
+      rows.reduce((s, p) => s + (p[key] - mean) ** 2, 0) / (rows.length - 1),
+    );
+    return { mean, sd, n: rows.length };
+  };
+  const halves = [pairs.slice(0, middle), pairs.slice(middle)];
+  return ['x', 'y'].map((key) => halves.map((rows) => summarize(rows, key)));
+}
+function diary418BlockReference(pairs, days, block, seed = 418) {
+  const n = pairs.length;
+  if (n !== days || n < 84 || ![7, 14].includes(block)) return null;
+  for (let i = 1; i < n; i++) {
+    if (diary418Shift(pairs[i - 1].date, 1) !== pairs[i].date) return null;
+  }
+  if (diary418Pearson(pairs) === null) return null;
+  let state = seed >>> 0;
+  const random = () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  const trials = 500;
+  const values = [];
+  for (let i = 0; i < trials; i++) {
+    const sample = [];
+    while (sample.length < n) {
+      const start = Math.floor(random() * (n - block + 1));
+      sample.push(...pairs.slice(start, start + Math.min(block, n - sample.length)));
+    }
+    const r = diary418Pearson(sample);
+    if (r !== null) values.push(r);
+  }
+  if (values.length < trials * 0.95) return null;
+  values.sort((a, b) => a - b);
+  const quantile = (p) => {
+    const index = (values.length - 1) * p;
+    const low = Math.floor(index);
+    const high = Math.ceil(index);
+    return values[low] + (index - low) * (values[high] - values[low]);
+  };
+  return { lower: quantile(0.025), upper: quantile(0.975), valid: values.length, trials };
+}
+function diary418TemporalPanel(root, c, days) {
+  root.append(el('h3', '曜日効果・時系列の安定性・再標本化'));
+  const weekday = diary418WeekdayProfile(c.pairs);
+  const format = (v) => (v === null ? '算出なし' : v.toFixed(3));
+  const table = el('details');
+  table.append(el('summary', '曜日別平均と有効ペア数'));
+  for (const [i, g] of weekday.profile.entries()) {
+    const name = ['月', '火', '水', '木', '金', '土', '日'][i];
+    table.append(
+      el('p', name + ' ｜ ' + g.n + '組 ｜ A ' + format(g.x) + ' / B ' + format(g.y)),
+    );
+  }
+  root.append(
+    table,
+    el('p', '曜日別平均を差し引いた相関：' + format(weekday.r)),
+    el(
+      'p',
+      '各曜日4組以上の同日ペアを要求します。曜日効果の記述的調整であり、季節分解や因果推定ではありません。',
+      'muted',
+    ),
+  );
+  const split = diary418SplitSummary(c.pairs);
+  if (split) {
+    for (const [i, [first, last]] of split.entries()) {
+      const label = i === 0 ? 'A' : 'B';
+      root.append(
+        el(
+          'p',
+          label +
+            ' 前半→後半：平均 ' +
+            format(first.mean) +
+            ' → ' +
+            format(last.mean) +
+            ' ｜ SD ' +
+            format(first.sd) +
+            ' → ' +
+            format(last.sd) +
+            ' ｜ n ' +
+            first.n +
+            '/' +
+            last.n,
+        ),
+      );
+    }
+  } else root.append(el('p', '前半・後半比較：30ペア未満のため算出なし'));
+  root.append(el('p', '前後半比較は定常性の正式な検定ではありません。', 'muted'));
+  const bootstrap = el('details');
+  bootstrap.append(el('summary', '移動ブロック・ブートストラップ参考区間'));
+  const result = el('div');
+  const run = el('button', '参考区間を計算', 'small');
+  run.type = 'button';
+  run.onclick = () => {
+    result.replaceChildren();
+    for (const block of [7, 14]) {
+      const interval = diary418BlockReference(c.pairs, days, block);
+      result.append(
+        el(
+          'p',
+          block +
+            '日ブロック：' +
+            (interval
+              ? format(interval.lower) +
+                ' ～ ' +
+                format(interval.upper) +
+                ' ｜ 有効反復 ' +
+                interval.valid +
+                '/' +
+                interval.trials
+              : '算出条件を満たさない'),
+        ),
+      );
+    }
+  };
+  bootstrap.append(
+    el(
+      'p',
+      '84日以上の完全な連続ペアが必要です。固定seedで500回再標本化し、中央95%を表示します。定常性・ブロック長の妥当性は未検証で、有意判定には使いません。',
+      'muted',
+    ),
+    run,
+    result,
+  );
+  root.append(bootstrap);
+}
 function diary418MonthlyStats(map, today, key) {
   const year = today.slice(0, 4);
   const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
@@ -1316,6 +1472,7 @@ function diary418AnalysisPanel(root, map, today) {
     else {
       diary418AdvancedPanel(advanced, map, today, days, x.value, y.value, c.pairs);
       diary418InferencePanel(advanced, c, days);
+      diary418TemporalPanel(advanced, c, days);
     }
     monthly.replaceChildren(el('h3', today.slice(0, 4) + '年の月別推移：' + metricName(y.value)));
     for (const row of diary418MonthlyStats(map, today, y.value)) {
