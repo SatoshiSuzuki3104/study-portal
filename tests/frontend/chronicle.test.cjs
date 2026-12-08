@@ -396,7 +396,7 @@ test('trend uses calendar positions rather than compressing missing dates', () =
   assert.equal(result.n, 39);
   assert.ok(Math.abs(result.per30Days - 3) < 1e-10);
   assert.equal(diary418Trend(series.slice(0, 20)), null);
-  assert.equal(diary418Trend(series.map((p, i) => i % 2 ? { ...p, value: null } : p)), null);
+  assert.equal(diary418Trend(series.map((p, i) => (i % 2 ? { ...p, value: null } : p))), null);
 });
 
 test('change candidate recovers a synthetic level shift and rejects gaps or constants', () => {
@@ -410,7 +410,10 @@ test('change candidate recovers a synthetic level shift and rejects gaps or cons
   assert.equal(result.after, 8);
   assert.equal(result.improvement, 1);
   assert.equal(diary418ChangeCandidate(series.map((p) => ({ ...p, value: 2 }))), null);
-  assert.equal(diary418ChangeCandidate(series.map((p, i) => i === 5 ? { ...p, value: null } : p)), null);
+  assert.equal(
+    diary418ChangeCandidate(series.map((p, i) => (i === 5 ? { ...p, value: null } : p))),
+    null,
+  );
 });
 
 test('weekly decomposition recovers a repeated cycle with unestimated edge trend', () => {
@@ -429,7 +432,15 @@ test('weekly decomposition recovers a repeated cycle with unestimated edge trend
 
 test('research snapshot retains exact selected inputs, settings and missing dates without diary text', () => {
   const map = new Map([
-    ['2026-01-01', { date: '2026-01-01', self: { mood: 0 }, questions: ['private question'], summary: { one: 'private diary' } }],
+    [
+      '2026-01-01',
+      {
+        date: '2026-01-01',
+        self: { mood: 0 },
+        questions: ['private question'],
+        summary: { one: 'private diary' },
+      },
+    ],
     ['2026-01-03', { date: '2026-01-03', self: { mood: 7 }, questions: [] }],
   ]);
   const result = diary418ResearchSnapshot(map, '2026-01-03', 3, 'questions', 'mood');
@@ -444,7 +455,7 @@ test('research snapshot retains exact selected inputs, settings and missing date
   assert.deepEqual(result, diary418ResearchSnapshot(map, '2026-01-03', 3, 'questions', 'mood'));
 });
 
-test('research replay matches all five major results with zero and missing values', () => {
+test('research replay matches all six major results with zero and missing values', () => {
   const map = new Map();
   for (let i = 0; i < 90; i++) {
     const date = diary418Shift('2026-01-01', i);
@@ -453,7 +464,7 @@ test('research replay matches all five major results with zero and missing value
   const snapshot = diary418ResearchSnapshot(map, '2026-03-31', 90, 'questions', 'mood');
   const result = diary418ReplaySnapshot(JSON.parse(JSON.stringify(snapshot)));
   assert.equal(result.matched, true);
-  assert.equal(result.total, 5);
+  assert.equal(result.total, 6);
   snapshot.results.pearson = -0.99;
   assert.equal(diary418ReplaySnapshot(snapshot).matched, false);
   snapshot.conditions.trendMin = 1;
