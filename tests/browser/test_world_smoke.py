@@ -79,7 +79,7 @@ def check_quick_learning(browser, document):
     page.set_content("".join(str(button) for button in buttons))
     script = HTML.read_text(encoding="utf-8")
     start = script.index("function launchQuickStudy()")
-    end = script.index("\n$('savePrompt')", start)
+    end = script.index("\n$('commitOriginal')", start)
     page.evaluate(
         """() => {
             window.state = {sel: {q: 1}, chat: {}};
@@ -116,6 +116,87 @@ def check_quick_learning(browser, document):
     page.close()
 
 
+def check_compact_prompt(browser, document):
+    card = document.find(id="modePanel").parent
+    page = browser.new_page(viewport={"width": 390, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(str(card))
+    assert page.locator("#modePresets button").count() == 4
+    assert page.locator("#chat").is_visible()
+    assert not page.locator("#prompt").is_visible()
+    assert not page.locator("#modeOptions").is_visible()
+    assert not page.locator("#visual").is_visible()
+    assert not page.locator("#subjectEditor").is_visible()
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function copyPrompt()")
+    end = script.index(";$('copy').onclick=copyPrompt", start)
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.toast = () => {};
+            window.copied = '';
+            $('prompt').value = 'fixture prompt';
+            document.execCommand = command => {
+                if (command !== 'copy') return false;
+                const field = document.activeElement;
+                window.copied = field.value.substring(field.selectionStart, field.selectionEnd);
+                return true;
+            };
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.evaluate("copyPrompt()")
+    assert page.evaluate("copied") == "fixture prompt"
+    assert not page.locator("#prompt").is_visible()
+    page.locator("#promptDetails summary").click()
+    assert page.locator("#prompt").is_visible()
+    assert page.locator("#copy").is_visible()
+    page.locator("#promptAdvanced > summary").click()
+    assert page.locator("#visual").is_visible()
+    assert page.locator("#subjectEditor").is_visible()
+    assert page.locator("#resetPrompt").is_visible()
+    page.close()
+
+
+def check_balanced_study(browser, document):
+    ids = ("studyWorkflow", "v15Dashboard", "sp32Cards", "sp32Plan", "sp32Knowledge")
+    parts = [document.find(id=section_id) for section_id in ids]
+    assert all(part is not None for part in parts)
+    page = browser.new_page(viewport={"width": 900, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(
+        "".join(str(style) for style in document.head.find_all("style"))
+        + "".join(str(part) for part in parts)
+    )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    source = page.locator("#studySource").bounding_box()
+    prompt = page.locator("#studyPrompt").bounding_box()
+    record = page.locator("#studyRecord").bounding_box()
+    assert abs(source["y"] - prompt["y"]) < 2
+    assert abs(source["height"] - prompt["height"]) < 2
+    assert record["y"] >= source["y"] + source["height"]
+    assert page.locator("#studyWorkflow .steps").count() == 0
+    assert page.locator("#studyRecord #saveLearning").is_visible()
+    assert not page.locator("#note").is_visible()
+    assert not page.locator("#sp32ExamDate").is_visible()
+    assert not page.locator("#sp32KnowledgeSearch").is_visible()
+    assert not page.locator("#sp412DayButtons").is_visible()
+    for panel, control in (
+        ("studyRecordDetails", "note"),
+        ("studyPlanEditor", "sp32ExamDate"),
+        ("studyKnowledgeDetails", "sp32KnowledgeSearch"),
+        ("studyRecallDetails", "sp412SkipToday"),
+    ):
+        page.locator(f"#{panel} > summary").click()
+        assert page.locator(f"#{control}").is_visible()
+        page.locator(f"#{panel} > summary").click()
+    for width in (900, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator("#chat").is_visible()
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -125,6 +206,8 @@ def main():
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
         check_quick_learning(browser, document)
+        check_compact_prompt(browser, document)
+        check_balanced_study(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -207,7 +290,7 @@ def main():
             window.fetch=async url=>{
                 const u=new URL(url),p=u.searchParams;window.__chartRequests.push(Object.fromEntries(p));
                 const filter=p.get('metric_id')||''; const ids=filter.startsWith('in.(')&&filter.endsWith(')')?filter.slice(4,-1).split(','):[];
-                const data=rows.filter(r=>ids.includes(r.metric_id));
+                const kind=p.get('data_type'); const data=rows.filter(r=>ids.includes(r.metric_id)&&(!kind||kind==='eq.'+r.data_type));
                 return {ok:true,json:async()=>data};
             };
         }""")
@@ -225,7 +308,8 @@ def main():
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
-        assert "大阪・塚本周辺（モデル格子）" in first.locator("select").first.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
+        assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
         assert "2024-03-01" in readout.inner_text()

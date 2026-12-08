@@ -99,6 +99,32 @@ class Test509(unittest.TestCase):
         self.assertEqual(e.kou(270), "乃東生")
         self.assertEqual(e.kou(314.99), "鶏始乳")
 
+    def test_volcano_counts(self):
+        html = (
+            "<h2>桜島の日別地震回数表</h2><p>2026年12月07日13時作成</p>"
+            "<table><tr><th>月／日</th><th>12/05</th><th>12/06</th><th>12/07</th></tr>"
+            "<tr><td>積算</td><td>10</td><td>10</td><td>19</td></tr>"
+            "<tr><td>地震回数</td><td>4</td><td>0</td><td>9</td></tr>"
+            "<tr><td>爆発</td><td>2</td><td>1</td><td>1</td></tr></table>"
+        )
+        rows = e.volcano_counts(html.encode(), NOW, 3, "hash")
+        self.assertEqual([row["value_numeric"] for row in rows], [4, 0])
+        self.assertEqual({row["metric_id"] for row in rows}, {"EQ.13"})
+        self.assertEqual({row["data_type"] for row in rows}, {"OBS"})
+        self.assertEqual({row["location_id"] for row in rows}, {"jma-volcano-506"})
+        self.assertNotIn("2026-12-07", {row["local_date"] for row in rows})
+        missing = html.replace("<td>4</td>", "<td>欠測</td>")
+        rows = e.volcano_counts(missing.encode(), NOW, 3, "hash")
+        self.assertEqual([row["value_numeric"] for row in rows], [0])
+        for malformed in (
+            html.replace("桜島", "阿蘇山"),
+            html.replace("<td>4</td>", "<td>誤</td>"),
+            html.replace("12/06", "12/05"),
+            html.replace("地震回数</td>", "積算</td>"),
+        ):
+            with self.assertRaises(ValueError):
+                e.volcano_counts(malformed.encode(), NOW, 3, "hash")
+
     def test_catalog(self):
         import json, pathlib
 
@@ -111,6 +137,22 @@ class Test509(unittest.TestCase):
             set().union(*(set(x) for x in e.ROUTES.values()))
             <= {m["id"] for m in a if m["supported"]}
         )
+
+    def test_planet_photometry(self):
+        import astronomy
+
+        rows = e.calendar(NOW, 1, astronomy, dates=[NOW.astimezone(c.JST).date()])
+        row = next(r for r in rows if r["metric_id"] == "AST.29")
+        self.assertEqual(row["data_type"], "CALC")
+        self.assertIn("高度条件の候補", row["value_text"])
+        extra = row["extra"]
+        self.assertFalse(extra["weather_evaluated"])
+        self.assertTrue(extra["not_actual_visibility"])
+        for values in extra["photometry"].values():
+            self.assertEqual(len(values), 5)
+            for value in values.values():
+                self.assertTrue(0 <= value["solar_elongation_deg"] <= 180)
+                self.assertTrue(-10 < value["magnitude"] < 15)
 
 
 if __name__ == "__main__":
