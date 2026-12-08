@@ -445,3 +445,20 @@ test('final replacement corrects provisional text without appending it twice', (
   instance.onend();
   assert.equal(target.value, '変電所');
 });
+
+test('practice consent is scoped to the current page and never bypasses personal consent', () => {
+  let prompts = 0, starts = 0;
+  class Remote {
+    start() { starts++; }
+    abort() {}
+  }
+  const c = load({window:{SpeechRecognition:Remote,confirm:()=>++prompts === 1}});
+  assert.equal(c.voice.authorizePractice(),true);
+  assert.equal(c.voice.authorizePractice(),true);
+  assert.equal(prompts,1);
+  assert.equal(c.voice.start({value:''},()=>{},{remote:true,allowRemote:true,practiceSession:true}),true);
+  c.voice.cancel();
+  assert.equal(c.voice.start({value:''},()=>{},{remote:true,allowRemote:true,practiceSession:true,sensitive:true}),false);
+  assert.equal(prompts,2);
+  assert.equal(starts,1);
+});
