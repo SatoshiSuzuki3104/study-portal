@@ -5,6 +5,7 @@ import hashlib
 import html
 import json
 import re
+import unicodedata
 import urllib.parse
 import urllib.request
 
@@ -22,8 +23,8 @@ def clean(value):
 def parse(page, day, now, digest, url):
     if day >= now.astimezone(JST).date():
         raise ValueError("daily observation not complete")
-    title = re.sub(r"\s+", "", clean(page))
-    if f"京北（京都府){day.year}年{day.month}月（日ごとの値）" not in title:
+    title = re.sub(r"\s+", "", unicodedata.normalize("NFKC", clean(page)))
+    if f"京北(京都府){day.year}年{day.month}月(日ごとの値)" not in title:
         raise ValueError("station or month mismatch")
     tables = re.findall(r'<table\b[^>]*\bid=["\x27]tablefix1["\x27][^>]*>(.*?)</table>', page, re.S)
     if len(tables) != 1:
@@ -74,8 +75,21 @@ def main():
         raw = response.read(2_000_001)
     if len(raw) > 2_000_000:
         raise ValueError("response too large")
-    row = parse(raw.decode("utf-8"), day, now, hashlib.sha256(raw).hexdigest(), url)
-    print(json.dumps(row, ensure_ascii=False, indent=2, allow_nan=False))
+    rows = []
+    for offset in range(7):
+        target = day - dt.timedelta(days=offset)
+        if target.month != day.month:
+            break
+        try:
+            rows.append(
+                parse(raw.decode("utf-8"), target, now, hashlib.sha256(raw).hexdigest(), url)
+            )
+        except ValueError as exc:
+            if str(exc) != "missing or quality-qualified rainfall; do not fill":
+                raise
+    if not rows:
+        raise ValueError("no valid observations in source window")
+    print(json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
