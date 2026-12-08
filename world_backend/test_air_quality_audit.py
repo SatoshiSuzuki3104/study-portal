@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 from copy import deepcopy
 
-from air_quality_audit import METRICS, ROUTES, audit, inspect, summarize_runs
+from air_quality_audit import METRICS, ROUTES, audit, inspect, markdown_summary, summarize_runs
 
 
 def row(metric="AIR.01", source="osaka_air_all_obs", kind="OBS"):
@@ -104,6 +104,25 @@ class AuditTests(unittest.TestCase):
         )
         self.assertEqual(history["om_air"]["status"], "failed")
         self.assertEqual(history["nra_air_dose_obs"]["status"], "unconfirmed")
+
+    def test_selected_day_saved_and_valid_coverage_differ(self):
+        missing = row("AIR.03")
+        missing["payload"]["value_numeric"] = None
+        forecast = row(source="om_air", kind="FCST")
+        forecast["payload"]["source_url"] = "https://air-quality-api.open-meteo.com/v1/air-quality"
+        result = audit([row(), missing, forecast], dt.date(2026, 12, 7))
+        self.assertEqual(result["coverage"]["selected_day_saved_metrics"], 2)
+        self.assertEqual(result["coverage"]["selected_day_valid_metrics"], 1)
+        self.assertEqual(result["coverage"]["period_valid_observation_metrics"], 1)
+        self.assertEqual(result["coverage"]["period_valid_forecast_only_metrics"], 0)
+        self.assertIn("選択日保存行あり: 2/32", markdown_summary(result))
+        self.assertIn("選択日有効値あり: 1/32", markdown_summary(result))
+
+    def test_historical_observation_not_counted_as_selected_day(self):
+        result = audit([row()], dt.date(2026, 12, 8))
+        self.assertEqual(result["coverage"]["selected_day_saved_metrics"], 0)
+        self.assertEqual(result["coverage"]["selected_day_valid_metrics"], 0)
+        self.assertEqual(result["metrics_with_valid_data"], 1)
 
 
 if __name__ == "__main__":
