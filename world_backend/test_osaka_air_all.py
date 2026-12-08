@@ -138,6 +138,14 @@ class T(unittest.TestCase):
         self.assertIn("unit mismatch", rejected["WD"])
         self.assertEqual(len(mapped), 15)
         self.assertEqual(len(valid_specs), 14)
+        with self.assertRaisesRegex(ValueError, "AIR.30"):
+            a.records(D, S, a.SPECS["CH4"], None, N, "hash", "url", "status")
+        with self.assertRaisesRegex(ValueError, "AIR.31"):
+            a.records(D, S, a.SPECS["THC"], None, N, "hash", "url", "status")
+        with self.assertRaisesRegex(ValueError, "AIR.32"):
+            a.records(D, S, a.SPECS["TRAF"], None, N, "hash", "url", "status")
+        with self.assertRaisesRegex(ValueError, "unit mismatch"):
+            a.records(D, S, a.SPECS["WD"], None, N, "hash", "url", "status")
 
         ledger_path = Path(__file__).resolve().parents[1] / "world502_ledger.json"
         ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
