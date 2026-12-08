@@ -24,6 +24,10 @@ jobs:
       - name: JavaScript syntax
         run: |
           for file in *.js; do node --check "$file" || exit 1; done
+      - name: Browser entrypoint parity
+        run: python scripts/build_world.py
+      - name: Frontend unit tests
+        run: node --test tests/frontend/*.test.cjs
       - name: Catalog parity
         run: python scripts/sync_catalog.py
       - name: Isolated core regression tests

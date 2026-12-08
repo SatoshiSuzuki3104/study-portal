@@ -14,3 +14,5 @@ Applies to all contributors and AI-assisted development. Read this before edits.
 10. In every change report: base/head commits, changed files, additions/deletions, WinMerge-style before/after excerpts, reasons, impact, test results, remaining risks, full diff URL and rollback procedure.
 
 Architecture and migration sequencing: docs/REFACTORING.md.
+
+11. `world500.js` is generated. Edit `frontend/world/` source files and run `python scripts/build_world.py --write`; CI checks bundle parity. When importing legacy main changes, port them into the source before regenerating.

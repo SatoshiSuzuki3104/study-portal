@@ -39,3 +39,9 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Extracted the stable record builder to `world_backend/nexus_records.py`.
 - Moved the original daily weather, USGS and NOAA provider bodies to `world_backend/nexus_adapters/` with explicit facade context. Existing function signatures, mutable source registry, legacy fetch mocks and USGS exception type are retained. This is a transitional seam; later remove the facade dependency through typed adapter configuration.
 - Added adapter regression tests to CI. Production schedules and historical collection ranges are deliberately unchanged. Existing version-specific extra adapters remain to be migrated.
+
+## Phase 3A implementation
+- Imported the concurrent Osaka all-air-monitoring changes from main before touching world500.js.
+- Extracted observation comparison/formatting and public data repository into factory modules under frontend/world. Existing function bodies preserved; dependencies are explicit and cache state belongs to the repository.
+- A deterministic build composes the old browser entrypoint from source modules and the remaining UI template. Existing script tags, service worker paths, offline paths, and mock browser loader conventions remain unchanged. This is a transitional bundle, not yet native ES modules.
+- Use python scripts/build_world.py --write after editing maintained source. CI checks parity and Node tests. Browser integration and further UI splitting remain pending.

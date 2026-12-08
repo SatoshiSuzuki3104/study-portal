@@ -1,0 +1,11 @@
+/* Public observations repository. Owns Supabase requests and local cache. */
+function createObservationRepository() {
+let dbPromise;
+function cfg(){try{let c=JSON.parse(localStorage.getItem('techStudyPortal.v2.config')||'null');if(!c||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(c.url)||typeof c.key!=='string')return null;if(!/^sb_publishable_[\w-]+$/.test(c.key)){let part=c.key.split('.')[1];if(!part||JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))).role!=='anon')return null}return {root:c.url.replace(/\/$/,''),key:c.key}}catch(_){return null}}
+async function req(table,params,c){if(!c)throw Error('既存Supabaseの接続設定が必要です');let h={apikey:c.key,Accept:'application/json'};if(c.key.split('.').length===3)h.Authorization='Bearer '+c.key;let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{let r=await fetch(c.root+'/rest/v1/'+table+'?'+new URLSearchParams(params),{headers:h,signal:ctl.signal,cache:'no-store'});if(!r.ok)throw Error('世界観測DB未導入または接続失敗（HTTP '+r.status+'）');let j=await r.json();if(!Array.isArray(j))throw Error('応答形式不正');return j}finally{clearTimeout(timer)}}
+async function allRows(table,params,c,max=30000){let out=[];for(let i=0;i<max;i+=500){let x=await req(table,{...params,limit:500,offset:i},c);out.push(...x);if(x.length<500)return out}throw Error('表示上限を超えました。期間を短くしてください。')}
+function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{let r=indexedDB.open('study-portal-world500-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('days',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return dbPromise}
+async function cacheGet(key){try{let d=await db();return await new Promise((resolve,reject)=>{let r=d.transaction('days').objectStore('days').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}catch(_){return null}}
+async function cachePut(item){try{let d=await db();await new Promise((resolve,reject)=>{let t=d.transaction('days','readwrite'),s=t.objectStore('days');s.put(item);let r=s.getAll();r.onsuccess=()=>{let all=r.result.sort((a,b)=>b.cachedAt.localeCompare(a.cachedAt));for(let x of all.slice(30))s.delete(x.key)};t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}catch(_){/* public cache only; personal data unaffected */}}
+return {cfg, req, allRows, cacheGet, cachePut};
+}
