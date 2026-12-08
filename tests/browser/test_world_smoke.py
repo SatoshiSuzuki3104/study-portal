@@ -308,6 +308,57 @@ def check_metric_kind_selection(browser):
     page.close()
 
 
+def check_marine_saved_coverage(browser):
+    page = browser.new_page()
+    page.set_content('<div id="sample"></div>')
+    page.evaluate("""() => {
+        window.el = (tag, text) => {
+            const node = document.createElement(tag);
+            node.textContent = text || '';
+            return node;
+        };
+        window.latestSeries = rows => rows;
+        window.displayValue = row => String(row.payload.value_numeric);
+        window.rowDetail = () => el('span');
+        window.sources = {official:['大阪府']};
+        window.periodicIds = new Set();
+        window.marinePeakIds = new Set(['SEA.26', 'SEA.27']);
+        window.recentChecked = new Set(['SEA.17','SEA.20','SEA.26','SEA.27']);
+        window.marineFutureChecked = new Set(['SEA.26','SEA.27']);
+        const row = (id, loc, day, value) => ({
+            metric_id:id, source_id:'official', location_id:loc, local_date:day,
+            payload:{value_numeric:value,location:{name:loc}}
+        });
+        window.recentReference = [
+            row('SEA.17','osaka-pref-sea:A-2:surface','2026-10-01',31.3),
+            row('SEA.17','osaka-pref-sea:A-2:bottom','2026-10-01',32.8),
+            row('SEA.20','osaka-pref-sea:A-2:surface','2026-10-01',7.2)
+        ];
+        window.marineFutureReference = [
+            row('SEA.26','grid','2026-12-09',3.516),
+            row('SEA.27','grid','2026-12-09',6.612)
+        ];
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function marineReferenceRows")
+    end = source.index("  function missingStatus", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => marineSavedCoverage(
+        ['SEA.16','SEA.17','SEA.20','SEA.26','SEA.27'].map(id => ({id,supported:true})),
+        new Set(['SEA.16'])
+    )""")
+    assert result == {"available": 5, "total": 5, "unchecked": 0}
+    page.evaluate("""() => marineSamplingPanel(
+        document.getElementById('sample'), marineReferenceRows('SEA.17'), true
+    )""")
+    assert page.locator("#sample > strong").inner_text() == "31.3"
+    assert "2026-10-01" in page.locator("#sample").inner_text()
+    assert not page.locator("#sample details").evaluate("node => node.open")
+    page.locator("#sample summary").click()
+    assert "32.8" in page.locator("#sample details").inner_text()
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -320,6 +371,7 @@ def main():
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)
+        check_marine_saved_coverage(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
