@@ -3771,10 +3771,7 @@
         connection,
       );
       const valid = rows.filter(
-        (r) =>
-          r.metric_id === id &&
-          r.local_date < before &&
-          validate([r], r.local_date).length,
+        (r) => r.metric_id === id && r.local_date < before && validate([r], r.local_date).length,
       );
       const candidate = latestPastNumeric(valid, id, date)[0];
       if (candidate) {
