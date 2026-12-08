@@ -625,3 +625,72 @@ test('common meteor calendar remains independent of selected points', () => {
   const name = '京都府・京都・国立天文台基準座標';
   assert.equal(d.displayLocation('naoj-astro:kyoto', name + '（標高0m）'), name);
 });
+
+test('typed vertical profiles keep humidity and wind maxima separate', () => {
+  const ids = ['UP.08', 'UP.09', 'UP.15', 'UP.17', 'UP.47', 'UP.48'];
+  const card = { metrics: ids.map((id) => ({ id })) };
+  const series = d.collectSeries(
+    ids.map((id, i) => row(id, i + 1, '2026-01-01', {}, { canonical_unit: i < 2 ? '%' : 'm/s' })),
+    card,
+    'OBS',
+  );
+  for (const type of d.PROFILE_TYPES.slice(1)) {
+    const profiles = d.pressureProfiles(series, '2026-01-01', type);
+    assert.equal(profiles.length, 1);
+    assert.equal(profiles[0].length, 2);
+    assert.equal(profiles[0][0].pressure, 850);
+    assert.ok(profiles[0].every((p) => type.levels.some(([id]) => id === p.s.id)));
+  }
+});
+
+test('extended palette avoids repeated colors for the first 100 series', () => {
+  const palette = Array.from({ length: 100 }, (_, index) => d.seriesColor(index));
+  assert.equal(new Set(palette).size, 100);
+});
+
+test('series preferences validate storage and keep empty selections', () => {
+  assert.equal(d.parseSeriesPreferences('invalid').size, 0);
+  assert.equal(d.parseSeriesPreferences('x'.repeat(500001)).size, 0);
+  const entries = [
+    ['card', []],
+    ['other', ['exact-key']],
+    ['invalid', null],
+  ];
+  const restored = d.parseSeriesPreferences(JSON.stringify(entries));
+  assert.equal(restored.size, 2);
+  assert.equal(restored.get('card').length, 0);
+  assert.equal(restored.get('other')[0], 'exact-key');
+});
+
+test('forecast labels show distinct JST timestamps without changing snapshot identity', () => {
+  const fetched = JSON.stringify(['', '', '2026-12-07T10:41:34.945870Z']);
+  assert.equal(d.formatSnapshotLabel(fetched), '取得時刻：2026/12/07 19:41:34.945870 JST');
+  assert.equal(d.formatSnapshotLabel(JSON.stringify(['', '', ''])), '時刻不明');
+  const issued = JSON.stringify(['2026-12-07T18:00:00Z', '2026-12-08T03:00:00+09:00', '']);
+  assert.equal(
+    d.formatSnapshotLabel(issued),
+    'モデル初期時刻：2026/12/08 03:00:00 JST ｜ 発表時刻：2026/12/08 03:00:00 JST',
+  );
+});
+
+test('range zoom preserves raw series and includes only requested dates', () => {
+  const values = new Map([
+    ['2024-01-01', 0],
+    ['2024-01-02', 7],
+    ['2024-01-03', 9],
+  ]);
+  const source = [{ id: 'WX.01', values, source: 'fixture' }];
+  const zoomed = d.sliceSeriesRange(source, '2024-01-02', '2024-01-03');
+  assert.equal(zoomed.length, 1);
+  assert.equal(zoomed[0].values.size, 2);
+  assert.equal(zoomed[0].source, 'fixture');
+  assert.equal(values.size, 3);
+  assert.equal(d.sliceSeriesRange(source, '2025-01-01', '2025-01-02').length, 0);
+});
+
+test('favorites only restore catalog IDs and ignore invalid storage', () => {
+  const saved = d.parseFavorites('["WX.01","WX.01","unknown",null]');
+  assert.equal(saved.size, 1);
+  assert.equal(saved.has('WX.01'), true);
+  assert.equal(d.parseFavorites('invalid').size, 0);
+});

@@ -377,13 +377,81 @@ def check_activity_chart_readout(browser, document):
     page.close()
 
 
+def check_source_run_history(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadSourceRunHistory(")
+    end = source.index("  async function inspectSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        window.req = async (table, params) => {
+            if (table !== 'world500_runs' || params.limit !== 1) throw Error('bad query');
+            const source = params.source_id.slice(3);
+            if (source === 'empty') return [];
+            if (source === 'error') throw Error('offline');
+            return [{source_id:source === 'wrong' ? 'other' : source,
+                end_at:'2026-12-01T00:00:00Z',
+                status:params.status === 'eq.success' && params.accepted === 'gt.0'
+                    ? 'success' : 'failed',
+                accepted:params.accepted === 'gt.0' ? 3 : 0}];
+        };
+        const rows = await loadSourceRunHistory('test',{});
+        const empty = await loadSourceRunHistory('empty',{});
+        const errors = await Promise.all(['error','wrong'].map(async id => {
+            try { await loadSourceRunHistory(id,{}); return false; }
+            catch (_) { return true; }
+        }));
+        return {statuses:rows.map(r => r.status), count:rows[1].accepted,
+            empty:empty.length, errors};
+    }""")
+    assert result == {
+        "statuses": ["failed", "success"],
+        "count": 3,
+        "empty": 0,
+        "errors": [True, True],
+    }
+    page.close()
+
+
+def check_source_log_freshness(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function sourceLogFreshness(")
+    end = source.index("  function render()", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => {
+        const rows = [
+            {source_id:'a',end_at:'2026-12-08T00:00:00Z',status:'success',accepted:5},
+            {source_id:'a',end_at:'2026-12-08T03:00:00Z',status:'success',accepted:0},
+            {source_id:'b',end_at:'2026-12-08T05:00:00Z',status:'success',accepted:10},
+            {source_id:'a',end_at:'2026-12-08T04:00:00Z',status:'failed',accepted:0},
+            {source_id:'a',end_at:'invalid',status:'success',accepted:99}
+        ];
+        const now = Date.parse('2026-12-08T06:00:00Z');
+        const a = sourceLogFreshness(rows,'a',now);
+        const b = sourceLogFreshness(rows,'b',now);
+        const c = sourceLogFreshness(rows,'c',now);
+        return {latest:a.latest.status, accepted:a.accepted.accepted,
+            hours:a.elapsedHours, bHours:b.elapsedHours,
+            empty:c.elapsedHours, future:sourceLogFreshness(rows,'b',0).elapsedHours};
+    }""")
+    assert result == {
+        "latest": "failed",
+        "accepted": 5,
+        "hours": 6,
+        "bHours": 1,
+        "empty": None,
+        "future": None,
+    }
+    page.close()
+
+
 def check_metric_kind_selection(browser):
     page = browser.new_page()
     page.set_content(
-        '<div id="metric"><div class="world524-card-head">'
-        '<div class="world524-card-title"><strong>最高気温</strong></div></div>'
-        '<div id="original">全種別</div></div>'
+        '<div id="metric" style="max-width:440px"><div id="original">全種別</div></div>'
     )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     page.evaluate("""() => {
         window.el = (tag, text, cls) => {
             const node = document.createElement(tag);
@@ -394,35 +462,75 @@ def check_metric_kind_selection(browser):
         window.latestSeries = rows => rows;
         window.displayValue = row => row.payload.value_numeric + ' ℃';
         window.sources = {};
-        window.compareStrip = () => el('span');
+        window.currentDate = '2026-12-08';
+        window.fmt = value => value;
+        window.compareStrip = () => el('span', '比較欄');
         window.encButton = () => el('button');
+        window.iconMissing524 = new Set();
+        window.iconURL524 = id => id === 'WX.01' ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : '';
         window.rowDetail = () => el('div');
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
-    end = source.index("  function iconHeader524", start)
+    end = source.index("  function encButton(", start)
     heading_start = source.index("  function astronomyLocationName(")
     heading_end = source.index("  function updateAstronomySelection(", heading_start)
-    page.add_script_tag(content=source[heading_start:heading_end] + source[start:end])
+    stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
+    date_start = stats.index("  function referenceDateLabel(")
+    date_end = stats.index("  function displayValue(", date_start)
+    page.add_script_tag(
+        content=stats[date_start:date_end] + source[heading_start:heading_end] + source[start:end]
+    )
     page.evaluate("""() => {
         const rows = [
             {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
-             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12}},
+             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12,fetched_at:'2026-12-02T00:00:00Z'}},
             {metric_id:'WX.01', data_type:'FCST', source_id:'model',
-             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:15}},
+             local_date:'2026-12-08', location_id:'osaka', payload:{value_numeric:15}},
         ];
-        attachMetricKinds(document.getElementById('metric'), 'WX.01', rows);
+        installIconStyle524();
+        const button = el('button', '観測解説');
+        button.dataset.encyclopedia = 'WX.01';
+        const card = document.getElementById('metric');
+        card.prepend(iconHeader524('WX.01', el('strong', '最高気温'), button));
+        attachMetricKinds(card, 'WX.01', rows);
     }""")
     selector = page.get_by_label("WX.01 データ種別")
+    button = page.locator(".world524-card-title > button")
+    icon = page.locator(".world524-icon-slot")
+    for width in (1200, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        selector.focus()
+        first, second = button.bounding_box(), selector.bounding_box()
+        assert first and second
+        assert first["height"] >= 40 and second["height"] >= 40
+        assert (
+            second["x"] - first["x"] - first["width"] >= 9
+            or second["y"] - first["y"] - first["height"] >= 5
+        ), (width, first, second)
+        assert icon.bounding_box()["width"] <= 80
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    icon.locator("img").dispatch_event("error")
+    assert not icon.is_visible()
+    assert page.locator(".world524-card-no-icon").count() == 1
+    page.evaluate("""() => {
+        document.body.append(iconHeader524('WX.02', el('strong', '最低気温')));
+    }""")
+    assert not page.locator(".world524-icon-slot").last.is_visible()
     assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
     selector.select_option("OBS")
     assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
     assert "12 ℃" in page.locator("#metric").inner_text()
     assert "15 ℃" not in page.locator("#metric").inner_text()
+    assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
+    assert "2026-12-02T00:00:00Z 取得" in page.locator("#metric").inner_text()
+    assert "比較欄" not in page.locator("#metric").inner_text()
     selector.select_option("FCST")
     assert "（予報値）" == page.locator(".world-metric-kind").inner_text()
     assert "15 ℃" in page.locator("#metric").inner_text()
     assert "12 ℃" not in page.locator("#metric").inner_text()
+    assert "選択日とは別" not in page.locator("#metric").inner_text()
+    assert "比較欄" in page.locator("#metric").inner_text()
     selector.select_option("ALL")
     assert page.locator("#original").is_visible()
     page.close()
@@ -624,6 +732,64 @@ def check_upper_gap_reference(browser):
     page.close()
 
 
+def check_upper_station_rows(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.validate = rows => rows;
+        window.numeric = r => Number.isFinite(r.payload.value_numeric);
+        window.partialRecord = () => false;
+        window.comparisonKey = r => [
+            r.metric_id,r.source_id,r.location_id,r.data_type,
+            r.payload.extra.nominal_time.slice(11,16)
+        ].join('|');
+        const row = (day,hour,station,kind='OBS') => ({
+            metric_id:'UP.02',source_id:'jma_upper_air',
+            location_id:'jma-upper-'+station,data_type:kind,local_date:day,
+            payload:{value_numeric:2,location:{station_id:station},
+                fetched_at:day+'T15:00:00Z',
+                extra:{nominal_time:day+'T'+hour+':00Z',parent_data_type:'OBS'}}
+        });
+        window.rows = [
+            row('2026-12-07','00:00','47778'),
+            row('2026-12-08','00:00','47778'),
+            row('2026-12-07','12:00','47778'),
+            row('2026-12-08','12:00','47646'),
+            row('2026-12-09','12:00','47778'),
+            row('2026-12-08','12:00','47778','FCST')
+        ];
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function upperStationRows")
+    end = source.index("  async function loadUpperStation", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => upperStationRows(rows,'47778','2026-12-08')
+        .map(r => r.payload.extra.nominal_time)""")
+    assert sorted(result) == ["2026-12-07T12:00:00Z", "2026-12-08T00:00:00Z"]
+    result = page.evaluate("""() => {
+        const candidate = (r,id,pressure) => ({
+            ...r,metric_id:id,payload:{...r.payload,
+                extra:{...r.payload.extra,pressure_hpa:pressure}}
+        });
+        const input = [
+            candidate(rows[0],'UP.03',700),
+            candidate(rows[1],'UP.02',850),
+            candidate(rows[2],'UP.03',700),
+            candidate(rows[3],'UP.03',700),
+            candidate(rows[4],'UP.03',700),
+            candidate(rows[5],'UP.03',700)
+        ];
+        return [upperProfileSnapshot(input,'47778','2026-12-08',9),
+                upperProfileSnapshot(input,'47778','2026-12-08',21)];
+    }""")
+    assert result[0]["date"] == "2026-12-08"
+    assert result[0]["levels"][1]["values"] == [2, None, None]
+    assert result[0]["levels"][2]["values"] == [None, None, None]
+    assert result[1]["date"] == "2026-12-07"
+    assert result[1]["levels"][2]["values"] == [2, None, None]
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -640,6 +806,7 @@ def main():
         check_activity_chart_readout(browser, document)
         check_marine_saved_coverage(browser)
         check_upper_gap_reference(browser)
+        check_upper_station_rows(browser)
         check_older_daily_reference(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
@@ -718,6 +885,8 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
+        check_source_log_freshness(browser)
+        check_source_run_history(browser)
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
@@ -760,6 +929,11 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
+        controls = first.locator(".world500-card-controls")
+        assert controls.evaluate("(node) => getComputedStyle(node).display") == "grid"
+        assert controls.locator(".world500-select-field").count() >= 2
+        assert controls.locator(".world500-card-advanced summary").inner_text() == "地点ID・再取得"
+        assert "保存行数：" in first.locator(".world500-card-status").inner_text()
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
@@ -781,6 +955,17 @@ def main():
         tooltip = first.locator(".world500-hover-tooltip")
         assert tooltip.is_visible()
         assert "2024-03-01" in tooltip.inner_text() and "30 ℃" in tooltip.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in tooltip.inner_text()
+        sync = page.get_by_label("カーソル同期", exact=True)
+        assert sync.input_value() == "theme"
+        sync.select_option("all")
+        plot.focus()
+        page.keyboard.press("ArrowLeft")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") == "2024-02-29"
+        page.keyboard.press("ArrowRight")
+        sync.select_option("off")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") is None
+        sync.select_option("theme")
         axis_font = first.locator(".world500-axis-label").first.evaluate(
             "(node) => parseFloat(getComputedStyle(node).fontSize)"
         )
@@ -824,6 +1009,67 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        favorite = first.get_by_role("button", name="お気に入り登録", exact=True)
+        favorite.click()
+        unfavorite = first.get_by_role("button", name="お気に入り解除")
+        assert unfavorite.get_attribute("aria-pressed") == "true"
+        target = page.get_by_label("表示対象", exact=True)
+        target.select_option("favorites")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        assert page.locator("#world500Chart [data-chart-id]").count() == 1
+        first.get_by_text("期間拡大", exact=True).click()
+        first.get_by_label("拡大開始日").fill("2024-02-29")
+        first.get_by_role("button", name="期間を拡大", exact=True).click()
+        assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        first.get_by_role("button", name="全期間に戻す").click()
+        zoom_plot = first.locator("svg.world500-interactive-plot")
+        drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
+            const p=svg.createSVGPoint(); p.x=x; p.y=120;
+            const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
+        })""")
+        page.mouse.move(drag_points[0]["x"], drag_points[0]["y"])
+        page.keyboard.down("Shift")
+        page.mouse.down()
+        page.mouse.move(drag_points[1]["x"], drag_points[1]["y"], steps=5)
+        page.mouse.up()
+        page.keyboard.up("Shift")
+        zoom_start = first.get_by_label("拡大開始日")
+        assert zoom_start.input_value() > zoom_start.get_attribute("min")
+        first.get_by_role("button", name="全期間に戻す").click()
+        target.select_option("all")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        expand = first.get_by_role("button", name="横幅いっぱいに拡大")
+        expand.click()
+        assert first.get_attribute("data-expanded") == "true"
+        first.get_by_role("button", name="元の幅に戻す").click()
+        assert first.get_attribute("data-expanded") == "false"
+        layout = page.get_by_label("グラフ配置", exact=True)
+        assert layout.input_value() == "one"
+        page.set_viewport_size({"width": 1800, "height": 900})
+        grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
+        columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        assert grid.evaluate(columns) == 1
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
+        layout.select_option("two")
+        assert page.locator("#world500Chart").get_attribute("data-chart-layout") == "two"
+        assert grid.evaluate(columns) == 2
+        kind_box = first.get_by_label("保存種別").bounding_box()
+        location_box = first.get_by_label("地点", exact=True).bounding_box()
+        assert kind_box and location_box
+        assert location_box["y"] > kind_box["y"] + kind_box["height"] - 1
+        assert abs(kind_box["x"] - location_box["x"]) < 2
+        assert plot.get_attribute("data-layout-test") == "preserved"
+        assert "自動軸" in first.inner_text()
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert grid.evaluate(columns) == 1
+        assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+        page.set_viewport_size({"width": 1200, "height": 900})
+        layout.select_option("one")
+        assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')

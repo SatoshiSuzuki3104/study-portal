@@ -332,6 +332,83 @@ def main():
         assert "oralReviews" not in saved
         answer.fill("別の回答")
         assert result.locator("select").count() == 0
+        # Recommendations need three comparable self-reviews, not a single attempt.
+        priority = page.locator("#cognitivePracticePriority")
+        assert "優先候補なし" in priority.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            const first = data.oralSelfReviews[0];
+            const sample = {...first, scores:[2,0,2,2,2], points:8};
+            data.oralSelfReviews.push(sample, sample);
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "情報の要約・優先順位" in priority.inner_text()
+        assert "避難経路付近の3台" in priority.inner_text()
+        assert "3回の自己評価" in priority.inner_text()
+        priority.get_by_role("button", name="この課題を練習").click()
+        assert oral.get_by_role("combobox", name="課題", exact=True).input_value() == (
+            "summary-lighting-v1"
+        )
+        assert answer.input_value() == ""
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            data.oralSelfReviews = data.oralSelfReviews.slice(0,1);
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        # Long-term progress separates first recorded and repeated comparable self-reviews.
+        progress = page.locator("#cognitiveOralProgress")
+        progress.get_by_role("combobox", name="推移を確認する課題").select_option(
+            "summary-lighting-v1"
+        )
+        assert "50%" in progress.inner_text()
+        assert "反復記録なし" in progress.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            const first = data.oralSelfReviews[0];
+            data.oralSelfReviews.push(
+                {...first, scores:[2,2,2,1,1], points:8},
+                {...first, rubricVersion:2, scores:[2,2,2,2,2], points:10},
+                {...first, method:'local-ai', scores:[2,2,2,2,2], points:10}
+            );
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "最新反復：" in progress.inner_text()
+        assert "80%（反復 1回）" in progress.inner_text()
+        assert "+30ポイント" in progress.inner_text()
+        assert progress.locator("svg").count() == 1
+        progress.get_by_role("combobox", name="集計期間").select_option("90")
+        assert "期間内の反復：1回" in progress.inner_text()
+        # Unseen-in-this-browser transfer tasks are consumed on presentation, not on scoring.
+        transfer = page.locator("#cognitiveTransferPractice")
+        start_transfer = transfer.get_by_role("button", name="未出題の応用課題を開始")
+        assert "未出題 3/3題" in transfer.inner_text()
+        start_transfer.click()
+        assert start_transfer.is_disabled()
+        assert "未出題 2/3題" in transfer.inner_text()
+        assert transfer.locator("select").count() == 0
+        transfer_answer = transfer.get_by_role("textbox", name="応用課題の回答")
+        transfer_answer.fill("照合して報告します。")
+        transfer.get_by_role("button", name="回答を確定して照合").click()
+        assert transfer_answer.is_disabled()
+        assert transfer.locator("select").count() == 5
+        for select in transfer.locator("select").all():
+            select.select_option("1")
+        transfer.get_by_role("button", name="応用課題の自己評価を保存").click()
+        assert "応用課題：5/10" in transfer.inner_text()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["transferReviews"]) == 1
+        assert saved["transferReviews"][0]["method"] == "self-transfer"
+        assert "照合して報告します。" not in str(saved)
+        assert len(saved["oralSelfReviews"]) == 4
+        start_transfer.click()
+        transfer.get_by_role("button", name="応用課題を中止").click()
+        assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
         assert not errors, errors
         browser.close()
 

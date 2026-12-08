@@ -3848,6 +3848,94 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     });
     actions(selfResult, saveSelf, button('照合を閉じる', clearSelfReview));
   }
+  const selfProgress = el('div');
+  selfProgress.id = 'cognitiveOralProgress';
+  selfProgress.append(el('h4', '説明・報告練習の長期推移'));
+  note(
+    selfProgress,
+    '同じ課題・採点基準の自己評価だけを比較します。初回記録は未経験を保証せず、反復成績は実務への転移を保証しません。',
+  );
+  const progressTask = field(selfProgress, '推移を確認する課題', 'select');
+  for (const task of oralCases) {
+    const option = el('option', task.title);
+    option.value = task.id;
+    progressTask.append(option);
+  }
+  const progressPeriod = field(selfProgress, '集計期間', 'select');
+  for (const [value, label] of [
+    ['30', '直近30日'],
+    ['90', '直近90日'],
+  ]) {
+    const option = el('option', label);
+    option.value = value;
+    progressPeriod.append(option);
+  }
+  const progressBody = el('div');
+  selfProgress.append(progressBody);
+  function renderSelfProgress() {
+    progressBody.replaceChildren();
+    const task = oralCases.find((item) => item.id === progressTask.value);
+    const v = load();
+    if (!task || !v) return;
+    const saved = Array.isArray(v.oralSelfReviews) ? v.oralSelfReviews : [];
+    const records = saved
+      .filter(
+        (r) =>
+          r.task === task.id &&
+          r.method === 'self' &&
+          r.rubricVersion === 1 &&
+          typeof r.day === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(r.day) &&
+          r.day <= today() &&
+          Number.isFinite(days(r.day, today())) &&
+          Array.isArray(r.scores) &&
+          r.scores.length === task.criteria.length &&
+          r.scores.every((score) => [0, 1, 2].includes(score)) &&
+          r.max === task.criteria.length * 2 &&
+          r.points === r.scores.reduce((sum, score) => sum + score, 0),
+      )
+      .sort((a, b) => a.day.localeCompare(b.day));
+    if (!records.length) {
+      note(progressBody, '未記録');
+      return;
+    }
+    const first = records[0];
+    const percent = (r) => Math.round((100 * r.points) / r.max);
+    note(progressBody, '初回記録：' + first.day + '｜' + percent(first) + '%');
+    const repeat = records.slice(1);
+    if (!repeat.length) {
+      note(progressBody, '反復記録なし');
+      return;
+    }
+    const latest = repeat[repeat.length - 1];
+    const delta = percent(latest) - percent(first);
+    note(
+      progressBody,
+      '最新反復：' + latest.day + '｜' + percent(latest) + '%（反復 ' + repeat.length + '回）',
+    );
+    note(progressBody, '初回との差：' + (delta > 0 ? '+' : '') + delta + 'ポイント');
+    const length = progressPeriod.value === '90' ? 90 : 30;
+    const dates = Array.from({ length }, (_, i) => plus(today(), i - length + 1));
+    const groups = dates.map((d) => repeat.filter((r) => r.day === d));
+    const values = groups.map((group) =>
+      group.length ? group.reduce((sum, row) => sum + percent(row), 0) / group.length : null,
+    );
+    if (groups.some((group) => group.length)) {
+      chart(progressBody, '反復成績の日別平均（%）', dates, values, 100);
+      note(
+        progressBody,
+        '期間内の反復：' + groups.reduce((sum, group) => sum + group.length, 0) + '回',
+      );
+    } else {
+      note(progressBody, '選択期間内の反復記録なし');
+    }
+    progressBody.append(el('h4', '項目別の初回と最新反復'));
+    task.criteria.forEach((criterion, i) => {
+      note(progressBody, criterion + '：' + first.scores[i] + '/2 → ' + latest.scores[i] + '/2');
+    });
+  }
+  progressTask.addEventListener('change', renderSelfProgress);
+  progressPeriod.addEventListener('change', renderSelfProgress);
   const selfHistory = el('div');
   selfHistory.id = 'cognitiveOralSelfHistory';
   function renderSelfHistory() {
@@ -3855,6 +3943,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     selfHistory.append(el('h4', '自己評価の履歴（AI採点とは別集計）'));
     const saved = load()?.oralSelfReviews;
     const rows = Array.isArray(saved) ? saved : [];
+    renderSelfProgress();
+    renderPracticePriority(rows);
     const recent = rows.filter((r) => r.method === 'self' && r.max > 0).slice(-10);
     if (!recent.length) note(selfHistory, '未記録');
     for (const r of recent) {
@@ -3864,6 +3954,58 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         '登録カード';
       note(selfHistory, r.day + '｜' + title + '｜' + r.points + '/' + r.max);
     }
+  }
+  const practicePriority = el('div');
+  practicePriority.id = 'cognitivePracticePriority';
+  function renderPracticePriority(rows) {
+    practicePriority.replaceChildren();
+    practicePriority.append(el('h4', '次に練習する課題'));
+    note(
+      practicePriority,
+      '同一課題の直近5回の自己評価から、3回以上記録がある場合だけ練習候補を表示します。AI採点・診断とは別です。',
+    );
+    const candidates = [];
+    for (const task of oralCases) {
+      const records = rows
+        .filter(
+          (r) =>
+            r.task === task.id &&
+            r.method === 'self' &&
+            r.rubricVersion === 1 &&
+            Array.isArray(r.scores) &&
+            r.scores.length === task.criteria.length &&
+            r.scores.every((score) => [0, 1, 2].includes(score)),
+        )
+        .slice(-5);
+      if (records.length < 3) continue;
+      const means = task.criteria.map(
+        (_, i) => records.reduce((sum, row) => sum + row.scores[i], 0) / records.length,
+      );
+      const lowest = Math.min(...means);
+      if (lowest === 2) continue;
+      candidates.push({ task, count: records.length, lowest, index: means.indexOf(lowest) });
+    }
+    candidates.sort((a, b) => a.lowest - b.lowest || b.count - a.count);
+    const best = candidates[0];
+    if (!best) {
+      note(practicePriority, '現時点では優先候補なし（記録不足、または全項目が十分）。');
+      return;
+    }
+    note(practicePriority, 'おすすめ：' + best.task.title + '（' + best.count + '回の自己評価）');
+    note(practicePriority, '重点項目：' + best.task.criteria[best.index]);
+    note(practicePriority, '項目平均：' + best.lowest.toFixed(1) + '/2');
+    const openTask = button('この課題を練習', () => {
+      if (oralBusy || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+        oralSay('音声処理・採点を終了してから課題を変更してください。');
+        return;
+      }
+      if (oralText.value.trim() && !confirm('現在の回答を消して課題を変更しますか？')) return;
+      oralSource.value = 'practice';
+      reloadOralTasks();
+      oralChoice.value = best.task.id;
+      resetOral();
+    });
+    actions(practicePriority, openTask);
   }
   const gradeButton = button('ローカルAIで自動採点', gradeOral);
   actions(
@@ -3876,7 +4018,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     }),
     button('回答をクリア', resetOral),
   );
-  oral.append(selfResult, selfHistory);
+  oral.append(selfResult, practicePriority, selfProgress, selfHistory);
   const oralHistory = el('div');
   oral.append(oralHistory);
   function renderOralHistory() {
@@ -4008,6 +4150,189 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   reloadOralTasks();
   renderOralHistory();
   renderSelfHistory();
+
+  const transfer = section(root, '4-A｜応用課題・初回挑戦');
+  transfer.id = 'cognitiveTransferPractice';
+  note(
+    transfer,
+    '通常の練習とは別の模擬課題です。このブラウザで未出題のものを一度だけ出します。中断も出題済みとして扱います。実際の初見や職務能力を保証する検査ではありません。',
+  );
+  const transferCases = [
+    {
+      id: 'transfer-emergency-light-v1',
+      question:
+        '体育館の非常照明を確認したところ、試験結果が台帳と一致しないとの連絡がありました。明日の午前中に担当者へ状況を説明する必要があります。調査と報告をどう進めますか？',
+      criteria: [
+        '連絡情報と自分で確認した事実を区別する',
+        '台帳と試験記録を照合し相違点を整理する',
+        '安全に配慮し担当者に確認する',
+        '明日の午前中という期限を把握する',
+        '未確認事項と次の対応案を分けて報告する',
+      ],
+    },
+    {
+      id: 'transfer-ventilation-v1',
+      question:
+        '施設の換気設備更新のため、二つの参考見積を受け取りました。金額は異なりますが、対象機器の範囲も異なります。係長から比較結果の説明を求められました。どう対応しますか？',
+      criteria: [
+        '金額だけで優劣を決めない',
+        '対象機器・工事範囲を同じ条件で比較する',
+        '見積の前提と不足情報を整理する',
+        '不明点を確認し事実と推測を区別する',
+        '比較結果と追加確認事項を報告する',
+      ],
+    },
+    {
+      id: 'transfer-water-level-v1',
+      question:
+        '水位計の表示と運転記録の水位に差があると連絡がありました。どちらが正しいかは未確認です。設備を操作せず、責任者に調査方針を報告してください。',
+      criteria: [
+        '表示と運転記録の差を事実として整理する',
+        '両方の測定時刻や条件を確認する',
+        '正しい値や原因を断定しない',
+        '無断操作をせず安全手順を守る',
+        '責任者に確認事項と調査方針を報告する',
+      ],
+    },
+  ];
+  const transferCount = note(transfer, '');
+  const transferQuestion = el('p');
+  transfer.append(transferQuestion);
+  const transferAnswer = field(transfer, '応用課題の回答', 'textarea');
+  transferAnswer.maxLength = 2000;
+  transferAnswer.disabled = true;
+  const transferResult = el('div');
+  const transferStatus = note(transfer, '');
+  transferStatus.setAttribute('role', 'status');
+  const transferSay = (message) => (transferStatus.textContent = message);
+  let transferSession = null;
+  function refreshTransfer() {
+    const v = load();
+    const seen = Array.isArray(v?.transferSeen) ? v.transferSeen : [];
+    const reviews = Array.isArray(v?.transferReviews) ? v.transferReviews : [];
+    const remaining = transferCases.filter((task) => !seen.includes(task.id)).length;
+    transferCount.textContent =
+      '未出題 ' + remaining + '/' + transferCases.length + '題｜保存済み ' + reviews.length + '件';
+    transferStart.disabled = !v || !!transferSession || !remaining;
+  }
+  function clearTransfer() {
+    nexusVoicePractice.cancelOwner(transferAnswer);
+    transferSession = null;
+    transferQuestion.textContent = '';
+    transferAnswer.value = '';
+    transferAnswer.disabled = true;
+    transferResult.replaceChildren();
+    refreshTransfer();
+  }
+  const transferStart = button('未出題の応用課題を開始', () => {
+    if (transferSession || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) return;
+    const v = load();
+    if (!v) return;
+    const seen = Array.isArray(v.transferSeen) ? v.transferSeen : [];
+    const task = transferCases.find((item) => !seen.includes(item.id));
+    if (!task) return;
+    if (
+      !change((next) => {
+        if (!Array.isArray(next.transferSeen)) next.transferSeen = [];
+        if (next.transferSeen.includes(task.id)) throw Error('出題済みです');
+        next.transferSeen.push(task.id);
+      })
+    ) {
+      refreshTransfer();
+      return;
+    }
+    transferSession = { task, revealed: false, saved: false };
+    transferQuestion.textContent = task.question;
+    transferAnswer.disabled = false;
+    transferSay('自分の言葉で回答してください。照合すると回答が確定します。');
+    refreshTransfer();
+  });
+  function revealTransfer() {
+    const session = transferSession;
+    if (!session || session.revealed || nexusVoicePractice.busy()) return;
+    if (!transferAnswer.value.trim()) {
+      transferSay('回答を入力してください。');
+      return;
+    }
+    session.revealed = true;
+    transferAnswer.disabled = true;
+    transferResult.replaceChildren(el('h4', '応用課題の自己照合'));
+    const selects = session.task.criteria.map((criterion) => {
+      const select = field(transferResult, criterion, 'select');
+      for (const [value, label] of [
+        ['', '未評価'],
+        ['0', '不足'],
+        ['1', '一部'],
+        ['2', '十分'],
+      ]) {
+        const option = el('option', label);
+        option.value = value;
+        select.append(option);
+      }
+      return select;
+    });
+    const save = button('応用課題の自己評価を保存', () => {
+      if (transferSession !== session || session.saved) return;
+      if (selects.some((select) => select.value === '')) {
+        transferSay('すべての項目を評価してください。');
+        return;
+      }
+      const scores = selects.map((select) => Number(select.value));
+      const points = scores.reduce((sum, score) => sum + score, 0);
+      const max = scores.length * 2;
+      if (
+        change((v) => {
+          if (!v.transferSeen?.includes(session.task.id)) throw Error('出題記録がありません');
+          if (!Array.isArray(v.transferReviews)) v.transferReviews = [];
+          if (v.transferReviews.some((r) => r.task === session.task.id))
+            throw Error('この課題は保存済みです');
+          v.transferReviews.push({
+            day: today(),
+            task: session.task.id,
+            rubricVersion: 1,
+            method: 'self-transfer',
+            points,
+            max,
+            scores,
+          });
+        })
+      ) {
+        session.saved = true;
+        clearTransfer();
+        transferSay('応用課題：' + points + '/' + max + '（回答文は保存していません）');
+      }
+    });
+    transferResult.append(save);
+  }
+  actions(
+    transfer,
+    transferStart,
+    nexusVoiceButton(
+      button('応用課題のマイク入力', () => {
+        if (!transferSession || transferSession.revealed || oralBusy) return;
+        nexusVoicePractice.start(transferAnswer, transferSay, {
+          remote: true,
+          allowRemote: true,
+          sensitive: true,
+          allowed: () => !pane.hidden && !!transferSession && !transferSession.revealed,
+        });
+      }),
+    ),
+    button('応用課題のマイク終了', () => nexusVoicePractice.finish(transferSay, transferAnswer)),
+    button('回答を確定して照合', revealTransfer),
+    button('応用課題を中止', () => {
+      if (!transferSession) return;
+      if (!confirm('この課題は出題済みとなり、再出題されません。中止しますか？')) return;
+      clearTransfer();
+      transferSay('中止しました。得点は保存していません。');
+    }),
+  );
+  transfer.append(transferResult);
+  refreshTransfer();
+  window.addEventListener('pagehide', () => nexusVoicePractice.cancelOwner(transferAnswer));
+  new MutationObserver(() => {
+    if (pane.hidden) nexusVoicePractice.cancelOwner(transferAnswer);
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
 
   const fluency = section(root, '5｜言語流暢性・60秒練習');
   note(
@@ -4154,6 +4479,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         resetOral();
         renderOralHistory();
         renderSelfHistory();
+        clearTransfer();
         fillDaily();
         renderCards();
         renderStats();
@@ -4174,6 +4500,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       refreshDelayed();
       clearSelfReview();
       renderSelfHistory();
+      const v = load();
+      if (
+        transferSession &&
+        (!v?.transferSeen?.includes(transferSession.task.id) ||
+          v.transferReviews?.some((r) => r.task === transferSession.task.id))
+      )
+        clearTransfer();
+      else refreshTransfer();
     }
   });
   new MutationObserver(() => {

@@ -1,8 +1,8 @@
-const CACHE = 'study-portal-v6.0-axis-hover-2';
+const CACHE = 'study-portal-v6.0-compact-mobile-focus-5';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
-  './cloud.js',
+  './cloud.js?v=6.0-compact-status',
   './storage.js',
   './paper.js',
   './portal4.js?v=6.0-activity-days',
@@ -15,7 +15,7 @@ const ASSETS = [
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css',
+  './portal4.css?v=6.0-compact-mobile',
   './manifest.webmanifest?v=6.0',
   './icon-192.png?v=5.1.3',
   './icon-512.png?v=5.1.3',
