@@ -1,0 +1,40 @@
+name: JEPX spot market daily price
+on:
+  pull_request:
+    paths:
+      - 'world_backend/jepx_spot.py'
+      - 'world_backend/test_jepx_spot.py'
+      - '.github/workflows/world-jepx-spot.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '35 1 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: world-jepx-spot
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s world_backend -p test_jepx_spot.py -v
+  collect:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe or collect after explicit usage approval
+        env:
+          WORLD_JEPX_ENABLED: ${{ vars.WORLD_JEPX_ENABLED }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: |
+          if [ "$WORLD_JEPX_ENABLED" = true ]; then
+            python3 world_backend/jepx_spot.py --mode collect
+          else
+            python3 world_backend/jepx_spot.py --mode probe
+          fi
