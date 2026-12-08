@@ -2,6 +2,7 @@
 
 import datetime as dt
 import unittest
+from unittest.mock import patch
 
 import collect as c
 import jma_osaka_daily as jma
@@ -156,6 +157,34 @@ class DailyTests(unittest.TestCase):
         self.assertNotIn("WX.03", rows)
         self.assertEqual(rows["WX.20"]["value_numeric"], 0)
         self.assertEqual(rows["WX.23"]["value_numeric"], 0.04)
+
+    def test_readback_verifies_substantive_payload(self):
+        row = self.parse("main", self.main)["WX.03"]
+        retained = dict(row, fetched_at="2026-11-03T00:00:00Z", raw_hash="a" * 64)
+        saved = [{"record_id": row["record_id"], "payload": retained}]
+        with patch.object(jma.c, "db_request") as ingest:
+            with patch.object(jma, "get_saved_rows", return_value=saved):
+                self.assertEqual(jma.save_and_verify([row]), 1)
+            ingest.assert_called_once_with("rpc/world500_ingest", {"p_rows": [row]})
+        for field, value in (
+            ("value_numeric", 0),
+            ("data_type", "FCST"),
+            ("canonical_unit", "K"),
+            ("location_id", "another-station"),
+            ("raw_hash", ""),
+            ("source_url", "https://example.com"),
+        ):
+            changed = dict(retained, **{field: value})
+            saved = [{"record_id": row["record_id"], "payload": changed}]
+            with self.subTest(field=field):
+                with patch.object(jma.c, "db_request"):
+                    with patch.object(jma, "get_saved_rows", return_value=saved):
+                        with self.assertRaises(ValueError):
+                            jma.save_and_verify([row])
+        with patch.object(jma.c, "db_request"):
+            with patch.object(jma, "get_saved_rows", return_value=[]):
+                with self.assertRaises(ValueError):
+                    jma.save_and_verify([row])
 
     def test_wrong_station_and_incomplete_day_rejected(self):
         with self.assertRaises(ValueError):

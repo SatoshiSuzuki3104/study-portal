@@ -14,7 +14,7 @@ def verify_saved(expected, actual):
     ignored = {"fetched_at", "raw_hash", "source_url"}
     wanted = {r["record_id"]: r for r in expected}
     found = {r["record_id"]: r["payload"] for r in actual}
-    if len(actual) != len(found) or set(wanted) != set(found):
+    if len(expected) != len(wanted) or len(actual) != len(found) or set(wanted) != set(found):
         raise ValueError("DB readback identity mismatch")
     for key, row in wanted.items():
         if {k: v for k, v in row.items() if k not in ignored} != {
@@ -44,4 +44,14 @@ def readback(rows):
         with c.OPENER.open(req, timeout=30) as response:
             actual = json.load(response)
         count += verify_saved(batch, actual)
+    return count
+
+
+def audit_marine_rows(rows):
+    """Verify only marine records; leave unrelated source families untouched."""
+    marine = [r for r in rows if r["metric_id"].startswith("SEA.")]
+    if not marine:
+        return 0
+    count = readback(marine)
+    print("DB marine readback verified", count, "metrics", sorted({r["metric_id"] for r in marine}))
     return count
