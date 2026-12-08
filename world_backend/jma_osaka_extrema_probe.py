@@ -1,4 +1,5 @@
 """Read-only audit of published 10-minute Osaka station extrema."""
+
 import argparse
 import datetime as dt
 import json
@@ -33,9 +34,7 @@ def parse(raw, day):
         for row in table.rows
     ):
         raise ValueError("10-minute main header mismatch")
-    if not any(
-        all(k in row for k in ("現地", "海面", "平均", "最大瞬間")) for row in table.rows
-    ):
+    if not any(all(k in row for k in ("現地", "海面", "平均", "最大瞬間")) for row in table.rows):
         raise ValueError("10-minute subheader mismatch")
     by_minute = {}
     for row in table.rows:
