@@ -645,6 +645,17 @@ test('typed vertical profiles keep humidity and wind maxima separate', () => {
   }
 });
 
+test('forecast labels show distinct JST timestamps without changing snapshot identity', () => {
+  const fetched = JSON.stringify(['', '', '2026-12-07T10:41:34.945870Z']);
+  assert.equal(d.formatSnapshotLabel(fetched), '取得時刻：2026/12/07 19:41:34.945870 JST');
+  assert.equal(d.formatSnapshotLabel(JSON.stringify(['', '', ''])), '時刻不明');
+  const issued = JSON.stringify(['2026-12-07T18:00:00Z', '2026-12-08T03:00:00+09:00', '']);
+  assert.equal(
+    d.formatSnapshotLabel(issued),
+    'モデル初期時刻：2026/12/08 03:00:00 JST ｜ 発表時刻：2026/12/08 03:00:00 JST',
+  );
+});
+
 test('cloud cover screens modest daily fluctuations and describes large changes briefly', () => {
   const make = (values) => ({
     id: 'WX.雲量',
