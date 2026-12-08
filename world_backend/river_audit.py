@@ -1,9 +1,11 @@
 """Read-only audit of the latest saved record for each of the 24 river metrics."""
 
 import datetime as dt
+import json
 import math
 import os
 import re
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -30,6 +32,72 @@ HOSTS = {
     "wb_resource515": {"api.worldbank.org", "data.worldbank.org"},
     "glofas520": {"flood-api.open-meteo.com", "open-meteo.com"},
 }
+
+
+WB_INDICATOR = "ER.H2O.FWTL.K3"
+WB_URL = "https://api.worldbank.org/v2/country/JPN/indicator/" + WB_INDICATOR
+
+
+def latest_withdrawal(data, today):
+    """Validate the complete World Bank annual response, then choose a non-null year."""
+    if (
+        not isinstance(data, list)
+        or len(data) != 2
+        or not isinstance(data[0], dict)
+        or str(data[0].get("pages")) != "1"
+        or not isinstance(data[1], list)
+    ):
+        raise ValueError("incomplete World Bank response")
+    values = {}
+    for item in data[1]:
+        if (
+            item.get("countryiso3code") != "JPN"
+            or item.get("indicator", {}).get("id") != WB_INDICATOR
+            or not re.fullmatch(r"\d{4}", str(item.get("date", "")))
+        ):
+            raise ValueError("unexpected World Bank series")
+        year = int(item["date"])
+        value = item.get("value")
+        if value is None:
+            continue
+        if (
+            year > today.year
+            or year in values
+            or isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or value < 0
+        ):
+            raise ValueError("invalid World Bank year or value")
+        values[year] = value
+    if not values:
+        raise ValueError("no published World Bank values")
+    year = max(values)
+    return year, values[year]
+
+
+def fetch_latest_withdrawal(today):
+    url = WB_URL + "?format=json&per_page=100&date=1960:" + str(today.year)
+    request = urllib.request.Request(url, headers={"User-Agent": "NEXUS river audit/1"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        if response.status != 200 or response.geturl() != url:
+            raise ValueError("unexpected World Bank response")
+        raw = response.read(1_000_001)
+    if len(raw) > 1_000_000:
+        raise ValueError("World Bank response too large")
+    return latest_withdrawal(json.loads(raw), today)
+
+
+def annual_status(payload, published):
+    year, value = published
+    day = dt.date.fromisoformat(payload["local_date"])
+    if day != dt.date(day.year, 12, 31) or day.year > year:
+        return "INVALID"
+    if day.year < year:
+        return "STALE"
+    if not math.isclose(payload["value_numeric"], value, rel_tol=1e-9, abs_tol=1e-9):
+        return "INVALID"
+    return "LATEST_PUBLISHED"
 
 
 def audit_record(row, mid, now):
@@ -107,17 +175,30 @@ def main():
                 results.append((mid, "MISSING", "-", kind, "-", "-"))
                 continue
             day, kind, unit, age, stale = audit_record(rows[0], mid, now)
-            results.append((mid, "STALE" if stale else "PASS", day, kind, str(age), unit))
+            status = "STALE" if stale else "PASS"
+            if mid == "RIV.16":
+                try:
+                    published = fetch_latest_withdrawal(now.astimezone(JST).date())
+                except Exception as exc:
+                    print("World Bank publication check unavailable:", type(exc).__name__)
+                    status = "SOURCE_UNVERIFIED"
+                else:
+                    status = annual_status(rows[0]["payload"], published)
+            results.append((mid, status, day, kind, str(age), unit))
         except (ValueError, KeyError, TypeError):
             results.append((mid, "INVALID", "-", kind, "-", "-"))
         except Exception:
             results.append((mid, "QUERY_ERROR", "-", kind, "-", "-"))
-    valid = sum(row[1] in ("PASS", "STALE") for row in results)
-    fresh = sum(row[1] == "PASS" for row in results)
+    valid = sum(
+        row[1] in ("PASS", "STALE", "LATEST_PUBLISHED", "SOURCE_UNVERIFIED") for row in results
+    )
+    fresh = sum(row[1] in ("PASS", "LATEST_PUBLISHED") for row in results)
     lines = [
         f"## River audit: valid {valid}/24, fresh {fresh}/24",
         "",
-        "Latest saved row only; does not independently re-fetch its original source.",
+        "Latest saved row only; RIV.16 is independently checked against the World Bank.",
+        "LATEST_PUBLISHED means the latest official annual value matches; age remains visible.",
+        "SOURCE_UNVERIFIED means the annual source could not be independently checked.",
         "Forecast age is time since retrieval; other age is time since observation/period end.",
         "",
         "| ID | Status | Source date | Kind | Age (days) | Unit |",
