@@ -17,3 +17,15 @@ python -m unittest discover -s world_backend -p test_astro504.py -v
 ```
 
 未完了：国立天文台との数値照合、年度別流星群予報、実際の惑星可視性評価、DB保存とブラウザ地域選択。別PRで段階的に検証する。
+
+## 定期収集の追加（別工程）
+
+地域別アダプターは塚本を除く6地点の29項目を既存のCALCとして出力する。既定の7日（当日含む過去）と未来7日で2,436件。30日を指定した場合は最大6,438件。既存の塚本収集は変更しない。
+
+```sh
+python world_backend/astro_regions_collect.py --mode probe --days 7
+```
+
+既存の World Log astronomy 5.0.4 workflow の手動実行で regions を選択すると、probe によりDBアクセスなしで検証できる。保存には既存の有効化条件に加え、WORLD_ASTRO_REGIONS_ENABLED=true の設定が必要。定期実行もこの変数が true の場合のみ地域別保存を実施する。デフォルトでは無効。RPCの返却件数は新規/改訂件数であり、送信件数や直接読み戻した件数とは区別する。
+
+DB読み戻し・本番UIの地点選択・年度別流星群情報・独立精度照合は引き続き未完了。

@@ -13,6 +13,10 @@ on:
         description: 'Historical days including today, 1-30; next 7 days also calculated'
         default: '7'
         type: string
+      regions:
+        description: 'Also calculate six Kinki reference locations; collect requires WORLD_ASTRO_REGIONS_ENABLED=true'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -38,3 +42,12 @@ jobs:
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
         run: python3 world_backend/collector_runner.py direct astro504.py --mode "$MODE" --days "$DAYS"
+      - name: Calculate or save regional astronomy data
+        if: ${{ (github.event_name == 'schedule' && vars.WORLD_ASTRO_REGIONS_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.regions) }}
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_ASTRO_REGIONS_ENABLED: ${{ vars.WORLD_ASTRO_REGIONS_ENABLED }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          DAYS: ${{ inputs.days || '7' }}
+        run: python3 world_backend/astro_regions_collect.py --mode "$MODE" --days "$DAYS"
