@@ -76,7 +76,6 @@ class RiverTests(unittest.TestCase):
                 river.save_and_verify([row])
 
 
-
 class MonthlyIndexTests(unittest.TestCase):
     def test_latest_published_region(self):
         page = """
