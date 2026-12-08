@@ -72,9 +72,7 @@ def max_window(ticks, width):
     return {
         "value_mm": peak / 2,
         "window_count": len(sums),
-        "end_times_jst": [
-            clock((i + width) * 10) for i, value in enumerate(sums) if value == peak
-        ],
+        "end_times_jst": [clock((i + width) * 10) for i, value in enumerate(sums) if value == peak],
     }
 
 
