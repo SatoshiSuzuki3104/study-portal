@@ -1776,7 +1776,7 @@
       "supported": true,
       "unit": "cm",
       "stage": "adapter_unverified",
-      "blocker": "気象庁大阪OS速報・潮位偏差ファイル取得先のHTTP 404を確認。基準面の異なる値による代用は禁止。",
+      "blocker": "気象庁大阪OSの公式速報リンク z_dep を確認。平滑実測潮位と天文潮位の偏差。原典通信・保存の再検証対象。",
       "candidate_source": "jma_tide_obs522",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
@@ -1861,11 +1861,11 @@
       "id": "SEA.17",
       "name": "塩分",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "大阪湾公式水質資料の塩分列に欠測あり。別観測地点・深度・単位確認後に実装。",
-      "candidate_source": "osaka_bay_water_candidate",
+      "supported": true,
+      "unit": "無次元",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式水質速報、15地点・表/底/最下層、採水日の実測値。塩分は原表単位欄なし。保存・本番表示は未検証。",
+      "candidate_source": "osaka_pref_sea_water",
       "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
@@ -1894,11 +1894,11 @@
       "id": "SEA.20",
       "name": "海水中溶存酸素",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "大阪府掲載の大阪市観測速報でDO数値取得成功。採水日・地点・層・単位を固定し保存アダプタを整備する。",
-      "candidate_source": "osaka_bay_water_candidate",
+      "supported": true,
+      "unit": "mg/L",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式水質速報、15地点・表/底/最下層、採水日の実測値。塩分は原表単位欄なし。保存・本番表示は未検証。",
+      "candidate_source": "osaka_pref_sea_water",
       "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
@@ -1963,9 +1963,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "Open-Meteo実通信でピーク周期の単位undefined・全欠測を確認。平均周期への代用は禁止。別製品が必要。",
-      "candidate_source": "om_wave513",
-      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+      "blocker": "PacIOOS WW3の紀伊水道付近0.5度格子（34N,135E）。風浪・うねりピーク周期を毎時取得し、24値の日平均。モデルであり実測ではない。実通信・保存の検証対象。",
+      "candidate_source": "pacioos_ww3_kii",
+      "candidate_url": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html"
     },
     {
       "id": "SEA.27",
@@ -1974,9 +1974,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "Open-Meteo実通信でピーク周期の単位undefined・全欠測を確認。平均周期への代用は禁止。別製品が必要。",
-      "candidate_source": "om_wave513",
-      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+      "blocker": "PacIOOS WW3の紀伊水道付近0.5度格子（34N,135E）。風浪・うねりピーク周期を毎時取得し、24値の日平均。モデルであり実測ではない。実通信・保存の検証対象。",
+      "candidate_source": "pacioos_ww3_kii",
+      "candidate_url": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html"
     },
     {
       "id": "SEA.28",

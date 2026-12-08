@@ -1,9 +1,10 @@
 name: NEXUS SEA provider and coverage probe
 on:
   push:
-    branches: [fix/nexus-sea-coverage-20261208]
+    branches: ['fix/nexus-sea-*']
     paths:
       - 'world_backend/sea_coverage_probe.py'
+      - 'world_backend/sea_final_probe.py'
       - '.github/workflows/world-sea-coverage-probe.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [sst, peak, water, tide, existing-wave, db]
+        source: [sst, peak, water, tide, existing-wave, db, final]
     steps:
       - uses: actions/checkout@v4
       - name: SST parser regression
@@ -30,6 +31,7 @@ jobs:
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
         run: |
           case "$SOURCE" in
+            final) python3 world_backend/sea_final_probe.py ;;
             sst|peak) python3 world_backend/sea_coverage_probe.py "$SOURCE" ;;
             water) python3 -m pip install openpyxl && python3 world_backend/sea_coverage_probe.py water ;;
             tide) python3 world_backend/tide_obs522.py --mode probe --days 7 ;;

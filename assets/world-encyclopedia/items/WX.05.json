@@ -8,7 +8,7 @@
       "title_en": "Daily maximum temperature anomaly",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
@@ -1436,6 +1436,324 @@
           "url": "https://en.wikipedia.org/wiki/Temperature_anomaly"
         },
         "attribution": "各記事の概念を参照した独自説明。逐語引用・翻訳・図版転載なし。著者・履歴・ライセンスはリンク先参照。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "最高気温平年差は、その日の日最高気温から対応する平年値を引いた温度差です。プラスなら平年より高いことを表します。",
+            "Portalでは同じERA5格子・同月同日の1991〜2020年の日最高平均が基準です。気象庁の日別平年値とは別の系列です。",
+            "偏差が大きくても絶対気温が高いとは限りません。暑熱や設備の判断には実際の気温も必要です。"
+          ],
+          "figures": [
+            "seasons"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い｜冬の+8℃と夏の+2℃"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜引き算の相手を特定する"
+            }
+          ],
+          "refs": [
+            "WBGT",
+            "CODE",
+            "MASTER",
+            "OM",
+            "JMA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "最高気温平年差は季節や場所に固有の暑さを基準に、日最高気温の異例さを測るものさしです。仮に日最高が36℃、基準が33℃なら+3℃です。これは温度差3 Kに相当します。百分率ではなく温度差を使い、日平均や月最高の平年値を代用しません。",
+            "同じ最高気温でも異なる一日があり得るか。晴天で午後に鋭いピークを迎える日と、暖気に覆われ夜までほぼ高温が続く日は、最大値が一致しても人体や建物への影響が違う。日内の曲線を見れば、いつピークが生じ、何時間高温が続いたかを復元できる。日最高平年差にはその情報は入らない。最低平年差も正なら夜まで暖かかった可能性を調べられるが、時系列を見ないと継続時間までは決定できない。",
+            "観測所では直射日光の影響を抑える通風・遮蔽を備えた測器を用い、空気の温度を記録する。気象観測網、衛星や航空機などの観測と数値モデルを組み合わせた再解析は、直接観測が十分でない地域も含めて過去の大気状態を再構成する。ERA5の格子状データはその一つであり、Open-MeteoのAPIではERA5を0.25度の解像度の系列として案内する。格子間隔と局所の代表範囲は同義ではない。山や海岸、都市の街区単位の温度を解像する装置ではないため、現場の気温測定を置き換えられない。",
+            "Portalのera5_climate510は同一ERA5格子・JSTの同月同日について1991〜2020年の日最高値を平均し、対象日との差を求める派生値です。うるう日には利用可能年が少なく、欠測・返却格子の一致を確認します。気象庁の平年差とは別に扱います。",
+            "カードに+3.0℃と出たら最初に何を調べるか。まず対象日、地点または格子、取得時刻、データ種別、単位を読む。次に対象の日最高値、平年基準の数値と期間、標本年数を確認し、最後に引き算を検算する。+3.0℃が当日の予報値か7日以上前の再解析結果かによって、意思決定に使える時間軸が違う。入手済みの値が古ければ、その値を最新の実況に読み替えない。",
+            "公共施設の冷房。入力は仮想の外気最高36℃、基準32℃、室温目標26℃、外皮の総合UA=1.5 kW/K。日射や蓄熱などを無視した定常比較では顕熱負荷は15 kW、基準外気では9 kW、差は6 kW。判断は冷房の顕熱余裕を調べる必要がある、というもの。行動は時別外気・室温・稼働状況・空調機電力を確認し、必要に応じて保全担当と協議する。結果は追加負荷の概算であって実際の電力増6 kWではない。COPや潜熱負荷が別途必要となる。"
+          ],
+          "figures": [
+            "seasons",
+            "calendar",
+            "osaka_anomaly"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜引き算の相手を特定する"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する｜空間と時間の両方を見る"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅｜観測から再解析の格子まで"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序｜値の出所を先に読む"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ｜五つの仮想実務判断"
+            }
+          ],
+          "refs": [
+            "CODE",
+            "MASTER",
+            "OM",
+            "JMA",
+            "HEAT",
+            "EPA",
+            "OBS",
+            "EC",
+            "WBGT",
+            "ACT",
+            "NORM"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜引き算の相手を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "key"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く｜最大値と平均の順序を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "key"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅｜観測から再解析の格子まで",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ｜基準は誤差を消す魔法ではない",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "key"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室｜手計算で性質をつかむ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する｜大阪の観測値で引き算を追う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "key"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "text"
+                },
+                {
+                  "index": 10,
+                  "type": "text"
+                },
+                {
+                  "index": 11,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ｜五つの仮想実務判断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   },

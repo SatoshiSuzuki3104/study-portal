@@ -121,8 +121,13 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.equal(w.stores.get(w.config.CACHE).size, w.config.ASSETS.length);
   assert.equal(w.skipped(), true);
   for (const file of ['world500.js', 'world-encyclopedia.js', 'portal4.js']) {
-    assert.ok(await w.store(w.config.CACHE).match(scope + file));
+    const asset = w.config.ASSETS.find((entry) =>
+      new URL(entry, scope).pathname.endsWith('/' + file),
+    );
+    assert.ok(asset);
+    assert.ok(await w.store(w.config.CACHE).match(new URL(asset, scope)));
   }
+  assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity68')).text(), 'app');
 });
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
   const w = worker();

@@ -67,3 +67,67 @@ test('latest row per exact key', () => {
   b.payload.fetched_at = '2026-12-08T04:00:00Z';
   assert.equal(stats.latestByKey([b, a]).get(stats.comparisonKey(a)), b);
 });
+
+function jmaRecord(extra = {}, changes = {}) {
+  const r = record(12, {
+    day_complete: true,
+    jma_quality: 8,
+    station_number: '47772',
+    ...extra,
+  });
+  r.source_id = 'jma_osaka_temp_live';
+  r.location_id = 'jma-osaka-47772';
+  r.payload.source_url = 'https://www.data.jma.go.jp/stats/data/mdrr/example.csv';
+  return { ...r, ...changes };
+}
+test('JMA incomplete or non-normal daily extrema stay out of daily comparisons', () => {
+  const complete = jmaRecord();
+  assert.equal(stats.partialRecord(complete), false);
+  for (const extra of [{ day_complete: false }, { jma_quality: 4 }, { jma_quality: 5 }]) {
+    const r = jmaRecord(extra);
+    assert.equal(stats.partialRecord(r), true);
+    assert.equal(stats.changeResult(r, complete).text, '-');
+  }
+});
+test('weather provenance distinguishes model and station series', () => {
+  assert.equal(stats.validWeatherProvenance(jmaRecord()), true);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({ jma_quality: 4 })), true);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({ station_number: '99999' })), false);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({ jma_quality: 0 })), false);
+  assert.equal(stats.validWeatherProvenance(jmaRecord({}, { location_id: 'other' })), false);
+  const forecast = record(15, {}, { source_id: 'om_forecast', data_type: 'FCST' });
+  assert.equal(stats.validWeatherProvenance(forecast), true);
+  assert.equal(stats.validWeatherProvenance({ ...forecast, data_type: 'OBS' }), false);
+  assert.equal(
+    stats.validWeatherProvenance({ ...forecast, source_id: 'era5_climate510', data_type: 'OBS' }),
+    false,
+  );
+});
+
+test('weather cards show observations first and forecasts last regardless of input order', () => {
+  const obs = jmaRecord();
+  const forecast = record(14.4, {}, { source_id: 'om_forecast', data_type: 'FCST' });
+  const analysis = record(15, {}, { source_id: 'om_archive', data_type: 'ANALYSIS' });
+  const rows = [forecast, analysis, obs];
+  assert.deepEqual(stats.observationFirst(rows), [obs, analysis, forecast]);
+  assert.deepEqual(stats.latestSeries(rows), [obs, analysis, forecast]);
+  assert.equal(rows[0], forecast);
+});
+
+test('coverage separates selected-day and past values', () => {
+  const metrics = [];
+  const selected = new Set();
+  const recent = new Set();
+  for (let i = 1; i <= 41; i++) {
+    const id = 'SW.' + i;
+    const supported = i !== 20;
+    metrics.push({ id, supported });
+    if (supported && i <= 29) selected.add(id);
+    if (i > 29) recent.add(id);
+  }
+  const result = stats.savedCoverage(metrics, selected, recent, recent);
+  assert.deepEqual(result, { selected: 28, available: 40, unchecked: 0, total: 41 });
+  const empty = new Set();
+  const incomplete = stats.savedCoverage(metrics, selected, empty, empty);
+  assert.deepEqual(incomplete, { selected: 28, available: 28, unchecked: 12, total: 41 });
+});
