@@ -613,6 +613,121 @@
     );
     body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
   }
+
+  function isCountMetric(metric) {
+    return (
+      metric?.unit === '件' ||
+      /件数|地震数|火山性地震数|フレア数|行政発表|活動領域数/.test(metric?.name || '')
+    );
+  }
+  function displayCountDetailValue(value) {
+    if (value == null) return '—';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return '[表示できない値]';
+    }
+  }
+  function countDetail(c) {
+    const r = c.r;
+    const p = r?.payload || {};
+    const extra = p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra : {};
+    body.append(
+      E('h3', '件数の集計条件・保存内訳'),
+      E(
+        'p',
+        '集計値と、保存されている根拠情報を確認します。個別明細が原典から取得・保存されていない場合、件数を個別事象へ分解して表示することはありません。',
+      ),
+    );
+    if (!r) {
+      body.append(E('p', '選択日に有効な件数データはありません。未取得・未公表・欠測を0件として扱いません。'));
+      section(body, '項目の定義', c.entry?.definition || c.entry?.summary);
+      section(body, '集計方法', c.entry?.evaluation_rules?.description);
+      if (c.m.candidate_url) body.append(safeLink(c.m.candidate_url, '提供元候補 ↗'));
+      return;
+    }
+    const period = extra.period_label ||
+      (extra.period_start || extra.period_end_exclusive
+        ? String(extra.period_start || '開始日未記録') + ' ～ ' + String(extra.period_end_exclusive || '終了日未記録') + '（終端除外）'
+        : r.local_date);
+    table(body, [
+      ['パラメータ', c.id + ' ｜ ' + (c.m.name || c.id)],
+      ['集計値', c.b.value(r)],
+      ['対象期間・対象日', period],
+      ['地点・地域', p.location?.name || r.location_id || '記録なし'],
+      ['データ種別', c.b.type(r)],
+      ['取得元', c.b.source(r)],
+      ['取得日時', c.b.dateFmt(p.fetched_at)],
+      ['公表日時', c.b.dateFmt(p.issued_at)],
+      ['品質状態', p.quality_flag || '未記録'],
+    ]);
+    section(body, '何を数えた値か', c.entry?.definition || c.entry?.summary);
+    section(body, '集計・判定方法', c.entry?.evaluation_rules?.description);
+    section(body, '集計条件（保存メタデータ）', [
+      ...Object.entries(extra)
+        .filter(([, value]) => value == null || ['string', 'number', 'boolean'].includes(typeof value))
+        .map(([key, value]) => key + '：' + displayCountDetailValue(value)),
+    ]);
+    if (p.source_url) body.append(safeLink(p.source_url, '使用した原典データ ↗'));
+    else if (c.m.candidate_url) body.append(safeLink(c.m.candidate_url, '提供元候補 ↗'));
+
+    const arrays = Object.entries(extra).filter(([, value]) => Array.isArray(value) && value.length);
+    let itemizedCount = 0;
+    for (const [key, values] of arrays) {
+      const objectRows = values.filter((value) => value && typeof value === 'object' && !Array.isArray(value));
+      if (objectRows.length) {
+        const columns = [...new Set(objectRows.flatMap((value) => Object.keys(value)))].slice(0, 8);
+        if (!columns.length) continue;
+        const rows = objectRows.slice(0, 100).map((value) =>
+          columns.map((column) => displayCountDetailValue(value[column])),
+        );
+        const t = E('table');
+        const head = E('tr');
+        for (const column of columns) {
+          const th = E('th', column);
+          th.scope = 'col';
+          head.append(th);
+        }
+        t.append(head);
+        for (const valuesRow of rows) {
+          const tr = E('tr');
+          for (const value of valuesRow) tr.append(E('td', value));
+          t.append(tr);
+        }
+        body.append(E('h3', '保存された内訳：' + key + '（' + objectRows.length + '件）'), t);
+        if (objectRows.length > 100) body.append(E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'));
+        itemizedCount += objectRows.length;
+      } else if (values.every((value) => ['string', 'number', 'boolean'].includes(typeof value))) {
+        body.append(
+          E('h3', '保存された分類・値：' + key),
+          E('p', values.map(displayCountDetailValue).join(' ｜ ')),
+        );
+      }
+    }
+    if (!itemizedCount) {
+      body.append(
+        E(
+          'p',
+          'この保存レコードには個別の事象・発表明細が含まれていません。現在確認できるのは集計値と上記の集計条件・出典情報です。個別一覧が必要な場合は、取得元側の明細データを別途取得・保存する必要があります。',
+        ),
+      );
+    } else {
+      body.append(E('small', '個別内訳は保存済みデータから表示しています。集計値との一致を原典側でも確認してください。'));
+    }
+    if (Object.keys(extra).length) {
+      const raw = E('details');
+      raw.append(E('summary', '保存された補足データ（JSON）'));
+      const pre = E('pre', JSON.stringify(extra, null, 2).slice(0, 30000));
+      pre.style.whiteSpace = 'pre-wrap';
+      pre.style.overflowWrap = 'anywhere';
+      raw.append(pre);
+      if (JSON.stringify(extra).length > 30000) raw.append(E('small', '30,000文字を超えるため表示を省略しました。'));
+      body.append(raw);
+    }
+  }
+
   function evaluate(c) {
     section(
       body,
@@ -1344,6 +1459,10 @@
       b.tabIndex = i === c.tab ? 0 : -1;
     }
     let e = c.entry;
+    if (c.countDetailTab != null && c.tab === c.countDetailTab) {
+      countDetail(c);
+      return;
+    }
     if (c.tab === 2) {
       if (e?.article) {
         if (c.id === 'WX.01') evalVisual526(c);
@@ -1460,7 +1579,8 @@
       r: r || rows[0] || null,
       rows,
       icon,
-      tab: depthMemory.get(id)?.tab ?? 0,
+      tab: Math.min(depthMemory.get(id)?.tab ?? 0, isCountMetric(m) ? 4 : 3),
+      countDetailTab: isCountMetric(m) ? 4 : null,
       depth: 'L4',
       depthPositions: depthMemory.get(id)?.positions || {},
       loading: true,
@@ -1474,7 +1594,9 @@
     tabbar.setAttribute('role', 'tablist');
     body.setAttribute('role', 'tabpanel');
     body.id = 'world523-panel';
-    for (let [i, t] of ['基本解説', '原理・数式', '数値の評価', '実務・資格'].entries()) {
+    const tabNames = ['基本解説', '原理・数式', '数値の評価', '実務・資格'];
+    if (isCountMetric(m)) tabNames.push('件数の詳細');
+    for (let [i, t] of tabNames.entries()) {
       let bt = button(t, () => {
         c.positions ??= {};
         c.positions[c.tab] = dialog.scrollTop;
@@ -1489,7 +1611,11 @@
         if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
           e.preventDefault();
           c.tab =
-            e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? tabNames.length - 1
+                : (i + (e.key === 'ArrowRight' ? 1 : tabNames.length - 1)) % tabNames.length;
           draw(c);
           tabbar.children[c.tab].focus();
         }
@@ -1497,6 +1623,16 @@
       tabbar.append(bt);
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
+    if (isCountMetric(m))
+      header.before(
+        button('このツールに表示', () => {
+          c.positions ??= {};
+          c.positions[c.tab] = dialog.scrollTop;
+          c.tab = c.countDetailTab;
+          draw(c);
+          dialog.scrollTop = c.positions[c.tab] ?? 0;
+        }),
+      );
     showHeader(c);
     let intro = E('div');
     tabbar.before(intro);
