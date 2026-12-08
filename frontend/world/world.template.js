@@ -5275,9 +5275,7 @@
       .filter((row) => row.source_id === id && Number.isFinite(Date.parse(row.end_at)))
       .sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at));
     const latest = sorted[0];
-    const accepted = sorted.find(
-      (row) => row.status === 'success' && Number(row.accepted) > 0,
-    );
+    const accepted = sorted.find((row) => row.status === 'success' && Number(row.accepted) > 0);
     const age = accepted ? now - Date.parse(accepted.end_at) : NaN;
     return {
       latest,
@@ -5408,11 +5406,7 @@
     let sr = $('world500Sources');
     sr.replaceChildren();
     sr.append(
-      el(
-        'p',
-        '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。',
-        'muted',
-      ),
+      el('p', '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。', 'muted'),
     );
     if (sourceLogState !== 'online') {
       const stateLabel = {

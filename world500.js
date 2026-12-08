@@ -1774,6 +1774,38 @@ function createObservationDashboard({
     const p = r.payload;
     return JSON.stringify([p.model_run_at || '', p.issued_at || '', p.fetched_at || '']);
   }
+  function formatSnapshotLabel(key) {
+    const labels = ['モデル初期時刻', '発表時刻', '取得時刻'];
+    const formatter = new Intl.DateTimeFormat('ja-JP', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    return (
+      JSON.parse(key)
+        .map((value, index) => {
+          if (!value) return '';
+          const date = new Date(value);
+          if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) || !Number.isFinite(date.getTime()))
+            return labels[index] + '：' + value;
+          const fraction = value.match(/\.(\d+)(?:Z|[+-]\d{2}:\d{2})$/i);
+          return (
+            labels[index] +
+            '：' +
+            formatter.format(date) +
+            (fraction ? '.' + fraction[1] : '') +
+            ' JST'
+          );
+        })
+        .filter(Boolean)
+        .join(' ｜ ') || '時刻不明'
+    );
+  }
   function collectSeries(rows, card, kind) {
     const ids = new Set(card.metrics.map((m) => m.id)),
       map = new Map();
@@ -2740,6 +2772,15 @@ function createObservationDashboard({
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
+    #world500Chart .world500-card-controls { display:grid; gap:8px; margin:10px 0; min-width:0; }
+    #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: minmax(8.5em, auto) minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; }
+    #world500Chart .world500-card-controls .world500-select-field { margin:0; }
+    #world500Chart .world500-chart-card .world500-select-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; font-size:12px; }
+    #world500Chart .world500-chart-card .world500-card-advanced { margin:0; }
+    #world500Chart .world500-advanced-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+    #world500Chart .world500-advanced-controls input { max-width:100%; min-width:0; }
+    #world500Chart .world500-card-status { font-size:12px; line-height:1.6; margin:8px 0 12px; overflow-wrap:anywhere; }
+    @media (max-width:400px) { #world500Chart .world500-chart-card .world500-select-field { grid-template-columns:minmax(0,1fr); gap:4px; } }
     #world500Chart .world500-chart-readout { padding:10px 12px; margin:6px 0 14px; border:1px solid rgba(127,127,127,.22); border-radius:8px; font-size:12px; line-height:1.65; }
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
@@ -3767,8 +3808,9 @@ function createObservationDashboard({
     root.append(details);
   }
   function addSelect(parent, label, items, value, onchange) {
-    const wrap = el('label', label + ' '),
+    const wrap = el('label', '', 'world500-select-field'),
       s = el('select');
+    wrap.append(el('span', label, 'world500-select-label'));
     for (const [v, t] of items) s.append(new Option(t, v));
     s.setAttribute('aria-label', label);
     s.value = value;
@@ -3950,11 +3992,9 @@ function createObservationDashboard({
           el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
         );
         panel.append(metricDetails);
-        const holder = el('div'),
-          msg = el('p', '表示位置に近づくと読み込みます。', 'muted'),
+        const holder = el('div', '', 'world500-card-controls'),
+          msg = el('p', '表示位置に近づくと読み込みます。', 'muted world500-card-status'),
           chart = el('div');
-        holder.style.cssText =
-          'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0';
         panel.append(holder, msg, chart);
         familyGrid.append(panel);
         let started = false,
@@ -3981,7 +4021,7 @@ function createObservationDashboard({
               addSelect(
                 chart,
                 '予報スナップショット',
-                shots.map((s) => [s, JSON.parse(s).filter(Boolean).join(' / ') || '時刻不明']),
+                shots.map((s) => [s, formatSnapshotLabel(s)]),
                 snapshotChoice,
                 (v) => {
                   snapshotChoice = v;
@@ -4065,7 +4105,7 @@ function createObservationDashboard({
             addSelect(
               chart,
               '予報スナップショット',
-              shots.map((s) => [s, JSON.parse(s).filter(Boolean).join(' / ') || '時刻不明']),
+              shots.map((s) => [s, formatSnapshotLabel(s)]),
               snapshotChoice,
               (v) => {
                 snapshotChoice = v;
@@ -4237,12 +4277,12 @@ function createObservationDashboard({
               label +
               ' ｜ ' +
               (types?.[cardKind] || cardKind) +
-              ' ｜ 保存行 ' +
+              ' ｜ 保存行数：' +
               rows.length +
-              '件 ｜ ' +
+              ' 件 ｜ ' +
               (card.style === 'event'
-                ? '有効イベント ' + eventRows.length
-                : '有効系列 ' + allSeries.length) +
+                ? '有効イベント：' + eventRows.length + ' 件'
+                : '有効系列：' + allSeries.length + ' 系列') +
               '（不完全集計は除外）';
             msg.title = preferred
               ? preferredLocations.join(' / ')
@@ -4275,7 +4315,7 @@ function createObservationDashboard({
             const options = kinds.length
               ? kinds.map((entry) => [
                   entry.kind,
-                  (types?.[entry.kind] || entry.kind) + '（候補' + entry.count + '項目）',
+                  (types?.[entry.kind] || entry.kind) + '（候補 ' + entry.count + ' 項目）',
                 ])
               : ['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].map((value) => [
                   value,
@@ -4336,8 +4376,10 @@ function createObservationDashboard({
           const refresh = el('button', '再取得');
           refresh.type = 'button';
           refresh.onclick = () => (location ? load(location, true) : retryDiscovery());
-          const advanced = el('details');
-          advanced.append(el('summary', '地点ID・再取得'), manual, go, refresh);
+          const advanced = el('details', '', 'world500-card-advanced');
+          const advancedControls = el('div', '', 'world500-advanced-controls');
+          advancedControls.append(manual, go, refresh);
+          advanced.append(el('summary', '地点ID・再取得'), advancedControls);
           holder.append(advanced);
           if (location) await load(location);
           else {
@@ -4448,6 +4490,7 @@ function createObservationDashboard({
     eventComment,
     commentKeywordParts,
     displayLocation,
+    formatSnapshotLabel,
     preferredAstroLocations,
     chartDateAtFraction,
     identity,
@@ -9024,9 +9067,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       .filter((row) => row.source_id === id && Number.isFinite(Date.parse(row.end_at)))
       .sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at));
     const latest = sorted[0];
-    const accepted = sorted.find(
-      (row) => row.status === 'success' && Number(row.accepted) > 0,
-    );
+    const accepted = sorted.find((row) => row.status === 'success' && Number(row.accepted) > 0);
     const age = accepted ? now - Date.parse(accepted.end_at) : NaN;
     return {
       latest,
@@ -9157,11 +9198,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     let sr = $('world500Sources');
     sr.replaceChildren();
     sr.append(
-      el(
-        'p',
-        '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。',
-        'muted',
-      ),
+      el('p', '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。', 'muted'),
     );
     if (sourceLogState !== 'online') {
       const stateLabel = {
