@@ -150,7 +150,8 @@ def decode_html(raw):
 
 
 def compact(html):
-    html = re.sub(r"<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>", " ", html, flags=re.I | re.S)
+    pattern = r"<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>"
+    html = re.sub(pattern, " ", html, flags=re.I | re.S)
     text = unescape(re.sub(r"<[^>]+>", " ", html))
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
 
