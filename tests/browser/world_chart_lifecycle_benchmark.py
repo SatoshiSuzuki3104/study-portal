@@ -46,6 +46,12 @@ ENTER = """tab => {
 
 def snapshot(page, cdp):
     # Forced GC is diagnostic only. It cannot characterize native WebKit or real device memory.
+    attached = page.evaluate("""() => ({
+        chartDescendants: document.querySelectorAll("#world500Chart *").length,
+        chartSvg: document.querySelectorAll("#world500Chart svg").length,
+        attachedElements: document.querySelectorAll("*").length,
+        fixtureRequests: window.fixtureRequests
+    })""")
     cdp.send("HeapProfiler.collectGarbage")
     heap = cdp.send("Runtime.getHeapUsage")
     nodes = cdp.send("Memory.getDOMCounters")
@@ -54,13 +60,11 @@ def snapshot(page, cdp):
         "domNodes": nodes["nodes"],
         "documents": nodes["documents"],
         "jsEventListeners": nodes["jsEventListeners"],
-        "chartDescendants": page.locator("#world500Chart *").count(),
-        "chartSvg": page.locator("#world500Chart svg").count(),
-        "fixtureRequests": page.evaluate("window.fixtureRequests"),
+        **attached,
     }
 
 
-def benchmark(browser, markup, width, rounds):
+def benchmark(browser, markup, width, rounds, release_on_exit):
     page = browser.new_page(viewport={"width": width, "height": 900})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -104,12 +108,23 @@ def benchmark(browser, markup, width, rounds):
             assert "2024-03-01" in page.locator("#world500ChartStatus").inner_text()
             page.evaluate(ENTER, "diary")
             assert page.locator("#world527StatsPane").is_hidden()
+            if release_on_exit:
+                # Experimental intervention only, not a change to application code.
+                page.evaluate("""() => {
+                    const root = document.getElementById("world500Chart");
+                    root.replaceChildren();
+                    delete root.dataset.cursorDate;
+                }""")
             closed = snapshot(page, cdp)
+            if release_on_exit:
+                assert closed["chartDescendants"] == 0
+                assert closed["chartSvg"] == 0
             if index >= 2:
                 samples.append({"readyMs": elapsed, "opened": opened, "closed": closed})
         assert not errors, errors
         return {
             "width": width,
+            "variant": "release_on_exit" if release_on_exit else "baseline",
             "initial": before,
             "medianReadyMs": median(sample["readyMs"] for sample in samples),
             "samples": samples,
@@ -143,13 +158,33 @@ def main():
                 "memory": "Chromium CDP JS heap and DOM counters after forced GC; not process RSS",
                 "warmupRounds": 2,
                 "rounds": args.rounds,
-                "results": [benchmark(browser, markup, width, args.rounds) for width in (1200, 390)],
+                "results": [
+                    benchmark(browser, markup, width, args.rounds, release)
+                    for width in (1200, 390)
+                    for release in (False, True)
+                ],
             }
         finally:
             browser.close()
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for result in report["results"]:
-        print(f"{result['width']}px: median ready {result['medianReadyMs']:.2f} ms")
+        first = result["samples"][0]["closed"]
+        last = result["samples"][-1]["closed"]
+        growth = {
+            key: last[key] - first[key]
+            for key in (
+                "domNodes",
+                "jsEventListeners",
+                "jsHeapUsedBytes",
+                "attachedElements",
+                "fixtureRequests",
+            )
+        }
+        print(
+            f"{result['width']}px {result['variant']}: median ready "
+            f"{result['medianReadyMs']:.2f} ms; growth={growth}; "
+            f"closed chart nodes={last['chartDescendants']}"
+        )
 
 
 if __name__ == "__main__":
