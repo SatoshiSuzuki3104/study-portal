@@ -9,6 +9,7 @@ function worker(
   network = async () => {
     throw Error('offline');
   },
+  { failMigration = false } = {},
 ) {
   const handlers = new Map(),
     stores = new Map();
@@ -40,6 +41,13 @@ function worker(
         return v?.clone();
       },
       put: async (r, v) => {
+        if (
+          failMigration &&
+          name === config.CACHE &&
+          key(r).includes('/assets/world-encyclopedia/')
+        ) {
+          throw Error('quota exceeded');
+        }
         map.set(key(r), v.clone());
       },
       delete: async (r) => map.delete(key(r)),
@@ -147,4 +155,15 @@ test('legacy navigation redirects to stable entry URL', async () => {
   const r = await w.fetchEvent(scope, 'navigate');
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), new URL(w.config.ENTRY, scope).href);
+});
+
+test('failed migration retains the previous offline cache', async () => {
+  const w = worker(undefined, { failMigration: true });
+  await w.lifecycle('install');
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  await w.store('study-portal-old').put(item, new Response('old content'));
+  await w.lifecycle('activate');
+  assert.equal(w.stores.has('study-portal-old'), true);
+  assert.equal(await (await w.store('study-portal-old').match(item)).text(), 'old content');
+  assert.equal(w.claimed(), true);
 });

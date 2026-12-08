@@ -65,6 +65,9 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: World view smoke test (no live DB)
         run: python tests/browser/test_world_smoke.py
+      - name: Real service worker recovery (isolated local origin)
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
+        run: python tests/browser/test_pwa_worker.py
       - name: Encyclopedia revision and offline regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python world_backend/test_encyclopedia_contract528.py

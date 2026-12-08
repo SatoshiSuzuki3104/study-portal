@@ -1,4 +1,4 @@
-const CACHE = 'study-portal-v6.0';
+const CACHE = 'study-portal-v6.0-stability1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
@@ -50,8 +50,11 @@ self.addEventListener('activate', (event) =>
                 if (response?.ok) await current.put(req, response);
               }
             }
-          } catch (_) {}
-          await caches.delete(k);
+            await caches.delete(k);
+          } catch (_) {
+            // Keep the old cache if migration fails (for example, storage quota).
+            // A later worker activation can retry without losing offline resources.
+          }
         }
       await self.clients.claim();
     })(),

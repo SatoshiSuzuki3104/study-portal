@@ -98,3 +98,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Isolated formatting run 47988564896 passed: 101 Python files, 29 JavaScript files, one CSS file; AST/formatter checks and 27 frontend tests passed. Three compatibility entrypoints regenerated.
 - Resolved all 26 initial naming findings: 24 local-variable renames, one descriptive exception with backward-compatible alias, and one line-specific compatibility waiver for USGSIncomplete (preserves the exception name used in run logs). Empty baseline; no unapproved new naming findings accepted. Run the new style gate against this final commit to confirm.
 - Temporary formatting bootstrap is excluded from the integration commit; permanent quality jobs remain read-only. Main, production settings, and data are unchanged.
+
+## Ver.6.1 stability phase A
+- Preserve previous app cache if encyclopedia migration fails instead of deleting it after a caught error. Rotate app cache identifier without changing the public release label or persistent study storage. No DB or provider changes.
+- Add a quota-failure regression and a real Chromium Service Worker/Cache Storage test using synthetic app assets on localhost. Verify install, control, recovery from HTTP 503, and the stable entry redirect. This is not a full offline production app or iOS test.
