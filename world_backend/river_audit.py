@@ -53,7 +53,7 @@ def latest_withdrawal(data, today):
         if (
             item.get("countryiso3code") != "JPN"
             or item.get("indicator", {}).get("id") != WB_INDICATOR
-            or not re.fullmatch(r"\\d{4}", str(item.get("date", "")))
+            or not re.fullmatch(r"\d{4}", str(item.get("date", "")))
         ):
             raise ValueError("unexpected World Bank series")
         year = int(item["date"])
@@ -189,7 +189,9 @@ def main():
             results.append((mid, "INVALID", "-", kind, "-", "-"))
         except Exception:
             results.append((mid, "QUERY_ERROR", "-", kind, "-", "-"))
-    valid = sum(row[1] in ("PASS", "STALE", "LATEST_PUBLISHED", "SOURCE_UNVERIFIED") for row in results)
+    valid = sum(
+        row[1] in ("PASS", "STALE", "LATEST_PUBLISHED", "SOURCE_UNVERIFIED") for row in results
+    )
     fresh = sum(row[1] in ("PASS", "LATEST_PUBLISHED") for row in results)
     lines = [
         f"## River audit: valid {valid}/24, fresh {fresh}/24",
