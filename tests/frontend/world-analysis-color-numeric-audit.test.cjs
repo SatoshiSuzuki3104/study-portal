@@ -256,3 +256,85 @@ test('date pairing excludes missing and nonfinite values without shifting observ
   );
   assert.equal(referenceCorrelation([1, 2], [2, 4]), null);
 });
+
+// Independent binary64 oracle: every finite input is an integer multiple of 2^-1074.
+// Exact integer moments, then one rounded conversion for the mean.
+// Standard deviation uses a normalized floating-point square root, not exact rounding.
+function binaryUnits(value) {
+  assert.ok(Number.isFinite(value));
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, value);
+  const bits = view.getBigUint64(0);
+  const exponent = Number((bits >> 52n) & 2047n);
+  const fraction = bits & ((1n << 52n) - 1n);
+  const units = exponent ? ((1n << 52n) | fraction) << BigInt(exponent - 1) : fraction;
+  return bits >> 63n ? -units : units;
+}
+
+function rationalExponent(numerator, denominator) {
+  let exponent = numerator.toString(2).length - denominator.toString(2).length;
+  const below =
+    exponent >= 0
+      ? numerator < denominator << BigInt(exponent)
+      : numerator << BigInt(-exponent) < denominator;
+  if (below) exponent--;
+  return exponent;
+}
+
+function roundedBinaryRatio(numerator, denominator, shift) {
+  if (!numerator) return 0;
+  const negative = numerator < 0n;
+  if (negative) numerator = -numerator;
+  const exponent = rationalExponent(numerator, denominator) + shift;
+  const step = Math.max(-1074, exponent - 52);
+  const k = shift - step;
+  if (k >= 0) numerator <<= BigInt(k);
+  else denominator <<= BigInt(-k);
+  let quotient = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (2n * remainder > denominator || (2n * remainder === denominator && quotient % 2n))
+    quotient++;
+  return (negative ? -1 : 1) * Number(quotient) * 2 ** step;
+}
+
+function exactMomentOracle(values) {
+  const units = values.filter(Number.isFinite).map(binaryUnits);
+  if (!units.length) return null;
+  const n = BigInt(units.length);
+  const sum = units.reduce((a, b) => a + b, 0n);
+  const squares = units.reduce((a, b) => a + b * b, 0n);
+  const varianceNumerator = n * squares - sum * sum;
+  let sd = 0;
+  if (varianceNumerator) {
+    const denominator = n * n;
+    const exponent = Math.floor(rationalExponent(varianceNumerator, denominator) / 2);
+    const mantissa = roundedBinaryRatio(varianceNumerator, denominator, -2 * exponent);
+    const shift = exponent - 1074;
+    sd =
+      shift >= -1074
+        ? Math.sqrt(mantissa) * 2 ** shift
+        : Math.sqrt(mantissa) * 2 ** (shift + 1074) * Number.MIN_VALUE;
+  }
+  return { mean: roundedBinaryRatio(sum, n, -1074), sd };
+}
+
+test('binary64 integer oracle recovers cancellation and near-constant moments', (t) => {
+  const offset = 2 ** 52;
+  const mixed = exactMomentOracle([1e308, 1e-100, -1e308]);
+  const near = exactMomentOracle([offset, offset + 1, offset + 2]);
+  const cases = [
+    ['mixed scale mean', mixed.mean, 1e-100 / 3],
+    ['large offset mean', near.mean, offset + 1],
+    ['large offset SD', near.sd, Math.sqrt(2 / 3)],
+  ];
+  for (const [name, actual, expected] of cases) {
+    assert.equal(actual, expected, name);
+    t.diagnostic(JSON.stringify({ oracle: name, actual, expected, status: 'pass' }));
+  }
+  assert.equal(exactMomentOracle([-1e308, 1e308, 1e-100]).mean, mixed.mean);
+  assert.equal(exactMomentOracle([1e308, 1e308]).sd, 0);
+  assert.equal(exactMomentOracle([Number.MIN_VALUE, Number.MIN_VALUE]).mean, Number.MIN_VALUE);
+  assert.equal(exactMomentOracle([0, Number.MIN_VALUE]).mean, 0);
+  assert.equal(exactMomentOracle([-Number.MAX_VALUE, Number.MAX_VALUE]).sd, Number.MAX_VALUE);
+  assert.equal(exactMomentOracle([null, NaN, Infinity]), null);
+});
