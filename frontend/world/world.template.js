@@ -567,6 +567,7 @@
     fmt,
     validDate,
     displayValue,
+    referenceDateLabel,
     latestSeries,
     observationFirst,
     comparisonOffsets,
@@ -1268,7 +1269,7 @@
             fallbackRows = latestPastNumeric(selectedPast, m.id, selectedDate);
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
-            marineSamplingPanel(item, has ? rs : referenceRows, !has);
+            marineSamplingPanel(item, has ? rs : referenceRows);
           } else if (
             !has &&
             !fallbackRows.length &&
@@ -1278,7 +1279,8 @@
             const r = referenceRows[0];
             item.append(
               el('strong', displayValue(r)),
-              el('small', r.local_date + ' ｜ 保存済みモデル予報（選択日とは別）'),
+              el('small', referenceDateLabel(r.local_date, selectedDate)),
+              el('small', '保存済みモデル予報'),
               el('small', fmt(r.payload.fetched_at) + ' 取得'),
               el(
                 'small',
@@ -1293,7 +1295,7 @@
                 const line = el('div', '', 'world503-line');
                 line.append(
                   ...observationValueHeading(r),
-                  el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'),
+                  el('small', '観測・対象日 ' + referenceDateLabel(r.local_date, selectedDate)),
                   el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
                   el('small', r.payload.location?.name || r.location_id),
@@ -1343,7 +1345,8 @@
               let past = astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection);
               if (past.length) {
                 let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
-                item.append(el('small', '比較日の保存あり：' + d));
+                const label = referenceDateLabel(d, selectedDate);
+                item.append(el('small', '比較日の保存あり：' + label));
                 for (let r of latestByKey(past.filter((r) => r.local_date === d)).values())
                   item.append(
                     el(
@@ -1352,9 +1355,9 @@
                         ' ｜ ' +
                         sources[r.source_id][0] +
                         ' ｜ ' +
-                        r.location_id +
-                        '（当日値ではない）',
+                        r.location_id,
                     ),
+                    el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   );
               }
               let ref = astronomyRows(
@@ -1364,9 +1367,12 @@
               );
               if (ref.length) {
                 let day = ref.reduce((d, r) => (r.local_date > d ? r.local_date : d), '');
-                item.append(el('small', '最新保存日 ' + day + '（選択日とは別）'));
+                item.append(el('small', '最新保存日 ' + referenceDateLabel(day, selectedDate)));
                 for (let r of latestSeries(ref.filter((r) => r.local_date === day)))
-                  item.append(el('small', displayValue(r) + ' ｜ ' + sources[r.source_id][0]));
+                  item.append(
+                    el('small', displayValue(r) + ' ｜ ' + sources[r.source_id][0]),
+                    el('small', fmt(r.payload.fetched_at) + ' 取得'),
+                  );
               }
             }
           } else if (m.id === 'AIR.07') {
@@ -1379,13 +1385,13 @@
               item.append(el('small', '実測値なし（以下は別系列）'));
             for (let r of rs) {
               let line = el('div', '', 'world503-line');
+              const periodLabel = period ? r.payload.extra.period_label || r.local_date : '';
+              const dateLabel = referenceDateLabel(r.local_date, selectedDate, periodLabel);
               line.append(
                 ...observationValueHeading(r),
                 el(
                   'small',
-                  (period
-                    ? '対象期間 ' + r.payload.extra.period_label + '（参考値）'
-                    : r.local_date) +
+                  (period ? '対象期間 ' + dateLabel : dateLabel) +
                     ' ｜ ' +
                     (code === 'AST' && m.id !== 'AST.30'
                       ? '地点別系列'
@@ -1395,6 +1401,7 @@
                     ' ｜ ' +
                     sources[r.source_id][0],
                 ),
+                el('small', fmt(r.payload.fetched_at) + ' 取得'),
                 compareStrip(r),
                 rowDetail(r),
               );
@@ -3478,6 +3485,7 @@
     source: (r) => sources[r.source_id]?.[0] || r.source_id,
     value: osakaAirValue,
     dateFmt: fmt,
+    referenceDateLabel,
     shift,
     compareDates,
     change: changeResult,
@@ -3793,14 +3801,16 @@
       ).length,
     };
   }
-  function marineSamplingPanel(card, rows, reference) {
+  function marineSamplingPanel(card, rows) {
     const ordered = [...rows].sort((a, b) => a.location_id.localeCompare(b.location_id));
     const first = ordered.find((r) => r.location_id === 'osaka-pref-sea:A-2:surface') || ordered[0];
     if (!first) return;
+    const selectedDate = currentDate || $('world500Date').value;
+    const label = referenceDateLabel(first.local_date, selectedDate);
     card.append(
       el('strong', displayValue(first)),
       el('small', (first.payload.location?.name || first.location_id) + ' ｜ 実測採水値'),
-      el('small', '採水日 ' + first.local_date + (reference ? '（選択日とは別）' : '')),
+      el('small', '採水日 ' + label),
       el('small', fmt(first.payload.fetched_at) + ' 取得'),
     );
     const details = el('details');
@@ -3810,7 +3820,9 @@
       line.append(
         el('strong', displayValue(r)),
         el('small', r.payload.location?.name || r.location_id),
-        el('small', r.local_date + ' ｜ ' + sources[r.source_id][0]),
+        el('small', '採水日 ' + referenceDateLabel(r.local_date, selectedDate)),
+        el('small', fmt(r.payload.fetched_at) + ' 取得'),
+        el('small', sources[r.source_id][0]),
         rowDetail(r),
       );
       details.append(line);
@@ -3866,13 +3878,14 @@
         ),
       );
       if (day && marineSamplingIds.has(id)) {
-        marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)), true);
+        marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)));
       } else if (day) {
         for (let r of latestSeries(rs.filter((r) => r.local_date === day))) {
           let line = el('div', '', 'world503-line');
           line.append(
             el('strong', displayValue(r)),
-            el('small', '対象日 ' + r.local_date + ' ｜ 過去日の参考値'),
+            el('small', '対象日 ' + referenceDateLabel(r.local_date, currentDate)),
+            el('small', fmt(r.payload.fetched_at) + ' 取得'),
             el('small', sources[r.source_id][0] + ' ｜ ' + types[r.data_type]),
             rowDetail(r),
           );
@@ -3899,7 +3912,7 @@
           new Set(periodReference.map((r) => r.metric_id)).size +
           ' / ' +
           periodicIds.size +
-          '（最新の保存済み対象期間・当日値ではない）',
+          '（選択日とは別）',
       ),
     );
     section.append(
@@ -3943,10 +3956,13 @@
         if (day) {
           for (let r of latestSeries(rs.filter((r) => r.local_date === day))) {
             let line = el('div', '', 'world503-line');
+            const periodLabel = r.payload.extra.period_label || r.local_date;
+            const dateLabel = referenceDateLabel(r.local_date, currentDate, periodLabel);
             line.append(
               el('strong', displayValue(r)),
-              el('small', '対象期間 ' + r.payload.extra.period_label + ' ｜ 参考値'),
-              el('small', sources[r.source_id][0]),
+              el('small', '対象期間 ' + dateLabel),
+              el('small', fmt(r.payload.fetched_at) + ' 取得'),
+              el('small', sources[r.source_id][0] + ' ｜ ' + types[r.data_type]),
               compareStrip(r),
               rowDetail(r),
             );
@@ -4623,8 +4639,12 @@
     d.append(
       el('summary', `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`),
     );
+    const selectedDate = currentDate || $('world500Date').value;
+    const periodLabel = periodicIds.has(r.metric_id) ? p.extra?.period_label || r.local_date : '';
+    const dateLabel = referenceDateLabel(r.local_date, selectedDate, periodLabel);
     d.append(
       encButton(r.metric_id, r),
+      el('small', (periodLabel ? '対象期間 ' : '対象日 ') + dateLabel),
       el('p', locationName + ' ｜ ' + (p.quality_flag || '品質不明')),
       el('small', `対象区間：${fmt(p.valid_from)} ～ ${fmt(p.valid_to)}（終端を含まない）`),
       el(
