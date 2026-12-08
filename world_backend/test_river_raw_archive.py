@@ -1,0 +1,56 @@
+"""Synthetic tests for local source retention and as-of replay."""
+
+import datetime as dt
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from nexus_core import JST
+from river_raw_archive import create_archive, load_archive, replay, restore_as_of, save_archive
+
+
+class RiverRawArchiveTests(unittest.TestCase):
+    def setUp(self):
+        self.stamp = dt.datetime(2026, 12, 8, 12, tzinfo=JST)
+
+    def parse_fixture(self, page, stamp, raw_hash):
+        return [{"page": page, "stamp": stamp.isoformat(), "raw_hash": raw_hash}]
+
+    @patch("river_raw_archive.gauge.parse")
+    def test_archive_round_trip_and_versions(self, parser):
+        parser.side_effect = self.parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            first = create_archive(b"<html>first</html>", "utf-8", self.stamp)
+            later = self.stamp + dt.timedelta(hours=1)
+            second = create_archive(b"<html>second</html>", "utf-8", later)
+            first_path = save_archive(directory, first)
+            self.assertEqual(save_archive(directory, first), first_path)
+            self.assertNotEqual(save_archive(directory, second), first_path)
+            self.assertEqual(load_archive(first_path), first)
+            self.assertEqual(restore_as_of(directory, self.stamp), first)
+            self.assertEqual(restore_as_of(directory, later), second)
+            self.assertEqual(replay(first), first["parsed_rows"])
+            with self.assertRaises(ValueError):
+                restore_as_of(directory, self.stamp - dt.timedelta(seconds=1))
+
+    @patch("river_raw_archive.gauge.parse")
+    def test_modified_archive_is_rejected(self, parser):
+        parser.side_effect = self.parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            archive = create_archive(b"<html>first</html>", "utf-8", self.stamp)
+            path = save_archive(directory, archive)
+            path.write_bytes(path.read_bytes() + b" ")
+            with self.assertRaises(ValueError):
+                load_archive(path)
+
+    @patch("river_raw_archive.gauge.parse")
+    def test_parser_change_is_not_replayed(self, parser):
+        parser.side_effect = self.parse_fixture
+        archive = create_archive(b"<html>first</html>", "utf-8", self.stamp)
+        with patch("river_raw_archive.parser_hash", return_value="b" * 64):
+            with self.assertRaises(ValueError):
+                replay(archive)
+
+
+if __name__ == "__main__":
+    unittest.main()
