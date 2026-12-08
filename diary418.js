@@ -1145,6 +1145,85 @@ function diary418AdvancedPanel(root, map, today, days, xKey, yKey, pairs) {
   }
   root.append(history);
 }
+function diary418DifferencePairs(pairs) {
+  const differences = [];
+  for (let i = 1; i < pairs.length; i++) {
+    const a = pairs[i - 1];
+    const b = pairs[i];
+    if (diary418Shift(a.date, 1) !== b.date) continue;
+    differences.push({ date: b.date, x: b.x - a.x, y: b.y - a.y });
+  }
+  return differences;
+}
+function diary418EffectiveSize(c, days) {
+  if (c.n !== days || c.n < 30 || c.adjacentDays !== c.n - 1) return null;
+  if (c.lag.x === null || c.lag.y === null) return null;
+  if (Math.abs(c.lag.x) >= 0.95 || Math.abs(c.lag.y) >= 0.95) return null;
+  const product = c.lag.x * c.lag.y;
+  return Math.min(c.n, (c.n * (1 - product)) / (1 + product));
+}
+function diary418FisherReference(r, n, z = 1.959963984540054) {
+  if (r === null || !Number.isFinite(r) || Math.abs(r) >= 1 || n < 30) return null;
+  const center = Math.atanh(r);
+  const width = z / Math.sqrt(n - 3);
+  return { lower: Math.tanh(center - width), upper: Math.tanh(center + width) };
+}
+function diary418InferencePanel(root, c, days) {
+  root.append(el('h3', '分析の適用条件と不確実性'));
+  const differences = diary418DifferencePairs(c.pairs);
+  const delta = differences.length >= 10 ? diary418Pearson(differences) : null;
+  root.append(
+    el(
+      'p',
+      '連続日の一階差分相関：' +
+        (delta === null ? '算出なし' : delta.toFixed(3)) +
+        ' ｜ ' +
+        differences.length +
+        '組',
+    ),
+    el('p', '一階差分は水準の変化を弱めますが、季節性を除去する保証はありません。', 'muted'),
+  );
+  const effective = diary418EffectiveSize(c, days);
+  root.append(
+    el(
+      'p',
+      'AR(1)近似の有効標本数：' +
+        (effective === null ? '算出条件を満たさない' : effective.toFixed(1) + '（参考値）'),
+    ),
+    el(
+      'p',
+      '30日以上の完全な連続記録と有限な自己相関を要求します。定常性は未検証であり、検定には使用しません。',
+      'muted',
+    ),
+  );
+  const interval = diary418FisherReference(c.r, c.n);
+  const format = (v) => v.toFixed(3);
+  root.append(
+    el(
+      'p',
+      '独立標本を仮定した95%参考区間：' +
+        (interval ? format(interval.lower) + ' ～ ' + format(interval.upper) : '算出なし'),
+    ),
+    el(
+      'p',
+      'Fisher z近似の仮定付き参考値です。時系列依存、非正規性、欠測の偏りを補正した信頼区間ではありません。',
+      'muted',
+    ),
+  );
+  const corrected = diary418FisherReference(c.r, c.n, 2.690109527158867);
+  root.append(
+    el(
+      'p',
+      '7比較のBonferroni参考区間（独立標本仮定）：' +
+        (corrected ? format(corrected.lower) + ' ～ ' + format(corrected.upper) : '算出なし'),
+    ),
+    el(
+      'p',
+      '7つの事前指定比較を想定した参考幅です。項目や期間を繰り返し選ぶ探索全体は補正できず、有意判定は行いません。',
+      'muted',
+    ),
+  );
+}
 function diary418MonthlyStats(map, today, key) {
   const year = today.slice(0, 4);
   const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
@@ -1234,7 +1313,10 @@ function diary418AnalysisPanel(root, map, today) {
     else
       diary418Scatter(scatter, c.pairs, metricName(x.value), metricName(y.value), x.value === 'questions');
     if (x.value === y.value) advanced.replaceChildren();
-    else diary418AdvancedPanel(advanced, map, today, days, x.value, y.value, c.pairs);
+    else {
+      diary418AdvancedPanel(advanced, map, today, days, x.value, y.value, c.pairs);
+      diary418InferencePanel(advanced, c, days);
+    }
     monthly.replaceChildren(el('h3', today.slice(0, 4) + '年の月別推移：' + metricName(y.value)));
     for (const row of diary418MonthlyStats(map, today, y.value)) {
       const line = el('div', '', 'row');
