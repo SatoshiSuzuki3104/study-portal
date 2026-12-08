@@ -116,7 +116,7 @@
       "title_ja": "気温（時別）",
       "unit": "℃",
       "content_status": "作成済み",
-      "revision": 4,
+      "revision": 5,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
@@ -1313,6 +1313,332 @@
             "caption": "上段は正時の最小・最大、下段は公表された日最低・日最高。共通の横軸で、日較差が5.0 Kと6.5 Kになる理由を読む。線の長さは温度幅であり、継続時間を表さない。",
             "source": "気象庁「大阪」2024年1月1日。時別表（OSAKA）・日別表（DAY）から独自作図。"
           }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "時別気温は、特定の時刻に対応する空気の温度です。地面や機器表面の温度、日平均気温とは異なります。",
+            "時間順に並べれば、昇温・降温の速さや高温の持続を読み取れます。ただし正時の間の最高・最低は復元できません。",
+            "Portalの代表値は有効時別標本の平均です。時別配列を開き、時刻・地点・実測かモデルかを区別しましょう。"
+          ],
+          "figures": [
+            "hidden-peak"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "OSAKA",
+            "DAY",
+            "OM",
+            "TERM"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "時別気温は一日の変化の順序を残す指標です。例えば仮に9時18℃、10時21℃なら区間の平均昇温速度は3℃/hです。ただし瞬間の変化速度ではなく、途中のピークも確定できません。日最高・日最低・日平均では失われる情報がここにあります。",
+            "晴天の朝には地面が短波放射を吸収し、暖められた地面から空気へ顕熱が移る。乱流によって熱が上方へ運ばれるので、同じ場所で測っても地表近傍の温度分布は時間とともに変わる。日射の増加と気温の増加は同じ曲線ではない。地表や建物の熱容量があるため、入力が弱まり始めても熱が蓄積され続ける間は昇温が続くことがある。",
+            "温度計は空気と熱交換し、感温部の物理的性質の変化を読み出す。白金測温抵抗体を例にすると、金属の抵抗が温度によって変わるため、電流を流して電圧を測れば抵抗値を推定できる。測定回路には電流源、電圧測定部、A/D変換器、校正係数、記録装置が必要となる。これは一般的な計測工学の説明であり特定の気象官署の現用型式を示さない。",
+            "現行台帳の具体的経路はOpen-Meteoの地上2m気温の予報・解析です。JSTの0〜23時の時別配列を保存し、カード代表値は有効標本の平均を取ります。気象庁実測は候補であり、局観測の値だと断定しません。",
+            "数字を読む最初の作業は、それが時別の標本か日代表平均かを区別することである。次に時刻の表記、タイムゾーン、地点、標高、データ種別を確認する。予報なら対象時刻だけでなく発表時刻を記録する。同じ翌日12時の予報でも前日の予報と当日朝の予報ではリードタイムが違う。",
+            "公共図書館の冷房。仮想の外気温が開館9時28℃、午後14時34℃、閉館20時29℃とする。朝の立ち上げと午後ピークを分けて評価し、開館前の予冷を候補として運転ログを比較する。室温・湿度・消費電力を確認し、快適性を損なわずピークを低減できるか検証する。気温だけから予冷の最適開始時刻は決めない。"
+          ],
+          "figures": [
+            "hidden-peak",
+            "shield",
+            "osaka"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "OM",
+            "TERM",
+            "JMA",
+            "OMH",
+            "SENSOR",
+            "OSAKA",
+            "CSV",
+            "DAY"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "key"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                },
+                {
+                  "index": 8,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "key"
+                },
+                {
+                  "index": 10,
+                  "type": "math"
+                },
+                {
+                  "index": 11,
+                  "type": "math"
+                },
+                {
+                  "index": 12,
+                  "type": "math"
+                },
+                {
+                  "index": 13,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 7,
+                  "type": "key"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 7,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                },
+                {
+                  "index": 7,
+                  "type": "figure"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
         }
       }
     }
