@@ -3903,7 +3903,9 @@
         Number.isFinite(time) &&
         new Date(time).getUTCHours() === (hour === 9 ? 0 : 12) &&
         Number.isFinite(row.payload.value_numeric) &&
-        levels.some(([pressure, ...ids]) => pressure === extra.pressure_hpa && ids.includes(row.metric_id))
+        levels.some(
+          ([pressure, ...ids]) => pressure === extra.pressure_hpa && ids.includes(row.metric_id),
+        )
       );
     });
     if (!candidates.length) return null;
@@ -3958,7 +3960,11 @@
     for (const level of [...snapshot.levels].reverse()) {
       const vertical = y(level.pressure);
       graph.append(
-        node('text', { x: 4, y: vertical + 4, fill: 'currentColor', 'font-size': 11 }, level.pressure),
+        node(
+          'text',
+          { x: 4, y: vertical + 4, fill: 'currentColor', 'font-size': 11 },
+          level.pressure,
+        ),
         node('line', {
           x1: 55,
           x2: 295,
