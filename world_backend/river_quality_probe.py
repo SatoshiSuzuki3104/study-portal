@@ -43,7 +43,8 @@ def parse(text, digest, now):
     day = dt.datetime.strptime(dates[0], "%Y/%m/%d").date()
     if day != dt.date(2025, 9, 3):
         raise ValueError("fixed source sample date changed")
-    observed = dt.datetime.combine(day, dt.time.fromisoformat(times[0]), JST)
+    sample_time = dt.datetime.strptime(times[0], "%H:%M").time()
+    observed = dt.datetime.combine(day, sample_time, JST)
     values = [
         ("RIV.12", float(turbidity[0]), "度", "OBS", LOC, 0, 100000),
         ("RIV.14", float(conductivity[0]), "mS/m", "OBS", LOC, 0, 100000),
