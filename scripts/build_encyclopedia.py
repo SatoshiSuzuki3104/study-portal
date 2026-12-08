@@ -1,4 +1,5 @@
 """Generate the compatibility encyclopedia entrypoint from maintained sources."""
+
 import argparse
 from pathlib import Path
 from bundle_common import compose
@@ -10,12 +11,17 @@ HEADER = "/* GENERATED: edit frontend/encyclopedia sources; run python scripts/b
 
 
 def build():
-    return compose(SRC, "encyclopedia.template.js", HEADER, (
-        ("/* @NEXUS_ENC_FALLBACK@ */", "legacy-content.js"),
-        ("/* @NEXUS_ENC_VALIDATOR@ */", "content-validator.js"),
-        ("/* @NEXUS_ENC_REPOSITORY@ */", "content-repository.js"),
-        ("/* @NEXUS_ENC_FIGURES@ */", "legacy-figures.js"),
-    ))
+    return compose(
+        SRC,
+        "encyclopedia.template.js",
+        HEADER,
+        (
+            ("/* @NEXUS_ENC_FALLBACK@ */", "legacy-content.js"),
+            ("/* @NEXUS_ENC_VALIDATOR@ */", "content-validator.js"),
+            ("/* @NEXUS_ENC_REPOSITORY@ */", "content-repository.js"),
+            ("/* @NEXUS_ENC_FIGURES@ */", "legacy-figures.js"),
+        ),
+    )
 
 
 def main():

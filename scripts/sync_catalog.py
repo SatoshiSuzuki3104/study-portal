@@ -2,6 +2,7 @@
 
 Does not call build_catalog.py, which contains historical migration assumptions.
 """
+
 import argparse
 import json
 import re

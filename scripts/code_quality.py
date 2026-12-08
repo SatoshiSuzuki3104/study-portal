@@ -15,8 +15,12 @@ GENERATED = {"world500.js", "world-encyclopedia.js", "portal4.js", "world500-cat
 
 def run(argv, *, capture=False, allowed=(0,)):
     result = subprocess.run(
-        argv, cwd=ROOT, text=True, encoding="utf-8",
-        capture_output=capture, check=False,
+        argv,
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        capture_output=capture,
+        check=False,
     )
     if result.returncode not in allowed:
         if capture:
@@ -45,13 +49,19 @@ def python_ast(path):
 
 def naming_violations(py, js):
     counts = Counter()
-    raw = run(["ruff", "check", "--select", "N", "--output-format", "json", *py],
-              capture=True, allowed=(0, 1))
+    raw = run(
+        ["ruff", "check", "--select", "N", "--output-format", "json", *py],
+        capture=True,
+        allowed=(0, 1),
+    )
     for item in json.loads(raw):
         path = Path(item["filename"]).resolve().relative_to(ROOT).as_posix()
         counts[(path, item["code"], item["message"])] += 1
-    raw = run(["node", "node_modules/eslint/bin/eslint.js", "--format", "json", *js],
-              capture=True, allowed=(0, 1))
+    raw = run(
+        ["node", "node_modules/eslint/bin/eslint.js", "--format", "json", *js],
+        capture=True,
+        allowed=(0, 1),
+    )
     for result in json.loads(raw):
         path = Path(result["filePath"]).resolve().relative_to(ROOT).as_posix()
         for item in result["messages"]:
@@ -66,10 +76,11 @@ def check_naming(py, js, write_baseline):
     if write_baseline:
         if BASELINE.exists():
             raise SystemExit("Refusing to overwrite an existing naming baseline")
-        data = [{"path": p, "rule": r, "message": m, "count": n}
-                for (p, r, m), n in sorted(current.items())]
-        BASELINE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                            encoding="utf-8")
+        data = [
+            {"path": p, "rule": r, "message": m, "count": n}
+            for (p, r, m), n in sorted(current.items())
+        ]
+        BASELINE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     else:
         data = json.loads(BASELINE.read_text(encoding="utf-8"))
         prior = Counter({(x["path"], x["rule"], x["message"]): x["count"] for x in data})
@@ -107,8 +118,12 @@ def main():
         run([*prettier, "--write", *js, *css])
         run([*prettier, "--write", "paper.js"])
         result = subprocess.run(
-            ["node", "scripts/verify_paper_ast.mjs"], cwd=ROOT, text=True,
-            encoding="utf-8", input=original, check=False,
+            ["node", "scripts/verify_paper_ast.mjs"],
+            cwd=ROOT,
+            text=True,
+            encoding="utf-8",
+            input=original,
+            check=False,
         )
         if result.returncode:
             raise SystemExit("paper.js AST changed")

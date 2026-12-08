@@ -1,0 +1,116 @@
+[
+  {
+    "path": "world_backend/encyclopedia_contract/validate.py",
+    "rule": "N818",
+    "message": "Exception name `Invalid` should be named with an Error suffix",
+    "count": 1
+  },
+  {
+    "path": "world_backend/extra512.py",
+    "rule": "N806",
+    "message": "Variable `R` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/noaa_space_weather.py",
+    "rule": "N806",
+    "message": "Variable `BASE` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/noaa_space_weather.py",
+    "rule": "N806",
+    "message": "Variable `JST` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/noaa_space_weather.py",
+    "rule": "N806",
+    "message": "Variable `UTC` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `ARCHIVE_FIELDS` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `BASE` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `FIELDS` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `FORECAST_FIELDS` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `JST` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `LAT` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `LON` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/open_meteo.py",
+    "rule": "N806",
+    "message": "Variable `UTC` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/usgs_catalog.py",
+    "rule": "N806",
+    "message": "Variable `BASE` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/usgs_catalog.py",
+    "rule": "N806",
+    "message": "Variable `JST` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/usgs_catalog.py",
+    "rule": "N806",
+    "message": "Variable `USGS_COUNT` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/usgs_catalog.py",
+    "rule": "N806",
+    "message": "Variable `USGS_VERSION` in function should be lowercase",
+    "count": 1
+  },
+  {
+    "path": "world_backend/nexus_adapters/usgs_catalog.py",
+    "rule": "N806",
+    "message": "Variable `UTC` in function should be lowercase",
+    "count": 2
+  },
+  {
+    "path": "world_backend/nexus_adapters/usgs_catalog.py",
+    "rule": "N818",
+    "message": "Exception name `USGSIncomplete` should be named with an Error suffix",
+    "count": 1
+  }
+]

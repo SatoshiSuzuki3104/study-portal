@@ -16,14 +16,22 @@ function normalize(node) {
   for (const [key, value] of Object.entries(node)) {
     if (['start', 'end', 'loc', 'range'].includes(key)) continue;
     if (key === 'raw' && node.type === 'Literal') continue;
-    if (key === 'key' && !node.computed && ['Property', 'MethodDefinition', 'PropertyDefinition'].includes(node.type)) {
+    if (
+      key === 'key' &&
+      !node.computed &&
+      ['Property', 'MethodDefinition', 'PropertyDefinition'].includes(node.type)
+    ) {
       if (value.type === 'Identifier' || value.type === 'Literal') {
         out[key] = { staticKey: String(value.type === 'Identifier' ? value.name : value.value) };
         continue;
       }
     }
     // Empty statements in a statement list are no-ops, unlike an empty loop body.
-    if (key === 'body' && Array.isArray(value) && ['Program', 'BlockStatement', 'StaticBlock'].includes(node.type)) {
+    if (
+      key === 'body' &&
+      Array.isArray(value) &&
+      ['Program', 'BlockStatement', 'StaticBlock'].includes(node.type)
+    ) {
       out[key] = normalize(value.filter((statement) => statement.type !== 'EmptyStatement'));
       continue;
     }

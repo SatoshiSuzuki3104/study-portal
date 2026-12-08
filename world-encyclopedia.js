@@ -1,104 +1,3510 @@
 /* GENERATED: edit frontend/encyclopedia sources; run python scripts/build_encyclopedia.py --write. */
 /* NEXUS World Observation Encyclopedia 5.2.8. No external API for fixed text. */
-(()=>{'use strict';
-const VER='5.2.8',SCHEMA='5.2.4',BASE=new URL('assets/world-encyclopedia/',document.currentScript?.src||document.baseURI),states=['未学習','学習中','理解済み','要復習'];
-const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
-const button=(text,fn)=>{const b=E('button',text);b.type='button';b.onclick=fn;return b};
-const fmt=n=>Number.isFinite(n)?Number(n.toPrecision(7)).toLocaleString('ja-JP',{maximumFractionDigits:8}):'—';
-/* Existing compatibility content. Preserved verbatim from the old entrypoint. */
-const bundled524={"SW.json":{"version":"5.2.4","category":"SW","items":{"SW.20":{"metric_id":"SW.20","title_ja":"電離圏全電子数（TEC）","unit":"TECU","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[{"path":"figures/SW.20/tec-path.svg","alt":"鉛直TECと衛星への斜めTECの経路概念図","caption":"VTECとSTECの区別（縮尺不同）","source":"自作模式図。NOAA SWPCのTEC定義を参考。"}],"title_en":"Total Electron Content","abbreviation":"TEC","summary":"電波の経路に沿って存在する自由電子を足し合わせた量。GNSSの測位誤差を理解する重要な指標。","definition":"電子密度を伝搬経路に沿って積分した面積当たりの電子数。鉛直方向のVTECと、衛星から受信機への斜め経路STECを区別する。地上からの高さごとの密度そのものではない。","purpose":"衛星測位や通信の電離圏影響を把握する。","unit_explanation":"1 TECU = 10¹⁶ 個/m²。電子密度の単位は個/m³であり、長さmを掛けて積分するため個/m²となる。","factors":["太陽の極端紫外線による電離","昼夜・季節・地磁気緯度","地磁気嵐と熱圏・電離圏の輸送や再結合"],"high_meaning":"同一経路・時刻で電子柱密度が大きく、同じ周波数なら一次の電離圏群遅延が大きくなりやすい。","low_meaning":"電子柱密度が小さい。通信品質全体を直接保証するものではない。","example":"GNSSの二周波受信機では周波数依存の伝搬遅延の差を使って補正する。","principle":"プラズマ中では屈折率が周波数と電子密度に依存する。第一近似では群遅延の距離換算値はTECに比例し、周波数の二乗に反比例する。","mechanism":"太陽放射による電離と、再結合・輸送のバランスで電子密度が変化する。地磁気嵐による変化は増加にも減少にもなり得る。","measurement":"GNSSの複数周波数信号から電離圏遅延を推定し、観測網を利用して格子解析する。GloTECは同化により全球の電子密度を推定するモデルであり、各格子の値を直接測ったものではない。","instruments":["二周波GNSS受信機","観測衛星・地上受信局"],"formulas":[{"kind":"tec","expression":"TEC = ∫ₗ nₑ ds","note":"nₑ：電子密度（個/m³）、ds：微小経路長（m）、L：電波の伝搬経路。"},{"expression":"Δρ ≈ 40.3 × STEC / f²","note":"Δρ：一次群遅延の距離換算（m）、STEC：個/m²、f：周波数（Hz）。係数はSI単位で使用。位相変化とは符号が異なる。"}],"cautions":"衛星仰角、観測時刻、バイアス補正、VTEC換算方法、モデル版を揃える。異なる観測高度や地域をそのまま平均しない。","disciplines":["電磁気学","プラズマ物理","衛星測位・測地学"],"evaluation_rules":{"scalar":false,"description":"同地点・同時刻・同じVTEC/STEC定義と季節で比較する。現在SW.20の取得コードは未実装で、平年値や異常区分も未設定。"},"applications":["GNSS測位・測量","衛星通信の伝搬補正","宇宙天気監視"],"municipal_relevance":"測量・GISや災害対応時の位置情報の品質を理解する参考。自治体が独自にTECを監視する義務を意味しない。","electrical_relevance":"電波伝搬、受信機の信号処理、通信設備の信頼性を学ぶ基礎。","qualifications":[{"id":"radio","name":"第一級陸上無線技術士","stars":5,"theme":"電波伝搬・電離層"},{"id":"met","name":"気象予報士","stars":2,"theme":"大気・太陽活動の周辺知識"},{"id":"pe","name":"技術士","stars":4,"theme":"電気電子部門・通信"}],"related_metrics":[{"id":"SW.01","relation":"太陽活動"},{"id":"SW.02","relation":"太陽放射の指標"},{"id":"SW.03","relation":"地磁気活動"},{"id":"SW.21","relation":"太陽風"}],"references":[{"title":"NOAA SWPC：Total Electron Content","url":"https://prod-01-alb-www-swpc.woc.noaa.gov/phenomena/total-electron-content","checked_at":"2026-12-07"},{"title":"NOAA SWPC：GloTEC","url":"https://www.spaceweather.gov/products/glotec","checked_at":"2026-12-07"},{"title":"NOAA NCEI：Total Electron Content","url":"https://www.ncei.noaa.gov/products/space-weather/ionospheric-program/total-electron-content","checked_at":"2026-12-07"}]}}},"SEA.json":{"version":"5.2.4","category":"SEA","items":{"SEA.08":{"metric_id":"SEA.08","title_ja":"実測潮位（時別）","unit":"cm","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[],"title_en":"Observed hourly sea level","summary":"検潮所における海面の高さ。","definition":"検潮所の観測基準面からの海面の高さ。Portalは大阪検潮所の毎時速報値を保存する。","purpose":"沿岸防災・高潮監視や潮汐変動の把握。","unit_explanation":"cm。実測潮位の基準面を確認する。偏差の正負は天文潮位より高いか低いかを示す。","factors":["月・太陽の引力と地球の自転（天文潮位）","風・気圧・海洋の応答","地形・水深・海岸構造"],"high_meaning":"観測基準面からの海面の高さが増える。","low_meaning":"観測基準面からの海面の高さが下がる。","example":"台風時は満潮と正の潮位偏差が重なると海面が高くなり得る。","principle":"潮汐は天体の起潮力と海洋の応答によって生じる周期的な変動。気圧や風による海面変動などが天文潮位に重なる。","mechanism":"低気圧による吸い上げや風による吹き寄せは海面上昇に寄与し得る。海岸地形によって応答は異なる。","measurement":"検潮所の時系列観測と公表された天文潮位・潮位偏差を利用する。現行のPortalコードは毎時24値がそろった日だけ代表日平均を数値として保存する。","instruments":["検潮装置（水位センサー等。大阪局の具体的機種は未確認）"],"formulas":[{"expression":"H標高 = H観測基準面 + Z観測基準面","note":"Z：観測基準面の標高。単位を一致させる。"}],"cautions":"潮位表基準面と観測基準面を混同しない。速報は訂正される可能性があり、日平均から時間ごとの高潮危険度を断定しない。","disciplines":["海洋物理","水理学","防災工学"],"evaluation_rules":{"scalar":true,"description":"同じ検潮所・基準面・完全な24時刻の日平均のみ記述統計に使用。警報・避難の判断には気象庁の正式情報を確認する。"},"applications":["港湾施設・沿岸防災","高潮対策","排水設備の運用検討"],"municipal_relevance":"河口部の排水・防潮設備や災害時の情報確認に関係する。","electrical_relevance":"排水ポンプ、遠方監視、非常電源の計画条件として水位を理解する。","qualifications":[{"id":"met","name":"気象予報士","stars":4,"theme":"高潮・海洋気象"},{"id":"pe","name":"技術士","stars":4,"theme":"建設・上下水道関連"}],"related_metrics":[{"id":"SEA.09","relation":"実測潮位と偏差"},{"id":"WX.58","relation":"気圧変化との関係"}],"references":[{"title":"気象庁：潮汐観測資料（速報値）の解説","url":"https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html","checked_at":"2026-12-07"},{"title":"気象庁：潮位観測情報の解説","url":"https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html","checked_at":"2026-12-07"}]},"SEA.09":{"metric_id":"SEA.09","title_ja":"潮位偏差","unit":"cm","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[],"title_en":"Sea level residual","summary":"天文潮位からの実際の海面のずれ。","definition":"同じ基準で表した実測潮位から天文潮位を差し引いた値。Portalは気象庁公表の毎時偏差を使用する。","purpose":"沿岸防災・高潮監視や潮汐変動の把握。","unit_explanation":"cm。実測潮位の基準面を確認する。偏差の正負は天文潮位より高いか低いかを示す。","factors":["月・太陽の引力と地球の自転（天文潮位）","風・気圧・海洋の応答","地形・水深・海岸構造"],"high_meaning":"天文潮位より高い方向の偏差が増える。","low_meaning":"天文潮位より低い方向へ変化する。","example":"台風時は満潮と正の潮位偏差が重なると海面が高くなり得る。","principle":"潮汐は天体の起潮力と海洋の応答によって生じる周期的な変動。気圧や風による海面変動などが天文潮位に重なる。","mechanism":"低気圧による吸い上げや風による吹き寄せは海面上昇に寄与し得る。海岸地形によって応答は異なる。","measurement":"検潮所の時系列観測と公表された天文潮位・潮位偏差を利用する。現行のPortalコードは毎時24値がそろった日だけ代表日平均を数値として保存する。","instruments":["検潮装置（水位センサー等。大阪局の具体的機種は未確認）"],"formulas":[{"expression":"η = Hobs − Hast","note":"η：潮位偏差、Hobs：実測潮位、Hast：同一基準の天文潮位。"}],"cautions":"潮位表基準面と観測基準面を混同しない。速報は訂正される可能性があり、日平均から時間ごとの高潮危険度を断定しない。","disciplines":["海洋物理","水理学","防災工学"],"evaluation_rules":{"scalar":true,"description":"同じ検潮所・基準面・完全な24時刻の日平均のみ記述統計に使用。警報・避難の判断には気象庁の正式情報を確認する。"},"applications":["港湾施設・沿岸防災","高潮対策","排水設備の運用検討"],"municipal_relevance":"河口部の排水・防潮設備や災害時の情報確認に関係する。","electrical_relevance":"排水ポンプ、遠方監視、非常電源の計画条件として水位を理解する。","qualifications":[{"id":"met","name":"気象予報士","stars":4,"theme":"高潮・海洋気象"},{"id":"pe","name":"技術士","stars":4,"theme":"建設・上下水道関連"}],"related_metrics":[{"id":"SEA.08","relation":"実測潮位と偏差"},{"id":"WX.58","relation":"気圧変化との関係"}],"references":[{"title":"気象庁：潮汐観測資料（速報値）の解説","url":"https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html","checked_at":"2026-12-07"},{"title":"気象庁：潮位観測情報の解説","url":"https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html","checked_at":"2026-12-07"}]}}},"FIN.json":{"version":"5.2.4","category":"FIN","items":{"FIN.12":{"metric_id":"FIN.12","title_ja":"米国10年国債利回り","unit":"%","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[],"title_en":"10-year Treasury Constant Maturity Rate","abbreviation":"DGS10","summary":"米国財務省証券の満期10年に対応する市場利回りの指標。","definition":"FRED DGS10は満期10年のコンスタント・マチュリティ利回り（投資ベース）。特定の10年債そのものの売買価格、クーポン、政策金利ではない。","purpose":"長期金利の水準や資金調達環境の変化を把握する。","unit_explanation":"年率%。差はパーセントポイント（pt）で表す。","factors":["将来の短期金利予想","期待インフレ","期間プレミアムや国債需給"],"high_meaning":"長期金利が上昇。一般に同じキャッシュフローの固定利付債の価格は下がりやすい。","low_meaning":"長期金利が低下。金利低下の原因は景気・政策・需給によって異なる。","example":"固定金利の住宅ローンや企業の長期資金調達の背景を考える参考。直接連動するとは限らない。","principle":"将来のキャッシュフローを利回りで割り引くと現在価値になる。公表CMTは市場情報から推計したイールドカーブの所定満期の値である。","mechanism":"債券市場の価格が変化すると利回りも変化する。固定利付債では一般に価格と利回りは逆方向に動く。","measurement":"FREDのDGS10公表系列を使用する。米国市場の観測日を採用し、公表日・日本の暦日と区別する。","instruments":["市場価格データ（物理センサーは対象外）"],"formulas":[{"expression":"P = Σ CFₜ / (1 + y)ᵗ","note":"年1回支払いの簡略例。P：価格、CFₜ：t年後の受取額、y：年利回り（小数）。DGS10の直接算出式ではない。"}],"cautions":"営業日と休場日を区別する。価格・利回り・実質金利を混同しない。","disciplines":["金融経済学","財務管理"],"evaluation_rules":{"scalar":true,"market":true,"description":"同一公表系列で前営業日と暦日差を区別する。保存済み営業日値のみの平均。休場日は補間しない。金融商品の売買判断ではない。"},"applications":["長期金利の把握","企業の調達環境の理解","公共事業の経済性検討の背景情報"],"municipal_relevance":"自治体の資金調達環境を理解する周辺知識。国内地方債の利率とは別。","electrical_relevance":"設備投資の経済性評価における割引率を学ぶ周辺知識。","qualifications":[],"related_metrics":[{"id":"FIN.11","relation":"日本長期金利との比較"},{"id":"FIN.57","relation":"満期の違い"},{"id":"FIN.65","relation":"実質金利との区別"}],"references":[{"title":"FRED：DGS10","url":"https://fred.stlouisfed.org/series/DGS10","checked_at":"2026-12-07"},{"title":"米財務省：Treasury Yield Curve Methodology","url":"https://home.treasury.gov/policy-issues/treasury-borrowing/interest-rate-statistics/treasury-yield-curve-methodology","checked_at":"2026-12-07"}]}}},"manifest.json":{"version":"5.2.4","items":{"WX.01":{"status":"作成中","file":"WX.json"},"WX.02":{"status":"作成中","file":"WX.json"},"WX.03":{"status":"作成済み","file":"WX.json"},"WX.04":{"status":"作成済み","file":"WX.json"},"WX.05":{"status":"未作成","file":null},"WX.06":{"status":"未作成","file":null},"WX.07":{"status":"作成済み","file":"WX.json"},"WX.08":{"status":"未作成","file":null},"WX.09":{"status":"未作成","file":null},"WX.10":{"status":"未作成","file":null},"WX.11":{"status":"未作成","file":null},"WX.12":{"status":"未作成","file":null},"WX.13":{"status":"未作成","file":null},"WX.14":{"status":"未作成","file":null},"WX.15":{"status":"未作成","file":null},"WX.16":{"status":"未作成","file":null},"WX.17":{"status":"未作成","file":null},"WX.18":{"status":"未作成","file":null},"WX.19":{"status":"未作成","file":null},"WX.20":{"status":"未作成","file":null},"WX.21":{"status":"未作成","file":null},"WX.22":{"status":"未作成","file":null},"WX.23":{"status":"未作成","file":null},"WX.24":{"status":"未作成","file":null},"WX.25":{"status":"未作成","file":null},"WX.26":{"status":"未作成","file":null},"WX.27":{"status":"未作成","file":null},"WX.28":{"status":"未作成","file":null},"WX.29":{"status":"未作成","file":null},"WX.30":{"status":"未作成","file":null},"WX.31":{"status":"未作成","file":null},"WX.32":{"status":"未作成","file":null},"WX.33":{"status":"未作成","file":null},"WX.34":{"status":"未作成","file":null},"WX.35":{"status":"未作成","file":null},"WX.36":{"status":"未作成","file":null},"WX.37":{"status":"未作成","file":null},"WX.38":{"status":"未作成","file":null},"WX.39":{"status":"未作成","file":null},"WX.40":{"status":"未作成","file":null},"WX.41":{"status":"未作成","file":null},"WX.42":{"status":"未作成","file":null},"WX.43":{"status":"未作成","file":null},"WX.44":{"status":"未作成","file":null},"WX.45":{"status":"未作成","file":null},"WX.46":{"status":"未作成","file":null},"WX.47":{"status":"未作成","file":null},"WX.48":{"status":"未作成","file":null},"UP.01":{"status":"未作成","file":null},"UP.02":{"status":"未作成","file":null},"UP.03":{"status":"未作成","file":null},"UP.04":{"status":"未作成","file":null},"UP.05":{"status":"未作成","file":null},"UP.06":{"status":"未作成","file":null},"UP.07":{"status":"未作成","file":null},"UP.08":{"status":"未作成","file":null},"UP.09":{"status":"未作成","file":null},"UP.10":{"status":"未作成","file":null},"UP.11":{"status":"未作成","file":null},"UP.12":{"status":"未作成","file":null},"UP.13":{"status":"未作成","file":null},"UP.14":{"status":"未作成","file":null},"UP.15":{"status":"未作成","file":null},"UP.16":{"status":"未作成","file":null},"UP.17":{"status":"未作成","file":null},"UP.18":{"status":"未作成","file":null},"UP.19":{"status":"未作成","file":null},"UP.20":{"status":"未作成","file":null},"UP.21":{"status":"未作成","file":null},"UP.22":{"status":"未作成","file":null},"UP.23":{"status":"未作成","file":null},"UP.24":{"status":"未作成","file":null},"UP.25":{"status":"未作成","file":null},"UP.26":{"status":"未作成","file":null},"UP.27":{"status":"未作成","file":null},"UP.28":{"status":"未作成","file":null},"UP.29":{"status":"未作成","file":null},"UP.30":{"status":"未作成","file":null},"UP.31":{"status":"未作成","file":null},"UP.32":{"status":"未作成","file":null},"UP.33":{"status":"未作成","file":null},"UP.34":{"status":"未作成","file":null},"UP.35":{"status":"未作成","file":null},"UP.36":{"status":"未作成","file":null},"UP.37":{"status":"未作成","file":null},"AST.01":{"status":"未作成","file":null},"AST.02":{"status":"未作成","file":null},"AST.03":{"status":"未作成","file":null},"AST.04":{"status":"未作成","file":null},"AST.05":{"status":"未作成","file":null},"AST.06":{"status":"未作成","file":null},"AST.07":{"status":"未作成","file":null},"AST.08":{"status":"未作成","file":null},"AST.09":{"status":"未作成","file":null},"AST.10":{"status":"未作成","file":null},"AST.11":{"status":"未作成","file":null},"AST.12":{"status":"未作成","file":null},"AST.13":{"status":"未作成","file":null},"AST.14":{"status":"未作成","file":null},"AST.15":{"status":"未作成","file":null},"AST.16":{"status":"未作成","file":null},"AST.17":{"status":"未作成","file":null},"AST.18":{"status":"未作成","file":null},"AST.19":{"status":"未作成","file":null},"AST.20":{"status":"未作成","file":null},"AST.21":{"status":"未作成","file":null},"AST.22":{"status":"未作成","file":null},"AST.23":{"status":"未作成","file":null},"AST.24":{"status":"未作成","file":null},"AST.25":{"status":"未作成","file":null},"AST.26":{"status":"未作成","file":null},"AST.27":{"status":"未作成","file":null},"AST.28":{"status":"未作成","file":null},"AST.29":{"status":"未作成","file":null},"AST.30":{"status":"未作成","file":null},"SW.01":{"status":"未作成","file":null},"SW.02":{"status":"未作成","file":null},"SW.03":{"status":"未作成","file":null},"SW.04":{"status":"未作成","file":null},"SW.05":{"status":"未作成","file":null},"SW.06":{"status":"未作成","file":null},"SW.07":{"status":"未作成","file":null},"SW.08":{"status":"未作成","file":null},"SW.09":{"status":"未作成","file":null},"SW.10":{"status":"未作成","file":null},"SW.11":{"status":"未作成","file":null},"SW.12":{"status":"未作成","file":null},"SW.13":{"status":"未作成","file":null},"SW.14":{"status":"未作成","file":null},"SW.15":{"status":"未作成","file":null},"SW.16":{"status":"未作成","file":null},"SW.17":{"status":"未作成","file":null},"SW.18":{"status":"未作成","file":null},"SW.19":{"status":"未作成","file":null},"SW.20":{"status":"作成中","file":"SW.json"},"AIR.01":{"status":"作成中","file":"AIR.json"},"AIR.02":{"status":"未作成","file":null},"AIR.03":{"status":"未作成","file":null},"AIR.04":{"status":"未作成","file":null},"AIR.05":{"status":"未作成","file":null},"AIR.06":{"status":"未作成","file":null},"AIR.07":{"status":"未作成","file":null},"AIR.08":{"status":"未作成","file":null},"AIR.09":{"status":"未作成","file":null},"AIR.10":{"status":"未作成","file":null},"AIR.11":{"status":"未作成","file":null},"AIR.12":{"status":"未作成","file":null},"AIR.13":{"status":"未作成","file":null},"AIR.14":{"status":"未作成","file":null},"AIR.15":{"status":"未作成","file":null},"SEA.01":{"status":"未作成","file":null},"SEA.02":{"status":"未作成","file":null},"SEA.03":{"status":"未作成","file":null},"SEA.04":{"status":"未作成","file":null},"SEA.05":{"status":"未作成","file":null},"SEA.06":{"status":"未作成","file":null},"SEA.07":{"status":"未作成","file":null},"SEA.08":{"status":"作成中","file":"SEA.json"},"SEA.09":{"status":"作成中","file":"SEA.json"},"SEA.10":{"status":"未作成","file":null},"SEA.11":{"status":"未作成","file":null},"SEA.12":{"status":"未作成","file":null},"SEA.13":{"status":"未作成","file":null},"SEA.14":{"status":"未作成","file":null},"SEA.15":{"status":"未作成","file":null},"SEA.16":{"status":"未作成","file":null},"SEA.17":{"status":"未作成","file":null},"SEA.18":{"status":"未作成","file":null},"SEA.19":{"status":"未作成","file":null},"SEA.20":{"status":"未作成","file":null},"SEA.21":{"status":"未作成","file":null},"SEA.22":{"status":"未作成","file":null},"SEA.23":{"status":"未作成","file":null},"SEA.24":{"status":"未作成","file":null},"SEA.25":{"status":"未作成","file":null},"SEA.26":{"status":"未作成","file":null},"SEA.27":{"status":"未作成","file":null},"SEA.28":{"status":"未作成","file":null},"RIV.01":{"status":"未作成","file":null},"RIV.02":{"status":"未作成","file":null},"RIV.03":{"status":"未作成","file":null},"RIV.04":{"status":"未作成","file":null},"RIV.05":{"status":"未作成","file":null},"RIV.06":{"status":"未作成","file":null},"RIV.07":{"status":"未作成","file":null},"RIV.08":{"status":"未作成","file":null},"RIV.09":{"status":"未作成","file":null},"RIV.10":{"status":"未作成","file":null},"RIV.11":{"status":"未作成","file":null},"RIV.12":{"status":"未作成","file":null},"RIV.13":{"status":"未作成","file":null},"RIV.14":{"status":"未作成","file":null},"RIV.15":{"status":"未作成","file":null},"EQ.01":{"status":"未作成","file":null},"EQ.02":{"status":"未作成","file":null},"EQ.03":{"status":"未作成","file":null},"EQ.04":{"status":"未作成","file":null},"EQ.05":{"status":"未作成","file":null},"EQ.06":{"status":"未作成","file":null},"EQ.07":{"status":"未作成","file":null},"EQ.08":{"status":"未作成","file":null},"EQ.09":{"status":"未作成","file":null},"EQ.10":{"status":"未作成","file":null},"EQ.11":{"status":"未作成","file":null},"EQ.12":{"status":"未作成","file":null},"EQ.13":{"status":"未作成","file":null},"EQ.14":{"status":"未作成","file":null},"EQ.15":{"status":"未作成","file":null},"PWR.01":{"status":"未作成","file":null},"PWR.02":{"status":"未作成","file":null},"PWR.03":{"status":"未作成","file":null},"PWR.04":{"status":"未作成","file":null},"PWR.05":{"status":"未作成","file":null},"PWR.06":{"status":"未作成","file":null},"PWR.07":{"status":"未作成","file":null},"PWR.08":{"status":"未作成","file":null},"PWR.09":{"status":"未作成","file":null},"PWR.10":{"status":"未作成","file":null},"PWR.11":{"status":"未作成","file":null},"PWR.12":{"status":"未作成","file":null},"PWR.13":{"status":"未作成","file":null},"PWR.14":{"status":"未作成","file":null},"PWR.15":{"status":"未作成","file":null},"PWR.16":{"status":"未作成","file":null},"PWR.17":{"status":"未作成","file":null},"PWR.18":{"status":"未作成","file":null},"PWR.19":{"status":"未作成","file":null},"PWR.20":{"status":"未作成","file":null},"FIN.01":{"status":"未作成","file":null},"FIN.02":{"status":"未作成","file":null},"FIN.03":{"status":"未作成","file":null},"FIN.04":{"status":"未作成","file":null},"FIN.05":{"status":"未作成","file":null},"FIN.06":{"status":"未作成","file":null},"FIN.07":{"status":"未作成","file":null},"FIN.08":{"status":"未作成","file":null},"FIN.09":{"status":"未作成","file":null},"FIN.10":{"status":"未作成","file":null},"FIN.11":{"status":"未作成","file":null},"FIN.12":{"status":"作成中","file":"FIN.json"},"FIN.13":{"status":"未作成","file":null},"FIN.14":{"status":"未作成","file":null},"FIN.15":{"status":"未作成","file":null},"FIN.16":{"status":"未作成","file":null},"FIN.17":{"status":"未作成","file":null},"FIN.18":{"status":"未作成","file":null},"FIN.19":{"status":"未作成","file":null},"FIN.20":{"status":"未作成","file":null},"FIN.21":{"status":"未作成","file":null},"FIN.22":{"status":"未作成","file":null},"FIN.23":{"status":"未作成","file":null},"FIN.24":{"status":"未作成","file":null},"FIN.25":{"status":"未作成","file":null},"BIO.01":{"status":"未作成","file":null},"BIO.02":{"status":"未作成","file":null},"BIO.03":{"status":"未作成","file":null},"BIO.04":{"status":"未作成","file":null},"BIO.05":{"status":"未作成","file":null},"BIO.06":{"status":"未作成","file":null},"BIO.07":{"status":"未作成","file":null},"BIO.08":{"status":"未作成","file":null},"BIO.09":{"status":"未作成","file":null},"BIO.10":{"status":"未作成","file":null},"BIO.11":{"status":"未作成","file":null},"BIO.12":{"status":"未作成","file":null},"BIO.13":{"status":"未作成","file":null},"BIO.14":{"status":"未作成","file":null},"BIO.15":{"status":"未作成","file":null},"SOC.01":{"status":"未作成","file":null},"SOC.02":{"status":"未作成","file":null},"SOC.03":{"status":"未作成","file":null},"SOC.04":{"status":"未作成","file":null},"SOC.05":{"status":"未作成","file":null},"SOC.06":{"status":"未作成","file":null},"SOC.07":{"status":"未作成","file":null},"SOC.08":{"status":"未作成","file":null},"SOC.09":{"status":"未作成","file":null},"SOC.10":{"status":"未作成","file":null},"SOC.11":{"status":"未作成","file":null},"SOC.12":{"status":"未作成","file":null},"SOC.13":{"status":"未作成","file":null},"SOC.14":{"status":"未作成","file":null},"SOC.15":{"status":"未作成","file":null},"GLB.01":{"status":"未作成","file":null},"GLB.02":{"status":"未作成","file":null},"GLB.03":{"status":"未作成","file":null},"GLB.04":{"status":"未作成","file":null},"GLB.05":{"status":"未作成","file":null},"GLB.06":{"status":"未作成","file":null},"GLB.07":{"status":"未作成","file":null},"GLB.08":{"status":"未作成","file":null},"SOIL.01":{"status":"未作成","file":null},"SOIL.02":{"status":"未作成","file":null},"SOIL.03":{"status":"未作成","file":null},"SOIL.04":{"status":"未作成","file":null},"SOIL.05":{"status":"未作成","file":null},"SOIL.06":{"status":"未作成","file":null},"SOIL.07":{"status":"未作成","file":null},"SOIL.08":{"status":"未作成","file":null},"SOIL.09":{"status":"未作成","file":null},"SOIL.10":{"status":"未作成","file":null},"SOIL.11":{"status":"未作成","file":null},"SOIL.12":{"status":"未作成","file":null},"SOL.01":{"status":"未作成","file":null},"SOL.02":{"status":"未作成","file":null},"SOL.03":{"status":"未作成","file":null},"SOL.04":{"status":"未作成","file":null},"SOL.05":{"status":"未作成","file":null},"SOL.06":{"status":"未作成","file":null},"AIR.16":{"status":"未作成","file":null},"AIR.17":{"status":"未作成","file":null},"AIR.18":{"status":"未作成","file":null},"AIR.19":{"status":"未作成","file":null},"AIR.20":{"status":"未作成","file":null},"AIR.21":{"status":"未作成","file":null},"AIR.22":{"status":"未作成","file":null},"AIR.23":{"status":"未作成","file":null},"WND.01":{"status":"未作成","file":null},"WND.04":{"status":"未作成","file":null},"WND.02":{"status":"未作成","file":null},"WND.05":{"status":"未作成","file":null},"WND.03":{"status":"未作成","file":null},"WND.06":{"status":"未作成","file":null},"UP.38":{"status":"未作成","file":null},"UP.39":{"status":"未作成","file":null},"UP.40":{"status":"未作成","file":null},"UP.41":{"status":"未作成","file":null},"UP.42":{"status":"未作成","file":null},"UP.43":{"status":"未作成","file":null},"UP.44":{"status":"未作成","file":null},"UP.45":{"status":"未作成","file":null},"WX.49":{"status":"未作成","file":null},"WX.50":{"status":"未作成","file":null},"WX.51":{"status":"未作成","file":null},"WX.52":{"status":"未作成","file":null},"SOIL.13":{"status":"未作成","file":null},"SOIL.14":{"status":"未作成","file":null},"SOIL.15":{"status":"未作成","file":null},"SOIL.16":{"status":"未作成","file":null},"GHG.01":{"status":"未作成","file":null},"GHG.05":{"status":"未作成","file":null},"GHG.02":{"status":"未作成","file":null},"GHG.06":{"status":"未作成","file":null},"GHG.03":{"status":"未作成","file":null},"GHG.07":{"status":"未作成","file":null},"GHG.04":{"status":"未作成","file":null},"GHG.08":{"status":"未作成","file":null},"SEA.29":{"status":"未作成","file":null},"SEA.30":{"status":"未作成","file":null},"SEA.31":{"status":"未作成","file":null},"SEA.32":{"status":"未作成","file":null},"SEA.33":{"status":"未作成","file":null},"SEA.34":{"status":"未作成","file":null},"SEA.35":{"status":"未作成","file":null},"SEA.36":{"status":"未作成","file":null},"SOC.16":{"status":"未作成","file":null},"SOC.17":{"status":"未作成","file":null},"SOC.18":{"status":"未作成","file":null},"SOC.19":{"status":"未作成","file":null},"SOC.20":{"status":"未作成","file":null},"SOC.21":{"status":"未作成","file":null},"FIN.26":{"status":"未作成","file":null},"SOC.22":{"status":"未作成","file":null},"AGR.01":{"status":"未作成","file":null},"AGR.02":{"status":"未作成","file":null},"AGR.03":{"status":"未作成","file":null},"AGR.04":{"status":"未作成","file":null},"AGR.05":{"status":"未作成","file":null},"AGR.06":{"status":"未作成","file":null},"RIV.16":{"status":"未作成","file":null},"PWR.21":{"status":"未作成","file":null},"WAT.01":{"status":"未作成","file":null},"WAT.02":{"status":"未作成","file":null},"WAT.03":{"status":"未作成","file":null},"WAT.04":{"status":"未作成","file":null},"WAT.05":{"status":"未作成","file":null},"WAT.06":{"status":"未作成","file":null},"WAT.07":{"status":"未作成","file":null},"WAT.08":{"status":"未作成","file":null},"WAT.09":{"status":"未作成","file":null},"WAT.10":{"status":"未作成","file":null},"PWR.22":{"status":"未作成","file":null},"PWR.23":{"status":"未作成","file":null},"PWR.24":{"status":"未作成","file":null},"PWR.25":{"status":"未作成","file":null},"PWR.26":{"status":"未作成","file":null},"PWR.27":{"status":"未作成","file":null},"PWR.28":{"status":"未作成","file":null},"PWR.29":{"status":"未作成","file":null},"PWR.30":{"status":"未作成","file":null},"PWR.31":{"status":"未作成","file":null},"PWR.32":{"status":"未作成","file":null},"PWR.33":{"status":"未作成","file":null},"FIN.27":{"status":"未作成","file":null},"FIN.28":{"status":"未作成","file":null},"FIN.29":{"status":"未作成","file":null},"FIN.30":{"status":"未作成","file":null},"FIN.31":{"status":"未作成","file":null},"FIN.32":{"status":"未作成","file":null},"FIN.33":{"status":"未作成","file":null},"FIN.34":{"status":"未作成","file":null},"FIN.35":{"status":"未作成","file":null},"FIN.36":{"status":"未作成","file":null},"IND.01":{"status":"未作成","file":null},"IND.02":{"status":"未作成","file":null},"IND.03":{"status":"未作成","file":null},"IND.04":{"status":"未作成","file":null},"IND.05":{"status":"未作成","file":null},"IND.06":{"status":"未作成","file":null},"IND.07":{"status":"未作成","file":null},"IND.08":{"status":"未作成","file":null},"ENV.01":{"status":"未作成","file":null},"ENV.02":{"status":"未作成","file":null},"ENV.03":{"status":"未作成","file":null},"ENV.04":{"status":"未作成","file":null},"ENV.05":{"status":"未作成","file":null},"ENV.06":{"status":"未作成","file":null},"SOC.23":{"status":"未作成","file":null},"SOC.24":{"status":"未作成","file":null},"SOC.25":{"status":"未作成","file":null},"SOC.26":{"status":"未作成","file":null},"SOC.27":{"status":"未作成","file":null},"SOC.28":{"status":"未作成","file":null},"SOC.29":{"status":"未作成","file":null},"SOC.30":{"status":"未作成","file":null},"SOC.31":{"status":"未作成","file":null},"SOC.32":{"status":"未作成","file":null},"SOC.33":{"status":"未作成","file":null},"LAB.01":{"status":"未作成","file":null},"LAB.02":{"status":"未作成","file":null},"LAB.03":{"status":"未作成","file":null},"LAB.04":{"status":"未作成","file":null},"LAB.05":{"status":"未作成","file":null},"LAB.06":{"status":"未作成","file":null},"LAB.07":{"status":"未作成","file":null},"LAB.08":{"status":"未作成","file":null},"EDU.01":{"status":"未作成","file":null},"EDU.02":{"status":"未作成","file":null},"EDU.03":{"status":"未作成","file":null},"EDU.04":{"status":"未作成","file":null},"SCI.01":{"status":"未作成","file":null},"SCI.02":{"status":"未作成","file":null},"SCI.03":{"status":"未作成","file":null},"SCI.04":{"status":"未作成","file":null},"SCI.05":{"status":"未作成","file":null},"SCI.06":{"status":"未作成","file":null},"SCI.07":{"status":"未作成","file":null},"ICT.01":{"status":"未作成","file":null},"ICT.02":{"status":"未作成","file":null},"ICT.03":{"status":"未作成","file":null},"ICT.04":{"status":"未作成","file":null},"AGR.07":{"status":"未作成","file":null},"AGR.08":{"status":"未作成","file":null},"AGR.09":{"status":"未作成","file":null},"AGR.10":{"status":"未作成","file":null},"AGR.11":{"status":"未作成","file":null},"AGR.12":{"status":"未作成","file":null},"AGR.13":{"status":"未作成","file":null},"AGR.14":{"status":"未作成","file":null},"AGR.15":{"status":"未作成","file":null},"SOC.34":{"status":"未作成","file":null},"SOC.35":{"status":"未作成","file":null},"SOC.36":{"status":"未作成","file":null},"SOC.37":{"status":"未作成","file":null},"SOC.38":{"status":"未作成","file":null},"PWR.34":{"status":"未作成","file":null},"PWR.35":{"status":"未作成","file":null},"FIN.37":{"status":"未作成","file":null},"FIN.38":{"status":"未作成","file":null},"FIN.39":{"status":"未作成","file":null},"FIN.40":{"status":"未作成","file":null},"RES.01":{"status":"未作成","file":null},"RES.02":{"status":"未作成","file":null},"RES.03":{"status":"未作成","file":null},"RES.04":{"status":"未作成","file":null},"RES.05":{"status":"未作成","file":null},"RES.06":{"status":"未作成","file":null},"FIN.41":{"status":"未作成","file":null},"FIN.42":{"status":"未作成","file":null},"FIN.43":{"status":"未作成","file":null},"FIN.44":{"status":"未作成","file":null},"FIN.45":{"status":"未作成","file":null},"FIN.46":{"status":"未作成","file":null},"FIN.47":{"status":"未作成","file":null},"FIN.48":{"status":"未作成","file":null},"FIN.49":{"status":"未作成","file":null},"FIN.50":{"status":"未作成","file":null},"TRD.01":{"status":"未作成","file":null},"TRD.02":{"status":"未作成","file":null},"TRD.03":{"status":"未作成","file":null},"TRD.04":{"status":"未作成","file":null},"TRD.05":{"status":"未作成","file":null},"TRD.06":{"status":"未作成","file":null},"TRD.07":{"status":"未作成","file":null},"TRD.08":{"status":"未作成","file":null},"TRD.09":{"status":"未作成","file":null},"URB.01":{"status":"未作成","file":null},"URB.02":{"status":"未作成","file":null},"URB.03":{"status":"未作成","file":null},"IND.09":{"status":"未作成","file":null},"IND.10":{"status":"未作成","file":null},"IND.11":{"status":"未作成","file":null},"IND.12":{"status":"未作成","file":null},"SOC.39":{"status":"未作成","file":null},"SOC.40":{"status":"未作成","file":null},"SOC.41":{"status":"未作成","file":null},"SOC.42":{"status":"未作成","file":null},"SOC.43":{"status":"未作成","file":null},"SOC.44":{"status":"未作成","file":null},"SOC.45":{"status":"未作成","file":null},"SOC.46":{"status":"未作成","file":null},"SOC.47":{"status":"未作成","file":null},"ENV.07":{"status":"未作成","file":null},"ENV.08":{"status":"未作成","file":null},"ENV.09":{"status":"未作成","file":null},"WAT.11":{"status":"未作成","file":null},"WAT.12":{"status":"未作成","file":null},"URB.04":{"status":"未作成","file":null},"ENV.10":{"status":"未作成","file":null},"RES.07":{"status":"未作成","file":null},"RES.08":{"status":"未作成","file":null},"RES.09":{"status":"未作成","file":null},"RES.10":{"status":"未作成","file":null},"EDU.05":{"status":"未作成","file":null},"EDU.06":{"status":"未作成","file":null},"LAB.09":{"status":"未作成","file":null},"LAB.10":{"status":"未作成","file":null},"WX.53":{"status":"未作成","file":null},"WX.54":{"status":"未作成","file":null},"WX.55":{"status":"未作成","file":null},"WX.56":{"status":"未作成","file":null},"WX.57":{"status":"未作成","file":null},"WX.58":{"status":"未作成","file":null},"WX.59":{"status":"未作成","file":null},"WX.60":{"status":"未作成","file":null},"WX.61":{"status":"未作成","file":null},"WX.62":{"status":"未作成","file":null},"UP.46":{"status":"未作成","file":null},"UP.47":{"status":"未作成","file":null},"UP.48":{"status":"未作成","file":null},"UP.49":{"status":"未作成","file":null},"UP.50":{"status":"未作成","file":null},"UP.51":{"status":"未作成","file":null},"UP.52":{"status":"未作成","file":null},"UP.53":{"status":"未作成","file":null},"UP.54":{"status":"未作成","file":null},"UP.55":{"status":"未作成","file":null},"UP.56":{"status":"未作成","file":null},"UP.57":{"status":"未作成","file":null},"UP.58":{"status":"未作成","file":null},"UP.59":{"status":"未作成","file":null},"AIR.24":{"status":"未作成","file":null},"AIR.25":{"status":"未作成","file":null},"AIR.26":{"status":"未作成","file":null},"AIR.27":{"status":"未作成","file":null},"AIR.28":{"status":"未作成","file":null},"AIR.29":{"status":"未作成","file":null},"WND.07":{"status":"未作成","file":null},"WND.08":{"status":"未作成","file":null},"WND.09":{"status":"未作成","file":null},"SOIL.17":{"status":"未作成","file":null},"SOIL.18":{"status":"未作成","file":null},"RIV.17":{"status":"未作成","file":null},"RIV.18":{"status":"未作成","file":null},"RIV.19":{"status":"未作成","file":null},"RIV.20":{"status":"未作成","file":null},"RIV.21":{"status":"未作成","file":null},"RIV.22":{"status":"未作成","file":null},"RIV.23":{"status":"未作成","file":null},"RIV.24":{"status":"未作成","file":null},"EQ.16":{"status":"未作成","file":null},"EQ.17":{"status":"未作成","file":null},"EQ.18":{"status":"未作成","file":null},"EQ.19":{"status":"未作成","file":null},"EQ.20":{"status":"未作成","file":null},"EQ.21":{"status":"未作成","file":null},"EQ.22":{"status":"未作成","file":null},"EQ.23":{"status":"未作成","file":null},"EQ.24":{"status":"未作成","file":null},"EQ.25":{"status":"未作成","file":null},"FIN.51":{"status":"未作成","file":null},"FIN.52":{"status":"未作成","file":null},"FIN.53":{"status":"未作成","file":null},"FIN.54":{"status":"未作成","file":null},"FIN.55":{"status":"未作成","file":null},"FIN.56":{"status":"未作成","file":null},"FIN.57":{"status":"未作成","file":null},"FIN.58":{"status":"未作成","file":null},"FIN.59":{"status":"未作成","file":null},"FIN.60":{"status":"未作成","file":null},"FIN.61":{"status":"未作成","file":null},"FIN.62":{"status":"未作成","file":null},"FIN.68":{"status":"未作成","file":null},"FIN.69":{"status":"未作成","file":null},"FIN.70":{"status":"未作成","file":null},"FIN.63":{"status":"未作成","file":null},"FIN.64":{"status":"未作成","file":null},"FIN.65":{"status":"未作成","file":null},"FIN.66":{"status":"未作成","file":null},"FIN.67":{"status":"未作成","file":null},"FIN.71":{"status":"未作成","file":null},"FIN.72":{"status":"未作成","file":null},"FIN.73":{"status":"未作成","file":null},"FIN.74":{"status":"未作成","file":null},"FIN.75":{"status":"未作成","file":null},"FIN.76":{"status":"未作成","file":null},"FIN.77":{"status":"未作成","file":null},"FIN.78":{"status":"未作成","file":null},"FIN.79":{"status":"未作成","file":null},"FIN.80":{"status":"未作成","file":null},"FIN.81":{"status":"未作成","file":null},"FIN.82":{"status":"未作成","file":null},"FIN.83":{"status":"未作成","file":null},"FIN.84":{"status":"未作成","file":null},"FIN.85":{"status":"未作成","file":null},"FIN.86":{"status":"未作成","file":null},"FIN.87":{"status":"未作成","file":null},"FIN.88":{"status":"未作成","file":null},"FIN.89":{"status":"未作成","file":null},"FIN.90":{"status":"未作成","file":null},"FIN.91":{"status":"未作成","file":null},"FIN.92":{"status":"未作成","file":null},"FIN.93":{"status":"未作成","file":null},"FIN.94":{"status":"未作成","file":null},"FIN.95":{"status":"未作成","file":null},"FIN.96":{"status":"未作成","file":null},"FIN.97":{"status":"未作成","file":null},"FIN.98":{"status":"未作成","file":null},"FIN.99":{"status":"未作成","file":null},"FIN.100":{"status":"未作成","file":null},"FIN.101":{"status":"未作成","file":null},"SW.21":{"status":"未作成","file":null},"SW.22":{"status":"未作成","file":null},"SW.23":{"status":"未作成","file":null},"SW.24":{"status":"未作成","file":null},"SW.25":{"status":"未作成","file":null},"SW.26":{"status":"未作成","file":null},"SW.27":{"status":"未作成","file":null},"SW.28":{"status":"未作成","file":null},"SW.29":{"status":"未作成","file":null},"SW.30":{"status":"未作成","file":null},"SW.31":{"status":"未作成","file":null},"SW.32":{"status":"未作成","file":null},"SW.33":{"status":"未作成","file":null},"SW.34":{"status":"未作成","file":null},"SW.35":{"status":"未作成","file":null},"SW.36":{"status":"未作成","file":null},"SW.37":{"status":"未作成","file":null},"SW.38":{"status":"未作成","file":null},"SW.39":{"status":"未作成","file":null},"SW.40":{"status":"未作成","file":null},"SW.41":{"status":"未作成","file":null},"SEA.37":{"status":"未作成","file":null},"SEA.38":{"status":"未作成","file":null},"SEA.39":{"status":"未作成","file":null},"SEA.40":{"status":"未作成","file":null},"SEA.41":{"status":"未作成","file":null},"SEA.42":{"status":"未作成","file":null},"SEA.43":{"status":"未作成","file":null},"SEA.44":{"status":"未作成","file":null},"SEA.45":{"status":"未作成","file":null},"SEA.46":{"status":"未作成","file":null},"SEA.47":{"status":"未作成","file":null},"SEA.48":{"status":"未作成","file":null},"SEA.49":{"status":"未作成","file":null},"SEA.50":{"status":"未作成","file":null},"SEA.51":{"status":"未作成","file":null},"SEA.52":{"status":"未作成","file":null},"SEA.53":{"status":"未作成","file":null},"SEA.54":{"status":"未作成","file":null},"SEA.55":{"status":"未作成","file":null},"SEA.56":{"status":"未作成","file":null},"EQ.26":{"status":"未作成","file":null},"EQ.27":{"status":"未作成","file":null},"EQ.28":{"status":"未作成","file":null},"EQ.29":{"status":"未作成","file":null},"EQ.30":{"status":"未作成","file":null},"EQ.31":{"status":"未作成","file":null},"EQ.32":{"status":"未作成","file":null},"EQ.33":{"status":"未作成","file":null},"EQ.34":{"status":"未作成","file":null},"EQ.35":{"status":"未作成","file":null},"EQ.36":{"status":"未作成","file":null},"EQ.37":{"status":"未作成","file":null},"EQ.38":{"status":"未作成","file":null},"EQ.39":{"status":"未作成","file":null},"EQ.40":{"status":"未作成","file":null},"EQ.41":{"status":"未作成","file":null},"EQ.42":{"status":"未作成","file":null},"EQ.43":{"status":"未作成","file":null},"EQ.44":{"status":"未作成","file":null},"EQ.45":{"status":"未作成","file":null},"EQ.46":{"status":"未作成","file":null},"EQ.47":{"status":"未作成","file":null},"EQ.48":{"status":"未作成","file":null},"EQ.49":{"status":"未作成","file":null},"CLM.01":{"status":"未作成","file":null},"CLM.02":{"status":"未作成","file":null},"CLM.03":{"status":"未作成","file":null},"CLM.04":{"status":"未作成","file":null}}},"WX.json":{"version":"5.2.4","category":"WX","items":{"WX.01":{"metric_id":"WX.01","title_ja":"最高気温","unit":"℃","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[],"title_en":"Daily maximum air temperature","summary":"一日の地上付近の気温の最高値。生活、冷暖房、屋外作業の判断に役立つ。","definition":"対象日内で地上2mの気温がとる最高値。PortalのOpen-Meteo系列はモデルの地上2m気温の日別最高であり、気象官署の実測とは区別する。","purpose":"日内の温度変動と熱環境を把握し、健康管理や設備運転の検討に活用する。","unit_explanation":"℃は摂氏温度。温度差はKと同じ数値になるが、摂氏の0は絶対零度でないため、摂氏温度の前年比・前日比を百分率で示すことは適切でない。","factors":["日射と地表面の熱収支","雲・風・湿度・地形","暖気・寒気の移流、都市の人工排熱"],"high_meaning":"同季節の最高気温が高い場合、暖気や放射条件などの影響が考えられる。単独で原因は特定できない。","low_meaning":"同条件の最高気温が低い場合、寒気や夜間放射冷却などを検討する。","example":"冷暖房の設定や屋外作業時の服装を考える際、湿度や風も併せて確認する。","principle":"地表面が吸収する短波放射、地表面からの長波放射、顕熱・潜熱の交換が地表付近の温度に関係する。空気塊の移流も重要である。","mechanism":"晴天日には地面の加熱で日中に気温が上がり、夜間には放射冷却で低下しやすい。雲や風、前線通過で極値の時刻は変わる。","measurement":"観測なら通風された温度計の時系列から最高値を求める。モデル日別変数では提供元の定義・日界・格子に基づく。","instruments":["通風式温度計（実測の場合）","数値予報モデル（Portalの予報系列）"],"formulas":[{"expression":"Tmax = maxₜ T(t)","note":"T(t)：対象日内の気温。離散サンプルではサンプリング間隔によって真の極値を取り逃がす場合がある。"}],"cautions":"モデル格子と観測点、日界、標高、モデルの変更を区別する。最新予報の履歴は発表リードタイムが揃うとは限らない。","disciplines":["気象学","建築環境工学","熱工学"],"evaluation_rules":{"scalar":true,"description":"同一モデル・格子・日界の保存済み日別極値を比較。公式平年値を別途照合するまでは保存値の記述統計のみ。℃の変化率は出さない。"},"applications":["空調負荷の見通し","屋外作業計画","農業の熱環境"],"municipal_relevance":"公共施設の冷暖房運用や作業計画の参考。熱中症はWBGT等も確認する。","electrical_relevance":"空調電力、変圧器・配電機器の周囲温度条件の理解に関連。設計時は設計用外気条件を別途使用する。","qualifications":[{"id":"met","name":"気象予報士","stars":5,"theme":"地上気象・熱収支"},{"id":"arch","name":"一級建築士","stars":4,"theme":"環境・設備"},{"id":"energy","name":"エネルギー管理士・電気","stars":3,"theme":"空調とエネルギー管理"}],"related_metrics":[{"id":"WX.02","relation":"日較差の構成要素"},{"id":"WX.07","relation":"日較差"},{"id":"WX.19","relation":"気象条件"}],"references":[{"title":"Open-Meteo：Weather Forecast API 日別変数","url":"https://open-meteo.com/en/docs","checked_at":"2026-12-07"}]},"WX.02":{"metric_id":"WX.02","title_ja":"最低気温","unit":"℃","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[],"title_en":"Daily minimum air temperature","summary":"一日の地上付近の気温の最低値。生活、冷暖房、屋外作業の判断に役立つ。","definition":"対象日内で地上2mの気温がとる最低値。PortalのOpen-Meteo系列はモデルの地上2m気温の日別最低であり、気象官署の実測とは区別する。","purpose":"日内の温度変動と熱環境を把握し、健康管理や設備運転の検討に活用する。","unit_explanation":"℃は摂氏温度。温度差はKと同じ数値になるが、摂氏の0は絶対零度でないため、摂氏温度の前年比・前日比を百分率で示すことは適切でない。","factors":["日射と地表面の熱収支","雲・風・湿度・地形","暖気・寒気の移流、都市の人工排熱"],"high_meaning":"同季節の最低気温が高い場合、暖気や放射条件などの影響が考えられる。単独で原因は特定できない。","low_meaning":"同条件の最低気温が低い場合、寒気や夜間放射冷却などを検討する。","example":"冷暖房の設定や屋外作業時の服装を考える際、湿度や風も併せて確認する。","principle":"地表面が吸収する短波放射、地表面からの長波放射、顕熱・潜熱の交換が地表付近の温度に関係する。空気塊の移流も重要である。","mechanism":"晴天日には地面の加熱で日中に気温が上がり、夜間には放射冷却で低下しやすい。雲や風、前線通過で極値の時刻は変わる。","measurement":"観測なら通風された温度計の時系列から最低値を求める。モデル日別変数では提供元の定義・日界・格子に基づく。","instruments":["通風式温度計（実測の場合）","数値予報モデル（Portalの予報系列）"],"formulas":[{"expression":"Tmin = minₜ T(t)","note":"T(t)：対象日内の気温。離散サンプルではサンプリング間隔によって真の極値を取り逃がす場合がある。"}],"cautions":"モデル格子と観測点、日界、標高、モデルの変更を区別する。最新予報の履歴は発表リードタイムが揃うとは限らない。","disciplines":["気象学","建築環境工学","熱工学"],"evaluation_rules":{"scalar":true,"description":"同一モデル・格子・日界の保存済み日別極値を比較。公式平年値を別途照合するまでは保存値の記述統計のみ。℃の変化率は出さない。"},"applications":["空調負荷の見通し","屋外作業計画","農業の熱環境"],"municipal_relevance":"公共施設の冷暖房運用や作業計画の参考。熱中症はWBGT等も確認する。","electrical_relevance":"空調電力、変圧器・配電機器の周囲温度条件の理解に関連。設計時は設計用外気条件を別途使用する。","qualifications":[{"id":"met","name":"気象予報士","stars":5,"theme":"地上気象・熱収支"},{"id":"arch","name":"一級建築士","stars":4,"theme":"環境・設備"},{"id":"energy","name":"エネルギー管理士・電気","stars":3,"theme":"空調とエネルギー管理"}],"related_metrics":[{"id":"WX.01","relation":"日較差の構成要素"},{"id":"WX.07","relation":"日較差"},{"id":"WX.19","relation":"気象条件"}],"references":[{"title":"Open-Meteo：Weather Forecast API 日別変数","url":"https://open-meteo.com/en/docs","checked_at":"2026-12-07"}]},"WX.03":{"title_en":"Daily mean air temperature","summary":"日平均気温は一日を通じた地上付近の熱環境を一つの数値に要約したもの。最高・最低だけでは捉えにくい、暖かさや寒さの持続を把握する。","definition":"一定の日界で区切った気温の時間平均。気象庁の日平均気温は日本標準時の1時から24時までの正時24回の観測値の算術平均を用いる。一方、PortalのOpen-Meteo予報は提供元の日別2m気温平均と、om_extra_surfaceの0〜23時の時別値の平均という別系列が存在する。両者は実測値ではなく、日界の端点や欠測処理にも違い得る。","purpose":"日々の熱環境の持続、季節推移、冷暖房エネルギー需要や植物の生育条件を検討するための基礎指標。最高・最低が同じ二日でも、気温が高い時間の長さが異なれば日平均は変わる。","unit_explanation":"摂氏温度℃。温度差1℃は1 Kと等しい。摂氏の原点は任意なので、気温が10℃から20℃になっても熱力学的に2倍になったとはいえない。","factors":["日射・雲量・地表面放射収支と日照の長さ","暖気・寒気の移流、風による混合、地面と空気の熱交換","海陸の熱容量、土地利用、標高、都市の人工排熱"],"high_meaning":"同季節・同地点で高いときは一日を通した暖かさが強い。日中のみの高温か、夜間も気温が下がらなかったかはWX.04の時別系列やWX.02で調べる。","low_meaning":"一日を通して寒さが持続した可能性がある。日平均だけでは短時間の低温や凍結の有無は決まらない。","example":"例：12時間10℃・12時間20℃なら15℃。20℃が18時間、10℃が6時間なら17.5℃。どちらも最高20℃・最低10℃だが平均は異なる（説明用の仮想値）。","principle":"温度は空気の熱的状態を表す。地表面では正味放射Rnが顕熱H、潜熱LE、地中熱Gなどへ配分される。地面と空気の熱交換、乱流混合、移流により2m付近の気温が変わる。日平均はこれらの作用を時間方向に積分して要約する統計量であり、日平均だけから各熱収支項を逆算することはできない。","mechanism":"日射を受けた地面は一般に日中に暖まり、その熱が空気へ伝わる。日没後は放射冷却が卓越しやすい。曇天や湿った地表では日射・蒸発・下向き長波放射の配分が変わる。前線の通過や海風によって典型的な日変化が崩れる場合もある。季節平均が上がる原因を日射だけに帰すのは適切でない。","measurement":"実測では日射の直接影響を抑えた温度計の時系列を集計する。Portalの基本日別系列はtemperature_2m_mean、拡張系列はtemperature_2mの時別サンプルを平均する。後者は取得コードで有効時刻数と期待24時刻を保存する。全時刻がそろった日と部分集計は区別し、モデル格子・標高・日界・モデル種類を確認する。ERA5再解析も観測点の実測値ではない。","instruments":["通風・放射遮蔽を備えた気温計（地上観測の場合）","数値気象モデル、再解析（Portalのモデル系列）"],"formulas":[{"expression":"T̄ = (1/N) Σᵢ Tᵢ","note":"Tᵢ：等時間間隔の気温（℃）、N：有効標本数。完全な0〜23時の時別系列ではN=24。"},{"expression":"T̄ = (1/Δt) ∫ T(t) dt","note":"連続時間での定義。Δtは対象時間長。離散平均はこの積分の近似。"},{"expression":"Rn ≈ H + LE + G","note":"各項はW/m²。地表の簡略熱収支であり、蓄熱等を省略している。日平均気温の直接計算式ではない。"}],"cautions":"(最高＋最低)/2は、一般には時別平均と一致しない。平均値の比較では測定高度、観測点・格子、日界、時刻範囲、欠測、モデル更新の影響を考慮する。予報保存時点の違いも変動の一因となる。","disciplines":["気象学・境界層気象学","建築環境工学・熱工学","時系列統計"],"evaluation_rules":{"scalar":true,"description":"同一系列・地点・日界の完全日を比較する。気温差は℃で表示し、百分率にしない。7/30/365日平均は保存済みの過去値の平均であって公式平年値ではない。季節移行のある30日分のZスコアを気象学的異常とみなさない。気象庁平年値を使う場合は地点・日付・観測条件を別途照合する。"},"applications":["公共施設の冷暖房運転計画・気温と日電力量の相関分析","農業での積算温度の基礎入力（目的により基準温度を設定）","建築の熱負荷概算：外気と室内の温度差が顕熱負荷に関係する。湿度、換気、日射、蓄熱、運転時間を別途考慮する。"],"municipal_relevance":"公共施設・浄水場などの空調運用記録と比較すれば、気温の違いによるエネルギー使用量の変動を考える手掛かりになる。省エネ効果を判定する際は、気温のほか稼働時間・利用人数・設備改修を調整する。","electrical_relevance":"外気温と冷暖房の消費電力量、盤内温度、機器の周囲温度条件の関係を理解する。ただし設備容量は設計外気条件・最大負荷・メーカー仕様等から決める。日平均からピーク容量を決めない。","qualifications":[{"id":"met","name":"気象予報士","stars":5,"theme":"地上気象、熱収支、観測統計"},{"id":"arch","name":"一級建築士","stars":4,"theme":"環境・設備、外気条件と熱負荷"},{"id":"bmee","name":"建築設備士","stars":4,"theme":"空調負荷・運転管理"},{"id":"energy","name":"エネルギー管理士・電気","stars":4,"theme":"エネルギー原単位、空調電力"}],"related_metrics":[{"id":"WX.04","relation":"時別変化の基礎"},{"id":"WX.01","relation":"日最高"},{"id":"WX.02","relation":"日最低"},{"id":"WX.07","relation":"日内振幅"},{"id":"BIO.09","relation":"生育に関わる積算温度"}],"metric_id":"WX.03","title_ja":"平均気温","unit":"℃","content_status":"作成済み","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[{"path":"figures/WX.03/temperature.svg","alt":"同じ極値で平均の異なる二つの仮想日","caption":"気温の時間集計・自作模式図","source":"作成者による仮想例（原典の図の転載ではない）"}],"references":[{"title":"気象庁：気温、湿度（気象用語）","url":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","checked_at":"2026-12-07"},{"title":"Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）","url":"https://open-meteo.com/en/docs","checked_at":"2026-12-07"},{"title":"Open-Meteo：Historical Weather API（再解析）","url":"https://open-meteo.com/en/docs/historical-weather-api","checked_at":"2026-12-07"},{"title":"気象庁：過去の気象データ・ダウンロード（データの種類と品質）","url":"https://www.data.jma.go.jp/risk/obsdl/top/help1.html","checked_at":"2026-12-07"},{"title":"気象庁：日データの計算方法（日界・観測値）","url":"https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html","checked_at":"2026-12-07"}]},"WX.04":{"title_en":"Hourly air temperature (daily record with hourly samples)","summary":"1時間ごとの地上付近の気温。日平均では隠れる、朝の冷え込み、午後の昇温、前線通過などの時刻別変化を確認できる。","definition":"気温時別値は特定の時刻に対応する気温。Portalのom_hourly／om_hourly_archiveは2m気温の0〜23時（JST）の24時刻を配列として保存し、レコードの代表数値は有効サンプルの平均である。このためカードの値はWX.03と一致することがある。時刻別値そのものは詳細画面で確認する。","purpose":"気温のピーク時刻、変化速度、寒暖の持続時間を把握する。日平均が同じでも、運転時間帯の外気温や屋外活動時の温度条件が異なることを理解する。","unit_explanation":"各時刻の気温は℃。差分は℃またはK、時間変化率は℃/hで表す。温度の比率ではなく温度差を使う。","factors":["地表面の日射加熱と夜間放射冷却","雲の出入り、風、地表面水分、海陸風","前線や降水、暖気・寒気の移流、都市域の熱環境"],"high_meaning":"同じ時刻の比較対象より高ければ、その時間帯の暖かさが強い。単一の時刻値だけで日最高値や熱中症危険度を判断しない。","low_meaning":"同時刻の比較対象より低ければ、その時間帯が冷えている。霜や凍結は表面温度・湿度等も必要。","example":"例：12時18℃、13時20℃、14時19℃なら、13時は前時刻より2℃高い。3点だけの平均は19℃だが、一日の平均や真の日最高値はこの3点だけでは求められない。","principle":"時系列とは時間順に並べた標本列である。連続的に変わる気温を1時間間隔で取り出すと日内の緩やかな変動は追いやすいが、短時間の急変や時刻間の極値は見逃し得る。測定器の熱応答や設置環境、モデルの時間内挿も結果に影響する。時別の値は瞬間・正時の代表値として扱い、1時間平均とは原典の定義なしに同一視しない。","mechanism":"晴天で地表付近の気温は日の出後に上昇しやすいが、正午の最大日射と最高気温は必ずしも同時でない。地面と空気が受ける熱の出入りが釣り合う時刻によりピークが決まる。日没後は地面が冷え、弱風時には地表近傍に逆転層が生じることもある。風向変化や前線が通過すると、日射の周期とは異なる急変が起こる。","measurement":"気象官署では所定の環境に置いた温度計の観測を時系列化する。Portalの実装はOpen-Meteo hourly temperature_2mを取得し、JSTの0時を起点に24個の値（欠測はnull）をpayload.extra.hourly_valuesへ格納。coverage.valid_hoursとexpectedで有効時刻数を管理する。モデル予報とERA5再解析は別系列であり、同じ格子でも予報の発表時点が異なれば値が変わり得る。","instruments":["地上気温計・放射遮蔽（観測の場合）","数値予報モデルと時系列出力（Portal）"],"formulas":[{"expression":"Tₕ = T(t₀ + hΔt)","note":"t₀：JST 0時、h=0,…,23、Δt=1 h。欠測値は0℃に置換しない。"},{"expression":"ΔTₕ = Tₕ − Tₕ₋₁","note":"隣接時刻の差。両値があるときだけ計算する。"},{"expression":"T̄ = (1/N) Σₕ Tₕ","note":"カードの代表値は有効時刻N個の平均。24時刻の個別値とは異なる。"}],"cautions":"時別値の0時と24時の属する日を取り違えない。正時値の最大は日最高気温と常に一致するわけではない。欠測を挟んで線をつながず、部分平均を完全日平均と同列に評価しない。予報同士も発表時点・予報リードタイムを揃えるとより適切。","disciplines":["地上気象・境界層","時系列・信号処理","建築設備・電力負荷計測"],"evaluation_rules":{"scalar":false,"description":"この項目は時系列を本体とするため、代表平均のZスコアによる時別気温評価は行わない。選択した保存レコードに含まれる時別値を表示し、欠測は—とする。過去の日の同時刻との比較は、同一系列・時刻・日界の照合を行う追加実装が必要。既存の前日差等は代表平均の差にすぎない。"},"applications":["公共施設での空調起動・停止時刻と外気温の照合","電力需要の時刻別変動を理解するための外部条件","屋外設備や凍結対策の運用検討。実測・予報・機器表面温度を目的に応じて使い分ける。"],"municipal_relevance":"施設管理では日電力量だけでなく時刻別電力と外気温を組み合わせると、空調起動後の負荷の立ち上がりや運転時間帯との関係を検討しやすい。現場での作業判断には最新の警報・現地測定も必要。","electrical_relevance":"機器の周囲温度による許容電流・冷却条件、時刻別受電負荷、ピークカットの検討に関連する。外気2m気温は盤内やケーブルの温度ではない。","qualifications":[{"id":"met","name":"気象予報士","stars":5,"theme":"時別観測・気温日変化"},{"id":"bmee","name":"建築設備士","stars":4,"theme":"時刻別空調負荷"},{"id":"energy","name":"エネルギー管理士・電気","stars":4,"theme":"時系列電力負荷と外気条件"},{"id":"arch","name":"一級建築士","stars":3,"theme":"環境・設備、熱環境"}],"related_metrics":[{"id":"WX.03","relation":"日平均との関係"},{"id":"WX.01","relation":"日最高との違い"},{"id":"WX.02","relation":"日最低との違い"},{"id":"WX.07","relation":"変動幅"}],"metric_id":"WX.04","title_ja":"気温（時別）","unit":"℃","content_status":"作成済み","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[{"path":"figures/WX.04/temperature.svg","alt":"24時刻の気温標本を示す仮想日","caption":"気温の時間集計・自作模式図","source":"作成者による仮想例（原典の図の転載ではない）"}],"references":[{"title":"気象庁：気温、湿度（気象用語）","url":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","checked_at":"2026-12-07"},{"title":"Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）","url":"https://open-meteo.com/en/docs","checked_at":"2026-12-07"},{"title":"Open-Meteo：Historical Weather API（再解析）","url":"https://open-meteo.com/en/docs/historical-weather-api","checked_at":"2026-12-07"},{"title":"気象庁：過去の気象データ・ダウンロード（データの種類と品質）","url":"https://www.data.jma.go.jp/risk/obsdl/top/help1.html","checked_at":"2026-12-07"},{"title":"気象庁：日データの計算方法（日界・観測値）","url":"https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html","checked_at":"2026-12-07"}]},"WX.07":{"title_en":"Diurnal air temperature range","summary":"同じ一日の最高気温と最低気温の差。平均的な暖かさではなく、一日の寒暖の振幅を表す。","definition":"日較差DTRは同一地点・同一日界・同一系列の日最高気温から日最低気温を引いた非負の温度差。PortalではOpen-Meteoの日別最高・最低から同一応答内で計算する。気象庁の実測日較差と定義は同様でも観測点・格子・時間解像度が異なる。","purpose":"昼夜の温度変動、地表面の熱環境、雲や風の影響を理解し、設備の温度変化や農業・生活環境を考えるために使う。","unit_explanation":"℃の差として表示するが、温度差はKでも数値が同じ。日較差は原則0以上。絶対温度とは異なり温度差の比は数学上定義可能だが、基準が小さい場合は比率が過大になりやすいため、本Portalでは絶対差を優先する。","factors":["昼間の短波放射加熱と夜間の長波放射冷却","雲量、水蒸気、土壌水分、風による混合","海陸の熱容量差、地形、都市の蓄熱、寒暖気の移流"],"high_meaning":"最高と最低の隔たりが大きい。日中の昇温、夜間の冷え込み、前線通過など複数の原因があり、値だけで晴天と断定できない。","low_meaning":"一日の変動幅が小さい。曇天、強い混合、海洋の影響などが候補となるが、ずっと暑い日とずっと寒い日を区別するには平均気温を見る。","example":"例：日最高20℃・最低8℃なら12℃。最高12℃・最低0℃でも12℃であり、寒暖の振幅は同じでも設備の冷暖房条件は異なる。","principle":"地表面に入る短波放射や大気・地面の長波放射、顕熱と潜熱、地中や建物への蓄熱によって日内温度変化が生じる。乾燥した地表では蒸発冷却が弱くなり、晴天・弱風の夜には地表付近が冷えやすい場合がある。水域は熱容量と混合により温度変動を緩和しやすい。これらの相互作用が日較差の大小に関係する。","mechanism":"日中は地面から空気への顕熱供給で昇温し、夜間は地表の放射冷却や安定層の形成で気温が低下することがある。厚い雲は昼間の日射を減らし、夜間は下向き長波放射を増やすため日較差を小さくする場合がある。ただし寒冷前線通過で最高値が早朝、最低値が夜になるなど、日較差は純粋な昼夜振幅ではない場合もある。","measurement":"Portalは日別最高temperature_2m_maxと最低temperature_2m_minが同一モデル応答で有効な場合に差を算出する。格子・対象日・データ種別を揃え、最高が最低を下回る不整合を排除する。気象観測では観測機器と極値のサンプリング間隔も確認する。","instruments":["通風式気温計・極値記録（実測の場合）","数値予報の日別極値（Portal）"],"formulas":[{"expression":"DTR = Tmax − Tmin ≥ 0","note":"Tmax,Tmin：同一対象日の気温極値（℃）。DTRの単位は温度差℃。"},{"expression":"DTR = 2A  （正弦波近似の場合）","note":"T(t)=T̄+A cos(ωt+φ) と仮定した場合。Aは振幅（K）、ωは角周波数（rad/h）、φは位相。実際の日変化が正弦波であるとは限らない。"},{"expression":"ΔL = αL₀ΔT","note":"線膨張の近似。αは線膨張係数（1/K）、L₀は長さ（m）。部材温度差は外気日較差と同じとは限らない。"}],"cautions":"別地点・別日・別系列の最高と最低を引かない。日較差は日平均からの偏差でも前日差でもない。モデル日別極値と時別気温配列から求める最大−最小は標本条件が異なり得る。","disciplines":["地上気象・都市気候","建築環境工学","熱膨張・材料工学"],"evaluation_rules":{"scalar":true,"description":"同一の日界・格子・モデル系列から求めた日較差を比較する。変化は温度差で示し、過去30日分のZスコアは記述統計として扱う。季節・雲量・風などに依存するため普遍的な正常範囲を置かない。小さな基準値との百分率比較は行わない。"},"applications":["空調の昼夜切替・暖房と冷房の運転条件の検討","屋外設備・建築部材の温度繰返し変化、結露リスクの検討（露点・部材表面温度も必要）","都市気候や海陸の熱容量差の学習"],"municipal_relevance":"公共建築・屋外設備の温度環境を理解し、点検時の結露や熱変形を考える手掛かりになる。施設の設計温度、屋外露出部の表面温度、メーカー許容条件は別途確認する。","electrical_relevance":"屋外盤や配線、ケーブル支持部の温度変化と材料の熱伸縮に関連する。日較差だけでケーブル容量・絶縁劣化・結露の有無を判定しない。","qualifications":[{"id":"met","name":"気象予報士","stars":5,"theme":"日変化、地表面熱収支"},{"id":"arch","name":"一級建築士","stars":4,"theme":"環境・設備、熱環境と材料"},{"id":"bmee","name":"建築設備士","stars":3,"theme":"外気条件、設備運用"},{"id":"energy","name":"エネルギー管理士・電気","stars":3,"theme":"冷暖房負荷の変動"}],"related_metrics":[{"id":"WX.01","relation":"最高気温"},{"id":"WX.02","relation":"最低気温"},{"id":"WX.03","relation":"平均とは異なる量"},{"id":"WX.04","relation":"日内時系列"},{"id":"WX.29","relation":"雲量"}],"metric_id":"WX.07","title_ja":"日較差","unit":"℃","content_status":"作成済み","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[{"path":"figures/WX.07/temperature.svg","alt":"最高と最低の差を示す仮想日","caption":"気温の時間集計・自作模式図","source":"作成者による仮想例（原典の図の転載ではない）"}],"references":[{"title":"気象庁：気温、湿度（気象用語）","url":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","checked_at":"2026-12-07"},{"title":"Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）","url":"https://open-meteo.com/en/docs","checked_at":"2026-12-07"},{"title":"Open-Meteo：Historical Weather API（再解析）","url":"https://open-meteo.com/en/docs/historical-weather-api","checked_at":"2026-12-07"},{"title":"気象庁：過去の気象データ・ダウンロード（データの種類と品質）","url":"https://www.data.jma.go.jp/risk/obsdl/top/help1.html","checked_at":"2026-12-07"},{"title":"気象庁：日データの計算方法（日界・観測値）","url":"https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html","checked_at":"2026-12-07"}]}}},"AIR.json":{"version":"5.2.4","category":"AIR","items":{"AIR.01":{"metric_id":"AIR.01","title_ja":"PM2.5","unit":"μg/m³","content_status":"作成中","revision":1,"updated_at":"2026-12-07","related_questions":[],"typical_range":null,"figures":[],"title_en":"Fine particulate matter (PM2.5)","abbreviation":"PM2.5","summary":"大気中に浮遊する微小粒子の質量濃度。呼吸器への影響や大気環境の把握に利用される。","definition":"空気動力学的な粒径約2.5 µm以下の粒子に対応する質量濃度。Portalの現行モデル系列はCAMSに由来する地表付近のモデル濃度で、固定測定局の実測値ではない。","purpose":"大気汚染の傾向と発生・移流を把握し、曝露低減や環境管理の参考とする。","unit_explanation":"μg/m³：1立方メートルの空気当たりの粒子質量（マイクログラム）。","factors":["燃焼などの直接排出","前駆物質からの二次粒子生成","風による移流・混合、降水による除去"],"high_meaning":"粒子の質量濃度が高い。濃度と曝露時間の双方が健康リスクに関係する。","low_meaning":"粒子質量濃度が低いが、他の汚染物質まで低いとは限らない。","example":"大気モデルの高濃度予報を見た際は自治体の実測や注意情報を併せて確認する。","principle":"粒径分布のうち、所定の分粒特性を満たす微粒子の質量を空気体積で割る。粒径は幾何学的直径だけでなく空気中での運動特性が関係する。","mechanism":"一次粒子に加え、SO₂・NOx・有機化合物等から化学反応で生成される二次粒子がある。","measurement":"実測は分粒装置を通した粒子質量の測定などを行う。PortalはOpen-Meteo/CAMSのモデル値を集計する系列を使用する。","instruments":["分粒装置・フィルター秤量（実測例）","β線吸収式などの自動測定器（実測例）"],"formulas":[{"expression":"C = m / V","note":"m：対象粒子の質量（μg）、V：採取空気体積（m³）。実測の概念式。"}],"cautions":"単位、粒径区分、平均時間、測定法、湿度の影響を区別する。日本の法令・環境基準の達成判定にモデル値を直接用いない。","disciplines":["大気化学","環境工学","公衆衛生"],"evaluation_rules":{"scalar":true,"description":"同一モデル格子の日平均として保存されている値を比較する。公式環境基準との適合判定は測定法・期間が確認できるまで実施しない。"},"applications":["大気環境監視","集じん設備・ろ過の学習","健康リスクの情報提供"],"municipal_relevance":"環境部門の測定・監視、公共施設の換気計画の参考。","electrical_relevance":"測定器の電源・通信、空調フィルター監視などに関係する。","qualifications":[{"id":"polA","name":"公害防止管理者・大気","stars":5,"theme":"大気概論・ばいじん"},{"id":"arch","name":"一級建築士","stars":3,"theme":"換気・空気環境"},{"id":"bmee","name":"建築設備士","stars":3,"theme":"空調・ろ過"}],"related_metrics":[{"id":"AIR.02","relation":"粒径区分"},{"id":"AIR.04","relation":"二次生成に関係"},{"id":"AIR.16","relation":"日最大との比較"}],"references":[{"title":"米国EPA：Particulate Matter Basics","url":"https://www.epa.gov/pm-pollution/particulate-matter-pm-basics","checked_at":"2026-12-07"},{"title":"Open-Meteo：Air Quality API","url":"https://open-meteo.com/en/docs/air-quality-api","checked_at":"2026-12-07"}]}}}};
-/* Encyclopedia content contract: no network, storage, or DOM dependencies. */
+(() => {
+  'use strict';
+  const VER = '5.2.8',
+    SCHEMA = '5.2.4',
+    BASE = new URL('assets/world-encyclopedia/', document.currentScript?.src || document.baseURI),
+    states = ['未学習', '学習中', '理解済み', '要復習'];
+  const E = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const button = (text, fn) => {
+    const b = E('button', text);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  };
+  const fmt = (n) =>
+    Number.isFinite(n)
+      ? Number(n.toPrecision(7)).toLocaleString('ja-JP', { maximumFractionDigits: 8 })
+      : '—';
+  /* Existing compatibility content. Preserved verbatim from the old entrypoint. */
+const bundled524 = {
+  'SW.json': {
+    version: '5.2.4',
+    category: 'SW',
+    items: {
+      'SW.20': {
+        metric_id: 'SW.20',
+        title_ja: '電離圏全電子数（TEC）',
+        unit: 'TECU',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [
+          {
+            path: 'figures/SW.20/tec-path.svg',
+            alt: '鉛直TECと衛星への斜めTECの経路概念図',
+            caption: 'VTECとSTECの区別（縮尺不同）',
+            source: '自作模式図。NOAA SWPCのTEC定義を参考。',
+          },
+        ],
+        title_en: 'Total Electron Content',
+        abbreviation: 'TEC',
+        summary:
+          '電波の経路に沿って存在する自由電子を足し合わせた量。GNSSの測位誤差を理解する重要な指標。',
+        definition:
+          '電子密度を伝搬経路に沿って積分した面積当たりの電子数。鉛直方向のVTECと、衛星から受信機への斜め経路STECを区別する。地上からの高さごとの密度そのものではない。',
+        purpose: '衛星測位や通信の電離圏影響を把握する。',
+        unit_explanation:
+          '1 TECU = 10¹⁶ 個/m²。電子密度の単位は個/m³であり、長さmを掛けて積分するため個/m²となる。',
+        factors: [
+          '太陽の極端紫外線による電離',
+          '昼夜・季節・地磁気緯度',
+          '地磁気嵐と熱圏・電離圏の輸送や再結合',
+        ],
+        high_meaning:
+          '同一経路・時刻で電子柱密度が大きく、同じ周波数なら一次の電離圏群遅延が大きくなりやすい。',
+        low_meaning: '電子柱密度が小さい。通信品質全体を直接保証するものではない。',
+        example: 'GNSSの二周波受信機では周波数依存の伝搬遅延の差を使って補正する。',
+        principle:
+          'プラズマ中では屈折率が周波数と電子密度に依存する。第一近似では群遅延の距離換算値はTECに比例し、周波数の二乗に反比例する。',
+        mechanism:
+          '太陽放射による電離と、再結合・輸送のバランスで電子密度が変化する。地磁気嵐による変化は増加にも減少にもなり得る。',
+        measurement:
+          'GNSSの複数周波数信号から電離圏遅延を推定し、観測網を利用して格子解析する。GloTECは同化により全球の電子密度を推定するモデルであり、各格子の値を直接測ったものではない。',
+        instruments: ['二周波GNSS受信機', '観測衛星・地上受信局'],
+        formulas: [
+          {
+            kind: 'tec',
+            expression: 'TEC = ∫ₗ nₑ ds',
+            note: 'nₑ：電子密度（個/m³）、ds：微小経路長（m）、L：電波の伝搬経路。',
+          },
+          {
+            expression: 'Δρ ≈ 40.3 × STEC / f²',
+            note: 'Δρ：一次群遅延の距離換算（m）、STEC：個/m²、f：周波数（Hz）。係数はSI単位で使用。位相変化とは符号が異なる。',
+          },
+        ],
+        cautions:
+          '衛星仰角、観測時刻、バイアス補正、VTEC換算方法、モデル版を揃える。異なる観測高度や地域をそのまま平均しない。',
+        disciplines: ['電磁気学', 'プラズマ物理', '衛星測位・測地学'],
+        evaluation_rules: {
+          scalar: false,
+          description:
+            '同地点・同時刻・同じVTEC/STEC定義と季節で比較する。現在SW.20の取得コードは未実装で、平年値や異常区分も未設定。',
+        },
+        applications: ['GNSS測位・測量', '衛星通信の伝搬補正', '宇宙天気監視'],
+        municipal_relevance:
+          '測量・GISや災害対応時の位置情報の品質を理解する参考。自治体が独自にTECを監視する義務を意味しない。',
+        electrical_relevance: '電波伝搬、受信機の信号処理、通信設備の信頼性を学ぶ基礎。',
+        qualifications: [
+          { id: 'radio', name: '第一級陸上無線技術士', stars: 5, theme: '電波伝搬・電離層' },
+          { id: 'met', name: '気象予報士', stars: 2, theme: '大気・太陽活動の周辺知識' },
+          { id: 'pe', name: '技術士', stars: 4, theme: '電気電子部門・通信' },
+        ],
+        related_metrics: [
+          { id: 'SW.01', relation: '太陽活動' },
+          { id: 'SW.02', relation: '太陽放射の指標' },
+          { id: 'SW.03', relation: '地磁気活動' },
+          { id: 'SW.21', relation: '太陽風' },
+        ],
+        references: [
+          {
+            title: 'NOAA SWPC：Total Electron Content',
+            url: 'https://prod-01-alb-www-swpc.woc.noaa.gov/phenomena/total-electron-content',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'NOAA SWPC：GloTEC',
+            url: 'https://www.spaceweather.gov/products/glotec',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'NOAA NCEI：Total Electron Content',
+            url: 'https://www.ncei.noaa.gov/products/space-weather/ionospheric-program/total-electron-content',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+    },
+  },
+  'SEA.json': {
+    version: '5.2.4',
+    category: 'SEA',
+    items: {
+      'SEA.08': {
+        metric_id: 'SEA.08',
+        title_ja: '実測潮位（時別）',
+        unit: 'cm',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [],
+        title_en: 'Observed hourly sea level',
+        summary: '検潮所における海面の高さ。',
+        definition:
+          '検潮所の観測基準面からの海面の高さ。Portalは大阪検潮所の毎時速報値を保存する。',
+        purpose: '沿岸防災・高潮監視や潮汐変動の把握。',
+        unit_explanation:
+          'cm。実測潮位の基準面を確認する。偏差の正負は天文潮位より高いか低いかを示す。',
+        factors: [
+          '月・太陽の引力と地球の自転（天文潮位）',
+          '風・気圧・海洋の応答',
+          '地形・水深・海岸構造',
+        ],
+        high_meaning: '観測基準面からの海面の高さが増える。',
+        low_meaning: '観測基準面からの海面の高さが下がる。',
+        example: '台風時は満潮と正の潮位偏差が重なると海面が高くなり得る。',
+        principle:
+          '潮汐は天体の起潮力と海洋の応答によって生じる周期的な変動。気圧や風による海面変動などが天文潮位に重なる。',
+        mechanism:
+          '低気圧による吸い上げや風による吹き寄せは海面上昇に寄与し得る。海岸地形によって応答は異なる。',
+        measurement:
+          '検潮所の時系列観測と公表された天文潮位・潮位偏差を利用する。現行のPortalコードは毎時24値がそろった日だけ代表日平均を数値として保存する。',
+        instruments: ['検潮装置（水位センサー等。大阪局の具体的機種は未確認）'],
+        formulas: [
+          {
+            expression: 'H標高 = H観測基準面 + Z観測基準面',
+            note: 'Z：観測基準面の標高。単位を一致させる。',
+          },
+        ],
+        cautions:
+          '潮位表基準面と観測基準面を混同しない。速報は訂正される可能性があり、日平均から時間ごとの高潮危険度を断定しない。',
+        disciplines: ['海洋物理', '水理学', '防災工学'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同じ検潮所・基準面・完全な24時刻の日平均のみ記述統計に使用。警報・避難の判断には気象庁の正式情報を確認する。',
+        },
+        applications: ['港湾施設・沿岸防災', '高潮対策', '排水設備の運用検討'],
+        municipal_relevance: '河口部の排水・防潮設備や災害時の情報確認に関係する。',
+        electrical_relevance: '排水ポンプ、遠方監視、非常電源の計画条件として水位を理解する。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 4, theme: '高潮・海洋気象' },
+          { id: 'pe', name: '技術士', stars: 4, theme: '建設・上下水道関連' },
+        ],
+        related_metrics: [
+          { id: 'SEA.09', relation: '実測潮位と偏差' },
+          { id: 'WX.58', relation: '気圧変化との関係' },
+        ],
+        references: [
+          {
+            title: '気象庁：潮汐観測資料（速報値）の解説',
+            url: 'https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：潮位観測情報の解説',
+            url: 'https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+      'SEA.09': {
+        metric_id: 'SEA.09',
+        title_ja: '潮位偏差',
+        unit: 'cm',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [],
+        title_en: 'Sea level residual',
+        summary: '天文潮位からの実際の海面のずれ。',
+        definition:
+          '同じ基準で表した実測潮位から天文潮位を差し引いた値。Portalは気象庁公表の毎時偏差を使用する。',
+        purpose: '沿岸防災・高潮監視や潮汐変動の把握。',
+        unit_explanation:
+          'cm。実測潮位の基準面を確認する。偏差の正負は天文潮位より高いか低いかを示す。',
+        factors: [
+          '月・太陽の引力と地球の自転（天文潮位）',
+          '風・気圧・海洋の応答',
+          '地形・水深・海岸構造',
+        ],
+        high_meaning: '天文潮位より高い方向の偏差が増える。',
+        low_meaning: '天文潮位より低い方向へ変化する。',
+        example: '台風時は満潮と正の潮位偏差が重なると海面が高くなり得る。',
+        principle:
+          '潮汐は天体の起潮力と海洋の応答によって生じる周期的な変動。気圧や風による海面変動などが天文潮位に重なる。',
+        mechanism:
+          '低気圧による吸い上げや風による吹き寄せは海面上昇に寄与し得る。海岸地形によって応答は異なる。',
+        measurement:
+          '検潮所の時系列観測と公表された天文潮位・潮位偏差を利用する。現行のPortalコードは毎時24値がそろった日だけ代表日平均を数値として保存する。',
+        instruments: ['検潮装置（水位センサー等。大阪局の具体的機種は未確認）'],
+        formulas: [
+          {
+            expression: 'η = Hobs − Hast',
+            note: 'η：潮位偏差、Hobs：実測潮位、Hast：同一基準の天文潮位。',
+          },
+        ],
+        cautions:
+          '潮位表基準面と観測基準面を混同しない。速報は訂正される可能性があり、日平均から時間ごとの高潮危険度を断定しない。',
+        disciplines: ['海洋物理', '水理学', '防災工学'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同じ検潮所・基準面・完全な24時刻の日平均のみ記述統計に使用。警報・避難の判断には気象庁の正式情報を確認する。',
+        },
+        applications: ['港湾施設・沿岸防災', '高潮対策', '排水設備の運用検討'],
+        municipal_relevance: '河口部の排水・防潮設備や災害時の情報確認に関係する。',
+        electrical_relevance: '排水ポンプ、遠方監視、非常電源の計画条件として水位を理解する。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 4, theme: '高潮・海洋気象' },
+          { id: 'pe', name: '技術士', stars: 4, theme: '建設・上下水道関連' },
+        ],
+        related_metrics: [
+          { id: 'SEA.08', relation: '実測潮位と偏差' },
+          { id: 'WX.58', relation: '気圧変化との関係' },
+        ],
+        references: [
+          {
+            title: '気象庁：潮汐観測資料（速報値）の解説',
+            url: 'https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：潮位観測情報の解説',
+            url: 'https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+    },
+  },
+  'FIN.json': {
+    version: '5.2.4',
+    category: 'FIN',
+    items: {
+      'FIN.12': {
+        metric_id: 'FIN.12',
+        title_ja: '米国10年国債利回り',
+        unit: '%',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [],
+        title_en: '10-year Treasury Constant Maturity Rate',
+        abbreviation: 'DGS10',
+        summary: '米国財務省証券の満期10年に対応する市場利回りの指標。',
+        definition:
+          'FRED DGS10は満期10年のコンスタント・マチュリティ利回り（投資ベース）。特定の10年債そのものの売買価格、クーポン、政策金利ではない。',
+        purpose: '長期金利の水準や資金調達環境の変化を把握する。',
+        unit_explanation: '年率%。差はパーセントポイント（pt）で表す。',
+        factors: ['将来の短期金利予想', '期待インフレ', '期間プレミアムや国債需給'],
+        high_meaning:
+          '長期金利が上昇。一般に同じキャッシュフローの固定利付債の価格は下がりやすい。',
+        low_meaning: '長期金利が低下。金利低下の原因は景気・政策・需給によって異なる。',
+        example:
+          '固定金利の住宅ローンや企業の長期資金調達の背景を考える参考。直接連動するとは限らない。',
+        principle:
+          '将来のキャッシュフローを利回りで割り引くと現在価値になる。公表CMTは市場情報から推計したイールドカーブの所定満期の値である。',
+        mechanism:
+          '債券市場の価格が変化すると利回りも変化する。固定利付債では一般に価格と利回りは逆方向に動く。',
+        measurement:
+          'FREDのDGS10公表系列を使用する。米国市場の観測日を採用し、公表日・日本の暦日と区別する。',
+        instruments: ['市場価格データ（物理センサーは対象外）'],
+        formulas: [
+          {
+            expression: 'P = Σ CFₜ / (1 + y)ᵗ',
+            note: '年1回支払いの簡略例。P：価格、CFₜ：t年後の受取額、y：年利回り（小数）。DGS10の直接算出式ではない。',
+          },
+        ],
+        cautions: '営業日と休場日を区別する。価格・利回り・実質金利を混同しない。',
+        disciplines: ['金融経済学', '財務管理'],
+        evaluation_rules: {
+          scalar: true,
+          market: true,
+          description:
+            '同一公表系列で前営業日と暦日差を区別する。保存済み営業日値のみの平均。休場日は補間しない。金融商品の売買判断ではない。',
+        },
+        applications: ['長期金利の把握', '企業の調達環境の理解', '公共事業の経済性検討の背景情報'],
+        municipal_relevance: '自治体の資金調達環境を理解する周辺知識。国内地方債の利率とは別。',
+        electrical_relevance: '設備投資の経済性評価における割引率を学ぶ周辺知識。',
+        qualifications: [],
+        related_metrics: [
+          { id: 'FIN.11', relation: '日本長期金利との比較' },
+          { id: 'FIN.57', relation: '満期の違い' },
+          { id: 'FIN.65', relation: '実質金利との区別' },
+        ],
+        references: [
+          {
+            title: 'FRED：DGS10',
+            url: 'https://fred.stlouisfed.org/series/DGS10',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '米財務省：Treasury Yield Curve Methodology',
+            url: 'https://home.treasury.gov/policy-issues/treasury-borrowing/interest-rate-statistics/treasury-yield-curve-methodology',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+    },
+  },
+  'manifest.json': {
+    version: '5.2.4',
+    items: {
+      'WX.01': { status: '作成中', file: 'WX.json' },
+      'WX.02': { status: '作成中', file: 'WX.json' },
+      'WX.03': { status: '作成済み', file: 'WX.json' },
+      'WX.04': { status: '作成済み', file: 'WX.json' },
+      'WX.05': { status: '未作成', file: null },
+      'WX.06': { status: '未作成', file: null },
+      'WX.07': { status: '作成済み', file: 'WX.json' },
+      'WX.08': { status: '未作成', file: null },
+      'WX.09': { status: '未作成', file: null },
+      'WX.10': { status: '未作成', file: null },
+      'WX.11': { status: '未作成', file: null },
+      'WX.12': { status: '未作成', file: null },
+      'WX.13': { status: '未作成', file: null },
+      'WX.14': { status: '未作成', file: null },
+      'WX.15': { status: '未作成', file: null },
+      'WX.16': { status: '未作成', file: null },
+      'WX.17': { status: '未作成', file: null },
+      'WX.18': { status: '未作成', file: null },
+      'WX.19': { status: '未作成', file: null },
+      'WX.20': { status: '未作成', file: null },
+      'WX.21': { status: '未作成', file: null },
+      'WX.22': { status: '未作成', file: null },
+      'WX.23': { status: '未作成', file: null },
+      'WX.24': { status: '未作成', file: null },
+      'WX.25': { status: '未作成', file: null },
+      'WX.26': { status: '未作成', file: null },
+      'WX.27': { status: '未作成', file: null },
+      'WX.28': { status: '未作成', file: null },
+      'WX.29': { status: '未作成', file: null },
+      'WX.30': { status: '未作成', file: null },
+      'WX.31': { status: '未作成', file: null },
+      'WX.32': { status: '未作成', file: null },
+      'WX.33': { status: '未作成', file: null },
+      'WX.34': { status: '未作成', file: null },
+      'WX.35': { status: '未作成', file: null },
+      'WX.36': { status: '未作成', file: null },
+      'WX.37': { status: '未作成', file: null },
+      'WX.38': { status: '未作成', file: null },
+      'WX.39': { status: '未作成', file: null },
+      'WX.40': { status: '未作成', file: null },
+      'WX.41': { status: '未作成', file: null },
+      'WX.42': { status: '未作成', file: null },
+      'WX.43': { status: '未作成', file: null },
+      'WX.44': { status: '未作成', file: null },
+      'WX.45': { status: '未作成', file: null },
+      'WX.46': { status: '未作成', file: null },
+      'WX.47': { status: '未作成', file: null },
+      'WX.48': { status: '未作成', file: null },
+      'UP.01': { status: '未作成', file: null },
+      'UP.02': { status: '未作成', file: null },
+      'UP.03': { status: '未作成', file: null },
+      'UP.04': { status: '未作成', file: null },
+      'UP.05': { status: '未作成', file: null },
+      'UP.06': { status: '未作成', file: null },
+      'UP.07': { status: '未作成', file: null },
+      'UP.08': { status: '未作成', file: null },
+      'UP.09': { status: '未作成', file: null },
+      'UP.10': { status: '未作成', file: null },
+      'UP.11': { status: '未作成', file: null },
+      'UP.12': { status: '未作成', file: null },
+      'UP.13': { status: '未作成', file: null },
+      'UP.14': { status: '未作成', file: null },
+      'UP.15': { status: '未作成', file: null },
+      'UP.16': { status: '未作成', file: null },
+      'UP.17': { status: '未作成', file: null },
+      'UP.18': { status: '未作成', file: null },
+      'UP.19': { status: '未作成', file: null },
+      'UP.20': { status: '未作成', file: null },
+      'UP.21': { status: '未作成', file: null },
+      'UP.22': { status: '未作成', file: null },
+      'UP.23': { status: '未作成', file: null },
+      'UP.24': { status: '未作成', file: null },
+      'UP.25': { status: '未作成', file: null },
+      'UP.26': { status: '未作成', file: null },
+      'UP.27': { status: '未作成', file: null },
+      'UP.28': { status: '未作成', file: null },
+      'UP.29': { status: '未作成', file: null },
+      'UP.30': { status: '未作成', file: null },
+      'UP.31': { status: '未作成', file: null },
+      'UP.32': { status: '未作成', file: null },
+      'UP.33': { status: '未作成', file: null },
+      'UP.34': { status: '未作成', file: null },
+      'UP.35': { status: '未作成', file: null },
+      'UP.36': { status: '未作成', file: null },
+      'UP.37': { status: '未作成', file: null },
+      'AST.01': { status: '未作成', file: null },
+      'AST.02': { status: '未作成', file: null },
+      'AST.03': { status: '未作成', file: null },
+      'AST.04': { status: '未作成', file: null },
+      'AST.05': { status: '未作成', file: null },
+      'AST.06': { status: '未作成', file: null },
+      'AST.07': { status: '未作成', file: null },
+      'AST.08': { status: '未作成', file: null },
+      'AST.09': { status: '未作成', file: null },
+      'AST.10': { status: '未作成', file: null },
+      'AST.11': { status: '未作成', file: null },
+      'AST.12': { status: '未作成', file: null },
+      'AST.13': { status: '未作成', file: null },
+      'AST.14': { status: '未作成', file: null },
+      'AST.15': { status: '未作成', file: null },
+      'AST.16': { status: '未作成', file: null },
+      'AST.17': { status: '未作成', file: null },
+      'AST.18': { status: '未作成', file: null },
+      'AST.19': { status: '未作成', file: null },
+      'AST.20': { status: '未作成', file: null },
+      'AST.21': { status: '未作成', file: null },
+      'AST.22': { status: '未作成', file: null },
+      'AST.23': { status: '未作成', file: null },
+      'AST.24': { status: '未作成', file: null },
+      'AST.25': { status: '未作成', file: null },
+      'AST.26': { status: '未作成', file: null },
+      'AST.27': { status: '未作成', file: null },
+      'AST.28': { status: '未作成', file: null },
+      'AST.29': { status: '未作成', file: null },
+      'AST.30': { status: '未作成', file: null },
+      'SW.01': { status: '未作成', file: null },
+      'SW.02': { status: '未作成', file: null },
+      'SW.03': { status: '未作成', file: null },
+      'SW.04': { status: '未作成', file: null },
+      'SW.05': { status: '未作成', file: null },
+      'SW.06': { status: '未作成', file: null },
+      'SW.07': { status: '未作成', file: null },
+      'SW.08': { status: '未作成', file: null },
+      'SW.09': { status: '未作成', file: null },
+      'SW.10': { status: '未作成', file: null },
+      'SW.11': { status: '未作成', file: null },
+      'SW.12': { status: '未作成', file: null },
+      'SW.13': { status: '未作成', file: null },
+      'SW.14': { status: '未作成', file: null },
+      'SW.15': { status: '未作成', file: null },
+      'SW.16': { status: '未作成', file: null },
+      'SW.17': { status: '未作成', file: null },
+      'SW.18': { status: '未作成', file: null },
+      'SW.19': { status: '未作成', file: null },
+      'SW.20': { status: '作成中', file: 'SW.json' },
+      'AIR.01': { status: '作成中', file: 'AIR.json' },
+      'AIR.02': { status: '未作成', file: null },
+      'AIR.03': { status: '未作成', file: null },
+      'AIR.04': { status: '未作成', file: null },
+      'AIR.05': { status: '未作成', file: null },
+      'AIR.06': { status: '未作成', file: null },
+      'AIR.07': { status: '未作成', file: null },
+      'AIR.08': { status: '未作成', file: null },
+      'AIR.09': { status: '未作成', file: null },
+      'AIR.10': { status: '未作成', file: null },
+      'AIR.11': { status: '未作成', file: null },
+      'AIR.12': { status: '未作成', file: null },
+      'AIR.13': { status: '未作成', file: null },
+      'AIR.14': { status: '未作成', file: null },
+      'AIR.15': { status: '未作成', file: null },
+      'SEA.01': { status: '未作成', file: null },
+      'SEA.02': { status: '未作成', file: null },
+      'SEA.03': { status: '未作成', file: null },
+      'SEA.04': { status: '未作成', file: null },
+      'SEA.05': { status: '未作成', file: null },
+      'SEA.06': { status: '未作成', file: null },
+      'SEA.07': { status: '未作成', file: null },
+      'SEA.08': { status: '作成中', file: 'SEA.json' },
+      'SEA.09': { status: '作成中', file: 'SEA.json' },
+      'SEA.10': { status: '未作成', file: null },
+      'SEA.11': { status: '未作成', file: null },
+      'SEA.12': { status: '未作成', file: null },
+      'SEA.13': { status: '未作成', file: null },
+      'SEA.14': { status: '未作成', file: null },
+      'SEA.15': { status: '未作成', file: null },
+      'SEA.16': { status: '未作成', file: null },
+      'SEA.17': { status: '未作成', file: null },
+      'SEA.18': { status: '未作成', file: null },
+      'SEA.19': { status: '未作成', file: null },
+      'SEA.20': { status: '未作成', file: null },
+      'SEA.21': { status: '未作成', file: null },
+      'SEA.22': { status: '未作成', file: null },
+      'SEA.23': { status: '未作成', file: null },
+      'SEA.24': { status: '未作成', file: null },
+      'SEA.25': { status: '未作成', file: null },
+      'SEA.26': { status: '未作成', file: null },
+      'SEA.27': { status: '未作成', file: null },
+      'SEA.28': { status: '未作成', file: null },
+      'RIV.01': { status: '未作成', file: null },
+      'RIV.02': { status: '未作成', file: null },
+      'RIV.03': { status: '未作成', file: null },
+      'RIV.04': { status: '未作成', file: null },
+      'RIV.05': { status: '未作成', file: null },
+      'RIV.06': { status: '未作成', file: null },
+      'RIV.07': { status: '未作成', file: null },
+      'RIV.08': { status: '未作成', file: null },
+      'RIV.09': { status: '未作成', file: null },
+      'RIV.10': { status: '未作成', file: null },
+      'RIV.11': { status: '未作成', file: null },
+      'RIV.12': { status: '未作成', file: null },
+      'RIV.13': { status: '未作成', file: null },
+      'RIV.14': { status: '未作成', file: null },
+      'RIV.15': { status: '未作成', file: null },
+      'EQ.01': { status: '未作成', file: null },
+      'EQ.02': { status: '未作成', file: null },
+      'EQ.03': { status: '未作成', file: null },
+      'EQ.04': { status: '未作成', file: null },
+      'EQ.05': { status: '未作成', file: null },
+      'EQ.06': { status: '未作成', file: null },
+      'EQ.07': { status: '未作成', file: null },
+      'EQ.08': { status: '未作成', file: null },
+      'EQ.09': { status: '未作成', file: null },
+      'EQ.10': { status: '未作成', file: null },
+      'EQ.11': { status: '未作成', file: null },
+      'EQ.12': { status: '未作成', file: null },
+      'EQ.13': { status: '未作成', file: null },
+      'EQ.14': { status: '未作成', file: null },
+      'EQ.15': { status: '未作成', file: null },
+      'PWR.01': { status: '未作成', file: null },
+      'PWR.02': { status: '未作成', file: null },
+      'PWR.03': { status: '未作成', file: null },
+      'PWR.04': { status: '未作成', file: null },
+      'PWR.05': { status: '未作成', file: null },
+      'PWR.06': { status: '未作成', file: null },
+      'PWR.07': { status: '未作成', file: null },
+      'PWR.08': { status: '未作成', file: null },
+      'PWR.09': { status: '未作成', file: null },
+      'PWR.10': { status: '未作成', file: null },
+      'PWR.11': { status: '未作成', file: null },
+      'PWR.12': { status: '未作成', file: null },
+      'PWR.13': { status: '未作成', file: null },
+      'PWR.14': { status: '未作成', file: null },
+      'PWR.15': { status: '未作成', file: null },
+      'PWR.16': { status: '未作成', file: null },
+      'PWR.17': { status: '未作成', file: null },
+      'PWR.18': { status: '未作成', file: null },
+      'PWR.19': { status: '未作成', file: null },
+      'PWR.20': { status: '未作成', file: null },
+      'FIN.01': { status: '未作成', file: null },
+      'FIN.02': { status: '未作成', file: null },
+      'FIN.03': { status: '未作成', file: null },
+      'FIN.04': { status: '未作成', file: null },
+      'FIN.05': { status: '未作成', file: null },
+      'FIN.06': { status: '未作成', file: null },
+      'FIN.07': { status: '未作成', file: null },
+      'FIN.08': { status: '未作成', file: null },
+      'FIN.09': { status: '未作成', file: null },
+      'FIN.10': { status: '未作成', file: null },
+      'FIN.11': { status: '未作成', file: null },
+      'FIN.12': { status: '作成中', file: 'FIN.json' },
+      'FIN.13': { status: '未作成', file: null },
+      'FIN.14': { status: '未作成', file: null },
+      'FIN.15': { status: '未作成', file: null },
+      'FIN.16': { status: '未作成', file: null },
+      'FIN.17': { status: '未作成', file: null },
+      'FIN.18': { status: '未作成', file: null },
+      'FIN.19': { status: '未作成', file: null },
+      'FIN.20': { status: '未作成', file: null },
+      'FIN.21': { status: '未作成', file: null },
+      'FIN.22': { status: '未作成', file: null },
+      'FIN.23': { status: '未作成', file: null },
+      'FIN.24': { status: '未作成', file: null },
+      'FIN.25': { status: '未作成', file: null },
+      'BIO.01': { status: '未作成', file: null },
+      'BIO.02': { status: '未作成', file: null },
+      'BIO.03': { status: '未作成', file: null },
+      'BIO.04': { status: '未作成', file: null },
+      'BIO.05': { status: '未作成', file: null },
+      'BIO.06': { status: '未作成', file: null },
+      'BIO.07': { status: '未作成', file: null },
+      'BIO.08': { status: '未作成', file: null },
+      'BIO.09': { status: '未作成', file: null },
+      'BIO.10': { status: '未作成', file: null },
+      'BIO.11': { status: '未作成', file: null },
+      'BIO.12': { status: '未作成', file: null },
+      'BIO.13': { status: '未作成', file: null },
+      'BIO.14': { status: '未作成', file: null },
+      'BIO.15': { status: '未作成', file: null },
+      'SOC.01': { status: '未作成', file: null },
+      'SOC.02': { status: '未作成', file: null },
+      'SOC.03': { status: '未作成', file: null },
+      'SOC.04': { status: '未作成', file: null },
+      'SOC.05': { status: '未作成', file: null },
+      'SOC.06': { status: '未作成', file: null },
+      'SOC.07': { status: '未作成', file: null },
+      'SOC.08': { status: '未作成', file: null },
+      'SOC.09': { status: '未作成', file: null },
+      'SOC.10': { status: '未作成', file: null },
+      'SOC.11': { status: '未作成', file: null },
+      'SOC.12': { status: '未作成', file: null },
+      'SOC.13': { status: '未作成', file: null },
+      'SOC.14': { status: '未作成', file: null },
+      'SOC.15': { status: '未作成', file: null },
+      'GLB.01': { status: '未作成', file: null },
+      'GLB.02': { status: '未作成', file: null },
+      'GLB.03': { status: '未作成', file: null },
+      'GLB.04': { status: '未作成', file: null },
+      'GLB.05': { status: '未作成', file: null },
+      'GLB.06': { status: '未作成', file: null },
+      'GLB.07': { status: '未作成', file: null },
+      'GLB.08': { status: '未作成', file: null },
+      'SOIL.01': { status: '未作成', file: null },
+      'SOIL.02': { status: '未作成', file: null },
+      'SOIL.03': { status: '未作成', file: null },
+      'SOIL.04': { status: '未作成', file: null },
+      'SOIL.05': { status: '未作成', file: null },
+      'SOIL.06': { status: '未作成', file: null },
+      'SOIL.07': { status: '未作成', file: null },
+      'SOIL.08': { status: '未作成', file: null },
+      'SOIL.09': { status: '未作成', file: null },
+      'SOIL.10': { status: '未作成', file: null },
+      'SOIL.11': { status: '未作成', file: null },
+      'SOIL.12': { status: '未作成', file: null },
+      'SOL.01': { status: '未作成', file: null },
+      'SOL.02': { status: '未作成', file: null },
+      'SOL.03': { status: '未作成', file: null },
+      'SOL.04': { status: '未作成', file: null },
+      'SOL.05': { status: '未作成', file: null },
+      'SOL.06': { status: '未作成', file: null },
+      'AIR.16': { status: '未作成', file: null },
+      'AIR.17': { status: '未作成', file: null },
+      'AIR.18': { status: '未作成', file: null },
+      'AIR.19': { status: '未作成', file: null },
+      'AIR.20': { status: '未作成', file: null },
+      'AIR.21': { status: '未作成', file: null },
+      'AIR.22': { status: '未作成', file: null },
+      'AIR.23': { status: '未作成', file: null },
+      'WND.01': { status: '未作成', file: null },
+      'WND.04': { status: '未作成', file: null },
+      'WND.02': { status: '未作成', file: null },
+      'WND.05': { status: '未作成', file: null },
+      'WND.03': { status: '未作成', file: null },
+      'WND.06': { status: '未作成', file: null },
+      'UP.38': { status: '未作成', file: null },
+      'UP.39': { status: '未作成', file: null },
+      'UP.40': { status: '未作成', file: null },
+      'UP.41': { status: '未作成', file: null },
+      'UP.42': { status: '未作成', file: null },
+      'UP.43': { status: '未作成', file: null },
+      'UP.44': { status: '未作成', file: null },
+      'UP.45': { status: '未作成', file: null },
+      'WX.49': { status: '未作成', file: null },
+      'WX.50': { status: '未作成', file: null },
+      'WX.51': { status: '未作成', file: null },
+      'WX.52': { status: '未作成', file: null },
+      'SOIL.13': { status: '未作成', file: null },
+      'SOIL.14': { status: '未作成', file: null },
+      'SOIL.15': { status: '未作成', file: null },
+      'SOIL.16': { status: '未作成', file: null },
+      'GHG.01': { status: '未作成', file: null },
+      'GHG.05': { status: '未作成', file: null },
+      'GHG.02': { status: '未作成', file: null },
+      'GHG.06': { status: '未作成', file: null },
+      'GHG.03': { status: '未作成', file: null },
+      'GHG.07': { status: '未作成', file: null },
+      'GHG.04': { status: '未作成', file: null },
+      'GHG.08': { status: '未作成', file: null },
+      'SEA.29': { status: '未作成', file: null },
+      'SEA.30': { status: '未作成', file: null },
+      'SEA.31': { status: '未作成', file: null },
+      'SEA.32': { status: '未作成', file: null },
+      'SEA.33': { status: '未作成', file: null },
+      'SEA.34': { status: '未作成', file: null },
+      'SEA.35': { status: '未作成', file: null },
+      'SEA.36': { status: '未作成', file: null },
+      'SOC.16': { status: '未作成', file: null },
+      'SOC.17': { status: '未作成', file: null },
+      'SOC.18': { status: '未作成', file: null },
+      'SOC.19': { status: '未作成', file: null },
+      'SOC.20': { status: '未作成', file: null },
+      'SOC.21': { status: '未作成', file: null },
+      'FIN.26': { status: '未作成', file: null },
+      'SOC.22': { status: '未作成', file: null },
+      'AGR.01': { status: '未作成', file: null },
+      'AGR.02': { status: '未作成', file: null },
+      'AGR.03': { status: '未作成', file: null },
+      'AGR.04': { status: '未作成', file: null },
+      'AGR.05': { status: '未作成', file: null },
+      'AGR.06': { status: '未作成', file: null },
+      'RIV.16': { status: '未作成', file: null },
+      'PWR.21': { status: '未作成', file: null },
+      'WAT.01': { status: '未作成', file: null },
+      'WAT.02': { status: '未作成', file: null },
+      'WAT.03': { status: '未作成', file: null },
+      'WAT.04': { status: '未作成', file: null },
+      'WAT.05': { status: '未作成', file: null },
+      'WAT.06': { status: '未作成', file: null },
+      'WAT.07': { status: '未作成', file: null },
+      'WAT.08': { status: '未作成', file: null },
+      'WAT.09': { status: '未作成', file: null },
+      'WAT.10': { status: '未作成', file: null },
+      'PWR.22': { status: '未作成', file: null },
+      'PWR.23': { status: '未作成', file: null },
+      'PWR.24': { status: '未作成', file: null },
+      'PWR.25': { status: '未作成', file: null },
+      'PWR.26': { status: '未作成', file: null },
+      'PWR.27': { status: '未作成', file: null },
+      'PWR.28': { status: '未作成', file: null },
+      'PWR.29': { status: '未作成', file: null },
+      'PWR.30': { status: '未作成', file: null },
+      'PWR.31': { status: '未作成', file: null },
+      'PWR.32': { status: '未作成', file: null },
+      'PWR.33': { status: '未作成', file: null },
+      'FIN.27': { status: '未作成', file: null },
+      'FIN.28': { status: '未作成', file: null },
+      'FIN.29': { status: '未作成', file: null },
+      'FIN.30': { status: '未作成', file: null },
+      'FIN.31': { status: '未作成', file: null },
+      'FIN.32': { status: '未作成', file: null },
+      'FIN.33': { status: '未作成', file: null },
+      'FIN.34': { status: '未作成', file: null },
+      'FIN.35': { status: '未作成', file: null },
+      'FIN.36': { status: '未作成', file: null },
+      'IND.01': { status: '未作成', file: null },
+      'IND.02': { status: '未作成', file: null },
+      'IND.03': { status: '未作成', file: null },
+      'IND.04': { status: '未作成', file: null },
+      'IND.05': { status: '未作成', file: null },
+      'IND.06': { status: '未作成', file: null },
+      'IND.07': { status: '未作成', file: null },
+      'IND.08': { status: '未作成', file: null },
+      'ENV.01': { status: '未作成', file: null },
+      'ENV.02': { status: '未作成', file: null },
+      'ENV.03': { status: '未作成', file: null },
+      'ENV.04': { status: '未作成', file: null },
+      'ENV.05': { status: '未作成', file: null },
+      'ENV.06': { status: '未作成', file: null },
+      'SOC.23': { status: '未作成', file: null },
+      'SOC.24': { status: '未作成', file: null },
+      'SOC.25': { status: '未作成', file: null },
+      'SOC.26': { status: '未作成', file: null },
+      'SOC.27': { status: '未作成', file: null },
+      'SOC.28': { status: '未作成', file: null },
+      'SOC.29': { status: '未作成', file: null },
+      'SOC.30': { status: '未作成', file: null },
+      'SOC.31': { status: '未作成', file: null },
+      'SOC.32': { status: '未作成', file: null },
+      'SOC.33': { status: '未作成', file: null },
+      'LAB.01': { status: '未作成', file: null },
+      'LAB.02': { status: '未作成', file: null },
+      'LAB.03': { status: '未作成', file: null },
+      'LAB.04': { status: '未作成', file: null },
+      'LAB.05': { status: '未作成', file: null },
+      'LAB.06': { status: '未作成', file: null },
+      'LAB.07': { status: '未作成', file: null },
+      'LAB.08': { status: '未作成', file: null },
+      'EDU.01': { status: '未作成', file: null },
+      'EDU.02': { status: '未作成', file: null },
+      'EDU.03': { status: '未作成', file: null },
+      'EDU.04': { status: '未作成', file: null },
+      'SCI.01': { status: '未作成', file: null },
+      'SCI.02': { status: '未作成', file: null },
+      'SCI.03': { status: '未作成', file: null },
+      'SCI.04': { status: '未作成', file: null },
+      'SCI.05': { status: '未作成', file: null },
+      'SCI.06': { status: '未作成', file: null },
+      'SCI.07': { status: '未作成', file: null },
+      'ICT.01': { status: '未作成', file: null },
+      'ICT.02': { status: '未作成', file: null },
+      'ICT.03': { status: '未作成', file: null },
+      'ICT.04': { status: '未作成', file: null },
+      'AGR.07': { status: '未作成', file: null },
+      'AGR.08': { status: '未作成', file: null },
+      'AGR.09': { status: '未作成', file: null },
+      'AGR.10': { status: '未作成', file: null },
+      'AGR.11': { status: '未作成', file: null },
+      'AGR.12': { status: '未作成', file: null },
+      'AGR.13': { status: '未作成', file: null },
+      'AGR.14': { status: '未作成', file: null },
+      'AGR.15': { status: '未作成', file: null },
+      'SOC.34': { status: '未作成', file: null },
+      'SOC.35': { status: '未作成', file: null },
+      'SOC.36': { status: '未作成', file: null },
+      'SOC.37': { status: '未作成', file: null },
+      'SOC.38': { status: '未作成', file: null },
+      'PWR.34': { status: '未作成', file: null },
+      'PWR.35': { status: '未作成', file: null },
+      'FIN.37': { status: '未作成', file: null },
+      'FIN.38': { status: '未作成', file: null },
+      'FIN.39': { status: '未作成', file: null },
+      'FIN.40': { status: '未作成', file: null },
+      'RES.01': { status: '未作成', file: null },
+      'RES.02': { status: '未作成', file: null },
+      'RES.03': { status: '未作成', file: null },
+      'RES.04': { status: '未作成', file: null },
+      'RES.05': { status: '未作成', file: null },
+      'RES.06': { status: '未作成', file: null },
+      'FIN.41': { status: '未作成', file: null },
+      'FIN.42': { status: '未作成', file: null },
+      'FIN.43': { status: '未作成', file: null },
+      'FIN.44': { status: '未作成', file: null },
+      'FIN.45': { status: '未作成', file: null },
+      'FIN.46': { status: '未作成', file: null },
+      'FIN.47': { status: '未作成', file: null },
+      'FIN.48': { status: '未作成', file: null },
+      'FIN.49': { status: '未作成', file: null },
+      'FIN.50': { status: '未作成', file: null },
+      'TRD.01': { status: '未作成', file: null },
+      'TRD.02': { status: '未作成', file: null },
+      'TRD.03': { status: '未作成', file: null },
+      'TRD.04': { status: '未作成', file: null },
+      'TRD.05': { status: '未作成', file: null },
+      'TRD.06': { status: '未作成', file: null },
+      'TRD.07': { status: '未作成', file: null },
+      'TRD.08': { status: '未作成', file: null },
+      'TRD.09': { status: '未作成', file: null },
+      'URB.01': { status: '未作成', file: null },
+      'URB.02': { status: '未作成', file: null },
+      'URB.03': { status: '未作成', file: null },
+      'IND.09': { status: '未作成', file: null },
+      'IND.10': { status: '未作成', file: null },
+      'IND.11': { status: '未作成', file: null },
+      'IND.12': { status: '未作成', file: null },
+      'SOC.39': { status: '未作成', file: null },
+      'SOC.40': { status: '未作成', file: null },
+      'SOC.41': { status: '未作成', file: null },
+      'SOC.42': { status: '未作成', file: null },
+      'SOC.43': { status: '未作成', file: null },
+      'SOC.44': { status: '未作成', file: null },
+      'SOC.45': { status: '未作成', file: null },
+      'SOC.46': { status: '未作成', file: null },
+      'SOC.47': { status: '未作成', file: null },
+      'ENV.07': { status: '未作成', file: null },
+      'ENV.08': { status: '未作成', file: null },
+      'ENV.09': { status: '未作成', file: null },
+      'WAT.11': { status: '未作成', file: null },
+      'WAT.12': { status: '未作成', file: null },
+      'URB.04': { status: '未作成', file: null },
+      'ENV.10': { status: '未作成', file: null },
+      'RES.07': { status: '未作成', file: null },
+      'RES.08': { status: '未作成', file: null },
+      'RES.09': { status: '未作成', file: null },
+      'RES.10': { status: '未作成', file: null },
+      'EDU.05': { status: '未作成', file: null },
+      'EDU.06': { status: '未作成', file: null },
+      'LAB.09': { status: '未作成', file: null },
+      'LAB.10': { status: '未作成', file: null },
+      'WX.53': { status: '未作成', file: null },
+      'WX.54': { status: '未作成', file: null },
+      'WX.55': { status: '未作成', file: null },
+      'WX.56': { status: '未作成', file: null },
+      'WX.57': { status: '未作成', file: null },
+      'WX.58': { status: '未作成', file: null },
+      'WX.59': { status: '未作成', file: null },
+      'WX.60': { status: '未作成', file: null },
+      'WX.61': { status: '未作成', file: null },
+      'WX.62': { status: '未作成', file: null },
+      'UP.46': { status: '未作成', file: null },
+      'UP.47': { status: '未作成', file: null },
+      'UP.48': { status: '未作成', file: null },
+      'UP.49': { status: '未作成', file: null },
+      'UP.50': { status: '未作成', file: null },
+      'UP.51': { status: '未作成', file: null },
+      'UP.52': { status: '未作成', file: null },
+      'UP.53': { status: '未作成', file: null },
+      'UP.54': { status: '未作成', file: null },
+      'UP.55': { status: '未作成', file: null },
+      'UP.56': { status: '未作成', file: null },
+      'UP.57': { status: '未作成', file: null },
+      'UP.58': { status: '未作成', file: null },
+      'UP.59': { status: '未作成', file: null },
+      'AIR.24': { status: '未作成', file: null },
+      'AIR.25': { status: '未作成', file: null },
+      'AIR.26': { status: '未作成', file: null },
+      'AIR.27': { status: '未作成', file: null },
+      'AIR.28': { status: '未作成', file: null },
+      'AIR.29': { status: '未作成', file: null },
+      'WND.07': { status: '未作成', file: null },
+      'WND.08': { status: '未作成', file: null },
+      'WND.09': { status: '未作成', file: null },
+      'SOIL.17': { status: '未作成', file: null },
+      'SOIL.18': { status: '未作成', file: null },
+      'RIV.17': { status: '未作成', file: null },
+      'RIV.18': { status: '未作成', file: null },
+      'RIV.19': { status: '未作成', file: null },
+      'RIV.20': { status: '未作成', file: null },
+      'RIV.21': { status: '未作成', file: null },
+      'RIV.22': { status: '未作成', file: null },
+      'RIV.23': { status: '未作成', file: null },
+      'RIV.24': { status: '未作成', file: null },
+      'EQ.16': { status: '未作成', file: null },
+      'EQ.17': { status: '未作成', file: null },
+      'EQ.18': { status: '未作成', file: null },
+      'EQ.19': { status: '未作成', file: null },
+      'EQ.20': { status: '未作成', file: null },
+      'EQ.21': { status: '未作成', file: null },
+      'EQ.22': { status: '未作成', file: null },
+      'EQ.23': { status: '未作成', file: null },
+      'EQ.24': { status: '未作成', file: null },
+      'EQ.25': { status: '未作成', file: null },
+      'FIN.51': { status: '未作成', file: null },
+      'FIN.52': { status: '未作成', file: null },
+      'FIN.53': { status: '未作成', file: null },
+      'FIN.54': { status: '未作成', file: null },
+      'FIN.55': { status: '未作成', file: null },
+      'FIN.56': { status: '未作成', file: null },
+      'FIN.57': { status: '未作成', file: null },
+      'FIN.58': { status: '未作成', file: null },
+      'FIN.59': { status: '未作成', file: null },
+      'FIN.60': { status: '未作成', file: null },
+      'FIN.61': { status: '未作成', file: null },
+      'FIN.62': { status: '未作成', file: null },
+      'FIN.68': { status: '未作成', file: null },
+      'FIN.69': { status: '未作成', file: null },
+      'FIN.70': { status: '未作成', file: null },
+      'FIN.63': { status: '未作成', file: null },
+      'FIN.64': { status: '未作成', file: null },
+      'FIN.65': { status: '未作成', file: null },
+      'FIN.66': { status: '未作成', file: null },
+      'FIN.67': { status: '未作成', file: null },
+      'FIN.71': { status: '未作成', file: null },
+      'FIN.72': { status: '未作成', file: null },
+      'FIN.73': { status: '未作成', file: null },
+      'FIN.74': { status: '未作成', file: null },
+      'FIN.75': { status: '未作成', file: null },
+      'FIN.76': { status: '未作成', file: null },
+      'FIN.77': { status: '未作成', file: null },
+      'FIN.78': { status: '未作成', file: null },
+      'FIN.79': { status: '未作成', file: null },
+      'FIN.80': { status: '未作成', file: null },
+      'FIN.81': { status: '未作成', file: null },
+      'FIN.82': { status: '未作成', file: null },
+      'FIN.83': { status: '未作成', file: null },
+      'FIN.84': { status: '未作成', file: null },
+      'FIN.85': { status: '未作成', file: null },
+      'FIN.86': { status: '未作成', file: null },
+      'FIN.87': { status: '未作成', file: null },
+      'FIN.88': { status: '未作成', file: null },
+      'FIN.89': { status: '未作成', file: null },
+      'FIN.90': { status: '未作成', file: null },
+      'FIN.91': { status: '未作成', file: null },
+      'FIN.92': { status: '未作成', file: null },
+      'FIN.93': { status: '未作成', file: null },
+      'FIN.94': { status: '未作成', file: null },
+      'FIN.95': { status: '未作成', file: null },
+      'FIN.96': { status: '未作成', file: null },
+      'FIN.97': { status: '未作成', file: null },
+      'FIN.98': { status: '未作成', file: null },
+      'FIN.99': { status: '未作成', file: null },
+      'FIN.100': { status: '未作成', file: null },
+      'FIN.101': { status: '未作成', file: null },
+      'SW.21': { status: '未作成', file: null },
+      'SW.22': { status: '未作成', file: null },
+      'SW.23': { status: '未作成', file: null },
+      'SW.24': { status: '未作成', file: null },
+      'SW.25': { status: '未作成', file: null },
+      'SW.26': { status: '未作成', file: null },
+      'SW.27': { status: '未作成', file: null },
+      'SW.28': { status: '未作成', file: null },
+      'SW.29': { status: '未作成', file: null },
+      'SW.30': { status: '未作成', file: null },
+      'SW.31': { status: '未作成', file: null },
+      'SW.32': { status: '未作成', file: null },
+      'SW.33': { status: '未作成', file: null },
+      'SW.34': { status: '未作成', file: null },
+      'SW.35': { status: '未作成', file: null },
+      'SW.36': { status: '未作成', file: null },
+      'SW.37': { status: '未作成', file: null },
+      'SW.38': { status: '未作成', file: null },
+      'SW.39': { status: '未作成', file: null },
+      'SW.40': { status: '未作成', file: null },
+      'SW.41': { status: '未作成', file: null },
+      'SEA.37': { status: '未作成', file: null },
+      'SEA.38': { status: '未作成', file: null },
+      'SEA.39': { status: '未作成', file: null },
+      'SEA.40': { status: '未作成', file: null },
+      'SEA.41': { status: '未作成', file: null },
+      'SEA.42': { status: '未作成', file: null },
+      'SEA.43': { status: '未作成', file: null },
+      'SEA.44': { status: '未作成', file: null },
+      'SEA.45': { status: '未作成', file: null },
+      'SEA.46': { status: '未作成', file: null },
+      'SEA.47': { status: '未作成', file: null },
+      'SEA.48': { status: '未作成', file: null },
+      'SEA.49': { status: '未作成', file: null },
+      'SEA.50': { status: '未作成', file: null },
+      'SEA.51': { status: '未作成', file: null },
+      'SEA.52': { status: '未作成', file: null },
+      'SEA.53': { status: '未作成', file: null },
+      'SEA.54': { status: '未作成', file: null },
+      'SEA.55': { status: '未作成', file: null },
+      'SEA.56': { status: '未作成', file: null },
+      'EQ.26': { status: '未作成', file: null },
+      'EQ.27': { status: '未作成', file: null },
+      'EQ.28': { status: '未作成', file: null },
+      'EQ.29': { status: '未作成', file: null },
+      'EQ.30': { status: '未作成', file: null },
+      'EQ.31': { status: '未作成', file: null },
+      'EQ.32': { status: '未作成', file: null },
+      'EQ.33': { status: '未作成', file: null },
+      'EQ.34': { status: '未作成', file: null },
+      'EQ.35': { status: '未作成', file: null },
+      'EQ.36': { status: '未作成', file: null },
+      'EQ.37': { status: '未作成', file: null },
+      'EQ.38': { status: '未作成', file: null },
+      'EQ.39': { status: '未作成', file: null },
+      'EQ.40': { status: '未作成', file: null },
+      'EQ.41': { status: '未作成', file: null },
+      'EQ.42': { status: '未作成', file: null },
+      'EQ.43': { status: '未作成', file: null },
+      'EQ.44': { status: '未作成', file: null },
+      'EQ.45': { status: '未作成', file: null },
+      'EQ.46': { status: '未作成', file: null },
+      'EQ.47': { status: '未作成', file: null },
+      'EQ.48': { status: '未作成', file: null },
+      'EQ.49': { status: '未作成', file: null },
+      'CLM.01': { status: '未作成', file: null },
+      'CLM.02': { status: '未作成', file: null },
+      'CLM.03': { status: '未作成', file: null },
+      'CLM.04': { status: '未作成', file: null },
+    },
+  },
+  'WX.json': {
+    version: '5.2.4',
+    category: 'WX',
+    items: {
+      'WX.01': {
+        metric_id: 'WX.01',
+        title_ja: '最高気温',
+        unit: '℃',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [],
+        title_en: 'Daily maximum air temperature',
+        summary: '一日の地上付近の気温の最高値。生活、冷暖房、屋外作業の判断に役立つ。',
+        definition:
+          '対象日内で地上2mの気温がとる最高値。PortalのOpen-Meteo系列はモデルの地上2m気温の日別最高であり、気象官署の実測とは区別する。',
+        purpose: '日内の温度変動と熱環境を把握し、健康管理や設備運転の検討に活用する。',
+        unit_explanation:
+          '℃は摂氏温度。温度差はKと同じ数値になるが、摂氏の0は絶対零度でないため、摂氏温度の前年比・前日比を百分率で示すことは適切でない。',
+        factors: ['日射と地表面の熱収支', '雲・風・湿度・地形', '暖気・寒気の移流、都市の人工排熱'],
+        high_meaning:
+          '同季節の最高気温が高い場合、暖気や放射条件などの影響が考えられる。単独で原因は特定できない。',
+        low_meaning: '同条件の最高気温が低い場合、寒気や夜間放射冷却などを検討する。',
+        example: '冷暖房の設定や屋外作業時の服装を考える際、湿度や風も併せて確認する。',
+        principle:
+          '地表面が吸収する短波放射、地表面からの長波放射、顕熱・潜熱の交換が地表付近の温度に関係する。空気塊の移流も重要である。',
+        mechanism:
+          '晴天日には地面の加熱で日中に気温が上がり、夜間には放射冷却で低下しやすい。雲や風、前線通過で極値の時刻は変わる。',
+        measurement:
+          '観測なら通風された温度計の時系列から最高値を求める。モデル日別変数では提供元の定義・日界・格子に基づく。',
+        instruments: ['通風式温度計（実測の場合）', '数値予報モデル（Portalの予報系列）'],
+        formulas: [
+          {
+            expression: 'Tmax = maxₜ T(t)',
+            note: 'T(t)：対象日内の気温。離散サンプルではサンプリング間隔によって真の極値を取り逃がす場合がある。',
+          },
+        ],
+        cautions:
+          'モデル格子と観測点、日界、標高、モデルの変更を区別する。最新予報の履歴は発表リードタイムが揃うとは限らない。',
+        disciplines: ['気象学', '建築環境工学', '熱工学'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同一モデル・格子・日界の保存済み日別極値を比較。公式平年値を別途照合するまでは保存値の記述統計のみ。℃の変化率は出さない。',
+        },
+        applications: ['空調負荷の見通し', '屋外作業計画', '農業の熱環境'],
+        municipal_relevance: '公共施設の冷暖房運用や作業計画の参考。熱中症はWBGT等も確認する。',
+        electrical_relevance:
+          '空調電力、変圧器・配電機器の周囲温度条件の理解に関連。設計時は設計用外気条件を別途使用する。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 5, theme: '地上気象・熱収支' },
+          { id: 'arch', name: '一級建築士', stars: 4, theme: '環境・設備' },
+          { id: 'energy', name: 'エネルギー管理士・電気', stars: 3, theme: '空調とエネルギー管理' },
+        ],
+        related_metrics: [
+          { id: 'WX.02', relation: '日較差の構成要素' },
+          { id: 'WX.07', relation: '日較差' },
+          { id: 'WX.19', relation: '気象条件' },
+        ],
+        references: [
+          {
+            title: 'Open-Meteo：Weather Forecast API 日別変数',
+            url: 'https://open-meteo.com/en/docs',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+      'WX.02': {
+        metric_id: 'WX.02',
+        title_ja: '最低気温',
+        unit: '℃',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [],
+        title_en: 'Daily minimum air temperature',
+        summary: '一日の地上付近の気温の最低値。生活、冷暖房、屋外作業の判断に役立つ。',
+        definition:
+          '対象日内で地上2mの気温がとる最低値。PortalのOpen-Meteo系列はモデルの地上2m気温の日別最低であり、気象官署の実測とは区別する。',
+        purpose: '日内の温度変動と熱環境を把握し、健康管理や設備運転の検討に活用する。',
+        unit_explanation:
+          '℃は摂氏温度。温度差はKと同じ数値になるが、摂氏の0は絶対零度でないため、摂氏温度の前年比・前日比を百分率で示すことは適切でない。',
+        factors: ['日射と地表面の熱収支', '雲・風・湿度・地形', '暖気・寒気の移流、都市の人工排熱'],
+        high_meaning:
+          '同季節の最低気温が高い場合、暖気や放射条件などの影響が考えられる。単独で原因は特定できない。',
+        low_meaning: '同条件の最低気温が低い場合、寒気や夜間放射冷却などを検討する。',
+        example: '冷暖房の設定や屋外作業時の服装を考える際、湿度や風も併せて確認する。',
+        principle:
+          '地表面が吸収する短波放射、地表面からの長波放射、顕熱・潜熱の交換が地表付近の温度に関係する。空気塊の移流も重要である。',
+        mechanism:
+          '晴天日には地面の加熱で日中に気温が上がり、夜間には放射冷却で低下しやすい。雲や風、前線通過で極値の時刻は変わる。',
+        measurement:
+          '観測なら通風された温度計の時系列から最低値を求める。モデル日別変数では提供元の定義・日界・格子に基づく。',
+        instruments: ['通風式温度計（実測の場合）', '数値予報モデル（Portalの予報系列）'],
+        formulas: [
+          {
+            expression: 'Tmin = minₜ T(t)',
+            note: 'T(t)：対象日内の気温。離散サンプルではサンプリング間隔によって真の極値を取り逃がす場合がある。',
+          },
+        ],
+        cautions:
+          'モデル格子と観測点、日界、標高、モデルの変更を区別する。最新予報の履歴は発表リードタイムが揃うとは限らない。',
+        disciplines: ['気象学', '建築環境工学', '熱工学'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同一モデル・格子・日界の保存済み日別極値を比較。公式平年値を別途照合するまでは保存値の記述統計のみ。℃の変化率は出さない。',
+        },
+        applications: ['空調負荷の見通し', '屋外作業計画', '農業の熱環境'],
+        municipal_relevance: '公共施設の冷暖房運用や作業計画の参考。熱中症はWBGT等も確認する。',
+        electrical_relevance:
+          '空調電力、変圧器・配電機器の周囲温度条件の理解に関連。設計時は設計用外気条件を別途使用する。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 5, theme: '地上気象・熱収支' },
+          { id: 'arch', name: '一級建築士', stars: 4, theme: '環境・設備' },
+          { id: 'energy', name: 'エネルギー管理士・電気', stars: 3, theme: '空調とエネルギー管理' },
+        ],
+        related_metrics: [
+          { id: 'WX.01', relation: '日較差の構成要素' },
+          { id: 'WX.07', relation: '日較差' },
+          { id: 'WX.19', relation: '気象条件' },
+        ],
+        references: [
+          {
+            title: 'Open-Meteo：Weather Forecast API 日別変数',
+            url: 'https://open-meteo.com/en/docs',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+      'WX.03': {
+        title_en: 'Daily mean air temperature',
+        summary:
+          '日平均気温は一日を通じた地上付近の熱環境を一つの数値に要約したもの。最高・最低だけでは捉えにくい、暖かさや寒さの持続を把握する。',
+        definition:
+          '一定の日界で区切った気温の時間平均。気象庁の日平均気温は日本標準時の1時から24時までの正時24回の観測値の算術平均を用いる。一方、PortalのOpen-Meteo予報は提供元の日別2m気温平均と、om_extra_surfaceの0〜23時の時別値の平均という別系列が存在する。両者は実測値ではなく、日界の端点や欠測処理にも違い得る。',
+        purpose:
+          '日々の熱環境の持続、季節推移、冷暖房エネルギー需要や植物の生育条件を検討するための基礎指標。最高・最低が同じ二日でも、気温が高い時間の長さが異なれば日平均は変わる。',
+        unit_explanation:
+          '摂氏温度℃。温度差1℃は1 Kと等しい。摂氏の原点は任意なので、気温が10℃から20℃になっても熱力学的に2倍になったとはいえない。',
+        factors: [
+          '日射・雲量・地表面放射収支と日照の長さ',
+          '暖気・寒気の移流、風による混合、地面と空気の熱交換',
+          '海陸の熱容量、土地利用、標高、都市の人工排熱',
+        ],
+        high_meaning:
+          '同季節・同地点で高いときは一日を通した暖かさが強い。日中のみの高温か、夜間も気温が下がらなかったかはWX.04の時別系列やWX.02で調べる。',
+        low_meaning:
+          '一日を通して寒さが持続した可能性がある。日平均だけでは短時間の低温や凍結の有無は決まらない。',
+        example:
+          '例：12時間10℃・12時間20℃なら15℃。20℃が18時間、10℃が6時間なら17.5℃。どちらも最高20℃・最低10℃だが平均は異なる（説明用の仮想値）。',
+        principle:
+          '温度は空気の熱的状態を表す。地表面では正味放射Rnが顕熱H、潜熱LE、地中熱Gなどへ配分される。地面と空気の熱交換、乱流混合、移流により2m付近の気温が変わる。日平均はこれらの作用を時間方向に積分して要約する統計量であり、日平均だけから各熱収支項を逆算することはできない。',
+        mechanism:
+          '日射を受けた地面は一般に日中に暖まり、その熱が空気へ伝わる。日没後は放射冷却が卓越しやすい。曇天や湿った地表では日射・蒸発・下向き長波放射の配分が変わる。前線の通過や海風によって典型的な日変化が崩れる場合もある。季節平均が上がる原因を日射だけに帰すのは適切でない。',
+        measurement:
+          '実測では日射の直接影響を抑えた温度計の時系列を集計する。Portalの基本日別系列はtemperature_2m_mean、拡張系列はtemperature_2mの時別サンプルを平均する。後者は取得コードで有効時刻数と期待24時刻を保存する。全時刻がそろった日と部分集計は区別し、モデル格子・標高・日界・モデル種類を確認する。ERA5再解析も観測点の実測値ではない。',
+        instruments: [
+          '通風・放射遮蔽を備えた気温計（地上観測の場合）',
+          '数値気象モデル、再解析（Portalのモデル系列）',
+        ],
+        formulas: [
+          {
+            expression: 'T̄ = (1/N) Σᵢ Tᵢ',
+            note: 'Tᵢ：等時間間隔の気温（℃）、N：有効標本数。完全な0〜23時の時別系列ではN=24。',
+          },
+          {
+            expression: 'T̄ = (1/Δt) ∫ T(t) dt',
+            note: '連続時間での定義。Δtは対象時間長。離散平均はこの積分の近似。',
+          },
+          {
+            expression: 'Rn ≈ H + LE + G',
+            note: '各項はW/m²。地表の簡略熱収支であり、蓄熱等を省略している。日平均気温の直接計算式ではない。',
+          },
+        ],
+        cautions:
+          '(最高＋最低)/2は、一般には時別平均と一致しない。平均値の比較では測定高度、観測点・格子、日界、時刻範囲、欠測、モデル更新の影響を考慮する。予報保存時点の違いも変動の一因となる。',
+        disciplines: ['気象学・境界層気象学', '建築環境工学・熱工学', '時系列統計'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同一系列・地点・日界の完全日を比較する。気温差は℃で表示し、百分率にしない。7/30/365日平均は保存済みの過去値の平均であって公式平年値ではない。季節移行のある30日分のZスコアを気象学的異常とみなさない。気象庁平年値を使う場合は地点・日付・観測条件を別途照合する。',
+        },
+        applications: [
+          '公共施設の冷暖房運転計画・気温と日電力量の相関分析',
+          '農業での積算温度の基礎入力（目的により基準温度を設定）',
+          '建築の熱負荷概算：外気と室内の温度差が顕熱負荷に関係する。湿度、換気、日射、蓄熱、運転時間を別途考慮する。',
+        ],
+        municipal_relevance:
+          '公共施設・浄水場などの空調運用記録と比較すれば、気温の違いによるエネルギー使用量の変動を考える手掛かりになる。省エネ効果を判定する際は、気温のほか稼働時間・利用人数・設備改修を調整する。',
+        electrical_relevance:
+          '外気温と冷暖房の消費電力量、盤内温度、機器の周囲温度条件の関係を理解する。ただし設備容量は設計外気条件・最大負荷・メーカー仕様等から決める。日平均からピーク容量を決めない。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 5, theme: '地上気象、熱収支、観測統計' },
+          { id: 'arch', name: '一級建築士', stars: 4, theme: '環境・設備、外気条件と熱負荷' },
+          { id: 'bmee', name: '建築設備士', stars: 4, theme: '空調負荷・運転管理' },
+          {
+            id: 'energy',
+            name: 'エネルギー管理士・電気',
+            stars: 4,
+            theme: 'エネルギー原単位、空調電力',
+          },
+        ],
+        related_metrics: [
+          { id: 'WX.04', relation: '時別変化の基礎' },
+          { id: 'WX.01', relation: '日最高' },
+          { id: 'WX.02', relation: '日最低' },
+          { id: 'WX.07', relation: '日内振幅' },
+          { id: 'BIO.09', relation: '生育に関わる積算温度' },
+        ],
+        metric_id: 'WX.03',
+        title_ja: '平均気温',
+        unit: '℃',
+        content_status: '作成済み',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [
+          {
+            path: 'figures/WX.03/temperature.svg',
+            alt: '同じ極値で平均の異なる二つの仮想日',
+            caption: '気温の時間集計・自作模式図',
+            source: '作成者による仮想例（原典の図の転載ではない）',
+          },
+        ],
+        references: [
+          {
+            title: '気象庁：気温、湿度（気象用語）',
+            url: 'https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）',
+            url: 'https://open-meteo.com/en/docs',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Historical Weather API（再解析）',
+            url: 'https://open-meteo.com/en/docs/historical-weather-api',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：過去の気象データ・ダウンロード（データの種類と品質）',
+            url: 'https://www.data.jma.go.jp/risk/obsdl/top/help1.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：日データの計算方法（日界・観測値）',
+            url: 'https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+      'WX.04': {
+        title_en: 'Hourly air temperature (daily record with hourly samples)',
+        summary:
+          '1時間ごとの地上付近の気温。日平均では隠れる、朝の冷え込み、午後の昇温、前線通過などの時刻別変化を確認できる。',
+        definition:
+          '気温時別値は特定の時刻に対応する気温。Portalのom_hourly／om_hourly_archiveは2m気温の0〜23時（JST）の24時刻を配列として保存し、レコードの代表数値は有効サンプルの平均である。このためカードの値はWX.03と一致することがある。時刻別値そのものは詳細画面で確認する。',
+        purpose:
+          '気温のピーク時刻、変化速度、寒暖の持続時間を把握する。日平均が同じでも、運転時間帯の外気温や屋外活動時の温度条件が異なることを理解する。',
+        unit_explanation:
+          '各時刻の気温は℃。差分は℃またはK、時間変化率は℃/hで表す。温度の比率ではなく温度差を使う。',
+        factors: [
+          '地表面の日射加熱と夜間放射冷却',
+          '雲の出入り、風、地表面水分、海陸風',
+          '前線や降水、暖気・寒気の移流、都市域の熱環境',
+        ],
+        high_meaning:
+          '同じ時刻の比較対象より高ければ、その時間帯の暖かさが強い。単一の時刻値だけで日最高値や熱中症危険度を判断しない。',
+        low_meaning:
+          '同時刻の比較対象より低ければ、その時間帯が冷えている。霜や凍結は表面温度・湿度等も必要。',
+        example:
+          '例：12時18℃、13時20℃、14時19℃なら、13時は前時刻より2℃高い。3点だけの平均は19℃だが、一日の平均や真の日最高値はこの3点だけでは求められない。',
+        principle:
+          '時系列とは時間順に並べた標本列である。連続的に変わる気温を1時間間隔で取り出すと日内の緩やかな変動は追いやすいが、短時間の急変や時刻間の極値は見逃し得る。測定器の熱応答や設置環境、モデルの時間内挿も結果に影響する。時別の値は瞬間・正時の代表値として扱い、1時間平均とは原典の定義なしに同一視しない。',
+        mechanism:
+          '晴天で地表付近の気温は日の出後に上昇しやすいが、正午の最大日射と最高気温は必ずしも同時でない。地面と空気が受ける熱の出入りが釣り合う時刻によりピークが決まる。日没後は地面が冷え、弱風時には地表近傍に逆転層が生じることもある。風向変化や前線が通過すると、日射の周期とは異なる急変が起こる。',
+        measurement:
+          '気象官署では所定の環境に置いた温度計の観測を時系列化する。Portalの実装はOpen-Meteo hourly temperature_2mを取得し、JSTの0時を起点に24個の値（欠測はnull）をpayload.extra.hourly_valuesへ格納。coverage.valid_hoursとexpectedで有効時刻数を管理する。モデル予報とERA5再解析は別系列であり、同じ格子でも予報の発表時点が異なれば値が変わり得る。',
+        instruments: ['地上気温計・放射遮蔽（観測の場合）', '数値予報モデルと時系列出力（Portal）'],
+        formulas: [
+          {
+            expression: 'Tₕ = T(t₀ + hΔt)',
+            note: 't₀：JST 0時、h=0,…,23、Δt=1 h。欠測値は0℃に置換しない。',
+          },
+          { expression: 'ΔTₕ = Tₕ − Tₕ₋₁', note: '隣接時刻の差。両値があるときだけ計算する。' },
+          {
+            expression: 'T̄ = (1/N) Σₕ Tₕ',
+            note: 'カードの代表値は有効時刻N個の平均。24時刻の個別値とは異なる。',
+          },
+        ],
+        cautions:
+          '時別値の0時と24時の属する日を取り違えない。正時値の最大は日最高気温と常に一致するわけではない。欠測を挟んで線をつながず、部分平均を完全日平均と同列に評価しない。予報同士も発表時点・予報リードタイムを揃えるとより適切。',
+        disciplines: ['地上気象・境界層', '時系列・信号処理', '建築設備・電力負荷計測'],
+        evaluation_rules: {
+          scalar: false,
+          description:
+            'この項目は時系列を本体とするため、代表平均のZスコアによる時別気温評価は行わない。選択した保存レコードに含まれる時別値を表示し、欠測は—とする。過去の日の同時刻との比較は、同一系列・時刻・日界の照合を行う追加実装が必要。既存の前日差等は代表平均の差にすぎない。',
+        },
+        applications: [
+          '公共施設での空調起動・停止時刻と外気温の照合',
+          '電力需要の時刻別変動を理解するための外部条件',
+          '屋外設備や凍結対策の運用検討。実測・予報・機器表面温度を目的に応じて使い分ける。',
+        ],
+        municipal_relevance:
+          '施設管理では日電力量だけでなく時刻別電力と外気温を組み合わせると、空調起動後の負荷の立ち上がりや運転時間帯との関係を検討しやすい。現場での作業判断には最新の警報・現地測定も必要。',
+        electrical_relevance:
+          '機器の周囲温度による許容電流・冷却条件、時刻別受電負荷、ピークカットの検討に関連する。外気2m気温は盤内やケーブルの温度ではない。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 5, theme: '時別観測・気温日変化' },
+          { id: 'bmee', name: '建築設備士', stars: 4, theme: '時刻別空調負荷' },
+          {
+            id: 'energy',
+            name: 'エネルギー管理士・電気',
+            stars: 4,
+            theme: '時系列電力負荷と外気条件',
+          },
+          { id: 'arch', name: '一級建築士', stars: 3, theme: '環境・設備、熱環境' },
+        ],
+        related_metrics: [
+          { id: 'WX.03', relation: '日平均との関係' },
+          { id: 'WX.01', relation: '日最高との違い' },
+          { id: 'WX.02', relation: '日最低との違い' },
+          { id: 'WX.07', relation: '変動幅' },
+        ],
+        metric_id: 'WX.04',
+        title_ja: '気温（時別）',
+        unit: '℃',
+        content_status: '作成済み',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [
+          {
+            path: 'figures/WX.04/temperature.svg',
+            alt: '24時刻の気温標本を示す仮想日',
+            caption: '気温の時間集計・自作模式図',
+            source: '作成者による仮想例（原典の図の転載ではない）',
+          },
+        ],
+        references: [
+          {
+            title: '気象庁：気温、湿度（気象用語）',
+            url: 'https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）',
+            url: 'https://open-meteo.com/en/docs',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Historical Weather API（再解析）',
+            url: 'https://open-meteo.com/en/docs/historical-weather-api',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：過去の気象データ・ダウンロード（データの種類と品質）',
+            url: 'https://www.data.jma.go.jp/risk/obsdl/top/help1.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：日データの計算方法（日界・観測値）',
+            url: 'https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+      'WX.07': {
+        title_en: 'Diurnal air temperature range',
+        summary:
+          '同じ一日の最高気温と最低気温の差。平均的な暖かさではなく、一日の寒暖の振幅を表す。',
+        definition:
+          '日較差DTRは同一地点・同一日界・同一系列の日最高気温から日最低気温を引いた非負の温度差。PortalではOpen-Meteoの日別最高・最低から同一応答内で計算する。気象庁の実測日較差と定義は同様でも観測点・格子・時間解像度が異なる。',
+        purpose:
+          '昼夜の温度変動、地表面の熱環境、雲や風の影響を理解し、設備の温度変化や農業・生活環境を考えるために使う。',
+        unit_explanation:
+          '℃の差として表示するが、温度差はKでも数値が同じ。日較差は原則0以上。絶対温度とは異なり温度差の比は数学上定義可能だが、基準が小さい場合は比率が過大になりやすいため、本Portalでは絶対差を優先する。',
+        factors: [
+          '昼間の短波放射加熱と夜間の長波放射冷却',
+          '雲量、水蒸気、土壌水分、風による混合',
+          '海陸の熱容量差、地形、都市の蓄熱、寒暖気の移流',
+        ],
+        high_meaning:
+          '最高と最低の隔たりが大きい。日中の昇温、夜間の冷え込み、前線通過など複数の原因があり、値だけで晴天と断定できない。',
+        low_meaning:
+          '一日の変動幅が小さい。曇天、強い混合、海洋の影響などが候補となるが、ずっと暑い日とずっと寒い日を区別するには平均気温を見る。',
+        example:
+          '例：日最高20℃・最低8℃なら12℃。最高12℃・最低0℃でも12℃であり、寒暖の振幅は同じでも設備の冷暖房条件は異なる。',
+        principle:
+          '地表面に入る短波放射や大気・地面の長波放射、顕熱と潜熱、地中や建物への蓄熱によって日内温度変化が生じる。乾燥した地表では蒸発冷却が弱くなり、晴天・弱風の夜には地表付近が冷えやすい場合がある。水域は熱容量と混合により温度変動を緩和しやすい。これらの相互作用が日較差の大小に関係する。',
+        mechanism:
+          '日中は地面から空気への顕熱供給で昇温し、夜間は地表の放射冷却や安定層の形成で気温が低下することがある。厚い雲は昼間の日射を減らし、夜間は下向き長波放射を増やすため日較差を小さくする場合がある。ただし寒冷前線通過で最高値が早朝、最低値が夜になるなど、日較差は純粋な昼夜振幅ではない場合もある。',
+        measurement:
+          'Portalは日別最高temperature_2m_maxと最低temperature_2m_minが同一モデル応答で有効な場合に差を算出する。格子・対象日・データ種別を揃え、最高が最低を下回る不整合を排除する。気象観測では観測機器と極値のサンプリング間隔も確認する。',
+        instruments: ['通風式気温計・極値記録（実測の場合）', '数値予報の日別極値（Portal）'],
+        formulas: [
+          {
+            expression: 'DTR = Tmax − Tmin ≥ 0',
+            note: 'Tmax,Tmin：同一対象日の気温極値（℃）。DTRの単位は温度差℃。',
+          },
+          {
+            expression: 'DTR = 2A  （正弦波近似の場合）',
+            note: 'T(t)=T̄+A cos(ωt+φ) と仮定した場合。Aは振幅（K）、ωは角周波数（rad/h）、φは位相。実際の日変化が正弦波であるとは限らない。',
+          },
+          {
+            expression: 'ΔL = αL₀ΔT',
+            note: '線膨張の近似。αは線膨張係数（1/K）、L₀は長さ（m）。部材温度差は外気日較差と同じとは限らない。',
+          },
+        ],
+        cautions:
+          '別地点・別日・別系列の最高と最低を引かない。日較差は日平均からの偏差でも前日差でもない。モデル日別極値と時別気温配列から求める最大−最小は標本条件が異なり得る。',
+        disciplines: ['地上気象・都市気候', '建築環境工学', '熱膨張・材料工学'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同一の日界・格子・モデル系列から求めた日較差を比較する。変化は温度差で示し、過去30日分のZスコアは記述統計として扱う。季節・雲量・風などに依存するため普遍的な正常範囲を置かない。小さな基準値との百分率比較は行わない。',
+        },
+        applications: [
+          '空調の昼夜切替・暖房と冷房の運転条件の検討',
+          '屋外設備・建築部材の温度繰返し変化、結露リスクの検討（露点・部材表面温度も必要）',
+          '都市気候や海陸の熱容量差の学習',
+        ],
+        municipal_relevance:
+          '公共建築・屋外設備の温度環境を理解し、点検時の結露や熱変形を考える手掛かりになる。施設の設計温度、屋外露出部の表面温度、メーカー許容条件は別途確認する。',
+        electrical_relevance:
+          '屋外盤や配線、ケーブル支持部の温度変化と材料の熱伸縮に関連する。日較差だけでケーブル容量・絶縁劣化・結露の有無を判定しない。',
+        qualifications: [
+          { id: 'met', name: '気象予報士', stars: 5, theme: '日変化、地表面熱収支' },
+          { id: 'arch', name: '一級建築士', stars: 4, theme: '環境・設備、熱環境と材料' },
+          { id: 'bmee', name: '建築設備士', stars: 3, theme: '外気条件、設備運用' },
+          { id: 'energy', name: 'エネルギー管理士・電気', stars: 3, theme: '冷暖房負荷の変動' },
+        ],
+        related_metrics: [
+          { id: 'WX.01', relation: '最高気温' },
+          { id: 'WX.02', relation: '最低気温' },
+          { id: 'WX.03', relation: '平均とは異なる量' },
+          { id: 'WX.04', relation: '日内時系列' },
+          { id: 'WX.29', relation: '雲量' },
+        ],
+        metric_id: 'WX.07',
+        title_ja: '日較差',
+        unit: '℃',
+        content_status: '作成済み',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [
+          {
+            path: 'figures/WX.07/temperature.svg',
+            alt: '最高と最低の差を示す仮想日',
+            caption: '気温の時間集計・自作模式図',
+            source: '作成者による仮想例（原典の図の転載ではない）',
+          },
+        ],
+        references: [
+          {
+            title: '気象庁：気温、湿度（気象用語）',
+            url: 'https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Weather Forecast API（2m気温・日別/時別変数）',
+            url: 'https://open-meteo.com/en/docs',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Historical Weather API（再解析）',
+            url: 'https://open-meteo.com/en/docs/historical-weather-api',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：過去の気象データ・ダウンロード（データの種類と品質）',
+            url: 'https://www.data.jma.go.jp/risk/obsdl/top/help1.html',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: '気象庁：日データの計算方法（日界・観測値）',
+            url: 'https://www.data.jma.go.jp/cpd/monitor/dailyview/method.html',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+    },
+  },
+  'AIR.json': {
+    version: '5.2.4',
+    category: 'AIR',
+    items: {
+      'AIR.01': {
+        metric_id: 'AIR.01',
+        title_ja: 'PM2.5',
+        unit: 'μg/m³',
+        content_status: '作成中',
+        revision: 1,
+        updated_at: '2026-12-07',
+        related_questions: [],
+        typical_range: null,
+        figures: [],
+        title_en: 'Fine particulate matter (PM2.5)',
+        abbreviation: 'PM2.5',
+        summary: '大気中に浮遊する微小粒子の質量濃度。呼吸器への影響や大気環境の把握に利用される。',
+        definition:
+          '空気動力学的な粒径約2.5 µm以下の粒子に対応する質量濃度。Portalの現行モデル系列はCAMSに由来する地表付近のモデル濃度で、固定測定局の実測値ではない。',
+        purpose: '大気汚染の傾向と発生・移流を把握し、曝露低減や環境管理の参考とする。',
+        unit_explanation: 'μg/m³：1立方メートルの空気当たりの粒子質量（マイクログラム）。',
+        factors: [
+          '燃焼などの直接排出',
+          '前駆物質からの二次粒子生成',
+          '風による移流・混合、降水による除去',
+        ],
+        high_meaning: '粒子の質量濃度が高い。濃度と曝露時間の双方が健康リスクに関係する。',
+        low_meaning: '粒子質量濃度が低いが、他の汚染物質まで低いとは限らない。',
+        example: '大気モデルの高濃度予報を見た際は自治体の実測や注意情報を併せて確認する。',
+        principle:
+          '粒径分布のうち、所定の分粒特性を満たす微粒子の質量を空気体積で割る。粒径は幾何学的直径だけでなく空気中での運動特性が関係する。',
+        mechanism: '一次粒子に加え、SO₂・NOx・有機化合物等から化学反応で生成される二次粒子がある。',
+        measurement:
+          '実測は分粒装置を通した粒子質量の測定などを行う。PortalはOpen-Meteo/CAMSのモデル値を集計する系列を使用する。',
+        instruments: ['分粒装置・フィルター秤量（実測例）', 'β線吸収式などの自動測定器（実測例）'],
+        formulas: [
+          {
+            expression: 'C = m / V',
+            note: 'm：対象粒子の質量（μg）、V：採取空気体積（m³）。実測の概念式。',
+          },
+        ],
+        cautions:
+          '単位、粒径区分、平均時間、測定法、湿度の影響を区別する。日本の法令・環境基準の達成判定にモデル値を直接用いない。',
+        disciplines: ['大気化学', '環境工学', '公衆衛生'],
+        evaluation_rules: {
+          scalar: true,
+          description:
+            '同一モデル格子の日平均として保存されている値を比較する。公式環境基準との適合判定は測定法・期間が確認できるまで実施しない。',
+        },
+        applications: ['大気環境監視', '集じん設備・ろ過の学習', '健康リスクの情報提供'],
+        municipal_relevance: '環境部門の測定・監視、公共施設の換気計画の参考。',
+        electrical_relevance: '測定器の電源・通信、空調フィルター監視などに関係する。',
+        qualifications: [
+          { id: 'polA', name: '公害防止管理者・大気', stars: 5, theme: '大気概論・ばいじん' },
+          { id: 'arch', name: '一級建築士', stars: 3, theme: '換気・空気環境' },
+          { id: 'bmee', name: '建築設備士', stars: 3, theme: '空調・ろ過' },
+        ],
+        related_metrics: [
+          { id: 'AIR.02', relation: '粒径区分' },
+          { id: 'AIR.04', relation: '二次生成に関係' },
+          { id: 'AIR.16', relation: '日最大との比較' },
+        ],
+        references: [
+          {
+            title: '米国EPA：Particulate Matter Basics',
+            url: 'https://www.epa.gov/pm-pollution/particulate-matter-pm-basics',
+            checked_at: '2026-12-07',
+          },
+          {
+            title: 'Open-Meteo：Air Quality API',
+            url: 'https://open-meteo.com/en/docs/air-quality-api',
+            checked_at: '2026-12-07',
+          },
+        ],
+      },
+    },
+  },
+};
+  /* Encyclopedia content contract: no network, storage, or DOM dependencies. */
 function createEncyclopediaValidator() {
-const ID528=/^[A-Z]+\.\d+$/, STATUS528=['未作成','作成中','作成済み','出典確認済み','検証済み','要更新'], TABS528=['basic','theory','evaluation','practice'];
-const obj528=x=>x&&typeof x==='object'&&!Array.isArray(x);
-const str528=x=>typeof x==='string'&&x.trim().length>0;
-function path528(id,kind){if(!ID528.test(id))throw Error('不正な観測ID');return kind+'/'+id+'.json'}
-function https528(u){try{return new URL(u).protocol==='https:'}catch{return false}}
-function wiki528(w){return obj528(w)&&str528(w.summary)&&str528(w.scope)&&str528(w.difference)&&str528(w.checked_at)&&['ja','en'].some(k=>w[k]!=null)&&['ja','en'].every(k=>w[k]===null||obj528(w[k])&&str528(w[k].title)&&https528(w[k].url)&&new URL(w[k].url).hostname===k+'.wikipedia.org')}
-function valid528(e,m){if(!obj528(e)||e.metric_id!==m.id||e.title_ja!==m.name||e.unit!==m.unit||!str528(e.title_en)||!/^\d{4}-\d{2}-\d{2}$/.test(e.updated_at||'')||!Number.isSafeInteger(e.revision)||e.revision<1||!STATUS528.includes(e.content_status)||e.content_status==='未作成'||!wiki528(e.wikipedia)||!obj528(e.article)||e.article.version!==1||!str528(e.article.title)||!str528(e.article.lead)||!obj528(e.article.sections)||!obj528(e.article.figures)||!Array.isArray(e.references)||!e.references.length||!Array.isArray(e.qualifications)||!Array.isArray(e.related_metrics))return false;
- const refs=new Set(e.references.map(x=>x.id));if(refs.size!==e.references.length||!e.references.every(x=>str528(x.id)&&str528(x.title)&&str528(x.organization)&&https528(x.url)&&str528(x.section)&&/^\d{4}-\d{2}-\d{2}$/.test(x.checked_at||'')))return false;
- if(!Object.values(e.article.figures).every(f=>obj528(f)&&typeof f.path==='string'&&f.path.startsWith('figures/'+m.id+'/')&&/^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path)&&str528(f.alt)&&str528(f.caption)&&str528(f.source)))return false;
- if(!e.related_metrics.every(q=>obj528(q)&&ID528.test(q.id)&&str528(q.relation))||!e.qualifications.every(q=>str528(q.id)&&Number.isInteger(q.stars)&&q.stars>=1&&q.stars<=5&&str528(q.name)&&str528(q.theme)))return false;
- return TABS528.every(k=>Array.isArray(e.article.sections[k])&&e.article.sections[k].length&&e.article.sections[k].every(s=>str528(s.title)&&str528(s.depth)&&Array.isArray(s.blocks)&&s.blocks.length&&Array.isArray(s.refs)&&s.refs.every(id=>refs.has(id))&&s.blocks.every(b=>obj528(b)&&(['text','key'].includes(b.type)?str528(b.text):b.type==='math'?str528(b.latex)&&str528(b.note):b.type==='figure'?Object.hasOwn(e.article.figures,b.id):b.type==='quiz'?str528(b.question)&&str528(b.answer):b.type==='simulation'&&m.id==='WX.01'&&['lag','balance'].includes(b.id)))))
+  const ID528 = /^[A-Z]+\.\d+$/,
+    STATUS528 = ['未作成', '作成中', '作成済み', '出典確認済み', '検証済み', '要更新'],
+    TABS528 = ['basic', 'theory', 'evaluation', 'practice'];
+  const obj528 = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const str528 = (x) => typeof x === 'string' && x.trim().length > 0;
+  function path528(id, kind) {
+    if (!ID528.test(id)) throw Error('不正な観測ID');
+    return kind + '/' + id + '.json';
+  }
+  function https528(u) {
+    try {
+      return new URL(u).protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }
+  function wiki528(w) {
+    return (
+      obj528(w) &&
+      str528(w.summary) &&
+      str528(w.scope) &&
+      str528(w.difference) &&
+      str528(w.checked_at) &&
+      ['ja', 'en'].some((k) => w[k] != null) &&
+      ['ja', 'en'].every(
+        (k) =>
+          w[k] === null ||
+          (obj528(w[k]) &&
+            str528(w[k].title) &&
+            https528(w[k].url) &&
+            new URL(w[k].url).hostname === k + '.wikipedia.org'),
+      )
+    );
+  }
+  function valid528(e, m) {
+    if (
+      !obj528(e) ||
+      e.metric_id !== m.id ||
+      e.title_ja !== m.name ||
+      e.unit !== m.unit ||
+      !str528(e.title_en) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(e.updated_at || '') ||
+      !Number.isSafeInteger(e.revision) ||
+      e.revision < 1 ||
+      !STATUS528.includes(e.content_status) ||
+      e.content_status === '未作成' ||
+      !wiki528(e.wikipedia) ||
+      !obj528(e.article) ||
+      e.article.version !== 1 ||
+      !str528(e.article.title) ||
+      !str528(e.article.lead) ||
+      !obj528(e.article.sections) ||
+      !obj528(e.article.figures) ||
+      !Array.isArray(e.references) ||
+      !e.references.length ||
+      !Array.isArray(e.qualifications) ||
+      !Array.isArray(e.related_metrics)
+    )
+      return false;
+    const refs = new Set(e.references.map((x) => x.id));
+    if (
+      refs.size !== e.references.length ||
+      !e.references.every(
+        (x) =>
+          str528(x.id) &&
+          str528(x.title) &&
+          str528(x.organization) &&
+          https528(x.url) &&
+          str528(x.section) &&
+          /^\d{4}-\d{2}-\d{2}$/.test(x.checked_at || ''),
+      )
+    )
+      return false;
+    if (
+      !Object.values(e.article.figures).every(
+        (f) =>
+          obj528(f) &&
+          typeof f.path === 'string' &&
+          f.path.startsWith('figures/' + m.id + '/') &&
+          /^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path) &&
+          str528(f.alt) &&
+          str528(f.caption) &&
+          str528(f.source),
+      )
+    )
+      return false;
+    if (
+      !e.related_metrics.every((q) => obj528(q) && ID528.test(q.id) && str528(q.relation)) ||
+      !e.qualifications.every(
+        (q) =>
+          str528(q.id) &&
+          Number.isInteger(q.stars) &&
+          q.stars >= 1 &&
+          q.stars <= 5 &&
+          str528(q.name) &&
+          str528(q.theme),
+      )
+    )
+      return false;
+    return TABS528.every(
+      (k) =>
+        Array.isArray(e.article.sections[k]) &&
+        e.article.sections[k].length &&
+        e.article.sections[k].every(
+          (s) =>
+            str528(s.title) &&
+            str528(s.depth) &&
+            Array.isArray(s.blocks) &&
+            s.blocks.length &&
+            Array.isArray(s.refs) &&
+            s.refs.every((id) => refs.has(id)) &&
+            s.blocks.every(
+              (b) =>
+                obj528(b) &&
+                (['text', 'key'].includes(b.type)
+                  ? str528(b.text)
+                  : b.type === 'math'
+                    ? str528(b.latex) && str528(b.note)
+                    : b.type === 'figure'
+                      ? Object.hasOwn(e.article.figures, b.id)
+                      : b.type === 'quiz'
+                        ? str528(b.question) && str528(b.answer)
+                        : b.type === 'simulation' &&
+                          m.id === 'WX.01' &&
+                          ['lag', 'balance'].includes(b.id)),
+            ),
+        ),
+    );
+  }
+  const stable528 = (x) =>
+    Array.isArray(x)
+      ? x.map(stable528)
+      : obj528(x)
+        ? Object.fromEntries(
+            Object.keys(x)
+              .sort()
+              .map((k) => [k, stable528(x[k])]),
+          )
+        : x;
+  function validStatus528(v, m) {
+    return (
+      obj528(v) &&
+      v.contract_version === 1 &&
+      v.metric_id === m.id &&
+      v.title_ja === m.name &&
+      v.unit === m.unit &&
+      STATUS528.includes(v.status) &&
+      v.status !== '未作成' &&
+      Number.isSafeInteger(v.revision) &&
+      v.revision >= 1
+    );
+  }
+  return { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 };
 }
-const stable528=x=>Array.isArray(x)?x.map(stable528):obj528(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,stable528(x[k])])):x;
-function validStatus528(v,m){return obj528(v)&&v.contract_version===1&&v.metric_id===m.id&&v.title_ja===m.name&&v.unit===m.unit&&STATUS528.includes(v.status)&&v.status!=='未作成'&&Number.isSafeInteger(v.revision)&&v.revision>=1}
-return {STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528};
-}
-/* Static content retrieval, revision precedence, and verified offline cache. */
+  /* Static content retrieval, revision precedence, and verified offline cache. */
 function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) {
-const {STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528} = validator;
-const cache=new Map(),pending=new Map();
-const url=(path)=>new URL(path+'?v='+(/^(items|status)\//.test(path)?VER:'5.2.6'),BASE).href;
-const fallback524=new Set();
-async function json(path){if(cache.has(path))return cache.get(path);if(!pending.has(path))pending.set(path,(async()=>{try{const r=await fetch(url(path),{credentials:'same-origin'});if(!r.ok)throw Error('解説ファイル HTTP '+r.status+'：'+url(path));const v=await r.json();if(v.version!==SCHEMA||!v.items||typeof v.items!=='object')throw Error('解説ファイルの版または構造不一致');cache.set(path,v);return v}catch(e){if(!Object.hasOwn(bundled524,path))throw e;fallback524.add(path);console.warn('百科事典：同梱の5.2.6互換データを使用',path,e.message);return bundled524[path]}})().finally(()=>pending.delete(path)));return pending.get(path)}
-const meta528=new Map(), TTL528=300000;
-async function fetch528(path){const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(url(path),{credentials:'same-origin',cache:'no-cache',signal:controller.signal});if(r.status===404)return null;if(!r.ok)throw Error('HTTP '+r.status);const text=await r.text();if(text.length>(path.startsWith('status/')?4096:2000000))throw Error('解説ファイル容量超過');return JSON.parse(text)}finally{clearTimeout(timer)}}
-const verified528=new Map(),warnings528=new Map();
-async function previous528(m){if(verified528.has(m.id))return verified528.get(m.id);try{const c=await caches.open('nexus-encyclopedia-verified-v1'),r=await c.match(url(path528(m.id,'items')));if(r){const e=await r.json();if(valid528(e,m)){verified528.set(m.id,e);return e}}}catch(_){}return null}
-async function remember528(m,e){verified528.set(m.id,e);try{const c=await caches.open('nexus-encyclopedia-verified-v1');await c.put(url(path528(m.id,'items')),new Response(JSON.stringify(e),{headers:{'Content-Type':'application/json'}}))}catch(_){}}
-async function individual528(m){warnings528.delete(m.id);const saved=await previous528(m);try{const v=await fetch528(path528(m.id,'items'));if(v===null){if(saved)warnings528.set(m.id,'公開個別ファイル未取得：前回確認済みの個別解説を使用');return saved}const e=v.items?.[m.id];if(v.version!==SCHEMA||v.contract_version!==1||v.category!==m.category||!obj528(v.items)||Object.keys(v.items).length!==1||!valid528(e,m))throw Error('個別解説のデータ規格不一致');if(saved&&saved.revision>=e.revision){if(saved.revision>e.revision||JSON.stringify(stable528(saved))!==JSON.stringify(stable528(e)))warnings528.set(m.id,'公開版が古い、または同一改訂番号に異なる本文があるため保存済み版を使用');return saved}await remember528(m,e);return e}catch(err){if(saved){warnings528.set(m.id,err.message+'：前回確認済みの個別解説を使用');return saved}throw err}}
-async function legacy528(m){const mf=await json('manifest.json'), meta=mf.items[m.id];if(!meta?.file||meta.status==='未作成')return null;if(meta.file!==m.category+'.json'&&meta.file!==m.id+'.json')throw Error('分類不一致');try{const e=(await json(meta.file)).items[m.id];if(!e||e.metric_id!==m.id)throw Error('解説ID不一致');return e}catch(err){if(meta.file===m.id+'.json'){const e=(await json(m.category+'.json')).items[m.id];if(e?.metric_id===m.id)return e}throw err}}
-async function resolve528(c){let newer=null, older=null, error='';try{newer=await individual528(c.m)}catch(e){error=e.message}try{older=await legacy528(c.m)}catch(e){if(!newer)error+=(error?'／':'')+e.message}if(newer&&(!older||newer.revision>(older.revision||0)))return {entry:newer,error:warnings528.get(c.m.id)||''};return {entry:older,error:error||(newer?'個別解説が旧版より古いため既存版を使用':'')}}
-let metaLoaded528=false;
-async function loadMeta528(catalog){if(metaLoaded528)return;metaLoaded528=true;try{const c=await caches.open('nexus-encyclopedia-verified-v1'),r=await c.match(new URL('status-cache-local.json',BASE).href);if(!r)return;const v=await r.json();for(const m of catalog){const e=v[m.id];if(validStatus528(e,m)&&!meta528.has(m.id))meta528.set(m.id,{time:0,value:e,confirmed:false})}}catch(_){}}
-async function saveMeta528(){try{const c=await caches.open('nexus-encyclopedia-verified-v1'),v=Object.fromEntries([...meta528].filter(([k,x])=>x.value).map(([k,x])=>[k,x.value]));await c.put(new URL('status-cache-local.json',BASE).href,new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json'}}))}catch(_){}}
-async function status528(m){const old=meta528.get(m.id);if(old&&Date.now()-old.time<TTL528)return old;const path=path528(m.id,'status');try{let v;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);try{const head=await fetch(url(path),{method:'HEAD',credentials:'same-origin',cache:'no-cache',signal:controller.signal});if(head.status===404)v=null;}catch(_){}finally{clearTimeout(timer)}if(v===undefined)v=await fetch528(path);if(v!==null&&!validStatus528(v,m))throw Error('整備情報の規格不一致');if(old?.value&&(!v||v.revision<old.value.revision||v.revision===old.value.revision&&v.status!==old.value.status))throw Error('整備情報の版が古い、または競合');const result={time:Date.now(),value:v,confirmed:true};meta528.set(m.id,result);return result}catch(e){const result={time:0,value:old?.value||null,confirmed:false};meta528.set(m.id,result);return result}}
-return {url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528};
+  const { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 } = validator;
+  const cache = new Map(),
+    pending = new Map();
+  const url = (path) =>
+    new URL(path + '?v=' + (/^(items|status)\//.test(path) ? VER : '5.2.6'), BASE).href;
+  const fallback524 = new Set();
+  async function json(path) {
+    if (cache.has(path)) return cache.get(path);
+    if (!pending.has(path))
+      pending.set(
+        path,
+        (async () => {
+          try {
+            const r = await fetch(url(path), { credentials: 'same-origin' });
+            if (!r.ok) throw Error('解説ファイル HTTP ' + r.status + '：' + url(path));
+            const v = await r.json();
+            if (v.version !== SCHEMA || !v.items || typeof v.items !== 'object')
+              throw Error('解説ファイルの版または構造不一致');
+            cache.set(path, v);
+            return v;
+          } catch (e) {
+            if (!Object.hasOwn(bundled524, path)) throw e;
+            fallback524.add(path);
+            console.warn('百科事典：同梱の5.2.6互換データを使用', path, e.message);
+            return bundled524[path];
+          }
+        })().finally(() => pending.delete(path)),
+      );
+    return pending.get(path);
+  }
+  const meta528 = new Map(),
+    TTL528 = 300000;
+  async function fetch528(path) {
+    const controller = new AbortController(),
+      timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const r = await fetch(url(path), {
+        credentials: 'same-origin',
+        cache: 'no-cache',
+        signal: controller.signal,
+      });
+      if (r.status === 404) return null;
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      const text = await r.text();
+      if (text.length > (path.startsWith('status/') ? 4096 : 2000000))
+        throw Error('解説ファイル容量超過');
+      return JSON.parse(text);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const verified528 = new Map(),
+    warnings528 = new Map();
+  async function previous528(m) {
+    if (verified528.has(m.id)) return verified528.get(m.id);
+    try {
+      const c = await caches.open('nexus-encyclopedia-verified-v1'),
+        r = await c.match(url(path528(m.id, 'items')));
+      if (r) {
+        const e = await r.json();
+        if (valid528(e, m)) {
+          verified528.set(m.id, e);
+          return e;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+  async function remember528(m, e) {
+    verified528.set(m.id, e);
+    try {
+      const c = await caches.open('nexus-encyclopedia-verified-v1');
+      await c.put(
+        url(path528(m.id, 'items')),
+        new Response(JSON.stringify(e), { headers: { 'Content-Type': 'application/json' } }),
+      );
+    } catch (_) {}
+  }
+  async function individual528(m) {
+    warnings528.delete(m.id);
+    const saved = await previous528(m);
+    try {
+      const v = await fetch528(path528(m.id, 'items'));
+      if (v === null) {
+        if (saved) warnings528.set(m.id, '公開個別ファイル未取得：前回確認済みの個別解説を使用');
+        return saved;
+      }
+      const e = v.items?.[m.id];
+      if (
+        v.version !== SCHEMA ||
+        v.contract_version !== 1 ||
+        v.category !== m.category ||
+        !obj528(v.items) ||
+        Object.keys(v.items).length !== 1 ||
+        !valid528(e, m)
+      )
+        throw Error('個別解説のデータ規格不一致');
+      if (saved && saved.revision >= e.revision) {
+        if (
+          saved.revision > e.revision ||
+          JSON.stringify(stable528(saved)) !== JSON.stringify(stable528(e))
+        )
+          warnings528.set(
+            m.id,
+            '公開版が古い、または同一改訂番号に異なる本文があるため保存済み版を使用',
+          );
+        return saved;
+      }
+      await remember528(m, e);
+      return e;
+    } catch (err) {
+      if (saved) {
+        warnings528.set(m.id, err.message + '：前回確認済みの個別解説を使用');
+        return saved;
+      }
+      throw err;
+    }
+  }
+  async function legacy528(m) {
+    const mf = await json('manifest.json'),
+      meta = mf.items[m.id];
+    if (!meta?.file || meta.status === '未作成') return null;
+    if (meta.file !== m.category + '.json' && meta.file !== m.id + '.json')
+      throw Error('分類不一致');
+    try {
+      const e = (await json(meta.file)).items[m.id];
+      if (!e || e.metric_id !== m.id) throw Error('解説ID不一致');
+      return e;
+    } catch (err) {
+      if (meta.file === m.id + '.json') {
+        const e = (await json(m.category + '.json')).items[m.id];
+        if (e?.metric_id === m.id) return e;
+      }
+      throw err;
+    }
+  }
+  async function resolve528(c) {
+    let newer = null,
+      older = null,
+      error = '';
+    try {
+      newer = await individual528(c.m);
+    } catch (e) {
+      error = e.message;
+    }
+    try {
+      older = await legacy528(c.m);
+    } catch (e) {
+      if (!newer) error += (error ? '／' : '') + e.message;
+    }
+    if (newer && (!older || newer.revision > (older.revision || 0)))
+      return { entry: newer, error: warnings528.get(c.m.id) || '' };
+    return {
+      entry: older,
+      error: error || (newer ? '個別解説が旧版より古いため既存版を使用' : ''),
+    };
+  }
+  let metaLoaded528 = false;
+  async function loadMeta528(catalog) {
+    if (metaLoaded528) return;
+    metaLoaded528 = true;
+    try {
+      const c = await caches.open('nexus-encyclopedia-verified-v1'),
+        r = await c.match(new URL('status-cache-local.json', BASE).href);
+      if (!r) return;
+      const v = await r.json();
+      for (const m of catalog) {
+        const e = v[m.id];
+        if (validStatus528(e, m) && !meta528.has(m.id))
+          meta528.set(m.id, { time: 0, value: e, confirmed: false });
+      }
+    } catch (_) {}
+  }
+  async function saveMeta528() {
+    try {
+      const c = await caches.open('nexus-encyclopedia-verified-v1'),
+        v = Object.fromEntries(
+          [...meta528].filter(([k, x]) => x.value).map(([k, x]) => [k, x.value]),
+        );
+      await c.put(
+        new URL('status-cache-local.json', BASE).href,
+        new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } }),
+      );
+    } catch (_) {}
+  }
+  async function status528(m) {
+    const old = meta528.get(m.id);
+    if (old && Date.now() - old.time < TTL528) return old;
+    const path = path528(m.id, 'status');
+    try {
+      let v;
+      const controller = new AbortController(),
+        timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const head = await fetch(url(path), {
+          method: 'HEAD',
+          credentials: 'same-origin',
+          cache: 'no-cache',
+          signal: controller.signal,
+        });
+        if (head.status === 404) v = null;
+      } catch (_) {
+      } finally {
+        clearTimeout(timer);
+      }
+      if (v === undefined) v = await fetch528(path);
+      if (v !== null && !validStatus528(v, m)) throw Error('整備情報の規格不一致');
+      if (
+        old?.value &&
+        (!v ||
+          v.revision < old.value.revision ||
+          (v.revision === old.value.revision && v.status !== old.value.status))
+      )
+        throw Error('整備情報の版が古い、または競合');
+      const result = { time: Date.now(), value: v, confirmed: true };
+      meta528.set(m.id, result);
+      return result;
+    } catch (e) {
+      const result = { time: 0, value: old?.value || null, confirmed: false };
+      meta528.set(m.id, result);
+      return result;
+    }
+  }
+  return { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 };
 }
-const validator = createEncyclopediaValidator();
-const {STATUS528, wiki528} = validator;
-const {url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528} = createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator);
+  const validator = createEncyclopediaValidator();
+  const { STATUS528, wiki528 } = validator;
+  const { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 } =
+    createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator);
 
-function wikipedia528(c){let w=c.entry?.wikipedia;const d=E('details',null,'world528-wiki');d.open=c.wikiOpen!==false;d.ontoggle=()=>{if(d.isConnected)c.wikiOpen=d.open};d.append(E('summary','Wikipediaによる導入'));if(wiki528(w)){d.append(E('p',w.summary),E('small',w.scope),E('p',w.difference));let links=E('p');for(const [k,l] of [['ja','日本語'],['en','English']]){if(links.childNodes.length)links.append(document.createTextNode('　'));links.append(w[k]?safeLink(w[k].url,l+'｜'+w[k].title+' ↗'):E('span',l+'：対応記事未確認'))}d.append(links,E('small','独自要約・参照日：'+w.checked_at));if(w.attribution)d.append(E('small',w.attribution))}else d.append(E('p',c.loading?'導入を読み込み中…':'Wikipedia導入は未整備です。確認済みの個別解説が追加されるまで表示しません。'));return d}
+  function wikipedia528(c) {
+    let w = c.entry?.wikipedia;
+    const d = E('details', null, 'world528-wiki');
+    d.open = c.wikiOpen !== false;
+    d.ontoggle = () => {
+      if (d.isConnected) c.wikiOpen = d.open;
+    };
+    d.append(E('summary', 'Wikipediaによる導入'));
+    if (wiki528(w)) {
+      d.append(E('p', w.summary), E('small', w.scope), E('p', w.difference));
+      let links = E('p');
+      for (const [k, l] of [
+        ['ja', '日本語'],
+        ['en', 'English'],
+      ]) {
+        if (links.childNodes.length) links.append(document.createTextNode('　'));
+        links.append(
+          w[k]
+            ? safeLink(w[k].url, l + '｜' + w[k].title + ' ↗')
+            : E('span', l + '：対応記事未確認'),
+        );
+      }
+      d.append(links, E('small', '独自要約・参照日：' + w.checked_at));
+      if (w.attribution) d.append(E('small', w.attribution));
+    } else
+      d.append(
+        E(
+          'p',
+          c.loading
+            ? '導入を読み込み中…'
+            : 'Wikipedia導入は未整備です。確認済みの個別解説が追加されるまで表示しません。',
+        ),
+      );
+    return d;
+  }
 
-function safeLink(href,label){try{const u=new URL(href);if(u.protocol!=='https:')return E('span','出典URL未確認');const a=E('a',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a}catch{return E('span','出典URL未確認')}}
-function section(parent,title,value){if(value==null||value===''||Array.isArray(value)&&!value.length)return;parent.append(E('h3',title));if(Array.isArray(value)){const ul=E('ul');for(const t of value)ul.append(E('li',t));parent.append(ul)}else parent.append(E('p',value))}
-function table(parent,rows){let t=E('table');for(const [k,v] of rows){let tr=E('tr'),th=E('th',k),td=E('td',v);th.scope='row';tr.append(th,td);t.append(tr)}parent.append(t);return t}
-let dialog,main,header,body,footer,tabbar,context,serial=0,returnFocus;
-function init(){if(dialog)return;let style=E('style');style.textContent=`.world523-open{font-size:.8rem;margin:3px 0;padding:4px 8px;cursor:pointer}.world523-dialog{box-sizing:border-box;width:min(880px,95vw);max-width:95vw;max-height:92dvh;padding:0;border:1px solid #8887;border-radius:18px;color:var(--text,var(--fg,CanvasText));background:var(--card,Canvas);overflow:auto;overscroll-behavior:contain}.world523-dialog::backdrop{background:#0009}.world523-main{padding:18px 22px;line-height:1.7;overflow-wrap:anywhere;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.world523-main button,.world523-main select,.world523-main input{font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:9px;padding:5px 10px;max-width:100%;cursor:pointer}.world523-main button:hover{background:#8881}.world523-main button:disabled{opacity:.5;cursor:default}.world523-main a{color:inherit;text-decoration:underline}.world523-main h2{font-size:1.2rem;margin:.2em 0}.world523-main h3{font-size:1rem;margin:1em 0 .3em}.world523-main p{white-space:pre-wrap;margin:.35em 0 .8em}.world523-main small{display:block;opacity:.8}.world523-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.world523-head{display:flex;gap:12px;align-items:center}.world523-icon{flex:none;width:64px;height:64px;object-fit:contain;border-radius:12px;background:#64748b22;display:grid;place-items:center;font-weight:bold}.world523-value{font-size:1.65rem;font-weight:700;color:#1c9988}.world523-tabs,.world523-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.world523-tabs button[aria-selected=true],.world523-actions button[aria-pressed=true]{outline:2px solid #8a5ad2;outline-offset:1px;font-weight:bold}.world523-main table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}.world523-main th,.world523-main td{border-bottom:1px solid #8884;padding:8px 4px;text-align:left;vertical-align:top;white-space:normal}.world523-main th{width:42%}.world523-main figure{margin:12px 0}.world523-main figure img{max-width:100%;height:auto}.world523-main math{font-size:1.2em;max-width:100%;overflow-x:auto}.world523-formula{padding:8px;overflow:auto;text-align:center}.world523-main select{max-width:100%;white-space:normal}.world523-main a{overflow-wrap:anywhere}.world523-footer{border-top:1px solid #8885;margin-top:18px;padding-top:8px}.world523-chart{width:100%;height:auto;max-height:230px}.world523-main :focus-visible{outline:2px solid #8a5ad2;outline-offset:2px}@media(max-width:600px){.world523-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.world523-main{padding:12px}.world523-icon{width:48px;height:48px}.world523-tabs button{flex:1 1 40%;font-size:.85rem}}
+  function safeLink(href, label) {
+    try {
+      const u = new URL(href);
+      if (u.protocol !== 'https:') return E('span', '出典URL未確認');
+      const a = E('a', label);
+      a.href = u.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      return a;
+    } catch {
+      return E('span', '出典URL未確認');
+    }
+  }
+  function section(parent, title, value) {
+    if (value == null || value === '' || (Array.isArray(value) && !value.length)) return;
+    parent.append(E('h3', title));
+    if (Array.isArray(value)) {
+      const ul = E('ul');
+      for (const t of value) ul.append(E('li', t));
+      parent.append(ul);
+    } else parent.append(E('p', value));
+  }
+  function table(parent, rows) {
+    let t = E('table');
+    for (const [k, v] of rows) {
+      let tr = E('tr'),
+        th = E('th', k),
+        td = E('td', v);
+      th.scope = 'row';
+      tr.append(th, td);
+      t.append(tr);
+    }
+    parent.append(t);
+    return t;
+  }
+  let dialog,
+    main,
+    header,
+    body,
+    footer,
+    tabbar,
+    context,
+    serial = 0,
+    returnFocus;
+  function init() {
+    if (dialog) return;
+    let style = E('style');
+    style.textContent = `.world523-open{font-size:.8rem;margin:3px 0;padding:4px 8px;cursor:pointer}.world523-dialog{box-sizing:border-box;width:min(880px,95vw);max-width:95vw;max-height:92dvh;padding:0;border:1px solid #8887;border-radius:18px;color:var(--text,var(--fg,CanvasText));background:var(--card,Canvas);overflow:auto;overscroll-behavior:contain}.world523-dialog::backdrop{background:#0009}.world523-main{padding:18px 22px;line-height:1.7;overflow-wrap:anywhere;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.world523-main button,.world523-main select,.world523-main input{font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:9px;padding:5px 10px;max-width:100%;cursor:pointer}.world523-main button:hover{background:#8881}.world523-main button:disabled{opacity:.5;cursor:default}.world523-main a{color:inherit;text-decoration:underline}.world523-main h2{font-size:1.2rem;margin:.2em 0}.world523-main h3{font-size:1rem;margin:1em 0 .3em}.world523-main p{white-space:pre-wrap;margin:.35em 0 .8em}.world523-main small{display:block;opacity:.8}.world523-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.world523-head{display:flex;gap:12px;align-items:center}.world523-icon{flex:none;width:64px;height:64px;object-fit:contain;border-radius:12px;background:#64748b22;display:grid;place-items:center;font-weight:bold}.world523-value{font-size:1.65rem;font-weight:700;color:#1c9988}.world523-tabs,.world523-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.world523-tabs button[aria-selected=true],.world523-actions button[aria-pressed=true]{outline:2px solid #8a5ad2;outline-offset:1px;font-weight:bold}.world523-main table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}.world523-main th,.world523-main td{border-bottom:1px solid #8884;padding:8px 4px;text-align:left;vertical-align:top;white-space:normal}.world523-main th{width:42%}.world523-main figure{margin:12px 0}.world523-main figure img{max-width:100%;height:auto}.world523-main math{font-size:1.2em;max-width:100%;overflow-x:auto}.world523-formula{padding:8px;overflow:auto;text-align:center}.world523-main select{max-width:100%;white-space:normal}.world523-main a{overflow-wrap:anywhere}.world523-footer{border-top:1px solid #8885;margin-top:18px;padding-top:8px}.world523-chart{width:100%;height:auto;max-height:230px}.world523-main :focus-visible{outline:2px solid #8a5ad2;outline-offset:2px}@media(max-width:600px){.world523-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.world523-main{padding:12px}.world523-icon{width:48px;height:48px}.world523-tabs button{flex:1 1 40%;font-size:.85rem}}
 .world526-article{font-size:1.04rem;line-height:1.95;max-width:76ch;margin:auto}.world526-article p{margin:.7em 0 1.1em;white-space:pre-wrap}.world526-kicker{font-size:.74rem;font-weight:700;letter-spacing:.10em;color:#178372}.world526-article .world526-title{font-size:1.8rem;line-height:1.45;letter-spacing:.02em;margin:.5em 0}.world526-lead{font-size:1.12em;font-weight:550;border-left:4px solid #178372;padding-left:14px}.world526-toc{background:#64748b0c;border:1px solid #64748b35;padding:14px;border-radius:10px;margin:18px 0}.world526-toc button{display:block;text-align:left;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;white-space:normal}.world526-chapter{padding:20px 0 10px;border-top:1px solid #8884}.world526-chapter h3{font-size:1.3rem;line-height:1.5;margin:.2em 0 .8em;scroll-margin-top:15px}.world526-depth{font-size:.73rem;letter-spacing:.05em;color:#178372;font-weight:700}.world526-equation{overflow-x:auto;max-width:100%;padding:12px 6px;background:#64748b0a;border-radius:8px;line-height:1.6;text-align:center;margin:12px 0 3px}.world526-equation mjx-container{margin:0!important;min-width:max-content}.world526-equation svg{max-width:none}.world526-article mjx-assistive-mml{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}.world526-inline{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.world526-note{font-size:.88rem;opacity:.86;line-height:1.65;margin:.3em 0 1em!important}.world526-figure{margin:20px 0!important;border:1px solid #8883;padding:8px;border-radius:12px}.world526-figure img{display:block;width:100%;border-radius:8px}.world526-figure figcaption{font-size:.88rem;line-height:1.65;margin-top:7px}.world526-key{background:#17837210;border-left:4px solid #178372;padding:12px 15px;border-radius:3px;margin:12px 0}.world526-quiz{padding:12px;border:1px solid #8885;border-radius:8px;margin:15px 0}.world526-quiz summary{cursor:pointer;font-weight:600}.world526-sim{margin:16px 0;padding:14px;background:#64748b09;border:1px solid #8884;border-radius:12px}.world526-sim h4{margin:0 0 10px;font-size:1rem}.world526-sliders label{display:block;margin:10px 0}.world526-sliders input{display:block;width:100%;padding:0;margin:5px 0;accent-color:#178372}.world526-result strong{font-size:1.15em}.world526-sim svg{display:block;width:100%;height:auto}.world526-barrow{font-size:.86rem;margin:6px 0}.world526-track{height:9px;background:#64748b20;border-radius:4px;overflow:hidden}.world526-track i{display:block;height:100%}.world526-main .world526-article{min-width:0}@media(max-width:600px){.world526-article{font-size:1rem;line-height:1.85}.world526-article .world526-title{font-size:1.45rem}.world526-chapter h3{font-size:1.15rem}.world526-sim{padding:10px}}
 
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
-`;document.head.append(style);
- dialog=E('dialog',null,'world523-dialog');dialog.setAttribute('aria-labelledby','world523-title');main=E('div',null,'world523-main');dialog.append(main);document.body.append(dialog);dialog.addEventListener('close',()=>{if(dialog.open)return;serial++;context=null;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true})});}
-function shell(title,trigger){init();if(trigger)returnFocus=trigger;main.replaceChildren();let top=E('div',null,'world523-top'),h=E('h2',title);h.id='world523-title';top.append(h,button('閉じる',()=>dialog.close()));main.append(top);header=E('div');tabbar=E('div',null,'world523-tabs');body=E('section');footer=E('footer',null,'world523-footer');main.append(header,tabbar,body,footer);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;return ++serial}
-function related(parent,c){if(!c.entry?.related_metrics?.length)return;parent.append(E('h3','関連観測項目'));let bar=E('div',null,'world523-actions');for(let r of c.entry.related_metrics){let m=c.b.metric(r.id);if(m)bar.append(button(m.name+'（'+r.relation+'）',()=>open(c.b,m.id,c.day,null,null,null)))}parent.append(bar)}
-function studyFooter(c){if(context!==c)return;footer.replaceChildren();let s=c.b.study()[c.id]||{};footer.append(E('h3','学習状態'),E('small','個人の学習記録・既存の端末保存／認証同期を使用。開いただけでは変更しません。'));let actions=E('div',null,'world523-actions'),msg=E('small');let busy=false;async function save(p){if(busy)return;busy=true;for(let b of actions.querySelectorAll('button'))b.disabled=true;try{await c.b.saveStudy(c.id,p);if(context===c){studyFooter(c);footer.append(E('small','端末保存確認済み。クラウド同期は既存同期表示で確認してください。'))}}catch(e){msg.textContent='保存未確認：'+e.message}finally{busy=false;for(let b of actions.querySelectorAll('button'))b.disabled=false}}for(let t of states){let b=button(t,()=>save({status:t}));b.setAttribute('aria-pressed',String((s.status||'未学習')===t));actions.append(b)}let fav=button(s.favorite?'★ お気に入り解除':'☆ お気に入り登録',()=>save({favorite:!s.favorite}));fav.setAttribute('aria-pressed',String(!!s.favorite));actions.append(fav);footer.append(actions,msg,E('small',s.updated_at?'最終学習操作：'+c.b.dateFmt(s.updated_at):'最終学習操作：未記録'));if(c.entry?.references?.length){footer.append(E('h3','学習解説の出典'));for(let r of c.entry.references){let p=E('p');p.append(safeLink(r.url,r.title+' ↗'));p.append(E('small',[r.organization,r.section,'参照確認：'+r.checked_at].filter(Boolean).join(' ｜ ')));footer.append(p)}}}
-function showHeader(c){header.replaceChildren();let p=c.r?.payload,h=E('div',null,'world523-head');let icon=E('div',c.id,'world523-icon');let iconPath=c.b.icon?.(c.id)||c.icon;if(iconPath){try{let u=new URL(iconPath,document.baseURI);if(u.origin===new URL(document.baseURI).origin&&['http:','https:'].includes(u.protocol)){let img=E('img',null,'world523-icon');img.src=u.href;img.alt='';img.onerror=()=>img.replaceWith(icon);h.append(img)}else h.append(icon)}catch{h.append(icon)}}else h.append(icon);let txt=E('div');txt.append(E('small',c.id+' ｜ '+c.b.groups[c.m.category]),E('h2',c.entry?.title_ja||c.m.name),E('small',[c.entry?.title_en,c.entry?.abbreviation].filter(Boolean).join(' ｜ ')),E('div',c.r?c.b.value(c.r):'— 未取得','world523-value'));h.append(txt);header.append(h,E('small','選択日：'+c.day+' ｜ '+(c.entry?.content_status||'解説準備中')));if(fallback524.has('manifest.json')||fallback524.has(c.m.category+'.json'))header.append(E('small','同梱の初期解説を表示中（公開JSONを読み込めませんでした）。配置を確認してください。'));if(c.editorialFallback)header.append(E('small','個別解説の注意：既存の利用可能な解説を表示しています。'+c.error));if(c.id==='WX.04'&&p)header.append(E('small','上の代表値は有効時刻の平均。時別24値は「数値の評価」で確認できます。'));if(c.seriesLoading){header.append(E('p','全測定局と比較日を読み込み中…'));return}if(c.seriesError){header.append(E('p','全局読込失敗：'+c.seriesError+'（以下は読込済み系列のみ）'),button('全局再読込',()=>loadSeries(c,serial)));}if(c.seriesStates&&[...c.seriesStates.values()].includes('error'))header.append(E('small','比較日の一部は読込失敗。未保存とは断定しません。'),button('比較日再読込',()=>loadSeries(c,serial)));if(c.b.osakaAirSupports?.(c.id)&&typeof c.b.osakaAirHeader==='function'){c.b.osakaAirHeader(c,header,()=>{showHeader(c);draw(c)});return}if(c.id==='AIR.07'&&typeof c.b.air07RegionHeader==='function'){c.b.air07RegionHeader(c,header,()=>{showHeader(c);draw(c)});return}if(c.rows.length>1){let label=E('label','表示系列：'),sel=E('select');for(let [i,r] of c.rows.entries())sel.append(new Option(c.b.source(r)+' ｜ '+c.b.type(r)+' ｜ '+(r.payload.location?.name||r.location_id)+' ｜ '+r.local_date,i));sel.value=String(Math.max(0,c.rows.indexOf(c.r)));sel.onchange=()=>{c.r=c.rows[Number(sel.value)];c.history=null;c.historyError='';c.days=0;c.busy=false;c.request++;showHeader(c);draw(c)};label.append(sel);header.append(label)}if(p){header.append(E('small',(c.b.periodic(c.id)?'対象期間（参考値）：'+(p.extra?.period_label||c.r.local_date):c.r.local_date===c.day?'対象日：'+c.r.local_date:'選択日と異なる参考／保存値：'+c.r.local_date)+' ｜ '+(p.location?.name||c.r.location_id)+' ｜ '+c.b.type(c.r)),E('small','対象区間：'+c.b.dateFmt(p.valid_from)+' ～ '+c.b.dateFmt(p.valid_to)+'（終端除外）'),E('small','取得：'+c.b.dateFmt(p.fetched_at)+' ｜ '+c.b.source(c.r)),safeLink(p.source_url,'観測データ原典 ↗'));if(c.b.partial(c.r))header.append(E('small','不完全な集計：比較対象外'))}else{header.append(E('small',c.b.missing(c.m)),E('small','単位：'+(c.entry?.unit||c.m.unit||'未確定')+'（解説上の単位。実データは未取得）'));if(c.m.candidate_url)header.append(safeLink(c.m.candidate_url,'観測提供元候補 ↗'))}}
-function formula(parent,f){let d=E('div',null,'world523-formula');if(f.kind==='tec'){let ns='http://www.w3.org/1998/Math/MathML',m=(t,v)=>{let n=document.createElementNS(ns,t);if(v)n.textContent=v;return n};let math=m('math');math.setAttribute('display','block');let sub=m('msub');sub.append(m('mi','n'),m('mi','e'));let integral=m('msub');integral.append(m('mo','∫'),m('mi','L'));math.append(m('mi','TEC'),m('mo','='),integral,sub,m('mi','d'),m('mi','s'));d.append(math)}else d.append(E('strong',f.expression));parent.append(d,E('small',f.note||''))}
-/* Existing embedded fallback figures. Preserved verbatim. */
-const figures525={"figures/WX.03/temperature.svg":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%2232%22%20y%3D%2232%22%3E%E5%90%8C%E3%81%98%E6%9C%80%E9%AB%98%E3%83%BB%E6%9C%80%E4%BD%8E%E3%81%A7%E3%82%82%E5%B9%B3%E5%9D%87%E3%81%AF%E7%95%B0%E3%81%AA%E3%82%8B%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%2277%22%3EA%EF%BC%9A12%E6%99%82%E9%96%93%E3%81%9A%E3%81%A4%20%E2%86%92%2015%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%22190%22%3EB%EF%BC%9A%E9%AB%98%E6%B8%A918%E6%99%82%E9%96%93%20%E2%86%92%2017.5%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22%233b82f6%22%3E%3Crect%20x%3D%2232%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%22203%22%20width%3D%22140%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d97706%22%3E%3Crect%20x%3D%22312%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22203%22%20width%3D%22420%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-size%3D%2216%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E10%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22452%22%20y%3D%22116%22%3E20%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22102%22%20y%3D%22229%22%3E10%E2%84%83%E3%83%BB6h%3C%2Ftext%3E%3Ctext%20x%3D%22382%22%20y%3D%22229%22%3E20%E2%84%83%E3%83%BB18h%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A","figures/WX.04/temperature.svg":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20stroke%3D%22%23aab9c8%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M55%2040V195H610%22%2F%3E%3Cpath%20d%3D%22M55%20185H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20150H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20115H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%2080H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2213%22%3E%3Ctext%20x%3D%2225%22%20y%3D%22189%22%3E5%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22154%22%3E10%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22119%22%3E15%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%2284%22%3E20%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2255%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E0%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22193%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E6%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22331%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E12%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22469%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E18%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22584%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E23%E6%99%82%3C%2Ftext%3E%3C%2Fg%3E%3Cpolyline%20fill%3D%22none%22%20stroke%3D%22%232563eb%22%20stroke-width%3D%223%22%20points%3D%2255%2C150%2078%2C157%20101%2C164%20124%2C171%20147%2C171%20170%2C178%20193%2C171%20216%2C157%20239%2C143%20262%2C122%20285%2C108%20308%2C94%20331%2C87%20354%2C80%20377%2C87%20400%2C94%20423%2C108%20446%2C115%20469%2C122%20492%2C129%20515%2C136%20538%2C143%20561%2C150%20584%2C157%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%22150%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%22157%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22101%22%20cy%3D%22164%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22124%22%20cy%3D%22171%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22171%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22178%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22193%22%20cy%3D%22171%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%22157%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22239%22%20cy%3D%22143%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22262%22%20cy%3D%22122%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22285%22%20cy%3D%22108%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22308%22%20cy%3D%2294%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%2287%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22354%22%20cy%3D%2280%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22377%22%20cy%3D%2287%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%2294%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22423%22%20cy%3D%22108%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22446%22%20cy%3D%22115%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22469%22%20cy%3D%22122%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22492%22%20cy%3D%22129%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22515%22%20cy%3D%22136%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22538%22%20cy%3D%22143%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22561%22%20cy%3D%22150%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22584%22%20cy%3D%22157%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ctext%20x%3D%2255%22%20y%3D%2230%22%20font-size%3D%2217%22%20fill%3D%22%23223b50%22%3E%E6%AD%A3%E6%99%82%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%EF%BC%9A1%E6%99%82%E9%96%93%E9%96%93%E9%9A%94%3C%2Ftext%3E%3Ctext%20x%3D%22415%22%20y%3D%2247%22%20font-size%3D%2213%22%20fill%3D%22%23223b50%22%3E%E6%99%82%E5%88%BB%E9%96%93%E3%81%AE%E7%9C%9F%E3%81%AE%E6%A5%B5%E5%80%A4%E3%81%AF%E6%9C%AA%E7%9F%A5%3C%2Ftext%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A","figures/WX.07/temperature.svg":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20stroke%3D%22%23aab9c8%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M55%2040V195H610%22%2F%3E%3Cpath%20d%3D%22M55%20185H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20150H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20115H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%2080H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2213%22%3E%3Ctext%20x%3D%2225%22%20y%3D%22189%22%3E5%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22154%22%3E10%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22119%22%3E15%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%2284%22%3E20%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2255%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E0%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22193%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E6%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22331%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E12%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22469%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E18%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22584%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E23%E6%99%82%3C%2Ftext%3E%3C%2Fg%3E%3Cpolyline%20fill%3D%22none%22%20stroke%3D%22%232563eb%22%20stroke-width%3D%223%22%20points%3D%2255%2C150%2078%2C157%20101%2C164%20124%2C171%20147%2C171%20170%2C178%20193%2C171%20216%2C157%20239%2C143%20262%2C122%20285%2C108%20308%2C94%20331%2C87%20354%2C80%20377%2C87%20400%2C94%20423%2C108%20446%2C115%20469%2C122%20492%2C129%20515%2C136%20538%2C143%20561%2C150%20584%2C157%22%2F%3E%3Cg%20stroke%3D%22%23d97706%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M354%2080H625M170%20178H625M620%2080V178M614%2086L620%2080L626%2086M614%20172L620%20178L626%20172%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%239a5300%22%20font-size%3D%2214%22%3E%3Ctext%20x%3D%22422%22%20y%3D%2272%22%3E%E6%9C%80%E9%AB%9820%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%22425%22%20y%3D%22193%22%3E%E6%9C%80%E4%BD%8E6%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%22468%22%20y%3D%22124%22%3E%E6%97%A5%E8%BC%83%E5%B7%AE14%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2255%22%20y%3D%2230%22%20font-size%3D%2217%22%20fill%3D%22%23223b50%22%3E%E6%97%A5%E8%BC%83%E5%B7%AE%EF%BC%9D%E6%9C%80%E9%AB%98%20%E2%88%92%20%E6%9C%80%E4%BD%8E%3C%2Ftext%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A"};
-function figures(parent,entry){for(let f of entry.figures||[]){if(!/^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path))continue;let fig=E('figure'),img=E('img');img.src=url(f.path);if(f.path==='figures/SW.20/tec-path.svg')img.onerror=()=>{img.onerror=null;img.src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20680%20340%22%20role%3D%22img%22%20aria-labelledby%3D%22title%20desc%22%3E%3Ctitle%20id%3D%22title%22%3EVTEC%E3%81%A8STEC%E3%81%AE%E6%A8%A1%E5%BC%8F%E5%9B%B3%3C%2Ftitle%3E%3Cdesc%20id%3D%22desc%22%3E%E5%9C%B0%E4%B8%8A%E5%8F%97%E4%BF%A1%E6%A9%9F%E3%81%8B%E3%82%89%E9%89%9B%E7%9B%B4%E6%96%B9%E5%90%91%E3%81%8A%E3%82%88%E3%81%B3%E6%96%9C%E3%82%81%E3%81%AE%E8%A1%9B%E6%98%9F%E6%96%B9%E5%90%91%E3%81%B8%E3%81%AE%E9%9B%BB%E5%AD%90%E5%AF%86%E5%BA%A6%E7%A9%8D%E5%88%86%E3%82%92%E7%A4%BA%E3%81%99%E3%80%82%E7%B8%AE%E5%B0%BA%E4%B8%8D%E5%90%8C%E3%80%82%3C%2Fdesc%3E%3Crect%20width%3D%22680%22%20height%3D%22340%22%20rx%3D%2216%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cpath%20d%3D%22M0%20250%20Q340%20170%20680%20250%20L680%20340%20H0Z%22%20fill%3D%22%238dc9a0%22%2F%3E%3Cpath%20d%3D%22M0%20125%20Q340%2045%20680%20125%20L680%20199%20Q340%20119%200%20199Z%22%20fill%3D%22%239fc7f2%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%22150%22%20fill%3D%22%23183451%22%20font-size%3D%2218%22%3E%E9%9B%BB%E9%9B%A2%E5%9C%8F%EF%BC%88%E9%9B%BB%E5%AD%90%E5%AF%86%E5%BA%A6%20n%E2%82%91%EF%BC%89%3C%2Ftext%3E%3Cg%20fill%3D%22%23356db0%22%20opacity%3D%22.65%22%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22172%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22195%22%20cy%3D%22145%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22122%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22140%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%22115%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22487%22%20cy%3D%22142%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22566%22%20cy%3D%22161%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M260%20209%20V50%22%20stroke%3D%22%2317695d%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%228%205%22%2F%3E%3Cpath%20d%3D%22M260%20209%20L570%2032%22%20stroke%3D%22%23b74742%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22209%22%20r%3D%228%22%20fill%3D%22%23172e48%22%2F%3E%3Cg%20transform%3D%22translate%28570%2032%29%22%20fill%3D%22%232e4f77%22%3E%3Crect%20x%3D%22-10%22%20y%3D%22-12%22%20width%3D%2220%22%20height%3D%2224%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22-44%22%20y%3D%22-6%22%20width%3D%2230%22%20height%3D%2212%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%22-6%22%20width%3D%2230%22%20height%3D%2212%22%2F%3E%3C%2Fg%3E%3Cg%20font-family%3D%22sans-serif%22%20fill%3D%22%23172e48%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%22274%22%20y%3D%2275%22%3EVTEC%EF%BC%88%E9%89%9B%E7%9B%B4%EF%BC%89%3C%2Ftext%3E%3Ctext%20x%3D%22425%22%20y%3D%2277%22%3ESTEC%EF%BC%88%E6%96%9C%E3%82%81%EF%BC%89%3C%2Ftext%3E%3Ctext%20x%3D%22205%22%20y%3D%22238%22%3E%E5%9C%B0%E4%B8%8A%E5%8F%97%E4%BF%A1%E6%A9%9F%3C%2Ftext%3E%3Ctext%20x%3D%22530%22%20y%3D%2221%22%3EGNSS%E8%A1%9B%E6%98%9F%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22310%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E7%B8%AE%E5%B0%BA%E4%B8%8D%E5%90%8C%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A"};if(figures525[f.path])img.onerror=()=>{img.onerror=null;img.src=figures525[f.path]};img.loading='lazy';img.alt=f.alt;fig.append(img,E('figcaption',f.caption+' ｜ '+f.source));parent.append(fig)}}
-function latest(c,rows){let map=new Map();for(let r of rows){if(!c.r||c.b.key(r)!==c.b.key(c.r)||r.local_date>c.r.local_date)continue;let old=map.get(r.local_date);if(!old||String(r.payload.fetched_at)>=String(old.payload.fetched_at))map.set(r.local_date,r)}return map}
-function graph(parent,points,end,start){if(!points.length)return;let ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 620 200');svg.setAttribute('class','world523-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label','同一系列の保存値時系列、欠測区間は線を結ばない');let put=(tag,a,t)=>{let e=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(a))e.setAttribute(k,v);if(t!=null)e.textContent=t;svg.append(e);return e};let vs=points.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs),span=hi-lo||1,days=(Date.parse(end)-Date.parse(start))/864e5||1,xx=d=>55+(Date.parse(d)-Date.parse(start))/864e5/days*540,yy=v=>160-(v-lo)/span*130;for(let n=0;n<=4;n++){let v=lo+span*n/4;put('line',{x1:55,x2:595,y1:yy(v),y2:yy(v),stroke:'currentColor',opacity:'.15'});put('text',{x:49,y:yy(v)+4,'text-anchor':'end','font-size':'10',fill:'currentColor'},fmt(v))}let prev;for(let [d,v] of points){if(prev&&Date.parse(d)-Date.parse(prev[0])===864e5)put('line',{x1:xx(prev[0]),x2:xx(d),y1:yy(prev[1]),y2:yy(v),stroke:'#239786','stroke-width':2});let p=put('circle',{cx:xx(d),cy:yy(v),r:3,fill:'#239786'});let t=document.createElementNS(ns,'title');t.textContent=d+' '+fmt(v);p.append(t);prev=[d,v]}put('text',{x:55,y:185,'font-size':'11',fill:'currentColor'},start);put('text',{x:595,y:185,'font-size':'11',fill:'currentColor','text-anchor':'end'},end);parent.append(svg)}
-function summaryStats(a){let x=[...a].sort((a,b)=>a-b),mean=x.reduce((s,v)=>s+v,0)/x.length,sd=Math.sqrt(x.reduce((s,v)=>s+(v-mean)**2,0)/x.length);return {mean,sd,min:x[0],max:x.at(-1),median:(x[Math.floor((x.length-1)/2)]+x[Math.floor(x.length/2)])/2}}
-function hourly525(c){const p=c.r?.payload,e=p?.extra||{},v=e.hourly_values;body.append(E('h3','選択系列の時別気温（JST）'));if(!Array.isArray(v)||v.length!==24||e.hourly_start_jst!==c.r.local_date+'T00:00'||e.variable!=='temperature_2m'||p.canonical_unit!=='℃'||!v.every(x=>x===null||Number.isFinite(x))){body.append(E('p','時別配列が未取得、または時刻・単位の照合不可。平均値から時別値を復元しません。'));return}const a=v.filter(Number.isFinite);body.append(E('small','有効 '+a.length+' / 24時刻。選択レコードの値のみ。欠測時刻は—、補間なし。'));if(a.length){let ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 200');svg.setAttribute('class','world523-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label','選択日の時別気温グラフ');const put=(tag,attrs,t)=>{let n=document.createElementNS(ns,tag);for(let [k,z] of Object.entries(attrs))n.setAttribute(k,z);if(t!=null)n.textContent=t;svg.append(n);return n};let lo=Math.min(...a),hi=Math.max(...a),span=hi-lo||1,xx=i=>50+i*23,yy=x=>150-(x-lo)/span*110;for(let j=0;j<=4;j++){let x=lo+span*j/4;put('line',{x1:50,y1:yy(x),x2:579,y2:yy(x),stroke:'currentColor',opacity:'.14'});put('text',{x:44,y:yy(x)+4,'text-anchor':'end','font-size':'11',fill:'currentColor'},fmt(x))}for(let i=0;i<24;i++){if(!Number.isFinite(v[i]))continue;if(i>0&&Number.isFinite(v[i-1]))put('line',{x1:xx(i-1),y1:yy(v[i-1]),x2:xx(i),y2:yy(v[i]),stroke:'#239786','stroke-width':2});put('circle',{cx:xx(i),cy:yy(v[i]),r:3,fill:'#239786'})}for(let i of [0,6,12,18,23])put('text',{x:xx(i),y:175,'text-anchor':'middle','font-size':'11',fill:'currentColor'},i+'時');body.append(svg)}table(body,v.map((x,i)=>[String(i).padStart(2,'0')+':00',Number.isFinite(x)?fmt(x)+' ℃':'—']));body.append(E('small','過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'))}
-function evaluate(c){section(body,'評価方法',c.entry?.evaluation_rules?.description||'個別の評価ルールは準備中。保存済みの同一系列の基準日差を表示します。');let r=c.r;if(!r){body.append(E('p','判定不可：選択日の有効な数値なし。'));return}if(c.id==='WX.04')hourly525(c);let rows=[[c.id==='WX.04'?'日代表平均':'現在値',c.b.value(r)]];let map=latest(c,[...c.b.known(r),...(c.seriesPrior||[]),...(c.history||[]),r]);for(let [label,d] of c.b.compareDates(r)){let prior=map.get(d)||c.b.prior(r,d),z=c.b.change(r,prior);rows.push([label+'値（'+(d||'—')+'）',prior?c.b.value(prior):'—'],[label+'差',z.text+' ｜ '+z.note])}table(body,rows);if(c.b.periodic(c.id)){body.append(E('small','期間統計は日次平均・日次Zスコアの対象外。前月／前年比較のみ。'));return}if(!c.b.numeric(r)||c.b.partial(r)||!c.entry?.evaluation_rules?.scalar){body.append(E('p','判定不可：数値・完全性・項目別評価ルールのいずれかが不足。'));return}let actions=E('div',null,'world523-actions');for(let n of [30,366]){let b=button(n===30?'過去30日を照会':'過去1年を照会',async()=>{let req=++c.request;c.busy=true;c.historyError='';draw(c);try{let h=await c.b.history(r,n);if(context!==c||c.request!==req)return;c.history=h;c.days=n}catch(e){if(context===c&&c.request===req)c.historyError=e.message}finally{if(context===c&&c.request===req){c.busy=false;if(c.tab===2)draw(c)}}});b.disabled=c.busy;actions.append(b)}body.append(actions);if(c.busy)body.append(E('small','同一系列の保存履歴を照会中…'));if(c.entry.evaluation_rules.market&&c.history){let prior=[...latest(c,c.history)].filter(([d,x])=>d<r.local_date&&c.b.numeric(x)&&!c.b.partial(x)).sort((a,b)=>b[0].localeCompare(a[0]))[0];if(prior){let z=c.b.change(r,prior[1]);table(body,[['直前の保存営業日（欠測有無は未確認）',prior[0]+' ｜ '+c.b.value(prior[1])],['その日との差',z.text]])}}if(c.historyError)body.append(E('p','比較履歴の読込失敗：'+c.historyError));if(!c.history){body.append(E('small','平均・分布は明示的な履歴照会後に算出します。公式平年値は未登録です。'));return}map=latest(c,c.history);map.set(r.local_date,r);let valid=[...map].filter(([d,x])=>c.b.numeric(x)&&!c.b.partial(x));let prev=valid.filter(([d])=>d<r.local_date),unit=r.payload.canonical_unit||'',v=r.payload.value_numeric,stats=[];const market=c.entry.evaluation_rules.market===true;for(let n of [7,30,365]){if(c.days<n){stats.push([n+'日平均','—（期間未照会）']);continue}let start=c.b.shift(r.local_date,-n),a=prev.filter(([d])=>d>=start).map(([d,x])=>x.payload.value_numeric),min=market?Math.max(3,Math.ceil(n*.45)):Math.max(3,Math.ceil(n*.7));stats.push([n+'日平均（現在日除外）',a.length>=min?fmt(summaryStats(a).mean)+' '+unit+' ｜ '+a.length+'/'+n+'暦日保存（'+(n-a.length)+'日値なし・'+(market?'休場含む':'欠測等含む')+'）':'比較データ不足（'+a.length+'/'+n+'暦日、必要 '+min+'）']);if(n===30&&a.length>=min){let s=summaryStats(a);stats.push(['30日標準偏差（母標準偏差）',fmt(s.sd)+' '+unit],['30日Zスコア（記述統計）',s.sd>0?fmt((v-s.mean)/s.sd):'判定不可（標準偏差0）'],['30日パーセンタイル（同値中順位）',fmt(100*(a.filter(x=>x<v).length+.5*a.filter(x=>x===v).length)/a.length)+'%'],['30日最大／最小／中央値',fmt(s.max)+' / '+fmt(s.min)+' / '+fmt(s.median)+' '+unit])}}let yd=new Date(r.local_date+'T00:00:00Z');let mon=yd.getUTCMonth();yd.setUTCFullYear(yd.getUTCFullYear()-1);let yr=yd.getUTCMonth()===mon?map.get(yd.toISOString().slice(0,10)):null;stats.push(['前年同日',c.days>=366&&yr&&c.b.numeric(yr)&&!c.b.partial(yr)?c.b.value(yr):'—'],['公式平年値・平年偏差','未登録（保存履歴平均とは別）'],['異常度・管理基準判定','判定不可（公式基準・季節別分布未整備）']);table(body,stats);body.append(E('small','平均・分布は保存済み最新版の記述統計。予報・実測は混ぜず、季節性・発表時点の違いを補正した異常判定ではありません。'));let start=c.b.shift(r.local_date,-c.days);graph(body,valid.filter(([d])=>d>=start).sort((a,b)=>a[0].localeCompare(b[0])).map(([d,x])=>[d,x.payload.value_numeric]),r.local_date,start)}
-/* Structured editorial articles: all content is inserted as text, never HTML. */
-let math526Promise;
-function math526(){if(math526Promise)return math526Promise;math526Promise=new Promise((resolve,reject)=>{if(window.MathJax?.tex2svgPromise){reject(Error('既存MathJaxとの競合を回避'));return}window.MathJax={loader:{load:[]},tex:{packages:['base','ams'],maxBuffer:8192,maxMacros:1000},svg:{fontCache:'none'},options:{enableAssistiveMml:false,enableMenu:false},startup:{typeset:false}};let s=E('script');s.src=url('vendor/mathjax/tex-svg-full.js');s.onload=()=>{let p=window.MathJax?.startup?.promise;if(!p){reject(Error('MathJax初期化不可'));return}p.then(()=>resolve(window.MathJax),reject)};s.onerror=()=>{s.remove();reject(Error('数式ライブラリ未取得'))};document.head.append(s)}).catch(e=>{math526Promise=null;throw e});return math526Promise}
-function mathNode526(parent,latex,note='',inline=false){const wrap=E(inline?'span':'div',null,inline?'world526-inline':'world526-equation');const waiting=E('span','数式を表示中…');wrap.append(waiting);parent.append(wrap);if(note)parent.append(E('p',note,'world526-note'));if(typeof latex!=='string'||latex.length>8192||/\\(?:require|href|url|html\w*|class|style|cssId|unicode|includegraphics|input|def|gdef|edef|newcommand|renewcommand|catcode|csname|let)\b/i.test(latex)){waiting.textContent='数式の安全性を確認できません。'+note;return}math526().then(m=>m.tex2svgPromise(latex,{display:!inline})).then(node=>{if(!wrap.isConnected)return;if(node.querySelector('[data-mml-node="merror"]'))throw Error('数式構文エラー');node.setAttribute('aria-label',note||latex);for(const a of node.querySelectorAll('mjx-assistive-mml'))a.style.cssText='position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important';wrap.replaceChildren(node)}).catch(()=>{if(wrap.isConnected){wrap.replaceChildren(E('span','数式の描画不可。記号・関係は直後の説明を参照。'));let d=E('details');d.append(E('summary','数式原文（代替表示）'),E('code',latex));wrap.append(d)}})}
-function prose526(parent,text,cls){for(const piece of text.split(/(\\\[.*?\\\])/gs)){if(!piece)continue;if(piece.startsWith('\\[')&&piece.endsWith('\\]')){mathNode526(parent,piece.slice(2,-2));continue}const p=E('p',null,cls);let last=0;for(const m of piece.matchAll(/\\\((.*?)\\\)/gs)){p.append(document.createTextNode(piece.slice(last,m.index)));mathNode526(p,m[1],'',true);last=m.index+m[0].length}p.append(document.createTextNode(piece.slice(last)));parent.append(p)}}
-function figure526(parent,entry,id){let f=entry.article.figures?.[id];if(!f||!/^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path))return;let fig=E('figure',null,'world526-figure'),img=E('img');img.src=url(f.path);img.loading='lazy';img.alt=f.alt;img.onerror=()=>{img.replaceWith(E('p','図解ファイル未取得：'+f.alt));};fig.append(img,E('figcaption',f.caption),E('small',f.source));parent.append(fig)}
-function sim526(parent,id){const card=E('section',null,'world526-sim');card.append(E('h4',id==='lag'?'操作教材｜熱の蓄積と時間遅れ':'操作教材｜熱収支の配分'));let ctl=E('div',null,'world526-sliders'),result=E('div',null,'world526-result');result.setAttribute('aria-live','polite');card.append(ctl,result);function slider(title,min,max,step,value,unit){let l=E('label'),n=E('span'),i=E('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=value;l.append(n,i);ctl.append(l);let update=()=>{n.textContent=title+'：'+i.value+' '+unit};i.addEventListener('input',()=>{update();draw()});update();return i}let a,b,c,d;function draw(){if(!a||!b)return;result.replaceChildren();if(id==='lag'){let tau=+a.value,F=+b.value,w=2*Math.PI/24,phi=Math.atan(w*tau),lag=phi/w,amp=F/Math.sqrt(1+(w*tau)**2);result.append(E('strong','温度の振幅：'+fmt(amp)+' K ／ 遅れ：'+fmt(lag)+' 時間'));let ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 500 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','正弦波強制と温度応答の計算曲線');function put(tag,attrs,t){let n=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(t)n.textContent=t;svg.append(n)}for(let t of [0,6,12,18,24]){let x=34+18*t;put('line',{x1:x,x2:x,y1:12,y2:164,stroke:'currentColor',opacity:.15});put('text',{x,y:181,'text-anchor':'middle',fill:'currentColor','font-size':12},t+'h')}for(let [color,fn] of [['#d18b20',t=>F*Math.cos(w*(t-12))],['#c84e32',t=>amp*Math.cos(w*(t-12)-phi)]]){put('polyline',{points:Array.from({length:97},(_,i)=>{let t=i/4;return (34+18*t)+','+(88-65*fn(t)/Math.max(F,1))}).join(' '),fill:'none',stroke:color,'stroke-width':3})}result.append(svg,E('small','橙：平衡温度の強制、赤：温度応答。縦軸は強制振幅基準。24時間周期・線形一層モデル。実際の気温予報ではありません。'))}else if(c&&d){let rn=+a.value,h=+b.value,le=+c.value,g=+d.value,storage=rn-h-le-g;result.append(E('strong','蓄熱率：'+fmt(storage)+' W/m²'),E('p',storage>0?'対象層にエネルギーが蓄積される条件です。':storage<0?'対象層からエネルギーが失われる条件です。':'対象層のエネルギー収支は釣り合っています。'));let bar=E('div',null,'world526-bars');for(let [name,val,col] of [['正味放射',rn,'#d18b20'],['顕熱',h,'#c84e32'],['潜熱',le,'#178372'],['地中熱',g,'#2367aa']]){let row=E('div',null,'world526-barrow'),track=E('div',null,'world526-track'),fill=E('i');fill.style.width=Math.abs(val)/Math.max(1,rn,h,le,g)*100+'%';fill.style.background=col;track.append(fill);row.append(E('span',name+' '+val+' W/m²'),track);bar.append(row)}result.append(bar,E('small','仮想の瞬間収支。人工排熱なし。入力は独立に設定できるため、物理的に実現可能とは限りません。気温への直接換算はしません。'))}}if(id==='lag'){a=slider('時定数 C/k',0,12,.25,3,'h');b=slider('F₀/k（平衡温度振幅）',1,15,.5,8,'K')}else{a=slider('正味放射 Rn',0,900,10,500,'W/m²');b=slider('顕熱 H',0,600,10,200,'W/m²');c=slider('潜熱 LE',0,600,10,220,'W/m²');d=slider('地中熱 G',0,200,10,50,'W/m²')}draw();parent.append(card)}
-function evalVisual526(c){if(!c.r||!c.b.numeric(c.r)||c.b.partial(c.r))return;let v=c.r.payload.value_numeric;if(c.r.payload.canonical_unit!=='℃')return;const cls=v>=40?'酷暑日相当（40℃以上）':v>=35?'猛暑日相当（35℃以上）':v>=30?'真夏日相当（30℃以上）':v>=25?'夏日相当（25℃以上）':v<0?'真冬日相当（0℃未満）':'上記の気温用語区分に該当なし';let panel=E('section',null,'world526-key');panel.append(E('strong','日最高気温の用語上の位置：'+cls),E('p','選択系列の値 '+fmt(v)+' ℃。モデル・解析値の場合は観測日数の確定ではありません。健康リスクや平年からの異常度ではありません。'));body.append(panel);if(!c.history||c.days<30)return;let prior=[...latest(c,c.history)].filter(([d,r])=>d>=c.b.shift(c.r.local_date,-30)&&d<c.r.local_date&&c.b.numeric(r)&&!c.b.partial(r)).map(([d,r])=>r.payload.value_numeric);if(prior.length<21)return;let st=summaryStats(prior),lo=Math.min(st.min,v),hi=Math.max(st.max,v),span=hi-lo||1;let box=E('section',null,'world526-sim');box.append(E('h4','過去30暦日の有効保存値と現在値'),E('small',prior.length+'/30暦日。同一系列。現在日を平均から除外。正常範囲ではない。'));let ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 500 150');svg.setAttribute('role','img');svg.setAttribute('aria-label','過去保存値の範囲・平均・選択値');let x=n=>50+(n-lo)/span*400;function put(tag,attrs,t){let n=document.createElementNS(ns,tag);for(let [k,z] of Object.entries(attrs))n.setAttribute(k,z);if(t)n.textContent=t;svg.append(n)}put('line',{x1:x(st.min),x2:x(st.max),y1:48,y2:48,stroke:'#94a3b8','stroke-width':12,'stroke-linecap':'round'});prior.forEach(n=>put('circle',{cx:x(n),cy:48,r:3,fill:'#2367aa',opacity:.6}));put('line',{x1:x(st.mean),x2:x(st.mean),y1:28,y2:76,stroke:'#178372','stroke-width':3});put('line',{x1:x(v),x2:x(v),y1:25,y2:95,stroke:'#c84e32','stroke-width':3});put('text',{x:50,y:119,fill:'currentColor','font-size':12},'最小 '+fmt(st.min)+'℃　平均 '+fmt(st.mean)+'℃　最大 '+fmt(st.max)+'℃');put('text',{x:50,y:138,fill:'#c84e32','font-size':12},'選択値 '+fmt(v)+'℃');box.append(svg);body.append(box)}
-function rich526(c){const a=c.entry.article,tab=['basic','theory','evaluation','practice'][c.tab],sections=a.sections?.[tab]||[];let wrap=E('article',null,'world526-article');body.append(wrap);if(c.tab===0){wrap.append(E('p','WORLD OBSERVATION ENCYCLOPEDIA / '+c.id,'world526-kicker'),E('h2',a.title||c.entry.title_ja,'world526-title'),E('p',a.lead,'world526-lead'))}else wrap.append(E('p',c.entry.title_ja+' ｜ '+['基本解説','原理・数式','数値の評価','実務・資格'][c.tab],'world526-kicker'));let toc=E('nav',null,'world526-toc');toc.setAttribute('aria-label','章内目次');toc.append(E('strong','このタブの目次'));wrap.append(toc);sections.forEach((s,i)=>{let node=E('section',null,'world526-chapter');let h=E('h3',s.title);h.id='world526-chapter-'+i;node.append(E('small',s.depth,'world526-depth'),h);let btn=button(s.title,()=>h.scrollIntoView({block:'start',behavior:'smooth'}));toc.append(btn);for(let b of s.blocks){if(b.type==='text')prose526(node,b.text);else if(b.type==='key')prose526(node,b.text,'world526-key');else if(b.type==='math')mathNode526(node,b.latex,b.note);else if(b.type==='figure')figure526(node,c.entry,b.id);else if(b.type==='simulation')sim526(node,b.id);else if(b.type==='quiz'){let d=E('details',null,'world526-quiz');d.append(E('summary','理解度チェック｜'+b.question),E('p',b.answer));node.append(d)}}if(s.refs?.length){let notes=E('p',null,'world526-note');notes.append(document.createTextNode('章の参考資料：'));for(let ref of s.refs){let r=c.entry.references?.find(x=>x.id===ref);if(r){notes.append(safeLink(r.url,r.organization+' '+ref),document.createTextNode('　'))}}node.append(notes)}wrap.append(node)});if(c.tab===0)related(body,c);if(c.tab===2){/* existing data comparison remains authoritative */}if(c.tab===3){body.append(E('h3','関連資格（学習上の目安）'));let qs=c.b.qualifications();for(let q of c.entry.qualifications||[]){let m=qs.find(x=>x.id===q.id);body.append(E('p',(m?.name||q.name)+' ｜ '+'★'.repeat(q.stars)+'☆'.repeat(5-q.stars)+' ｜ '+q.theme))}body.append(E('small','関連過去問：個別問題の照合済み登録なし。'));related(body,c)}}
+`;
+    document.head.append(style);
+    dialog = E('dialog', null, 'world523-dialog');
+    dialog.setAttribute('aria-labelledby', 'world523-title');
+    main = E('div', null, 'world523-main');
+    dialog.append(main);
+    document.body.append(dialog);
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      serial++;
+      context = null;
+      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+    });
+  }
+  function shell(title, trigger) {
+    init();
+    if (trigger) returnFocus = trigger;
+    main.replaceChildren();
+    let top = E('div', null, 'world523-top'),
+      h = E('h2', title);
+    h.id = 'world523-title';
+    top.append(
+      h,
+      button('閉じる', () => dialog.close()),
+    );
+    main.append(top);
+    header = E('div');
+    tabbar = E('div', null, 'world523-tabs');
+    body = E('section');
+    footer = E('footer', null, 'world523-footer');
+    main.append(header, tabbar, body, footer);
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    return ++serial;
+  }
+  function related(parent, c) {
+    if (!c.entry?.related_metrics?.length) return;
+    parent.append(E('h3', '関連観測項目'));
+    let bar = E('div', null, 'world523-actions');
+    for (let r of c.entry.related_metrics) {
+      let m = c.b.metric(r.id);
+      if (m)
+        bar.append(
+          button(m.name + '（' + r.relation + '）', () => open(c.b, m.id, c.day, null, null, null)),
+        );
+    }
+    parent.append(bar);
+  }
+  function studyFooter(c) {
+    if (context !== c) return;
+    footer.replaceChildren();
+    let s = c.b.study()[c.id] || {};
+    footer.append(
+      E('h3', '学習状態'),
+      E('small', '個人の学習記録・既存の端末保存／認証同期を使用。開いただけでは変更しません。'),
+    );
+    let actions = E('div', null, 'world523-actions'),
+      msg = E('small');
+    let busy = false;
+    async function save(p) {
+      if (busy) return;
+      busy = true;
+      for (let b of actions.querySelectorAll('button')) b.disabled = true;
+      try {
+        await c.b.saveStudy(c.id, p);
+        if (context === c) {
+          studyFooter(c);
+          footer.append(
+            E('small', '端末保存確認済み。クラウド同期は既存同期表示で確認してください。'),
+          );
+        }
+      } catch (e) {
+        msg.textContent = '保存未確認：' + e.message;
+      } finally {
+        busy = false;
+        for (let b of actions.querySelectorAll('button')) b.disabled = false;
+      }
+    }
+    for (let t of states) {
+      let b = button(t, () => save({ status: t }));
+      b.setAttribute('aria-pressed', String((s.status || '未学習') === t));
+      actions.append(b);
+    }
+    let fav = button(s.favorite ? '★ お気に入り解除' : '☆ お気に入り登録', () =>
+      save({ favorite: !s.favorite }),
+    );
+    fav.setAttribute('aria-pressed', String(!!s.favorite));
+    actions.append(fav);
+    footer.append(
+      actions,
+      msg,
+      E(
+        'small',
+        s.updated_at ? '最終学習操作：' + c.b.dateFmt(s.updated_at) : '最終学習操作：未記録',
+      ),
+    );
+    if (c.entry?.references?.length) {
+      footer.append(E('h3', '学習解説の出典'));
+      for (let r of c.entry.references) {
+        let p = E('p');
+        p.append(safeLink(r.url, r.title + ' ↗'));
+        p.append(
+          E(
+            'small',
+            [r.organization, r.section, '参照確認：' + r.checked_at].filter(Boolean).join(' ｜ '),
+          ),
+        );
+        footer.append(p);
+      }
+    }
+  }
+  function showHeader(c) {
+    header.replaceChildren();
+    let p = c.r?.payload,
+      h = E('div', null, 'world523-head');
+    let icon = E('div', c.id, 'world523-icon');
+    let iconPath = c.b.icon?.(c.id) || c.icon;
+    if (iconPath) {
+      try {
+        let u = new URL(iconPath, document.baseURI);
+        if (
+          u.origin === new URL(document.baseURI).origin &&
+          ['http:', 'https:'].includes(u.protocol)
+        ) {
+          let img = E('img', null, 'world523-icon');
+          img.src = u.href;
+          img.alt = '';
+          img.onerror = () => img.replaceWith(icon);
+          h.append(img);
+        } else h.append(icon);
+      } catch {
+        h.append(icon);
+      }
+    } else h.append(icon);
+    let txt = E('div');
+    txt.append(
+      E('small', c.id + ' ｜ ' + c.b.groups[c.m.category]),
+      E('h2', c.entry?.title_ja || c.m.name),
+      E('small', [c.entry?.title_en, c.entry?.abbreviation].filter(Boolean).join(' ｜ ')),
+      E('div', c.r ? c.b.value(c.r) : '— 未取得', 'world523-value'),
+    );
+    h.append(txt);
+    header.append(
+      h,
+      E('small', '選択日：' + c.day + ' ｜ ' + (c.entry?.content_status || '解説準備中')),
+    );
+    if (fallback524.has('manifest.json') || fallback524.has(c.m.category + '.json'))
+      header.append(
+        E(
+          'small',
+          '同梱の初期解説を表示中（公開JSONを読み込めませんでした）。配置を確認してください。',
+        ),
+      );
+    if (c.editorialFallback)
+      header.append(E('small', '個別解説の注意：既存の利用可能な解説を表示しています。' + c.error));
+    if (c.id === 'WX.04' && p)
+      header.append(
+        E('small', '上の代表値は有効時刻の平均。時別24値は「数値の評価」で確認できます。'),
+      );
+    if (c.seriesLoading) {
+      header.append(E('p', '全測定局と比較日を読み込み中…'));
+      return;
+    }
+    if (c.seriesError) {
+      header.append(
+        E('p', '全局読込失敗：' + c.seriesError + '（以下は読込済み系列のみ）'),
+        button('全局再読込', () => loadSeries(c, serial)),
+      );
+    }
+    if (c.seriesStates && [...c.seriesStates.values()].includes('error'))
+      header.append(
+        E('small', '比較日の一部は読込失敗。未保存とは断定しません。'),
+        button('比較日再読込', () => loadSeries(c, serial)),
+      );
+    if (c.b.osakaAirSupports?.(c.id) && typeof c.b.osakaAirHeader === 'function') {
+      c.b.osakaAirHeader(c, header, () => {
+        showHeader(c);
+        draw(c);
+      });
+      return;
+    }
+    if (c.id === 'AIR.07' && typeof c.b.air07RegionHeader === 'function') {
+      c.b.air07RegionHeader(c, header, () => {
+        showHeader(c);
+        draw(c);
+      });
+      return;
+    }
+    if (c.rows.length > 1) {
+      let label = E('label', '表示系列：'),
+        sel = E('select');
+      for (let [i, r] of c.rows.entries())
+        sel.append(
+          new Option(
+            c.b.source(r) +
+              ' ｜ ' +
+              c.b.type(r) +
+              ' ｜ ' +
+              (r.payload.location?.name || r.location_id) +
+              ' ｜ ' +
+              r.local_date,
+            i,
+          ),
+        );
+      sel.value = String(Math.max(0, c.rows.indexOf(c.r)));
+      sel.onchange = () => {
+        c.r = c.rows[Number(sel.value)];
+        c.history = null;
+        c.historyError = '';
+        c.days = 0;
+        c.busy = false;
+        c.request++;
+        showHeader(c);
+        draw(c);
+      };
+      label.append(sel);
+      header.append(label);
+    }
+    if (p) {
+      header.append(
+        E(
+          'small',
+          (c.b.periodic(c.id)
+            ? '対象期間（参考値）：' + (p.extra?.period_label || c.r.local_date)
+            : c.r.local_date === c.day
+              ? '対象日：' + c.r.local_date
+              : '選択日と異なる参考／保存値：' + c.r.local_date) +
+            ' ｜ ' +
+            (p.location?.name || c.r.location_id) +
+            ' ｜ ' +
+            c.b.type(c.r),
+        ),
+        E(
+          'small',
+          '対象区間：' +
+            c.b.dateFmt(p.valid_from) +
+            ' ～ ' +
+            c.b.dateFmt(p.valid_to) +
+            '（終端除外）',
+        ),
+        E('small', '取得：' + c.b.dateFmt(p.fetched_at) + ' ｜ ' + c.b.source(c.r)),
+        safeLink(p.source_url, '観測データ原典 ↗'),
+      );
+      if (c.b.partial(c.r)) header.append(E('small', '不完全な集計：比較対象外'));
+    } else {
+      header.append(
+        E('small', c.b.missing(c.m)),
+        E(
+          'small',
+          '単位：' + (c.entry?.unit || c.m.unit || '未確定') + '（解説上の単位。実データは未取得）',
+        ),
+      );
+      if (c.m.candidate_url) header.append(safeLink(c.m.candidate_url, '観測提供元候補 ↗'));
+    }
+  }
+  function formula(parent, f) {
+    let d = E('div', null, 'world523-formula');
+    if (f.kind === 'tec') {
+      let ns = 'http://www.w3.org/1998/Math/MathML',
+        m = (t, v) => {
+          let n = document.createElementNS(ns, t);
+          if (v) n.textContent = v;
+          return n;
+        };
+      let math = m('math');
+      math.setAttribute('display', 'block');
+      let sub = m('msub');
+      sub.append(m('mi', 'n'), m('mi', 'e'));
+      let integral = m('msub');
+      integral.append(m('mo', '∫'), m('mi', 'L'));
+      math.append(m('mi', 'TEC'), m('mo', '='), integral, sub, m('mi', 'd'), m('mi', 's'));
+      d.append(math);
+    } else d.append(E('strong', f.expression));
+    parent.append(d, E('small', f.note || ''));
+  }
+  /* Existing embedded fallback figures. Preserved verbatim. */
+const figures525 = {
+  'figures/WX.03/temperature.svg':
+    'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%2232%22%20y%3D%2232%22%3E%E5%90%8C%E3%81%98%E6%9C%80%E9%AB%98%E3%83%BB%E6%9C%80%E4%BD%8E%E3%81%A7%E3%82%82%E5%B9%B3%E5%9D%87%E3%81%AF%E7%95%B0%E3%81%AA%E3%82%8B%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%2277%22%3EA%EF%BC%9A12%E6%99%82%E9%96%93%E3%81%9A%E3%81%A4%20%E2%86%92%2015%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%22190%22%3EB%EF%BC%9A%E9%AB%98%E6%B8%A918%E6%99%82%E9%96%93%20%E2%86%92%2017.5%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22%233b82f6%22%3E%3Crect%20x%3D%2232%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%22203%22%20width%3D%22140%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d97706%22%3E%3Crect%20x%3D%22312%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22203%22%20width%3D%22420%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-size%3D%2216%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E10%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22452%22%20y%3D%22116%22%3E20%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22102%22%20y%3D%22229%22%3E10%E2%84%83%E3%83%BB6h%3C%2Ftext%3E%3Ctext%20x%3D%22382%22%20y%3D%22229%22%3E20%E2%84%83%E3%83%BB18h%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A',
+  'figures/WX.04/temperature.svg':
+    'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20stroke%3D%22%23aab9c8%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M55%2040V195H610%22%2F%3E%3Cpath%20d%3D%22M55%20185H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20150H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20115H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%2080H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2213%22%3E%3Ctext%20x%3D%2225%22%20y%3D%22189%22%3E5%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22154%22%3E10%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22119%22%3E15%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%2284%22%3E20%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2255%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E0%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22193%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E6%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22331%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E12%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22469%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E18%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22584%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E23%E6%99%82%3C%2Ftext%3E%3C%2Fg%3E%3Cpolyline%20fill%3D%22none%22%20stroke%3D%22%232563eb%22%20stroke-width%3D%223%22%20points%3D%2255%2C150%2078%2C157%20101%2C164%20124%2C171%20147%2C171%20170%2C178%20193%2C171%20216%2C157%20239%2C143%20262%2C122%20285%2C108%20308%2C94%20331%2C87%20354%2C80%20377%2C87%20400%2C94%20423%2C108%20446%2C115%20469%2C122%20492%2C129%20515%2C136%20538%2C143%20561%2C150%20584%2C157%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%22150%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%22157%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22101%22%20cy%3D%22164%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22124%22%20cy%3D%22171%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22171%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22178%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22193%22%20cy%3D%22171%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%22157%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22239%22%20cy%3D%22143%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22262%22%20cy%3D%22122%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22285%22%20cy%3D%22108%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22308%22%20cy%3D%2294%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%2287%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22354%22%20cy%3D%2280%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22377%22%20cy%3D%2287%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22400%22%20cy%3D%2294%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22423%22%20cy%3D%22108%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22446%22%20cy%3D%22115%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22469%22%20cy%3D%22122%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22492%22%20cy%3D%22129%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22515%22%20cy%3D%22136%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22538%22%20cy%3D%22143%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22561%22%20cy%3D%22150%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%22584%22%20cy%3D%22157%22%20r%3D%223%22%20fill%3D%22%232563eb%22%2F%3E%3Ctext%20x%3D%2255%22%20y%3D%2230%22%20font-size%3D%2217%22%20fill%3D%22%23223b50%22%3E%E6%AD%A3%E6%99%82%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%EF%BC%9A1%E6%99%82%E9%96%93%E9%96%93%E9%9A%94%3C%2Ftext%3E%3Ctext%20x%3D%22415%22%20y%3D%2247%22%20font-size%3D%2213%22%20fill%3D%22%23223b50%22%3E%E6%99%82%E5%88%BB%E9%96%93%E3%81%AE%E7%9C%9F%E3%81%AE%E6%A5%B5%E5%80%A4%E3%81%AF%E6%9C%AA%E7%9F%A5%3C%2Ftext%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A',
+  'figures/WX.07/temperature.svg':
+    'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20stroke%3D%22%23aab9c8%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M55%2040V195H610%22%2F%3E%3Cpath%20d%3D%22M55%20185H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20150H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%20115H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M55%2080H610%22%20stroke-dasharray%3D%223%205%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2213%22%3E%3Ctext%20x%3D%2225%22%20y%3D%22189%22%3E5%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22154%22%3E10%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%22119%22%3E15%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2225%22%20y%3D%2284%22%3E20%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2255%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E0%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22193%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E6%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22331%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E12%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22469%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E18%E6%99%82%3C%2Ftext%3E%3Ctext%20x%3D%22584%22%20y%3D%22215%22%20text-anchor%3D%22middle%22%3E23%E6%99%82%3C%2Ftext%3E%3C%2Fg%3E%3Cpolyline%20fill%3D%22none%22%20stroke%3D%22%232563eb%22%20stroke-width%3D%223%22%20points%3D%2255%2C150%2078%2C157%20101%2C164%20124%2C171%20147%2C171%20170%2C178%20193%2C171%20216%2C157%20239%2C143%20262%2C122%20285%2C108%20308%2C94%20331%2C87%20354%2C80%20377%2C87%20400%2C94%20423%2C108%20446%2C115%20469%2C122%20492%2C129%20515%2C136%20538%2C143%20561%2C150%20584%2C157%22%2F%3E%3Cg%20stroke%3D%22%23d97706%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M354%2080H625M170%20178H625M620%2080V178M614%2086L620%2080L626%2086M614%20172L620%20178L626%20172%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%239a5300%22%20font-size%3D%2214%22%3E%3Ctext%20x%3D%22422%22%20y%3D%2272%22%3E%E6%9C%80%E9%AB%9820%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%22425%22%20y%3D%22193%22%3E%E6%9C%80%E4%BD%8E6%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%22468%22%20y%3D%22124%22%3E%E6%97%A5%E8%BC%83%E5%B7%AE14%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2255%22%20y%3D%2230%22%20font-size%3D%2217%22%20fill%3D%22%23223b50%22%3E%E6%97%A5%E8%BC%83%E5%B7%AE%EF%BC%9D%E6%9C%80%E9%AB%98%20%E2%88%92%20%E6%9C%80%E4%BD%8E%3C%2Ftext%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A',
+};
+  function figures(parent, entry) {
+    for (let f of entry.figures || []) {
+      if (!/^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path)) continue;
+      let fig = E('figure'),
+        img = E('img');
+      img.src = url(f.path);
+      if (f.path === 'figures/SW.20/tec-path.svg')
+        img.onerror = () => {
+          img.onerror = null;
+          img.src =
+            'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20680%20340%22%20role%3D%22img%22%20aria-labelledby%3D%22title%20desc%22%3E%3Ctitle%20id%3D%22title%22%3EVTEC%E3%81%A8STEC%E3%81%AE%E6%A8%A1%E5%BC%8F%E5%9B%B3%3C%2Ftitle%3E%3Cdesc%20id%3D%22desc%22%3E%E5%9C%B0%E4%B8%8A%E5%8F%97%E4%BF%A1%E6%A9%9F%E3%81%8B%E3%82%89%E9%89%9B%E7%9B%B4%E6%96%B9%E5%90%91%E3%81%8A%E3%82%88%E3%81%B3%E6%96%9C%E3%82%81%E3%81%AE%E8%A1%9B%E6%98%9F%E6%96%B9%E5%90%91%E3%81%B8%E3%81%AE%E9%9B%BB%E5%AD%90%E5%AF%86%E5%BA%A6%E7%A9%8D%E5%88%86%E3%82%92%E7%A4%BA%E3%81%99%E3%80%82%E7%B8%AE%E5%B0%BA%E4%B8%8D%E5%90%8C%E3%80%82%3C%2Fdesc%3E%3Crect%20width%3D%22680%22%20height%3D%22340%22%20rx%3D%2216%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cpath%20d%3D%22M0%20250%20Q340%20170%20680%20250%20L680%20340%20H0Z%22%20fill%3D%22%238dc9a0%22%2F%3E%3Cpath%20d%3D%22M0%20125%20Q340%2045%20680%20125%20L680%20199%20Q340%20119%200%20199Z%22%20fill%3D%22%239fc7f2%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%22150%22%20fill%3D%22%23183451%22%20font-size%3D%2218%22%3E%E9%9B%BB%E9%9B%A2%E5%9C%8F%EF%BC%88%E9%9B%BB%E5%AD%90%E5%AF%86%E5%BA%A6%20n%E2%82%91%EF%BC%89%3C%2Ftext%3E%3Cg%20fill%3D%22%23356db0%22%20opacity%3D%22.65%22%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22172%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22195%22%20cy%3D%22145%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22122%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22140%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%22115%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22487%22%20cy%3D%22142%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22566%22%20cy%3D%22161%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M260%20209%20V50%22%20stroke%3D%22%2317695d%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%228%205%22%2F%3E%3Cpath%20d%3D%22M260%20209%20L570%2032%22%20stroke%3D%22%23b74742%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22209%22%20r%3D%228%22%20fill%3D%22%23172e48%22%2F%3E%3Cg%20transform%3D%22translate%28570%2032%29%22%20fill%3D%22%232e4f77%22%3E%3Crect%20x%3D%22-10%22%20y%3D%22-12%22%20width%3D%2220%22%20height%3D%2224%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%22-44%22%20y%3D%22-6%22%20width%3D%2230%22%20height%3D%2212%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%22-6%22%20width%3D%2230%22%20height%3D%2212%22%2F%3E%3C%2Fg%3E%3Cg%20font-family%3D%22sans-serif%22%20fill%3D%22%23172e48%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%22274%22%20y%3D%2275%22%3EVTEC%EF%BC%88%E9%89%9B%E7%9B%B4%EF%BC%89%3C%2Ftext%3E%3Ctext%20x%3D%22425%22%20y%3D%2277%22%3ESTEC%EF%BC%88%E6%96%9C%E3%82%81%EF%BC%89%3C%2Ftext%3E%3Ctext%20x%3D%22205%22%20y%3D%22238%22%3E%E5%9C%B0%E4%B8%8A%E5%8F%97%E4%BF%A1%E6%A9%9F%3C%2Ftext%3E%3Ctext%20x%3D%22530%22%20y%3D%2221%22%3EGNSS%E8%A1%9B%E6%98%9F%3C%2Ftext%3E%3Ctext%20x%3D%2220%22%20y%3D%22310%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E7%B8%AE%E5%B0%BA%E4%B8%8D%E5%90%8C%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A';
+        };
+      if (figures525[f.path])
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = figures525[f.path];
+        };
+      img.loading = 'lazy';
+      img.alt = f.alt;
+      fig.append(img, E('figcaption', f.caption + ' ｜ ' + f.source));
+      parent.append(fig);
+    }
+  }
+  function latest(c, rows) {
+    let map = new Map();
+    for (let r of rows) {
+      if (!c.r || c.b.key(r) !== c.b.key(c.r) || r.local_date > c.r.local_date) continue;
+      let old = map.get(r.local_date);
+      if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at))
+        map.set(r.local_date, r);
+    }
+    return map;
+  }
+  function graph(parent, points, end, start) {
+    if (!points.length) return;
+    let ns = 'http://www.w3.org/2000/svg',
+      svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 620 200');
+    svg.setAttribute('class', 'world523-chart');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '同一系列の保存値時系列、欠測区間は線を結ばない');
+    let put = (tag, a, t) => {
+      let e = document.createElementNS(ns, tag);
+      for (let [k, v] of Object.entries(a)) e.setAttribute(k, v);
+      if (t != null) e.textContent = t;
+      svg.append(e);
+      return e;
+    };
+    let vs = points.map((x) => x[1]),
+      lo = Math.min(...vs),
+      hi = Math.max(...vs),
+      span = hi - lo || 1,
+      days = (Date.parse(end) - Date.parse(start)) / 864e5 || 1,
+      xx = (d) => 55 + ((Date.parse(d) - Date.parse(start)) / 864e5 / days) * 540,
+      yy = (v) => 160 - ((v - lo) / span) * 130;
+    for (let n = 0; n <= 4; n++) {
+      let v = lo + (span * n) / 4;
+      put('line', {
+        x1: 55,
+        x2: 595,
+        y1: yy(v),
+        y2: yy(v),
+        stroke: 'currentColor',
+        opacity: '.15',
+      });
+      put(
+        'text',
+        { x: 49, y: yy(v) + 4, 'text-anchor': 'end', 'font-size': '10', fill: 'currentColor' },
+        fmt(v),
+      );
+    }
+    let prev;
+    for (let [d, v] of points) {
+      if (prev && Date.parse(d) - Date.parse(prev[0]) === 864e5)
+        put('line', {
+          x1: xx(prev[0]),
+          x2: xx(d),
+          y1: yy(prev[1]),
+          y2: yy(v),
+          stroke: '#239786',
+          'stroke-width': 2,
+        });
+      let p = put('circle', { cx: xx(d), cy: yy(v), r: 3, fill: '#239786' });
+      let t = document.createElementNS(ns, 'title');
+      t.textContent = d + ' ' + fmt(v);
+      p.append(t);
+      prev = [d, v];
+    }
+    put('text', { x: 55, y: 185, 'font-size': '11', fill: 'currentColor' }, start);
+    put(
+      'text',
+      { x: 595, y: 185, 'font-size': '11', fill: 'currentColor', 'text-anchor': 'end' },
+      end,
+    );
+    parent.append(svg);
+  }
+  function summaryStats(a) {
+    let x = [...a].sort((a, b) => a - b),
+      mean = x.reduce((s, v) => s + v, 0) / x.length,
+      sd = Math.sqrt(x.reduce((s, v) => s + (v - mean) ** 2, 0) / x.length);
+    return {
+      mean,
+      sd,
+      min: x[0],
+      max: x.at(-1),
+      median: (x[Math.floor((x.length - 1) / 2)] + x[Math.floor(x.length / 2)]) / 2,
+    };
+  }
+  function hourly525(c) {
+    const p = c.r?.payload,
+      e = p?.extra || {},
+      v = e.hourly_values;
+    body.append(E('h3', '選択系列の時別気温（JST）'));
+    if (
+      !Array.isArray(v) ||
+      v.length !== 24 ||
+      e.hourly_start_jst !== c.r.local_date + 'T00:00' ||
+      e.variable !== 'temperature_2m' ||
+      p.canonical_unit !== '℃' ||
+      !v.every((x) => x === null || Number.isFinite(x))
+    ) {
+      body.append(
+        E('p', '時別配列が未取得、または時刻・単位の照合不可。平均値から時別値を復元しません。'),
+      );
+      return;
+    }
+    const a = v.filter(Number.isFinite);
+    body.append(
+      E('small', '有効 ' + a.length + ' / 24時刻。選択レコードの値のみ。欠測時刻は—、補間なし。'),
+    );
+    if (a.length) {
+      let ns = 'http://www.w3.org/2000/svg',
+        svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 600 200');
+      svg.setAttribute('class', 'world523-chart');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', '選択日の時別気温グラフ');
+      const put = (tag, attrs, t) => {
+        let n = document.createElementNS(ns, tag);
+        for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
+        if (t != null) n.textContent = t;
+        svg.append(n);
+        return n;
+      };
+      let lo = Math.min(...a),
+        hi = Math.max(...a),
+        span = hi - lo || 1,
+        xx = (i) => 50 + i * 23,
+        yy = (x) => 150 - ((x - lo) / span) * 110;
+      for (let j = 0; j <= 4; j++) {
+        let x = lo + (span * j) / 4;
+        put('line', {
+          x1: 50,
+          y1: yy(x),
+          x2: 579,
+          y2: yy(x),
+          stroke: 'currentColor',
+          opacity: '.14',
+        });
+        put(
+          'text',
+          { x: 44, y: yy(x) + 4, 'text-anchor': 'end', 'font-size': '11', fill: 'currentColor' },
+          fmt(x),
+        );
+      }
+      for (let i = 0; i < 24; i++) {
+        if (!Number.isFinite(v[i])) continue;
+        if (i > 0 && Number.isFinite(v[i - 1]))
+          put('line', {
+            x1: xx(i - 1),
+            y1: yy(v[i - 1]),
+            x2: xx(i),
+            y2: yy(v[i]),
+            stroke: '#239786',
+            'stroke-width': 2,
+          });
+        put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
+      }
+      for (let i of [0, 6, 12, 18, 23])
+        put(
+          'text',
+          { x: xx(i), y: 175, 'text-anchor': 'middle', 'font-size': '11', fill: 'currentColor' },
+          i + '時',
+        );
+      body.append(svg);
+    }
+    table(
+      body,
+      v.map((x, i) => [
+        String(i).padStart(2, '0') + ':00',
+        Number.isFinite(x) ? fmt(x) + ' ℃' : '—',
+      ]),
+    );
+    body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
+  }
+  function evaluate(c) {
+    section(
+      body,
+      '評価方法',
+      c.entry?.evaluation_rules?.description ||
+        '個別の評価ルールは準備中。保存済みの同一系列の基準日差を表示します。',
+    );
+    let r = c.r;
+    if (!r) {
+      body.append(E('p', '判定不可：選択日の有効な数値なし。'));
+      return;
+    }
+    if (c.id === 'WX.04') hourly525(c);
+    let rows = [[c.id === 'WX.04' ? '日代表平均' : '現在値', c.b.value(r)]];
+    let map = latest(c, [...c.b.known(r), ...(c.seriesPrior || []), ...(c.history || []), r]);
+    for (let [label, d] of c.b.compareDates(r)) {
+      let prior = map.get(d) || c.b.prior(r, d),
+        z = c.b.change(r, prior);
+      rows.push(
+        [label + '値（' + (d || '—') + '）', prior ? c.b.value(prior) : '—'],
+        [label + '差', z.text + ' ｜ ' + z.note],
+      );
+    }
+    table(body, rows);
+    if (c.b.periodic(c.id)) {
+      body.append(E('small', '期間統計は日次平均・日次Zスコアの対象外。前月／前年比較のみ。'));
+      return;
+    }
+    if (!c.b.numeric(r) || c.b.partial(r) || !c.entry?.evaluation_rules?.scalar) {
+      body.append(E('p', '判定不可：数値・完全性・項目別評価ルールのいずれかが不足。'));
+      return;
+    }
+    let actions = E('div', null, 'world523-actions');
+    for (let n of [30, 366]) {
+      let b = button(n === 30 ? '過去30日を照会' : '過去1年を照会', async () => {
+        let req = ++c.request;
+        c.busy = true;
+        c.historyError = '';
+        draw(c);
+        try {
+          let h = await c.b.history(r, n);
+          if (context !== c || c.request !== req) return;
+          c.history = h;
+          c.days = n;
+        } catch (e) {
+          if (context === c && c.request === req) c.historyError = e.message;
+        } finally {
+          if (context === c && c.request === req) {
+            c.busy = false;
+            if (c.tab === 2) draw(c);
+          }
+        }
+      });
+      b.disabled = c.busy;
+      actions.append(b);
+    }
+    body.append(actions);
+    if (c.busy) body.append(E('small', '同一系列の保存履歴を照会中…'));
+    if (c.entry.evaluation_rules.market && c.history) {
+      let prior = [...latest(c, c.history)]
+        .filter(([d, x]) => d < r.local_date && c.b.numeric(x) && !c.b.partial(x))
+        .sort((a, b) => b[0].localeCompare(a[0]))[0];
+      if (prior) {
+        let z = c.b.change(r, prior[1]);
+        table(body, [
+          ['直前の保存営業日（欠測有無は未確認）', prior[0] + ' ｜ ' + c.b.value(prior[1])],
+          ['その日との差', z.text],
+        ]);
+      }
+    }
+    if (c.historyError) body.append(E('p', '比較履歴の読込失敗：' + c.historyError));
+    if (!c.history) {
+      body.append(
+        E('small', '平均・分布は明示的な履歴照会後に算出します。公式平年値は未登録です。'),
+      );
+      return;
+    }
+    map = latest(c, c.history);
+    map.set(r.local_date, r);
+    let valid = [...map].filter(([d, x]) => c.b.numeric(x) && !c.b.partial(x));
+    let prev = valid.filter(([d]) => d < r.local_date),
+      unit = r.payload.canonical_unit || '',
+      v = r.payload.value_numeric,
+      stats = [];
+    const market = c.entry.evaluation_rules.market === true;
+    for (let n of [7, 30, 365]) {
+      if (c.days < n) {
+        stats.push([n + '日平均', '—（期間未照会）']);
+        continue;
+      }
+      let start = c.b.shift(r.local_date, -n),
+        a = prev.filter(([d]) => d >= start).map(([d, x]) => x.payload.value_numeric),
+        min = market ? Math.max(3, Math.ceil(n * 0.45)) : Math.max(3, Math.ceil(n * 0.7));
+      stats.push([
+        n + '日平均（現在日除外）',
+        a.length >= min
+          ? fmt(summaryStats(a).mean) +
+            ' ' +
+            unit +
+            ' ｜ ' +
+            a.length +
+            '/' +
+            n +
+            '暦日保存（' +
+            (n - a.length) +
+            '日値なし・' +
+            (market ? '休場含む' : '欠測等含む') +
+            '）'
+          : '比較データ不足（' + a.length + '/' + n + '暦日、必要 ' + min + '）',
+      ]);
+      if (n === 30 && a.length >= min) {
+        let s = summaryStats(a);
+        stats.push(
+          ['30日標準偏差（母標準偏差）', fmt(s.sd) + ' ' + unit],
+          [
+            '30日Zスコア（記述統計）',
+            s.sd > 0 ? fmt((v - s.mean) / s.sd) : '判定不可（標準偏差0）',
+          ],
+          [
+            '30日パーセンタイル（同値中順位）',
+            fmt(
+              (100 * (a.filter((x) => x < v).length + 0.5 * a.filter((x) => x === v).length)) /
+                a.length,
+            ) + '%',
+          ],
+          [
+            '30日最大／最小／中央値',
+            fmt(s.max) + ' / ' + fmt(s.min) + ' / ' + fmt(s.median) + ' ' + unit,
+          ],
+        );
+      }
+    }
+    let yd = new Date(r.local_date + 'T00:00:00Z');
+    let mon = yd.getUTCMonth();
+    yd.setUTCFullYear(yd.getUTCFullYear() - 1);
+    let yr = yd.getUTCMonth() === mon ? map.get(yd.toISOString().slice(0, 10)) : null;
+    stats.push(
+      [
+        '前年同日',
+        c.days >= 366 && yr && c.b.numeric(yr) && !c.b.partial(yr) ? c.b.value(yr) : '—',
+      ],
+      ['公式平年値・平年偏差', '未登録（保存履歴平均とは別）'],
+      ['異常度・管理基準判定', '判定不可（公式基準・季節別分布未整備）'],
+    );
+    table(body, stats);
+    body.append(
+      E(
+        'small',
+        '平均・分布は保存済み最新版の記述統計。予報・実測は混ぜず、季節性・発表時点の違いを補正した異常判定ではありません。',
+      ),
+    );
+    let start = c.b.shift(r.local_date, -c.days);
+    graph(
+      body,
+      valid
+        .filter(([d]) => d >= start)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([d, x]) => [d, x.payload.value_numeric]),
+      r.local_date,
+      start,
+    );
+  }
+  /* Structured editorial articles: all content is inserted as text, never HTML. */
+  let math526Promise;
+  function math526() {
+    if (math526Promise) return math526Promise;
+    math526Promise = new Promise((resolve, reject) => {
+      if (window.MathJax?.tex2svgPromise) {
+        reject(Error('既存MathJaxとの競合を回避'));
+        return;
+      }
+      window.MathJax = {
+        loader: { load: [] },
+        tex: { packages: ['base', 'ams'], maxBuffer: 8192, maxMacros: 1000 },
+        svg: { fontCache: 'none' },
+        options: { enableAssistiveMml: false, enableMenu: false },
+        startup: { typeset: false },
+      };
+      let s = E('script');
+      s.src = url('vendor/mathjax/tex-svg-full.js');
+      s.onload = () => {
+        let p = window.MathJax?.startup?.promise;
+        if (!p) {
+          reject(Error('MathJax初期化不可'));
+          return;
+        }
+        p.then(() => resolve(window.MathJax), reject);
+      };
+      s.onerror = () => {
+        s.remove();
+        reject(Error('数式ライブラリ未取得'));
+      };
+      document.head.append(s);
+    }).catch((e) => {
+      math526Promise = null;
+      throw e;
+    });
+    return math526Promise;
+  }
+  function mathNode526(parent, latex, note = '', inline = false) {
+    const wrap = E(inline ? 'span' : 'div', null, inline ? 'world526-inline' : 'world526-equation');
+    const waiting = E('span', '数式を表示中…');
+    wrap.append(waiting);
+    parent.append(wrap);
+    if (note) parent.append(E('p', note, 'world526-note'));
+    if (
+      typeof latex !== 'string' ||
+      latex.length > 8192 ||
+      /\\(?:require|href|url|html\w*|class|style|cssId|unicode|includegraphics|input|def|gdef|edef|newcommand|renewcommand|catcode|csname|let)\b/i.test(
+        latex,
+      )
+    ) {
+      waiting.textContent = '数式の安全性を確認できません。' + note;
+      return;
+    }
+    math526()
+      .then((m) => m.tex2svgPromise(latex, { display: !inline }))
+      .then((node) => {
+        if (!wrap.isConnected) return;
+        if (node.querySelector('[data-mml-node="merror"]')) throw Error('数式構文エラー');
+        node.setAttribute('aria-label', note || latex);
+        for (const a of node.querySelectorAll('mjx-assistive-mml'))
+          a.style.cssText =
+            'position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important';
+        wrap.replaceChildren(node);
+      })
+      .catch(() => {
+        if (wrap.isConnected) {
+          wrap.replaceChildren(E('span', '数式の描画不可。記号・関係は直後の説明を参照。'));
+          let d = E('details');
+          d.append(E('summary', '数式原文（代替表示）'), E('code', latex));
+          wrap.append(d);
+        }
+      });
+  }
+  function prose526(parent, text, cls) {
+    for (const piece of text.split(/(\\\[.*?\\\])/gs)) {
+      if (!piece) continue;
+      if (piece.startsWith('\\[') && piece.endsWith('\\]')) {
+        mathNode526(parent, piece.slice(2, -2));
+        continue;
+      }
+      const p = E('p', null, cls);
+      let last = 0;
+      for (const m of piece.matchAll(/\\\((.*?)\\\)/gs)) {
+        p.append(document.createTextNode(piece.slice(last, m.index)));
+        mathNode526(p, m[1], '', true);
+        last = m.index + m[0].length;
+      }
+      p.append(document.createTextNode(piece.slice(last)));
+      parent.append(p);
+    }
+  }
+  function figure526(parent, entry, id) {
+    let f = entry.article.figures?.[id];
+    if (!f || !/^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path)) return;
+    let fig = E('figure', null, 'world526-figure'),
+      img = E('img');
+    img.src = url(f.path);
+    img.loading = 'lazy';
+    img.alt = f.alt;
+    img.onerror = () => {
+      img.replaceWith(E('p', '図解ファイル未取得：' + f.alt));
+    };
+    fig.append(img, E('figcaption', f.caption), E('small', f.source));
+    parent.append(fig);
+  }
+  function sim526(parent, id) {
+    const card = E('section', null, 'world526-sim');
+    card.append(E('h4', id === 'lag' ? '操作教材｜熱の蓄積と時間遅れ' : '操作教材｜熱収支の配分'));
+    let ctl = E('div', null, 'world526-sliders'),
+      result = E('div', null, 'world526-result');
+    result.setAttribute('aria-live', 'polite');
+    card.append(ctl, result);
+    function slider(title, min, max, step, value, unit) {
+      let l = E('label'),
+        n = E('span'),
+        i = E('input');
+      i.type = 'range';
+      i.min = min;
+      i.max = max;
+      i.step = step;
+      i.value = value;
+      l.append(n, i);
+      ctl.append(l);
+      let update = () => {
+        n.textContent = title + '：' + i.value + ' ' + unit;
+      };
+      i.addEventListener('input', () => {
+        update();
+        draw();
+      });
+      update();
+      return i;
+    }
+    let a, b, c, d;
+    function draw() {
+      if (!a || !b) return;
+      result.replaceChildren();
+      if (id === 'lag') {
+        let tau = +a.value,
+          F = +b.value,
+          w = (2 * Math.PI) / 24,
+          phi = Math.atan(w * tau),
+          lag = phi / w,
+          amp = F / Math.sqrt(1 + (w * tau) ** 2);
+        result.append(E('strong', '温度の振幅：' + fmt(amp) + ' K ／ 遅れ：' + fmt(lag) + ' 時間'));
+        let ns = 'http://www.w3.org/2000/svg',
+          svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 500 200');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', '正弦波強制と温度応答の計算曲線');
+        function put(tag, attrs, t) {
+          let n = document.createElementNS(ns, tag);
+          for (let [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          if (t) n.textContent = t;
+          svg.append(n);
+        }
+        for (let t of [0, 6, 12, 18, 24]) {
+          let x = 34 + 18 * t;
+          put('line', { x1: x, x2: x, y1: 12, y2: 164, stroke: 'currentColor', opacity: 0.15 });
+          put(
+            'text',
+            { x, y: 181, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 12 },
+            t + 'h',
+          );
+        }
+        for (let [color, fn] of [
+          ['#d18b20', (t) => F * Math.cos(w * (t - 12))],
+          ['#c84e32', (t) => amp * Math.cos(w * (t - 12) - phi)],
+        ]) {
+          put('polyline', {
+            points: Array.from({ length: 97 }, (_, i) => {
+              let t = i / 4;
+              return 34 + 18 * t + ',' + (88 - (65 * fn(t)) / Math.max(F, 1));
+            }).join(' '),
+            fill: 'none',
+            stroke: color,
+            'stroke-width': 3,
+          });
+        }
+        result.append(
+          svg,
+          E(
+            'small',
+            '橙：平衡温度の強制、赤：温度応答。縦軸は強制振幅基準。24時間周期・線形一層モデル。実際の気温予報ではありません。',
+          ),
+        );
+      } else if (c && d) {
+        let rn = +a.value,
+          h = +b.value,
+          le = +c.value,
+          g = +d.value,
+          storage = rn - h - le - g;
+        result.append(
+          E('strong', '蓄熱率：' + fmt(storage) + ' W/m²'),
+          E(
+            'p',
+            storage > 0
+              ? '対象層にエネルギーが蓄積される条件です。'
+              : storage < 0
+                ? '対象層からエネルギーが失われる条件です。'
+                : '対象層のエネルギー収支は釣り合っています。',
+          ),
+        );
+        let bar = E('div', null, 'world526-bars');
+        for (let [name, val, col] of [
+          ['正味放射', rn, '#d18b20'],
+          ['顕熱', h, '#c84e32'],
+          ['潜熱', le, '#178372'],
+          ['地中熱', g, '#2367aa'],
+        ]) {
+          let row = E('div', null, 'world526-barrow'),
+            track = E('div', null, 'world526-track'),
+            fill = E('i');
+          fill.style.width = (Math.abs(val) / Math.max(1, rn, h, le, g)) * 100 + '%';
+          fill.style.background = col;
+          track.append(fill);
+          row.append(E('span', name + ' ' + val + ' W/m²'), track);
+          bar.append(row);
+        }
+        result.append(
+          bar,
+          E(
+            'small',
+            '仮想の瞬間収支。人工排熱なし。入力は独立に設定できるため、物理的に実現可能とは限りません。気温への直接換算はしません。',
+          ),
+        );
+      }
+    }
+    if (id === 'lag') {
+      a = slider('時定数 C/k', 0, 12, 0.25, 3, 'h');
+      b = slider('F₀/k（平衡温度振幅）', 1, 15, 0.5, 8, 'K');
+    } else {
+      a = slider('正味放射 Rn', 0, 900, 10, 500, 'W/m²');
+      b = slider('顕熱 H', 0, 600, 10, 200, 'W/m²');
+      c = slider('潜熱 LE', 0, 600, 10, 220, 'W/m²');
+      d = slider('地中熱 G', 0, 200, 10, 50, 'W/m²');
+    }
+    draw();
+    parent.append(card);
+  }
+  function evalVisual526(c) {
+    if (!c.r || !c.b.numeric(c.r) || c.b.partial(c.r)) return;
+    let v = c.r.payload.value_numeric;
+    if (c.r.payload.canonical_unit !== '℃') return;
+    const cls =
+      v >= 40
+        ? '酷暑日相当（40℃以上）'
+        : v >= 35
+          ? '猛暑日相当（35℃以上）'
+          : v >= 30
+            ? '真夏日相当（30℃以上）'
+            : v >= 25
+              ? '夏日相当（25℃以上）'
+              : v < 0
+                ? '真冬日相当（0℃未満）'
+                : '上記の気温用語区分に該当なし';
+    let panel = E('section', null, 'world526-key');
+    panel.append(
+      E('strong', '日最高気温の用語上の位置：' + cls),
+      E(
+        'p',
+        '選択系列の値 ' +
+          fmt(v) +
+          ' ℃。モデル・解析値の場合は観測日数の確定ではありません。健康リスクや平年からの異常度ではありません。',
+      ),
+    );
+    body.append(panel);
+    if (!c.history || c.days < 30) return;
+    let prior = [...latest(c, c.history)]
+      .filter(
+        ([d, r]) =>
+          d >= c.b.shift(c.r.local_date, -30) &&
+          d < c.r.local_date &&
+          c.b.numeric(r) &&
+          !c.b.partial(r),
+      )
+      .map(([d, r]) => r.payload.value_numeric);
+    if (prior.length < 21) return;
+    let st = summaryStats(prior),
+      lo = Math.min(st.min, v),
+      hi = Math.max(st.max, v),
+      span = hi - lo || 1;
+    let box = E('section', null, 'world526-sim');
+    box.append(
+      E('h4', '過去30暦日の有効保存値と現在値'),
+      E('small', prior.length + '/30暦日。同一系列。現在日を平均から除外。正常範囲ではない。'),
+    );
+    let ns = 'http://www.w3.org/2000/svg',
+      svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 500 150');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '過去保存値の範囲・平均・選択値');
+    let x = (n) => 50 + ((n - lo) / span) * 400;
+    function put(tag, attrs, t) {
+      let n = document.createElementNS(ns, tag);
+      for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
+      if (t) n.textContent = t;
+      svg.append(n);
+    }
+    put('line', {
+      x1: x(st.min),
+      x2: x(st.max),
+      y1: 48,
+      y2: 48,
+      stroke: '#94a3b8',
+      'stroke-width': 12,
+      'stroke-linecap': 'round',
+    });
+    prior.forEach((n) => put('circle', { cx: x(n), cy: 48, r: 3, fill: '#2367aa', opacity: 0.6 }));
+    put('line', {
+      x1: x(st.mean),
+      x2: x(st.mean),
+      y1: 28,
+      y2: 76,
+      stroke: '#178372',
+      'stroke-width': 3,
+    });
+    put('line', { x1: x(v), x2: x(v), y1: 25, y2: 95, stroke: '#c84e32', 'stroke-width': 3 });
+    put(
+      'text',
+      { x: 50, y: 119, fill: 'currentColor', 'font-size': 12 },
+      '最小 ' + fmt(st.min) + '℃　平均 ' + fmt(st.mean) + '℃　最大 ' + fmt(st.max) + '℃',
+    );
+    put('text', { x: 50, y: 138, fill: '#c84e32', 'font-size': 12 }, '選択値 ' + fmt(v) + '℃');
+    box.append(svg);
+    body.append(box);
+  }
+  function rich526(c) {
+    const a = c.entry.article,
+      tab = ['basic', 'theory', 'evaluation', 'practice'][c.tab],
+      sections = a.sections?.[tab] || [];
+    let wrap = E('article', null, 'world526-article');
+    body.append(wrap);
+    if (c.tab === 0) {
+      wrap.append(
+        E('p', 'WORLD OBSERVATION ENCYCLOPEDIA / ' + c.id, 'world526-kicker'),
+        E('h2', a.title || c.entry.title_ja, 'world526-title'),
+        E('p', a.lead, 'world526-lead'),
+      );
+    } else
+      wrap.append(
+        E(
+          'p',
+          c.entry.title_ja + ' ｜ ' + ['基本解説', '原理・数式', '数値の評価', '実務・資格'][c.tab],
+          'world526-kicker',
+        ),
+      );
+    let toc = E('nav', null, 'world526-toc');
+    toc.setAttribute('aria-label', '章内目次');
+    toc.append(E('strong', 'このタブの目次'));
+    wrap.append(toc);
+    sections.forEach((s, i) => {
+      let node = E('section', null, 'world526-chapter');
+      let h = E('h3', s.title);
+      h.id = 'world526-chapter-' + i;
+      node.append(E('small', s.depth, 'world526-depth'), h);
+      let btn = button(s.title, () => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      toc.append(btn);
+      for (let b of s.blocks) {
+        if (b.type === 'text') prose526(node, b.text);
+        else if (b.type === 'key') prose526(node, b.text, 'world526-key');
+        else if (b.type === 'math') mathNode526(node, b.latex, b.note);
+        else if (b.type === 'figure') figure526(node, c.entry, b.id);
+        else if (b.type === 'simulation') sim526(node, b.id);
+        else if (b.type === 'quiz') {
+          let d = E('details', null, 'world526-quiz');
+          d.append(E('summary', '理解度チェック｜' + b.question), E('p', b.answer));
+          node.append(d);
+        }
+      }
+      if (s.refs?.length) {
+        let notes = E('p', null, 'world526-note');
+        notes.append(document.createTextNode('章の参考資料：'));
+        for (let ref of s.refs) {
+          let r = c.entry.references?.find((x) => x.id === ref);
+          if (r) {
+            notes.append(
+              safeLink(r.url, r.organization + ' ' + ref),
+              document.createTextNode('　'),
+            );
+          }
+        }
+        node.append(notes);
+      }
+      wrap.append(node);
+    });
+    if (c.tab === 0) related(body, c);
+    if (c.tab === 2) {
+      /* existing data comparison remains authoritative */
+    }
+    if (c.tab === 3) {
+      body.append(E('h3', '関連資格（学習上の目安）'));
+      let qs = c.b.qualifications();
+      for (let q of c.entry.qualifications || []) {
+        let m = qs.find((x) => x.id === q.id);
+        body.append(
+          E(
+            'p',
+            (m?.name || q.name) +
+              ' ｜ ' +
+              '★'.repeat(q.stars) +
+              '☆'.repeat(5 - q.stars) +
+              ' ｜ ' +
+              q.theme,
+          ),
+        );
+      }
+      body.append(E('small', '関連過去問：個別問題の照合済み登録なし。'));
+      related(body, c);
+    }
+  }
 
-function draw(c){if(context!==c)return;body.replaceChildren();body.setAttribute('aria-labelledby','world523-tab-'+c.tab);for(let [i,b] of [...tabbar.children].entries()){b.setAttribute('aria-selected',String(i===c.tab));b.tabIndex=i===c.tab?0:-1}let e=c.entry;if(c.tab===2){if(e?.article){if(c.id==='WX.01')evalVisual526(c);evaluate(c);rich526(c)}else evaluate(c);return}if(e?.article){rich526(c);return}if(!e){body.append(E('p',c.error?'解説の読み込み失敗：'+c.error:c.loading?'解説を読み込み中…':'解説準備中。未作成の内容や数値を生成して表示しません。'));return}if(c.tab===0){for(let [k,v] of [['一言でいうと',e.summary],['正式な定義',e.definition],['観測目的',e.purpose],['単位の意味',e.unit_explanation],['主な変動要因',e.factors],['上昇時の意味',e.high_meaning],['低下時の意味',e.low_meaning],['身近な具体例',e.example]])section(body,k,v);related(body,c)}else if(c.tab===1){for(let [k,v] of [['基本原理',e.principle],['発生メカニズム',e.mechanism],['観測・算出方法',e.measurement],['観測機器',e.instruments],['測定・計算上の注意',e.cautions],['関連分野',e.disciplines]])section(body,k,v);if(e.formulas?.length){body.append(E('h3','数式・記号'));for(let f of e.formulas)formula(body,f)}figures(body,e)}else{for(let [k,v] of [['関連技術・産業・社会での利用',e.applications],['自治体技術職との関連',e.municipal_relevance],['電気設備との関連',e.electrical_relevance]])section(body,k,v);body.append(E('h3','関連資格（学習上の目安）'));let qs=c.b.qualifications();for(let q of e.qualifications||[]){let m=qs.find(x=>x.id===q.id);if(m)body.append(E('p',m.name+' ｜ '+'★'.repeat(q.stars)+'☆'.repeat(5-q.stars)+' ｜ '+q.theme));else body.append(E('small',q.name+'：資格マスタ未照合'))}body.append(E('small','関連過去問：個別問題の照合済み登録なし。推測リンクは表示しません。'));related(body,c)}}
-async function loadSeries(c,ticket){
- if(!c.b.ensureMetric||!c.b.osakaAirSupports?.(c.id))return;
- c.seriesLoading=true;c.seriesError='';showHeader(c);
- try{const result=await c.b.ensureMetric(c.id,c.day);if(context!==c||ticket!==serial||!dialog.open)return;
- const selected=c.r?.record_id;c.rows=result.rows;c.r=c.rows.find(r=>r.record_id===selected)||c.rows[0]||null;c.seriesPrior=result.prior;c.seriesIndex=result.index;c.seriesStates=result.states;
- }catch(err){if(context===c&&ticket===serial)c.seriesError=err.message}
- finally{if(context===c&&ticket===serial&&dialog.open){c.seriesLoading=false;showHeader(c);draw(c)}}
-}
-function open(b,id,day,r=null,icon=null,trigger=null){let m=b.metric(id);if(!m)return;let ticket=shell('観測項目詳細解説',trigger),rows=b.records(id,day);if(r&&!rows.includes(r))rows=[r,...rows];let c={b,id,m,day,r:r||rows[0]||null,rows,icon,tab:0,loading:true,entry:null,history:null,days:0,request:0,busy:false};context=c;tabbar.setAttribute('role','tablist');body.setAttribute('role','tabpanel');body.id='world523-panel';for(let [i,t] of ['基本解説','原理・数式','数値の評価','実務・資格'].entries()){let bt=button(t,()=>{c.positions??={};c.positions[c.tab]=dialog.scrollTop;c.tab=i;draw(c);dialog.scrollTop=c.positions[i]??0});bt.setAttribute('role','tab');bt.setAttribute('aria-controls','world523-panel');bt.id='world523-tab-'+i;bt.onkeydown=e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();c.tab=e.key==='Home'?0:e.key==='End'?3:(i+(e.key==='ArrowRight'?1:3))%4;draw(c);tabbar.children[c.tab].focus()}};tabbar.append(bt)}header.before(button('百科事典一覧へ戻る',()=>index(b,day,null)));showHeader(c);let intro=E('div');tabbar.before(intro);intro.append(wikipedia528(c),E('h3','Study Portal 専門百科事典'));studyFooter(c);draw(c);void loadSeries(c,ticket);(async()=>{try{let result=await resolve528(c);c.entry=result.entry;c.error=result.error;if(c.entry&&c.error)c.editorialFallback=true}catch(e){c.error=e.message}finally{c.loading=false;if(context===c&&ticket===serial){showHeader(c);intro.replaceChildren(wikipedia528(c),E('h3','Study Portal 専門百科事典'));studyFooter(c);draw(c)}}})();}
+  function draw(c) {
+    if (context !== c) return;
+    body.replaceChildren();
+    body.setAttribute('aria-labelledby', 'world523-tab-' + c.tab);
+    for (let [i, b] of [...tabbar.children].entries()) {
+      b.setAttribute('aria-selected', String(i === c.tab));
+      b.tabIndex = i === c.tab ? 0 : -1;
+    }
+    let e = c.entry;
+    if (c.tab === 2) {
+      if (e?.article) {
+        if (c.id === 'WX.01') evalVisual526(c);
+        evaluate(c);
+        rich526(c);
+      } else evaluate(c);
+      return;
+    }
+    if (e?.article) {
+      rich526(c);
+      return;
+    }
+    if (!e) {
+      body.append(
+        E(
+          'p',
+          c.error
+            ? '解説の読み込み失敗：' + c.error
+            : c.loading
+              ? '解説を読み込み中…'
+              : '解説準備中。未作成の内容や数値を生成して表示しません。',
+        ),
+      );
+      return;
+    }
+    if (c.tab === 0) {
+      for (let [k, v] of [
+        ['一言でいうと', e.summary],
+        ['正式な定義', e.definition],
+        ['観測目的', e.purpose],
+        ['単位の意味', e.unit_explanation],
+        ['主な変動要因', e.factors],
+        ['上昇時の意味', e.high_meaning],
+        ['低下時の意味', e.low_meaning],
+        ['身近な具体例', e.example],
+      ])
+        section(body, k, v);
+      related(body, c);
+    } else if (c.tab === 1) {
+      for (let [k, v] of [
+        ['基本原理', e.principle],
+        ['発生メカニズム', e.mechanism],
+        ['観測・算出方法', e.measurement],
+        ['観測機器', e.instruments],
+        ['測定・計算上の注意', e.cautions],
+        ['関連分野', e.disciplines],
+      ])
+        section(body, k, v);
+      if (e.formulas?.length) {
+        body.append(E('h3', '数式・記号'));
+        for (let f of e.formulas) formula(body, f);
+      }
+      figures(body, e);
+    } else {
+      for (let [k, v] of [
+        ['関連技術・産業・社会での利用', e.applications],
+        ['自治体技術職との関連', e.municipal_relevance],
+        ['電気設備との関連', e.electrical_relevance],
+      ])
+        section(body, k, v);
+      body.append(E('h3', '関連資格（学習上の目安）'));
+      let qs = c.b.qualifications();
+      for (let q of e.qualifications || []) {
+        let m = qs.find((x) => x.id === q.id);
+        if (m)
+          body.append(
+            E(
+              'p',
+              m.name + ' ｜ ' + '★'.repeat(q.stars) + '☆'.repeat(5 - q.stars) + ' ｜ ' + q.theme,
+            ),
+          );
+        else body.append(E('small', q.name + '：資格マスタ未照合'));
+      }
+      body.append(E('small', '関連過去問：個別問題の照合済み登録なし。推測リンクは表示しません。'));
+      related(body, c);
+    }
+  }
+  async function loadSeries(c, ticket) {
+    if (!c.b.ensureMetric || !c.b.osakaAirSupports?.(c.id)) return;
+    c.seriesLoading = true;
+    c.seriesError = '';
+    showHeader(c);
+    try {
+      const result = await c.b.ensureMetric(c.id, c.day);
+      if (context !== c || ticket !== serial || !dialog.open) return;
+      const selected = c.r?.record_id;
+      c.rows = result.rows;
+      c.r = c.rows.find((r) => r.record_id === selected) || c.rows[0] || null;
+      c.seriesPrior = result.prior;
+      c.seriesIndex = result.index;
+      c.seriesStates = result.states;
+    } catch (err) {
+      if (context === c && ticket === serial) c.seriesError = err.message;
+    } finally {
+      if (context === c && ticket === serial && dialog.open) {
+        c.seriesLoading = false;
+        showHeader(c);
+        draw(c);
+      }
+    }
+  }
+  function open(b, id, day, r = null, icon = null, trigger = null) {
+    let m = b.metric(id);
+    if (!m) return;
+    let ticket = shell('観測項目詳細解説', trigger),
+      rows = b.records(id, day);
+    if (r && !rows.includes(r)) rows = [r, ...rows];
+    let c = {
+      b,
+      id,
+      m,
+      day,
+      r: r || rows[0] || null,
+      rows,
+      icon,
+      tab: 0,
+      loading: true,
+      entry: null,
+      history: null,
+      days: 0,
+      request: 0,
+      busy: false,
+    };
+    context = c;
+    tabbar.setAttribute('role', 'tablist');
+    body.setAttribute('role', 'tabpanel');
+    body.id = 'world523-panel';
+    for (let [i, t] of ['基本解説', '原理・数式', '数値の評価', '実務・資格'].entries()) {
+      let bt = button(t, () => {
+        c.positions ??= {};
+        c.positions[c.tab] = dialog.scrollTop;
+        c.tab = i;
+        draw(c);
+        dialog.scrollTop = c.positions[i] ?? 0;
+      });
+      bt.setAttribute('role', 'tab');
+      bt.setAttribute('aria-controls', 'world523-panel');
+      bt.id = 'world523-tab-' + i;
+      bt.onkeydown = (e) => {
+        if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
+          e.preventDefault();
+          c.tab =
+            e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+          draw(c);
+          tabbar.children[c.tab].focus();
+        }
+      };
+      tabbar.append(bt);
+    }
+    header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
+    showHeader(c);
+    let intro = E('div');
+    tabbar.before(intro);
+    intro.append(wikipedia528(c), E('h3', 'Study Portal 専門百科事典'));
+    studyFooter(c);
+    draw(c);
+    void loadSeries(c, ticket);
+    (async () => {
+      try {
+        let result = await resolve528(c);
+        c.entry = result.entry;
+        c.error = result.error;
+        if (c.entry && c.error) c.editorialFallback = true;
+      } catch (e) {
+        c.error = e.message;
+      } finally {
+        c.loading = false;
+        if (context === c && ticket === serial) {
+          showHeader(c);
+          intro.replaceChildren(wikipedia528(c), E('h3', 'Study Portal 専門百科事典'));
+          studyFooter(c);
+          draw(c);
+        }
+      }
+    })();
+  }
 
-function index(b,day,trigger){let ticket=shell('世界観測百科事典・整備率',trigger);context=null;body.append(E('p','整備状況を読み込み中…'));(async()=>{try{const mf=await json('manifest.json');if(ticket!==serial)return;body.replaceChildren();const merged={...mf.items};await loadMeta528(b.catalog);if(ticket!==serial)return;for(const m of b.catalog){const v=meta528.get(m.id)?.value;if(v&&v.revision>(mf.items[m.id]?.revision||(mf.items[m.id]?.file?1:0)))merged[m.id]={status:v.status,revision:v.revision,file:'items/'+m.id+'.json'}}if(fallback524.has('manifest.json'))body.append(E('small','公開マニフェスト未取得：同梱台帳を基準に表示中。'));const progress=E('p',null,'world528-progress');progress.setAttribute('role','status');const summary=E('div'),search=E('input'),filter=E('select'),list=E('div');search.type='search';search.placeholder='ID・名称・分類を検索';for(let [v,t] of [['all','全項目'],['ready','解説あり'],['missing','未作成'],['favorite','お気に入り'],['review','要復習']])filter.append(new Option(t,v));body.append(progress,summary,search,filter,list);let st=b.study(),done=0,failed=0,next=0;const total=b.catalog.length;const current=()=>ticket===serial&&dialog.open;function status(id){return merged[id]?.status||'未作成'}function counts(){summary.replaceChildren();let count=Object.fromEntries(STATUS528.map(s=>[s,0]));for(let m of b.catalog)count[status(m.id)]=(count[status(m.id)]||0)+1;table(summary,[['全観測項目',String(total)],...Object.entries(count),['理解済み',b.catalog.filter(m=>st[m.id]?.status==='理解済み').length+' / '+total],['お気に入り',String(b.catalog.filter(m=>st[m.id]?.favorite).length)]]);progress.textContent='個別整備情報：'+done+'/'+total+' 確認'+(failed?' ｜ '+failed+'件未確認（既存台帳・保存済み整備情報を使用）':'')+(done<total?' ｜ 集計更新中':' ｜ 確認終了。本文は開いた項目だけ取得します。')}
-function render(){let expanded=new Map([...list.querySelectorAll('details')].map(d=>[d.dataset.group,d.open]));list.replaceChildren();let q=search.value.trim().toLowerCase(),f=filter.value;for(let [code,name] of Object.entries(b.groups)){let ms=b.catalog.filter(m=>m.category===code),items=ms.filter(m=>(!q||(m.id+' '+m.name+' '+name).toLowerCase().includes(q))&&(f==='all'||f==='ready'&&status(m.id)!=='未作成'||f==='missing'&&status(m.id)==='未作成'||f==='favorite'&&st[m.id]?.favorite||f==='review'&&st[m.id]?.status==='要復習'));if(!items.length)continue;let d=E('details');d.dataset.group=code;d.open=!!q||f!=='all'||expanded.get(code)===true;d.append(E('summary',name+' ｜ 解説あり '+ms.filter(m=>status(m.id)!=='未作成').length+'/'+ms.length+' ｜ 理解済み '+ms.filter(m=>st[m.id]?.status==='理解済み').length+'/'+ms.length));for(let m of items){let p=E('p');p.append(button(m.id+' '+m.name,()=>open(b,m.id,day,null,null,null)),E('small',status(m.id)+' ｜ '+(st[m.id]?.status||'未学習')));d.append(p)}list.append(d)}}search.oninput=render;filter.onchange=render;counts();render();let dirty=false,lastPaint=0;
-async function worker(){while(current()&&next<total&&!(done>=24&&failed===done)){const m=b.catalog[next++];try{let result=await status528(m);if(!result.confirmed)failed++;let v=result.value;if(v&&v.revision>(mf.items[m.id]?.revision||(mf.items[m.id]?.file?1:0))&&v.revision>=(merged[m.id]?.revision||0)){merged[m.id]={status:v.status,revision:v.revision,file:'items/'+m.id+'.json'};dirty=true}}catch(e){failed++}done++;if(!current())return;if(Date.now()-lastPaint>250){counts();if(dirty){render();dirty=false}lastPaint=Date.now()}}}await Promise.all(Array.from({length:Math.min(12,total)},worker));await saveMeta528();if(current()){counts();if(done<total)progress.append(document.createTextNode(' ｜ 通信不良のため残り未確認。再度一覧を開いて再試行。'));if(dirty)render()}}catch(e){if(ticket===serial)body.replaceChildren(E('p','整備台帳読込失敗：'+e.message))}})()}
+  function index(b, day, trigger) {
+    let ticket = shell('世界観測百科事典・整備率', trigger);
+    context = null;
+    body.append(E('p', '整備状況を読み込み中…'));
+    (async () => {
+      try {
+        const mf = await json('manifest.json');
+        if (ticket !== serial) return;
+        body.replaceChildren();
+        const merged = { ...mf.items };
+        await loadMeta528(b.catalog);
+        if (ticket !== serial) return;
+        for (const m of b.catalog) {
+          const v = meta528.get(m.id)?.value;
+          if (v && v.revision > (mf.items[m.id]?.revision || (mf.items[m.id]?.file ? 1 : 0)))
+            merged[m.id] = {
+              status: v.status,
+              revision: v.revision,
+              file: 'items/' + m.id + '.json',
+            };
+        }
+        if (fallback524.has('manifest.json'))
+          body.append(E('small', '公開マニフェスト未取得：同梱台帳を基準に表示中。'));
+        const progress = E('p', null, 'world528-progress');
+        progress.setAttribute('role', 'status');
+        const summary = E('div'),
+          search = E('input'),
+          filter = E('select'),
+          list = E('div');
+        search.type = 'search';
+        search.placeholder = 'ID・名称・分類を検索';
+        for (let [v, t] of [
+          ['all', '全項目'],
+          ['ready', '解説あり'],
+          ['missing', '未作成'],
+          ['favorite', 'お気に入り'],
+          ['review', '要復習'],
+        ])
+          filter.append(new Option(t, v));
+        body.append(progress, summary, search, filter, list);
+        let st = b.study(),
+          done = 0,
+          failed = 0,
+          next = 0;
+        const total = b.catalog.length;
+        const current = () => ticket === serial && dialog.open;
+        function status(id) {
+          return merged[id]?.status || '未作成';
+        }
+        function counts() {
+          summary.replaceChildren();
+          let count = Object.fromEntries(STATUS528.map((s) => [s, 0]));
+          for (let m of b.catalog) count[status(m.id)] = (count[status(m.id)] || 0) + 1;
+          table(summary, [
+            ['全観測項目', String(total)],
+            ...Object.entries(count),
+            [
+              '理解済み',
+              b.catalog.filter((m) => st[m.id]?.status === '理解済み').length + ' / ' + total,
+            ],
+            ['お気に入り', String(b.catalog.filter((m) => st[m.id]?.favorite).length)],
+          ]);
+          progress.textContent =
+            '個別整備情報：' +
+            done +
+            '/' +
+            total +
+            ' 確認' +
+            (failed ? ' ｜ ' + failed + '件未確認（既存台帳・保存済み整備情報を使用）' : '') +
+            (done < total ? ' ｜ 集計更新中' : ' ｜ 確認終了。本文は開いた項目だけ取得します。');
+        }
+        function render() {
+          let expanded = new Map(
+            [...list.querySelectorAll('details')].map((d) => [d.dataset.group, d.open]),
+          );
+          list.replaceChildren();
+          let q = search.value.trim().toLowerCase(),
+            f = filter.value;
+          for (let [code, name] of Object.entries(b.groups)) {
+            let ms = b.catalog.filter((m) => m.category === code),
+              items = ms.filter(
+                (m) =>
+                  (!q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) &&
+                  (f === 'all' ||
+                    (f === 'ready' && status(m.id) !== '未作成') ||
+                    (f === 'missing' && status(m.id) === '未作成') ||
+                    (f === 'favorite' && st[m.id]?.favorite) ||
+                    (f === 'review' && st[m.id]?.status === '要復習')),
+              );
+            if (!items.length) continue;
+            let d = E('details');
+            d.dataset.group = code;
+            d.open = !!q || f !== 'all' || expanded.get(code) === true;
+            d.append(
+              E(
+                'summary',
+                name +
+                  ' ｜ 解説あり ' +
+                  ms.filter((m) => status(m.id) !== '未作成').length +
+                  '/' +
+                  ms.length +
+                  ' ｜ 理解済み ' +
+                  ms.filter((m) => st[m.id]?.status === '理解済み').length +
+                  '/' +
+                  ms.length,
+              ),
+            );
+            for (let m of items) {
+              let p = E('p');
+              p.append(
+                button(m.id + ' ' + m.name, () => open(b, m.id, day, null, null, null)),
+                E('small', status(m.id) + ' ｜ ' + (st[m.id]?.status || '未学習')),
+              );
+              d.append(p);
+            }
+            list.append(d);
+          }
+        }
+        search.oninput = render;
+        filter.onchange = render;
+        counts();
+        render();
+        let dirty = false,
+          lastPaint = 0;
+        async function worker() {
+          while (current() && next < total && !(done >= 24 && failed === done)) {
+            const m = b.catalog[next++];
+            try {
+              let result = await status528(m);
+              if (!result.confirmed) failed++;
+              let v = result.value;
+              if (
+                v &&
+                v.revision > (mf.items[m.id]?.revision || (mf.items[m.id]?.file ? 1 : 0)) &&
+                v.revision >= (merged[m.id]?.revision || 0)
+              ) {
+                merged[m.id] = {
+                  status: v.status,
+                  revision: v.revision,
+                  file: 'items/' + m.id + '.json',
+                };
+                dirty = true;
+              }
+            } catch (e) {
+              failed++;
+            }
+            done++;
+            if (!current()) return;
+            if (Date.now() - lastPaint > 250) {
+              counts();
+              if (dirty) {
+                render();
+                dirty = false;
+              }
+              lastPaint = Date.now();
+            }
+          }
+        }
+        await Promise.all(Array.from({ length: Math.min(12, total) }, worker));
+        await saveMeta528();
+        if (current()) {
+          counts();
+          if (done < total)
+            progress.append(
+              document.createTextNode(' ｜ 通信不良のため残り未確認。再度一覧を開いて再試行。'),
+            );
+          if (dirty) render();
+        }
+      } catch (e) {
+        if (ticket === serial) body.replaceChildren(E('p', '整備台帳読込失敗：' + e.message));
+      }
+    })();
+  }
 
-window.WorldEncyclopedia={open,index,summaryStats};
+  window.WorldEncyclopedia = { open, index, summaryStats };
 })();

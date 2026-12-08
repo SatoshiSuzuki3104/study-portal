@@ -1,4 +1,5 @@
 """Shared pure primitives; no network, DB, environment or import side effects."""
+
 import datetime as dt
 import hashlib
 import json
@@ -21,9 +22,7 @@ def span(day):
 
 def sha(value):
     """Stable hash of a JSON-compatible value; preserve the legacy encoding."""
-    encoded = json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    ).encode()
+    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 

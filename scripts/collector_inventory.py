@@ -4,6 +4,7 @@ This is a deliberately scoped scanner for the existing workflow conventions,
 not a general YAML parser. GitHub Actions YAML remains authoritative for
 scheduling and conditions; no workflow or database is executed.
 """
+
 import argparse
 from collections import defaultdict
 import json
@@ -20,7 +21,9 @@ def values(text, pattern):
 
 
 def inventory():
-    registry = json.loads((BACKEND / "collector_registry.json").read_text(encoding="utf-8"))["families"]
+    registry = json.loads((BACKEND / "collector_registry.json").read_text(encoding="utf-8"))[
+        "families"
+    ]
     entries = []
     for path in sorted(WORKFLOWS.glob("world*.yml")):
         text = path.read_text(encoding="utf-8")
@@ -46,19 +49,21 @@ def inventory():
         for script in scripts:
             if not (BACKEND / script).is_file():
                 raise ValueError(f"Missing adapter: {path.name}: {script}")
-        entries.append({
-            "workflow": path.name,
-            "name": names[0],
-            "cron_utc": crons,
-            "manual_dispatch": bool(re.search(r"^\s+workflow_dispatch:", text, re.M)),
-            "concurrency_group": groups[0].strip(),
-            "job_conditions": gates,
-            "variable_names": sorted(set(values(text, r"\bvars\.(WORLD_[A-Z0-9_]+)\b"))),
-            "matrix_sources": matrix_sources + recovery_sources,
-            "adapters": sorted(scripts),
-            "runner_families": runners,
-            "timeout_minutes": [int(x) for x in values(text, r"^\s+timeout-minutes:\s*(\d+)")],
-        })
+        entries.append(
+            {
+                "workflow": path.name,
+                "name": names[0],
+                "cron_utc": crons,
+                "manual_dispatch": bool(re.search(r"^\s+workflow_dispatch:", text, re.M)),
+                "concurrency_group": groups[0].strip(),
+                "job_conditions": gates,
+                "variable_names": sorted(set(values(text, r"\bvars\.(WORLD_[A-Z0-9_]+)\b"))),
+                "matrix_sources": matrix_sources + recovery_sources,
+                "adapters": sorted(scripts),
+                "runner_families": runners,
+                "timeout_minutes": [int(x) for x in values(text, r"^\s+timeout-minutes:\s*(\d+)")],
+            }
+        )
     for family, config in registry.items():
         path = WORKFLOWS / config["workflow"]
         for key in ("adapter", "test"):
@@ -101,7 +106,9 @@ def main():
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
-        print(f"Collector workflows: {report['workflow_count']}; scheduled: {report['scheduled_count']}; shared runner: {report['shared_runner_count']}")
+        print(
+            f"Collector workflows: {report['workflow_count']}; scheduled: {report['scheduled_count']}; shared runner: {report['shared_runner_count']}"
+        )
         print(json.dumps(report["risks"], ensure_ascii=False, indent=2))
     return 0
 
