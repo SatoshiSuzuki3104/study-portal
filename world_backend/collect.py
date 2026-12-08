@@ -224,7 +224,7 @@ def get_expanded_adapter():
 def main():
     sys.modules.setdefault("collect", sys.modules[__name__])
     expanded = get_expanded_adapter()
-    from sea_readback import audit_marine_rows
+    from nexus_marine_readback import audit_marine_rows, readback
 
     expanded.install()
     ap = argparse.ArgumentParser()
@@ -265,7 +265,7 @@ def main():
                     batch = rows[i : i + 100]
                     response = db_request("rpc/world500_ingest", {"p_rows": batch})
                     accepted += int(response) if s == "om_marine" else len(batch)
-                audit_marine_rows(rows)
+                audit_marine_rows(rows, lambda marine: readback(marine, OPENER))
             print(
                 s,
                 "validated records",

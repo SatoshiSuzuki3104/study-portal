@@ -1052,6 +1052,95 @@ def check_analysis_category_audit(page):
     print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
 
 
+def check_lazy_world_loader(browser, panes):
+    """Test the actual lazy path separately from the existing eager regression."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    fixture_url = "https://mock.nexus.test/study-portal/lazy-world.html"
+    markup = (
+        "<!doctype html><html><head></head><body>"
+        + "".join(str(pane) for pane in panes)
+        + "</body></html>"
+    )
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        fixture_url,
+        lambda route: route.fulfill(status=200, content_type="text/html", body=markup),
+    )
+    page.goto(fixture_url)
+    page.evaluate("""() => {
+        Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
+        Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
+        window.__lazyErrors=[];
+        addEventListener('unhandledrejection', event => window.__lazyErrors.push(String(event.reason)));
+    }""")
+    requests = []
+    catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
+    bundle_url = fixture_url.replace("lazy-world.html", "world500.js?v=6.0-statistics-6")
+
+    def serve_script(route):
+        requests.append(route.request.url)
+        if route.request.url == bundle_url and requests.count(bundle_url) == 1:
+            route.abort()
+            return
+        filename = route.request.url.split("/")[-1].split("?")[0]
+        route.fulfill(
+            content_type="application/javascript",
+            body=(ROOT / filename).read_text(encoding="utf-8"),
+        )
+
+    page.route(catalog_url, serve_script)
+    page.route(bundle_url, serve_script)
+    page.add_script_tag(content=(ROOT / "world-loader.js").read_text(encoding="utf-8"))
+    assert not requests
+    assert page.evaluate("typeof WORLD500_CATALOG === 'undefined'")
+
+    def enter(tab):
+        page.evaluate(
+            """tab => {
+                const ids = {diary:'diary418Pane',log:'world527LogPane',stats:'world527StatsPane'};
+                for (const [key,id] of Object.entries(ids)) document.getElementById(id).hidden = key !== tab;
+                window.world527Enter(tab);
+            }""",
+            tab,
+        )
+
+    enter("diary")
+    retry = page.locator("#diary418Pane").get_by_role("button", name="再試行", exact=True)
+    retry.wait_for(state="visible")
+    assert requests == [catalog_url, bundle_url]
+    page.evaluate("world500OpenDiary('2024-03-01')")
+    retry.click()
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.wait_for_function("!document.getElementById('world527DateNav').inert")
+    assert requests == [catalog_url, bundle_url, bundle_url]
+    assert page.locator("#world500Date").input_value() == "2024-03-01"
+    assert page.locator("#diary418Date").input_value() == "2024-03-01"
+    assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
+    enter("log")
+    assert page.locator("#world500LogContent").is_visible()
+    try:
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
+    except Exception as exc:
+        status = page.locator("#world500Status").text_content()
+        raise AssertionError(
+            f"Lazy log status={status!r}; page errors={errors}; "
+            f"promise errors={page.evaluate('window.__lazyErrors')}"
+        ) from exc
+    enter("stats")
+    page.wait_for_function(
+        "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
+    )
+    enter("diary")
+    assert requests == [catalog_url, bundle_url, bundle_url]
+    assert not errors, errors
+    assert not page.evaluate("window.__lazyErrors")
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -1072,6 +1161,7 @@ def main():
         check_upper_gap_reference(browser)
         check_upper_station_rows(browser)
         check_older_daily_reference(browser)
+        check_lazy_world_loader(browser, panes)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -1092,39 +1182,8 @@ def main():
             Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
-        requests = []
-        catalog_url = fixture_url.replace("test.html", "world500-catalog.js?v=6.0")
-        bundle_url = fixture_url.replace("test.html", "world500.js?v=6.0-statistics-6")
-
-        def serve_script(route):
-            requests.append(route.request.url)
-            if route.request.url == bundle_url and requests.count(bundle_url) == 1:
-                route.abort()
-                return
-            filename = route.request.url.split("/")[-1].split("?")[0]
-            route.fulfill(
-                content_type="application/javascript",
-                body=(ROOT / filename).read_text(encoding="utf-8"),
-            )
-
-        page.route(catalog_url, serve_script)
-        page.route(bundle_url, serve_script)
-        page.add_script_tag(content=(ROOT / "world-loader.js").read_text(encoding="utf-8"))
-        assert not requests
-        assert page.evaluate("typeof WORLD500_CATALOG === 'undefined'")
-        page.evaluate("""() => {
-            document.getElementById('diary418Pane').hidden = false;
-            world527Enter('diary');
-        }""")
-        retry = page.locator("#diary418Pane").get_by_role("button", name="再試行", exact=True)
-        retry.wait_for(state="visible")
-        assert requests == [catalog_url, bundle_url]
-        page.evaluate("world500OpenDiary('2024-03-01')")
-        retry.click()
-        page.wait_for_function("typeof window.world500SetDate === 'function'")
-        page.wait_for_function("!document.getElementById('world527DateNav').inert")
-        assert requests == [catalog_url, bundle_url, bundle_url]
-        assert page.locator("#world500Date").input_value() == "2024-03-01"
+        for filename in ("world500-catalog.js", "world500.js"):
+            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
         assert not errors, f"World initialization exceptions: {errors}"
         assert page.evaluate("typeof window.world500SetDate === 'function'"), (
             "World initialization did not finish"
@@ -1184,7 +1243,6 @@ def main():
         check_source_log_freshness(browser)
         check_source_run_history(browser)
         enter("stats")
-        assert requests == [catalog_url, bundle_url, bundle_url]
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )
@@ -1320,8 +1378,25 @@ def main():
         first.get_by_label("拡大開始日").fill("2024-02-29")
         first.get_by_role("button", name="期間を拡大", exact=True).click()
         assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        current_plot = first.locator("svg.world500-interactive-plot")
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-02-28'}))"""
+        )
+        assert "表示期間外" in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") == "hidden"
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-03-01'}))"""
+        )
+        assert "表示期間外" not in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") is None
+        first.get_by_role("button", name="全解除", exact=True).click()
+        first.get_by_role("button", name="全選択", exact=True).click()
+        assert first.get_by_label("拡大開始日").input_value() == "2024-02-29"
         first.get_by_role("button", name="全期間に戻す").click()
         zoom_plot = first.locator("svg.world500-interactive-plot")
+        zoom_plot.scroll_into_view_if_needed()
         drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
             const p=svg.createSVGPoint(); p.x=x; p.y=120;
             const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
@@ -1367,6 +1442,10 @@ def main():
         average.select_option("0")
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         assert page.get_by_role("button", name="比較候補を更新").is_visible()
+        assert page.get_by_label("比較系列A", exact=True).is_visible()
+        assert page.get_by_label("比較系列B", exact=True).is_visible()
+        assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
+        assert page.get_by_text("R² =", exact=False).is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1

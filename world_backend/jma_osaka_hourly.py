@@ -5,7 +5,7 @@ import hashlib
 import re
 
 import collect as c
-import jma_osaka_daily as daily
+import jma_osaka_common as daily
 
 VERSION = "jma-osaka-hourly-1"
 ROOT = "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php"
