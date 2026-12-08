@@ -20,9 +20,7 @@ class StaticPerformanceAuditTest(unittest.TestCase):
         )
 
     def test_inventory_totals(self):
-        report = inventory(
-            {"日.html": 20, "app.js": 30, "assets/world-icons/a.png": 40}, SOURCE
-        )
+        report = inventory({"日.html": 20, "app.js": 30, "assets/world-icons/a.png": 40}, SOURCE)
         self.assertEqual(report["tracked_bytes"], 90)
         self.assertEqual(report["precache_bytes"], 50)
         self.assertEqual(report["precache_entry_count"], 2)
