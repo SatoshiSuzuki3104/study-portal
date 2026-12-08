@@ -22,19 +22,15 @@ def parse_normals(raw, day):
     table = daily.DailyTable()
     table.feed(raw.decode("utf-8-sig"))
     title = extrema.norm("".join(table.text))
-    if not re.search(
-        rf"大阪\s*\(大阪府\)\s*0?{day.month}月\s*平年値\s*\(日ごとの値\)",
-        title,
-    ):
+    pattern = rf"大阪\s*\(大阪府\)\s*0?{day.month}月\s*平年値\s*\(日ごとの値\)"
+    if not re.search(pattern, title):
         raise ValueError("normal station/month mismatch")
-    headers = [
-        row
-        for row in table.rows
-        if len(row) == 10
-        and "平均気温" in row[2]
-        and "最高気温" in row[3]
-        and "最低気温" in row[4]
-    ]
+    headers = []
+    for row in table.rows:
+        if len(row) != 10:
+            continue
+        if "平均気温" in row[2] and "最高気温" in row[3] and "最低気温" in row[4]:
+            headers.append(row)
     if len(headers) != 1 or not all("°C" in headers[0][i] for i in (2, 3, 4)):
         raise ValueError("normal temperature header mismatch")
     periods = [row for row in table.rows if len(row) == 10 and row[0] == "統計期間"]
@@ -65,8 +61,8 @@ def departures(observation_raw, normal_raw, day, now):
     normal = parse_normals(normal_raw, day)
     url = daily.source_url(day, "main")
     observations = [
-        extrema.parse_history(observation_raw, metric, day, now, url)
-        for metric in ("WX.01", "WX.02")
+        extrema.parse_history(observation_raw, "WX.01", day, now, url),
+        extrema.parse_history(observation_raw, "WX.02", day, now, url),
     ]
     valid_quality = all(row["extra"]["jma_quality"] == 8 for row in observations)
     complete_days = all(row["extra"]["day_complete"] for row in observations)

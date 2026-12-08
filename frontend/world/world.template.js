@@ -741,6 +741,7 @@
     current = [],
     currentDate = '',
     runs = [],
+    sourceLogState = 'loading',
     jobs = [],
     token = 0,
     tab = 'diary',
@@ -3705,7 +3706,7 @@
     if (kinds.length < 2) return;
     const select = el('select');
     select.setAttribute('aria-label', id + ' データ種別');
-    select.style.cssText = 'max-width:100%;font-size:.8em;margin-block:4px';
+    select.style.cssText = 'font-size:.8em';
     select.append(new Option('全種別', 'ALL'), ...kinds.map((k) => new Option(label(k), k)));
     title.classList.add('world524-card-title-with-filter');
     title.append(select);
@@ -3754,8 +3755,11 @@
       slot = el('div', '', 'world524-icon-slot');
     left.append(...children);
     slot.dataset.iconMetric = id;
-    slot.title = id + '.png';
     head.append(left, slot);
+    const hideIcon = () => {
+      slot.hidden = true;
+      head.classList.add('world524-card-no-icon');
+    };
     let url = iconURL524(id);
     if (url && !iconMissing524.has(id)) {
       let img = el('img');
@@ -3768,10 +3772,11 @@
       img.onerror = () => {
         iconMissing524.add(id);
         img.remove();
+        hideIcon();
       };
       slot.append(img);
       img.src = url;
-    }
+    } else hideIcon();
     return head;
   }
   function encIcon(button) {
@@ -3779,7 +3784,7 @@
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select{min-width:0;flex:0 1 auto}.world524-card-title-with-filter>button[data-encyclopedia]{flex:0 1 auto;margin-inline:0;max-width:100%}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0}.world524-card-no-icon{grid-template-columns:minmax(0,1fr)}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select,.world524-card-title>button[data-encyclopedia]{box-sizing:border-box;min-width:0;min-height:40px;max-width:100%;margin:0;vertical-align:middle;flex:0 1 auto}.world524-card-title:not(.world524-card-title-with-filter)>button[data-encyclopedia]{margin-inline-start:8px;max-width:calc(100% - 8px)}.world524-icon-slot{width:clamp(48px,6vw,80px);aspect-ratio:1;justify-self:end;box-sizing:border-box;border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot[hidden]{display:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {
@@ -5269,6 +5274,19 @@
     );
     return d;
   }
+  function sourceLogFreshness(rows, id, now) {
+    const sorted = rows
+      .filter((row) => row.source_id === id && Number.isFinite(Date.parse(row.end_at)))
+      .sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at));
+    const latest = sorted[0];
+    const accepted = sorted.find((row) => row.status === 'success' && Number(row.accepted) > 0);
+    const age = accepted ? now - Date.parse(accepted.end_at) : NaN;
+    return {
+      latest,
+      accepted,
+      elapsedHours: Number.isFinite(age) && age >= 0 ? Math.floor(age / 3600000) : null,
+    };
+  }
   function render() {
     let filter = $('world500Filter').value,
       q = $('world500Search').value.trim().toLowerCase();
@@ -5391,17 +5409,41 @@
     }
     let sr = $('world500Sources');
     sr.replaceChildren();
+    const logNote = '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。';
+    sr.append(el('p', logNote, 'muted'));
+    if (sourceLogState !== 'online') {
+      const stateLabel = {
+        loading: '取得ログを照会中',
+        cached: '端末キャッシュの取得ログ（最新状況未確認）',
+        error: '取得ログの照会失敗（未取得とは断定不可）',
+      };
+      sr.append(el('p', stateLabel[sourceLogState] || '取得ログ未確認', 'muted'));
+    }
+    const runLabels = {
+      success: '取得処理成功',
+      partial: '部分成功・警告あり',
+      failed: '取得失敗',
+    };
     for (let [id, [name, url]] of Object.entries(sources)) {
-      let latest = runs.find((r) => r.source_id === id),
-        x = el('div', '', 'world500-item');
+      const health = sourceLogFreshness(runs, id, Date.now());
+      const latest = health.latest;
+      const x = el('div', '', 'world500-item');
+      let status = '照会範囲にログなし（取得の有無は未確定）';
+      if (latest) {
+        const label = runLabels[latest.status] || '状態未確定';
+        status = label + ' ｜ ' + fmt(latest.end_at) + ' ｜ 受理 ' + latest.accepted + '件';
+      }
+      let acceptedLabel = 'ログ内の受理成功日時：未確認';
+      if (health.accepted) {
+        acceptedLabel = 'ログ内の最終受理成功：' + fmt(health.accepted.end_at);
+        if (health.elapsedHours !== null) {
+          acceptedLabel += '（約' + health.elapsedHours + '時間前）';
+        }
+      }
       x.append(
         el('strong', name),
-        el(
-          'p',
-          latest
-            ? `${latest.status === 'success' ? '取得処理成功' : latest.status === 'partial' ? '部分成功・警告あり' : '取得失敗'} ｜ ${fmt(latest.end_at)} ｜ 受理 ${latest.accepted}件`
-            : '実取得記録なし・未有効化または未接続',
-        ),
+        el('p', status),
+        el('small', acceptedLabel),
         dataLink(url, '提供元仕様 ↗'),
       );
       if (latest?.error) x.append(el('small', latest.error));
@@ -5439,6 +5481,7 @@
       t0 = performance.now();
     current = [];
     runs = [];
+    sourceLogState = 'loading';
     jobs = [];
     osakaDailyCounts = new Map();
     osakaDetailCache.clear();
@@ -5473,6 +5516,7 @@
       current = validate(cached.records, date).filter((r) => !periodicIds.has(r.metric_id));
       osakaDailyCounts = new Map(cached.osakaCounts || []);
       runs = cached.runs || [];
+      sourceLogState = 'cached';
       lastFresh = cached.cachedAt;
       fromCache = true;
       $('world500Status').textContent =
@@ -5563,7 +5607,7 @@
             'world500_runs',
             { select: 'source_id,end_at,status,accepted,error', order: 'end_at.desc', limit: 100 },
             c,
-          ).catch(() => []),
+          ).catch(() => null),
           req(
             'world502_backfill_jobs',
             {
@@ -5576,12 +5620,13 @@
           ).catch(() => null),
         ]);
         if (serial !== token) return;
-        runs = logs;
+        sourceLogState = logs === null ? 'error' : 'online';
+        runs = logs || runs;
         jobs = jobRows || [];
         void cachePut({
           key,
           records: rr,
-          runs: logs,
+          runs,
           cachedAt: lastFresh,
           osakaCounts: [...osakaDailyCounts],
         });
