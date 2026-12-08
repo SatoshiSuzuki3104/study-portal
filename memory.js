@@ -3,6 +3,16 @@ const nexusVoicePractice = (() => {
   let active = null,
     oralActive = false;
   let probe = null;
+  let practiceConsent = false;
+  function authorizePractice() {
+    if (!speechClass()) return false;
+    if (!practiceConsent)
+      practiceConsent =
+        window.confirm?.(
+          'このページでの架空の認知練習では、課題開始後に自動でマイクを起動します。音声は外部認識サービスへ送信される場合があります。練習内容のみ話してください。このページを閉じるまで許可しますか？',
+        ) === true;
+    return practiceConsent;
+  }
   const isAppleMobile = () =>
     /iPhone|iPad|iPod/.test(window.navigator?.userAgent || '') ||
     (window.navigator?.platform === 'MacIntel' && window.navigator?.maxTouchPoints > 1);
@@ -77,11 +87,13 @@ const nexusVoicePractice = (() => {
       if (
         options.remote &&
         (options.allowRemote !== true ||
-          !window.confirm?.(
-            options.sensitive
-              ? '音声が外部の認識サービスへ送信される場合があります。日記や個人情報の入力は慎重に判断し、機密情報は話さないでください。今回の音声入力を許可しますか？（拒否した場合は文字入力できます）'
-              : '音声が外部の認識サービスへ送信される場合があります。練習内容のみを話してください。今回の音声入力を許可しますか？',
-          ))
+          (options.practiceSession === true && !options.sensitive
+            ? !practiceConsent
+            : !window.confirm?.(
+                options.sensitive
+                  ? '音声が外部の認識サービスへ送信される場合があります。日記や個人情報の入力は慎重に判断し、機密情報は話さないでください。今回の音声入力を許可しますか？（拒否した場合は文字入力できます）'
+                  : '音声が外部の認識サービスへ送信される場合があります。練習内容のみを話してください。今回の音声入力を許可しますか？',
+              )))
       ) {
         status('外部音声認識を開始しませんでした。');
         return false;
@@ -393,6 +405,7 @@ const nexusVoicePractice = (() => {
   });
   return {
     prepare,
+    authorizePractice,
     start,
     finish,
     cancel,
@@ -637,7 +650,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     token = 0,
     storeOK = true;
   let voiceUsed = false,
-    voiceGradeAbort = null;
+    voiceGradeAbort = null,
+    autoVoiceArmed = false;
   try {
     const raw = JSON.parse(localStorage.getItem(key) || 'null');
     if (raw && Array.isArray(raw.records) && Array.isArray(raw.cards) && raw.levels) data = raw;
@@ -756,6 +770,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
   function reset() {
+    autoVoiceArmed = false;
     stop();
     q = null;
     voiceUsed = false;
@@ -779,6 +794,13 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     setStatus(
       t || '画面を見ずに声に出して復唱し、回答を入力するか、口頭回答後に答え合わせしてください。',
     );
+    if (autoVoiceArmed) {
+      autoVoiceArmed = false;
+      if (!p.hidden && !document.hidden && $('memAutoVoice')?.checked) {
+        if (!startLegacyVoice(true))
+          setStatus('自動マイクを開始できません。緑のマイク入力を押すか、文字で回答してください。');
+      }
+    }
   }
   function present(visual) {
     if (!q) return;
@@ -851,6 +873,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function start() {
     reset();
+    autoVoiceArmed =
+      !p.hidden &&
+      !document.hidden &&
+      !!$('memAutoVoice')?.checked &&
+      nexusVoicePractice.authorizePractice();
     let type = $('memType').value;
     const fixed = $('memFixed413').value;
     q = make(
@@ -1320,12 +1347,13 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ),
     );
   }
-  function startLegacyVoice() {
-    if (stage !== 'answer' || voiceGradeAbort) {
+  function startLegacyVoice(automatic = false) {
+    if (stage !== 'answer' || voiceGradeAbort || p.hidden || document.hidden) {
       setStatus('問題の提示・採点が終わってから開始してください。');
-      return;
+      return false;
     }
-    nexusVoicePractice.start($('memResponse'), setStatus, {
+    return nexusVoicePractice.start($('memResponse'), setStatus, {
+      practiceSession: automatic === true,
       remote: true,
       allowRemote: true,
       allowed: () => stage === 'answer',
@@ -1376,8 +1404,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   voiceTools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
   voiceTools.append(
-    nexusVoiceButton(btn('マイク入力', startLegacyVoice)),
-    btn('マイク終了', () => nexusVoicePractice.finish(setStatus, $('memResponse'))),
+    nexusVoiceButton(btn('マイク入力', () => startLegacyVoice())),
+    btn('マイク終了', () => {
+      autoVoiceArmed = false;
+      nexusVoicePractice.finish(setStatus, $('memResponse'));
+    }),
     btn('回答を自動採点', async () => {
       if (stage !== 'answer' || !q || voiceGradeAbort || nexusVoicePractice.busy()) return;
       const answer = $('memResponse').value.trim();
@@ -1482,6 +1513,12 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   );
   $('memFixed413').onchange = reset;
   $('memStart').onclick = start;
+  $('memAutoVoice')?.addEventListener('change', () => {
+    if (!$('memAutoVoice').checked) autoVoiceArmed = false;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) autoVoiceArmed = false;
+  });
   $('memReveal').onclick = reveal;
   $('memCancel').onclick = reset;
   $('memVisual').onclick = () => {
@@ -1531,7 +1568,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       window.open('https://chatgpt.com/', '_blank', 'noopener');
       setStatus('コピーしてChatGPTを開きました。');
     };
-  window.addEventListener('pagehide', stop);
+  window.addEventListener('pagehide', () => {
+    autoVoiceArmed = false;
+    stop();
+  });
   new MutationObserver(() => {
     if (p.hidden) reset();
   }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
@@ -2773,6 +2813,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   let oralBusy = false,
     oralAbort = null,
     oralVersion = 0,
+    oralReadVersion = 0,
     oralResult = null,
     oralStarted = null,
     oralSeconds = null,
@@ -2804,6 +2845,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function cancelOral() {
     oralVersion++;
+    oralReadVersion++;
     stopMic();
     window.speechSynthesis?.cancel();
     if (oralAbort) oralAbort.abort();
@@ -2824,8 +2866,9 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralOut.replaceChildren();
     oralSay('回答を入力してください。採点前に正答基準は表示しません。');
   }
-  function beginSpeech() {
-    if (oralBusy || nexusVoicePractice.busy()) {
+  function beginSpeech(automatic = false) {
+    oralReadVersion++;
+    if (pane.hidden || document.hidden || oralBusy || nexusVoicePractice.busy()) {
       oralSay('採点または別の音声入力中です。');
       return;
     }
@@ -2838,6 +2881,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralStarted = performance.now();
     oralSeconds = null;
     nexusVoicePractice.start(oralText, oralSay, {
+      practiceSession: automatic === true && oralSource.value === 'practice',
       remote: true,
       allowRemote: true,
       sensitive: oralSource.value !== 'practice',
@@ -2851,14 +2895,27 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       },
     });
   }
+  const oralAutoVoice = el('input');
+  oralAutoVoice.type = 'checkbox';
+  oralAutoVoice.checked = true;
+  oralAutoVoice.id = 'memOralAutoVoice';
+  const oralAutoLabel = el('label');
+  oralAutoLabel.append(
+    oralAutoVoice,
+    document.createTextNode(' 架空の課題開始後にマイクを自動でON'),
+  );
+  oral.append(oralAutoLabel);
   actions(
     oral,
-    nexusVoiceButton(button('マイク入力', beginSpeech)),
-    button('マイク終了', () => nexusVoicePractice.finish(oralSay, oralText)),
+    nexusVoiceButton(button('マイク入力', () => beginSpeech())),
+    button('マイク終了', () => {
+      oralReadVersion++;
+      nexusVoicePractice.finish(oralSay, oralText);
+    }),
   );
   note(
     oral,
-    '音声認識の外部処理は開始時に確認します。機密情報は話さないでください。AI採点は従来どおりローカルAIを使用します。',
+    '架空の課題は許可後に自動でマイク入力できます。個人カードは手動開始・個別同意が必要です。機密情報は話さないでください。AI採点はローカルAIを使用します。',
   );
   function validateOral(raw, task) {
     if (
@@ -3100,6 +3157,9 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) oralReadVersion++;
+  });
   oralSource.addEventListener('change', reloadOralTasks);
   oralChoice.addEventListener('change', resetOral);
   actions(
@@ -3113,6 +3173,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         Math.floor(Math.random() * (pool.length || choices.length))
       ].id;
       resetOral();
+      if (
+        oralAutoVoice.checked &&
+        oralSource.value === 'practice' &&
+        !pane.hidden &&
+        !document.hidden &&
+        nexusVoicePractice.authorizePractice()
+      )
+        beginSpeech(true);
     }),
     button('問題を読み上げる', () => {
       const task = currentOral();
@@ -3134,6 +3202,25 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       const u = new window.SpeechSynthesisUtterance(task.question);
       u.voice = voice;
       u.lang = 'ja-JP';
+      const auto =
+        oralAutoVoice.checked &&
+        oralSource.value === 'practice' &&
+        !pane.hidden &&
+        !document.hidden &&
+        nexusVoicePractice.authorizePractice();
+      const version = ++oralReadVersion;
+      u.onend = () => {
+        if (
+          auto &&
+          oralAutoVoice.checked &&
+          version === oralReadVersion &&
+          currentOral() === task &&
+          !pane.hidden &&
+          !document.hidden &&
+          !oralBusy
+        )
+          beginSpeech(true);
+      };
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     }),
