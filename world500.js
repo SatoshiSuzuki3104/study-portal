@@ -2144,8 +2144,15 @@ function createObservationDashboard({
         );
         if (result.largest) {
           section.append(
-            el('p', '最大前日変化：' + result.largest.date + ' ｜ ' +
-              fmtNumber(result.largest.delta) + ' ' + item.unit),
+            el(
+              'p',
+              '最大前日変化：' +
+                result.largest.date +
+                ' ｜ ' +
+                fmtNumber(result.largest.delta) +
+                ' ' +
+                item.unit,
+            ),
           );
         }
       }
@@ -2193,7 +2200,9 @@ function createObservationDashboard({
           return;
         }
         const result = lagCorrelation(a.values, b.values, Number(lag));
-        const text = result ? 'r = ' + result.r.toFixed(3) + ' ｜ 対応日 n = ' + result.n : '算出不可';
+        const text = result
+          ? 'r = ' + result.r.toFixed(3) + ' ｜ 対応日 n = ' + result.n
+          : '算出不可';
         output.textContent = text + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
       }
       addSelect(area, '比較系列A', items, ai, (value) => {
@@ -2204,12 +2213,18 @@ function createObservationDashboard({
         bi = value;
         calculate();
       });
-      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
+      const offsets = Array.from({ length: 61 }, (_, i) => [
+        String(i - 30),
+        String(i - 30) + '日',
+      ]);
       addSelect(area, '時間差（Bの日付－Aの日付）', offsets, lag, (value) => {
         lag = value;
         calculate();
       });
-      area.append(output, el('small', '現在描画中の最大200系列。欠測補完なし・共通日3日以上。', 'muted'));
+      area.append(
+        output,
+        el('small', '候補更新時の最大200系列。欠測補完なし・対応日3日以上。', 'muted'),
+      );
       calculate();
     }
     refresh.onclick = populate;
@@ -3682,7 +3697,12 @@ function createObservationDashboard({
       addSelect(
         root,
         '移動平均',
-        [['0', 'なし'], ['7', '7日'], ['30', '30日'], ['90', '90日']],
+        [
+          ['0', 'なし'],
+          ['7', '7日'],
+          ['30', '30日'],
+          ['90', '90日'],
+        ],
         '0',
         (value) => {
           averageWindow = Number(value);
@@ -4092,9 +4112,13 @@ function createObservationDashboard({
             'stroke-dasharray': '6 3',
             'data-moving-average': averageWindow,
           });
-          if (averaged.size === 1) {
-            const [date, value] = [...averaged][0];
-            put('circle', { cx: x(date), cy: y(value), r: 4, fill: color });
+          for (const [date, value] of averaged) {
+            const day = dayNumber(date);
+            const before = new Date((day - 1) * DAY_MS).toISOString().slice(0, 10);
+            const after = new Date((day + 1) * DAY_MS).toISOString().slice(0, 10);
+            if (!averaged.has(before) && !averaged.has(after)) {
+              put('circle', { cx: x(date), cy: y(value), r: 4, fill: color });
+            }
           }
         }
       });
