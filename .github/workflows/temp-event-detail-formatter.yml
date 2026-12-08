@@ -1,0 +1,20 @@
+name: Temporary event detail formatter
+on:
+  push:
+    branches: [feature/count-event-details-jma-rss-20261208]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Ruff
+        run: python -m pip install -r tests/requirements-style.txt
+      - name: Format and print diff
+        run: |
+          ruff format world_backend/extra511.py
+          git diff -- world_backend/extra511.py
