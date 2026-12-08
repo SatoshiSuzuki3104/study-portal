@@ -2566,7 +2566,40 @@ const status40 = (t, err = false) => {
   $('status40').textContent = t;
   $('status40').classList.toggle('g40error', err);
 };
+// Scroll history is tab-local and never changes the stored learning records.
+const modeScroll40 = new Map();
+let cancelModeScroll40 = () => {};
+function restoreModeScroll40(mode) {
+  const y = modeScroll40.get(mode) || 0;
+  let frame = 0,
+    timeout = 0,
+    observer;
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  function cancel() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timeout);
+    observer?.disconnect();
+    for (const event of events) window.removeEventListener(event, cancel, true);
+    cancelModeScroll40 = () => {};
+  }
+  function attempt() {
+    if (mode40 !== mode) return cancel();
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    if (Math.abs(window.scrollY - y) <= 2) cancel();
+  }
+  cancelModeScroll40 = cancel;
+  for (const event of events) window.addEventListener(event, cancel, { capture: true, passive: true });
+  // World data may enlarge the page after the initial mode switch.
+  if (typeof ResizeObserver === 'function') {
+    observer = new ResizeObserver(attempt);
+    observer.observe(document.querySelector('main'));
+  }
+  timeout = setTimeout(cancel, 2000);
+  frame = requestAnimationFrame(attempt);
+}
 function setMode40(mode) {
+  cancelModeScroll40();
+  if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
   mode40 = mode;
   paperSetMode(mode === 'paper');
   document.body.classList.toggle('practice-mode', mode === 'practice');
@@ -2619,8 +2652,9 @@ for (let [id, m] of [
   ['modeWorldStats', 'worldStats'],
 ])
   $(id).onclick = () => {
+    if (m === mode40) return;
     setMode40(m);
-    window.scrollTo(0, 0);
+    restoreModeScroll40(m);
   };
 try {
   workSelected = sessionStorage.getItem('sp40.workSelected') || '';
@@ -5403,7 +5437,7 @@ function ojt408ExplanationCards(r, data) {
     box.append(
       el(
         'p',
-        '未登録。下の解説・演習プロンプトで学習し、共通教材登録から追加してください。',
+        '未登録。下の解説・演習プロンプトで学習し、上部の「教材登録・検索」から追加してください。',
         'muted',
       ),
     );
