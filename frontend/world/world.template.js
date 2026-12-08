@@ -3924,6 +3924,52 @@
     return panel;
   }
 
+  const astronomyLocations = [
+    ['all', '全地点'],
+    ['tsukamoto-astro:34.7100,135.4700', '大阪・塚本（既存）'],
+    ['naoj-astro:osaka', '大阪府・大阪'],
+    ['naoj-astro:kyoto', '京都府・京都'],
+    ['naoj-astro:hyogo', '兵庫県・神戸'],
+    ['naoj-astro:nara', '奈良県・奈良'],
+    ['naoj-astro:shiga', '滋賀県・大津'],
+    ['naoj-astro:wakayama', '和歌山県・和歌山'],
+  ];
+  let astronomyLocation = 'all';
+
+  function astronomyRows(id, rows, location) {
+    if (!id.startsWith('AST.') || id === 'AST.30' || location === 'all') return rows;
+    return rows.filter((r) => r.location_id === location && r.data_type === 'CALC');
+  }
+
+  function astronomyRegionControl(grouped) {
+    const panel = el('div', '', 'world503-line');
+    const select = el('select');
+    select.id = 'worldAstroLocation';
+    select.setAttribute('aria-label', '天文・暦の計算地点');
+    for (const [id, name] of astronomyLocations) {
+      const option = el('option', name);
+      option.value = id;
+      select.append(option);
+    }
+    select.value = astronomyLocation;
+    select.onchange = () => {
+      astronomyLocation = select.value;
+      render();
+    };
+    const metrics = WORLD500_CATALOG.filter((m) => m.category === 'AST' && m.id !== 'AST.30');
+    const count = metrics.filter((m) => {
+      return astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation).length;
+    }).length;
+    panel.append(
+      el('strong', '天文・暦の計算地点（観測ログ）'),
+      select,
+      el('small', '地点別保存値 ' + count + ' / ' + metrics.length + '項目'),
+      el('small', '標準地平線での計算値。未収集の地点は他地点の値で代用しません。'),
+      el('small', '流星群活動暦（AST.30）は地点共通の参考情報です。'),
+    );
+    return panel;
+  }
+
   function dashboard(root, grouped) {
     let closed = new Set(
       [...root.querySelectorAll('details[data-dashboard-group]:not([open])')].map(
@@ -3947,7 +3993,7 @@
           ' 表示用レコード ｜ 大阪府は代表局のみ。全局は観測解説で取得。予報・解析・観測を区別。',
       ),
     );
-    root.append(head);
+    root.append(head, astronomyRegionControl(grouped));
     if (!grouped.size) {
       root.append(
         el('p', '選択日の保存値はまだ表示できません。読み込み状況を確認してください。', 'muted'),
@@ -3957,16 +4003,23 @@
       return;
     }
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
-      let ms = WORLD500_CATALOG.filter((m) => m.category === code && grouped.has(m.id));
+      let ms = WORLD500_CATALOG.filter(
+        (m) => m.category === code && (code === 'AST' || grouped.has(m.id)),
+      );
       if (!ms.length) continue;
       let d = el('details', '', 'world503-group');
       d.dataset.dashboardGroup = code;
       d.open = !closed.has(code);
-      d.append(el('summary', name + ' ｜ ' + ms.length + '項目'));
+      const available = ms.filter((m) => {
+        return astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation).length;
+      }).length;
+      const prefix = code === 'AST' ? available + ' / ' : '';
+      d.append(el('summary', name + ' ｜ ' + prefix + ms.length + '項目'));
       let grid = el('div', '', 'world503-grid');
       for (let m of ms) {
-        let list = latestSeries(grouped.get(m.id)),
-          card = el('article', '', 'world503-card');
+        const selectedRows = astronomyRows(m.id, grouped.get(m.id) || [], astronomyLocation);
+        const list = latestSeries(selectedRows);
+        const card = el('article', '', 'world503-card');
         card.append(
           iconHeader524(
             m.id,
@@ -3984,6 +4037,9 @@
           card.append(osakaAirPanel(m.id, grouped.get(m.id)));
           grid.append(card);
           continue;
+        }
+        if (m.category === 'AST' && !list.length) {
+          card.append(el('small', '選択日の対象地点に保存値なし（未収集・該当なし等）'));
         }
         for (let r of list) {
           let line = el('div', '', 'world503-line');
@@ -4713,6 +4769,8 @@
     ...WORLD500_CATALOG.filter((m) => m.supported).map((m) => new Option(m.name, m.id)),
   );
   $('world500Series').append(new Option('モデル予報（スナップショット別）', 'FCST'));
+  $('world500Series').prepend(new Option('保存済み種別を自動選択（混合なし）', 'AUTO'));
+  $('world500Series').value = 'AUTO';
   for (const id of ['world500Metric', 'world500Series', 'world500Period'])
     $(id).onchange = () => {
       if (tab === 'stats') chart();

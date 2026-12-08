@@ -1,6 +1,7 @@
 """JMA reported earthquake/phenology and astronomical calculations. No private data."""
 
 import argparse, datetime as dt, hashlib, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET, unicodedata
+import math
 from collections import defaultdict
 from html.parser import HTMLParser
 import collect as c
@@ -30,7 +31,7 @@ ROUTES = {
     },
     "astro_calendar509": {
         "AST.28": ("", "略本暦名・太陽黄経5度区分、正午JST"),
-        "AST.29": ("", "市民薄明時の惑星高度10度以上の候補、気象や明るさを考慮しない"),
+        "AST.29": ("", "市民薄明時の高度10度以上の候補と光度・離角。気象未評価"),
     },
 }
 LOC = {
@@ -394,12 +395,14 @@ def calendar(now, days, a, *, location=None, dates=None):
         )
         events = []
         detail = {}
+        photometry = {}
         for label, di in [("朝", a.Direction.Rise), ("夕", a.Direction.Set)]:
             x = a.SearchAltitude(a.Body.Sun, obs, di, t, 1, -6)
             if not astro.in_day(x, start, end):
                 raise ValueError("civil twilight unavailable")
             candidates = []
             detail[label] = {}
+            photometry[label] = {}
             for name, body in [
                 ("水星", a.Body.Mercury),
                 ("金星", a.Body.Venus),
@@ -409,10 +412,21 @@ def calendar(now, days, a, *, location=None, dates=None):
             ]:
                 eq = a.Equator(body, x, obs, True, True)
                 h = a.Horizon(x, obs, eq.ra, eq.dec, a.Refraction.Normal)
+                magnitude = a.Illumination(body, x).mag
+                elongation = a.AngleFromSun(body, x)
+                if not all(math.isfinite(v) for v in (h.altitude, magnitude, elongation)):
+                    raise ValueError("non-finite planet geometry")
+                if not 0 <= elongation <= 180:
+                    raise ValueError("invalid solar elongation")
                 detail[label][name] = round(h.altitude, 2)
+                photometry[label][name] = {
+                    "magnitude": round(magnitude, 2),
+                    "solar_elongation_deg": round(elongation, 2),
+                    "azimuth_deg": round(h.azimuth, 2),
+                }
                 if h.altitude >= 10:
-                    candidates.append(name)
-            events.append(label + ": " + ("・".join(candidates) or "候補なし"))
+                    candidates.append(f"{name}({magnitude:.1f}等・離角{elongation:.0f}°)")
+            events.append(label + "（高度条件の候補）: " + ("・".join(candidates) or "候補なし"))
         out.append(
             rec(
                 s,
@@ -425,6 +439,9 @@ def calendar(now, days, a, *, location=None, dates=None):
                 "CALC",
                 {
                     "altitudes_deg": detail,
+                    "photometry": photometry,
+                    "weather_evaluated": False,
+                    "light_pollution_evaluated": False,
                     "threshold_deg": 10,
                     "sun_altitude_deg": -6,
                     "not_actual_visibility": True,
