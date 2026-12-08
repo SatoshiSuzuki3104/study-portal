@@ -1991,7 +1991,7 @@
     },
     {
       "id": "RIV.01",
-      "name": "淀川水位",
+      "name": "淀川水位（枚方）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2002,7 +2002,7 @@
     },
     {
       "id": "RIV.02",
-      "name": "淀川水位前日差",
+      "name": "淀川水位前日差（枚方・0時）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2013,7 +2013,7 @@
     },
     {
       "id": "RIV.03",
-      "name": "淀川流量",
+      "name": "淀川流量（高浜）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2024,7 +2024,7 @@
     },
     {
       "id": "RIV.04",
-      "name": "流域平均雨量",
+      "name": "日吉ダム流域平均日雨量",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2035,7 +2035,7 @@
     },
     {
       "id": "RIV.05",
-      "name": "上流代表雨量",
+      "name": "桂川上流日降水量（京北）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2046,7 +2046,7 @@
     },
     {
       "id": "RIV.06",
-      "name": "琵琶湖水位",
+      "name": "琵琶湖水位（6時）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2057,7 +2057,7 @@
     },
     {
       "id": "RIV.07",
-      "name": "琵琶湖水位前日差",
+      "name": "琵琶湖水位前日差（6時）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2101,7 +2101,7 @@
     },
     {
       "id": "RIV.11",
-      "name": "河川水温",
+      "name": "淀川水温（枚方大橋）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2112,7 +2112,7 @@
     },
     {
       "id": "RIV.12",
-      "name": "濁度",
+      "name": "桂川濁度（渡月橋）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2123,7 +2123,7 @@
     },
     {
       "id": "RIV.13",
-      "name": "pH",
+      "name": "淀川pH（枚方大橋）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2134,7 +2134,7 @@
     },
     {
       "id": "RIV.14",
-      "name": "河川電気伝導率",
+      "name": "桂川電気伝導率（渡月橋）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2145,7 +2145,7 @@
     },
     {
       "id": "RIV.15",
-      "name": "洪水危険度区分",
+      "name": "淀川水位基準区分（枚方）",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -4122,7 +4122,7 @@
     },
     {
       "id": "RIV.16",
-      "name": "日本 年間淡水取水量（全国）（年次）",
+      "name": "日本の年間淡水取水量",
       "category": "RIV",
       "supported": true,
       "unit": "十億m³",
@@ -6403,7 +6403,7 @@
     },
     {
       "id": "RIV.17",
-      "name": "淀川下流付近 GloFAS流量予報中央値",
+      "name": "淀川下流流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6414,7 +6414,7 @@
     },
     {
       "id": "RIV.18",
-      "name": "淀川下流付近 GloFAS流量予報四分位範囲",
+      "name": "淀川下流流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6425,7 +6425,7 @@
     },
     {
       "id": "RIV.19",
-      "name": "木津川・木津付近 GloFAS流量予報中央値",
+      "name": "木津川流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6436,7 +6436,7 @@
     },
     {
       "id": "RIV.20",
-      "name": "木津川・木津付近 GloFAS流量予報四分位範囲",
+      "name": "木津川流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6447,7 +6447,7 @@
     },
     {
       "id": "RIV.21",
-      "name": "桂川・嵐山付近 GloFAS流量予報中央値",
+      "name": "桂川流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6458,7 +6458,7 @@
     },
     {
       "id": "RIV.22",
-      "name": "桂川・嵐山付近 GloFAS流量予報四分位範囲",
+      "name": "桂川流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6469,7 +6469,7 @@
     },
     {
       "id": "RIV.23",
-      "name": "宇治川・宇治付近 GloFAS流量予報中央値",
+      "name": "宇治川流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6480,7 +6480,7 @@
     },
     {
       "id": "RIV.24",
-      "name": "宇治川・宇治付近 GloFAS流量予報四分位範囲",
+      "name": "宇治川流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",

@@ -276,6 +276,14 @@ def check_view(day, rows, forecasts=()):
         controls.get_by_role("button", name="塚本のみ").click()
         stored = page.evaluate("localStorage.getItem('nexus.world.astronomyLocations.v1')")
         assert regional.get_location("tsukamoto")["id"] in stored
+        search = controls.get_by_label("天文地点を検索")
+        search.fill("東京")
+        controls.locator('input[data-astro-key="naoj-astro:tokyo"]').check()
+        assert controls.locator('input[data-astro-key="naoj-astro:tokyo"]').is_checked()
+        tokyo_label = controls.locator('label:has(input[data-astro-key="naoj-astro:tokyo"])')
+        assert "選択日未保存" in tokyo_label.inner_text()
+        search.fill("")
+        controls.get_by_role("button", name="塚本のみ").click()
         if forecasts:
             print("AST.29 FCST UI verified: 7 locations, CALC/FCST toggles in both views")
         assert not errors, errors

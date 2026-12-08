@@ -384,6 +384,31 @@ def main():
         assert progress.locator("svg").count() == 1
         progress.get_by_role("combobox", name="集計期間").select_option("90")
         assert "期間内の反復：1回" in progress.inner_text()
+        # Unseen-in-this-browser transfer tasks are consumed on presentation, not on scoring.
+        transfer = page.locator("#cognitiveTransferPractice")
+        start_transfer = transfer.get_by_role("button", name="未出題の応用課題を開始")
+        assert "未出題 3/3題" in transfer.inner_text()
+        start_transfer.click()
+        assert start_transfer.is_disabled()
+        assert "未出題 2/3題" in transfer.inner_text()
+        assert transfer.locator("select").count() == 0
+        transfer_answer = transfer.get_by_role("textbox", name="応用課題の回答")
+        transfer_answer.fill("照合して報告します。")
+        transfer.get_by_role("button", name="回答を確定して照合").click()
+        assert transfer_answer.is_disabled()
+        assert transfer.locator("select").count() == 5
+        for select in transfer.locator("select").all():
+            select.select_option("1")
+        transfer.get_by_role("button", name="応用課題の自己評価を保存").click()
+        assert "応用課題：5/10" in transfer.inner_text()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["transferReviews"]) == 1
+        assert saved["transferReviews"][0]["method"] == "self-transfer"
+        assert "照合して報告します。" not in str(saved)
+        assert len(saved["oralSelfReviews"]) == 4
+        start_transfer.click()
+        transfer.get_by_role("button", name="応用課題を中止").click()
+        assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
         assert not errors, errors
         browser.close()
 

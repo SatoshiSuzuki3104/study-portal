@@ -12,15 +12,15 @@ class JepxSpotTests(unittest.TestCase):
     now = dt.datetime(2026, 12, 8, 9, tzinfo=JST)
 
     def fixture(self, slots=range(1, 49), encoding="utf-8", header=None):
-        header = header or "受渡日,時刻コード,システムプライス(円/kWh),エリアプライス関西(円/kWh)"
+        default_header = "受渡日,時刻コード,システムプライス(円/kWh),エリアプライス関西(円/kWh)"
+        header = header or default_header
         lines = [header] + [f"2026/12/07,{slot},{slot},{slot + 2}" for slot in slots]
         return ("\n".join(lines) + "\n").encode(encoding)
 
     def test_complete_day_and_cp932(self):
         for encoding in ("utf-8", "cp932"):
-            rows = {
-                r["metric_id"]: r for r in parse(self.fixture(encoding=encoding), self.day, self.now)
-            }
+            raw = self.fixture(encoding=encoding)
+            rows = {r["metric_id"]: r for r in parse(raw, self.day, self.now)}
             self.assertEqual(rows["PWR.19"]["value_numeric"], 26.5)
             self.assertEqual(rows["PWR.20"]["value_numeric"], 24.5)
             self.assertEqual(rows["PWR.19"]["data_type"], "DERIVED")
