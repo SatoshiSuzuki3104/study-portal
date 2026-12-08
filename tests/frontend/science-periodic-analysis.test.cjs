@@ -1,16 +1,22 @@
-const test = require('node:test'),
-  assert = require('node:assert/strict'),
-  fs = require('node:fs'),
-  vm = require('node:vm');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const code = fs.readFileSync('frontend/science/periodic-analysis.js', 'utf8');
 const analysis = vm.runInNewContext(code + '\ncreateSciencePeriodicAnalysis()');
-const date = (i) => new Date(Date.UTC(2024, 1, 20 + i)).toISOString().slice(0, 10);
+function date(i) {
+  const time = Date.UTC(2024, 1, 20 + i);
+  return new Date(time).toISOString().slice(0, 10);
+}
 function series(n, fn) {
-  const entries = Array.from({ length: n }, (_, i) => [date(i), fn(i)]);
-  return new Map(entries);
+  const values = new Map();
+  for (let i = 0; i < n; i++) {
+    values.set(date(i), fn(i));
+  }
+  return values;
 }
 
-test('FFT recovers an exact eight-day sinusoid and conserves normalized power', () => {
+test('FFT recovers an eight-day period and power', () => {
   const step = Math.PI / 4;
   const values = series(64, (i) => 20 + Math.sin(step * i));
   const result = analysis.spectrum(values);
@@ -25,21 +31,26 @@ test('FFT recovers an exact eight-day sinusoid and conserves normalized power', 
 });
 
 test('Nyquist power is not counted twice', () => {
-  const values = series(32, (i) => (i % 2 === 0 ? 1 : -1));
+  const values = series(32, (i) => {
+    if (i % 2 === 0) return 1;
+    return -1;
+  });
   const result = analysis.spectrum(values);
   assert.equal(result.bins.at(-1).periodDays, 2);
   assert.ok(Math.abs(result.bins.at(-1).powerFraction - 1) < 1e-12);
 });
 
-test('FFT rejects gaps, constants and unsupported sample lengths explicitly', () => {
+test('FFT rejects gaps and unsupported inputs', () => {
   const values = series(32, (i) => i);
   values.delete(date(10));
   assert.equal(analysis.spectrum(values).status, 'missing_or_nonconsecutive');
-  assert.equal(analysis.spectrum(series(32, () => 5)).status, 'constant_series');
-  assert.equal(analysis.spectrum(series(30, (i) => i)).status, 'power_of_two_required');
+  const constant = series(32, () => 5);
+  const unsupported = series(30, (i) => i);
+  assert.equal(analysis.spectrum(constant).status, 'constant_series');
+  assert.equal(analysis.spectrum(unsupported).status, 'power_of_two_required');
 });
 
-test('seasonal decomposition recovers trend and even-period factors', () => {
+test('seasonal decomposition recovers even periods', () => {
   const factors = [-3, 1, 3, -1];
   const values = series(40, (i) => 10 + 2 * i + factors[i % 4]);
   const result = analysis.seasonal(values, 4);
@@ -54,7 +65,7 @@ test('seasonal decomposition recovers trend and even-period factors', () => {
   }
 });
 
-test('odd seasonal periods and insufficient cycles are handled explicitly', () => {
+test('seasonal decomposition handles odd periods', () => {
   const factors = [-1, 0, 1];
   const values = series(18, (i) => 2 * i + factors[i % 3]);
   const result = analysis.seasonal(values, 3);
