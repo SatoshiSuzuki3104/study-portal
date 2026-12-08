@@ -20,3 +20,94 @@ jobs:
           git diff -- diary418.js tests/frontend/chronicle.test.cjs
           node node_modules/prettier/bin/prettier.cjs --check diary418.js tests/frontend/chronicle.test.cjs
           node --test tests/frontend/chronicle.test.cjs
+
+  chronicle-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9fb22d65ee36fb28f6afb958b7644f08a95ca5e8
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium webkit
+      - name: Isolated Chronicle dashboard operations
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from bs4 import BeautifulSoup
+          from playwright.sync_api import sync_playwright
+          root = Path.cwd()
+          doc = BeautifulSoup((root / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8"), "html.parser")
+          pane = doc.select_one("#diary418Pane")
+          assert pane is not None
+          del pane["hidden"]
+          markup = "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>" + "".join(str(s) for s in doc.head.find_all("style")) + "</head><body>" + str(pane) + "</body></html>"
+          stubs = """
+          const $ = id => document.getElementById(id);
+          const el = (tag, text = '', cls = '') => {
+            const node = document.createElement(tag);
+            node.textContent = text;
+            if (cls) node.className = cls;
+            return node;
+          };
+          const text417Map = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+          const state = { diaryStudy: { items: {} } };
+          let saves = 0;
+          let copied = '';
+          function persist() { saves++; }
+          function copyGenreText(text) { copied = text; }
+          """
+          with sync_playwright() as playwright:
+              for engine in ("chromium", "webkit"):
+                  browser = getattr(playwright, engine).launch()
+                  for width in (320, 390, 768, 1200):
+                      page = browser.new_page(viewport={"width": width, "height": 900})
+                      errors = []
+                      page.on("pageerror", lambda err: errors.append(str(err)))
+                      page.on("dialog", lambda dialog: dialog.accept())
+                      page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=markup) if route.request.url == "http://localhost:8765/" else route.abort())
+                      page.goto("http://localhost:8765/")
+                      page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
+                      page.add_script_tag(content=stubs)
+                      page.add_script_tag(content=(root / "diary418.js").read_text(encoding="utf-8"))
+                      page.evaluate("""() => {
+                        const today = diary418Today();
+                        const rows = Array.from({length: 30}, (_, i) => ({
+                          date: diary418Shift(today, -i),
+                          self: { mood: i % 11, focus: (i+2) % 11 },
+                          questions: Array(i % 5).fill('fixture'),
+                          summary: { one: 'fixture only' }
+                        }));
+                        state.diaryStudy.items = Object.fromEntries(rows.map(r => [r.date, r]));
+                        diary418Dashboard(rows);
+                      }""")
+                      assert page.locator("#chronicleDashboard").count() == 1
+                      for name in ("chronicleCalendar", "chronicleTimeline", "chronicleMilestones", "chronicleReports", "chronicleCompare", "chronicleAnalysis"):
+                          assert page.locator("#" + name).count() == 1, name
+                      page.locator("#chronicleCalendar > summary").click()
+                      page.locator("#chronicleMilestones > summary").click()
+                      page.locator("#chronicleMilestones input[placeholder]").fill("fixture milestone")
+                      page.locator("#chronicleMilestones button[type=submit]").click()
+                      assert page.locator("#chronicleMilestones strong").inner_text() == "fixture milestone"
+                      assert page.evaluate("saves") == 1
+                      page.locator("#chronicleMilestones button", has_text="削除").click()
+                      assert page.locator("#chronicleMilestones strong").count() == 0
+                      assert page.evaluate("saves") == 2
+                      page.locator("#chronicleReports > summary").click()
+                      page.locator("#chronicleReports select").select_option("week")
+                      assert "7 / 7日" in page.locator("#chronicleReports").inner_text()
+                      page.locator("#chronicleAnalysis > summary").click()
+                      page.locator("#chronicleAnalysis").get_by_text("研究報告JSONをコピー", exact=True).click()
+                      page.wait_for_function("copied.includes('chronicle-research-envelope-v1')")
+                      result = page.evaluate("async () => { const v = await diary418VerifyResearch(copied); return [v.integrity, v.matched, v.total]; }")
+                      assert result == ["一致", True, 6], result
+                      assert page.evaluate("saves") == 2, "research must not write diary"
+                      assert not errors, errors
+                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (engine, width, "horizontal overflow")
+                      print(f"{engine} {width}px: dashboard, milestone add/delete, report, SHA-256 replay, no real persistence PASS")
+                      page.close()
+                  browser.close()
+          PY
