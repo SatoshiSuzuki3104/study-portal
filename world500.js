@@ -2126,8 +2126,8 @@ function createObservationDashboard({
     section.addEventListener('toggle', () => {
       if (!section.open || section.childElementCount > 1) return;
       section.append(
-        el('p', '最小二乗法の傾き（経過日基準）。最大前日変化は連続した2日だけで計算。', 'muted'),
-        el('p', '季節調整・有意性検定・異常判定は行いません。予測値は予測値の分析です。', 'muted'),
+        el('p', '最小二乗法の傾き。前日差は連続した2日だけで計算。', 'muted'),
+        el('p', '季節調整・有意性検定・異常判定なし。予測値は予測値の分析。', 'muted'),
       );
       for (const item of eligible) {
         const result = dailyTrend(item.values);
@@ -2167,7 +2167,7 @@ function createObservationDashboard({
     refresh.type = 'button';
     const area = el('div');
     section.append(
-      el('p', 'グラフを読み込んでから候補を更新。同じ保存種別の日別数値だけを比較します。', 'muted'),
+      el('p', '読み込み後に候補を更新。同じ保存種別の日別数値を比較。', 'muted'),
       refresh,
       area,
     );
@@ -2200,9 +2200,7 @@ function createObservationDashboard({
           return;
         }
         const result = lagCorrelation(a.values, b.values, Number(lag));
-        const text = result
-          ? 'r = ' + result.r.toFixed(3) + ' ｜ 対応日 n = ' + result.n
-          : '算出不可';
+        const text = result ? 'r = ' + result.r.toFixed(3) + ' ｜ n = ' + result.n : '算出不可';
         output.textContent = text + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
       }
       addSelect(area, '比較系列A', items, ai, (value) => {
@@ -2213,18 +2211,12 @@ function createObservationDashboard({
         bi = value;
         calculate();
       });
-      const offsets = Array.from({ length: 61 }, (_, i) => [
-        String(i - 30),
-        String(i - 30) + '日',
-      ]);
+      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
       addSelect(area, '時間差（Bの日付－Aの日付）', offsets, lag, (value) => {
         lag = value;
         calculate();
       });
-      area.append(
-        output,
-        el('small', '候補更新時の最大200系列。欠測補完なし・対応日3日以上。', 'muted'),
-      );
+      area.append(output, el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted'));
       calculate();
     }
     refresh.onclick = populate;
