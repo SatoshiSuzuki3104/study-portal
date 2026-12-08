@@ -400,8 +400,12 @@ def check_source_log_freshness(browser):
             empty:c.elapsedHours, future:sourceLogFreshness(rows,'b',0).elapsedHours};
     }""")
     assert result == {
-        "latest": "failed", "accepted": 5, "hours": 6,
-        "bHours": 1, "empty": None, "future": None,
+        "latest": "failed",
+        "accepted": 5,
+        "hours": 6,
+        "bHours": 1,
+        "empty": None,
+        "future": None,
     }
     page.close()
 
@@ -665,6 +669,43 @@ def check_upper_gap_reference(browser):
     page.close()
 
 
+def check_upper_station_rows(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.validate = rows => rows;
+        window.numeric = r => Number.isFinite(r.payload.value_numeric);
+        window.partialRecord = () => false;
+        window.comparisonKey = r => [
+            r.metric_id,r.source_id,r.location_id,r.data_type,
+            r.payload.extra.nominal_time.slice(11,16)
+        ].join('|');
+        const row = (day,hour,station,kind='OBS') => ({
+            metric_id:'UP.02',source_id:'jma_upper_air',
+            location_id:'jma-upper-'+station,data_type:kind,local_date:day,
+            payload:{value_numeric:2,location:{station_id:station},
+                fetched_at:day+'T15:00:00Z',
+                extra:{nominal_time:day+'T'+hour+':00Z',parent_data_type:'OBS'}}
+        });
+        window.rows = [
+            row('2026-12-07','00:00','47778'),
+            row('2026-12-08','00:00','47778'),
+            row('2026-12-07','12:00','47778'),
+            row('2026-12-08','12:00','47646'),
+            row('2026-12-09','12:00','47778'),
+            row('2026-12-08','12:00','47778','FCST')
+        ];
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function upperStationRows")
+    end = source.index("  async function loadUpperStation", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => upperStationRows(rows,'47778','2026-12-08')
+        .map(r => r.payload.extra.nominal_time)""")
+    assert sorted(result) == ["2026-12-07T12:00:00Z", "2026-12-08T00:00:00Z"]
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -681,6 +722,7 @@ def main():
         check_activity_chart_readout(browser, document)
         check_marine_saved_coverage(browser)
         check_upper_gap_reference(browser)
+        check_upper_station_rows(browser)
         check_older_daily_reference(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
