@@ -73,7 +73,7 @@ def check_command_center(browser, document):
 def check_quick_learning(browser, document):
     page = browser.new_page()
     page.route("**/*", lambda route: route.abort())
-    ids = ("chat", "quickStudy", "quickNext", "studySourceMode")
+    ids = ("chat", "quickStudy", "quickNext", "quickReview", "studySourceMode")
     buttons = [document.find(id=button_id) for button_id in ids]
     assert all(button is not None for button in buttons)
     page.set_content("".join(str(button) for button in buttons))
@@ -127,10 +127,13 @@ def check_quick_learning(browser, document):
 def check_study_source_policy(browser, document):
     page = browser.new_page()
     ids = ("studySourceMode", "studySourceHint", "quickStudyHint")
+    page.route("https://study.test/", lambda route: route.fulfill(body="<!doctype html>"))
+    page.goto("https://study.test/")
     page.set_content("".join(str(document.find(id=key)) for key in ids))
     page.evaluate(
         """() => {
             window.$ = id => document.getElementById(id);
+            window.data = [{id:'den'}, {id:'radio'}, {id:'fireX'}];
             window.currentId = 'den';
             window.local = false;
             window.fire = false;
@@ -145,7 +148,7 @@ def check_study_source_policy(browser, document):
     page.add_script_tag(content=script[start:end])
     assert page.evaluate("studySourceMode()") == "web"
     assert "公開資料優先" in page.evaluate("studySourceRule()")
-    page.evaluate("studySourceChoices.set('den', 'attachment'); renderStudySource()")
+    page.evaluate("saveStudySourceChoice('den', 'attachment'); renderStudySource()")
     assert page.locator("#studySourceMode").input_value() == "attachment"
     assert "公開例・類似問題で代用せず" in page.evaluate("studySourceRule()")
     page.evaluate("currentId = 'radio'; local = true; renderStudySource()")
@@ -157,6 +160,64 @@ def check_study_source_policy(browser, document):
     assert page.evaluate("studySourceMode()") == "attachment"
     page.evaluate("currentId = 'den'; fire = false; local = false; renderStudySource()")
     assert page.locator("#studySourceMode").input_value() == "attachment"
+    saved = "JSON.parse(localStorage.getItem(studySourcePreferenceKey)).den"
+    assert page.evaluate(saved) == "attachment"
+    page.reload()
+    page.evaluate(
+        """() => {
+            window.data = [{id: 'den'}];
+            window.qual = () => ({id: 'den'});
+            window.fireLocal = () => false;
+            window.localMaterial = () => null;
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.close()
+
+
+def check_study_resume_and_review(browser, document):
+    page = browser.new_page()
+    page.set_content('<div id="answerPanel"></div>')
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function resumeQualification(")
+    end = script.index("function renderNav()", start)
+    page.evaluate(
+        """() => {
+            window.data = [{id:'den',subjects:[{},{}]}, {id:'fireX',subjects:[{}]}];
+            window.state = {sel:{id:'fireX',sub:0,year:'2024',q:1},recent:[
+                {sel:{id:'den',sub:1,year:'2023',q:6}}
+            ]};
+            window.years = () => ['2023','2024'];
+            window.defaultYear = () => '2024';
+            window.render = () => {};
+            window.toast = () => {};
+            window.$ = id => document.getElementById(id);
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.evaluate("resumeQualification('den')")
+    assert page.evaluate("state.sel") == {"id": "den", "sub": 1, "year": "2023", "q": 6}
+    page.evaluate("resumeQualification('den')")
+    assert page.evaluate("state.sel.q") == 6
+    page.evaluate("resumeQualification('fireX')")
+    assert page.evaluate("state.sel.q") == 1
+    start = script.index("function nextReviewQuestion()")
+    end = script.index("function launchNextQuickStudy()", start)
+    page.evaluate(
+        """() => {
+            window.visibleQuestionCount = () => 5;
+            window.recordKey = n => n;
+            window.answerEntries = n => n === 3 ? [] : [{}];
+            window.getrec = n => ({status:n === 5 ? 'review' : 'unseen'});
+            window.questionViewStats = n => ({zero:n === 2 ? 1 : 0});
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("nextReviewQuestion()") == 5
+    page.evaluate("launchNextReview()")
+    assert page.evaluate("state.sel.q") == 5
+    assert page.evaluate("nextReviewQuestion()") == 2
     page.close()
 
 
@@ -452,6 +513,42 @@ def check_marine_saved_coverage(browser):
     page.close()
 
 
+def check_older_daily_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.shift = () => '2026-11-08';
+        window.validate = (rows, day) => rows.filter(r => r.local_date === day);
+        window.latestPastNumeric = (rows, id, day) => rows.filter(r =>
+            r.metric_id === id && r.local_date < day &&
+            Number.isFinite(r.payload.value_numeric) && !r.payload.invalid);
+        const row = (day, value, invalid=false) => ({
+            metric_id:'SW.36',local_date:day,payload:{value_numeric:value,invalid}
+        });
+        window.req = async (table, params) => {
+            if (params.metric_id === 'eq.SW.99') return [];
+            if (params.local_date !== 'lt.2026-11-08') throw Error('wrong date bound');
+            return [row('2026-11-07',999,true),row('2026-10-31',0)];
+        };
+        window.allRows = async (table, params) => {
+            if (params.local_date !== 'eq.2026-10-31') throw Error('wrong reference day');
+            return [row('2026-10-31',0)];
+        };
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadOlderDailyReference")
+    end = source.index("  function validUpperGapReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => ({
+        saved:await loadOlderDailyReference('SW.36','2026-12-08',{}),
+        empty:await loadOlderDailyReference('SW.99','2026-12-08',{})
+    })""")
+    assert result["saved"][0]["local_date"] == "2026-10-31"
+    assert result["saved"][0]["payload"]["value_numeric"] == 0
+    assert result["empty"] == []
+    page.close()
+
+
 def check_upper_gap_reference(browser):
     page = browser.new_page()
     page.set_content("<div></div>")
@@ -537,11 +634,13 @@ def main():
         check_command_center(browser, document)
         check_quick_learning(browser, document)
         check_study_source_policy(browser, document)
+        check_study_resume_and_review(browser, document)
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)
         check_marine_saved_coverage(browser)
         check_upper_gap_reference(browser)
+        check_older_daily_reference(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))

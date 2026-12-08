@@ -220,7 +220,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("probe", "collect"), default="probe")
     parser.add_argument("--days", type=int, default=7)
+    parser.add_argument("--date", type=dt.date.fromisoformat, help="One completed day; probe only")
     args = parser.parse_args()
+    if args.date and args.mode != "probe":
+        parser.error("--date is read-only")
     if not 1 <= args.days <= 31:
         parser.error("days must be 1–31")
     if args.mode == "collect" and SOURCE not in {
@@ -231,8 +234,14 @@ def main():
     today = now.astimezone(c.JST).date()
     cache = {}
     failures = []
-    for offset in range(1, args.days + 1):
-        day = today - dt.timedelta(days=offset)
+    if args.date and args.date >= today:
+        parser.error("--date must precede today in JST")
+    days = (
+        [args.date]
+        if args.date
+        else [today - dt.timedelta(days=offset) for offset in range(1, args.days + 1)]
+    )
+    for day in days:
         for layout in FIELDS:
             url = source_url(day, layout)
             try:
@@ -243,7 +252,8 @@ def main():
                     c.db_request("rpc/world500_ingest", {"p_rows": rows})
                 print(day, layout, [(r["metric_id"], r["value_numeric"]) for r in rows])
             except Exception as exc:
-                failures.append((str(day), layout, type(exc).__name__))
+                message = f"{type(exc).__name__}: {exc}"[:400]
+                failures.append((str(day), layout, message))
     if failures:
         raise SystemExit("failed daily observations: " + repr(failures))
 
