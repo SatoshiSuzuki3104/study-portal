@@ -1494,6 +1494,166 @@ function diary418ResearchSnapshot(map, today, days, xKey, yKey) {
     ],
   };
 }
+function diary418Canonical(value) {
+  if (Array.isArray(value)) return '[' + value.map(diary418Canonical).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return (
+      '{' +
+      Object.keys(value)
+        .sort()
+        .map((key) => JSON.stringify(key) + ':' + diary418Canonical(value[key]))
+        .join(',') +
+      '}'
+    );
+  }
+  return JSON.stringify(value);
+}
+async function diary418ResearchDigest(snapshot) {
+  if (!globalThis.crypto?.subtle) throw Error('SHA-256を利用できない環境です');
+  const bytes = new TextEncoder().encode(diary418Canonical(snapshot));
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('');
+}
+async function diary418ResearchEnvelope(snapshot) {
+  return {
+    schema: 'chronicle-research-envelope-v1',
+    hashAlgorithm: 'SHA-256',
+    sha256: await diary418ResearchDigest(snapshot),
+    snapshot,
+  };
+}
+function diary418ReplaySnapshot(snapshot) {
+  if (
+    snapshot?.schema !== 'chronicle-research-v1' ||
+    snapshot.algorithm !== 'chronicle-descriptive-2026-12-v1'
+  )
+    throw Error('未対応の研究報告形式・手法バージョンです');
+  const c = snapshot.conditions;
+  const keys = Object.keys(diary418Metrics);
+  if (
+    !c ||
+    !Number.isInteger(c.days) ||
+    c.days < 1 ||
+    c.days > 365 ||
+    !['questions', ...keys].includes(c.xKey) ||
+    !keys.includes(c.yKey) ||
+    c.xKey === c.yKey
+  )
+    throw Error('分析条件が不正です');
+  diary418Date(c.end);
+  if (c.start !== diary418Shift(c.end, 1 - c.days))
+    throw Error('分析期間が一致しません');
+  if (!Array.isArray(snapshot.input) || snapshot.input.length !== c.days)
+    throw Error('入力データ件数が不正です');
+  const valid = (v, key) =>
+    v === null || (Number.isInteger(v) && v >= 0 && v <= (key === 'questions' ? 1000 : 10));
+  const map = new Map();
+  for (const [i, p] of snapshot.input.entries()) {
+    const date = diary418Shift(c.start, i);
+    if (!p || p.date !== date || !valid(p.x, c.xKey) || !valid(p.y, c.yKey))
+      throw Error('入力の日付・数値が不正です');
+    const row = { date, self: {} };
+    if (c.xKey === 'questions') {
+      if (p.x !== null) row.questions = Array(p.x).fill('');
+    } else row.self[c.xKey] = p.x;
+    row.self[c.yKey] = p.y;
+    map.set(date, row);
+  }
+  const replay = diary418ResearchSnapshot(map, c.end, c.days, c.xKey, c.yKey);
+  if (diary418Canonical(c) !== diary418Canonical(replay.conditions))
+    throw Error('分析設定が現行の手法と一致しません');
+  if (diary418Canonical(snapshot.input) !== diary418Canonical(replay.input))
+    throw Error('入力構造が一致しません');
+  const matching = Object.keys(replay.results).filter(
+    (key) => diary418Canonical(snapshot.results?.[key]) === diary418Canonical(replay.results[key]),
+  );
+  const total = Object.keys(replay.results).length;
+  return { matching, total, matched: matching.length === total, replay };
+}
+async function diary418VerifyResearch(raw) {
+  if (typeof raw !== 'string' || raw.length > 2000000) throw Error('研究報告が大きすぎます');
+  const data = JSON.parse(raw);
+  if (data?.schema === 'chronicle-research-envelope-v1') {
+    if (data.hashAlgorithm !== 'SHA-256' || !/^[0-9a-f]{64}$/.test(data.sha256))
+      throw Error('ハッシュ形式が不正です');
+    if ((await diary418ResearchDigest(data.snapshot)) !== data.sha256)
+      throw Error('SHA-256不一致：保存内容が変化しています');
+    return { integrity: '一致', ...diary418ReplaySnapshot(data.snapshot) };
+  }
+  return { integrity: 'ハッシュなし（旧形式）', ...diary418ReplaySnapshot(data) };
+}
+const diary418ResearchChecks = [];
+function diary418ResearchVerificationPanel(root) {
+  const panel = el('details');
+  panel.append(el('summary', '研究報告の再読み込み・照合（読み取り専用）'));
+  const input = document.createElement('textarea');
+  input.rows = 5;
+  input.maxLength = 2000000;
+  input.placeholder = '研究報告JSONを貼り付け';
+  const file = document.createElement('input');
+  file.type = 'file';
+  file.accept = '.json,application/json';
+  const check = el('button', '再計算・照合', 'small');
+  check.type = 'button';
+  const status = el('p');
+  status.setAttribute('role', 'status');
+  const history = el('div');
+  const clear = el('button', '照合履歴を消去', 'small');
+  clear.type = 'button';
+  const renderHistory = () => {
+    history.replaceChildren(el('h4', 'この起動中の照合履歴（最大20件）'));
+    for (const entry of diary418ResearchChecks) history.append(el('p', entry));
+  };
+  clear.onclick = () => {
+    diary418ResearchChecks.length = 0;
+    renderHistory();
+  };
+  check.onclick = async () => {
+    check.disabled = true;
+    try {
+      const selected = file.files?.[0];
+      if (selected && selected.size > 2000000) throw Error('研究報告が大きすぎます');
+      const raw = selected ? await selected.text() : input.value;
+      const v = await diary418VerifyResearch(raw);
+      status.textContent =
+        'ハッシュ：' +
+        v.integrity +
+        ' ｜ 再計算一致 ' +
+        v.matching.length +
+        '/' +
+        v.total +
+        '項目 ｜ ' +
+        (v.matched ? '主要結果一致' : '不一致：要確認');
+      diary418ResearchChecks.unshift(new Date().toISOString() + ' ｜ ' + status.textContent);
+      diary418ResearchChecks.splice(20);
+      renderHistory();
+    } catch (error) {
+      status.textContent = '照合できません：' + error.message;
+    } finally {
+      check.disabled = false;
+    }
+  };
+  panel.append(
+    el(
+      'p',
+      '保存済み報告を検証するだけで、日記・同期データを書き換えません。ファイル指定時は貼り付け内容より優先します。',
+      'muted',
+    ),
+    input,
+    file,
+    check,
+    status,
+    el(
+      'p',
+      'SHA-256は内容の一致検査であり、作成者や観測値の真実性の証明ではありません。履歴は再起動で消えます。',
+      'muted',
+    ),
+    history,
+    clear,
+  );
+  root.append(panel);
+  renderHistory();
+}
 function diary418ResearchPanel(root, map, today, days, xKey, yKey) {
   root.append(el('h3', 'トレンド・周期分解・変化点候補'));
   const snapshot = diary418ResearchSnapshot(map, today, days, xKey, yKey);
@@ -1537,10 +1697,21 @@ function diary418ResearchPanel(root, map, today, days, xKey, yKey) {
   root.append(detail);
   const copy = el('button', '研究報告JSONをコピー', 'small');
   copy.type = 'button';
-  copy.onclick = () => {
+  const exportStatus = el('p', '', 'muted');
+  exportStatus.setAttribute('role', 'status');
+  copy.onclick = async () => {
     if (!confirm('選択した自己評価等の数値と日付をコピーします。外部共有には注意してください。'))
       return;
-    copyGenreText(JSON.stringify(snapshot, null, 2));
+    copy.disabled = true;
+    try {
+      const envelope = await diary418ResearchEnvelope(snapshot);
+      copyGenreText(JSON.stringify(envelope, null, 2));
+      exportStatus.textContent = 'SHA-256付き報告のコピーを要求しました。';
+    } catch (error) {
+      exportStatus.textContent = error.message;
+    } finally {
+      copy.disabled = false;
+    }
   };
   root.append(
     el(
@@ -1549,7 +1720,22 @@ function diary418ResearchPanel(root, map, today, days, xKey, yKey) {
       'muted',
     ),
     copy,
+    exportStatus,
+    el(
+      'p',
+      '考察：有効ペア ' +
+        snapshot.results.pairs +
+        '/' +
+        days +
+        '日。' +
+        (trend
+          ? '30日換算の傾向は ' + trend.per30Days.toFixed(3) + '点です。'
+          : '記録不足等により線形トレンドは判断できません。') +
+        '因果関係・統計的有意性は判断していません。',
+      'muted',
+    ),
   );
+  diary418ResearchVerificationPanel(root);
 }
 function diary418MonthlyStats(map, today, key) {
   const year = today.slice(0, 4);
