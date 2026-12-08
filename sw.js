@@ -9,7 +9,7 @@ const ASSETS = [
   './text417.js',
   './diary418.js',
   './world500-catalog.js',
-  './world500.js?v=6.0-axis-hover-2',
+  './world500.js',
   './world-encyclopedia.js',
   './memory.js',
   './direct414.js',
