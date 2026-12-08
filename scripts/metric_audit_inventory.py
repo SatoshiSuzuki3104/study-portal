@@ -36,6 +36,7 @@ METRIC_COLUMNS = (
     "saved",
     "display_verified",
     "operational",
+    "quality_rule_review",
     "record_level_classification_scope",
     "blocker",
 )
@@ -169,9 +170,9 @@ def build_inventory(catalog, ledger, quality_rules):
             "saved": bool(ledger_item.get("saved")),
             "display_verified": bool(ledger_item.get("display_verified")),
             "operational": bool(ledger_item.get("operational")),
+            "quality_rule_review": metric_id in quality_metric_ids,
             "record_level_classification_scope": classification_scope,
             "blocker": ledger_item.get("blocker", ""),
-            "_quality_rule": metric_id in quality_metric_ids,
         }
         metric_rows.append(row)
         state_counts[inventory_state] += 1
