@@ -292,8 +292,10 @@ function roundedBinaryRatio(numerator, denominator, shift) {
   else denominator <<= BigInt(-k);
   let quotient = numerator / denominator;
   const remainder = numerator % denominator;
-  if (2n * remainder > denominator || (2n * remainder === denominator && quotient % 2n))
+  const tie = 2n * remainder === denominator && quotient % 2n;
+  if (2n * remainder > denominator || tie) {
     quotient++;
+  }
   return (negative ? -1 : 1) * Number(quotient) * 2 ** step;
 }
 
@@ -337,4 +339,139 @@ test('binary64 integer oracle recovers cancellation and near-constant moments', 
   assert.equal(exactMomentOracle([0, Number.MIN_VALUE]).mean, 0);
   assert.equal(exactMomentOracle([-Number.MAX_VALUE, Number.MAX_VALUE]).sd, Number.MAX_VALUE);
   assert.equal(exactMomentOracle([null, NaN, Infinity]), null);
+});
+
+// Exact cross-products of the represented binary64 inputs; square root is approximate.
+function exactRegressionOracle(pairs) {
+  const valid = pairs.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  if (valid.length < 3) return null;
+  const n = BigInt(valid.length);
+  let x = 0n;
+  let y = 0n;
+  let xx = 0n;
+  let yy = 0n;
+  let xy = 0n;
+  for (const pair of valid) {
+    const a = binaryUnits(pair.x);
+    const b = binaryUnits(pair.y);
+    x += a;
+    y += b;
+    xx += a * a;
+    yy += b * b;
+    xy += a * b;
+  }
+  const vx = n * xx - x * x;
+  const vy = n * yy - y * y;
+  const cov = n * xy - x * y;
+  if (!vx || !vy) return null;
+  let r = 0;
+  if (cov) {
+    const numerator = cov * cov;
+    const denominator = vx * vy;
+    const exponent = Math.floor(rationalExponent(numerator, denominator) / 2);
+    const mantissa = roundedBinaryRatio(numerator, denominator, -2 * exponent);
+    const magnitude =
+      exponent >= -1074
+        ? Math.sqrt(mantissa) * 2 ** exponent
+        : Math.sqrt(mantissa) * 2 ** (exponent + 1074) * Number.MIN_VALUE;
+    r = cov < 0n ? -magnitude : magnitude;
+  }
+  return {
+    n: valid.length,
+    r,
+    slope: roundedBinaryRatio(cov, vx, 0),
+    intercept: roundedBinaryRatio(y * vx - x * cov, n * vx, -1074),
+  };
+}
+
+function ulpDistance(a, b) {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const view = new DataView(new ArrayBuffer(8));
+  const rank = (value) => {
+    view.setFloat64(0, value);
+    const bits = view.getBigUint64(0);
+    const magnitude = bits & ((1n << 63n) - 1n);
+    return bits >> 63n ? -magnitude : magnitude;
+  };
+  const difference = rank(a) - rank(b);
+  return difference < 0n ? -difference : difference;
+}
+
+test('ULP distance handles adjacency, signed zero and nonfinite values', () => {
+  assert.equal(ulpDistance(1, 1 + Number.EPSILON), 1n);
+  assert.equal(ulpDistance(-1, -1 - Number.EPSILON), 1n);
+  assert.equal(ulpDistance(-0, 0), 0n);
+  assert.equal(ulpDistance(-Number.MIN_VALUE, Number.MIN_VALUE), 2n);
+  assert.equal(ulpDistance(NaN, 1), null);
+});
+
+test('independent regression oracle matches analytical reference data', () => {
+  const pairs = [1, 2, 3].map((x, i) => ({ x, y: [1, 2, 4][i] }));
+  const result = exactRegressionOracle(pairs);
+  assert.equal(result.n, 3);
+  assert.equal(result.slope, 1.5);
+  assert.equal(result.intercept, -2 / 3);
+  assert.ok(ulpDistance(result.r, Math.sqrt(27 / 28)) <= 2n);
+  for (const scale of [1e-200, 1e200]) {
+    const data = [1, 2, 3].map((x) => ({ x: x * scale, y: -x * scale }));
+    const fit = exactRegressionOracle(data);
+    assert.equal(fit.r, -1);
+    assert.equal(fit.slope, -1);
+    assert.equal(fit.intercept, 0);
+  }
+  assert.equal(exactRegressionOracle([1, 2, 3].map((y) => ({ x: 1, y }))), null);
+});
+
+test('seeded affine properties and production-versus-oracle ULP audit', (t) => {
+  let seed = 0x5eed1234;
+  function randomInt(limit) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed % limit;
+  }
+  const trials = 256;
+  let maxSlopeUlp = 0n;
+  let maxCorrelationUlp = 0n;
+  let unavailable = 0;
+  let productionMs = 0;
+  let oracleMs = 0;
+  for (let trial = 0; trial < trials; trial++) {
+    const offset = randomInt(100000);
+    const slope = randomInt(2) ? -3 : 2;
+    const intercept = randomInt(201) - 100;
+    const pairs = Array.from({ length: 12 }, (_, i) => {
+      const x = offset + i * 11 + randomInt(10);
+      return { x, y: slope * x + intercept };
+    });
+    const start = performance.now();
+    const fit = exactRegressionOracle(pairs);
+    oracleMs += performance.now() - start;
+    assert.equal(fit.slope, slope);
+    assert.equal(fit.intercept, intercept);
+    assert.equal(fit.r, Math.sign(slope));
+    const reversed = exactRegressionOracle([...pairs].reverse());
+    assert.deepEqual(reversed, fit);
+    const before = performance.now();
+    const actual = dashboard.pairRegression(pairs);
+    productionMs += performance.now() - before;
+    const slopeError = ulpDistance(actual?.slope, fit.slope);
+    const correlationError = ulpDistance(actual?.r, fit.r);
+    if (slopeError === null || correlationError === null) {
+      unavailable++;
+    } else {
+      if (slopeError > maxSlopeUlp) maxSlopeUlp = slopeError;
+      if (correlationError > maxCorrelationUlp) maxCorrelationUlp = correlationError;
+    }
+  }
+  t.diagnostic(
+    JSON.stringify({
+      trials,
+      seed: '0x5eed1234',
+      maxSlopeUlp: String(maxSlopeUlp),
+      maxCorrelationUlp: String(maxCorrelationUlp),
+      unavailable,
+      productionMs,
+      oracleMs,
+      timing: 'diagnostic only; no warmup or performance threshold',
+    }),
+  );
 });
