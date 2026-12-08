@@ -212,13 +212,15 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
         "missing_saved_slots": sum(x["status"] == "missing_saved" for x in entries),
         "official_missing_marker_slots": official_missing_marker_slots,
         "officially_classified_slots": matched_slots + official_missing_marker_slots,
-        "unresolved_slots": expected_slots - matched_slots - official_missing_marker_slots,
+        "unresolved_slots": (
+            expected_slots - matched_slots - official_missing_marker_slots
+        ),
         "entries": entries,
     }
 
 
 def audit_complete(report, live=True):
-    """Require one saved value for each numeric source cell, not for official /// markers."""
+    """Require saved values and evidence for official missing markers."""
     if report["rejected_rows"]:
         return False
 
@@ -228,13 +230,17 @@ def audit_complete(report, live=True):
             and all(item["status"] == "saved_unverified" for item in report["entries"])
         )
 
-    expected_numeric = report["expected_slots"] - report["official_missing_marker_slots"]
+    expected_numeric = (
+        report["expected_slots"] - report["official_missing_marker_slots"]
+    )
     allowed_statuses = {"matched", "official_missing_marker"}
     if any(item["status"] not in allowed_statuses for item in report["entries"]):
         return False
 
     marker_entries = [
-        item for item in report["entries"] if item["status"] == "official_missing_marker"
+        item
+        for item in report["entries"]
+        if item["status"] == "official_missing_marker"
     ]
     marker_evidence_valid = all(
         item.get("raw_temperature") in ("", "///", "--", "×")
