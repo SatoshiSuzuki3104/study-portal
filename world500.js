@@ -9949,8 +9949,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const raw = el('details');
     raw.append(el('summary', '原データ（JSON）'));
     raw.addEventListener('toggle', () => {
-      if (raw.open && !raw.querySelector('pre'))
+      if (raw.open && !raw.querySelector('pre')) {
         raw.append(el('pre', JSON.stringify(coverage, null, 2)));
+      }
     });
     panel.append(raw);
     return panel;

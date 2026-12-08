@@ -603,9 +603,8 @@ def check_metric_kind_selection(browser):
     assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
     assert "2026-12-02T00:00:00Z 取得" in page.locator("#metric").inner_text()
     assert "比較欄" not in page.locator("#metric").inner_text()
-    assert "暫定・資料不足・品質未確認の参考値（比較対象外）" in page.locator(
-        "#metric"
-    ).inner_text()
+    warning = "暫定・資料不足・品質未確認の参考値（比較対象外）"
+    assert warning in page.locator("#metric").inner_text()
     selector.select_option("FCST")
     assert "（予報値）" == page.locator(".world-metric-kind").inner_text()
     assert "15 ℃" in page.locator("#metric").inner_text()
