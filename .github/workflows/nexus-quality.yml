@@ -94,6 +94,10 @@ jobs:
         run: |
           python -m pip install -r tests/requirements-style.txt
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Diagnose formatting diff (temporary)
+        run: |
+          node node_modules/prettier/bin/prettier.cjs frontend/world/world.template.js > /tmp/world-formatted.js
+          diff -u frontend/world/world.template.js /tmp/world-formatted.js || true
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
 
