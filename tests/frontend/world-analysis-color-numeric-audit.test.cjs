@@ -207,3 +207,52 @@ test('experimental scaled arithmetic reproduces seven known extreme-value refere
   assert.equal(referenceCorrelation([1, 1, 1], [1, 2, 3]), null);
   assert.equal(referenceSummary([]), null);
 });
+
+test('review-only audit of reference arithmetic limitations', (t) => {
+  const offset = 2 ** 52;
+  const mixed = referenceSummary([1e308, 1e-100, -1e308]);
+  const near = referenceSummary([offset, offset + 1, offset + 2]);
+  const cases = [
+    ['mixed scale cancellation', mixed.mean, 1e-100 / 3],
+    ['large offset mean', near.mean, offset + 1],
+    ['large offset SD', near.sd, Math.sqrt(2 / 3)],
+  ];
+  for (const [name, actual, expected] of cases) {
+    // Near-constant mean is checked exactly: the true mean is representable.
+    const ok =
+      name === 'large offset mean'
+        ? actual === expected
+        : Math.abs(actual - expected) / Math.abs(expected) <= 1e-12;
+    t.diagnostic(
+      JSON.stringify({ referenceLimit: name, actual, expected, status: ok ? 'pass' : 'review' }),
+    );
+  }
+});
+
+test('date pairing excludes missing and nonfinite values without shifting observations', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', null],
+    ['2024-01-03', 2],
+    ['2024-01-04', 3],
+    ['2024-01-05', Infinity],
+  ]);
+  const b = new Map([
+    ['2024-01-01', 6],
+    ['2024-01-02', 100],
+    ['2024-01-03', 4],
+    ['2024-01-04', 2],
+    ['2024-01-05', 9],
+  ]);
+  const pairs = dashboard.pairedDays(a, b, 0);
+  assert.equal(pairs.length, 3);
+  assert.equal(pairs.map((pair) => pair.dateA).join(','), '2024-01-01,2024-01-03,2024-01-04');
+  assert.equal(
+    referenceCorrelation(
+      pairs.map((pair) => pair.x),
+      pairs.map((pair) => pair.y),
+    ),
+    -1,
+  );
+  assert.equal(referenceCorrelation([1, 2], [2, 4]), null);
+});
