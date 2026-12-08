@@ -48,3 +48,75 @@ $('memStart').onclick=start;$('memReveal').onclick=reveal;$('memCancel').onclick
 
 /* 4.1.1: evidence panel; no changes to practice scoring or storage. */
 (()=>{const select=document.getElementById('memType');const box=document.getElementById('memEvidenceBox');if(!select||!box)return;const update=()=>{for(const item of box.querySelectorAll('[data-mem-evidence]'))item.hidden=item.dataset.memEvidence!==select.value;};select.addEventListener('change',update);update();})();
+
+
+/* Cognitive Lab: local-only daily recall, personal retrieval practice and symptom context.
+   Independent storage; does not change legacy practice records or clinical scores. */
+(()=>{
+'use strict';
+const pane=document.getElementById('memoryPane');
+if(!pane||document.getElementById('cognitiveLab'))return;
+const KEY='nexus.cognitiveLab.v1', LEGACY='sp410.memory.local.v1';
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const plus=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
+const empty=()=>({version:1,daily:{},cards:[],reviews:[]});
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+const button=(text,fn)=>{const n=el('button',text);n.type='button';n.className='small';n.addEventListener('click',fn);return n};
+const field=(parent,label,tag='input',type='text')=>{const l=el('label',label),n=el(tag);if(tag==='input')n.type=type;if(tag==='textarea'){n.rows=3;n.maxLength=2000}l.style.display='block';n.style.display='block';n.style.width='100%';n.style.boxSizing='border-box';l.append(n);parent.append(l);return n};
+const note=(parent,s)=>{const n=el('p',s);n.className='muted';parent.append(n);return n};
+const section=(parent,title)=>{const n=el('section');n.style.cssText='border:1px solid var(--border,#64748b55);border-radius:10px;padding:12px;margin:12px 0;min-width:0';n.append(el('h3',title));parent.append(n);return n};
+const actions=(parent,...nodes)=>{const n=el('div');n.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';n.append(...nodes);parent.append(n);return n};
+const root=el('section');root.id='cognitiveLab';root.style.cssText='margin:18px 0;min-width:0';root.append(el('h2','Cognitive Lab｜認知・記憶の研究室'));
+note(root,'日常生活で使える記憶・説明・予定管理を練習します。診断、IQ、認知年齢、治療効果の判定には使えません。記録はこのブラウザのみ。共有端末では個人情報や職場の機密を入力しないでください。');
+const status=note(root,'');status.setAttribute('role','status');
+const say=s=>{status.textContent=s};
+function read(){const raw=localStorage.getItem(KEY);if(!raw)return empty();const v=JSON.parse(raw);if(v?.version!==1||!v.daily||typeof v.daily!=='object'||Array.isArray(v.daily)||!Array.isArray(v.cards)||!Array.isArray(v.reviews))throw Error('保存データの形式が不正です');return v}
+function load(){try{return read()}catch(e){say('読み込みできません。既存データを保護するため保存を停止します。');return null}}
+function change(fn){try{const v=read();fn(v);localStorage.setItem(KEY,JSON.stringify(v));say('このブラウザに保存しました。');return true}catch(e){say('保存できませんでした：'+e.message);return false}}
+const optional=(n,min,max)=>{if(n.value.trim()==='')return null;const v=Number(n.value);if(!Number.isFinite(v)||v<min||v>max)throw Error('数値の範囲を確認してください');return v};
+const setNumber=(n,min,max,step=1)=>{n.min=min;n.max=max;n.step=step;n.placeholder='未入力可'};
+const daily=section(root,'1｜日常の記憶・体調');
+note(daily,'昨日の出来事を何も見ずに思い出してから、昨日残した記録と照合します。思い出せない日は空欄で構いません。');
+const date=field(daily,'記録日','input','date');date.value=today();date.max=today();
+const sleep=field(daily,'睡眠時間（時間）','input','number');setNumber(sleep,0,24,.25);
+const fatigue=field(daily,'疲労感（0＝なし、10＝非常に強い）','input','number');setNumber(fatigue,0,10);
+const focus=field(daily,'集中の実感（0＝困難、10＝良好）','input','number');setNumber(focus,0,10);
+const loadMinutes=field(daily,'本日の認知練習時間（分・任意）','input','number');setNumber(loadMinutes,0,1440);
+const worsening=field(daily,'前日・前々日の活動後に症状が悪化したか','select');
+for(const [v,t] of [['','未回答'],['no','いいえ'],['yes','はい'],['unsure','分からない']]){const o=el('option',t);o.value=v;worsening.append(o)}
+const recall=field(daily,'昨日の出来事：先に思い出したこと','textarea');
+const prior=el('pre');prior.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';prior.hidden=true;daily.append(prior);
+const match=field(daily,'昨日の記録と照合した自己評価（0〜3件）','input','number');setNumber(match,0,3);
+const event=field(daily,'今日の出来事（最大3件を目安に、場所・行動・印象）','textarea');
+const teach=field(daily,'今日学んだことを資料なしで自分の言葉で説明','textarea');
+const plan=field(daily,'明日行うこと・外部メモで確認すること','textarea');
+function fillDaily(){const d=load()?.daily[date.value]||{};for(const [n,k] of [[sleep,'sleep'],[fatigue,'fatigue'],[focus,'focus'],[loadMinutes,'minutes'],[worsening,'worsening'],[recall,'recall'],[match,'match'],[event,'event'],[teach,'teach'],[plan,'plan']])n.value=d[k]??'';prior.hidden=true;prior.textContent=''}
+date.addEventListener('change',fillDaily);
+actions(daily,button('昨日の記録を照合',()=>{if(!date.value||date.value>today()){say('日付を確認してください。');return}const v=load();if(!v)return;prior.textContent=v.daily[plus(date.value,-1)]?.event||'昨日の記録はありません。';prior.hidden=false}),button('日常記録を保存',()=>{try{if(!date.value||date.value>today())throw Error('日付を確認してください');const d={sleep:optional(sleep,0,24),fatigue:optional(fatigue,0,10),focus:optional(focus,0,10),minutes:optional(loadMinutes,0,1440),worsening:worsening.value,recall:recall.value,match:optional(match,0,3),event:event.value,teach:teach.value,plan:plan.value};if(d.match!==null&&!Number.isInteger(d.match))throw Error('照合件数は整数で入力してください');if(change(v=>{v.daily[date.value]=d}))renderStats()}catch(e){say(e.message)}}));
+note(daily,'疲労や活動後の症状悪化がある日は、課題を減らすか休止してください。未実施は失敗として扱いません。持続する強い疲労や記憶の問題は医療機関に相談してください。');
+const cards=section(root,'2｜自分の知識を間隔反復');
+note(cards,'資格学習や業務知識から、問題と正答を自分で登録します。回答を見る前に思い出し、照合して採点します。');
+const front=field(cards,'問題・手がかり','textarea'),back=field(cards,'正答・要点','textarea');
+actions(cards,button('復習カードを登録',()=>{const f=front.value.trim(),b=back.value.trim();if(!f||!b){say('問題と正答を入力してください。');return}if(change(v=>v.cards.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random(),front:f,back:b,step:0,due:plus(today(),1),lastStudy:today()}))){front.value='';back.value='';renderCards();renderStats()}}));
+const cardInfo=note(cards,''),practice=el('div');cards.append(practice);
+const list=el('details');list.append(el('summary','登録カード・復習予定'));const listBody=el('div');list.append(listBody);cards.append(list);
+let active=null,shown=false;
+const intervals=[1,3,7,14,30,60];
+function renderCards(){const v=load();if(!v)return;const due=v.cards.filter(c=>c.due<=today()).sort((a,b)=>a.due.localeCompare(b.due));cardInfo.textContent='登録 '+v.cards.length+'枚 ／ 本日の復習 '+due.length+'枚';listBody.replaceChildren();for(const c of [...v.cards].sort((a,b)=>a.due.localeCompare(b.due))){const row=el('div');row.style.cssText='border-bottom:1px solid #64748b55;padding:6px 0;overflow-wrap:anywhere';row.append(el('span',c.due+' ｜ '+c.front),button('削除',()=>{if(!confirm('このカードを削除しますか？ 過去の復習結果は残ります。'))return;if(change(x=>{x.cards=x.cards.filter(y=>y.id!==c.id)})){if(active?.id===c.id){active=null;shown=false}renderCards();renderStats()}}));listBody.append(row)}
+if(active&&!v.cards.some(c=>c.id===active.id)){active=null;shown=false}
+if(active)return;practice.replaceChildren();practice.append(button('期限が来たカードを復習',()=>{const next=load()?.cards.filter(c=>c.due<=today()).sort((a,b)=>a.due.localeCompare(b.due))[0];if(!next){say('期限が来たカードはありません。');return}active=next;shown=false;renderPractice()}))}
+function renderPractice(){practice.replaceChildren();if(!active){renderCards();return}const c=active;practice.append(el('h4',c.front));const answer=field(practice,'思い出した内容（書かずに口頭でも可）','textarea');const confidence=field(practice,'答えを見る前の自信','select');for(const [v,t] of [['','未回答'],['0','自信なし'],['50','半分程度'],['100','自信あり']]){const o=el('option',t);o.value=v;confidence.append(o)}const reveal=button('正答を表示',()=>{if(shown)return;shown=true;answer.readOnly=true;confidence.disabled=true;reveal.disabled=true;const correct=el('pre',c.back);correct.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';practice.append(correct);actions(practice,...[[0,'思い出せなかった'],[.5,'一部思い出せた'],[1,'すべて思い出せた']].map(([score,label])=>button(label,()=>{if(active?.id!==c.id||!shown)return;const ok=change(v=>{const item=v.cards.find(x=>x.id===c.id);if(!item||item.due>today())throw Error('カードは別画面で更新されています');const t=today();v.reviews.push({id:item.id,day:t,interval:days(item.lastStudy,t),score,confidence:confidence.value===''?null:Number(confidence.value),method:'self'});item.step=score===1?Math.min(intervals.length-1,item.step+1):0;item.lastStudy=t;item.due=plus(t,intervals[item.step])});if(ok){active=null;shown=false;renderCards();renderStats()}})))});actions(practice,reveal,button('中止（記録しない）',()=>{active=null;shown=false;renderCards()}))}
+const stats=section(root,'3｜長期推移・実測値');
+const statsBody=el('div');stats.append(statsBody);
+function chart(parent,label,dates,values,max){parent.append(el('h4',label));const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 340 110');s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',label+'：'+dates.map((d,i)=>d+' '+(values[i]??'未記録')).join('、'));s.style.maxWidth='700px';const shape=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);s.append(n);return n};for(const f of [0,.5,1]){const y=88-72*f;shape('line',{x1:30,x2:328,y1:y,y2:y,stroke:'currentColor','stroke-opacity':'.2'});const t=shape('text',{x:25,y:y+3,'text-anchor':'end','font-size':9,fill:'currentColor'});t.textContent=String(max*f)}let last=null;for(let i=0;i<dates.length;i++){const x=30+298*i/Math.max(1,dates.length-1),v=values[i];if(Number.isFinite(v)){const y=88-72*Math.max(0,Math.min(max,v))/max;if(last)shape('line',{x1:last.x,y1:last.y,x2:x,y2:y,stroke:'#368eaa','stroke-width':2});shape('circle',{cx:x,cy:y,r:2.5,fill:'#368eaa'});last={x,y}}else last=null;if(i===0||i===dates.length-1){const t=shape('text',{x,y:103,'text-anchor':i===0?'start':'end','font-size':9,fill:'currentColor'});t.textContent=dates[i].slice(5)}}parent.append(s)}
+function renderStats(){const v=load();if(!v)return;statsBody.replaceChildren();const d=today(),dates=Array.from({length:30},(_,i)=>plus(d,i-29));note(statsBody,'直近30日・固定軸。欠測日は線をつなぎません。各指標は別の尺度です。');for(const [label,k,max] of [['睡眠時間（時間）','sleep',24],['疲労感（自己評価）','fatigue',10],['集中の実感（自己評価）','focus',10],['昨日の出来事の照合件数（自己評価）','match',3]])chart(statsBody,label,dates,dates.map(x=>v.daily[x]?.[k]??null),max);
+let legacy=[];try{const parsed=JSON.parse(localStorage.getItem(LEGACY)||'null');if(Array.isArray(parsed?.records))legacy=parsed.records}catch(_){}const reviews=[...v.reviews.filter(r=>Number.isFinite(r.interval)&&r.interval>=1).map(r=>({...r,source:'personal'})),...legacy.filter(r=>r.type==='review'&&r.recall===true&&Number.isFinite(r.intervalDays)&&r.intervalDays>=1&&r.max>0).map(r=>({interval:r.intervalDays,score:r.score/r.max,source:'legacy'}))];statsBody.append(el('h4','経過日数別の想起率（自己採点）'));for(const source of ['personal','legacy']){statsBody.append(el('strong',source==='personal'?'自分の知識カード':'既存の単語セット'));for(const [a,b] of [[1,2],[3,6],[7,13],[14,29],[30,Infinity]]){const r=reviews.filter(x=>x.source===source&&x.interval>=a&&x.interval<=b);note(statsBody,a+'〜'+(b===Infinity?'（以上）':b)+'日：'+(r.length?Math.round(100*r.reduce((n,x)=>n+x.score,0)/r.length)+'%（n='+r.length+'）':'未記録'))}}note(statsBody,'異なる課題は別集計。反復・難度・体調・自己採点の影響を受けるため、結果は一般的な記憶能力や因果関係を示しません。')}
+const refs=section(root,'4｜実践の根拠・注意事項');
+for(const [label,url] of [['分散学習・想起練習の研究レビュー','https://doi.org/10.1038/s44159-022-00089-1'],['外部記憶補助・記憶方略（外傷性脳損傷向け指針。一般化には注意）','https://doi.org/10.1097/htr.0000000000000837'],['CDC：Long COVID と活動後症状増悪','https://www.cdc.gov/long-covid/hcp/clinical-guidance/index.html']]){const p=el('p'),a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);refs.append(p)}
+note(refs,'復習間隔・課題数は本アプリ独自の練習設定で、医学的な処方ではありません。');
+actions(refs,button('Cognitive LabのJSONを書き出す',()=>{try{const v=read(),url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='nexus-cognitive-lab-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){say('書き出しできません：'+e.message)}}),button('Cognitive Labの記録を削除',()=>{if(!confirm('この研究室の記録を削除します。従来の認知練習履歴は削除しません。よろしいですか？'))return;try{localStorage.removeItem(KEY);active=null;shown=false;fillDaily();renderCards();renderStats();say('研究室の記録を削除しました。')}catch(e){say('削除できませんでした。')}}));
+pane.append(root);fillDaily();renderCards();renderStats();
+window.addEventListener('storage',e=>{if(e.key===KEY){renderCards();renderStats()}});
+new MutationObserver(()=>{if(!pane.hidden){renderCards();renderStats()}else if(active){active=null;shown=false;renderCards()}}).observe(pane,{attributes:true,attributeFilter:['hidden']});
+})();
