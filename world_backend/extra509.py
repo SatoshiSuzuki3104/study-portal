@@ -616,16 +616,20 @@ def longperiod_history(raw, now, digest):
 
 def volcano_level(raw, now, digest):
     page = normalized_html(raw)
+    page = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", " ", page, flags=re.I | re.S)
     visible = unicodedata.normalize("NFKC", unescape(re.sub(r"<[^>]+>", " ", page)))
     visible = re.sub(r"\s+", "", visible)
     start = "桜島の活動状況"
     stop = "最近1週間以内に発表した情報"
-    if "火山活動の状況(桜島)" not in visible or visible.count(start) != 1:
+    if "火山活動の状況(桜島)" not in visible:
         raise ValueError("wrong volcano status page")
-    section = visible.split(start, 1)[1].split(stop, 1)
-    if len(section) != 2:
+    if stop not in visible:
         raise ValueError("missing current volcano status boundary")
-    matches = re.findall(r"噴火警戒レベル([1-5])(?![0-9])", section[0])
+    before = visible.split(stop, 1)[0]
+    if start not in before:
+        raise ValueError("missing current Sakurajima heading")
+    section = before.rsplit(start, 1)[1]
+    matches = re.findall(r"噴火警戒レベル([1-5])(?![0-9])", section)
     if len(matches) != 1:
         raise ValueError("ambiguous current volcano level")
     result = rec(

@@ -143,7 +143,8 @@ class Test509(unittest.TestCase):
         page = (
             "<h1>火山活動の状況（桜島）</h1><h2>桜島の活動状況</h2>"
             "<p>火口周辺警報（噴火警戒レベル３、入山規制）</p>"
-            "<h2>最近１週間以内に発表した情報</h2><p>過去の噴火警戒レベル５</p>"
+            "<h2>最近１週間以内に発表した情報</h2>"
+            "<p>過去の噴火警戒レベル５、桜島の活動状況</p>"
         )
         row = e.volcano_level(page.encode(), NOW, "hash")[0]
         self.assertEqual(row["value_numeric"], 3)
