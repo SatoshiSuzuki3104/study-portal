@@ -131,6 +131,24 @@ jobs:
         run: |
           python -m pip install -r tests/requirements-style.txt
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Temporary Prettier output diagnostic
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const prettier = require('prettier');
+          (async () => {
+            const file = 'tests/frontend/science-periodic-analysis.test.cjs';
+            const source = fs.readFileSync(file, 'utf8');
+            const options = await prettier.resolveConfig(file);
+            const formatted = await prettier.format(source, { ...options, filepath: file });
+            if (source !== formatted) {
+              process.stdout.write('PRETTIER_PROBE_BEGIN\\n' + formatted + 'PRETTIER_PROBE_END\\n');
+            }
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          NODE
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
 
