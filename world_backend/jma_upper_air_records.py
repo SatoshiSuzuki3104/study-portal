@@ -10,7 +10,7 @@ import json
 import math
 import os
 
-from jma_upper_air_probe import JST, LEVELS, STATIONS, probe
+from jma_upper_air_probe import FIELDS, JST, LEVELS, STATIONS, probe
 from nexus_core import iso, number
 from nexus_records import build_record
 
@@ -46,6 +46,7 @@ DIRECT = {
     },
 }
 THETA = {850: "UP.07", 700: "UP.34", 500: "UP.35"}
+FIELD_SPEC = {field: (unit, low, high) for field, unit, low, high in FIELDS}
 
 
 def records(observation, now):
@@ -117,8 +118,9 @@ def records(observation, now):
         if field not in values:
             continue
         raw = values[field]
-        if not number(raw["value"], -1000, 30000):
-            raise ValueError("nonfinite observation")
+        unit, low, high = FIELD_SPEC[field]
+        if raw["unit"] != unit or not number(raw["value"], low, high):
+            raise ValueError("invalid observation unit or range: " + field)
         result.append(make(metric, "OBS", raw["value"], raw["unit"]))
     if level in THETA and "temperature" in values:
         temp = values["temperature"]["value"]
@@ -143,12 +145,8 @@ def main():
         parser.error("collection not enabled for jma_upper_air")
     now = dt.datetime.now(JST)
     start = now.date() - dt.timedelta(days=args.days - 1)
-    months = sorted(
-        {
-            (day.year, day.month)
-            for day in (start + dt.timedelta(days=i) for i in range(args.days))
-        }
-    )
+    dates = [start + dt.timedelta(days=i) for i in range(args.days)]
+    months = sorted({(day.year, day.month) for day in dates})
     rows = []
     for year, month in months:
         for level in LEVELS:
