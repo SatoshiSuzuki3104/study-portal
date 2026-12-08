@@ -146,6 +146,8 @@ def create_backup(directory, destination):
             raise ValueError("archive set exceeds backup size limit")
         archive = load_archive(path)
         body = encode(archive)
+        if path.name != sha(body) + ".json":
+            raise ValueError("noncanonical archive encoding")
         total += len(body)
         entries.append({"name": path.name, "archive": archive})
     if not entries:
@@ -154,6 +156,8 @@ def create_backup(directory, destination):
     if len(body) > MAX_BACKUP_BYTES:
         raise ValueError("backup exceeds size limit")
     compressed = gzip.compress(body, mtime=0)
+    if len(compressed) > MAX_BACKUP_BYTES:
+        raise ValueError("compressed backup exceeds size limit")
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     target = destination / (sha(compressed) + ".json.gz")
