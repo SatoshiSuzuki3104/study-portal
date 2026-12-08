@@ -31,8 +31,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: world-operations-audit
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('world-operations-audit-pr-{0}', github.event.pull_request.number) || 'world-operations-audit' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   fixtures:
     runs-on: ubuntu-latest
