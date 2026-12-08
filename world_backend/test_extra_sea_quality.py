@@ -160,6 +160,22 @@ class TestSeaQualityAudit(unittest.TestCase):
         payload["extra"]["hourly_start_jst"] = "2026-12-07T00:00"
         self.assertEqual(replay_hourly_mean(row), "unverified")
 
+    def test_current_vector_bound(self):
+        from sea_quality_audit import cross_checks
+
+        definitions = catalog()
+        records = {}
+        for mid, value in (("SEA.39", 1), ("SEA.40", -0.6), ("SEA.41", 0.8)):
+            row = sample(mid)
+            row["payload"]["value_numeric"] = value
+            row["payload"]["coverage"] = {"expected_samples": 24, "valid_samples": 24}
+            records[mid] = [row]
+        self.assertEqual(cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "passed")
+        records["SEA.39"][0]["payload"]["value_numeric"] = 0.9
+        self.assertEqual(cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "failed")
+        records["SEA.41"][0]["payload"]["coverage"]["valid_samples"] = 23
+        self.assertEqual(cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "unverified")
+
     def test_run_stopped(self):
         row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
         self.assertIn("collection_stopped", run_summary("om_marine", [row], NOW)["alerts"])
