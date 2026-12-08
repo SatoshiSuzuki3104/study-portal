@@ -60,9 +60,8 @@ def common_record(row, day):
     result["location"] = dict(COMMON_LOCATION)
     result["location_id"] = COMMON_LOCATION["id"]
     result["extra"] = {**row["extra"], "spatial_scope": "common_jst"}
-    result["raw_hash"] = c.sha(
-        {"common_location": COMMON_LOCATION, "calculation": signature(row)}
-    )
+    digest_input = {"common_location": COMMON_LOCATION, "calculation": signature(row)}
+    result["raw_hash"] = c.sha(digest_input)
     result["record_id"] = c.sha(
         [row["source_id"], row["metric_id"], result["location_id"], day.isoformat(), "CALC", ""]
     )

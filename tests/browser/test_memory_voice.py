@@ -332,6 +332,58 @@ def main():
         assert "oralReviews" not in saved
         answer.fill("別の回答")
         assert result.locator("select").count() == 0
+        # Recommendations need three comparable self-reviews, not a single attempt.
+        priority = page.locator("#cognitivePracticePriority")
+        assert "優先候補なし" in priority.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            const first = data.oralSelfReviews[0];
+            const sample = {...first, scores:[2,0,2,2,2], points:8};
+            data.oralSelfReviews.push(sample, sample);
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "情報の要約・優先順位" in priority.inner_text()
+        assert "避難経路付近の3台" in priority.inner_text()
+        assert "3回の自己評価" in priority.inner_text()
+        priority.get_by_role("button", name="この課題を練習").click()
+        assert oral.get_by_role("combobox", name="課題", exact=True).input_value() == (
+            "summary-lighting-v1"
+        )
+        assert answer.input_value() == ""
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            data.oralSelfReviews = data.oralSelfReviews.slice(0,1);
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        # Long-term progress separates first recorded and repeated comparable self-reviews.
+        progress = page.locator("#cognitiveOralProgress")
+        progress.get_by_role("combobox", name="推移を確認する課題").select_option(
+            "summary-lighting-v1"
+        )
+        assert "50%" in progress.inner_text()
+        assert "反復記録なし" in progress.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const data = JSON.parse(localStorage.getItem(key));
+            const first = data.oralSelfReviews[0];
+            data.oralSelfReviews.push(
+                {...first, scores:[2,2,2,1,1], points:8},
+                {...first, rubricVersion:2, scores:[2,2,2,2,2], points:10},
+                {...first, method:'local-ai', scores:[2,2,2,2,2], points:10}
+            );
+            localStorage.setItem(key, JSON.stringify(data));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "最新反復：" in progress.inner_text()
+        assert "80%（反復 1回）" in progress.inner_text()
+        assert "+30ポイント" in progress.inner_text()
+        assert progress.locator("svg").count() == 1
+        progress.get_by_role("combobox", name="集計期間").select_option("90")
+        assert "期間内の反復：1回" in progress.inner_text()
         assert not errors, errors
         browser.close()
 
