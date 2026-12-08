@@ -290,7 +290,7 @@ def main():
             window.fetch=async url=>{
                 const u=new URL(url),p=u.searchParams;window.__chartRequests.push(Object.fromEntries(p));
                 const filter=p.get('metric_id')||''; const ids=filter.startsWith('in.(')&&filter.endsWith(')')?filter.slice(4,-1).split(','):[];
-                const data=rows.filter(r=>ids.includes(r.metric_id));
+                const kind=p.get('data_type'); const data=rows.filter(r=>ids.includes(r.metric_id)&&(!kind||kind==='eq.'+r.data_type));
                 return {ok:true,json:async()=>data};
             };
         }""")
@@ -308,7 +308,8 @@ def main():
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
-        assert "大阪・塚本周辺（モデル格子）" in first.locator("select").first.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
+        assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
         assert "2024-03-01" in readout.inner_text()

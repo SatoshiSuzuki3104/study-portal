@@ -4713,6 +4713,8 @@
     ...WORLD500_CATALOG.filter((m) => m.supported).map((m) => new Option(m.name, m.id)),
   );
   $('world500Series').append(new Option('モデル予報（スナップショット別）', 'FCST'));
+  $('world500Series').prepend(new Option('保存済み種別を自動選択（混合なし）', 'AUTO'));
+  $('world500Series').value = 'AUTO';
   for (const id of ['world500Metric', 'world500Series', 'world500Period'])
     $(id).onchange = () => {
       if (tab === 'stats') chart();
