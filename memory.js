@@ -93,10 +93,16 @@ const nexusVoicePractice = (() => {
       r.continuous = !shortMode;
       r.interimResults = true;
       const initial = target.value;
-      let transcript = '';
+      let transcript = '',
+        confirmed = '',
+        provisional = '';
       active = r;
       r.nexusEnded = options.ended;
-      r.nexusStatus = status;
+      r.nexusStatus = (message) =>
+        status(
+          message +
+            (provisional ? ' 認識途中の文章も回答欄に残しています。確認・訂正してください。' : ''),
+        );
       r.nexusOwner = options.owner || target;
       r.nexusStopping = false;
       r.nexusStarted = false;
@@ -172,7 +178,17 @@ const nexusVoicePractice = (() => {
           const result = e.results[i];
           (result.isFinal ? final : interim).push(result[0].transcript);
         }
-        const next = final.join(' ');
+        const nextConfirmed = final.join(' ').trim();
+        const nextProvisional = interim.join(' ').trim();
+        // A final-only event may merely retract the pending tail. Keep the last
+        // visible words until the recognizer supplies a replacement or the user edits them.
+        if (nextConfirmed || nextProvisional) {
+          if (nextConfirmed !== confirmed || nextProvisional) {
+            confirmed = nextConfirmed;
+            provisional = nextProvisional;
+          }
+        }
+        const next = [confirmed, provisional].filter(Boolean).join(' ');
         if (next !== transcript) {
           transcript = next;
           target.value = (initial + (initial && transcript ? ' ' : '') + transcript).slice(
@@ -183,8 +199,8 @@ const nexusVoicePractice = (() => {
         }
         if (r.nexusStopping) return;
         status(
-          interim.length
-            ? '認識中（未確定）：' + interim.join(' ')
+          provisional
+            ? '認識中（未確定の文字も回答欄に反映済み）'
             : '文字起こし反映済み。終了後に確認してください。',
         );
       };
@@ -209,7 +225,11 @@ const nexusVoicePractice = (() => {
           aborted: '音声入力を中止しました。',
         };
         status(
-          (messages[e?.error] || '音声認識に失敗しました。') + ' [' + (e?.error || 'unknown') + ']',
+          (messages[e?.error] || '音声認識に失敗しました。') +
+            ' [' +
+            (e?.error || 'unknown') +
+            ']' +
+            (provisional ? ' 認識途中の文章は回答欄に残しています。確認・訂正してください。' : ''),
         );
         r.nexusEnded?.(false);
       };
@@ -218,15 +238,17 @@ const nexusVoicePractice = (() => {
         active = null;
         clearWatchdog();
         status(
-          transcript
-            ? shortMode
-              ? '一文の認識終了。続きはもう一度開始してください。'
-              : '音声終了。誤認識があれば訂正してから採点してください。'
-            : '文字起こしがありません。マイク設定・言語パックを確認してください。',
+          provisional
+            ? '音声終了。認識途中の文章も残しました。確認・訂正してから採点してください。'
+            : transcript
+              ? shortMode
+                ? '一文の認識終了。続きはもう一度開始してください。'
+                : '音声終了。誤認識があれば訂正してから採点してください。'
+              : '文字起こしがありません。マイク設定・言語パックを確認してください。',
         );
         r.nexusEnded?.(Boolean(transcript));
       };
-      status('マイク開始要求中。ブラウザの許可を確認してください。');
+      status('マイク開始要求中。許可を確認してください。');
       arm(
         25000,
         'マイク許可後も認識開始の応答がありません。セッションを解除しました。Safariで直接開くか、キーボード音声入力を試してください。',
