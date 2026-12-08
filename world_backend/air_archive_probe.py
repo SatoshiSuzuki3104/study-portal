@@ -131,7 +131,6 @@ def original_file(path):
     return path.read_bytes()
 
 
-
 def probe_http_transport(out):
     """Compare Python HTTP connectivity with the Chromium navigation path."""
     result = {
