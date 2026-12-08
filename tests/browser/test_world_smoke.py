@@ -197,6 +197,59 @@ def check_balanced_study(browser, document):
     page.close()
 
 
+def check_activity_chart_readout(browser, document):
+    page = browser.new_page(viewport={"width": 900, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    markup = '<div id="activityChart"></div><input id="activityDate" value="2026-12-08">'
+    page.set_content(markup)
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    script = (ROOT / "portal4.js").read_text(encoding="utf-8")
+    start = script.index("const chartHidden40 = new Map();")
+    end = script.index("let paperHistoryLimit40", start)
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.el = (tag, text, cls) => {
+                const node = document.createElement(tag);
+                node.textContent = text || '';
+                if (cls) node.className = cls;
+                return node;
+            };
+            window.dates = ['2026-12-06', '2026-12-07', '2026-12-08'];
+            window.series = [
+                {label: '登録', color: '#008b82', nums: [0, 9, 3]},
+                {label: '閲覧', color: '#267c95', nums: [0, 0, 0]},
+                {label: '電験', color: '#8366c9', nums: [0, 4, 0]},
+            ];
+            window.selectedDay = '';
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    draw = "sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"
+    page.evaluate(draw)
+    assert page.locator("#activityChart .g40legend label").count() == 2
+    assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
+    assert page.locator("#activityChart polyline").count() == 2
+    for width in (900, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.evaluate(draw)
+        svg = page.locator("#activityChart svg")
+        bounds = svg.bounding_box()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
+        tooltip = page.locator(".activity-chart-tooltip")
+        assert tooltip.is_visible()
+        assert "2026-12-07" in tooltip.inner_text()
+        assert "9" in tooltip.inner_text() and "4" in tooltip.inner_text()
+        page.mouse.click(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
+        assert page.evaluate("selectedDay") == "2026-12-07"
+        page.mouse.move(0, 0)
+        assert not tooltip.is_visible()
+    page.evaluate("sp40Draw($('activityChart'), dates, [series[1]], () => {})")
+    assert page.locator("#activityChart polyline").count() == 0
+    assert "この期間の記録はありません" in page.locator("#activityChart svg").text_content()
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -208,6 +261,7 @@ def main():
         check_quick_learning(browser, document)
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
+        check_activity_chart_readout(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
