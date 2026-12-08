@@ -6,6 +6,8 @@ const path = require('node:path');
 
 const elements = new Map();
 const context = vm.createContext({
+  crypto: require('node:crypto').webcrypto,
+  TextEncoder,
   $: (id) => {
     if (!elements.has(id)) {
       elements.set(id, { replaceChildren() {}, addEventListener() {} });
@@ -42,6 +44,10 @@ const {
   diary418ChangeCandidate,
   diary418WeeklyDecomposition,
   diary418ResearchSnapshot,
+  diary418Canonical,
+  diary418ResearchEnvelope,
+  diary418ReplaySnapshot,
+  diary418VerifyResearch,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -436,4 +442,52 @@ test('research snapshot retains exact selected inputs, settings and missing date
   assert.equal(result.results.pairs, 2);
   assert.ok(!JSON.stringify(result).includes('private'));
   assert.deepEqual(result, diary418ResearchSnapshot(map, '2026-01-03', 3, 'questions', 'mood'));
+});
+
+test('research replay matches all five major results with zero and missing values', () => {
+  const map = new Map();
+  for (let i = 0; i < 90; i++) {
+    const date = diary418Shift('2026-01-01', i);
+    map.set(date, { date, self: { mood: i % 11 }, questions: Array(i % 17).fill('q') });
+  }
+  const snapshot = diary418ResearchSnapshot(map, '2026-03-31', 90, 'questions', 'mood');
+  const result = diary418ReplaySnapshot(JSON.parse(JSON.stringify(snapshot)));
+  assert.equal(result.matched, true);
+  assert.equal(result.total, 5);
+  snapshot.results.pearson = -0.99;
+  assert.equal(diary418ReplaySnapshot(snapshot).matched, false);
+  snapshot.conditions.trendMin = 1;
+  assert.throws(() => diary418ReplaySnapshot(snapshot), /設定/);
+});
+
+test('replay rejects unsupported versions, duplicate dates and scores outside bounds', () => {
+  const snapshot = diary418ResearchSnapshot(new Map(), '2026-01-03', 3, 'questions', 'mood');
+  const clone = () => JSON.parse(JSON.stringify(snapshot));
+  const version = clone();
+  version.algorithm = 'unknown';
+  assert.throws(() => diary418ReplaySnapshot(version), /未対応/);
+  const duplicate = clone();
+  duplicate.input[1].date = duplicate.input[0].date;
+  assert.throws(() => diary418ReplaySnapshot(duplicate), /日付/);
+  const invalid = clone();
+  invalid.input[0].y = 11;
+  assert.throws(() => diary418ReplaySnapshot(invalid), /数値/);
+});
+
+test('canonical JSON ignores property order but preserves array order and null', () => {
+  assert.equal(diary418Canonical({ b: 2, a: [null, 0] }), '{"a":[null,0],"b":2}');
+  assert.ok(diary418Canonical([null, 0]) !== diary418Canonical([0, null]));
+});
+
+test('SHA-256 envelope detects changed input and legacy reports are explicitly unsigned', async () => {
+  const snapshot = diary418ResearchSnapshot(new Map(), '2026-01-03', 3, 'questions', 'mood');
+  const envelope = await diary418ResearchEnvelope(snapshot);
+  assert.match(envelope.sha256, /^[0-9a-f]{64}$/);
+  const verified = await diary418VerifyResearch(JSON.stringify(envelope));
+  assert.equal(verified.matched, true);
+  assert.equal(verified.integrity, '一致');
+  const legacy = await diary418VerifyResearch(JSON.stringify(snapshot));
+  assert.match(legacy.integrity, /ハッシュなし/);
+  envelope.snapshot.input[0].y = 7;
+  await assert.rejects(() => diary418VerifyResearch(JSON.stringify(envelope)), /SHA-256不一致/);
 });
