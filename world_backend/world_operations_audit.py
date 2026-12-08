@@ -11,6 +11,7 @@ import re
 import urllib.parse
 import urllib.request
 
+from nexus_catalog import load_catalog, validate_catalog
 from nexus_core import UTC
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,6 +124,67 @@ def metric_metadata(item):
     }
 
 
+def catalog_consistency(catalog, ledger):
+    index = validate_catalog(catalog)
+    by_id = {item["metric_id"]: item for item in ledger}
+    issues = []
+    if len(by_id) != len(ledger):
+        issues.append({"issue": "duplicate_ledger_ids"})
+    for mid in sorted(index.keys() - by_id.keys()):
+        issues.append({"metric_id": mid, "issue": "missing_ledger_entry"})
+    for mid in sorted(by_id.keys() - index.keys()):
+        issues.append({"metric_id": mid, "issue": "unknown_ledger_entry"})
+    fields = (
+        ("name", "name"),
+        ("category", "category"),
+        ("stage", "implementation_state"),
+        ("unit", "unit"),
+    )
+    for mid in sorted(index.keys() & by_id.keys()):
+        item, entry = index[mid], by_id[mid]
+        for left, right in fields:
+            if item[left] != entry.get(right):
+                issues.append({"metric_id": mid, "issue": "field_mismatch", "field": left})
+        if item["supported"] != bool(entry.get("routes")):
+            issues.append({"metric_id": mid, "issue": "route_support_mismatch"})
+    return {"catalog_count": len(index), "ledger_count": len(ledger), "issues": issues}
+
+
+def operation_followup(metrics, sources):
+    by_source = {item["source_id"]: item for item in sources}
+    groups = {}
+    for item in metrics:
+        category = item["category"]
+        group = groups.setdefault(
+            category, {"total": 0, "unrouted": 0, "all_routes_need_review": 0}
+        )
+        group["total"] += 1
+        states = {source: by_source[source]["status"] for source in item["routes"]}
+        item["source_log_states"] = states
+        if not states:
+            state = "unrouted"
+        elif "success" in states.values():
+            state = "at_least_one_source_success"
+        else:
+            state = "all_routes_need_review"
+        item["operation_log_state"] = state
+        if state in ("unrouted", "all_routes_need_review"):
+            group[state] += 1
+    review_sources = [item["source_id"] for item in sources if item["status"] != "success"]
+    return {
+        "categories": groups,
+        "unrouted_metric_ids": [
+            item["metric_id"] for item in metrics if item["operation_log_state"] == "unrouted"
+        ],
+        "review_source_ids": review_sources,
+        "all_routes_need_review_metric_ids": [
+            item["metric_id"]
+            for item in metrics
+            if item["operation_log_state"] == "all_routes_need_review"
+        ],
+    }
+
+
 def audit(ledger, now, fetch=None):
     if fetch is None:
 
@@ -145,18 +207,45 @@ def audit(ledger, now, fetch=None):
         "source_status_counts": dict(Counter(item["status"] for item in results)),
         "metrics": metrics,
         "sources": results,
+        "followup": operation_followup(metrics, results),
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="world-operations-audit.json")
+    parser.add_argument("--metadata-only", action="store_true")
     args = parser.parse_args()
     ledger = json.loads((ROOT / "world502_ledger.json").read_text(encoding="utf-8"))
+    consistency = catalog_consistency(load_catalog(), ledger)
+    if args.metadata_only:
+        print(json.dumps(consistency, ensure_ascii=False, indent=2))
+        if consistency["issues"]:
+            raise SystemExit(1)
+        return
     report = audit(ledger, dt.datetime.now(UTC))
+    report["catalog_consistency"] = consistency
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"metrics: {report['metric_count']}; routed: {report['routed_metrics']}; "
+        f"sources: {report['source_count']}"
+    )
     print(json.dumps(report["source_status_counts"], ensure_ascii=False))
-    if report["source_status_counts"].get("query_error"):
+    for item in report["sources"]:
+        latest = item.get("latest") or {}
+        accepted = item.get("last_accepted") or {}
+        print(
+            item["source_id"],
+            item["status"],
+            latest.get("end_at", "-"),
+            accepted.get("end_at", "-"),
+            item.get("hours_since_accepted"),
+        )
+    followup = report["followup"]
+    print("catalog consistency issues:", len(consistency["issues"]))
+    print("unrouted metrics:", len(followup["unrouted_metric_ids"]))
+    print("all routes need review:", len(followup["all_routes_need_review_metric_ids"]))
+    if consistency["issues"] or report["source_status_counts"].get("query_error"):
         raise SystemExit(1)
 
 

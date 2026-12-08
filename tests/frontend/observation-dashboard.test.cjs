@@ -389,7 +389,9 @@ test('friendly grid names preserve model identity and distinguish other coordina
   );
   assert.match(d.displayLocation('tsukamoto-grid:34.8000,135.5000'), /34.8000/);
   assert.equal(d.displayLocation('station:123', '大阪観測所'), '大阪観測所');
-  assert.equal(d.displayLocation('unknown:123'), 'unknown:123');
+  assert.equal(d.displayLocation('unknown:123'), '地点名未確認（unknown:123）');
+  assert.equal(d.displayLocation(''), '地点不明');
+  assert.equal(d.displayLocation('astro-common:jst'), '日本標準時共通（地点によらない暦計算）');
 });
 test('cursor selects exact calendar day and clamps at plot edges', () => {
   const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
@@ -666,6 +668,10 @@ test('forecast labels show distinct JST timestamps without changing snapshot ide
   const fetched = JSON.stringify(['', '', '2026-12-07T10:41:34.945870Z']);
   assert.equal(d.formatSnapshotLabel(fetched), '取得時刻：2026/12/07 19:41:34.945870 JST');
   assert.equal(d.formatSnapshotLabel(JSON.stringify(['', '', ''])), '時刻不明');
+  assert.equal(
+    d.formatSnapshotLabel(JSON.stringify(['', '', '2026-12-07T10:41:34'])),
+    '取得時刻：2026-12-07T10:41:34（JST未確認）',
+  );
   const issued = JSON.stringify(['2026-12-07T18:00:00Z', '2026-12-08T03:00:00+09:00', '']);
   assert.equal(
     d.formatSnapshotLabel(issued),
@@ -693,4 +699,136 @@ test('favorites only restore catalog IDs and ignore invalid storage', () => {
   assert.equal(saved.size, 1);
   assert.equal(saved.has('WX.01'), true);
   assert.equal(d.parseFavorites('invalid').size, 0);
+});
+
+test('daily moving average uses complete consecutive windows and preserves zeros', () => {
+  const values = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 3],
+    ['2024-02-29', 6],
+    ['2024-03-02', 100],
+    ['2024-03-03', 100],
+  ]);
+  const result = d.movingAverage(values, 3);
+  assert.equal(result.size, 1);
+  assert.equal(result.get('2024-02-29'), 3);
+  assert.equal(values.size, 5);
+});
+
+test('daily trend uses elapsed days, not row index, and skips gaps for daily changes', () => {
+  const values = new Map([
+    ['2024-01-01', 0],
+    ['2024-01-02', 2],
+    ['2024-01-05', 8],
+  ]);
+  const result = d.dailyTrend(values);
+  assert.equal(result.slope, 2);
+  assert.equal(result.coverage, 0.6);
+  assert.equal(result.largest.delta, 2);
+  assert.equal(d.dailyTrend(new Map()), null);
+});
+
+test('lag correlation pairs exact dates without filling gaps', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', 5],
+    ['2024-01-04', 2],
+  ]);
+  const b = new Map([
+    ['2024-01-03', 2],
+    ['2024-01-04', 10],
+    ['2024-01-06', 4],
+  ]);
+  const result = d.lagCorrelation(a, b, 2);
+  assert.equal(result.n, 3);
+  assert.ok(Math.abs(result.r - 1) < 1e-10);
+  assert.equal(d.lagCorrelation(a, b, 0), null);
+});
+
+test('series value labels keep zero and distinguish absent values', () => {
+  assert.equal(d.formatSeriesValue(0, '℃'), '0 ℃');
+  assert.equal(d.formatSeriesValue(3, ''), '3');
+  assert.equal(d.formatSeriesValue(null, '℃'), '欠測・未取得');
+  assert.equal(d.formatSeriesValue(undefined, '℃'), '欠測・未取得');
+  assert.equal(d.formatSeriesValue(NaN, '℃'), '欠測・未取得');
+});
+
+test('event labels preserve original text and zero without duplicate units', () => {
+  assert.equal(d.formatEventValue({ value_text: '06:45', canonical_unit: 'JST' }), '06:45 JST');
+  assert.equal(d.formatEventValue({ value_text: '06:45 JST', canonical_unit: 'JST' }), '06:45 JST');
+  assert.equal(d.formatEventValue({ value_numeric: 0, canonical_unit: '件' }), '0 件');
+  assert.equal(d.formatEventValue({ value_text: 'なし' }), 'なし');
+  assert.equal(d.formatEventValue({ value_numeric: null }), '欠測・未取得');
+});
+
+test('zoomed moving average includes acquired days before the visible interval', () => {
+  const values = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 3],
+    ['2024-02-29', 6],
+    ['2024-03-01', 9],
+    ['2024-03-03', 100],
+  ]);
+  const result = d.averagesInRange(values, 3, '2024-03-01', '2024-03-03');
+  assert.equal(result.size, 1);
+  assert.equal(result.get('2024-03-01'), 6);
+  assert.equal(values.size, 5);
+});
+
+test('paired regression uses exact lag dates and retains zero', () => {
+  const a = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 1],
+    ['2024-02-29', 2],
+    ['2024-03-01', 3],
+  ]);
+  const b = new Map([
+    ['2024-02-29', 1],
+    ['2024-03-01', 3],
+    ['2024-03-02', 5],
+  ]);
+  const pairs = d.pairedDays(a, b, 2);
+  const fit = d.pairRegression(pairs);
+  assert.equal(pairs.length, 3);
+  assert.equal(pairs[0].x, 0);
+  assert.equal(fit.slope, 2);
+  assert.equal(fit.intercept, 1);
+  assert.equal(fit.r2, 1);
+  assert.equal(fit.rmse, 0);
+  assert.equal(d.pairRegression(pairs.slice(0, 2)), null);
+  assert.equal(d.pairRegression(pairs.map((p) => ({ ...p, y: 4 }))), null);
+});
+
+test('MAD flags only exploratory candidates and rejects degenerate samples', () => {
+  const values = new Map(
+    [1, 2, 1, 2, 3, 2, 1, 3, 2, 100].map((value, i) => [
+      '2024-01-' + String(i + 1).padStart(2, '0'),
+      value,
+    ]),
+  );
+  const result = d.madCandidates(values);
+  assert.equal(result.n, 10);
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].value, 100);
+  assert.equal(values.size, 10);
+  assert.equal(d.madCandidates(new Map([['2024-01-01', 1]])), null);
+  assert.equal(d.madCandidates(new Map([...values].map(([date]) => [date, 5]))), null);
+});
+
+test('clock auto axis resolves minute-level changes and respects the day boundary', () => {
+  const values = new Map();
+  values.set('a', 6 + 12 / 60);
+  values.set('b', 6 + 18 / 60);
+  const series = [{ values }];
+  const range = d.clockBounds(series, null);
+  assert.ok(range.lo < 6 + 12 / 60 && range.hi > 6 + 18 / 60);
+  assert.ok(range.hi - range.lo < 0.5);
+  assert.equal(d.clockTickLabel(6 + 12 / 60), '06:12');
+  assert.equal(d.clockTickLabel(24), '24:00');
+  assert.equal(d.clockBounds(series, [0, 24]).hi, 24);
+  for (const value of [0, 23 + 59 / 60]) {
+    const edge = d.clockBounds([{ values: new Map([['a', value]]) }], null);
+    assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
+    assert.ok(edge.lo <= value && value <= edge.hi);
+  }
 });

@@ -330,8 +330,16 @@ def main():
         assert saved["oralSelfReviews"][0]["max"] == 10
         assert "120台中12台が不点灯です。" not in str(saved)
         assert "oralReviews" not in saved
+        result.get_by_role("button", name="照合を閉じる").click()
+        review.click()
+        assert result.locator("select").count() == 0
+        assert "記録済み" in oral.inner_text()
         answer.fill("別の回答")
         assert result.locator("select").count() == 0
+        review.click()
+        assert result.locator("select").count() == 0
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["oralSelfReviews"]) == 1
         # Recommendations need three comparable self-reviews, not a single attempt.
         priority = page.locator("#cognitivePracticePriority")
         assert "優先候補なし" in priority.inner_text()
@@ -409,6 +417,73 @@ def main():
         start_transfer.click()
         transfer.get_by_role("button", name="応用課題を中止").click()
         assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
+        # Import only into an empty store; invalid input cannot overwrite current data.
+        import json
+
+        backup = page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')")
+        upload = page.get_by_label("Cognitive LabのバックアップJSON")
+        restore = page.get_by_role("button", name="バックアップを復元")
+        restore_status = page.locator("#cognitiveRestoreStatus")
+        upload.set_input_files(
+            {"name": "backup.json", "mimeType": "application/json", "buffer": backup.encode()}
+        )
+        restore.click()
+        page.wait_for_function(
+            "document.getElementById('cognitiveRestoreStatus').textContent.includes('既存記録')"
+        )
+        assert page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')") == backup
+        page.evaluate("localStorage.removeItem('nexus.cognitiveLab.v1')")
+        invalid = json.loads(backup)
+        invalid["cards"] = [None]
+        upload.set_input_files(
+            {
+                "name": "invalid.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(invalid).encode(),
+            }
+        )
+        restore.click()
+        page.wait_for_function(
+            "document.getElementById('cognitiveRestoreStatus').textContent.includes('形式が不正')"
+        )
+        assert page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')") is None
+        upload.set_input_files(
+            {"name": "backup.json", "mimeType": "application/json", "buffer": backup.encode()}
+        )
+        restore.click()
+        page.wait_for_function(
+            "document.getElementById('cognitiveRestoreStatus').textContent.includes('復元しました')"
+        )
+        assert "日常記録 1件" in restore_status.inner_text()
+        restored = page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')")
+        assert json.loads(restored) == json.loads(backup)
+        assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
+        # Daily suggestions use today's saved status; a timer never starts automatically.
+        menu = page.locator("#cognitiveDailyMenu")
+        assert "体調未確認" in menu.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const v = JSON.parse(localStorage.getItem(key));
+            const day = new Intl.DateTimeFormat('sv-SE', {
+                timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'
+            }).format(new Date());
+            v.daily[day] = {fatigue:8,worsening:'no'};
+            localStorage.setItem(key, JSON.stringify(v));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "休止を優先" in menu.inner_text()
+        assert "計測中" not in menu.inner_text()
+        menu.get_by_role("button", name="計測開始・再開").click()
+        assert "計測中" in menu.inner_text()
+        page.wait_for_timeout(1200)
+        menu.get_by_role("button", name="計測を一時停止").click()
+        assert "停止中" in menu.inner_text()
+        menu.get_by_role("button", name="練習時間を保存").click()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["practiceTimeReviews"]) == 1
+        assert saved["practiceTimeReviews"][0]["seconds"] >= 1
+        assert menu.get_by_role("button", name="練習時間を保存").is_disabled()
+        assert "今日の計測記録：1件" in menu.inner_text()
         assert not errors, errors
         browser.close()
 

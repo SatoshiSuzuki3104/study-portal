@@ -56,3 +56,31 @@ CI exercises icon cache migration, updates, offline recovery, 404 eviction and r
 identity. The browser card regression uses an actual 120 px PNG and checks layout at
 1200/768/390/320 px under all four themes. These are Chromium viewport simulations,
 not physical-device or Safari results.
+
+## High-resolution artwork and capacity
+
+The base production PNG remains 120 × 120 RGBA and must fit the capacity gate. Prefer
+new source artwork with at least 512 × 512 usable pixels per icon, rather than cropping
+small cells from a large catalog or upscaling a 120 px derivative. Downsample once with
+antialiasing; inspect at 80 px and under magnification, including on dark backgrounds.
+Retain the existing artwork when no meaningful visual improvement is demonstrated.
+
+Do not add 700 higher-resolution variants by default. A separate, selective 240 px
+pilot requires measured byte costs, original source resolution, actual improvement at
+high device-pixel ratios, and a unified budget that includes any new variant directory
+and cache policy. Keep high-resolution working masters outside the production asset tree.
+
+## Visible-detail review (non-destructive)
+
+The design audit measures grayscale differences between adjacent pixels only when both
+pixels have alpha >= 224. This excludes transparent background edges and hidden RGB.
+It records mean interior luminance difference and the fraction of adjacent pairs with
+an absolute luminance difference >= 24 (on an 8-bit scale). Fewer than 100 eligible
+pairs yields no score. Categories with at least ten measurable icons are screened for
+low-detail candidates using the strict lower-tail threshold (sorted score at index
+floor(group size / 10), with ties at the threshold excluded).
+
+These measurements are prioritization hints, not a blur detector or design approval.
+Simple, smooth, low-contrast or hue-only motifs can legitimately score low, and noisy
+artwork can score high. Compare the actual artwork and its source at 80 px and enlarged
+before replacing anything. No image is modified and no extra image assets are shipped.

@@ -5,6 +5,12 @@ on:
       - 'world_backend/air_meteorology_correlation.py'
       - 'world_backend/test_air_meteorology_correlation.py'
       - '.github/workflows/air-meteorology-correlation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/air_meteorology_correlation.py'
+      - 'world_backend/test_air_meteorology_correlation.py'
+      - '.github/workflows/air-meteorology-correlation.yml'
   schedule:
     - cron: '45 10 * * *'
   workflow_dispatch:

@@ -6,6 +6,7 @@ on:
       - 'world_backend/eq_inventory.py'
       - 'world_backend/test_extra_eq_inventory.py'
       - 'world500_catalog.json'
+      - 'world500-catalog.js'
       - '.github/workflows/eq-inventory.yml'
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'world_backend/eq_inventory.py'
       - 'world_backend/test_extra_eq_inventory.py'
       - 'world500_catalog.json'
+      - 'world500-catalog.js'
       - '.github/workflows/eq-inventory.yml'
   schedule:
     - cron: '35 2 * * *'
