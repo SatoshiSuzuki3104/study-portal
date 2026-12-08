@@ -3,7 +3,6 @@
 import datetime as dt
 import unittest
 
-from jma_upper_air_probe import JST
 from jma_upper_air_records import records
 from test_jma_upper_air_records import NOW, sounding
 from upper_air_multimetric_audit import METRICS, audit_station, compare, expected_values

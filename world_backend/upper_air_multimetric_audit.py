@@ -19,9 +19,7 @@ def expected_values(station, day, hour, level, now, fetch=probe):
     observations = fetch(station, day.year, day.month, hour, level, now)
     target = dt.datetime.combine(day, dt.time(hour), JST)
     matching = [
-        row
-        for row in observations
-        if dt.datetime.fromisoformat(row["nominal_time"]) == target
+        row for row in observations if dt.datetime.fromisoformat(row["nominal_time"]) == target
     ]
     if len(matching) > 1:
         raise ValueError("duplicate source observation")
