@@ -5,7 +5,7 @@ import osaka_air_all as a
 import collect as c
 
 D = dt.date(2026, 12, 8)
-N = dt.datetime(2026, 12, 8, 12, tzinfo=c.JST)
+N = dt.datetime(2026, 12, 9, 0, 30, tzinfo=c.JST)
 S = {
     "id": "大阪市:出来島小学校",
     "name": "出来島小学校",
