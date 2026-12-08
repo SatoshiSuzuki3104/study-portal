@@ -320,7 +320,9 @@ def history_audit(now, read=read_table):
                 )
                 result["revisions"] += len(revisions)
                 numbers = [item["revision"] for item in revisions]
-                if numbers != list(range(1, revision)):
+                if len(numbers) != revision - 1 or any(
+                    number != index for index, number in enumerate(numbers, 1)
+                ):
                     issues.append({"record_id": rid, "reason": "revision sequence mismatch"})
                 for item in revisions:
                     payload = item.get("payload")
@@ -394,7 +396,9 @@ def main():
     args = parser.parse_args()
     if args.history_only:
         report = history_audit(dt.datetime.now(UTC))
-        Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(args.output).write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         print(json.dumps(report, ensure_ascii=False))
         if report["status"] != "preflight_clear":
             raise SystemExit(1)
