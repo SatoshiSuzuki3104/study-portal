@@ -47,6 +47,10 @@ def official(station, year, month, hour, pressure, now):
             "source_id": "jma_upper_air",
             "data_type": "OBS",
             "values": {"temperature": {"value": 10, "unit": "℃"}},
+            "source_url": (
+                "https://www.data.jma.go.jp/stats/etrn/upper/view/daily_usp.php"
+            ),
+            "raw_hash": "e" * 64,
         }
     ]
 
@@ -56,6 +60,14 @@ class AuditTests(unittest.TestCase):
         rows = [sample(s, h) for s in STATIONS for h in (9, 21)]
         report = audit(DAY, rows, NOW, fetch=official)
         self.assertEqual(report["matched_slots"], 32)
+        self.assertEqual(report["classification_counts"]["OBSERVED"], 32)
+        self.assertTrue(
+            all(
+                item["source_url"].startswith("https://www.data.jma.go.jp/")
+                and len(item["raw_hash"]) == 64
+                for item in report["entries"]
+            )
+        )
         self.assertEqual(report["rejected_rows"], 0)
 
     def test_wrong_original_observation_is_not_matched(self):
