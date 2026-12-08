@@ -1,0 +1,38 @@
+name: Isolated microphone diagnostics checks
+on:
+  push:
+    branches: [ci/memory-diagnostics-reconnect-format-20261208]
+    paths: [.github/workflows/memory-diagnostics-reconnect-once.yml]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.ref == 'refs/heads/ci/memory-diagnostics-reconnect-format-20261208'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Format and test changed files
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          python -m pip install -r tests/requirements-style.txt
+          node node_modules/prettier/bin/prettier.cjs --debug-check memory.js
+          node node_modules/prettier/bin/prettier.cjs --write memory.js
+          node node_modules/prettier/bin/prettier.cjs --check memory.js
+          ruff format tests/browser/test_memory_voice.py
+          ruff format --check tests/browser/test_memory_voice.py
+          node --test nexus-ai/*.test.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add memory.js tests/browser/test_memory_voice.py
+          if ! git diff --cached --quiet; then
+            git commit -m 'style: format microphone diagnostics and reconnection'
+            git push origin HEAD:refs/heads/ci/memory-diagnostics-reconnect-format-20261208
+          fi
