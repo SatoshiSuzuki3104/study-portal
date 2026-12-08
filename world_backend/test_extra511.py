@@ -118,9 +118,7 @@ class Tests(unittest.TestCase):
         self.assertFalse(data["しぶんぎ座"]["observed"])
         with self.assertRaisesRegex(ValueError, "heading/date"):
             nao.parse_month(raw, 2026, 1, {"しぶんぎ座"})
-        refs, statuses = nao.load_references(
-            dt.date(2026, 12, 29), 1, e.SHOWERS, lambda y, m: raw
-        )
+        refs, statuses = nao.load_references(dt.date(2026, 12, 29), 1, e.SHOWERS, lambda y, m: raw)
         self.assertIn((2027, "しぶんぎ座"), refs)
         self.assertEqual(statuses["2027-01"], "calendar_checked")
 
@@ -147,7 +145,8 @@ class Tests(unittest.TestCase):
             return_value=({}, {"2026-12": "calendar_unavailable"}),
         ):
             row = e.meteor(now, 1, live=True)[0]
-            self.assertEqual(row["extra"]["annual_calendar_status"]["2026-12"], "calendar_unavailable")
+            status = row["extra"]["annual_calendar_status"]["2026-12"]
+            self.assertEqual(status, "calendar_unavailable")
             self.assertFalse(row["extra"]["annual_forecast"])
 
 
