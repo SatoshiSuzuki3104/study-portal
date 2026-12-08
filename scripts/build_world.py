@@ -21,6 +21,7 @@ def build():
             ("/* @NEXUS_STATISTICS@ */", "observation-statistics.js"),
             ("/* @NEXUS_REPOSITORY@ */", "observation-repository.js"),
             ("/* @NEXUS_DASHBOARD@ */", "observation-dashboard.js"),
+            ("/* @NEXUS_OSAKA_REPRESENTATIVES@ */", "osaka-representatives.js"),
         ),
     )
 

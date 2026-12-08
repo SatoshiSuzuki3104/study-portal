@@ -9,6 +9,7 @@ function worker(
   network = async () => {
     throw Error('offline');
   },
+  { failMigration = false, failOpen = false, failRead = false } = {},
 ) {
   const handlers = new Map(),
     stores = new Map();
@@ -24,6 +25,7 @@ function worker(
       },
       keys: async () => [...map.keys()].map((url) => new Request(url)),
       match: async (r, opts) => {
+        if (failRead && name === config.CACHE) throw Error('read failed');
         let v = map.get(key(r));
         if (!v && opts?.ignoreSearch) {
           const u = new URL(key(r));
@@ -40,6 +42,13 @@ function worker(
         return v?.clone();
       },
       put: async (r, v) => {
+        if (
+          failMigration &&
+          name === config.CACHE &&
+          key(r).includes('/assets/world-encyclopedia/')
+        ) {
+          throw Error('quota exceeded');
+        }
         map.set(key(r), v.clone());
       },
       delete: async (r) => map.delete(key(r)),
@@ -68,7 +77,10 @@ function worker(
     clearTimeout,
     fetch: network,
     caches: {
-      open: async (name) => store(name),
+      open: async (name) => {
+        if (failOpen) throw Error('storage unavailable');
+        return store(name);
+      },
       keys: async () => [...stores.keys()],
       delete: async (name) => stores.delete(name),
     },
@@ -147,4 +159,75 @@ test('legacy navigation redirects to stable entry URL', async () => {
   const r = await w.fetchEvent(scope, 'navigate');
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), new URL(w.config.ENTRY, scope).href);
+});
+
+test('failed migration retains the previous offline cache', async () => {
+  const w = worker(undefined, { failMigration: true });
+  await w.lifecycle('install');
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  await w.store('study-portal-old').put(item, new Response('old content'));
+  await w.lifecycle('activate');
+  assert.equal(w.stores.has('study-portal-old'), true);
+  assert.equal(await (await w.store('study-portal-old').match(item)).text(), 'old content');
+  assert.equal(w.claimed(), true);
+});
+
+test('online app request succeeds when Cache Storage is unavailable', async () => {
+  const w = worker(async () => new Response('live app'), { failOpen: true });
+  const response = await w.fetchEvent(scope + 'world500.js');
+  assert.equal(await response.text(), 'live app');
+});
+
+test('offline navigation returns recovery page when cache cannot be opened or read', async () => {
+  for (const options of [{ failOpen: true }, { failRead: true }]) {
+    const w = worker(undefined, options);
+    const response = await w.fetchEvent(new URL(w.config.ENTRY, scope).href, 'navigate');
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /保存データは削除していません/);
+  }
+});
+
+test('retained encyclopedia cache is usable after migration failure without mixing app versions', async () => {
+  const w = worker(undefined, { failMigration: true });
+  await w.lifecycle('install');
+  const old = w.store('study-portal-old');
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  await old.put(item, new Response('retained encyclopedia'));
+  await old.put(scope + 'world500.js', new Response('old app'));
+  await w.lifecycle('activate');
+  assert.equal(await (await w.fetchEvent(item)).text(), 'retained encyclopedia');
+  assert.equal(await (await w.fetchEvent(scope + 'world500.js')).text(), 'app');
+  assert.equal(w.fetchEvent(scope + 'assets/world-encyclopedia/items/WX.01.json'), undefined);
+});
+
+test('versioned app requests share a declared cache key without changing network URLs', async () => {
+  const requests = [];
+  const w = worker(async (request) => {
+    requests.push(request.url);
+    return new Response('fresh app');
+  });
+  await w.lifecycle('install');
+  const initial = w.stores.get(w.config.CACHE).size;
+  for (const version of ['6.0', '6.1', '6.2']) {
+    const url = scope + 'world500.js?v=' + version;
+    assert.equal(await (await w.fetchEvent(url)).text(), 'fresh app');
+  }
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2], scope + 'world500.js?v=6.2');
+  assert.equal(w.stores.get(w.config.CACHE).size, initial);
+  assert.equal(
+    await (await w.store(w.config.CACHE).match(scope + 'world500.js')).text(),
+    'fresh app',
+  );
+});
+
+test('encyclopedia resources keep distinct revision cache keys', async () => {
+  const w = worker(async (request) => new Response(request.url));
+  const item = scope + 'assets/world-encyclopedia/WX.json';
+  for (const version of ['1', '2']) {
+    await w.fetchEvent(item + '?v=' + version);
+  }
+  const c = w.store(w.config.CACHE);
+  assert.equal(await (await c.match(item + '?v=1')).text(), item + '?v=1');
+  assert.equal(await (await c.match(item + '?v=2')).text(), item + '?v=2');
 });

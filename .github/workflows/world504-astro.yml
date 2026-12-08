@@ -37,4 +37,4 @@ jobs:
           WORLD_ASTRO_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
-        run: python3 world_backend/astro504.py --mode "$MODE" --days "$DAYS"
+        run: python3 world_backend/collector_runner.py direct astro504.py --mode "$MODE" --days "$DAYS"
