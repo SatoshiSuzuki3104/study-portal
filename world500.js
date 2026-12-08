@@ -4562,6 +4562,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           } else rs = [...latestByKey(rs).values()];
           if (code === 'WX') rs = observationFirst(rs);
           rs = astronomyRows(m.id, rs, astronomySelection);
+          const referenceRows = !rs.length && code === 'SEA' ? marineReferenceRows(m.id) : [];
+          const stored = !!(rs.length || referenceRows.length);
           let has = !!rs.length,
             sharp = rs.some((r) =>
               compareDates(r).some(
@@ -4571,8 +4573,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ),
             );
           if (
-            (f === 'missing' && has) ||
-            (f === 'available' && !has) ||
+            (f === 'missing' && stored) ||
+            (f === 'available' && !stored) ||
             (f === 'unsupported' && m.supported) ||
             (f === 'sharp' && !sharp)
           )
@@ -4604,7 +4606,6 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                         : missingStatus(m)),
             ),
           );
-          const referenceRows = !has && code === 'SEA' ? marineReferenceRows(m.id) : [];
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
           if (!has && !period) {
@@ -4758,7 +4759,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             );
           }
           const kindRows = has ? rs : referenceRows.concat(fallbackRows);
-          attachMetricKinds(item, m.id, kindRows);
+          const emptyLabel =
+            code === 'SEA' &&
+            (!lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked)
+              ? '保存値未確認'
+              : '保存値なし';
+          attachMetricKinds(item, m.id, kindRows, emptyLabel);
           grid.append(item);
         }
         if (count) {
@@ -6961,7 +6967,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       (a, b) => order.indexOf(a) - order.indexOf(b),
     );
   }
-  function attachMetricKinds(card, id, rows) {
+  function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし') {
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
@@ -6969,7 +6975,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const suffix = el('small', '', 'world-metric-kind');
     suffix.style.cssText = 'font-size:.72em;font-weight:400;opacity:.8;white-space:normal';
     const label = (kind) => metricKindLabels[kind];
-    const available = kinds.length ? kinds.map(label).join('・') : '保存値なし';
+    const available = kinds.length ? kinds.map(label).join('・') : emptyLabel;
     suffix.textContent = '（' + available + '）';
     heading.append(suffix);
     if (kinds.length < 2) return;
@@ -7182,7 +7188,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   function referencePanel(root, grouped) {
     const allReferences = [...recentReference, ...marineSamplingReference];
     let missing = [...new Set(allReferences.map((r) => r.metric_id))].filter(
-      (id) => !grouped.has(id),
+      (id) => !grouped.has(id) && metricMap.get(id)?.category !== 'SEA',
     );
     if (!missing.length) return;
     let section = el('details', '', 'world503-group');
@@ -7191,7 +7197,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'p',
-        '選択日より前の30日間の最新保存値と、大阪湾の直近の採水観測を表示します。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の30日間の最新保存値を表示します。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -7256,6 +7262,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     );
     if (periodStatus) section.append(el('small', periodStatus));
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
+      if (code === 'SEA') continue;
       let ids = [...periodicIds].filter((id) => metricMap.get(id).category === code);
       if (!ids.length) continue;
       let group = el('details', '', 'world503-group');
@@ -7827,6 +7834,22 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     return panel;
   }
 
+  function marineAuditLink(query = '') {
+    const button = el('button', '海洋56項目の観測一覧を開く');
+    button.type = 'button';
+    button.dataset.marineAuditLink = 'true';
+    button.onclick = () => {
+      auditOpen = true;
+      auditGroups.add('SEA');
+      auditQuery = query;
+      auditFilter = 'all';
+      render();
+      $('world500Metrics')
+        .querySelector('details[data-audit-group="SEA"]')
+        ?.scrollIntoView({ block: 'start' });
+    };
+    return button;
+  }
   function dashboard(root, grouped) {
     let closed = new Set(
       [...root.querySelectorAll('details[data-dashboard-group]:not([open])')].map(
@@ -7850,7 +7873,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ' 表示用レコード ｜ 大阪府は代表局のみ。全局は観測解説で取得。予報・解析・観測を区別。',
       ),
     );
-    root.append(head);
+    root.append(head, marineAuditLink());
     if (!grouped.size) {
       root.append(
         el('p', '選択日の保存値はまだ表示できません。読み込み状況を確認してください。', 'muted'),
@@ -7860,6 +7883,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       return;
     }
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
+      if (code === 'SEA') continue;
       let ms = WORLD500_CATALOG.filter(
         (m) => m.category === code && (code === 'AST' || grouped.has(m.id)),
       );
@@ -7929,18 +7953,22 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       d.append(grid);
       root.append(d);
     }
+    const missingCount = WORLD500_CATALOG.filter(
+      (m) => m.category !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
+    ).length;
     let missing = el('details', '', 'world503-group');
     missing.append(
       el(
         'summary',
         '選択日の保存値なし ' +
-          (WORLD500_CATALOG.length - periodicIds.size - grouped.size) +
-          '日次対象項目（分類別）',
+          missingCount +
+          '日次対象項目（海洋は統合一覧）',
       ),
     );
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
       let ms = WORLD500_CATALOG.filter(
-        (m) => m.category === code && !periodicIds.has(m.id) && !grouped.has(m.id),
+        (m) =>
+          m.category === code && code !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
       );
       if (ms.length) {
         let d = el('details');
@@ -8067,7 +8095,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           (!q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) &&
           (filter === 'all' ||
             (filter === 'available' &&
-              (grouped.has(m.id) || periodReference.some((r) => r.metric_id === m.id))) ||
+              (grouped.has(m.id) ||
+                periodReference.some((r) => r.metric_id === m.id) ||
+                (code === 'SEA' && marineReferenceRows(m.id).length))) ||
             (filter === 'supported' && m.supported)),
       );
       if (!ms.length) continue;
@@ -8081,6 +8111,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         ),
       );
       if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
+      if (code === 'SEA') {
+        d.append(el('small', '海洋の値・取得日・欠測状態は観測一覧に統合しました。'));
+        d.append(marineAuditLink(q));
+        cat.append(d);
+        continue;
+      }
       for (let m of ms) {
         let x = el('div', '', 'world500-item');
         x.append(

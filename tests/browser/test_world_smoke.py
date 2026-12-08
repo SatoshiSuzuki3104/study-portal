@@ -512,6 +512,17 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        # Sea metrics have exactly one canonical heading, including unavailable records.
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
+        assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
+        assert page.locator('#world500Catalog [data-marine-audit-link]').count() == 1
+        page.locator('#world500Metrics [data-marine-audit-link]').click()
+        assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
+        sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
+        assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
+
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
