@@ -1,0 +1,21 @@
+name: Detailed sounding local revision archive
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/sounding_local_store.py'
+      - 'world_backend/test_sounding_local_store.py'
+      - '.github/workflows/sounding-local-store.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_sounding_local_store.py -v

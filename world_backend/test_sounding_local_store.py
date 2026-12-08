@@ -1,0 +1,117 @@
+"""Exercise local revision preservation and quota rollback without production access."""
+
+import datetime as dt
+import hashlib
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from urllib.parse import urlencode
+
+from jma_detailed_sounding_probe import ROOT, SPECS, parse_profile
+from jma_upper_air_probe import JST
+from sounding_local_store import ingest, read_revision
+
+WHEN = dt.datetime(2026, 9, 26, 21, tzinfo=JST)
+NOMINAL = WHEN.isoformat()
+
+
+def evidence(path, temp=20, suffix=""):
+    path.mkdir()
+    manifest = {
+        "schema": "nexus-jma-original-evidence-v1",
+        "station_id": "47778",
+        "nominal_time": NOMINAL,
+        "sources": {},
+    }
+    profiles = []
+    for kind, spec in SPECS.items():
+        fields = spec[1]
+        value = temp if kind == "thermo" else 10
+        html = (
+            "<h1>潮岬2026年9月26日21時</h1><table>"
+            "<tr><th>気圧(hPa)</th><th>ジオポテンシャル高度(m)</th>"
+            f"<th>{fields[0]}</th><th>{fields[1]}</th><th>識別符</th></tr>"
+            f"<tr><td>1000</td><td>50</td><td>{value}</td><td>40</td>"
+            "<td></td></tr></table>" + suffix
+        ).encode()
+        url = (
+            ROOT
+            + spec[0]
+            + "?"
+            + urlencode(
+                {
+                    "point": "47778",
+                    "year": 2026,
+                    "month": 9,
+                    "day": 26,
+                    "hour": 21,
+                    "atm": "",
+                    "view": "",
+                }
+            )
+        )
+        fetched = "2026-09-26T23:00:00+09:00"
+        manifest["sources"][kind] = {
+            "source_url": url,
+            "fetched_at": fetched,
+            "raw_sha256": hashlib.sha256(html).hexdigest(),
+            "bytes": len(html),
+        }
+        profile = parse_profile(html, "47778", WHEN, kind)
+        profile.update(source_url=url, fetched_at=fetched)
+        profiles.append(profile)
+        (path / (kind + ".html")).write_bytes(html)
+    (path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (path / "profiles.json").write_text(json.dumps(profiles), encoding="utf-8")
+
+
+class RevisionTests(unittest.TestCase):
+    def test_duplicate_and_correction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db = root / "archive.sqlite"
+            first, second, third = (root / x for x in ("first", "second", "third"))
+            evidence(first)
+            evidence(second, suffix="<!-- changed page -->")
+            evidence(third, temp=21)
+            self.assertEqual(ingest(db, first, 100000)["status"], "initial")
+            self.assertEqual(ingest(db, first, 100000)["status"], "duplicate_evidence")
+            self.assertEqual(ingest(db, second, 100000)["status"], "evidence_changed")
+            self.assertEqual(ingest(db, third, 100000)["status"], "observation_changed")
+            self.assertEqual(
+                read_revision(db, "47778", NOMINAL, 1)["profiles"][0]["levels"][0]["temperature_c"],
+                20,
+            )
+            self.assertEqual(
+                read_revision(db, "47778", NOMINAL, 3)["profiles"][0]["levels"][0]["temperature_c"],
+                21,
+            )
+
+    def test_quota_preserves_existing_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db = root / "archive.sqlite"
+            first, second = root / "first", root / "second"
+            evidence(first)
+            evidence(second, temp=21)
+            result = ingest(db, first, 100000)
+            with self.assertRaisesRegex(ValueError, "quota"):
+                ingest(db, second, result["used_bytes"])
+            with sqlite3.connect(db) as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM revisions").fetchone()[0], 1)
+
+    def test_invalid_source_rejected_before_insert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, db = root / "first", root / "archive.sqlite"
+            evidence(path)
+            (path / "thermo.html").write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                ingest(db, path, 100000)
+            self.assertFalse(db.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
