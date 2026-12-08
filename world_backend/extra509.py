@@ -106,9 +106,8 @@ def rec(s, m, d, v, now, digest, url, kind="OBS", extra=None, coverage=None, loc
 
 def fetch(url):
     u = urllib.parse.urlparse(url)
-    if url != TSUNAMI_ARCHIVE and (
-        u.scheme != "https" or u.hostname != "www.data.jma.go.jp"
-    ):
+    is_regular_source = u.scheme == "https" and u.hostname == "www.data.jma.go.jp"
+    if url != TSUNAMI_ARCHIVE and not is_regular_source:
         raise ValueError("source allowlist")
     with c.OPENER.open(
         urllib.request.Request(
