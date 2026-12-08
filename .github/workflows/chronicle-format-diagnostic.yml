@@ -78,6 +78,19 @@ jobs:
           function persist() { saves++; }
           function copyGenreText(text) { copied = text; }
           """
+          expected_options = ["自己評価・AI推定を比較", "自己評価のみ", "AI推定のみ"]
+          def assert_source_options(actual):
+              if actual != expected_options:
+                  raise AssertionError(("Japanese option text mismatch", actual))
+          def verify_negative_control():
+              corrupted = list(expected_options)
+              corrupted[0] = "�" + corrupted[0][1:]
+              try:
+                  assert_source_options(corrupted)
+              except AssertionError:
+                  return
+              raise AssertionError("Japanese text negative control was not rejected")
+          verify_negative_control()
           failures = []
           with sync_playwright() as playwright:
               for engine in ("chromium", "webkit"):
@@ -115,8 +128,9 @@ jobs:
                       page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=markup) if route.request.url == "http://localhost:8765/" else route.abort())
                       page.goto("http://localhost:8765/")
                       assert page.evaluate("document.characterSet") == "UTF-8"
+                      assert page.locator("meta[charset]").get_attribute("charset").lower() == "utf-8"
                       options = page.locator("#diary418Source option").all_text_contents()
-                      assert options == ["自己評価・AI推定を比較", "自己評価のみ", "AI推定のみ"], ("Japanese option text mismatch", options)
+                      assert_source_options(options)
                       assert page.locator("#diary418Source").input_value() == "both"
                       page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
                       page.add_script_tag(content=stubs)
