@@ -1,11 +1,11 @@
-const CACHE = 'study-portal-v6.0-compact-mobile-interaction-4';
+const CACHE = 'study-portal-v6.0-shared-ui-final-1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
   './cloud.js?v=6.0-compact-status',
   './storage.js',
   './paper.js',
-  './portal4.js?v=6.0-activity-days',
+  './portal4.js?v=6.0-shared-ui-final',
   './text417.js',
   './diary418.js',
   './world500-catalog.js',
@@ -15,7 +15,7 @@ const ASSETS = [
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-compact-mobile',
+  './portal4.css?v=6.0-shared-ui-final',
   './manifest.webmanifest?v=6.0',
   './icon-192.png?v=5.1.3',
   './icon-512.png?v=5.1.3',
