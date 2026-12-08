@@ -303,7 +303,15 @@ def summarize(rows, start=None, end=None):
                         "diagnostics": diagnostics,
                         "temporal_diagnostics": temporal,
                         "input_fingerprint": pair_fingerprint(
-                            station, pollutant, weather, period_start, period_end, days, a, b, provenance
+                            station,
+                            pollutant,
+                            weather,
+                            period_start,
+                            period_end,
+                            days,
+                            a,
+                            b,
+                            provenance,
                         ),
                         "inference_status": "assumptions_unreviewed",
                         "assessment_status": assessment_status(
