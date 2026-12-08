@@ -1,9 +1,11 @@
 import datetime as dt
 import unittest
+import urllib.parse
 
 from nexus_core import UTC, sha
 from space_weather_audit import (
     DST_NOTE,
+    DST_URL,
     GOES_NOTE,
     GOES_SOURCES,
     IDS,
@@ -13,6 +15,7 @@ from space_weather_audit import (
     ORIGIN_ROUTES,
     ORIGIN_WIND,
     SCIENTIFIC_KIND,
+    TEC_BASE,
     assess,
     audit,
     classification_evidence,
@@ -20,6 +23,7 @@ from space_weather_audit import (
     history_audit,
     read_pages,
     manifest,
+    origin_url_allowed,
 )
 
 NOW = dt.datetime(2026, 12, 8, 8, tzinfo=UTC)
@@ -375,7 +379,94 @@ class SpaceWeatherAuditTest(unittest.TestCase):
                 compare_origin(metric, record, data[:-1], "b" * 64)["status"],
                 "origin_unavailable_or_changed",
             )
-        self.assertEqual(len(ORIGIN_ROUTES), 33)
+        self.assertEqual(set(ORIGIN_ROUTES), set(IDS))
+
+    def test_goes_peak_and_scale_evidence(self):
+        stamp = "2026-12-08T06:00:00Z"
+        for metric, energy, flux, expected in (
+            ("SW.03", "0.1-0.8nm", 1e-5, 1e-5),
+            ("SW.17", "0.1-0.8nm", 1e-5, "R1"),
+            ("SW.16", ">=10mev", 100, "S2"),
+            ("SW.18", ">=10mev", 100, 100),
+            ("SW.19", ">=2mev", 250, 250),
+            ("SW.04", None, None, "M1.0"),
+        ):
+            record = row(metric, value=expected if not isinstance(expected, str) else None)
+            p = record["payload"]
+            if isinstance(expected, str):
+                p["value_text"] = expected
+            p.update(
+                source_url=ORIGIN_ROUTES[metric][1],
+                coverage={"from": stamp, "through": stamp, "samples": 1},
+                extra={"peak_time": stamp, "satellite_at_peak": 19, "channel": energy},
+            )
+            data = [
+                {
+                    "time_tag": stamp,
+                    "max_time": stamp,
+                    "satellite": 19,
+                    "energy": energy,
+                    "flux": flux,
+                    "max_class": "M1.0",
+                }
+            ]
+            self.assertEqual(compare_origin(metric, record, data, "b" * 64)["status"], "matched")
+            data[0]["satellite"] = 18
+            self.assertEqual(
+                compare_origin(metric, record, data, "b" * 64)["status"],
+                "origin_unavailable_or_changed",
+            )
+
+    def test_dst_query_and_minimum(self):
+        params = {
+            "id": "hour_dst",
+            "parameters": "dstValue",
+            "time.min": "2026-12-08T00:00:00Z",
+            "time.max": "2026-12-08T07:00:00Z",
+            "format": "csv",
+        }
+        url = DST_URL + "?" + urllib.parse.urlencode(params)
+        self.assertTrue(origin_url_allowed(url))
+        self.assertFalse(origin_url_allowed(url + "&id=other"))
+        self.assertFalse(origin_url_allowed(url.replace("kyoto-u.ac.jp", "example.invalid")))
+        record = row("SW.14", value=-20)
+        record["payload"].update(
+            source_url=url,
+            coverage={"samples": 2, "expected_samples": 24, "complete_time_window": False},
+        )
+        data = "2026-12-08T00:00:00Z,-10\n2026-12-08T01:00:00Z,-20\n"
+        self.assertEqual(compare_origin("SW.14", record, data, "b" * 64)["status"], "matched")
+        self.assertEqual(
+            compare_origin("SW.14", record, data.replace("-20", "-21"), "b" * 64)["status"],
+            "value_mismatch",
+        )
+
+    def test_tec_exact_file_grid_and_quality(self):
+        stamp = "2026-12-08T06:00:00Z"
+        url = TEC_BASE + "glotec_icao_20261208T060000Z.geojson"
+        record = row("SW.20", value=8.25)
+        record["location_id"] = record["payload"]["location_id"] = "glotec:33.75,137.5"
+        record["payload"].update(
+            source_url=url,
+            valid_from=stamp,
+            valid_to=stamp,
+            extra={"analysis_time_utc": stamp, "quality_flag": 2},
+        )
+        feature = {
+            "geometry": {"type": "Point", "coordinates": [137.5, 33.75]},
+            "properties": {"tec": 8.25, "quality_flag": 2},
+        }
+        data = {
+            "time_tag": stamp,
+            "type": "FeatureCollection",
+            "features": [feature] + [{} for _ in range(5183)],
+        }
+        self.assertEqual(compare_origin("SW.20", record, data, "b" * 64)["status"], "matched")
+        feature["properties"]["quality_flag"] = 3
+        self.assertEqual(
+            compare_origin("SW.20", record, data, "b" * 64)["status"],
+            "origin_unavailable_or_changed",
+        )
 
 
 if __name__ == "__main__":

@@ -760,3 +760,75 @@ test('event labels preserve original text and zero without duplicate units', () 
   assert.equal(d.formatEventValue({ value_text: 'なし' }), 'なし');
   assert.equal(d.formatEventValue({ value_numeric: null }), '欠測・未取得');
 });
+
+test('zoomed moving average includes acquired days before the visible interval', () => {
+  const values = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 3],
+    ['2024-02-29', 6],
+    ['2024-03-01', 9],
+    ['2024-03-03', 100],
+  ]);
+  const result = d.averagesInRange(values, 3, '2024-03-01', '2024-03-03');
+  assert.equal(result.size, 1);
+  assert.equal(result.get('2024-03-01'), 6);
+  assert.equal(values.size, 5);
+});
+
+test('paired regression uses exact lag dates and retains zero', () => {
+  const a = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 1],
+    ['2024-02-29', 2],
+    ['2024-03-01', 3],
+  ]);
+  const b = new Map([
+    ['2024-02-29', 1],
+    ['2024-03-01', 3],
+    ['2024-03-02', 5],
+  ]);
+  const pairs = d.pairedDays(a, b, 2);
+  const fit = d.pairRegression(pairs);
+  assert.equal(pairs.length, 3);
+  assert.equal(pairs[0].x, 0);
+  assert.equal(fit.slope, 2);
+  assert.equal(fit.intercept, 1);
+  assert.equal(fit.r2, 1);
+  assert.equal(fit.rmse, 0);
+  assert.equal(d.pairRegression(pairs.slice(0, 2)), null);
+  assert.equal(d.pairRegression(pairs.map((p) => ({ ...p, y: 4 }))), null);
+});
+
+test('MAD flags only exploratory candidates and rejects degenerate samples', () => {
+  const values = new Map(
+    [1, 2, 1, 2, 3, 2, 1, 3, 2, 100].map((value, i) => [
+      '2024-01-' + String(i + 1).padStart(2, '0'),
+      value,
+    ]),
+  );
+  const result = d.madCandidates(values);
+  assert.equal(result.n, 10);
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].value, 100);
+  assert.equal(values.size, 10);
+  assert.equal(d.madCandidates(new Map([['2024-01-01', 1]])), null);
+  assert.equal(d.madCandidates(new Map([...values].map(([date]) => [date, 5]))), null);
+});
+
+test('clock auto axis resolves minute-level changes and respects the day boundary', () => {
+  const values = new Map();
+  values.set('a', 6 + 12 / 60);
+  values.set('b', 6 + 18 / 60);
+  const series = [{ values }];
+  const range = d.clockBounds(series, null);
+  assert.ok(range.lo < 6 + 12 / 60 && range.hi > 6 + 18 / 60);
+  assert.ok(range.hi - range.lo < 0.5);
+  assert.equal(d.clockTickLabel(6 + 12 / 60), '06:12');
+  assert.equal(d.clockTickLabel(24), '24:00');
+  assert.equal(d.clockBounds(series, [0, 24]).hi, 24);
+  for (const value of [0, 23 + 59 / 60]) {
+    const edge = d.clockBounds([{ values: new Map([['a', value]]) }], null);
+    assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
+    assert.ok(edge.lo <= value && value <= edge.hi);
+  }
+});
