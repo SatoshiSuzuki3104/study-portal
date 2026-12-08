@@ -83,9 +83,7 @@ def build_inventory(catalog, ledger, quality_rules):
             f"missing_ledger={missing_ledger[:5]}, extra_ledger={extra_ledger[:5]}"
         )
 
-    quality_metric_ids = {
-        rule["metric_id"] for rule in quality_rules.get("rules", [])
-    }
+    quality_metric_ids = {rule["metric_id"] for rule in quality_rules.get("rules", [])}
     metric_rows = []
     source_routes = defaultdict(list)
     state_counts = Counter()
@@ -103,9 +101,7 @@ def build_inventory(catalog, ledger, quality_rules):
             ("stage", "implementation_state"),
         ):
             if catalog_item.get(catalog_field) != ledger_item.get(ledger_field):
-                raise ValueError(
-                    f"{metric_id}: catalog/ledger mismatch for {catalog_field}"
-                )
+                raise ValueError(f"{metric_id}: catalog/ledger mismatch for {catalog_field}")
 
         routes = ledger_item.get("routes") or []
         if bool(catalog_item.get("supported")) != bool(routes):
@@ -131,8 +127,7 @@ def build_inventory(catalog, ledger, quality_rules):
         urls = _unique(route.get("source_url", "") for route in routes)
         versions = _unique(route.get("parser_version", "") for route in routes)
         adapters = _unique(
-            [ledger_item.get("adapter", "")]
-            + [route.get("adapter", "") for route in routes]
+            [ledger_item.get("adapter", "")] + [route.get("adapter", "") for route in routes]
         )
 
         for route in routes:
@@ -143,8 +138,7 @@ def build_inventory(catalog, ledger, quality_rules):
             kind_route_counts[route.get("data_kind", "UNSPECIFIED")] += 1
 
         classification_scope = (
-            "SENTINEL_ONLY: UP.02 / 850 hPa temperature / "
-            "16 stations / 09:00 and 21:00 JST"
+            "SENTINEL_ONLY: UP.02 / 850 hPa temperature / 16 stations / 09:00 and 21:00 JST"
             if metric_id == "UP.02"
             else "NOT_COVERED_BY_GENERIC_RECORD_CLASSIFIER"
         )
