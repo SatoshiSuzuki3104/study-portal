@@ -28,6 +28,41 @@ class Extra513(unittest.TestCase):
     def setUp(self):
         e.install()
 
+    def test_shared_daily_sample_contract(self):
+        import extra514
+
+        def sum_values(values, pressure):
+            return sum(values)
+
+        routes = {
+            "normal": ("", "", ("v", "p"), "", sum_values, 0, 700),
+            "shift": ("", "", ("v", "p"), "", sum_values, 1, 700),
+            "missing": ("", "", ("missing",), "", sum, 0, None),
+            "below": ("", "", ("v", "low"), "", sum_values, 0, 700),
+            "nonfinite": ("", "", ("v",), "", lambda values: float("nan"), 0, None),
+            "undefined": ("", "", ("v",), "", lambda values: None, 0, None),
+            "zero": ("", "", ("zero",), "", sum, 0, None),
+        }
+        hourly = {
+            "v": list(range(25)),
+            "p": [700] * 25,
+            "missing": [None] + [1] * 24,
+            "low": [699] * 25,
+            "zero": [0] * 25,
+        }
+        expected = {"normal": 276, "shift": 300, "zero": 0}
+        for module in (e, extra514):
+            with self.subTest(module=module.__name__), patch.dict(
+                module.ROUTES, {"fixture": routes}
+            ):
+                self.assertEqual(module.day_values("fixture", hourly, 0), expected)
+                self.assertEqual(
+                    module.day_values("fixture", hourly, 1),
+                    {"normal": 300, "missing": 24, "zero": 0},
+                )
+                with self.assertRaises(KeyError):
+                    module.day_values("fixture", {}, 0)
+
     def test_solar(self):
         h = fixture("om_solar513", 2)["hourly"]
         h["direct_normal_irradiance"][0] = 900

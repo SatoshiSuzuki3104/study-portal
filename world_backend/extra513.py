@@ -2,6 +2,7 @@
 
 import argparse, datetime as dt, math, os, statistics, sys
 import collect as c
+from nexus_daily_samples import aggregate_day_values
 from sea_readback import audit_marine_rows
 import extra512 as prev
 
@@ -226,17 +227,7 @@ def install():
 
 
 def day_values(s, h, i):
-    out = {}
-    for m, (_, _, keys, _, fn, shift, pressure) in ROUTES[s].items():
-        z = [h[k][i + shift : i + shift + 24] for k in keys]
-        if any(len(a) != 24 or any(v is None for v in a) for a in z):
-            continue
-        if pressure and any(v < pressure for v in z[-1]):
-            continue
-        val = fn(*z)
-        if val is not None and math.isfinite(val):
-            out[m] = val
-    return out
+    return aggregate_day_values(ROUTES[s], h, i)
 
 
 def rec(s, m, d, v, now, digest, url, loc):
