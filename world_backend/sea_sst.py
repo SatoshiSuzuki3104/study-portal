@@ -77,6 +77,7 @@ def main():
             error = type(exc).__name__
             raise
         finally:
+            partial = len(rows) != args.days
             c.db_request(
                 "rpc/world500_log",
                 {
@@ -85,9 +86,9 @@ def main():
                         "source_id": SOURCE,
                         "start_at": c.iso(now),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed" if error else "success" if len(rows) == args.days else "partial",
+                        "status": "failed" if error else "partial" if partial else "success",
                         "accepted": accepted,
-                        "error": error or ("incomplete daily coverage" if len(rows) != args.days else None),
+                        "error": error or ("incomplete daily coverage" if partial else None),
                         "adapter_version": VERSION,
                     }
                 },

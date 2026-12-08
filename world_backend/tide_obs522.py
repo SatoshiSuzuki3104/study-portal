@@ -164,6 +164,10 @@ def main():
             errors.append(type(e).__name__)
             raise
         finally:
+            partial = bool(errors) or len(rows) != 2 * a.days or any(
+                not r["coverage"]["complete_time_window"] for r in rows
+            )
+            status = "failed" if failed or not rows else "partial" if partial else "success"
             c.db_request(
                 "rpc/world500_log",
                 {
@@ -172,13 +176,7 @@ def main():
                         "source_id": SOURCE,
                         "start_at": c.iso(now),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed"
-                        if failed or not rows
-                        else "partial"
-                        if errors or len(rows) != 2 * a.days or any(
-                            not r["coverage"]["complete_time_window"] for r in rows
-                        )
-                        else "success",
+                        "status": status,
                         "accepted": accepted,
                         "error": "; ".join(errors)[:500] or None,
                         "adapter_version": VERSION,
