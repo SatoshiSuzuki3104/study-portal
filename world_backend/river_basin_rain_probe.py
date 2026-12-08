@@ -150,7 +150,8 @@ def main():
         raise ValueError("visually checked source sample mismatch")
     if not args.all:
         print("valid dated basin rainfall records:", len(rows))
-    print(json.dumps(rows if args.all else sample or rows[-1:], ensure_ascii=False, indent=2, allow_nan=False))
+    selected = rows if args.all else sample or rows[-1:]
+    print(json.dumps(selected, ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
