@@ -22,7 +22,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: world500-collector
+  group: ${{ github.event_name == 'pull_request' && format('upper-air-ci-{0}', github.event.pull_request.number) || 'world500-collector' }}
   cancel-in-progress: false
 jobs:
   regression:

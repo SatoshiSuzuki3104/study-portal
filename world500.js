@@ -96,7 +96,10 @@
       'NOAA IGRA 観測由来・安定度指標',
       'https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive',
     ],
-    om_ecmwf_vertical: ['Open-Meteo / ECMWF IFS 鉛直流予報', 'https://open-meteo.com/en/docs/ecmwf-api'],
+    om_ecmwf_vertical: [
+      'Open-Meteo / ECMWF IFS 鉛直流予報',
+      'https://open-meteo.com/en/docs/ecmwf-api',
+    ],
     jma_osaka_temp_live: [
       '気象庁 大阪観測所・気温実測速報',
       'https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_readme_new.html',
@@ -4445,7 +4448,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                     ),
                   );
               }
-              let ref = recentReference.filter((r) => r.metric_id === m.id && upperRecordMatches(r));
+              let ref = recentReference.filter(
+                (r) => r.metric_id === m.id && upperRecordMatches(r),
+              );
               if (ref.length) {
                 let day = ref.reduce((d, r) => (r.local_date > d ? r.local_date : d), '');
                 item.append(el('small', '最新保存日 ' + day + '（選択日とは別）'));
@@ -4508,8 +4513,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             const upperControls = el('div', '', 'world517-controls');
             const regionSelect = el('select');
             regionSelect.setAttribute('aria-label', '高層気象の地域');
-            for (const region of ['all', '北海道', '東北', '関東', '中部', '近畿', '中国', '九州・沖縄']) {
-              regionSelect.append(new Option(region === 'all' ? '全国・全保存地点' : region, region));
+            regionSelect.append(new Option('全国・全保存地点', 'all'));
+            for (const region of ['北海道', '東北', '関東', '中部', '近畿', '中国', '四国', '九州・沖縄']) {
+              regionSelect.append(new Option(region, region));
             }
             regionSelect.value = upperRegion;
             regionSelect.onchange = () => {
@@ -4530,7 +4536,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               draw();
             };
             upperControls.append(regionSelect, kindSelect);
-            group.append(upperControls, el('small', '実測地点とモデル格子は別系列。未保存の地域は欠測表示。'));
+            group.append(upperControls);
+            group.append(el('small', '実測地点とモデル格子は別系列。未保存の地域は欠測表示。'));
           }
           group.append(grid);
           groups.append(group);
