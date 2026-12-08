@@ -122,6 +122,10 @@ const nexusVoicePractice = (() => {
         );
       };
       const valid = () => active === r && options.allowed?.() !== false;
+      let captureStarted = false;
+      const notifyCapture = () => {
+        if (!captureStarted) { captureStarted = true; options.captureStarted?.(); }
+      };
       r.onstart = () => {
         if (valid() && !r.nexusStopping) {
           r.nexusStarted = true;
@@ -137,6 +141,7 @@ const nexusVoicePractice = (() => {
         if (valid() && !r.nexusStopping) {
           r.nexusStarted = true;
           idle();
+          notifyCapture();
           status('マイク接続済み。話してください。');
         }
       };
@@ -150,6 +155,7 @@ const nexusVoicePractice = (() => {
       r.onresult = (e) => {
         if (!valid()) return;
         r.nexusStarted = true;
+        notifyCapture();
         idle();
         const final = [],
           interim = [];
@@ -231,6 +237,7 @@ const nexusVoicePractice = (() => {
     }
     if (probe) {
       probe.stop('マイク入力確認を終了しました。');
+      status?.('マイク入力確認を終了しました。');
       return true;
     }
     const r = active;
@@ -240,11 +247,13 @@ const nexusVoicePractice = (() => {
     }
     if (r.nexusStopping || !r.nexusStarted) {
       cancel('マイクを中止しました。再試行できます。');
+      status?.('マイクを中止しました。再試行できます。');
       return true;
     }
     r.nexusStopping = true;
     r.nexusClearTimer?.();
     r.nexusStatus?.('マイク終了中（再度押すと強制終了）。');
+    if (status && status !== r.nexusStatus) status('マイク終了中（再度押すと強制終了）。');
     try {
       r.stop();
       if (active === r) {
@@ -3113,7 +3122,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     fluencyCompleted = false,
     fluencySaved = false;
   function stopFluency() {
-    if (fluencyTimer) clearTimeout(fluencyTimer);
+    if (fluencyTimer !== null) clearTimeout(fluencyTimer);
     fluencyTimer = null;
     fluencyCompleted = false;
     nexusVoicePractice.cancelOwner(fluencyText);
@@ -3129,8 +3138,16 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
           allowed: () => !pane.hidden,
           maxDuration: 60000,
+          captureStarted: () => {
+            if (fluencyTimer !== null) return;
+            fluencyTimer = setTimeout(() => {
+              fluencyTimer = null;
+              fluencyCompleted = nexusVoicePractice.owns(fluencyText);
+              nexusVoicePractice.finish((s) => (fluencyStatus.textContent = s), fluencyText);
+            }, 60000);
+          },
           ended: (ok) => {
-            if (fluencyTimer) {
+            if (fluencyTimer !== null) {
               clearTimeout(fluencyTimer);
               fluencyTimer = null;
               fluencyCompleted = false;
@@ -3139,12 +3156,6 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         })
       )
         return;
-      fluencyTimer = setTimeout(() => {
-        fluencyTimer = null;
-        fluencyCompleted = nexusVoicePractice.owns(fluencyText);
-        nexusVoicePractice.finish(s => fluencyStatus.textContent = s, fluencyText);
-        fluencyStatus.textContent = '60秒終了。認識内容を確認して集計してください。';
-      }, 60000);
     }),
     button('中止', () => {
       stopFluency();
