@@ -385,52 +385,63 @@ test('personal recognition requires explicit consent and uses the private-conten
 test('interim-only text survives stop, empty results, errors, and restart without duplication', () => {
   let instance;
   class Local {
-    constructor() { instance = this; this.processLocally = false; }
-    start() { this.onstart(); }
-    stop() { this.onend(); }
+    constructor() {
+      instance = this;
+      this.processLocally = false;
+    }
+    start() {
+      this.onstart();
+    }
+    stop() {
+      this.onend();
+    }
     abort() {}
   }
-  const c = load({window:{SpeechRecognition:Local}});
-  const target={value:'既存'}, statuses=[];
-  const item=(transcript,isFinal)=>Object.assign([{transcript}],{isFinal});
-  const start=()=>c.voice.start(target,s=>statuses.push(s));
-  assert.equal(start(),true);
-  instance.onresult({results:[item('電気',false)]});
-  assert.equal(target.value,'既存 電気');
-  instance.onresult({results:[item('電気設備',false)]});
-  assert.equal(target.value,'既存 電気設備');
-  instance.onresult({results:[]});
-  assert.equal(target.value,'既存 電気設備');
+  const c = load({ window: { SpeechRecognition: Local } });
+  const target = { value: '既存' },
+    statuses = [];
+  const item = (transcript, isFinal) => Object.assign([{ transcript }], { isFinal });
+  const start = () => c.voice.start(target, (s) => statuses.push(s));
+  assert.equal(start(), true);
+  instance.onresult({ results: [item('電気', false)] });
+  assert.equal(target.value, '既存 電気');
+  instance.onresult({ results: [item('電気設備', false)] });
+  assert.equal(target.value, '既存 電気設備');
+  instance.onresult({ results: [] });
+  assert.equal(target.value, '既存 電気設備');
   c.voice.finish();
-  assert.equal(target.value,'既存 電気設備');
-  assert.match(statuses.at(-1),/残しました/);
-  assert.equal(start(),true);
-  instance.onresult({results:[item('点検',true),item('報告',false)]});
-  instance.onresult({results:[item('点検',true)]});
-  assert.equal(target.value,'既存 電気設備 点検 報告');
-  instance.onerror({error:'network'});
-  assert.equal(target.value,'既存 電気設備 点検 報告');
-  assert.equal(start(),true);
-  instance.onresult({results:[item('完了',false)]});
+  assert.equal(target.value, '既存 電気設備');
+  assert.match(statuses.at(-1), /残しました/);
+  assert.equal(start(), true);
+  instance.onresult({ results: [item('点検', true), item('報告', false)] });
+  instance.onresult({ results: [item('点検', true)] });
+  assert.equal(target.value, '既存 電気設備 点検 報告');
+  instance.onerror({ error: 'network' });
+  assert.equal(target.value, '既存 電気設備 点検 報告');
+  assert.equal(start(), true);
+  instance.onresult({ results: [item('完了', false)] });
   c.voice.cancel();
-  assert.equal(target.value,'既存 電気設備 点検 報告 完了');
-  assert.equal(c.voice.busy(),false);
+  assert.equal(target.value, '既存 電気設備 点検 報告 完了');
+  assert.equal(c.voice.busy(), false);
 });
 test('final replacement corrects provisional text without appending it twice', () => {
   let instance;
   class Local {
-    constructor(){instance=this;this.processLocally=false;}
-    start(){}
-    abort(){}
+    constructor() {
+      instance = this;
+      this.processLocally = false;
+    }
+    start() {}
+    abort() {}
   }
-  const c=load({window:{SpeechRecognition:Local}});
-  const target={value:''};
-  const item=(transcript,isFinal)=>Object.assign([{transcript}],{isFinal});
-  c.voice.start(target,()=>{});
-  instance.onresult({results:[item('変電',false),item('所',false)]});
-  assert.equal(target.value,'変電 所');
-  instance.onresult({results:[item('変電所',true)]});
-  assert.equal(target.value,'変電所');
+  const c = load({ window: { SpeechRecognition: Local } });
+  const target = { value: '' };
+  const item = (transcript, isFinal) => Object.assign([{ transcript }], { isFinal });
+  c.voice.start(target, () => {});
+  instance.onresult({ results: [item('変電', false), item('所', false)] });
+  assert.equal(target.value, '変電 所');
+  instance.onresult({ results: [item('変電所', true)] });
+  assert.equal(target.value, '変電所');
   instance.onend();
-  assert.equal(target.value,'変電所');
+  assert.equal(target.value, '変電所');
 });
