@@ -8815,12 +8815,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const periods = groupObservationRows(periodReference);
     let section = el('details', '', 'world503-group');
     section.open = true;
-    section.append(
-      el(
-        'summary',
-        `月次・年次統計 ${periods.size} / ${periodicIds.size}（選択日とは別）`,
-      ),
-    );
+    const summary = `月次・年次統計 ${periods.size} / ${periodicIds.size}（選択日とは別）`;
+    section.append(el('summary', summary));
     section.append(
       el(
         'p',
@@ -10122,17 +10118,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     );
     cat.replaceChildren();
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
-      let ms = WORLD500_CATALOG.filter(
-        (m) =>
-          m.category === code &&
-          (!q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) &&
-          (filter === 'all' ||
-            (filter === 'available' &&
-              (grouped.has(m.id) ||
-                periods.has(m.id) ||
-                (code === 'SEA' && marineReferenceRows(m.id).length))) ||
-            (filter === 'supported' && m.supported)),
-      );
+      let ms = WORLD500_CATALOG.filter((m) => {
+        if (m.category !== code) return false;
+        const matches = !q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q);
+        if (!matches) return false;
+        if (filter === 'all') return true;
+        if (filter === 'supported') return m.supported;
+        if (filter !== 'available') return false;
+        if (grouped.has(m.id) || periods.has(m.id)) return true;
+        return code === 'SEA' && marineReferenceRows(m.id).length > 0;
+      });
       if (!ms.length) continue;
       let d = el('details', '', 'world500-cat');
       d.dataset.category = code;
