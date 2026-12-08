@@ -19,17 +19,9 @@ import collect as c
 
 ROOT = Path(__file__).resolve().parent
 TARGETS = {
-    "516": (
-        "wb_economy516",
-    ),
-    "518": (
-        "wb_economy518",
-    ),
-    "519": (
-        "wb_economy519",
-        "wb_trade519",
-        "wb_wealth519",
-    ),
+    "516": ("wb_economy516",),
+    "518": ("wb_economy518",),
+    "519": ("wb_economy519", "wb_trade519", "wb_wealth519"),
     "520": (
         "usgs_world520",
         "usgs_japan520",
@@ -92,7 +84,8 @@ def audit(source, ids, start, end):
         raise ValueError("DB audit page cap reached; results incomplete")
     for metric, saved in dates.items():
         print("DB", source, metric, "dates", len(saved), "latest", max(saved, default="-"))
-    print("DB source coverage", source, sum(bool(saved) for saved in dates.values()), "/", len(ids))
+    covered = sum(bool(saved) for saved in dates.values())
+    print("DB source coverage", source, covered, "/", len(ids))
     return dates
 
 
