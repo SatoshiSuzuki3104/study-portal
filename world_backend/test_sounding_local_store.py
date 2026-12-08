@@ -8,16 +8,17 @@ import tempfile
 import unittest
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 from jma_detailed_sounding_probe import ROOT, SPECS, parse_profile
 from jma_upper_air_probe import JST
-from sounding_local_store import ingest, read_revision
+from sounding_local_store import ingest, read_revision, verified_copy
 
 WHEN = dt.datetime(2026, 9, 26, 21, tzinfo=JST)
 NOMINAL = WHEN.isoformat()
 
 
-def evidence(path, temp=20, suffix=""):
+def evidence(path, temp=20, suffix="", live=False):
     path.mkdir()
     manifest = {
         "schema": "nexus-jma-original-evidence-v1",
@@ -53,6 +54,13 @@ def evidence(path, temp=20, suffix=""):
             )
         )
         fetched = "2026-09-26T23:00:00+09:00"
+        if live:
+            request = Request(url, headers={"User-Agent": "StudyPortal-NEXUS/1.0"})
+            with urlopen(request, timeout=25) as response:
+                html = response.read(2_000_001)
+            if not 0 < len(html) <= 2_000_000:
+                raise ValueError("invalid response size")
+            fetched = dt.datetime.now(JST).isoformat()
         manifest["sources"][kind] = {
             "source_url": url,
             "fetched_at": fetched,
@@ -108,6 +116,42 @@ class RevisionTests(unittest.TestCase):
                 ingest(db, second, result["used_bytes"])
             with sqlite3.connect(db) as conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM revisions").fetchone()[0], 1)
+
+    def test_verified_backup_restore_and_overwrite_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db, backup, restored = (root / name for name in ("db", "backup", "restored"))
+            first, second = root / "first", root / "second"
+            evidence(first)
+            evidence(second, temp=21)
+            ingest(db, first, 100000)
+            ingest(db, second, 100000)
+            report = verified_copy(db, backup)
+            restored_report = verified_copy(backup, restored)
+            self.assertEqual(report["logical_sha256"], restored_report["logical_sha256"])
+            self.assertEqual(report["revisions"], 2)
+            self.assertEqual(
+                read_revision(db, "47778", NOMINAL, 1),
+                read_revision(restored, "47778", NOMINAL, 1),
+            )
+            self.assertEqual(
+                read_revision(db, "47778", NOMINAL, 2),
+                read_revision(restored, "47778", NOMINAL, 2),
+            )
+            with self.assertRaises(FileExistsError):
+                verified_copy(db, backup)
+
+    def test_corrupted_backup_source_is_not_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db, backup, first = root / "db", root / "backup", root / "first"
+            evidence(first)
+            ingest(db, first, 100000)
+            with sqlite3.connect(db) as conn:
+                conn.execute("UPDATE revisions SET payload_hash='corrupted'")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                verified_copy(db, backup)
+            self.assertFalse(backup.exists())
 
     def test_invalid_source_rejected_before_insert(self):
         with tempfile.TemporaryDirectory() as tmp:

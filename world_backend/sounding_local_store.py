@@ -8,7 +8,9 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import sqlite3
+import tempfile
 import zlib
 from pathlib import Path
 from urllib.parse import urlencode
@@ -190,6 +192,10 @@ def read_revision(db_path, station, nominal, revision):
         db.close()
     if row is None:
         raise ValueError("revision not found")
+    return decode_revision(row, station, nominal)
+
+
+def decode_revision(row, station, nominal):
     plain = zlib.decompress(row[2])
     if digest(plain) != row[3]:
         raise ValueError("archive payload checksum mismatch")
@@ -202,6 +208,61 @@ def read_revision(db_path, station, nominal, revision):
     ):
         raise ValueError("archive identity mismatch")
     return bundle
+
+
+def inspect_connection(db):
+    """Check every stored payload and calculate an ordered logical fingerprint."""
+    if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise ValueError("SQLite integrity check failed")
+    fingerprint = hashlib.sha256()
+    count = 0
+    plain_bytes = 0
+    for row in db.execute(
+        "SELECT station, nominal_time, revision, evidence_hash, observation_hash, "
+        "payload, payload_hash, stored_at FROM revisions ORDER BY station, nominal_time, revision"
+    ):
+        station, nominal, revision, evidence, observation, payload, checksum, stored = row
+        bundle = decode_revision((evidence, observation, payload, checksum), station, nominal)
+        plain_bytes += len(canonical(bundle))
+        fingerprint.update(
+            canonical([station, nominal, revision, evidence, observation, checksum, stored])
+        )
+        count += 1
+    page_count = db.execute("PRAGMA page_count").fetchone()[0]
+    page_size = db.execute("PRAGMA page_size").fetchone()[0]
+    return {
+        "revisions": count,
+        "logical_sha256": fingerprint.hexdigest(),
+        "compressed_payload_bytes": used_bytes(db),
+        "uncompressed_payload_bytes": plain_bytes,
+        "sqlite_page_bytes": page_count * page_size,
+    }
+
+
+def verified_copy(source, destination):
+    """Create a verified SQLite snapshot without overwriting any existing file."""
+    source, destination = Path(source), Path(destination)
+    if destination.exists():
+        raise FileExistsError(destination)
+    uri = source.resolve().as_uri() + "?mode=ro"
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+        staged = Path(tmp) / "snapshot.sqlite"
+        original = sqlite3.connect(uri, uri=True, timeout=15)
+        target = sqlite3.connect(staged, timeout=15)
+        try:
+            original.execute("BEGIN")
+            before = inspect_connection(original)
+            original.backup(target)
+            after = inspect_connection(target)
+            for key in ("revisions", "logical_sha256", "compressed_payload_bytes"):
+                if before[key] != after[key]:
+                    raise ValueError("backup logical comparison failed")
+        finally:
+            target.close()
+            original.close()
+        # An exclusive hard link publishes only the verified snapshot.
+        os.link(staged, destination)
+    return {**after, "file_bytes": destination.stat().st_size}
 
 
 def main():
