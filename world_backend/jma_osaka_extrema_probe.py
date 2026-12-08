@@ -28,6 +28,8 @@ def parse(raw, day):
     ):
         raise ValueError("10-minute station/date mismatch")
     required = ("時分", "気圧", "降水量", "気温", "相対湿度", "風向", "日照")
+    if not any(all(k in "".join(row) for k in required) for row in table.rows):
+        raise ValueError("10-minute main header mismatch")
     sub = ("現地", "海面", "平均", "最大瞬間")
     if not any(all(k in row for k in sub) for row in table.rows):
         raise ValueError("10-minute subheader mismatch")
