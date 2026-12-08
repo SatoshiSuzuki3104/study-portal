@@ -115,3 +115,9 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Imported latest main 1d0b868 UI and responsive tests unchanged in merge 74f126c. Previous PWA phase B passed push and PR CI.
 - Cache static app files at the declared precache key rather than duplicating them for every query version. Network URLs are unchanged; encyclopedia resources and world icons retain exact revision keys. Add two regression tests. The change bounds app-shell entry growth only, not total browser storage.
 - Add read-only legacy_inventory.py to report root-level historical artifact sizes and literal filename references. The scan is conservative; a reference does not prove active use and no reference does not prove safe deletion. No files removed, no UI or storage schema changes.
+
+## Ver.6.1 stability phase D
+- Previous phase C passed static/core, provider and browser tests; Ruff rejected legacy_inventory.py formatting. Normalize the flagged script and execute its read-only JSON inventory in CI. No legacy artifacts deleted.
+- Import main 7c2ae9b CSS and HTML unchanged, preserving parallel UI changes.
+- Make storage initialization single-flight for the page lifetime. Close a late IndexedDB connection after an open request was blocked, observe transaction failures alongside requests, verify every migrated value before any matching legacy key is removed, and reject writes when storage is faulted even if the optimistic value matches. Reject undefined serialization. Preserve DB name, keys, schema, recovery retention and export format.
+- Add real Chromium IndexedDB regression on a routed fixture: migration, duplicate init, two queued writes, cross-tab conflict, rejected post-fault write, committed export and reload. No UI, production DB or live user data touched.

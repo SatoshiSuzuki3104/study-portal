@@ -35,6 +35,8 @@ jobs:
         run: node --test tests/frontend/*.test.cjs
       - name: Collector workflow inventory
         run: python scripts/collector_inventory.py
+      - name: Legacy artifact reference inventory (read-only)
+        run: python scripts/legacy_inventory.py --json
       - name: Catalog parity
         run: python scripts/sync_catalog.py
       - name: Isolated core regression tests
@@ -68,6 +70,9 @@ jobs:
       - name: Real service worker recovery (isolated local origin)
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python tests/browser/test_pwa_worker.py
+      - name: Real IndexedDB migration and conflict regression
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
+        run: python tests/browser/test_storage.py
       - name: Encyclopedia revision and offline regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python world_backend/test_encyclopedia_contract528.py

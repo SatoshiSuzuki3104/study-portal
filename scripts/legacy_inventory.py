@@ -54,9 +54,9 @@ def scan(paths):
         for name in CANDIDATES
         if name in paths and (ROOT / name).is_file()
     }
-    patterns = {
-        name: re.compile(r"(?<![\w.-])" + re.escape(name) + r"(?![\w.-])") for name in result
-    }
+    patterns = {}
+    for name in result:
+        patterns[name] = re.compile(r"(?<![\w.-])" + re.escape(name) + r"(?![\w.-])")
     for path in paths:
         if path == "scripts/legacy_inventory.py" or Path(path).suffix not in TEXT_SUFFIXES:
             continue
@@ -68,7 +68,10 @@ def scan(paths):
             if path != name and pattern.search(content):
                 result[name]["references"].append(path)
     for entry in result.values():
-        entry["status"] = "literal reference found" if entry["references"] else "manual review required"
+        if entry["references"]:
+            entry["status"] = "literal reference found"
+        else:
+            entry["status"] = "manual review required"
     return list(result.values())
 
 
