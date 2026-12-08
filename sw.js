@@ -1,11 +1,11 @@
-const CACHE = 'study-portal-v6.0-compact-mobile-1';
+const CACHE = 'study-portal-v6.0-module-scroll-1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
   './cloud.js?v=6.0-compact-status',
   './storage.js',
   './paper.js',
-  './portal4.js?v=6.0-activity-days',
+  './portal4.js?v=6.0-module-scroll',
   './text417.js',
   './diary418.js',
   './world500-catalog.js',
