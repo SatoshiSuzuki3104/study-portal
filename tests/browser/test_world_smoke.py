@@ -135,6 +135,8 @@ def main():
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )
         assert page.locator("#world500StatsContent").is_visible()
+        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+        page.evaluate("document.body.classList.add('world527-stats-mode')")
         # Synthetic daily temperature records; intercept fetch, never use production credentials.
         page.evaluate("""() => {
             window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
@@ -166,6 +168,28 @@ def main():
             + str(page.evaluate("window.__chartRequests"))
         )
         comment = first.locator(".world500-observation-comment")
+        assert comment.is_visible(), "Comment hidden by production stylesheet"
+        assert comment.evaluate("(node) => node.tagName") == "DIV"
+        assert "大阪・塚本周辺（モデル格子）" in first.locator("select").first.inner_text()
+        plot = first.locator("svg.world500-interactive-plot")
+        readout = first.locator(".world500-chart-readout")
+        assert "2024-03-01" in readout.inner_text()
+        assert "30 ℃" in readout.inner_text()
+        plot.focus()
+        page.keyboard.press("ArrowLeft")
+        assert "2024-02-29" in readout.inner_text()
+        assert "22 ℃" in readout.inner_text()
+        page.keyboard.press("ArrowLeft")
+        page.keyboard.press("ArrowLeft")
+        assert "欠測・未取得" in readout.inner_text()
+        point = plot.evaluate("""svg => {
+            const p=svg.createSVGPoint(); p.x=714; p.y=120;
+            const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
+        }""")
+        page.mouse.move(point["x"], point["y"])
+        assert "2024-03-01" in readout.inner_text()
+        plot.dispatch_event("pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]})
+        assert "30 ℃" in readout.inner_text()
         assert comment.locator("strong.world500-comment-important").count() == 1
         assert comment.locator("span.world500-comment-hypothesis").count() == 2
         assert comment.locator("span.world500-comment-followup").count() == 2
@@ -200,12 +224,14 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
         first.get_by_label("縦軸最大値").fill("60")
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         page.set_viewport_size({"width": 390, "height": 844})
+        page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
         assert page.locator("#world500DiaryContent").is_visible()
         assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
