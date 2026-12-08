@@ -42,7 +42,7 @@ class StaticPerformanceAuditTest(unittest.TestCase):
                 precache_paths(SOURCE.replace("'./app.js?v=1'", value))
 
     def test_git_tree_parse(self):
-        raw = b"100644 blob abc  20\tfile.js\0" b"120000 blob def  7\tlink\0"
+        raw = b"100644 blob abc  20\tfile.js\x00120000 blob def  7\tlink\0"
         self.assertEqual(blob_sizes(raw), {"file.js": 20})
 
     def test_real_checkout(self):
