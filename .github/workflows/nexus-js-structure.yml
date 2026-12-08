@@ -1,0 +1,44 @@
+name: NEXUS JavaScript structure audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.cjs'
+      - 'package-lock.json'
+      - '.github/workflows/nexus-js-structure.yml'
+  push:
+    branches: [main, 'refactor/**']
+    paths:
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.cjs'
+      - 'package-lock.json'
+      - '.github/workflows/nexus-js-structure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/quality/javascript_structure.test.mjs
+      - name: Audit immutable source
+        run: |
+          node scripts/javascript_structure_audit.mjs HEAD > "$RUNNER_TEMP/js-structure.json"
+          node -e 'const r=require(process.argv[1]); console.log(JSON.stringify({commit:r.commit,files:r.fileCount,parseErrors:r.parseErrors.length,duplicateGroups:r.duplicateBodyCandidates.length,largest:r.files.slice(0,10).map(({path,bytes,functions})=>({path,bytes,functions}))},null,2))' "$RUNNER_TEMP/js-structure.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-js-structure
+          path: ${{ runner.temp }}/js-structure.json
+          retention-days: 7
