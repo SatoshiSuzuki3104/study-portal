@@ -14,7 +14,7 @@ from collect import OPENER
 from nexus_core import JST
 
 ROOT = Path(__file__).resolve().parents[1]
-# Actual adapter source IDs; four legacy catalog candidates are inconsistent.
+# Actual adapter source IDs, independent of the catalog candidate metadata.
 USGS_BASE = {"EQ.01", "EQ.05", "EQ.08", "EQ.09"}
 DERIVED = {"EQ.03", "EQ.04", "EQ.06", "EQ.07", "EQ.10", "EQ.11", "EQ.12", "EQ.14"}
 TEXT_METRICS = {"EQ.07", "EQ.09", "EQ.11", "EQ.12"}
@@ -35,7 +35,31 @@ def catalog():
 
 
 def expected_source(metric):
-    return "usgs" if metric["id"] in USGS_BASE else metric["candidate_source"]
+    metric_id = metric["id"]
+    if metric_id in USGS_BASE:
+        return "usgs"
+    if metric_id == "EQ.02":
+        return "usgs_japan_box"
+    if metric_id in {"EQ.03", "EQ.04", "EQ.06", "EQ.07"}:
+        return "jma_quake509"
+    if metric_id in {"EQ.11", "EQ.12"}:
+        return "jma_disaster509"
+    fixed = {
+        "EQ.10": "jma_longperiod509",
+        "EQ.13": "jma_volcano509",
+        "EQ.14": "jma_volcano_level509",
+        "EQ.15": "iers_lod510",
+    }
+    if metric_id in fixed:
+        return fixed[metric_id]
+    index = int(metric_id.split(".")[1])
+    if 16 <= index <= 22:
+        return "usgs_world520"
+    if 23 <= index <= 25:
+        return "usgs_japan520"
+    if 26 <= index <= 49:
+        return "usgs_regions521"
+    raise ValueError("unknown EQ route")
 
 
 def assess(metric, row, today):
@@ -119,6 +143,146 @@ def latest_row(metric, today, root, headers):
     return rows[0] if rows else None
 
 
+# Age limits are operational tolerances, not guarantees by providers.
+DAILY_IDS = {"EQ.01", "EQ.02", "EQ.13", "EQ.14", *[f"EQ.{i:02}" for i in range(16, 22)]}
+DAILY_IDS.update({"EQ.23", "EQ.24", *[f"EQ.{i:02}" for i in range(26, 50, 2)]})
+
+
+def freshness(metric, row, today):
+    metric_id = metric["id"]
+    if row is None:
+        return "MISSING"
+    limit = 10 if metric_id == "EQ.15" else 3 if metric_id in DAILY_IDS else None
+    if limit is None:
+        return "EVENT_OR_CONDITIONAL"
+    age = (today - dt.date.fromisoformat(row["local_date"])).days
+    return "STALE_DATE" if age > limit else "WITHIN_TOLERANCE"
+
+
+def run_health(run, now):
+    if run is None:
+        return "NO_RUN_LOG"
+    end = dt.datetime.fromisoformat(run["end_at"].replace("Z", "+00:00"))
+    if end.tzinfo is None or end > now + dt.timedelta(minutes=5):
+        return "INVALID_RUN_TIME"
+    if now - end > dt.timedelta(hours=72):
+        return "STALE_RUN"
+    return {
+        "success": "RUN_OK",
+        "partial": "RUN_PARTIAL",
+        "failed": "RUN_FAILED",
+    }.get(run.get("status"), "UNKNOWN_RUN_STATUS")
+
+
+def consistency(rows):
+    """Only compare records from the same source, day and raw response hash."""
+    failures = []
+    checked = []
+    skipped = []
+
+    def compare(label, ids, check):
+        if not all(metric in rows for metric in ids):
+            skipped.append(label + ":missing")
+            return
+        data = [rows[metric]["payload"] for metric in ids]
+        keys = {(p["source_id"], p["local_date"], p["raw_hash"]) for p in data}
+        if len(keys) != 1:
+            skipped.append(label + ":different_snapshot")
+            return
+        checked.append(label)
+        if not check(data):
+            failures.append(label)
+
+    def values(data):
+        return [p["value_numeric"] for p in data]
+
+    def descending(data):
+        nums = values(data)
+        return all(a >= b for a, b in zip(nums, nums[1:]))
+
+    def depth_counts(data):
+        events = [p["coverage"].get("events") for p in data]
+        return events[0] is not None and len(set(events)) == 1 and sum(values(data)) == events[0]
+
+    def count_max(data):
+        count, maximum = values(data)
+        return count > 0 and 4.5 <= maximum <= 10.5
+
+    def japan_max(data):
+        n4, n5, maximum = values(data)
+        return (
+            n4 >= n5
+            and 3 <= maximum <= 10.5
+            and (n4 > 0) == (maximum >= 4)
+            and (n5 > 0) == (maximum >= 5)
+        )
+
+    compare("global_magnitude_counts", ["EQ.16", "EQ.17", "EQ.18"], descending)
+    compare("global_depth_partition", ["EQ.19", "EQ.20", "EQ.21"], depth_counts)
+    compare(
+        "global_m5_within_m45",
+        ["EQ.16", "EQ.19", "EQ.20", "EQ.21"],
+        lambda data: values(data)[0] <= sum(values(data)[1:]),
+    )
+    compare("japan_magnitude_counts", ["EQ.23", "EQ.24"], descending)
+    compare("japan_maximum", ["EQ.23", "EQ.24", "EQ.25"], japan_max)
+    for i in range(26, 50, 2):
+        count_id, max_id = f"EQ.{i:02}", f"EQ.{i + 1:02}"
+        count_row = rows.get(count_id)
+        if count_row is not None:
+            count = count_row["payload"]["value_numeric"]
+            if count == 0 and max_id not in rows:
+                checked.append(count_id + ":no_event")
+                continue
+            if count > 0 and max_id not in rows:
+                failures.append(count_id + ":positive_count_missing_maximum")
+                continue
+        compare(count_id + ":maximum", [count_id, max_id], count_max)
+    return checked, skipped, failures
+
+
+def query(root, headers, table, params):
+    request = urllib.request.Request(
+        root + "/rest/v1/" + table + "?" + urllib.parse.urlencode(params), headers=headers
+    )
+    with OPENER.open(request, timeout=30) as response:
+        rows = json.load(response)
+    if not isinstance(rows, list):
+        raise ValueError("unexpected readback response")
+    return rows
+
+
+def previous_day_rows(metrics, today, root, headers):
+    day = today - dt.timedelta(days=1)
+    wanted = {metric["id"]: metric for metric in metrics}
+    rows = query(
+        root,
+        headers,
+        "world500_records",
+        {
+            "select": "record_id,metric_id,source_id,data_type,location_id,local_date,payload",
+            "metric_id": "in.(" + ",".join(wanted) + ")",
+            "local_date": "eq." + day.isoformat(),
+            "order": "metric_id.asc,fetched_at.desc,record_id.asc",
+            "limit": 500,
+        },
+    )
+    if len(rows) >= 500:
+        raise ValueError("previous-day query reached row limit")
+    result = {}
+    for row in rows:
+        metric = wanted[row["metric_id"]]
+        if row["source_id"] != expected_source(metric):
+            continue
+        if row["metric_id"] in result:
+            continue
+        if assess(metric, row, today) == "INVALID":
+            raise ValueError("invalid previous-day record: " + row["metric_id"])
+        result[row["metric_id"]] = row
+    return result
+
+
+
 def main():
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
@@ -129,7 +293,9 @@ def main():
         headers["Authorization"] = "Bearer " + key
     today = dt.datetime.now(JST).date()
     counts = Counter()
-    for metric in catalog():
+    alerts = []
+    metrics = catalog()
+    for metric in metrics:
         source = expected_source(metric)
         try:
             row = latest_row(metric, today, root, headers)
@@ -143,9 +309,36 @@ def main():
         print(metric["id"], source, day, status)
         if source != metric["candidate_source"]:
             print(metric["id"], "CATALOG_SOURCE_MISMATCH", metric["candidate_source"], source)
+            alerts.append(metric["id"] + ":CATALOG_SOURCE_MISMATCH")
+        state = freshness(metric, row, today)
+        print(metric["id"], "FRESHNESS", state)
+        if state in {"MISSING", "STALE_DATE"}:
+            alerts.append(metric["id"] + ":" + state)
+    now = dt.datetime.now(dt.timezone.utc)
+    for source in sorted({expected_source(metric) for metric in metrics}):
+        runs = query(
+            root,
+            headers,
+            "world500_runs",
+            {
+                "select": "source_id,end_at,status,accepted",
+                "source_id": "eq." + source,
+                "order": "end_at.desc,run_id.asc",
+                "limit": 1,
+            },
+        )
+        state = run_health(runs[0] if runs else None, now)
+        print(source, "COLLECTOR_HEALTH", state)
+        if state != "RUN_OK":
+            alerts.append(source + ":" + state)
+    checked, skipped, failures = consistency(previous_day_rows(metrics, today, root, headers))
+    print("EQ consistency checked", json.dumps(checked))
+    print("EQ consistency skipped", json.dumps(skipped))
+    print("EQ consistency failures", json.dumps(failures))
     print("EQ inventory (49 routes, no writes):", json.dumps(dict(sorted(counts.items()))))
-    if counts["INVALID"] or counts["QUERY_OR_VALIDATION_ERROR"]:
-        raise SystemExit("EQ inventory detected invalid records or unresolved queries")
+    print("EQ alerts", json.dumps(alerts + failures))
+    if counts["INVALID"] or counts["QUERY_OR_VALIDATION_ERROR"] or alerts or failures:
+        raise SystemExit("EQ inventory detected invalid records, stale data or unresolved alerts")
 
 
 if __name__ == "__main__":
