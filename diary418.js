@@ -302,6 +302,30 @@ function diary418Shift(date, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+function diary418PreviousYear(date) {
+  const d = new Date(date + 'T00:00:00Z');
+  const month = d.getUTCMonth();
+  d.setUTCFullYear(d.getUTCFullYear() - 1);
+  if (d.getUTCMonth() !== month) d.setUTCDate(0);
+  return d.toISOString().slice(0, 10);
+}
+function diary418DashboardStats(map, today) {
+  let streak = 0;
+  let day = map.has(today) ? today : diary418Shift(today, -1);
+  while (map.has(day)) {
+    streak++;
+    day = diary418Shift(day, -1);
+  }
+  const recent = [...map.values()].filter((r) => r.date >= diary418Shift(today, -29));
+  const scores = recent
+    .map((r) => r.self?.mood)
+    .filter((v) => Number.isInteger(v) && v >= 0 && v <= 10);
+  const count = recent.reduce((n, r) => n + (r.questions?.length || 0), 0);
+  const avg = scores.length
+    ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)
+    : '未記録';
+  return { streak, recent, count, avg, scoreDays: scores.length };
+}
 function diary418Dashboard(rows) {
   const pane = $('diary418Pane');
   if (!pane) return;
@@ -320,20 +344,7 @@ function diary418Dashboard(rows) {
     el('span', today + ' ｜ ' + (map.has(today) ? '記録済み' : '未記録'), 'tag'),
   );
   root.append(header);
-  let streak = 0;
-  let day = map.has(today) ? today : diary418Shift(today, -1);
-  while (map.has(day)) {
-    streak++;
-    day = diary418Shift(day, -1);
-  }
-  const recent = [...map.values()].filter((r) => r.date >= diary418Shift(today, -29));
-  const scores = recent
-    .map((r) => r.self?.mood)
-    .filter((v) => Number.isInteger(v) && v >= 0 && v <= 10);
-  const count = recent.reduce((n, r) => n + (r.questions?.length || 0), 0);
-  const avg = scores.length
-    ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)
-    : '未記録';
+  const { streak, recent, count, avg, scoreDays } = diary418DashboardStats(map, today);
   const metrics = el('div', '', 'g40primarymetrics');
   metrics.style.cssText =
     'display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0';
@@ -341,7 +352,7 @@ function diary418Dashboard(rows) {
     ['累計記録日数', map.size + '日'],
     ['連続記録', streak + '日'],
     ['直近30日の質問・学習項目', count + '件'],
-    ['自己評価・平均気分（30日）', avg],
+    ['自己評価・平均気分（30日・' + scoreDays + '日分）', avg],
   ]) {
     const tile = el('div', '', 'card');
     tile.style.cssText = 'margin:0;padding:12px;min-width:0';
@@ -352,12 +363,10 @@ function diary418Dashboard(rows) {
   diary418Heatmap(root, map, today);
   const recall = el('details');
   recall.append(el('summary', '過去の今日・記憶を振り返る'));
-  const lastYear = new Date(today + 'T00:00:00Z');
-  lastYear.setUTCFullYear(lastYear.getUTCFullYear() - 1);
   for (const [label, date] of [
     ['1週間前', diary418Shift(today, -7)],
     ['30日前', diary418Shift(today, -30)],
-    ['1年前', lastYear.toISOString().slice(0, 10)],
+    ['1年前（2月29日は2月28日）', diary418PreviousYear(today)],
   ]) {
     const r = map.get(date);
     const line = el('div', '', 'row');
@@ -404,7 +413,7 @@ function diary418Heatmap(root, map, today) {
     b.style.cssText =
       'padding:0;min-width:0;min-height:0;width:12px;height:12px;border-radius:3px;border:1px solid currentColor;' +
       (row ? 'background:#398c79;color:#398c79;' : 'background:transparent;opacity:.22;');
-    b.title = day + ' ' + (row ? '記録あり' : '未記録');
+    b.title = day + ' ' + (day > today ? '未来の日付' : row ? '記録あり' : '未記録');
     b.setAttribute('aria-label', b.title);
     b.disabled = !row;
     if (row) b.onclick = () => diary418Focus(day);
@@ -413,7 +422,7 @@ function diary418Heatmap(root, map, today) {
   wrap.append(grid);
   heat.append(
     wrap,
-    el('small', '緑：記録あり ／ 空白：未記録（気分や成果の点数ではありません）', 'muted'),
+    el('small', '緑：記録あり ／ 空白：未記録または未来の日付', 'muted'),
   );
   root.append(heat);
 }
