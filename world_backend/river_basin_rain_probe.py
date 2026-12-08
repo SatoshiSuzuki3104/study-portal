@@ -9,7 +9,9 @@ import re
 import subprocess
 import tempfile
 import unicodedata
+import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 from nexus_core import JST, UTC
@@ -17,18 +19,62 @@ from nexus_records import build_record
 
 URL = "https://www.water.go.jp/kansai/hiyoshi/html/damdata/olddata/2026.pdf"
 DOC = "https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html"
+INDEX = DOC.rsplit("/", 1)[0] + "/olddata/past_data.html"
 LOC = {"id": "jwa-hiyoshi-catchment", "name": "日吉ダム上流域", "kind": "basin"}
 NUM = r"\d+(?:\.\d+)?"
 
 
-def parse(text, now, digest):
+class ArchiveLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+
+def archive_years(page, today):
+    parser = ArchiveLinks()
+    parser.feed(page)
+    years = {}
+    for link in parser.links:
+        url = urllib.parse.urljoin(INDEX, link)
+        match = re.fullmatch(
+            r"https://www\.water\.go\.jp/kansai/hiyoshi/html/damdata/olddata/(\d{4})\.pdf",
+            url,
+        )
+        if match and 2005 <= int(match[1]) <= today.year:
+            years[int(match[1])] = url
+    if not years:
+        raise ValueError("no published Hiyoshi annual archive")
+    return years
+
+
+def discover(now):
+    request = urllib.request.Request(INDEX, headers={"User-Agent": "NEXUS basin archive/2"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        if response.status != 200 or response.geturl() != INDEX:
+            raise ValueError("unexpected archive index response")
+        raw = response.read(1_000_001)
+        charset = response.headers.get_content_charset() or "utf-8"
+    if len(raw) > 1_000_000:
+        raise ValueError("archive index too large")
+    return archive_years(raw.decode(charset, errors="replace"), now.astimezone(JST).date())
+
+
+def parse(text, now, digest, year=2026, url=URL):
     rows = []
     seen = set()
     for page in text.split("\f"):
         page = unicodedata.normalize("NFKC", page)
         if not page.strip():
             continue
-        month = re.findall(r"2026年\s*\(令和8年\)\s*(\d{1,2})月\s*日吉ダム諸量", page)
+        month = re.findall(
+            rf"{year}年\s*\(令和{year - 2018}年\)\s*(\d{{1,2}})月\s*日吉ダム諸量", page
+        )
         if len(month) != 1 or "流域平均雨量" not in page or "[mm]" not in page.replace(" ", ""):
             raise ValueError("unexpected year/month or rainfall column")
         month = int(month[0])
@@ -40,7 +86,7 @@ def parse(text, now, digest):
             parts = line.split()
             if len(parts) != 7 or not all(re.fullmatch(NUM, x) for x in parts):
                 continue
-            day = dt.date(2026, month, int(parts[0]))
+            day = dt.date(year, month, int(parts[0]))
             if day in days or day >= now.astimezone(JST).date():
                 raise ValueError("duplicate or incomplete observation day")
             days.add(day)
@@ -57,17 +103,17 @@ def parse(text, now, digest):
                     "mm",
                     now,
                     digest,
-                    URL,
+                    url,
                     LOC,
                     "PROVISIONAL_SOURCE_BULLETIN",
                     docs_url=DOC,
                     attribution="独立行政法人水資源機構 日吉ダム管理所",
-                    adapter_version="riv-basin-rain-probe-1",
+                    adapter_version="riv-basin-rain-probe-2",
                     raw=parts[-1],
                     extra={"definition": "原典公表の日別流域平均雨量・日吉ダム上流域"},
                 )
             )
-        if len(days) > calendar.monthrange(2026, month)[1]:
+        if len(days) > calendar.monthrange(year, month)[1]:
             raise ValueError("unexpected day count")
     if not rows:
         raise ValueError("no valid rainfall rows")
@@ -78,9 +124,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
-    req = urllib.request.Request(URL, headers={"User-Agent": "NEXUS public basin report probe/1"})
+    now = dt.datetime.now(UTC)
+    years = discover(now)
+    year = max(years)
+    url = years[year]
+    req = urllib.request.Request(url, headers={"User-Agent": "NEXUS public basin report probe/2"})
     with urllib.request.urlopen(req, timeout=30) as response:
-        if response.status != 200 or response.geturl() != URL:
+        if response.status != 200 or response.geturl() != url:
             raise ValueError("unexpected source response")
         raw = response.read(8_000_001)
     if len(raw) > 8_000_000 or not raw.startswith(b"%PDF-"):
@@ -95,14 +145,14 @@ def main():
             timeout=20,
         )
     rows = parse(
-        result.stdout.decode("utf-8"), dt.datetime.now(UTC), hashlib.sha256(raw).hexdigest()
+        result.stdout.decode("utf-8"), now, hashlib.sha256(raw).hexdigest(), year, url
     )
     sample = [r for r in rows if r["local_date"] == "2026-11-15"]
-    if len(sample) != 1 or sample[0]["value_numeric"] != 47.4:
+    if year == 2026 and (len(sample) != 1 or sample[0]["value_numeric"] != 47.4):
         raise ValueError("visually checked source sample mismatch")
     if not args.all:
         print("valid dated basin rainfall records:", len(rows))
-    print(json.dumps(rows if args.all else sample, ensure_ascii=False, indent=2, allow_nan=False))
+    print(json.dumps(rows if args.all else rows[-1:], ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
