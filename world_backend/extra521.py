@@ -995,7 +995,10 @@ def main():
             for i in range(0, len(rows), 100):
                 batch = rows[i : i + 100]
                 response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += int(response) if s in ("marine_osaka521", "marine_kii521") else len(batch)
+                if s in ("marine_osaka521", "marine_kii521"):
+                    accepted += int(response)
+                else:
+                    accepted += len(batch)
             audit_marine_rows(rows)
     except Exception as e:
         err = type(e).__name__ + ": " + str(e)[:500]
