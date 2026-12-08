@@ -3,8 +3,15 @@ import unittest
 
 from nexus_core import UTC, sha
 from space_weather_audit import (
-    DST_NOTE, GOES_NOTE, GOES_SOURCES, IDS, SCIENTIFIC_KIND,
-    assess, audit, classification_evidence, manifest,
+    DST_NOTE,
+    GOES_NOTE,
+    GOES_SOURCES,
+    IDS,
+    SCIENTIFIC_KIND,
+    assess,
+    audit,
+    classification_evidence,
+    manifest,
 )
 
 NOW = dt.datetime(2026, 12, 8, 8, tzinfo=UTC)
