@@ -563,8 +563,54 @@ async function records(card,kind,start,end,c,location,token,force){
 function fmtNumber(n){return Math.abs(n)>=100000||Math.abs(n)>0&&Math.abs(n)<.001?n.toExponential(2):Number(n.toPrecision(5)).toLocaleString('ja-JP')}
 function labelSeries(s){return (byId.get(s.id)?.name||s.id)+' ｜ '+(sources[s.source]?.[0]||s.source)+(s.model?' ｜ '+s.model:'')+(s.locationName?' ｜ '+s.locationName:'')}
 function svgNode(svg,tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n}
+// Pure, deterministic chart commentary. No model, network, or causal inference.
+function observationComment(series, card, start, end) {
+  const candidates = series.map((s) => ({
+    s,
+    points: [...s.values].filter(([date, value]) => date >= start && date <= end && Number.isFinite(value)).sort((a, b) => a[0].localeCompare(b[0])),
+  })).filter((x) => x.points.length);
+  if (!candidates.length) return '有効な数値がないため、変化を判断できません。';
+  const { s, points } = candidates[0];
+  const name = byId.get(s.id)?.name || s.id;
+  const label = name + '（' + (s.locationName || s.location || '地点不明') + '・' + (sources?.[s.source]?.[0] || s.source || '出典不明') + '）';
+  const unit = s.unit || '';
+  const prefix = candidates.length > 1 ? '表示' + candidates.length + '系列のうち、' : '';
+  if (card.style === 'rose' || unit === '°' && /風向|波向|海流方向/.test(name)) {
+    const directions = ['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+    const count = Array(16).fill(0);
+    let n = 0;
+    for (const [, value] of points) if (value >= 0 && value <= 360) { count[Math.round(value / 22.5) % 16]++; n++; }
+    if (!n) return label + '：有効な方位値がありません。';
+    const max = Math.max(...count);
+    const leaders = directions.filter((_, i) => count[i] === max);
+    return prefix + label + '：' + (leaders.length > 3 ? '最多方位が複数に分散' : leaders.join('・') + 'が最多') + '（' + max + '/' + n + '件）。';
+  }
+  if (card.style === 'clock') return prefix + label + '：' + points.length + '日の時刻を表示。日付をまたぐ変化は原値一覧で確認してください。';
+  if (points.length < 2) return prefix + label + '：有効値は' + points.length + '件のみ（' + points[0][0] + '、' + fmtNumber(points[0][1]) + ' ' + unit + '）。傾向判断には追加データが必要です。';
+  const first = points[0], last = points.at(-1), change = last[1] - first[1];
+  const max = points.reduce((a, b) => b[1] > a[1] ? b : a);
+  const min = points.reduce((a, b) => b[1] < a[1] ? b : a);
+  const validDays = card.period === 'day' ? Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1 : null;
+  const coverage = validDays && points.length < validDays ? '、対象' + validDays + '日のうち' + points.length + '日' : '、有効' + points.length + '件';
+  if (change === 0 && max[1] === min[1]) return prefix + label + '：保存値はすべて' + fmtNumber(first[1]) + ' ' + unit + '（' + points.length + '件）。';
+  return prefix + label + '：' + first[0] + 'から' + last[0] + 'の保存値は' + fmtNumber(first[1]) + '→' + fmtNumber(last[1]) + ' ' + unit + '（差 ' + (change > 0 ? '+' : '') + fmtNumber(change) + '、最大 ' + fmtNumber(max[1]) + ' ' + unit + ' ' + max[0] + coverage + '）。';
+}
+function eventComment(rows) {
+  if (!rows.length) return '有効なイベント記録がありません。未発生と欠測は区別してください。';
+  const dates = new Set(rows.map((r) => r.local_date));
+  const newest = rows.reduce((a, b) => b.local_date > a.local_date ? b : a);
+  const name = byId.get(newest.metric_id)?.name || newest.metric_id;
+  return dates.size + '日分・' + rows.length + '件の有効記録。最新対象日は' + newest.local_date + '（' + name + '）。';
+}
+function appendObservationComment(root, value) {
+  const box = el('aside');
+  box.className = 'world500-observation-comment';
+  box.style.cssText = 'border-top:1px solid rgba(127,127,127,.24);padding:8px 0;margin-top:8px;font-size:12px;line-height:1.55;overflow-wrap:anywhere';
+  box.append(el('strong','自動観測コメント（統計ルール）'),el('p',value,'muted'));
+  root.append(box);
+}
 function draw(root,series,card,start,end,auto){
- if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));return}
+ if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));appendObservationComment(root,observationComment(series,card,start,end));return}
  const style=card.style==='index'||card.style==='clock'||card.style==='convert'?'line':card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
  if(card.style==='stack'&&style!=='stack')root.append(el('small','電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。','muted'));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 740 270');svg.setAttribute('role','img');svg.setAttribute('aria-label',card.title);svg.style.cssText='width:100%;height:auto;display:block;min-height:150px';
@@ -575,7 +621,7 @@ function draw(root,series,card,start,end,auto){
   for(const r of [20,40,60,80])put('circle',{cx:370,cy:125,r,stroke:'currentColor',opacity:.18,fill:'none'});
   for(let i=0;i<16;i++){const a=i*Math.PI/8,r=count[i]/total*80;put('line',{x1:370,y1:125,x2:370+r*Math.sin(a),y2:125-r*Math.cos(a),stroke:colors[0],'stroke-width':9});}
   for(const [t,x,y] of [['N',370,25],['E',470,130],['S',370,232],['W',270,130]])put('text',{x,y,'text-anchor':'middle',fill:'currentColor','font-size':12},t);
-  root.append(el('p','日別卓越風向の頻度（時別風配図ではない）｜ '+labelSeries(series[0])+' ｜ '+total+'日','muted'),svg);return;
+  root.append(el('p','日別卓越風向の頻度（時別風配図ではない）｜ '+labelSeries(series[0])+' ｜ '+total+'日','muted'),svg);appendObservationComment(root,observationComment(series.slice(0,1),card,start,end));return;
  }
  const axisKey=JSON.stringify([card.id,series[0].unit]);
  const sums=style==='stack'?new Map([...series[0].values.keys()].map(d=>[d,series.reduce((a,s)=>a+s.values.get(d),0)])):null;
@@ -606,6 +652,7 @@ function draw(root,series,card,start,end,auto){
  root.append(svg);
  const legend=el('div');legend.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px';
  series.forEach((s,i)=>{const item=el('span');item.style.cssText='font-size:12px;overflow-wrap:anywhere';const sw=el('span','● ');sw.style.color=colors[i%colors.length];item.append(sw,document.createTextNode(labelSeries(s)));legend.append(item)});root.append(legend);
+ appendObservationComment(root,observationComment(series,card,start,end));
  const details=el('details');details.append(el('summary','基礎統計・系列条件・相関'));
  for(const s of series){const a=summary(s.values.values());if(!a)continue;details.append(el('p',labelSeries(s)+' ｜ n='+a.n+' ｜ 最小 '+fmtNumber(a.min)+' ｜ 最大 '+fmtNumber(a.max)+' ｜ 平均 '+fmtNumber(a.mean)+' ｜ 中央値 '+fmtNumber(a.median)+' ｜ 標準偏差 '+fmtNumber(a.sd)+' ｜ '+s.unit+' ｜ '+s.locationName));}
  if(series.length>=2){const first=series[0];for(const s of series.slice(1)){const c=correlation(first.values,s.values);if(c)details.append(el('small',labelSeries(first)+' × '+labelSeries(s)+'：r='+c.r.toFixed(3)+' (共通日 n='+c.n+'、因果関係を示さない)'))}}
@@ -642,9 +689,9 @@ function render(){
   let started=false,serial=0,location='',allSeries=[],eventRows=[],snapshotChoice='',offset=0,sampledLocations=[];
   const active=()=>token===generation;
   function paint(){
-   chart.replaceChildren();if(card.style==='event'){let rows=eventRows;if(kind==='FCST'&&rows.length){const shots=[...new Set(rows.map(snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});rows=rows.filter(r=>snapshot(r)===snapshotChoice)}if(!rows.length){chart.append(el('p','有効な時刻・分類・イベントの記録なし','muted'));return}const clocks=clockSeries(rows);if(clocks.length){chart.append(el('p','時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）','muted'));draw(chart,clocks.slice(0,12),{...card,style:'clock',axis:[0,24]},start,end,false)}const dates=new Map();for(const r of rows){if(!dates.has(r.local_date))dates.set(r.local_date,[]);dates.get(r.local_date).push(r)}const ds=[...dates];const pageCount=Math.ceil(ds.length/20);const page=Math.min(offset,pageCount-1);if(pageCount>1)addSelect(chart,'日付ページ',Array.from({length:pageCount},(_,i)=>[String(i),String(i+1)+' / '+pageCount]),String(page),v=>{offset=Number(v);paint()});for(const [date,items] of ds.slice(page*20,(page+1)*20)){const day=el('div');day.style.cssText='border-top:1px solid rgba(127,127,127,.25);padding:6px 0';day.append(el('strong',date));for(const r of items){const p=r.payload;day.append(el('p',(byId.get(r.metric_id)?.name||r.metric_id)+'：'+(p.value_text||String(p.value_numeric))+' '+(p.canonical_unit||'')+' ｜ '+(sources[r.source_id]?.[0]||r.source_id)+' ｜ '+r.location_id))}chart.append(day)}return}let list=allSeries;
+   chart.replaceChildren();if(card.style==='event'){let rows=eventRows;if(kind==='FCST'&&rows.length){const shots=[...new Set(rows.map(snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});rows=rows.filter(r=>snapshot(r)===snapshotChoice)}if(!rows.length){chart.append(el('p','有効な時刻・分類・イベントの記録なし','muted'));appendObservationComment(chart,eventComment(rows));return}const clocks=clockSeries(rows);if(clocks.length){chart.append(el('p','時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）','muted'));draw(chart,clocks.slice(0,12),{...card,style:'clock',axis:[0,24]},start,end,false)}appendObservationComment(chart,eventComment(rows));const dates=new Map();for(const r of rows){if(!dates.has(r.local_date))dates.set(r.local_date,[]);dates.get(r.local_date).push(r)}const ds=[...dates];const pageCount=Math.ceil(ds.length/20);const page=Math.min(offset,pageCount-1);if(pageCount>1)addSelect(chart,'日付ページ',Array.from({length:pageCount},(_,i)=>[String(i),String(i+1)+' / '+pageCount]),String(page),v=>{offset=Number(v);paint()});for(const [date,items] of ds.slice(page*20,(page+1)*20)){const day=el('div');day.style.cssText='border-top:1px solid rgba(127,127,127,.25);padding:6px 0';day.append(el('strong',date));for(const r of items){const p=r.payload;day.append(el('p',(byId.get(r.metric_id)?.name||r.metric_id)+'：'+(p.value_text||String(p.value_numeric))+' '+(p.canonical_unit||'')+' ｜ '+(sources[r.source_id]?.[0]||r.source_id)+' ｜ '+r.location_id))}chart.append(day)}return}let list=allSeries;
    if(kind==='FCST'&&list.length){const shots=[...new Set(list.map(s=>s.snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});list=list.filter(s=>s.snapshot===snapshotChoice)}
-   if(!list.length){chart.append(el('p','有効な数値系列なし（未取得・欠測・対象外など）。','muted'));return}
+   if(!list.length){chart.append(el('p','有効な数値系列なし（未取得・欠測・対象外など）。','muted'));appendObservationComment(chart,observationComment([],card,start,end));return}
    if(card.style==='index'){const normalized=indexSeries(list);if(normalized){chart.append(el('p','共通基準日 '+normalized.base+' = 100 ｜ 正の実値のみ、原値はツールチップとCSVで確認','muted'));list=normalized.series;}else chart.append(el('p','共通の正の基準値がないため指数化せず、元の単位別に表示します。','muted'))}if(card.style==='convert'){chart.append(el('p','濃度増加量をppb/年へ換算（1 ppm = 1000 ppb、1 ppt = 0.001 ppb）。放射強制力や温暖化寄与の比較ではありません。','muted'));list=convertGasGrowth(list)}const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
    for(const [unit,ss] of unitGroups){
     const sub=el('div');chart.append(sub);
@@ -670,7 +717,7 @@ function render(){
    const locs=[...counts].sort((a,b)=>Number(b[0].startsWith('tsukamoto'))-Number(a[0].startsWith('tsukamoto'))||b[1].size-a[1].size||a[0].localeCompare(b[0])).map(x=>x[0]);
    if(locs.length){sampledLocations=locs.slice(0,12);const compare=card.style==='index'||['EQ','RIV','SEA','GLB'].includes(card.category)&&card.metrics.length>1;const options=locs.map(l=>[l,l]);if(compare&&sampledLocations.length>1)options.unshift(['__sampled__','候補地点を比較（最大12地点）']);const pick=addSelect(holder,'地点候補（最大200行のサンプル）',options,options[0][0],v=>load(v));location=pick.value}
    const manual=el('input');manual.placeholder='正確な地点ID（任意）';manual.setAttribute('aria-label','正確な地点ID');manual.maxLength=160;const go=el('button','地点IDで取得');go.type='button';go.onclick=()=>load(manual.value.trim());const refresh=el('button','再取得');refresh.type='button';refresh.onclick=()=>load(location,true);holder.append(manual,go,refresh);
-   if(location)await load(location);else msg.textContent='対象期間の保存地点なし。';
+   if(location)await load(location);else {msg.textContent='対象期間の保存地点なし。';appendObservationComment(chart,'保存地点が確認できないため、観測内容を評価できません。')}
   }catch(e){if(active())msg.textContent='地点検索失敗：'+e.message}}
   activate.push([panel,open]);
   }
@@ -679,5 +726,5 @@ function render(){
  if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{if(token!==generation)return;for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
  else {for(const [panel,open] of activate){const b=el('button','読み込む');b.type='button';b.onclick=open;panel.append(b)}if(activate.length)activate[0][1]()}
 }
-return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,convertGasGrowth,clockSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
+return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,convertGasGrowth,clockSeries,observationComment,eventComment,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
 }

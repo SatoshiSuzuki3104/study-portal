@@ -35,3 +35,16 @@ test('GHG annual growth converts ppm and ppt to ppb without losing zero or negat
  const s=d.convertGasGrowth([{unit:'ppm/年',values:new Map([['d',2],['e',0]])},{unit:'ppt/年',values:new Map([['d',-4]])},{unit:'unknown',values:new Map([['d',3]])}]);
  assert.equal(s[0].unit,'ppb/年');assert.equal(s[0].values.get('d'),2000);assert.equal(s[0].values.get('e'),0);assert.equal(s[1].values.get('d'),-.004);assert.equal(s[1].rawValues.get('d'),-4);assert.equal(s[2].unit,'unknown');
 });
+
+test('observation commentary uses only actual finite records and distinguishes missing days',()=>{
+ const s={id:'WX.01',unit:'℃',source:'fixture',location:'fixture',values:new Map([['2024-01-01',20],['2024-01-02',null],['2024-01-03',10]])};
+ const msg=d.observationComment([s],{style:'line',period:'day'},'2024-01-01','2024-01-03');
+ assert.match(msg,/20→10/);assert.match(msg,/対象3日のうち2日/);assert.doesNotMatch(msg,/原因|異常/);
+ assert.match(d.observationComment([],{style:'line'},'2024-01-01','2024-01-03'),/判断できません/);
+ assert.match(d.observationComment([{...s,values:new Map([['2024-01-01',0]])}],{style:'line'},'2024-01-01','2024-01-03'),/1件のみ/);
+});
+test('direction commentary handles north across 360 degrees and event missing data',()=>{
+ const s={id:'WX.18',unit:'°',source:'fixture',location:'fixture',values:new Map([['2024-01-01',359],['2024-01-02',1],['2024-01-03',180]])};
+ assert.match(d.observationComment([s],{style:'rose'},'2024-01-01','2024-01-03'),/北が最多（2\/3件）/);
+ assert.match(d.eventComment([]),/未発生と欠測/);
+});
