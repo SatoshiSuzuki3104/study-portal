@@ -30,6 +30,8 @@ def controls(page):
 
 
 def select_exact(page, labels):
+    page.wait_for_load_state("domcontentloaded", timeout=30000)
+    page.locator("select").first.wait_for(state="attached", timeout=20000)
     selects = page.locator("select")
     choices = []
     for i in range(selects.count()):
@@ -43,6 +45,7 @@ def select_exact(page, labels):
     if len(choices) != 1:
         raise ValueError("unique archive choice not available")
     choices[0][0].select_option(value=choices[0][1])
+    page.wait_for_load_state("domcontentloaded", timeout=30000)
 
 
 def original_file(path):
@@ -82,9 +85,11 @@ def main():
             (out / "official_controls.json").write_text(
                 json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8"
             )
+            page.goto(NIES, wait_until="load", timeout=30000)
             select_exact(page, ("大阪府", "大阪"))
             select_exact(page, ("2024", "2024年度", "2024年", "令和6年度", "令和６年度"))
             button = page.get_by_text("ダウンロード開始", exact=True)
+            button.wait_for(state="visible", timeout=20000)
             if button.count() != 1:
                 raise ValueError("unique official download control not found")
             with page.expect_download(timeout=30000) as event:
