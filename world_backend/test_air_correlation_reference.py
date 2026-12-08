@@ -1,0 +1,101 @@
+"""Independent integer reference checks of the AIR descriptive report (synthetic only)."""
+
+import datetime as dt
+import json
+import math
+import random
+import unittest
+from fractions import Fraction
+
+from air_meteorology_correlation import summarize
+from test_air_meteorology_correlation import row
+
+START = dt.date(2026, 11, 1)
+
+
+def reference_pearson(x, y):
+    """Exact centered cross-products before the final square root."""
+    n = len(x)
+    xx = n * sum(v * v for v in x) - sum(x) ** 2
+    yy = n * sum(v * v for v in y) - sum(y) ** 2
+    xy = n * sum(a * b for a, b in zip(x, y)) - sum(x) * sum(y)
+    if not xx or not yy:
+        return None
+    return math.copysign(math.sqrt(Fraction(xy * xy, xx * yy)), xy)
+
+
+def reference_ranks(values):
+    return [
+        2 * sum(other < value for other in values) + sum(other == value for other in values) + 1
+        for value in values
+    ]
+
+
+def make_rows(x, y):
+    rows = []
+    for i, (a, b) in enumerate(zip(x, y)):
+        day = START + dt.timedelta(days=i)
+        rows.extend([row("AIR.01", day, a), row("WX.15", day, b)])
+    return rows
+
+
+def selected(report):
+    return next(p for p in report["results"] if p["weather"] == "WX.15")
+
+
+class IndependentAirCorrelationTest(unittest.TestCase):
+    def test_exact_reference_for_ties_offsets_and_leave_one_out(self):
+        fixtures = [
+            (list(range(1, 13)), [1, 2] * 6),
+            ([2, 2, 4, 4, 9, 8, 7, 6, 5, 3, 1, 1], [4, 2, 1, 3, 8, 7, 6, 5, 4, 3, 2, 9]),
+            ([10**12 + i for i in range(12)], [10**12 + i * i for i in range(12)]),
+        ]
+        for x, y in fixtures:
+            with self.subTest(x=x, y=y):
+                pair = selected(summarize(make_rows(x, y), START, START + dt.timedelta(days=11)))
+                expected = reference_pearson(x, y)
+                self.assertAlmostEqual(pair["pearson_r"], expected, places=12)
+                diag = pair["diagnostics"]
+                self.assertAlmostEqual(
+                    diag["spearman_rho"],
+                    reference_pearson(reference_ranks(x), reference_ranks(y)),
+                    places=12,
+                )
+                omitted = [
+                    reference_pearson(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :])
+                    for i in range(len(x))
+                ]
+                valid = [r for r in omitted if r is not None]
+                self.assertAlmostEqual(diag["leave_one_out_min"], min(valid), places=12)
+                self.assertAlmostEqual(diag["leave_one_out_max"], max(valid), places=12)
+                self.assertAlmostEqual(
+                    diag["leave_one_out_max_change"],
+                    max(abs(r - expected) for r in valid),
+                    places=12,
+                )
+
+    def test_report_replays_identically_after_shuffle_and_exact_duplicate(self):
+        rows = make_rows(list(range(12)), [i * i for i in range(12)])
+        end = START + dt.timedelta(days=11)
+        report = summarize(rows, START, end)
+        shuffled = rows + [rows[0]]
+        random.Random(29).shuffle(shuffled)
+        replay = summarize(shuffled, START, end)
+        self.assertEqual(json.dumps(report, sort_keys=True), json.dumps(replay, sort_keys=True))
+
+    def test_conflicting_pair_does_not_enter_reference_calculation(self):
+        x = list(range(12))
+        y = [i * i for i in x]
+        rows = make_rows(x, y)
+        rows.append(row("AIR.01", START, 999))
+        pair = selected(summarize(rows, START, START + dt.timedelta(days=11)))
+        self.assertEqual(pair["paired_days"], 11)
+        self.assertAlmostEqual(pair["paired_coverage"], 11 / 12)
+        self.assertAlmostEqual(pair["pearson_r"], reference_pearson(x[1:], y[1:]), places=12)
+
+    def test_exact_closed_form_reference(self):
+        self.assertAlmostEqual(reference_pearson(list(range(1, 13)), [1, 2] * 6), 3 / math.sqrt(429))
+
+
+if __name__ == "__main__":
+    unittest.main()
