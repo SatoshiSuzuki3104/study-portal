@@ -2681,7 +2681,8 @@ const figures525 = {
   function countDetail(c) {
     const r = c.r;
     const p = r?.payload || {};
-    const extra = p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra : {};
+    const extra =
+      p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra : {};
     body.append(
       E('h3', '件数の集計条件・保存内訳'),
       E(
@@ -2690,15 +2691,21 @@ const figures525 = {
       ),
     );
     if (!r) {
-      body.append(E('p', '選択日に有効な件数データはありません。未取得・未公表・欠測を0件として扱いません。'));
+      body.append(
+        E('p', '選択日に有効な件数データはありません。未取得・未公表・欠測を0件として扱いません。'),
+      );
       section(body, '項目の定義', c.entry?.definition || c.entry?.summary);
       section(body, '集計方法', c.entry?.evaluation_rules?.description);
       if (c.m.candidate_url) body.append(safeLink(c.m.candidate_url, '提供元候補 ↗'));
       return;
     }
-    const period = extra.period_label ||
+    const period =
+      extra.period_label ||
       (extra.period_start || extra.period_end_exclusive
-        ? String(extra.period_start || '開始日未記録') + ' ～ ' + String(extra.period_end_exclusive || '終了日未記録') + '（終端除外）'
+        ? String(extra.period_start || '開始日未記録') +
+          ' ～ ' +
+          String(extra.period_end_exclusive || '終了日未記録') +
+          '（終端除外）'
         : r.local_date);
     table(body, [
       ['パラメータ', c.id + ' ｜ ' + (c.m.name || c.id)],
@@ -2713,24 +2720,38 @@ const figures525 = {
     ]);
     section(body, '何を数えた値か', c.entry?.definition || c.entry?.summary);
     section(body, '集計・判定方法', c.entry?.evaluation_rules?.description);
-    section(body, '集計条件（保存メタデータ）', [
-      ...Object.entries(extra)
-        .filter(([, value]) => value == null || ['string', 'number', 'boolean'].includes(typeof value))
+    section(
+      body,
+      '集計条件（保存メタデータ）',
+      Object.entries(extra)
+        .filter(
+          ([, value]) =>
+            value == null || ['string', 'number', 'boolean'].includes(typeof value),
+        )
         .map(([key, value]) => key + '：' + displayCountDetailValue(value)),
-    ]);
+    );
     if (p.source_url) body.append(safeLink(p.source_url, '使用した原典データ ↗'));
     else if (c.m.candidate_url) body.append(safeLink(c.m.candidate_url, '提供元候補 ↗'));
 
-    const arrays = Object.entries(extra).filter(([, value]) => Array.isArray(value) && value.length);
+    const arrays = Object.entries(extra).filter(
+      ([, value]) => Array.isArray(value) && value.length,
+    );
     let itemizedCount = 0;
     for (const [key, values] of arrays) {
-      const objectRows = values.filter((value) => value && typeof value === 'object' && !Array.isArray(value));
+      const objectRows = values.filter(
+        (value) => value && typeof value === 'object' && !Array.isArray(value),
+      );
       if (objectRows.length) {
-        const columns = [...new Set(objectRows.flatMap((value) => Object.keys(value)))].slice(0, 8);
-        if (!columns.length) continue;
-        const rows = objectRows.slice(0, 100).map((value) =>
-          columns.map((column) => displayCountDetailValue(value[column])),
+        const columns = [...new Set(objectRows.flatMap((value) => Object.keys(value)))].slice(
+          0,
+          8,
         );
+        if (!columns.length) continue;
+        const rows = objectRows
+          .slice(0, 100)
+          .map((value) =>
+            columns.map((column) => displayCountDetailValue(value[column])),
+          );
         const t = E('table');
         const head = E('tr');
         for (const column of columns) {
@@ -2744,8 +2765,15 @@ const figures525 = {
           for (const value of valuesRow) tr.append(E('td', value));
           t.append(tr);
         }
-        body.append(E('h3', '保存された内訳：' + key + '（' + objectRows.length + '件）'), t);
-        if (objectRows.length > 100) body.append(E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'));
+        body.append(
+          E('h3', '保存された内訳：' + key + '（' + objectRows.length + '件）'),
+          t,
+        );
+        if (objectRows.length > 100) {
+          body.append(
+            E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'),
+          );
+        }
         itemizedCount += objectRows.length;
       } else if (values.every((value) => ['string', 'number', 'boolean'].includes(typeof value))) {
         body.append(
@@ -2762,16 +2790,24 @@ const figures525 = {
         ),
       );
     } else {
-      body.append(E('small', '個別内訳は保存済みデータから表示しています。集計値との一致を原典側でも確認してください。'));
+      body.append(
+        E(
+          'small',
+          '個別内訳は保存済みデータから表示しています。集計値との一致を原典側でも確認してください。',
+        ),
+      );
     }
     if (Object.keys(extra).length) {
       const raw = E('details');
       raw.append(E('summary', '保存された補足データ（JSON）'));
-      const pre = E('pre', JSON.stringify(extra, null, 2).slice(0, 30000));
+      const rawJson = JSON.stringify(extra, null, 2);
+      const pre = E('pre', rawJson.slice(0, 30000));
       pre.style.whiteSpace = 'pre-wrap';
       pre.style.overflowWrap = 'anywhere';
       raw.append(pre);
-      if (JSON.stringify(extra).length > 30000) raw.append(E('small', '30,000文字を超えるため表示を省略しました。'));
+      if (rawJson.length > 30000) {
+        raw.append(E('small', '30,000文字を超えるため表示を省略しました。'));
+      }
       body.append(raw);
     }
   }
