@@ -188,7 +188,9 @@ def main():
         }""")
         page.mouse.move(point["x"], point["y"])
         assert "2024-03-01" in readout.inner_text()
-        plot.dispatch_event("pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]})
+        plot.dispatch_event(
+            "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
+        )
         assert "30 ℃" in readout.inner_text()
         assert comment.locator("strong.world500-comment-important").count() == 1
         assert comment.locator("span.world500-comment-hypothesis").count() == 2

@@ -1730,10 +1730,12 @@ function createObservationDashboard({
   function displayLocation(id, name = '') {
     if (typeof id === 'string' && id.startsWith('tsukamoto-grid:')) {
       const coordinates = id.slice('tsukamoto-grid:'.length).split(',').map(Number);
-      const standard = coordinates.length === 2 && coordinates[0] === 34.75 && coordinates[1] === 135.5;
-      const suffix = coordinates.length === 2 && coordinates.every(Number.isFinite) && !standard
-        ? ' ' + coordinates.map((v) => v.toFixed(4)).join(', ')
-        : '';
+      const standard =
+        coordinates.length === 2 && coordinates[0] === 34.75 && coordinates[1] === 135.5;
+      const suffix =
+        coordinates.length === 2 && coordinates.every(Number.isFinite) && !standard
+          ? ' ' + coordinates.map((v) => v.toFixed(4)).join(', ')
+          : '';
       return '大阪・塚本周辺（モデル格子）' + suffix;
     }
     return name && name !== id ? name : id || '地点不明';
@@ -2334,9 +2336,10 @@ function createObservationDashboard({
   }
   function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x) {
     const calendarDays = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
-    const dates = card.period === 'day'
-      ? Array.from({ length: calendarDays + 1 }, (_, i) => shift(start, i))
-      : [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort();
+    const dates =
+      card.period === 'day'
+        ? Array.from({ length: calendarDays + 1 }, (_, i) => shift(start, i))
+        : [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort();
     if (!dates.length) return;
     const latest = [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort().at(-1);
     const readout = el('div', '', 'world500-chart-readout');
@@ -2345,9 +2348,15 @@ function createObservationDashboard({
     readout.append(heading, values, el('small', 'マウス・タップ・左右キーで日付を選択', 'muted'));
     root.append(readout);
     const guide = svgNode(svg, 'line', {
-      x1: x0, x2: x0, y1: y0, y2: y1,
-      stroke: 'currentColor', opacity: 0.55, 'stroke-dasharray': '4 4',
-      'pointer-events': 'none', 'data-chart-guide': 'true',
+      x1: x0,
+      x2: x0,
+      y1: y0,
+      y2: y1,
+      stroke: 'currentColor',
+      opacity: 0.55,
+      'stroke-dasharray': '4 4',
+      'pointer-events': 'none',
+      'data-chart-guide': 'true',
     });
     svg.classList.add('world500-interactive-plot');
     svg.setAttribute('tabindex', '0');
@@ -2887,7 +2896,8 @@ function createObservationDashboard({
         const holder = el('div'),
           msg = el('p', '表示位置に近づくと読み込みます。', 'muted'),
           chart = el('div');
-        holder.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0';
+        holder.style.cssText =
+          'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0';
         panel.append(holder, msg, chart);
         familyGrid.append(panel);
         let started = false,
@@ -3194,7 +3204,10 @@ function createObservationDashboard({
             if (locationSelect) {
               for (const option of locationSelect.options) {
                 if (option.value !== '__sampled__') {
-                  option.textContent = displayLocation(option.value, locationNames.get(option.value));
+                  option.textContent = displayLocation(
+                    option.value,
+                    locationNames.get(option.value),
+                  );
                   option.title = option.value;
                 }
               }
@@ -3250,13 +3263,7 @@ function createObservationDashboard({
               const options = locs.map((l) => [l, displayLocation(l)]);
               if (compare && sampledLocations.length > 1)
                 options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);
-              const pick = addSelect(
-                holder,
-                '地点',
-                options,
-                options[0][0],
-                (v) => load(v),
-              );
+              const pick = addSelect(holder, '地点', options, options[0][0], (v) => load(v));
               locationSelect = pick;
               pick.title = '保存地点候補（最大200行から抽出）。内部IDは詳細で確認できます。';
               for (const option of pick.options) option.title = option.value;
