@@ -236,7 +236,9 @@ def summarize(rows, start=None, end=None):
                         "last_pair": days[-1] if days else None,
                         "pearson_r": coefficient,
                         "diagnostics": diagnostics,
-                        "assessment_status": assessment_status(n, coverage, coefficient, diagnostics),
+                        "assessment_status": assessment_status(
+                            n, coverage, coefficient, diagnostics
+                        ),
                         "interpretation_ja": describe(coefficient, n, coverage, diagnostics),
                     }
                 )
