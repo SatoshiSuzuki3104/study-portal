@@ -19,8 +19,12 @@ def main():
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        fixture_url = "https://mock.nexus.test/study-portal/test.html"
+        markup = "<!doctype html><html><head></head><body>" + "".join(str(pane) for pane in panes) + "</body></html>"
         page.route("**/*", lambda route: route.abort())
-        page.set_content("".join(str(pane) for pane in panes))
+        page.route(fixture_url, lambda route: route.fulfill(status=200, content_type="text/html", body=markup))
+        page.goto(fixture_url)
+        assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
             Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
@@ -92,7 +96,7 @@ def main():
         assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
         assert not errors, errors
         browser.close()
-    print("PASS: generated world JS, current catalog, date sync, three views, missing DB configuration, mobile DOM; all network requests blocked")
+    print("PASS: generated world JS, current catalog, date sync, three views, missing DB configuration, mocked multi-series dashboard, fixed axis, bounded requests and mobile DOM; external requests blocked")
 
 
 if __name__ == "__main__":

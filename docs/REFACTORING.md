@@ -79,3 +79,8 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Push CI 47986308981 confirmed the Ubuntu pin fixed Chromium installation. The world smoke fixture still loaded only the diary pane although the app has three sibling panes; load all three from the actual markup, emulate outer view visibility in the isolated test and report initialization exceptions immediately.
 - Core Osaka tests failed to import BeautifulSoup. Share the pinned version used by the existing Osaka workflow between core and browser test dependencies.
 - Run encyclopedia regression independently when browser installation succeeded, even if the world smoke test failed, so one failure does not hide another. No runtime JS, DB, schedule or production settings changed.
+
+## Browser fixture repair batch
+- PR CI 47986735663 passed static/core tests, including Osaka and JMA; browser tests failed independently. The world smoke test used about:blank, which is not a valid base for relative URL construction. Navigate to a locally fulfilled HTTPS fixture instead; abort all other requests.
+- The encyclopedia test expected all three items to be completed, but the real WX.01 status file is revision 5 / 作成中 (legacy manifest revision 2 / 作成済み). Compute the expected editorial counts from the actual WX.01 status and manifest plus two controlled synthetic fixtures. Preserve metadata-only checks, revision conflict rejection and offline fallback assertions. Use a routed HTTPS test page and block external requests.
+- These changes correct test assumptions without editing actual articles, production runtime, or database settings. The next CI run must pass before dependent frontend refactoring.
