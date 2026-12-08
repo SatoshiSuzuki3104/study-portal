@@ -158,7 +158,7 @@ def stored_values(rows, day):
 
 
 def inspect_missing_slot(station, day, hour, now, opener=urlopen):
-    """Read the original table cell even when no numeric observation was parsed."""
+    """Read the original cell and retain source evidence even when parsing fails."""
     url = (
         ROOT
         + "?"
@@ -177,40 +177,82 @@ def inspect_missing_slot(station, day, hour, now, opener=urlopen):
     request = Request(url, headers={"User-Agent": "StudyPortal-NEXUS/1.0"})
     with opener(request, timeout=25) as response:
         raw = response.read(2_000_001)
+
+    raw_hash = hashlib.sha256(raw).hexdigest()
+    evidence = {
+        "source_url": url,
+        "raw_hash": raw_hash,
+        "raw_temperature": None,
+        "official": None,
+    }
     if len(raw) > 2_000_000:
-        raise ValueError("observation table too large")
-    observations = parse(raw, station, day.year, day.month, hour, 850, now)
+        evidence.update(
+            {
+                "status": "official_unusable_cell",
+                "classification": "PARSE_FAILED",
+                "error_type": "ObservationTableTooLarge",
+            }
+        )
+        return evidence
+
     table = Table()
-    table.feed(raw.decode("utf-8-sig"))
+    try:
+        table.feed(raw.decode("utf-8-sig"))
+    except Exception as exc:
+        evidence.update(
+            {
+                "status": "official_unusable_cell",
+                "classification": "PARSE_FAILED",
+                "error_type": type(exc).__name__,
+            }
+        )
+        return evidence
+
     cells = [
         row[2]
         for row in table.rows
         if len(row) == 6 and row[0].isdigit() and int(row[0]) == day.day
     ]
     if len(cells) > 1:
-        raise ValueError("duplicate day")
+        evidence.update(
+            {
+                "status": "official_unusable_cell",
+                "classification": "PARSE_FAILED",
+                "error_type": "DuplicateObservationDay",
+            }
+        )
+        return evidence
+    evidence["raw_temperature"] = cells[0] if cells else None
+
+    try:
+        observations = parse(raw, station, day.year, day.month, hour, 850, now)
+    except Exception as exc:
+        evidence.update(
+            {
+                "status": "official_unusable_cell",
+                "classification": "PARSE_FAILED",
+                "error_type": type(exc).__name__,
+            }
+        )
+        return evidence
+
     official = [
         row["values"]["temperature"]["value"]
         for row in observations
         if dt.datetime.fromisoformat(row["nominal_time"]).date() == day
         and "temperature" in row["values"]
     ]
-    result = {
-        "source_url": url,
-        "raw_hash": hashlib.sha256(raw).hexdigest(),
-        "raw_temperature": cells[0] if cells else None,
-        "official": official[0] if len(official) == 1 else None,
-    }
+    evidence["official"] = official[0] if len(official) == 1 else None
     if len(official) == 1:
-        result["status"] = "missing_saved"
+        evidence["status"] = "missing_saved"
     elif not cells:
-        result["status"] = "official_not_listed"
+        evidence["status"] = "official_not_listed"
     elif cells[0] in ("", "///", "--", "×"):
-        result["status"] = "official_missing_marker"
+        evidence["status"] = "official_missing_marker"
     else:
-        result["status"] = "official_unusable_cell"
-    result["classification"] = classify_diagnosis(result)
-    return result
+        evidence["status"] = "official_unusable_cell"
+    evidence["classification"] = classify_diagnosis(evidence)
+    return evidence
 
 
 def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
