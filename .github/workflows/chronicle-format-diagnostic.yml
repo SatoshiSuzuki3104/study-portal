@@ -1,4 +1,5 @@
 name: Chronicle format diagnostic (isolated)
+# Post-sync audit: verify dynamically against the current Chronicle PR head and main.
 on:
   push:
     branches: ['qa/chronicle-format-8b298ed']
