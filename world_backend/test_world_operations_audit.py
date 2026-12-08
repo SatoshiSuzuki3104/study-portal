@@ -143,7 +143,9 @@ class TestOperationsAudit(unittest.TestCase):
             result["diagnostics"]["signals"], ["provider_dates_unavailable", "license_hold"]
         )
         self.assertNotIn("SECRET_FIXTURE", str(result))
-        self.assertEqual(result["diagnostics"]["publication_deadline_status"], "not_verified")
+        self.assertEqual(
+            result["diagnostics"]["publication_deadline_status"], "not_verified"
+        )
 
     def test_unknown_log_message_and_transport_are_not_publication_proof(self):
         for message, expected in (
