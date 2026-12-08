@@ -9197,9 +9197,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
     let sr = $('world500Sources');
     sr.replaceChildren();
-    sr.append(
-      el('p', '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。', 'muted'),
-    );
+    const logNote = '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。';
+    sr.append(el('p', logNote, 'muted'));
     if (sourceLogState !== 'online') {
       const stateLabel = {
         loading: '取得ログを照会中',
@@ -9208,26 +9207,31 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       };
       sr.append(el('p', stateLabel[sourceLogState] || '取得ログ未確認', 'muted'));
     }
+    const runLabels = {
+      success: '取得処理成功',
+      partial: '部分成功・警告あり',
+      failed: '取得失敗',
+    };
     for (let [id, [name, url]] of Object.entries(sources)) {
       const health = sourceLogFreshness(runs, id, Date.now());
       const latest = health.latest;
       const x = el('div', '', 'world500-item');
+      let status = '照会範囲にログなし（取得の有無は未確定）';
+      if (latest) {
+        const label = runLabels[latest.status] || '状態未確定';
+        status = label + ' ｜ ' + fmt(latest.end_at) + ' ｜ 受理 ' + latest.accepted + '件';
+      }
+      let acceptedLabel = 'ログ内の受理成功日時：未確認';
+      if (health.accepted) {
+        acceptedLabel = 'ログ内の最終受理成功：' + fmt(health.accepted.end_at);
+        if (health.elapsedHours !== null) {
+          acceptedLabel += '（約' + health.elapsedHours + '時間前）';
+        }
+      }
       x.append(
         el('strong', name),
-        el(
-          'p',
-          latest
-            ? `${latest.status === 'success' ? '取得処理成功' : latest.status === 'partial' ? '部分成功・警告あり' : latest.status === 'failed' ? '取得失敗' : '状態未確定'} ｜ ${fmt(latest.end_at)} ｜ 受理 ${latest.accepted}件`
-            : '照会範囲にログなし（取得の有無は未確定）',
-        ),
-        el(
-          'small',
-          health.accepted
-            ? 'ログ内の最終受理成功：' +
-                fmt(health.accepted.end_at) +
-                (health.elapsedHours === null ? '' : '（約' + health.elapsedHours + '時間前）')
-            : 'ログ内の受理成功日時：未確認',
-        ),
+        el('p', status),
+        el('small', acceptedLabel),
         dataLink(url, '提供元仕様 ↗'),
       );
       if (latest?.error) x.append(el('small', latest.error));
