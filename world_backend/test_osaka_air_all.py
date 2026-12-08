@@ -153,9 +153,7 @@ class T(unittest.TestCase):
         for metric in mapped:
             with self.subTest(metric=metric):
                 matches = [
-                    route
-                    for route in by_id[metric]["routes"]
-                    if route["source_id"] == a.SOURCE
+                    route for route in by_id[metric]["routes"] if route["source_id"] == a.SOURCE
                 ]
                 self.assertEqual(len(matches), 1)
                 self.assertEqual(matches[0]["data_kind"], "OBS")
@@ -196,7 +194,9 @@ class T(unittest.TestCase):
             rr = a.parse_daily(daily(spec, vals, 2), D, spec, [S])
             r = a.records(D, S, spec, rr[S["id"]], N, "hash", "url", "status")[0]
             self.assertEqual(r["coverage"]["valid_hours"], 24)
-            self.assertEqual(r["value_numeric"], round(2 * spec["scale"], 6) if spec["code"] != "WD" else None)
+            self.assertEqual(
+                r["value_numeric"], round(2 * spec["scale"], 6) if spec["code"] != "WD" else None
+            )
             self.assertEqual(r["source_id"], a.SOURCE)
         self.assertEqual(len(processed), 14)
 
