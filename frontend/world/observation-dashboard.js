@@ -420,8 +420,17 @@ function createObservationDashboard({
   }
   function makeIntegratedCards(cards) {
     const airIds = new Set([
-      'AIR.01', 'AIR.02', 'AIR.04', 'AIR.07', 'AIR.09', 'AIR.16', 'AIR.17',
-      'AIR.18', 'AIR.19', 'AIR.21', 'AIR.29',
+      'AIR.01',
+      'AIR.02',
+      'AIR.04',
+      'AIR.07',
+      'AIR.09',
+      'AIR.16',
+      'AIR.17',
+      'AIR.18',
+      'AIR.19',
+      'AIR.21',
+      'AIR.29',
     ]);
     const merged = new Map();
     for (const card of cards) {
@@ -429,10 +438,17 @@ function createObservationDashboard({
       if (card.category === 'AIR' && /粒子状物質|気体汚染物質/.test(theme.title)) {
         theme = { ...theme, key: 'AIR:汚染物質', title: '粒子・気体汚染物質' };
       }
-      const air = card.style === 'line' && card.unit === 'μg/m³' &&
-        card.period === 'day' && card.metrics.every((metric) => airIds.has(metric.id));
-      const compatible = ['line', 'bar', 'point'].includes(card.style) &&
-        card.unit && card.unit !== '未設定' && !nonnumeric.has(card.unit) && card.axis;
+      const air =
+        card.style === 'line' &&
+        card.unit === 'μg/m³' &&
+        card.period === 'day' &&
+        card.metrics.every((metric) => airIds.has(metric.id));
+      const compatible =
+        ['line', 'bar', 'point'].includes(card.style) &&
+        card.unit &&
+        card.unit !== '未設定' &&
+        !nonnumeric.has(card.unit) &&
+        card.axis;
       const key = air
         ? 'AIR:common-concentration'
         : compatible
@@ -440,7 +456,9 @@ function createObservationDashboard({
           : 'separate:' + card.id;
       if (!merged.has(key)) {
         merged.set(key, {
-          ...card, themeOverride: theme, metrics: [...card.metrics],
+          ...card,
+          themeOverride: theme,
+          metrics: [...card.metrics],
           ...(air ? { title: '大気汚染物質・濃度比較', axis: [0, 250] } : {}),
         });
       } else {
@@ -460,9 +478,9 @@ function createObservationDashboard({
       if (!counts.has(record.data_type)) counts.set(record.data_type, new Set());
       counts.get(record.data_type).add(record.metric_id);
     }
-    return [...counts].sort((a, b) =>
-      b[1].size - a[1].size || priority.indexOf(a[0]) - priority.indexOf(b[0]),
-    ).map(([kind, metrics]) => ({ kind, count: metrics.size }));
+    return [...counts]
+      .sort((a, b) => b[1].size - a[1].size || priority.indexOf(a[0]) - priority.indexOf(b[0]))
+      .map(([kind, metrics]) => ({ kind, count: metrics.size }));
   }
   function makePanels(cards) {
     const map = new Map();
@@ -1552,7 +1570,8 @@ function createObservationDashboard({
       if (broadcast && family) {
         family.dataset.cursorDate = date;
         for (const plot of family.querySelectorAll('svg.world500-interactive-plot')) {
-          if (plot !== svg) plot.dispatchEvent(new CustomEvent('nexus-chart-date', { detail: date }));
+          if (plot !== svg)
+            plot.dispatchEvent(new CustomEvent('nexus-chart-date', { detail: date }));
         }
       }
     }
@@ -2007,10 +2026,19 @@ function createObservationDashboard({
         render();
       },
     );
-    addSelect(controls, 'グラフ構成', [['integrated', '統合比較'], ['detail', '従来の個別表示']], graphMode, (value) => {
-      graphMode = value;
-      render();
-    });
+    addSelect(
+      controls,
+      'グラフ構成',
+      [
+        ['integrated', '統合比較'],
+        ['detail', '従来の個別表示'],
+      ],
+      graphMode,
+      (value) => {
+        graphMode = value;
+        render();
+      },
+    );
     root.append(
       controls,
       el(
@@ -2056,7 +2084,8 @@ function createObservationDashboard({
       function updateUnavailable() {
         const count = unavailable.querySelectorAll(':scope > section').length;
         unavailable.hidden = count === 0;
-        unavailableSummary.textContent = '対象期間・種別の保存地点なし（' + count + 'グラフ・詳細を展開）';
+        unavailableSummary.textContent =
+          '対象期間・種別の保存地点なし（' + count + 'グラフ・詳細を展開）';
       }
       for (const card of theme.cards) {
         const panel = el('section', '', 'world500-item world500-chart-card');
@@ -2409,7 +2438,9 @@ function createObservationDashboard({
               (loc === '__sampled__'
                 ? '候補地点比較（' + sampledLocations.length + '地点）'
                 : displayLocation(loc, locationNames.get(loc))) +
-              ' ｜ ' + (types?.[cardKind] || cardKind) + ' ｜ 保存行 ' +
+              ' ｜ ' +
+              (types?.[cardKind] || cardKind) +
+              ' ｜ 保存行 ' +
               rows.length +
               '件 ｜ ' +
               (card.style === 'event'
@@ -2440,8 +2471,14 @@ function createObservationDashboard({
           const kinds = availableKinds(discoveryRows);
           if (kind === 'AUTO') {
             const options = kinds.length
-              ? kinds.map((entry) => [entry.kind, (types?.[entry.kind] || entry.kind) + '（候補' + entry.count + '項目）'])
-              : ['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].map((value) => [value, types?.[value] || value]);
+              ? kinds.map((entry) => [
+                  entry.kind,
+                  (types?.[entry.kind] || entry.kind) + '（候補' + entry.count + '項目）',
+                ])
+              : ['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].map((value) => [
+                  value,
+                  types?.[value] || value,
+                ]);
             addSelect(holder, '保存種別', options, cardKind, (value) => showLocations(value));
           }
           const counts = new Map();
@@ -2451,19 +2488,27 @@ function createObservationDashboard({
             counts.get(record.location_id).add(record.metric_id);
           }
           const locs = [...counts]
-            .sort((a, b) =>
-              Number(b[0].startsWith('tsukamoto')) - Number(a[0].startsWith('tsukamoto')) ||
-              b[1].size - a[1].size || a[0].localeCompare(b[0]))
+            .sort(
+              (a, b) =>
+                Number(b[0].startsWith('tsukamoto')) - Number(a[0].startsWith('tsukamoto')) ||
+                b[1].size - a[1].size ||
+                a[0].localeCompare(b[0]),
+            )
             .map((entry) => entry[0]);
           if (locs.length) {
             sampledLocations = locs.slice(0, 12);
-            const compare = card.integrated || card.style === 'index' ||
+            const compare =
+              card.integrated ||
+              card.style === 'index' ||
               (['EQ', 'RIV', 'SEA', 'GLB'].includes(card.category) && card.metrics.length > 1);
             const options = locs.map((loc) => [loc, displayLocation(loc, locationNames.get(loc))]);
             if (compare && sampledLocations.length > 1)
               options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);
-            locationSelect = addSelect(holder, '地点', options, options[0][0], (value) => load(value));
-            locationSelect.title = '保存地点候補（最大200行から抽出）。内部IDは詳細で確認できます。';
+            locationSelect = addSelect(holder, '地点', options, options[0][0], (value) =>
+              load(value),
+            );
+            locationSelect.title =
+              '保存地点候補（最大200行から抽出）。内部IDは詳細で確認できます。';
             for (const option of locationSelect.options) option.title = option.value;
             location = locationSelect.value;
           }
@@ -2476,14 +2521,17 @@ function createObservationDashboard({
           go.onclick = () => load(manual.value.trim());
           const refresh = el('button', '再取得');
           refresh.type = 'button';
-          refresh.onclick = () => location ? load(location, true) : retryDiscovery();
+          refresh.onclick = () => (location ? load(location, true) : retryDiscovery());
           const advanced = el('details');
           advanced.append(el('summary', '地点ID・再取得'), manual, go, refresh);
           holder.append(advanced);
           if (location) await load(location);
           else {
             msg.textContent = '選択期間・種別の保存地点候補なし（最大200行の検索）。';
-            appendObservationComment(chart, '保存地点が確認できないため、観測内容を評価できません。');
+            appendObservationComment(
+              chart,
+              '保存地点が確認できないため、観測内容を評価できません。',
+            );
             if (selected === '__all__') {
               unavailable.append(panel);
               updateUnavailable();
@@ -2501,7 +2549,8 @@ function createObservationDashboard({
           try {
             discoveryRows = await discover(card, kind, start, end, c, token, force);
             if (!active()) return;
-            const nextKind = kind === 'AUTO' ? availableKinds(discoveryRows)[0]?.kind || 'ANALYSIS' : kind;
+            const nextKind =
+              kind === 'AUTO' ? availableKinds(discoveryRows)[0]?.kind || 'ANALYSIS' : kind;
             await showLocations(nextKind);
           } catch (error) {
             if (active()) {
