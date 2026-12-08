@@ -44,7 +44,7 @@ def build_rows(now, days, engine):
     return rows
 
 
-def build_complete_rows(now, days, engine):
+def build_complete_rows(now, days, engine, *, live_annual=False):
     rows = build_rows(now, days, engine)
     today = now.astimezone(c.JST).date()
     dates = [today + dt.timedelta(days=i) for i in range(1 - days, 8)]
@@ -53,7 +53,7 @@ def build_complete_rows(now, days, engine):
     for day in dates:
         rows.extend(astro504.calculate(day, now, engine))
     rows.extend(extra509.calendar(now, days, engine, dates=dates))
-    rows.extend(extra511.meteor(now, days))
+    rows.extend(extra511.meteor(now, days, live=live_annual))
     expected = (6 * 29 + 30) * len(dates)
     if len(rows) != expected or len({r["record_id"] for r in rows}) != expected:
         raise ValueError("incomplete or duplicate astronomy coverage")
@@ -140,8 +140,10 @@ def main():
     import astronomy
 
     now = dt.datetime.now(c.UTC)
-    builder = build_complete_rows if args.include_legacy else build_rows
-    rows = builder(now, args.days, astronomy)
+    if args.include_legacy:
+        rows = build_complete_rows(now, args.days, astronomy, live_annual=True)
+    else:
+        rows = build_rows(now, args.days, astronomy)
     print(
         "regional astronomy CALC",
         "locations",
