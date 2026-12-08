@@ -1395,7 +1395,48 @@ function createObservationDashboard({
         if (!air) previous.title = theme.title + '・' + card.unit + '比較';
       }
     }
-    return [...merged.values()];
+    const result = [...merged.values()];
+    const comparisonRules = [
+      ['高層ジオポテンシャル高度・層厚', 'line', 'm', null, 'UP.11 UP.12 UP.13 UP.14 UP.23 UP.40'],
+      ['温位・相当温位', 'line', 'K', [230, 370], 'UP.06 UP.07 UP.34 UP.35 UP.43'],
+      [
+        '高層風速・鉛直風シア',
+        'line',
+        'm/s',
+        [0, 50],
+        'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50',
+      ],
+      [
+        '太陽活動・フレア・活動領域数',
+        'bar',
+        '件',
+        [0, 50],
+        'SW.05 SW.34 SW.35 SW.36 SW.37 SW.38 SW.39 SW.40 SW.41',
+      ],
+      ['特許出願件数・科学技術論文数', 'line', '件', null, 'SCI.03 SCI.04 SCI.07'],
+      ['原油・天然ガス価格・基準日100', 'index', '基準日100', [50, 200], 'FIN.14 FIN.15 FIN.16'],
+    ];
+    for (const [title, style, unit, axis, ids] of comparisonRules) {
+      const wanted = new Set(ids.split(' '));
+      const matches = result.filter((card) =>
+        card.metrics.every((metric) => wanted.has(metric.id)),
+      );
+      if (matches.length < 2 || new Set(matches.map((card) => card.period)).size !== 1) continue;
+      const first = matches[0];
+      const index = result.indexOf(first);
+      const combined = {
+        ...first,
+        title,
+        style,
+        unit,
+        axis,
+        integrated: true,
+        metrics: matches.flatMap((card) => card.metrics),
+      };
+      for (const match of matches.slice(1)) result.splice(result.indexOf(match), 1);
+      result[index] = combined;
+    }
+    return result;
   }
   function availableKinds(rows) {
     const priority = ['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'];
@@ -2494,6 +2535,7 @@ function createObservationDashboard({
         if (original) item.append(el('small', original));
         values.append(item);
       }
+      svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
       if (broadcast && family) {
         family.dataset.cursorDate = date;
         for (const plot of family.querySelectorAll('svg.world500-interactive-plot')) {
@@ -2535,6 +2577,192 @@ function createObservationDashboard({
       select(dates[next], true);
     });
     select(family?.dataset.cursorDate || latest || dates.at(-1));
+  }
+  // Match saved identity context. Variable names and pressure level may differ.
+  function comparisonContext(series, profile = false) {
+    if (typeof series.key !== 'string') return null;
+    try {
+      const key = JSON.parse(series.key);
+      if (!Array.isArray(key) || key.length !== 32 || !key[1] || !key[2] || !key[3]) return null;
+      const fields = [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29,
+        30, 31,
+      ];
+      if (!profile) fields.push(26);
+      return JSON.stringify(fields.map((index) => key[index]));
+    } catch {
+      return null;
+    }
+  }
+  function rangeBands(series) {
+    const pairs = [
+      ['WX.01', 'WX.02', '気温'],
+      ['WX.56', 'WX.55', '相対湿度'],
+    ];
+    const bands = [];
+    for (const [highId, lowId, title] of pairs) {
+      for (const high of series.filter((s) => s.id === highId && comparisonContext(s))) {
+        const context = comparisonContext(high);
+        const highs = series.filter((s) => s.id === highId && comparisonContext(s) === context);
+        const lows = series.filter((s) => s.id === lowId && comparisonContext(s) === context);
+        if (highs.length !== 1 || lows.length !== 1) continue;
+        const low = lows[0];
+        const runs = [];
+        let previous = null;
+        for (const [date, upper] of [...high.values].sort((a, b) => a[0].localeCompare(b[0]))) {
+          const lower = low.values.get(date);
+          if (!Number.isFinite(upper) || !Number.isFinite(lower) || lower > upper) {
+            previous = null;
+            continue;
+          }
+          if (!previous || Date.parse(date) - Date.parse(previous) !== 86400000) runs.push([]);
+          runs.at(-1).push({ date, upper, lower });
+          previous = date;
+        }
+        if (runs.length) bands.push({ title, high, low, runs });
+      }
+    }
+    return bands;
+  }
+  const PRESSURE_LEVELS = [
+    ['UP.01', 925],
+    ['UP.02', 850],
+    ['UP.03', 700],
+    ['UP.04', 500],
+    ['UP.05', 300],
+  ];
+  function pressureProfiles(series, date) {
+    const profiles = new Map();
+    for (const s of series) {
+      const level = PRESSURE_LEVELS.find(([id]) => id === s.id);
+      const context = comparisonContext(s, true);
+      if (!level || s.unit !== '℃' || !context) continue;
+      if (!profiles.has(context)) profiles.set(context, []);
+      profiles.get(context).push({ s, pressure: level[1], value: s.values.get(date) });
+    }
+    return [...profiles.values()]
+      .filter((items) => new Set(items.map((item) => item.pressure)).size === items.length)
+      .map((items) =>
+        items.filter((item) => Number.isFinite(item.value)).sort((a, b) => b.pressure - a.pressure),
+      )
+      .filter((items) => items.length >= 2);
+  }
+  function appendPressureProfile(root, plot, series) {
+    if (!series.some((s) => PRESSURE_LEVELS.some(([id]) => id === s.id))) return;
+    const panel = el('details');
+    panel.className = 'world500-pressure-profile';
+    panel.open = true;
+    panel.append(el('summary', '高層気温・鉛直プロファイル'));
+    const content = el('div');
+    panel.append(content);
+    root.append(panel);
+    function update(date) {
+      content.replaceChildren();
+      content.append(
+        el(
+          'small',
+          date + ' JST ｜ 気圧は対数軸。日別保存値の比較であり、瞬時のゾンデ観測ではありません。',
+          'muted',
+        ),
+      );
+      const profiles = pressureProfiles(series, date);
+      if (!profiles.length) {
+        content.append(el('p', '同一条件で比較できる気圧面が2点未満です。', 'muted'));
+        return;
+      }
+      for (const items of profiles.slice(0, 4)) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 740 230');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', '高層気温の鉛直分布 ' + date);
+        svg.style.cssText = 'width:100%;height:auto;display:block';
+        const x = (v) => 72 + (643 * (Math.max(-80, Math.min(40, v)) + 80)) / 120;
+        const y = (p) => 190 - (168 * Math.log(1000 / p)) / Math.log(1000 / 250);
+        for (const [, pressure] of PRESSURE_LEVELS) {
+          svgNode(svg, 'line', {
+            x1: 72,
+            x2: 715,
+            y1: y(pressure),
+            y2: y(pressure),
+            stroke: 'currentColor',
+            opacity: 0.15,
+          });
+          svgNode(
+            svg,
+            'text',
+            {
+              x: 65,
+              y: y(pressure) + 4,
+              'text-anchor': 'end',
+              'font-size': 11,
+              fill: 'currentColor',
+            },
+            String(pressure),
+          );
+        }
+        for (const temperature of [-80, -60, -40, -20, 0, 20, 40]) {
+          svgNode(svg, 'line', {
+            x1: x(temperature),
+            x2: x(temperature),
+            y1: 22,
+            y2: 190,
+            stroke: 'currentColor',
+            opacity: 0.12,
+          });
+          svgNode(
+            svg,
+            'text',
+            {
+              x: x(temperature),
+              y: 208,
+              'text-anchor': 'middle',
+              'font-size': 11,
+              fill: 'currentColor',
+            },
+            temperature + '℃',
+          );
+        }
+        svgNode(svg, 'text', { x: 4, y: 14, fill: 'currentColor', 'font-size': 11 }, 'hPa');
+        for (const [index, item] of items.entries()) {
+          const previous = items[index - 1];
+          if (
+            previous &&
+            PRESSURE_LEVELS.findIndex((level) => level[1] === item.pressure) -
+              PRESSURE_LEVELS.findIndex((level) => level[1] === previous.pressure) ===
+              1
+          ) {
+            svgNode(svg, 'line', {
+              x1: x(previous.value),
+              x2: x(item.value),
+              y1: y(previous.pressure),
+              y2: y(item.pressure),
+              stroke: colors[0],
+              'stroke-width': 2,
+            });
+          }
+          const point = svgNode(svg, 'circle', {
+            cx: x(item.value),
+            cy: y(item.pressure),
+            r: 4,
+            fill: colors[0],
+          });
+          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + '℃');
+          if (item.value < -80 || item.value > 40)
+            svgNode(
+              svg,
+              'text',
+              { x: x(item.value), y: y(item.pressure) - 7, 'font-size': 12, fill: colors[0] },
+              item.value < -80 ? '←' : '→',
+            );
+        }
+        content.append(el('small', labelSeries(items[0].s), 'muted'), svg);
+      }
+      if (profiles.length > 4)
+        content.append(
+          el('small', '先頭4条件を表示。地点・系列を絞って確認してください。', 'muted'),
+        );
+    }
+    plot.addEventListener('nexus-profile-date', (event) => update(event.detail));
   }
   function draw(root, series, card, start, end, auto) {
     if (!series.length) {
@@ -2697,6 +2925,32 @@ function createObservationDashboard({
       0.5,
       Math.min(18, ((x1 - x0) / Math.max(1, days) / Math.max(1, series.length)) * 0.8),
     );
+    if (style === 'line' && card.period === 'day') {
+      const bands = rangeBands(series);
+      for (const band of bands) {
+        for (const run of band.runs) {
+          if (run.length < 2) continue;
+          const points = run
+            .map((point) => [x(point.date), y(point.upper)])
+            .concat(
+              run
+                .slice()
+                .reverse()
+                .map((point) => [x(point.date), y(point.lower)]),
+            );
+          const area = put('polygon', {
+            points: points.map((point) => point.join(',')).join(' '),
+            fill: '#7599b8',
+            opacity: 0.18,
+            'data-range-band': band.title,
+            'pointer-events': 'none',
+          });
+          svgNode(area, 'title', {}, band.title + '：同一条件の最高・最低保存値の範囲');
+        }
+      }
+      if (bands.some((band) => band.runs.some((run) => run.length >= 2)))
+        root.append(el('small', '淡い帯：同一条件の最高～最低値（欠測日は接続しません）', 'muted'));
+    }
     let lower = new Map();
     series.forEach((s, i) => {
       const c = colors[i % colors.length],
@@ -2766,6 +3020,7 @@ function createObservationDashboard({
     });
     root.append(svg);
     appendObservationComment(root, observationComment(series, card, start, end, true));
+    appendPressureProfile(root, svg, series);
     attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x);
     const legend = el('div');
     legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
@@ -3545,6 +3800,8 @@ function createObservationDashboard({
   return {
     makeCards,
     makeIntegratedCards,
+    rangeBands,
+    pressureProfiles,
     availableKinds,
     makePanels,
     themeFor,

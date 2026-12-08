@@ -111,3 +111,42 @@ Wikipedia位置、4タブ、意味色5種、数式の実レンダリング、ス
 - GitHub API、rawおよびblobのWX.11個別item/status、assetsディレクトリ、本番Pages URLは取得不能。git ls-remoteもDNS解決不能。不存在とは判定しない。暫定revision 1を維持。
 - 独立した試験用HTMLを実際のWX.11 JSONから生成し、ローカルChromiumとMathJaxで試験。360/390/1280px × ライト/ダークの6条件で全てPASS。全20章、画像17点の読み込み、独立数式12点のSVG描画（mjx-merrorなし）、確認問題25点、4タブのEnterキー操作、解答開閉、ページ横溢れなし、JS実行時例外なし。5タグを許可リストの色で表示する独立試験用CSSを使用。390px暗色の画面を目視。
 - 独立HTMLは本番JS/CSS/SW/認証/保存を利用しない。色の本番実装、現行最大revision、統合承認、実端末・実通信は依然未確認。statusは作成中のまま。本文・statusの内容は変更せず、検証文書のみ追記したため暫定revisionも変更しない。
+
+---
+
+# WX.11 水蒸気圧 r2 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 hPa、revision 1→2、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 165 | 1 | — | — |
+| L2 | 927 | 3 | — | — |
+| L3 | 4815 | 6 | 5 | 9 |
+| L4 | 17216 | 17 | 25 | 12 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.11.json、status/WX.11.json、notes/WX.11/CHANGELOG.md、notes/WX.11/VALIDATION.mdのみ。
+
+出典：
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- 温度計・湿度計: https://www.data.jma.go.jp/naha-airport/kansoku/atdt/atdt.html
+- 気温、湿度: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- 大阪 2025年8月1日 1時間ごとの値: https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?block_no=47772&day=01&month=8&prec_no=62&view=&year=2025
+- Weather Forecast API: https://open-meteo.com/en/docs
+- Vapor Pressure Calculator: https://www.weather.gov/epz/wxcalc_vaporpressure
+- Mixing Ratio Calculator: https://www.weather.gov/epz/wxcalc_mixingratio
+- METEO 300 Lesson 3: Moist Processes: https://courses.ems.psu.edu/meteo300/book/export/html/517
+- 3.3 Phase Diagram for Water Vapor: https://courses.ems.psu.edu/meteo300/node/584
+- Saturation vapor pressure: https://web.ics.purdue.edu/~dchavas/teaching/interactive/saturation-vapor-pressure.html
+- Dew Point vs Humidity: https://www.weather.gov/arx/why_dewpoint_vs_humidity
+- 蒸気圧: https://ja.wikipedia.org/wiki/%E8%92%B8%E6%B0%97%E5%9C%A7
+- Vapor pressure: https://en.wikipedia.org/wiki/Vapor_pressure
+- world500_catalog.json（main閲覧）: https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/main/world500_catalog.json
+- world502_ledger.json（main閲覧）: https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/main/world502_ledger.json
+- Relative Humidity and Dewpoint Temperature from Temperature and Wet Bulb Temperature: https://www.weather.gov/media/epz/wxcalc/rhTdFromWetBulb.pdf
+- Beyond the dew-point value: How to ensure high-quality dry compressed air in your process: https://www.vaisala.com/en/expert-article/beyond-dew-point-value-how-ensure-high-quality-dry-compressed-air-in-your-process
+- The many faces of water vapor: Relative humidity, dewpoint, mixing ratio…: https://www.vaisala.com/en/application-note/many-faces-of-water-vapor-relative-humidity-dewpoint-mixing-ratio

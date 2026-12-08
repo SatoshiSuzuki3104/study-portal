@@ -364,6 +364,7 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
+        assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
         assert "2024-03-01" in readout.inner_text()

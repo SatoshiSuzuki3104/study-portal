@@ -94,3 +94,33 @@ PASS: local MathJax equations, matrix, 2 working simulations
 PASS: three new entries, figures, actual sample array, gap handling, zero value, partial aggregate exclusion
 PASS: missing nested manifest/category/SVG fallback, subdirectory URL, card and detail icon
 PASS: 700 IDs, 6 drafts + 4 authored entries, lazy files, all tabs, MathML/SVG, no fake current, source links, navigation, mock personal store, strict history, missing/partial/revision, 30-day stats, no extra tab queries, mobile and index
+
+---
+
+# WX.04 気温（時別） r5 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 ℃、revision 4→5、status 作成済み。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 154 | 1 | — | — |
+| L2 | 801 | 3 | — | — |
+| L3 | 4868 | 6 | 5 | 8 |
+| L4 | 16262 | 21 | 25 | 18 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.04.json、status/WX.04.json、notes/WX.04/CHANGELOG.md、notes/WX.04/VALIDATION.mdのみ。
+
+出典：
+- Weather Forecast API: https://open-meteo.com/en/docs
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- 気温、湿度: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- 気象観測統計の解説 第4章: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_4.html
+- 過去の気象データ・ダウンロードの使い方: https://www.data.jma.go.jp/risk/obsdl/top/help1.html
+- 大阪 2024年1月1日 1時間ごとの値: https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?block_no=47772&day=1&month=01&prec_no=62&view=p1s&year=2024
+- 大阪 2024年1月 日ごとの値（主な要素）: https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year=2024&month=1&day=&view=p1
+- 地上気象観測の概要: https://www.data.jma.go.jp/kousou/obs_second_div/surface/index.html
