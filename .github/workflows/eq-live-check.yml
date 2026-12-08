@@ -63,7 +63,7 @@ jobs:
         run: python3 world_backend/eq_live_audit.py
   inventory-after-collection:
     needs: [official-source, configuration-conflict]
-    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ !((vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != '' && vars.WORLD_509_ENABLED != '' && vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != vars.WORLD_509_ENABLED)) && always() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
