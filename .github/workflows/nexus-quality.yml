@@ -5,6 +5,11 @@ on:
   push:
     branches: ['refactor/**']
   workflow_dispatch:
+concurrency:
+  # Cancel superseded checks only within the same workflow, event and PR or ref.
+  # Manual dispatches use a unique run ID.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -65,7 +70,9 @@ jobs:
       - name: JMA regression tests
         run: |
           python test_jma_temperature_live.py .
-          python -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
+          for test in test_jma_osaka_daily.py test_jma_osaka_hourly.py test_jma_osaka_normals.py; do
+            python -m unittest discover -s world_backend -p "$test" -v || exit 1
+          done
 
   browser-regression:
     # Keep Playwright's tested OS stable when ubuntu-latest changes.

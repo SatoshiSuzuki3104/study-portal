@@ -1,10 +1,12 @@
 import datetime as dt, unittest
 import collect as c
+import io
+import json
 import os
 from pathlib import Path
 import subprocess
 import sys
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 class Test(unittest.TestCase):
@@ -42,6 +44,45 @@ class Test(unittest.TestCase):
             check=True,
         )
         self.assertIn("No enabled sources.", result.stdout)
+
+    def test_marine_readback_compatibility_and_filter(self):
+        import nexus_marine_readback as marine
+        import sea_readback as legacy
+
+        row = {"record_id": "fixture", "metric_id": "SEA.01", "source_id": "fixture"}
+        other = {"metric_id": "WX.01"}
+        reader = Mock(return_value=1)
+        self.assertEqual(marine.audit_marine_rows([other], reader), 0)
+        reader.assert_not_called()
+        self.assertEqual(marine.audit_marine_rows([other, row], reader), 1)
+        reader.assert_called_once_with([row])
+        self.assertIs(legacy.verify_saved, marine.verify_saved)
+        with patch.object(legacy, "readback", return_value=1) as reader:
+            self.assertEqual(legacy.audit_marine_rows([other, row]), 1)
+        reader.assert_called_once_with([row])
+
+    def test_marine_readback_uses_existing_opener(self):
+        import sea_readback as legacy
+
+        row = {"record_id": "fixture", "metric_id": "SEA.01", "source_id": "fixture"}
+        response = json.dumps([{"record_id": "fixture", "payload": row}]).encode()
+        opener = Mock()
+        opener.open.return_value = io.BytesIO(response)
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "WORLD_SUPABASE_URL": "https://fixture.supabase.co",
+                    "WORLD_SUPABASE_SECRET": "sb_secret_fixture",
+                },
+            ),
+            patch.object(c, "OPENER", opener),
+        ):
+            self.assertEqual(legacy.readback([row]), 1)
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_method(), "GET")
+        self.assertIn("/rest/v1/world500_records?", request.full_url)
+        self.assertEqual(opener.open.call_args.kwargs, {"timeout": 30})
 
     def weather_data(self, source="om_forecast"):
         keys = c.FORECAST_FIELDS if source == "om_forecast" else c.ARCHIVE_FIELDS
