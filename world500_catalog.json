@@ -1509,12 +1509,12 @@
       "id": "SW.20",
       "name": "電離圏TEC",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "TECU",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA GloTEC同化解析・大阪周辺代表格子の最新瞬時値（実測・日平均ではない）。保存・表示の確認は別途。",
+      "candidate_source": "noaa_glotec",
+      "candidate_url": "https://www.spaceweather.gov/products/glotec"
     },
     {
       "id": "AIR.01",
