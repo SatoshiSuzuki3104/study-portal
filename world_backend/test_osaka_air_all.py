@@ -194,9 +194,9 @@ class T(unittest.TestCase):
             rr = a.parse_daily(daily(spec, vals, 2), D, spec, [S])
             r = a.records(D, S, spec, rr[S["id"]], N, "hash", "url", "status")[0]
             self.assertEqual(r["coverage"]["valid_hours"], 24)
-            self.assertEqual(
-                r["value_numeric"], round(2 * spec["scale"], 6) if spec["code"] != "WD" else None
-            )
+            hourly = round(2 * spec["scale"], 6)
+            expected = a.aggregate([hourly] * 24, spec["aggregation"])
+            self.assertEqual(r["value_numeric"], expected)
             self.assertEqual(r["source_id"], a.SOURCE)
         self.assertEqual(len(processed), 14)
 
@@ -213,8 +213,9 @@ class T(unittest.TestCase):
             else:
                 with self.assertRaises(ValueError):
                     a.parse_daily(v, D, s, [S])
-        with self.assertRaises(ValueError):
-            a.records(D, S, s, ([2] * 24, ["速報"] * 24), N, "h", "u", "s")
+        future_now = dt.datetime(2026, 12, 8, 12, tzinfo=c.JST)
+        with self.assertRaisesRegex(ValueError, "future observation"):
+            a.records(D, S, s, ([2] * 24, ["速報"] * 24), future_now, "h", "u", "s")
 
     def test_missing(self):
         r = a.records(D, S, a.SPECS["SO2"], None, N, "h", "u", "s")[0]
