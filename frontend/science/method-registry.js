@@ -22,10 +22,15 @@ function createScienceMethodRegistry(dependencies) {
     });
   }
   if (typeof dependencies.autocorrelation === 'function') {
-    add('autocorrelation', 1, 1, 10, false, (input, parameters) => ({
-      ...dependencies.autocorrelation(single(input), input.start, input.end, parameters.maxLag),
-      status: 'descriptive_only',
-    }));
+    add('autocorrelation', 1, 1, 10, false, (input, parameters) => {
+      const values = single(input);
+      const result = dependencies.autocorrelation(values, input.start, input.end, parameters.maxLag);
+      const available = result.profile.filter((point) => Number.isFinite(point.r)).length;
+      let status = 'partial_result';
+      if (available === 0) status = 'insufficient_data';
+      else if (available === result.profile.length) status = 'descriptive_only';
+      return { ...result, status };
+    });
   }
   if (typeof dependencies.spectrum === 'function') {
     add('fft', 1, 1, 16, true, (input) => dependencies.spectrum(single(input)));
