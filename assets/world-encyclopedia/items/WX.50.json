@@ -1,0 +1,832 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.50": {
+      "metric_id": "WX.50",
+      "title_ja": "対流性雨量（モデル区分）",
+      "title_en": "Daily convective rain, model partition",
+      "unit": "mm",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-08",
+      "wikipedia": {
+        "summary": "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。 対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。",
+        "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
+        "difference": "一般概念の解説とNEXUS固有の前1時間量24区間の合計・モデル系列は別。",
+        "checked_at": "2026-12-08",
+        "ja": null,
+        "en": {
+          "title": "Precipitation types",
+          "url": "https://en.wikipedia.org/wiki/Precipitation_types"
+        },
+        "attribution": "Wikipedia contributors（英語版、参考概念リンク）。本文は独自記述であり引用・転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "対流性雨量（モデル区分）",
+        "lead": "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。"
+                },
+                {
+                  "type": "key",
+                  "text": "最重要｜showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                },
+                {
+                  "type": "text",
+                  "text": "正式単位はmm。入力はshowers、現行集計は前1時間量24区間の合計。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.15、1.2、0.3 mm/時 とする。前1時間量24区間の合計とすると 9.9 mm となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                },
+                {
+                  "type": "text",
+                  "text": "従来の観測・物理量をモデル格子の時系列から日集計する場合は、計測の定義とデータ配信の定義を区別する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "雨量計は対流成分だけを直接測らない。レーダー・衛星の雲構造と観測網を併用して現象を判断する。"
+                },
+                {
+                  "type": "text",
+                  "text": "WX.49との関連：非対流成分との区別。"
+                },
+                {
+                  "type": "text",
+                  "text": "対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P_c=\\sum_{i=1}^{24}p_{showers,i}",
+                  "note": "各pは前1時間の対流性雨量mm。出力は日積算mm。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "物理式で各時刻または区間の入力を定義した後、日集計は別の演算として実行する。前1時間量24区間の合計。"
+                },
+                {
+                  "type": "text",
+                  "text": "各pは前1時間の対流性雨量mm。出力は日積算mm。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.4、1.6、0.2、0 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "雨量計は対流成分だけを直接測らない。レーダー・衛星の雲構造と観測網を併用して現象を判断する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregation"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。showers をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "全入力が揃わない日は値を作らず欠測とし、センサー誤差やモデル格子による代表性の限界を別に記録する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.15、1.2、0.3 mm/時 とする。前1時間量24区間の合計とすると 9.9 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.4、1.6、0.2、0 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.24、1.92、0.48 mm/時 とする。前1時間量24区間の合計とすると 15.84 mm となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。showers をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位mm、同じ計算法で比較する。非対流成分との区別は補完関係であり、数値が同じ意味になるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.15、1.2、0.3 mm/時 とする。前1時間量24区間の合計とすると 9.9 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日値の変化は -3.3 mm。この変化は図の仮想入力にのみ基づく。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日集計が同じでも時間分布が異なる場合がある。日値だけで個別の事故や設備異常を推定しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "確認項目：①地点・日界 ②入力と単位 ③欠測 ④モデル/実測の区別 ⑤取得時刻と有効時刻 ⑥用途に合う時間分解能。"
+                },
+                {
+                  "type": "key",
+                  "text": "showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "雨水ポンプ場の巡視、内水氾濫対策、学校屋外行事の判断補助に利用できる気象指標である。"
+                },
+                {
+                  "type": "text",
+                  "text": "対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "運転・施工の判断は施設の現地センサー、運用規程、安全管理基準と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想ケース：雨水ポンプ場の巡視、内水氾濫対策、学校屋外行事の判断補助を担当し、同じモデル・地点で日1と日2の値を比較した。日1は13.2 mm、日2は9.9 mm。"
+                },
+                {
+                  "type": "text",
+                  "text": "差だけで設備容量や警報基準を決めない。showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象業務：雨水ポンプ場の巡視、内水氾濫対策、学校屋外行事の判断補助。施設側の点検記録と同じ時刻基準で突合し、外気条件と設備側の異常を切り分ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士：浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。 技術士：数値の品質管理と工学判断。関連過去問番号は確認していないため記載しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P05 確認問題（初稿5問）",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "基礎：WX.50は何を表し、単位は何か。",
+                  "answer": "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。 単位はmm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原理：この指標の変化を気温だけで説明できるか。",
+                  "answer": "浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。 指標固有の入力と条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "計算：仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。日値はいくらか。",
+                  "answer": "前1時間量24区間の合計により13.2 mm。各pは前1時間の対流性雨量mm。出力は日積算mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実務：この日値からどのような施設管理に役立てられるか。",
+                  "answer": "雨水ポンプ場の巡視、内水氾濫対策、学校屋外行事の判断補助の参考になる。ただしshowers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "考察：保存値があれば現地実測と判断してよいか。",
+                  "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。showers をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "series": {
+            "path": "figures/WX.50/series.svg",
+            "alt": "対流性雨量（モデル区分）の仮想4区分入力",
+            "caption": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。",
+            "source": "自作の仮想数値図。実測ではない。現行日集計を例示。"
+          },
+          "aggregation": {
+            "path": "figures/WX.50/aggregation.svg",
+            "alt": "showersからWX.50を算出する手順",
+            "caption": "モデル入力を前1時間量24区間の合計して日値を算出。日界を統一する。",
+            "source": "自作模式図／NEXUS現行取得コード"
+          },
+          "comparison": {
+            "path": "figures/WX.50/comparison.svg",
+            "alt": "対流性雨量（モデル区分）の仮想2日比較",
+            "caption": "仮想日1 13.2 mm、仮想日2 9.9 mm。",
+            "source": "自作の仮想数値図。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "provider",
+          "organization": "Open-Meteo",
+          "title": "Weather forecast API documentation",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "showers",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "implementation",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra514.py",
+          "section": "WX.50 route / daily aggregation",
+          "checked_at": "2026-12-08"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "一般・専門：対流性雨量（モデル区分）の定義、観測と予報の区別"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "雨水ポンプ場の巡視、内水氾濫対策、学校屋外行事の判断補助"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.49",
+          "relation": "非対流成分との区別"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。 showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。",
+            "対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。",
+            "現行NEXUSは予報由来。showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。"
+          ],
+          "figures": [
+            "series"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。",
+            "浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。",
+            "雨量計は対流成分だけを直接測らない。レーダー・衛星の雲構造と観測網を併用して現象を判断する。",
+            "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。 対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。",
+            "雨水ポンプ場の巡視、内水氾濫対策、学校屋外行事の判断補助に活用できる。showers=0でも雷雨や局地強雨が発生しないとは言えない。日積算では短時間雨量のピークも失われる。",
+            "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。showers をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。",
+            "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+          ],
+          "figures": [
+            "series",
+            "aggregation",
+            "comparison"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "figure"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 異常・限界・反例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題（初稿5問）",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

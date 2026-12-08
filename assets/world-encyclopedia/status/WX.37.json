@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.37",
+  "title_ja": "水蒸気圧不足量 VPD 日最大",
+  "unit": "kPa",
+  "revision": 1,
+  "status": "作成中"
+}
