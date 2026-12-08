@@ -55,6 +55,7 @@ test('correlated predictors recover exact conditional coefficients', () => {
   const fit = regression(data, 2, 4);
   assert.equal(fit.status, 'descriptive_only');
   assert.ok(Math.abs(fit.standardizedCoefficients[0] - 2 / Math.sqrt(10)) < 1e-12);
-  assert.ok(Math.abs(fit.standardizedCoefficients[1] + 3 * Math.sqrt(2) / Math.sqrt(10)) < 1e-12);
+  const expected = (-3 * Math.sqrt(2)) / Math.sqrt(10);
+  assert.ok(Math.abs(fit.standardizedCoefficients[1] - expected) < 1e-12);
   assert.ok(Math.abs(fit.r2 - 1) < 1e-12);
 });
