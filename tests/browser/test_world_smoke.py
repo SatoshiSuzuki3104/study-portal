@@ -403,6 +403,11 @@ def check_marine_saved_coverage(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
+    page.add_script_tag(
+        content=stats
+        + "\nwindow.referenceDateLabel = createObservationStatistics(new Map(), new Set()).referenceDateLabel;"
+    )
     start = source.index("  async function loadMarineSamplingReference")
     end = source.index("  function missingStatus", start)
     page.add_script_tag(content=source[start:end])
@@ -435,14 +440,15 @@ def check_marine_saved_coverage(browser):
         "requests": ["lt.2026-01-01", "lte.2026-12-08", "eq.2026-10-01"],
     }
     page.evaluate("""() => marineSamplingPanel(
-        document.getElementById('sample'), marineReferenceRows('SEA.17'), true
+        document.getElementById('sample'), marineReferenceRows('SEA.17'), '2026-12-08'
     )""")
     assert page.locator("#sample > strong").inner_text() == "31.3"
-    assert "2026-10-01" in page.locator("#sample").inner_text()
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample").inner_text()
     assert "2026-10-02T00:00:00Z 取得" in page.locator("#sample").inner_text()
     assert not page.locator("#sample details").evaluate("node => node.open")
     page.locator("#sample summary").click()
     assert "32.8" in page.locator("#sample details").inner_text()
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample details").inner_text()
     page.close()
 
 
@@ -588,6 +594,17 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        # Sea metrics have exactly one canonical heading, including unavailable records.
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
+        assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
+        assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        page.locator("#world500Metrics [data-marine-audit-link]").click()
+        assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
+        sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
+        assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
+
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
@@ -693,13 +710,20 @@ def main():
             )
             == "rgb(255, 157, 149)"
         )
-        assert "固定軸" in first.inner_text()
+        assert page.get_by_label("縦軸", exact=True).input_value() == "auto"
+        assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        page.get_by_label("縦軸", exact=True).select_option("fixed")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
+            ?.textContent.includes('固定軸')"""
+        )
+        assert "固定軸" in first.inner_text()
         first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
         first.get_by_label("縦軸最大値").fill("60")
