@@ -1,7 +1,7 @@
 export default [
   {
-    files: ['**/*.js', '**/*.cjs'],
-    languageOptions: { ecmaVersion: 'latest', sourceType: 'script' },
+    files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
+    languageOptions: { ecmaVersion: 'latest' },
     rules: {
       camelcase: ['error', {
         properties: 'never',
@@ -11,4 +11,6 @@ export default [
       }],
     },
   },
+  { files: ['**/*.js'], languageOptions: { sourceType: 'script' } },
+  { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs' } },
 ];

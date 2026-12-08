@@ -68,3 +68,47 @@ jobs:
       - name: Encyclopedia revision and offline regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python world_backend/test_encyclopedia_contract528.py
+
+  style-and-naming:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned quality tools
+        run: |
+          python -m pip install -r tests/requirements-style.txt
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Formatting and naming baseline
+        run: python scripts/code_quality.py --check
+
+  provider-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixture test dependencies
+        run: |
+          python -m pip install -r tests/requirements-core.txt
+          python -m pip install --require-hashes -r world_backend/requirements-astro504.txt
+      - name: Run current provider suites in isolated processes
+        run: |
+          result=0
+          for test in test_air07_obs.py test_air07_regions.py test_astro504.py test_tide505.py test_extra*.py test_tide_obs522.py test_recovery522.py; do
+            if [ "$test" = 'test_extra*.py' ]; then
+              for path in world_backend/test_extra*.py; do
+                python -m unittest discover -s world_backend -p "${path##*/}" -v || result=1
+              done
+            else
+              python -m unittest discover -s world_backend -p "$test" -v || result=1
+            fi
+          done
+          exit "$result"

@@ -22,6 +22,11 @@ function normalize(node) {
         continue;
       }
     }
+    // Empty statements in a statement list are no-ops, unlike an empty loop body.
+    if (key === 'body' && Array.isArray(value) && ['Program', 'BlockStatement', 'StaticBlock'].includes(node.type)) {
+      out[key] = normalize(value.filter((statement) => statement.type !== 'EmptyStatement'));
+      continue;
+    }
     out[key] = normalize(value);
   }
   return out;
