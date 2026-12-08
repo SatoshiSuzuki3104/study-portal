@@ -2449,7 +2449,7 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
 .world503-card small {
   display: block;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .world503-line {
@@ -2464,10 +2464,32 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
-.world503-detail > summary {
-  font-size: 11px;
+.world503-detail > summary,
+.world-row-detail > summary,
+.world-row-coverage > summary {
+  font-size: 12px;
+  line-height: 1.5;
   cursor: pointer;
-  margin-top: 3px;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.world-row-detail > small,
+.world-row-coverage small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.world-row-detail > p {
+  margin: 4px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.world-row-coverage pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.5;
 }
 @media (max-width: 550px) {
   .world503-grid {

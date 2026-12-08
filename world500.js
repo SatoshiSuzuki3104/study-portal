@@ -7827,7 +7827,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ),
         );
         if (!isReference || periodLabel) line.append(compareStrip(row));
-        line.append(encButton(id, row), rowDetail(row));
+        line.append(encButton(id, row), rowDetail(row, { compact: true }));
         filtered.append(line);
       }
     };
@@ -9365,21 +9365,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                 ' ｜ ' +
                 types[r.data_type],
             ),
-            el('small', sources[r.source_id][0] + ' ｜ ' + fmt(r.payload.fetched_at)),
+            el('small', sources[r.source_id][0] + ' ｜ ' + fmt(r.payload.fetched_at) + ' 取得'),
           );
           if (reference) {
-            line.append(
-              el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'),
-              el('small', fmt(r.payload.fetched_at) + ' 取得'),
-            );
+            line.append(el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'));
           }
           if (partialRecord(r))
             line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
           if (!reference) line.append(compareStrip(r));
           line.append(encButton(r.metric_id, r));
-          let detail = el('details', '', 'world503-detail');
-          detail.append(el('summary', '原典・詳細'), rowDetail(r));
-          line.append(detail);
+          line.append(rowDetail(r, { compact: true }));
           card.append(line);
         }
         attachMetricKinds(card, m.id, list);
@@ -9430,26 +9425,52 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     referencePanel(root, grouped);
     periodicPanel(root);
   }
-  function rowDetail(r) {
+  function observationCoverageDetail(coverage) {
+    const panel = el('details', '', 'world-row-coverage');
+    panel.append(el('summary', 'データ収録状況（カバレッジ）'));
+    const labels = {
+      valid_hours: '有効時間数',
+      expected_hours: '予定時間数',
+      missing_hours: '欠測時間数',
+      valid_samples: '有効サンプル数',
+      expected_samples: '予定サンプル数',
+      expected: '期待数',
+    };
+    if (coverage && typeof coverage === 'object' && !Array.isArray(coverage)) {
+      for (const [key, value] of Object.entries(coverage)) {
+        const name = Object.hasOwn(labels, key) ? labels[key] + '（' + key + '）' : key;
+        const formatted = typeof value === 'string' ? value : JSON.stringify(value);
+        panel.append(el('small', name + '：' + formatted));
+      }
+    } else panel.append(el('small', JSON.stringify(coverage)));
+    const raw = el('details');
+    raw.append(el('summary', '原データ（JSON）'), el('pre', JSON.stringify(coverage, null, 2)));
+    panel.append(raw);
+    return panel;
+  }
+  function rowDetail(r, { compact = false } = {}) {
     let p = r.payload,
-      d = el('details');
+      d = el('details', '', 'world-row-detail');
     const rawName = p.location?.name || r.location_id;
     const locationName = r.metric_id.startsWith('AST.') ? astronomyLocationName(r) : rawName;
     d.append(
-      el('summary', `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`),
+      el(
+        'summary',
+        compact ? '原典・詳細' : `${types[r.data_type]}：${displayValue(r)} ｜ ${sources[r.source_id][0]}`,
+      ),
     );
     const selectedDate = currentDate || $('world500Date').value;
     const periodLabel = periodicIds.has(r.metric_id) ? p.extra?.period_label || r.local_date : '';
     const dateLabel = referenceDateLabel(r.local_date, selectedDate, periodLabel);
+    if (!compact) d.append(encButton(r.metric_id, r));
     d.append(
-      encButton(r.metric_id, r),
       el('small', (periodLabel ? '対象期間 ' : '対象日 ') + dateLabel),
       el('p', locationName + ' ｜ ' + (p.quality_flag || '品質不明')),
       el('small', `対象区間：${fmt(p.valid_from)} ～ ${fmt(p.valid_to)}（終端を含まない）`),
-      el(
-        'small',
-        `取得：${fmt(p.fetched_at)} ｜ 発表：${fmt(p.issued_at)} ｜ モデル初期：${fmt(p.model_run_at)} ｜ 版 ${r.revision || 1}`,
-      ),
+      el('small', '取得：' + fmt(p.fetched_at)),
+      el('small', '発表：' + fmt(p.issued_at)),
+      el('small', 'モデル初期：' + fmt(p.model_run_at)),
+      el('small', '版 ' + (r.revision || 1)),
     );
     if (p.extra?.period_label && p.extra?.period_start && p.extra?.period_end_exclusive)
       d.append(
@@ -9475,7 +9496,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           '取得時点のスナップショット：' + p.snapshot_id + '（原典発表時刻ではありません）',
         ),
       );
-    if (p.coverage) d.append(el('small', 'カバレッジ：' + JSON.stringify(p.coverage)));
+    if (p.coverage != null) d.append(observationCoverageDetail(p.coverage));
     if (Array.isArray(p.extra?.hourly_values)) {
       let h = el('details');
       h.append(el('summary', '時別サンプル（JST、欠測は空欄）'));

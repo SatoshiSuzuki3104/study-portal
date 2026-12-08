@@ -536,6 +536,70 @@ def check_metric_kind_selection(browser):
     page.close()
 
 
+def check_observation_row_detail(browser):
+    page = browser.new_page(viewport={"width": 320, "height": 900})
+    page.set_content('<div id="fixture"></div>')
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.evaluate("""() => {
+        window.el = (tag, text, cls) => {
+            const node = document.createElement(tag);
+            node.textContent = text || '';
+            if (cls) node.className = cls;
+            return node;
+        };
+        window.types = {OBS: '実測'};
+        window.sources = {jma: ['気象庁']};
+        window.displayValue = () => '12 ℃';
+        window.currentDate = '2026-12-08';
+        window.periodicIds = new Set();
+        window.referenceDateLabel = (day, selected) =>
+            day + (day === selected ? '' : '（選択日とは別）');
+        window.fmt = value => value || '—';
+        window.encButton = () => el('button', '観測解説');
+        window.dataLink = (_, name) => el('a', name);
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function observationCoverageDetail(")
+    end = source.index("  async function loadSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    page.evaluate("""() => {
+        const row = {
+            metric_id: 'WX.01', data_type: 'OBS', source_id: 'jma',
+            location_id: 'osaka', local_date: '2026-12-07', revision: 2,
+            payload: {
+                fetched_at: '2026-12-08T00:00:00Z',
+                valid_from: '2026-12-07T00:00:00Z',
+                valid_to: '2026-12-08T00:00:00Z',
+                quality_flag: 'provisional', coverage: {valid_hours: 0, expected: 24, unknown_key: false},
+                raw_hash: 'abc123'
+            }
+        };
+        const fixture = document.getElementById('fixture');
+        fixture.append(rowDetail(row, {compact:true}), rowDetail(row));
+    }""")
+    compact = page.locator(".world-row-detail").first
+    normal = page.locator(".world-row-detail").last
+    assert compact.locator(":scope > summary").inner_text() == "原典・詳細"
+    assert normal.locator(":scope > summary").inner_text() == "実測：12 ℃ ｜ 気象庁"
+    assert compact.locator("button").count() == 0
+    assert normal.locator("button").count() == 1
+    compact.locator(":scope > summary").click()
+    assert "選択日とは別" in compact.inner_text()
+    assert "取得：2026-12-08T00:00:00Z" in compact.inner_text()
+    assert "版 2" in compact.inner_text()
+    coverage = compact.locator(".world-row-coverage")
+    coverage.locator(":scope > summary").click()
+    assert "有効時間数（valid_hours）：0" in coverage.inner_text()
+    assert "期待数（expected）：24" in coverage.inner_text()
+    assert "unknown_key：false" in coverage.inner_text()
+    coverage.get_by_text("原データ（JSON）", exact=True).click()
+    assert json.loads(coverage.locator("pre").inner_text()) == {
+        "valid_hours": 0, "expected": 24, "unknown_key": False
+    }
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.close()
+
+
 def check_marine_saved_coverage(browser):
     page = browser.new_page()
     page.set_content('<div id="sample"></div>')
@@ -885,6 +949,7 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_metric_kind_selection(browser)
+        check_observation_row_detail(browser)
         check_source_log_freshness(browser)
         check_source_run_history(browser)
         enter("stats")
