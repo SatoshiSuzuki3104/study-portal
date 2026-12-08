@@ -151,7 +151,7 @@ def check_compact_prompt(browser, document):
     page.locator("#promptDetails summary").click()
     assert page.locator("#prompt").is_visible()
     assert page.locator("#copy").is_visible()
-    page.locator("#promptAdvanced summary").click()
+    page.locator("#promptAdvanced > summary").click()
     assert page.locator("#visual").is_visible()
     assert page.locator("#subjectEditor").is_visible()
     assert page.locator("#resetPrompt").is_visible()
