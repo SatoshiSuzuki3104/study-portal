@@ -17,6 +17,7 @@ import urllib.request
 import collect as c
 from nexus_core import JST, UTC
 from air_forecast_evaluation import Evaluation
+from air_pm25_threshold import PM25ThresholdAudit
 
 METRICS = tuple(f"AIR.{i:02}" for i in range(1, 33))
 OSAKA = {
@@ -135,6 +136,7 @@ def inspect(row):
 
 def audit(rows, today):
     evaluation = Evaluation()
+    pm25 = PM25ThresholdAudit()
     result = {
         metric: {
             "rows": 0,
@@ -163,6 +165,7 @@ def audit(rows, today):
             item[status + "_rows"] += 1
             continue
         evaluation.add(row)
+        pm25.add(row)
         kind = row["data_type"]
         day = row["local_date"]
         if kind == "OBS":
@@ -188,6 +191,7 @@ def audit(rows, today):
         "as_of_jst": today.isoformat(),
         "alerts": metric_alerts(result),
         "forecast_evaluation": evaluation.summary(),
+        "pm25_daily_reference": pm25.summary(),
         "scope": "structural audit; independent original-source numeric verification not implied",
         "total_metrics": len(METRICS),
         "metrics_with_valid_data": sum(
