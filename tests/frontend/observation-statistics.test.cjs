@@ -104,7 +104,7 @@ test('weather provenance distinguishes model and station series', () => {
   );
 });
 
-test('coverage counts past observations separately and never invents selected-day values', () => {
+test('coverage separates selected-day and past values', () => {
   const metrics = Array.from({ length: 41 }, (_, i) => ({
     id: 'SW.' + (i + 1),
     supported: i !== 19,
