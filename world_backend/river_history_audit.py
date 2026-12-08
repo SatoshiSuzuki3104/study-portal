@@ -97,6 +97,7 @@ def main():
         parser.error("select 1 to 366 days")
     if args.end >= now.astimezone(JST).date():
         parser.error("end must be a completed JST calendar day")
+    earliest = args.start - dt.timedelta(days=1)
     rows = get_rows(
         {
             "select": "*",
@@ -104,7 +105,7 @@ def main():
             "source_id": "eq." + GAUGE,
             "location_id": "eq." + STATION,
             "data_type": "eq.OBS",
-            "and": f"(local_date.gte.{args.start - dt.timedelta(days=1)},local_date.lte.{args.end})",
+            "and": f"(local_date.gte.{earliest},local_date.lte.{args.end})",
             "order": "local_date.asc,record_id.asc",
             "limit": 1000,
         }
