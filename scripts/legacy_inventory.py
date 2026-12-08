@@ -84,8 +84,12 @@ def main():
         print(json.dumps(entries, ensure_ascii=False, indent=2))
     else:
         for item in entries:
-            print(f"{item['path']}: {item['bytes']:,} bytes, {len(item['references'])} referring files")
-        print("No automatic deletion. Dynamic URLs, external links and public consumers are unverified.")
+            print(
+                f"{item['path']}: {item['bytes']:,} bytes, {len(item['references'])} referring files"
+            )
+        print(
+            "No automatic deletion. Dynamic URLs, external links and public consumers are unverified."
+        )
 
 
 if __name__ == "__main__":
