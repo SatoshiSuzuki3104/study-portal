@@ -4151,6 +4151,189 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   renderOralHistory();
   renderSelfHistory();
 
+  const transfer = section(root, '4-A｜応用課題・初回挑戦');
+  transfer.id = 'cognitiveTransferPractice';
+  note(
+    transfer,
+    '通常の練習とは別の模擬課題です。このブラウザで未出題のものを一度だけ出します。中断も出題済みとして扱います。実際の初見や職務能力を保証する検査ではありません。',
+  );
+  const transferCases = [
+    {
+      id: 'transfer-emergency-light-v1',
+      question:
+        '体育館の非常照明を確認したところ、試験結果が台帳と一致しないとの連絡がありました。明日の午前中に担当者へ状況を説明する必要があります。調査と報告をどう進めますか？',
+      criteria: [
+        '連絡情報と自分で確認した事実を区別する',
+        '台帳と試験記録を照合し相違点を整理する',
+        '安全に配慮し担当者に確認する',
+        '明日の午前中という期限を把握する',
+        '未確認事項と次の対応案を分けて報告する',
+      ],
+    },
+    {
+      id: 'transfer-ventilation-v1',
+      question:
+        '施設の換気設備更新のため、二つの参考見積を受け取りました。金額は異なりますが、対象機器の範囲も異なります。係長から比較結果の説明を求められました。どう対応しますか？',
+      criteria: [
+        '金額だけで優劣を決めない',
+        '対象機器・工事範囲を同じ条件で比較する',
+        '見積の前提と不足情報を整理する',
+        '不明点を確認し事実と推測を区別する',
+        '比較結果と追加確認事項を報告する',
+      ],
+    },
+    {
+      id: 'transfer-water-level-v1',
+      question:
+        '水位計の表示と運転記録の水位に差があると連絡がありました。どちらが正しいかは未確認です。設備を操作せず、責任者に調査方針を報告してください。',
+      criteria: [
+        '表示と運転記録の差を事実として整理する',
+        '両方の測定時刻や条件を確認する',
+        '正しい値や原因を断定しない',
+        '無断操作をせず安全手順を守る',
+        '責任者に確認事項と調査方針を報告する',
+      ],
+    },
+  ];
+  const transferCount = note(transfer, '');
+  const transferQuestion = el('p');
+  transfer.append(transferQuestion);
+  const transferAnswer = field(transfer, '応用課題の回答', 'textarea');
+  transferAnswer.maxLength = 2000;
+  transferAnswer.disabled = true;
+  const transferResult = el('div');
+  const transferStatus = note(transfer, '');
+  transferStatus.setAttribute('role', 'status');
+  const transferSay = (message) => (transferStatus.textContent = message);
+  let transferSession = null;
+  function refreshTransfer() {
+    const v = load();
+    const seen = Array.isArray(v?.transferSeen) ? v.transferSeen : [];
+    const reviews = Array.isArray(v?.transferReviews) ? v.transferReviews : [];
+    const remaining = transferCases.filter((task) => !seen.includes(task.id)).length;
+    transferCount.textContent =
+      '未出題 ' + remaining + '/' + transferCases.length + '題｜保存済み ' + reviews.length + '件';
+    transferStart.disabled = !v || !!transferSession || !remaining;
+  }
+  function clearTransfer() {
+    nexusVoicePractice.cancelOwner(transferAnswer);
+    transferSession = null;
+    transferQuestion.textContent = '';
+    transferAnswer.value = '';
+    transferAnswer.disabled = true;
+    transferResult.replaceChildren();
+    refreshTransfer();
+  }
+  const transferStart = button('未出題の応用課題を開始', () => {
+    if (transferSession || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) return;
+    const v = load();
+    if (!v) return;
+    const seen = Array.isArray(v.transferSeen) ? v.transferSeen : [];
+    const task = transferCases.find((item) => !seen.includes(item.id));
+    if (!task) return;
+    if (
+      !change((next) => {
+        if (!Array.isArray(next.transferSeen)) next.transferSeen = [];
+        if (next.transferSeen.includes(task.id)) throw Error('出題済みです');
+        next.transferSeen.push(task.id);
+      })
+    ) {
+      refreshTransfer();
+      return;
+    }
+    transferSession = { task, revealed: false, saved: false };
+    transferQuestion.textContent = task.question;
+    transferAnswer.disabled = false;
+    transferSay('自分の言葉で回答してください。照合すると回答が確定します。');
+    refreshTransfer();
+  });
+  function revealTransfer() {
+    const session = transferSession;
+    if (!session || session.revealed || nexusVoicePractice.busy()) return;
+    if (!transferAnswer.value.trim()) {
+      transferSay('回答を入力してください。');
+      return;
+    }
+    session.revealed = true;
+    transferAnswer.disabled = true;
+    transferResult.replaceChildren(el('h4', '応用課題の自己照合'));
+    const selects = session.task.criteria.map((criterion) => {
+      const select = field(transferResult, criterion, 'select');
+      for (const [value, label] of [
+        ['', '未評価'],
+        ['0', '不足'],
+        ['1', '一部'],
+        ['2', '十分'],
+      ]) {
+        const option = el('option', label);
+        option.value = value;
+        select.append(option);
+      }
+      return select;
+    });
+    const save = button('応用課題の自己評価を保存', () => {
+      if (transferSession !== session || session.saved) return;
+      if (selects.some((select) => select.value === '')) {
+        transferSay('すべての項目を評価してください。');
+        return;
+      }
+      const scores = selects.map((select) => Number(select.value));
+      const points = scores.reduce((sum, score) => sum + score, 0);
+      const max = scores.length * 2;
+      if (
+        change((v) => {
+          if (!v.transferSeen?.includes(session.task.id)) throw Error('出題記録がありません');
+          if (!Array.isArray(v.transferReviews)) v.transferReviews = [];
+          if (v.transferReviews.some((r) => r.task === session.task.id))
+            throw Error('この課題は保存済みです');
+          v.transferReviews.push({
+            day: today(),
+            task: session.task.id,
+            rubricVersion: 1,
+            method: 'self-transfer',
+            points,
+            max,
+            scores,
+          });
+        })
+      ) {
+        session.saved = true;
+        clearTransfer();
+        transferSay('応用課題：' + points + '/' + max + '（回答文は保存していません）');
+      }
+    });
+    transferResult.append(save);
+  }
+  actions(
+    transfer,
+    transferStart,
+    nexusVoiceButton(
+      button('応用課題のマイク入力', () => {
+        if (!transferSession || transferSession.revealed || oralBusy) return;
+        nexusVoicePractice.start(transferAnswer, transferSay, {
+          remote: true,
+          allowRemote: true,
+          sensitive: true,
+          allowed: () => !pane.hidden && !!transferSession && !transferSession.revealed,
+        });
+      }),
+    ),
+    button('応用課題のマイク終了', () => nexusVoicePractice.finish(transferSay, transferAnswer)),
+    button('回答を確定して照合', revealTransfer),
+    button('応用課題を中止', () => {
+      if (!transferSession) return;
+      if (!confirm('この課題は出題済みとなり、再出題されません。中止しますか？')) return;
+      clearTransfer();
+      transferSay('中止しました。得点は保存していません。');
+    }),
+  );
+  transfer.append(transferResult);
+  refreshTransfer();
+  window.addEventListener('pagehide', () => nexusVoicePractice.cancelOwner(transferAnswer));
+  new MutationObserver(() => {
+    if (pane.hidden) nexusVoicePractice.cancelOwner(transferAnswer);
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+
   const fluency = section(root, '5｜言語流暢性・60秒練習');
   note(
     fluency,
@@ -4296,6 +4479,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         resetOral();
         renderOralHistory();
         renderSelfHistory();
+        clearTransfer();
         fillDaily();
         renderCards();
         renderStats();
@@ -4316,6 +4500,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       refreshDelayed();
       clearSelfReview();
       renderSelfHistory();
+      const v = load();
+      if (
+        transferSession &&
+        (!v?.transferSeen?.includes(transferSession.task.id) ||
+          v.transferReviews?.some((r) => r.task === transferSession.task.id))
+      )
+        clearTransfer();
+      else refreshTransfer();
     }
   });
   new MutationObserver(() => {
