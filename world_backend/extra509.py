@@ -12,6 +12,7 @@ FEED = "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
 SEASON = "https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html"
 CAL = "https://eco.mtk.nao.ac.jp/koyomi/"
 VOLCANO = "https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506"
+TSUNAMI_ARCHIVE = "https://www.jma.go.jp/jma/press/2607/28a/202607281730.html"
 LONG_PERIOD = "https://www.data.jma.go.jp/eew/data/ltpgm_explain/data/past/past_list.html"
 VOLCANO_LEVEL = "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html"
 SOURCES = {
@@ -105,7 +106,7 @@ def rec(s, m, d, v, now, digest, url, kind="OBS", extra=None, coverage=None, loc
 
 def fetch(url):
     u = urllib.parse.urlparse(url)
-    if u.scheme != "https" or u.hostname != "www.data.jma.go.jp":
+    if url != TSUNAMI_ARCHIVE and (u.scheme != "https" or u.hostname != "www.data.jma.go.jp"):
         raise ValueError("source allowlist")
     with c.OPENER.open(
         urllib.request.Request(
@@ -740,6 +741,43 @@ def disaster_reports(items, now, days, digest):
     return out
 
 
+def tsunami_archive(raw, now, digest):
+    """An explicitly dated official historical announcement, never current status."""
+    visible = unicodedata.normalize("NFKC", unescape(re.sub(r"<[^>]+>", " ", normalized_html(raw))))
+    visible = re.sub(r"\s+", "", visible)
+    title = "令和8年7月28日16時27分頃の熊本県熊本地方の地震について"
+    heading = "津波警報等の発表状況(7月28日16時29分発表)"
+    if title not in visible or heading not in visible:
+        raise ValueError("unexpected tsunami archive document")
+    section = visible.split(heading, 1)[1].split("防災上の留意事項", 1)[0]
+    if "(津波注意報)有明・八代海" not in section:
+        raise ValueError("missing tsunami advisory in historical document")
+    issue = dt.datetime(2026, 7, 28, 16, 29, tzinfo=c.JST)
+    if issue > now:
+        return []
+    row = rec(
+        "jma_disaster509",
+        "EQ.11",
+        issue.date(),
+        "津波注意報発表：有明・八代海（過去の報道発表資料）",
+        now,
+        digest,
+        TSUNAMI_ARCHIVE,
+        "DERIVED",
+        {
+            "archive_document": title,
+            "not_current_warning_status": True,
+            "date_basis": "historical announcement JST",
+            "not_complete_archive": True,
+        },
+        {"complete_time_window": False},
+        loc={"id": "jma-japan-tsunami-archive", "name": "日本・過去の津波報道発表", "kind": "region"},
+    )
+    row["issued_at"] = c.iso(issue)
+    row["quality_flag"] = "過去の公式発表資料・現在の警報状態ではない"
+    return [row]
+
+
 def run(s, now, days):
     if s == "jma_longperiod509":
         raw, digest = fetch(LONG_PERIOD)
@@ -755,7 +793,10 @@ def run(s, now, days):
             bulletin, raw_hash = fetch(url)
             items.append((url, code, bulletin))
             hashes.append(raw_hash)
-        return disaster_reports(items, now, days, c.sha([digest, hashes]))
+        rows = disaster_reports(items, now, days, c.sha([digest, hashes]))
+        archive, archive_hash = fetch(TSUNAMI_ARCHIVE)
+        rows.extend(tsunami_archive(archive, now, archive_hash))
+        return rows
     if s == "jma_volcano509":
         raw, digest = fetch(VOLCANO)
         return volcano_counts(raw, now, days, digest)
