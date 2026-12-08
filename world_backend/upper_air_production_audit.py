@@ -33,15 +33,37 @@ def classify_source_error(exc):
     return "PARSE_FAILED"
 
 
-def has_valid_missing_evidence(item):
-    """Require a recognized original marker and immutable source evidence."""
+def has_source_evidence(item):
     return (
-        item.get("raw_temperature") in ("", "///", "--", "×")
-        and str(item.get("source_url", "")).startswith(
+        str(item.get("source_url", "")).startswith(
             "https://www.data.jma.go.jp/stats/etrn/upper/"
         )
         and re.fullmatch(r"[0-9a-f]{64}", str(item.get("raw_hash", ""))) is not None
     )
+
+
+def has_valid_missing_evidence(item):
+    """Require a recognized original marker and immutable source evidence."""
+    return item.get("raw_temperature") in ("", "///", "--", "×") and has_source_evidence(
+        item
+    )
+
+
+def classify_diagnosis(item):
+    status = item.get("status")
+    if status == "missing_saved" and type(item.get("official")) in (int, float):
+        return "NOT_SAVED"
+    if status == "official_missing_marker":
+        return (
+            "OFFICIAL_MISSING" if has_valid_missing_evidence(item) else "PARSE_FAILED"
+        )
+    if status == "official_not_listed":
+        return (
+            "NOT_PUBLISHED"
+            if item.get("raw_temperature") is None and has_source_evidence(item)
+            else "PARSE_FAILED"
+        )
+    return "PARSE_FAILED"
 
 
 def classification_counts(entries):
@@ -175,18 +197,13 @@ def inspect_missing_slot(station, day, hour, now, opener=urlopen):
     }
     if len(official) == 1:
         result["status"] = "missing_saved"
-        result["classification"] = "NOT_SAVED"
     elif not cells:
         result["status"] = "official_not_listed"
-        result["classification"] = "NOT_PUBLISHED"
     elif cells[0] in ("", "///", "--", "×"):
         result["status"] = "official_missing_marker"
-        result["classification"] = (
-            "OFFICIAL_MISSING" if has_valid_missing_evidence(result) else "PARSE_FAILED"
-        )
     else:
         result["status"] = "official_unusable_cell"
-        result["classification"] = "PARSE_FAILED"
+    result["classification"] = classify_diagnosis(result)
     return result
 
 
@@ -206,11 +223,8 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
             elif not values:
                 try:
                     item.update(inspect(station, day, hour, now))
-                    if (
-                        item.get("classification") == "OFFICIAL_MISSING"
-                        and not has_valid_missing_evidence(item)
-                    ):
-                        item["classification"] = "PARSE_FAILED"
+                    item["classification"] = classify_diagnosis(item)
+                    if item["classification"] == "PARSE_FAILED":
                         item["status"] = "official_unusable_cell"
                 except Exception as exc:
                     item["status"] = "official_error"
@@ -243,10 +257,8 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                         )
                     else:
                         item.update(inspect(station, day, hour, now))
-                        if (
-                            item.get("classification") == "NOT_SAVED"
-                            and isinstance(item.get("official"), (float, int))
-                        ):
+                        diagnosis = classify_diagnosis(item)
+                        if diagnosis == "NOT_SAVED":
                             item["status"] = (
                                 "matched"
                                 if math.isclose(
@@ -257,15 +269,10 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                             item["classification"] = (
                                 "OBSERVED" if item["status"] == "matched" else "MISMATCH"
                             )
-                        elif item.get("classification") in (
-                            "OFFICIAL_MISSING",
-                            "NOT_PUBLISHED",
-                        ):
+                        elif diagnosis in ("OFFICIAL_MISSING", "NOT_PUBLISHED"):
                             item["status"] = "official_unavailable"
                             item["classification"] = "MISMATCH"
-                        elif item.get("classification") == "OFFICIAL_MISSING" and not (
-                            has_valid_missing_evidence(item)
-                        ):
+                        else:
                             item["status"] = "official_unusable_cell"
                             item["classification"] = "PARSE_FAILED"
                 except Exception as exc:
