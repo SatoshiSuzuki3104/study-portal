@@ -2598,9 +2598,9 @@ function createObservationDashboard({
       .map((sentence) => sentence + '。')
       .join('');
     const changeLabel = best.forecast ? '予報上の変化' : '保存値の注目変化';
-    const direction = delta > 0 ? '増加' : '減少';
     const day = (date) => date.slice(5).replace('-', '/');
     const isJump = jump && a === jump[0] && b === jump[1];
+    const direction = isJump ? (delta > 0 ? '急増' : '急減') : delta > 0 ? '増加' : '減少';
     const concise =
       (best.forecast ? '予報では、' : '') +
       day(a[0]) +
@@ -2609,7 +2609,6 @@ function createObservationDashboard({
       'に' +
       name +
       'が' +
-      (isJump ? '急' : '') +
       direction +
       '。' +
       (hypothesis ? hypothesis.replace(/。$/, '（未照合）。') : '') +
