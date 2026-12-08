@@ -112,6 +112,22 @@ class Test509(unittest.TestCase):
             <= {m["id"] for m in a if m["supported"]}
         )
 
+    def test_planet_photometry(self):
+        import astronomy
+
+        rows = e.calendar(NOW, 1, astronomy, dates=[NOW.astimezone(c.JST).date()])
+        row = next(r for r in rows if r["metric_id"] == "AST.29")
+        self.assertEqual(row["data_type"], "CALC")
+        self.assertIn("高度条件の候補", row["value_text"])
+        extra = row["extra"]
+        self.assertFalse(extra["weather_evaluated"])
+        self.assertTrue(extra["not_actual_visibility"])
+        for values in extra["photometry"].values():
+            self.assertEqual(len(values), 5)
+            for value in values.values():
+                self.assertTrue(0 <= value["solar_elongation_deg"] <= 180)
+                self.assertTrue(-10 < value["magnitude"] < 15)
+
 
 if __name__ == "__main__":
     unittest.main()

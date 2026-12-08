@@ -88,6 +88,37 @@ class AstroTest(unittest.TestCase):
                 self.assertEqual(sum(map(len, batches)), len(rows))
                 self.assertTrue(all(0 < len(batch) <= 100 for batch in batches))
 
+    def test_naoj_solar_reference_20261208(self):
+        import astro_regions_probe as regional
+
+        # NAOJ daily almanac, 2026-12-08, same reference points and standard horizon.
+        # Each tuple: rise, set, transit, transit altitude, rise azimuth, set azimuth.
+        # Source: https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s{26..31}12.html
+        expected = {
+            "shiga": ("06:52", "16:45", "11:48", 32.3, 117.4, 242.5),
+            "kyoto": ("06:52", "16:45", "11:49", 32.3, 117.4, 242.5),
+            "osaka": ("06:52", "16:47", "11:50", 32.6, 117.3, 242.6),
+            "hyogo": ("06:53", "16:48", "11:51", 32.6, 117.3, 242.6),
+            "nara": ("06:51", "16:46", "11:48", 32.6, 117.3, 242.6),
+            "wakayama": ("06:52", "16:50", "11:51", 33.1, 117.1, 242.8),
+        }
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        for region, values in expected.items():
+            with self.subTest(region=region):
+                rows = regional.calculate_region(region, day, now, a)
+                data = {r["metric_id"]: r for r in rows}
+                for i, value in enumerate(values, 1):
+                    row = data[f"AST.{i:02}"]
+                    if i <= 3:
+                        actual = dt.time.fromisoformat(row["value_text"])
+                        target = dt.time.fromisoformat(value)
+                        actual_minute = actual.hour * 60 + actual.minute
+                        target_minute = target.hour * 60 + target.minute
+                        self.assertLessEqual(abs(actual_minute - target_minute), 1)
+                    else:
+                        self.assertAlmostEqual(row["value_numeric"], value, delta=0.2)
+
 
 if __name__ == "__main__":
     unittest.main()
