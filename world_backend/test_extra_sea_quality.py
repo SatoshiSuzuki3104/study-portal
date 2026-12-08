@@ -114,6 +114,23 @@ class TestSeaQualityAudit(unittest.TestCase):
                 row["payload"]["value_numeric"] = value
                 self.assertEqual(inspect(row, catalog()[mid], NOW)[0], "valid")
 
+    def test_cross_checks_match_snapshot_and_reject_inconsistency(self):
+        from sea_quality_audit import cross_checks
+
+        definitions = catalog()
+        records = {}
+        for mid, value in (("SEA.44", -0.2), ("SEA.45", 0.3), ("SEA.46", 0.5)):
+            row = sample(mid)
+            row["payload"]["value_numeric"] = value
+            records[mid] = [row]
+        result = cross_checks(definitions, records, NOW)
+        self.assertEqual(result["sea_level_range"]["status"], "passed")
+        records["SEA.46"][0]["payload"]["value_numeric"] = 0.7
+        self.assertEqual(cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "failed")
+        records["SEA.46"][0]["payload"]["raw_hash"] = "c" * 64
+        self.assertEqual(cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "unverified")
+        self.assertEqual(cross_checks(definitions, {}, NOW)["sst_min_max"]["status"], "unverified")
+
     def test_run_stopped(self):
         row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
         self.assertIn("collection_stopped", run_summary("om_marine", [row], NOW)["alerts"])
