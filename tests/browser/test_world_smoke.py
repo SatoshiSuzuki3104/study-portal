@@ -890,6 +890,29 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        favorite = first.get_by_role("button", name="お気に入り登録", exact=True)
+        favorite.click()
+        assert first.get_by_role("button", name="お気に入り解除").get_attribute("aria-pressed") == "true"
+        target = page.get_by_label("表示対象", exact=True)
+        target.select_option("favorites")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        assert page.locator("#world500Chart [data-chart-id]").count() == 1
+        first.get_by_text("期間拡大", exact=True).click()
+        first.get_by_label("拡大開始日").fill("2024-02-29")
+        first.get_by_role("button", name="期間を拡大", exact=True).click()
+        assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        first.get_by_role("button", name="全期間に戻す").click()
+        target.select_option("all")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        expand = first.get_by_role("button", name="横幅いっぱいに拡大")
+        expand.click()
+        assert first.get_attribute("data-expanded") == "true"
+        first.get_by_role("button", name="元の幅に戻す").click()
+        assert first.get_attribute("data-expanded") == "false"
         layout = page.get_by_label("グラフ配置", exact=True)
         assert layout.input_value() == "one"
         page.set_viewport_size({"width": 1800, "height": 900})
