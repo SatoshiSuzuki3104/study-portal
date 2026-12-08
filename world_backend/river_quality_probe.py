@@ -101,9 +101,7 @@ def main():
             capture_output=True,
             timeout=20,
         )
-    rows = parse(
-        result.stdout.decode("utf-8"), hashlib.sha256(raw).hexdigest(), now, url, month
-    )
+    rows = parse(result.stdout.decode("utf-8"), hashlib.sha256(raw).hexdigest(), now, url, month)
     # Visually checked original table: 2025-09-03, Togetsukyo first column.
     expected = [1.5, 13.3]
     if url == URL and [r["value_numeric"] for r in rows] != expected:
