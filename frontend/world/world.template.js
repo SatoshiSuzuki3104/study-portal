@@ -3819,8 +3819,9 @@
     );
   }
   async function loadUpperStation(station, date, connection) {
-    if (!Object.hasOwn(upperStations, station) || !validDate(date))
+    if (!Object.hasOwn(upperStations, station) || !validDate(date)) {
       throw Error('観測地点または日付が不正です');
+    }
     const end = date > today() ? today() : date;
     const params = {
       select: '*',
@@ -3855,11 +3856,8 @@
     reload.type = 'button';
     const body = el('div');
     controls.append(select, reload);
-    panel.append(
-      controls,
-      el('small', '気象庁国内16地点。モデル予報とは別に9時・21時の観測を表示。'),
-      body,
-    );
+    const guide = el('small', '気象庁国内16地点。モデル予報とは別に9時・21時の観測を表示。');
+    panel.append(controls, guide, body);
     let requestId = 0;
     async function draw(force = false) {
       const serial = ++requestId;
@@ -3873,14 +3871,14 @@
       const key = connection.root + '|' + date + '|' + station;
       body.replaceChildren(el('small', '観測地点の保存値を確認中…'));
       if (force) upperStationCache.delete(key);
-      if (!upperStationCache.has(key))
+      if (!upperStationCache.has(key)) {
         upperStationCache.set(key, loadUpperStation(station, date, connection));
+      }
       try {
         const rows = await upperStationCache.get(key);
         if (serial !== requestId) return;
-        body.replaceChildren(
-          el('small', upperStations[station].join('・') + ' ｜ ' + rows.length + '系列'),
-        );
+        const heading = upperStations[station].join('・') + ' ｜ ' + rows.length + '系列';
+        body.replaceChildren(el('small', heading));
         if (!rows.length) {
           body.append(el('small', '選択日・過去30日に有効な観測の保存値なし'));
           return;
@@ -3905,8 +3903,9 @@
         }
       } catch (error) {
         upperStationCache.delete(key);
-        if (serial === requestId)
+        if (serial === requestId) {
           body.replaceChildren(el('small', '観測地点の照会失敗：' + error.message));
+        }
       }
     }
     panel.ontoggle = () => {
