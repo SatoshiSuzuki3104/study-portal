@@ -36,7 +36,34 @@ POLICY = {
 HASH = re.compile(r"[0-9a-f]{64}")
 LIMIT = 100
 # Only definition-level bounds, not regional climatological limits.
-NONNEGATIVE = frozenset({5, 10, 11, 13, 14, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 39, 46, 48, 49, 50, 52, 53, 55})
+NONNEGATIVE = frozenset(
+    {
+        5,
+        10,
+        11,
+        13,
+        14,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        39,
+        46,
+        48,
+        49,
+        50,
+        52,
+        53,
+        55,
+    }
+)
 DIRECTION = frozenset({12, 19, 42, 43, 51, 56})
 ABSOLUTE_TEMPERATURE = frozenset({15, 29, 31, 33, 35, 37, 38, 54})
 
@@ -211,7 +238,9 @@ def replay_hourly_mean(row):
         return "unverified"
     day = dt.date.fromisoformat(row["local_date"])
     start = dt.datetime.combine(day, dt.time.min, tzinfo=JST)
-    if timestamp(payload["valid_from"]) != start or timestamp(payload["valid_to"]) != start + dt.timedelta(days=1):
+    if timestamp(payload["valid_from"]) != start or timestamp(
+        payload["valid_to"]
+    ) != start + dt.timedelta(days=1):
         return "failed"
     values = extra.get("hourly_values")
     if not isinstance(values, list) or len(values) != 24:
@@ -261,7 +290,10 @@ def cross_checks(definitions, records, now):
                 value = payload.get("value_numeric")
                 if not numeric(value):
                     continue
-                if name == "current_vector_bound" and payload.get("coverage") != {"expected_samples": 24, "valid_samples": 24}:
+                if name == "current_vector_bound" and payload.get("coverage") != {
+                    "expected_samples": 24,
+                    "valid_samples": 24,
+                }:
                     continue
                 key = (
                     row["location_id"],
@@ -293,9 +325,9 @@ def cross_checks(definitions, records, now):
             counts["passed" if ok else "failed"] += 1
         result[name] = {
             **counts,
-            "status": "failed" if counts["failed"] else (
-                "unverified" if counts["unverified"] or not groups else "passed"
-            ),
+            "status": "failed"
+            if counts["failed"]
+            else ("unverified" if counts["unverified"] or not groups else "passed"),
         }
     return result
 
