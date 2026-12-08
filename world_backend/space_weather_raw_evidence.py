@@ -116,9 +116,8 @@ def audit_references(root, references):
             continue
         key = (normalized["record_id"], normalized["revision"])
         if key in identities:
-            status = (
-                "duplicate_reference" if identities[key] == normalized else "conflicting_reference"
-            )
+            same = identities[key] == normalized
+            status = "duplicate_reference" if same else "conflicting_reference"
             results.append({**normalized, "status": status})
             continue
         identities[key] = normalized
@@ -152,10 +151,10 @@ def audit_references(root, references):
 
 def capacity_projection(daily_unique_compressed_bytes, days, copies=1):
     """Scenario estimate from measured unique daily bytes, excluding metadata and overhead."""
-    if any(
-        type(value) is not int or value < 0
-        for value in (daily_unique_compressed_bytes, days, copies)
-    ) or days == 0 or copies == 0:
+    values = (daily_unique_compressed_bytes, days, copies)
+    if any(type(value) is not int or value < 0 for value in values):
+        raise ValueError("invalid capacity scenario")
+    if days == 0 or copies == 0:
         raise ValueError("invalid capacity scenario")
     return daily_unique_compressed_bytes * days * copies
 
