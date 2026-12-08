@@ -1,6 +1,7 @@
 """Generate the existing Study Portal browser entrypoint without changing load order."""
 import argparse
 from pathlib import Path
+from bundle_common import compose
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "study"
@@ -9,19 +10,12 @@ HEADER = "/* GENERATED: edit frontend/study sources; run python scripts/build_st
 
 
 def build():
-    result = (SRC / "study.template.js").read_text(encoding="utf-8")
-    for token, name in (
+    return compose(SRC, "study.template.js", HEADER, (
         ("/* @NEXUS_PRACTICE_SEEDS@ */", "practice-seeds.js"),
         ("/* @NEXUS_PACKET_PARSER@ */", "packet-parser.js"),
         ("/* @NEXUS_RECORD_PATCH@ */", "record-patch.js"),
         ("/* @NEXUS_LEDGER_DEFINITIONS@ */", "ledger-definitions.js"),
-    ):
-        if result.count(token) != 1:
-            raise SystemExit(f"Expected one placeholder: {token}")
-        result = result.replace(
-            token, (SRC / name).read_text(encoding="utf-8").rstrip()
-        )
-    return HEADER + result
+    ))
 
 
 def main():
