@@ -41,7 +41,7 @@ class InferenceQualityTest(unittest.TestCase):
         self.assertIsNone(fisher_interval(0.5, 30)["lower"])
         result = fisher_interval(0.5, 30, iid_normal_reviewed=True)
         self.assertAlmostEqual(result["lower"], 0.1704313651, places=7)
-        self.assertAlmostEqual(result["upper"], 0.729002, places=5)
+        self.assertAlmostEqual(result["upper"], 0.7289585564, places=7)
         self.assertEqual(
             fisher_interval(1, 30, iid_normal_reviewed=True)["status"], "boundary_correlation"
         )
