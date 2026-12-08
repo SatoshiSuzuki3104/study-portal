@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -14,7 +15,11 @@ import urllib.request
 
 import collect as c
 from nexus_core import JST, UTC
-from correlation_time_quality import temporal_diagnostics
+from correlation_time_quality import (
+    AUTOCORRELATION_WARNING,
+    CHANGE_WARNING,
+    temporal_diagnostics,
+)
 
 SOURCE = "osaka_air_all_obs"
 POLLUTANTS = {
@@ -40,6 +45,52 @@ WEATHER = {
 MIN_PAIRS = 10
 MIN_COVERAGE = 0.8
 SENSITIVITY_LIMIT = 0.3
+ANALYSIS_POLICY_VERSION = "air-daily-descriptive-v1"
+
+
+def analysis_policy():
+    return {
+        "version": ANALYSIS_POLICY_VERSION,
+        "minimum_pairs": MIN_PAIRS,
+        "minimum_paired_coverage": MIN_COVERAGE,
+        "sensitivity_warning_threshold": SENSITIVITY_LIMIT,
+        "difference_warning_threshold": CHANGE_WARNING,
+        "autocorrelation_warning_threshold": AUTOCORRELATION_WARNING,
+        "missing_policy": "exclude; no imputation or gap bridging",
+        "conflict_policy": "exclude all conflicting values for the same station/metric/day",
+        "inference_policy": "descriptive only; assumptions unreviewed",
+    }
+
+
+def canonical_sha256(value):
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def pair_fingerprint(station, pollutant, weather, start, end, days, a, b, provenance):
+    context = {
+        "source_id": SOURCE,
+        "station": station,
+        "metrics": [pollutant, weather],
+        "period_start": start.isoformat(),
+        "period_end": end.isoformat(),
+        "policy": analysis_policy(),
+    }
+    values = [[day, a[day].as_integer_ratio(), b[day].as_integer_ratio()] for day in days]
+    evidence = [
+        [
+            day,
+            sorted(provenance[(station, pollutant, day)]),
+            sorted(provenance[(station, weather, day)]),
+        ]
+        for day in days
+    ]
+    return {
+        "algorithm": "sha256-canonical-json-v1",
+        "paired_values_sha256": canonical_sha256([context, values]),
+        "paired_evidence_sha256": canonical_sha256([context, values, evidence]),
+        "scope": "accepted paired inputs only; not independent provider verification",
+    }
 
 
 def candidate(row):
@@ -181,6 +232,7 @@ def summarize(rows, start=None, end=None):
     if (start is None) != (end is None) or (start is not None and start > end):
         raise ValueError("invalid analysis period")
     values = {}
+    provenance = defaultdict(set)
     conflicts = set()
     excluded = 0
     for row in rows:
@@ -196,6 +248,7 @@ def summarize(rows, start=None, end=None):
         if key in values and values[key] != value:
             conflicts.add(key)
         values[key] = value
+        provenance[key].add((row["record_id"], row["payload"]["raw_hash"]))
     series = defaultdict(dict)
     for (station, metric, day), value in values.items():
         if (station, metric, day) not in conflicts:
@@ -242,11 +295,16 @@ def summarize(rows, start=None, end=None):
                         "coverage_basis": "requested_period" if start else "observed_pair_span",
                         "pollutant_valid_days": len(a),
                         "weather_valid_days": len(b),
+                        "analysis_period_start": period_start.isoformat(),
+                        "analysis_period_end": period_end.isoformat(),
                         "first_pair": days[0] if days else None,
                         "last_pair": days[-1] if days else None,
                         "pearson_r": coefficient,
                         "diagnostics": diagnostics,
                         "temporal_diagnostics": temporal,
+                        "input_fingerprint": pair_fingerprint(
+                            station, pollutant, weather, period_start, period_end, days, a, b, provenance
+                        ),
                         "inference_status": "assumptions_unreviewed",
                         "assessment_status": assessment_status(
                             n, coverage, coefficient, diagnostics
@@ -256,6 +314,7 @@ def summarize(rows, start=None, end=None):
                 )
     return {
         "scope": "provisional descriptive daily statistics; no causal or significance inference",
+        "analysis_policy": analysis_policy(),
         "source_id": SOURCE,
         "minimum_pairs": MIN_PAIRS,
         "minimum_paired_coverage": MIN_COVERAGE,

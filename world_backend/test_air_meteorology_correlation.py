@@ -1,3 +1,4 @@
+import copy
 import datetime as dt
 import unittest
 
@@ -158,6 +159,56 @@ class CorrelationTest(unittest.TestCase):
         self.assertIn("時系列診断に注意事項", pair["interpretation_ja"])
         self.assertEqual(pair["inference_status"], "assumptions_unreviewed")
         self.assertEqual(result["temporal_caution_pairs"], 1)
+
+    def test_fingerprint_distinguishes_values_evidence_and_period(self):
+        start = dt.date(2026, 11, 1)
+        end = start + dt.timedelta(days=11)
+        rows = []
+        for i in range(12):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, i + 1), row("WX.15", day, i * i)])
+
+        def fingerprint(items, last=end):
+            result = summarize(items, start, last)
+            pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+            return pair["input_fingerprint"]
+
+        original = fingerprint(rows)
+        self.assertEqual(original, fingerprint(list(reversed(rows))))
+        self.assertEqual(original, fingerprint(rows + [rows[0]]))
+        equal_numeric = copy.deepcopy(rows)
+        equal_numeric[0]["payload"]["value_numeric"] = 1.0
+        self.assertEqual(original, fingerprint(equal_numeric))
+        changed = copy.deepcopy(rows)
+        changed[0]["payload"]["value_numeric"] = 2
+        self.assertNotEqual(
+            original["paired_values_sha256"], fingerprint(changed)["paired_values_sha256"]
+        )
+        evidence = copy.deepcopy(rows)
+        evidence[0]["payload"]["raw_hash"] = "b" * 64
+        updated = fingerprint(evidence)
+        self.assertEqual(original["paired_values_sha256"], updated["paired_values_sha256"])
+        self.assertNotEqual(original["paired_evidence_sha256"], updated["paired_evidence_sha256"])
+        self.assertNotEqual(
+            original["paired_values_sha256"],
+            fingerprint(rows, end + dt.timedelta(days=1))["paired_values_sha256"],
+        )
+
+    def test_fingerprint_excludes_conflicted_and_invalid_rows(self):
+        start = dt.date(2026, 11, 1)
+        end = start + dt.timedelta(days=11)
+        rows = []
+        for i in range(12):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, i), row("WX.15", day, i)])
+        baseline = summarize(rows[1:], start, end)
+        conflict = rows + [row("AIR.01", start, 100)]
+        conflict.append(row("WX.15", start, 100, hours=23))
+        actual = summarize(conflict, start, end)
+        expected_pair = next(x for x in baseline["results"] if x["weather"] == "WX.15")
+        actual_pair = next(x for x in actual["results"] if x["weather"] == "WX.15")
+        self.assertEqual(expected_pair["input_fingerprint"], actual_pair["input_fingerprint"])
+        self.assertEqual(actual_pair["paired_days"], 11)
 
     def test_no_claim_when_data_insufficient_or_constant(self):
         self.assertIn("標本数不足", describe(None, 9))
