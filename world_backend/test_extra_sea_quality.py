@@ -126,10 +126,16 @@ class TestSeaQualityAudit(unittest.TestCase):
         result = cross_checks(definitions, records, NOW)
         self.assertEqual(result["sea_level_range"]["status"], "passed")
         records["SEA.46"][0]["payload"]["value_numeric"] = 0.7
-        self.assertEqual(cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "failed")
+        self.assertEqual(
+            cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "failed"
+        )
         records["SEA.46"][0]["payload"]["raw_hash"] = "c" * 64
-        self.assertEqual(cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "unverified")
-        self.assertEqual(cross_checks(definitions, {}, NOW)["sst_min_max"]["status"], "unverified")
+        self.assertEqual(
+            cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "unverified"
+        )
+        self.assertEqual(
+            cross_checks(definitions, {}, NOW)["sst_min_max"]["status"], "unverified"
+        )
 
     def test_hourly_mean_replay(self):
         from sea_quality_audit import replay_hourly_mean
@@ -170,11 +176,17 @@ class TestSeaQualityAudit(unittest.TestCase):
             row["payload"]["value_numeric"] = value
             row["payload"]["coverage"] = {"expected_samples": 24, "valid_samples": 24}
             records[mid] = [row]
-        self.assertEqual(cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "passed")
+        self.assertEqual(
+            cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "passed"
+        )
         records["SEA.39"][0]["payload"]["value_numeric"] = 0.9
-        self.assertEqual(cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "failed")
+        self.assertEqual(
+            cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "failed"
+        )
         records["SEA.41"][0]["payload"]["coverage"]["valid_samples"] = 23
-        self.assertEqual(cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "unverified")
+        self.assertEqual(
+            cross_checks(definitions, records, NOW)["current_vector_bound"]["status"], "unverified"
+        )
 
     def test_run_stopped(self):
         row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
