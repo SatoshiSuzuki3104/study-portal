@@ -509,3 +509,55 @@ test('heatmap preserves missing calendar days, zeros and constant values', () =>
   assert.equal(result.stats.max, 0);
   assert.equal(d.heatmapRows(series, '2026-01-01', '2028-01-01')[0].cells.length, 366);
 });
+
+test('count auto axis keeps zero and fits low maxima with integer ticks', () => {
+  const series = {
+    unit: '件',
+    values: new Map([
+      ['a', 0],
+      ['b', 7],
+    ]),
+  };
+  const result = d.bounds([series], null, 'bar');
+  assert.equal(result.lo, 0);
+  assert.ok(result.hi >= 7 && result.hi <= 10);
+  assert.equal(Number.isInteger(result.step), true);
+  assert.equal(result.overflow, false);
+  const zero = d.bounds([{ ...series, values: new Map([['a', 0]]) }], null, 'bar');
+  assert.equal(zero.lo, 0);
+  assert.equal(zero.hi, 1);
+});
+
+test('continuous auto axis follows selected series and narrow changes', () => {
+  const series = {
+    unit: 'hPa',
+    values: new Map([
+      ['a', 1002.1],
+      ['b', 1003.2],
+    ]),
+  };
+  const other = { ...series, values: new Map([['a', 1020]]) };
+  const full = d.bounds([series, other], null, 'line');
+  const visible = d.bounds([series], null, 'line');
+  assert.ok(visible.lo <= 1002.1 && visible.hi >= 1003.2);
+  assert.ok(visible.lo > 995 && visible.hi < 1010);
+  assert.ok(full.hi >= 1020);
+  assert.ok(visible.hi - visible.lo < full.hi - full.lo);
+});
+
+test('signed bars include zero and tiny nonzero values remain visible', () => {
+  const series = {
+    values: new Map([
+      ['a', -0.07],
+      ['b', 0.02],
+    ]),
+  };
+  const signed = d.bounds([series], null, 'bar');
+  assert.ok(signed.lo <= -0.07 && signed.hi >= 0.02);
+  assert.ok(signed.hi - signed.lo < 0.2);
+  const tiny = d.bounds([{ values: new Map([['a', 0.000003]]) }], null, 'bar');
+  assert.equal(tiny.lo, 0);
+  assert.ok(tiny.hi >= 0.000003 && tiny.hi < 0.000006);
+  const constant = d.bounds([{ values: new Map([['a', 15]]) }], null, 'line');
+  assert.ok(constant.lo < 15 && constant.hi > 15);
+});
