@@ -4536,11 +4536,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           grid.append(item);
         }
         if (count) {
-          group.append(
-            el('summary', name + ' ｜ ' + have + ' / ' + count + ' 選択日・期間統計の保存値あり'),
-          );
-          if (code === 'WX' && missingNames.length)
-            group.append(el('p', '選択日の保存値なし：' + missingNames.join('、')));
+          const countLabel = name + ' ｜ ' + have + ' / ' + count;
+          group.append(el('summary', countLabel + ' 選択日・期間統計の保存値あり'));
+          if (code === 'WX' && missingNames.length) {
+            const missingLabel = missingNames.join('、');
+            group.append(el('p', '選択日の保存値なし：' + missingLabel));
+          }
           group.append(grid);
           groups.append(group);
         }
@@ -6084,8 +6085,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       );
       panel.append(block);
     }
-    if (others.length > shown.length)
-      panel.append(el('small', 'その他 ' + (others.length - shown.length) + ' 系列は観測解説で選択'));
+    const remaining = others.length - shown.length;
+    if (remaining > 0) {
+      panel.append(el('small', 'その他 ' + remaining + ' 系列は観測解説で選択'));
+    }
     return panel;
   }
   function osakaAirModelPairs(o, f) {
