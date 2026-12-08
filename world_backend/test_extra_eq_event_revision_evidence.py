@@ -3,15 +3,15 @@
 import datetime as dt
 import unittest
 
-from eq_event_revision_evidence import Snapshot, compare, digest, parse, summarize
+from eq_event_revision_evidence import Snapshot, compare, digest, parse, stratify, summarize
 
 DAY = dt.date(2026, 12, 7)
 UTC = dt.timezone.utc
 HEADER = "id,time,latitude,longitude,depth,mag,place,type,updated\n"
 
 
-def row(eid="a", mag="5.0", depth="70", updated="2026-12-07T16:00:00Z", lon="180"):
-    return f"{eid},2026-12-06T15:00:00Z,50,{lon},{depth},{mag},Alaska,earthquake,{updated}\n"
+def row(eid="a", mag="5.0", depth="70", updated="2026-12-07T16:00:00Z", lon="180", lat="50"):
+    return f"{eid},2026-12-06T15:00:00Z,{lat},{lon},{depth},{mag},Alaska,earthquake,{updated}\n"
 
 
 def snapshot(rows, hour, day=DAY):
@@ -68,7 +68,6 @@ class TestEqEventRevisionEvidence(unittest.TestCase):
         self.assertEqual(result["appeared"], [])
         self.assertEqual(result["field_changes"], {})
 
-
     def test_summary_repeated_revisions_and_denominators(self):
         snapshots = [
             snapshot([row(), row("b")], 1),
@@ -104,6 +103,37 @@ class TestEqEventRevisionEvidence(unittest.TestCase):
         self.assertEqual(result["provider_update_time_unresolved"], 1)
         self.assertEqual(result["provider_update_to_detection_seconds"]["n"], 0)
         self.assertEqual(result["detection_window_seconds"]["mean"], 3600)
+
+    def test_stratify_uses_earlier_values_at_boundaries(self):
+        earlier = snapshot([row(mag="4.9", depth="69"), row("b", mag="7", depth="300")], 1)
+        later = snapshot([row(mag="5.1", depth="70"), row("b", mag="7", depth="300")], 2)
+        result = stratify([earlier, later])["strata"]
+        self.assertEqual(result["magnitude"]["4.5_to_5"]["changed_pairs"], 1)
+        self.assertEqual(result["magnitude"]["5_to_6"]["comparable_pairs"], 0)
+        self.assertEqual(result["depth"]["under_70"]["changed_pairs"], 1)
+        self.assertEqual(result["depth"]["300_plus"]["comparable_pairs"], 1)
+        self.assertEqual(result["region"]["alaska"]["comparable_pairs"], 2)
+        self.assertEqual(result["region"]["alaska"]["sample_status"], "SMALL_SAMPLE")
+        self.assertIsNone(result["region"]["tonga"]["observed_fraction"])
+
+    def test_stratify_repeated_pairs_do_not_create_independent_events(self):
+        result = stratify(
+            [snapshot([row()], 1), snapshot([row()], 2), snapshot([row()], 3)],
+            minimum_pairs=2,
+        )["strata"]["magnitude"]["5_to_6"]
+        self.assertEqual(result["comparable_pairs"], 2)
+        self.assertEqual(result["unique_events"], 1)
+        self.assertEqual(result["sample_status"], "SMALL_SAMPLE")
+        self.assertEqual(result["observed_fraction"], 0)
+
+    def test_stratify_outside_regions_and_no_events(self):
+        earlier = snapshot([row(lat="0", lon="0")], 1)
+        later = snapshot([row(lat="0", lon="0")], 2)
+        result = stratify([earlier, later])
+        self.assertEqual(result["strata"]["region"]["outside"]["comparable_pairs"], 1)
+        empty = stratify([snapshot([], 1)])["strata"]["depth"]["under_70"]
+        self.assertEqual(empty["sample_status"], "NO_SAMPLE")
+        self.assertIsNone(empty["observed_fraction"])
 
 
 if __name__ == "__main__":

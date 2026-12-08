@@ -9,6 +9,7 @@ import hashlib
 import io
 import math
 import statistics
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -58,7 +59,8 @@ def parse(snapshot):
             raise ValueError("invalid row width")
         eid = row["id"]
         origin, updated = (parse_time(row[key]) for key in ("time", "updated"))
-        mag, depth, lat, lon = (float(row[key]) for key in ("mag", "depth", "latitude", "longitude"))
+        mag, depth = float(row["mag"]), float(row["depth"])
+        lat, lon = float(row["latitude"]), float(row["longitude"])
         if (
             not eid
             or eid in events
@@ -209,4 +211,110 @@ def summarize(snapshots):
         "first_seen_to_detection_seconds": distribution(ages),
         "provider_update_to_detection_seconds": distribution(update_lags),
         "provider_update_time_unresolved": update_unresolved,
+    }
+
+
+# Fixed rectangles match the EQ regional definition; these are not political borders.
+REGIONS = {
+    "alaska": (50, 72, -180, -130),
+    "california": (32, 42, -125, -114),
+    "central": (7, 24, -105, -77),
+    "andes": (-56, 7, -82, -65),
+    "iceland": (63, 68, -26, -12),
+    "med": (30, 46, -6, 40),
+    "himalaya": (25, 37, 65, 100),
+    "taiwan": (21, 26, 119, 122),
+    "indonesia": (-11, 5, 95, 141),
+    "philippines": (5, 21, 116, 130),
+    "nz": (-49, -33, 165, 180),
+    "tonga": (-30, -12, -180, -170),
+}
+MAG_GROUPS = ("4.5_to_5", "5_to_6", "6_to_7", "7_plus")
+DEPTH_GROUPS = ("under_70", "70_to_300", "300_plus")
+
+
+def groups(event):
+    mag = event["mag"]
+    depth = event["depth"]
+    lat = event["latitude"]
+    lon = event["longitude"]
+    mag_index = sum(mag >= threshold for threshold in (5, 6, 7))
+    depth_index = sum(depth >= threshold for threshold in (70, 300))
+    yield "magnitude", MAG_GROUPS[mag_index]
+    yield "depth", DEPTH_GROUPS[depth_index]
+    regional = [
+        name
+        for name, (south, north, west, east) in REGIONS.items()
+        if south <= lat < north and west <= lon < east
+    ]
+    for name in regional or ["outside"]:
+        yield "region", name
+
+
+def stratify(snapshots, minimum_pairs=30):
+    """Describe observed transitions, grouped by earlier snapshot values."""
+    if not snapshots:
+        raise ValueError("at least one snapshot required")
+    if type(minimum_pairs) is not int or minimum_pairs < 1:
+        raise ValueError("positive integer minimum_pairs required")
+    first = snapshots[0]
+    earlier = first
+    old = parse(first)
+    labels = {
+        "magnitude": MAG_GROUPS,
+        "depth": DEPTH_GROUPS,
+        "region": (*REGIONS, "outside"),
+    }
+    pairs = Counter()
+    changed = Counter()
+    ids = defaultdict(set)
+    changed_ids = defaultdict(set)
+    mags = defaultdict(list)
+    depths = defaultdict(list)
+    for current in snapshots[1:]:
+        if current.day != first.day or current.fetched_at <= earlier.fetched_at:
+            raise ValueError("incompatible snapshot sequence")
+        new = parse(current)
+        difference = compare_parsed(earlier, current, old, new)["field_changes"]
+        for eid in old.keys() & new.keys():
+            changes = difference.get(eid, {})
+            for key in groups(old[eid]):
+                pairs[key] += 1
+                ids[key].add(eid)
+                if not changes:
+                    continue
+                changed[key] += 1
+                changed_ids[key].add(eid)
+                if "mag" in changes:
+                    mags[key].append(new[eid]["mag"] - old[eid]["mag"])
+                if "depth" in changes:
+                    depths[key].append(new[eid]["depth"] - old[eid]["depth"])
+        earlier, old = current, new
+    result = {}
+    for dimension, names in labels.items():
+        result[dimension] = {}
+        for name in names:
+            key = dimension, name
+            n = pairs[key]
+            unique = len(ids[key])
+            status = "NO_SAMPLE" if not n else "DESCRIPTIVE_ONLY"
+            if n and unique < minimum_pairs:
+                status = "SMALL_SAMPLE"
+            result[dimension][name] = {
+                "comparable_pairs": n,
+                "changed_pairs": changed[key],
+                "unique_events": unique,
+                "unique_changed_events": len(changed_ids[key]),
+                "observed_fraction": changed[key] / n if n else None,
+                "sample_status": status,
+                "magnitude_delta": distribution(mags[key]),
+                "depth_delta_km": distribution(depths[key]),
+            }
+    return {
+        "day": first.day.isoformat(),
+        "snapshot_count": len(snapshots),
+        "group_basis": "earlier snapshot",
+        "minimum_unique_events": minimum_pairs,
+        "regions_may_overlap": True,
+        "strata": result,
     }
