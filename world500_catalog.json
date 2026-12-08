@@ -2162,8 +2162,8 @@
       "unit": "件",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.02",
@@ -2206,8 +2206,8 @@
       "unit": "M",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.06",
@@ -2239,8 +2239,8 @@
       "unit": "km",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.09",
@@ -2250,8 +2250,8 @@
       "unit": "地名",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.10",

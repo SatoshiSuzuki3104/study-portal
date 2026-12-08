@@ -10319,8 +10319,8 @@
     "name": "世界M4.5以上地震数",
     "category": "EQ",
     "implementation_state": "adapter_unverified",
-    "source_id": "jma_quake",
-    "source_url": "https://www.jma.go.jp/jma/menu/arcdata.html",
+    "source_id": "usgs",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
     "license": "要確認（運用有効化前）",
     "routes": [
       {
@@ -10527,8 +10527,8 @@
     "name": "世界最大M",
     "category": "EQ",
     "implementation_state": "adapter_unverified",
-    "source_id": "jma_quake",
-    "source_url": "https://www.jma.go.jp/jma/menu/arcdata.html",
+    "source_id": "usgs",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
     "license": "要確認（運用有効化前）",
     "routes": [
       {
@@ -10683,8 +10683,8 @@
     "name": "最大規模地震の深さ",
     "category": "EQ",
     "implementation_state": "adapter_unverified",
-    "source_id": "jma_quake",
-    "source_url": "https://www.jma.go.jp/jma/menu/arcdata.html",
+    "source_id": "usgs",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
     "license": "要確認（運用有効化前）",
     "routes": [
       {
@@ -10735,8 +10735,8 @@
     "name": "最大規模地震の震央",
     "category": "EQ",
     "implementation_state": "adapter_unverified",
-    "source_id": "jma_quake",
-    "source_url": "https://www.jma.go.jp/jma/menu/arcdata.html",
+    "source_id": "usgs",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
     "license": "要確認（運用有効化前）",
     "routes": [
       {
