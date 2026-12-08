@@ -1906,7 +1906,10 @@ function createObservationDashboard({
       unit = s.unit || '';
     const location = s.locationName || s.location || '地点不明';
     const provenance = sources?.[s.source]?.[0] || s.source || '出典不明';
-    const limited = best.points.length < 5 || incomplete || (!best.observed && !best.forecast) ? '（記録・判定条件に制約あり）' : '';
+    const limited =
+      best.points.length < 5 || incomplete || (!best.observed && !best.forecast)
+        ? '（記録・判定条件に制約あり）'
+        : '';
     const evidence =
       name +
       '（' +

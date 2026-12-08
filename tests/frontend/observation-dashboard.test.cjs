@@ -281,7 +281,11 @@ test('quiet daily series returns exactly 日常 but sparse and forecast series d
     '日常',
   );
   assert.notEqual(d.observationComment([stable, make([12])], card, start, end), '日常');
-  for (const key of [undefined, 'invalid', JSON.stringify(['WX.01', 'fixture', 'fixture', 'CALC'])]) {
+  for (const key of [
+    undefined,
+    'invalid',
+    JSON.stringify(['WX.01', 'fixture', 'fixture', 'CALC']),
+  ]) {
     assert.match(d.observationComment([{ ...stable, key }], card, start, end), /判定保留/);
   }
 });
