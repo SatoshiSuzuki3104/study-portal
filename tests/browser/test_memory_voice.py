@@ -56,8 +56,15 @@ def main():
         assert page.locator("#memPracticeVoiceTools").is_visible()
         assert page.locator("#memVoiceQuickLocal").count() == 0
         assert page.locator("#memVoiceQuickRemote").inner_text() == "マイク入力"
-        assert page.locator("#memVoiceQuickRemote").evaluate("node => getComputedStyle(node).backgroundColor") == "rgb(8, 127, 91)"
-        assert page.locator("#memPracticeVoiceTools button").filter(has_text="マイク入力").count() == 1
+        assert (
+            page.locator("#memVoiceQuickRemote").evaluate(
+                "node => getComputedStyle(node).backgroundColor"
+            )
+            == "rgb(8, 127, 91)"
+        )
+        assert (
+            page.locator("#memPracticeVoiceTools button").filter(has_text="マイク入力").count() == 1
+        )
         assert page.get_by_role("button", name="日本語音声認識を準備").count() == 0
         assert page.get_by_role("button", name="ブラウザ標準認識", exact=False).count() == 0
         before = page.evaluate("JSON.stringify(localStorage)")

@@ -358,10 +358,26 @@ test('manual correction prevents old microphone results overwriting answer', () 
 });
 
 test('personal recognition requires explicit consent and uses the private-content warning', () => {
-  let started = 0, message = '';
-  class Remote { start() { started++; } }
-  const c = load({window:{SpeechRecognition:Remote,confirm:s=>{message=s;return false;}}});
-  assert.equal(c.voice.start({value:''},()=>{},{remote:true,allowRemote:true,sensitive:true}),false);
-  assert.equal(started,0);
-  assert.match(message,/個人情報/);
+  let started = 0,
+    message = '';
+  class Remote {
+    start() {
+      started++;
+    }
+  }
+  const c = load({
+    window: {
+      SpeechRecognition: Remote,
+      confirm: (s) => {
+        message = s;
+        return false;
+      },
+    },
+  });
+  assert.equal(
+    c.voice.start({ value: '' }, () => {}, { remote: true, allowRemote: true, sensitive: true }),
+    false,
+  );
+  assert.equal(started, 0);
+  assert.match(message, /個人情報/);
 });

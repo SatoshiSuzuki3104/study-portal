@@ -62,7 +62,9 @@ const nexusVoicePractice = (() => {
     }
     const S = speechClass();
     if (!S) {
-      status('この環境では音声入力を利用できません。WindowsはWin＋H、スマートフォンはキーボードの音声入力も利用できます。');
+      status(
+        'この環境では音声入力を利用できません。WindowsはWin＋H、スマートフォンはキーボードの音声入力も利用できます。',
+      );
       return false;
     }
     let r;
@@ -1699,7 +1701,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const plan = field(daily, '明日行うこと・外部メモで確認すること', 'textarea');
   let dailyGradeAbort = null;
   const dailyVoiceResult = note(daily, '');
-  const dailyMicStatus = note(daily, 'マイク入力は外部処理への同意が必要です。機密情報は入力しないでください。');
+  const dailyMicStatus = note(
+    daily,
+    'マイク入力は外部処理への同意が必要です。機密情報は入力しないでください。',
+  );
   dailyMicStatus.setAttribute('role', 'status');
   for (const [target, label] of [
     [recall, '昨日の想起'],
@@ -1709,19 +1714,21 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   ]) {
     actions(
       daily,
-      nexusVoiceButton(button(label + '：マイク入力', () => {
-        if (oralBusy || dailyGradeAbort) {
-          dailyMicStatus.textContent = '採点・照合中です。';
-          return;
-        }
-        nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
-          owner: daily,
-          remote: true,
-          allowRemote: true,
-          sensitive: true,
-          allowed: () => !pane.hidden,
-        });
-      })),
+      nexusVoiceButton(
+        button(label + '：マイク入力', () => {
+          if (oralBusy || dailyGradeAbort) {
+            dailyMicStatus.textContent = '採点・照合中です。';
+            return;
+          }
+          nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
+            owner: daily,
+            remote: true,
+            allowRemote: true,
+            sensitive: true,
+            allowed: () => !pane.hidden,
+          });
+        }),
+      ),
       button('マイク終了', () =>
         nexusVoicePractice.finish((s) => (dailyMicStatus.textContent = s), daily),
       ),
@@ -3152,36 +3159,38 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   actions(
     fluency,
-    nexusVoiceButton(button('60秒マイク入力', () => {
-      if (oralBusy || nexusVoicePractice.busy() || fluencyTimer) return;
-      fluencyText.value = '';
-      fluencyCompleted = false;
-      fluencySaved = false;
-      if (
-        !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
-          allowed: () => !pane.hidden,
-          remote: true,
-          allowRemote: true,
-          maxDuration: 60000,
-          captureStarted: () => {
-            if (fluencyTimer !== null) return;
-            fluencyTimer = setTimeout(() => {
-              fluencyTimer = null;
-              fluencyCompleted = nexusVoicePractice.owns(fluencyText);
-              nexusVoicePractice.finish((s) => (fluencyStatus.textContent = s), fluencyText);
-            }, 60000);
-          },
-          ended: (ok) => {
-            if (fluencyTimer !== null) {
-              clearTimeout(fluencyTimer);
-              fluencyTimer = null;
-              fluencyCompleted = false;
-            } else if (!ok) fluencyCompleted = false;
-          },
-        })
-      )
-        return;
-    })),
+    nexusVoiceButton(
+      button('60秒マイク入力', () => {
+        if (oralBusy || nexusVoicePractice.busy() || fluencyTimer) return;
+        fluencyText.value = '';
+        fluencyCompleted = false;
+        fluencySaved = false;
+        if (
+          !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
+            allowed: () => !pane.hidden,
+            remote: true,
+            allowRemote: true,
+            maxDuration: 60000,
+            captureStarted: () => {
+              if (fluencyTimer !== null) return;
+              fluencyTimer = setTimeout(() => {
+                fluencyTimer = null;
+                fluencyCompleted = nexusVoicePractice.owns(fluencyText);
+                nexusVoicePractice.finish((s) => (fluencyStatus.textContent = s), fluencyText);
+              }, 60000);
+            },
+            ended: (ok) => {
+              if (fluencyTimer !== null) {
+                clearTimeout(fluencyTimer);
+                fluencyTimer = null;
+                fluencyCompleted = false;
+              } else if (!ok) fluencyCompleted = false;
+            },
+          })
+        )
+          return;
+      }),
+    ),
     button('中止', () => {
       stopFluency();
       fluencyStatus.textContent = '中止しました。';
