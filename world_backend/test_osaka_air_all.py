@@ -166,6 +166,7 @@ class T(unittest.TestCase):
         row = a.records(D, S, spec, parsed, N, "hash", "url", "status")[0]
         self.assertEqual(row["extra"]["hourly_quality"][:2], quality[:2])
         self.assertEqual(row["extra"]["hourly_raw_values"][:2], [None, None])
+        self.assertEqual(row["extra"]["source_cell_tokens"][:2], ["8888", "9999"])
 
     def test_wind_direction_17_is_undetermined_not_a_direction(self):
         spec = a.SPECS["WD"]
