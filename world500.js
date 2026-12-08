@@ -2675,7 +2675,14 @@ function createObservationDashboard({
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
     .world500-comment-followup { color: var(--comment-followup); }
-    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,760px),1fr)); gap:20px; align-items:start; }
+    #world500Chart .world500-theme { container-type:inline-size; }
+    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
+    @container (min-width:660px) {
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
+      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:22px; }
+    }
     #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
@@ -3717,9 +3724,18 @@ function createObservationDashboard({
     parent.append(wrap);
     return s;
   }
+  const chartLayoutStorageKey = 'nexus.world.analysis.chartLayout';
+  function readChartLayout() {
+    try {
+      return localStorage.getItem(chartLayoutStorageKey) === 'two' ? 'two' : 'one';
+    } catch {
+      return 'one';
+    }
+  }
   let mode = 'all',
     axisMode = 'auto',
-    graphMode = 'integrated';
+    graphMode = 'integrated',
+    chartLayout = readChartLayout();
   function cancel() {
     generation++;
     if (observer) {
@@ -3745,6 +3761,7 @@ function createObservationDashboard({
       selected = $('world500Metric').value,
       c = cfg();
     root.replaceChildren();
+    root.dataset.chartLayout = chartLayout;
     installObservationCommentStyle();
     if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
     if (!c) {
@@ -3794,9 +3811,27 @@ function createObservationDashboard({
         render();
       },
     );
+    addSelect(
+      controls,
+      'グラフ配置',
+      [
+        ['one', '1列・拡大表示'],
+        ['two', '2列・比較表示'],
+      ],
+      chartLayout,
+      (value) => {
+        chartLayout = value;
+        root.dataset.chartLayout = value;
+        try {
+          localStorage.setItem(chartLayoutStorageKey, value);
+        } catch {
+          // Storage unavailable: the layout still works for the current session.
+        }
+      },
+    );
     root.append(
       controls,
-      el('small', '解析表示 rev. axis-hover-2 ｜ 自動軸が既定', 'muted'),
+      el('small', '解析表示 rev. layout-3 ｜ 狭い画面は自動で1列', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
