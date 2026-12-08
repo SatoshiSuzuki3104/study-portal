@@ -10,7 +10,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from nexus_core import JST, UTC
+from nexus_core import JST, UTC, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 IDS = tuple(f"SW.{i:02d}" for i in range(1, 42))
@@ -22,6 +22,16 @@ KIND_REVIEW = {
     "SW.15": "DERIVED: G class calculated from estimated Kp",
     "SW.26": "DERIVED: mean calculated proton pressure",
     "SW.32": "DERIVED: fraction of valid southward Bz samples",
+}
+# Scientific classification is separate from the persisted identity during migration.
+# Only the verified source/metric pair can receive the proposed classification.
+SCIENTIFIC_KIND = {
+    "SW.11": ("noaa_plasma", "DERIVED"),
+    "SW.12": ("noaa_kp_series", "ANALYSIS"),
+    "SW.13": ("noaa_swpc", "DERIVED"),
+    "SW.15": ("noaa_kp_series", "DERIVED"),
+    "SW.26": ("solar_plasma521", "DERIVED"),
+    "SW.32": ("solar_mag521", "DERIVED"),
 }
 UTC_DAILY = {"SW.01", "SW.02", "SW.05", *IDS[32:]}
 GOES_NOTE = "取得範囲内の最大値・速報/部分日・衛星変更や欠測あり・公式警報ではない"
@@ -126,6 +136,30 @@ def inspect_record(row, metric, routes, now):
     return None
 
 
+def classification_evidence(metric, row):
+    """Propose a type and identity without modifying either the DB or its revisions."""
+    stored = row["data_type"]
+    expected = SCIENTIFIC_KIND.get(metric)
+    if expected is None:
+        return {"classification_status": "not_reviewed"}
+    source, proposed = expected
+    if row["source_id"] != source:
+        return {"classification_status": "source_review_required"}
+    p = row["payload"]
+    snapshot = p.get("snapshot_id") or ""
+    identity = [source, metric, row["location_id"], row["local_date"]]
+    expected_id = sha([*identity, stored, snapshot])
+    return {
+        "scientific_kind": proposed,
+        "classification_status": (
+            "identity_review_required" if row["record_id"] != expected_id
+            else "aligned" if stored == proposed else "migration_required"
+        ),
+        "candidate_record_id": sha([*identity, proposed, snapshot]),
+        "stored_identity_matches": row["record_id"] == expected_id,
+    }
+
+
 def assess(metric, rows, routes, now, limit=100):
     result = {"metric_id": metric, "status": "missing", "examined": len(rows)}
     if metric in KIND_REVIEW:
@@ -161,6 +195,7 @@ def assess(metric, rows, routes, now, limit=100):
         quality_note=note,
         coverage=p.get("coverage"),
     )
+    result.update(classification_evidence(metric, latest))
     if metric == "SW.20":
         elapsed = now - timestamp(p["valid_from"])
         result["snapshot_age_hours"] = round(elapsed.total_seconds() / 3600, 2)
@@ -220,6 +255,13 @@ def audit(now, fetch=fetch_records):
             status: sum(row.get("quality_status") == status for row in results)
             for status in ("partial", "provisional", "not_flagged", "unknown")
         },
+        "classification_counts": {
+            status: sum(row.get("classification_status") == status for row in results)
+            for status in (
+                "migration_required", "aligned", "identity_review_required",
+                "source_review_required", "not_reviewed",
+            )
+        },
         "metrics": results,
     }
 
@@ -232,12 +274,15 @@ def main():
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["counts"], ensure_ascii=False))
     print("quality caveats:", json.dumps(report["quality_counts"], ensure_ascii=False))
+    print("classification:", json.dumps(report["classification_counts"], ensure_ascii=False))
     for row in report["metrics"]:
         print(
             row["metric_id"],
             row["status"],
             row.get("local_date", ""),
             row.get("quality_status", ""),
+            row.get("scientific_kind", ""),
+            row.get("classification_status", ""),
             row.get("reason", ""),
         )
     if report["counts"]["stored"] != len(IDS):
