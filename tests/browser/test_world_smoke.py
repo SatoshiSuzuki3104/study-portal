@@ -446,6 +446,81 @@ def check_marine_saved_coverage(browser):
     page.close()
 
 
+def check_upper_gap_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.upperGapSources = {
+            'UP.21':['om_ecmwf_vertical','FCST','m/s'],
+            'UP.28':['noaa_igra_derived','DERIVED','m'],
+            'UP.29':['noaa_igra_derived','DERIVED','m']
+        };
+        window.today = () => '2026-12-08';
+        window.shift = (day, delta) => {
+            const d = new Date(day + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() + delta);
+            return d.toISOString().slice(0,10);
+        };
+        window.validDate = day => /^\d{4}-\d{2}-\d{2}$/.test(day);
+        window.validate = rows => rows;
+        window.numeric = r => Number.isFinite(r.payload.value_numeric);
+        window.partialRecord = () => false;
+        const forecast = {
+            metric_id:'UP.21',source_id:'om_ecmwf_vertical',data_type:'FCST',
+            local_date:'2026-12-09',
+            payload:{canonical_unit:'m/s',value_numeric:0.12,
+                fetched_at:'2026-12-08T07:27:53Z',
+                coverage:{valid_hours:24,expected:24},
+                extra:{model:'ecmwf_ifs025',pressure_hpa:700},
+                quality_flag:'24 hourly model forecast values; not observation'}
+        };
+        const lfc = {
+            metric_id:'UP.28',source_id:'noaa_igra_derived',data_type:'DERIVED',
+            local_date:'2026-12-06',
+            payload:{canonical_unit:'m',value_numeric:1200,
+                fetched_at:'2026-12-08T07:28:24Z',
+                extra:{parent_data_type:'OBS',height_reference:'AGL',
+                    source_variable:'LFCHGT',nominal_time:'2026-12-06T00:00:00Z'},
+                quality_flag:'NOAA sounding-derived; missing levels not substituted'}
+        };
+        const el = {...lfc,metric_id:'UP.29',payload:{
+            ...lfc.payload,value_numeric:9000,
+            extra:{...lfc.payload.extra,source_variable:'LNBHGT'}}};
+        window.rows = [forecast,lfc,el];
+        window.req = async (table, params) => rows.filter(r =>
+            params.metric_id === 'eq.'+r.metric_id &&
+            params.source_id === 'eq.'+r.source_id &&
+            params.data_type === 'eq.'+r.data_type &&
+            (params.local_date.startsWith('lt.')
+                ? r.local_date < params.local_date.slice(3)
+                : r.local_date <= params.local_date.slice(4))
+        );
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function validUpperGapReference")
+    end = source.index("  async function loadMarineSamplingReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        const ids = ['UP.21','UP.28','UP.29'];
+        const found = await Promise.all(ids.map(id => loadUpperGapReference(id,'2026-12-08',{})));
+        const invalid = {...rows[1],payload:{...rows[1].payload,value_numeric:-99999}};
+        const forecastAsObs = {...rows[0],data_type:'OBS'};
+        return {
+            dates:found.map(list => list[0]?.local_date),
+            values:found.map(list => list[0]?.payload.value_numeric),
+            rejectsMissing:!validUpperGapReference(invalid,'UP.28'),
+            rejectsForecastAsObs:!validUpperGapReference(forecastAsObs,'UP.21')
+        };
+    }""")
+    assert result == {
+        "dates": ["2026-12-09", "2026-12-06", "2026-12-06"],
+        "values": [0.12, 1200, 9000],
+        "rejectsMissing": True,
+        "rejectsForecastAsObs": True,
+    }
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -460,6 +535,7 @@ def main():
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)
         check_marine_saved_coverage(browser)
+        check_upper_gap_reference(browser)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
