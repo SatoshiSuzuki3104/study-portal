@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 THEMES = ("light", "dark", "green", "sepia")
 WIDTHS = ((320, 844), (390, 844), (768, 1024), (1200, 900))
 
+
 def audit(browser, output):
     document = BeautifulSoup(
         (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8"), "html.parser"
