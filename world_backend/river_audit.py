@@ -78,7 +78,8 @@ def audit_record(row, mid, now):
         age = (now - fetched).days
         stale = age > 2 or day < today or day > today + dt.timedelta(days=7)
     else:
-        threshold = 730 if mid == "RIV.16" else 120 if mid in MONTHLY else 45 if mid == "RIV.04" else 2
+        thresholds = {"RIV.16": 730, "RIV.04": 45}
+        threshold = 120 if mid in MONTHLY else thresholds.get(mid, 2)
         stale = age > threshold
     return str(day), kind, unit, age, stale
 
