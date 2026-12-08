@@ -20,3 +20,5 @@ Architecture and migration sequencing: docs/REFACTORING.md.
 12. `world-encyclopedia.js` is generated. Edit `frontend/encyclopedia/` source and run `python scripts/build_encyclopedia.py --write`; keep individual article JSON edits independent of the runtime bundle.
 
 13. `portal4.js` is generated. Edit `frontend/study/` sources and run `python scripts/build_study.py --write`; preserve packet syntax, record paths, registration and undo semantics.
+
+14. Use `python scripts/collector_inventory.py --json` before changing collection workflows. Migrated families use `world_backend/collector_registry.json` and `collector_runner.py`; preserve existing schedule, enable flags, source IDs, and special provider guards until a reviewed migration explicitly changes them.

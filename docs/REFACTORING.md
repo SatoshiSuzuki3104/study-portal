@@ -54,3 +54,9 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Moved fixed municipal training seeds and project ledger definitions to frontend/study modules, preserving original content verbatim.
 - Extracted study packet parsing with injected conversation URL validation, and record-level capture/diff/apply operations with explicit state. Legacy function names and registration/undo event handlers remain unchanged.
 - Generate portal4.js with python scripts/build_study.py --write. CI checks parity and eight offline unit tests for packet parsing and reversible record patches. Full browser and persistence regression is still required.
+
+## Phase 4A / 6A implementation
+- Added a read-only collector inventory (`python scripts/collector_inventory.py --json`): workflow names, cron in UTC, job gates, public variable names, matrix sources, entry points and concurrency overlaps. It scans the repository's current YAML conventions, not arbitrary YAML; actual GitHub configuration and run history are separate. Identical cron and shared concurrency groups are candidates for review, not proof of missed collections.
+- Introduced `world_backend/collector_registry.json` and `collector_runner.py` for six daily extended collector families (507, 508, 511–514). Existing workflow schedules, flags, matrices, timeout, step order, and provider-specific guards are unchanged. The shared runner constructs argv without a shell, inherits environment without logging secrets, and returns the adapter exit code.
+- The registry is currently the authority for migrated runner entry points only. YAML is still the scheduling authority; location, source and metric metadata are not yet fully unified. Specialized collection and recovery workflows remain intact.
+- CI adds inventory and offline command tests. No production collection is triggered by the new quality checks.
