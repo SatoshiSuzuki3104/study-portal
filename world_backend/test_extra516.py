@@ -106,6 +106,25 @@ class Annual(unittest.TestCase):
         self.assertIn("date=2011%3A2025", u)
         self.assertIn("source=2", u)
 
+    def test_shared_url_contract_across_families(self):
+        import extra518
+        import extra519
+
+        for module in (e, extra518, extra519):
+            for year in (2024, 2026, 2027):
+                now = NOW.replace(year=year)
+                for routes in module.ROUTES.values():
+                    for route in routes.values():
+                        with self.subTest(
+                            module=module.__name__, year=year, route=route["variable"]
+                        ):
+                            expected = (
+                                module.WB
+                                + route["variable"]
+                                + f"?format=json&source=2&date={year - 15}%3A{year - 1}&per_page=50"
+                            )
+                            self.assertEqual(module.request_url(route, now), expected)
+
     def test_catalog(self):
         p = pathlib.Path(__file__).resolve().parents[1]
         a = json.loads((p / "world500_catalog.json").read_text())["metrics"]

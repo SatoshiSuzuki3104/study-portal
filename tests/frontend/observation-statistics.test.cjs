@@ -67,15 +67,6 @@ test('latest row per exact key', () => {
   b.payload.fetched_at = '2026-12-08T04:00:00Z';
   assert.equal(stats.latestByKey([b, a]).get(stats.comparisonKey(a)), b);
 });
-test('upper-air nominal observation hours remain separate across days', () => {
-  const morning = record(10, { nominal_time: '2026-12-08T00:00:00Z' });
-  const evening = record(15, { nominal_time: '2026-12-08T12:00:00Z' });
-  const previous = record(12, { nominal_time: '2026-12-07T00:00:00Z' });
-  assert.equal(stats.latestByKey([morning, evening]).size, 2);
-  assert.equal(stats.latestSeries([morning, evening]).length, 2);
-  assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
-  assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
-});
 
 function jmaRecord(extra = {}, changes = {}) {
   const r = record(12, {
@@ -111,4 +102,67 @@ test('weather provenance distinguishes model and station series', () => {
     stats.validWeatherProvenance({ ...forecast, source_id: 'era5_climate510', data_type: 'OBS' }),
     false,
   );
+});
+
+test('weather cards show observations first and forecasts last regardless of input order', () => {
+  const obs = jmaRecord();
+  const forecast = record(14.4, {}, { source_id: 'om_forecast', data_type: 'FCST' });
+  const analysis = record(15, {}, { source_id: 'om_archive', data_type: 'ANALYSIS' });
+  const rows = [forecast, analysis, obs];
+  assert.deepEqual(stats.observationFirst(rows), [obs, analysis, forecast]);
+  assert.deepEqual(stats.latestSeries(rows), [obs, analysis, forecast]);
+  assert.equal(rows[0], forecast);
+});
+
+test('coverage separates selected-day and past values', () => {
+  const metrics = [];
+  const selected = new Set();
+  const recent = new Set();
+  for (let i = 1; i <= 41; i++) {
+    const id = 'SW.' + i;
+    const supported = i !== 20;
+    metrics.push({ id, supported });
+    if (supported && i <= 29) selected.add(id);
+    if (i > 29) recent.add(id);
+  }
+  const result = stats.savedCoverage(metrics, selected, recent, recent);
+  assert.deepEqual(result, { selected: 28, available: 40, unchecked: 0, total: 41 });
+  const empty = new Set();
+  const incomplete = stats.savedCoverage(metrics, selected, empty, empty);
+  assert.deepEqual(incomplete, { selected: 28, available: 28, unchecked: 12, total: 41 });
+});
+
+test('latest past numeric reference uses target date, not fetch date or future data', () => {
+  const past = record(-0.403, {}, { local_date: '2026-11-30', data_type: 'ANALYSIS' });
+  const older = record(-3.153, {}, { local_date: '2026-11-08' });
+  const future = record(99, {}, { local_date: '2026-12-09' });
+  const missing = record(null, {}, { local_date: '2026-12-07' });
+  const partial = record(22, { day_complete: false }, { local_date: '2026-12-07' });
+  const rows = [older, future, missing, partial, past];
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-12-08'), [past]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-30'), [older]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-08'), []);
+});
+
+test('reference date labels consistently mark other days and period statistics', () => {
+  const selected = '2026-12-08';
+  assert.equal(stats.referenceDateLabel(selected, selected), selected);
+  const past = stats.referenceDateLabel('2026-11-30', selected);
+  const future = stats.referenceDateLabel('2026-12-09', selected);
+  assert.equal(past, '2026-11-30（選択日とは別）');
+  assert.equal(future, '2026-12-09（選択日とは別）');
+  const monthly = stats.referenceDateLabel(selected, selected, '2026年11月');
+  assert.equal(monthly, '2026年11月（選択日とは別）');
+  const yearly = stats.referenceDateLabel('2024-12-31', selected, '2024年');
+  assert.equal(yearly, '2024年（選択日とは別）');
+});
+
+test('upper-air observations at 09 and 21 JST remain separate across dates', () => {
+  const morning = record(10, { nominal_time: '2026-12-08T00:00:00Z' }, { metric_id: 'UP.02' });
+  const evening = record(15, { nominal_time: '2026-12-08T12:00:00Z' }, { metric_id: 'UP.02' });
+  const previous = record(12, { nominal_time: '2026-12-07T00:00:00Z' }, { metric_id: 'UP.02' });
+  assert.equal(stats.latestByKey([morning, evening]).size, 2);
+  assert.equal(stats.latestSeries([morning, evening]).length, 2);
+  assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
+  assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
 });

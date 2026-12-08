@@ -20,6 +20,10 @@ function createObservationStatistics(metricMap, periodicIds) {
     /^\d{4}-\d{2}-\d{2}$/.test(s) &&
     !isNaN(Date.parse(s)) &&
     new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  function referenceDateLabel(date, selectedDate, periodLabel = '') {
+    const suffix = periodLabel || date !== selectedDate ? '（選択日とは別）' : '';
+    return (periodLabel || date) + suffix;
+  }
   function displayValue(r) {
     let p = r.payload,
       v = p.value_numeric ?? p.value_text;
@@ -38,19 +42,27 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return `${v} ${p.canonical_unit || ''}`.trim();
   }
-  function nominalSlot(r) {
+  function weatherSeriesRank(r) {
+    if (r.data_type === 'OBS') return 0;
+    if (r.data_type === 'FCST') return 2;
+    return 1;
+  }
+  function observationFirst(rs) {
+    return [...rs].sort((a, b) => weatherSeriesRank(a) - weatherSeriesRank(b));
+  }
+  function soundingSlot(r) {
     const stamp = r.payload.extra?.nominal_time;
-    if (!stamp || !Number.isFinite(Date.parse(stamp))) return '';
+    if (!r.metric_id.startsWith('UP.') || !stamp || !Number.isFinite(Date.parse(stamp))) return '';
     return new Date(stamp).toISOString().slice(11, 16);
   }
   function latestSeries(rs) {
     let map = new Map();
     for (let r of rs) {
-      let k = [r.source_id, r.data_type, r.location_id, nominalSlot(r)].join('|'),
+      let k = [r.source_id, r.data_type, r.location_id, soundingSlot(r)].join('|'),
         old = map.get(k);
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) map.set(k, r);
     }
-    return [...map.values()].sort(
+    const list = [...map.values()].sort(
       (a, b) =>
         (a.payload.location?.name || a.location_id).localeCompare(
           b.payload.location?.name || b.location_id,
@@ -59,6 +71,7 @@ function createObservationStatistics(metricMap, periodicIds) {
         a.data_type.localeCompare(b.data_type) ||
         a.source_id.localeCompare(b.source_id),
     );
+    return list.every((r) => r.metric_id.startsWith('WX.')) ? observationFirst(list) : list;
   }
   const comparisonOffsets = [1, 7, 30];
   const numeric = (r) =>
@@ -80,7 +93,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       e.formula || '',
       e.date_basis || '',
       e.aggregation_timezone || '',
-      nominalSlot(r),
+      soundingSlot(r),
     ]);
   }
   function latestByKey(rs) {
@@ -91,6 +104,21 @@ function createObservationStatistics(metricMap, periodicIds) {
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) m.set(k, r);
     }
     return m;
+  }
+  function latestPastNumeric(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        numeric(r) &&
+        !partialRecord(r) &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
+    );
+    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
+    return observationFirst(result);
   }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
@@ -213,17 +241,37 @@ function createObservationStatistics(metricMap, periodicIds) {
           : '急変目安：基準値の絶対値に対して10%以上（基準0は判定外・参考ルール）'),
     };
   }
+  function savedCoverage(metrics, selectedIds, recentIds, checkedIds) {
+    let selected = 0,
+      available = 0,
+      unchecked = 0;
+    for (const metric of metrics) {
+      if (selectedIds.has(metric.id)) {
+        selected++;
+        available++;
+      } else if (recentIds.has(metric.id)) {
+        available++;
+      } else if (metric.supported && !checkedIds.has(metric.id)) {
+        unchecked++;
+      }
+    }
+    return { selected, available, unchecked, total: metrics.length };
+  }
   return {
+    savedCoverage,
     today,
     shift,
     fmt,
     validDate,
     displayValue,
+    referenceDateLabel,
     latestSeries,
+    observationFirst,
     comparisonOffsets,
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,

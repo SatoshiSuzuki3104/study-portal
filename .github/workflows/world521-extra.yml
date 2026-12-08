@@ -1,4 +1,4 @@
-name: World Log marine space forex and climate 5.2.1
+name: NEXUS - Marine, space weather and exchange rates
 on:
   schedule:
     - cron: '20 22 * * *'
@@ -24,8 +24,16 @@ concurrency:
   group: world521-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_521_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_521_ENABLED: ${{ vars.WORLD_521_ENABLED }}
+          WORLD_521_ENABLED: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}

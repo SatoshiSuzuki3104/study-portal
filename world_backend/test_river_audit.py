@@ -1,0 +1,60 @@
+"""Stored record audit tests: provenance, freshness, missing midnight pair."""
+
+import datetime as dt
+import unittest
+
+from nexus_core import JST
+from river_audit import ROUTES, annual_status, audit_record, latest_withdrawal
+from test_river_collect import gauge
+
+
+class RiverAuditTests(unittest.TestCase):
+    def test_all_ids(self):
+        self.assertEqual(set(ROUTES), {f"RIV.{i:02}" for i in range(1, 25)})
+
+    def test_freshness_separate_from_integrity(self):
+        day = dt.date(2026, 12, 8)
+        payload = gauge(day, -3.61)
+        row = dict(payload, payload=payload)
+        now = dt.datetime(2026, 12, 8, 12, tzinfo=JST)
+        self.assertFalse(audit_record(row, "RIV.01", now)[-1])
+        self.assertTrue(audit_record(row, "RIV.01", now + dt.timedelta(days=3))[-1])
+
+    def test_world_bank_latest_non_null_and_value_match(self):
+        def item(year, value):
+            return {
+                "countryiso3code": "JPN",
+                "indicator": {"id": "ER.H2O.FWTL.K3"},
+                "date": str(year),
+                "value": value,
+            }
+
+        today = dt.date(2026, 12, 8)
+        published = latest_withdrawal(
+            [{"pages": 1}, [item(2025, None), item(2022, 79.7), item(2021, 78.4)]],
+            today,
+        )
+        self.assertEqual(published, (2022, 79.7))
+        payload = {"local_date": "2022-12-31", "value_numeric": 79.7}
+        self.assertEqual(annual_status(payload, published), "LATEST_PUBLISHED")
+        self.assertEqual(annual_status(dict(payload, value_numeric=80), published), "INVALID")
+        self.assertEqual(annual_status(payload, (2023, 80)), "STALE")
+        with self.assertRaises(ValueError):
+            latest_withdrawal([{"pages": 2}, [item(2022, 79.7)]], today)
+
+    def test_wrong_source_rejected(self):
+        payload = gauge(dt.date(2026, 12, 8), -3.61)
+        payload["source_url"] = "https://example.org/water"
+        row = dict(payload, payload=payload)
+        with self.assertRaises(ValueError):
+            audit_record(row, "RIV.01", dt.datetime(2026, 12, 8, 12, tzinfo=JST))
+
+    def test_wrong_wrapper_rejected(self):
+        payload = gauge(dt.date(2026, 12, 8), -3.61)
+        row = dict(payload, payload=payload, metric_id="RIV.03")
+        with self.assertRaises(ValueError):
+            audit_record(row, "RIV.01", dt.datetime(2026, 12, 8, 12, tzinfo=JST))
+
+
+if __name__ == "__main__":
+    unittest.main()

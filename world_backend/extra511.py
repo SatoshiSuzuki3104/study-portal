@@ -98,9 +98,7 @@ def annual_reference(name, day, today):
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def rec(s, d, v, now, digest, extra, quality):
@@ -123,12 +121,15 @@ def rec(s, d, v, now, digest, extra, quality):
     return r
 
 
-def meteor(now, days, *, live=False):
+def meteor(now, days, *, live=False, dates=None):
     today = now.astimezone(c.JST).date()
+    if live and dates is not None:
+        raise ValueError("explicit dates require offline calendar mode")
+    if dates is None:
+        dates = [today + dt.timedelta(days=i) for i in range(1 - days, 8)]
     references, statuses = nao_calendar.load_references(today, days, SHOWERS) if live else ({}, {})
     out = []
-    for i in range(1 - days, 8):
-        d = today + dt.timedelta(days=i)
+    for d in dates:
         md = (d.month, d.day)
         active = []
         annual = []

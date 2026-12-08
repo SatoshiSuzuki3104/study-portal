@@ -1,0 +1,148 @@
+import datetime as dt
+import unittest
+
+from air_meteorology_correlation import average_ranks, correlation_diagnostics, describe, summarize
+from nexus_core import JST
+
+
+def row(metric, day, value, station="a", hours=24):
+    start = dt.datetime.combine(day, dt.time(), JST)
+    end = start + dt.timedelta(days=1)
+    base = {
+        "record_id": f"{station}:{metric}:{day}",
+        "metric_id": metric,
+        "source_id": "osaka_air_all_obs",
+        "location_id": station,
+        "local_date": day.isoformat(),
+        "data_type": "OBS",
+    }
+    return {
+        **base,
+        "payload": {
+            **base,
+            "value_numeric": value,
+            "canonical_unit": "μg/m³" if metric == "AIR.01" else "m/s",
+            "raw_hash": "a" * 64,
+            "source_url": "https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/",
+            "valid_from": start.isoformat(),
+            "valid_to": end.isoformat(),
+            "fetched_at": end.isoformat(),
+            "coverage": {
+                "valid_hours": hours,
+                "expected": 24,
+                "complete_time_window": hours == 24,
+            },
+            "extra": {"value_available": True, "aggregation": "mean"},
+        },
+    }
+
+
+class CorrelationTest(unittest.TestCase):
+    def test_exact_station_day_matching(self):
+        rows = []
+        for i in range(10):
+            day = dt.date(2026, 11, 1) + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+            rows.append(row("WX.15", day, 100, station="other"))
+        result = summarize(rows)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["paired_days"], 10)
+        self.assertAlmostEqual(pair["pearson_r"], -1)
+        self.assertAlmostEqual(pair["diagnostics"]["spearman_rho"], -1)
+        self.assertFalse(pair["diagnostics"]["sensitivity_warning"])
+        self.assertEqual(pair["assessment_status"], "descriptive_only")
+        self.assertIn("因果関係は未評価", pair["interpretation_ja"])
+
+    def test_incomplete_and_conflicting_day_excluded(self):
+        day = dt.date(2026, 11, 1)
+        rows = [
+            row("AIR.01", day, 0),
+            row("AIR.01", day, 5),
+            row("WX.15", day, 4, hours=23),
+        ]
+        result = summarize(rows)
+        self.assertEqual(result["excluded_rows"], 1)
+        self.assertEqual(result["conflicting_station_metric_days"], 1)
+        self.assertEqual(result["evaluated_pairs"], 0)
+
+    def test_sparse_pair_coverage_suppresses_correlation(self):
+        start = dt.date(2026, 11, 1)
+        rows = []
+        for i in range(10):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+        end = start + dt.timedelta(days=29)
+        result = summarize(rows, start, end)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["paired_days"], 10)
+        self.assertEqual(pair["expected_days"], 30)
+        self.assertAlmostEqual(pair["paired_coverage"], 1 / 3)
+        self.assertIsNone(pair["pearson_r"])
+        self.assertIsNone(pair["diagnostics"])
+        self.assertEqual(pair["assessment_status"], "insufficient_coverage")
+        self.assertIn("欠測が多い", pair["interpretation_ja"])
+
+    def test_coverage_boundary_and_period_exclusion(self):
+        start = dt.date(2026, 11, 1)
+        end = start + dt.timedelta(days=14)
+        rows = []
+        for i in range(13):
+            day = start + dt.timedelta(days=i - 1)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+        result = summarize(rows, start, end)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(result["excluded_rows"], 2)
+        self.assertEqual(pair["expected_days"], 15)
+        self.assertAlmostEqual(pair["paired_coverage"], 0.8)
+        self.assertAlmostEqual(pair["pearson_r"], -1)
+        self.assertEqual(pair["coverage_basis"], "requested_period")
+
+    def test_tied_ranks(self):
+        self.assertEqual(average_ranks([3, 1, 1, 2]), [4, 1.5, 1.5, 3])
+
+    def test_single_influential_day_warns_without_deleting_data(self):
+        start = dt.date(2026, 11, 1)
+        rows = []
+        for i in range(12):
+            day = start + dt.timedelta(days=i)
+            x = i if i < 11 else 1000
+            y = 20 - i if i < 11 else 1000
+            rows.extend([row("AIR.01", day, x), row("WX.15", day, y)])
+        result = summarize(rows, start, start + dt.timedelta(days=11))
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        diag = pair["diagnostics"]
+        self.assertEqual(pair["paired_days"], 12)
+        self.assertGreater(pair["pearson_r"], 0.9)
+        self.assertAlmostEqual(diag["leave_one_out_min"], -1)
+        self.assertEqual(diag["most_influential_day"], "2026-11-12")
+        self.assertTrue(diag["sensitivity_warning"])
+        self.assertEqual(pair["assessment_status"], "sensitivity_warning")
+        self.assertEqual(sum(result["assessment_counts"].values()), len(result["results"]))
+        self.assertIn("解釈は慎重に", pair["interpretation_ja"])
+
+    def test_undefined_leave_one_out_is_flagged(self):
+        values = [0] * 9 + [1]
+        days = [str(i) for i in range(10)]
+        diag = correlation_diagnostics(values, values, days, 1.0)
+        self.assertEqual(diag["leave_one_out_undefined"], 1)
+        self.assertTrue(diag["sensitivity_warning"])
+
+    def test_constant_series_status_is_not_zero_correlation(self):
+        start = dt.date(2026, 11, 1)
+        rows = []
+        for i in range(10):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 5), row("WX.15", day, i)])
+        result = summarize(rows, start, start + dt.timedelta(days=9))
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["assessment_status"], "constant_series")
+        self.assertIsNone(pair["pearson_r"])
+        self.assertEqual(result["evaluated_pairs"], 0)
+
+    def test_no_claim_when_data_insufficient_or_constant(self):
+        self.assertIn("標本数不足", describe(None, 9))
+        self.assertIn("変動がなく", describe(None, 10))
+
+
+if __name__ == "__main__":
+    unittest.main()
