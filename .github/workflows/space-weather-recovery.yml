@@ -41,10 +41,19 @@ jobs:
       - name: Explicitly report disabled writes
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_521_ENABLED != 'true'
         run: echo "::warning::WORLD_521_ENABLED is not true; no data saved"
-  tec-schema:
+  tec:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect official NOAA GloTEC JSON metadata only
-        run: python3 world_backend/space_weather_recovery.py
+      - name: Unit tests
+        run: python3 -m unittest discover -s world_backend -p test_extra_glotec.py -v
+      - name: Validate official NOAA GloTEC analysis
+        run: python3 world_backend/space_weather_recovery.py --mode probe
+      - name: Save and read back analysis on trusted main only
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_521_ENABLED == 'true'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_521_ENABLED: ${{ vars.WORLD_521_ENABLED }}
+        run: python3 world_backend/space_weather_recovery.py --mode collect

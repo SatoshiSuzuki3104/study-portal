@@ -216,6 +216,40 @@ def main():
         assert page.locator("#memResponseBox").is_visible()
         assert page.locator("#memResponse").input_value() == "三四"
         assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
+        page.locator("#memCancel").click()
+        page.locator("#memVoiceDiagnostic").click()
+        page.wait_for_function(
+            "document.getElementById('memVoiceDiagnosticResult').textContent.includes('音声認識API：対応')"
+        )
+        page.evaluate("""() => {
+            Object.defineProperty(window.navigator, 'userAgent', {configurable:true,value:'iPhone'});
+            window.confirm = () => true;
+        }""")
+        page.locator("#memVoiceContinue").check()
+        page.locator("#memStart").click()
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        assert page.evaluate("window.mockRecognition.continuous") is False
+        page.evaluate("""() => {
+            window.oldRecognition = window.mockRecognition;
+            const result = [{transcript:'一二'}];
+            result.isFinal = true;
+            window.mockRecognition.onresult({results:[result]});
+            window.mockRecognition.onend();
+        }""")
+        page.wait_for_function("window.mockRecognition !== window.oldRecognition")
+        assert page.locator("#memResponse").input_value() == "一二"
+        page.evaluate("""() => {
+            const result = [{transcript:'三四'}];
+            result.isFinal = true;
+            window.mockRecognition.onresult({results:[result]});
+            window.mockRecognition.onend();
+        }""")
+        page.locator("#memPracticeVoiceTools").get_by_role("button", name="マイク終了").click()
+        count = page.evaluate("window.startCount")
+        page.wait_for_timeout(600)
+        assert page.evaluate("window.startCount") == count
+        assert page.locator("#memResponse").input_value() == "一二 三四"
+        assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
         assert not errors, errors
         browser.close()
 

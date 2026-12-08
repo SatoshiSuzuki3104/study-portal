@@ -149,6 +149,7 @@
     ],
     om_forecast: ['Open-Meteo 予報', 'https://open-meteo.com/en/docs'],
     om_archive: ['Open-Meteo 再解析', 'https://open-meteo.com/en/docs/historical-weather-api'],
+    noaa_glotec: ['NOAA SWPC GloTEC（同化解析）', 'https://www.spaceweather.gov/products/glotec'],
     noaa_swpc: ['NOAA SWPC 推定Kp', 'https://www.spaceweather.gov/products/planetary-k-index'],
     usgs: ['USGS 地震カタログ', 'https://earthquake.usgs.gov/fdsnws/event/1/'],
   };
@@ -890,6 +891,14 @@ function createObservationStatistics(metricMap, periodicIds) {
   let marineSamplingReference = [],
     marineSamplingChecked = new Set(),
     marineSamplingFailed = new Set();
+  const upperGapSources = {
+    'UP.21': ['om_ecmwf_vertical', 'FCST', 'm/s'],
+    'UP.28': ['noaa_igra_derived', 'DERIVED', 'm'],
+    'UP.29': ['noaa_igra_derived', 'DERIVED', 'm'],
+  };
+  let upperGapReference = [],
+    upperGapChecked = new Set(),
+    upperGapFailed = new Set();
   const marinePeakIds = new Set(['SEA.26', 'SEA.27']);
   let marineFutureReference = [],
     marineFutureChecked = new Set();
@@ -1892,6 +1901,75 @@ function createObservationDashboard({
       sd: Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length),
     };
   }
+  function heatmapRows(series, start, end) {
+    const dates = [];
+    const first = Date.parse(start + 'T00:00:00Z');
+    const last = Date.parse(end + 'T00:00:00Z');
+    if (!Number.isFinite(first) || !Number.isFinite(last) || first > last) return [];
+    for (let t = first; t <= last && dates.length < 366; t += 86400000)
+      dates.push(new Date(t).toISOString().slice(0, 10));
+    return series.map((s) => {
+      const cells = dates.map((date) => {
+        const value = s.values.get(date);
+        return { date, value: Number.isFinite(value) ? value : null };
+      });
+      const stats = summary(cells.map((c) => c.value));
+      return { cells, stats };
+    });
+  }
+  function appendHeatmap(details, series, card, start, end) {
+    if (['clock', 'rose', 'event'].includes(card.style)) return;
+    const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '日別ヒートマップ'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      const shown = eligible.slice(0, 12);
+      const rows = heatmapRows(shown, start, end);
+      const explanation = '系列内の最小～最大を着色。灰色は欠測、同一値は中間色。';
+      section.append(el('p', explanation, 'muted'));
+      section.append(el('p', '色は系列間で比較不可。', 'muted'));
+      const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
+      if (eligible.length > shown.length || truncated) {
+        const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
+        section.append(el('p', message, 'muted'));
+      }
+      const palette = ['#d9eaf5', '#a6cee3', '#6baed6', '#3182bd', '#08519c'];
+      rows.forEach(({ cells, stats }, i) => {
+        const line = el('div');
+        line.append(el('small', labelSeries(shown[i])));
+        const grid = el('div');
+        grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px';
+        const readout = el('small', '日付を選択すると数値を表示');
+        cells.forEach(({ date, value }) => {
+          const cell = el('button');
+          cell.type = 'button';
+          const display = value === null ? '欠測' : fmtNumber(value) + ' ' + shown[i].unit;
+          const label = date + '：' + display;
+          cell.title = label;
+          cell.setAttribute('aria-label', label);
+          const span = stats ? stats.max - stats.min : 0;
+          const ratio = span ? (value - stats.min) / span : 0.5;
+          const colorIndex = Math.min(4, Math.floor(ratio * 5));
+          const color = value === null ? '#929292' : palette[colorIndex];
+          cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
+          cell.style.borderRadius = '2px';
+          cell.style.background = color;
+          cell.onpointerenter =
+            cell.onfocus =
+            cell.onclick =
+              () => {
+                readout.textContent = label;
+              };
+          grid.append(cell);
+        });
+        line.append(grid, readout);
+        section.append(line);
+      });
+    });
+    details.append(section);
+  }
   function correlation(a, b) {
     const pairs = [...a]
       .filter(([d, x]) => Number.isFinite(x) && Number.isFinite(b.get(d)))
@@ -1907,19 +1985,43 @@ function createObservationDashboard({
         (pairs.length * sx.sd * sy.sd),
     };
   }
+  // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
+  function niceAxisStep(span, integerCounts) {
+    const target = span / 4;
+    if (!Number.isFinite(target) || target <= 0) return 1;
+    const power = 10 ** Math.floor(Math.log10(target));
+    const scale = target / power;
+    const factor = [1, 2, 2.5, 5, 10].find((value) => value >= scale) || 10;
+    const step = factor * power;
+    return integerCounts ? Math.max(1, Math.ceil(step)) : step || target;
+  }
   function bounds(series, fixed, style) {
     const a = summary(series.flatMap((s) => [...s.values.values()]));
     if (!a) return { lo: 0, hi: 1, overflow: false };
-    let min = a.min,
-      max = a.max;
-    if (style === 'bar' || style === 'stack') {
-      min = Math.min(0, min);
-      max = Math.max(0, max);
-    }
+    const integerCounts = series.some((item) => item.unit === '件');
+    const zeroBase = style === 'bar' || style === 'stack' || integerCounts;
+    let min = zeroBase ? Math.min(0, a.min) : a.min,
+      max = zeroBase ? Math.max(0, a.max) : a.max;
     if (fixed) return { lo: fixed[0], hi: fixed[1], overflow: min < fixed[0] || max > fixed[1] };
-    const span = max - min || Math.max(Math.abs(max) * 0.1, 1),
-      pad = span * 0.08;
-    return { lo: min - pad, hi: max + pad, overflow: false };
+    if (min === 0 && max === 0 && zeroBase)
+      return { lo: 0, hi: 1, step: integerCounts ? 1 : 0.25, overflow: false };
+    const span = max - min || Math.abs(max) * 0.02 || 1;
+    const pad = span * 0.08;
+    if (!zeroBase || min < 0) min -= pad;
+    if (!zeroBase || max > 0) max += pad;
+    const step = niceAxisStep(max - min, integerCounts);
+    const lo = Math.floor(min / step) * step;
+    const hi = Math.ceil(max / step) * step;
+    // Degenerate floating-point ranges must not produce a zero-width or nonfinite axis.
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo)
+      return { lo: min, hi: max, overflow: false };
+    return { lo: lo || 0, hi: hi || 0, step, overflow: false };
+  }
+  function axisTickLabel(value, step) {
+    if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6))
+      return Number(value.toPrecision(12)).toExponential().replace(/\.0+e/, 'e');
+    const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
+    return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
   }
   function canStack(series) {
     if (
@@ -3148,7 +3250,15 @@ function createObservationDashboard({
       );
       root.append(warn);
     }
-    if (!auto)
+    if (auto)
+      root.append(
+        el(
+          'small',
+          '自動軸 ' + fmtNumber(b.lo) + ' ～ ' + fmtNumber(b.hi) + '（表示系列に合わせて調整）',
+          'muted',
+        ),
+      );
+    else
       root.append(
         el(
           'small',
@@ -3173,13 +3283,17 @@ function createObservationDashboard({
         x0 +
         (x1 - x0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
       y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
-    for (let i = 0; i <= 4; i++) {
-      const v = b.lo + ((b.hi - b.lo) * i) / 4;
+    const tickCount = b.step ? Math.max(1, Math.min(10, Math.round((b.hi - b.lo) / b.step))) : 4;
+    const tickStep = (b.hi - b.lo) / tickCount;
+    for (let i = 0; i <= tickCount; i++) {
+      const v = b.lo + tickStep * i;
       put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
       put(
         'text',
         { x: x0 - 5, y: y(v) + 4, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11 },
-        card.style === 'clock' ? String(Math.floor(v)).padStart(2, '0') + ':00' : fmtNumber(v),
+        card.style === 'clock'
+          ? String(Math.floor(v)).padStart(2, '0') + ':00'
+          : axisTickLabel(v, tickStep),
       );
     }
     for (let i = 0; i <= 4; i++) {
@@ -3410,6 +3524,7 @@ function createObservationDashboard({
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
+    appendHeatmap(details, series, card, start, end);
     details.append(csv);
     root.append(details);
   }
@@ -3425,7 +3540,7 @@ function createObservationDashboard({
     return s;
   }
   let mode = 'all',
-    axisMode = 'fixed',
+    axisMode = 'auto',
     graphMode = 'integrated';
   function cancel() {
     generation++;
@@ -3479,8 +3594,8 @@ function createObservationDashboard({
       controls,
       '縦軸',
       [
+        ['auto', '自動調整（表示系列に合わせる）'],
         ['fixed', '固定（標準・初回・手動範囲）'],
-        ['auto', '自動調整'],
       ],
       axisMode,
       (v) => {
@@ -4039,6 +4154,7 @@ function createObservationDashboard({
     identity,
     summary,
     correlation,
+    heatmapRows,
     bounds,
     canStack,
     render,
@@ -4581,6 +4697,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           } else rs = [...latestByKey(rs).values()];
           if (code === 'WX') rs = observationFirst(rs);
           rs = astronomyRows(m.id, rs, astronomySelection);
+          const referenceRows = !rs.length && code === 'SEA' ? marineReferenceRows(m.id) : [];
+          const stored = !!(rs.length || referenceRows.length);
           let has = !!rs.length,
             sharp = rs.some((r) =>
               compareDates(r).some(
@@ -4590,8 +4708,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ),
             );
           if (
-            (f === 'missing' && has) ||
-            (f === 'available' && !has) ||
+            (f === 'missing' && stored) ||
+            (f === 'available' && !stored) ||
             (f === 'unsupported' && m.supported) ||
             (f === 'sharp' && !sharp)
           )
@@ -4623,13 +4741,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                         : missingStatus(m)),
             ),
           );
-          const referenceRows = !has && code === 'SEA' ? marineReferenceRows(m.id) : [];
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
           if (!has && !period) {
             const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
             fallbackRows = latestPastReference(selectedPast, m.id, selectedDate);
+            if (Object.hasOwn(upperGapSources, m.id)) {
+              fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
+            }
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
@@ -4652,12 +4772,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             );
           } else if (!has) {
             if (fallbackRows.length) {
-              item.append(el('small', '選択日の値なし・以下は過去の参考値'));
+              item.append(el('small', '選択日の値なし・以下は直近の保存参考値'));
               for (const r of fallbackRows) {
                 const line = el('div', '', 'world503-line');
                 line.append(
                   ...observationValueHeading(r),
-                  el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'),
+                  el(
+                    'small',
+                    (r.data_type === 'FCST' ? '予報対象日 ' : '観測・対象日 ') +
+                      r.local_date +
+                      '（選択日とは別）',
+                  ),
                   el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
                   el('small', r.payload.location?.name || r.location_id),
@@ -4778,7 +4903,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             );
           }
           const kindRows = has ? rs : referenceRows.concat(fallbackRows);
-          attachMetricKinds(item, m.id, kindRows);
+          const unchecked =
+            !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
+          const emptyLabel = code === 'SEA' && unchecked ? '保存値未確認' : '保存値なし';
+          attachMetricKinds(item, m.id, kindRows, emptyLabel);
           grid.append(item);
         }
         if (count) {
@@ -4792,6 +4920,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ' / ' +
               coverage.total +
               (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
+          }
+          if (code === 'UP') {
+            const coverage = savedCoverage(
+              shownMetrics,
+              shownAvailable,
+              new Set([...recentReference, ...upperGapReference].map((r) => r.metric_id)),
+              new Set([...recentChecked, ...upperGapChecked]),
+            );
+            summary += ' ｜ 直近保存値含む ' + coverage.available + ' / ' + coverage.total;
+            if (coverage.unchecked) summary += '（未確認 ' + coverage.unchecked + '項目）';
           }
           if (code === 'SW') {
             const coverage = savedCoverage(
@@ -6981,7 +7119,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       (a, b) => order.indexOf(a) - order.indexOf(b),
     );
   }
-  function attachMetricKinds(card, id, rows) {
+  function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし') {
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
@@ -6989,7 +7127,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const suffix = el('small', '', 'world-metric-kind');
     suffix.style.cssText = 'font-size:.72em;font-weight:400;opacity:.8;white-space:normal';
     const label = (kind) => metricKindLabels[kind];
-    const available = kinds.length ? kinds.map(label).join('・') : '保存値なし';
+    const available = kinds.length ? kinds.map(label).join('・') : emptyLabel;
     suffix.textContent = '（' + available + '）';
     heading.append(suffix);
     if (kinds.length < 2) return;
@@ -7092,6 +7230,78 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     };
     return b;
   }
+  function validUpperGapReference(row, id) {
+    const spec = upperGapSources[id];
+    const p = row?.payload;
+    if (
+      !spec ||
+      row?.metric_id !== id ||
+      row.source_id !== spec[0] ||
+      row.data_type !== spec[1] ||
+      p?.canonical_unit !== spec[2] ||
+      !validDate(row.local_date) ||
+      !validate([row], row.local_date).length ||
+      !numeric(row) ||
+      partialRecord(row)
+    )
+      return false;
+    if (id === 'UP.21') {
+      return (
+        p.extra?.model === 'ecmwf_ifs025' &&
+        p.extra?.pressure_hpa === 700 &&
+        p.coverage?.valid_hours === 24 &&
+        p.coverage?.expected === 24 &&
+        p.quality_flag === '24 hourly model forecast values; not observation'
+      );
+    }
+    return (
+      p.extra?.parent_data_type === 'OBS' &&
+      p.extra?.height_reference === 'AGL' &&
+      p.extra?.source_variable === (id === 'UP.28' ? 'LFCHGT' : 'LNBHGT') &&
+      Number.isFinite(Date.parse(p.extra?.nominal_time)) &&
+      p.value_numeric >= 0 &&
+      p.value_numeric <= 35000 &&
+      p.quality_flag === 'NOAA sounding-derived; missing levels not substituted'
+    );
+  }
+  function upperReferenceTime(row) {
+    return String(row.payload.extra?.nominal_time || '');
+  }
+  async function loadUpperGapReference(id, date, connection) {
+    const [source, kind] = upperGapSources[id];
+    const common = {
+      select: '*',
+      metric_id: 'eq.' + id,
+      source_id: 'eq.' + source,
+      data_type: 'eq.' + kind,
+      order: 'local_date.desc,fetched_at.desc,record_id.asc',
+      limit: 100,
+    };
+    async function find(bound) {
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const params = { ...common, local_date: bound, offset };
+        const rows = await req('world500_records', params, connection);
+        const valid = rows.filter((row) => validUpperGapReference(row, id));
+        if (valid.length) {
+          const day = valid[0].local_date;
+          return valid
+            .filter((row) => row.local_date === day)
+            .sort(
+              (a, b) =>
+                upperReferenceTime(b).localeCompare(upperReferenceTime(a)) ||
+                String(b.payload.fetched_at).localeCompare(String(a.payload.fetched_at)),
+            )
+            .slice(0, 1);
+        }
+        if (rows.length < 100) return [];
+      }
+      throw Error('高層気象の参照検索上限に達しました');
+    }
+    const past = await find('lt.' + date);
+    if (past.length) return past;
+    const latest = await find('lte.' + (kind === 'FCST' ? shift(today(), 3) : today()));
+    return latest.filter((row) => row.local_date !== date);
+  }
   async function loadMarineSamplingReference(id, date, connection) {
     const common = {
       select: '*',
@@ -7184,6 +7394,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function storedReferenceRows(id) {
     if (marineSamplingIds.has(id)) return marineReferenceRows(id);
+    if (Object.hasOwn(upperGapSources, id))
+      return upperGapReference.filter((r) => r.metric_id === id);
     const date = currentDate || $('world500Date').value;
     const rows = astronomyRows(id, recentReferenceByMetric.get(id) || [], astronomySelection);
     const past = latestPastReference(rows, id, date);
@@ -7213,6 +7425,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (marineSamplingFailed.has(m.id)) return '採水観測の照会失敗（未保存とは断定不可）';
       return marineSamplingChecked.has(m.id) ? '有効な採水観測の保存値なし' : '採水観測を確認中…';
     }
+    if (Object.hasOwn(upperGapSources, m.id)) {
+      if (upperGapReference.some((r) => r.metric_id === m.id))
+        return '選択日なし・直近の保存値あり';
+      if (upperGapFailed.has(m.id)) return '直近保存値の照会失敗（未保存とは断定不可）';
+      return upperGapChecked.has(m.id) ? '有効な保存値なし' : '直近の保存値を確認中…';
+    }
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
     const past = storedReferenceRows(m.id);
@@ -7224,16 +7442,20 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function referencePanel(root, grouped) {
     let missing = WORLD500_CATALOG.filter(
-      (m) => !periodicIds.has(m.id) && !grouped.has(m.id) && storedReferenceRows(m.id).length,
+      (m) =>
+        !periodicIds.has(m.id) &&
+        !grouped.has(m.id) &&
+        m.category !== 'SEA' &&
+        storedReferenceRows(m.id).length,
     ).map((m) => m.id);
     if (!missing.length) return;
     let section = el('details', '', 'world503-group');
     section.open = true;
-    section.append(el('summary', '最新保存値・予報参考値（選択日とは別）'));
+    section.append(el('summary', '過去の最新保存値（選択日とは別）'));
     section.append(
       el(
         'p',
-        '選択日以前の最新保存値と、大阪湾の直近の採水観測を表示します。予報は対象日を明記します。当日集計・日記JSON・CSVには含めません。',
+        '選択日以前の最新保存値を表示します。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -7252,6 +7474,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           el('small', id + ' ｜ 選択日の保存値なし'),
         ),
       );
+      if (Object.hasOwn(upperGapSources, id)) {
+        rs = upperGapReference.filter((r) => r.metric_id === id);
+        day = rs[0]?.local_date || '';
+      }
       if (day && marineSamplingIds.has(id)) {
         marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)), true);
       } else if (day) {
@@ -7291,6 +7517,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     );
     if (periodStatus) section.append(el('small', periodStatus));
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
+      if (code === 'SEA') continue;
       let ids = [...periodicIds].filter((id) => metricMap.get(id).category === code);
       if (!ids.length) continue;
       let group = el('details', '', 'world503-group');
@@ -7863,6 +8090,21 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     return panel;
   }
 
+  function marineAuditLink(query = '') {
+    const button = el('button', '海洋56項目の観測一覧を開く');
+    button.type = 'button';
+    button.dataset.marineAuditLink = 'true';
+    button.onclick = () => {
+      auditOpen = true;
+      auditGroups.add('SEA');
+      auditQuery = query;
+      auditFilter = 'all';
+      render();
+      const group = $('world500Metrics').querySelector('details[data-audit-group="SEA"]');
+      group?.scrollIntoView({ block: 'start' });
+    };
+    return button;
+  }
   function dashboard(root, grouped) {
     let closed = new Set(
       [...root.querySelectorAll('details[data-dashboard-group]:not([open])')].map(
@@ -7886,7 +8128,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ' 表示用レコード ｜ 大阪府は代表局のみ。全局は観測解説で取得。予報・解析・観測を区別。',
       ),
     );
-    root.append(head);
+    root.append(head, marineAuditLink());
     if (!grouped.size) {
       root.append(
         el('p', '選択日の保存値はまだ表示できません。読み込み状況を確認してください。', 'muted'),
@@ -7896,6 +8138,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       return;
     }
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
+      if (code === 'SEA') continue;
       let ms = WORLD500_CATALOG.filter(
         (m) => m.category === code && (code === 'AST' || grouped.has(m.id)),
       );
@@ -7965,18 +8208,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       d.append(grid);
       root.append(d);
     }
+    const missingCount = WORLD500_CATALOG.filter(
+      (m) => m.category !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
+    ).length;
     let missing = el('details', '', 'world503-group');
     missing.append(
-      el(
-        'summary',
-        '選択日の保存値なし ' +
-          (WORLD500_CATALOG.length - periodicIds.size - grouped.size) +
-          '日次対象項目（分類別）',
-      ),
+      el('summary', '選択日の保存値なし ' + missingCount + '日次対象項目（海洋は統合一覧）'),
     );
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
       let ms = WORLD500_CATALOG.filter(
-        (m) => m.category === code && !periodicIds.has(m.id) && !grouped.has(m.id),
+        (m) =>
+          m.category === code && code !== 'SEA' && !periodicIds.has(m.id) && !grouped.has(m.id),
       );
       if (ms.length) {
         let d = el('details');
@@ -8107,7 +8349,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           (!q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) &&
           (filter === 'all' ||
             (filter === 'available' &&
-              (grouped.has(m.id) || periodReference.some((r) => r.metric_id === m.id))) ||
+              (grouped.has(m.id) ||
+                periodReference.some((r) => r.metric_id === m.id) ||
+                (code === 'SEA' && marineReferenceRows(m.id).length))) ||
             (filter === 'supported' && m.supported)),
       );
       if (!ms.length) continue;
@@ -8121,6 +8365,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         ),
       );
       if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
+      if (code === 'SEA') {
+        d.append(el('small', '海洋の値・取得日・欠測状態は観測一覧に統合しました。'));
+        d.append(marineAuditLink(q));
+        cat.append(d);
+        continue;
+      }
       for (let m of ms) {
         let x = el('div', '', 'world500-item');
         x.append(
@@ -8273,6 +8523,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     marineSamplingFailed = new Set();
     marineFutureReference = [];
     marineFutureChecked = new Set();
+    upperGapReference = [];
+    upperGapChecked = new Set();
+    upperGapFailed = new Set();
     recentChecked = new Set();
     referenceStatus = '過去の参考値：未読込';
     currentDate = date;
@@ -8337,6 +8590,22 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             if (serial === token) render();
           }),
       );
+      const upperGapTask = Promise.allSettled(
+        Object.keys(upperGapSources)
+          .filter((id) => !rr.some((r) => r.metric_id === id))
+          .map(async (id) => {
+            try {
+              const rows = await loadUpperGapReference(id, date, c);
+              if (serial !== token) return;
+              upperGapReference.push(...rows);
+              upperGapChecked.add(id);
+            } catch (_) {
+              if (serial !== token) return;
+              upperGapFailed.add(id);
+            }
+            if (serial === token) render();
+          }),
+      );
       const comparisonTask = (async () => {
         const results = await Promise.allSettled(
           dates.map((d) => loadDayOverview(d, c, overview.preferred)),
@@ -8393,7 +8662,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           checked = new Set(),
           failed = 0;
         let end = shift(date, -1);
-        const dailyIds = missingIds.filter((id) => !marineSamplingIds.has(id));
+        const dailyIds = missingIds.filter(
+          (id) => !marineSamplingIds.has(id) && !Object.hasOwn(upperGapSources, id),
+        );
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
           batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
@@ -8563,7 +8834,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         indexComparisons();
         render();
       })();
-      await Promise.allSettled([samplingTask, comparisonTask, logsTask, refsTask]);
+      await Promise.allSettled([samplingTask, upperGapTask, comparisonTask, logsTask, refsTask]);
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';
