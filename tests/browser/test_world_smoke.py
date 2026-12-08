@@ -1352,6 +1352,10 @@ def main():
         average.select_option("0")
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         assert page.get_by_role("button", name="比較候補を更新").is_visible()
+        assert page.get_by_label("比較系列A", exact=True).is_visible()
+        assert page.get_by_label("比較系列B", exact=True).is_visible()
+        assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
+        assert page.get_by_text("R² =", exact=False).is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
