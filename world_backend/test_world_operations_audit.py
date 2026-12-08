@@ -136,7 +136,10 @@ class TestOperationsAudit(unittest.TestCase):
             return [
                 {
                     **row(source, 5, "partial", 0),
-                    "error": "CPC CDAS dates not yet available: SECRET_FIXTURE; license hold; not saved",
+                    "error": (
+                        "CPC CDAS dates not yet available: SECRET_FIXTURE; "
+                        "license hold; not saved"
+                    ),
                 }
             ]
 
