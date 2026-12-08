@@ -1,7 +1,7 @@
 name: NEXUS SEA provider and coverage probe
 on:
   push:
-    branches: [fix/nexus-sea-coverage-20261208]
+    branches: ['fix/nexus-sea-*']
     paths:
       - 'world_backend/sea_coverage_probe.py'
       - '.github/workflows/world-sea-coverage-probe.yml'

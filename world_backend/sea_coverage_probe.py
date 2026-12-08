@@ -154,7 +154,7 @@ def water_probe():
                     cells = [
                         (j + 1, str(v)[:100])
                         for j, v in enumerate(row)
-                        if v is not None and j + 1 in (1, 2, 3, 4, 12, 13, 102)
+                        if v is not None and (i <= 4 or j + 1 in (1, 2, 3, 4, 12, 13, 102))
                     ]
                     if cells:
                         print(i, cells)
