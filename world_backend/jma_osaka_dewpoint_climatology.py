@@ -2,6 +2,7 @@
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import time
@@ -14,6 +15,8 @@ import jma_osaka_hourly as hourly
 SEASONS = ("DJF", "MAM", "JJA", "SON")
 TEMPERATURE_BINS = ("below_0", "0_to_10", "10_to_20", "20_to_30", "30_or_above")
 HUMIDITY_BINS = ("below_40", "40_to_70", "70_to_90", "90_or_above")
+QUALITY_POLICY_VERSION = "dewpoint-agreement-screen-v1"
+MIN_DISTINCT_DAYS = 10
 
 
 def band(value, cuts, labels):
@@ -51,6 +54,34 @@ def observations(raw, day):
     return result
 
 
+def quality_screen(summary):
+    """Provisional engineering screening, not a certified measurement tolerance."""
+    overall = summary["overall"]
+    complete = summary["valid_hourly_samples"] == summary["expected_hourly_samples"]
+    if summary["failed_days"] or not complete:
+        status = "INCOMPLETE"
+    elif overall["n"] == 0:
+        status = "INSUFFICIENT"
+    elif overall["mae_c"] > 0.1 or overall["max_abs_c"] > 0.5:
+        status = "REVIEW"
+    elif summary["expected_days"] < 365 or any(
+        item["distinct_days"] < MIN_DISTINCT_DAYS
+        for bins in summary["strata"].values()
+        for item in bins.values()
+    ):
+        status = "INSUFFICIENT"
+    else:
+        status = "SCREEN_PASS"
+    return {
+        "status": status,
+        "policy_version": QUALITY_POLICY_VERSION,
+        "provisional_mae_limit_c": 0.1,
+        "provisional_max_abs_limit_c": 0.5,
+        "min_distinct_days_per_stratum": MIN_DISTINCT_DAYS,
+        "scope": "agreement_with_published_hourly_dewpoint_only",
+    }
+
+
 def summarize(rows, expected_days, failures):
     all_errors = []
     groups = {
@@ -58,6 +89,7 @@ def summarize(rows, expected_days, failures):
         "temperature": {label: [] for label in TEMPERATURE_BINS},
         "humidity": {label: [] for label in HUMIDITY_BINS},
     }
+    distinct = {name: {label: set() for label in bins} for name, bins in groups.items()}
     for day, temp, rh, error in rows:
         all_errors.append(error)
         groups["season"][season(day)].append(error)
@@ -65,7 +97,10 @@ def summarize(rows, expected_days, failures):
         rh_band = band(rh, (40, 70, 90), HUMIDITY_BINS)
         groups["temperature"][temp_band].append(error)
         groups["humidity"][rh_band].append(error)
-    return {
+        distinct["season"][season(day)].add(day)
+        distinct["temperature"][temp_band].add(day)
+        distinct["humidity"][rh_band].add(day)
+    summary = {
         "write": False,
         "comparison": "hourly_estimated_vs_published_dew_point",
         "expected_days": expected_days,
@@ -75,12 +110,17 @@ def summarize(rows, expected_days, failures):
         "failed_days": failures,
         "overall": stats(all_errors),
         "strata": {
-            name: {label: stats(errors) for label, errors in bins.items()}
+            name: {
+                label: dict(stats(errors), distinct_days=len(distinct[name][label]))
+                for label, errors in bins.items()
+            }
             for name, bins in groups.items()
         },
         "not_independent_sensor_accuracy": True,
         "not_ten_minute_validation": True,
     }
+    summary["quality_screen"] = quality_screen(summary)
+    return summary
 
 
 def audit(days, download=daily.download, delay=1):
@@ -91,14 +131,23 @@ def audit(days, download=daily.download, delay=1):
         raise ValueError("only completed past JST days")
     rows = []
     failures = []
+    provenance = []
     for index, day in enumerate(days):
         if index:
             time.sleep(delay)
         try:
-            rows.extend(observations(download(hourly.source_url(day)), day))
+            url = hourly.source_url(day)
+            raw = download(url)
+            rows.extend(observations(raw, day))
+            digest = hashlib.sha256(raw).hexdigest()
+            provenance.append({"date": str(day), "url": url, "sha256": digest})
         except (ValueError, OSError) as exc:
             failures.append({"date": str(day), "error": str(exc)[:300]})
-    return summarize(rows, len(days), failures)
+    result = summarize(rows, len(days), failures)
+    result["source_manifest"] = provenance
+    result["formula_coefficients"] = {"a": probe.A, "b_c": probe.B}
+    result["formula_reference"] = probe.REFERENCE
+    return result
 
 
 def main():
