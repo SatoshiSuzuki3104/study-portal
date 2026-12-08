@@ -710,7 +710,10 @@
           for (const value of valuesRow) tr.append(E('td', value));
           t.append(tr);
         }
-        body.append(E('h3', '保存された補足配列：' + key + '（' + objectRows.length + 'レコード）'), t);
+        body.append(
+          E('h3', '保存された補足配列：' + key + '（' + objectRows.length + 'レコード）'),
+          t,
+        );
         if (objectRows.length > 100) {
           body.append(E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'));
         }
