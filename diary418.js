@@ -337,6 +337,10 @@ function diary418Dashboard(rows) {
     root.id = 'chronicleDashboard';
     pane.querySelector('.titlebar').after(root);
   }
+  const previousMonth = $('chronicleCalendarMonth')?.value;
+  const previousYear = $('chronicleTimelineYear')?.value;
+  const calendarOpen = $('chronicleCalendar')?.open;
+  const timelineOpen = $('chronicleTimeline')?.open;
   root.replaceChildren();
   const header = el('div', '', 'row');
   header.append(
@@ -361,6 +365,10 @@ function diary418Dashboard(rows) {
   }
   root.append(metrics);
   diary418Heatmap(root, map, today);
+  diary418Calendar(root, map, today, previousMonth);
+  diary418Timeline(root, map, today, previousYear);
+  $('chronicleCalendar').open = !!calendarOpen;
+  $('chronicleTimeline').open = !!timelineOpen;
   const recall = el('details');
   recall.append(el('summary', '過去の今日・記憶を振り返る'));
   for (const [label, date] of [
@@ -425,6 +433,124 @@ function diary418Heatmap(root, map, today) {
     el('small', '緑：記録あり ／ 空白：未記録または未来の日付', 'muted'),
   );
   root.append(heat);
+}
+function diary418MonthDays(month) {
+  const first = month + '-01';
+  const start = new Date(first + 'T00:00:00Z');
+  const offset = (start.getUTCDay() + 6) % 7;
+  const dates = [];
+  for (let day = first; day.startsWith(month); day = diary418Shift(day, 1)) {
+    dates.push(day);
+  }
+  return { offset, dates };
+}
+function diary418TimelineRows(map, year) {
+  return [...map.values()]
+    .filter((r) => r.date.startsWith(year + '-'))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+function diary418Calendar(root, map, today, previousMonth) {
+  const section = el('details');
+  section.id = 'chronicleCalendar';
+  section.append(el('summary', '月間カレンダー'));
+  const label = el('label', '表示する月');
+  const month = document.createElement('input');
+  month.type = 'month';
+  month.id = 'chronicleCalendarMonth';
+  month.max = today.slice(0, 7);
+  month.value = previousMonth || month.max;
+  label.append(month);
+  const grid = el('div');
+  grid.style.cssText =
+    'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0';
+  const status = el('p', '', 'muted');
+  status.setAttribute('aria-live', 'polite');
+  const draw = () => {
+    if (!/^\\d{4}-\\d{2}$/.test(month.value) || !month.checkValidity()) return;
+    const { offset, dates } = diary418MonthDays(month.value);
+    grid.replaceChildren();
+    for (const name of ['月', '火', '水', '木', '金', '土', '日']) {
+      const heading = el('small', name, 'muted');
+      heading.style.textAlign = 'center';
+      grid.append(heading);
+    }
+    for (let i = 0; i < offset; i++) grid.append(el('span'));
+    for (const date of dates) {
+      const r = map.get(date);
+      const b = el('button', date.slice(-2));
+      b.type = 'button';
+      b.style.cssText = 'min-width:0;min-height:40px;padding:2px;';
+      if (r) b.style.border = '2px solid #398c79';
+      if (date === today) b.setAttribute('aria-current', 'date');
+      b.title = date + ' ｜ ' + (r ? '記録あり' : date > today ? '未来の日付' : '未記録');
+      b.setAttribute('aria-label', b.title);
+      b.disabled = !r;
+      if (r) {
+        b.append(el('small', ' ●'));
+        b.onclick = () => diary418Focus(date);
+      }
+      grid.append(b);
+    }
+    const recorded = dates.filter((date) => map.has(date)).length;
+    const elapsed = dates.filter((date) => date <= today).length;
+    status.textContent = '記録 ' + recorded + ' / ' + elapsed + '日（経過日数）';
+  };
+  month.addEventListener('change', draw);
+  section.append(label, grid, status, el('small', '●：記録あり・押すと日記を開きます。', 'muted'));
+  root.append(section);
+  draw();
+}
+function diary418Timeline(root, map, today, previousYear) {
+  const section = el('details');
+  section.id = 'chronicleTimeline';
+  section.append(el('summary', '人生年表（保存済み日記）'));
+  const label = el('label', '表示する年');
+  const year = document.createElement('select');
+  year.id = 'chronicleTimelineYear';
+  const years = [...new Set([today.slice(0, 4), ...[...map.keys()].map((d) => d.slice(0, 4))])];
+  years.sort((a, b) => b.localeCompare(a));
+  year.replaceChildren(...years.map((y) => new Option(y + '年', y)));
+  if (years.includes(previousYear)) year.value = previousYear;
+  label.append(year);
+  const list = el('div');
+  const more = el('button', 'さらに表示', 'small');
+  more.type = 'button';
+  let limit = 30;
+  const draw = () => {
+    const rows = diary418TimelineRows(map, year.value);
+    list.replaceChildren();
+    let month = '';
+    for (const r of rows.slice(0, limit)) {
+      if (r.date.slice(0, 7) !== month) {
+        month = r.date.slice(0, 7);
+        list.append(el('h3', month.replace('-', '年') + '月'));
+      }
+      const line = el('div', '', 'card');
+      const open = el('button', r.date + ' の日記を開く', 'small');
+      open.type = 'button';
+      open.onclick = () => diary418Focus(r.date);
+      line.append(el('p', r.summary?.one || 'まとめなし'), open);
+      list.append(line);
+    }
+    if (!rows.length) list.append(el('p', 'この年の記録はありません。', 'muted'));
+    more.hidden = rows.length <= limit;
+  };
+  year.addEventListener('change', () => {
+    limit = 30;
+    draw();
+  });
+  more.onclick = () => {
+    limit += 30;
+    draw();
+  };
+  section.append(
+    label,
+    el('p', '日記の1行まとめを時系列で表示します。重要な出来事の自動判定はしません。', 'muted'),
+    list,
+    more,
+  );
+  root.append(section);
+  draw();
 }
 function diary418Render() {
   let rows = Object.values(diary418Data().items)
