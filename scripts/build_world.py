@@ -1,4 +1,5 @@
 """Generate the compatibility browser entrypoint from the maintained source files."""
+
 import argparse
 from pathlib import Path
 from bundle_common import compose
@@ -6,15 +7,22 @@ from bundle_common import compose
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "world"
 TARGET = ROOT / "world500.js"
-HEADER = "/* GENERATED: edit frontend/world sources; run python scripts/build_world.py --write. */\n"
+HEADER = (
+    "/* GENERATED: edit frontend/world sources; run python scripts/build_world.py --write. */\n"
+)
 
 
 def build():
-    return compose(SRC, "world.template.js", HEADER, (
-        ("/* @NEXUS_STATISTICS@ */", "observation-statistics.js"),
-        ("/* @NEXUS_REPOSITORY@ */", "observation-repository.js"),
-        ("/* @NEXUS_DASHBOARD@ */", "observation-dashboard.js"),
-    ))
+    return compose(
+        SRC,
+        "world.template.js",
+        HEADER,
+        (
+            ("/* @NEXUS_STATISTICS@ */", "observation-statistics.js"),
+            ("/* @NEXUS_REPOSITORY@ */", "observation-repository.js"),
+            ("/* @NEXUS_DASHBOARD@ */", "observation-dashboard.js"),
+        ),
+    )
 
 
 def main():

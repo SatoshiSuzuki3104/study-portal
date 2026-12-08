@@ -16,7 +16,7 @@ test('stack rejects gaps and differing aggregation contexts',()=>{const a={id:'a
 test('every real catalog item has a named theme; supported items exactly once, no singleton theme',()=>{
  const c=vm.runInNewContext(fs.readFileSync('world500-catalog.js','utf8')+'\n({catalog:WORLD500_CATALOG,groups:WORLD500_GROUPS})');
  const template=fs.readFileSync('frontend/world/world.template.js','utf8');
- vm.runInNewContext(template.slice(template.indexOf('for(const m of [{"id":"AIR.30"'),template.indexOf('const metricMap=')),{WORLD500_CATALOG:c.catalog});
+ vm.runInNewContext(template.slice(template.indexOf('  for (const m of ['),template.indexOf('  const metricMap =')),{WORLD500_CATALOG:c.catalog});
  const audit=factory(c).auditClassification();assert.equal(audit.unclassified.length,0);assert.equal(audit.missing.length,0);assert.equal(audit.duplicate,0);assert.equal(audit.orphanPanels.length,0);assert.equal(audit.assigned,audit.supported);assert.ok(audit.cards.length<501);
 });
 
@@ -29,4 +29,9 @@ test('clock graph accepts single HH:mm JST and leaves multi-event strings in eve
  const a=row('AST.01',null,'2024-01-01',{}, {canonical_unit:'JST',value_text:'06:30'});
  const b=row('AST.01',null,'2024-01-02',{}, {canonical_unit:'JST',value_text:'06:30 / 17:00'});
  const r=d.clockSeries([a,b]);assert.equal(r.length,1);assert.equal(r[0].values.get('2024-01-01'),6.5);assert.equal(r[0].values.has('2024-01-02'),false);
+});
+
+test('GHG annual growth converts ppm and ppt to ppb without losing zero or negative values',()=>{
+ const s=d.convertGasGrowth([{unit:'ppm/年',values:new Map([['d',2],['e',0]])},{unit:'ppt/年',values:new Map([['d',-4]])},{unit:'unknown',values:new Map([['d',3]])}]);
+ assert.equal(s[0].unit,'ppb/年');assert.equal(s[0].values.get('d'),2000);assert.equal(s[0].values.get('e'),0);assert.equal(s[1].values.get('d'),-.004);assert.equal(s[1].rawValues.get('d'),-4);assert.equal(s[2].unit,'unknown');
 });

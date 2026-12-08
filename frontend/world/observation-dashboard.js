@@ -130,6 +130,7 @@ const specs=[
 ["品目別貿易割合","line",[0,100],"TRD.05 TRD.06 TRD.07 TRD.08 TRD.09"]
 ];
 const extraGraphSpecs=[["対円為替・基準日100","index",[70,130],"FIN.07 FIN.08 FIN.10 FIN.71 FIN.72 FIN.73 FIN.74 FIN.75 FIN.76 FIN.77 FIN.78 FIN.79 FIN.80 FIN.81 FIN.82 FIN.83 FIN.84 FIN.85 FIN.86 FIN.87 FIN.88 FIN.89 FIN.90 FIN.91 FIN.92 FIN.93 FIN.94 FIN.95 FIN.96"],["暗号資産・基準日100","index",[50,150],"FIN.20 FIN.21"],["全球温室効果ガス月平均・基準月100","index",[80,120],"GHG.01 GHG.02 GHG.03 GHG.04"],["温室効果ガス年増加量（ppb/年）","line",null,"GHG.06 GHG.07"],["高層対流安定度 CAPE・CIN","line",[-1000,6000],"UP.25 UP.26"],["凝結高度・0℃高度","line",[0,8000],"UP.24 UP.27"],["河川別流量予報中央値","line",[0,10000],"RIV.17 RIV.19 RIV.21 RIV.23"],["河川別流量予報四分位範囲（幅）","line",[0,10000],"RIV.18 RIV.20 RIV.22 RIV.24"],["国内信用・上場企業時価総額の対GDP比","line",[0,250],"FIN.45 FIN.46"]];
+const annualGraphSpecs=[["航空輸送活動・基準年100","index",[50,200],"IND.06 IND.07 IND.12"],["鉄道輸送活動・基準年100","index",[50,200],"IND.09 IND.10 IND.11"],["水資源量と水利用効率・基準年100","index",[50,200],"WAT.09 WAT.10 WAT.11"],["農業生産規模・基準年100","index",[50,200],"AGR.04 AGR.10 AGR.13"],["肥料利用・基準年100","index",[50,200],"AGR.06 AGR.15"],["教育支出・教員数・児童教員比・基準年100","index",[50,200],"EDU.04 EDU.05 EDU.06"],["エネルギー利用効率・一人当たり消費・基準年100","index",[50,200],"PWR.29 PWR.30 PWR.35"],["医療費支出・基準年100","index",[50,200],"SOC.25 SOC.42"],["長期人口変化・基準年100","index",[50,200],"SOC.16 SOC.18 SOC.19"],["温室効果ガス年増加量（単位換算・ppb/年）","convert",null,"GHG.05 GHG.06 GHG.07 GHG.08"]];
 const themeRules={
  "WX": [
   [
@@ -419,10 +420,10 @@ const unitRange={'%':[0,100],'℃':[-10,50],'m/s':[0,40],'mm':[0,100],'hPa':[0,1
 const nonnumeric=new Set(['JST','WMO','class','G','S','R','震度','節気','地名']);
 function makeCards(items=catalog) {
  const allowed=new Map(items.filter(m=>m.supported).map(m=>[m.id,m])),used=new Set(),cards=[];
- for(const [title,style,axis,ids] of [...specs,...extraGraphSpecs]){
+ for(const [title,style,axis,ids] of [...annualGraphSpecs,...specs,...extraGraphSpecs]){
   const buckets=new Map();
-  for(const id of ids.split(' ')){const m=allowed.get(id);if(!m||used.has(id))continue;const k=JSON.stringify([m.category,style==='event'?'event':style==='index'?'index':m.unit,m.period_type||'day']);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);used.add(id)}
-  for(const ms of buckets.values())cards.push({id:ms[0].id,title,style,axis,metrics:ms,category:ms[0].category,unit:style==='index'?'基準日100':ms[0].unit,period:ms[0].period_type||'day'});
+  for(const id of ids.split(' ')){const m=allowed.get(id);if(!m||used.has(id))continue;const k=JSON.stringify([m.category,style==='event'?'event':style==='index'?'index':style==='convert'?'converted':m.unit,m.period_type||'day']);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);used.add(id)}
+  for(const ms of buckets.values())cards.push({id:ms[0].id,title,style,axis,metrics:ms,category:ms[0].category,unit:style==='index'?'基準日100':style==='convert'?'ppb/年':ms[0].unit,period:ms[0].period_type||'day'});
  }
  // Conservative automatic families: only same physical quantity at different pressure/depth levels.
  const families=new Map();
@@ -499,6 +500,14 @@ function indexSeries(series){
  if(!base)return null;
  return {base,series:series.map(s=>({...s,rawUnit:s.unit,rawValues:s.values,unit:'基準日100',values:new Map([...s.values].filter(([d,v])=>d>=base&&Number.isFinite(v)&&v>0).map(([d,v])=>[d,v/s.values.get(base)*100]))}))};
 }
+function convertGasGrowth(series){
+ const factors={'ppm/年':1000,'ppb/年':1,'ppt/年':0.001};
+ return series.map(s=>{
+  const factor=factors[s.unit];
+  if(!Number.isFinite(factor))return s;
+  return {...s,rawUnit:s.unit,rawValues:s.values,unit:'ppb/年',values:new Map([...s.values].map(([date,value])=>[date,value*factor]))};
+ });
+}
 function clockSeries(rows){
  const out=new Map();
  for(const r of rows){
@@ -556,7 +565,7 @@ function labelSeries(s){return (byId.get(s.id)?.name||s.id)+' ｜ '+(sources[s.s
 function svgNode(svg,tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n}
 function draw(root,series,card,start,end,auto){
  if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));return}
- const style=card.style==='index'||card.style==='clock'?'line':card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
+ const style=card.style==='index'||card.style==='clock'||card.style==='convert'?'line':card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
  if(card.style==='stack'&&style!=='stack')root.append(el('small','電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。','muted'));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 740 270');svg.setAttribute('role','img');svg.setAttribute('aria-label',card.title);svg.style.cssText='width:100%;height:auto;display:block;min-height:150px';
  const put=(tag,attrs,text)=>svgNode(svg,tag,attrs,text);
@@ -636,7 +645,7 @@ function render(){
    chart.replaceChildren();if(card.style==='event'){let rows=eventRows;if(kind==='FCST'&&rows.length){const shots=[...new Set(rows.map(snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});rows=rows.filter(r=>snapshot(r)===snapshotChoice)}if(!rows.length){chart.append(el('p','有効な時刻・分類・イベントの記録なし','muted'));return}const clocks=clockSeries(rows);if(clocks.length){chart.append(el('p','時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）','muted'));draw(chart,clocks.slice(0,12),{...card,style:'clock',axis:[0,24]},start,end,false)}const dates=new Map();for(const r of rows){if(!dates.has(r.local_date))dates.set(r.local_date,[]);dates.get(r.local_date).push(r)}const ds=[...dates];const pageCount=Math.ceil(ds.length/20);const page=Math.min(offset,pageCount-1);if(pageCount>1)addSelect(chart,'日付ページ',Array.from({length:pageCount},(_,i)=>[String(i),String(i+1)+' / '+pageCount]),String(page),v=>{offset=Number(v);paint()});for(const [date,items] of ds.slice(page*20,(page+1)*20)){const day=el('div');day.style.cssText='border-top:1px solid rgba(127,127,127,.25);padding:6px 0';day.append(el('strong',date));for(const r of items){const p=r.payload;day.append(el('p',(byId.get(r.metric_id)?.name||r.metric_id)+'：'+(p.value_text||String(p.value_numeric))+' '+(p.canonical_unit||'')+' ｜ '+(sources[r.source_id]?.[0]||r.source_id)+' ｜ '+r.location_id))}chart.append(day)}return}let list=allSeries;
    if(kind==='FCST'&&list.length){const shots=[...new Set(list.map(s=>s.snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});list=list.filter(s=>s.snapshot===snapshotChoice)}
    if(!list.length){chart.append(el('p','有効な数値系列なし（未取得・欠測・対象外など）。','muted'));return}
-   if(card.style==='index'){const normalized=indexSeries(list);if(normalized){chart.append(el('p','共通基準日 '+normalized.base+' = 100 ｜ 正の実値のみ、原値はツールチップとCSVで確認','muted'));list=normalized.series;}else chart.append(el('p','共通の正の基準値がないため指数化せず、元の単位別に表示します。','muted'))}const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
+   if(card.style==='index'){const normalized=indexSeries(list);if(normalized){chart.append(el('p','共通基準日 '+normalized.base+' = 100 ｜ 正の実値のみ、原値はツールチップとCSVで確認','muted'));list=normalized.series;}else chart.append(el('p','共通の正の基準値がないため指数化せず、元の単位別に表示します。','muted'))}if(card.style==='convert'){chart.append(el('p','濃度増加量をppb/年へ換算（1 ppm = 1000 ppb、1 ppt = 0.001 ppb）。放射強制力や温暖化寄与の比較ではありません。','muted'));list=convertGasGrowth(list)}const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
    for(const [unit,ss] of unitGroups){
     const sub=el('div');chart.append(sub);
     if(card.style!=='rose'&&axisMode==='fixed'){
@@ -644,9 +653,13 @@ function render(){
      const axisBox=el('div');axisBox.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';const min=el('input'),max=el('input');for(const [input,label,value] of [[min,'縦軸最小値',range?.[0]],[max,'縦軸最大値',range?.[1]]]){input.type='number';input.step='any';input.setAttribute('aria-label',label);input.placeholder=label;input.style.maxWidth='120px';if(Number.isFinite(value))input.value=String(value)}const apply=el('button','固定範囲を設定'),reset=el('button','標準範囲に戻す'),hint=el('small');apply.type=reset.type='button';apply.onclick=()=>{const a=Number(min.value),b=Number(max.value);if(!min.value||!max.value||!Number.isFinite(a)||!Number.isFinite(b)||a>=b){hint.textContent='最小値 < 最大値の数値を指定してください';return}customAxes.set(key,[a,b]);paint()};reset.onclick=()=>{customAxes.delete(key);axisMemory.delete(key);paint()};axisBox.append(min,max,apply,reset,hint);sub.append(axisBox);
     }
     if(ss.length>12||card.style==='rose'&&ss.length>1){
-     const step=card.style==='rose'?1:12;const pageCount=Math.ceil(ss.length/step),page=Math.min(offset,pageCount-1);
-     addSelect(sub,'表示系列',Array.from({length:pageCount},(_,i)=>[String(i),String(i*step+1)+'–'+Math.min(ss.length,(i+1)*step)+' / '+ss.length]),String(page),v=>{offset=Number(v);paint()});
-     draw(sub,ss.slice(page*step,(page+1)*step),{...card,axis:unit===card.unit?card.axis:null},start,end,axisMode==='auto');
+     const step=card.style==='rose'?1:12;
+     const domain=unit===card.unit?card.axis:null;
+     const sharedKey=JSON.stringify([card.id,unit]);
+     if(axisMode==='fixed'&&!domain&&!customAxes.has(sharedKey)&&!axisMemory.has(sharedKey)){const range=bounds(ss,null,'line');axisMemory.set(sharedKey,[range.lo,range.hi])}
+     const limit=Math.min(ss.length,48);
+     for(let first=0;first<limit;first+=step){const group=el('div');group.append(el('small','系列 '+(first+1)+'～'+Math.min(first+step,limit)+' / '+ss.length,'muted'));draw(group,ss.slice(first,Math.min(first+step,limit)),{...card,axis:domain},start,end,axisMode==='auto');sub.append(group)}
+     if(ss.length>limit){const more=el('details');more.append(el('summary','残り '+(ss.length-limit)+' 系列（展開で描画）'));more.addEventListener('toggle',()=>{if(!more.open||more.dataset.rendered)return;more.dataset.rendered='1';for(let first=limit;first<ss.length;first+=step){const group=el('div');draw(group,ss.slice(first,first+step),{...card,axis:domain},start,end,axisMode==='auto');more.append(group)}});sub.append(more)}
     }else draw(sub,ss,{...card,axis:unit===card.unit?card.axis:null},start,end,axisMode==='auto');
    }
   }
@@ -666,5 +679,5 @@ function render(){
  if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{if(token!==generation)return;for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
  else {for(const [panel,open] of activate){const b=el('button','読み込む');b.type='button';b.onclick=open;panel.append(b)}if(activate.length)activate[0][1]()}
 }
-return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,clockSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
+return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,convertGasGrowth,clockSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
 }

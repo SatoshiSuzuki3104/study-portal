@@ -1,4 +1,5 @@
 """Isolated browser smoke test of the generated world bundle and real markup."""
+
 import json
 from pathlib import Path
 
@@ -20,9 +21,16 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         fixture_url = "https://mock.nexus.test/study-portal/test.html"
-        markup = "<!doctype html><html><head></head><body>" + "".join(str(pane) for pane in panes) + "</body></html>"
+        markup = (
+            "<!doctype html><html><head></head><body>"
+            + "".join(str(pane) for pane in panes)
+            + "</body></html>"
+        )
         page.route("**/*", lambda route: route.abort())
-        page.route(fixture_url, lambda route: route.fulfill(status=200, content_type="text/html", body=markup))
+        page.route(
+            fixture_url,
+            lambda route: route.fulfill(status=200, content_type="text/html", body=markup),
+        )
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
@@ -32,28 +40,39 @@ def main():
         for filename in ("world500-catalog.js", "world500.js"):
             page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
         assert not errors, f"World initialization exceptions: {errors}"
-        assert page.evaluate("typeof window.world500SetDate === 'function'"), "World initialization did not finish"
+        assert page.evaluate("typeof window.world500SetDate === 'function'"), (
+            "World initialization did not finish"
+        )
         count = page.evaluate("WORLD500_CATALOG.length")
-        assert count >= len(json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"])
+        assert count >= len(
+            json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+        )
         assert page.locator("#world500Metric option").count() > 0
 
         def enter(tab):
-            page.evaluate("""tab => {
+            page.evaluate(
+                """tab => {
                 const ids = {diary:'diary418Pane',log:'world527LogPane',stats:'world527StatsPane'};
                 for (const [key,id] of Object.entries(ids)) document.getElementById(id).hidden = key !== tab;
                 world527Enter(tab);
-            }""", tab)
+            }""",
+                tab,
+            )
 
         enter("diary")
         page.evaluate("world500SetDate('2024-03-01', false)")
         assert page.locator("#world500Date").input_value() == "2024-03-01"
         assert page.locator("#diary418Date").input_value() == "2024-03-01"
         enter("log")
-        page.wait_for_function("document.getElementById('world500Status').textContent.includes('接続設定')")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
         enter("stats")
-        page.wait_for_function("document.getElementById('world500ChartStatus').textContent.includes('接続設定')")
+        page.wait_for_function(
+            "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
+        )
         assert page.locator("#world500StatsContent").is_visible()
         # Synthetic daily temperature records; intercept fetch, never use production credentials.
         page.evaluate("""() => {
@@ -96,7 +115,9 @@ def main():
         assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
         assert not errors, errors
         browser.close()
-    print("PASS: generated world JS, current catalog, date sync, three views, missing DB configuration, mocked multi-series dashboard, fixed axis, bounded requests and mobile DOM; external requests blocked")
+    print(
+        "PASS: generated world JS, current catalog, date sync, three views, missing DB configuration, mobile DOM; all network requests blocked"
+    )
 
 
 if __name__ == "__main__":
