@@ -41,7 +41,12 @@ function createObservationDashboard({
     ['水蒸気圧不足量', 'line', [0, 8], 'WX.36 WX.37'],
     ['視程', 'line', [0, 30000], 'WX.33 WX.57'],
     ['高層気温', 'line', [-80, 40], 'UP.01 UP.02 UP.03 UP.04 UP.05'],
-    ['高層風速・鉛直風シア', 'line', [0, 50], 'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50'],
+    [
+      '高層風速・鉛直風シア',
+      'line',
+      [0, 50],
+      'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50',
+    ],
     ['高層ジオポテンシャル高度・層厚', 'line', null, 'UP.11 UP.12 UP.13 UP.14 UP.23 UP.40'],
     ['高層湿度', 'line', [0, 100], 'UP.08 UP.09 UP.10 UP.38 UP.39'],
     ['粒子状物質', 'line', [0, 100], 'AIR.01 AIR.02 AIR.16 AIR.17'],
@@ -1851,19 +1856,26 @@ function createObservationDashboard({
       draw(root, series, card, start, end, auto);
       return;
     }
-    const key = JSON.stringify([card.id, series[0].unit, series[0].location, JSON.parse(series[0].key)[3]]);
+    const key = JSON.stringify([
+      card.id,
+      series[0].unit,
+      series[0].location,
+      JSON.parse(series[0].key)[3],
+    ]);
     const candidates = series.map((item, index) => ({
       ...item,
       plotColor: colors[index % colors.length],
     }));
-    let chosen = new Set(selectedSeriesByCard.get(key) || candidates.slice(0, 12).map((item) => item.key));
-    if (!candidates.some((item) => chosen.has(item.key)))
+    const saved = selectedSeriesByCard.get(key);
+    let chosen = new Set(saved || candidates.slice(0, 12).map((item) => item.key));
+    if (chosen.size && !candidates.some((item) => chosen.has(item.key)))
       chosen = new Set(candidates.slice(0, 12).map((item) => item.key));
     const controls = el('details');
     controls.open = true;
     const heading = el('summary');
     const options = el('div');
-    options.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
+    options.style.cssText =
+      'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
     const plot = el('div');
     const checks = [];
     function redraw() {
@@ -1871,7 +1883,8 @@ function createObservationDashboard({
         selectedSeriesByCard.delete(selectedSeriesByCard.keys().next().value);
       selectedSeriesByCard.set(key, [...chosen]);
       const visible = candidates.filter((item) => chosen.has(item.key));
-      heading.textContent = '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
+      heading.textContent =
+        '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
       for (const [check, item] of checks) check.checked = chosen.has(item.key);
       plot.replaceChildren();
       if (visible.length) draw(plot, visible, card, start, end, auto);
@@ -1909,7 +1922,8 @@ function createObservationDashboard({
       controls.append(heading, actions);
       for (const item of candidates) {
         const label = el('label');
-        label.style.cssText = 'display:inline-flex;align-items:center;gap:5px;font-size:12px;overflow-wrap:anywhere';
+        label.style.cssText =
+          'display:inline-flex;align-items:center;gap:5px;font-size:12px;overflow-wrap:anywhere';
         const check = el('input');
         check.type = 'checkbox';
         const dot = el('span', '●');
