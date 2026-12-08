@@ -69,7 +69,7 @@ def main():
             }
             window.fetch=async url=>{
                 const u=new URL(url),p=u.searchParams;window.__chartRequests.push(Object.fromEntries(p));
-                const ids=(p.get('metric_id')||'').replace(/^in\\(|\\)$/g,'').split(',');
+                const filter=p.get('metric_id')||''; const ids=filter.startsWith('in.(')&&filter.endsWith(')')?filter.slice(4,-1).split(','):[];
                 const data=rows.filter(r=>ids.includes(r.metric_id));
                 return {ok:true,json:async()=>data};
             };

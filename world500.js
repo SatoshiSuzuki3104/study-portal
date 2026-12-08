@@ -104,10 +104,10 @@ const specs=[
 ['電力需要・供給力','line',[0,40000],'PWR.01 PWR.02 PWR.04 PWR.05'],
 ['発電出力（電源別）','stack',[0,40000],'PWR.08 PWR.09 PWR.10 PWR.11 PWR.12 PWR.13'],
 ['電力使用率・予備率・再エネ比率','line',[0,100],'PWR.06 PWR.07 PWR.18'],
-['日本の電源別発電量割合','line',[0,100],'PWR.23 PWR.24 PWR.25 PWR.26 PWR.27'],
+['日本の電源別発電量割合','line',[0,100],'PWR.23 PWR.24 PWR.25 PWR.26 PWR.27 PWR.34'],
 ['世界主要地点の気温','line',[-60,60],'GLB.06 GLB.07 GLB.08'],
-['地震発生数（定義域別）','bar',[0,150],'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17'],
-['最大マグニチュード（日別）','point',[0,10],'EQ.05 EQ.06'],
+['地震発生数（定義域別）','bar',[0,150],'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
+['最大マグニチュード（日別）','point',[0,10],'EQ.05 EQ.06 EQ.25'],
 ['太陽風磁場','line',[-40,40],'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
 ['原油価格','line',[0,200],'FIN.14 FIN.15'],
 ['日米国債利回り','line',[-2,10],'FIN.11 FIN.12'],
@@ -203,6 +203,7 @@ const specs=[
 ["天然資源枯渇費用","line",null,"RES.07 RES.08 RES.09"],
 ["品目別貿易割合","line",[0,100],"TRD.05 TRD.06 TRD.07 TRD.08 TRD.09"]
 ];
+const extraGraphSpecs=[["対円為替・基準日100","index",[70,130],"FIN.07 FIN.08 FIN.10 FIN.71 FIN.72 FIN.73 FIN.74 FIN.75 FIN.76 FIN.77 FIN.78 FIN.79 FIN.80 FIN.81 FIN.82 FIN.83 FIN.84 FIN.85 FIN.86 FIN.87 FIN.88 FIN.89 FIN.90 FIN.91 FIN.92 FIN.93 FIN.94 FIN.95 FIN.96"],["暗号資産・基準日100","index",[50,150],"FIN.20 FIN.21"],["全球温室効果ガス月平均・基準月100","index",[80,120],"GHG.01 GHG.02 GHG.03 GHG.04"],["温室効果ガス年増加量（ppb/年）","line",null,"GHG.06 GHG.07"],["高層対流安定度 CAPE・CIN","line",[-1000,6000],"UP.25 UP.26"],["凝結高度・0℃高度","line",[0,8000],"UP.24 UP.27"],["河川別流量予報中央値","line",[0,10000],"RIV.17 RIV.19 RIV.21 RIV.23"],["河川別流量予報四分位範囲（幅）","line",[0,10000],"RIV.18 RIV.20 RIV.22 RIV.24"],["国内信用・上場企業時価総額の対GDP比","line",[0,250],"FIN.45 FIN.46"]];
 const themeRules={
  "WX": [
   [
@@ -492,10 +493,10 @@ const unitRange={'%':[0,100],'℃':[-10,50],'m/s':[0,40],'mm':[0,100],'hPa':[0,1
 const nonnumeric=new Set(['JST','WMO','class','G','S','R','震度','節気','地名']);
 function makeCards(items=catalog) {
  const allowed=new Map(items.filter(m=>m.supported).map(m=>[m.id,m])),used=new Set(),cards=[];
- for(const [title,style,axis,ids] of specs){
+ for(const [title,style,axis,ids] of [...specs,...extraGraphSpecs]){
   const buckets=new Map();
-  for(const id of ids.split(' ')){const m=allowed.get(id);if(!m||used.has(id))continue;const k=JSON.stringify([m.category,style==='event'?'event':m.unit,m.period_type||'day']);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);used.add(id)}
-  for(const ms of buckets.values())cards.push({id:ms[0].id,title,style,axis,metrics:ms,category:ms[0].category,unit:ms[0].unit,period:ms[0].period_type||'day'});
+  for(const id of ids.split(' ')){const m=allowed.get(id);if(!m||used.has(id))continue;const k=JSON.stringify([m.category,style==='event'?'event':style==='index'?'index':m.unit,m.period_type||'day']);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);used.add(id)}
+  for(const ms of buckets.values())cards.push({id:ms[0].id,title,style,axis,metrics:ms,category:ms[0].category,unit:style==='index'?'基準日100':ms[0].unit,period:ms[0].period_type||'day'});
  }
  // Conservative automatic families: only same physical quantity at different pressure/depth levels.
  const families=new Map();
@@ -564,6 +565,26 @@ function collectSeries(rows,card,kind){
  }
  return [...map.values()].map(s=>({...s,values:new Map([...s.dateMap].map(([d,r])=>[d,r.payload.value_numeric]))})).sort((a,b)=>card.metrics.findIndex(m=>m.id===a.id)-card.metrics.findIndex(m=>m.id===b.id)||a.key.localeCompare(b.key));
 }
+function indexSeries(series){
+ // One actual common reference date for all positive-valued selected series.
+ if(series.length<2)return null;
+ const dates=[...series[0].values.keys()].sort();
+ const base=dates.find(d=>series.every(s=>Number.isFinite(s.values.get(d))&&s.values.get(d)>0));
+ if(!base)return null;
+ return {base,series:series.map(s=>({...s,rawUnit:s.unit,rawValues:s.values,unit:'基準日100',values:new Map([...s.values].filter(([d,v])=>d>=base&&Number.isFinite(v)&&v>0).map(([d,v])=>[d,v/s.values.get(base)*100]))}))};
+}
+function clockSeries(rows){
+ const out=new Map();
+ for(const r of rows){
+  const p=r.payload;if(p.canonical_unit!=='JST'||typeof p.value_text!=='string')continue;
+  const match=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(p.value_text.trim());
+  if(!match)continue; // multi-event strings and dates remain in the event ledger
+  const key=identity(r);let s=out.get(key);
+  if(!s){s={key,id:r.metric_id,source:r.source_id,location:r.location_id,locationName:p.location?.name||r.location_id,model:p.extra?.model||'',unit:'JST 時',values:new Map(),rawValues:new Map(),rawUnit:'JST'};out.set(key,s)}
+  s.values.set(r.local_date,Number(match[1])+Number(match[2])/60);s.rawValues.set(r.local_date,p.value_text);
+ }
+ return [...out.values()];
+}
 function summary(values){const a=[...values].filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const mean=a.reduce((x,y)=>x+y,0)/a.length;return {n:a.length,min:a[0],max:a.at(-1),mean,median:(a[(a.length-1)>>1]+a[a.length>>1])/2,sd:Math.sqrt(a.reduce((x,y)=>x+(y-mean)**2,0)/a.length)}}
 function correlation(a,b){const pairs=[...a].filter(([d,x])=>Number.isFinite(x)&&Number.isFinite(b.get(d))).map(([d,x])=>[x,b.get(d)]);if(pairs.length<3)return null;const sx=summary(pairs.map(p=>p[0])),sy=summary(pairs.map(p=>p[1]));if(!sx.sd||!sy.sd)return null;return {n:pairs.length,r:pairs.reduce((s,[x,y])=>s+(x-sx.mean)*(y-sy.mean),0)/(pairs.length*sx.sd*sy.sd)}}
 function bounds(series,fixed,style){
@@ -594,7 +615,8 @@ async function discover(card,kind,start,end,c,token){
  return cached(JSON.stringify(['locations',c.root,p]),()=>req('world500_records',{...p,select:'metric_id,location_id,source_id,local_date',order:'local_date.desc,record_id.asc',limit:200},c),token);
 }
 async function records(card,kind,start,end,c,location,token,force){
- const p={...params(card,kind,start,end),location_id:'eq.'+location};
+ const locationFilter=Array.isArray(location)?'in.('+location.map(x=>JSON.stringify(x)).join(',')+')':'eq.'+location;
+ const p={...params(card,kind,start,end),location_id:locationFilter};
  return cached(JSON.stringify(['records',c.root,p]),async()=>{
   const result=[];for(let offset=0;offset<6000;offset+=500){
    if(token!==generation)throw Error('cancelled');
@@ -604,11 +626,11 @@ async function records(card,kind,start,end,c,location,token,force){
  },token,force);
 }
 function fmtNumber(n){return Math.abs(n)>=100000||Math.abs(n)>0&&Math.abs(n)<.001?n.toExponential(2):Number(n.toPrecision(5)).toLocaleString('ja-JP')}
-function labelSeries(s){return (byId.get(s.id)?.name||s.id)+' ｜ '+(sources[s.source]?.[0]||s.source)+(s.model?' ｜ '+s.model:'')}
+function labelSeries(s){return (byId.get(s.id)?.name||s.id)+' ｜ '+(sources[s.source]?.[0]||s.source)+(s.model?' ｜ '+s.model:'')+(s.locationName?' ｜ '+s.locationName:'')}
 function svgNode(svg,tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n}
 function draw(root,series,card,start,end,auto){
  if(!series.length){root.append(el('p','対象期間に完全な数値記録がありません（欠測を0にしません）。','muted'));return}
- const style=card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
+ const style=card.style==='index'||card.style==='clock'?'line':card.style==='stack'&&(series.length!==card.metrics.length||!canStack(series))?'line':card.style;
  if(card.style==='stack'&&style!=='stack')root.append(el('small','電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。','muted'));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 740 270');svg.setAttribute('role','img');svg.setAttribute('aria-label',card.title);svg.style.cssText='width:100%;height:auto;display:block;min-height:150px';
  const put=(tag,attrs,text)=>svgNode(svg,tag,attrs,text);
@@ -629,7 +651,7 @@ function draw(root,series,card,start,end,auto){
  if(b.overflow){const warn=el('p','固定軸の範囲外に値があります。矢印で示します。「自動軸」で全値を確認できます。','muted');root.append(warn)}
  if(!auto)root.append(el('small','固定軸 '+fmtNumber(b.lo)+' ～ '+fmtNumber(b.hi)+(customAxes.has(axisKey)?'（手動設定）':card.axis?'（項目標準）':'（初回取得時の範囲・画面内で保持）'),'muted'));
  const x0=72,x1=715,y0=18,y1=220,days=Math.max(1,Math.round((Date.parse(end)-Date.parse(start))/86400000)),x=d=>x0+(x1-x0)*Math.max(0,Math.min(1,(Date.parse(d)-Date.parse(start))/86400000/days)),y=v=>y1-(y1-y0)*(Math.max(b.lo,Math.min(b.hi,v))-b.lo)/(b.hi-b.lo);
- for(let i=0;i<=4;i++){const v=b.lo+(b.hi-b.lo)*i/4;put('line',{x1:x0,x2:x1,y1:y(v),y2:y(v),stroke:'currentColor',opacity:.14});put('text',{x:x0-5,y:y(v)+4,'text-anchor':'end',fill:'currentColor','font-size':11},fmtNumber(v))}
+ for(let i=0;i<=4;i++){const v=b.lo+(b.hi-b.lo)*i/4;put('line',{x1:x0,x2:x1,y1:y(v),y2:y(v),stroke:'currentColor',opacity:.14});put('text',{x:x0-5,y:y(v)+4,'text-anchor':'end',fill:'currentColor','font-size':11},card.style==='clock'?String(Math.floor(v)).padStart(2,'0')+':00':fmtNumber(v))}
  for(let i=0;i<=4;i++){const d=shift(start,Math.round(days*i/4));put('text',{x:x(d),y:242,'text-anchor':i===0?'start':i===4?'end':'middle',fill:'currentColor','font-size':10},d)}
  put('text',{x:4,y:12,fill:'currentColor','font-size':11},series[0].unit||'単位なし');
  const barW=Math.max(.5,Math.min(18,(x1-x0)/Math.max(1,days)/Math.max(1,series.length)*.8));
@@ -641,7 +663,7 @@ function draw(root,series,card,start,end,auto){
    else if(style==='bar'){p=put('rect',{x:xx+(i-(series.length-1)/2)*barW-barW/2,y:Math.min(y(0),yy),width:barW,height:Math.max(v===0?0:1,Math.abs(y(0)-yy)),fill:c,opacity:.78})}
    else {const expected=card.period==='year'?370:card.period==='month'?32:1;const gap=!prev||(Date.parse(d)-Date.parse(prev))/86400000>expected;path+=(gap?'M':'L')+xx+' '+yy+' ';prev=d;if(points.length<=120||style==='point'||gap)p=put('circle',{cx:xx,cy:yy,r:2.7,fill:c})}
    if(top<b.lo||top>b.hi)p=put('text',{x:xx,y:top>b.hi?y0+10:y1-2,fill:c,'font-size':12},top>b.hi?'↑':'↓');
-   if(p){const t=document.createElementNS(svg.namespaceURI,'title');t.textContent=d+' '+labelSeries(s)+' '+v+' '+s.unit;p.append(t)}
+   if(p){const t=document.createElementNS(svg.namespaceURI,'title');t.textContent=d+' '+labelSeries(s)+' '+fmtNumber(v)+' '+s.unit+(s.rawValues?.has(d)?' ｜ 原値 '+s.rawValues.get(d)+' '+s.rawUnit:'');p.append(t)}
   }
   if(style==='stack'&&stackUpper.length>1){const points=stackUpper.concat(stackLower.reverse());put('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:c,opacity:.7})}
   else if(style==='line'&&path)put('path',{d:path,fill:'none',stroke:c,'stroke-width':1.7,'stroke-linejoin':'round'});
@@ -653,7 +675,7 @@ function draw(root,series,card,start,end,auto){
  for(const s of series){const a=summary(s.values.values());if(!a)continue;details.append(el('p',labelSeries(s)+' ｜ n='+a.n+' ｜ 最小 '+fmtNumber(a.min)+' ｜ 最大 '+fmtNumber(a.max)+' ｜ 平均 '+fmtNumber(a.mean)+' ｜ 中央値 '+fmtNumber(a.median)+' ｜ 標準偏差 '+fmtNumber(a.sd)+' ｜ '+s.unit+' ｜ '+s.locationName));}
  if(series.length>=2){const first=series[0];for(const s of series.slice(1)){const c=correlation(first.values,s.values);if(c)details.append(el('small',labelSeries(first)+' × '+labelSeries(s)+'：r='+c.r.toFixed(3)+' (共通日 n='+c.n+'、因果関係を示さない)'))}}
  root.append(details);
- const csv=el('button','表示系列CSV');csv.type='button';csv.onclick=()=>{const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},rows=[['date','metric_id','source_id','location_id','data_type','unit','value','series_identity']];for(const s of series)for(const [d,v] of s.values)rows.push([d,s.id,s.source,s.location,JSON.parse(s.key)[3],s.unit,v,s.key]);const a=el('a');a.download='NEXUS_statistics_'+card.id+'_'+start+'_'+end+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};root.append(csv);
+ const csv=el('button','表示系列CSV');csv.type='button';csv.onclick=()=>{const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},rows=[['date','metric_id','source_id','location_id','data_type','unit','value','original_unit','original_value','series_identity']];for(const s of series)for(const [d,v] of s.values)rows.push([d,s.id,s.source,s.location,JSON.parse(s.key)[3],s.unit,v,s.rawUnit||s.unit,s.rawValues?.get(d)??v,s.key]);const a=el('a');a.download='NEXUS_statistics_'+card.id+'_'+start+'_'+end+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};root.append(csv);
 }
 function addSelect(parent,label,items,value,onchange){const wrap=el('label',label+' '),s=el('select');for(const [v,t] of items)s.append(new Option(t,v));s.value=value;s.onchange=()=>onchange(s.value);wrap.append(s);parent.append(wrap);return s}
 let mode='all',axisMode='fixed';
@@ -682,13 +704,13 @@ function render(){
   const panel=el('section','','world500-item');panel.dataset.chartId=card.id;panel.style.cssText='min-height:260px;margin:12px 0;padding:12px;border:1px solid rgba(127,127,127,.28);border-radius:8px;overflow-wrap:anywhere';
   panel.append(el('h4',card.title+' ｜ '+(card.unit||'単位なし')+' ｜ '+(card.period==='day'?'日別':card.period==='month'?'月次':'年次')),el('small',card.metrics.map(m=>m.name).join(' / '),'muted'));
   const holder=el('div'),msg=el('p','表示位置に近づくと読み込みます。','muted'),chart=el('div');panel.append(holder,msg,chart);familyGrid.append(panel);
-  let started=false,serial=0,location='',allSeries=[],eventRows=[],snapshotChoice='',offset=0;
+  let started=false,serial=0,location='',allSeries=[],eventRows=[],snapshotChoice='',offset=0,sampledLocations=[];
   const active=()=>token===generation;
   function paint(){
-   chart.replaceChildren();if(card.style==='event'){let rows=eventRows;if(kind==='FCST'&&rows.length){const shots=[...new Set(rows.map(snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});rows=rows.filter(r=>snapshot(r)===snapshotChoice)}if(!rows.length){chart.append(el('p','有効な時刻・分類・イベントの記録なし','muted'));return}const dates=new Map();for(const r of rows){if(!dates.has(r.local_date))dates.set(r.local_date,[]);dates.get(r.local_date).push(r)}const ds=[...dates];const pageCount=Math.ceil(ds.length/20);const page=Math.min(offset,pageCount-1);if(pageCount>1)addSelect(chart,'日付ページ',Array.from({length:pageCount},(_,i)=>[String(i),String(i+1)+' / '+pageCount]),String(page),v=>{offset=Number(v);paint()});for(const [date,items] of ds.slice(page*20,(page+1)*20)){const day=el('div');day.style.cssText='border-top:1px solid rgba(127,127,127,.25);padding:6px 0';day.append(el('strong',date));for(const r of items){const p=r.payload;day.append(el('p',(byId.get(r.metric_id)?.name||r.metric_id)+'：'+(p.value_text||String(p.value_numeric))+' '+(p.canonical_unit||'')+' ｜ '+(sources[r.source_id]?.[0]||r.source_id)+' ｜ '+r.location_id))}chart.append(day)}return}let list=allSeries;
+   chart.replaceChildren();if(card.style==='event'){let rows=eventRows;if(kind==='FCST'&&rows.length){const shots=[...new Set(rows.map(snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});rows=rows.filter(r=>snapshot(r)===snapshotChoice)}if(!rows.length){chart.append(el('p','有効な時刻・分類・イベントの記録なし','muted'));return}const clocks=clockSeries(rows);if(clocks.length){chart.append(el('p','時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）','muted'));draw(chart,clocks.slice(0,12),{...card,style:'clock',axis:[0,24]},start,end,false)}const dates=new Map();for(const r of rows){if(!dates.has(r.local_date))dates.set(r.local_date,[]);dates.get(r.local_date).push(r)}const ds=[...dates];const pageCount=Math.ceil(ds.length/20);const page=Math.min(offset,pageCount-1);if(pageCount>1)addSelect(chart,'日付ページ',Array.from({length:pageCount},(_,i)=>[String(i),String(i+1)+' / '+pageCount]),String(page),v=>{offset=Number(v);paint()});for(const [date,items] of ds.slice(page*20,(page+1)*20)){const day=el('div');day.style.cssText='border-top:1px solid rgba(127,127,127,.25);padding:6px 0';day.append(el('strong',date));for(const r of items){const p=r.payload;day.append(el('p',(byId.get(r.metric_id)?.name||r.metric_id)+'：'+(p.value_text||String(p.value_numeric))+' '+(p.canonical_unit||'')+' ｜ '+(sources[r.source_id]?.[0]||r.source_id)+' ｜ '+r.location_id))}chart.append(day)}return}let list=allSeries;
    if(kind==='FCST'&&list.length){const shots=[...new Set(list.map(s=>s.snapshot))].sort().reverse();if(!shots.includes(snapshotChoice))snapshotChoice=shots[0];addSelect(chart,'予報スナップショット',shots.map(s=>[s,JSON.parse(s).filter(Boolean).join(' / ')||'時刻不明']),snapshotChoice,v=>{snapshotChoice=v;offset=0;paint()});list=list.filter(s=>s.snapshot===snapshotChoice)}
    if(!list.length){chart.append(el('p','有効な数値系列なし（未取得・欠測・対象外など）。','muted'));return}
-   const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
+   if(card.style==='index'){const normalized=indexSeries(list);if(normalized){chart.append(el('p','共通基準日 '+normalized.base+' = 100 ｜ 正の実値のみ、原値はツールチップとCSVで確認','muted'));list=normalized.series;}else chart.append(el('p','共通の正の基準値がないため指数化せず、元の単位別に表示します。','muted'))}const unitGroups=new Map();for(const s of list){if(!unitGroups.has(s.unit))unitGroups.set(s.unit,[]);unitGroups.get(s.unit).push(s)}
    for(const [unit,ss] of unitGroups){
     const sub=el('div');chart.append(sub);
     if(card.style!=='rose'&&axisMode==='fixed'){
@@ -702,12 +724,12 @@ function render(){
     }else draw(sub,ss,{...card,axis:unit===card.unit?card.axis:null},start,end,axisMode==='auto');
    }
   }
-  async function load(loc,force=false){if(!loc||!active())return;const n=++serial;location=loc;msg.textContent='取得中…';chart.replaceChildren();try{const rows=await records(card,kind,start,end,c,loc,token,force);if(!active()||n!==serial)return;allSeries=card.style==='event'?[]:collectSeries(rows,card,kind);eventRows=card.style==='event'?collectEvents(rows,card,kind):[];offset=0;msg.textContent=loc+' ｜ 保存行 '+rows.length+'件 ｜ '+(card.style==='event'?'有効イベント '+eventRows.length:'有効系列 '+allSeries.length)+'（不完全集計は除外）';paint()}catch(e){if(active()&&n===serial)msg.textContent='取得失敗：'+e.message}}
+  async function load(loc,force=false){if(!loc||!active())return;const n=++serial;location=loc;msg.textContent='取得中…';chart.replaceChildren();try{const rows=await records(card,kind,start,end,c,loc==='__sampled__'?sampledLocations:loc,token,force);if(!active()||n!==serial)return;allSeries=card.style==='event'?[]:collectSeries(rows,card,kind);eventRows=card.style==='event'?collectEvents(rows,card,kind):[];offset=0;msg.textContent=(loc==='__sampled__'?'候補地点比較（'+sampledLocations.length+'地点）':loc)+' ｜ 保存行 '+rows.length+'件 ｜ '+(card.style==='event'?'有効イベント '+eventRows.length:'有効系列 '+allSeries.length)+'（不完全集計は除外）';paint()}catch(e){if(active()&&n===serial)msg.textContent='取得失敗：'+e.message}}
   async function open(){if(started||!active())return;started=true;msg.textContent='地点候補を検索中…';try{
    const rows=await discover(card,kind,start,end,c,token);if(!active())return;
    const counts=new Map();for(const r of rows){if(!counts.has(r.location_id))counts.set(r.location_id,new Set());counts.get(r.location_id).add(r.metric_id)}
    const locs=[...counts].sort((a,b)=>Number(b[0].startsWith('tsukamoto'))-Number(a[0].startsWith('tsukamoto'))||b[1].size-a[1].size||a[0].localeCompare(b[0])).map(x=>x[0]);
-   if(locs.length){const pick=addSelect(holder,'地点候補（最大200行のサンプル）',locs.map(l=>[l,l]),locs[0],v=>load(v));location=pick.value}
+   if(locs.length){sampledLocations=locs.slice(0,12);const compare=card.style==='index'||['EQ','RIV','SEA','GLB'].includes(card.category)&&card.metrics.length>1;const options=locs.map(l=>[l,l]);if(compare&&sampledLocations.length>1)options.unshift(['__sampled__','候補地点を比較（最大12地点）']);const pick=addSelect(holder,'地点候補（最大200行のサンプル）',options,options[0][0],v=>load(v));location=pick.value}
    const manual=el('input');manual.placeholder='正確な地点ID（任意）';manual.setAttribute('aria-label','正確な地点ID');manual.maxLength=160;const go=el('button','地点IDで取得');go.type='button';go.onclick=()=>load(manual.value.trim());const refresh=el('button','再取得');refresh.type='button';refresh.onclick=()=>load(location,true);holder.append(manual,go,refresh);
    if(location)await load(location);else msg.textContent='対象期間の保存地点なし。';
   }catch(e){if(active())msg.textContent='地点検索失敗：'+e.message}}
@@ -718,7 +740,7 @@ function render(){
  if(typeof IntersectionObserver==='function'){const opens=new Map(activate);observer=new IntersectionObserver(entries=>{if(token!==generation)return;for(const e of entries)if(e.isIntersecting){observer?.unobserve(e.target);opens.get(e.target)?.()}},{rootMargin:'250px 0px'});for(const [panel] of activate)observer.observe(panel)}
  else {for(const [panel,open] of activate){const b=el('button','読み込む');b.type='button';b.onclick=open;panel.append(b)}if(activate.length)activate[0][1]()}
 }
-return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
+return {makeCards,makePanels,themeFor,auditClassification,collectEvents,collectSeries,indexSeries,clockSeries,identity,summary,correlation,bounds,canStack,render,cancel,refresh};
 }
 const {cfg, req, allRows, cacheGet, cachePut} = createObservationRepository();
 
