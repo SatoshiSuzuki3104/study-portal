@@ -1,0 +1,21 @@
+name: River observation read-only probe
+on:
+  pull_request:
+    paths:
+      - 'world_backend/river_observation_probe.py'
+      - '.github/workflows/river-observation-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parser and rejection of bad data
+        run: python3 world_backend/river_observation_probe.py --selftest
+      - name: Install PDF text extraction
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Fetch one official bulletin and inspect records (no database writes)
+        run: python3 world_backend/river_observation_probe.py
