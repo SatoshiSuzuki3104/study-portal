@@ -36,9 +36,7 @@ class TestPreflightHook(unittest.TestCase):
 
     def test_hook_rejects_failed_preflight(self):
         self.assertEqual(self.install(), 0)
-        (self.root / "scripts/preflight.py").write_text(
-            "raise SystemExit(1)\n", encoding="utf-8"
-        )
+        (self.root / "scripts/preflight.py").write_text("raise SystemExit(1)\n", encoding="utf-8")
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         result = subprocess.run(
             [
@@ -59,9 +57,7 @@ class TestPreflightHook(unittest.TestCase):
 
     def test_hook_allows_successful_preflight(self):
         self.assertEqual(self.install(), 0)
-        (self.root / "scripts/preflight.py").write_text(
-            "raise SystemExit(0)\n", encoding="utf-8"
-        )
+        (self.root / "scripts/preflight.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         result = subprocess.run(
             [
