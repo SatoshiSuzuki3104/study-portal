@@ -69,3 +69,18 @@ Do not add 700 higher-resolution variants by default. A separate, selective 240 
 pilot requires measured byte costs, original source resolution, actual improvement at
 high device-pixel ratios, and a unified budget that includes any new variant directory
 and cache policy. Keep high-resolution working masters outside the production asset tree.
+
+## Visible-detail review (non-destructive)
+
+The design audit measures grayscale differences between adjacent pixels only when both
+pixels have alpha >= 224. This excludes transparent background edges and hidden RGB.
+It records mean interior luminance difference and the fraction of adjacent pairs with
+an absolute luminance difference >= 24 (on an 8-bit scale). Fewer than 100 eligible
+pairs yields no score. Categories with at least ten measurable icons are screened for
+low-detail candidates using the strict lower-tail threshold (sorted score at index
+floor(group size / 10), with ties at the threshold excluded).
+
+These measurements are prioritization hints, not a blur detector or design approval.
+Simple, smooth, low-contrast or hue-only motifs can legitimately score low, and noisy
+artwork can score high. Compare the actual artwork and its source at 80 px and enlarged
+before replacing anything. No image is modified and no extra image assets are shipped.
