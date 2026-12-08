@@ -2,6 +2,7 @@
 
 import argparse, datetime as dt, math, os, statistics, sys
 import collect as c
+from sea_readback import audit_marine_rows
 import extra512 as prev
 
 VERSION = "5.1.3a"
@@ -364,8 +365,10 @@ def main():
             raise ValueError("no valid records; no placeholder inserted")
         if o.mode == "collect":
             for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
+                batch = rows[i : i + 100]
+                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
+                accepted += int(response) if s == "om_wave513" else len(batch)
+            audit_marine_rows(rows)
         if missing:
             required_missing = missing - (OPTIONAL_WAVE_METRICS if s == "om_wave513" else set())
             if required_missing:
