@@ -150,6 +150,10 @@ def metric_summary(metric, rows, now):
     alerts = []
     if counts["invalid"]:
         alerts.append("invalid_records")
+    if counts["partial"]:
+        alerts.append("partial_records")
+    if rows and not counts["valid"] and counts["partial"]:
+        alerts.append("no_complete_record")
     if not dates:
         alerts.append("no_valid_record")
     elif kind == "FCST":
