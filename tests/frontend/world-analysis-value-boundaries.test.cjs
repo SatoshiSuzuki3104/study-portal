@@ -71,7 +71,13 @@ test('all absent series do not produce a misleading zero summary', () => {
 });
 
 test('ordinary large, small and constant series have finite nondegenerate axis bounds', () => {
-  for (const values of [[1e-12, 2e-12], [-1e20, 1e20], [0, 0], [-3, -3]]) {
+  const cases = [
+    [1e-12, 2e-12],
+    [-1e20, 1e20],
+    [0, 0],
+    [-3, -3],
+  ];
+  for (const values of cases) {
     const result = dashboard.bounds([series(values)], null, 'line');
     assert.ok(Number.isFinite(result.lo) && Number.isFinite(result.hi));
     assert.ok(result.hi > result.lo);
