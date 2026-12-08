@@ -1765,7 +1765,7 @@
       "supported": true,
       "unit": "cm",
       "stage": "adapter_unverified",
-      "blocker": "5.2.2取得コードあり。大阪OS・翌日公表速報。原典ファイル実通信・保存未確認。観測基準面と天文潮位基準面を区別。",
+      "blocker": "気象庁大阪OS速報・実通信と保存行を確認済み。翌日公表、観測基準面。",
       "candidate_source": "jma_tide_obs522",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
@@ -1776,7 +1776,7 @@
       "supported": true,
       "unit": "cm",
       "stage": "adapter_unverified",
-      "blocker": "5.2.2取得コードあり。大阪OS・翌日公表速報。原典ファイル実通信・保存未確認。観測基準面と天文潮位基準面を区別。",
+      "blocker": "気象庁大阪OS速報・潮位偏差ファイル取得先のHTTP 404を確認。基準面の異なる値による代用は禁止。",
       "candidate_source": "jma_tide_obs522",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
@@ -1787,9 +1787,9 @@
       "supported": true,
       "unit": "m",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.11",
@@ -1798,9 +1798,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.12",
@@ -1820,9 +1820,9 @@
       "supported": true,
       "unit": "m",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.14",
@@ -1831,9 +1831,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.15",
@@ -1842,20 +1842,20 @@
       "supported": true,
       "unit": "℃",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.16",
       "name": "海水温平年差",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁紀伊水道（海域511）解析水温−1991–2020平年値。実通信31日成功。日次解析由来の計算値、保存未検証。",
+      "candidate_source": "jma_kii_sst",
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/data/db/kaikyo/series/engan/engan511.html"
     },
     {
       "id": "SEA.17",
@@ -1864,9 +1864,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "大阪湾公式水質資料の塩分列に欠測あり。別観測地点・深度・単位確認後に実装。",
+      "candidate_source": "osaka_bay_water_candidate",
+      "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
       "id": "SEA.18",
@@ -1897,9 +1897,9 @@
       "supported": false,
       "unit": "未設定",
       "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "大阪府掲載の大阪市観測速報でDO数値取得成功。採水日・地点・層・単位を固定し保存アダプタを整備する。",
+      "candidate_source": "osaka_bay_water_candidate",
+      "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
       "id": "SEA.21",
@@ -1963,7 +1963,7 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "blocker": "Open-Meteo実通信でピーク周期の単位undefined・全欠測を確認。平均周期への代用は禁止。別製品が必要。",
       "candidate_source": "om_wave513",
       "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
@@ -1974,7 +1974,7 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
+      "blocker": "Open-Meteo実通信でピーク周期の単位undefined・全欠測を確認。平均周期への代用は禁止。別製品が必要。",
       "candidate_source": "om_wave513",
       "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
