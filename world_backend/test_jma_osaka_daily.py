@@ -1,0 +1,78 @@
+"""Synthetic fixture following JMA's published daily table column layout."""
+import datetime as dt
+import unittest
+
+import collect as c
+import jma_osaka_daily as jma
+
+
+def fixture(layout, values, name="大阪"):
+    if layout == "main":
+        header = "気圧 降水量 気温 湿度 風向 日照 雪"
+        sub = "最大風速 最大瞬間風速 最深積雪"
+    else:
+        header = "気圧 降水量 気温 蒸気圧 湿度"
+        sub = "1時間最大 10分間最大 最高 最低"
+    cells = "".join(f"<td>{v}</td>" for v in values)
+    return (
+        f"<h3>{name}（大阪府） 2026年11月（日ごとの値）</h3>"
+        f"<table><tr><th>{header}</th></tr><tr><th>{sub}</th></tr>"
+        f"<tr>{cells}</tr></table>"
+    ).encode()
+
+
+class DailyTests(unittest.TestCase):
+    def setUp(self):
+        self.day = dt.date(2026, 11, 2)
+        self.now = dt.datetime(2026, 11, 3, 12, tzinfo=c.UTC)
+        self.main = [
+            "2", "1004.9", "1014.7", "4.5", "2.0", "1.0", "16.7",
+            "19.3", "14.8", "84", "68", "1.5", "3.7", "北", "6.3",
+            "北", "0.5", "--", "--", "雨", "晴",
+        ]
+        self.detail = [
+            "2", "1004.9", "1014.7", "1012.6", "13:54", "4.5",
+            "2.0", "13:48", "1.0", "08:40", "16.7", "19.3", "16:16",
+            "14.8", "04:17", "16.0", "84", "68", "00:27",
+        ]
+
+    def parse(self, layout, values):
+        return {
+            r["metric_id"]: r
+            for r in jma.parse(fixture(layout, values), self.day, self.now, layout)
+        }
+
+    def test_columns_and_units(self):
+        rows = self.parse("main", self.main)
+        self.assertEqual(rows["WX.03"]["value_numeric"], 16.7)
+        self.assertEqual(rows["WX.24"]["value_numeric"], 1800)
+        self.assertEqual(rows["WX.22"]["value_numeric"], 0)
+        self.assertTrue(rows["WX.22"]["extra"]["no_phenomenon"])
+        self.assertEqual(rows["WX.17"]["data_type"], "OBS")
+        detail = self.parse("detail", self.detail)
+        self.assertEqual(detail["WX.11"]["value_numeric"], 16.0)
+        self.assertEqual(detail["WX.58"]["value_numeric"], 1012.6)
+
+    def test_missing_not_zero_and_qualified_excluded(self):
+        self.main[3] = "×"
+        self.main[4] = "--"
+        self.main[6] = "16.7)"
+        self.main[18] = "4"
+        rows = self.parse("main", self.main)
+        self.assertNotIn("WX.19", rows)
+        self.assertNotIn("WX.03", rows)
+        self.assertEqual(rows["WX.20"]["value_numeric"], 0)
+        self.assertEqual(rows["WX.23"]["value_numeric"], 0.04)
+
+    def test_wrong_station_and_incomplete_day_rejected(self):
+        with self.assertRaises(ValueError):
+            jma.parse(fixture("main", self.main, "神戸"), self.day, self.now, "main")
+        with self.assertRaises(ValueError):
+            jma.parse(fixture("main", self.main), self.day, self.day_as_time(), "main")
+
+    def day_as_time(self):
+        return dt.datetime(2026, 11, 2, 0, tzinfo=c.UTC)
+
+
+if __name__ == "__main__":
+    unittest.main()

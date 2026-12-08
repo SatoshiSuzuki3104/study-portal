@@ -90,6 +90,10 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jma_osaka_daily: [
+      '気象庁 大阪観測所・日別観測値',
+      'https://www.data.jma.go.jp/stats/etrn/index.php',
+    ],
     jma_osaka_temp_live: [
       '気象庁 大阪観測所・気温実測速報',
       'https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_readme_new.html',
