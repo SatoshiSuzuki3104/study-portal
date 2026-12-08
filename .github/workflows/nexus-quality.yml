@@ -25,7 +25,9 @@ jobs:
         run: |
           for file in *.js; do node --check "$file" || exit 1; done
       - name: Browser entrypoint parity
-        run: python scripts/build_world.py
+        run: |
+          python scripts/build_world.py
+          python scripts/build_encyclopedia.py
       - name: Frontend unit tests
         run: node --test tests/frontend/*.test.cjs
       - name: Catalog parity

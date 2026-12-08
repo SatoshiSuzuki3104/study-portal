@@ -45,3 +45,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Extracted observation comparison/formatting and public data repository into factory modules under frontend/world. Existing function bodies preserved; dependencies are explicit and cache state belongs to the repository.
 - A deterministic build composes the old browser entrypoint from source modules and the remaining UI template. Existing script tags, service worker paths, offline paths, and mock browser loader conventions remain unchanged. This is a transitional bundle, not yet native ES modules.
 - Use python scripts/build_world.py --write after editing maintained source. CI checks parity and Node tests. Browser integration and further UI splitting remain pending.
+
+## Phase 3B implementation
+- Isolated encyclopedia validation and repository (revision precedence, metadata-only status, verified offline cache) into frontend/encyclopedia modules. Kept rendering, math, and simulations in the UI template and moved the existing bundled fallback content and images into separate source files without editing their contents.
+- Generate the existing world-encyclopedia.js path using python scripts/build_encyclopedia.py --write. No changes to article IDs, JSON files, script URLs, cache keys or service worker. CI verifies generated parity and adds six offline Node tests using the current WX.01 content and mocked responses. Actual browser regression still required before production integration.
