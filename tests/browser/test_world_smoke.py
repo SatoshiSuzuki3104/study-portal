@@ -679,6 +679,13 @@ def main():
         }""")
         page.mouse.move(point["x"], point["y"])
         assert "2024-03-01" in readout.inner_text()
+        tooltip = first.locator(".world500-hover-tooltip")
+        assert tooltip.is_visible()
+        assert "2024-03-01" in tooltip.inner_text() and "30 ℃" in tooltip.inner_text()
+        axis_font = first.locator(".world500-axis-label").first.evaluate(
+            "(node) => parseFloat(getComputedStyle(node).fontSize)"
+        )
+        assert axis_font >= 18
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )

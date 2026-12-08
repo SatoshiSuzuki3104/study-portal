@@ -57,3 +57,7 @@ Formatted using pinned project tools. Rebuilt from current main cfcf65b55f6ada5f
 ## Daily heatmap
 
 Lazy per-chart daily heatmap uses already loaded series, no extra requests. Per-series min/max colors, missing dates in gray, zero preserved, raw displayed value on pointer/focus/click. Limits 12 series and 366 days; excludes clock and direction charts. No claim of hourly resolution or climatological anomaly. CI and production verification required.
+
+## Pairwise correlation matrix
+
+Lazy per-chart matrix of at most 12 already loaded numeric series. Pearson r and exact pairwise common-date count; fewer than three pairs or zero variance is undefined, not zero. No new requests or causal inference. Excludes clock and directional charts. Cross-category selection and provenance-aware alignment remain separate follow-up work. CI and real-data validation required.
