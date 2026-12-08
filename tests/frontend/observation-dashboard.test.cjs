@@ -643,6 +643,25 @@ test('typed vertical profiles keep humidity and wind maxima separate', () => {
   }
 });
 
+test('extended palette avoids repeated colors for the first 100 series', () => {
+  const palette = Array.from({ length: 100 }, (_, index) => d.seriesColor(index));
+  assert.equal(new Set(palette).size, 100);
+});
+
+test('series preferences validate storage and keep empty selections', () => {
+  assert.equal(d.parseSeriesPreferences('invalid').size, 0);
+  assert.equal(d.parseSeriesPreferences('x'.repeat(500001)).size, 0);
+  const entries = [
+    ['card', []],
+    ['other', ['exact-key']],
+    ['invalid', null],
+  ];
+  const restored = d.parseSeriesPreferences(JSON.stringify(entries));
+  assert.equal(restored.size, 2);
+  assert.equal(restored.get('card').length, 0);
+  assert.equal(restored.get('other')[0], 'exact-key');
+});
+
 test('forecast labels show distinct JST timestamps without changing snapshot identity', () => {
   const fetched = JSON.stringify(['', '', '2026-12-07T10:41:34.945870Z']);
   assert.equal(d.formatSnapshotLabel(fetched), '取得時刻：2026/12/07 19:41:34.945870 JST');

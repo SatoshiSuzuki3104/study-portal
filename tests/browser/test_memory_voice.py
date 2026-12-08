@@ -338,9 +338,8 @@ def main():
         assert result.locator("select").count() == 0
         review.click()
         assert result.locator("select").count() == 0
-        assert page.evaluate(
-            "JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1')).oralSelfReviews.length"
-        ) == 1
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["oralSelfReviews"]) == 1
         # Recommendations need three comparable self-reviews, not a single attempt.
         priority = page.locator("#cognitivePracticePriority")
         assert "優先候補なし" in priority.inner_text()
@@ -456,9 +455,8 @@ def main():
             "document.getElementById('cognitiveRestoreStatus').textContent.includes('復元しました')"
         )
         assert "日常記録 1件" in restore_status.inner_text()
-        assert json.loads(page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')")) == (
-            json.loads(backup)
-        )
+        restored = page.evaluate("localStorage.getItem('nexus.cognitiveLab.v1')")
+        assert json.loads(restored) == json.loads(backup)
         assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
         assert not errors, errors
         browser.close()
