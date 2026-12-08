@@ -49,7 +49,9 @@ jobs:
             python -m unittest discover -s world_backend -p "$test" -v || exit 1
           done
       - name: JMA regression tests
-        run: python test_jma_temperature_live.py .
+        run: |
+          python test_jma_temperature_live.py .
+          python -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
 
   browser-regression:
     # Keep Playwright's tested OS stable when ubuntu-latest changes.
