@@ -43,9 +43,7 @@ def norm(value):
 def parse_sheet(name, rows, today):
     if not re.fullmatch(r"20\d{4}", name) or len(rows) < 4:
         raise ValueError("unexpected monthly sheet")
-    dates = [
-        re.fullmatch(r"調査日:令和(\d+)年(\d+)月(\d+)日", norm(v)) for v in rows[1]
-    ]
+    dates = [re.fullmatch(r"調査日:令和(\d+)年(\d+)月(\d+)日", norm(v)) for v in rows[1]]
     dates = [m for m in dates if m]
     if len(dates) != 1:
         raise ValueError("missing or ambiguous sampling date")
