@@ -56,6 +56,21 @@ class RiverTests(unittest.TestCase):
         previous["extra"]["hourly_samples"][0]["at"] = iso(stamp)
         self.assertEqual(len(river.prepare_gauge([gauge(day, -3.61)], [previous], now)), 1)
 
+    def test_recover_pair_from_retained_days(self):
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime.combine(day, dt.time(12), JST)
+        first = gauge(day - dt.timedelta(days=2), -3.63)
+        second = gauge(day - dt.timedelta(days=1), -3.61)
+        current = gauge(day, -3.60)
+        current["extra"]["hourly_samples"][0]["at"] = iso(now)
+        current["extra"]["observed_at"] = iso(now)
+        rows = river.prepare_gauge([current], [first, second], now)
+        delta = [r for r in rows if r["metric_id"] == "RIV.02"]
+        self.assertEqual(len(delta), 1)
+        self.assertEqual(delta[0]["local_date"], str(day - dt.timedelta(days=1)))
+        self.assertEqual(delta[0]["value_numeric"], 0.02)
+        self.assertEqual(len([r for r in rows if r["metric_id"] == "RIV.01"]), 1)
+
     def test_readback_rejects_wrong_value(self):
         row = gauge(dt.date(2026, 12, 8), -3.61)
         with (

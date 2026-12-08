@@ -391,7 +391,8 @@ test('friendly grid names preserve model identity and distinguish other coordina
   );
   assert.match(d.displayLocation('tsukamoto-grid:34.8000,135.5000'), /34.8000/);
   assert.equal(d.displayLocation('station:123', '大阪観測所'), '大阪観測所');
-  assert.equal(d.displayLocation('unknown:123'), 'unknown:123');
+  assert.equal(d.displayLocation('unknown:123'), '地点名未確認（unknown:123）');
+  assert.equal(d.displayLocation(''), '地点不明');
   assert.equal(d.displayLocation('astro-common:jst'), '日本標準時共通（地点によらない暦計算）');
 });
 test('cursor selects exact calendar day and clamps at plot edges', () => {
@@ -702,12 +703,64 @@ test('favorites only restore catalog IDs and ignore invalid storage', () => {
   assert.equal(d.parseFavorites('invalid').size, 0);
 });
 
+test('daily moving average uses complete consecutive windows and preserves zeros', () => {
+  const values = new Map([
+    ['2024-02-27', 0],
+    ['2024-02-28', 3],
+    ['2024-02-29', 6],
+    ['2024-03-02', 100],
+    ['2024-03-03', 100],
+  ]);
+  const result = d.movingAverage(values, 3);
+  assert.equal(result.size, 1);
+  assert.equal(result.get('2024-02-29'), 3);
+  assert.equal(values.size, 5);
+});
+
+test('daily trend uses elapsed days, not row index, and skips gaps for daily changes', () => {
+  const values = new Map([
+    ['2024-01-01', 0],
+    ['2024-01-02', 2],
+    ['2024-01-05', 8],
+  ]);
+  const result = d.dailyTrend(values);
+  assert.equal(result.slope, 2);
+  assert.equal(result.coverage, 0.6);
+  assert.equal(result.largest.delta, 2);
+  assert.equal(d.dailyTrend(new Map()), null);
+});
+
+test('lag correlation pairs exact dates without filling gaps', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', 5],
+    ['2024-01-04', 2],
+  ]);
+  const b = new Map([
+    ['2024-01-03', 2],
+    ['2024-01-04', 10],
+    ['2024-01-06', 4],
+  ]);
+  const result = d.lagCorrelation(a, b, 2);
+  assert.equal(result.n, 3);
+  assert.ok(Math.abs(result.r - 1) < 1e-10);
+  assert.equal(d.lagCorrelation(a, b, 0), null);
+});
+
 test('series value labels keep zero and distinguish absent values', () => {
   assert.equal(d.formatSeriesValue(0, '℃'), '0 ℃');
   assert.equal(d.formatSeriesValue(3, ''), '3');
   assert.equal(d.formatSeriesValue(null, '℃'), '欠測・未取得');
   assert.equal(d.formatSeriesValue(undefined, '℃'), '欠測・未取得');
   assert.equal(d.formatSeriesValue(NaN, '℃'), '欠測・未取得');
+});
+
+test('event labels preserve original text and zero without duplicate units', () => {
+  assert.equal(d.formatEventValue({ value_text: '06:45', canonical_unit: 'JST' }), '06:45 JST');
+  assert.equal(d.formatEventValue({ value_text: '06:45 JST', canonical_unit: 'JST' }), '06:45 JST');
+  assert.equal(d.formatEventValue({ value_numeric: 0, canonical_unit: '件' }), '0 件');
+  assert.equal(d.formatEventValue({ value_text: 'なし' }), 'なし');
+  assert.equal(d.formatEventValue({ value_numeric: null }), '欠測・未取得');
 });
 
 test('cloud cover screens modest daily fluctuations and describes large changes briefly', () => {
