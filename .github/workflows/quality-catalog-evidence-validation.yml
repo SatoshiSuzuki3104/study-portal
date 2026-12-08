@@ -1,0 +1,62 @@
+name: Catalog performance evidence gate (validation only)
+on:
+  push:
+    branches: [test/world-catalog-comparison]
+    paths:
+      - '.github/workflows/quality-catalog-evidence-validation.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalog-scope-comparison
+          run-id: 48043470215
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Retrieve exact gate implementation from PR 290
+        run: |
+          git fetch --no-tags origin 403698176bd3ef62a06bec9d7e4e23fc33972bb1
+          git show 403698176bd3ef62a06bec9d7e4e23fc33972bb1:scripts/catalog_performance_gate.py > /tmp/catalog_performance_gate.py
+      - name: Accept improvement and unchanged zero; reject regression and invalid evidence
+        run: |
+          set -euo pipefail
+          python /tmp/catalog_performance_gate.py evidence/baseline.json evidence/optimized.json --require-zero > improvement.json
+          python /tmp/catalog_performance_gate.py evidence/optimized.json evidence/optimized.json --require-zero > retained.json
+          set +e
+          python /tmp/catalog_performance_gate.py evidence/optimized.json evidence/baseline.json --require-zero > regression.json
+          regression_exit=$?
+          printf '{}' > invalid-input.json
+          python /tmp/catalog_performance_gate.py evidence/optimized.json invalid-input.json --require-zero > invalid.json
+          invalid_exit=$?
+          set -e
+          test "$regression_exit" -eq 1
+          test "$invalid_exit" -eq 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          expected = {"improvement": "pass", "retained": "pass", "regression": "fail", "invalid": "invalid"}
+          for name, status in expected.items():
+              data = json.loads(Path(name + ".json").read_text())
+              assert data["status"] == status, data
+              if name == "regression":
+                  assert len(data["results"]) == 2
+                  assert all(len(row["domRegressions"]) == 9 for row in data["results"])
+              print("EVIDENCE CONTROL:", name, status)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: catalog-evidence-gate-controls
+          path: |
+            improvement.json
+            retained.json
+            regression.json
+            invalid.json
+          if-no-files-found: error
