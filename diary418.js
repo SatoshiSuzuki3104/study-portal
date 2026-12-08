@@ -371,6 +371,8 @@ function diary418Dashboard(rows) {
   $('chronicleTimeline').open = !!timelineOpen;
   diary418Milestones(root, today);
   diary418ActivityPanel(root, today);
+  diary418ReportPanel(root, map, today);
+  diary418ComparePanel(root, map, today);
   const recall = el('details');
   recall.append(el('summary', '過去の今日・記憶を振り返る'));
   for (const [label, date] of [
@@ -704,6 +706,195 @@ function diary418ActivityPanel(root, today) {
     result,
   );
   root.append(section);
+}
+function diary418ReportRange(today, period) {
+  if (period === 'week') return diary418Shift(today, -6);
+  if (period === 'month') return today.slice(0, 7) + '-01';
+  if (period === 'year') return today.slice(0, 4) + '-01-01';
+  throw Error('集計期間が不正です');
+}
+function diary418ReportData(map, today, period) {
+  const start = diary418ReportRange(today, period);
+  const rows = [...map.values()]
+    .filter((r) => !r.deleted && r.date >= start && r.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const days = Math.round((Date.parse(today) - Date.parse(start)) / 86400000) + 1;
+  const questions = rows.reduce((n, r) => n + (r.questions?.length || 0), 0);
+  return { start, rows, days, questions };
+}
+function diary418SelfSeries(map, today, length, key) {
+  return Array.from({ length }, (_, i) => {
+    const date = diary418Shift(today, i - length + 1);
+    const v = map.get(date)?.self?.[key];
+    return { date, value: Number.isInteger(v) && v >= 0 && v <= 10 ? v : null };
+  });
+}
+function diary418ReportPanel(root, map, today) {
+  const section = el('details');
+  section.id = 'chronicleReports';
+  section.append(el('summary', '週報・月報・年報（保存済み記録の集計）'));
+  const period = document.createElement('select');
+  period.replaceChildren(
+    new Option('直近7日', 'week'),
+    new Option('今月（今日まで）', 'month'),
+    new Option('今年（今日まで）', 'year'),
+  );
+  const label = el('label', '集計期間');
+  label.append(period);
+  const result = el('div');
+  const copy = el('button', '報告書をコピー', 'small');
+  copy.type = 'button';
+  const status = el('p', '', 'muted');
+  status.setAttribute('role', 'status');
+  let report = '';
+  const draw = () => {
+    const { start, rows, days, questions } = diary418ReportData(map, today, period.value);
+    const title = period.options[period.selectedIndex].text + 'の人生記録';
+    const lines = [
+      title,
+      start + ' ～ ' + today,
+      '記録日数：' + rows.length + ' / ' + days + '日',
+      '日記内の質問・学習項目：' + questions + '件（学習完了数ではありません）',
+      '',
+      ...rows.map((r) => r.date + ' ｜ ' + (r.summary?.one || 'まとめなし')),
+    ];
+    if (!rows.length) lines.push('保存済み記録なし');
+    report = lines.join('\n');
+    result.replaceChildren();
+    for (const line of lines.slice(0, 4)) result.append(el('p', line));
+    const details = el('details');
+    details.append(el('summary', '日別の記録（' + rows.length + '日）'));
+    for (const line of lines.slice(5)) details.append(el('p', line));
+    result.append(details);
+    status.textContent = '';
+  };
+  period.addEventListener('change', draw);
+  copy.onclick = () => {
+    copyGenreText(report);
+    status.textContent = '報告書のコピーを要求しました。';
+  };
+  section.append(
+    el('p', '保存された日記を集計する機能です。AIによる推測や未確認の出来事は含みません。', 'muted'),
+    label,
+    result,
+    copy,
+    status,
+  );
+  root.append(section);
+  draw();
+}
+function diary418ComparePanel(root, map, today) {
+  const section = el('details');
+  section.id = 'chronicleCompare';
+  section.append(el('summary', '自己評価の複数項目比較'));
+  const period = document.createElement('select');
+  period.replaceChildren(
+    new Option('7日', '7'),
+    new Option('30日', '30'),
+    new Option('90日', '90'),
+  );
+  period.value = '30';
+  const label = el('label', '比較期間');
+  label.append(period);
+  const choices = el('div', '', 'row');
+  const keys = ['mood', 'fulfillment', 'focus', 'fatigue', 'stress', 'rest'];
+  const colors = ['#398c79', '#a66bc4', '#568ac4', '#bc9350', '#bd6570', '#66859c'];
+  const inputs = keys.map((key, i) => {
+    const field = el('label', diary418Metrics[key][0]);
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = i < 3;
+    field.prepend(input);
+    choices.append(field);
+    return input;
+  });
+  const chart = el('div');
+  const draw = () => {
+    chart.replaceChildren();
+    const n = Number(period.value);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 760 240');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '自己評価の比較、0から10。欠測は線で結ばない。');
+    svg.style.width = '100%';
+    svg.style.maxHeight = '260px';
+    const add = (tag, attrs, content) => {
+      const x = document.createElementNS(svg.namespaceURI, tag);
+      for (const [k, v] of Object.entries(attrs)) x.setAttribute(k, v);
+      if (content !== undefined) x.textContent = content;
+      svg.append(x);
+      return x;
+    };
+    const xx = (i) => 44 + (i * 690) / Math.max(1, n - 1);
+    const yy = (v) => 205 - 17 * v;
+    for (let v = 0; v <= 10; v += 2) {
+      add('line', {
+        x1: 44,
+        x2: 734,
+        y1: yy(v),
+        y2: yy(v),
+        stroke: 'currentColor',
+        opacity: '.18',
+      });
+      add(
+        'text',
+        { x: 32, y: yy(v) + 4, fill: 'currentColor', 'font-size': 12, 'text-anchor': 'end' },
+        v,
+      );
+    }
+    for (const i of [0, Math.floor((n - 1) / 2), n - 1]) {
+      add(
+        'text',
+        { x: xx(i), y: 228, fill: 'currentColor', 'font-size': 12, 'text-anchor': 'middle' },
+        diary418Shift(today, i - n + 1).slice(5),
+      );
+    }
+    const legend = el('div');
+    keys.forEach((key, k) => {
+      if (!inputs[k].checked) return;
+      const series = diary418SelfSeries(map, today, n, key);
+      let last = null;
+      let count = 0;
+      series.forEach(({ date, value }, i) => {
+        if (value === null) {
+          last = null;
+          return;
+        }
+        count++;
+        if (last !== null) {
+          add('line', {
+            x1: xx(last.i),
+            y1: yy(last.value),
+            x2: xx(i),
+            y2: yy(value),
+            stroke: colors[k],
+            'stroke-width': 2,
+          });
+        }
+        const dot = add('circle', { cx: xx(i), cy: yy(value), r: 3, fill: colors[k] });
+        const tip = document.createElementNS(svg.namespaceURI, 'title');
+        tip.textContent = date + ' ' + diary418Metrics[key][0] + ' ' + value;
+        dot.append(tip);
+        last = { i, value };
+      });
+      const line = el('p', '● ' + diary418Metrics[key][0] + '：' + count + '日分');
+      line.style.color = colors[k];
+      legend.append(line);
+    });
+    chart.append(svg, legend);
+  };
+  period.addEventListener('change', draw);
+  for (const input of inputs) input.addEventListener('change', draw);
+  section.append(
+    el('p', '自己評価のみ。疲労・ストレスは高いほど強く、欠測値は補間しません。', 'muted'),
+    label,
+    choices,
+    chart,
+  );
+  root.append(section);
+  section.addEventListener('toggle', () => {
+    if (section.open && !chart.children.length) draw();
+  });
 }
 function diary418Render() {
   let rows = Object.values(diary418Data().items)
