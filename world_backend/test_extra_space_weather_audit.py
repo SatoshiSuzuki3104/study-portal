@@ -7,10 +7,13 @@ from space_weather_audit import (
     GOES_NOTE,
     GOES_SOURCES,
     IDS,
+    ORIGIN_KP,
+    ORIGIN_WIND,
     SCIENTIFIC_KIND,
     assess,
     audit,
     classification_evidence,
+    compare_origin,
     history_audit,
     read_pages,
     manifest,
@@ -222,6 +225,65 @@ class SpaceWeatherAuditTest(unittest.TestCase):
         report = history_audit(NOW, read)
         self.assertEqual(report["status"], "review_required")
         self.assertNotIn("private detail", str(report))
+
+    def test_independent_kp_values_and_revisions(self):
+        samples = {"2026-12-08T00:00:00Z": 5.0, "2026-12-08T03:00:00Z": 4.0}
+        data = [
+            ["time_tag", "Kp"],
+            ["2026-12-08T00:00:00Z", "5.0"],
+            ["2026-12-08T03:00:00Z", "4.0"],
+        ]
+        for metric, expected in (("SW.12", 4), ("SW.13", 5), ("SW.15", 1)):
+            record = row(metric, value=expected)
+            record["payload"].update(
+                source_url=ORIGIN_KP,
+                coverage={"intervals": 2, "expected": 8},
+                extra={
+                    "samples": samples,
+                    "interval_start_values": samples,
+                    "latest_interval": max(samples),
+                },
+            )
+            result = compare_origin(metric, record, data, "c" * 64)
+            self.assertEqual(result["status"], "matched")
+            self.assertFalse(result["original_hash_matches"])
+            record["payload"]["value_numeric"] = 99
+            self.assertEqual(
+                compare_origin(metric, record, data, "c" * 64)["status"],
+                "value_mismatch",
+            )
+        record["payload"]["value_numeric"] = 1
+        self.assertEqual(
+            compare_origin("SW.15", record, data[:2], "c" * 64)["status"],
+            "origin_unavailable",
+        )
+        data[-1][1] = "6"
+        self.assertEqual(
+            compare_origin("SW.15", record, data, "c" * 64)["status"],
+            "origin_changed_or_mismatch",
+        )
+
+    def test_independent_pressure_uses_same_minute_and_spacecraft(self):
+        record = row("SW.11", value=1.338097538952)
+        record["payload"].update(
+            source_url=ORIGIN_WIND,
+            extra={"sample_time": "2026-12-08T06:00:00Z", "spacecraft": "DSCOVR"},
+        )
+        sample = {
+            "time_tag": "2026-12-08T06:00:00Z",
+            "source": "DSCOVR",
+            "active": True,
+            "proton_density": 5,
+            "proton_speed": 400,
+        }
+        result = compare_origin("SW.11", record, [sample], "b" * 64)
+        self.assertEqual(result["status"], "matched")
+        self.assertTrue(result["original_hash_matches"])
+        sample["source"] = "ACE"
+        self.assertEqual(
+            compare_origin("SW.11", record, [sample], "b" * 64)["status"],
+            "origin_unavailable",
+        )
 
 
 if __name__ == "__main__":

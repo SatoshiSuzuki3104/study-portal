@@ -56,3 +56,24 @@ jobs:
             space-weather-history.json
           if-no-files-found: warn
           retention-days: 30
+
+  origin:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recalculate four metrics from current public NOAA source
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/space_weather_audit.py --origin-only --output space-weather-origin.json
+      - name: Preserve source comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: space-weather-origin
+          path: space-weather-origin.json
+          if-no-files-found: warn
+          retention-days: 30

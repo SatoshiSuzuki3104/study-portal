@@ -3693,11 +3693,18 @@
       (a, b) => order.indexOf(a) - order.indexOf(b),
     );
   }
+  const metricKindSelections = new Map();
   function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし') {
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
     const kinds = metricKinds(rows);
+    const scope = card.classList.contains('world517-audit-item')
+      ? 'audit'
+      : card.classList.contains('world500-item')
+        ? 'catalog'
+        : 'dashboard';
+    const selectionKey = scope + ':' + id;
     const suffix = el('small', '', 'world-metric-kind');
     suffix.style.cssText = 'font-size:.72em;font-weight:400;opacity:.8;white-space:normal';
     const label = (kind) => metricKindLabels[kind];
@@ -3715,7 +3722,7 @@
     const displays = original.map((node) => node.style.display);
     const filtered = el('div');
     card.append(filtered);
-    select.onchange = () => {
+    const applyKind = () => {
       const kind = select.value;
       const all = kind === 'ALL';
       original.forEach((node, index) => {
@@ -3724,6 +3731,7 @@
       filtered.replaceChildren();
       suffix.textContent = '（' + (all ? available : label(kind)) + '）';
       if (all) return;
+      const fragment = document.createDocumentFragment();
       for (const row of latestSeries(rows.filter((r) => metricDataKind(r) === kind))) {
         const line = el('div', '', 'world503-line');
         const periodLabel = row.payload.extra?.period_label || '';
@@ -3744,11 +3752,23 @@
             row.payload.fetched_at ? fmt(row.payload.fetched_at) + ' 取得' : '取得日時不明',
           ),
         );
-        if (!isReference || periodLabel) line.append(compareStrip(row));
+        if (partialRecord(row))
+          line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
+        else if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row, { compact: true }));
-        filtered.append(line);
+        fragment.append(line);
       }
+      filtered.append(fragment);
     };
+    select.onchange = () => {
+      metricKindSelections.set(selectionKey, select.value);
+      applyKind();
+    };
+    const saved = metricKindSelections.get(selectionKey);
+    if (kinds.includes(saved)) {
+      select.value = saved;
+      applyKind();
+    }
   }
   function iconHeader524(id, ...children) {
     let head = el('div', '', 'world524-card-head'),
@@ -4356,18 +4376,19 @@
     const controls = el('div', '', 'world503-line');
     controls.append(station, layer);
     const update = () => {
-      const row = ordered.find(
-        (r) => r.location_id === 'osaka-pref-sea:' + station.value + ':' + layer.value,
-      );
+      const locationId = 'osaka-pref-sea:' + station.value + ':' + layer.value;
+      const row = ordered.find((r) => r.location_id === locationId);
       const loc = row?.payload.location;
       value.textContent = row ? displayValue(row) : '選択した地点・層の採水値なし';
       name.textContent = row ? (loc?.name || row.location_id) + ' ｜ 実測採水値' : '';
       date.textContent = row ? '採水日 ' + referenceDateLabel(row.local_date, selectedDate) : '';
       fetched.textContent = row ? fmt(row.payload.fetched_at) + ' 取得' : '';
-      coords.textContent =
-        Number.isFinite(loc?.latitude) && Number.isFinite(loc?.longitude)
-          ? '登録地点：北緯 ' + loc.latitude.toFixed(5) + '°・東経 ' + loc.longitude.toFixed(5) + '°'
-          : '';
+      coords.textContent = '';
+      if (Number.isFinite(loc?.latitude) && Number.isFinite(loc?.longitude)) {
+        const lat = loc.latitude.toFixed(5);
+        const lon = loc.longitude.toFixed(5);
+        coords.textContent = '登録地点：北緯 ' + lat + '°・東経 ' + lon + '°';
+      }
     };
     station.addEventListener('change', update);
     layer.addEventListener('change', update);
@@ -5634,7 +5655,11 @@
     } else panel.append(el('small', JSON.stringify(coverage)));
     const raw = el('details');
     raw.append(el('summary', '原データ（JSON）'));
-    raw.append(el('pre', JSON.stringify(coverage, null, 2)));
+    raw.addEventListener('toggle', () => {
+      if (raw.open && !raw.querySelector('pre')) {
+        raw.append(el('pre', JSON.stringify(coverage, null, 2)));
+      }
+    });
     panel.append(raw);
     return panel;
   }
