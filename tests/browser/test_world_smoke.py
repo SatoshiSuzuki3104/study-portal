@@ -260,6 +260,17 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        upper = page.locator('details[data-audit-group="UP"]')
+        upper.evaluate("group => group.open = true")
+        assert upper.locator("[data-metric-id]").count() == 59
+        region = upper.get_by_label("高層気象の地域")
+        kind = upper.get_by_label("高層気象のデータ種別")
+        assert region.input_value() == "近畿"
+        region.select_option("all")
+        assert region.input_value() == "all"
+        kind.select_option("OBS")
+        assert kind.input_value() == "OBS"
+        assert upper.locator("[data-metric-id]").count() == 59
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
