@@ -5,7 +5,7 @@ import argparse, collections, datetime as dt, hashlib, json, math, os, re, stati
 from pathlib import Path
 from bs4 import BeautifulSoup
 import collect as c
-SOURCE='osaka_air_all_obs'; VERSION='osaka-air-all-p1'; STATUS='https://taiki.kankyo.pref.osaka.jp/status/'; DAILY='https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/'
+SOURCE='osaka_air_all_obs'; VERSION='osaka-air-all-p2'; STATUS='https://taiki.kankyo.pref.osaka.jp/status/'; DAILY='https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/'
 CAT=json.loads(Path(__file__).with_name('osaka_air_catalog.json').read_text()); SPECS=CAT['parameters']; CODES=list(SPECS)
 c.DOC[SOURCE]=STATUS;c.ATTR[SOURCE]='大阪府の大気情報・各所管測定局（速報）'
 DIRECTIONS='N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW CALM'.split()
@@ -43,7 +43,7 @@ def table_rows(table):
         if row:out.append([row.get(j,'') for j in range(max(row)+1)])
     return out
 
-def parse_status(raw):
+def parse_status(raw, audit=None):
     soup=BeautifulSoup(raw,'html.parser');tables=[]
     for t in soup.find_all('table'):
         rs=table_rows(t)
@@ -63,7 +63,15 @@ def parse_status(raw):
         seen.add(st['id']);stations.append(st)
     if not stations or total is None:raise ValueError('status rows/official totals absent')
     counts=[sum(p in st['parameters'] for st in stations) for p in CODES]
-    if counts!=total:raise ValueError('status circles and official totals disagree: '+str(list(zip(CODES,counts,total))))
+    # The source HTML retrieved on 2026-12-08 12:58 JST independently contains
+    # SPM 84 circles vs footer 85, TEMP 26 vs footer 28. Circles determine eligibility.
+    # Never manufacture stations or waive other discrepancies.
+    known={'SPM':(84,85),'TEMP':(26,28)}
+    differences={code:(actual,printed) for code,actual,printed in zip(CODES,counts,total) if actual!=printed}
+    unexpected={code:pair for code,pair in differences.items() if known.get(code)!=pair}
+    if unexpected:raise ValueError('unexpected status circles/footer discrepancy: '+str(unexpected))
+    if audit is not None:
+        audit.update(official_totals=dict(zip(CODES,total)),circle_counts=dict(zip(CODES,counts)),known_discrepancies={code:{'circles':pair[0],'official_total':pair[1]} for code,pair in differences.items()})
     if any(n<=0 for n in counts):raise ValueError('unexpected zero measurement category')
     return stations,dict(zip(CODES,counts))
 
@@ -152,8 +160,9 @@ def main():
     if not 1<=a.days<=7:p.error('days 1..7')
     if a.mode=='collect' and os.getenv('WORLD_OSAKA_AIR_ALL_ENABLED')!='true':p.error('WORLD_OSAKA_AIR_ALL_ENABLED=true required')
     folder=Path(a.raw_dir);folder.mkdir(exist_ok=True,parents=True);start=dt.datetime.now(c.UTC);today=start.astimezone(c.JST).date();errors=[];rows=[]
-    raw=fetch(STATUS);status_hash=evidence(folder,'status',raw,STATUS,dt.datetime.now(c.UTC));stations,counts=parse_status(raw)
-    (folder/'station_catalog_verified.json').write_text(json.dumps({'stations':stations,'counts':counts,'source_url':STATUS,'status_hash':status_hash},ensure_ascii=False,indent=2));print('official circles:',counts,'total',sum(counts.values()))
+    raw=fetch(STATUS);status_hash=evidence(folder,'status',raw,STATUS,dt.datetime.now(c.UTC));status_audit={};stations,counts=parse_status(raw,status_audit)
+    for code,diff in status_audit['known_discrepancies'].items():print(f'::warning::Official status {code}: {diff["circles"]} marked stations vs footer {diff["official_total"]}; collecting marked stations only; missing identities not inferred')
+    (folder/'station_catalog_verified.json').write_text(json.dumps({'stations':stations,'counts':counts,'source_url':STATUS,'status_hash':status_hash,'status_audit':status_audit},ensure_ascii=False,indent=2));print('official circles:',counts,'total',sum(counts.values()),'footer total',sum(status_audit['official_totals'].values()))
     for i in range(a.days):
         day=today-dt.timedelta(days=i)
         for code,spec in SPECS.items():

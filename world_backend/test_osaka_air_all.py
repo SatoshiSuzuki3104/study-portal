@@ -15,6 +15,19 @@ class T(unittest.TestCase):
   flags=['○']*18;flags2=['']*18;flags2[0]='○'
   raw='<table><tr>'+cells(['所管','測定局名','種別']+a.CODES,'th')+'</tr><tr><td rowspan="2">大阪市</td>'+cells(['出来島小学校','自排']+flags)+'</tr><tr>'+cells(['此花区役所','一般']+flags2)+'</tr><tr><td colspan="2">測定局数</td>'+cells(['合計']+['2']+['1']*17)+'</tr></table>'
   ss,counts=a.parse_status(raw);self.assertEqual(counts['SO2'],2);self.assertEqual(counts['NO2'],1);self.assertEqual(ss[1]['parameters'],['SO2']);self.assertEqual(ss[1]['owner'],'大阪市')
+ def test_known_footer_discrepancies(self):
+  printed=a.CAT['published_counts']; actual={**printed,'SPM':84,'TEMP':26}
+  raw='<table><tr>'+cells(['所管','測定局名','種別']+a.CODES,'th')+'</tr>'
+  for i in range(max(printed.values())):
+   raw+='<tr>'+cells(['大阪市',f'局{i}','一般']+['○' if i<actual[x] else '' for x in a.CODES])+'</tr>'
+  raw+='<tr>'+cells(['測定局数','合計','合計']+[str(printed[x]) for x in a.CODES])+'</tr></table>'
+  audit={};ss,counts=a.parse_status(raw,audit)
+  self.assertEqual(sum(counts.values()),812);self.assertEqual(sum(audit['official_totals'].values()),815)
+  self.assertEqual(audit['known_discrepancies'],{'SPM':{'circles':84,'official_total':85},'TEMP':{'circles':26,'official_total':28}})
+  self.assertEqual(sum('SPM' in s['parameters'] for s in ss),84)
+  self.assertEqual(sum('TEMP' in s['parameters'] for s in ss),26)
+  with self.assertRaises(ValueError):a.parse_status(raw.replace('<td>○</td>','<td></td>',1))
+  with self.assertRaises(ValueError):a.parse_status(raw.replace('<td>85</td>','<td>86</td>',1))
  def test_all_units(self):
   for s in a.SPECS.values():
    vals=['N' if s['code']=='WD' else '2']+['']*23;rr=a.parse_daily(daily(s,vals,2),D,s,[S]);r=a.records(D,S,s,rr[S['id']],N,'hash','url','status')[0];self.assertEqual(r['coverage']['valid_hours'],1);self.assertIsNone(r['value_numeric']);self.assertEqual(r['extra']['latest_value'],'N' if s['code']=='WD' else round(2*s['scale'],6));self.assertEqual(r['source_id'],a.SOURCE)
