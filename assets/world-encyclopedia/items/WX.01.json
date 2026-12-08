@@ -7,7 +7,7 @@
       "title_ja": "最高気温",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 6,
+      "revision": 7,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
@@ -1827,6 +1827,354 @@
           "url": "https://en.wikipedia.org/wiki/Atmospheric_temperature"
         },
         "attribution": "Wikipedia日本語版・英語版の概念を参照した独自の説明。逐語引用・翻訳・図版転載なし。記事の著者・版履歴は各リンク先。記事本文のライセンスは各記事に表示。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "日最高気温は、指定された一日の気温の最大値です。単位は℃で、地面の温度や日平均気温とは異なります。",
+            "日射が地面を暖め、空気へ熱が伝わるため午後に高くなりやすい一方、暖気の流入などで夜間に最高となる日もあります。",
+            "実測・モデル予報・再解析は別系列です。当日途中の実測最大は確定値ではありません。地点・日界・データ種別を確認してください。"
+          ],
+          "figures": [
+            "provenance-r6"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "JMA2",
+            "OM",
+            "OMH"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日最高気温は、定められた日界内で得られる空気の温度の最大値です。瞬間の気温や平均値とは意味が異なります。摂氏の温度差1℃は1 Kと同じ大きさですが、摂氏温度の比を物理的な温度比として扱うことはできません。",
+            "日射を吸収した地表は、顕熱として空気を暖めるほか、蒸発に使う潜熱や地中への熱輸送にもエネルギーを配分します。熱が蓄えられるため気温のピークは日射のピークより遅れることがあります。雲、風、土壌水分、地表の性質、暖気や寒気の移流によっても変わり、前線の通過時には夜間が最高となる場合もあります。",
+            "気象庁の観測では通風筒で日射の影響を抑え、電気式温度計などで気温を測ります。観測した時系列を品質管理し、日界内の極値を集計します。正時の値だけでは途中に生じた極値を逃すことがあります。一方、モデルの地上2m気温は格子を代表する値で、観測点の温度とは空間的な意味が異なります。再解析も観測とモデルを組み合わせた別系列です。",
+            "値を見る順序は、①地点と日界、②実測・予報・再解析の区別、③対象期間の終了と欠測・品質、④同じ定義の平年値や過去値との比較です。当日途中の実測最大を確定値とせず、異なる系列の差をそのまま測定誤差や異常とは解釈しません。発生時刻や高温持続時間も確認しましょう。",
+            "公共施設の冷房や受変電設備では、外気温の最大値に加えて湿度、日射、換気、室内・盤内温度、負荷電流を確認します。屋外作業の暑熱リスクにはWBGTなども必要です。最高気温だけで設備容量や安全性を決めることはできません。"
+          ],
+          "figures": [
+            "budget",
+            "sensor",
+            "provenance-r6"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 4,
+              "title": "E05 判断のチェックリスト"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み"
+            }
+          ],
+          "refs": [
+            "JMA1",
+            "JMA2",
+            "PBL",
+            "OM",
+            "OMH",
+            "WBGT",
+            "MLIT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                },
+                {
+                  "index": 9,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "text"
+                },
+                {
+                  "index": 10,
+                  "type": "key"
+                },
+                {
+                  "index": 11,
+                  "type": "text"
+                },
+                {
+                  "index": 12,
+                  "type": "math"
+                },
+                {
+                  "index": 13,
+                  "type": "text"
+                },
+                {
+                  "index": 14,
+                  "type": "math"
+                },
+                {
+                  "index": 15,
+                  "type": "text"
+                },
+                {
+                  "index": 20,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                },
+                {
+                  "index": 11,
+                  "type": "text"
+                },
+                {
+                  "index": 19,
+                  "type": "text"
+                },
+                {
+                  "index": 20,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                },
+                {
+                  "index": 9,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 比較のものさし",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 9,
+                  "type": "text"
+                },
+                {
+                  "index": 11,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   },

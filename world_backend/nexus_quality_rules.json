@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "metric_id": "SW.11",
+      "source_id": "noaa_plasma",
+      "origin": "derived",
+      "formula": "1.67262192369e-6 * proton_density * proton_speed**2",
+      "evidence_file": "world_backend/extra506.py",
+      "evidence_symbol": "plasma",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "SW.12",
+      "source_id": "noaa_kp_series",
+      "origin": "estimate",
+      "formula": "latest completed 3-hour estimated Kp",
+      "evidence_file": "world_backend/extra506.py",
+      "evidence_symbol": "kp_series",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "SW.13",
+      "source_id": "noaa_swpc",
+      "origin": "derived_from_estimate",
+      "formula": "maximum of completed estimated Kp intervals",
+      "evidence_file": "world_backend/nexus_adapters/noaa_space_weather.py",
+      "evidence_symbol": "parse_noaa",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "SW.15",
+      "source_id": "noaa_kp_series",
+      "origin": "derived_from_estimate",
+      "formula": "max(0, min(5, floor(max(Kp)) - 4))",
+      "evidence_file": "world_backend/extra506.py",
+      "evidence_symbol": "kp_series",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "FIN.07",
+      "source_id": "ecb_fx",
+      "origin": "derived",
+      "formula": "JPY per EUR / USD per EUR",
+      "evidence_file": "world_backend/extra506.py",
+      "evidence_symbol": "fx",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "FIN.10",
+      "source_id": "ecb_fx",
+      "origin": "derived",
+      "formula": "JPY per EUR / GBP per EUR",
+      "evidence_file": "world_backend/extra506.py",
+      "evidence_symbol": "fx",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "FIN.23",
+      "source_id": "ecb_fx",
+      "origin": "derived",
+      "formula": "USDJPY - previous published business-day USDJPY",
+      "evidence_file": "world_backend/extra506.py",
+      "evidence_symbol": "fx",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "FIN.68",
+      "source_id": "treasury_nom520",
+      "origin": "derived",
+      "formula": "BC_10YEAR - BC_2YEAR",
+      "evidence_file": "world_backend/extra520.py",
+      "evidence_symbol": "treasury_parse",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "FIN.69",
+      "source_id": "treasury_nom520",
+      "origin": "derived",
+      "formula": "BC_10YEAR - BC_3MONTH",
+      "evidence_file": "world_backend/extra520.py",
+      "evidence_symbol": "treasury_parse",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    },
+    {
+      "metric_id": "FIN.70",
+      "source_id": "treasury_nom520",
+      "origin": "derived",
+      "formula": "BC_30YEAR - BC_5YEAR",
+      "evidence_file": "world_backend/extra520.py",
+      "evidence_symbol": "treasury_parse",
+      "legacy_type": "OBS",
+      "proposed_storage_type": "DERIVED",
+      "review": "code_reviewed_live_unverified"
+    }
+  ]
+}
