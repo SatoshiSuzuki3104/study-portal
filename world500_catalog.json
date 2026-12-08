@@ -2068,7 +2068,7 @@
     },
     {
       "id": "RIV.08",
-      "name": "代表ダム貯水量",
+      "name": "日吉ダム貯水量",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2079,7 +2079,7 @@
     },
     {
       "id": "RIV.09",
-      "name": "代表ダム貯水率",
+      "name": "日吉ダム貯水率",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
@@ -2090,7 +2090,7 @@
     },
     {
       "id": "RIV.10",
-      "name": "代表ダム放流量",
+      "name": "日吉ダム放流量",
       "category": "RIV",
       "supported": false,
       "unit": "未設定",
