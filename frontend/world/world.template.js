@@ -597,6 +597,9 @@
     'https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html',
   ];
   const marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
+  let marineSamplingReference = [],
+    marineSamplingChecked = new Set(),
+    marineSamplingFailed = new Set();
   const marinePeakIds = new Set(['SEA.26', 'SEA.27']);
   let marineFutureReference = [],
     marineFutureChecked = new Set();
@@ -1444,7 +1447,7 @@
             group.append(
               el(
                 'small',
-                '保存実績：選択日・期間統計、過去30日（採水180日）、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
+                '保存実績：選択日・期間統計、過去30日、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
                 'muted',
               ),
             );
@@ -3723,7 +3726,42 @@
     };
     return b;
   }
+  async function loadMarineSamplingReference(id, date, connection) {
+    const common = {
+      select: '*',
+      metric_id: 'eq.' + id,
+      source_id: 'eq.osaka_pref_sea_water',
+      data_type: 'eq.OBS',
+      order: 'local_date.desc,record_id.asc',
+    };
+    const past = await req(
+      'world500_records',
+      { ...common, local_date: 'lt.' + date, limit: 100 },
+      connection,
+    );
+    let first = past.find((r) => validate([r], r.local_date).length);
+    if (!first) {
+      const latest = await req(
+        'world500_records',
+        { ...common, local_date: 'lte.' + today(), limit: 100 },
+        connection,
+      );
+      first = latest.find((r) => validate([r], r.local_date).length);
+    }
+    if (!first) return [];
+    const rows = await allRows(
+      'world500_records',
+      { ...common, local_date: 'eq.' + first.local_date },
+      connection,
+      1000,
+    );
+    return validate(rows, first.local_date).filter(
+      (r) => r.metric_id === id && r.source_id === 'osaka_pref_sea_water' && r.data_type === 'OBS',
+    );
+  }
   function marineReferenceRows(id) {
+    const sampling = marineSamplingReference.filter((r) => r.metric_id === id);
+    if (sampling.length) return latestSeries(sampling);
     const past = recentReference.filter((r) => r.metric_id === id);
     const future = marineFutureReference.filter((r) => r.metric_id === id);
     const rows = past.length ? past : future;
@@ -3735,6 +3773,7 @@
   function marineSavedCoverage(metrics, selected) {
     const stored = new Set([
       ...selected,
+      ...marineSamplingReference.map((r) => r.metric_id),
       ...recentReference.map((r) => r.metric_id),
       ...marineFutureReference.map((r) => r.metric_id),
     ]);
@@ -3746,7 +3785,9 @@
         (m) =>
           m.supported &&
           (periodicIds.has(m.id) ||
-            !recentChecked.has(m.id) ||
+            (marineSamplingIds.has(m.id)
+              ? !marineSamplingChecked.has(m.id)
+              : !recentChecked.has(m.id)) ||
             (marinePeakIds.has(m.id) && !marineFutureChecked.has(m.id))),
       ).length,
     };
@@ -3777,7 +3818,12 @@
   }
   function missingStatus(m) {
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
-    const window = marineSamplingIds.has(m.id) ? '180日' : '30日';
+    if (marineSamplingIds.has(m.id)) {
+      if (marineReferenceRows(m.id).length) return '選択日なし・採水観測の保存値あり';
+      if (marineSamplingFailed.has(m.id)) return '採水観測の照会失敗（未保存とは断定不可）';
+      return marineSamplingChecked.has(m.id) ? '有効な採水観測の保存値なし' : '採水観測を確認中…';
+    }
+    const window = '30日';
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
     if (recentReference.some((r) => r.metric_id === m.id))
@@ -3788,7 +3834,8 @@
       : '選択日なし・過去' + window + '未確認';
   }
   function referencePanel(root, grouped) {
-    let missing = [...new Set(recentReference.map((r) => r.metric_id))].filter(
+    const allReferences = [...recentReference, ...marineSamplingReference];
+    let missing = [...new Set(allReferences.map((r) => r.metric_id))].filter(
       (id) => !grouped.has(id),
     );
     if (!missing.length) return;
@@ -3798,7 +3845,7 @@
     section.append(
       el(
         'p',
-        '選択日より前の30日間（大阪湾の採水観測は180日間）の最新保存値を検索します。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の30日間の最新保存値と、大阪湾の直近の採水観測を表示します。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -3807,7 +3854,7 @@
     for (let id of missing) {
       let m = metricMap.get(id),
         card = el('article', '', 'world503-card'),
-        rs = recentReference.filter((r) => r.metric_id === id),
+        rs = allReferences.filter((r) => r.metric_id === id),
         day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
       card.append(
         iconHeader524(
@@ -4826,6 +4873,9 @@
     periodReference = [];
     periodStatus = '期間統計：未読込';
     recentReference = [];
+    marineSamplingReference = [];
+    marineSamplingChecked = new Set();
+    marineSamplingFailed = new Set();
     marineFutureReference = [];
     marineFutureChecked = new Set();
     recentChecked = new Set();
@@ -4876,6 +4926,22 @@
         cachedAt: lastFresh,
         osakaCounts: [...osakaDailyCounts],
       });
+      const samplingTask = Promise.allSettled(
+        [...marineSamplingIds]
+          .filter((id) => !rr.some((r) => r.metric_id === id))
+          .map(async (id) => {
+            try {
+              const rows = await loadMarineSamplingReference(id, date, c);
+              if (serial !== token) return;
+              marineSamplingReference.push(...rows);
+              marineSamplingChecked.add(id);
+            } catch (_) {
+              if (serial !== token) return;
+              marineSamplingFailed.add(id);
+            }
+            if (serial === token) render();
+          }),
+      );
       const comparisonTask = (async () => {
         const results = await Promise.allSettled(
           dates.map((d) => loadDayOverview(d, c, overview.preferred)),
@@ -4933,11 +4999,9 @@
           failed = 0;
         let end = shift(date, -1);
         const dailyIds = missingIds.filter((id) => !marineSamplingIds.has(id));
-        const marineIds = missingIds.filter((id) => marineSamplingIds.has(id));
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
           batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
-        if (marineIds.length) batches.push({ ids: marineIds, start: shift(date, -180) });
         for (const { ids, start } of batches) {
           if (serial !== token) return;
           try {
@@ -5041,7 +5105,7 @@
         indexComparisons();
         render();
       })();
-      await Promise.allSettled([comparisonTask, logsTask, refsTask]);
+      await Promise.allSettled([samplingTask, comparisonTask, logsTask, refsTask]);
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';

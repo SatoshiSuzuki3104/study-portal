@@ -383,6 +383,9 @@ def check_marine_saved_coverage(browser):
         window.fmt = value => value;
         window.periodicIds = new Set();
         window.marinePeakIds = new Set(['SEA.26', 'SEA.27']);
+        window.marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
+        window.marineSamplingReference = [];
+        window.marineSamplingChecked = new Set();
         window.recentChecked = new Set(['SEA.17','SEA.20','SEA.26','SEA.27']);
         window.marineFutureChecked = new Set(['SEA.26','SEA.27']);
         const row = (id, loc, day, value) => ({
@@ -400,7 +403,7 @@ def check_marine_saved_coverage(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
-    start = source.index("  function marineReferenceRows")
+    start = source.index("  async function loadMarineSamplingReference")
     end = source.index("  function missingStatus", start)
     page.add_script_tag(content=source[start:end])
     result = page.evaluate("""() => marineSavedCoverage(
@@ -408,6 +411,29 @@ def check_marine_saved_coverage(browser):
         new Set(['SEA.16'])
     )""")
     assert result == {"available": 5, "total": 5, "unchecked": 0}
+    page.evaluate("""() => {
+        window.today = () => '2026-12-08';
+        window.validate = rows => rows;
+        window.requests = [];
+        window.req = async (table, params) => {
+            requests.push(params);
+            if (params.local_date.startsWith('lt.')) return [];
+            return [{metric_id:'SEA.17',source_id:'osaka_pref_sea_water',data_type:'OBS',
+                local_date:'2026-10-01'}];
+        };
+        window.allRows = async (table, params) => {
+            requests.push(params);
+            return [{...recentReference[0],source_id:'osaka_pref_sea_water',data_type:'OBS'}];
+        };
+    }""")
+    result = page.evaluate("""async () => {
+        const rows = await loadMarineSamplingReference('SEA.17', '2026-01-01', {});
+        return {date:rows[0].local_date, requests:requests.map(r => r.local_date)};
+    }""")
+    assert result == {
+        "date": "2026-10-01",
+        "requests": ["lt.2026-01-01", "lte.2026-12-08", "eq.2026-10-01"],
+    }
     page.evaluate("""() => marineSamplingPanel(
         document.getElementById('sample'), marineReferenceRows('SEA.17'), true
     )""")
