@@ -3731,9 +3731,8 @@
   // Sparse published earthquake/tsunami events need an unbounded past lookup.
   const sparseEqIds = new Set(['EQ.10', 'EQ.11']);
   function sparseEqReference(id, rows, day) {
-    const eligible = rows.filter(
-      (r) => r.metric_id === id && r.local_date < day && validate([r], r.local_date).length,
-    );
+    const past = rows.filter((r) => r.metric_id === id && r.local_date < day);
+    const eligible = past.filter((r) => validate([r], r.local_date).length);
     const latest = eligible.map((r) => r.local_date).sort().at(-1);
     return latest ? latestSeries(eligible.filter((r) => r.local_date === latest)) : [];
   }
@@ -4620,20 +4619,17 @@
         for (let m of ms) {
           const status = m.supported ? missingStatus(m) : '未実装';
           let p = el('p', m.id + ' ' + m.name);
-          const historical = sparseEqIds.has(m.id)
-            ? sparseEqReference(m.id, recentReference, currentDate || $('world500Date').value)
-            : [];
-          const savedLabel = historical.length ? '（過去公表値あり）' : '（選択日保存値なし）';
+          const day = currentDate || $('world500Date').value;
+          let historical = [];
+          if (sparseEqIds.has(m.id)) historical = sparseEqReference(m.id, recentReference, day);
+          let savedLabel = '（選択日保存値なし）';
+          if (historical.length) savedLabel = '（過去公表値あり）';
           p.append(el('small', savedLabel));
           p.append(el('span', '：' + status));
           for (const r of historical) {
-            p.append(
-              el('strong', ' ｜ ' + displayValue(r)),
-              el(
-                'small',
-                ' ｜ 対象日 ' + r.local_date + ' ｜ ' + fmt(r.payload.fetched_at) + ' 取得',
-              ),
-            );
+            const acquired = fmt(r.payload.fetched_at) + ' 取得';
+            const detail = ' ｜ 対象日 ' + r.local_date + ' ｜ ' + acquired;
+            p.append(el('strong', ' ｜ ' + displayValue(r)), el('small', detail));
           }
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
@@ -5030,9 +5026,9 @@
           checked = new Set(),
           failed = 0;
         let end = shift(date, -1);
-        const dailyIds = missingIds.filter(
-          (id) => !marineSamplingIds.has(id) && !sparseEqIds.has(id),
-        );
+        const dailyIds = missingIds
+          .filter((id) => !marineSamplingIds.has(id))
+          .filter((id) => !sparseEqIds.has(id));
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
           batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
