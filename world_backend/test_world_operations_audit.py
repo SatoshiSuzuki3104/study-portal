@@ -111,6 +111,57 @@ class TestOperationsAudit(unittest.TestCase):
         self.assertEqual(followup["categories"]["WX"]["all_routes_need_review"], 1)
         self.assertEqual(len(followup["review_source_ids"]), 3)
 
+    def test_diagnostics_distinguish_zero_and_positive_acceptance(self):
+        for status, accepted, expected in (
+            ("success", 0, "success_zero"),
+            ("partial", 4, "partial_positive"),
+            ("failed", 0, "failed_zero"),
+        ):
+            with self.subTest(status=status, accepted=accepted):
+
+                def fetch(source, accepted_only):
+                    return [] if accepted_only else [row(source, 5, status, accepted)]
+
+                result = inspect_source("a", NOW, fetch)["diagnostics"]
+                self.assertEqual(result["state"], expected)
+                self.assertEqual(result["hours_since_attempt"], 1)
+                self.assertEqual(result["publication_deadline_status"], "not_verified")
+
+    def test_diagnostic_signals_do_not_copy_raw_message(self):
+        def fetch(source, accepted_only):
+            if accepted_only:
+                return []
+            return [
+                {
+                    **row(source, 5, "partial", 0),
+                    "error": "CPC CDAS dates not yet available: SECRET_FIXTURE; license hold; not saved",
+                }
+            ]
+
+        result = inspect_source("a", NOW, fetch)
+        self.assertEqual(
+            result["diagnostics"]["signals"], ["provider_dates_unavailable", "license_hold"]
+        )
+        self.assertNotIn("SECRET_FIXTURE", str(result))
+        self.assertEqual(result["diagnostics"]["publication_deadline_status"], "not_verified")
+
+    def test_unknown_log_message_and_transport_are_not_publication_proof(self):
+        for message, expected in (
+            ("HTTPError: HTTP Error 429: Too Many Requests", "http_rate_limit"),
+            ("URLError: network failure", "transport_error"),
+            ("new failure mode", "unclassified_message"),
+        ):
+            with self.subTest(message=message):
+
+                def fetch(source, accepted_only):
+                    if accepted_only:
+                        return []
+                    return [{**row(source, 5, "failed", 0), "error": message}]
+
+                result = inspect_source("a", NOW, fetch)
+                self.assertEqual(result["diagnostics"]["signals"], [expected])
+                self.assertEqual(result["diagnostics"]["publication_deadline_status"], "not_verified")
+
 
 if __name__ == "__main__":
     unittest.main()

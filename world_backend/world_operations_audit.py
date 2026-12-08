@@ -25,6 +25,55 @@ def timestamp(value):
     return parsed.astimezone(UTC)
 
 
+def diagnostic_signals(message):
+    """Return only allowlisted labels; never persist arbitrary provider error text."""
+    if message is None or message == "":
+        return []
+    if not isinstance(message, str):
+        raise ValueError("invalid log error field")
+    signals = []
+    checks = (
+        ("provider_dates_unavailable", r"CPC CDAS dates not yet available:"),
+        ("provider_invalid_or_missing", r"CPC CDAS missing/invalid values:"),
+        ("license_hold", r"license hold; not saved"),
+        ("no_values_in_window", r"no values in window:|no valid annual values|no valid records"),
+        ("invalid_numeric", r"invalid numeric value"),
+        ("http_rate_limit", r"HTTPError[: ]+HTTP Error 429\\b"),
+        ("http_access", r"HTTPError[: ]+HTTP Error (401|403)\\b"),
+        ("http_not_found", r"HTTPError[: ]+HTTP Error 404\\b"),
+        ("http_server", r"HTTPError[: ]+HTTP Error 5[0-9]{2}\\b"),
+        ("transport_error", r"\\b(URLError|TimeoutError|ConnectionError)\\b"),
+    )
+    for label, pattern in checks:
+        if re.search(pattern, message, re.IGNORECASE):
+            signals.append(label)
+    return signals or ["unclassified_message"]
+
+
+def source_diagnostics(result, now):
+    latest = result.get("latest")
+    if result["status"] == "query_error":
+        state = "audit_query_failed"
+    elif latest is None:
+        state = "no_log"
+    elif latest["status"] == "success":
+        state = "success_positive" if latest["accepted"] > 0 else "success_zero"
+    elif latest["status"] in {"partial", "failed"}:
+        state = latest["status"] + ("_positive" if latest["accepted"] > 0 else "_zero")
+    else:
+        state = "unknown"
+    return {
+        "state": state,
+        "signals": latest.get("diagnostic_signals", []) if latest else [],
+        "hours_since_attempt": (
+            int((now - timestamp(latest["end_at"])).total_seconds() // 3600)
+            if latest
+            else None
+        ),
+        "publication_deadline_status": "not_verified",
+    }
+
+
 def check_log(rows, source, now, accepted_only=False):
     if not isinstance(rows, list) or len(rows) > 1:
         raise ValueError("invalid query response")
@@ -41,6 +90,7 @@ def check_log(rows, source, now, accepted_only=False):
         "end_at": row["end_at"],
         "status": row["status"],
         "accepted": row["accepted"],
+        "diagnostic_signals": diagnostic_signals(row.get("error")),
     }
 
 
@@ -55,7 +105,7 @@ def fetch_log(source, accepted_only, now):
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
     params = {
-        "select": "source_id,end_at,status,accepted",
+        "select": "source_id,end_at,status,accepted,error",
         "source_id": "eq." + source,
         "end_at": "lte." + now.isoformat(),
         "order": "end_at.desc,run_id.asc",
@@ -89,6 +139,7 @@ def inspect_source(source, now, fetch):
         )
     except Exception as exc:
         result.update(status="query_error", reason=type(exc).__name__)
+    result["diagnostics"] = source_diagnostics(result, now)
     return result
 
 
@@ -205,6 +256,7 @@ def audit(ledger, now, fetch=None):
         "routed_metrics": sum(bool(item["routes"]) for item in metrics),
         "source_count": len(sources),
         "source_status_counts": dict(Counter(item["status"] for item in results)),
+        "diagnostic_state_counts": dict(Counter(item["diagnostics"]["state"] for item in results)),
         "metrics": metrics,
         "sources": results,
         "followup": operation_followup(metrics, results),
@@ -231,6 +283,7 @@ def main():
         f"sources: {report['source_count']}"
     )
     print(json.dumps(report["source_status_counts"], ensure_ascii=False))
+    print("diagnostic states:", json.dumps(report["diagnostic_state_counts"]))
     for item in report["sources"]:
         latest = item.get("latest") or {}
         accepted = item.get("last_accepted") or {}
@@ -240,6 +293,9 @@ def main():
             latest.get("end_at", "-"),
             accepted.get("end_at", "-"),
             item.get("hours_since_accepted"),
+            item["diagnostics"]["state"],
+            ",".join(item["diagnostics"]["signals"]) or "-",
+            "attempt_hours:", item["diagnostics"]["hours_since_attempt"],
         )
     followup = report["followup"]
     print("catalog consistency issues:", len(consistency["issues"]))
