@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS revisions (
     evidence_hash TEXT NOT NULL,
     observation_hash TEXT NOT NULL,
     payload BLOB NOT NULL,
+    payload_hash TEXT NOT NULL,
     stored_at TEXT NOT NULL,
-    PRIMARY KEY (station, nominal_time, revision),
-    UNIQUE (station, nominal_time, evidence_hash)
+    PRIMARY KEY (station, nominal_time, revision)
 );
 """
 
@@ -129,24 +129,21 @@ def ingest(db_path, directory, budget):
     evidence, observations = hashes(bundle)
     station = bundle["manifest"]["station_id"]
     nominal = bundle["manifest"]["nominal_time"]
-    payload = zlib.compress(canonical(bundle), level=9)
+    plain = canonical(bundle)
+    payload = zlib.compress(plain, level=9)
     db = sqlite3.connect(db_path, timeout=15)
     try:
         db.executescript(SCHEMA)
         db.execute("BEGIN IMMEDIATE")
         current = db.execute(
-            "SELECT revision, observation_hash FROM revisions "
+            "SELECT revision, observation_hash, evidence_hash FROM revisions "
             "WHERE station=? AND nominal_time=? ORDER BY revision DESC LIMIT 1",
             (station, nominal),
         ).fetchone()
-        duplicate = db.execute(
-            "SELECT revision FROM revisions WHERE station=? AND nominal_time=? AND evidence_hash=?",
-            (station, nominal, evidence),
-        ).fetchone()
         used = used_bytes(db)
-        if duplicate:
+        if current and current[2] == evidence:
             db.commit()
-            return {"status": "duplicate_evidence", "revision": duplicate[0], "used_bytes": used}
+            return {"status": "duplicate_evidence", "revision": current[0], "used_bytes": used}
         if used + len(payload) > budget:
             raise ValueError("archive quota exceeded; no revision inserted")
         revision = 1 if current is None else current[0] + 1
@@ -156,8 +153,17 @@ def ingest(db_path, directory, budget):
             else ("observation_changed" if current[1] != observations else "evidence_changed")
         )
         db.execute(
-            "INSERT INTO revisions VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (station, nominal, revision, evidence, observations, payload, dt.datetime.now(JST).isoformat()),
+            "INSERT INTO revisions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                station,
+                nominal,
+                revision,
+                evidence,
+                observations,
+                payload,
+                digest(plain),
+                dt.datetime.now(JST).isoformat(),
+            ),
         )
         db.commit()
         return {
@@ -176,7 +182,7 @@ def read_revision(db_path, station, nominal, revision):
     db = sqlite3.connect(uri, uri=True)
     try:
         row = db.execute(
-            "SELECT evidence_hash, observation_hash, payload FROM revisions "
+            "SELECT evidence_hash, observation_hash, payload, payload_hash FROM revisions "
             "WHERE station=? AND nominal_time=? AND revision=?",
             (station, nominal, revision),
         ).fetchone()
@@ -184,7 +190,10 @@ def read_revision(db_path, station, nominal, revision):
         db.close()
     if row is None:
         raise ValueError("revision not found")
-    bundle = json.loads(zlib.decompress(row[2]))
+    plain = zlib.decompress(row[2])
+    if digest(plain) != row[3]:
+        raise ValueError("archive payload checksum mismatch")
+    bundle = json.loads(plain)
     if hashes(bundle) != row[:2]:
         raise ValueError("archive checksum mismatch")
     if (bundle["manifest"]["station_id"], bundle["manifest"]["nominal_time"]) != (

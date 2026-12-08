@@ -89,6 +89,13 @@ class RevisionTests(unittest.TestCase):
                 21,
             )
 
+            # A later correction back to the original value is still a new revision.
+            self.assertEqual(ingest(db, first, 100000)["status"], "observation_changed")
+            self.assertEqual(
+                read_revision(db, "47778", NOMINAL, 4)["profiles"][0]["levels"][0]["temperature_c"],
+                20,
+            )
+
     def test_quota_preserves_existing_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
