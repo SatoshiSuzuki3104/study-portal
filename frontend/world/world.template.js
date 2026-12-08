@@ -81,6 +81,17 @@
         '大阪府公式○実測系列を追加。実通信・保存はprobe/collectで確認。既存の別系列は維持。';
     }
   }
+  const radiationMetric = WORLD500_CATALOG.find((m) => m.id === 'AIR.15');
+  if (radiationMetric) {
+    Object.assign(radiationMetric, {
+      unit: 'μSv/h',
+      supported: true,
+      stage: 'adapter_unverified',
+      candidate_source: 'nra_air_dose_obs',
+      candidate_url: 'https://radioactivity.nra.go.jp/ja',
+      blocker: '原子力規制委員会公表の9〜10時測定値（日平均ではない）。実通信・保存を検証。',
+    });
+  }
   const metricMap = new Map(WORLD500_CATALOG.map((x) => [x.id, x]));
   const types = {
     OBS: '観測速報・カタログ速報',
@@ -113,6 +124,10 @@
       'https://open-meteo.com/en/docs/historical-weather-api',
     ],
   });
+  sources.nra_air_dose_obs = [
+    '原子力規制委員会・空間線量率（9〜10時平均）',
+    'https://radioactivity.nra.go.jp/ja',
+  ];
   sources.osaka_air_all_obs = [
     '大阪府・全18項目測定局速報',
     'https://taiki.kankyo.pref.osaka.jp/status/',
