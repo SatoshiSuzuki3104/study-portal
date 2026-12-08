@@ -51,6 +51,8 @@ def main():
         assert page.locator("#memResponseBox").is_hidden()
         assert page.locator("#memVoiceQuickRemote").is_visible()
         assert page.locator("#memVoiceQuickRemote").is_enabled()
+        assert page.locator("#memVoiceQuickLevel").is_visible()
+        assert page.locator("#memVoiceQuickLevel").is_enabled()
         assert page.locator("#memPracticeVoiceTools").is_visible()
         page.locator("#memVoiceQuickLocal").click()
         assert "非対応" in page.locator("#memVoiceQuickStatus").inner_text()

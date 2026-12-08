@@ -206,3 +206,28 @@ test('microphone errors show specific cause and release session', () => {
   assert.equal(c.voice.busy(), false);
   assert.deepEqual(ended, [false]);
 });
+
+test('iPhone standard recognition uses a single utterance and a hung stop can recover', () => {
+  let instance, nextId = 0;
+  const timers = new Map();
+  class Remote {
+    constructor() { instance = this; }
+    start() {}
+    stop() {}
+    abort() { this.aborted = true; }
+  }
+  const c = load({window: {navigator: {userAgent:'iPhone'}, SpeechRecognition: Remote, confirm:()=>true, setTimeout:fn=>{timers.set(++nextId,fn);return nextId;}, clearTimeout:id=>timers.delete(id)}});
+  const statuses=[];
+  assert.equal(c.voice.start({value:''},s=>statuses.push(s),{remote:true,allowRemote:true}),true);
+  assert.equal(instance.continuous,false);
+  c.voice.finish();
+  assert.equal(timers.size,1);
+  [...timers.values()][0]();
+  assert.equal(instance.aborted,true);
+  assert.equal(c.voice.busy(),false);
+  assert.match(statuses.at(-1),/解放/);
+  assert.equal(c.voice.start({value:''},s=>statuses.push(s),{remote:true,allowRemote:true}),true);
+  [...timers.values()][0]();
+  assert.equal(c.voice.busy(),false);
+  assert.match(statuses.at(-1),/応答がありません/);
+});
