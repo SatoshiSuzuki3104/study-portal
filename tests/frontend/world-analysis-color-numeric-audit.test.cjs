@@ -137,3 +137,73 @@ test('review-only numerical stability audit with analytical reference results', 
     check('correlation scale ' + scale, result?.r, 1);
   }
 });
+
+// Experimental reference only: not connected to production calculations.
+// Normalize before squaring; compensate summation and avoid overflowing the median.
+function compensatedSum(values) {
+  let sum = 0;
+  let correction = 0;
+  for (const value of values) {
+    const next = sum + value;
+    correction += Math.abs(sum) >= Math.abs(value) ? (sum - next) + value : (value - next) + sum;
+    sum = next;
+  }
+  return sum + correction;
+}
+
+function scaledMoments(values) {
+  const scale = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+  const normalized = values.map((value) => (scale ? value / scale : 0));
+  const mean = compensatedSum(normalized) / normalized.length;
+  const centered = normalized.map((value) => value - mean);
+  const norm = Math.sqrt(compensatedSum(centered.map((value) => value * value)));
+  return { scale, mean, centered, norm };
+}
+
+function referenceSummary(values) {
+  const a = values.filter(Number.isFinite).sort((x, y) => x - y);
+  if (!a.length) return null;
+  const { scale, mean, norm } = scaledMoments(a);
+  const lower = a[Math.floor((a.length - 1) / 2)];
+  const upper = a[Math.floor(a.length / 2)];
+  const median =
+    Math.sign(lower) === Math.sign(upper) ? lower + (upper - lower) / 2 : (lower + upper) / 2;
+  return {
+    mean: Math.max(-1, Math.min(1, mean)) * scale,
+    median,
+    sd: Math.min(1, norm / Math.sqrt(a.length)) * scale,
+  };
+}
+
+function referenceCorrelation(a, b) {
+  if (a.length < 3 || a.length !== b.length) return null;
+  const x = scaledMoments(a);
+  const y = scaledMoments(b);
+  if (!x.norm || !y.norm) return null;
+  const products = x.centered.map((value, i) => (value / x.norm) * (y.centered[i] / y.norm));
+  return Math.max(-1, Math.min(1, compensatedSum(products)));
+}
+
+test('experimental scaled arithmetic reproduces seven known extreme-value references', (t) => {
+  const huge = referenceSummary([1e308, 1e308]);
+  const cases = [
+    ['huge mean', huge.mean, 1e308],
+    ['huge median', huge.median, 1e308],
+    ['constant SD', huge.sd, 0],
+    ['large SD', referenceSummary([-1e200, 0, 1e200]).sd, Math.sqrt(2 / 3) * 1e200],
+    ['small SD', referenceSummary([-1e-200, 0, 1e-200]).sd, Math.sqrt(2 / 3) * 1e-200],
+  ];
+  for (const scale of [1e200, 1e-200]) {
+    const values = [scale, 2 * scale, 3 * scale];
+    cases.push(['correlation scale ' + scale, referenceCorrelation(values, values), 1]);
+  }
+  for (const [name, actual, expected] of cases) {
+    assert.ok(Number.isFinite(actual), name);
+    if (expected === 0) assert.equal(actual, 0, name);
+    else assert.ok(Math.abs(actual - expected) / Math.abs(expected) <= 1e-12, name);
+    t.diagnostic(JSON.stringify({ candidate: name, actual, expected, status: 'pass' }));
+  }
+  assert.equal(referenceCorrelation([1, 2, 3], [3, 2, 1]), -1);
+  assert.equal(referenceCorrelation([1, 1, 1], [1, 2, 3]), null);
+  assert.equal(referenceSummary([]), null);
+});
