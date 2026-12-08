@@ -7,7 +7,7 @@ import collect as c
 import jma_osaka_daily as jma
 
 
-def fixture(layout, values, name="大阪"):
+def fixture(layout, values, name="大阪", year=2026):
     if layout == "main":
         header = "気圧 降水量 気温 湿度 風向 日照 雪"
         sub = "最大風速 最大瞬間風速 最深積雪"
@@ -16,7 +16,7 @@ def fixture(layout, values, name="大阪"):
         sub = "1時間最大 10分間最大 最高 最低"
     cells = "".join(f"<td>{v}</td>" for v in values)
     page = (
-        f"<h3>{name}（大阪府） 2026年11月（日ごとの値）</h3>"
+        f"<h3>{name}（大阪府） {year}年11月（日ごとの値）</h3>"
         f"<table><tr><th>{header}</th></tr><tr><th>{sub}</th></tr>"
         f"<tr>{cells}</tr></table>"
     )
@@ -86,6 +86,56 @@ class DailyTests(unittest.TestCase):
         detail = self.parse("detail", self.detail)
         self.assertEqual(detail["WX.11"]["value_numeric"], 16.0)
         self.assertEqual(detail["WX.58"]["value_numeric"], 1012.6)
+
+    def test_published_osaka_2025_november_2(self):
+        # Reconstructed HTML from the official p1 and a2s tables, not a live fetch.
+        # https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php
+        # prec_no=62, block_no=47772, year=2025, month=11, view=p1/a2s.
+        day = dt.date(2025, 11, 2)
+        main = (
+            "2 1005.0 1014.7 0.5 0.5 0.5 17.1 20.8 12.9 61 46 "
+            "2.3 5.6 西南西 11.0 西 5.4 -- -- 曇一時晴後一時雨 晴後一時雨"
+        ).split()
+        detail = (
+            "2 1005.0 1014.7 1013.4 14:40 0.5 0.5 19:11 0.5 18:21 "
+            "17.1 20.8 13:10 12.9 06:34 11.7 61 46 24:00"
+        ).split()
+        rows = {}
+        for layout, values in (("main", main), ("detail", detail)):
+            raw = fixture(layout, values, year=2025)
+            for row in jma.parse(raw, day, self.now, layout):
+                rows[row["metric_id"]] = row
+        expected = {
+            "WX.03": (17.1, "℃"),
+            "WX.08": (61, "%"),
+            "WX.11": (11.7, "hPa"),
+            "WX.12": (1005.0, "hPa"),
+            "WX.13": (1014.7, "hPa"),
+            "WX.15": (2.3, "m/s"),
+            "WX.16": (5.6, "m/s"),
+            "WX.17": (11.0, "m/s"),
+            "WX.19": (0.5, "mm"),
+            "WX.20": (0.5, "mm"),
+            "WX.22": (0, "cm"),
+            "WX.23": (0, "m"),
+            "WX.24": (19440, "s"),
+            "WX.55": (46, "%"),
+            "WX.58": (1013.4, "hPa"),
+            "WX.07": (7.9, "℃"),
+            "WX.44": (0.9, "℃・日"),
+            "WX.45": (0, "℃・日"),
+        }
+        self.assertEqual(set(rows), set(expected))
+        for metric, (value, unit) in expected.items():
+            with self.subTest(metric=metric):
+                row = rows[metric]
+                self.assertAlmostEqual(row["value_numeric"], value)
+                self.assertEqual(row["canonical_unit"], unit)
+                self.assertEqual(row["local_date"], "2025-11-02")
+                self.assertEqual(row["location_id"], "jma-osaka-47772")
+                self.assertEqual(row["source_id"], jma.SOURCE)
+                kind = "DERIVED" if metric in {"WX.07", "WX.44", "WX.45"} else "OBS"
+                self.assertEqual(row["data_type"], kind)
 
     def test_derived_not_observed(self):
         rows = self.parse("main", self.main)

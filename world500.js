@@ -2675,7 +2675,14 @@ function createObservationDashboard({
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
     .world500-comment-followup { color: var(--comment-followup); }
-    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,760px),1fr)); gap:20px; align-items:start; }
+    #world500Chart .world500-theme { container-type:inline-size; }
+    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
+    @container (min-width:660px) {
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
+      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:22px; }
+    }
     #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
@@ -3033,12 +3040,54 @@ function createObservationDashboard({
     ['UP.04', 500],
     ['UP.05', 300],
   ];
-  function pressureProfiles(series, date) {
+  const PROFILE_TYPES = [
+    { title: '高層気温', unit: '℃', levels: PRESSURE_LEVELS, min: -80, max: 40, step: 20 },
+    {
+      title: '高層湿度',
+      unit: '%',
+      levels: [
+        ['UP.08', 850],
+        ['UP.09', 700],
+        ['UP.10', 500],
+      ],
+      min: 0,
+      max: 100,
+      step: 20,
+    },
+    {
+      title: '高層風速',
+      unit: 'm/s',
+      levels: [
+        ['UP.15', 850],
+        ['UP.17', 700],
+        ['UP.18', 500],
+        ['UP.19', 300],
+      ],
+      min: 0,
+      max: 50,
+      step: 10,
+    },
+    {
+      title: '高層風速 日最大',
+      unit: 'm/s',
+      levels: [
+        ['UP.46', 925],
+        ['UP.47', 850],
+        ['UP.48', 700],
+        ['UP.49', 500],
+        ['UP.50', 300],
+      ],
+      min: 0,
+      max: 50,
+      step: 10,
+    },
+  ];
+  function pressureProfiles(series, date, type = PROFILE_TYPES[0]) {
     const profiles = new Map();
     for (const s of series) {
-      const level = PRESSURE_LEVELS.find(([id]) => id === s.id);
+      const level = type.levels.find(([id]) => id === s.id);
       const context = comparisonContext(s, true);
-      if (!level || s.unit !== '℃' || !context) continue;
+      if (!level || s.unit !== type.unit || !context) continue;
       if (!profiles.has(context)) profiles.set(context, []);
       profiles.get(context).push({ s, pressure: level[1], value: s.values.get(date) });
     }
@@ -3050,11 +3099,14 @@ function createObservationDashboard({
       .filter((items) => items.length >= 2);
   }
   function appendPressureProfile(root, plot, series) {
-    if (!series.some((s) => PRESSURE_LEVELS.some(([id]) => id === s.id))) return;
+    for (const type of PROFILE_TYPES) appendTypedPressureProfile(root, plot, series, type);
+  }
+  function appendTypedPressureProfile(root, plot, series, type) {
+    if (!series.some((s) => type.levels.some(([id]) => id === s.id))) return;
     const panel = el('details');
     panel.className = 'world500-pressure-profile';
     panel.open = true;
-    panel.append(el('summary', '高層気温・鉛直プロファイル'));
+    panel.append(el('summary', type.title + '・鉛直プロファイル'));
     const content = el('div');
     panel.append(content);
     root.append(panel);
@@ -3067,7 +3119,7 @@ function createObservationDashboard({
           'muted',
         ),
       );
-      const profiles = pressureProfiles(series, date);
+      const profiles = pressureProfiles(series, date, type);
       if (!profiles.length) {
         content.append(el('p', '同一条件で比較できる気圧面が2点未満です。', 'muted'));
         return;
@@ -3076,11 +3128,16 @@ function createObservationDashboard({
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 740 230');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', '高層気温の鉛直分布 ' + date);
+        svg.setAttribute('aria-label', type.title + 'の鉛直分布 ' + date);
         svg.style.cssText = 'width:100%;height:auto;display:block';
-        const x = (v) => 72 + (643 * (Math.max(-80, Math.min(40, v)) + 80)) / 120;
+        const min = Math.min(type.min, ...items.map((item) => item.value));
+        const max = Math.max(type.max, ...items.map((item) => item.value));
+        const low = Math.floor(min / type.step) * type.step;
+        const high = Math.ceil(max / type.step) * type.step;
+        const step = Math.max(type.step, Math.ceil((high - low) / (6 * type.step)) * type.step);
+        const x = (v) => 72 + (643 * (v - low)) / (high - low);
         const y = (p) => 190 - (168 * Math.log(1000 / p)) / Math.log(1000 / 250);
-        for (const [, pressure] of PRESSURE_LEVELS) {
+        for (const [, pressure] of type.levels) {
           svgNode(svg, 'line', {
             x1: 72,
             x2: 715,
@@ -3102,7 +3159,7 @@ function createObservationDashboard({
             String(pressure),
           );
         }
-        for (const temperature of [-80, -60, -40, -20, 0, 20, 40]) {
+        for (let temperature = low; temperature <= high; temperature += step) {
           svgNode(svg, 'line', {
             x1: x(temperature),
             x2: x(temperature),
@@ -3121,7 +3178,7 @@ function createObservationDashboard({
               'font-size': 11,
               fill: 'currentColor',
             },
-            temperature + '℃',
+            temperature + type.unit,
           );
         }
         svgNode(svg, 'text', { x: 4, y: 14, fill: 'currentColor', 'font-size': 11 }, 'hPa');
@@ -3129,8 +3186,8 @@ function createObservationDashboard({
           const previous = items[index - 1];
           if (
             previous &&
-            PRESSURE_LEVELS.findIndex((level) => level[1] === item.pressure) -
-              PRESSURE_LEVELS.findIndex((level) => level[1] === previous.pressure) ===
+            type.levels.findIndex((level) => level[1] === item.pressure) -
+              type.levels.findIndex((level) => level[1] === previous.pressure) ===
               1
           ) {
             svgNode(svg, 'line', {
@@ -3148,14 +3205,7 @@ function createObservationDashboard({
             r: 4,
             fill: colors[0],
           });
-          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + '℃');
-          if (item.value < -80 || item.value > 40)
-            svgNode(
-              svg,
-              'text',
-              { x: x(item.value), y: y(item.pressure) - 7, 'font-size': 12, fill: colors[0] },
-              item.value < -80 ? '←' : '→',
-            );
+          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + type.unit);
         }
         content.append(el('small', labelSeries(items[0].s), 'muted'), svg);
       }
@@ -3674,9 +3724,18 @@ function createObservationDashboard({
     parent.append(wrap);
     return s;
   }
+  const chartLayoutStorageKey = 'nexus.world.analysis.chartLayout';
+  function readChartLayout() {
+    try {
+      return localStorage.getItem(chartLayoutStorageKey) === 'two' ? 'two' : 'one';
+    } catch {
+      return 'one';
+    }
+  }
   let mode = 'all',
     axisMode = 'auto',
-    graphMode = 'integrated';
+    graphMode = 'integrated',
+    chartLayout = readChartLayout();
   function cancel() {
     generation++;
     if (observer) {
@@ -3702,6 +3761,7 @@ function createObservationDashboard({
       selected = $('world500Metric').value,
       c = cfg();
     root.replaceChildren();
+    root.dataset.chartLayout = chartLayout;
     installObservationCommentStyle();
     if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
     if (!c) {
@@ -3751,9 +3811,27 @@ function createObservationDashboard({
         render();
       },
     );
+    addSelect(
+      controls,
+      'グラフ配置',
+      [
+        ['one', '1列・拡大表示'],
+        ['two', '2列・比較表示'],
+      ],
+      chartLayout,
+      (value) => {
+        chartLayout = value;
+        root.dataset.chartLayout = value;
+        try {
+          localStorage.setItem(chartLayoutStorageKey, value);
+        } catch {
+          // Storage unavailable: the layout still works for the current session.
+        }
+      },
+    );
     root.append(
       controls,
-      el('small', '解析表示 rev. axis-hover-2 ｜ 自動軸が既定', 'muted'),
+      el('small', '解析表示 rev. layout-3 ｜ 狭い画面は自動で1列', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
@@ -4301,6 +4379,7 @@ function createObservationDashboard({
     makeIntegratedCards,
     rangeBands,
     pressureProfiles,
+    PROFILE_TYPES,
     availableKinds,
     makePanels,
     themeFor,
@@ -4919,6 +4998,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
               : latestPastNumeric(selectedPast, m.id, selectedDate);
+            if (sparseEqIds.has(m.id)) {
+              fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
+            }
             if (Object.hasOwn(upperGapSources, m.id)) {
               fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
             }
@@ -5122,7 +5204,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               recentChecked,
             );
             summary +=
-              ' ｜ 過去30日含む ' +
+              ' ｜ 過去の保存値含む ' +
               coverage.available +
               ' / ' +
               coverage.total +
@@ -5134,7 +5216,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             group.append(
               el(
                 'small',
-                '保存実績：選択日・期間統計、過去30日、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
+                '保存実績：選択日・期間統計、過去の保存値、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
                 'muted',
               ),
             );
@@ -7319,6 +7401,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     select.setAttribute('aria-label', id + ' データ種別');
     select.style.cssText = 'max-width:100%;font-size:.8em;margin-block:4px';
     select.append(new Option('全種別', 'ALL'), ...kinds.map((k) => new Option(label(k), k)));
+    title.classList.add('world524-card-title-with-filter');
     title.append(select);
     const original = [...card.children].filter((node) => node !== title.parentElement);
     const displays = original.map((node) => node.style.display);
@@ -7385,7 +7468,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select{min-width:0;flex:0 1 auto}.world524-card-title-with-filter>button[data-encyclopedia]{flex:0 1 auto;margin-inline:0;max-width:100%}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {
@@ -7413,6 +7496,39 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       }
     };
     return b;
+  }
+  async function loadOlderDailyReference(id, date, connection) {
+    const common = {
+      select: '*',
+      metric_id: 'eq.' + id,
+      order: 'local_date.desc,record_id.asc',
+    };
+    const before = shift(date, -30);
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const rows = await req(
+        'world500_records',
+        { ...common, local_date: 'lt.' + before, limit: 100, offset },
+        connection,
+      );
+      const valid = rows.filter((r) => {
+        return r.metric_id === id && r.local_date < before && validate([r], r.local_date).length;
+      });
+      const candidate = latestPastNumeric(valid, id, date)[0];
+      if (candidate) {
+        const day = candidate.local_date;
+        const fullDay = await allRows(
+          'world500_records',
+          { ...common, local_date: 'eq.' + day },
+          connection,
+          5000,
+        );
+        const result = latestPastNumeric(validate(fullDay, day), id, date);
+        if (!result.length) throw Error('参照日の保存値が変化しました');
+        return result;
+      }
+      if (rows.length < 100) return [];
+    }
+    throw Error('過去の保存値の検索上限に達しました');
   }
   function validUpperGapReference(row, id) {
     const spec = upperGapSources[id];
@@ -7485,6 +7601,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (past.length) return past;
     const latest = await find('lte.' + (kind === 'FCST' ? shift(today(), 3) : today()));
     return latest.filter((row) => row.local_date !== date);
+  }
+  // Sparse published earthquake/tsunami events need an unbounded past lookup.
+  const sparseEqIds = new Set(['EQ.10', 'EQ.11']);
+  function sparseEqReference(id, rows, day) {
+    const past = rows.filter((r) => r.metric_id === id && r.local_date < day);
+    const eligible = past.filter((r) => validate([r], r.local_date).length);
+    const latest = eligible
+      .map((r) => r.local_date)
+      .sort()
+      .at(-1);
+    return latest ? latestSeries(eligible.filter((r) => r.local_date === latest)) : [];
   }
   async function loadMarineSamplingReference(id, date, connection) {
     const common = {
@@ -7616,15 +7743,22 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (upperGapFailed.has(m.id)) return '直近保存値の照会失敗（未保存とは断定不可）';
       return upperGapChecked.has(m.id) ? '有効な保存値なし' : '直近の保存値を確認中…';
     }
-    const window = '30日';
+    if (sparseEqIds.has(m.id)) {
+      if (recentReference.some((r) => r.metric_id === m.id))
+        return '選択日なし・過去の公表値保存あり';
+      return recentChecked.has(m.id)
+        ? '過去の公表値も未保存（未公表・未取得等）'
+        : '過去の公表値を照会中または照会失敗';
+    }
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
-    if (recentReference.some((r) => r.metric_id === m.id))
-      return '選択日なし・過去' + window + '保存値あり';
+    if (recentReference.some((r) => r.metric_id === m.id)) {
+      return '選択日なし・過去の保存値あり';
+    }
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
     return recentChecked.has(m.id)
-      ? '選択日・過去' + window + 'に有効保存値なし（未公表/欠測/未実行等）'
-      : '選択日なし・過去' + window + '未確認';
+      ? '選択日・過去に有効保存値なし（未公表/欠測/未実行等）'
+      : '選択日なし・過去の保存値未確認';
   }
   function referencePanel(root, grouped) {
     const allReferences = [...recentReference, ...marineSamplingReference, ...upperGapReference];
@@ -7639,7 +7773,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'p',
-        '選択日より前の30日間の最新保存値を表示します。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -8444,7 +8578,19 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         for (let m of ms) {
           const status = m.supported ? missingStatus(m) : '未実装';
           let p = el('p', m.id + ' ' + m.name);
-          p.append(el('small', '（保存値なし）'), el('span', '：' + status));
+          const day = currentDate || $('world500Date').value;
+          let historical = [];
+          if (sparseEqIds.has(m.id)) historical = sparseEqReference(m.id, recentReference, day);
+          let savedLabel = '（選択日保存値なし）';
+          if (historical.length) savedLabel = '（過去公表値あり）';
+          p.append(el('small', savedLabel));
+          p.append(el('span', '：' + status));
+          for (const r of historical) {
+            const acquired = fmt(r.payload.fetched_at) + ' 取得';
+            const dateLabel = referenceDateLabel(r.local_date, day);
+            const detail = ' ｜ 対象日 ' + dateLabel + ' ｜ ' + acquired;
+            p.append(el('strong', ' ｜ ' + displayValue(r)), el('small', detail));
+          }
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
           d.append(p);
@@ -8876,11 +9022,34 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           (id) =>
             !marineSamplingIds.has(id) &&
             !Object.hasOwn(upperGapSources, id) &&
-            !riverReferenceIds.has(id),
+            !riverReferenceIds.has(id) &&
+            !sparseEqIds.has(id),
         );
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
           batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
+        // Query one latest prior record per sparse event, not the entire archive.
+        for (const id of missingIds.filter((id) => sparseEqIds.has(id))) {
+          if (serial !== token) return;
+          try {
+            const past = await req(
+              'world500_records',
+              {
+                select: '*',
+                metric_id: 'eq.' + id,
+                local_date: 'lte.' + end,
+                order: 'local_date.desc,fetched_at.desc,record_id.asc',
+                limit: 20,
+              },
+              c,
+            );
+            const valid = sparseEqReference(id, past, date);
+            refRows.push(...valid);
+            checked.add(id);
+          } catch {
+            failed++;
+          }
+        }
         for (const { ids, start } of batches) {
           if (serial !== token) return;
           try {
@@ -8952,6 +9121,23 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           } catch (_) {
             failed++;
           }
+        }
+        // Keep the initial 30-day lookup fast; only unresolved metrics need older records.
+        const olderIds = dailyIds.filter(
+          (id) => checked.has(id) && !latestPastNumeric(refRows, id, date).length,
+        );
+        for (let i = 0; i < olderIds.length; i += 4) {
+          if (serial !== token) return;
+          await Promise.allSettled(
+            olderIds.slice(i, i + 4).map(async (id) => {
+              try {
+                refRows.push(...(await loadOlderDailyReference(id, date, c)));
+              } catch (_) {
+                checked.delete(id);
+                failed++;
+              }
+            }),
+          );
         }
         let futureRows = [],
           futureChecked = new Set();

@@ -1282,6 +1282,9 @@
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
               : latestPastNumeric(selectedPast, m.id, selectedDate);
+            if (sparseEqIds.has(m.id)) {
+              fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
+            }
             if (Object.hasOwn(upperGapSources, m.id)) {
               fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
             }
@@ -1485,7 +1488,7 @@
               recentChecked,
             );
             summary +=
-              ' ｜ 過去30日含む ' +
+              ' ｜ 過去の保存値含む ' +
               coverage.available +
               ' / ' +
               coverage.total +
@@ -1497,7 +1500,7 @@
             group.append(
               el(
                 'small',
-                '保存実績：選択日・期間統計、過去30日、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
+                '保存実績：選択日・期間統計、過去の保存値、最新の採水観測、ピーク周期の翌3日以内の保存済み予報。選択日への転記はしません。',
                 'muted',
               ),
             );
@@ -3682,6 +3685,7 @@
     select.setAttribute('aria-label', id + ' データ種別');
     select.style.cssText = 'max-width:100%;font-size:.8em;margin-block:4px';
     select.append(new Option('全種別', 'ALL'), ...kinds.map((k) => new Option(label(k), k)));
+    title.classList.add('world524-card-title-with-filter');
     title.append(select);
     const original = [...card.children].filter((node) => node !== title.parentElement);
     const displays = original.map((node) => node.style.display);
@@ -3748,7 +3752,7 @@
   }
   function installIconStyle524() {
     let style = el('style');
-    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
+    style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,38%);gap:6px;align-items:center;min-width:0}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select{min-width:0;flex:0 1 auto}.world524-card-title-with-filter>button[data-encyclopedia]{flex:0 1 auto;margin-inline:0;max-width:100%}.world524-card-title>button[data-encyclopedia]{margin-inline-start:8px;margin-block:3px;vertical-align:middle;max-width:calc(100% - 8px)}.world524-icon-slot{width:100%;max-width:80px;aspect-ratio:1;justify-self:end;box-sizing:border-box;border:1px dashed var(--line,#8884);border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
   function encButton(id, r = null) {
@@ -3776,6 +3780,39 @@
       }
     };
     return b;
+  }
+  async function loadOlderDailyReference(id, date, connection) {
+    const common = {
+      select: '*',
+      metric_id: 'eq.' + id,
+      order: 'local_date.desc,record_id.asc',
+    };
+    const before = shift(date, -30);
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const rows = await req(
+        'world500_records',
+        { ...common, local_date: 'lt.' + before, limit: 100, offset },
+        connection,
+      );
+      const valid = rows.filter((r) => {
+        return r.metric_id === id && r.local_date < before && validate([r], r.local_date).length;
+      });
+      const candidate = latestPastNumeric(valid, id, date)[0];
+      if (candidate) {
+        const day = candidate.local_date;
+        const fullDay = await allRows(
+          'world500_records',
+          { ...common, local_date: 'eq.' + day },
+          connection,
+          5000,
+        );
+        const result = latestPastNumeric(validate(fullDay, day), id, date);
+        if (!result.length) throw Error('参照日の保存値が変化しました');
+        return result;
+      }
+      if (rows.length < 100) return [];
+    }
+    throw Error('過去の保存値の検索上限に達しました');
   }
   function validUpperGapReference(row, id) {
     const spec = upperGapSources[id];
@@ -3848,6 +3885,17 @@
     if (past.length) return past;
     const latest = await find('lte.' + (kind === 'FCST' ? shift(today(), 3) : today()));
     return latest.filter((row) => row.local_date !== date);
+  }
+  // Sparse published earthquake/tsunami events need an unbounded past lookup.
+  const sparseEqIds = new Set(['EQ.10', 'EQ.11']);
+  function sparseEqReference(id, rows, day) {
+    const past = rows.filter((r) => r.metric_id === id && r.local_date < day);
+    const eligible = past.filter((r) => validate([r], r.local_date).length);
+    const latest = eligible
+      .map((r) => r.local_date)
+      .sort()
+      .at(-1);
+    return latest ? latestSeries(eligible.filter((r) => r.local_date === latest)) : [];
   }
   async function loadMarineSamplingReference(id, date, connection) {
     const common = {
@@ -3979,15 +4027,22 @@
       if (upperGapFailed.has(m.id)) return '直近保存値の照会失敗（未保存とは断定不可）';
       return upperGapChecked.has(m.id) ? '有効な保存値なし' : '直近の保存値を確認中…';
     }
-    const window = '30日';
+    if (sparseEqIds.has(m.id)) {
+      if (recentReference.some((r) => r.metric_id === m.id))
+        return '選択日なし・過去の公表値保存あり';
+      return recentChecked.has(m.id)
+        ? '過去の公表値も未保存（未公表・未取得等）'
+        : '過去の公表値を照会中または照会失敗';
+    }
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
-    if (recentReference.some((r) => r.metric_id === m.id))
-      return '選択日なし・過去' + window + '保存値あり';
+    if (recentReference.some((r) => r.metric_id === m.id)) {
+      return '選択日なし・過去の保存値あり';
+    }
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
     return recentChecked.has(m.id)
-      ? '選択日・過去' + window + 'に有効保存値なし（未公表/欠測/未実行等）'
-      : '選択日なし・過去' + window + '未確認';
+      ? '選択日・過去に有効保存値なし（未公表/欠測/未実行等）'
+      : '選択日なし・過去の保存値未確認';
   }
   function referencePanel(root, grouped) {
     const allReferences = [...recentReference, ...marineSamplingReference, ...upperGapReference];
@@ -4002,7 +4057,7 @@
     section.append(
       el(
         'p',
-        '選択日より前の30日間の最新保存値を表示します。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -4807,7 +4862,19 @@
         for (let m of ms) {
           const status = m.supported ? missingStatus(m) : '未実装';
           let p = el('p', m.id + ' ' + m.name);
-          p.append(el('small', '（保存値なし）'), el('span', '：' + status));
+          const day = currentDate || $('world500Date').value;
+          let historical = [];
+          if (sparseEqIds.has(m.id)) historical = sparseEqReference(m.id, recentReference, day);
+          let savedLabel = '（選択日保存値なし）';
+          if (historical.length) savedLabel = '（過去公表値あり）';
+          p.append(el('small', savedLabel));
+          p.append(el('span', '：' + status));
+          for (const r of historical) {
+            const acquired = fmt(r.payload.fetched_at) + ' 取得';
+            const dateLabel = referenceDateLabel(r.local_date, day);
+            const detail = ' ｜ 対象日 ' + dateLabel + ' ｜ ' + acquired;
+            p.append(el('strong', ' ｜ ' + displayValue(r)), el('small', detail));
+          }
           p.append(encButton(m.id), el('small', ' ｜ ' + (m.blocker || '')));
           if (m.candidate_url) p.append(dataLink(m.candidate_url, ' 提供元候補 ↗'));
           d.append(p);
@@ -5239,11 +5306,34 @@
           (id) =>
             !marineSamplingIds.has(id) &&
             !Object.hasOwn(upperGapSources, id) &&
-            !riverReferenceIds.has(id),
+            !riverReferenceIds.has(id) &&
+            !sparseEqIds.has(id),
         );
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
           batches.push({ ids: dailyIds.slice(i, i + 25), start: shift(date, -30) });
+        // Query one latest prior record per sparse event, not the entire archive.
+        for (const id of missingIds.filter((id) => sparseEqIds.has(id))) {
+          if (serial !== token) return;
+          try {
+            const past = await req(
+              'world500_records',
+              {
+                select: '*',
+                metric_id: 'eq.' + id,
+                local_date: 'lte.' + end,
+                order: 'local_date.desc,fetched_at.desc,record_id.asc',
+                limit: 20,
+              },
+              c,
+            );
+            const valid = sparseEqReference(id, past, date);
+            refRows.push(...valid);
+            checked.add(id);
+          } catch {
+            failed++;
+          }
+        }
         for (const { ids, start } of batches) {
           if (serial !== token) return;
           try {
@@ -5315,6 +5405,23 @@
           } catch (_) {
             failed++;
           }
+        }
+        // Keep the initial 30-day lookup fast; only unresolved metrics need older records.
+        const olderIds = dailyIds.filter(
+          (id) => checked.has(id) && !latestPastNumeric(refRows, id, date).length,
+        );
+        for (let i = 0; i < olderIds.length; i += 4) {
+          if (serial !== token) return;
+          await Promise.allSettled(
+            olderIds.slice(i, i + 4).map(async (id) => {
+              try {
+                refRows.push(...(await loadOlderDailyReference(id, date, c)));
+              } catch (_) {
+                checked.delete(id);
+                failed++;
+              }
+            }),
+          );
         }
         let futureRows = [],
           futureChecked = new Set();

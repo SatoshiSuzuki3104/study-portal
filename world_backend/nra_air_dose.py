@@ -16,8 +16,9 @@ import urllib.parse
 import urllib.error
 
 import collect as c
-from nexus_core import JST, UTC, iso, number
+from nexus_core import JST, UTC, iso, number, sha
 from nexus_records import build_record
+from nexus_readback import ingest_verified
 
 SOURCE = "nra_air_dose_obs"
 VERSION = "nra-air-dose-1"
@@ -308,6 +309,24 @@ def collect_report(url, now, folder):
     return rows
 
 
+def log_run(now, verified, error):
+    c.db_request(
+        "rpc/world500_log",
+        {
+            "p_run": {
+                "run_id": sha([SOURCE, iso(now), "collect"]),
+                "source_id": SOURCE,
+                "start_at": iso(now),
+                "end_at": iso(dt.datetime.now(UTC)),
+                "status": "failed" if error else "success",
+                "accepted": verified,
+                "error": error,
+                "adapter_version": VERSION,
+            }
+        },
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--url", default=REPORT)
@@ -322,21 +341,52 @@ def main():
         p.error("WORLD_NRA_AIR_DOSE_ENABLED=true required")
     now = dt.datetime.now(UTC)
     today = now.astimezone(JST).date()
-    urls = rendered_discovery(today, args.days) if args.auto else [args.url]
     folder = Path(args.evidence)
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
     errors = []
-    accepted = 0
-    for url in urls:
-        day, published = report_dates(url)
+    urls = []
+    validated = accepted = verified = 0
+    observed = []
+    try:
+        urls = rendered_discovery(today, args.days) if args.auto else [args.url]
+        (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
+        for url in urls:
+            day, published = report_dates(url)
+            try:
+                rows = collect_report(url, now, folder / f"{day}_{published}")
+                validated += len(rows)
+                if args.mode == "collect":
+                    changed, confirmed = ingest_verified(rows)
+                    accepted += changed
+                    verified += confirmed
+                observed.append(day)
+            except Exception as exc:
+                # Avoid leaking credentials or URLs from exception messages.
+                errors.append(f"{day}: {type(exc).__name__}")
+    except Exception as exc:
+        errors.append("discovery: " + type(exc).__name__)
+    if args.mode == "collect":
         try:
-            rows = collect_report(url, now, folder / f"{day}_{published}")
-            if args.mode == "collect":
-                accepted += json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
-        except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            errors.append(f"{day}: {type(exc).__name__}")
-    print("reports:", len(urls), "failed:", len(errors), "DB inserted/revised:", accepted)
+            log_run(now, verified, "; ".join(errors) or None)
+        except Exception as exc:
+            errors.append("run log: " + type(exc).__name__)
+    latest = max(observed) if observed else None
+    summary = {
+        "mode": args.mode,
+        "status": "failed" if errors else "success",
+        "source_id": SOURCE,
+        "reports": len(urls),
+        "parsed_records": validated,
+        "inserted_or_revised": accepted,
+        "verified_in_database": verified if args.mode == "collect" else None,
+        "latest_observation_date": latest.isoformat() if latest else None,
+        "latest_observation_age_days": (today - latest).days if latest else None,
+        "errors": errors,
+    }
+    (folder / "quality_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(summary, ensure_ascii=False))
     if errors:
         raise SystemExit("; ".join(errors))
 
