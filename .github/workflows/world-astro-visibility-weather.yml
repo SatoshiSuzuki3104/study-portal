@@ -7,7 +7,7 @@ on:
     paths:
       - '.github/workflows/world-astro-visibility-weather.yml'
       - 'world_backend/astro_visibility_weather.py'
-  workflow_dispatch:
+  workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   weather:
-    if: vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false'
+    if: ${{ vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

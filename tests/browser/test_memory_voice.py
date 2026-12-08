@@ -55,7 +55,7 @@ def main():
         assert page.locator("#memVoiceQuickLevel").is_enabled()
         assert page.locator("#memPracticeVoiceTools").is_visible()
         assert page.locator("#memVoiceQuickLocal").count() == 0
-        assert page.locator("#memVoiceQuickRemote").inner_text() == "マイク入力"
+        assert page.locator("#memVoiceQuickRemote").text_content().strip() == "マイク入力"
         assert (
             page.locator("#memVoiceQuickRemote").evaluate(
                 "node => getComputedStyle(node).backgroundColor"
