@@ -39,7 +39,7 @@ jobs:
   astronomy:
     if: github.event_name == 'workflow_dispatch' || vars.WORLD_ASTRO_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned astronomy calculation library
@@ -73,15 +73,26 @@ jobs:
         run: |
           python3 -m unittest discover -s world_backend -p 'test_extra_astro_visibility.py' -v
           python3 world_backend/astro_visibility_weather.py
-      - name: Bounded national astronomy extension (opt-in)
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.national) || (github.event_name != 'workflow_dispatch' && vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') }}
+      - name: Bounded national astronomy extension
+        id: national
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.national) || (github.event_name == 'push' && vars.WORLD_ASTRO_NATIONAL_ENABLED != 'false' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') || (github.event_name == 'schedule' && vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') }}
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
           WORLD_ASTRO_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED }}
           WORLD_ASTRO_REGIONS_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false' && 'true' || 'false' }}
-          WORLD_ASTRO_NATIONAL_ENABLED: ${{ vars.WORLD_ASTRO_NATIONAL_ENABLED }}
+          WORLD_ASTRO_NATIONAL_ENABLED: ${{ (vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true' || (github.event_name == 'push' && vars.WORLD_ASTRO_NATIONAL_ENABLED != 'false')) && 'true' || 'false' }}
           MODE: ${{ inputs.mode || 'collect' }}
         run: |
           python3 -m unittest discover -s world_backend -p 'test_extra_astro_national_collect.py' -v
           python3 world_backend/astro_national_collect.py --mode "$MODE" --days 2
+      - name: Verify nationwide saved values in browser
+        if: ${{ steps.national.outcome == 'success' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'collect') }}
+        env:
+          PYTHONPATH: world_backend
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: |
+          python3 -m pip install -r tests/browser/requirements.txt
+          python3 -m playwright install --with-deps chromium
+          python3 tests/browser/test_astro_production_ui.py --live --national
