@@ -155,7 +155,21 @@ def main():
     ledger = json.loads((ROOT / "world502_ledger.json").read_text(encoding="utf-8"))
     report = audit(ledger, dt.datetime.now(UTC))
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"metrics: {report['metric_count']}; routed: {report['routed_metrics']}; "
+        f"sources: {report['source_count']}"
+    )
     print(json.dumps(report["source_status_counts"], ensure_ascii=False))
+    for item in report["sources"]:
+        latest = item.get("latest") or {}
+        accepted = item.get("last_accepted") or {}
+        print(
+            item["source_id"],
+            item["status"],
+            latest.get("end_at", "-"),
+            accepted.get("end_at", "-"),
+            item.get("hours_since_accepted"),
+        )
     if report["source_status_counts"].get("query_error"):
         raise SystemExit(1)
 
