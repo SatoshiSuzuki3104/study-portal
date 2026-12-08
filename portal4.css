@@ -2847,3 +2847,33 @@ header.nexus-command-center {
 #activityChart .activity-chart-tooltip-row b {
   font-variant-numeric: tabular-nums;
 }
+
+/* Shared administrative and registration controls: consistent spacing, no empty notices. */
+#cloudSettings .row,
+#global40 .g40actions,
+#global40 .g44bookmarkactions,
+#paperIndividualImport .row {
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#paperIndividualImport > summary {
+  cursor: pointer;
+}
+#paperIndividualImport[open] > summary {
+  margin-bottom: 12px;
+}
+#paperImportStatus:empty,
+#genreImportStatus:empty,
+#syncDetail:empty,
+#syncTime:empty {
+  display: none;
+}
+@media (max-width: 560px) {
+  #cloudSettings .row > button,
+  #paperIndividualImport .row > button {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
