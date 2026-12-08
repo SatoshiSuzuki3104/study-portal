@@ -96,8 +96,7 @@ def build_day(day, now, engine=astronomy, *, calculator=None, meteor_rows=None):
     output += [common_record(reference[metric], day) for metric in sorted(COMMON_METRICS)]
     if meteor_rows is None:
         extra511.install()
-        anchor = dt.datetime.combine(day, dt.time(12), tzinfo=c.JST)
-        meteor_rows = extra511.meteor(anchor, 1)
+        meteor_rows = extra511.meteor(now, 1, dates=[day])
     matching = [
         row
         for row in meteor_rows

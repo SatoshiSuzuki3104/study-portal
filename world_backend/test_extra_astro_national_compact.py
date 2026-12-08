@@ -26,6 +26,7 @@ class CompactNationalTest(unittest.TestCase):
                     self.assertEqual(len(local), 21)
                 self.assertTrue(all(r["data_type"] == "CALC" for r in rows))
                 self.assertTrue(all(r["local_date"] == date.isoformat() for r in rows))
+                self.assertTrue(all(r["fetched_at"] == c.iso(now) for r in rows))
                 self.assertEqual(sum(r["metric_id"] == "AST.30" for r in rows), 1)
                 self.assertTrue(all(r["record_id"] not in all_ids for r in rows))
                 all_ids.update(r["record_id"] for r in rows)
