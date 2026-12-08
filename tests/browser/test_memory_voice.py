@@ -202,8 +202,14 @@ def main():
         page.wait_for_function("document.getElementById('memSeriesStatus').textContent === '連続練習：2 / 5問'", timeout=10000)
         page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
         assert "マイクON" in page.locator("#memVoiceState").inner_text()
+        page.evaluate("""() => {
+            const result = [{transcript: '三四'}];
+            result.isFinal = false;
+            window.mockRecognition.onresult({results: [result]});
+        }""")
         page.locator("#memSeriesStop").click()
-        assert page.locator("#memResponseBox").is_hidden()
+        assert page.locator("#memResponseBox").is_visible()
+        assert page.locator("#memResponse").input_value() == "三四"
         assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
         assert not errors, errors
         browser.close()
