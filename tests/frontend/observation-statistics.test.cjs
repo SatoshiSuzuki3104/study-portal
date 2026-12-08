@@ -103,3 +103,13 @@ test('weather provenance distinguishes model and station series', () => {
     false,
   );
 });
+
+test('weather cards show observations first and forecasts last regardless of input order', () => {
+  const obs = jmaRecord();
+  const forecast = record(14.4, {}, { source_id: 'om_forecast', data_type: 'FCST' });
+  const analysis = record(15, {}, { source_id: 'om_archive', data_type: 'ANALYSIS' });
+  const rows = [forecast, analysis, obs];
+  assert.deepEqual(stats.observationFirst(rows), [obs, analysis, forecast]);
+  assert.deepEqual(stats.latestSeries(rows), [obs, analysis, forecast]);
+  assert.equal(rows[0], forecast);
+});
