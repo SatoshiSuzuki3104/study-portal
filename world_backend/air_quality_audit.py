@@ -16,6 +16,7 @@ import urllib.request
 
 import collect as c
 from nexus_core import JST, UTC
+from air_forecast_evaluation import Evaluation
 
 METRICS = tuple(f"AIR.{i:02}" for i in range(1, 33))
 OSAKA = {
@@ -133,6 +134,7 @@ def inspect(row):
 
 
 def audit(rows, today):
+    evaluation = Evaluation()
     result = {
         metric: {
             "rows": 0,
@@ -160,6 +162,7 @@ def audit(rows, today):
         if status in ("invalid", "unreviewed", "missing"):
             item[status + "_rows"] += 1
             continue
+        evaluation.add(row)
         kind = row["data_type"]
         day = row["local_date"]
         if kind == "OBS":
@@ -184,6 +187,7 @@ def audit(rows, today):
     return {
         "as_of_jst": today.isoformat(),
         "alerts": metric_alerts(result),
+        "forecast_evaluation": evaluation.summary(),
         "scope": "structural audit; independent original-source numeric verification not implied",
         "total_metrics": len(METRICS),
         "metrics_with_valid_data": sum(

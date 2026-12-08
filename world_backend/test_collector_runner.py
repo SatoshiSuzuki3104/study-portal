@@ -113,6 +113,7 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(by_name["world-sea-coverage-probe.yml"]["cron_utc"])
         self.assertEqual(by_name["world-sea-sst.yml"]["cron_utc"], ["45 3 * * *"])
         self.assertIn("astro_visibility_weather.py", by_name["world504-astro.yml"]["adapters"])
+        self.assertIn("astro_national_collect.py", by_name["world504-astro.yml"]["adapters"])
         self.assertIn("WORLD_SEA_ENABLED", by_name["world-sea-sst.yml"]["variable_names"])
         self.assertTrue(by_name["world530-recovery.yml"]["manual_dispatch"])
         self.assertIn(
