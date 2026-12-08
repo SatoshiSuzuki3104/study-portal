@@ -38,7 +38,9 @@ STATIONS = {
     "C-8": "淡輪港内",
     "C-9": "深日港内",
 }
-STATION_COORDINATE_SOURCE = "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/database_index3.html"
+STATION_COORDINATE_SOURCE = (
+    "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/database_index3.html"
+)
 # Registered coordinates (world geodetic system), not the actual GPS of each sampling event.
 STATION_DMS = {
     "A-2": ((34, 31, 54), (135, 18, 14)),
@@ -58,6 +60,7 @@ STATION_DMS = {
     "C-9": ((34, 19, 9), (135, 8, 29)),
 }
 LAYERS = {"表": "surface", "底": "bottom", "最下": "lowest"}
+METRICS = {"DO": ("SEA.20", "mg/L", 30), "塩分": ("SEA.17", "無次元", 45)}
 
 
 def station_coordinates(station):
@@ -73,8 +76,6 @@ def station_coordinates(station):
         "coordinate_source": STATION_COORDINATE_SOURCE,
         "coordinate_basis": "大阪府登録地点・世界測地系（採水時GPSではない）",
     }
-
-METRICS = {"DO": ("SEA.20", "mg/L", 30), "塩分": ("SEA.17", "無次元", 45)}
 
 
 def norm(value):
