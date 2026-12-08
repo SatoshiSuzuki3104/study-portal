@@ -126,7 +126,7 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
   delete legacy.learning_depth;
   assert.equal(validator.valid528(legacy, metric), true);
   for (const mutate of [
-    (entry) => (entry.learning_depth.L1.figures[0] = 'missing'),
+    (entry) => (entry.learning_depth.L1.figures[0] = '__missing_depth_figure__'),
     (entry) => (entry.learning_depth.L2.refs[0] = 'missing'),
     (entry) => (entry.learning_depth.L3.chapters[0].index = 999),
     (entry) => (entry.learning_depth.L3.chapters[0].title = 'wrong'),
