@@ -21,12 +21,16 @@ test('FFT recovers an eight-day period and power', () => {
   const values = series(64, (i) => 20 + Math.sin(step * i));
   const result = analysis.spectrum(values);
   assert.equal(result.status, 'descriptive_only');
-  const peak = result.bins.reduce((a, b) => {
-    return a.powerFraction > b.powerFraction ? a : b;
-  });
+  let peak = result.bins[0];
+  for (const bin of result.bins) {
+    if (bin.powerFraction > peak.powerFraction) peak = bin;
+  }
   assert.equal(peak.periodDays, 8);
   assert.ok(Math.abs(peak.powerFraction - 1) < 1e-12);
-  const power = result.bins.reduce((s, b) => s + b.powerFraction, 0);
+  let power = 0;
+  for (const bin of result.bins) {
+    power += bin.powerFraction;
+  }
   assert.ok(Math.abs(power - 1) < 1e-12);
 });
 
@@ -52,14 +56,18 @@ test('FFT rejects gaps and unsupported inputs', () => {
 
 test('seasonal decomposition recovers even periods', () => {
   const factors = [-3, 1, 3, -1];
-  const values = series(40, (i) => 10 + 2 * i + factors[i % 4]);
+  const values = series(40, (i) => {
+    const trend = 10 + 2 * i;
+    return trend + factors[i % 4];
+  });
   const result = analysis.seasonal(values, 4);
   assert.equal(result.status, 'descriptive_only');
   assert.equal(result.points[0].trend, null);
   assert.equal(result.points.at(-1).residual, null);
   for (let i = 2; i < 38; i++) {
     const p = result.points[i];
-    assert.ok(Math.abs(p.trend - (10 + 2 * i)) < 1e-12);
+    const expectedTrend = 10 + 2 * i;
+    assert.ok(Math.abs(p.trend - expectedTrend) < 1e-12);
     assert.ok(Math.abs(p.seasonal - factors[i % 4]) < 1e-12);
     assert.ok(Math.abs(p.residual) < 1e-12);
   }
@@ -67,11 +75,15 @@ test('seasonal decomposition recovers even periods', () => {
 
 test('seasonal decomposition handles odd periods', () => {
   const factors = [-1, 0, 1];
-  const values = series(18, (i) => 2 * i + factors[i % 3]);
+  const values = series(18, (i) => {
+    const trend = 2 * i;
+    return trend + factors[i % 3];
+  });
   const result = analysis.seasonal(values, 3);
   assert.equal(result.status, 'descriptive_only');
   assert.ok(Math.abs(result.points[7].residual) < 1e-12);
   const short = series(8, (i) => i);
   assert.equal(analysis.seasonal(short, 3).status, 'insufficient_cycles');
-  assert.throws(() => analysis.seasonal(series(20, (i) => i), 0), /invalid period/);
+  const invalid = series(20, (i) => i);
+  assert.throws(() => analysis.seasonal(invalid, 0), /invalid period/);
 });
