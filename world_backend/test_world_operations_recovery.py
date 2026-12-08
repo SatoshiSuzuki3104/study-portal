@@ -40,6 +40,20 @@ class TestRecoveryTriage(unittest.TestCase):
             self.assertTrue(result["blocked"])
             self.assertTrue(all(item["action"] == "audit_unconfirmed" for item in result["items"]))
 
+    def test_diagnostic_hold_and_zero_success(self):
+        report = snapshot({"a": "failed", "b": "success", "c": "partial"})
+        report["sources"][0]["diagnostics"] = {"signals": ["http_rate_limit"]}
+        report["sources"][1]["diagnostics"] = {"state": "success_zero"}
+        result = plan(report, TARGETS)
+        self.assertEqual(
+            [item["action"] for item in result["items"]],
+            [
+                "defer_pending_provider_review",
+                "investigate_zero_acceptance",
+                "selected_for_readonly_probe",
+            ],
+        )
+
     def test_probe_cannot_inherit_write_credentials(self):
         item = plan(snapshot({"a": "partial"}), TARGETS)["items"][0]
 
