@@ -1,0 +1,105 @@
+name: SEA live readback verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/sea_full_verify.py'
+      - '.github/workflows/sea-live-verification.yml'
+  pull_request:
+    paths:
+      - 'world_backend/sea_full_verify.py'
+      - 'world_backend/test_extra_sea_verify.py'
+      - 'world_backend/sea_readback.py'
+      - '.github/workflows/sea-live-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sea-live-verification
+  cancel-in-progress: false
+jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != '' && vars.WORLD_EXTRA_ENABLED != '' && vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != vars.WORLD_EXTRA_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != '' && vars.WORLD_510_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != vars.WORLD_510_ENABLED) || (vars.NEXUS_MARKET_DATA_ALLOWED != '' && vars.WORLD_510_MARKET_ALLOWED != '' && vars.NEXUS_MARKET_DATA_ALLOWED != vars.WORLD_510_MARKET_ALLOWED) || (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != '' && vars.WORLD_513_ENABLED != '' && vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != vars.WORLD_513_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != '' && vars.WORLD_515_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != vars.WORLD_515_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) || (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != '' && vars.WORLD_522_ENABLED != '' && vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != vars.WORLD_522_ENABLED) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo '::error::NEXUS configuration aliases disagree. No live verification started.'
+          exit 1
+  test:
+    if: ${{ !((vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != '' && vars.WORLD_EXTRA_ENABLED != '' && vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != vars.WORLD_EXTRA_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != '' && vars.WORLD_510_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != vars.WORLD_510_ENABLED) || (vars.NEXUS_MARKET_DATA_ALLOWED != '' && vars.WORLD_510_MARKET_ALLOWED != '' && vars.NEXUS_MARKET_DATA_ALLOWED != vars.WORLD_510_MARKET_ALLOWED) || (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != '' && vars.WORLD_513_ENABLED != '' && vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != vars.WORLD_513_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != '' && vars.WORLD_515_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != vars.WORLD_515_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) || (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != '' && vars.WORLD_522_ENABLED != '' && vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != vars.WORLD_522_ENABLED)) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_extra_sea_verify.py -v
+  verify:
+    needs: test
+    if: ${{ !((vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != '' && vars.WORLD_EXTRA_ENABLED != '' && vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != vars.WORLD_EXTRA_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != '' && vars.WORLD_510_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != vars.WORLD_510_ENABLED) || (vars.NEXUS_MARKET_DATA_ALLOWED != '' && vars.WORLD_510_MARKET_ALLOWED != '' && vars.NEXUS_MARKET_DATA_ALLOWED != vars.WORLD_510_MARKET_ALLOWED) || (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != '' && vars.WORLD_513_ENABLED != '' && vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != vars.WORLD_513_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != '' && vars.WORLD_515_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != vars.WORLD_515_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) || (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != '' && vars.WORLD_522_ENABLED != '' && vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != vars.WORLD_522_ENABLED)) && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {source: jma_tide, group: world500-collector}
+          - {source: tide_phase510, group: world510-extra}
+          - {source: jma_tide_obs522, group: world-sea-wave}
+          - {source: om_marine, group: world500-collector}
+          - {source: om_extra_marine, group: world506-extra}
+          - {source: jma_kii_sst, group: world-sea-sst}
+          - {source: osaka_pref_sea_water, group: world-sea-water}
+          - {source: om_wave513, group: world513-extra}
+          - {source: pacioos_ww3_kii, group: world-sea-wave}
+          - {source: cpc_nino515, group: world515-extra}
+          - {source: marine_osaka521, group: world521-extra}
+          - {source: marine_kii521, group: world521-extra}
+    concurrency:
+      group: ${{ matrix.group }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.source == 'tide_phase510'
+        run: python -m pip install --require-hashes -r world_backend/requirements-astro504.txt
+      - if: matrix.source == 'osaka_pref_sea_water'
+        run: python -m pip install openpyxl==3.1.5
+      - name: Existing authorized marine collection and readback
+        env:
+          SOURCE: ${{ matrix.source }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
+          WORLD_TIDE_ENABLED: ${{ vars.WORLD_TIDE_ENABLED }}
+          WORLD_SEA_ENABLED: ${{ vars.WORLD_SEA_ENABLED }}
+          WORLD_EXTRA_ENABLED: ${{ (vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED || vars.WORLD_EXTRA_ENABLED) }}
+          WORLD_510_ENABLED: ${{ (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED || vars.WORLD_510_ENABLED) }}
+          WORLD_510_MARKET_ALLOWED: ${{ (vars.NEXUS_MARKET_DATA_ALLOWED || vars.WORLD_510_MARKET_ALLOWED) }}
+          WORLD_513_ENABLED: ${{ (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED || vars.WORLD_513_ENABLED) }}
+          WORLD_515_ENABLED: ${{ (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED || vars.WORLD_515_ENABLED) }}
+          WORLD_521_ENABLED: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) }}
+          WORLD_522_ENABLED: ${{ (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED || vars.WORLD_522_ENABLED) }}
+        run: python world_backend/sea_full_verify.py "$SOURCE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sea-verify-${{ matrix.source }}
+          path: sea_verify_${{ matrix.source }}.json
+          if-no-files-found: warn
+          retention-days: 30
+  summary:
+    needs: verify
+    if: ${{ !((vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != '' && vars.WORLD_EXTRA_ENABLED != '' && vars.NEXUS_COLLECT_EXTENDED_OBSERVATIONS_ENABLED != vars.WORLD_EXTRA_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != '' && vars.WORLD_510_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != vars.WORLD_510_ENABLED) || (vars.NEXUS_MARKET_DATA_ALLOWED != '' && vars.WORLD_510_MARKET_ALLOWED != '' && vars.NEXUS_MARKET_DATA_ALLOWED != vars.WORLD_510_MARKET_ALLOWED) || (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != '' && vars.WORLD_513_ENABLED != '' && vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != vars.WORLD_513_ENABLED) || (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != '' && vars.WORLD_515_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != vars.WORLD_515_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) || (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != '' && vars.WORLD_522_ENABLED != '' && vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != vars.WORLD_522_ENABLED)) && always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sea-verify-*
+          merge-multiple: true
+          path: sea-verification
+      - run: python3 world_backend/sea_full_verify.py report --directory sea-verification

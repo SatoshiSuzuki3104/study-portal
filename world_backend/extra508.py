@@ -3,6 +3,7 @@
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, unicodedata, urllib.request, urllib.parse
 from collections import defaultdict
 import collect as c
+from nexus_core import inclusive_date_window
 
 VERSION = "5.0.8e"
 POWER = "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html"
@@ -62,8 +63,7 @@ def install():
 
 
 def window(now, days):
-    end = now.astimezone(c.JST).date()
-    return end - dt.timedelta(days=days - 1), end
+    return inclusive_date_window(now, days, c.JST)
 
 
 def fetch(url):
