@@ -1092,8 +1092,39 @@ def main():
             Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
-        for filename in ("world500-catalog.js", "world500.js"):
-            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+        requests = []
+        catalog_url = fixture_url.replace("test.html", "world500-catalog.js?v=6.0")
+        bundle_url = fixture_url.replace("test.html", "world500.js?v=6.0-statistics-6")
+
+        def serve_script(route):
+            requests.append(route.request.url)
+            if route.request.url == bundle_url and requests.count(bundle_url) == 1:
+                route.abort()
+                return
+            filename = route.request.url.split("/")[-1].split("?")[0]
+            route.fulfill(
+                content_type="application/javascript",
+                body=(ROOT / filename).read_text(encoding="utf-8"),
+            )
+
+        page.route(catalog_url, serve_script)
+        page.route(bundle_url, serve_script)
+        page.add_script_tag(content=(ROOT / "world-loader.js").read_text(encoding="utf-8"))
+        assert not requests
+        assert page.evaluate("typeof WORLD500_CATALOG === 'undefined'")
+        page.evaluate("""() => {
+            document.getElementById('diary418Pane').hidden = false;
+            world527Enter('diary');
+        }""")
+        retry = page.locator("#diary418Pane").get_by_role("button", name="再試行", exact=True)
+        retry.wait_for(state="visible")
+        assert requests == [catalog_url, bundle_url]
+        page.evaluate("world500OpenDiary('2024-03-01')")
+        retry.click()
+        page.wait_for_function("typeof window.world500SetDate === 'function'")
+        page.wait_for_function("!document.getElementById('world527DateNav').inert")
+        assert requests == [catalog_url, bundle_url, bundle_url]
+        assert page.locator("#world500Date").input_value() == "2024-03-01"
         assert not errors, f"World initialization exceptions: {errors}"
         assert page.evaluate("typeof window.world500SetDate === 'function'"), (
             "World initialization did not finish"
@@ -1153,6 +1184,7 @@ def main():
         check_source_log_freshness(browser)
         check_source_run_history(browser)
         enter("stats")
+        assert requests == [catalog_url, bundle_url, bundle_url]
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )

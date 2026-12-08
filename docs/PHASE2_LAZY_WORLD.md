@@ -1,0 +1,11 @@
+# Phase 2 — shared world lazy loader (staged)
+
+Base: 62b49644fc5860f7d18c960a30be43ef48e969a0.
+
+The existing world bundle and canonical browser catalog are dependencies of world log, statistics and diary. The diary shares date navigation, record focus, direct opening of a selected day's observations and bundle import/export. Do not defer world initialization only on the two observation tabs.
+
+The staged world-loader.js provides pre-load navigation hooks and loads the catalog before the world bundle. It retains the requested diary date, uses the actually visible pane on completion, and never reexecutes a successfully loaded catalog on a network retry. It locks only the shared date/observation controls during loading; regular diary controls remain available. A script initialization failure asks for a full reload, not global redeclaration.
+
+The current HTML and sw.js are intentionally unchanged because PR #243 also modifies them. After #243 is integrated, re-read current main, replace the two eager script tags with a deferred world-loader.js tag before portal4.js, add the loader to ASSETS while retaining both original assets, and bump the cache revision. Check the current exact asset version queries before activation. Run the entire browser regression and add actual offline loader delivery coverage. Do not merge an activation PR until those tests pass.
+
+This PR exercises the actual loader and current world scripts in the isolated Chromium world smoke fixture, including no startup request, catalog/bundle order, retry without duplicate catalog, selected date preservation and navigation without another download. Production and iPhone/iPad performance remain unmeasured. The runtime startup is unchanged until activation. Rollback: revert this commit.
