@@ -167,7 +167,9 @@ class TestOperationsAudit(unittest.TestCase):
 
                 result = inspect_source("a", NOW, fetch)
                 self.assertEqual(result["diagnostics"]["signals"], [expected])
-                self.assertEqual(result["diagnostics"]["publication_deadline_status"], "not_verified")
+                self.assertEqual(
+                    result["diagnostics"]["publication_deadline_status"], "not_verified"
+                )
 
 
 if __name__ == "__main__":
