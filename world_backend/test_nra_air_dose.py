@@ -15,9 +15,7 @@ class RadiationTest(unittest.TestCase):
         return first, second
 
     def parse(self, first, second):
-        return parse_report(
-            first, second, REPORT, dt.datetime(2026, 12, 8, tzinfo=UTC), "a" * 64
-        )
+        return parse_report(first, second, REPORT, dt.datetime(2026, 12, 8, tzinfo=UTC), "a" * 64)
 
     def test_records_are_windowed_observations(self):
         rows = self.parse(*self.fixture())
