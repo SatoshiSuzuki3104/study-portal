@@ -14,7 +14,8 @@ ENABLE = "WORLD_ASTRO_NATIONAL_ENABLED"
 MAX_DAYS = 3
 LEGACY_REGIONS = ("tsukamoto", *regional.POINTS)
 LEGACY_IDS = frozenset(regional.get_location(region)["id"] for region in LEGACY_REGIONS)
-ADDED_IDS = frozenset(regional.get_location(region)["id"] for region in compact.REGIONS) - LEGACY_IDS
+ALL_IDS = frozenset(regional.get_location(region)["id"] for region in compact.REGIONS)
+ADDED_IDS = ALL_IDS - LEGACY_IDS
 EXPECTED_PER_DAY = len(ADDED_IDS) * len(compact.LOCAL_METRICS) + len(compact.COMMON_METRICS)
 
 
@@ -34,9 +35,7 @@ def build_extension(now, days):
         common = {(compact.COMMON_LOCATION["id"], metric) for metric in compact.COMMON_METRICS}
         expected = local | common
         actual = {(r["location_id"], r["metric_id"]) for r in batch}
-        invalid = any(
-            r["data_type"] != "CALC" or r["local_date"] != day.isoformat() for r in batch
-        )
+        invalid = any(r["data_type"] != "CALC" or r["local_date"] != day.isoformat() for r in batch)
         if actual != expected or invalid:
             raise ValueError("national pilot coverage mismatch")
         output.extend(batch)
