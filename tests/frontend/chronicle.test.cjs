@@ -201,3 +201,32 @@ test('monthly summaries distinguish genuine zero, missing scores and elapsed day
   assert.equal(rows[1].records, 1);
   assert.equal(rows[1].mean, 8);
 });
+
+test('paired coverage and autocorrelation do not bridge missing dates', () => {
+  const map = new Map();
+  for (let i = 1; i <= 12; i++) {
+    const date = '2026-12-' + String(i).padStart(2, '0');
+    if (i === 6) continue;
+    map.set(date, { date, questions: Array(i).fill('q'), self: { mood: i % 10 } });
+  }
+  const result = diary418Correlation(map, '2026-12-12', 30, 'questions', 'mood');
+  assert.equal(result.n, 11);
+  assert.equal(result.coverage, 11 / 30);
+  assert.equal(result.adjacentDays, 9);
+  assert.equal(result.lag.x, null);
+  assert.equal(result.lag.y, null);
+  assert.equal(result.pairs[5].date, '2026-12-07');
+});
+
+test('adjacent-day autocorrelation is descriptive and same-metric correlation is blocked', () => {
+  const map = new Map();
+  for (let i = 1; i <= 12; i++) {
+    const date = '2026-12-' + String(i).padStart(2, '0');
+    map.set(date, { date, questions: Array(i).fill('q'), self: { mood: i % 10 } });
+  }
+  const result = diary418Correlation(map, '2026-12-12', 30, 'questions', 'mood');
+  assert.equal(result.adjacentDays, 11);
+  assert.ok(Math.abs(result.lag.x - 1) < 1e-12);
+  assert.ok(Number.isFinite(result.lag.y));
+  assert.equal(diary418Correlation(map, '2026-12-12', 30, 'mood', 'mood').r, null);
+});
