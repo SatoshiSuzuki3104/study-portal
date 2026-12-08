@@ -73,7 +73,7 @@ def check_command_center(browser, document):
 def check_quick_learning(browser, document):
     page = browser.new_page()
     page.route("**/*", lambda route: route.abort())
-    ids = ("chat", "quickStudy", "quickNext")
+    ids = ("chat", "quickStudy", "quickNext", "studySourceMode")
     buttons = [document.find(id=button_id) for button_id in ids]
     assert all(button is not None for button in buttons)
     page.set_content("".join(str(button) for button in buttons))
@@ -89,6 +89,7 @@ def check_quick_learning(browser, document):
             window.qual = () => ({id: 'den'});
             window.recordKey = n => n;
             window.answerEntries = n => n === 2 ? [{}] : [];
+            window.studySourceChoices = new Map();
             window.render = () => events.push('render:' + state.sel.q);
             window.copyPrompt = () => events.push('copy:' + state.sel.q);
             window.openUrl = url => events.push(url);
@@ -108,11 +109,54 @@ def check_quick_learning(browser, document):
     ]
     page.evaluate("state.sel.q = 4")
     page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
+    page.evaluate("window.answerEntries = () => [{}]")
+    page.locator("#quickNext").click()
     assert page.evaluate("events.at(-1)") == "notice"
+    page.evaluate("window.answerEntries = () => []; window.portalHasDraft = () => true")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
     page.evaluate("fixtureCount = 0; state.sel.q = 1")
     page.locator("#quickNext").click()
     assert page.evaluate("state.sel.q") == 1
     assert page.evaluate("events.at(-1)") == "notice"
+    page.close()
+
+
+def check_study_source_policy(browser, document):
+    page = browser.new_page()
+    ids = ("studySourceMode", "studySourceHint", "quickStudyHint")
+    page.set_content("".join(str(document.find(id=key)) for key in ids))
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.currentId = 'den';
+            window.local = false;
+            window.fire = false;
+            window.qual = () => ({id: currentId});
+            window.fireLocal = () => fire;
+            window.localMaterial = () => local ? {} : null;
+        }"""
+    )
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("const studySourceChoices=new Map();")
+    end = script.index("function preflightRule()", start)
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("studySourceMode()") == "web"
+    assert "公開資料優先" in page.evaluate("studySourceRule()")
+    page.evaluate("studySourceChoices.set('den', 'attachment'); renderStudySource()")
+    assert page.locator("#studySourceMode").input_value() == "attachment"
+    assert "公開例・類似問題で代用せず" in page.evaluate("studySourceRule()")
+    page.evaluate("currentId = 'radio'; local = true; renderStudySource()")
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.evaluate("studySourceChoices.set('radio', 'web')")
+    assert page.evaluate("studySourceMode()") == "web"
+    page.evaluate("currentId = 'fireX'; fire = true; renderStudySource()")
+    assert page.locator("#studySourceMode").is_disabled()
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.evaluate("currentId = 'den'; fire = false; local = false; renderStudySource()")
+    assert page.locator("#studySourceMode").input_value() == "attachment"
     page.close()
 
 
@@ -385,6 +429,7 @@ def main():
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
         check_quick_learning(browser, document)
+        check_study_source_policy(browser, document)
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)

@@ -134,6 +134,56 @@ def main():
         page.locator("#memStart").click()
         page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
         assert page.evaluate("window.startCount") == 2
+        # Simulate a cold synthesis engine: Japanese voices appear after the first click.
+        page.locator("#memCancel").click()
+        page.evaluate("""() => {
+            window.ttsCalls = 0;
+            window.ttsCancels = 0;
+            window.ttsReady = false;
+            window.ttsMode = 'normal';
+            Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+                paused: false,
+                getVoices: () => window.ttsReady ? [{lang:'ja-JP',localService:true}] : [],
+                cancel: () => { window.ttsCancels++; },
+                speak: u => {
+                    window.ttsCalls++;
+                    window.lastUtterance = u;
+                    if (window.ttsMode === 'silent' && window.ttsCalls === 2) return;
+                    u.onstart?.();
+                    setTimeout(() => u.onend?.(), 100);
+                }
+            }});
+            window.SpeechSynthesisUtterance = class {
+                constructor(text) { this.text = text; }
+            };
+        }""")
+        page.locator("#memModality").select_option("audio")
+        page.locator("#memAutoVoice").check()
+        page.locator("#memStart").click()
+        assert "準備中" in page.locator("#memStatus").inner_text()
+        assert page.evaluate("window.ttsCancels") == 0
+        page.evaluate("window.ttsReady = true")
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=5000)
+        assert page.evaluate("window.ttsCalls") == 1
+        assert page.evaluate("window.startCount") == 3
+        page.locator("#memCancel").click()
+        # A silent start is retried automatically, without creating a new problem.
+        page.evaluate("window.ttsMode = 'silent'")
+        page.locator("#memStart").click()
+        page.wait_for_function("window.ttsCalls === 2")
+        question = page.evaluate("window.lastUtterance.text")
+        page.locator("#memResponseBox").wait_for(state="visible", timeout=9000)
+        assert page.evaluate("window.ttsCalls") == 3
+        assert page.evaluate("window.lastUtterance.text") == question
+        assert page.evaluate("window.startCount") == 4
+        page.locator("#memCancel").click()
+        page.evaluate("window.ttsReady = false")
+        page.locator("#memStart").click()
+        page.locator("#memCancel").click()
+        page.evaluate("window.ttsReady = true")
+        page.wait_for_timeout(400)
+        assert page.evaluate("window.ttsCalls") == 3
+        assert page.evaluate("window.startCount") == 4
         assert not errors, errors
         browser.close()
 

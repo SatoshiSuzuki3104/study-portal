@@ -93,6 +93,34 @@
       blocker: '原子力規制委員会公表の9〜10時測定値（日平均ではない）。実通信・保存を検証。',
     });
   }
+  const riverRoutes = [
+    ['RIV.01', 'm', 'mlit_hirakata_gauge_probe'],
+    ['RIV.02', 'm', 'mlit_hirakata_gauge_probe'],
+    ['RIV.03', 'm³/s', 'mlit_yodo_sample_probe'],
+    ['RIV.04', 'mm', 'jwa_hiyoshi_rain_probe'],
+    ['RIV.05', 'mm', 'jma_keihoku_rain_probe'],
+    ['RIV.06', 'm', 'jwa_river_probe'],
+    ['RIV.07', 'm', 'jwa_river_probe'],
+    ['RIV.08', 'm³', 'jwa_river_probe'],
+    ['RIV.09', '%', 'jwa_river_probe'],
+    ['RIV.10', 'm³/s', 'jwa_river_probe'],
+    ['RIV.11', '℃', 'mlit_yodo_sample_probe'],
+    ['RIV.12', '度', 'mlit_katsura_quality_probe'],
+    ['RIV.13', 'pH', 'mlit_yodo_sample_probe'],
+    ['RIV.14', 'mS/m', 'mlit_katsura_quality_probe'],
+    ['RIV.15', '区分', 'mlit_hirakata_gauge_probe'],
+  ];
+  for (const [id, unit, source] of riverRoutes) {
+    const metric = WORLD500_CATALOG.find((m) => m.id === id);
+    if (!metric) continue;
+    Object.assign(metric, {
+      unit,
+      supported: true,
+      stage: 'adapter_unverified',
+      candidate_source: source,
+      blocker: '公式取得・保存経路追加。公表日・観測時刻を保持し、未取得は補造しない。',
+    });
+  }
   const metricMap = new Map(WORLD500_CATALOG.map((x) => [x.id, x]));
   const types = {
     OBS: '観測速報・カタログ速報',
@@ -124,6 +152,33 @@
     noaa_swpc: ['NOAA SWPC 推定Kp', 'https://www.spaceweather.gov/products/planetary-k-index'],
     usgs: ['USGS 地震カタログ', 'https://earthquake.usgs.gov/fdsnws/event/1/'],
   };
+  Object.assign(sources, {
+    mlit_hirakata_gauge_probe: [
+      '国交省・淀川 枚方観測所',
+      'https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html',
+    ],
+    jwa_river_probe: [
+      '水資源機構・琵琶湖／日吉ダム日報',
+      'https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf',
+    ],
+    jma_keihoku_rain_probe: ['気象庁・京北日降水量', 'https://www.data.jma.go.jp/stats/etrn/'],
+    jwa_hiyoshi_rain_probe: [
+      '水資源機構・日吉ダム流域雨量',
+      'https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html',
+    ],
+    mlit_yodo_sample_probe: [
+      '国交省・淀川月次採水／H-Q流量',
+      'https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html',
+    ],
+    mlit_katsura_quality_probe: [
+      '国交省・桂川月次採水',
+      'https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html',
+    ],
+  });
+  for (const [id, , source] of riverRoutes) {
+    const metric = metricMap.get(id);
+    if (metric) metric.candidate_url = sources[source][1];
+  }
   Object.assign(sources, {
     om_hourly: ['Open-Meteo 時別予報', 'https://open-meteo.com/en/docs'],
     om_hourly_archive: [
@@ -4206,6 +4261,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           'www.spaceweather.gov',
           'www.westjr.co.jp',
           'www1.river.go.jp',
+          'www.water.go.jp',
         ].includes(u.hostname)
       ) {
         a.href = u.href;
@@ -7865,7 +7921,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         `取得：${fmt(p.fetched_at)} ｜ 発表：${fmt(p.issued_at)} ｜ モデル初期：${fmt(p.model_run_at)} ｜ 版 ${r.revision || 1}`,
       ),
     );
-    if (p.extra?.period_label)
+    if (p.extra?.period_label && p.extra?.period_start && p.extra?.period_end_exclusive)
       d.append(
         el(
           'small',
@@ -7901,6 +7957,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ),
         );
       d.append(h);
+    }
+    if (r.metric_id.startsWith('RIV.')) {
+      if (p.extra?.observed_at) d.append(el('small', '観測日時：' + fmt(p.extra.observed_at)));
+      if (p.extra?.definition) d.append(el('small', '定義：' + p.extra.definition));
+      if (p.extra?.previous_at) {
+        d.append(el('small', '比較元日時：' + fmt(p.extra.previous_at)));
+        d.append(el('small', '比較元水位：' + p.extra.previous_m + ' m'));
+        d.append(el('small', '比較元SHA-256：' + p.extra.previous_raw_hash));
+      }
+      if (r.metric_id === 'RIV.15' && Array.isArray(p.extra?.stage_labels))
+        d.append(el('small', '水位基準区分：' + p.extra.stage_labels[p.value_numeric]));
     }
     if (p.extra?.sample_time) d.append(el('small', '観測値時刻：' + fmt(p.extra.sample_time)));
     if (p.extra?.date_basis) d.append(el('small', '提供元暦日：' + p.extra.date_basis));
@@ -7962,10 +8029,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         let x = el('div', '', 'world500-item');
         x.append(
           iconHeader524(m.id, el('strong', m.id + '　' + m.name), encButton(m.id)),
-          el(
-            'small',
-            m.supported ? '取得コードあり・運用状況は保存値・ログ参照' : '未実装',
-          ),
+          el('small', m.supported ? '取得コードあり・運用状況は保存値・ログ参照' : '未実装'),
           el('small', m.blocker || ''),
         );
         if (periodicIds.has(m.id)) {
