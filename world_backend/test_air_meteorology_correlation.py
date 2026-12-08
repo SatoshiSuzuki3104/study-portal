@@ -50,6 +50,7 @@ class CorrelationTest(unittest.TestCase):
         self.assertAlmostEqual(pair["pearson_r"], -1)
         self.assertAlmostEqual(pair["diagnostics"]["spearman_rho"], -1)
         self.assertFalse(pair["diagnostics"]["sensitivity_warning"])
+        self.assertEqual(pair["assessment_status"], "descriptive_only")
         self.assertIn("因果関係は未評価", pair["interpretation_ja"])
 
     def test_incomplete_and_conflicting_day_excluded(self):
@@ -78,6 +79,7 @@ class CorrelationTest(unittest.TestCase):
         self.assertAlmostEqual(pair["paired_coverage"], 1 / 3)
         self.assertIsNone(pair["pearson_r"])
         self.assertIsNone(pair["diagnostics"])
+        self.assertEqual(pair["assessment_status"], "insufficient_coverage")
         self.assertIn("欠測が多い", pair["interpretation_ja"])
 
     def test_coverage_boundary_and_period_exclusion(self):
@@ -114,6 +116,8 @@ class CorrelationTest(unittest.TestCase):
         self.assertAlmostEqual(diag["leave_one_out_min"], -1)
         self.assertEqual(diag["most_influential_day"], "2026-11-12")
         self.assertTrue(diag["sensitivity_warning"])
+        self.assertEqual(pair["assessment_status"], "sensitivity_warning")
+        self.assertEqual(sum(result["assessment_counts"].values()), len(result["results"]))
         self.assertIn("解釈は慎重に", pair["interpretation_ja"])
 
     def test_undefined_leave_one_out_is_flagged(self):
@@ -122,6 +126,18 @@ class CorrelationTest(unittest.TestCase):
         diag = correlation_diagnostics(values, values, days, 1.0)
         self.assertEqual(diag["leave_one_out_undefined"], 1)
         self.assertTrue(diag["sensitivity_warning"])
+
+    def test_constant_series_status_is_not_zero_correlation(self):
+        start = dt.date(2026, 11, 1)
+        rows = []
+        for i in range(10):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 5), row("WX.15", day, i)])
+        result = summarize(rows, start, start + dt.timedelta(days=9))
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["assessment_status"], "constant_series")
+        self.assertIsNone(pair["pearson_r"])
+        self.assertEqual(result["evaluated_pairs"], 0)
 
     def test_no_claim_when_data_insufficient_or_constant(self):
         self.assertIn("標本数不足", describe(None, 9))

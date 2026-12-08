@@ -1288,8 +1288,25 @@ def main():
         first.get_by_label("拡大開始日").fill("2024-02-29")
         first.get_by_role("button", name="期間を拡大", exact=True).click()
         assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        current_plot = first.locator("svg.world500-interactive-plot")
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-02-28'}))"""
+        )
+        assert "表示期間外" in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") == "hidden"
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-03-01'}))"""
+        )
+        assert "表示期間外" not in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") is None
+        first.get_by_role("button", name="全解除", exact=True).click()
+        first.get_by_role("button", name="全選択", exact=True).click()
+        assert first.get_by_label("拡大開始日").input_value() == "2024-02-29"
         first.get_by_role("button", name="全期間に戻す").click()
         zoom_plot = first.locator("svg.world500-interactive-plot")
+        zoom_plot.scroll_into_view_if_needed()
         drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
             const p=svg.createSVGPoint(); p.x=x; p.y=120;
             const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};

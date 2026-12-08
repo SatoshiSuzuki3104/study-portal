@@ -2091,8 +2091,20 @@ function createObservationDashboard({
       return null;
     }
     function select(date, broadcast = false) {
-      if (!date || date < start || date > end || date === selected) return;
+      if (!date) return;
+      if (date < start || date > end) {
+        selected = null;
+        heading.textContent = date + ' JST（表示期間外）';
+        readout.dataset.date = date;
+        guide.setAttribute('visibility', 'hidden');
+        values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
+        tooltip.hidden = true;
+        svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
+        return;
+      }
+      if (date === selected) return;
       selected = date;
+      guide.removeAttribute('visibility');
       heading.textContent = date + ' JST';
       readout.dataset.date = date;
       guide.setAttribute('x1', x(date));
@@ -2245,8 +2257,7 @@ function createObservationDashboard({
     });
     const scope = syncTarget();
     const savedDate = scope?.dataset.cursorDate;
-    const inRange = savedDate && savedDate >= start && savedDate <= end;
-    select(inRange ? savedDate : latest || dates.at(-1));
+    select(savedDate || latest || dates.at(-1));
   }
   // Match saved identity context. Variable names and pressure level may differ.
   function comparisonContext(series, profile = false) {
@@ -2525,20 +2536,28 @@ function createObservationDashboard({
       }))
       .filter((item) => item.values.size);
   }
-  function drawRange(root, series, card, start, end, auto) {
+  function averagesInRange(series, window, start, end) {
+    const values = movingAverage(series, window);
+    return new Map([...values].filter(([date]) => date >= start && date <= end));
+  }
+  function drawRange(root, series, card, start, end, auto, view = {}) {
     if (card.style === 'rose') {
       draw(root, series, card, start, end, auto);
       return;
     }
     const controls = el('details');
+    controls.open = Boolean(view.expanded);
+    controls.addEventListener('toggle', () => {
+      view.expanded = controls.open;
+    });
     controls.append(el('summary', '期間拡大'));
     if (card.period === 'day')
       controls.append(el('p', 'PC：Shift＋ドラッグでも日付範囲を拡大できます。', 'muted'));
     const from = el('input');
     const to = el('input');
     for (const [input, label, date] of [
-      [from, '拡大開始日', start],
-      [to, '拡大終了日', end],
+      [from, '拡大開始日', view.start || start],
+      [to, '拡大終了日', view.end || end],
     ]) {
       input.type = 'date';
       input.min = start;
@@ -2551,7 +2570,7 @@ function createObservationDashboard({
     const reset = el('button', '全期間に戻す');
     const note = el('p', '', 'muted');
     const plot = el('div');
-    let averageWindow = 0;
+    let averageWindow = view.averageWindow || 0;
     apply.type = reset.type = 'button';
     function paint() {
       const a = from.value;
@@ -2560,6 +2579,10 @@ function createObservationDashboard({
         note.textContent = '取得済み期間内の開始日・終了日を指定してください。';
         return;
       }
+      view.start = a;
+      view.end = b;
+      view.averageWindow = averageWindow;
+      view.expanded = controls.open;
       note.textContent = a + ' ～ ' + b + '（取得済みデータ・追加通信なし）';
       plot.replaceChildren();
       const zoom = (first, last) => {
@@ -2568,7 +2591,16 @@ function createObservationDashboard({
         controls.open = true;
         paint();
       };
-      draw(plot, sliceSeriesRange(series, a, b), card, a, b, auto, zoom, averageWindow);
+      const visible = sliceSeriesRange(series, a, b);
+      const averages = new Map();
+      if (averageWindow) {
+        for (const item of series) {
+          if (isDailyScalar(item, card)) {
+            averages.set(item.key, averagesInRange(item.values, averageWindow, a, b));
+          }
+        }
+      }
+      draw(plot, visible, card, a, b, auto, zoom, { averageWindow, averages });
     }
     apply.onclick = paint;
     reset.onclick = () => {
@@ -2588,7 +2620,7 @@ function createObservationDashboard({
           ['30', '30日'],
           ['90', '90日'],
         ],
-        '0',
+        String(averageWindow),
         (value) => {
           averageWindow = Number(value);
           paint();
@@ -2625,6 +2657,7 @@ function createObservationDashboard({
       'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
     const plot = el('div');
     const checks = [];
+    const view = {};
     function redraw(save = false) {
       if (save) persistSeriesPreferences(key, chosen);
       const visible = candidates.filter((item) => chosen.has(item.key));
@@ -2632,7 +2665,7 @@ function createObservationDashboard({
         '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
       for (const [check, item] of checks) check.checked = chosen.has(item.key);
       plot.replaceChildren();
-      if (visible.length) drawRange(plot, visible, card, start, end, auto);
+      if (visible.length) drawRange(plot, visible, card, start, end, auto, view);
       else plot.append(el('p', '表示する系列を選択してください。', 'muted'));
     }
     if (card.style === 'rose') {
@@ -2691,7 +2724,8 @@ function createObservationDashboard({
     root.append(controls, plot);
     redraw();
   }
-  function draw(root, series, card, start, end, auto, onZoom, averageWindow = 0) {
+  function draw(root, series, card, start, end, auto, onZoom, options = {}) {
+    const { averageWindow = 0, averages = new Map() } = options;
     if (!series.length) {
       root.append(el('p', '有効データなし（欠測を0にしません）。', 'muted'));
       appendObservationComment(root, observationComment(series, card, start, end, true));
@@ -2779,7 +2813,13 @@ function createObservationDashboard({
             ]),
           )
         : null;
-    const domainSeries = sums ? [{ values: sums }, ...series] : series;
+    const domainSeries = sums ? [{ values: sums }, ...series] : [...series];
+    if (averageWindow && style !== 'stack') {
+      for (const item of series) {
+        const values = averages.get(item.key);
+        if (values?.size) domainSeries.push({ ...item, values });
+      }
+    }
     let axis = auto ? null : customAxes.get(axisKey) || card.axis || axisMemory.get(axisKey);
     if (!auto && !axis) {
       const a = bounds(domainSeries, null, style);
@@ -2978,7 +3018,7 @@ function createObservationDashboard({
       let count = 0;
       series.forEach((item, index) => {
         if (!isDailyScalar(item, card)) return;
-        const averaged = movingAverage(item.values, averageWindow);
+        const averaged = averages.get(item.key) || new Map();
         let path = '';
         let previous = null;
         for (const [date, value] of averaged) {
@@ -3008,7 +3048,7 @@ function createObservationDashboard({
         }
       });
       const message = count
-        ? averageWindow + '日移動平均（破線・表示期間内の連続した有効日だけ）'
+        ? averageWindow + '日移動平均（破線・取得済みの連続有効日から算出）'
         : '移動平均：連続する有効日数が不足しています。';
       root.append(el('small', message, 'muted'));
     }
@@ -3309,7 +3349,7 @@ function createObservationDashboard({
     );
     root.append(
       controls,
-      el('small', '解析表示 rev. statistics-6', 'muted'),
+      el('small', '解析表示 rev. range-integrity-7', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
@@ -3928,6 +3968,7 @@ function createObservationDashboard({
     correlation,
     correlationMatrix,
     movingAverage,
+    averagesInRange,
     dailyTrend,
     lagCorrelation,
     heatmapRows,

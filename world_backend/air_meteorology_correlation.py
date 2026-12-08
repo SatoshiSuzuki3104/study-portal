@@ -146,6 +146,20 @@ def correlation_diagnostics(x, y, days, coefficient):
     }
 
 
+def assessment_status(n, coverage, coefficient, diagnostics):
+    if n < MIN_PAIRS:
+        return "insufficient_pairs"
+    if coverage < MIN_COVERAGE:
+        return "insufficient_coverage"
+    if coefficient is None:
+        return "constant_series"
+    if diagnostics is None:
+        return "diagnostics_missing"
+    if diagnostics["sensitivity_warning"]:
+        return "sensitivity_warning"
+    return "descriptive_only"
+
+
 def describe(r, n, coverage=1.0, diagnostics=None):
     if n < MIN_PAIRS:
         return f"同一局・同日の有効ペアは{n}日。標本数不足のため相関を評価しない。"
@@ -222,6 +236,7 @@ def summarize(rows, start=None, end=None):
                         "last_pair": days[-1] if days else None,
                         "pearson_r": coefficient,
                         "diagnostics": diagnostics,
+                        "assessment_status": assessment_status(n, coverage, coefficient, diagnostics),
                         "interpretation_ja": describe(coefficient, n, coverage, diagnostics),
                     }
                 )
@@ -234,6 +249,10 @@ def summarize(rows, start=None, end=None):
         "excluded_rows": excluded,
         "conflicting_station_metric_days": len(conflicts),
         "evaluated_pairs": sum(r["pearson_r"] is not None for r in results),
+        "assessment_counts": {
+            status: sum(r["assessment_status"] == status for r in results)
+            for status in sorted({r["assessment_status"] for r in results})
+        },
         "results": results,
     }
 
