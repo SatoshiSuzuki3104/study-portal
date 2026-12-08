@@ -43,3 +43,16 @@ review ledger active; a changed image or metric identity invalidates old visual 
 No bulk repaint, compression, production CSS or service worker change is included in this
 measurement phase. Review candidate flags alongside the existing contact sheet before
 changing artwork. A full E-style visual sign-off requires actual image review.
+
+## Runtime follow-up
+
+World icon files use a dedicated, persistent cache rather than the versioned app shell.
+Requests remain network-first with exact URL keys; offline requests can reuse a previously
+downloaded PNG across application upgrades. A network 404 removes the exact cached entry.
+Successful non-PNG responses cannot replace valid cached artwork. This does not alter
+encyclopedia revision policies or user data.
+
+CI exercises icon cache migration, updates, offline recovery, 404 eviction and revision
+identity. The browser card regression uses an actual 120 px PNG and checks layout at
+1200/768/390/320 px under all four themes. These are Chromium viewport simulations,
+not physical-device or Safari results.
