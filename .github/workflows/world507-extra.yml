@@ -1,4 +1,4 @@
-name: World Log finance and space 5.0.7
+name: NEXUS - Finance and space weather
 on:
   schedule:
     - cron: '20 22 * * *'
@@ -25,8 +25,16 @@ concurrency:
   group: world507-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_FINANCE_SPACE_ENABLED != '' && vars.WORLD_507_ENABLED != '' && vars.NEXUS_COLLECT_FINANCE_SPACE_ENABLED != vars.WORLD_507_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_507_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_FINANCE_SPACE_ENABLED != '' && vars.WORLD_507_ENABLED != '' && vars.NEXUS_COLLECT_FINANCE_SPACE_ENABLED != vars.WORLD_507_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_FINANCE_SPACE_ENABLED || vars.WORLD_507_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -44,7 +52,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_507_ENABLED: ${{ vars.WORLD_507_ENABLED }}
+          WORLD_507_ENABLED: ${{ (vars.NEXUS_COLLECT_FINANCE_SPACE_ENABLED || vars.WORLD_507_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '14' }}
           SOURCE: ${{ matrix.source }}
