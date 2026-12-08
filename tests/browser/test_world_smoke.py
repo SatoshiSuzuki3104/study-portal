@@ -177,6 +177,7 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
         assert explain.evaluate("(node) => getComputedStyle(node).marginInlineStart") == "8px"
