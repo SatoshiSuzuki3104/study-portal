@@ -83,7 +83,12 @@ def evidence(source, output, returncode, expected):
         if item["source"] != source:
             raise ValueError("unexpected readback source")
         for metric, count in item["metrics"].items():
-            if metric in counts or not metric.startswith("SEA.") or type(count) is not int or count < 1:
+            if (
+                metric in counts
+                or not metric.startswith("SEA.")
+                or type(count) is not int
+                or count < 1
+            ):
                 raise ValueError("invalid or duplicate readback evidence")
             counts[metric] = count
     verified = sorted(expected.intersection(counts)) if returncode == 0 else []
