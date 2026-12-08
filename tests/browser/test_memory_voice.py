@@ -307,6 +307,31 @@ def main():
         assert "7〜13日：50%（1回）" in lab.inner_text()
         assert lab.get_by_role("button", name="想起を開始").is_disabled()
         assert lab.locator("pre").is_hidden()
+        # Explanations can be practiced without a running AI gateway.
+        oral = page.locator("#cognitiveOralPractice")
+        oral.get_by_role("combobox", name="課題", exact=True).select_option("summary-lighting-v1")
+        review = oral.get_by_role("button", name="自分で答え合わせ（AI不要）")
+        result = page.locator("#cognitiveOralSelfResult")
+        review.click()
+        assert result.locator("select").count() == 0
+        answer = oral.get_by_role("textbox", name="音声認識結果／回答（認識誤りを訂正可）")
+        answer.fill("120台中12台が不点灯です。")
+        review.click()
+        assert result.locator("select").count() == 5
+        save = result.get_by_role("button", name="自己評価を記録")
+        save.click()
+        assert "すべての項目を評価" in result.inner_text()
+        for select in result.locator("select").all():
+            select.select_option("1")
+        save.click()
+        assert save.is_disabled()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert saved["oralSelfReviews"][0]["points"] == 5
+        assert saved["oralSelfReviews"][0]["max"] == 10
+        assert "120台中12台が不点灯です。" not in str(saved)
+        assert "oralReviews" not in saved
+        answer.fill("別の回答")
+        assert result.locator("select").count() == 0
         assert not errors, errors
         browser.close()
 
