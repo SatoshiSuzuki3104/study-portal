@@ -7720,7 +7720,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     }
     throw Error('過去の保存値の検索上限に達しました');
   }
-  function upperStationRows(rows, station, date) {
+  function upperStationRows(rows, station, date, allSnapshots = false) {
     const valid = rows.filter((r) => {
       const p = r.payload;
       const location = p?.location;
@@ -7743,6 +7743,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         (jma || igra)
       );
     });
+    if (allSnapshots) return valid;
     const series = new Map();
     for (const row of valid) {
       const key = comparisonKey(row);
@@ -7761,6 +7762,163 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       return byMetric || a.payload.extra.nominal_time.localeCompare(b.payload.extra.nominal_time);
     });
   }
+  function upperProfileSnapshot(rows, station, date, hour) {
+    const levels = [
+      [925, 'UP.01', null, null],
+      [850, 'UP.02', 'UP.08', 'UP.15'],
+      [700, 'UP.03', 'UP.09', 'UP.17'],
+      [500, 'UP.04', 'UP.10', 'UP.18'],
+      [300, 'UP.05', null, 'UP.19'],
+    ];
+    const candidates = rows.filter((row) => {
+      const extra = row.payload?.extra;
+      const time = Date.parse(extra?.nominal_time);
+      return (
+        row.source_id === 'jma_upper_air' &&
+        row.data_type === 'OBS' &&
+        row.location_id === 'jma-upper-' + station &&
+        row.payload?.location?.station_id === station &&
+        row.local_date <= date &&
+        Number.isFinite(time) &&
+        new Date(time).getUTCHours() === (hour === 9 ? 0 : 12) &&
+        Number.isFinite(row.payload.value_numeric) &&
+        levels.some(
+          ([pressure, ...ids]) => pressure === extra.pressure_hpa && ids.includes(row.metric_id),
+        )
+      );
+    });
+    if (!candidates.length) return null;
+    const time = Math.max(...candidates.map((row) => Date.parse(row.payload.extra.nominal_time)));
+    const snapshot = candidates.filter(
+      (row) => Date.parse(row.payload.extra.nominal_time) === time,
+    );
+    const latest = new Map();
+    for (const row of snapshot) {
+      const previous = latest.get(row.metric_id);
+      if (!previous || row.payload.fetched_at >= previous.payload.fetched_at) {
+        latest.set(row.metric_id, row);
+      }
+    }
+    return {
+      time: new Date(time).toISOString(),
+      date: snapshot[0].local_date,
+      levels: levels.map(([pressure, ...ids]) => ({
+        pressure,
+        values: ids.map((id) => latest.get(id)?.payload.value_numeric ?? null),
+      })),
+    };
+  }
+  function upperProfileGraph(snapshot, index, label, unit) {
+    const known = snapshot.levels.filter((level) => Number.isFinite(level.values[index]));
+    const root = el('div');
+    root.append(el('strong', label + '（' + unit + '）'));
+    if (!known.length) {
+      root.append(el('small', 'データなし'));
+      return root;
+    }
+    const values = known.map((level) => level.values[index]);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const pad = Math.max((max - min) * 0.1, 0.5);
+    const left = min - pad;
+    const right = max + pad;
+    const x = (value) => 55 + ((value - left) / (right - left)) * 240;
+    const y = (pressure) => 16 + (Math.log(pressure / 300) / Math.log(925 / 300)) * 148;
+    const node = (tag, attrs, text = '') => {
+      const item = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, String(value));
+      item.textContent = text;
+      return item;
+    };
+    const graph = node('svg', {
+      viewBox: '0 0 320 190',
+      width: '100%',
+      role: 'img',
+      'aria-label': label + 'の気圧高度別実測値',
+    });
+    graph.style.maxWidth = '340px';
+    let previous = null;
+    for (const level of [...snapshot.levels].reverse()) {
+      const vertical = y(level.pressure);
+      graph.append(
+        node(
+          'text',
+          { x: 4, y: vertical + 4, fill: 'currentColor', 'font-size': 11 },
+          level.pressure,
+        ),
+        node('line', {
+          x1: 55,
+          x2: 295,
+          y1: vertical,
+          y2: vertical,
+          stroke: 'currentColor',
+          opacity: 0.15,
+        }),
+      );
+      const value = level.values[index];
+      if (!Number.isFinite(value)) {
+        previous = null;
+        continue;
+      }
+      const horizontal = x(value);
+      if (previous) {
+        graph.append(
+          node('line', {
+            x1: previous.x,
+            x2: horizontal,
+            y1: previous.y,
+            y2: vertical,
+            stroke: 'currentColor',
+            'stroke-width': 1.5,
+          }),
+        );
+      }
+      const point = node('circle', { cx: horizontal, cy: vertical, r: 3, fill: 'currentColor' });
+      point.append(node('title', {}, level.pressure + ' hPa：' + value + ' ' + unit));
+      graph.append(point);
+      previous = { x: horizontal, y: vertical };
+    }
+    graph.append(
+      node('text', { x: 55, y: 184, fill: 'currentColor', 'font-size': 11 }, left.toFixed(1)),
+      node(
+        'text',
+        { x: 295, y: 184, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'end' },
+        right.toFixed(1),
+      ),
+    );
+    root.append(graph);
+    return root;
+  }
+  function upperProfilePanel(rows, station, date) {
+    const panel = el('details', '', 'world503-group');
+    panel.append(el('summary', '指定気圧面の実測鉛直プロファイル'));
+    const controls = el('div', '', 'world517-controls');
+    const select = el('select');
+    select.setAttribute('aria-label', '鉛直プロファイルの観測時刻');
+    select.append(new Option('9時', '9'), new Option('21時', '21'));
+    const content = el('div');
+    const draw = () => {
+      const snapshot = upperProfileSnapshot(rows, station, date, Number(select.value));
+      content.replaceChildren();
+      if (!snapshot) {
+        content.append(el('small', '選択日・過去30日に実測値なし'));
+        return;
+      }
+      const suffix = snapshot.date === date ? '' : '（選択日とは別）';
+      content.append(
+        el('small', fmt(snapshot.time) + ' 観測' + suffix + ' ｜ 気象庁・実測'),
+        el('small', '気圧面は最大5層。欠測は補間せず、異なる観測時刻は混ぜません。'),
+        upperProfileGraph(snapshot, 0, '気温', '℃'),
+        upperProfileGraph(snapshot, 1, '相対湿度', '%'),
+        upperProfileGraph(snapshot, 2, '風速', 'm/s'),
+      );
+    };
+    select.onchange = draw;
+    controls.append(select);
+    panel.append(controls, content);
+    draw();
+    return panel;
+  }
   async function loadUpperStation(station, date, connection) {
     if (!Object.hasOwn(upperStations, station) || !validDate(date)) {
       throw Error('観測地点または日付が不正です');
@@ -7775,7 +7933,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       order: 'record_id.asc',
     };
     const rows = await allRows('world500_records', params, connection, 5000);
-    return upperStationRows(rows, station, date);
+    return {
+      rows: upperStationRows(rows, station, date),
+      profileRows: upperStationRows(rows, station, date, true),
+    };
   }
   function upperStationPanel() {
     const panel = el('details', '', 'world503-group');
@@ -7818,7 +7979,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         upperStationCache.set(key, loadUpperStation(station, date, connection));
       }
       try {
-        const rows = await upperStationCache.get(key);
+        const { rows, profileRows } = await upperStationCache.get(key);
         if (serial !== requestId) return;
         const heading = upperStations[station].join('・') + ' ｜ ' + rows.length + '系列';
         body.replaceChildren(el('small', heading));
@@ -7826,6 +7987,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           body.append(el('small', '選択日・過去30日に有効な観測の保存値なし'));
           return;
         }
+        body.append(upperProfilePanel(profileRows, station, date));
         for (const row of rows) {
           const metric = metricMap.get(row.metric_id);
           const line = el('div', '', 'world503-line');
