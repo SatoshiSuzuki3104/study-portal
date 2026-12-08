@@ -58,10 +58,7 @@ def analyze(profiles, image_path):
     if np.any(np.diff(pressure.magnitude) >= 0):
         raise ValueError("non-decreasing or duplicate pressure; no silent repair")
     temperature = units.Quantity(
-        [
-            row["temperature_c"] if row["temperature_c"] is not None else np.nan
-            for row in rows
-        ],
+        [row["temperature_c"] if row["temperature_c"] is not None else np.nan for row in rows],
         "degC",
     )
     humidity = np.array(
@@ -137,9 +134,7 @@ def analyze(profiles, image_path):
     target = first["geopotential_height_m"] + 6000
     last = min(winds, key=lambda row: abs(row["geopotential_height_m"] - target))
     if abs(last["geopotential_height_m"] - target) <= 150:
-        pairs = [
-            (row["wind_speed_ms"], row["wind_direction_deg"]) for row in (first, last)
-        ]
+        pairs = [(row["wind_speed_ms"], row["wind_direction_deg"]) for row in (first, last)]
         if all(speed is not None and direction is not None for speed, direction in pairs):
             speed = units.Quantity([pair[0] for pair in pairs], "m/s")
             direction = units.Quantity([pair[1] for pair in pairs], "degrees")
@@ -172,7 +167,9 @@ def main():
     args = parser.parse_args()
     profiles = json.loads(args.input.read_text(encoding="utf-8"))
     report = analyze(profiles, args.image)
-    args.report.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+    args.report.write_text(
+        json.dumps(report, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

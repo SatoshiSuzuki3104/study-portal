@@ -3,8 +3,11 @@
 import argparse
 import datetime as dt
 import hashlib
+import json
 import os
 import re
+import urllib.parse
+import urllib.request
 from html.parser import HTMLParser
 
 import collect as c
@@ -216,6 +219,56 @@ def derived_records(fields, raw, day, now):
     return result
 
 
+def get_saved_rows(record_ids):
+    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
+        raise ValueError("server configuration missing")
+    headers = {"apikey": key, "Accept": "application/json"}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    params = {
+        "select": "record_id,payload",
+        "record_id": "in.(" + ",".join(record_ids) + ")",
+        "limit": len(record_ids),
+    }
+    url = root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url, headers=headers)
+    with c.OPENER.open(request, timeout=30) as response:
+        raw = response.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("readback response too large")
+    result = json.loads(raw)
+    if not isinstance(result, list):
+        raise ValueError("invalid DB readback")
+    return result
+
+
+def save_and_verify(rows):
+    # The existing ingest RPC deliberately retains an unchanged record's
+    # original fetch time and raw page hash. Compare the substantive payload.
+    excluded = {"fetched_at", "raw_hash", "source_url"}
+    ids = [row["record_id"] for row in rows]
+    if not rows or len(rows) > 100 or len(ids) != len(set(ids)):
+        raise ValueError("invalid or duplicate daily observation batch")
+    c.db_request("rpc/world500_ingest", {"p_rows": rows})
+    saved = get_saved_rows(ids)
+    actual = {row["record_id"]: row["payload"] for row in saved}
+    if len(saved) != len(ids) or set(actual) != set(ids):
+        raise ValueError("saved record set does not match daily observations")
+    for row in rows:
+        payload = actual[row["record_id"]]
+        expected = {k: v for k, v in row.items() if k not in excluded}
+        found = {k: v for k, v in payload.items() if k not in excluded}
+        if found != expected:
+            raise ValueError("saved observation differs: " + row["metric_id"])
+        if not re.fullmatch(r"[0-9a-f]{64}", payload.get("raw_hash", "")):
+            raise ValueError("saved source hash missing: " + row["metric_id"])
+        if payload.get("source_url") != row["source_url"]:
+            raise ValueError("saved source URL differs: " + row["metric_id"])
+    return len(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("probe", "collect"), default="probe")
@@ -241,19 +294,47 @@ def main():
         if args.date
         else [today - dt.timedelta(days=offset) for offset in range(1, args.days + 1)]
     )
+    from jma_osaka_normals import departures, normals_url
+
     for day in days:
-        for layout in FIELDS:
-            url = source_url(day, layout)
+        for layout in (*FIELDS, "normal"):
+            url = normals_url(day) if layout == "normal" else source_url(day, layout)
+            started = dt.datetime.now(c.UTC)
+            accepted = 0
+            error = None
             try:
                 if url not in cache:
                     cache[url] = download(url)
-                rows = parse(cache[url], day, now, layout)
+                if layout == "normal":
+                    observation_url = source_url(day, "main")
+                    if observation_url not in cache:
+                        cache[observation_url] = download(observation_url)
+                    rows = departures(cache[observation_url], cache[url], day, now)
+                else:
+                    rows = parse(cache[url], day, now, layout)
                 if args.mode == "collect":
-                    c.db_request("rpc/world500_ingest", {"p_rows": rows})
+                    accepted = save_and_verify(rows)
                 print(day, layout, [(r["metric_id"], r["value_numeric"]) for r in rows])
+                print("validated", len(rows), "readback", accepted, flush=True)
             except Exception as exc:
-                message = f"{type(exc).__name__}: {exc}"[:400]
-                failures.append((str(day), layout, message))
+                error = f"{type(exc).__name__}: {exc}"[:400]
+                failures.append((str(day), layout, error))
+            if args.mode == "collect":
+                c.db_request(
+                    "rpc/world500_log",
+                    {
+                        "p_run": {
+                            "run_id": c.sha([SOURCE, str(day), layout, c.iso(started)]),
+                            "source_id": SOURCE,
+                            "start_at": c.iso(started),
+                            "end_at": c.iso(dt.datetime.now(c.UTC)),
+                            "status": "failed" if error else "success",
+                            "accepted": accepted,
+                            "error": error,
+                            "adapter_version": VERSION,
+                        }
+                    },
+                )
     if failures:
         raise SystemExit("failed daily observations: " + repr(failures))
 
