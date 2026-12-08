@@ -784,11 +784,11 @@
       "name": "700hPa鉛直流",
       "category": "UP",
       "supported": false,
-      "unit": "未設定",
+      "unit": "m/s",
       "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "blocker": "PR #44の読取専用プローブ：ECMWF由来の高度鉛直速度w（上昇が正）。実通信・保存・本番表示は未検証。気圧鉛直速度ω（Pa/s）と混同しない。",
+      "candidate_source": "om_ecmwf_vertical",
+      "candidate_url": "https://open-meteo.com/en/docs/ecmwf-api"
     },
     {
       "id": "UP.22",
