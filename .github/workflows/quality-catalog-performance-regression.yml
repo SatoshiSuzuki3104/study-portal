@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ref: 044db6406f6f5a71897500555d5298d92651e892
           path: baseline
           persist-credentials: false
       - uses: actions/setup-python@v5
