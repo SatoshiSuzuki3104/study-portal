@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.error
 
 import collect as c
-from nexus_core import JST, UTC, iso, number
+from nexus_core import JST, UTC, iso, number, sha
 from nexus_records import build_record
 
 SOURCE = "nra_air_dose_obs"
@@ -308,6 +308,82 @@ def collect_report(url, now, folder):
     return rows
 
 
+def read_saved_rows(rows):
+    """Read only the six expected public observation IDs, never personal tables."""
+    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
+        raise ValueError("server configuration missing")
+    ids = [row["record_id"] for row in rows]
+    if not ids or len(ids) > 100 or any(not re.fullmatch(r"[a-f0-9]{64}", i) for i in ids):
+        raise ValueError("invalid readback IDs")
+    params = urllib.parse.urlencode(
+        {
+            "select": "record_id,metric_id,source_id,location_id,local_date,data_type,payload",
+            "record_id": "in.(" + ",".join(ids) + ")",
+            "limit": len(ids),
+        }
+    )
+    headers = {"apikey": key, "Accept": "application/json"}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
+    req = urllib.request.Request(root + "/rest/v1/world500_records?" + params, headers=headers)
+    with c.OPENER.open(req, timeout=30) as response:
+        data = response.read(2_000_001)
+        if response.status != 200 or len(data) > 2_000_000:
+            raise ValueError("invalid readback response")
+    return json.loads(data)
+
+
+def verify_saved_rows(expected, saved):
+    """Compare the original parsed payload with persisted values, not write counts."""
+    if not isinstance(saved, list) or len(saved) != len(expected):
+        raise ValueError("readback record count mismatch")
+    by_id = {row["record_id"]: row for row in saved}
+    if len(by_id) != len(expected):
+        raise ValueError("duplicate readback IDs")
+    keys = ("record_id", "metric_id", "source_id", "location_id", "local_date", "data_type")
+    for row in expected:
+        actual = by_id.get(row["record_id"])
+        if actual is None or any(actual.get(k) != row[k] for k in keys):
+            raise ValueError("readback identity mismatch")
+        payload = actual.get("payload")
+        if not isinstance(payload, dict):
+            raise ValueError("readback payload absent")
+        # An identical existing record retains the previous fetch timestamp.
+        # Every other field, including original source URL and hash, must agree.
+        if {k: v for k, v in payload.items() if k != "fetched_at"} != {
+            k: v for k, v in row.items() if k != "fetched_at"
+        }:
+            raise ValueError("readback payload mismatch")
+    return len(expected)
+
+
+def ingest_verified(rows):
+    changed = json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
+    if type(changed) is not int or not 0 <= changed <= len(rows):
+        raise ValueError("invalid ingest count")
+    return changed, verify_saved_rows(rows, read_saved_rows(rows))
+
+
+def log_run(now, verified, error):
+    c.db_request(
+        "rpc/world500_log",
+        {
+            "p_run": {
+                "run_id": sha([SOURCE, iso(now), "collect"]),
+                "source_id": SOURCE,
+                "start_at": iso(now),
+                "end_at": iso(dt.datetime.now(UTC)),
+                "status": "failed" if error else "success",
+                "accepted": verified,
+                "error": error,
+                "adapter_version": VERSION,
+            }
+        },
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--url", default=REPORT)
@@ -322,21 +398,52 @@ def main():
         p.error("WORLD_NRA_AIR_DOSE_ENABLED=true required")
     now = dt.datetime.now(UTC)
     today = now.astimezone(JST).date()
-    urls = rendered_discovery(today, args.days) if args.auto else [args.url]
     folder = Path(args.evidence)
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
     errors = []
-    accepted = 0
-    for url in urls:
-        day, published = report_dates(url)
+    urls = []
+    validated = accepted = verified = 0
+    observed = []
+    try:
+        urls = rendered_discovery(today, args.days) if args.auto else [args.url]
+        (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
+        for url in urls:
+            day, published = report_dates(url)
+            try:
+                rows = collect_report(url, now, folder / f"{day}_{published}")
+                validated += len(rows)
+                if args.mode == "collect":
+                    changed, confirmed = ingest_verified(rows)
+                    accepted += changed
+                    verified += confirmed
+                observed.append(day)
+            except Exception as exc:
+                # Avoid leaking credentials or URLs from exception messages.
+                errors.append(f"{day}: {type(exc).__name__}")
+    except Exception as exc:
+        errors.append("discovery: " + type(exc).__name__)
+    if args.mode == "collect":
         try:
-            rows = collect_report(url, now, folder / f"{day}_{published}")
-            if args.mode == "collect":
-                accepted += json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
-        except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            errors.append(f"{day}: {type(exc).__name__}")
-    print("reports:", len(urls), "failed:", len(errors), "DB inserted/revised:", accepted)
+            log_run(now, verified, "; ".join(errors) or None)
+        except Exception as exc:
+            errors.append("run log: " + type(exc).__name__)
+    latest = max(observed) if observed else None
+    summary = {
+        "mode": args.mode,
+        "status": "failed" if errors else "success",
+        "source_id": SOURCE,
+        "reports": len(urls),
+        "parsed_records": validated,
+        "inserted_or_revised": accepted,
+        "verified_in_database": verified if args.mode == "collect" else None,
+        "latest_observation_date": latest.isoformat() if latest else None,
+        "latest_observation_age_days": (today - latest).days if latest else None,
+        "errors": errors,
+    }
+    (folder / "quality_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(summary, ensure_ascii=False))
     if errors:
         raise SystemExit("; ".join(errors))
 
