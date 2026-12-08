@@ -72,13 +72,40 @@ def first_result(pr):
         return "skipped", []
     if conclusion == "failure":
         categories = {
-            STEP_CATEGORIES.get(step, "unclassified") for step in run.get("failed_steps", [])
+            STEP_CATEGORIES.get(step, "unclassified")
+            for step in run.get("failed_steps", [])
         }
         return "failure", sorted(categories or {"unclassified"})
     return "other_non_success", []
 
 
 def report(snapshot):
+    """Keep unknown histories separate and require complete coverage for the target.
+
+    >>> run = {"id": 1, "created_at": "2026-12-08T00:00:00Z", "attempt": 1}
+    >>> ok = dict(run, status="completed", conclusion="success")
+    >>> bad = dict(run, status="completed", conclusion="failure",
+    ...            failed_steps=["Formatting and naming baseline", "unmapped"])
+    >>> prs = [{"number": n, "history_complete": True, "runs": [ok]}
+    ...        for n in range(1, 21)]
+    >>> prs[-1]["runs"] = [bad]
+    >>> snapshot = {"cohort_start": "2026-12-01T00:00:00Z",
+    ...             "cohort_end": "2026-12-09T00:00:00Z",
+    ...             "cohort_complete": True, "prs": prs}
+    >>> result = report(snapshot)
+    >>> result["first_pass_rate"], result["target_met"]
+    (0.95, True)
+    >>> result["failed_step_categories"]
+    {'style': 1, 'unclassified': 1}
+    >>> prs[0]["history_complete"] = False
+    >>> report(snapshot)["target_met"] is None
+    True
+    >>> prs[-1]["runs"] = [dict(run, status="queued")]
+    >>> report(snapshot)["counts"]["pending"]
+    1
+    >>> report(dict(snapshot, prs=[]))["first_pass_rate"] is None
+    True
+    """
     start = datetime.fromisoformat(snapshot["cohort_start"])
     end = datetime.fromisoformat(snapshot["cohort_end"])
     if start.tzinfo is None or end.tzinfo is None or start >= end:
