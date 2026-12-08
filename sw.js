@@ -1,4 +1,4 @@
-const CACHE = 'study-portal-v6.0-cloud-status-world-comment-5';
+const CACHE = 'study-portal-v6.0-cloud-status-1-comment-6';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,

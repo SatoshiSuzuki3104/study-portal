@@ -50,10 +50,15 @@ function createObservationStatistics(metricMap, periodicIds) {
   function observationFirst(rs) {
     return [...rs].sort((a, b) => weatherSeriesRank(a) - weatherSeriesRank(b));
   }
+  function soundingSlot(r) {
+    const stamp = r.payload.extra?.nominal_time;
+    if (!r.metric_id.startsWith('UP.') || !stamp || !Number.isFinite(Date.parse(stamp))) return '';
+    return new Date(stamp).toISOString().slice(11, 16);
+  }
   function latestSeries(rs) {
     let map = new Map();
     for (let r of rs) {
-      let k = [r.source_id, r.data_type, r.location_id].join('|'),
+      let k = [r.source_id, r.data_type, r.location_id, soundingSlot(r)].join('|'),
         old = map.get(k);
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) map.set(k, r);
     }
@@ -88,6 +93,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       e.formula || '',
       e.date_basis || '',
       e.aggregation_timezone || '',
+      soundingSlot(r),
     ]);
   }
   function latestByKey(rs) {
