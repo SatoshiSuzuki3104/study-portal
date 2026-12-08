@@ -1,0 +1,88 @@
+import datetime as dt
+import unittest
+from copy import deepcopy
+
+from air_quality_audit import METRICS, ROUTES, audit, inspect
+
+
+def row(metric="AIR.01", source="osaka_air_all_obs", kind="OBS"):
+    identity = {
+        "record_id": "a" * 64,
+        "metric_id": metric,
+        "source_id": source,
+        "location_id": "station",
+        "local_date": "2026-12-07",
+        "data_type": kind,
+    }
+    payload = {
+        **identity,
+        "canonical_unit": "μg/m³",
+        "raw_hash": "b" * 64,
+        "source_url": "https://taiki.kankyo.pref.osaka.jp/status/",
+        "valid_from": "2026-12-06T15:00:00Z",
+        "valid_to": "2026-12-07T15:00:00Z",
+        "fetched_at": "2026-12-08T00:00:00Z",
+        "value_numeric": 10,
+        "coverage": {"complete_time_window": True},
+        "extra": {"value_available": True},
+    }
+    return {**identity, "payload": payload}
+
+
+class AuditTests(unittest.TestCase):
+    def test_all_32_metrics_covered(self):
+        self.assertEqual({m for m, _ in ROUTES}, set(METRICS))
+        self.assertEqual(audit([], dt.date(2026, 12, 8))["metrics_with_valid_data"], 0)
+
+    def test_source_and_type_mismatch(self):
+        self.assertEqual(inspect(row(kind="FCST"))[0], "invalid")
+        self.assertEqual(inspect(row(source="unknown"))[0], "unreviewed")
+
+    def test_data_not_missing_at_zero(self):
+        r = row()
+        r["payload"]["value_numeric"] = 0
+        self.assertEqual(inspect(r)[0], "numeric")
+        r["payload"]["value_numeric"] = None
+        self.assertEqual(inspect(r)[0], "missing")
+        r["payload"]["extra"]["hourly_values"] = [None, 0]
+        self.assertEqual(inspect(r)[0], "partial")
+
+    def test_provenance_and_future(self):
+        for field, value in (
+            ("raw_hash", ""),
+            ("canonical_unit", "ppm"),
+            ("source_url", "https://example.com"),
+            ("fetched_at", "2026-12-07T00:00:00Z"),
+            ("value_numeric", True),
+        ):
+            with self.subTest(field=field):
+                r = row()
+                r["payload"][field] = value
+                self.assertEqual(inspect(r)[0], "invalid")
+
+    def test_forecast_separate_from_observation(self):
+        obs = row()
+        fcst = row(source="om_air", kind="FCST")
+        fcst["payload"]["source_url"] = "https://air-quality-api.open-meteo.com/v1/air-quality"
+        missing = deepcopy(obs)
+        missing["payload"]["value_numeric"] = None
+        result = audit([obs, fcst, missing], dt.date(2026, 12, 8))
+        item = result["metrics"]["AIR.01"]
+        self.assertEqual(item["valid_observation_rows"], 1)
+        self.assertEqual(item["valid_forecast_rows"], 1)
+        self.assertEqual(item["missing_rows"], 1)
+        self.assertEqual(result["metrics_with_valid_data"], 1)
+
+    def test_radiation_not_daily_mean(self):
+        r = row("AIR.15", "nra_air_dose_obs")
+        r["payload"].update(
+            canonical_unit="μSv/h",
+            source_url="https://radioactivity.nra.go.jp/report.pdf",
+            valid_from="2026-12-07T00:00:00Z",
+            valid_to="2026-12-07T01:00:00Z",
+        )
+        self.assertEqual(inspect(r)[0], "observation_window")
+
+
+if __name__ == "__main__":
+    unittest.main()
