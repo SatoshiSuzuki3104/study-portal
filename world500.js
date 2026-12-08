@@ -2811,8 +2811,9 @@ function createObservationDashboard({
         values.append(item);
       }
       tooltip.replaceChildren(el('strong', date + ' JST'));
-      for (const item of [...values.children].slice(0, 8))
+      for (const item of [...values.children].slice(0, 8)) {
         tooltip.append(el('span', item.textContent));
+      }
       if (values.children.length > 8)
         tooltip.append(el('small', 'ほか ' + (values.children.length - 8) + ' 系列は直下の一覧'));
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
@@ -2848,12 +2849,11 @@ function createObservationDashboard({
       const rect = wrap.getBoundingClientRect();
       const left = event.clientX - rect.left;
       const top = event.clientY - rect.top;
-      const offset =
-        left + tooltip.offsetWidth + 12 <= rect.width
-          ? left + 12
-          : left - tooltip.offsetWidth - 12;
+      const fitsRight = left + tooltip.offsetWidth + 12 <= rect.width;
+      const offset = fitsRight ? left + 12 : left - tooltip.offsetWidth - 12;
+      const maxTop = rect.height - tooltip.offsetHeight;
       tooltip.style.left = Math.max(0, offset) + 'px';
-      tooltip.style.top = Math.max(0, Math.min(top + 10, rect.height - tooltip.offsetHeight)) + 'px';
+      tooltip.style.top = Math.max(0, Math.min(top + 10, maxTop)) + 'px';
     }
     svg.addEventListener('pointerleave', () => {
       tooltip.hidden = true;
@@ -3646,7 +3646,7 @@ function createObservationDashboard({
     );
     root.append(
       controls,
-      el('small', '解析表示 rev. axis-hover-2 ｜ 自動軸は既定設定・表示中の実値で調整', 'muted'),
+      el('small', '解析表示 rev. axis-hover-2 ｜ 自動軸が既定', 'muted'),
       el(
         'p',
         '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
