@@ -26,6 +26,10 @@ function createObservationDashboard({
     ['日較差', 'line', [0, 25], 'WX.07'],
     ['相対湿度', 'line', [0, 100], 'WX.08 WX.55 WX.56'],
     ['地上気圧', 'line', [950, 1050], 'WX.12 WX.13 WX.58 WX.59'],
+    ['河川・湖沼水位（基準面は系列別）', 'line', null, 'RIV.01 RIV.06'],
+    ['河川・湖沼水位前日差', 'line', null, 'RIV.02 RIV.07'],
+    ['流域・上流雨量', 'bar', [0, 100], 'RIV.04 RIV.05'],
+    ['河川流量・ダム放流量', 'line', null, 'RIV.03 RIV.10'],
     ['風速', 'line', [0, 40], 'WX.15 WX.16 WX.17 WX.62'],
     ['卓越風向（日別の出現頻度）', 'rose', [0, 100], 'WX.18'],
     ['降水量・最大時間雨量', 'bar', [0, 100], 'WX.19 WX.20 WX.49 WX.50 WX.51 WX.52'],
@@ -37,6 +41,8 @@ function createObservationDashboard({
     ['水蒸気圧不足量', 'line', [0, 8], 'WX.36 WX.37'],
     ['視程', 'line', [0, 30000], 'WX.33 WX.57'],
     ['高層気温', 'line', [-80, 40], 'UP.01 UP.02 UP.03 UP.04 UP.05'],
+    ['高層風速・鉛直風シア', 'line', [0, 50], 'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50'],
+    ['高層ジオポテンシャル高度・層厚', 'line', null, 'UP.11 UP.12 UP.13 UP.14 UP.23 UP.40'],
     ['高層湿度', 'line', [0, 100], 'UP.08 UP.09 UP.10 UP.38 UP.39'],
     ['粒子状物質', 'line', [0, 100], 'AIR.01 AIR.02 AIR.16 AIR.17'],
     ['窒素酸化物', 'line', [0, 150], 'AIR.04 AIR.05 AIR.06 AIR.18'],
@@ -55,6 +61,7 @@ function createObservationDashboard({
     ['地震発生数（定義域別）', 'bar', [0, 150], 'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
     ['最大マグニチュード（日別）', 'point', [0, 10], 'EQ.05 EQ.06 EQ.25'],
     ['太陽風磁場', 'line', [-40, 40], 'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
+    ['高層風向', 'rose', [0, 100], 'UP.16 UP.20'],
     ['原油価格', 'line', [0, 200], 'FIN.14 FIN.15'],
     ['日米国債利回り', 'line', [-2, 10], 'FIN.11 FIN.12'],
     ['気候循環指数', 'line', [-6, 6], 'CLM.01 CLM.02 CLM.03 CLM.04'],
@@ -70,7 +77,7 @@ function createObservationDashboard({
     ['商品輸出・輸入総額', 'line', null, 'TRD.01 TRD.02'],
     ['気象現象の継続時間', 'bar', [0, 24], 'WX.40 WX.43 WX.47 WX.60 WX.61'],
     ['暖房・冷房度日', 'bar', [0, 40], 'WX.44 WX.45'],
-    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.43'],
+    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.34 UP.35 UP.43'],
     ['鉛直風シア', 'line', [0, 50], 'UP.31 UP.33'],
     ['気温減率', 'line', [-5, 15], 'UP.32 UP.44 UP.45'],
     ['高層高度日較差', 'line', [0, 400], 'UP.56 UP.57 UP.58 UP.59'],
@@ -1594,7 +1601,7 @@ function createObservationDashboard({
         const value = s.values.get(date);
         const item = el('span');
         const dot = el('span', '● ');
-        dot.style.color = colors[index % colors.length];
+        dot.style.color = s.plotColor || colors[index % colors.length];
         const name = byId.get(s.id)?.name || s.id;
         const original = s.rawValues?.has(date)
           ? '（原値 ' + s.rawValues.get(date) + ' ' + s.rawUnit + '）'
@@ -1837,6 +1844,94 @@ function createObservationDashboard({
     }
     plot.addEventListener('nexus-profile-date', (event) => update(event.detail));
   }
+  // One plot per comparable unit. Series are selected locally, without querying or mutating data.
+  const selectedSeriesByCard = new Map();
+  function drawSelectable(root, series, card, start, end, auto) {
+    if (series.length <= 1) {
+      draw(root, series, card, start, end, auto);
+      return;
+    }
+    const key = JSON.stringify([card.id, series[0].unit, series[0].location, JSON.parse(series[0].key)[3]]);
+    const candidates = series.map((item, index) => ({
+      ...item,
+      plotColor: colors[index % colors.length],
+    }));
+    let chosen = new Set(selectedSeriesByCard.get(key) || candidates.slice(0, 12).map((item) => item.key));
+    if (!candidates.some((item) => chosen.has(item.key)))
+      chosen = new Set(candidates.slice(0, 12).map((item) => item.key));
+    const controls = el('details');
+    controls.open = true;
+    const heading = el('summary');
+    const options = el('div');
+    options.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
+    const plot = el('div');
+    const checks = [];
+    function redraw() {
+      if (selectedSeriesByCard.size >= 100 && !selectedSeriesByCard.has(key))
+        selectedSeriesByCard.delete(selectedSeriesByCard.keys().next().value);
+      selectedSeriesByCard.set(key, [...chosen]);
+      const visible = candidates.filter((item) => chosen.has(item.key));
+      heading.textContent = '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
+      for (const [check, item] of checks) check.checked = chosen.has(item.key);
+      plot.replaceChildren();
+      if (visible.length) draw(plot, visible, card, start, end, auto);
+      else plot.append(el('p', '表示する系列を選択してください。', 'muted'));
+    }
+    if (card.style === 'rose') {
+      const current = candidates.find((item) => chosen.has(item.key)) || candidates[0];
+      chosen = new Set([current.key]);
+      addSelect(
+        options,
+        '方位分布の表示系列',
+        candidates.map((item) => [item.key, labelSeries(item)]),
+        current.key,
+        (value) => {
+          chosen = new Set([value]);
+          redraw();
+        },
+      );
+    } else {
+      const actions = el('div');
+      actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+      for (const [title, values] of [
+        ['全選択', candidates],
+        ['先頭12系列', candidates.slice(0, 12)],
+        ['全解除', []],
+      ]) {
+        const button = el('button', title);
+        button.type = 'button';
+        button.onclick = () => {
+          chosen = new Set(values.map((item) => item.key));
+          redraw();
+        };
+        actions.append(button);
+      }
+      controls.append(heading, actions);
+      for (const item of candidates) {
+        const label = el('label');
+        label.style.cssText = 'display:inline-flex;align-items:center;gap:5px;font-size:12px;overflow-wrap:anywhere';
+        const check = el('input');
+        check.type = 'checkbox';
+        const dot = el('span', '●');
+        dot.style.color = item.plotColor;
+        const duplicate = candidates.filter((other) => other.id === item.id).length > 1;
+        const name = duplicate ? labelSeries(item) : byId.get(item.id)?.name || item.id;
+        label.append(check, dot, document.createTextNode(name));
+        label.title = labelSeries(item);
+        check.onchange = () => {
+          if (check.checked) chosen.add(item.key);
+          else chosen.delete(item.key);
+          redraw();
+        };
+        checks.push([check, item]);
+        options.append(label);
+      }
+    }
+    if (card.style === 'rose') controls.append(heading);
+    controls.append(options);
+    root.append(controls, plot);
+    redraw();
+  }
   function draw(root, series, card, start, end, auto) {
     if (!series.length) {
       root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
@@ -2026,7 +2121,7 @@ function createObservationDashboard({
     }
     let lower = new Map();
     series.forEach((s, i) => {
-      const c = colors[i % colors.length],
+      const c = s.plotColor || colors[i % colors.length],
         points = [...s.values].sort((a, b) => a[0].localeCompare(b[0]));
       let prev = null,
         path = '',
@@ -2101,7 +2196,7 @@ function createObservationDashboard({
       const item = el('span');
       item.style.cssText = 'font-size:12px;overflow-wrap:anywhere';
       const sw = el('span', '● ');
-      sw.style.color = colors[i % colors.length];
+      sw.style.color = s.plotColor || colors[i % colors.length];
       item.title = labelSeries(s);
       const name = byId.get(s.id)?.name || s.id;
       const duplicate = series.filter((other) => other.id === s.id).length > 1;
@@ -2298,7 +2393,7 @@ function createObservationDashboard({
       controls,
       el(
         'p',
-        '統合比較：比較可能な系列を重ね、異なる軸はテーマ内で日付を同期します。種別自動は保存候補から1種別を選び、実測・解析・計算・派生・予報を混合しません。',
+        '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
         'muted',
       ),
     );
@@ -2411,9 +2506,9 @@ function createObservationDashboard({
               chart.append(
                 el('p', '時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）', 'muted'),
               );
-              draw(
+              drawSelectable(
                 chart,
-                clocks.slice(0, 12),
+                clocks,
                 { ...card, style: 'clock', axis: [0, 24] },
                 start,
                 end,
@@ -2577,74 +2672,14 @@ function createObservationDashboard({
               axisSettings = el('details');
               axisSettings.append(el('summary', '縦軸設定'), axisBox);
             }
-            if (ss.length > 12 || (card.style === 'rose' && ss.length > 1)) {
-              const step = card.style === 'rose' ? 1 : 12;
-              const domain = unit === card.unit ? card.axis : null;
-              const sharedKey = JSON.stringify([card.id, unit]);
-              if (
-                axisMode === 'fixed' &&
-                !domain &&
-                !customAxes.has(sharedKey) &&
-                !axisMemory.has(sharedKey)
-              ) {
-                const range = bounds(ss, null, 'line');
-                axisMemory.set(sharedKey, [range.lo, range.hi]);
-              }
-              const limit = Math.min(ss.length, 48);
-              for (let first = 0; first < limit; first += step) {
-                const group = el('div');
-                group.append(
-                  el(
-                    'small',
-                    '系列 ' +
-                      (first + 1) +
-                      '～' +
-                      Math.min(first + step, limit) +
-                      ' / ' +
-                      ss.length,
-                    'muted',
-                  ),
-                );
-                draw(
-                  group,
-                  ss.slice(first, Math.min(first + step, limit)),
-                  { ...card, axis: domain },
-                  start,
-                  end,
-                  axisMode === 'auto',
-                );
-                sub.append(group);
-              }
-              if (ss.length > limit) {
-                const more = el('details');
-                more.append(el('summary', '残り ' + (ss.length - limit) + ' 系列（展開で描画）'));
-                more.addEventListener('toggle', () => {
-                  if (!more.open || more.dataset.rendered) return;
-                  more.dataset.rendered = '1';
-                  for (let first = limit; first < ss.length; first += step) {
-                    const group = el('div');
-                    draw(
-                      group,
-                      ss.slice(first, first + step),
-                      { ...card, axis: domain },
-                      start,
-                      end,
-                      axisMode === 'auto',
-                    );
-                    more.append(group);
-                  }
-                });
-                sub.append(more);
-              }
-            } else
-              draw(
-                sub,
-                ss,
-                { ...card, axis: unit === card.unit ? card.axis : null },
-                start,
-                end,
-                axisMode === 'auto',
-              );
+            drawSelectable(
+              sub,
+              ss,
+              { ...card, axis: unit === card.unit ? card.axis : null },
+              start,
+              end,
+              axisMode === 'auto',
+            );
             if (axisSettings) sub.append(axisSettings);
           }
         }
