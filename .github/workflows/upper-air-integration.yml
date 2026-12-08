@@ -1,0 +1,94 @@
+name: Upper-air integration and recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_gap_records.py'
+      - 'world_backend/test_upper_air_gap_records.py'
+      - '.github/workflows/upper-air-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_gap_records.py'
+      - '.github/workflows/upper-air-integration.yml'
+  schedule:
+    - cron: '45 1 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, collect]
+        default: probe
+permissions:
+  contents: read
+concurrency:
+  group: world500-collector
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Readback and provenance tests (no production credentials)
+        run: python -m unittest discover -s world_backend -p test_upper_air_gap_records.py -v
+      - name: Live source validation (read only)
+        run: |
+          python world_backend/upper_air_gap_records.py --source vertical --mode probe
+          python world_backend/upper_air_gap_records.py --source igra --mode probe --days 366
+          PYTHONPATH=world_backend python - <<'PY'
+          import datetime as dt
+          import extra520 as adapter
+          import collect as c
+          adapter.install()
+          rows, warnings = adapter.run('om_upper520', dt.datetime.now(c.UTC), 3)
+          expected = {f'UP.{i:02}' for i in range(46, 60)}
+          actual = {r['metric_id'] for r in rows}
+          print('UP.46–59 real model coverage:', len(actual & expected), '/', len(expected))
+          print('Missing:', sorted(expected - actual), 'warnings:', warnings)
+          assert expected <= actual
+          PY
+  production:
+    needs: regression
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect only explicitly enabled sources
+        env:
+          WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
+          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          MODE: ${{ inputs.mode || 'collect' }}
+        run: |
+          set -uo pipefail
+          status=0
+          run_source() {
+            local source="$1"
+            shift
+            local mode=probe
+            if [ "$MODE" = collect ] && python -c 'import os,sys; sys.exit(sys.argv[1] not in {s.strip() for s in os.getenv("WORLD_ENABLED_SOURCES","").split(",")})' "$source"; then
+              mode=collect
+            else
+              echo "::notice::$source: probe only; production write not enabled or not requested"
+            fi
+            "$@" --mode "$mode" || status=1
+          }
+          run_source jma_upper_air python world_backend/jma_upper_air_records.py --station 47778 --days 7
+          run_source om_ecmwf_vertical python world_backend/upper_air_gap_records.py --source vertical
+          run_source noaa_igra_derived python world_backend/upper_air_gap_records.py --source igra --station 47778 --days 366
+          model_mode=probe
+          if [ "$MODE" = collect ] && [ "$WORLD_520_ENABLED" = true ]; then
+            model_mode=collect
+          fi
+          python world_backend/extra520.py --source om_upper520 --days 3 --mode "$model_mode" || status=1
+          python world_backend/upper_air_gap_records.py --source audit --days 31 || status=1
+          exit "$status"
