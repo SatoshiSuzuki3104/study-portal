@@ -3833,7 +3833,10 @@
   function sparseEqReference(id, rows, day) {
     const past = rows.filter((r) => r.metric_id === id && r.local_date < day);
     const eligible = past.filter((r) => validate([r], r.local_date).length);
-    const latest = eligible.map((r) => r.local_date).sort().at(-1);
+    const latest = eligible
+      .map((r) => r.local_date)
+      .sort()
+      .at(-1);
     return latest ? latestSeries(eligible.filter((r) => r.local_date === latest)) : [];
   }
   async function loadMarineSamplingReference(id, date, connection) {
