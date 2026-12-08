@@ -9936,6 +9936,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     referencePanel(root, grouped);
     periodicPanel(root);
   }
+  function appendObservationDetailOnOpen(detail, build) {
+    const populate = () => {
+      if (!detail.open) return;
+      detail.removeEventListener('toggle', populate);
+      const fragment = document.createDocumentFragment();
+      build(fragment);
+      detail.append(fragment);
+    };
+    detail.addEventListener('toggle', populate);
+    populate();
+  }
   function observationCoverageDetail(coverage) {
     const panel = el('details', '', 'world-row-coverage');
     panel.append(el('summary', 'データ収録状況（カバレッジ）'));
@@ -9956,10 +9967,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     } else panel.append(el('small', JSON.stringify(coverage)));
     const raw = el('details');
     raw.append(el('summary', '原データ（JSON）'));
-    raw.addEventListener('toggle', () => {
-      if (raw.open && !raw.querySelector('pre')) {
-        raw.append(el('pre', JSON.stringify(coverage, null, 2)));
-      }
+    appendObservationDetailOnOpen(raw, (fragment) => {
+      fragment.append(el('pre', JSON.stringify(coverage, null, 2)));
     });
     panel.append(raw);
     return panel;
@@ -10014,13 +10023,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (Array.isArray(p.extra?.hourly_values)) {
       let h = el('details');
       h.append(el('summary', '時別サンプル（JST、欠測は空欄）'));
-      for (let [i, v] of p.extra.hourly_values.entries())
-        h.append(
-          el(
-            'small',
-            String(i).padStart(2, '0') + ':00　' + (v == null ? '—' : v + ' ' + p.canonical_unit),
-          ),
-        );
+      appendObservationDetailOnOpen(h, (fragment) => {
+        for (let [i, v] of p.extra.hourly_values.entries())
+          fragment.append(
+            el(
+              'small',
+              String(i).padStart(2, '0') + ':00　' + (v == null ? '—' : v + ' ' + p.canonical_unit),
+            ),
+          );
+      });
       d.append(h);
     }
     if (r.metric_id.startsWith('RIV.')) {
@@ -10039,8 +10050,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (p.extra?.samples) {
       let q = el('details');
       q.append(el('summary', '時系列サンプル'));
-      for (let [k, v] of Object.entries(p.extra.samples))
-        q.append(el('small', fmt(k) + '：' + v + ' Kp'));
+      appendObservationDetailOnOpen(q, (fragment) => {
+        for (let [k, v] of Object.entries(p.extra.samples))
+          fragment.append(el('small', fmt(k) + '：' + v + ' Kp'));
+      });
       d.append(q);
     }
     if (p.extra?.formula) d.append(el('small', '計算式：' + p.extra.formula));
@@ -10213,7 +10226,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             if (list.length > 1) {
               let h = el('details');
               h.append(el('summary', '過去の取得スナップショット ' + (list.length - 1) + '件'));
-              for (let r of list.slice(1)) h.append(rowDetail(r));
+              appendObservationDetailOnOpen(h, (fragment) => {
+                for (let r of list.slice(1)) fragment.append(rowDetail(r));
+              });
               x.append(h);
             }
           }
