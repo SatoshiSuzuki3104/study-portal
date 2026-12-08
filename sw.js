@@ -1,4 +1,4 @@
-const CACHE = 'study-portal-v6.0';
+const CACHE = 'study-portal-v6.0-stability3';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
@@ -50,13 +50,46 @@ self.addEventListener('activate', (event) =>
                 if (response?.ok) await current.put(req, response);
               }
             }
-          } catch (_) {}
-          await caches.delete(k);
+            await caches.delete(k);
+          } catch (_) {
+            // Keep the old cache if migration fails (for example, storage quota).
+            // A later worker activation can retry without losing offline resources.
+          }
         }
       await self.clients.claim();
     })(),
   ),
 );
+// A disabled or full Cache Storage must not prevent normal online navigation.
+async function openAppCache() {
+  try {
+    return await caches.open(CACHE);
+  } catch (_) {
+    return null;
+  }
+}
+
+async function matchSafely(cache, request, options) {
+  try {
+    return await cache?.match(request, options);
+  } catch (_) {
+    return undefined;
+  }
+}
+
+// Only generic encyclopedia resources may use a retained migration cache.
+// Never load old application scripts or unverified individual articles here.
+async function retainedEncyclopediaMatch(request) {
+  try {
+    for (const name of (await caches.keys()).reverse()) {
+      if (!name.startsWith('study-portal-') || name === CACHE) continue;
+      const response = await matchSafely(await caches.open(name), request);
+      if (response?.ok) return response;
+    }
+  } catch (_) {}
+  return undefined;
+}
+
 self.addEventListener('fetch', (event) => {
   const u = new URL(event.request.url);
   if (
@@ -66,7 +99,8 @@ self.addEventListener('fetch', (event) => {
   )
     return;
   const root = new URL(self.registration.scope),
-    isApp = ASSETS.some((a) => new URL(a, root).pathname === u.pathname);
+    appAsset = ASSETS.find((a) => new URL(a, root).pathname === u.pathname),
+    isApp = Boolean(appAsset);
   const isLegacyEntry =
     event.request.mode === 'navigate' &&
     (u.pathname === root.pathname || u.pathname === new URL('./index.html', root).pathname);
@@ -86,7 +120,10 @@ self.addEventListener('fetch', (event) => {
     return;
   event.respondWith(
     (async () => {
-      const c = await caches.open(CACHE),
+      // App files are static: store at the declared precache URL, not arbitrary query variants.
+      // Encyclopedia and world icon requests keep their exact URL/revision identity.
+      const cacheKey = isApp ? new URL(appAsset, root).href : event.request;
+      const c = await openAppCache(),
         controller = new AbortController(),
         timeout = setTimeout(() => controller.abort(), 4500);
       let network;
@@ -94,7 +131,7 @@ self.addEventListener('fetch', (event) => {
         network = await fetch(event.request, { cache: 'no-cache', signal: controller.signal });
         if (network.ok) {
           try {
-            await c.put(event.request, network.clone());
+            await c?.put(cacheKey, network.clone());
           } catch (_) {}
           return network;
         }
@@ -103,14 +140,20 @@ self.addEventListener('fetch', (event) => {
         clearTimeout(timeout);
       }
       if (isIcon && network?.status === 404) {
-        await c.delete(event.request);
+        try {
+          await c?.delete(event.request);
+        } catch (_) {}
         return network;
       }
-      const saved = await c.match(event.request, { ignoreSearch: !isEncy && !isIcon });
-      if (saved) return saved;
+      const saved = await matchSafely(c, cacheKey);
+      if (saved?.ok) return saved;
+      if (isEncy) {
+        const retained = await retainedEncyclopediaMatch(event.request);
+        if (retained) return retained;
+      }
       if (event.request.mode === 'navigate') {
-        const fallback = await c.match(new URL(ENTRY, root));
-        if (fallback) return fallback;
+        const fallback = await matchSafely(c, new URL(ENTRY, root));
+        if (fallback?.ok) return fallback;
         return new Response(
           '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Portal 復旧</title><body><h1>Portalを読み込めませんでした</h1><p>通信を確認し、再読み込みしてください。保存データは削除していません。</p><button onclick="location.reload()">再読み込み</button></body></html>',
           { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },

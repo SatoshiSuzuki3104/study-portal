@@ -37,4 +37,4 @@ jobs:
         run: |
           args=(--days "$DAYS")
           if [[ -n "$START" || -n "$END" ]]; then args+=(--start "$START" --end "$END"); fi
-          python3 world_backend/backfill.py "${args[@]}"
+          python3 world_backend/collector_runner.py direct backfill.py "${args[@]}"

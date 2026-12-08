@@ -69,9 +69,19 @@ class RunnerTests(unittest.TestCase):
                     self.assertEqual(runner.main(), 4)
                     self.assertEqual(call.call_args.kwargs, {"cwd": ROOT, "check": False})
 
+    def test_direct_entrypoint_retains_argv(self):
+        args = ["--mode", "probe", "--days", "2"]
+        self.assertEqual(
+            runner.direct_command("jma_temperature_live.py", args),
+            [sys.executable, "world_backend/jma_temperature_live.py", *args],
+        )
+        with self.assertRaises(ValueError):
+            runner.direct_command("../apply.py", [])
+
     def test_inventory_reports_shared_group_and_manual_recovery(self):
         entries = inventory.inventory()
         self.assertGreaterEqual(len(entries), 25)
+        self.assertTrue(all(e["runner_families"] or e["direct_adapters"] for e in entries))
         by_name = {e["workflow"]: e for e in entries}
         self.assertEqual(by_name["world529-live.yml"]["cron_utc"], ["55 * * * *"])
         self.assertIn("WORLD_ENABLED_SOURCES", by_name["world529-live.yml"]["variable_names"])

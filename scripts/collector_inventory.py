@@ -21,9 +21,9 @@ def values(text, pattern):
 
 
 def inventory():
-    registry = json.loads((BACKEND / "collector_registry.json").read_text(encoding="utf-8"))[
-        "families"
-    ]
+    data = json.loads((BACKEND / "collector_registry.json").read_text(encoding="utf-8"))
+    registry = data["families"]
+    direct = data["direct"]
     entries = []
     for path in sorted(WORKFLOWS.glob("world*.yml")):
         text = path.read_text(encoding="utf-8")
@@ -45,6 +45,10 @@ def inventory():
             if config["workflow"] != path.name:
                 raise ValueError(f"Registry workflow mismatch: {family}")
             scripts.add(config["adapter"])
+        direct_adapters = values(text, r"collector_runner\.py\s+direct\s+([\w]+\.py)")
+        if path.name in direct and direct_adapters != [direct[path.name]]:
+            raise ValueError(f"Direct runner mismatch: {path.name}")
+        scripts.update(direct_adapters)
         scripts.discard("collector_runner.py")
         for script in scripts:
             if not (BACKEND / script).is_file():
@@ -61,9 +65,12 @@ def inventory():
                 "matrix_sources": matrix_sources + recovery_sources,
                 "adapters": sorted(scripts),
                 "runner_families": runners,
+                "direct_adapters": direct_adapters,
                 "timeout_minutes": [int(x) for x in values(text, r"^\s+timeout-minutes:\s*(\d+)")],
             }
         )
+    if set(direct) != {e["workflow"] for e in entries if e["direct_adapters"]}:
+        raise ValueError("Direct workflow registry mismatch")
     for family, config in registry.items():
         path = WORKFLOWS / config["workflow"]
         for key in ("adapter", "test"):
@@ -99,7 +106,9 @@ def main():
     report = {
         "workflow_count": len(entries),
         "scheduled_count": sum(bool(e["cron_utc"]) for e in entries),
-        "shared_runner_count": sum(bool(e["runner_families"]) for e in entries),
+        "shared_runner_count": sum(
+            bool(e["runner_families"] or e["direct_adapters"]) for e in entries
+        ),
         "risks": risks(entries),
         "workflows": entries,
     }

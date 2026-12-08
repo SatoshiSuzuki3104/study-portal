@@ -5,6 +5,7 @@ from collections import defaultdict
 from nexus_core import UTC, JST, iso, span, sha, number
 from nexus_records import build_record
 from nexus_collection_plan import parse_source_ids, select_sources
+from nexus_dispatch import dispatch_source
 from nexus_adapters import open_meteo, usgs_catalog, noaa_space_weather
 from nexus_adapters.usgs_catalog import USGSIncomplete
 
@@ -233,15 +234,7 @@ def main():
         rows = []
         err = None
         try:
-            rows = (
-                expanded.run(s, now, args.days if args.mode in ("probe", "backfill") else 7)
-                if s in expanded.DEFS
-                else weather(s, now, args.days if args.mode in ("probe", "backfill") else 7)
-                if s.startswith("om_")
-                else usgs(now, args.days if args.mode in ("probe", "backfill") else 7)
-                if s == "usgs"
-                else noaa(now, 7)
-            )
+            rows = dispatch_source(sys.modules[__name__], expanded, s, now, args.mode, args.days)
             if not rows:
                 raise ValueError("no valid records")
             if args.mode != "probe":

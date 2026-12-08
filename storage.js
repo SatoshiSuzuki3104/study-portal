@@ -11,6 +11,7 @@
   const legacyKey = (k) => L + k;
   let db = null,
     ready = false,
+    initialization = null,
     fault = null,
     cache = new Map(),
     tail = Promise.resolve(),
@@ -54,8 +55,7 @@
     const t = db.transaction('kv', 'readonly'),
       s = t.objectStore('kv');
     const done = txDone(t);
-    const [keys, values] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]);
-    await done;
+    const [keys, values] = await Promise.all([req(s.getAllKeys()), req(s.getAll()), done]);
     return keys.map((k, i) => [k, values[i]]);
   }
   function open() {
@@ -64,9 +64,16 @@
         'StudyPortal.v2.8.1' + (location.protocol === 'file:' ? '|' + location.pathname : '');
       const q = indexedDB.open(name, 1);
       q.onupgradeneeded = () => q.result.createObjectStore('kv');
-      q.onsuccess = () => res(q.result);
+      let blocked = false;
+      q.onsuccess = () => {
+        if (blocked) q.result.close();
+        else res(q.result);
+      };
       q.onerror = () => rej(q.error);
-      q.onblocked = () => rej(Error('別タブがデータベースを使用しています'));
+      q.onblocked = () => {
+        blocked = true;
+        rej(Error('別タブがデータベースを使用しています'));
+      };
     });
   }
   function notify() {
@@ -74,7 +81,11 @@
       onstatus();
     } catch (_) {}
   }
-  async function init() {
+  function init() {
+    if (!initialization) initialization = initialize();
+    return initialization;
+  }
+  async function initialize() {
     db = await open();
     db.onversionchange = () => {
       db.close();
@@ -102,8 +113,10 @@
     const all = new Map(await entries());
     cache = all;
     // Verify the committed raw bytes before removing only matching legacy keys.
-    for (const [k, v, target] of targets) {
+    for (const [, v, target] of targets) {
       if (all.get(target) !== v) throw Error('旧データの移行照合に失敗しました');
+    }
+    for (const [k, v] of targets) {
       migrated++;
       try {
         if (localStorage.getItem(k) === v) {
@@ -155,8 +168,10 @@
   }
   function put(k, v) {
     if (!isState(k)) throw Error('不正な保存キー');
+    if (!ready || fault) throw fault || Error('IndexedDB準備中');
     const raw = JSON.stringify(v),
       previous = cache.get(k);
+    if (raw === undefined) throw Error('保存データをJSONに変換できません');
     if (raw === previous) return;
     const p = enqueue(() =>
       transact((s, t) => {
@@ -178,8 +193,7 @@
     const expected = cache.get(k),
       t = db.transaction('kv', 'readonly'),
       done = txDone(t);
-    const raw = await req(t.objectStore('kv').get(k));
-    await done;
+    const [raw] = await Promise.all([req(t.objectStore('kv').get(k)), done]);
     if (cache.get(k) === expected && raw !== expected) {
       const e = Error('別タブの更新を検知しました');
       fail(e);
