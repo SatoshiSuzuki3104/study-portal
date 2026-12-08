@@ -19,6 +19,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Verify frontend formatting
+        if: github.ref != 'refs/heads/main'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/prettier/bin/prettier.cjs frontend/world/world.template.js > /tmp/sea-world-formatted.js
+          diff -u frontend/world/world.template.js /tmp/sea-world-formatted.js
       - run: python3 -m pip install openpyxl==3.1.5
       - run: python3 -m unittest discover -s world_backend -p test_extra_sea_water.py -v
       - name: Validate source and collect on approved main only
