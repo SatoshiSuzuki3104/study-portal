@@ -144,4 +144,3 @@ test('seasonal decomposition reports numeric overflow instead of returning inval
   const result = analysis.seasonal(values, 2);
   assert.equal(result.status, 'numeric_overflow');
 });
-
