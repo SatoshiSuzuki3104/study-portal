@@ -131,6 +131,35 @@ class TestSeaQualityAudit(unittest.TestCase):
         self.assertEqual(cross_checks(definitions, records, NOW)["sea_level_range"]["status"], "unverified")
         self.assertEqual(cross_checks(definitions, {}, NOW)["sst_min_max"]["status"], "unverified")
 
+    def test_hourly_mean_replay(self):
+        from sea_quality_audit import replay_hourly_mean
+
+        row = sample("SEA.10")
+        payload = row["payload"]
+        payload.update(
+            value_numeric=1.5,
+            coverage={"expected": 24, "valid_hours": 24},
+            extra={
+                "variable": "wave_height",
+                "raw_unit": "m",
+                "aggregation": "mean",
+                "resolution": "day_with_hourly_samples",
+                "hourly_start_jst": "2026-12-08T00:00",
+                "hourly_values": [1, 2] * 12,
+            },
+        )
+        self.assertEqual(replay_hourly_mean(row), "passed")
+        payload["value_numeric"] = 1.7
+        self.assertEqual(replay_hourly_mean(row), "failed")
+        payload["extra"]["hourly_values"][0] = None
+        payload["coverage"]["valid_hours"] = 23
+        payload["value_numeric"] = round(35 / 23, 5)
+        self.assertEqual(replay_hourly_mean(row), "partial")
+        payload["coverage"]["valid_hours"] = 24
+        self.assertEqual(replay_hourly_mean(row), "failed")
+        payload["extra"]["hourly_start_jst"] = "2026-12-07T00:00"
+        self.assertEqual(replay_hourly_mean(row), "unverified")
+
     def test_run_stopped(self):
         row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
         self.assertIn("collection_stopped", run_summary("om_marine", [row], NOW)["alerts"])
