@@ -56,7 +56,6 @@ class RadiationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             report_dates("https://example.com/192_20261126_20261202.pdf")
 
-
     def test_discovery_filters_dates_and_deduplicates(self):
         old = PREFIX + "192_20261126_20261202.pdf"
         newer = JA_PREFIX + "192_20261126_20261203.pdf"
