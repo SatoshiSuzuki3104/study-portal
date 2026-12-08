@@ -1,4 +1,4 @@
-"""Fixed official Kyoto-area river sample: turbidity and conductivity, read-only."""
+"""Verify the latest published Kyoto-city river sample, read-only."""
 
 import datetime as dt
 import hashlib
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from nexus_core import JST, UTC, iso
 from nexus_records import build_record
+from river_monthly_index import discover
 
 DOC = "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
 URL = DOC.rsplit("/", 1)[0] + "/nb3uba0000001jjy-att/a1762217965154.pdf"
@@ -29,10 +30,11 @@ def row(text, pattern, count):
     return tokens
 
 
-def parse(text, digest, now):
+def parse(text, digest, now, url=URL, report_month=(2025, 9)):
     text = unicodedata.normalize("NFKC", text)
     compact = re.sub(r"\s", "", text)
-    if "淀川(京都市域)" not in compact or "令和7年9月" not in compact:
+    year, month = report_month
+    if "淀川(京都市域)" not in compact or f"令和{year - 2018}年{month}月" not in compact:
         raise ValueError("wrong report scope")
     if "渡月橋西大橋宮前橋" not in compact:
         raise ValueError("column order changed")
@@ -41,8 +43,8 @@ def parse(text, digest, now):
     turbidity = row(text, r"K242\s+G2\s+濁度\s+度", 3)
     conductivity = row(text, r"K1302\s+X2\s+導電率\s*\(電気伝導率\)\s+mS/m", 3)
     day = dt.datetime.strptime(dates[0], "%Y/%m/%d").date()
-    if day != dt.date(2025, 9, 3):
-        raise ValueError("fixed source sample date changed")
+    if (day.year, day.month) != report_month:
+        raise ValueError("sample date does not match published report month")
     sample_time = dt.datetime.strptime(times[0], "%H:%M").time()
     observed = dt.datetime.combine(day, sample_time, JST)
     values = [
@@ -63,12 +65,12 @@ def parse(text, digest, now):
                 unit,
                 now,
                 digest,
-                URL,
+                url,
                 location,
                 "PROVISIONAL_MONTHLY_SAMPLE",
                 docs_url=DOC,
                 attribution="国土交通省 近畿地方整備局 淀川河川事務所",
-                adapter_version="riv-quality-probe-1",
+                adapter_version="riv-quality-probe-2",
                 extra={
                     "sample_at": iso(observed),
                     "observed_at": iso(observed) if kind == "OBS" else None,
@@ -81,9 +83,11 @@ def parse(text, digest, now):
 
 
 def main():
-    req = urllib.request.Request(URL, headers={"User-Agent": "NEXUS monthly report probe/1"})
+    now = dt.datetime.now(UTC)
+    url, month = discover("kyoto_city", now.astimezone(JST).date())
+    req = urllib.request.Request(url, headers={"User-Agent": "NEXUS monthly report probe/1"})
     with urllib.request.urlopen(req, timeout=30) as response:
-        if response.status != 200 or response.geturl() != URL:
+        if response.status != 200 or response.geturl() != url:
             raise ValueError("unexpected PDF response")
         raw = response.read(1_000_001)
     if len(raw) > 1_000_000 or not raw.startswith(b"%PDF-"):
@@ -98,11 +102,11 @@ def main():
             timeout=20,
         )
     rows = parse(
-        result.stdout.decode("utf-8"), hashlib.sha256(raw).hexdigest(), dt.datetime.now(UTC)
+        result.stdout.decode("utf-8"), hashlib.sha256(raw).hexdigest(), now, url, month
     )
     # Visually checked original table: 2025-09-03, Togetsukyo first column.
     expected = [1.5, 13.3]
-    if [r["value_numeric"] for r in rows] != expected:
+    if url == URL and [r["value_numeric"] for r in rows] != expected:
         raise ValueError("fixed report does not match visually checked reference")
     print(json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False))
 
