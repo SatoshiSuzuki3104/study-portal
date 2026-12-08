@@ -119,6 +119,33 @@ class AstroTest(unittest.TestCase):
                     else:
                         self.assertAlmostEqual(row["value_numeric"], value, delta=0.2)
 
+    def test_regional_database_readback(self):
+        import astro_regions_collect as collector
+        import astro_regions_probe as regional
+
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        rows = regional.calculate_region("kyoto", day, now, a)
+        expected = {r["record_id"]: r for r in rows}
+
+        def reader(ids):
+            return [
+                {**expected[rid], "payload": {**expected[rid], "fetched_at": "older"}}
+                for rid in ids
+            ]
+
+        self.assertEqual(collector.verify_rows(rows, reader), 29)
+        with self.assertRaisesRegex(ValueError, "row count"):
+            collector.verify_rows(rows, lambda ids: reader(ids)[:-1])
+
+        def corrupt(ids):
+            data = reader(ids)
+            data[0]["payload"]["value_text"] = "invalid"
+            return data
+
+        with self.assertRaisesRegex(ValueError, "payload mismatch"):
+            collector.verify_rows(rows, corrupt)
+
 
 if __name__ == "__main__":
     unittest.main()

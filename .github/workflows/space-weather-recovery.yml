@@ -1,0 +1,50 @@
+name: Space weather recovery and source verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/space-weather-recovery.yml'
+      - 'world_backend/space_weather_recovery.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/space-weather-recovery.yml'
+      - 'world_backend/space_weather_recovery.py'
+  schedule:
+    - cron: '45 21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: space-weather-recovery
+  cancel-in-progress: false
+jobs:
+  solar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [solar_plasma521, solar_mag521, solar_daily521]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe source with no database access
+        run: python3 world_backend/extra521.py --source ${{ matrix.source }} --mode probe --days 7
+      - name: Save validated source on trusted main only
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_521_ENABLED == 'true'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_521_ENABLED: ${{ vars.WORLD_521_ENABLED }}
+        run: python3 world_backend/extra521.py --source ${{ matrix.source }} --mode collect --days 7
+      - name: Explicitly report disabled writes
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_521_ENABLED != 'true'
+        run: echo "::warning::WORLD_521_ENABLED is not true; no data saved"
+  tec-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect official NOAA GloTEC JSON metadata only
+        run: python3 world_backend/space_weather_recovery.py
