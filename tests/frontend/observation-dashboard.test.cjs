@@ -696,7 +696,10 @@ test('favorites only restore catalog IDs and ignore invalid storage', () => {
 });
 
 test('clock auto axis resolves minute-level changes and respects the day boundary', () => {
-  const series = [{ values: new Map([['a', 6 + 12 / 60], ['b', 6 + 18 / 60]]) }];
+  const values = new Map();
+  values.set('a', 6 + 12 / 60);
+  values.set('b', 6 + 18 / 60);
+  const series = [{ values }];
   const range = d.clockBounds(series, null);
   assert.ok(range.lo < 6 + 12 / 60 && range.hi > 6 + 18 / 60);
   assert.ok(range.hi - range.lo < 0.5);
