@@ -1965,19 +1965,43 @@ function createObservationDashboard({
         (pairs.length * sx.sd * sy.sd),
     };
   }
+  // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
+  function niceAxisStep(span, integerCounts) {
+    const target = span / 4;
+    if (!Number.isFinite(target) || target <= 0) return 1;
+    const power = 10 ** Math.floor(Math.log10(target));
+    const scale = target / power;
+    const factor = [1, 2, 2.5, 5, 10].find((value) => value >= scale) || 10;
+    const step = factor * power;
+    return integerCounts ? Math.max(1, Math.ceil(step)) : step || target;
+  }
   function bounds(series, fixed, style) {
     const a = summary(series.flatMap((s) => [...s.values.values()]));
     if (!a) return { lo: 0, hi: 1, overflow: false };
-    let min = a.min,
-      max = a.max;
-    if (style === 'bar' || style === 'stack') {
-      min = Math.min(0, min);
-      max = Math.max(0, max);
-    }
+    const integerCounts = series.some((item) => item.unit === '件');
+    const zeroBase = style === 'bar' || style === 'stack' || integerCounts;
+    let min = zeroBase ? Math.min(0, a.min) : a.min,
+      max = zeroBase ? Math.max(0, a.max) : a.max;
     if (fixed) return { lo: fixed[0], hi: fixed[1], overflow: min < fixed[0] || max > fixed[1] };
-    const span = max - min || Math.max(Math.abs(max) * 0.1, 1),
-      pad = span * 0.08;
-    return { lo: min - pad, hi: max + pad, overflow: false };
+    if (min === 0 && max === 0 && zeroBase)
+      return { lo: 0, hi: 1, step: integerCounts ? 1 : 0.25, overflow: false };
+    const span = max - min || Math.abs(max) * 0.02 || 1;
+    const pad = span * 0.08;
+    if (!zeroBase || min < 0) min -= pad;
+    if (!zeroBase || max > 0) max += pad;
+    const step = niceAxisStep(max - min, integerCounts);
+    const lo = Math.floor(min / step) * step;
+    const hi = Math.ceil(max / step) * step;
+    // Degenerate floating-point ranges must not produce a zero-width or nonfinite axis.
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo)
+      return { lo: min, hi: max, overflow: false };
+    return { lo: lo || 0, hi: hi || 0, step, overflow: false };
+  }
+  function axisTickLabel(value, step) {
+    if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6))
+      return Number(value.toPrecision(12)).toExponential().replace(/\.0+e/, 'e');
+    const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
+    return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
   }
   function canStack(series) {
     if (
@@ -3206,7 +3230,15 @@ function createObservationDashboard({
       );
       root.append(warn);
     }
-    if (!auto)
+    if (auto)
+      root.append(
+        el(
+          'small',
+          '自動軸 ' + fmtNumber(b.lo) + ' ～ ' + fmtNumber(b.hi) + '（表示系列に合わせて調整）',
+          'muted',
+        ),
+      );
+    else
       root.append(
         el(
           'small',
@@ -3231,13 +3263,17 @@ function createObservationDashboard({
         x0 +
         (x1 - x0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
       y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
-    for (let i = 0; i <= 4; i++) {
-      const v = b.lo + ((b.hi - b.lo) * i) / 4;
+    const tickCount = b.step ? Math.max(1, Math.min(10, Math.round((b.hi - b.lo) / b.step))) : 4;
+    const tickStep = (b.hi - b.lo) / tickCount;
+    for (let i = 0; i <= tickCount; i++) {
+      const v = b.lo + tickStep * i;
       put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
       put(
         'text',
         { x: x0 - 5, y: y(v) + 4, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11 },
-        card.style === 'clock' ? String(Math.floor(v)).padStart(2, '0') + ':00' : fmtNumber(v),
+        card.style === 'clock'
+          ? String(Math.floor(v)).padStart(2, '0') + ':00'
+          : axisTickLabel(v, tickStep),
       );
     }
     for (let i = 0; i <= 4; i++) {
@@ -3484,7 +3520,7 @@ function createObservationDashboard({
     return s;
   }
   let mode = 'all',
-    axisMode = 'fixed',
+    axisMode = 'auto',
     graphMode = 'integrated';
   function cancel() {
     generation++;
@@ -3538,8 +3574,8 @@ function createObservationDashboard({
       controls,
       '縦軸',
       [
+        ['auto', '自動調整（表示系列に合わせる）'],
         ['fixed', '固定（標準・初回・手動範囲）'],
-        ['auto', '自動調整'],
       ],
       axisMode,
       (v) => {

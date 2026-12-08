@@ -693,13 +693,20 @@ def main():
             )
             == "rgb(255, 157, 149)"
         )
-        assert "固定軸" in first.inner_text()
+        assert page.get_by_label("縦軸", exact=True).input_value() == "auto"
+        assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        page.get_by_label("縦軸", exact=True).select_option("fixed")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
+            ?.textContent.includes('固定軸')"""
+        )
+        assert "固定軸" in first.inner_text()
         first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
         first.get_by_label("縦軸最大値").fill("60")
