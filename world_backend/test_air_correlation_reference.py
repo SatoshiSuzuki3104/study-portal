@@ -4,11 +4,12 @@ import datetime as dt
 import json
 import math
 import random
+import sys
 import unittest
 from fractions import Fraction
 from unittest.mock import patch
 
-from air_meteorology_correlation import summarize
+from air_meteorology_correlation import correlation_or_none, summarize
 from test_air_meteorology_correlation import row
 
 START = dt.date(2026, 11, 1)
@@ -102,11 +103,49 @@ class IndependentAirCorrelationTest(unittest.TestCase):
         self.assertEqual(reference_pearson([1, 2, 3], [1, 2, 1]), 0)
         self.assertIsNone(reference_pearson([1, 1, 1], [1, 2, 3]))
 
+    def test_binary64_boundary_known_answers(self):
+        largest = sys.float_info.max
+        smallest = math.ulp(0.0)
+        cases = [
+            ([0, largest / 2, largest], [0, largest / 2, largest], 1.0),
+            ([-largest, 0, largest], [largest, 0, -largest], -1.0),
+            ([0, smallest, 2 * smallest], [2 * smallest, smallest, 0], -1.0),
+            ([-largest, 0, largest, 0], [0, largest, 0, -largest], 0.0),
+        ]
+        for x, y, expected in cases:
+            with self.subTest(x=x, y=y):
+                self.assertEqual(correlation_or_none(x, y), expected)
+        mixed = correlation_or_none([smallest, 1, largest], [largest, 1, smallest])
+        self.assertAlmostEqual(mixed, -0.5, places=12)
+        self.assertIsNone(correlation_or_none([largest] * 3, [1, 2, 3]))
+
+    def test_tiny_nonzero_correlation_is_not_squared_to_zero(self):
+        result = correlation_or_none([-1.0, 1.0, 0.0, 0.0], [1e-200, -1e-200, -1.0, 1.0])
+        self.assertNotEqual(result, 0)
+        self.assertAlmostEqual(result / -1e-200, 1, places=12)
+
+    def test_report_remains_finite_at_binary64_boundaries(self):
+        end = START + dt.timedelta(days=11)
+        for scale in (sys.float_info.max / 2, math.ulp(0.0)):
+            x = [0, scale, 2 * scale] * 4
+            y = list(reversed(x))
+            report = summarize(make_rows(x, y), START, end)
+            self.assertEqual(selected(report)["pearson_r"], -1)
+            self.assertEqual(selected(report)["diagnostics"]["leave_one_out_undefined"], 0)
+            json.dumps(report, allow_nan=False)
+
+    def test_invalid_numeric_inputs_are_rejected(self):
+        for value in (float("nan"), float("inf"), -float("inf"), True):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                correlation_or_none([0, value], [1, 2])
+        with self.assertRaises(ValueError):
+            correlation_or_none([0, 1], [1])
+
     def test_reference_suite_rejects_intentionally_wrong_calculation(self):
         # Exercise the same assertion used by the independent reference suite.
         x = list(range(1, 13))
         y = [1, 2] * 6
-        with patch("air_meteorology_correlation.statistics.correlation", return_value=0.9):
+        with patch("air_meteorology_correlation.correlation_or_none", return_value=0.9):
             pair = selected(summarize(make_rows(x, y), START, START + dt.timedelta(days=11)))
         self.assertEqual(pair["pearson_r"], 0.9)
         with self.assertRaises(AssertionError):

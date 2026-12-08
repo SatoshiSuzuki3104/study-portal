@@ -3,12 +3,12 @@
 import argparse
 from collections import defaultdict
 import datetime as dt
+from decimal import Context, Decimal, localcontext
 import json
 import math
 import os
 from pathlib import Path
 import re
-import statistics
 import urllib.parse
 import urllib.request
 
@@ -113,13 +113,38 @@ def average_ranks(values):
     return ranks
 
 
+def integer_coordinates(values):
+    """Embed finite binary floating-point values in one exact integer lattice."""
+    ratios = [value.as_integer_ratio() for value in values]
+    denominator = max(q for _, q in ratios)
+    return [p * (denominator // q) for p, q in ratios]
+
+
 def correlation_or_none(x, y):
-    if len(x) < 2 or min(x) == max(x) or min(y) == max(y):
+    if len(x) != len(y):
+        raise ValueError("unequal series lengths")
+    if len(x) < 2:
         return None
-    # Translate before calculating floating-point means; correlation is translation invariant.
-    centered_x = [value - x[0] for value in x]
-    centered_y = [value - y[0] for value in y]
-    return statistics.correlation(centered_x, centered_y)
+    if any(
+        type(v) not in (int, float) or (type(v) is float and not math.isfinite(v))
+        for series in (x, y)
+        for v in series
+    ):
+        raise ValueError("nonfinite or invalid input")
+    a, b = integer_coordinates(x), integer_coordinates(y)
+    n = len(a)
+    sx, sy = sum(a), sum(b)
+    xx = n * sum(v * v for v in a) - sx * sx
+    yy = n * sum(v * v for v in b) - sy * sy
+    if not xx or not yy:
+        return None
+    xy = n * sum(u * v for u, v in zip(a, b)) - sx * sy
+    if not xy:
+        return 0.0
+    # Keep products and centered sums exact. Avoid squaring a tiny float correlation.
+    with localcontext(Context(prec=50)):
+        result = Decimal(xy) / (Decimal(xx) * Decimal(yy)).sqrt()
+        return float(result)
 
 
 def correlation_diagnostics(x, y, days, coefficient):
