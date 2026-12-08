@@ -3699,21 +3699,23 @@
       if (all) return;
       for (const row of latestSeries(rows.filter((r) => metricDataKind(r) === kind))) {
         const line = el('div', '', 'world503-line');
+        const periodLabel = row.payload.extra?.period_label || '';
+        const isReference = !!periodLabel || row.local_date !== currentDate;
         line.append(
           ...observationValueHeading(row),
           el(
             'small',
-            row.local_date +
+            referenceDateLabel(row.local_date, currentDate, periodLabel) +
               ' ｜ ' +
               (row.metric_id.startsWith('AST.') && row.metric_id !== 'AST.30'
                 ? '地点別系列'
                 : row.payload.location?.name || row.location_id),
           ),
           el('small', label(kind) + ' ｜ ' + (sources[row.source_id]?.[0] || row.source_id)),
-          compareStrip(row),
-          encButton(id, row),
-          rowDetail(row),
+          el('small', row.payload.fetched_at ? fmt(row.payload.fetched_at) + ' 取得' : '取得日時不明'),
         );
+        if (!isReference || periodLabel) line.append(compareStrip(row));
+        line.append(encButton(id, row), rowDetail(row));
         filtered.append(line);
       }
     };
