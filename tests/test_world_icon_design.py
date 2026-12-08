@@ -65,12 +65,8 @@ class WorldIconDesignTests(unittest.TestCase):
         self.assertIsNone(detail_metrics(image)["strong_edge_fraction"])
 
     def test_detail_candidates_relative_to_category(self):
-        rows = [
-            {"category": "WX", "detail": {"strong_edge_fraction": i / 100}} for i in range(20)
-        ]
-        rows.extend(
-            {"category": "UP", "detail": {"strong_edge_fraction": 0.0}} for _ in range(10)
-        )
+        rows = [{"category": "WX", "detail": {"strong_edge_fraction": i / 100}} for i in range(20)]
+        rows.extend({"category": "UP", "detail": {"strong_edge_fraction": 0.0}} for _ in range(10))
         rows.append({"category": "CLM", "detail": {"strong_edge_fraction": 0.0}})
         assign_detail_candidates(rows)
         self.assertEqual(sum(row["detail_review_candidate"] for row in rows), 2)
