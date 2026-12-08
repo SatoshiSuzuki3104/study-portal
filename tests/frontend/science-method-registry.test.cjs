@@ -7,9 +7,17 @@ const registry = vm.runInNewContext(code + '\ncreateScienceMethodRegistry');
 const input = {
   start: '2024-01-01',
   end: '2024-01-02',
-  rows: [[1, 2, 3], [4, 5, 6]],
+  rows: [
+    [1, 2, 3],
+    [4, 5, 6],
+  ],
   metadata: [{ id: 'y' }, { id: 'x1' }, { id: 'x2' }],
-  dailySeries: [[['2024-01-01', 1], ['2024-01-02', 4]]],
+  dailySeries: [
+    [
+      ['2024-01-01', 1],
+      ['2024-01-02', 4],
+    ],
+  ],
 };
 
 test('missing dependencies are not advertised as registered methods', () => {
@@ -22,7 +30,11 @@ test('missing dependencies are not advertised as registered methods', () => {
 test('multiple regression preserves explicit response and predictor order', () => {
   const methods = registry({
     regression: (rows, count, minimum) => {
-      assert.equal(JSON.stringify(rows), JSON.stringify([{ y: 1, x: [2, 3] }, { y: 4, x: [5, 6] }]));
+      const expected = [
+        { y: 1, x: [2, 3] },
+        { y: 4, x: [5, 6] },
+      ];
+      assert.equal(JSON.stringify(rows), JSON.stringify(expected));
       assert.equal(count, 2);
       assert.equal(minimum, 10);
       return { status: 'descriptive_only' };
