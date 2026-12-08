@@ -404,9 +404,7 @@ SOURCES = {s: (WB, DOC, "World Bank / World Development Indicators (Japan)") for
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def request_url(r, now):

@@ -1,11 +1,32 @@
 import datetime as dt, unittest
 import collect as c
+from unittest.mock import patch
 
 
 class Test(unittest.TestCase):
     def setUp(self):
         self.now = dt.datetime(2026, 12, 7, 3, 0, tzinfo=c.UTC)
         self.day = dt.date(2026, 12, 7)
+
+    def test_register_source_metadata_preserves_legacy_contract(self):
+        sources = {
+            "existing": ("new-url", "new-doc", "new-attr"),
+            "added": ("unused-url", "added-doc", "added-attr"),
+        }
+        with (
+            patch.object(c, "BASE", {"existing": "old-url"}),
+            patch.object(c, "DOC", {"existing": "old-doc", "other": "keep-doc"}),
+            patch.object(c, "ATTR", {"existing": "old-attr", "other": "keep-attr"}),
+        ):
+            self.assertIsNone(c.register_source_metadata(sources))
+            c.register_source_metadata(sources)
+            self.assertEqual(c.BASE, {"existing": "old-url"})
+            self.assertEqual(
+                c.DOC, {"existing": "new-doc", "other": "keep-doc", "added": "added-doc"}
+            )
+            self.assertEqual(
+                c.ATTR, {"existing": "new-attr", "other": "keep-attr", "added": "added-attr"}
+            )
 
     def weather_data(self, source="om_forecast"):
         keys = c.FORECAST_FIELDS if source == "om_forecast" else c.ARCHIVE_FIELDS

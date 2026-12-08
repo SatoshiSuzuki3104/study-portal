@@ -243,9 +243,7 @@ for i, (mid, name, unit, var, lo, hi, at, allowed) in enumerate(WB_ROWS):
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def fetch(url):
