@@ -2126,8 +2126,7 @@ function createObservationDashboard({
     const intercept = b.mean - slope * a.mean;
     const r = Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
     const rmse = Math.sqrt(
-      pairs.reduce((sum, p) => sum + (p.y - (intercept + slope * p.x)) ** 2, 0) /
-        pairs.length,
+      pairs.reduce((sum, p) => sum + (p.y - (intercept + slope * p.x)) ** 2, 0) / pairs.length,
     );
     if (![slope, intercept, r, rmse].every(Number.isFinite)) return null;
     return { n: pairs.length, slope, intercept, r, r2: r * r, rmse };
@@ -2197,10 +2196,13 @@ function createObservationDashboard({
     for (let i = 0; i <= 4; i++) {
       const xv = xs.min + ((xs.max - xs.min) * i) / 4;
       const yv = lo + ((hi - lo) * i) / 4;
-      put('line', { x1: x(xv), x2: x(xv), y1: 38, y2: 248, stroke: 'currentColor', opacity: 0.15 });
-      put('line', { x1: 80, x2: 660, y1: y(yv), y2: y(yv), stroke: 'currentColor', opacity: 0.15 });
-      put('text', { x: x(xv), y: 267, 'text-anchor': 'middle', fill: 'currentColor' }, fmtNumber(xv));
-      put('text', { x: 74, y: y(yv) + 4, 'text-anchor': 'end', fill: 'currentColor' }, fmtNumber(yv));
+      const grid = { stroke: 'currentColor', opacity: 0.15 };
+      put('line', { x1: x(xv), x2: x(xv), y1: 38, y2: 248, ...grid });
+      put('line', { x1: 80, x2: 660, y1: y(yv), y2: y(yv), ...grid });
+      const xl = { x: x(xv), y: 267, 'text-anchor': 'middle', fill: 'currentColor' };
+      const yl = { x: 74, y: y(yv) + 4, 'text-anchor': 'end', fill: 'currentColor' };
+      put('text', xl, fmtNumber(xv));
+      put('text', yl, fmtNumber(yv));
     }
     const step = Math.max(1, Math.ceil(pairs.length / 1000));
     for (let i = 0; i < pairs.length; i += step) {
@@ -2318,7 +2320,9 @@ function createObservationDashboard({
         output.textContent =
           text + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
         if (!fit) return;
-        const formula = 'B = ' + fmtNumber(fit.intercept) + ' + ' + fmtNumber(fit.slope) + ' × A';
+        const sign = fit.slope < 0 ? ' − ' : ' + ';
+        const coefficient = fmtNumber(Math.abs(fit.slope));
+        const formula = 'B = ' + fmtNumber(fit.intercept) + sign + coefficient + ' × A';
         scatter.append(
           el('p', '最小二乗回帰（切片あり）：' + formula),
           el('p', 'R² = ' + fit.r2.toFixed(3) + ' ｜ RMSE = ' + fmtNumber(fit.rmse) + ' ' + b.unit),
@@ -2340,7 +2344,8 @@ function createObservationDashboard({
         lag = value;
         calculate();
       });
-      area.append(output, scatter, el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted'));
+      const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
+      area.append(output, scatter, note);
       calculate();
     }
     refresh.onclick = populate;
