@@ -792,8 +792,16 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
             '。固定練習では自動難度と連続正誤を変更しません。',
         ),
       );
-    for (let [label, modality, method] of groups) {
-      let sub = rs.filter((r) => r.modality === modality && r.method === method),
+    for(const modality of (t==='review'?['delayed']:['audio','visual'])){
+      groups.push([modality+'・音声照合',modality,'speech-exact']);
+      if(!digit&&t!=='review'){
+        for(const model of new Set(rs.filter(r=>r.modality===modality&&r.method==='local-ai').map(r=>r.model))){
+          groups.push([modality+'・AI '+model,modality,'local-ai',model]);
+        }
+      }
+    }
+    for (let [label, modality, method, model] of groups) {
+      let sub = rs.filter((r) => r.modality === modality && r.method === method && (method!=='local-ai'||r.model===model)),
         rows = b.levels.map((l, i) => {
           let v = sub.filter((r) =>
             t === 'review'
@@ -854,10 +862,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   voiceTools.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
   voiceTools.append(
     btn('日本語音声認識を準備',()=>nexusVoicePractice.prepare(setStatus)),
-    btn('マイク開始',()=>{if(stage!=='answer'){setStatus('問題の提示が終わってから開始してください。');return;}nexusVoicePractice.start($('memResponse'),setStatus,{allowed:()=>stage==='answer',changed:()=>{voiceUsed=true;}});}),
+    btn('マイク開始',()=>{if(stage!=='answer'||voiceGradeAbort){setStatus('問題の提示・採点が終わってから開始してください。');return;}nexusVoicePractice.start($('memResponse'),setStatus,{allowed:()=>stage==='answer',changed:()=>{voiceUsed=true;}});}),
     btn('マイク終了',()=>nexusVoicePractice.finish()),
     btn('回答を自動採点',async()=>{
-      if(stage!=='answer'||!q||nexusVoicePractice.busy())return;
+      if(stage!=='answer'||!q||voiceGradeAbort||nexusVoicePractice.busy())return;
       const answer=$('memResponse').value.trim();
       if(!answer){setStatus('回答を入力してください。');return;}
       if(['forward','backward'].includes(q.type)){if(!nexusVoiceDigits(answer)){setStatus('数字の文字起こしを確認してください。');return;}reveal();return;}
@@ -1133,9 +1141,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     actions(daily,button(label+'：マイク開始',()=>{if(oralRecognition||oralBusy)return;nexusVoicePractice.start(target,say,{allowed:()=>!pane.hidden});}),button('マイク終了',()=>nexusVoicePractice.finish()));
   }
   actions(daily,button('過去の記録とAI照合（任意）',async()=>{
-    if(nexusVoicePractice.busy()||dailyGradeAbort)return;
-    const day=date.value, answer=recall.value.trim(), reference=load()?.daily[plus(day,-1)]?.event;
-    if(!day||!answer||typeof reference!=='string'||!reference.trim()){dailyVoiceResult.textContent='回答と前日の記録が必要です。';return;}
+    if(nexusVoicePractice.busy()||oralRecognition||oralBusy||dailyGradeAbort)return;
+    const day=date.value, answer=recall.value.trim();
+    if(!day||day>today()){dailyVoiceResult.textContent='記録日を確認してください。';return;}
+    const reference=load()?.daily[plus(day,-1)]?.event;
+    if(!answer||typeof reference!=='string'||!reference.trim()){dailyVoiceResult.textContent='回答と前日の記録が必要です。';return;}
     const criteria=reference.split(/\n+/).map(s=>s.trim()).filter(Boolean);
     if(criteria.length>3||criteria.some(s=>s.length>450)){dailyVoiceResult.textContent='前日の記録を最大3行・各450文字以内で整理してください。';return;}
     if(!confirm('個人的な記録と回答をこのPCのローカルAIに送ります。機密情報を含まず、クラウド機能が無効であることを確認してください。'))return;
@@ -2541,18 +2551,18 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   note(fluency,'例：動物の名前を60秒で挙げる。文字起こしを1語ずつ空白または読点で分けて確認。語の重複を除いた件数であり、カテゴリーの正確性や臨床的な得点ではありません。');
   const fluencyText=field(fluency,'回答（単語を区切って入力）','textarea');
   const fluencyStatus=note(fluency,'');
-  let fluencyTimer=null,fluencyEnd=0;
-  function stopFluency(){if(fluencyTimer)clearTimeout(fluencyTimer);fluencyTimer=null;nexusVoicePractice.cancel();}
+  let fluencyTimer=null,fluencyEnd=0,fluencyCompleted=false,fluencySaved=false;
+  function stopFluency(){if(fluencyTimer)clearTimeout(fluencyTimer);fluencyTimer=null;fluencyCompleted=false;nexusVoicePractice.cancel();}
   actions(fluency,button('60秒マイク開始',()=>{
     if(oralRecognition||oralBusy||nexusVoicePractice.busy()||fluencyTimer)return;
-    fluencyText.value='';fluencyEnd=Date.now()+60000;
-    if(!nexusVoicePractice.start(fluencyText,s=>fluencyStatus.textContent=s,{allowed:()=>!pane.hidden&&Date.now()<=fluencyEnd}))return;
-    fluencyTimer=setTimeout(()=>{fluencyTimer=null;nexusVoicePractice.finish();fluencyStatus.textContent='60秒終了。認識内容を確認して集計してください。';},60000);
+    fluencyText.value='';fluencyEnd=Date.now()+60000;fluencyCompleted=false;fluencySaved=false;
+    if(!nexusVoicePractice.start(fluencyText,s=>fluencyStatus.textContent=s,{allowed:()=>!pane.hidden&&Date.now()<=fluencyEnd,ended:()=>{if(fluencyTimer){clearTimeout(fluencyTimer);fluencyTimer=null;fluencyCompleted=false;}}}))return;
+    fluencyTimer=setTimeout(()=>{fluencyTimer=null;fluencyCompleted=nexusVoicePractice.busy();nexusVoicePractice.finish();fluencyStatus.textContent='60秒終了。認識内容を確認して集計してください。';},60000);
   }),button('中止',()=>{stopFluency();fluencyStatus.textContent='中止しました。';}),button('単語数を集計',()=>{
     if(fluencyTimer||nexusVoicePractice.busy())return;
     const words=fluencyText.value.split(/[\s、,。・]+/).map(nexusVoiceNormalize).filter(Boolean);
     const unique=new Set(words).size;
-    fluencyStatus.textContent='重複除外 '+unique+'語／入力 '+words.length+'語（カテゴリー未判定）。';
+    fluencyStatus.textContent='重複除外 '+unique+'語／入力 '+words.length+'語（カテゴリー未判定・'+(fluencyCompleted?'60秒':'時間未確定')+'）。';if(words.length&&fluencyCompleted&&!fluencySaved&&change(v=>{if(!Array.isArray(v.fluencyReviews))v.fluencyReviews=[];v.fluencyReviews.push({day:today(),unique,total:words.length,seconds:60,method:'speech-count'});}))fluencySaved=true;
   }));
   window.addEventListener('pagehide',stopFluency);
   new MutationObserver(()=>{if(pane.hidden)stopFluency();}).observe(pane,{attributes:true,attributeFilter:['hidden']});
