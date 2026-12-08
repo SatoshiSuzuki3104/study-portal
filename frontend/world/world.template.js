@@ -494,7 +494,14 @@
     '気象庁 大阪潮汐観測資料速報値',
     'https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/genbo.php?stn=OS',
   ];
+  sources.jma_kii_sst = [
+    '気象庁 紀伊水道・海面水温解析から算出した平年差',
+    'https://www.data.jma.go.jp/kaiyou/data/db/kaikyo/series/engan/engan511.html',
+  ];
   const laggedMetrics = new Set([
+    'SEA.08',
+    'SEA.09',
+    'SEA.16',
     'SW.01',
     'SW.02',
     'SW.05',

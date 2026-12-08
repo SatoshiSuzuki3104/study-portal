@@ -2781,3 +2781,37 @@ header.nexus-command-center {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Daily activity hover readout; other module charts keep their existing layout. */
+#activityChart .g40chartscroll {
+  position: relative;
+}
+#activityChart .activity-chart-tooltip {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  max-width: calc(100% - 8px);
+  max-height: calc(100% - 16px);
+  overflow: hidden;
+  padding: 9px 12px;
+  background: var(--panel);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 3px 14px #0002;
+  font-size: 12px;
+  pointer-events: none;
+}
+#activityChart .activity-chart-tooltip[hidden] {
+  display: none;
+}
+#activityChart .activity-chart-tooltip-row {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+#activityChart .activity-chart-tooltip-row b {
+  font-variant-numeric: tabular-nums;
+}

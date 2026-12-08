@@ -2,6 +2,9 @@ name: World Log astronomy 5.0.4
 on:
   schedule:
     - cron: '20 21 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/world504-astro.yml']
   workflow_dispatch:
     inputs:
       mode:
@@ -14,7 +17,7 @@ on:
         default: '7'
         type: string
       regions:
-        description: 'Also calculate six Kinki reference locations; collect requires WORLD_ASTRO_REGIONS_ENABLED=true'
+        description: 'Also calculate Kinki locations; writes require the existing astronomy enable flag and no explicit regional opt-out'
         type: boolean
         default: false
 permissions:
@@ -43,11 +46,11 @@ jobs:
           DAYS: ${{ inputs.days || '7' }}
         run: python3 world_backend/collector_runner.py direct astro504.py --mode "$MODE" --days "$DAYS"
       - name: Calculate or save regional astronomy data
-        if: ${{ (github.event_name == 'schedule' && vars.WORLD_ASTRO_REGIONS_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.regions) }}
+        if: ${{ (github.event_name != 'workflow_dispatch' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') || (github.event_name == 'workflow_dispatch' && inputs.regions) }}
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_ASTRO_REGIONS_ENABLED: ${{ vars.WORLD_ASTRO_REGIONS_ENABLED }}
+          WORLD_ASTRO_REGIONS_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false' && 'true' || 'false' }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
-        run: python3 world_backend/astro_regions_collect.py --mode "$MODE" --days "$DAYS"
+        run: python3 world_backend/astro_regions_collect.py --mode "$MODE" --days "$DAYS" --include-legacy
