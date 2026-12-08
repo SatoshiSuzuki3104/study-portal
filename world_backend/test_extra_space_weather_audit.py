@@ -7,7 +7,10 @@ from space_weather_audit import (
     GOES_NOTE,
     GOES_SOURCES,
     IDS,
+    ORIGIN_DAILY,
     ORIGIN_KP,
+    ORIGIN_MAG,
+    ORIGIN_ROUTES,
     ORIGIN_WIND,
     SCIENTIFIC_KIND,
     assess,
@@ -284,6 +287,95 @@ class SpaceWeatherAuditTest(unittest.TestCase):
             compare_origin("SW.11", record, [sample], "b" * 64)["status"],
             "origin_unavailable",
         )
+
+    def test_solar_daily_all_columns_and_zero(self):
+        text = "Daily Solar Data Sunspot 10.7cm Optical\n2026 12 07 110 22 0 2 0 0 3 4 5 6 7 8 9"
+        expected = {
+            "SW.01": 22,
+            "SW.02": 110,
+            "SW.05": 9,
+            "SW.33": 0,
+            "SW.34": 2,
+            "SW.35": 3,
+            "SW.36": 4,
+            "SW.37": 5,
+            "SW.38": 6,
+            "SW.39": 7,
+            "SW.40": 8,
+            "SW.41": 9,
+        }
+        for metric, value in expected.items():
+            record = row(metric, day="2026-12-07", value=value)
+            record["payload"].update(
+                source_url=ORIGIN_DAILY,
+                valid_to="2026-12-08T00:00:00Z",
+            )
+            self.assertEqual(compare_origin(metric, record, text, "b" * 64)["status"], "matched")
+            self.assertEqual(
+                compare_origin(metric, record, text.replace("12 07", "12 06"), "b" * 64)["status"],
+                "origin_unavailable_or_changed",
+            )
+
+    def test_instant_fields_and_rounding(self):
+        for metric, field, value, url in (
+            ("SW.06", "proton_speed", 400.1234567, ORIGIN_WIND),
+            ("SW.07", "proton_density", 5.0, ORIGIN_WIND),
+            ("SW.08", "proton_temperature", 10000.0, ORIGIN_WIND),
+            ("SW.09", "bt", 4.0, ORIGIN_MAG),
+            ("SW.10", "bz_gsm", -2.0, ORIGIN_MAG),
+        ):
+            record = row(metric, value=round(value, 6))
+            record["payload"].update(
+                source_url=url,
+                extra={"sample_time": "2026-12-08T06:00:00Z", "spacecraft": "ACE"},
+            )
+            data = [
+                {
+                    "time_tag": "2026-12-08T06:00:00Z",
+                    "source": "ACE",
+                    "active": True,
+                    field: value,
+                }
+            ]
+            self.assertEqual(compare_origin(metric, record, data, "b" * 64)["status"], "matched")
+
+    def test_early_all_fields_and_missing_minutes(self):
+        start = dt.datetime(2026, 12, 7, 15, tzinfo=UTC)
+        data = [
+            {
+                "time_tag": (start + dt.timedelta(minutes=i)).isoformat(),
+                "active": True,
+                "source": "ACE",
+                "proton_speed": 400,
+                "proton_density": 5,
+                "proton_temperature": 10000,
+                "bt": 4,
+                "bz_gsm": -2 if i % 2 else 2,
+                "by_gsm": 1,
+            }
+            for i in range(360)
+        ]
+        values = (400, 400, 5, 5, 10000, 1.338097538952, 4, 4, 0, -2, 1, 50)
+        for number, value in enumerate(values, 21):
+            metric = f"SW.{number}"
+            record = row(metric, value=round(value, 10))
+            record["payload"].update(
+                source_url=ORIGIN_ROUTES[metric][1],
+                valid_from=start.isoformat(),
+                valid_to=(start + dt.timedelta(hours=6)).isoformat(),
+                coverage={
+                    "expected_samples": 360,
+                    "valid_samples": 360,
+                    "complete_time_window": True,
+                },
+                extra={"spacecraft": ["ACE"]},
+            )
+            self.assertEqual(compare_origin(metric, record, data, "b" * 64)["status"], "matched")
+            self.assertEqual(
+                compare_origin(metric, record, data[:-1], "b" * 64)["status"],
+                "origin_unavailable_or_changed",
+            )
+        self.assertEqual(len(ORIGIN_ROUTES), 33)
 
 
 if __name__ == "__main__":
