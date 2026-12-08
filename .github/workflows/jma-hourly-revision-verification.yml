@@ -1,0 +1,23 @@
+name: JMA hourly source revision verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/jma_osaka_hourly_revisions.py'
+      - 'world_backend/test_jma_osaka_hourly_revisions.py'
+      - '.github/workflows/jma-hourly-revision-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test controlled source revisions
+        run: python3 -m unittest discover -s world_backend -p test_jma_osaka_hourly_revisions.py -v
+      - name: Capture public source and verify snapshot round trip
+        run: |
+          python3 world_backend/jma_osaka_hourly_revisions.py capture --date 2025-11-02 > /tmp/jma-source.json
+          python3 world_backend/jma_osaka_hourly_revisions.py compare /tmp/jma-source.json /tmp/jma-source.json
