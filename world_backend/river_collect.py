@@ -35,7 +35,11 @@ SOURCES = {
         },
     ),
     "jma_keihoku_rain_probe": ("river_rain_probe.py", [], {"RIV.05": ("OBS", "mm")}),
-    "jwa_hiyoshi_rain_probe": ("river_basin_rain_probe.py", ["--all"], {"RIV.04": ("DERIVED", "mm")}),
+    "jwa_hiyoshi_rain_probe": (
+        "river_basin_rain_probe.py",
+        ["--all"],
+        {"RIV.04": ("DERIVED", "mm")},
+    ),
     "mlit_yodo_sample_probe": (
         "river_sample_probe.py",
         [],
@@ -226,7 +230,9 @@ def save_and_verify(rows):
         for row in batch:
             value = actual.get(row["record_id"])
             if not value or any(value.get(f) != row.get(f) for f in fields):
-                raise ValueError("saved payload does not match validated source: " + row["metric_id"])
+                raise ValueError(
+                    "saved payload does not match validated source: " + row["metric_id"]
+                )
             if not HASH.fullmatch(value.get("raw_hash", "")):
                 raise ValueError("saved source digest missing")
     return len(rows)
@@ -243,7 +249,11 @@ def main():
         "all": list(SOURCES),
         "gauge": [GAUGE],
         "daily": ["jwa_river_probe", "jma_keihoku_rain_probe"],
-        "archive": ["jwa_hiyoshi_rain_probe", "mlit_yodo_sample_probe", "mlit_katsura_quality_probe"],
+        "archive": [
+            "jwa_hiyoshi_rain_probe",
+            "mlit_yodo_sample_probe",
+            "mlit_katsura_quality_probe",
+        ],
     }
     failed = False
     for source in groups[args.group]:
