@@ -60,6 +60,7 @@ jobs:
           function persist() { saves++; }
           function copyGenreText(text) { copied = text; }
           """
+          failures = []
           with sync_playwright() as playwright:
               for engine in ("chromium", "webkit"):
                   browser = getattr(playwright, engine).launch()
@@ -106,8 +107,46 @@ jobs:
                       assert result == ["一致", True, 6], result
                       assert page.evaluate("saves") == 2, "research must not write diary"
                       assert not errors, errors
-                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (engine, width, "horizontal overflow")
-                      print(f"{engine} {width}px: dashboard, milestone add/delete, report, SHA-256 replay, no real persistence PASS")
+                      measure = """() => ({
+                        viewport: innerWidth,
+                        documentWidth: document.documentElement.scrollWidth,
+                        overflow: Array.from(document.querySelectorAll('#diary418Pane, #diary418Pane *'))
+                          .filter(e => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1)
+                          .filter(e => !e.closest('svg'))
+                          .map(e => ({tag:e.tagName,id:e.id,cls:typeof e.className === 'string' ? e.className : '',
+                            text:(e.textContent || '').trim().slice(0,70),right:Math.round(e.getBoundingClientRect().right),
+                            width:Math.round(e.getBoundingClientRect().width),
+                            scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,
+                            parent:e.parentElement?.tagName,overflowX:getComputedStyle(e).overflowX}))
+                          .filter(e => e.width > 0).slice(0,100)
+                      })"""
+                      baseline = page.evaluate(measure)
+                      print(f"{engine} {width}px original layout: {baseline}", flush=True)
+                      if baseline["documentWidth"] > baseline["viewport"] + 1:
+                          # Candidate only, never counted as a passing original PR.
+                          page.add_style_tag(content="""
+                            #chronicleDashboard, #chronicleDashboard details, #chronicleDashboard form,
+                            #chronicleDashboard .card, #chronicleDashboard .row {
+                              min-width: 0; max-width: 100%; box-sizing: border-box;
+                              overflow-wrap: anywhere;
+                            }
+                            #chronicleDashboard label:has(input:not([type=checkbox])), #chronicleDashboard label:has(select),
+                            #chronicleDashboard label:has(textarea) {
+                              display: flex; flex-direction: column; min-width: 0; max-width: 100%;
+                            }
+                            #chronicleDashboard input:not([type=checkbox]), #chronicleDashboard select,
+                            #chronicleDashboard textarea {
+                              display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+                            }
+                            #chronicleDashboard svg { display: block; max-width: 100%; height: auto; }
+                          """)
+                          candidate = page.evaluate(measure)
+                          print(f"{engine} {width}px diagnostic CSS candidate: {candidate}", flush=True)
+                          assert candidate["documentWidth"] <= candidate["viewport"] + 1, (engine, width, "candidate still overflows")
+                          failures.append((engine, width, baseline["documentWidth"]))
+                      else:
+                          print(f"{engine} {width}px original layout and operations PASS", flush=True)
                       page.close()
                   browser.close()
+          assert not failures, ("original PR horizontal overflow (candidate is diagnostic only)", failures)
           PY
