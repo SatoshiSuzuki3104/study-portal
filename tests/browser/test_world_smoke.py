@@ -810,6 +810,11 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
+        controls = first.locator(".world500-card-controls")
+        assert controls.evaluate("(node) => getComputedStyle(node).display") == "grid"
+        assert controls.locator(".world500-select-field").count() >= 2
+        assert controls.locator(".world500-card-advanced summary").inner_text() == "地点ID・再取得"
+        assert "保存行数：" in first.locator(".world500-card-status").inner_text()
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
@@ -884,10 +889,16 @@ def main():
         layout.select_option("two")
         assert page.locator("#world500Chart").get_attribute("data-chart-layout") == "two"
         assert grid.evaluate(columns) == 2
+        kind_box = first.get_by_label("保存種別").bounding_box()
+        location_box = first.get_by_label("地点", exact=True).bounding_box()
+        assert kind_box and location_box
+        assert location_box["y"] > kind_box["y"] + kind_box["height"] - 1
+        assert abs(kind_box["x"] - location_box["x"]) < 2
         assert plot.get_attribute("data-layout-test") == "preserved"
         assert "自動軸" in first.inner_text()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
+        assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
         page.set_viewport_size({"width": 1200, "height": 900})
         layout.select_option("one")
         assert grid.evaluate(columns) == 1
