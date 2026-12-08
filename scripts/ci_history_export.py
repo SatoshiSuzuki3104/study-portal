@@ -80,6 +80,8 @@ def daily_trend(runs):
                 if seconds >= 0:
                     queue.append(seconds)
         completed = len(group) - counts["pending"] - counts["unknown"]
+        success_percent = round(100 * counts["success"] / completed, 2) if completed else None
+        queue_median = statistics.median(queue) if queue else None
         rows.append(
             {
                 "day": day,
@@ -89,10 +91,8 @@ def daily_trend(runs):
                 "pending": counts["pending"],
                 "unknown": counts["unknown"],
                 "cancelled": counts["cancelled"],
-                "success_percent": round(100 * counts["success"] / completed, 2)
-                if completed
-                else None,
-                "queue_median_seconds": statistics.median(queue) if queue else None,
+                "success_percent": success_percent,
+                "queue_median_seconds": queue_median,
                 "queue_sample_count": len(queue),
             }
         )
@@ -111,7 +111,9 @@ def capture(start, end, get=api):
     for page in pages:
         totals.add(page["total_count"])
         for run in page["workflow_runs"]:
-            if run.get("name") != "NEXUS quality gate" or run.get("event") != "pull_request":
+            quality_gate = run.get("name") == "NEXUS quality gate"
+            pull_request = run.get("event") == "pull_request"
+            if not quality_gate or not pull_request:
                 conflicts = True
                 continue
             previous = unique.get(run["id"])
@@ -128,16 +130,17 @@ def capture(start, end, get=api):
                 "run_attempt": None,
             }
         originals.append(original)
+    complete_count = totals == {len(unique)}
+    coverage = bool(pages) and complete_count and len(unique) < 1000 and not conflicts
+    unavailable = sum(run.get("run_attempt") != 1 for run in originals)
     return pages, originals, {
         "scope": "observed workflow runs, attempt 1; not true first-pass PR rate",
         "window_utc": [start, end],
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "reported_totals": sorted(totals),
         "listed_runs": len(unique),
-        "list_coverage_verified": (
-            bool(pages) and totals == {len(unique)} and len(unique) < 1000 and not conflicts
-        ),
-        "unavailable_original_attempts": sum(run.get("run_attempt") != 1 for run in originals),
+        "list_coverage_verified": coverage,
+        "unavailable_original_attempts": unavailable,
         "true_first_pass_pr_percent": None,
         "daily": daily_trend(originals),
     }
@@ -160,13 +163,13 @@ def render(report):
     ]
     for row in report["daily"]:
         rate = row["success_percent"]
-        bar = (
-            f'<meter min="0" max="100" value="{rate}"></meter> {rate}%'
-            if rate is not None
-            else "未確認"
-        )
+        bar = "未確認"
+        if rate is not None:
+            bar = f'<meter min="0" max="100" value="{rate}"></meter> {rate}%'
         queue = row["queue_median_seconds"]
-        queue_text = "未確認" if queue is None else f"{queue:g} (n={row['queue_sample_count']})"
+        queue_text = "未確認"
+        if queue is not None:
+            queue_text = f"{queue:g} (n={row['queue_sample_count']})"
         parts.append(
             f"<tr><td>{row['day']}</td><td>{row['completed']}/{row['runs']}</td>"
             f"<td>{bar}</td><td>{row['pending']}/{row['unknown']}</td>"
@@ -194,7 +197,8 @@ def main():
             ("daily.json", report),
         ):
             path = args.output_dir / name
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            payload = json.dumps(data, ensure_ascii=False, indent=2)
+            path.write_text(payload, encoding="utf-8")
         (args.output_dir / "daily.html").write_text(render(report), encoding="utf-8")
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))

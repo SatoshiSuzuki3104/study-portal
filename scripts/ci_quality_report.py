@@ -52,9 +52,11 @@ def first_result(pr):
     runs = pr["runs"]
     if not runs:
         return "not_run", []
-    earliest = min(
-        runs, key=lambda row: (datetime.fromisoformat(row["created_at"]), row["id"])
-    )["id"]
+    def run_order(row):
+        return datetime.fromisoformat(row["created_at"]), row["id"]
+
+    earliest_run = min(runs, key=run_order)
+    earliest = earliest_run["id"]
     initial = [row for row in runs if row["id"] == earliest and row["attempt"] == 1]
     if len(initial) != 1:
         return "unknown", []
@@ -71,9 +73,8 @@ def first_result(pr):
     if conclusion == "skipped":
         return "skipped", []
     if conclusion == "failure":
-        categories = {
-            STEP_CATEGORIES.get(step, "unclassified") for step in run.get("failed_steps", [])
-        }
+        failed_steps = run.get("failed_steps", [])
+        categories = {STEP_CATEGORIES.get(step, "unclassified") for step in failed_steps}
         return "failure", sorted(categories or {"unclassified"})
     return "other_non_success", []
 
@@ -118,16 +119,11 @@ def report(snapshot):
         status, failures = first_result(pr)
         counts[status] += 1
         categories.update(failures)
-    completed = sum(
-        counts[key]
-        for key in ("success", "failure", "cancelled", "skipped", "other_non_success")
-    )
+    completed_keys = ("success", "failure", "cancelled", "skipped", "other_non_success")
+    completed = sum(counts[key] for key in completed_keys)
     rate = counts["success"] / completed if completed else None
-    eligible = (
-        snapshot["cohort_complete"] is True
-        and completed >= 20
-        and not any(counts[key] for key in ("unknown", "not_run", "pending"))
-    )
+    incomplete = any(counts[key] for key in ("unknown", "not_run", "pending"))
+    eligible = snapshot["cohort_complete"] is True and completed >= 20 and not incomplete
     return {
         "cohort_start": snapshot["cohort_start"],
         "cohort_end": snapshot["cohort_end"],
