@@ -256,7 +256,7 @@ test('date pairing excludes missing and nonfinite values without shifting observ
 
 // Independent binary64 oracle: every finite input is an integer multiple of 2^-1074.
 // Exact integer moments, then one rounded conversion for the mean.
-// Standard deviation uses a normalized floating-point square root, not exact rounding.
+// Square roots are rounded directly from exact rational values using integer midpoint tests.
 function binaryUnits(value) {
   assert.ok(Number.isFinite(value));
   const view = new DataView(new ArrayBuffer(8));
@@ -296,6 +296,50 @@ function roundedBinaryRatio(numerator, denominator, shift) {
   return (negative ? -1 : 1) * Number(quotient) * 2 ** step;
 }
 
+// Round sqrt(numerator / denominator) * 2^shift to nearest, ties to even.
+// Find the integer significand at the target binary64 step, including subnormals.
+function roundedBinarySqrt(numerator, denominator, shift) {
+  if (!numerator) return 0;
+  const exponent = Math.floor(rationalExponent(numerator, denominator) / 2) + shift;
+  if (exponent > 1023) return Infinity;
+  const step = Math.max(-1074, exponent - 52);
+  const k = 2 * (shift - step);
+  if (k >= 0) numerator <<= BigInt(k);
+  else denominator <<= BigInt(-k);
+  let low = 0n;
+  let high = 1n << 53n;
+  while (high - low > 1n) {
+    const mid = (low + high) / 2n;
+    if (mid * mid * denominator <= numerator) low = mid;
+    else high = mid;
+  }
+  const midpoint = 2n * low + 1n;
+  const lhs = 4n * numerator;
+  const rhs = midpoint * midpoint * denominator;
+  if (lhs > rhs || (lhs === rhs && low % 2n)) low++;
+  return Number(low) * 2 ** step;
+}
+
+test('integer square root rounding handles midpoint ties and binary64 boundaries', () => {
+  const q = 1n << 53n;
+  const cases = [
+    [0n, 1n, 0, 0],
+    [2n, 3n, 0, Math.sqrt(2 / 3)],
+    [27n, 28n, 0, Math.sqrt(27 / 28)],
+    [(q + 1n) ** 2n, q * q, 0, 1],
+    [(q + 3n) ** 2n, q * q, 0, 1 + 2 * Number.EPSILON],
+    [1n, 4n, -1074, 0],
+    [9n, 4n, -1074, 2 * Number.MIN_VALUE],
+    [1n, 1n, -1074, Number.MIN_VALUE],
+    [(q - 1n) ** 2n, 1n, 971, Number.MAX_VALUE],
+    [1n, 1n, 1024, Infinity],
+    [1n, 1n, 0, 1],
+  ];
+  for (const [numerator, denominator, shift, expected] of cases) {
+    assert.equal(roundedBinarySqrt(numerator, denominator, shift), expected);
+  }
+});
+
 function exactMomentOracle(values) {
   const units = values.filter(Number.isFinite).map(binaryUnits);
   if (!units.length) return null;
@@ -303,17 +347,7 @@ function exactMomentOracle(values) {
   const sum = units.reduce((a, b) => a + b, 0n);
   const squares = units.reduce((a, b) => a + b * b, 0n);
   const varianceNumerator = n * squares - sum * sum;
-  let sd = 0;
-  if (varianceNumerator) {
-    const denominator = n * n;
-    const exponent = Math.floor(rationalExponent(varianceNumerator, denominator) / 2);
-    const mantissa = roundedBinaryRatio(varianceNumerator, denominator, -2 * exponent);
-    const shift = exponent - 1074;
-    sd =
-      shift >= -1074
-        ? Math.sqrt(mantissa) * 2 ** shift
-        : Math.sqrt(mantissa) * 2 ** (shift + 1074) * Number.MIN_VALUE;
-  }
+  const sd = roundedBinarySqrt(varianceNumerator, n * n, -1074);
   return { mean: roundedBinaryRatio(sum, n, -1074), sd };
 }
 
@@ -338,7 +372,7 @@ test('binary64 integer oracle recovers cancellation and near-constant moments', 
   assert.equal(exactMomentOracle([null, NaN, Infinity]), null);
 });
 
-// Exact cross-products of the represented binary64 inputs; square root is approximate.
+// Exact cross-products of the represented binary64 inputs and integer midpoint rounding.
 function exactRegressionOracle(pairs) {
   const valid = pairs.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
   if (valid.length < 3) return null;
@@ -363,14 +397,7 @@ function exactRegressionOracle(pairs) {
   if (!vx || !vy) return null;
   let r = 0;
   if (cov) {
-    const numerator = cov * cov;
-    const denominator = vx * vy;
-    const exponent = Math.floor(rationalExponent(numerator, denominator) / 2);
-    const mantissa = roundedBinaryRatio(numerator, denominator, -2 * exponent);
-    const magnitude =
-      exponent >= -1074
-        ? Math.sqrt(mantissa) * 2 ** exponent
-        : Math.sqrt(mantissa) * 2 ** (exponent + 1074) * Number.MIN_VALUE;
+    const magnitude = roundedBinarySqrt(cov * cov, vx * vy, 0);
     r = cov < 0n ? -magnitude : magnitude;
   }
   return {
