@@ -142,7 +142,7 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -182,6 +182,76 @@ def main():
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )
         assert page.locator("#world500StatsContent").is_visible()
+        # Synthetic daily temperature records; intercept fetch, never use production credentials.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__chartRequests=[];
+            const rows=[];
+            for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]]]){
+                for(let i=0;i<3;i++){
+                    const local_date=['2024-02-28','2024-02-29','2024-03-01'][i];
+                    const source_id='om_archive',location_id='tsukamoto-grid:fixture',data_type='ANALYSIS';
+                    rows.push({record_id:metric_id+local_date,metric_id,local_date,source_id,location_id,data_type,revision:1,payload:{metric_id,local_date,source_id,location_id,data_type,canonical_unit:'℃',value_numeric:values[i],fetched_at:'2024-03-02T00:00:00Z',location:{name:'模擬塚本'},extra:{}}});
+                }
+            }
+            window.fetch=async url=>{
+                const u=new URL(url),p=u.searchParams;window.__chartRequests.push(Object.fromEntries(p));
+                const filter=p.get('metric_id')||''; const ids=filter.startsWith('in.(')&&filter.endsWith(')')?filter.slice(4,-1).split(','):[];
+                const data=rows.filter(r=>ids.includes(r.metric_id));
+                return {ok:true,json:async()=>data};
+            };
+        }""")
+        enter("stats")
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        first = page.locator('#world500Chart [data-chart-id="WX.01"]')
+        assert first.locator("svg path").count() >= 3, (
+            "Temperature metrics not overlaid: "
+            + first.inner_text()
+            + " requests="
+            + str(page.evaluate("window.__chartRequests"))
+        )
+        comment = first.locator(".world500-observation-comment")
+        assert comment.locator("strong.world500-comment-important").count() == 1
+        assert comment.locator("span.world500-comment-hypothesis").count() == 2
+        assert comment.locator("span.world500-comment-followup").count() == 2
+        assert "未照合" in comment.inner_text()
+        assert (
+            "保存値の注目変化"
+            not in comment.locator("strong.world500-comment-important").inner_text()
+        )
+        assert (
+            comment.locator("p.world500-comment-hypothesis, p.world500-comment-followup").count()
+            == 0
+        )
+        assert "候補" not in comment.locator("span.world500-comment-hypothesis").first.inner_text()
+        page.evaluate("document.documentElement.dataset.theme='light'")
+        assert (
+            comment.locator(".world500-comment-important").evaluate(
+                "(node) => getComputedStyle(node).color"
+            )
+            == "rgb(166, 27, 27)"
+        )
+        page.evaluate("document.documentElement.dataset.theme='dark'")
+        assert (
+            comment.locator(".world500-comment-important").evaluate(
+                "(node) => getComputedStyle(node).color"
+            )
+            == "rgb(255, 157, 149)"
+        )
+        assert "固定軸" in first.inner_text()
+        assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
+        assert page.locator("#world500Chart [data-theme]").count() > 10
+        requests = page.evaluate("window.__chartRequests")
+        assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
+        assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
+        assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        first.get_by_label("縦軸最小値").fill("-20")
+        first.get_by_label("縦軸最大値").fill("60")
+        first.get_by_role("button", name="固定範囲を設定").click()
+        assert "手動設定" in first.inner_text()
+        assert "-20" in first.inner_text() and "60" in first.inner_text()
         page.set_viewport_size({"width": 390, "height": 844})
         enter("diary")
         assert page.locator("#world500DiaryContent").is_visible()

@@ -830,3 +830,1636 @@
   select.addEventListener('change', update);
   update();
 })();
+
+/* Cognitive Lab: local-only daily recall, personal retrieval practice and symptom context.
+   Independent storage; does not change legacy practice records or clinical scores. */
+(() => {
+  'use strict';
+  const pane = document.getElementById('memoryPane');
+  if (!pane || document.getElementById('cognitiveLab')) return;
+  const KEY = 'nexus.cognitiveLab.v1',
+    LEGACY = 'sp410.memory.local.v1';
+  const today = () =>
+    new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  const plus = (d, n) => {
+    const t = new Date(d + 'T12:00:00Z');
+    t.setUTCDate(t.getUTCDate() + n);
+    return t.toISOString().slice(0, 10);
+  };
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const empty = () => ({ version: 1, daily: {}, cards: [], reviews: [] });
+  const el = (tag, text) => {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const button = (text, fn) => {
+    const n = el('button', text);
+    n.type = 'button';
+    n.className = 'small';
+    n.addEventListener('click', fn);
+    return n;
+  };
+  const field = (parent, label, tag = 'input', type = 'text') => {
+    const l = el('label', label),
+      n = el(tag);
+    if (tag === 'input') n.type = type;
+    if (tag === 'textarea') {
+      n.rows = 3;
+      n.maxLength = 2000;
+    }
+    l.style.display = 'block';
+    n.style.display = 'block';
+    n.style.width = '100%';
+    n.style.boxSizing = 'border-box';
+    l.append(n);
+    parent.append(l);
+    return n;
+  };
+  const note = (parent, s) => {
+    const n = el('p', s);
+    n.className = 'muted';
+    parent.append(n);
+    return n;
+  };
+  const section = (parent, title) => {
+    const n = el('section');
+    n.style.cssText =
+      'border:1px solid var(--border,#64748b55);border-radius:10px;padding:12px;margin:12px 0;min-width:0';
+    n.append(el('h3', title));
+    parent.append(n);
+    return n;
+  };
+  const actions = (parent, ...nodes) => {
+    const n = el('div');
+    n.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
+    n.append(...nodes);
+    parent.append(n);
+    return n;
+  };
+  const root = el('section');
+  root.id = 'cognitiveLab';
+  root.style.cssText = 'margin:18px 0;min-width:0';
+  root.append(el('h2', 'Cognitive Lab｜認知・記憶の研究室'));
+  note(
+    root,
+    '日常生活で使える記憶・説明・予定管理を練習します。診断、IQ、認知年齢、治療効果の判定には使えません。記録はこのブラウザのみ。共有端末では個人情報や職場の機密を入力しないでください。',
+  );
+  const status = note(root, '');
+  status.setAttribute('role', 'status');
+  const say = (s) => {
+    status.textContent = s;
+  };
+  function read() {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return empty();
+    const v = JSON.parse(raw);
+    if (
+      v?.version !== 1 ||
+      !v.daily ||
+      typeof v.daily !== 'object' ||
+      Array.isArray(v.daily) ||
+      !Array.isArray(v.cards) ||
+      !Array.isArray(v.reviews)
+    )
+      throw Error('保存データの形式が不正です');
+    return v;
+  }
+  function load() {
+    try {
+      return read();
+    } catch (e) {
+      say('読み込みできません。既存データを保護するため保存を停止します。');
+      return null;
+    }
+  }
+  function change(fn) {
+    try {
+      const v = read();
+      fn(v);
+      localStorage.setItem(KEY, JSON.stringify(v));
+      say('このブラウザに保存しました。');
+      return true;
+    } catch (e) {
+      say('保存できませんでした：' + e.message);
+      return false;
+    }
+  }
+  const optional = (n, min, max) => {
+    if (n.value.trim() === '') return null;
+    const v = Number(n.value);
+    if (!Number.isFinite(v) || v < min || v > max) throw Error('数値の範囲を確認してください');
+    return v;
+  };
+  const setNumber = (n, min, max, step = 1) => {
+    n.min = min;
+    n.max = max;
+    n.step = step;
+    n.placeholder = '未入力可';
+  };
+  const daily = section(root, '1｜日常の記憶・体調');
+  note(
+    daily,
+    '昨日の出来事を何も見ずに思い出してから、昨日残した記録と照合します。思い出せない日は空欄で構いません。',
+  );
+  const date = field(daily, '記録日', 'input', 'date');
+  date.value = today();
+  date.max = today();
+  const sleep = field(daily, '睡眠時間（時間）', 'input', 'number');
+  setNumber(sleep, 0, 24, 0.25);
+  const fatigue = field(daily, '疲労感（0＝なし、10＝非常に強い）', 'input', 'number');
+  setNumber(fatigue, 0, 10);
+  const focus = field(daily, '集中の実感（0＝困難、10＝良好）', 'input', 'number');
+  setNumber(focus, 0, 10);
+  const loadMinutes = field(daily, '本日の認知練習時間（分・任意）', 'input', 'number');
+  setNumber(loadMinutes, 0, 1440);
+  const worsening = field(daily, '前日・前々日の活動後に症状が悪化したか', 'select');
+  for (const [v, t] of [
+    ['', '未回答'],
+    ['no', 'いいえ'],
+    ['yes', 'はい'],
+    ['unsure', '分からない'],
+  ]) {
+    const o = el('option', t);
+    o.value = v;
+    worsening.append(o);
+  }
+  const recall = field(daily, '昨日の出来事：先に思い出したこと', 'textarea');
+  const prior = el('pre');
+  prior.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+  prior.hidden = true;
+  daily.append(prior);
+  const match = field(daily, '昨日の記録と照合した自己評価（0〜3件）', 'input', 'number');
+  setNumber(match, 0, 3);
+  const event = field(daily, '今日の出来事（最大3件を目安に、場所・行動・印象）', 'textarea');
+  const teach = field(daily, '今日学んだことを資料なしで自分の言葉で説明', 'textarea');
+  const plan = field(daily, '明日行うこと・外部メモで確認すること', 'textarea');
+  function fillDaily() {
+    const d = load()?.daily[date.value] || {};
+    for (const [n, k] of [
+      [sleep, 'sleep'],
+      [fatigue, 'fatigue'],
+      [focus, 'focus'],
+      [loadMinutes, 'minutes'],
+      [worsening, 'worsening'],
+      [recall, 'recall'],
+      [match, 'match'],
+      [event, 'event'],
+      [teach, 'teach'],
+      [plan, 'plan'],
+    ])
+      n.value = d[k] ?? '';
+    prior.hidden = true;
+    prior.textContent = '';
+  }
+  date.addEventListener('change', fillDaily);
+  actions(
+    daily,
+    button('昨日の記録を照合', () => {
+      if (!date.value || date.value > today()) {
+        say('日付を確認してください。');
+        return;
+      }
+      const v = load();
+      if (!v) return;
+      prior.textContent = v.daily[plus(date.value, -1)]?.event || '昨日の記録はありません。';
+      prior.hidden = false;
+    }),
+    button('日常記録を保存', () => {
+      try {
+        if (!date.value || date.value > today()) throw Error('日付を確認してください');
+        const d = {
+          sleep: optional(sleep, 0, 24),
+          fatigue: optional(fatigue, 0, 10),
+          focus: optional(focus, 0, 10),
+          minutes: optional(loadMinutes, 0, 1440),
+          worsening: worsening.value,
+          recall: recall.value,
+          match: optional(match, 0, 3),
+          event: event.value,
+          teach: teach.value,
+          plan: plan.value,
+        };
+        if (d.match !== null && !Number.isInteger(d.match))
+          throw Error('照合件数は整数で入力してください');
+        if (
+          change((v) => {
+            v.daily[date.value] = d;
+          })
+        )
+          renderStats();
+      } catch (e) {
+        say(e.message);
+      }
+    }),
+  );
+  note(
+    daily,
+    '疲労や活動後の症状悪化がある日は、課題を減らすか休止してください。未実施は失敗として扱いません。持続する強い疲労や記憶の問題は医療機関に相談してください。',
+  );
+  const cards = section(root, '2｜自分の知識を間隔反復');
+  note(
+    cards,
+    '資格学習や業務知識から、問題と正答を自分で登録します。回答を見る前に思い出し、照合して採点します。',
+  );
+  const front = field(cards, '問題・手がかり', 'textarea'),
+    back = field(cards, '正答・要点', 'textarea');
+  const explanation = field(cards, '元のChatGPT解説URL（任意）', 'input', 'url');
+  explanation.placeholder = 'https://chatgpt.com/c/…';
+  function chatUrl(value) {
+    if (!value || !value.trim()) return '';
+    try {
+      const u = new URL(value.trim());
+      if (
+        u.protocol !== 'https:' ||
+        !['chatgpt.com', 'chat.openai.com'].includes(u.hostname) ||
+        u.username ||
+        u.password ||
+        u.port ||
+        !/^\/(?:c\/[^/]+|share\/[^/]+|g\/[^/]+\/c\/[^/]+)\/?$/.test(u.pathname)
+      )
+        throw Error();
+      return u.origin + u.pathname;
+    } catch (_) {
+      throw Error('ChatGPTの会話URL（/c/ または /share/）を入力してください。');
+    }
+  }
+  note(
+    cards,
+    '元の会話URLを登録すると、間違えた際にその解説へ戻れます。共有リンクの作成は不要です。会話の閲覧権限はChatGPT側に従います。',
+  );
+  actions(
+    cards,
+    button('復習カードを登録', () => {
+      const f = front.value.trim(),
+        b = back.value.trim();
+      if (!f || !b) {
+        say('問題と正答を入力してください。');
+        return;
+      }
+      let explanationUrl;
+      try {
+        explanationUrl = chatUrl(explanation.value);
+      } catch (e) {
+        say(e.message);
+        return;
+      }
+      if (
+        change((v) =>
+          v.cards.push({
+            id: globalThis.crypto?.randomUUID?.() || String(Date.now()) + '-' + Math.random(),
+            front: f,
+            back: b,
+            explanationUrl,
+            step: 0,
+            due: plus(today(), 1),
+            lastStudy: today(),
+          }),
+        )
+      ) {
+        front.value = '';
+        back.value = '';
+        explanation.value = '';
+        renderCards();
+        renderStats();
+      }
+    }),
+  );
+
+  const starterCatalog = [
+    [
+      'si-atm',
+      '共通・物理',
+      '重要数値',
+      '標準大気圧 1 atm は何 hPa？',
+      '1013.25 hPa（101325 Pa、定義値）。実際の海面気圧とは異なる。',
+      'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors',
+    ],
+    [
+      'si-c',
+      '共通・物理',
+      '重要数値',
+      '真空中の光速 c は？',
+      '299792458 m/s（厳密値）。概算は 3.00×10⁸ m/s。',
+      'https://www.nist.gov/pml/special-publication-330/sp-330-section-2',
+    ],
+    [
+      'si-k',
+      '共通・物理',
+      '重要数値',
+      'ボルツマン定数 k は？',
+      '1.380649×10⁻²³ J/K（厳密値）。',
+      'https://www.nist.gov/pml/special-publication-330/sp-330-section-2',
+    ],
+    [
+      'si-g',
+      '共通・物理',
+      '重要数値',
+      '標準重力加速度 gₙ は？',
+      '9.80665 m/s²（定義値）。概算9.81 m/s²。',
+      'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8',
+    ],
+    ['si-kwh', '共通・物理', '単位換算', '1 kWh は何 MJ？', '3.6 MJ。1 kW×3600 s = 3.6×10⁶ J。'],
+    [
+      'si-temp',
+      '共通・物理',
+      '単位換算',
+      '摂氏温度 t から絶対温度 T への換算は？',
+      'T[K] = t[℃] + 273.15。温度差は 1 K = 1 ℃。',
+    ],
+    [
+      'el-ohm',
+      '電験・電気',
+      '公式',
+      'オームの法則（抵抗が一定）は？',
+      'V = RI。V[V]、R[Ω]、I[A]。',
+    ],
+    ['el-dc', '電験・電気', '公式', '直流抵抗の消費電力は？', 'P = VI = I²R = V²/R [W]。純抵抗。'],
+    [
+      'el-3p',
+      '電験・電気',
+      '公式',
+      '平衡三相交流の有効電力（線間電圧・線電流）は？',
+      'P = √3 V_L I_L cosφ [W]。正弦波・平衡三相、実効値。',
+    ],
+    [
+      'el-q',
+      '電験・電気',
+      '公式',
+      '正弦波単相交流の無効電力は？',
+      'Q = VI sinφ [var]。実効値、φ＝電圧位相−電流位相。',
+    ],
+    [
+      'el-xl',
+      '電験・電気',
+      '公式',
+      '理想インダクタのリアクタンスは？',
+      'X_L = 2πfL [Ω]。f[Hz]、L[H]。',
+    ],
+    [
+      'el-xc',
+      '電験・電気',
+      '公式',
+      '理想コンデンサの容量性リアクタンスの大きさは？',
+      'X_C = 1/(2πfC) [Ω]。f[Hz]、C[F]。',
+    ],
+    ['el-res', '電験・電気', '公式', '理想直列LC共振周波数は？', 'f₀ = 1/(2π√LC) [Hz]。理想素子。'],
+    [
+      'el-sync',
+      '電験・電気',
+      '公式',
+      '交流回転機の同期速度は？',
+      'n_s = 120f/p [min⁻¹]。pは極数（極対数ではない）。',
+    ],
+    [
+      'el-slip',
+      '電験・電気',
+      '公式',
+      '誘導電動機の滑り s は？',
+      's = (n_s − n)/n_s。同期速度基準、無次元。',
+    ],
+    [
+      'el-trans',
+      '電験・電気',
+      '公式',
+      '理想変圧器の電圧比と巻数比は？',
+      'V₁/V₂ = N₁/N₂。損失・漏れを無視。',
+    ],
+    [
+      'met-rh',
+      '気象予報士',
+      '公式',
+      '相対湿度を水蒸気圧 e と飽和水蒸気圧 e_s で表すと？',
+      'RH = 100e/e_s [%]。同じ気温・同じ基準相（水または氷）。',
+      'https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html',
+    ],
+    [
+      'met-dew',
+      '気象予報士',
+      '定義',
+      '露点温度とは？',
+      '水蒸気圧一定のもと、水面に対して飽和する温度。',
+      'https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html',
+    ],
+    [
+      'met-hydro',
+      '気象予報士',
+      '公式',
+      '静力学平衡の式は？',
+      'dp/dz = −ρg。zは鉛直上向き、ρは密度。鉛直加速度を無視。',
+    ],
+    [
+      'met-gas',
+      '気象予報士',
+      '公式',
+      '乾燥空気の状態方程式は？',
+      'p = ρR_d T。p[Pa]、ρ[kg/m³]、T[K]、R_d≈287 J/(kg·K)。理想気体近似。',
+    ],
+    [
+      'met-lapse',
+      '気象予報士',
+      '公式',
+      '乾燥断熱減率 Γ_d を g と c_p で表すと？',
+      'Γ_d = g/c_p ≈ 9.8 K/km。不飽和の空気塊・静力学近似。',
+    ],
+    [
+      'met-coriolis',
+      '気象予報士',
+      '公式',
+      'コリオリパラメータ f は？',
+      'f = 2Ω sinφ。φは緯度、Ωは地球の自転角速度。単位 s⁻¹。',
+    ],
+    [
+      'water-flow',
+      '上下水道・環境',
+      '公式',
+      '流速と断面積から体積流量を求める式は？',
+      'Q = Av [m³/s]。vは断面平均流速[m/s]。',
+    ],
+    [
+      'water-pump',
+      '上下水道・環境',
+      '公式',
+      'ポンプの水動力と軸動力は？',
+      'P_w = ρgQH、P_shaft = P_w/η [W]。Hは全揚程、ηはポンプ効率。',
+    ],
+    [
+      'water-head',
+      '上下水道・環境',
+      '公式',
+      '圧力 p を圧力水頭に変換する式は？',
+      'h = p/(ρg) [m]。同じ基準圧力、一定密度。',
+    ],
+    [
+      'water-removal',
+      '上下水道・環境',
+      '公式',
+      '流入・流出濃度から除去率を求める式は？',
+      '(C_in − C_out)/C_in ×100 [%]。C_in>0、流量が同等の場合の濃度ベース。',
+    ],
+    [
+      'water-mass',
+      '上下水道・環境',
+      '単位換算',
+      '1 mg/L は何 g/m³？',
+      '1 g/m³。濃度 C[mg/L]×流量 Q[m³/day]/1000 = 負荷[kg/day]。',
+    ],
+    [
+      'heat-q',
+      '建築設備・エネ管',
+      '公式',
+      '顕熱の熱量は？',
+      'Q = mcΔT [J]。比熱一定、相変化なし。',
+    ],
+    [
+      'heat-u',
+      '建築設備・エネ管',
+      '公式',
+      '定常状態で壁を通る熱流率は？',
+      'Φ = UAΔT [W]。U[W/(m²·K)]、A[m²]。',
+    ],
+    [
+      'heat-cop',
+      '建築設備・エネ管',
+      '公式',
+      '冷房機の冷房COPは？',
+      'COP = 冷房能力[W] / 消費電力[W]。同じ評価境界・条件。',
+    ],
+    [
+      'heat-vent',
+      '建築設備・エネ管',
+      '公式',
+      '換気回数 n と換気量 Q の関係は？',
+      'n = Q/V [h⁻¹]。Q[m³/h]、室容積V[m³]。',
+    ],
+    [
+      'heat-eff',
+      '建築設備・エネ管',
+      '公式',
+      'エネルギー変換効率 η は？',
+      'η = 有用出力 / 入力（無次元）。同じ時間・評価境界で比較。',
+    ],
+  ];
+  const library = el('details');
+  library.open = true;
+  library.append(el('summary', '重要数値・公式の暗記カード（分野別ライブラリ）'));
+  cards.append(library);
+  note(
+    library,
+    'まずは5枚ずつ。公式は変数・単位・成立条件まで思い出せれば全正解。重要数値は単位も確認します。法令値は改正・適用条件の確認が必要なため初期セットには含めません。',
+  );
+  const category = field(library, '分野', 'select'),
+    kind = field(library, '種類', 'select');
+  for (const [select, values] of [
+    [category, ['すべて', ...new Set(starterCatalog.map((x) => x[1]))]],
+    [kind, ['すべて', ...new Set(starterCatalog.map((x) => x[2]))]],
+  ])
+    for (const v of values) {
+      const o = el('option', v);
+      o.value = v;
+      select.append(o);
+    }
+  const preview = el('div');
+  library.append(preview);
+  const matches = () =>
+    starterCatalog.filter(
+      (x) =>
+        (category.value === 'すべて' || category.value === '' || x[1] === category.value) &&
+        (kind.value === 'すべて' || kind.value === '' || x[2] === kind.value),
+    );
+  const unused = (v) =>
+    matches().filter((x) => !v.cards.some((c) => c.id === 'starter:' + x[0] || c.front === x[3]));
+  function refreshLibrary() {
+    const v = load();
+    if (!v) return;
+    preview.replaceChildren();
+    const available = unused(v);
+    note(preview, '該当 ' + matches().length + '枚／未登録 ' + available.length + '枚');
+    for (const x of available.slice(0, 8)) {
+      const row = el('p', x[2] + '｜' + x[3]);
+      row.style.overflowWrap = 'anywhere';
+      preview.append(row);
+    }
+    if (available.length > 8) note(preview, 'ほか ' + (available.length - 8) + '枚');
+  }
+  function importStarter(limit) {
+    const v = load();
+    if (!v) return;
+    if (!unused(v).length) {
+      say('未登録のカードはありません。');
+      return;
+    }
+    let n = 0;
+    if (
+      change((data) => {
+        for (const x of unused(data).slice(0, limit)) {
+          data.cards.push({
+            id: 'starter:' + x[0],
+            category: x[1],
+            kind: x[2],
+            front: x[3],
+            back: x[4],
+            source: x[5] || null,
+            step: -1,
+            due: today(),
+            lastStudy: today(),
+          });
+          n++;
+        }
+      })
+    ) {
+      renderCards();
+      renderStats();
+      say(n + '枚を登録しました。今日から練習できます。');
+    }
+  }
+  category.addEventListener('change', refreshLibrary);
+  kind.addEventListener('change', refreshLibrary);
+  actions(
+    library,
+    button('未登録から5枚追加', () => importStarter(5)),
+    button('選択範囲をすべて追加', () => {
+      if (confirm('選択範囲の未登録カードをすべて追加しますか？')) importStarter(Infinity);
+    }),
+  );
+
+  const cardInfo = note(cards, ''),
+    practice = el('div'),
+    feedback = el('div');
+  feedback.setAttribute('aria-live', 'polite');
+  cards.append(practice, feedback);
+  function supportLinks(parent, c) {
+    let url = '';
+    try {
+      url = chatUrl(c.explanationUrl);
+    } catch (_) {}
+    if (url) {
+      const a = el('a', '元のChatGPT解説を開く');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      parent.append(a);
+    } else note(parent, '元の解説URLは未登録です。新規チャットで解説を依頼できます。');
+    const promptText = () =>
+      [
+        '以下の暗記カードを再学習したいです。正答の妥当性も確認し、意味・成立条件・覚え方・混同しやすい点・実務例を説明して、最後に確認問題を1問出してください。',
+        '問題：' + c.front,
+        '登録した正答：' + c.back,
+      ].join('\n');
+    const copy = button('再解説用の質問をコピー', async () => {
+      const p = promptText();
+      try {
+        await navigator.clipboard.writeText(p);
+        say('質問をコピーしました。ChatGPTのチャットに貼り付けてください。');
+      } catch (_) {
+        const area = field(parent, 'コピーできない場合は手動でコピー', 'textarea');
+        area.value = p;
+        area.readOnly = true;
+        area.select?.();
+        copy.disabled = true;
+      }
+    });
+    const link = el('a', 'ChatGPTの新規チャットを開く');
+    link.href = 'https://chatgpt.com/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    actions(parent, copy, link);
+    note(parent, '質問の自動送信はしません。個人情報や職場の機密は貼り付けないでください。');
+  }
+  function showFeedback(c, score) {
+    feedback.replaceChildren();
+    if (score === 1) return;
+    const box = section(feedback, '復習サポート｜' + (score === 0 ? '不正解' : '一部正解'));
+    box.append(el('p', c.front));
+    note(box, '次回の復習は翌日です。今のうちに理解を補強できます。');
+    supportLinks(box, c);
+  }
+
+  const list = el('details');
+  list.append(el('summary', '登録カード・復習予定'));
+  const listBody = el('div');
+  list.append(listBody);
+  cards.append(list);
+  let active = null,
+    shown = false;
+  const intervals = [1, 3, 7, 14, 30, 60];
+  function renderCards() {
+    const v = load();
+    if (!v) return;
+    refreshLibrary();
+    const due = v.cards.filter((c) => c.due <= today()).sort((a, b) => a.due.localeCompare(b.due));
+    cardInfo.textContent = '登録 ' + v.cards.length + '枚 ／ 本日の復習 ' + due.length + '枚';
+    listBody.replaceChildren();
+    for (const c of [...v.cards].sort((a, b) => a.due.localeCompare(b.due))) {
+      const row = el('div');
+      row.style.cssText = 'border-bottom:1px solid #64748b55;padding:6px 0;overflow-wrap:anywhere';
+      row.append(
+        el(
+          'span',
+          c.due + ' ｜ ' + (c.category ? c.category + '・' + c.kind + ' ｜ ' : '') + c.front,
+        ),
+        button('削除', () => {
+          if (!confirm('このカードを削除しますか？ 過去の復習結果は残ります。')) return;
+          if (
+            change((x) => {
+              x.cards = x.cards.filter((y) => y.id !== c.id);
+            })
+          ) {
+            if (active?.id === c.id) {
+              active = null;
+              shown = false;
+            }
+            renderCards();
+            renderStats();
+          }
+        }),
+      );
+      const linkEditor = el('details');
+      linkEditor.append(el('summary', c.explanationUrl ? '解説URLを編集' : '解説URLを登録'));
+      const u = field(linkEditor, '元のChatGPT解説URL', 'input', 'url');
+      u.value = c.explanationUrl || '';
+      linkEditor.append(
+        button('URLを保存', () => {
+          try {
+            const value = chatUrl(u.value);
+            if (
+              change((v) => {
+                const item = v.cards.find((x) => x.id === c.id);
+                if (!item) throw Error('カードがありません');
+                item.explanationUrl = value;
+              })
+            ) {
+              if (active?.id === c.id) active.explanationUrl = value;
+              renderCards();
+            }
+          } catch (e) {
+            say(e.message);
+          }
+        }),
+      );
+      row.append(linkEditor);
+      listBody.append(row);
+    }
+    if (active && !v.cards.some((c) => c.id === active.id)) {
+      active = null;
+      shown = false;
+    }
+    if (active) return;
+    practice.replaceChildren();
+    practice.append(
+      button('期限が来たカードを復習', () => {
+        const next = load()
+          ?.cards.filter((c) => c.due <= today())
+          .sort((a, b) => a.due.localeCompare(b.due))[0];
+        if (!next) {
+          say('期限が来たカードはありません。');
+          return;
+        }
+        active = next;
+        shown = false;
+        feedback.replaceChildren();
+        renderPractice();
+      }),
+    );
+  }
+  function renderPractice() {
+    practice.replaceChildren();
+    if (!active) {
+      renderCards();
+      return;
+    }
+    const c = active;
+    if (c.category) note(practice, c.category + '｜' + c.kind);
+    practice.append(el('h4', c.front));
+    const answer = field(practice, '思い出した内容（書かずに口頭でも可）', 'textarea');
+    const confidence = field(practice, '答えを見る前の自信', 'select');
+    for (const [v, t] of [
+      ['', '未回答'],
+      ['0', '自信なし'],
+      ['50', '半分程度'],
+      ['100', '自信あり'],
+    ]) {
+      const o = el('option', t);
+      o.value = v;
+      confidence.append(o);
+    }
+    const reveal = button('正答を表示', () => {
+      if (shown) return;
+      shown = true;
+      answer.readOnly = true;
+      confidence.disabled = true;
+      reveal.disabled = true;
+      const correct = el('pre', c.back);
+      correct.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+      practice.append(correct);
+      if (c.source) {
+        const a = el('a', '数値・定義の参考資料');
+        a.href = c.source;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        practice.append(a);
+      }
+      const help = el('details');
+      help.append(el('summary', '解説を読み直す・質問する'));
+      supportLinks(help, c);
+      practice.append(help);
+      actions(
+        practice,
+        ...[
+          [0, '思い出せなかった'],
+          [0.5, '一部思い出せた'],
+          [1, 'すべて思い出せた'],
+        ].map(([score, label]) =>
+          button(label, () => {
+            if (active?.id !== c.id || !shown) return;
+            const ok = change((v) => {
+              const item = v.cards.find((x) => x.id === c.id);
+              if (!item || item.due > today()) throw Error('カードは別画面で更新されています');
+              const t = today();
+              v.reviews.push({
+                id: item.id,
+                day: t,
+                interval: days(item.lastStudy, t),
+                score,
+                confidence: confidence.value === '' ? null : Number(confidence.value),
+                method: 'self',
+                category: item.category || '自作',
+                kind: item.kind || '自作',
+                initial: item.step === -1,
+              });
+              item.step = score === 1 ? Math.min(intervals.length - 1, item.step + 1) : 0;
+              item.lastStudy = t;
+              item.due = plus(t, intervals[item.step]);
+            });
+            if (ok) {
+              active = null;
+              shown = false;
+              renderCards();
+              renderStats();
+              showFeedback(c, score);
+            }
+          }),
+        ),
+      );
+    });
+    actions(
+      practice,
+      reveal,
+      button('中止（記録しない）', () => {
+        active = null;
+        shown = false;
+        renderCards();
+      }),
+    );
+  }
+  const stats = section(root, '3｜長期推移・実測値');
+  const statsBody = el('div');
+  stats.append(statsBody);
+  function chart(parent, label, dates, values, max) {
+    parent.append(el('h4', label));
+    const ns = 'http://www.w3.org/2000/svg',
+      s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 340 110');
+    s.setAttribute('width', '100%');
+    s.setAttribute('role', 'img');
+    s.setAttribute(
+      'aria-label',
+      label + '：' + dates.map((d, i) => d + ' ' + (values[i] ?? '未記録')).join('、'),
+    );
+    s.style.maxWidth = '700px';
+    const shape = (tag, attrs) => {
+      const n = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      s.append(n);
+      return n;
+    };
+    for (const f of [0, 0.5, 1]) {
+      const y = 88 - 72 * f;
+      shape('line', {
+        x1: 30,
+        x2: 328,
+        y1: y,
+        y2: y,
+        stroke: 'currentColor',
+        'stroke-opacity': '.2',
+      });
+      const t = shape('text', {
+        x: 25,
+        y: y + 3,
+        'text-anchor': 'end',
+        'font-size': 9,
+        fill: 'currentColor',
+      });
+      t.textContent = String(max * f);
+    }
+    let last = null;
+    for (let i = 0; i < dates.length; i++) {
+      const x = 30 + (298 * i) / Math.max(1, dates.length - 1),
+        v = values[i];
+      if (Number.isFinite(v)) {
+        const y = 88 - (72 * Math.max(0, Math.min(max, v))) / max;
+        if (last)
+          shape('line', {
+            x1: last.x,
+            y1: last.y,
+            x2: x,
+            y2: y,
+            stroke: '#368eaa',
+            'stroke-width': 2,
+          });
+        shape('circle', { cx: x, cy: y, r: 2.5, fill: '#368eaa' });
+        last = { x, y };
+      } else last = null;
+      if (i === 0 || i === dates.length - 1) {
+        const t = shape('text', {
+          x,
+          y: 103,
+          'text-anchor': i === 0 ? 'start' : 'end',
+          'font-size': 9,
+          fill: 'currentColor',
+        });
+        t.textContent = dates[i].slice(5);
+      }
+    }
+    parent.append(s);
+  }
+  function renderStats() {
+    const v = load();
+    if (!v) return;
+    statsBody.replaceChildren();
+    const d = today(),
+      dates = Array.from({ length: 30 }, (_, i) => plus(d, i - 29));
+    note(statsBody, '直近30日・固定軸。欠測日は線をつなぎません。各指標は別の尺度です。');
+    for (const [label, k, max] of [
+      ['睡眠時間（時間）', 'sleep', 24],
+      ['疲労感（自己評価）', 'fatigue', 10],
+      ['集中の実感（自己評価）', 'focus', 10],
+      ['昨日の出来事の照合件数（自己評価）', 'match', 3],
+    ])
+      chart(
+        statsBody,
+        label,
+        dates,
+        dates.map((x) => v.daily[x]?.[k] ?? null),
+        max,
+      );
+    let legacy = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LEGACY) || 'null');
+      if (Array.isArray(parsed?.records)) legacy = parsed.records;
+    } catch (_) {}
+    const reviews = [
+      ...v.reviews
+        .filter((r) => !r.initial && Number.isFinite(r.interval) && r.interval >= 1)
+        .map((r) => ({ ...r, source: 'personal' })),
+      ...legacy
+        .filter(
+          (r) =>
+            r.type === 'review' &&
+            r.recall === true &&
+            Number.isFinite(r.intervalDays) &&
+            r.intervalDays >= 1 &&
+            r.max > 0,
+        )
+        .map((r) => ({ interval: r.intervalDays, score: r.score / r.max, source: 'legacy' })),
+    ];
+    statsBody.append(el('h4', '経過日数別の想起率（自己採点）'));
+    for (const source of ['personal', 'legacy']) {
+      statsBody.append(
+        el('strong', source === 'personal' ? '自分の知識カード' : '既存の単語セット'),
+      );
+      for (const [a, b] of [
+        [1, 2],
+        [3, 6],
+        [7, 13],
+        [14, 29],
+        [30, Infinity],
+      ]) {
+        const r = reviews.filter((x) => x.source === source && x.interval >= a && x.interval <= b);
+        note(
+          statsBody,
+          a +
+            '〜' +
+            (b === Infinity ? '（以上）' : b) +
+            '日：' +
+            (r.length
+              ? Math.round((100 * r.reduce((n, x) => n + x.score, 0)) / r.length) +
+                '%（n=' +
+                r.length +
+                '）'
+              : '未記録'),
+        );
+      }
+    }
+    note(
+      statsBody,
+      '異なる課題は別集計。反復・難度・体調・自己採点の影響を受けるため、結果は一般的な記憶能力や因果関係を示しません。',
+    );
+  }
+
+  /* Experimental oral transfer assessment. Local speech and explicitly configured local Ollama.
+   No audio retention, no cloud fallback; only validated rubric scores are saved. */
+  const oral = section(root, '4｜AI音声実務テスト（試験版）');
+  note(
+    oral,
+    '模擬実務の回答を音声または文字で入力し、固定の採点基準をローカルAIで評価します。診断や職務適性の判定ではありません。実際の職場情報・個人情報は入力しないでください。',
+  );
+  const oralCases = [
+    {
+      id: 'instruction-v1',
+      title: '業務指示の理解',
+      question:
+        '午前中に学校の照明更新に必要な資料を整理してください。まず既設の器具台帳と平面図を照合し、不一致は別の一覧にしてください。15時までに係長へ報告します。不明点は決めつけず担当者へ確認してください。あなたは何を、いつまでに、どのように進めますか？',
+      criteria: [
+        '午前中に照明更新の資料を整理する',
+        '器具台帳と平面図を照合する',
+        '不一致を別の一覧にする',
+        '15時までに係長へ報告する',
+        '不明点は担当者に確認する',
+      ],
+    },
+    {
+      id: 'pump-v1',
+      title: '設備の異常調査',
+      question:
+        'ポンプ電動機の電流が45Aから58Aに上がり、流量が120から105m³/hに下がりました。電圧は400Vで変化なし。原因調査の手順と報告内容を説明してください。現場操作は求められていません。',
+      criteria: [
+        '電流と流量だけで原因を断定しない',
+        '運転条件や弁の状態、ポンプ性能曲線などを確認する',
+        '電流の三相バランスや振動、温度など追加の状態を確認する',
+        '担当者と調査範囲を確認し、安全手順に従い無断操作をしない',
+        '事実・原因候補・未確認事項を区別して報告する',
+      ],
+    },
+    {
+      id: 'power-v1',
+      title: '三相交流の技術説明',
+      question:
+        '平衡三相交流の有効電力の計算方法を説明してください。使用する電圧と電流の種類、力率、単位、成立条件も説明してください。',
+      criteria: [
+        'P＝√3×線間電圧×線電流×力率を示す',
+        '線間電圧と線電流の実効値を使用する',
+        '力率は正弦波条件でcosφと説明する',
+        '有効電力の単位はW（またはkW）',
+        '平衡三相かつ正弦波という前提を示す',
+      ],
+    },
+  ];
+  const oralSource = field(oral, '出題元', 'select');
+  for (const [value, label] of [
+    ['practice', '仮想実務・技術説明'],
+    ['portal', '既存の資格一問一答'],
+    ['personal', 'Cognitive Labの暗記カード'],
+  ]) {
+    const option = el('option', label);
+    option.value = value;
+    oralSource.append(option);
+  }
+  oralSource.value = 'practice';
+  const oralCount = note(oral, '');
+  let linkedTasks = [];
+  function cardTasks(source) {
+    let entries = [];
+    if (source === 'portal') {
+      try {
+        if (typeof sp32Read === 'function')
+          entries = Object.entries(sp32Read('cards'))
+            .filter(([id, c]) => !c?.retired)
+            .map(([id, c]) => ({
+              id,
+              q: c?.q,
+              a: c?.a,
+              url: c?.url,
+              key: c?.key,
+              source: '資格一問一答',
+            }));
+      } catch (_) {}
+    } else if (source === 'personal') {
+      entries = (load()?.cards || []).map((c) => ({
+        id: c.id,
+        q: c.front,
+        a: c.back,
+        url: c.explanationUrl,
+        source: 'Cognitive Lab',
+      }));
+    }
+    return entries
+      .filter(
+        (c) =>
+          typeof c.id === 'string' &&
+          typeof c.q === 'string' &&
+          c.q.trim() &&
+          c.q.length <= 2000 &&
+          typeof c.a === 'string' &&
+          c.a.trim() &&
+          c.a.length <= 440,
+      )
+      .map((c) => ({
+        id: 'card:' + source + ':' + c.id,
+        title: c.q,
+        question: c.q,
+        criteria: ['登録正答の内容を意味が同じ形で回答する：' + c.a],
+        source: c.source,
+        url: c.url,
+        key: c.key,
+        rubricVersion: 1,
+        card: true,
+      }));
+  }
+  const oralChoice = field(oral, '課題', 'select');
+  for (const t of oralCases) {
+    const o = el('option', t.title);
+    o.value = t.id;
+    oralChoice.append(o);
+  }
+  oralChoice.value = oralCases[0].id;
+  const oralQuestion = el('p');
+  oralQuestion.style.whiteSpace = 'pre-wrap';
+  oral.append(oralQuestion);
+  const oralModel = field(oral, 'Ollamaでインストール済みのローカルモデル名', 'input', 'text');
+  oralModel.placeholder = '例：qwen3:8b（導入済みの場合）';
+  const oralToken = field(oral, 'NEXUS AI起動時のセッショントークン', 'input', 'password');
+  oralToken.autocomplete = 'off';
+  oralToken.maxLength = 64;
+  note(
+    oral,
+    'PCでNEXUS AIゲートウェイとOllamaを起動し、クラウド機能を無効化してください。接続先は127.0.0.1:8765のみ。トークンとモデル名は保存しません。ブラウザのローカルネットワーク権限が必要な場合があります。',
+  );
+  const oralText = field(oral, '音声認識結果／回答（認識誤りを訂正可）', 'textarea');
+  oralText.maxLength = 2000;
+  const oralStatus = note(oral, '');
+  oralStatus.setAttribute('role', 'status');
+  const oralOut = el('div');
+  oral.append(oralOut);
+  let oralRecognition = null,
+    oralBusy = false,
+    oralAbort = null,
+    oralVersion = 0,
+    oralResult = null,
+    oralStarted = null,
+    oralSeconds = null,
+    oralInput = 'typed';
+  const oralSay = (s) => (oralStatus.textContent = s);
+  const currentOral = () =>
+    linkedTasks.find((t) => t.id === oralChoice.value) ||
+    oralCases.find((t) => t.id === oralChoice.value) ||
+    null;
+  function reloadOralTasks() {
+    const previous = oralChoice.value;
+    linkedTasks = oralSource.value === 'practice' ? [] : cardTasks(oralSource.value);
+    const choices = oralSource.value === 'practice' ? oralCases : linkedTasks;
+    oralChoice.replaceChildren();
+    for (const t of choices) {
+      const option = el('option', t.title.slice(0, 140));
+      option.value = t.id;
+      oralChoice.append(option);
+    }
+    oralChoice.value = choices.some((t) => t.id === previous) ? previous : choices[0]?.id || '';
+    oralCount.textContent =
+      oralSource.value === 'practice'
+        ? '仮想課題 ' + choices.length + '件'
+        : '音声試験に利用できるカード ' + choices.length + '枚（非表示・長文カードを除外）';
+    resetOral();
+  }
+  function stopMic() {
+    const r = oralRecognition;
+    oralRecognition = null;
+    if (r) {
+      try {
+        r.abort();
+      } catch (_) {}
+    }
+  }
+  function cancelOral() {
+    oralVersion++;
+    stopMic();
+    window.speechSynthesis?.cancel();
+    if (oralAbort) oralAbort.abort();
+    oralAbort = null;
+    oralBusy = false;
+    gradeButton.disabled = false;
+    oralStarted = null;
+    oralSeconds = null;
+  }
+  function resetOral() {
+    cancelOral();
+    oralQuestion.textContent =
+      currentOral()?.question ||
+      '出題できるカードがありません。出題元を変更するかカードを登録してください。';
+    oralText.value = '';
+    oralInput = 'typed';
+    oralResult = null;
+    oralOut.replaceChildren();
+    oralSay('回答を入力してください。採点前に正答基準は表示しません。');
+  }
+  function speechClass() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition;
+  }
+  async function prepareSpeech() {
+    const S = speechClass();
+    if (!S || typeof S.available !== 'function' || typeof S.install !== 'function') {
+      oralSay('端末内音声認識が非対応です。文字入力を使用してください。');
+      return;
+    }
+    try {
+      const state = await S.available({ langs: ['ja-JP'], processLocally: true });
+      if (state === 'available') {
+        oralSay('端末内の日本語音声認識を利用できます。');
+        return;
+      }
+      if (state === 'downloadable' || state === 'downloading') {
+        const ok = await S.install({ langs: ['ja-JP'], processLocally: true });
+        oralSay(ok ? '日本語音声認識を準備しました。' : '日本語音声認識を準備できませんでした。');
+        return;
+      }
+      oralSay('端末内の日本語音声認識は利用できません。');
+    } catch (_) {
+      oralSay('音声認識の準備に失敗しました。文字入力を使用してください。');
+    }
+  }
+  function beginSpeech() {
+    if (oralBusy || oralRecognition) return;
+    const S = speechClass();
+    if (!S) {
+      oralSay('音声認識非対応。文字入力を使用してください。');
+      return;
+    }
+    let r;
+    try {
+      r = new S();
+      if (!('processLocally' in r)) {
+        oralSay('端末内音声認識非対応。外部サービスには送信しません。');
+        return;
+      }
+      r.processLocally = true;
+      r.lang = 'ja-JP';
+      r.continuous = true;
+      r.interimResults = false;
+      const original = oralText.value;
+      let final = '';
+      oralRecognition = r;
+      oralStarted = performance.now();
+      oralSeconds = null;
+      oralInput = 'speech';
+      r.onresult = (e) => {
+        if (oralRecognition !== r) return;
+        for (let i = e.resultIndex; i < e.results.length; i++)
+          if (e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
+        oralText.value = (original + (original ? ' ' : '') + final).slice(0, 2000);
+      };
+      r.onerror = (e) => {
+        if (oralRecognition === r) {
+          oralRecognition = null;
+          oralSay(
+            '音声認識できませんでした：' +
+              e.error +
+              '。日本語音声認識を準備するか、文字入力を使用してください。',
+          );
+        }
+      };
+      r.onend = () => {
+        if (oralRecognition === r) {
+          oralRecognition = null;
+          oralSeconds = Math.round((performance.now() - oralStarted) / 1000);
+          oralSay('音声入力終了。誤認識があれば文字を訂正してください。');
+        }
+      };
+      r.start();
+      oralSay('マイク入力中。終了ボタンを押すと停止します。');
+    } catch (_) {
+      oralRecognition = null;
+      oralSay('マイクを開始できません。端末の権限と対応状況を確認してください。');
+    }
+  }
+  actions(
+    oral,
+    button('日本語音声認識を準備', prepareSpeech),
+    button('マイク開始', beginSpeech),
+    button('マイク終了', () => {
+      if (oralRecognition) {
+        try {
+          oralRecognition.stop();
+          oralSay('音声入力を終了しています。');
+        } catch (_) {
+          stopMic();
+          oralSay('音声入力を中止しました。');
+        }
+      }
+    }),
+  );
+  function validateOral(raw, task) {
+    if (
+      !raw ||
+      typeof raw.uncertain !== 'boolean' ||
+      !Array.isArray(raw.items) ||
+      raw.items.length !== task.criteria.length
+    )
+      throw Error('採点結果の形式が不正です');
+    const seen = new Set();
+    const rows = raw.items
+      .map((x) => {
+        if (
+          !x ||
+          !Number.isInteger(x.id) ||
+          x.id < 1 ||
+          x.id > task.criteria.length ||
+          seen.has(x.id) ||
+          ![0, 1, 2].includes(x.score) ||
+          typeof x.evidence !== 'string' ||
+          typeof x.feedback !== 'string'
+        )
+          throw Error('採点項目が不正です');
+        seen.add(x.id);
+        return {
+          id: x.id,
+          score: x.score,
+          evidence: x.evidence.slice(0, 500),
+          feedback: x.feedback.slice(0, 500),
+        };
+      })
+      .sort((a, b) => a.id - b.id);
+    return {
+      rows,
+      uncertain: raw.uncertain,
+      points: rows.reduce((n, r) => n + r.score, 0),
+      max: task.criteria.length * 2,
+    };
+  }
+  function renderOralResult(r) {
+    oralOut.replaceChildren();
+    oralOut.append(
+      el('h4', r.uncertain ? 'AI採点｜要確認・参考値' : 'AI採点｜練習結果'),
+      el(
+        'p',
+        '得点 ' + r.points + '/' + r.max + '（' + Math.round((r.points / r.max) * 100) + '%）',
+      ),
+    );
+    for (const x of r.rows) {
+      const block = el('div');
+      block.style.cssText =
+        'border-bottom:1px solid #64748b55;padding:8px 0;overflow-wrap:anywhere';
+      block.append(
+        el('strong', r.task.criteria[x.id - 1] + '：' + x.score + '/2'),
+        el('p', '回答の根拠：' + (x.evidence || '記述なし')),
+        el('p', '改善点：' + x.feedback),
+      );
+      oralOut.append(block);
+    }
+    if (r.task.card) {
+      const help = section(oralOut, '元の教材を復習');
+      supportLinks(help, {
+        front: r.task.question,
+        back: r.task.criteria[0].replace('登録正答の内容を意味が同じ形で回答する：', ''),
+        explanationUrl: r.task.url,
+      });
+      if (r.task.key && typeof activityNavigate === 'function')
+        help.append(button('NEXUSの元の問題へ', () => activityNavigate(r.task.key)));
+      note(
+        help,
+        '既存カードの正答は独立検証されていない場合があります。採点は登録正答との一致度で、知識の正しさを保証しません。',
+      );
+    }
+    note(
+      oralOut,
+      'この得点は模擬課題の採点基準充足率です。AIの誤判定の可能性があり、一般的な認知能力や医学的評価とは異なります。',
+    );
+    if (!r.uncertain)
+      oralOut.append(
+        button('採点結果を記録（回答文は保存しない）', () => {
+          if (oralResult !== r || r.saved) return;
+          if (
+            change((v) => {
+              if (!Array.isArray(v.oralReviews)) v.oralReviews = [];
+              v.oralReviews.push({
+                day: today(),
+                task: r.task.id,
+                source: r.task.source || '仮想実務',
+                rubricVersion: 1,
+                model: r.model,
+                gatewayVersion: '1.0.0',
+                points: r.points,
+                max: r.max,
+                items: r.rows.map((x) => ({ id: x.id, score: x.score })),
+                input: r.input,
+                seconds: r.seconds,
+                method: 'local-ai',
+              });
+            })
+          ) {
+            r.saved = true;
+            renderOralHistory();
+            oralSay('AI採点結果を保存しました。音声・回答文は保存していません。');
+          }
+        }),
+      );
+    else
+      note(oralOut, '判定が不確実なため統計には保存しません。回答や採点根拠を確認してください。');
+  }
+  async function gradeOral() {
+    if (oralBusy || oralRecognition) {
+      oralSay('音声入力を終了してから採点してください。');
+      return;
+    }
+    const task = currentOral(),
+      answer = oralText.value.trim(),
+      model = oralModel.value.trim();
+    if (!task) {
+      oralSay('課題を選んでください。');
+      return;
+    }
+    if (!answer) {
+      oralSay('回答を入力してください。');
+      return;
+    }
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,100}$/.test(model) || /cloud/i.test(model)) {
+      oralSay(
+        'インストール済みのローカルモデル名を入力してください。クラウドモデルは使用できません。',
+      );
+      return;
+    }
+    const token = oralToken.value.trim();
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      oralSay('ゲートウェイのセッショントークンを入力してください。');
+      return;
+    }
+    if (
+      !confirm(
+        '回答と採点基準をこのPCのNEXUS AIゲートウェイに送ります。クラウド機能を無効化済みですか？',
+      )
+    )
+      return;
+    const id = ++oralVersion;
+    oralBusy = true;
+    gradeButton.disabled = true;
+    oralResult = null;
+    oralOut.replaceChildren();
+    oralSay('ローカルAIが採点中です。');
+    const ctrl = new AbortController();
+    oralAbort = ctrl;
+    const timeout = setTimeout(() => ctrl.abort(), 120000);
+    try {
+      const res = await fetch('http://127.0.0.1:8765/v1/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        signal: ctrl.signal,
+        body: JSON.stringify({ model, question: task.question, criteria: task.criteria, answer }),
+      });
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      const body = await res.json();
+      if (body.model !== model || body.version !== '1.0.0')
+        throw Error('AI gateway version/model mismatch');
+      const result = validateOral(body, task);
+      if (id !== oralVersion) return;
+      const normalize = (s) => s.normalize('NFKC').replace(/\s+/g, '');
+      if (
+        result.rows.some(
+          (x) =>
+            x.score > 0 &&
+            (!x.evidence.trim() || !normalize(answer).includes(normalize(x.evidence))),
+        )
+      )
+        result.uncertain = true;
+      oralResult = { ...result, task, model, input: oralInput, seconds: oralSeconds, saved: false };
+      renderOralResult(oralResult);
+      oralSay('採点終了。採点根拠を確認してください。');
+    } catch (e) {
+      if (id === oralVersion)
+        oralSay(
+          '採点できませんでした。ゲートウェイとOllama起動・トークン・モデル名・ブラウザ権限を確認してください。' +
+            (e.name === 'AbortError' ? '（中止またはタイムアウト）' : ''),
+        );
+    } finally {
+      clearTimeout(timeout);
+      if (id === oralVersion) {
+        oralBusy = false;
+        oralAbort = null;
+        gradeButton.disabled = false;
+      }
+    }
+  }
+  const gradeButton = button('ローカルAIで自動採点', gradeOral);
+  actions(
+    oral,
+    gradeButton,
+    button('採点・音声を中止', () => {
+      cancelOral();
+      oralSay('中止しました。');
+    }),
+    button('回答をクリア', resetOral),
+  );
+  const oralHistory = el('div');
+  oral.append(oralHistory);
+  function renderOralHistory() {
+    oralHistory.replaceChildren();
+    const rows = load()?.oralReviews || [];
+    oralHistory.append(el('h4', 'AI採点の履歴（同一課題・同一モデル別）'));
+    const known = [...oralCases, ...linkedTasks];
+    const other = [
+      ...new Set(rows.filter((r) => !known.some((t) => t.id === r.task)).map((r) => r.task)),
+    ].map((id) => ({ id, title: '過去のカード（出題元変更・削除など）' }));
+    for (const t of [
+      ...known.filter((t) => !t.card || rows.some((r) => r.task === t.id)),
+      ...other,
+    ]) {
+      const models = [
+        ...new Set(
+          rows.filter((r) => r.task === t.id && r.rubricVersion === 1).map((r) => r.model),
+        ),
+      ];
+      if (!models.length) note(oralHistory, t.title + '：未記録');
+      for (const m of models) {
+        const a = rows
+          .filter((r) => r.task === t.id && r.model === m && r.rubricVersion === 1 && r.max > 0)
+          .slice(-10);
+        note(
+          oralHistory,
+          t.title +
+            '｜' +
+            m +
+            '｜直近' +
+            a.length +
+            '回：' +
+            a.map((r) => Math.round((r.points / r.max) * 100) + '%').join(' → '),
+        );
+      }
+    }
+  }
+  oralSource.addEventListener('change', reloadOralTasks);
+  oralChoice.addEventListener('change', resetOral);
+  actions(
+    oral,
+    button('出題元を再読み込み', reloadOralTasks),
+    button('ランダム出題', () => {
+      const choices = oralSource.value === 'practice' ? oralCases : linkedTasks;
+      if (!choices.length) return;
+      const pool = choices.filter((t) => t.id !== oralChoice.value);
+      oralChoice.value = (pool.length ? pool : choices)[
+        Math.floor(Math.random() * (pool.length || choices.length))
+      ].id;
+      resetOral();
+    }),
+    button('問題を読み上げる', () => {
+      const task = currentOral();
+      if (!task || !window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        oralSay('読み上げを利用できません。');
+        return;
+      }
+      if (oralRecognition || oralBusy) return;
+      const voice = window.speechSynthesis
+        .getVoices()
+        .find((v) => v.lang.startsWith('ja') && v.localService);
+      if (!voice) {
+        oralSay('端末内日本語音声が見つかりません。');
+        return;
+      }
+      const u = new window.SpeechSynthesisUtterance(task.question);
+      u.voice = voice;
+      u.lang = 'ja-JP';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }),
+  );
+  oralText.addEventListener('input', () => {
+    if (oralBusy) cancelOral();
+    oralResult = null;
+    oralOut.replaceChildren();
+  });
+  window.addEventListener('pagehide', cancelOral);
+  new MutationObserver(() => {
+    if (pane.hidden) cancelOral();
+    else {
+      if (oralSource.value !== 'practice') reloadOralTasks();
+      renderOralHistory();
+    }
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+  reloadOralTasks();
+  renderOralHistory();
+
+  const refs = section(root, '5｜実践の根拠・注意事項');
+  for (const [label, url] of [
+    ['分散学習・想起練習の研究レビュー', 'https://doi.org/10.1038/s44159-022-00089-1'],
+    [
+      '外部記憶補助・記憶方略（外傷性脳損傷向け指針。一般化には注意）',
+      'https://doi.org/10.1097/htr.0000000000000837',
+    ],
+    [
+      'CDC：Long COVID と活動後症状増悪',
+      'https://www.cdc.gov/long-covid/hcp/clinical-guidance/index.html',
+    ],
+  ]) {
+    const p = el('p'),
+      a = el('a', label);
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    p.append(a);
+    refs.append(p);
+  }
+  note(refs, '復習間隔・課題数は本アプリ独自の練習設定で、医学的な処方ではありません。');
+  actions(
+    refs,
+    button('Cognitive LabのJSONを書き出す', () => {
+      try {
+        const v = read(),
+          url = URL.createObjectURL(
+            new Blob([JSON.stringify(v, null, 2)], { type: 'application/json' }),
+          ),
+          a = el('a');
+        a.href = url;
+        a.download = 'nexus-cognitive-lab-' + today() + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {
+        say('書き出しできません：' + e.message);
+      }
+    }),
+    button('Cognitive Labの記録を削除', () => {
+      if (
+        !confirm('この研究室の記録を削除します。従来の認知練習履歴は削除しません。よろしいですか？')
+      )
+        return;
+      try {
+        localStorage.removeItem(KEY);
+        active = null;
+        shown = false;
+        feedback.replaceChildren();
+        resetOral();
+        renderOralHistory();
+        fillDaily();
+        renderCards();
+        renderStats();
+        say('研究室の記録を削除しました。');
+      } catch (e) {
+        say('削除できませんでした。');
+      }
+    }),
+  );
+  pane.append(root);
+  fillDaily();
+  renderCards();
+  renderStats();
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) {
+      renderCards();
+      renderStats();
+    }
+  });
+  new MutationObserver(() => {
+    if (!pane.hidden) {
+      renderCards();
+      renderStats();
+    } else if (active) {
+      active = null;
+      shown = false;
+      renderCards();
+    }
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+})();

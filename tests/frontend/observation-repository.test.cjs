@@ -48,3 +48,15 @@ test('HTTP errors do not become empty success', async () => {
   );
   await assert.rejects(r.req('rows', {}, r.cfg()), /503/);
 });
+
+test('JMA live extrema source is admitted by the world observation registry', () => {
+  const template = fs.readFileSync(
+    path.join(__dirname, '../../frontend/world/world.template.js'),
+    'utf8',
+  );
+  const registry = template.match(/const sources = \{[\s\S]*?\n  \};/);
+  assert.ok(registry);
+  const sources = vm.runInNewContext(registry[0] + '\nsources');
+  assert.ok(Object.hasOwn(sources, 'jma_osaka_temp_live'));
+  assert.match(sources.jma_osaka_temp_live[1], /^https:\/\/www\.data\.jma\.go\.jp\//);
+});

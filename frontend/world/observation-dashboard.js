@@ -1,0 +1,2334 @@
+/* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
+function createObservationDashboard({
+  catalog,
+  groups,
+  req,
+  cfg,
+  validate,
+  numeric,
+  partialRecord,
+  shift,
+  validDate,
+  el,
+  $,
+  sources,
+  types,
+}) {
+  const byId = new Map(catalog.map((m) => [m.id, m]));
+  const specs = [
+    [
+      '気温・体感・露点・湿球温度',
+      'line',
+      [-10, 50],
+      'WX.01 WX.02 WX.03 WX.10 WX.34 WX.41 WX.42 WX.48 WX.53 WX.54',
+    ],
+    ['気温平年差', 'bar', [-15, 15], 'WX.05 WX.06'],
+    ['日較差', 'line', [0, 25], 'WX.07'],
+    ['相対湿度', 'line', [0, 100], 'WX.08 WX.55 WX.56'],
+    ['地上気圧', 'line', [950, 1050], 'WX.12 WX.13 WX.58 WX.59'],
+    ['風速', 'line', [0, 40], 'WX.15 WX.16 WX.17 WX.62'],
+    ['卓越風向（日別の出現頻度）', 'rose', [0, 100], 'WX.18'],
+    ['降水量・最大時間雨量', 'bar', [0, 100], 'WX.19 WX.20 WX.49 WX.50 WX.51 WX.52'],
+    ['雲量', 'line', [0, 100], 'WX.29 WX.30 WX.31 WX.32'],
+    ['日射強度', 'line', [0, 1200], 'WX.26 WX.27'],
+    ['日射積算', 'bar', [0, 12], 'SOL.01 SOL.02 SOL.03'],
+    ['日射最大強度', 'line', [0, 1200], 'SOL.05 SOL.06'],
+    ['蒸発散量', 'bar', [0, 15], 'WX.38 WX.39'],
+    ['水蒸気圧不足量', 'line', [0, 8], 'WX.36 WX.37'],
+    ['視程', 'line', [0, 30000], 'WX.33 WX.57'],
+    ['高層気温', 'line', [-80, 40], 'UP.01 UP.02 UP.03 UP.04 UP.05'],
+    ['高層湿度', 'line', [0, 100], 'UP.08 UP.09 UP.10 UP.38 UP.39'],
+    ['粒子状物質', 'line', [0, 100], 'AIR.01 AIR.02 AIR.16 AIR.17'],
+    ['窒素酸化物', 'line', [0, 150], 'AIR.04 AIR.05 AIR.06 AIR.18'],
+    ['二酸化硫黄', 'line', [0, 100], 'AIR.07 AIR.19'],
+    ['一酸化炭素', 'line', [0, 3000], 'AIR.08 AIR.20'],
+    ['オゾン', 'line', [0, 250], 'AIR.09 AIR.21 AIR.29'],
+    ['地温', 'line', [-10, 60], 'SOIL.01 SOIL.02 SOIL.03 SOIL.04 SOIL.10 SOIL.11'],
+    ['土壌水分', 'line', [0, 1], 'SOIL.05 SOIL.06 SOIL.07 SOIL.08 SOIL.09 SOIL.12 SOIL.13'],
+    ['高度別風速', 'line', [0, 50], 'WND.01 WND.02 WND.03 WND.07 WND.08 WND.09'],
+    ['高度別理論風力密度', 'line', [0, 2000], 'WND.04 WND.05 WND.06'],
+    ['電力需要・供給力', 'line', [0, 40000], 'PWR.01 PWR.02 PWR.04 PWR.05'],
+    ['発電出力（電源別）', 'stack', [0, 40000], 'PWR.08 PWR.09 PWR.10 PWR.11 PWR.12 PWR.13'],
+    ['電力使用率・予備率・再エネ比率', 'line', [0, 100], 'PWR.06 PWR.07 PWR.18'],
+    ['日本の電源別発電量割合', 'line', [0, 100], 'PWR.23 PWR.24 PWR.25 PWR.26 PWR.27 PWR.34'],
+    ['世界主要地点の気温', 'line', [-60, 60], 'GLB.06 GLB.07 GLB.08'],
+    ['地震発生数（定義域別）', 'bar', [0, 150], 'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
+    ['最大マグニチュード（日別）', 'point', [0, 10], 'EQ.05 EQ.06 EQ.25'],
+    ['太陽風磁場', 'line', [-40, 40], 'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
+    ['原油価格', 'line', [0, 200], 'FIN.14 FIN.15'],
+    ['日米国債利回り', 'line', [-2, 10], 'FIN.11 FIN.12'],
+    ['気候循環指数', 'line', [-6, 6], 'CLM.01 CLM.02 CLM.03 CLM.04'],
+    ['水道・衛生サービス普及率', 'line', [0, 100], 'WAT.01 WAT.02 WAT.03 WAT.04'],
+    ['用途別淡水取水割合', 'line', [0, 100], 'WAT.05 WAT.06 WAT.07'],
+    ['産業別付加価値の対GDP比', 'line', [0, 100], 'IND.01 IND.02 IND.03 IND.04'],
+    ['食料・作物・畜産生産指数', 'line', [0, 200], 'AGR.07 AGR.08 AGR.09'],
+    ['労働力率', 'line', [0, 100], 'LAB.01 LAB.02 LAB.03'],
+    ['産業別就業者割合', 'line', [0, 100], 'LAB.05 LAB.06 LAB.07'],
+    ['居住者・非居住者特許出願', 'line', null, 'SCI.03 SCI.04'],
+    ['居住者・非居住者意匠出願', 'line', null, 'SCI.05 SCI.06'],
+    ['天然資源レント対GDP比', 'line', null, 'RES.01 RES.02 RES.03 RES.04 RES.05 RES.06'],
+    ['商品輸出・輸入総額', 'line', null, 'TRD.01 TRD.02'],
+    ['気象現象の継続時間', 'bar', [0, 24], 'WX.40 WX.43 WX.47 WX.60 WX.61'],
+    ['暖房・冷房度日', 'bar', [0, 40], 'WX.44 WX.45'],
+    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.43'],
+    ['鉛直風シア', 'line', [0, 50], 'UP.31 UP.33'],
+    ['気温減率', 'line', [-5, 15], 'UP.32 UP.44 UP.45'],
+    ['高層高度日較差', 'line', [0, 400], 'UP.56 UP.57 UP.58 UP.59'],
+    [
+      '太陽の時刻・薄明',
+      'event',
+      null,
+      'AST.01 AST.02 AST.03 AST.09 AST.10 AST.11 AST.12 AST.13 AST.14',
+    ],
+    ['太陽の出没方位', 'line', [0, 360], 'AST.05 AST.06'],
+    ['月の出没・南中時刻', 'event', null, 'AST.17 AST.18 AST.19'],
+    ['月の出没方位', 'line', [0, 360], 'AST.21 AST.22'],
+    ['月相イベント', 'event', null, 'AST.25 AST.26'],
+    ['暦・天文イベント', 'event', null, 'AST.27 AST.28 AST.29 AST.30'],
+    ['太陽風速度', 'line', [0, 1500], 'SW.06 SW.21 SW.22'],
+    ['太陽風陽子密度', 'line', [0, 100], 'SW.07 SW.23 SW.24'],
+    ['太陽風温度', 'line', [0, 2000000], 'SW.08 SW.25'],
+    ['太陽風動圧', 'line', [0, 30], 'SW.11 SW.26'],
+    ['Kp指数', 'line', [0, 9], 'SW.12 SW.13'],
+    ['宇宙天気警報等級', 'event', null, 'SW.04 SW.15 SW.16 SW.17'],
+    ['X線フレア数', 'bar', [0, 50], 'SW.05 SW.35 SW.36 SW.37'],
+    ['光学フレア件数', 'bar', [0, 50], 'SW.38 SW.39 SW.40 SW.41'],
+    ['粒子光学的厚さ', 'line', [0, 3], 'AIR.13 AIR.22'],
+    ['ダスト濃度', 'line', [0, 500], 'AIR.12 AIR.27'],
+    ['地上炭化水素', 'line', [0, 10], 'AIR.11 AIR.30 AIR.31'],
+    ['満干潮時刻', 'event', null, 'SEA.01 SEA.03'],
+    ['満干潮位', 'event', null, 'SEA.02 SEA.04'],
+    ['潮位の日内差・偏差', 'line', [-200, 300], 'SEA.05 SEA.09'],
+    ['潮位時別保存値（集計条件別）', 'line', [-200, 400], 'SEA.07 SEA.08'],
+    [
+      '有義波・風浪・うねり波高',
+      'line',
+      [0, 15],
+      'SEA.10 SEA.13 SEA.21 SEA.22 SEA.23 SEA.28 SEA.49 SEA.52',
+    ],
+    ['波の周期', 'line', [0, 30], 'SEA.11 SEA.14 SEA.24 SEA.25 SEA.26 SEA.27 SEA.50 SEA.53'],
+    ['海面水温', 'line', [0, 40], 'SEA.15 SEA.37 SEA.38 SEA.54'],
+    ['海流速度', 'line', [0, 5], 'SEA.18 SEA.39 SEA.55'],
+    ['海流東西・南北成分', 'line', [-5, 5], 'SEA.40 SEA.41'],
+    ['波向', 'rose', [0, 100], 'SEA.12 SEA.42 SEA.43 SEA.51'],
+    ['海流方向', 'rose', [0, 100], 'SEA.19 SEA.56'],
+    ['モデル海面高度', 'line', [-3, 3], 'SEA.44 SEA.45 SEA.47'],
+    ['Niño海面水温', 'line', [10, 35], 'SEA.29 SEA.31 SEA.33 SEA.35'],
+    ['Niño海面水温平年差', 'line', [-5, 5], 'SEA.30 SEA.32 SEA.34 SEA.36'],
+    ['深度別地震数', 'bar', [0, 150], 'EQ.19 EQ.20 EQ.21'],
+    ['日本周辺地震数', 'bar', [0, 100], 'EQ.23 EQ.24'],
+    ['地震深さ', 'point', [0, 700], 'EQ.08 EQ.22'],
+    [
+      '地域別M4.5以上地震数',
+      'bar',
+      [0, 100],
+      'EQ.26 EQ.28 EQ.30 EQ.32 EQ.34 EQ.36 EQ.38 EQ.40 EQ.42 EQ.44 EQ.46 EQ.48',
+    ],
+    [
+      '地域別最大M',
+      'point',
+      [0, 10],
+      'EQ.27 EQ.29 EQ.31 EQ.33 EQ.35 EQ.37 EQ.39 EQ.41 EQ.43 EQ.45 EQ.47 EQ.49',
+    ],
+    ['蓄電・揚水・連系線潮流', 'line', [-10000, 10000], 'PWR.14 PWR.15 PWR.16 PWR.17'],
+    ['エネルギー消費構成', 'line', [0, 100], 'PWR.21 PWR.31'],
+    ['エネルギーアクセス', 'line', [0, 100], 'PWR.22 PWR.33'],
+    [
+      '米国債名目パー利回り',
+      'line',
+      [-2, 12],
+      'FIN.51 FIN.52 FIN.53 FIN.54 FIN.55 FIN.56 FIN.57 FIN.58 FIN.59 FIN.60 FIN.61 FIN.62',
+    ],
+    ['米国債実質パー利回り', 'line', [-5, 10], 'FIN.63 FIN.64 FIN.65 FIN.66 FIN.67'],
+    ['米国債イールドスプレッド', 'line', [-5, 5], 'FIN.68 FIN.69 FIN.70'],
+    ['米国債名目実質利回り差', 'line', [-5, 10], 'FIN.97 FIN.98 FIN.99 FIN.100 FIN.101'],
+    ['GDP・一人当たりGDP成長率', 'line', [-15, 15], 'FIN.27 FIN.43'],
+    ['物価上昇率', 'line', [-10, 20], 'FIN.28 FIN.29'],
+    ['投資・貯蓄比率', 'line', [0, 100], 'FIN.30 FIN.31'],
+    ['財サービス貿易・経常収支', 'line', [-20, 60], 'FIN.32 FIN.33 FIN.34 FIN.49'],
+    ['直接投資対GDP比', 'line', [-20, 30], 'FIN.35 FIN.50'],
+    ['GDP・GNI総額', 'line', null, 'FIN.37 FIN.41'],
+    ['GDP・GNI一人当たり', 'line', null, 'FIN.26 FIN.42'],
+    ['家計・政府消費対GDP比', 'line', [0, 100], 'FIN.40 FIN.44'],
+    ['政府税収・歳入対GDP比', 'line', [0, 100], 'FIN.47 FIN.48'],
+    ['生物季節観測', 'event', null, 'BIO.01 BIO.02 BIO.03 BIO.04 BIO.05'],
+    ['積算温度', 'line', null, 'BIO.08 BIO.09'],
+    ['自治体公表件数', 'bar', [0, 100], 'SOC.12 SOC.13'],
+    ['年齢階級人口割合', 'line', [0, 100], 'SOC.17 SOC.33'],
+    ['出生率・死亡率', 'line', [0, 30], 'SOC.28 SOC.29'],
+    ['従属人口指数', 'line', [0, 120], 'SOC.31 SOC.32'],
+    ['新生児・乳児死亡率', 'line', [0, 50], 'SOC.34 SOC.35'],
+    ['予防接種率', 'line', [0, 100], 'SOC.36 SOC.37'],
+    ['医療人員（人口千人当たり）', 'line', [0, 30], 'SOC.23 SOC.41'],
+    ['医療費負担構成', 'line', [0, 100], 'SOC.38 SOC.43'],
+    ['土壌水分の日較差', 'line', [0, 1], 'SOIL.14 SOIL.18'],
+    ['土地利用割合', 'line', [0, 100], 'AGR.01 AGR.02 AGR.03 AGR.14'],
+    ['漁業・養殖生産量', 'line', null, 'AGR.11 AGR.12'],
+    ['水資源取水・ストレス', 'line', [0, 200], 'WAT.08 WAT.12'],
+    ['保護地域割合', 'line', [0, 100], 'ENV.02 ENV.03'],
+    ['温室効果ガス排出量', 'line', null, 'ENV.05 ENV.06'],
+    ['絶滅危惧種数', 'line', null, 'ENV.07 ENV.08 ENV.09'],
+    ['就学率（総就学率）', 'line', [0, 150], 'EDU.01 EDU.02 EDU.03'],
+    ['研究者・技術者密度', 'line', null, 'SCI.01 SCI.02'],
+    ['電話・ブロードバンド契約率', 'line', [0, 200], 'ICT.01 ICT.02 ICT.03'],
+    ['天然資源枯渇費用', 'line', null, 'RES.07 RES.08 RES.09'],
+    ['品目別貿易割合', 'line', [0, 100], 'TRD.05 TRD.06 TRD.07 TRD.08 TRD.09'],
+  ];
+  const extraGraphSpecs = [
+    [
+      '対円為替・基準日100',
+      'index',
+      [70, 130],
+      'FIN.07 FIN.08 FIN.10 FIN.71 FIN.72 FIN.73 FIN.74 FIN.75 FIN.76 FIN.77 FIN.78 FIN.79 FIN.80 FIN.81 FIN.82 FIN.83 FIN.84 FIN.85 FIN.86 FIN.87 FIN.88 FIN.89 FIN.90 FIN.91 FIN.92 FIN.93 FIN.94 FIN.95 FIN.96',
+    ],
+    ['暗号資産・基準日100', 'index', [50, 150], 'FIN.20 FIN.21'],
+    ['全球温室効果ガス月平均・基準月100', 'index', [80, 120], 'GHG.01 GHG.02 GHG.03 GHG.04'],
+    ['温室効果ガス年増加量（ppb/年）', 'line', null, 'GHG.06 GHG.07'],
+    ['高層対流安定度 CAPE・CIN', 'line', [-1000, 6000], 'UP.25 UP.26'],
+    ['凝結高度・0℃高度', 'line', [0, 8000], 'UP.24 UP.27'],
+    ['河川別流量予報中央値', 'line', [0, 10000], 'RIV.17 RIV.19 RIV.21 RIV.23'],
+    ['河川別流量予報四分位範囲（幅）', 'line', [0, 10000], 'RIV.18 RIV.20 RIV.22 RIV.24'],
+    ['国内信用・上場企業時価総額の対GDP比', 'line', [0, 250], 'FIN.45 FIN.46'],
+  ];
+  const annualGraphSpecs = [
+    ['航空輸送活動・基準年100', 'index', [50, 200], 'IND.06 IND.07 IND.12'],
+    ['鉄道輸送活動・基準年100', 'index', [50, 200], 'IND.09 IND.10 IND.11'],
+    ['水資源量と水利用効率・基準年100', 'index', [50, 200], 'WAT.09 WAT.10 WAT.11'],
+    ['農業生産規模・基準年100', 'index', [50, 200], 'AGR.04 AGR.10 AGR.13'],
+    ['肥料利用・基準年100', 'index', [50, 200], 'AGR.06 AGR.15'],
+    ['教育支出・教員数・児童教員比・基準年100', 'index', [50, 200], 'EDU.04 EDU.05 EDU.06'],
+    ['エネルギー利用効率・一人当たり消費・基準年100', 'index', [50, 200], 'PWR.29 PWR.30 PWR.35'],
+    ['医療費支出・基準年100', 'index', [50, 200], 'SOC.25 SOC.42'],
+    ['長期人口変化・基準年100', 'index', [50, 200], 'SOC.16 SOC.18 SOC.19'],
+    ['温室効果ガス年増加量（単位換算・ppb/年）', 'convert', null, 'GHG.05 GHG.06 GHG.07 GHG.08'],
+  ];
+  const themeRules = {
+    WX: [
+      ['気温・体感・熱環境', '01-07 10 34 41-45 48 53-54'],
+      ['水蒸気・湿度', '08-09 11 36-37 47 55-56'],
+      ['気圧・気圧変化', '12-14 58-59'],
+      ['風況・風向', '15-18 61-62'],
+      ['降水・雪・水収支', '19-23 38-40 46 49-52'],
+      ['日照・放射・雲・視程・天気', '24-33 35 57 60'],
+    ],
+    UP: [
+      ['高層温度・熱力学・安定度', '01-07 24-30 32 43-45'],
+      ['高層湿度・水蒸気', '08-10 38-39'],
+      ['高層高度・厚さ', '11-14 23 40 56-59'],
+      ['高層風・鉛直シア・渦度', '15-22 31 33-37 41-42 46-55'],
+    ],
+    AST: [
+      ['太陽・日照・薄明', '01-14 24'],
+      ['月・月相・月軌道', '15-23 25-26'],
+      ['暦・天文イベント', '27-30'],
+    ],
+    SW: [
+      ['太陽活動・フレア・黒点', '01-05 33-41'],
+      ['太陽風・惑星間磁場', '06-11 21-32'],
+      ['地磁気・宇宙天気警報・放射線', '12-20'],
+    ],
+    AIR: [
+      ['粒子状物質・ダスト・エアロゾル', '01-03 12-13 16-17 22-23 27'],
+      ['気体汚染物質・炭化水素・交通', '04-11 18-21 29-32'],
+      ['大気環境指数・紫外線・温室効果ガス', '14-15 24-26 28'],
+    ],
+    SEA: [
+      ['潮汐・海面高度', '01-09 44-47'],
+      ['波浪・波向・波形', '10-14 21-28 42-43 48-53'],
+      ['海水温・海流', '15-20 37-41 54-56'],
+      ['ENSO・熱帯太平洋海水温', '29-36'],
+    ],
+    RIV: [['河川・湖沼・水資源・流量予報', '01-24']],
+    EQ: [['地震発生頻度・規模・深度', '01-09 16-49 10-15']],
+    PWR: [
+      ['電力需給・系統運用', '01-07 14-17 19-20'],
+      ['電源別発電・再エネ', '08-13 18 23-27 34'],
+      ['エネルギー利用・効率・アクセス', '21-22 28-33 35'],
+    ],
+    FIN: [
+      ['為替・通貨・暗号資産', '07-10 20-21 23 71-96'],
+      ['金利・国債・利回り差', '11-12 51-70 97-101'],
+      ['市場指数・商品エネルギー', '01-06 13-19 22 24-25'],
+      ['マクロ経済・所得・成長・物価', '26-29 37 39 41-43'],
+      ['国民経済計算・投資・財政・貿易', '30-36 38 40 44-50'],
+    ],
+    BIO: [['生物季節・積算温度', '01-99']],
+    SOC: [
+      ['自治体・日常の社会指標', '01-15'],
+      ['人口・出生・死亡・移民', '16-21 27-35'],
+      ['雇用・情報利用', '22 26'],
+      ['医療資源・医療費・公衆衛生', '23-25 36-47'],
+    ],
+    GLB: [['世界主要地点・全球気温', '01-99']],
+    SOIL: [['土壌温度・水分・地表環境', '01-99']],
+    SOL: [['太陽放射・日射', '01-99']],
+    WND: [['高度別風況・風力密度', '01-99']],
+    GHG: [['全球温室効果ガス濃度・増加量', '01-99']],
+    AGR: [['土地利用・作物・肥料・漁業', '01-99']],
+    WAT: [['水道・衛生・水資源', '01-99']],
+    IND: [
+      ['産業構成・技術輸出', '01-05'],
+      ['交通・物流・輸送インフラ', '06-12'],
+    ],
+    ENV: [['環境曝露・排出量・生物多様性', '01-99']],
+    LAB: [['労働力・雇用・生産性', '01-99']],
+    EDU: [['就学・教員・教育支出', '01-99']],
+    SCI: [['研究開発・知的財産・論文', '01-99']],
+    ICT: [['通信・デジタルインフラ', '01-99']],
+    RES: [['天然資源レント・枯渇・環境経済', '01-99']],
+    TRD: [['国際貿易・輸出入構造', '01-99']],
+    URB: [['都市化・人口密度・地形', '01-99']],
+    CLM: [['大気循環・気候指数', '01-99']],
+  };
+  const colors = [
+    '#187ca4',
+    '#c44d36',
+    '#23835b',
+    '#8257b8',
+    '#ac7416',
+    '#b43d84',
+    '#4970c5',
+    '#627d36',
+    '#d07d37',
+    '#536477',
+    '#00a1a1',
+    '#a64848',
+  ];
+  const unitRange = {
+    '%': [0, 100],
+    '℃': [-10, 50],
+    'm/s': [0, 40],
+    mm: [0, 100],
+    hPa: [0, 1100],
+    'W/m²': [0, 1200],
+    Kp: [0, 9],
+    h: [0, 24],
+    s: [0, 86400],
+    '°': [0, 360],
+  };
+  const nonnumeric = new Set(['JST', 'WMO', 'class', 'G', 'S', 'R', '震度', '節気', '地名']);
+  function makeCards(items = catalog) {
+    const allowed = new Map(items.filter((m) => m.supported).map((m) => [m.id, m])),
+      used = new Set(),
+      cards = [];
+    for (const [title, style, axis, ids] of [...annualGraphSpecs, ...specs, ...extraGraphSpecs]) {
+      const buckets = new Map();
+      for (const id of ids.split(' ')) {
+        const m = allowed.get(id);
+        if (!m || used.has(id)) continue;
+        const k = JSON.stringify([
+          m.category,
+          style === 'event'
+            ? 'event'
+            : style === 'index'
+              ? 'index'
+              : style === 'convert'
+                ? 'converted'
+                : m.unit,
+          m.period_type || 'day',
+        ]);
+        if (!buckets.has(k)) buckets.set(k, []);
+        buckets.get(k).push(m);
+        used.add(id);
+      }
+      for (const ms of buckets.values())
+        cards.push({
+          id: ms[0].id,
+          title,
+          style,
+          axis,
+          metrics: ms,
+          category: ms[0].category,
+          unit: style === 'index' ? '基準日100' : style === 'convert' ? 'ppb/年' : ms[0].unit,
+          period: ms[0].period_type || 'day',
+        });
+    }
+    // Conservative automatic families: only same physical quantity at different pressure/depth levels.
+    const families = new Map();
+    for (const m of allowed.values()) {
+      if (used.has(m.id) || !['UP', 'SOIL', 'WND'].includes(m.category)) continue;
+      const name = m.name.replace(
+        /\d+(?:\.\d+)?\s*(?:hPa|cm|m)(?=気温|湿度|高度|風|日| |$)/g,
+        '〈高度・深さ〉',
+      );
+      if (name === m.name) continue;
+      const key = JSON.stringify([m.category, m.unit, m.period_type || 'day', name]);
+      if (!families.has(key)) families.set(key, []);
+      families.get(key).push(m);
+    }
+    for (const ms of families.values())
+      if (ms.length > 1) {
+        for (const m of ms) used.add(m.id);
+        cards.push({
+          id: ms[0].id,
+          title: ms.map((m) => m.name).join(' / '),
+          style: 'line',
+          axis: unitRange[ms[0].unit] || null,
+          metrics: ms,
+          category: ms[0].category,
+          unit: ms[0].unit,
+          period: ms[0].period_type || 'day',
+        });
+      }
+    for (const m of allowed.values())
+      if (!used.has(m.id)) {
+        const style =
+          nonnumeric.has(m.unit) || !m.unit
+            ? 'event'
+            : /風向|波向/.test(m.name) && m.unit === '°'
+              ? 'rose'
+              : /前日差|偏差|平年差/.test(m.name)
+                ? 'bar'
+                : 'line';
+        const axis = /前日差|偏差|平年差|収支|増減|利回り|水ストレス|総就学率|増加率/.test(m.name)
+          ? null
+          : unitRange[m.unit] || null;
+        cards.push({
+          id: m.id,
+          title: m.name,
+          style,
+          axis,
+          metrics: [m],
+          category: m.category,
+          unit: m.unit,
+          period: m.period_type || 'day',
+        });
+      }
+    return cards.sort(
+      (a, b) =>
+        Object.keys(groups).indexOf(a.category) - Object.keys(groups).indexOf(b.category) ||
+        Number(a.period !== 'day') - Number(b.period !== 'day'),
+    );
+  }
+  function themeFor(m) {
+    const n = Number(m.id.split('.')[1]);
+    for (const [title, ranges] of themeRules[m.category] || []) {
+      if (
+        ranges.split(' ').some((token) => {
+          const [a, b = a] = token.split('-').map(Number);
+          return n >= a && n <= b;
+        })
+      )
+        return { key: m.category + ':' + title, title, category: m.category, explicit: true };
+    }
+    return {
+      key: m.category + ':未分類',
+      title: (groups[m.category] || m.category) + '・未分類',
+      category: m.category,
+      explicit: false,
+    };
+  }
+  function makePanels(cards) {
+    const map = new Map();
+    for (const card of cards) {
+      const theme = themeFor(card.metrics[0]);
+      if (!map.has(theme.key)) map.set(theme.key, { ...theme, cards: [], metrics: [] });
+      const p = map.get(theme.key);
+      p.cards.push(card);
+      p.metrics.push(...card.metrics);
+    }
+    return [...map.values()];
+  }
+  function auditClassification(items = catalog) {
+    const cards = makeCards(items),
+      panels = makePanels(cards),
+      supported = items.filter((m) => m.supported),
+      pending = items.filter((m) => !m.supported),
+      assigned = panels.flatMap((p) => p.metrics.map((m) => m.id)),
+      unclassified = items.filter((m) => !themeFor(m).explicit);
+    return {
+      total: items.length,
+      supported: supported.length,
+      pending: pending.length,
+      assigned: new Set(assigned).size,
+      duplicate: assigned.length - new Set(assigned).size,
+      missing: supported.filter((m) => !assigned.includes(m.id)),
+      unclassified,
+      orphanPanels: panels.filter((p) => p.metrics.length === 1),
+      panels,
+      cards,
+    };
+  }
+  function collectEvents(rows, card, kind) {
+    const ids = new Set(card.metrics.map((m) => m.id)),
+      latest = new Map();
+    for (const r of rows) {
+      if (
+        !r?.payload ||
+        !ids.has(r.metric_id) ||
+        r.data_type !== kind ||
+        !validate([r], r.local_date).length ||
+        partialRecord(r) ||
+        r.payload.status === 'NOT_APPLICABLE'
+      )
+        continue;
+      if (/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || ''))) continue;
+      const p = r.payload,
+        value =
+          typeof p.value_text === 'string' && p.value_text.trim()
+            ? p.value_text
+            : Number.isFinite(p.value_numeric)
+              ? String(p.value_numeric)
+              : '';
+      if (!value) continue;
+      const key = JSON.stringify([identity(r), r.local_date]),
+        old = latest.get(key);
+      if (
+        !old ||
+        String(p.fetched_at || '') > String(old.payload.fetched_at || '') ||
+        (String(p.fetched_at || '') === String(old.payload.fetched_at || '') &&
+          (r.revision || 0) > (old.revision || 0))
+      )
+        latest.set(key, r);
+    }
+    return [...latest.values()].sort(
+      (a, b) => b.local_date.localeCompare(a.local_date) || a.metric_id.localeCompare(b.metric_id),
+    );
+  }
+  function identity(r) {
+    const p = r.payload,
+      e = p.extra || {},
+      l = p.location || {};
+    const begin = Date.parse(p.valid_from),
+      end = Date.parse(p.valid_to),
+      day = Date.parse(r.local_date + 'T00:00:00Z');
+    const window =
+      Number.isFinite(begin) && Number.isFinite(end) && !e.period_type
+        ? [begin - day, end - begin]
+        : null;
+    return JSON.stringify([
+      r.metric_id,
+      r.source_id,
+      r.location_id,
+      r.data_type,
+      p.canonical_unit || '',
+      p.dataset_id || '',
+      p.adapter_version || '',
+      l.latitude ?? null,
+      l.longitude ?? null,
+      l.altitude ?? null,
+      l.depth ?? null,
+      l.datum ?? null,
+      e.model ?? null,
+      e.source_variable ?? null,
+      e.variable ?? null,
+      e.series_id ?? null,
+      e.formula ?? null,
+      e.date_basis ?? null,
+      e.aggregation_timezone ?? null,
+      e.aggregation ?? null,
+      e.aggregation_method ?? null,
+      e.aggregation_window ?? null,
+      e.height ?? null,
+      e.depth ?? null,
+      e.height_m ?? null,
+      e.depth_m ?? null,
+      e.pressure_hpa ?? null,
+      e.datum ?? null,
+      e.period_type ?? null,
+      e.time_basis ?? null,
+      window,
+      r.data_type === 'FCST' ? snapshot(r) : null,
+    ]);
+  }
+  function snapshot(r) {
+    const p = r.payload;
+    return JSON.stringify([p.model_run_at || '', p.issued_at || '', p.fetched_at || '']);
+  }
+  function collectSeries(rows, card, kind) {
+    const ids = new Set(card.metrics.map((m) => m.id)),
+      map = new Map();
+    for (const r of rows) {
+      if (
+        !r?.payload ||
+        !ids.has(r.metric_id) ||
+        r.data_type !== kind ||
+        !validate([r], r.local_date).length ||
+        !numeric(r) ||
+        partialRecord(r) ||
+        nonnumeric.has(r.payload.canonical_unit)
+      )
+        continue;
+      if (/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || ''))) continue;
+      const p = r.payload,
+        key = identity(r);
+      let s = map.get(key);
+      if (!s) {
+        s = {
+          key,
+          id: r.metric_id,
+          source: r.source_id,
+          location: r.location_id,
+          locationName: p.location?.name || r.location_id,
+          unit: p.canonical_unit || '',
+          snapshot: kind === 'FCST' ? snapshot(r) : null,
+          model: p.extra?.model || '',
+          context: JSON.stringify([
+            p.dataset_id || '',
+            p.adapter_version || '',
+            p.extra?.date_basis || '',
+            p.extra?.aggregation_timezone || '',
+            p.extra?.aggregation || '',
+            p.extra?.aggregation_method || '',
+            p.extra?.aggregation_window || '',
+            p.extra?.time_basis || '',
+            JSON.parse(key).at(-2),
+          ]),
+          dateMap: new Map(),
+        };
+        map.set(key, s);
+      }
+      const old = s.dateMap.get(r.local_date);
+      if (
+        !old ||
+        String(p.fetched_at || '') > String(old.payload.fetched_at || '') ||
+        (String(p.fetched_at || '') === String(old.payload.fetched_at || '') &&
+          (r.revision || 0) > (old.revision || 0))
+      )
+        s.dateMap.set(r.local_date, r);
+    }
+    return [...map.values()]
+      .map((s) => ({
+        ...s,
+        values: new Map([...s.dateMap].map(([d, r]) => [d, r.payload.value_numeric])),
+      }))
+      .sort(
+        (a, b) =>
+          card.metrics.findIndex((m) => m.id === a.id) -
+            card.metrics.findIndex((m) => m.id === b.id) || a.key.localeCompare(b.key),
+      );
+  }
+  function indexSeries(series) {
+    // One actual common reference date for all positive-valued selected series.
+    if (series.length < 2) return null;
+    const dates = [...series[0].values.keys()].sort();
+    const base = dates.find((d) =>
+      series.every((s) => Number.isFinite(s.values.get(d)) && s.values.get(d) > 0),
+    );
+    if (!base) return null;
+    return {
+      base,
+      series: series.map((s) => ({
+        ...s,
+        rawUnit: s.unit,
+        rawValues: s.values,
+        unit: '基準日100',
+        values: new Map(
+          [...s.values]
+            .filter(([d, v]) => d >= base && Number.isFinite(v) && v > 0)
+            .map(([d, v]) => [d, (v / s.values.get(base)) * 100]),
+        ),
+      })),
+    };
+  }
+  function convertGasGrowth(series) {
+    const factors = { 'ppm/年': 1000, 'ppb/年': 1, 'ppt/年': 0.001 };
+    return series.map((s) => {
+      const factor = factors[s.unit];
+      if (!Number.isFinite(factor)) return s;
+      return {
+        ...s,
+        rawUnit: s.unit,
+        rawValues: s.values,
+        unit: 'ppb/年',
+        values: new Map([...s.values].map(([date, value]) => [date, value * factor])),
+      };
+    });
+  }
+  function clockSeries(rows) {
+    const out = new Map();
+    for (const r of rows) {
+      const p = r.payload;
+      if (p.canonical_unit !== 'JST' || typeof p.value_text !== 'string') continue;
+      const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(p.value_text.trim());
+      if (!match) continue; // multi-event strings and dates remain in the event ledger
+      const key = identity(r);
+      let s = out.get(key);
+      if (!s) {
+        s = {
+          key,
+          id: r.metric_id,
+          source: r.source_id,
+          location: r.location_id,
+          locationName: p.location?.name || r.location_id,
+          model: p.extra?.model || '',
+          unit: 'JST 時',
+          values: new Map(),
+          rawValues: new Map(),
+          rawUnit: 'JST',
+        };
+        out.set(key, s);
+      }
+      s.values.set(r.local_date, Number(match[1]) + Number(match[2]) / 60);
+      s.rawValues.set(r.local_date, p.value_text);
+    }
+    return [...out.values()];
+  }
+  function summary(values) {
+    const a = [...values].filter(Number.isFinite).sort((x, y) => x - y);
+    if (!a.length) return null;
+    const mean = a.reduce((x, y) => x + y, 0) / a.length;
+    return {
+      n: a.length,
+      min: a[0],
+      max: a.at(-1),
+      mean,
+      median: (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2,
+      sd: Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length),
+    };
+  }
+  function correlation(a, b) {
+    const pairs = [...a]
+      .filter(([d, x]) => Number.isFinite(x) && Number.isFinite(b.get(d)))
+      .map(([d, x]) => [x, b.get(d)]);
+    if (pairs.length < 3) return null;
+    const sx = summary(pairs.map((p) => p[0])),
+      sy = summary(pairs.map((p) => p[1]));
+    if (!sx.sd || !sy.sd) return null;
+    return {
+      n: pairs.length,
+      r:
+        pairs.reduce((s, [x, y]) => s + (x - sx.mean) * (y - sy.mean), 0) /
+        (pairs.length * sx.sd * sy.sd),
+    };
+  }
+  function bounds(series, fixed, style) {
+    const a = summary(series.flatMap((s) => [...s.values.values()]));
+    if (!a) return { lo: 0, hi: 1, overflow: false };
+    let min = a.min,
+      max = a.max;
+    if (style === 'bar' || style === 'stack') {
+      min = Math.min(0, min);
+      max = Math.max(0, max);
+    }
+    if (fixed) return { lo: fixed[0], hi: fixed[1], overflow: min < fixed[0] || max > fixed[1] };
+    const span = max - min || Math.max(Math.abs(max) * 0.1, 1),
+      pad = span * 0.08;
+    return { lo: min - pad, hi: max + pad, overflow: false };
+  }
+  function canStack(series) {
+    if (
+      series.length < 2 ||
+      new Set(series.map((s) => s.id)).size !== series.length ||
+      new Set(
+        series.map((s) =>
+          JSON.stringify([s.source, s.location, s.unit, s.model, s.snapshot, s.context]),
+        ),
+      ).size !== 1
+    )
+      return false;
+    const dates = [...series[0].values.keys()].sort();
+    return (
+      dates.length > 0 &&
+      dates.every((d, i) => !i || Date.parse(d) - Date.parse(dates[i - 1]) === 86400000) &&
+      series.every(
+        (s) =>
+          s.values.size === dates.length &&
+          dates.every((d) => s.values.has(d) && s.values.get(d) >= 0),
+      )
+    );
+  }
+  const cache = new Map(),
+    axisMemory = new Map(),
+    customAxes = new Map();
+  let pending = 0,
+    queue = [],
+    generation = 0,
+    observer = null;
+  function limited(task, token) {
+    return new Promise((resolve, reject) => {
+      queue.push({ task, token, resolve, reject });
+      pump();
+    });
+  }
+  function pump() {
+    while (pending < 2 && queue.length) {
+      const job = queue.shift();
+      if (job.token !== generation) {
+        job.reject(Error('cancelled'));
+        continue;
+      }
+      pending++;
+      Promise.resolve()
+        .then(job.task)
+        .then(job.resolve, job.reject)
+        .finally(() => {
+          pending--;
+          pump();
+        });
+    }
+  }
+  function cached(key, task, token, force = false) {
+    const old = cache.get(key);
+    if (!force && old && (old.settled || old.token === token) && Date.now() - old.at < 120000)
+      return old.promise;
+    const entry = { at: Date.now(), token, settled: false, promise: limited(task, token) };
+    cache.set(key, entry);
+    entry.promise.then(
+      () => {
+        entry.settled = true;
+      },
+      () => {},
+    );
+    while (cache.size > 24) cache.delete(cache.keys().next().value);
+    entry.promise.catch(() => {
+      if (cache.get(key) === entry) cache.delete(key);
+    });
+    return entry.promise;
+  }
+  function params(card, kind, start, end) {
+    return {
+      metric_id: 'in.(' + card.metrics.map((m) => m.id).join(',') + ')',
+      data_type: 'eq.' + kind,
+      local_date: 'gte.' + start,
+      and: '(local_date.lte.' + end + ')',
+    };
+  }
+  async function discover(card, kind, start, end, c, token) {
+    const p = params(card, kind, start, end);
+    // Metadata only, bounded sample. Explicitly label sampling and offer manual exact-ID selection.
+    return cached(
+      JSON.stringify(['locations', c.root, p]),
+      () =>
+        req(
+          'world500_records',
+          {
+            ...p,
+            select: 'metric_id,location_id,source_id,local_date',
+            order: 'local_date.desc,record_id.asc',
+            limit: 200,
+          },
+          c,
+        ),
+      token,
+    );
+  }
+  async function records(card, kind, start, end, c, location, token, force) {
+    const locationFilter = Array.isArray(location)
+      ? 'in.(' + location.map((x) => JSON.stringify(x)).join(',') + ')'
+      : 'eq.' + location;
+    const p = { ...params(card, kind, start, end), location_id: locationFilter };
+    return cached(
+      JSON.stringify(['records', c.root, p]),
+      async () => {
+        const result = [];
+        for (let offset = 0; offset < 6000; offset += 500) {
+          if (token !== generation) throw Error('cancelled');
+          const rows = await req(
+            'world500_records',
+            {
+              ...p,
+              select:
+                'record_id,metric_id,local_date,data_type,source_id,location_id,revision,payload',
+              order: 'record_id.asc',
+              limit: 500,
+              offset,
+            },
+            c,
+          );
+          result.push(...rows);
+          if (rows.length < 500) return result;
+        }
+        throw Error('6,000行の取得上限。期間または項目を絞ってください。');
+      },
+      token,
+      force,
+    );
+  }
+  function fmtNumber(n) {
+    return Math.abs(n) >= 100000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)
+      ? n.toExponential(2)
+      : Number(n.toPrecision(5)).toLocaleString('ja-JP');
+  }
+  function labelSeries(s) {
+    return (
+      (byId.get(s.id)?.name || s.id) +
+      ' ｜ ' +
+      (sources[s.source]?.[0] || s.source) +
+      (s.model ? ' ｜ ' + s.model : '') +
+      (s.locationName ? ' ｜ ' + s.locationName : '')
+    );
+  }
+  function svgNode(svg, tag, attrs, text) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    svg.append(n);
+    return n;
+  }
+  // Pure, deterministic chart commentary. No model, network, or causal inference.
+  function factComment(series, card, start, end) {
+    const candidates = series
+      .map((s) => ({
+        s,
+        points: [...s.values]
+          .filter(([date, value]) => date >= start && date <= end && Number.isFinite(value))
+          .sort((a, b) => a[0].localeCompare(b[0])),
+      }))
+      .filter((x) => x.points.length);
+    if (!candidates.length) return '有効な数値がないため、変化を判断できません。';
+    const { s, points } = candidates[0];
+    const name = byId.get(s.id)?.name || s.id;
+    const label =
+      name +
+      '（' +
+      (s.locationName || s.location || '地点不明') +
+      '・' +
+      (sources?.[s.source]?.[0] || s.source || '出典不明') +
+      '）';
+    const unit = s.unit || '';
+    const prefix = candidates.length > 1 ? '表示' + candidates.length + '系列のうち、' : '';
+    if (card.style === 'rose' || (unit === '°' && /風向|波向|海流方向/.test(name))) {
+      const directions = [
+        '北',
+        '北北東',
+        '北東',
+        '東北東',
+        '東',
+        '東南東',
+        '南東',
+        '南南東',
+        '南',
+        '南南西',
+        '南西',
+        '西南西',
+        '西',
+        '西北西',
+        '北西',
+        '北北西',
+      ];
+      const count = Array(16).fill(0);
+      let n = 0;
+      for (const [, value] of points)
+        if (value >= 0 && value <= 360) {
+          count[Math.round(value / 22.5) % 16]++;
+          n++;
+        }
+      if (!n) return label + '：有効な方位値がありません。';
+      const max = Math.max(...count);
+      const leaders = directions.filter((_, i) => count[i] === max);
+      return (
+        prefix +
+        label +
+        '：' +
+        (leaders.length > 3 ? '最多方位が複数に分散' : leaders.join('・') + 'が最多') +
+        '（' +
+        max +
+        '/' +
+        n +
+        '件）。'
+      );
+    }
+    if (card.style === 'clock')
+      return (
+        prefix +
+        label +
+        '：' +
+        points.length +
+        '日の時刻を表示。日付をまたぐ変化は原値一覧で確認してください。'
+      );
+    if (points.length < 2)
+      return (
+        prefix +
+        label +
+        '：有効値は' +
+        points.length +
+        '件のみ（' +
+        points[0][0] +
+        '、' +
+        fmtNumber(points[0][1]) +
+        ' ' +
+        unit +
+        '）。傾向判断には追加データが必要です。'
+      );
+    const first = points[0],
+      last = points.at(-1),
+      change = last[1] - first[1];
+    const max = points.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const min = points.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const validDays =
+      card.period === 'day'
+        ? Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1
+        : null;
+    const coverage =
+      validDays && points.length < validDays
+        ? '、対象' + validDays + '日のうち' + points.length + '日'
+        : '、有効' + points.length + '件';
+    if (change === 0 && max[1] === min[1])
+      return (
+        prefix +
+        label +
+        '：保存値はすべて' +
+        fmtNumber(first[1]) +
+        ' ' +
+        unit +
+        '（' +
+        points.length +
+        '件）。'
+      );
+    return (
+      prefix +
+      label +
+      '：' +
+      first[0] +
+      'から' +
+      last[0] +
+      'の保存値は' +
+      fmtNumber(first[1]) +
+      '→' +
+      fmtNumber(last[1]) +
+      ' ' +
+      unit +
+      '（差 ' +
+      (change > 0 ? '+' : '') +
+      fmtNumber(change) +
+      '、最大 ' +
+      fmtNumber(max[1]) +
+      ' ' +
+      unit +
+      ' ' +
+      max[0] +
+      coverage +
+      '）。'
+    );
+  }
+  // Heuristic screening of the displayed period, not a climatological or safety standard.
+  function commentThreshold(s, name, points) {
+    const unit = s.unit;
+    if (unit === '℃') return 2;
+    if (unit === 'K') return 3;
+    if (unit === 'pt' || (/利回り/.test(name) && unit === '%')) return 0.25;
+    if (unit === '%') return 5;
+    if (unit === 'hPa') return 4;
+    if (unit === 'm/s') return 3;
+    if (unit === 'km/s') return 100;
+    if (unit === 'mm' && /降水|雨量|水収支/.test(name)) return 5;
+    if (unit === 'Kp') return 1;
+    if (unit === 'M') return 0.5;
+    if (unit === '基準日100') return 3;
+    if (unit === 'MW')
+      return Math.max(200, Math.abs(summary(points.map((p) => p[1])).median) * 0.05);
+    if (unit === '件' || unit === '個') return 1;
+    if (unit === 'μg/m³') return 5;
+    // No guessed physical threshold for unknown units, flags, clocks or arbitrary indices.
+    if (!unit || /^(未設定|無次元|指数|JST|WMO|class|G|S|R|震度|地名|節気|°)$/.test(unit))
+      return null;
+    const scale = Math.abs(summary(points.map((p) => p[1])).median);
+    return scale > 0 ? scale * 0.05 : null;
+  }
+  function possibleInfluence(id, name, change) {
+    const family = id.split('.')[0];
+    if (family === 'WX' || family === 'UP' || family === 'GLB') {
+      if (/気温|体感|露点|湿球|温位|層厚/.test(name))
+        return change < 0
+          ? '寒気移流・日射減少などの影響が候補。風向と雲量、高層気温を照合したい。'
+          : '暖気移流・日射増加などの影響が候補。風向と雲量、高層気温を照合したい。';
+      if (/気圧/.test(name)) return '高低気圧の移動などが候補。気圧配置と風向の照合が必要。';
+      if (/降水|雨量|雪|水収支|可降水量/.test(name))
+        return '前線・低気圧・水蒸気流入などが候補。気圧配置と雲・降水の分布を確認したい。';
+      if (/湿度|水蒸気/.test(name))
+        return '気温変化や水蒸気の移流が候補。露点・風向と合わせて確認したい。';
+      if (/風|渦度/.test(name)) return '気圧傾度や大気循環の変化が候補。気圧・高層風を確認したい。';
+      if (/CAPE|CIN|安定|凝結|気温減率/.test(name))
+        return '下層の温湿度や上層寒気の影響が候補。鉛直温湿度を確認したい。';
+      return '雲量・日射・気圧配置などの関連データを確認したい。';
+    }
+    if (family === 'AIR')
+      return '排出量・風による輸送・大気の拡散や降雨の影響が候補。風向風速と測定地点を照合したい。';
+    if (family === 'PWR')
+      return '気温・曜日・発電設備の運用などが候補。需要・供給・電源構成の内訳を確認したい。';
+    if (family === 'SW')
+      return '太陽活動や太陽風・惑星間磁場の変化が候補。フレア記録・Bz・Kpを照合したい。';
+    if (family === 'SEA')
+      return /潮位|潮汐|海面高度/.test(name)
+        ? '天文潮汐・気圧・風の影響が候補。推算潮位と実測潮位を照合したい。'
+        : '風・うねり・海流や季節変化が候補。周辺海域の記録を確認したい。';
+    if (family === 'RIV' || family === 'WAT')
+      return '流域降水・貯留・取水や放流の影響が候補。雨量と流域の水管理記録を確認したい。';
+    if (family === 'EQ')
+      return '地震活動の集中や観測・集計条件の影響が候補。震源の時空間分布を確認したい。';
+    if (family === 'FIN')
+      return '金利差・経済指標・需給・市場心理などが候補。発表時刻と関連市場を照合したい。';
+    if (family === 'AST')
+      return '地球の公転・自転や月の軌道による周期変化が候補。暦と計算条件を確認したい。';
+    if (family === 'SOIL' || family === 'AGR')
+      return '気温・降水・日射・土地利用の変化が候補。季節と管理条件を確認したい。';
+    if (family === 'SOL' || family === 'WND')
+      return '気象条件や季節・日射角度の影響が候補。雲量・風況と観測条件を確認したい。';
+    if (family === 'GHG' || family === 'ENV')
+      return '排出・吸収・輸送や集計条件の影響が候補。原典と関連する長期統計を確認したい。';
+    if (family === 'BIO')
+      return '季節・積算温度・観測条件の影響が候補。地点と過去の季節記録を確認したい。';
+    if (family === 'CLM') return '大規模な大気循環・海洋変動との関係を確認したい。';
+    return '制度・人口・経済活動・集計定義などの変化を、原典と関連統計で確認したい。';
+  }
+  function observationComment(series, card, start, end, structured = false) {
+    if (!series.length || card.style === 'rose' || card.style === 'clock' || card.style === 'event')
+      return factComment(series, card, start, end);
+    const evaluations = [];
+    let incomplete = 0;
+    const expected =
+      card.period === 'day'
+        ? Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1
+        : null;
+    for (const s of series) {
+      const points = [...s.values]
+        .filter(([date, value]) => date >= start && date <= end && Number.isFinite(value))
+        .sort((a, b) => a[0].localeCompare(b[0]));
+      const name = byId.get(s.id)?.name || s.id;
+      const threshold = points.length ? commentThreshold(s, name, points) : null;
+      // A quiet verdict requires a well-covered daily window; long-period data need a different baseline.
+      const adequate =
+        card.period === 'day' &&
+        Number.isFinite(expected) &&
+        expected >= 5 &&
+        points.length >= Math.max(5, Math.ceil(expected * 0.8));
+      const circular = s.unit === '°';
+      if (!adequate || !threshold || circular) incomplete++;
+      if (points.length < 2 || !threshold || circular) continue;
+      const first = points[0],
+        last = points.at(-1);
+      const max = points.reduce((a, b) => (b[1] > a[1] ? b : a));
+      const min = points.reduce((a, b) => (b[1] < a[1] ? b : a));
+      const range = max[1] - min[1];
+      let jump = null;
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1],
+          b = points[i];
+        const consecutive =
+          card.period === 'day' && Date.parse(b[0]) - Date.parse(a[0]) === 86400000;
+        if (consecutive && (!jump || Math.abs(b[1] - a[1]) > Math.abs(jump[1][1] - jump[0][1])))
+          jump = [a, b];
+      }
+      const overall = last[1] - first[1];
+      const jumpSize = jump ? jump[1][1] - jump[0][1] : 0;
+      const score = Math.max(Math.abs(overall), Math.abs(jumpSize), range / 2) / threshold;
+      const nonzeroCount =
+        /地震数|発生数|フレア数|件数/.test(name) &&
+        points.some((p) => p[1] > 0) &&
+        points.every((p) => p[1] === first[1]);
+      const forecast =
+        s.snapshot != null ||
+        (typeof s.key === 'string' &&
+          (() => {
+            try {
+              return JSON.parse(s.key)[3] === 'FCST';
+            } catch {
+              return false;
+            }
+          })());
+      evaluations.push({
+        s,
+        points,
+        name,
+        threshold,
+        score,
+        range,
+        first,
+        last,
+        min,
+        max,
+        jump,
+        jumpSize,
+        overall,
+        nonzeroCount,
+        forecast,
+      });
+    }
+    if (!evaluations.length) return factComment(series, card, start, end);
+    const best = evaluations.slice().sort((a, b) => b.score - a.score)[0];
+    if (
+      !incomplete &&
+      evaluations.length === series.length &&
+      evaluations.every((e) => e.range < e.threshold && !e.nonzeroCount && !e.forecast)
+    )
+      return '日常';
+    if (best.score < 1) {
+      if (incomplete)
+        return '目立つ変化は確認できないが、期間・記録数・単位などの制約から日常とは判定しない。';
+      if (evaluations.some((e) => e.forecast))
+        return '予報期間内の変化は小さい。実測による確認が必要。';
+      return factComment(series, card, start, end);
+    }
+    if (best.points.length < 3) return factComment([best.s], card, start, end);
+    const { s, name, first, last, min, max, jump, jumpSize, overall } = best;
+    let a = first,
+      b = last;
+    if (jump && Math.abs(jumpSize) >= Math.max(Math.abs(overall), best.range / 2)) {
+      [a, b] = jump;
+    } else if (best.range / 2 > Math.abs(overall)) {
+      [a, b] = min[0] < max[0] ? [min, max] : [max, min];
+    }
+    const delta = b[1] - a[1],
+      unit = s.unit || '';
+    const location = s.locationName || s.location || '地点不明';
+    const provenance = sources?.[s.source]?.[0] || s.source || '出典不明';
+    const limited = best.points.length < 5 || incomplete ? '（記録・判定条件に制約あり）' : '';
+    const evidence =
+      name +
+      '（' +
+      location +
+      '・' +
+      provenance +
+      '）' +
+      a[0] +
+      '→' +
+      b[0] +
+      '：' +
+      fmtNumber(a[1]) +
+      '→' +
+      fmtNumber(b[1]) +
+      ' ' +
+      unit +
+      '（' +
+      (delta > 0 ? '+' : '') +
+      fmtNumber(delta) +
+      '）' +
+      limited +
+      '。';
+    const influence = possibleInfluence(s.id, name, delta);
+    if (!structured) return evidence + ' ' + influence + '（仮説・未照合）';
+    // Only curated, internally generated sentences are separated here, never arbitrary model output.
+    const sentences = influence.split('。').filter(Boolean);
+    const hypothesis = sentences
+      .filter((sentence) => sentence.includes('候補'))
+      .map((sentence) => sentence + '。')
+      .join('');
+    const followUp = sentences
+      .filter((sentence) => !sentence.includes('候補'))
+      .map((sentence) => sentence + '。')
+      .join('');
+    const changeLabel = best.forecast ? '予報上の変化' : '保存値の注目変化';
+    return {
+      kind: 'notable',
+      context: name + '（' + location + '・' + provenance + '）' + a[0] + '→' + b[0] + '：',
+      evidence:
+        changeLabel +
+        ' ' +
+        fmtNumber(a[1]) +
+        '→' +
+        fmtNumber(b[1]) +
+        ' ' +
+        unit +
+        '（' +
+        (delta > 0 ? '+' : '') +
+        fmtNumber(delta) +
+        '）',
+      changeLabel,
+      changeText:
+        fmtNumber(a[1]) +
+        '→' +
+        fmtNumber(b[1]) +
+        ' ' +
+        unit +
+        '（' +
+        (delta > 0 ? '+' : '') +
+        fmtNumber(delta) +
+        '）',
+      limitation: limited,
+      hypothesis,
+      followUp,
+    };
+  }
+  function eventComment(rows) {
+    if (!rows.length) return '有効なイベント記録がありません。未発生と欠測は区別してください。';
+    const dates = new Set(rows.map((r) => r.local_date));
+    const newest = rows.reduce((a, b) => (b.local_date > a.local_date ? b : a));
+    const name = byId.get(newest.metric_id)?.name || newest.metric_id;
+    return (
+      dates.size +
+      '日分・' +
+      rows.length +
+      '件の有効記録。最新対象日は' +
+      newest.local_date +
+      '（' +
+      name +
+      '）。'
+    );
+  }
+  function installObservationCommentStyle() {
+    if (document.getElementById('world500-comment-style')) return;
+    const style = el('style');
+    style.id = 'world500-comment-style';
+    style.textContent = `
+    .world500-observation-comment { --comment-important: #ff9d95; --comment-hypothesis: #9bc7ff; --comment-followup: #8be3b1; }
+    :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    :root:not([data-theme]) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    .world500-observation-comment p { margin: 4px 0; }
+    .world500-comment-important { color: var(--comment-important); font-weight: 750; }
+    .world500-comment-hypothesis { color: var(--comment-hypothesis); }
+    .world500-comment-followup { color: var(--comment-followup); }
+  `;
+    document.head.append(style);
+  }
+  // Only known technical terms from curated comments are colored, never entire clauses.
+  const COMMENT_KEYWORDS = {
+    hypothesis: [
+      '寒気移流',
+      '暖気移流',
+      '日射減少',
+      '日射増加',
+      '高低気圧',
+      '水蒸気流入',
+      '低気圧',
+      '前線',
+      '気温変化',
+      '水蒸気の移流',
+      '気圧傾度',
+      '大気循環',
+      '上層寒気',
+      '下層の温湿度',
+      '排出量',
+      '風による輸送',
+      '大気の拡散',
+      '降雨',
+      '発電設備の運用',
+      '曜日',
+      '気温',
+      '太陽活動',
+      '太陽風',
+      '惑星間磁場',
+      '天文潮汐',
+      '気圧',
+      'うねり',
+      '海流',
+      '季節変化',
+      '流域降水',
+      '貯留',
+      '取水',
+      '放流',
+      '地震活動の集中',
+      '観測・集計条件',
+      '金利差',
+      '経済指標',
+      '需給',
+      '市場心理',
+      '地球の公転・自転',
+      '月の軌道',
+      '土地利用',
+      '日射角度',
+      '排出・吸収・輸送',
+      '積算温度',
+      '集計条件',
+    ],
+    followup: [
+      '高層気温',
+      '風向風速',
+      '風向',
+      '雲量',
+      '気圧配置',
+      '降水の分布',
+      '露点',
+      '高層風',
+      '鉛直温湿度',
+      '測定地点',
+      '電源構成',
+      '需要・供給',
+      'フレア記録',
+      'Bz',
+      'Kp',
+      '推算潮位',
+      '実測潮位',
+      '周辺海域',
+      '流域の水管理記録',
+      '雨量',
+      '震源の時空間分布',
+      '発表時刻',
+      '関連市場',
+      '暦',
+      '計算条件',
+      '季節',
+      '管理条件',
+      '日射',
+      '風況',
+      '観測条件',
+      '原典',
+      '長期統計',
+      '過去の季節記録',
+      '大気循環',
+      '海洋変動',
+      '関連統計',
+      '地点',
+    ],
+  };
+  function commentKeywordParts(text, role) {
+    const words = COMMENT_KEYWORDS[role] || [];
+    const parts = [];
+    let cursor = 0,
+      highlighted = 0;
+    while (cursor < text.length && highlighted < 2) {
+      let match = '',
+        index = text.length;
+      for (const word of words) {
+        const position = text.indexOf(word, cursor);
+        if (
+          position >= 0 &&
+          (position < index || (position === index && word.length > match.length))
+        ) {
+          index = position;
+          match = word;
+        }
+      }
+      if (!match) break;
+      if (index > cursor) parts.push({ text: text.slice(cursor, index), highlight: false });
+      parts.push({ text: match, highlight: true });
+      cursor = index + match.length;
+      highlighted++;
+    }
+    if (cursor < text.length) parts.push({ text: text.slice(cursor), highlight: false });
+    return parts;
+  }
+  function appendCommentKeywords(parent, text, role) {
+    for (const part of commentKeywordParts(text, role)) {
+      parent.append(el('span', part.text, part.highlight ? 'world500-comment-' + role : ''));
+    }
+  }
+  function appendObservationComment(root, value) {
+    installObservationCommentStyle();
+    const box = el('aside');
+    box.className = 'world500-observation-comment';
+    box.style.cssText =
+      'border-top:1px solid rgba(127,127,127,.24);padding:8px 0;margin-top:8px;font-size:12px;line-height:1.55;overflow-wrap:anywhere';
+    box.append(el('strong', '自動観測コメント（統計ルール）'));
+    if (typeof value === 'string') {
+      box.append(el('p', value, 'muted'));
+      if (value === '日常')
+        box.title =
+          '表示された日別系列の変動幅が簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
+    } else if (value && value.kind === 'notable') {
+      const evidence = el('p');
+      evidence.append(
+        el('span', value.context + value.changeLabel + ' '),
+        el('strong', value.changeText, 'world500-comment-important'),
+      );
+      if (value.limitation) evidence.append(el('span', value.limitation, 'muted'));
+      box.append(evidence);
+      if (value.hypothesis) {
+        const paragraph = el('p', '要因候補（未照合）：');
+        appendCommentKeywords(paragraph, value.hypothesis, 'hypothesis');
+        box.append(paragraph);
+      }
+      if (value.followUp) {
+        const paragraph = el('p', '関連確認：');
+        appendCommentKeywords(paragraph, value.followUp, 'followup');
+        box.append(paragraph);
+      }
+      box.title =
+        '赤は簡易閾値を超えた注目変化であり、公的な警報や安全判定ではありません。青は未検証の仮説、緑は確認候補です。';
+    }
+    root.append(box);
+  }
+  function draw(root, series, card, start, end, auto) {
+    if (!series.length) {
+      root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
+      appendObservationComment(root, observationComment(series, card, start, end, true));
+      return;
+    }
+    const style =
+      card.style === 'index' || card.style === 'clock' || card.style === 'convert'
+        ? 'line'
+        : card.style === 'stack' && (series.length !== card.metrics.length || !canStack(series))
+          ? 'line'
+          : card.style;
+    if (card.style === 'stack' && style !== 'stack')
+      root.append(
+        el(
+          'small',
+          '電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。',
+          'muted',
+        ),
+      );
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 740 270');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', card.title);
+    svg.style.cssText = 'width:100%;height:auto;display:block;min-height:150px';
+    const put = (tag, attrs, text) => svgNode(svg, tag, attrs, text);
+    if (style === 'rose') {
+      const count = Array(16).fill(0);
+      let total = 0;
+      for (const v of series[0].values.values())
+        if (v >= 0 && v <= 360) {
+          count[Math.round(v / 22.5) % 16]++;
+          total++;
+        }
+      if (!total) {
+        root.append(el('p', '数値の方位記録なし', 'muted'));
+        return;
+      }
+      for (const r of [20, 40, 60, 80])
+        put('circle', { cx: 370, cy: 125, r, stroke: 'currentColor', opacity: 0.18, fill: 'none' });
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8,
+          r = (count[i] / total) * 80;
+        put('line', {
+          x1: 370,
+          y1: 125,
+          x2: 370 + r * Math.sin(a),
+          y2: 125 - r * Math.cos(a),
+          stroke: colors[0],
+          'stroke-width': 9,
+        });
+      }
+      for (const [t, x, y] of [
+        ['N', 370, 25],
+        ['E', 470, 130],
+        ['S', 370, 232],
+        ['W', 270, 130],
+      ])
+        put('text', { x, y, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 12 }, t);
+      root.append(
+        el(
+          'p',
+          '日別卓越風向の頻度（時別風配図ではない）｜ ' +
+            labelSeries(series[0]) +
+            ' ｜ ' +
+            total +
+            '日',
+          'muted',
+        ),
+        svg,
+      );
+      appendObservationComment(
+        root,
+        observationComment(series.slice(0, 1), card, start, end, true),
+      );
+      return;
+    }
+    const axisKey = JSON.stringify([card.id, series[0].unit]);
+    const sums =
+      style === 'stack'
+        ? new Map(
+            [...series[0].values.keys()].map((d) => [
+              d,
+              series.reduce((a, s) => a + s.values.get(d), 0),
+            ]),
+          )
+        : null;
+    const domainSeries = sums ? [{ values: sums }, ...series] : series;
+    let axis = auto ? null : customAxes.get(axisKey) || card.axis || axisMemory.get(axisKey);
+    if (!auto && !axis) {
+      const a = bounds(domainSeries, null, style);
+      axis = [a.lo, a.hi];
+      axisMemory.set(axisKey, axis);
+    }
+    let b = bounds(domainSeries, axis, style);
+    if (b.overflow) {
+      const warn = el(
+        'p',
+        '固定軸の範囲外に値があります。矢印で示します。「自動軸」で全値を確認できます。',
+        'muted',
+      );
+      root.append(warn);
+    }
+    if (!auto)
+      root.append(
+        el(
+          'small',
+          '固定軸 ' +
+            fmtNumber(b.lo) +
+            ' ～ ' +
+            fmtNumber(b.hi) +
+            (customAxes.has(axisKey)
+              ? '（手動設定）'
+              : card.axis
+                ? '（項目標準）'
+                : '（初回取得時の範囲・画面内で保持）'),
+          'muted',
+        ),
+      );
+    const x0 = 72,
+      x1 = 715,
+      y0 = 18,
+      y1 = 220,
+      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)),
+      x = (d) =>
+        x0 +
+        (x1 - x0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
+      y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
+    for (let i = 0; i <= 4; i++) {
+      const v = b.lo + ((b.hi - b.lo) * i) / 4;
+      put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
+      put(
+        'text',
+        { x: x0 - 5, y: y(v) + 4, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11 },
+        card.style === 'clock' ? String(Math.floor(v)).padStart(2, '0') + ':00' : fmtNumber(v),
+      );
+    }
+    for (let i = 0; i <= 4; i++) {
+      const d = shift(start, Math.round((days * i) / 4));
+      put(
+        'text',
+        {
+          x: x(d),
+          y: 242,
+          'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
+          fill: 'currentColor',
+          'font-size': 10,
+        },
+        d,
+      );
+    }
+    put(
+      'text',
+      { x: 4, y: 12, fill: 'currentColor', 'font-size': 11 },
+      series[0].unit || '単位なし',
+    );
+    const barW = Math.max(
+      0.5,
+      Math.min(18, ((x1 - x0) / Math.max(1, days) / Math.max(1, series.length)) * 0.8),
+    );
+    let lower = new Map();
+    series.forEach((s, i) => {
+      const c = colors[i % colors.length],
+        points = [...s.values].sort((a, b) => a[0].localeCompare(b[0]));
+      let prev = null,
+        path = '',
+        stackUpper = [],
+        stackLower = [];
+      for (const [d, v] of points) {
+        const xx = x(d),
+          base = style === 'stack' ? lower.get(d) || 0 : 0,
+          top = style === 'stack' ? base + v : v,
+          yy = y(top);
+        let p;
+        if (style === 'stack') {
+          stackUpper.push([xx, yy]);
+          stackLower.push([xx, y(base)]);
+          lower.set(d, top);
+        } else if (style === 'bar') {
+          p = put('rect', {
+            x: xx + (i - (series.length - 1) / 2) * barW - barW / 2,
+            y: Math.min(y(0), yy),
+            width: barW,
+            height: Math.max(v === 0 ? 0 : 1, Math.abs(y(0) - yy)),
+            fill: c,
+            opacity: 0.78,
+          });
+        } else {
+          const expected = card.period === 'year' ? 370 : card.period === 'month' ? 32 : 1;
+          const gap = !prev || (Date.parse(d) - Date.parse(prev)) / 86400000 > expected;
+          path += (gap ? 'M' : 'L') + xx + ' ' + yy + ' ';
+          prev = d;
+          if (points.length <= 120 || style === 'point' || gap)
+            p = put('circle', { cx: xx, cy: yy, r: 2.7, fill: c });
+        }
+        if (top < b.lo || top > b.hi)
+          p = put(
+            'text',
+            { x: xx, y: top > b.hi ? y0 + 10 : y1 - 2, fill: c, 'font-size': 12 },
+            top > b.hi ? '↑' : '↓',
+          );
+        if (p) {
+          const t = document.createElementNS(svg.namespaceURI, 'title');
+          t.textContent =
+            d +
+            ' ' +
+            labelSeries(s) +
+            ' ' +
+            fmtNumber(v) +
+            ' ' +
+            s.unit +
+            (s.rawValues?.has(d) ? ' ｜ 原値 ' + s.rawValues.get(d) + ' ' + s.rawUnit : '');
+          p.append(t);
+        }
+      }
+      if (style === 'stack' && stackUpper.length > 1) {
+        const points = stackUpper.concat(stackLower.reverse());
+        put('polygon', { points: points.map((p) => p.join(',')).join(' '), fill: c, opacity: 0.7 });
+      } else if (style === 'line' && path)
+        put('path', {
+          d: path,
+          fill: 'none',
+          stroke: c,
+          'stroke-width': 1.7,
+          'stroke-linejoin': 'round',
+        });
+    });
+    root.append(svg);
+    const legend = el('div');
+    legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
+    series.forEach((s, i) => {
+      const item = el('span');
+      item.style.cssText = 'font-size:12px;overflow-wrap:anywhere';
+      const sw = el('span', '● ');
+      sw.style.color = colors[i % colors.length];
+      item.append(sw, document.createTextNode(labelSeries(s)));
+      legend.append(item);
+    });
+    root.append(legend);
+    appendObservationComment(root, observationComment(series, card, start, end, true));
+    const details = el('details');
+    details.append(el('summary', '基礎統計・系列条件・相関'));
+    for (const s of series) {
+      const a = summary(s.values.values());
+      if (!a) continue;
+      details.append(
+        el(
+          'p',
+          labelSeries(s) +
+            ' ｜ n=' +
+            a.n +
+            ' ｜ 最小 ' +
+            fmtNumber(a.min) +
+            ' ｜ 最大 ' +
+            fmtNumber(a.max) +
+            ' ｜ 平均 ' +
+            fmtNumber(a.mean) +
+            ' ｜ 中央値 ' +
+            fmtNumber(a.median) +
+            ' ｜ 標準偏差 ' +
+            fmtNumber(a.sd) +
+            ' ｜ ' +
+            s.unit +
+            ' ｜ ' +
+            s.locationName,
+        ),
+      );
+    }
+    if (series.length >= 2) {
+      const first = series[0];
+      for (const s of series.slice(1)) {
+        const c = correlation(first.values, s.values);
+        if (c)
+          details.append(
+            el(
+              'small',
+              labelSeries(first) +
+                ' × ' +
+                labelSeries(s) +
+                '：r=' +
+                c.r.toFixed(3) +
+                ' (共通日 n=' +
+                c.n +
+                '、因果関係を示さない)',
+            ),
+          );
+      }
+    }
+    root.append(details);
+    const csv = el('button', '表示系列CSV');
+    csv.type = 'button';
+    csv.onclick = () => {
+      const cell = (v) => {
+          let s = String(v ?? '');
+          if (typeof v !== 'number' && /^[=+@\-\t\r]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        },
+        rows = [
+          [
+            'date',
+            'metric_id',
+            'source_id',
+            'location_id',
+            'data_type',
+            'unit',
+            'value',
+            'original_unit',
+            'original_value',
+            'series_identity',
+          ],
+        ];
+      for (const s of series)
+        for (const [d, v] of s.values)
+          rows.push([
+            d,
+            s.id,
+            s.source,
+            s.location,
+            JSON.parse(s.key)[3],
+            s.unit,
+            v,
+            s.rawUnit || s.unit,
+            s.rawValues?.get(d) ?? v,
+            s.key,
+          ]);
+      const a = el('a');
+      a.download = 'NEXUS_statistics_' + card.id + '_' + start + '_' + end + '.csv';
+      a.href = URL.createObjectURL(
+        new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], {
+          type: 'text/csv;charset=utf-8',
+        }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    root.append(csv);
+  }
+  function addSelect(parent, label, items, value, onchange) {
+    const wrap = el('label', label + ' '),
+      s = el('select');
+    for (const [v, t] of items) s.append(new Option(t, v));
+    s.value = value;
+    s.onchange = () => onchange(s.value);
+    wrap.append(s);
+    parent.append(wrap);
+    return s;
+  }
+  let mode = 'all',
+    axisMode = 'fixed';
+  function cancel() {
+    generation++;
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    for (const job of queue) job.reject(Error('cancelled'));
+    queue = [];
+    pump();
+  }
+  function refresh() {
+    cache.clear();
+    render();
+  }
+  function render() {
+    cancel();
+    const token = generation,
+      root = $('world500Chart'),
+      status = $('world500ChartStatus'),
+      end = $('world500Date').value,
+      kind = $('world500Series').value,
+      period = Number($('world500Period').value),
+      selected = $('world500Metric').value,
+      c = cfg();
+    root.replaceChildren();
+    if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
+    if (!c) {
+      status.textContent = '既存Supabaseの接続設定が必要です';
+      return;
+    }
+    const start = shift(end, 1 - period),
+      all = makeCards(selected === '__all__' ? catalog : catalog.filter((m) => m.id === selected)),
+      cards = all.filter((x) => mode === 'all' || x.category === mode);
+    status.textContent =
+      start +
+      ' ～ ' +
+      end +
+      ' JST ｜ ' +
+      cards.length +
+      'グラフ枠・順次取得（同時最大2件）｜ 月次・年次は選択期間の対象期間終了日';
+    const controls = el('div');
+    controls.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin:12px 0';
+    addSelect(controls, '分野', [['all', '全分野'], ...Object.entries(groups)], mode, (v) => {
+      mode = v;
+      render();
+    });
+    addSelect(
+      controls,
+      '縦軸',
+      [
+        ['fixed', '固定（標準・初回・手動範囲）'],
+        ['auto', '自動調整'],
+      ],
+      axisMode,
+      (v) => {
+        axisMode = v;
+        render();
+      },
+    );
+    root.append(
+      controls,
+      el(
+        'p',
+        '代表地点は期間内の取得候補から選択。実測・解析・計算・派生・予報は別表示。空欄や不完全日を補間しません。',
+        'muted',
+      ),
+    );
+    const activate = [],
+      panels = makePanels(cards),
+      audit = auditClassification();
+    status.textContent +=
+      ' ｜ ' +
+      panels.length +
+      'テーマ ｜ カタログ ' +
+      audit.total +
+      '項目 / 対応 ' +
+      audit.supported +
+      ' / 未対応 ' +
+      audit.pending +
+      ' / 分類外 ' +
+      audit.unclassified.length;
+    const layout = el('div');
+    root.append(layout);
+    let lastCategory = '';
+    for (const theme of panels) {
+      if (theme.category !== lastCategory) {
+        layout.append(el('h3', groups[theme.category] || theme.category));
+        lastCategory = theme.category;
+      }
+      const family = el('section', '', 'world500-theme');
+      family.dataset.theme = theme.key;
+      family.style.cssText =
+        'border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:10px;margin:12px 0;min-width:0';
+      family.append(el('h3', theme.title + '（' + theme.metrics.length + '項目）'));
+      const familyGrid = el('div');
+      familyGrid.style.cssText =
+        'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px';
+      family.append(familyGrid);
+      layout.append(family);
+      for (const card of theme.cards) {
+        const panel = el('section', '', 'world500-item');
+        panel.dataset.chartId = card.id;
+        panel.style.cssText =
+          'min-height:260px;margin:12px 0;padding:12px;border:1px solid rgba(127,127,127,.28);border-radius:8px;overflow-wrap:anywhere';
+        panel.append(
+          el(
+            'h4',
+            card.title +
+              ' ｜ ' +
+              (card.unit || '単位なし') +
+              ' ｜ ' +
+              (card.period === 'day' ? '日別' : card.period === 'month' ? '月次' : '年次'),
+          ),
+          el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
+        );
+        const holder = el('div'),
+          msg = el('p', '表示位置に近づくと読み込みます。', 'muted'),
+          chart = el('div');
+        panel.append(holder, msg, chart);
+        familyGrid.append(panel);
+        let started = false,
+          serial = 0,
+          location = '',
+          allSeries = [],
+          eventRows = [],
+          snapshotChoice = '',
+          offset = 0,
+          sampledLocations = [];
+        const active = () => token === generation;
+        function paint() {
+          chart.replaceChildren();
+          if (card.style === 'event') {
+            let rows = eventRows;
+            if (kind === 'FCST' && rows.length) {
+              const shots = [...new Set(rows.map(snapshot))].sort().reverse();
+              if (!shots.includes(snapshotChoice)) snapshotChoice = shots[0];
+              addSelect(
+                chart,
+                '予報スナップショット',
+                shots.map((s) => [s, JSON.parse(s).filter(Boolean).join(' / ') || '時刻不明']),
+                snapshotChoice,
+                (v) => {
+                  snapshotChoice = v;
+                  offset = 0;
+                  paint();
+                },
+              );
+              rows = rows.filter((r) => snapshot(r) === snapshotChoice);
+            }
+            if (!rows.length) {
+              chart.append(el('p', '有効な時刻・分類・イベントの記録なし', 'muted'));
+              appendObservationComment(chart, eventComment(rows));
+              return;
+            }
+            const clocks = clockSeries(rows);
+            if (clocks.length) {
+              chart.append(
+                el('p', '時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）', 'muted'),
+              );
+              draw(
+                chart,
+                clocks.slice(0, 12),
+                { ...card, style: 'clock', axis: [0, 24] },
+                start,
+                end,
+                false,
+              );
+            }
+            appendObservationComment(chart, eventComment(rows));
+            const dates = new Map();
+            for (const r of rows) {
+              if (!dates.has(r.local_date)) dates.set(r.local_date, []);
+              dates.get(r.local_date).push(r);
+            }
+            const ds = [...dates];
+            const pageCount = Math.ceil(ds.length / 20);
+            const page = Math.min(offset, pageCount - 1);
+            if (pageCount > 1)
+              addSelect(
+                chart,
+                '日付ページ',
+                Array.from({ length: pageCount }, (_, i) => [
+                  String(i),
+                  String(i + 1) + ' / ' + pageCount,
+                ]),
+                String(page),
+                (v) => {
+                  offset = Number(v);
+                  paint();
+                },
+              );
+            for (const [date, items] of ds.slice(page * 20, (page + 1) * 20)) {
+              const day = el('div');
+              day.style.cssText = 'border-top:1px solid rgba(127,127,127,.25);padding:6px 0';
+              day.append(el('strong', date));
+              for (const r of items) {
+                const p = r.payload;
+                day.append(
+                  el(
+                    'p',
+                    (byId.get(r.metric_id)?.name || r.metric_id) +
+                      '：' +
+                      (p.value_text || String(p.value_numeric)) +
+                      ' ' +
+                      (p.canonical_unit || '') +
+                      ' ｜ ' +
+                      (sources[r.source_id]?.[0] || r.source_id) +
+                      ' ｜ ' +
+                      r.location_id,
+                  ),
+                );
+              }
+              chart.append(day);
+            }
+            return;
+          }
+          let list = allSeries;
+          if (kind === 'FCST' && list.length) {
+            const shots = [...new Set(list.map((s) => s.snapshot))].sort().reverse();
+            if (!shots.includes(snapshotChoice)) snapshotChoice = shots[0];
+            addSelect(
+              chart,
+              '予報スナップショット',
+              shots.map((s) => [s, JSON.parse(s).filter(Boolean).join(' / ') || '時刻不明']),
+              snapshotChoice,
+              (v) => {
+                snapshotChoice = v;
+                offset = 0;
+                paint();
+              },
+            );
+            list = list.filter((s) => s.snapshot === snapshotChoice);
+          }
+          if (!list.length) {
+            chart.append(el('p', '有効な数値系列なし（未取得・欠測・対象外など）。', 'muted'));
+            appendObservationComment(chart, observationComment([], card, start, end));
+            return;
+          }
+          if (card.style === 'index') {
+            const normalized = indexSeries(list);
+            if (normalized) {
+              chart.append(
+                el(
+                  'p',
+                  '共通基準日 ' +
+                    normalized.base +
+                    ' = 100 ｜ 正の実値のみ、原値はツールチップとCSVで確認',
+                  'muted',
+                ),
+              );
+              list = normalized.series;
+            } else
+              chart.append(
+                el('p', '共通の正の基準値がないため指数化せず、元の単位別に表示します。', 'muted'),
+              );
+          }
+          if (card.style === 'convert') {
+            chart.append(
+              el(
+                'p',
+                '濃度増加量をppb/年へ換算（1 ppm = 1000 ppb、1 ppt = 0.001 ppb）。放射強制力や温暖化寄与の比較ではありません。',
+                'muted',
+              ),
+            );
+            list = convertGasGrowth(list);
+          }
+          const unitGroups = new Map();
+          for (const s of list) {
+            if (!unitGroups.has(s.unit)) unitGroups.set(s.unit, []);
+            unitGroups.get(s.unit).push(s);
+          }
+          for (const [unit, ss] of unitGroups) {
+            const sub = el('div');
+            chart.append(sub);
+            if (card.style !== 'rose' && axisMode === 'fixed') {
+              const key = JSON.stringify([card.id, unit]),
+                range =
+                  customAxes.get(key) ||
+                  (unit === card.unit ? card.axis : null) ||
+                  axisMemory.get(key);
+              const axisBox = el('div');
+              axisBox.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+              const min = el('input'),
+                max = el('input');
+              for (const [input, label, value] of [
+                [min, '縦軸最小値', range?.[0]],
+                [max, '縦軸最大値', range?.[1]],
+              ]) {
+                input.type = 'number';
+                input.step = 'any';
+                input.setAttribute('aria-label', label);
+                input.placeholder = label;
+                input.style.maxWidth = '120px';
+                if (Number.isFinite(value)) input.value = String(value);
+              }
+              const apply = el('button', '固定範囲を設定'),
+                reset = el('button', '標準範囲に戻す'),
+                hint = el('small');
+              apply.type = reset.type = 'button';
+              apply.onclick = () => {
+                const a = Number(min.value),
+                  b = Number(max.value);
+                if (
+                  !min.value ||
+                  !max.value ||
+                  !Number.isFinite(a) ||
+                  !Number.isFinite(b) ||
+                  a >= b
+                ) {
+                  hint.textContent = '最小値 < 最大値の数値を指定してください';
+                  return;
+                }
+                customAxes.set(key, [a, b]);
+                paint();
+              };
+              reset.onclick = () => {
+                customAxes.delete(key);
+                axisMemory.delete(key);
+                paint();
+              };
+              axisBox.append(min, max, apply, reset, hint);
+              sub.append(axisBox);
+            }
+            if (ss.length > 12 || (card.style === 'rose' && ss.length > 1)) {
+              const step = card.style === 'rose' ? 1 : 12;
+              const domain = unit === card.unit ? card.axis : null;
+              const sharedKey = JSON.stringify([card.id, unit]);
+              if (
+                axisMode === 'fixed' &&
+                !domain &&
+                !customAxes.has(sharedKey) &&
+                !axisMemory.has(sharedKey)
+              ) {
+                const range = bounds(ss, null, 'line');
+                axisMemory.set(sharedKey, [range.lo, range.hi]);
+              }
+              const limit = Math.min(ss.length, 48);
+              for (let first = 0; first < limit; first += step) {
+                const group = el('div');
+                group.append(
+                  el(
+                    'small',
+                    '系列 ' +
+                      (first + 1) +
+                      '～' +
+                      Math.min(first + step, limit) +
+                      ' / ' +
+                      ss.length,
+                    'muted',
+                  ),
+                );
+                draw(
+                  group,
+                  ss.slice(first, Math.min(first + step, limit)),
+                  { ...card, axis: domain },
+                  start,
+                  end,
+                  axisMode === 'auto',
+                );
+                sub.append(group);
+              }
+              if (ss.length > limit) {
+                const more = el('details');
+                more.append(el('summary', '残り ' + (ss.length - limit) + ' 系列（展開で描画）'));
+                more.addEventListener('toggle', () => {
+                  if (!more.open || more.dataset.rendered) return;
+                  more.dataset.rendered = '1';
+                  for (let first = limit; first < ss.length; first += step) {
+                    const group = el('div');
+                    draw(
+                      group,
+                      ss.slice(first, first + step),
+                      { ...card, axis: domain },
+                      start,
+                      end,
+                      axisMode === 'auto',
+                    );
+                    more.append(group);
+                  }
+                });
+                sub.append(more);
+              }
+            } else
+              draw(
+                sub,
+                ss,
+                { ...card, axis: unit === card.unit ? card.axis : null },
+                start,
+                end,
+                axisMode === 'auto',
+              );
+          }
+        }
+        async function load(loc, force = false) {
+          if (!loc || !active()) return;
+          const n = ++serial;
+          location = loc;
+          msg.textContent = '取得中…';
+          chart.replaceChildren();
+          try {
+            const rows = await records(
+              card,
+              kind,
+              start,
+              end,
+              c,
+              loc === '__sampled__' ? sampledLocations : loc,
+              token,
+              force,
+            );
+            if (!active() || n !== serial) return;
+            allSeries = card.style === 'event' ? [] : collectSeries(rows, card, kind);
+            eventRows = card.style === 'event' ? collectEvents(rows, card, kind) : [];
+            offset = 0;
+            msg.textContent =
+              (loc === '__sampled__'
+                ? '候補地点比較（' + sampledLocations.length + '地点）'
+                : loc) +
+              ' ｜ 保存行 ' +
+              rows.length +
+              '件 ｜ ' +
+              (card.style === 'event'
+                ? '有効イベント ' + eventRows.length
+                : '有効系列 ' + allSeries.length) +
+              '（不完全集計は除外）';
+            paint();
+          } catch (e) {
+            if (active() && n === serial) msg.textContent = '取得失敗：' + e.message;
+          }
+        }
+        async function open() {
+          if (started || !active()) return;
+          started = true;
+          msg.textContent = '地点候補を検索中…';
+          try {
+            const rows = await discover(card, kind, start, end, c, token);
+            if (!active()) return;
+            const counts = new Map();
+            for (const r of rows) {
+              if (!counts.has(r.location_id)) counts.set(r.location_id, new Set());
+              counts.get(r.location_id).add(r.metric_id);
+            }
+            const locs = [...counts]
+              .sort(
+                (a, b) =>
+                  Number(b[0].startsWith('tsukamoto')) - Number(a[0].startsWith('tsukamoto')) ||
+                  b[1].size - a[1].size ||
+                  a[0].localeCompare(b[0]),
+              )
+              .map((x) => x[0]);
+            if (locs.length) {
+              sampledLocations = locs.slice(0, 12);
+              const compare =
+                card.style === 'index' ||
+                (['EQ', 'RIV', 'SEA', 'GLB'].includes(card.category) && card.metrics.length > 1);
+              const options = locs.map((l) => [l, l]);
+              if (compare && sampledLocations.length > 1)
+                options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);
+              const pick = addSelect(
+                holder,
+                '地点候補（最大200行のサンプル）',
+                options,
+                options[0][0],
+                (v) => load(v),
+              );
+              location = pick.value;
+            }
+            const manual = el('input');
+            manual.placeholder = '正確な地点ID（任意）';
+            manual.setAttribute('aria-label', '正確な地点ID');
+            manual.maxLength = 160;
+            const go = el('button', '地点IDで取得');
+            go.type = 'button';
+            go.onclick = () => load(manual.value.trim());
+            const refresh = el('button', '再取得');
+            refresh.type = 'button';
+            refresh.onclick = () => load(location, true);
+            holder.append(manual, go, refresh);
+            if (location) await load(location);
+            else {
+              msg.textContent = '対象期間の保存地点なし。';
+              appendObservationComment(
+                chart,
+                '保存地点が確認できないため、観測内容を評価できません。',
+              );
+            }
+          } catch (e) {
+            if (active()) msg.textContent = '地点検索失敗：' + e.message;
+          }
+        }
+        activate.push([panel, open]);
+      }
+    }
+    const pendingItems = catalog.filter(
+      (m) => !m.supported && (mode === 'all' || m.category === mode),
+    );
+    if (selected === '__all__' && pendingItems.length) {
+      const pendingBox = el('section', '', 'world500-item');
+      pendingBox.append(
+        el('h3', '取得機能未対応 ' + pendingItems.length + '項目（値なし・グラフ未描画）'),
+      );
+      const pendingGroups = new Map();
+      for (const item of pendingItems) {
+        const t = themeFor(item);
+        if (!pendingGroups.has(t.key)) pendingGroups.set(t.key, { title: t.title, items: [] });
+        pendingGroups.get(t.key).items.push(item);
+      }
+      for (const group of pendingGroups.values()) {
+        const detail = el('details');
+        detail.append(el('summary', group.title + '（' + group.items.length + '）'));
+        for (const item of group.items)
+          detail.append(
+            el('p', item.id + ' ' + item.name + ' ｜ ' + (item.blocker || '取得未対応')),
+          );
+        pendingBox.append(detail);
+      }
+      root.append(pendingBox);
+    }
+    if (typeof IntersectionObserver === 'function') {
+      const opens = new Map(activate);
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (token !== generation) return;
+          for (const e of entries)
+            if (e.isIntersecting) {
+              observer?.unobserve(e.target);
+              opens.get(e.target)?.();
+            }
+        },
+        { rootMargin: '250px 0px' },
+      );
+      for (const [panel] of activate) observer.observe(panel);
+    } else {
+      for (const [panel, open] of activate) {
+        const b = el('button', '読み込む');
+        b.type = 'button';
+        b.onclick = open;
+        panel.append(b);
+      }
+      if (activate.length) activate[0][1]();
+    }
+  }
+  return {
+    makeCards,
+    makePanels,
+    themeFor,
+    auditClassification,
+    collectEvents,
+    collectSeries,
+    indexSeries,
+    convertGasGrowth,
+    clockSeries,
+    observationComment,
+    eventComment,
+    commentKeywordParts,
+    identity,
+    summary,
+    correlation,
+    bounds,
+    canStack,
+    render,
+    cancel,
+    refresh,
+  };
+}
