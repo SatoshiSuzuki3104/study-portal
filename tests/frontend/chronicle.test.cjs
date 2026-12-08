@@ -38,6 +38,10 @@ const {
   diary418WeekdayProfile,
   diary418SplitSummary,
   diary418BlockReference,
+  diary418Trend,
+  diary418ChangeCandidate,
+  diary418WeeklyDecomposition,
+  diary418ResearchSnapshot,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -375,4 +379,61 @@ test('block resampling is reproducible and rejects missing dates and unsupported
   assert.equal(diary418BlockReference(pairs, 84, 3), null);
   const gap = pairs.map((p, i) => (i > 20 ? { ...p, date: diary418Shift(p.date, 1) } : p));
   assert.equal(diary418BlockReference(gap, 84, 7), null);
+});
+
+test('trend uses calendar positions rather than compressing missing dates', () => {
+  const series = Array.from({ length: 40 }, (_, i) => ({
+    date: diary418Shift('2026-01-01', i),
+    value: i === 5 ? null : 2 + i * 0.1,
+  }));
+  const result = diary418Trend(series);
+  assert.equal(result.n, 39);
+  assert.ok(Math.abs(result.per30Days - 3) < 1e-10);
+  assert.equal(diary418Trend(series.slice(0, 20)), null);
+  assert.equal(diary418Trend(series.map((p, i) => i % 2 ? { ...p, value: null } : p)), null);
+});
+
+test('change candidate recovers a synthetic level shift and rejects gaps or constants', () => {
+  const series = Array.from({ length: 60 }, (_, i) => ({
+    date: diary418Shift('2026-01-01', i),
+    value: i < 30 ? 2 : 8,
+  }));
+  const result = diary418ChangeCandidate(series);
+  assert.equal(result.date, '2026-01-31');
+  assert.equal(result.before, 2);
+  assert.equal(result.after, 8);
+  assert.equal(result.improvement, 1);
+  assert.equal(diary418ChangeCandidate(series.map((p) => ({ ...p, value: 2 }))), null);
+  assert.equal(diary418ChangeCandidate(series.map((p, i) => i === 5 ? { ...p, value: null } : p)), null);
+});
+
+test('weekly decomposition recovers a repeated cycle with unestimated edge trend', () => {
+  const series = Array.from({ length: 56 }, (_, i) => ({
+    date: diary418Shift('2026-01-05', i),
+    value: 5 + (i % 7 - 3),
+  }));
+  const result = diary418WeeklyDecomposition(series);
+  assert.deepEqual(Array.from(result.seasonal), [-3, -2, -1, 0, 1, 2, 3]);
+  assert.equal(result.rows[0].trend, null);
+  assert.equal(result.rows[3].trend, 5);
+  assert.equal(result.rows[3].residual, 0);
+  assert.equal(result.rows.at(-1).residual, null);
+  assert.equal(diary418WeeklyDecomposition(series.slice(0, 55)), null);
+});
+
+test('research snapshot retains exact selected inputs, settings and missing dates without diary text', () => {
+  const map = new Map([
+    ['2026-01-01', { date: '2026-01-01', self: { mood: 0 }, questions: ['private question'], summary: { one: 'private diary' } }],
+    ['2026-01-03', { date: '2026-01-03', self: { mood: 7 }, questions: [] }],
+  ]);
+  const result = diary418ResearchSnapshot(map, '2026-01-03', 3, 'questions', 'mood');
+  assert.equal(result.conditions.start, '2026-01-01');
+  assert.equal(result.input[0].x, 1);
+  assert.equal(result.input[0].y, 0);
+  assert.equal(result.input[1].x, null);
+  assert.equal(result.input[1].y, null);
+  assert.equal(result.input[2].x, 0);
+  assert.equal(result.results.pairs, 2);
+  assert.ok(!JSON.stringify(result).includes('private'));
+  assert.deepEqual(result, diary418ResearchSnapshot(map, '2026-01-03', 3, 'questions', 'mood'));
 });
