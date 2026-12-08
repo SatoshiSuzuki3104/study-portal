@@ -2681,8 +2681,7 @@ const figures525 = {
   function countDetail(c) {
     const r = c.r;
     const p = r?.payload || {};
-    const extra =
-      p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra : {};
+    const extra = p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra : {};
     body.append(
       E('h3', '件数の集計条件・保存内訳'),
       E(
@@ -2724,10 +2723,7 @@ const figures525 = {
       body,
       '集計条件（保存メタデータ）',
       Object.entries(extra)
-        .filter(
-          ([, value]) =>
-            value == null || ['string', 'number', 'boolean'].includes(typeof value),
-        )
+        .filter(([, value]) => value == null || ['string', 'number', 'boolean'].includes(typeof value))
         .map(([key, value]) => key + '：' + displayCountDetailValue(value)),
     );
     if (p.source_url) body.append(safeLink(p.source_url, '使用した原典データ ↗'));
@@ -2742,16 +2738,11 @@ const figures525 = {
         (value) => value && typeof value === 'object' && !Array.isArray(value),
       );
       if (objectRows.length) {
-        const columns = [...new Set(objectRows.flatMap((value) => Object.keys(value)))].slice(
-          0,
-          8,
-        );
+        const columns = [...new Set(objectRows.flatMap((value) => Object.keys(value)))].slice(0, 8);
         if (!columns.length) continue;
         const rows = objectRows
           .slice(0, 100)
-          .map((value) =>
-            columns.map((column) => displayCountDetailValue(value[column])),
-          );
+          .map((value) => columns.map((column) => displayCountDetailValue(value[column])));
         const t = E('table');
         const head = E('tr');
         for (const column of columns) {
@@ -2765,14 +2756,9 @@ const figures525 = {
           for (const value of valuesRow) tr.append(E('td', value));
           t.append(tr);
         }
-        body.append(
-          E('h3', '保存された内訳：' + key + '（' + objectRows.length + '件）'),
-          t,
-        );
+        body.append(E('h3', '保存された内訳：' + key + '（' + objectRows.length + '件）'), t);
         if (objectRows.length > 100) {
-          body.append(
-            E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'),
-          );
+          body.append(E('small', '画面上は先頭100件を表示。保存件数自体は省略していません。'));
         }
         itemizedCount += objectRows.length;
       } else if (values.every((value) => ['string', 'number', 'boolean'].includes(typeof value))) {
