@@ -2316,7 +2316,12 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   function renderPracticeTimer() {
     const seconds = Math.floor(elapsedPractice() / 1000);
     timeDisplay.textContent =
-      (timeRun === null ? '停止中' : '計測中') + '｜' + Math.floor(seconds / 60) + '分' + (seconds % 60) + '秒';
+      (timeRun === null ? '停止中' : '計測中') +
+      '｜' +
+      Math.floor(seconds / 60) +
+      '分' +
+      (seconds % 60) +
+      '秒';
     timeType.disabled = timeRun !== null || timeAccumulated > 0;
     timeStart.disabled = timeRun !== null;
     timePause.disabled = timeRun === null;
@@ -2368,7 +2373,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     if (confirm('未保存の計測時間を破棄しますか？')) resetPracticeTimer();
   });
   actions(dailyMenu, timeStart, timePause, timeSave, timeReset);
-  note(dailyMenu, '計測は任意です。別の画面やタブに移動すると停止します。手入力した練習時間とは合算しません。');
+  note(
+    dailyMenu,
+    '計測は任意です。別の画面やタブに移動すると停止します。手入力した練習時間とは合算しません。',
+  );
   function renderDailyMenu() {
     menuBody.replaceChildren();
     const v = load();
@@ -2390,7 +2398,13 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     const current = rows.filter((row) => row.day === today() && Number.isFinite(row.seconds));
     const total = current.reduce((sum, row) => sum + Math.max(0, row.seconds), 0);
     timeHistory.textContent =
-      '今日の計測記録：' + current.length + '件・' + Math.floor(total / 60) + '分' + (total % 60) + '秒';
+      '今日の計測記録：' +
+      current.length +
+      '件・' +
+      Math.floor(total / 60) +
+      '分' +
+      (total % 60) +
+      '秒';
   }
   renderPracticeTimer();
   document.addEventListener('visibilitychange', () => {
@@ -4711,7 +4725,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       resetPracticeTimer();
       renderDailyMenu();
       restoreStatus.textContent =
-        '復元しました。日常記録 ' + Object.keys(v.daily).length + '件・カード ' + v.cards.length + '枚。';
+        '復元しました。日常記録 ' +
+        Object.keys(v.daily).length +
+        '件・カード ' +
+        v.cards.length +
+        '枚。';
       restoreFile.value = '';
     } catch (e) {
       restoreStatus.textContent = '復元できません：' + e.message;
