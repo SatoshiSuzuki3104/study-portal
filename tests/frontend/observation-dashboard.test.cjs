@@ -452,7 +452,7 @@ test('profile uses only actual levels on the exact date and same provider', () =
   assert.equal(d.pressureProfiles(d.collectSeries(records, card, 'OBS'), '2026-01-02').length, 0);
 });
 
-test('metric data kind labels preserve forecast and distinguish estimates, statistics and derivation', () => {
+test('metric labels distinguish forecast, observation, estimate and derivation', () => {
   const template = fs.readFileSync('frontend/world/world.template.js', 'utf8');
   const kinds = vm.runInNewContext(
     template.slice(
@@ -460,19 +460,30 @@ test('metric data kind labels preserve forecast and distinguish estimates, stati
       template.indexOf('  function attachMetricKinds('),
     ) + '\n({metricDataKind,metricKinds})',
   );
-  const record = (metric_id, data_type, source_id = 's', extra = {}) => ({
-    metric_id,
-    data_type,
-    source_id,
+  const record = (metricId, dataType, sourceId = 's', extra = {}) => ({
+    metric_id: metricId,
+    data_type: dataType,
+    source_id: sourceId,
     payload: { extra },
   });
   assert.equal(kinds.metricDataKind(record('WX.01', 'FCST')), 'FCST');
   assert.equal(kinds.metricDataKind(record('WX.01', 'OBS')), 'OBS');
-  assert.equal(kinds.metricDataKind(record('SW.12', 'OBS')), 'ESTIMATE');
+  assert.equal(kinds.metricDataKind(record('SW.12', 'OBS', 'noaa_kp_series')), 'ESTIMATE');
   assert.equal(kinds.metricDataKind(record('FIN.26', 'DERIVED', 'wb_soc515')), 'STAT');
-  assert.equal(kinds.metricDataKind(record('WX.05', 'DERIVED', 'era5_climate510')), 'ANALYSIS_DERIVED');
-  assert.equal(kinds.metricDataKind(record('UP.07', 'DERIVED', 'jma_upper_air', { parent_data_type: 'OBS' })), 'OBS_DERIVED');
+  assert.equal(
+    kinds.metricDataKind(record('WX.05', 'DERIVED', 'era5_climate510')),
+    'ANALYSIS_DERIVED',
+  );
+  assert.equal(
+    kinds.metricDataKind(record('UP.07', 'DERIVED', 'jma_upper_air', { parent_data_type: 'OBS' })),
+    'OBS_DERIVED',
+  );
   assert.equal(kinds.metricDataKind(record('UP.07', 'FCST', 'om_extra_upper')), 'FCST');
-  assert.deepEqual(Array.from(kinds.metricKinds([record('WX.01', 'FCST'), record('WX.01', 'OBS'), record('WX.01', 'OBS')])), ['OBS', 'FCST']);
+  assert.deepEqual(
+    Array.from(
+      kinds.metricKinds([record('WX.01', 'FCST'), record('WX.01', 'OBS'), record('WX.01', 'OBS')]),
+    ),
+    ['OBS', 'FCST'],
+  );
   assert.equal(kinds.metricKinds([]).length, 0);
 });

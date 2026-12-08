@@ -6630,7 +6630,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const id = row.metric_id;
     if (row.data_type === 'FCST') return 'FCST';
     if (source.startsWith('wb_')) return 'STAT';
-    if (['SW.12', 'SW.13', 'SW.15'].includes(id)) return 'ESTIMATE';
+    if (['noaa_kp_series', 'noaa_swpc'].includes(source) && ['SW.12', 'SW.13', 'SW.15'].includes(id))
+      return 'ESTIMATE';
     if (source === 'era5_climate510') return 'ANALYSIS_DERIVED';
     if (
       row.payload?.extra?.parent_data_type === 'OBS' ||
