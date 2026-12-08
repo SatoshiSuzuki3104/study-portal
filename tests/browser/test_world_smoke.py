@@ -1,5 +1,6 @@
 """Isolated browser smoke test of the generated world bundle and real markup."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -467,9 +468,12 @@ def check_metric_kind_selection(browser):
         window.compareStrip = () => el('span', '比較欄');
         window.encButton = () => el('button');
         window.iconMissing524 = new Set();
-        window.iconURL524 = id => id === 'WX.01' ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : '';
+        window.iconURL524 = id => id === 'WX.01' ? window.iconFixture : '';
         window.rowDetail = () => el('div');
     }""")
+    icon_data = (ROOT / "assets/world-icons/WX.01.png").read_bytes()
+    icon_fixture = "data:image/png;base64," + base64.b64encode(icon_data).decode("ascii")
+    page.evaluate("url => window.iconFixture = url", icon_fixture)
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
     end = source.index("  function encButton(", start)
@@ -498,18 +502,30 @@ def check_metric_kind_selection(browser):
     selector = page.get_by_label("WX.01 データ種別")
     button = page.locator(".world524-card-title > button")
     icon = page.locator(".world524-icon-slot")
-    for width in (1200, 768, 390, 320):
-        page.set_viewport_size({"width": width, "height": 900})
-        selector.focus()
-        first, second = button.bounding_box(), selector.bounding_box()
-        assert first and second
-        assert first["height"] >= 40 and second["height"] >= 40
-        assert (
-            second["x"] - first["x"] - first["width"] >= 9
-            or second["y"] - first["y"] - first["height"] >= 5
-        ), (width, first, second)
-        assert icon.bounding_box()["width"] <= 80
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    image = icon.locator("img")
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('.world524-icon-slot img');
+            return img && img.complete && img.naturalWidth === 120 && img.naturalHeight === 120;
+        }"""
+    )
+    for theme in ("light", "dark", "green", "sepia"):
+        page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+        for width in (1200, 768, 390, 320):
+            page.set_viewport_size({"width": width, "height": 900})
+            selector.focus()
+            first, second = button.bounding_box(), selector.bounding_box()
+            assert first and second
+            assert first["height"] >= 40 and second["height"] >= 40
+            assert (
+                second["x"] - first["x"] - first["width"] >= 9
+                or second["y"] - first["y"] - first["height"] >= 5
+            ), (theme, width, first, second)
+            bounds = icon.bounding_box()
+            assert bounds and 0 < bounds["width"] <= 80
+            assert abs(bounds["width"] - bounds["height"]) <= 1
+            assert image.evaluate("img => getComputedStyle(img).objectFit") == "contain"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     icon.locator("img").dispatch_event("error")
     assert not icon.is_visible()
     assert page.locator(".world524-card-no-icon").count() == 1
