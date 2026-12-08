@@ -32,6 +32,9 @@ const {
   diary418MovingMean,
   diary418LagPairs,
   diary418Sensitivity,
+  diary418DifferencePairs,
+  diary418EffectiveSize,
+  diary418FisherReference,
 } = context;
 
 test('calendar arithmetic crosses months and years without local timezone drift', () => {
@@ -290,4 +293,38 @@ test('leave-one-day sensitivity identifies influence without changing input reco
   assert.ok(Math.abs(result.r - 1) < 1e-12);
   assert.equal(pairs.length, 11);
   assert.equal(diary418Sensitivity(pairs.slice(0, 10)), null);
+});
+
+test('first differences do not bridge missing calendar dates', () => {
+  const pairs = [
+    { date: '2026-12-01', x: 1, y: 8 },
+    { date: '2026-12-02', x: 3, y: 5 },
+    { date: '2026-12-04', x: 7, y: 2 },
+    { date: '2026-12-05', x: 7, y: 6 },
+  ];
+  const differences = diary418DifferencePairs(pairs);
+  assert.equal(differences.length, 2);
+  assert.deepEqual(Array.from(differences, (p) => p.x), [2, 0]);
+  assert.deepEqual(Array.from(differences, (p) => p.y), [-3, 4]);
+});
+
+test('effective sample size requires full consecutive coverage and bounded autocorrelations', () => {
+  const c = { n: 60, adjacentDays: 59, lag: { x: 0.5, y: 0.5 } };
+  assert.equal(diary418EffectiveSize(c, 60), 36);
+  assert.equal(diary418EffectiveSize(c, 90), null);
+  assert.equal(diary418EffectiveSize({ ...c, adjacentDays: 58 }, 60), null);
+  assert.equal(diary418EffectiveSize({ ...c, lag: { x: 1, y: 0.5 } }, 60), null);
+  assert.equal(diary418EffectiveSize({ ...c, lag: { x: null, y: 0.5 } }, 60), null);
+});
+
+test('Fisher reference intervals reject small or perfect samples and widen under correction', () => {
+  assert.equal(diary418FisherReference(0.5, 29), null);
+  assert.equal(diary418FisherReference(1, 60), null);
+  assert.equal(diary418FisherReference(null, 60), null);
+  const standard = diary418FisherReference(0.5, 60);
+  assert.ok(Math.abs(standard.lower - 0.2818) < 0.001);
+  assert.ok(Math.abs(standard.upper - 0.6688) < 0.001);
+  const corrected = diary418FisherReference(0.5, 60, 2.690109527158867);
+  assert.ok(corrected.lower < standard.lower);
+  assert.ok(corrected.upper > standard.upper);
 });
