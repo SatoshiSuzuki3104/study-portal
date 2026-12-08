@@ -38,11 +38,11 @@ def diagnostic_signals(message):
         ("license_hold", r"license hold; not saved"),
         ("no_values_in_window", r"no values in window:|no valid annual values|no valid records"),
         ("invalid_numeric", r"invalid numeric value"),
-        ("http_rate_limit", r"HTTPError[: ]+HTTP Error 429\\b"),
-        ("http_access", r"HTTPError[: ]+HTTP Error (401|403)\\b"),
-        ("http_not_found", r"HTTPError[: ]+HTTP Error 404\\b"),
-        ("http_server", r"HTTPError[: ]+HTTP Error 5[0-9]{2}\\b"),
-        ("transport_error", r"\\b(URLError|TimeoutError|ConnectionError)\\b"),
+        ("http_rate_limit", r"HTTPError[: ]+HTTP Error 429\b"),
+        ("http_access", r"HTTPError[: ]+HTTP Error (401|403)\b"),
+        ("http_not_found", r"HTTPError[: ]+HTTP Error 404\b"),
+        ("http_server", r"HTTPError[: ]+HTTP Error 5[0-9]{2}\b"),
+        ("transport_error", r"\b(URLError|TimeoutError|ConnectionError)\b"),
     )
     for label, pattern in checks:
         if re.search(pattern, message, re.IGNORECASE):
@@ -295,7 +295,8 @@ def main():
             item.get("hours_since_accepted"),
             item["diagnostics"]["state"],
             ",".join(item["diagnostics"]["signals"]) or "-",
-            "attempt_hours:", item["diagnostics"]["hours_since_attempt"],
+            "attempt_hours:",
+            item["diagnostics"]["hours_since_attempt"],
         )
     followup = report["followup"]
     print("catalog consistency issues:", len(consistency["issues"]))
