@@ -18,13 +18,19 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Fetch current main for full PR diff checks
-        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+      - name: Fetch current main and recorded PR merge base
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git fetch --no-tags origin c6f0866ccf24093d88b055ce9a6be60f76c3dd56:refs/remotes/origin/chronicle-merge-base
       - run: |
           echo "PR source SHA: $(git rev-parse HEAD)"
           echo "main baseline SHA: $(git rev-parse refs/remotes/origin/main)"
+          echo "recorded merge-base SHA: $(git rev-parse refs/remotes/origin/chronicle-merge-base)"
+          actual_merge_base="$(git merge-base refs/remotes/origin/main HEAD)"
+          echo "computed merge-base SHA: $actual_merge_base"
+          test "$actual_merge_base" = "$(git rev-parse refs/remotes/origin/chronicle-merge-base)"
           node node_modules/prettier/bin/prettier.cjs --check diary418.js tests/frontend/chronicle.test.cjs
-          git diff --check refs/remotes/origin/main...HEAD
+          git diff --check refs/remotes/origin/chronicle-merge-base...HEAD
           node --test tests/frontend/chronicle.test.cjs
 
   chronicle-browser:
