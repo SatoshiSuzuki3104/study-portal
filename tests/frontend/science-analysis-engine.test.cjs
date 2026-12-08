@@ -23,7 +23,7 @@ const method = {
   run: async () => ({ status: 'descriptive_only', value: 0 }),
 };
 
-test('registered method returns a common result with explicit scientific limitations', async () => {
+test('registered method returns result and scientific limitations', async () => {
   const engine = factory({ prepare: () => input, methods: [method] });
   const result = await engine.run(request);
   assert.equal(result.schema, 'nexus.analysis-result.v1');
@@ -58,9 +58,8 @@ test('series count, missing coverage and nonconsecutive data block execution', a
 
 test('invalid registry entries and duplicate method identifiers are rejected', () => {
   assert.throws(() => factory({ prepare: () => input, methods: [method, method] }));
-  assert.throws(() =>
-    factory({ prepare: () => input, methods: [{ ...method, minCoverage: 2 }] }),
-  );
+  const invalid = { ...method, minCoverage: 2 };
+  assert.throws(() => factory({ prepare: () => input, methods: [invalid] }));
 });
 
 test('method failures propagate instead of being replaced with successful results', async () => {
