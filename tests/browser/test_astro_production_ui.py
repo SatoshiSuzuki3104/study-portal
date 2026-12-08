@@ -280,9 +280,8 @@ def check_view(day, rows, forecasts=()):
         search.fill("東京")
         controls.locator('input[data-astro-key="naoj-astro:tokyo"]').check()
         assert controls.locator('input[data-astro-key="naoj-astro:tokyo"]').is_checked()
-        assert "選択日未保存" in controls.locator(
-            'label:has(input[data-astro-key="naoj-astro:tokyo"])'
-        ).inner_text()
+        tokyo_label = controls.locator('label:has(input[data-astro-key="naoj-astro:tokyo"])')
+        assert "選択日未保存" in tokyo_label.inner_text()
         search.fill("")
         controls.get_by_role("button", name="塚本のみ").click()
         if forecasts:

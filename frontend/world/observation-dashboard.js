@@ -1130,9 +1130,8 @@ function createObservationDashboard({
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
   }
   function astroSharedMetric(id) {
-    return [
-      'AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28',
-    ].includes(id);
+    const ids = ['AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28'];
+    return ids.includes(id);
   }
   function preferSharedAstroRows(rows) {
     const keys = new Set(
@@ -3099,7 +3098,8 @@ function createObservationDashboard({
                 }
               }
             }
-            const shown = preferred && card.category === 'AST' ? preferSharedAstroRows(rows) : rows;
+            const shared = preferred && card.category === 'AST';
+            const shown = shared ? preferSharedAstroRows(rows) : rows;
             allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
             eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
             offset = 0;

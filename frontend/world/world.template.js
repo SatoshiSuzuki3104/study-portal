@@ -4663,7 +4663,14 @@
   let astronomySelection = restoreAstronomySelection();
   const astronomySearch = new Map();
   const astronomyCommonMetrics = new Set([
-    'AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28',
+    'AST.15',
+    'AST.16',
+    'AST.23',
+    'AST.24',
+    'AST.25',
+    'AST.26',
+    'AST.27',
+    'AST.28',
   ]);
 
   function astronomyRows(id, rows, selection) {
@@ -4791,7 +4798,8 @@
       for (const [area, group] of groups) {
         let matches = 0;
         for (const item of group.labels) {
-          const show = !query || (item.name + ' ' + item.id + ' ' + area).toLowerCase().includes(query);
+          const searchable = (item.name + ' ' + item.id + ' ' + area).toLowerCase();
+          const show = !query || searchable.includes(query);
           item.label.hidden = !show;
           item.label.style.display = show ? 'inline-flex' : 'none';
           if (show) matches++;
