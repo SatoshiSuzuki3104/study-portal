@@ -248,6 +248,7 @@ def cross_checks(definitions, records, now):
         ("wind_wave_mean_max", ("SEA.22", "SEA.23"), False),
         ("sea_level_min_max", ("SEA.44", "SEA.45"), False),
         ("sea_level_range", ("SEA.44", "SEA.45", "SEA.46"), True),
+        ("current_vector_bound", ("SEA.39", "SEA.40", "SEA.41"), False),
     )
     result = {}
     for name, ids, difference in rules:
@@ -259,6 +260,8 @@ def cross_checks(definitions, records, now):
                 payload = row["payload"]
                 value = payload.get("value_numeric")
                 if not numeric(value):
+                    continue
+                if name == "current_vector_bound" and payload.get("coverage") != {"expected_samples": 24, "valid_samples": 24}:
                     continue
                 key = (
                     row["location_id"],
@@ -279,7 +282,11 @@ def cross_checks(definitions, records, now):
                 counts["unverified"] += 1
                 continue
             values = [group[mid][0] for mid in ids]
-            ok = values[0] <= values[1]
+            if name == "current_vector_bound":
+                # Maximum speed bounds the magnitude of the mean vector.
+                ok = math.hypot(values[1], values[2]) <= values[0] + 2e-10
+            else:
+                ok = values[0] <= values[1]
             if difference:
                 # Provisional tolerance for independently rounded metre values.
                 ok = ok and math.isclose(values[1] - values[0], values[2], rel_tol=0, abs_tol=0.002)
