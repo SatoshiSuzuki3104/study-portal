@@ -170,8 +170,7 @@ def matrix(rows):
         ),
         "arithmetic_supported_metrics": len(SPECS),
         "arithmetic_verified_metrics": sum(
-            bool(i["arithmetic_complete"] or i["arithmetic_partial"])
-            and not i["arithmetic_failed"]
+            bool(i["arithmetic_complete"] or i["arithmetic_partial"]) and not i["arithmetic_failed"]
             for i in items.values()
         ),
         "arithmetic_failed_rows": sum(i["arithmetic_failed"] for i in items.values()),
