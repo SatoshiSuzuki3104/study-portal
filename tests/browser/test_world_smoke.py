@@ -70,6 +70,52 @@ def check_command_center(browser, document):
     page.close()
 
 
+def check_quick_learning(browser, document):
+    page = browser.new_page()
+    page.route("**/*", lambda route: route.abort())
+    ids = ("chat", "quickStudy", "quickNext")
+    buttons = [document.find(id=button_id) for button_id in ids]
+    assert all(button is not None for button in buttons)
+    page.set_content("".join(str(button) for button in buttons))
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function launchQuickStudy()")
+    end = script.index("\n$('savePrompt')", start)
+    page.evaluate(
+        """() => {
+            window.state = {sel: {q: 1}, chat: {}};
+            window.fixtureCount = 4;
+            window.events = [];
+            window.sub = () => ({count: fixtureCount});
+            window.qual = () => ({id: 'den'});
+            window.recordKey = n => n;
+            window.answerEntries = n => n === 2 ? [{}] : [];
+            window.render = () => events.push('render:' + state.sel.q);
+            window.copyPrompt = () => events.push('copy:' + state.sel.q);
+            window.openUrl = url => events.push(url);
+            window.toast = () => events.push('notice');
+            window.$ = id => document.getElementById(id);
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.locator("#quickStudy").click()
+    assert page.evaluate("events") == ["copy:1", "https://chatgpt.com/"]
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 3
+    assert page.evaluate("events.slice(-3)") == [
+        "render:3",
+        "copy:3",
+        "https://chatgpt.com/",
+    ]
+    page.evaluate("state.sel.q = 4")
+    page.locator("#quickNext").click()
+    assert page.evaluate("events.at(-1)") == "notice"
+    page.evaluate("fixtureCount = 0; state.sel.q = 1")
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
+    assert page.evaluate("events.at(-1)") == "notice"
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -78,6 +124,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         check_command_center(browser, document)
+        check_quick_learning(browser, document)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
