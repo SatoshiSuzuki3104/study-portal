@@ -57,13 +57,19 @@ class RiverTests(unittest.TestCase):
 
     def test_readback_rejects_wrong_value(self):
         row = gauge(dt.date(2026, 12, 8), -3.61)
-        with patch.object(river.c, "db_request"), patch.object(
-            river, "get_rows", return_value=[{"record_id": row["record_id"], "payload": row}]
+        with (
+            patch.object(river.c, "db_request"),
+            patch.object(
+                river, "get_rows", return_value=[{"record_id": row["record_id"], "payload": row}]
+            ),
         ):
             self.assertEqual(river.save_and_verify([row]), 1)
         wrong = dict(row, value_numeric=0)
-        with patch.object(river.c, "db_request"), patch.object(
-            river, "get_rows", return_value=[{"record_id": row["record_id"], "payload": wrong}]
+        with (
+            patch.object(river.c, "db_request"),
+            patch.object(
+                river, "get_rows", return_value=[{"record_id": row["record_id"], "payload": wrong}]
+            ),
         ):
             with self.assertRaises(ValueError):
                 river.save_and_verify([row])
