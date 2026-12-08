@@ -675,7 +675,9 @@
       body,
       '集計条件（保存メタデータ）',
       Object.entries(extra)
-        .filter(([, value]) => value == null || ['string', 'number', 'boolean'].includes(typeof value))
+        .filter(
+          ([, value]) => value == null || ['string', 'number', 'boolean'].includes(typeof value),
+        )
         .map(([key, value]) => key + '：' + displayCountDetailValue(value)),
     );
     if (p.source_url) body.append(safeLink(p.source_url, '使用した原典データ ↗'));
