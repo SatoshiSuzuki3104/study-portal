@@ -118,7 +118,6 @@ class TestOperationsAudit(unittest.TestCase):
             ("failed", 0, "failed_zero"),
         ):
             with self.subTest(status=status, accepted=accepted):
-
                 def fetch(source, accepted_only):
                     return [] if accepted_only else [row(source, 5, status, accepted)]
 
@@ -168,7 +167,6 @@ class TestOperationsAudit(unittest.TestCase):
             ("new failure mode", "unclassified_message"),
         ):
             with self.subTest(message=message):
-
                 def fetch(source, accepted_only):
                     if accepted_only:
                         return []
