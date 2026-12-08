@@ -50,9 +50,7 @@ class TestCiRunMetrics(unittest.TestCase):
         self.assertIsNone(result["true_first_pass_percent"])
 
     def test_earliest_observed_is_not_replaced_by_later_success(self):
-        result = METRICS.summarize(
-            page(make_run(2), make_run(1, conclusion="failure"))
-        )
+        result = METRICS.summarize(page(make_run(2), make_run(1, conclusion="failure")))
         self.assertEqual(result["earliest_observed_pr_outcomes"], {"failure": 1})
 
     def test_duplicate_pages_and_rerun_snapshots(self):
