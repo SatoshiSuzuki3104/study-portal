@@ -19,8 +19,12 @@ def main():
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        fixture_url = "https://mock.nexus.test/study-portal/test.html"
+        markup = "<!doctype html><html><head></head><body>" + "".join(str(pane) for pane in panes) + "</body></html>"
         page.route("**/*", lambda route: route.abort())
-        page.set_content("".join(str(pane) for pane in panes))
+        page.route(fixture_url, lambda route: route.fulfill(status=200, content_type="text/html", body=markup))
+        page.goto(fixture_url)
+        assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
             Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
