@@ -2,15 +2,18 @@
 function createSciencePeriodicAnalysis() {
   const dayMs = 86400000;
   function daily(values) {
-    const rows = [...values].map(([date, value]) => {
-      const ms = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
-        ? Date.parse(date + 'T00:00:00Z')
-        : NaN;
-      if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date) {
-        throw new RangeError('invalid date');
-      }
-      return { date, day: ms / dayMs, value };
-    }).sort((a, b) => a.day - b.day);
+    const rows = [...values]
+      .map(([date, value]) => {
+        const ms =
+          typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
+            ? Date.parse(date + 'T00:00:00Z')
+            : NaN;
+        if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date) {
+          throw new RangeError('invalid date');
+        }
+        return { date, day: ms / dayMs, value };
+      })
+      .sort((a, b) => a.day - b.day);
     if (rows.some((p, i) => !Number.isFinite(p.value) || (i && p.day !== rows[i - 1].day + 1))) {
       return null;
     }
@@ -101,8 +104,13 @@ function createSciencePeriodicAnalysis() {
       seasonal: factors[i % period],
       residual: trend[i] === null ? null : p.value - trend[i] - factors[i % period],
     }));
-    if (points.some((p) => !Number.isFinite(p.seasonal) ||
-      (p.trend !== null && (!Number.isFinite(p.trend) || !Number.isFinite(p.residual))))) {
+    if (
+      points.some(
+        (p) =>
+          !Number.isFinite(p.seasonal) ||
+          (p.trend !== null && (!Number.isFinite(p.trend) || !Number.isFinite(p.residual))),
+      )
+    ) {
       return { status: 'numeric_overflow' };
     }
     return { status: 'descriptive_only', period, points };
