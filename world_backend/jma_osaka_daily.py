@@ -207,8 +207,13 @@ def expected_metrics(layout):
         return {"WX.05", "WX.06"}
     if layout == "hourly":
         import jma_osaka_hourly as hourly
+        import jma_osaka_extrema_probe as extrema
 
-        return set(hourly.ROUTES)
+        return set(hourly.ROUTES) - set(extrema.FIELDS)
+    if layout == "ten_minute":
+        import jma_osaka_extrema_probe as extrema
+
+        return set(extrema.FIELDS)
     raise ValueError("unknown daily observation layout")
 
 
@@ -249,15 +254,18 @@ def main():
         if args.date
         else [today - dt.timedelta(days=offset) for offset in range(1, args.days + 1)]
     )
+    import jma_osaka_extrema_probe as extrema
     import jma_osaka_hourly as hourly
     from jma_osaka_normals import departures, normals_url
 
     for day in days:
-        for layout in (*FIELDS, "normal", "hourly"):
+        for layout in (*FIELDS, "normal", "hourly", "ten_minute"):
             if layout == "normal":
                 url = normals_url(day)
             elif layout == "hourly":
                 url = hourly.source_url(day)
+            elif layout == "ten_minute":
+                url = extrema.source_url(day)
             else:
                 url = source_url(day, layout)
             started = dt.datetime.now(c.UTC)
@@ -272,7 +280,17 @@ def main():
                         cache[observation_url] = download(observation_url)
                     rows = departures(cache[observation_url], cache[url], day, now)
                 elif layout == "hourly":
-                    rows = hourly.parse(cache[url], day, now)
+                    # Never overwrite finer extrema with coarse values, even on a later outage.
+                    rows = [
+                        row
+                        for row in hourly.parse(cache[url], day, now)
+                        if row["metric_id"] not in extrema.FIELDS
+                    ]
+                elif layout == "ten_minute":
+                    hourly_url = hourly.source_url(day)
+                    if hourly_url not in cache:
+                        cache[hourly_url] = download(hourly_url)
+                    rows = extrema.verified_records(cache[url], cache[hourly_url], day, now)
                 else:
                     rows = parse(cache[url], day, now, layout)
                 if args.mode == "collect":
