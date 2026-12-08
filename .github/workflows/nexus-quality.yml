@@ -96,6 +96,11 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
+      - name: Formatting diff for failed world source check
+        if: failure()
+        run: |
+          node node_modules/prettier/bin/prettier.cjs frontend/world/world.template.js > /tmp/world.template.formatted.js
+          diff -u frontend/world/world.template.js /tmp/world.template.formatted.js || true
 
   provider-regression:
     runs-on: ubuntu-24.04
