@@ -99,6 +99,7 @@ class CorrelationTest(unittest.TestCase):
         self.assertAlmostEqual(pair["paired_coverage"], 0.8)
         self.assertAlmostEqual(pair["pearson_r"], -1)
         self.assertEqual(pair["coverage_basis"], "requested_period")
+        self.assertEqual(pair["coverage_basis_definition"], "inclusive_requested_calendar_days")
 
     def test_tied_ranks(self):
         self.assertEqual(average_ranks([3, 1, 1, 2]), [4, 1.5, 1.5, 3])
@@ -157,6 +158,8 @@ class CorrelationTest(unittest.TestCase):
         self.assertAlmostEqual(temporal["first_differences"]["r"], -1)
         self.assertIn("level_difference_disagreement", temporal["warnings"])
         self.assertIn("時系列診断に注意事項", pair["interpretation_ja"])
+        self.assertEqual(pair["assessment_status"], "descriptive_only")
+        self.assertEqual(temporal["status"], "caution")
         self.assertEqual(pair["inference_status"], "assumptions_unreviewed")
         self.assertEqual(result["temporal_caution_pairs"], 1)
 
@@ -178,6 +181,25 @@ class CorrelationTest(unittest.TestCase):
         self.assertEqual(temporal["sampling"]["expected_adjacent_pairs"], 19)
         self.assertEqual(temporal["lag1_a"]["n"], 17)
         self.assertEqual(temporal["lag1_b"]["n"], 17)
+
+    def test_implicit_coverage_uses_union_of_valid_series_days(self):
+        start = dt.date(2026, 11, 1)
+        rows = []
+        for i in range(12):
+            day = start + dt.timedelta(days=i)
+            if i != 11:
+                rows.append(row("AIR.01", day, i + 1))
+            if i != 0:
+                rows.append(row("WX.15", day, i * i))
+        result = summarize(rows)
+        pair = next(x for x in result["results"] if x["weather"] == "WX.15")
+        self.assertEqual(pair["expected_days"], 12)
+        self.assertEqual(pair["paired_days"], 10)
+        self.assertAlmostEqual(pair["paired_coverage"], 10 / 12)
+        self.assertEqual(pair["coverage_basis"], "observed_pair_span")
+        self.assertEqual(
+            pair["coverage_basis_definition"], "inclusive_span_of_union_of_valid_series_days"
+        )
 
     def test_fingerprint_distinguishes_values_evidence_and_period(self):
         start = dt.date(2026, 11, 1)

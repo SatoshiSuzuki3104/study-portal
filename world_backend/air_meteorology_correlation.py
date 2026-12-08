@@ -293,6 +293,11 @@ def summarize(rows, start=None, end=None):
                         "expected_days": expected_days,
                         "paired_coverage": coverage,
                         "coverage_basis": "requested_period" if start else "observed_pair_span",
+                        "coverage_basis_definition": (
+                            "inclusive_requested_calendar_days"
+                            if start
+                            else "inclusive_span_of_union_of_valid_series_days"
+                        ),
                         "pollutant_valid_days": len(a),
                         "weather_valid_days": len(b),
                         "analysis_period_start": period_start.isoformat(),
