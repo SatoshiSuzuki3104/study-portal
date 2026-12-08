@@ -51,7 +51,13 @@ def has_valid_missing_evidence(item):
 
 def classify_diagnosis(item):
     status = item.get("status")
-    if status == "missing_saved" and type(item.get("official")) in (int, float):
+    raw_temperature = str(item.get("raw_temperature", ""))
+    if (
+        status == "missing_saved"
+        and type(item.get("official")) in (int, float)
+        and re.fullmatch(r"-?\d+(?:\.\d+)?", raw_temperature) is not None
+        and has_source_evidence(item)
+    ):
         return "NOT_SAVED"
     if status == "official_missing_marker":
         return (
