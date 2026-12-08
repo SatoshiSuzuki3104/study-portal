@@ -44,8 +44,9 @@ def has_source_evidence(item):
 
 def has_valid_missing_evidence(item):
     """Require a recognized original marker and immutable source evidence."""
-    return item.get("raw_temperature") in ("", "///", "--", "×") and has_source_evidence(
-        item
+    return (
+        item.get("raw_temperature") in ("", "///", "--", "×")
+        and has_source_evidence(item)
     )
 
 
@@ -261,7 +262,12 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
     for station in STATIONS:
         for hour in (9, 21):
             values = stored.get((station, hour), [])
-            item = {"station": station, "hour_jst": hour, "saved": values, "official": None}
+            item = {
+                "station": station,
+                "hour_jst": hour,
+                "saved": values,
+                "official": None,
+            }
             if not live:
                 item["status"] = "missing" if not values else "saved_unverified"
                 item["classification"] = "UNVERIFIED"
@@ -297,11 +303,15 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                         item["official"] = official[0]
                         item["status"] = (
                             "matched"
-                            if math.isclose(values[0], official[0], rel_tol=0, abs_tol=1e-6)
+                            if math.isclose(
+                                values[0], official[0], rel_tol=0, abs_tol=1e-6
+                            )
                             else "mismatch"
                         )
                         item["classification"] = (
-                            "OBSERVED" if item["status"] == "matched" else "MISMATCH"
+                            "OBSERVED"
+                            if item["status"] == "matched"
+                            else "MISMATCH"
                         )
                     else:
                         item.update(inspect(station, day, hour, now))
@@ -315,7 +325,9 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                                 else "mismatch"
                             )
                             item["classification"] = (
-                                "OBSERVED" if item["status"] == "matched" else "MISMATCH"
+                                "OBSERVED"
+                                if item["status"] == "matched"
+                                else "MISMATCH"
                             )
                         elif diagnosis in ("OFFICIAL_MISSING", "NOT_PUBLISHED"):
                             item["status"] = "official_unavailable"
