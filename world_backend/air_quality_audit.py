@@ -268,7 +268,6 @@ def markdown_summary(summary):
     return "\n".join(lines) + "\n"
 
 
-
 def metric_alerts(metrics):
     """Missing observations cannot be hidden by the presence of forecast records."""
     alerts = []
