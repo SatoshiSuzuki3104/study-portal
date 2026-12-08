@@ -862,6 +862,23 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        layout = page.get_by_label("グラフ配置", exact=True)
+        assert layout.input_value() == "one"
+        page.set_viewport_size({"width": 1800, "height": 900})
+        grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
+        columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        assert grid.evaluate(columns) == 1
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
+        layout.select_option("two")
+        assert page.locator("#world500Chart").get_attribute("data-chart-layout") == "two"
+        assert grid.evaluate(columns) == 2
+        assert plot.get_attribute("data-layout-test") == "preserved"
+        assert "自動軸" in first.inner_text()
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert grid.evaluate(columns) == 1
+        page.set_viewport_size({"width": 1200, "height": 900})
+        layout.select_option("one")
+        assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')

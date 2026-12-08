@@ -61,3 +61,7 @@ Lazy per-chart daily heatmap uses already loaded series, no extra requests. Per-
 ## Pairwise correlation matrix
 
 Lazy per-chart matrix of at most 12 already loaded numeric series. Pearson r and exact pairwise common-date count; fewer than three pairs or zero variance is undefined, not zero. No new requests or causal inference. Excludes clock and directional charts. Cross-category selection and provenance-aware alignment remain separate follow-up work. CI and real-data validation required.
+
+## Typed pressure profiles
+
+Separate relative humidity (850/700/500 hPa), wind speed (850/700/500/300 hPa), and daily maximum wind speed (925–300 hPa). Retain exact date and identity checks; do not combine different aggregation definitions. No added requests. Axes expand to include finite values without clipping. Daily maximum profiles are not simultaneous soundings. Additional humidity daily-mean levels remain excluded until aggregation parity is verified.
