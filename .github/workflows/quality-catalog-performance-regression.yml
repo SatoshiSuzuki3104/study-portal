@@ -1,0 +1,68 @@
+name: Catalog performance regression
+on:
+  pull_request:
+    paths:
+      - 'world500.js'
+      - 'world500-catalog.js'
+      - 'world500_catalog.json'
+      - 'frontend/world/**'
+      - '技術資格 Study Portal Ver.2.6.html'
+      - 'tests/browser/world_catalog_benchmark.py'
+      - 'scripts/catalog_performance_gate.py'
+      - 'tests/browser/requirements.txt'
+      - '.github/workflows/quality-catalog-performance-regression.yml'
+  push:
+    branches: [test/catalog-permanent-gate-validation]
+permissions:
+  contents: read
+concurrency:
+  group: catalog-performance-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  performance-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r candidate/tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Measure both revisions with the candidate benchmark
+        run: |
+          set -euo pipefail
+          mkdir -p baseline/tests/browser
+          cp candidate/tests/browser/world_catalog_benchmark.py baseline/tests/browser/
+          python baseline/tests/browser/world_catalog_benchmark.py --output baseline.json
+          python candidate/tests/browser/world_catalog_benchmark.py --output candidate.json
+      - name: Verify zero unrelated DOM changes; report timing warnings
+        run: |
+          set -euo pipefail
+          python candidate/scripts/catalog_performance_gate.py baseline.json candidate.json --require-zero | tee gate.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("gate.json").read_text())
+          for row in report["results"]:
+              if row["timingWarning"]:
+                  print(f"::warning::Catalog search timing regression at {row['width']}px")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: catalog-performance-regression
+          path: |
+            baseline.json
+            candidate.json
+            gate.json
+          if-no-files-found: error

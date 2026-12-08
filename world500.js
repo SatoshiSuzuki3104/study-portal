@@ -9055,18 +9055,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     root.append(section);
   }
   function periodicPanel(root) {
+    const periods = groupObservationRows(periodReference);
     let section = el('details', '', 'world503-group');
     section.open = true;
-    section.append(
-      el(
-        'summary',
-        '月次・年次統計 ' +
-          new Set(periodReference.map((r) => r.metric_id)).size +
-          ' / ' +
-          periodicIds.size +
-          '（選択日とは別）',
-      ),
-    );
+    const summary = `月次・年次統計 ${periods.size} / ${periodicIds.size}（選択日とは別）`;
+    section.append(el('summary', summary));
     section.append(
       el(
         'p',
@@ -9081,22 +9074,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (!ids.length) continue;
       let group = el('details', '', 'world503-group');
       group.open = true;
-      group.append(
-        el(
-          'summary',
-          name +
-            ' ｜ ' +
-            ids.filter((id) => periodReference.some((r) => r.metric_id === id)).length +
-            ' / ' +
-            ids.length +
-            '期間項目',
-        ),
-      );
+      const availableCount = ids.filter((id) => periods.has(id)).length;
+      group.append(el('summary', `${name} ｜ ${availableCount} / ${ids.length}期間項目`));
       let grid = el('div', '', 'world503-grid');
       for (let id of ids) {
         let m = metricMap.get(id),
           card = el('article', '', 'world503-card'),
-          rs = periodReference.filter((r) => r.metric_id === id),
+          rs = periods.get(id) || [],
           day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
         card.append(
           iconHeader524(
@@ -10359,33 +10343,34 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       elapsedHours: Number.isFinite(age) && age >= 0 ? Math.floor(age / 3600000) : null,
     };
   }
-  function render() {
-    let filter = $('world500Filter').value,
-      q = $('world500Search').value.trim().toLowerCase();
-    let grouped = new Map();
-    for (let r of current) {
-      if (!grouped.has(r.metric_id)) grouped.set(r.metric_id, []);
-      grouped.get(r.metric_id).push(r);
+  function groupObservationRows(rows) {
+    const grouped = new Map();
+    for (const row of rows) {
+      if (!grouped.has(row.metric_id)) grouped.set(row.metric_id, []);
+      grouped.get(row.metric_id).push(row);
     }
-    dashboard($('world500Metrics'), grouped);
-    auditPanel($('world500Metrics'), grouped);
+    return grouped;
+  }
+  function renderCatalog(grouped = groupObservationRows(current)) {
+    const filter = $('world500Filter').value;
+    const q = $('world500Search').value.trim().toLowerCase();
+    const periods = groupObservationRows(periodReference);
     let cat = $('world500Catalog');
     let opens = new Set(
       [...cat.querySelectorAll('details[data-category][open]')].map((x) => x.dataset.category),
     );
     cat.replaceChildren();
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
-      let ms = WORLD500_CATALOG.filter(
-        (m) =>
-          m.category === code &&
-          (!q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) &&
-          (filter === 'all' ||
-            (filter === 'available' &&
-              (grouped.has(m.id) ||
-                periodReference.some((r) => r.metric_id === m.id) ||
-                (code === 'SEA' && marineReferenceRows(m.id).length))) ||
-            (filter === 'supported' && m.supported)),
-      );
+      let ms = WORLD500_CATALOG.filter((m) => {
+        if (m.category !== code) return false;
+        const matches = !q || (m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q);
+        if (!matches) return false;
+        if (filter === 'all') return true;
+        if (filter === 'supported') return m.supported;
+        if (filter !== 'available') return false;
+        if (grouped.has(m.id) || periods.has(m.id)) return true;
+        return code === 'SEA' && marineReferenceRows(m.id).length > 0;
+      });
       if (!ms.length) continue;
       let d = el('details', '', 'world500-cat');
       d.dataset.category = code;
@@ -10393,7 +10378,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       d.append(
         el(
           'summary',
-          `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periodReference.some((r) => r.metric_id === m.id)).length}）`,
+          `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length}）`,
         ),
       );
       if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
@@ -10411,7 +10396,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           el('small', m.blocker || ''),
         );
         if (periodicIds.has(m.id)) {
-          let n = periodReference.filter((r) => r.metric_id === m.id);
+          const n = periods.get(m.id) || [];
           x.append(
             el(
               'small',
@@ -10481,6 +10466,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       }
       cat.append(d);
     }
+  }
+  function render() {
+    const grouped = groupObservationRows(current);
+    dashboard($('world500Metrics'), grouped);
+    auditPanel($('world500Metrics'), grouped);
+    renderCatalog(grouped);
     let sr = $('world500Sources');
     sr.replaceChildren();
     const logNote = '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。';
@@ -11221,8 +11212,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
   $('world500Refresh').onclick = load;
   $('world500Export').onclick = exportDay;
-  $('world500Search').oninput = render;
-  $('world500Filter').onchange = render;
+  $('world500Search').oninput = () => renderCatalog();
+  $('world500Filter').onchange = () => renderCatalog();
   $('world500ChartGo').onclick = () => observationDashboard.refresh();
   render();
   window.world500SetDate = setDate;
