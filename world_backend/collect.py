@@ -2,6 +2,9 @@
 import argparse,datetime as dt,hashlib,json,math,os,re,sys,time,random,urllib.request,urllib.error,urllib.parse
 from collections import defaultdict
 from nexus_core import UTC, JST, iso, span, sha, number
+from nexus_records import build_record
+from nexus_adapters import open_meteo, usgs_catalog, noaa_space_weather
+from nexus_adapters.usgs_catalog import USGSIncomplete
 
 VERSION='5.0.2-pilot2'
 USGS_VERSION='5.0.2-usgs-count2'
@@ -36,158 +39,42 @@ def fetch(url,params=None):
   except (urllib.error.URLError,TimeoutError):
    if i==2:raise
    time.sleep(5*2**i+random.random())
-def record(source,metric,day,kind,value,unit,now,raw_hash,url,location,quality,*,snapshot='',coverage=None,extra=None,raw=None):
- a,b=span(day);payload={'metric_id':metric,'source_id':source,'dataset_id':source,'location_id':location['id'],'local_date':day.isoformat(),'data_type':kind,'valid_from':iso(a),'valid_to':iso(b),'value_numeric':value if isinstance(value,(int,float)) else None,'value_text':value if isinstance(value,str) else None,'raw_value':value if raw is None else raw,'canonical_unit':unit,'raw_unit':(extra or {}).get('raw_unit',unit),'issued_at':None,'model_run_at':None,'fetched_at':iso(now),'status':{'FCST':'FORECAST','CALC':'CALCULATED','ANALYSIS':'REANALYSIS','DERIVED':'DERIVED','OBS':'OBS_PROVISIONAL'}[kind],'quality_flag':quality,'coverage':coverage,'source_url':url,'docs_url':DOC[source],'attribution':ATTR[source],'raw_hash':raw_hash,'adapter_version':VERSION,'snapshot_id':snapshot or None,'location':location,'extra':extra or {}}
- payload['record_id']=sha([source,metric,location['id'],day.isoformat(),kind,snapshot]);return payload
+def record(source, metric, day, kind, value, unit, now, raw_hash, url, location,
+           quality, *, snapshot='', coverage=None, extra=None, raw=None):
+    return build_record(
+        source, metric, day, kind, value, unit, now, raw_hash, url, location,
+        quality, snapshot=snapshot, coverage=coverage, extra=extra, raw=raw,
+        docs_url=DOC[source], attribution=ATTR[source], adapter_version=VERSION,
+    )
 
-def parse_weather(data,digest,url,source,now,start,end,snapshot):
- d=data.get('daily');units=data.get('daily_units');lat=data.get('latitude');lon=data.get('longitude')
- if not isinstance(d,dict) or not isinstance(units,dict) or data.get('utc_offset_seconds')!=32400 or not number(lat,34,36) or not number(lon,134,137):raise ValueError('weather schema / timezone / grid mismatch')
- if abs(lat-LAT)>.5 or abs(lon-LON)>.5:raise ValueError('unexpected grid')
- times=d.get('time');keys=FORECAST_FIELDS if source=='om_forecast' else ARCHIVE_FIELDS
- if not isinstance(times,list) or times!=[(start+dt.timedelta(days=i)).isoformat() for i in range((end-start).days+1)]:raise ValueError('weather date coverage mismatch')
- for k in keys:
-  if not isinstance(d.get(k),list) or len(d[k])!=len(times):raise ValueError('missing column '+k)
-  expected=FIELDS[k][2] if k in FIELDS else 'iso8601'
-  if units.get(k)!=expected and not(k=='uv_index_max' and units.get(k) in ('','index')):raise ValueError('unit mismatch '+k+':'+str(units.get(k)))
- out=[];loc={'id':f'tsukamoto-grid:{lat:.4f},{lon:.4f}','name':'塚本周辺・モデル格子','kind':'grid','latitude':lat,'longitude':lon,'requested_latitude':LAT,'requested_longitude':LON,'altitude':data.get('elevation'),'timezone':'Asia/Tokyo'}
- for i,t in enumerate(times):
-  day=dt.date.fromisoformat(t);hi=d['temperature_2m_max'][i];lo=d['temperature_2m_min'][i]
-  if hi is not None and lo is not None and hi<lo:raise ValueError('max below min')
-  for k in keys:
-   v=d[k][i]
-   if v is None:continue # missing is not zero; day UI labels absence
-   if k in ('sunrise','sunset'):
-    local=dt.datetime.fromisoformat(v)
-    if local.date()!=day or local.tzinfo is not None:raise ValueError('astronomy time mismatch')
-    out.append(record(source,'AST.01' if k=='sunrise' else 'AST.02',day,'CALC',local.strftime('%H:%M'),'JST',now,digest,url,loc,'提供元天文計算・国立天文台未照合',raw=v,extra={'formula':'provider astronomical calculation','raw_unit':'iso8601'}));continue
-   m,u,rawu,l,h=FIELDS[k]
-   if not number(v,l,h):raise ValueError('invalid '+k)
-   kind='CALC' if k=='daylight_duration' else 'FCST' if source=='om_forecast' else 'ANALYSIS'
-   quality='提供元天文計算・国立天文台未照合' if kind=='CALC' else '日別モデル予報（発表時刻未提供）' if kind=='FCST' else 'モデル再解析（実測・確定値ではない）'
-   out.append(record(source,m,day,kind,v,u,now,digest,url,loc,quality,snapshot=snapshot if kind=='FCST' else '',extra={'variable':k,'raw_unit':rawu,'model':'best_match' if source=='om_forecast' else 'era5'}))
-  if number(hi,-90,65) and number(lo,-90,65):
-   kind='FCST' if source=='om_forecast' else 'ANALYSIS'
-   out.append(record(source,'WX.07',day,kind,round(hi-lo,4),'℃',now,digest,url,loc,'同じモデル日別最高−最低',snapshot=snapshot if kind=='FCST' else '',extra={'formula':'WX.01-WX.02','inputs':[hi,lo]}))
- return out
 
-def weather(source,now,days,start_override=None,end_override=None):
- today=now.astimezone(JST).date()
- if source=='om_forecast':start,end=today,today+dt.timedelta(days=7);keys=FORECAST_FIELDS;snapshot=now.astimezone(JST).strftime('%Y-%m-%dT%H:00+09:00')
- else:end=today-dt.timedelta(days=5);start=end-dt.timedelta(days=days-1);keys=ARCHIVE_FIELDS;snapshot=''
- if start_override is not None:
-  if source!='om_archive' or end_override is None or end_override>end or start_override>end_override:raise ValueError('unsupported archive range')
-  start,end=start_override,end_override
- params={'latitude':LAT,'longitude':LON,'daily':','.join(keys),'timezone':'Asia/Tokyo','wind_speed_unit':'ms','start_date':start.isoformat(),'end_date':end.isoformat(),'models':'era5' if source=='om_archive' else 'best_match'}
- response=fetch(BASE[source],params);retrieved=dt.datetime.now(UTC)
- if source=='om_forecast':snapshot=retrieved.astimezone(JST).strftime('%Y-%m-%dT%H:00+09:00')
- return parse_weather(*response,source,retrieved,start,end,snapshot)
+def parse_weather(data, digest, url, source, now, start, end, snapshot):
+    return open_meteo.parse_weather(sys.modules[__name__], data, digest, url,
+                                    source, now, start, end, snapshot)
 
-class USGSIncomplete(ValueError):
- pass
 
-def parse_usgs(data,digest,url,now,start,end,*,external_count=None):
- if not isinstance(data,dict):raise USGSIncomplete('USGS response is not an object')
- f=data.get('features');meta=data.get('metadata',{})
- if data.get('type')!='FeatureCollection':raise USGSIncomplete('USGS unexpected response type '+repr(data.get('type'))[:60])
- if not isinstance(f,list):raise USGSIncomplete('USGS features is not a list')
- if not isinstance(meta,dict):raise USGSIncomplete('USGS metadata is not an object')
- count=meta.get('count')
- if count is None and external_count is not None:count=external_count
- if type(count) is not int or count!=len(f):raise USGSIncomplete('USGS count mismatch: metadata.count='+repr(count)[:40]+', features='+str(len(f)))
- if len(f)>=20000:raise USGSIncomplete('USGS result reached 20000-event limit')
- buckets=defaultdict(list);seen=set()
- for x in f:
-  p=x.get('properties',{});g=x.get('geometry',{});coords=g.get('coordinates');eid=x.get('id')
-  if not eid or eid in seen or not number(p.get('mag'),4.5,10.5) or not number(p.get('time'),0,1e14) or g.get('type')!='Point' or not isinstance(coords,list) or len(coords)!=3 or not number(coords[2],-20,800):raise ValueError('invalid USGS event')
-  seen.add(eid);t=dt.datetime.fromtimestamp(p['time']/1000,UTC).astimezone(JST);day=t.date()
-  if start<=day<=end and t<=now:buckets[day].append((p,coords,eid))
- out=[];loc={'id':'world','name':'全球・USGS M4.5以上','kind':'global','timezone':'Asia/Tokyo'}
- for i in range((end-start).days+1):
-  day=start+dt.timedelta(days=i);es=buckets[day];a,b=span(day);covered=min(now,b)-a
-  if covered.total_seconds()<0:continue
-  cov={'through':iso(min(now,b)),'events':len(es),'complete_time_window':now>=b}
-  quality='USGSカタログ速報・後日訂正あり（当日途中を含む）'
-  out.append(record('usgs','EQ.01',day,'OBS',len(es),'件',now,digest,url,loc,quality,coverage=cov,extra={'threshold':'M >= 4.5','event_ids':[x[2] for x in es]}))
-  if es:
-   p,c,e=max(es,key=lambda x:(x[0]['mag'],x[2]));extra={'event_id':e,'event_url':p.get('url'),'magnitude':p['mag'],'depth_km':c[2],'longitude':c[0],'latitude':c[1],'time_utc':iso(dt.datetime.fromtimestamp(p['time']/1000,UTC))}
-   for m,v,u in [('EQ.05',p['mag'],'M'),('EQ.08',c[2],'km'),('EQ.09',p.get('place') or '地名未提供','地名')]:out.append(record('usgs',m,day,'OBS',v,u,now,digest,url,loc,quality,coverage=cov,extra=extra))
-  else:
-   for m,u in [('EQ.05','M'),('EQ.08','km'),('EQ.09','地名')]:
-    r=record('usgs',m,day,'OBS','該当なし',u,now,digest,url,loc,quality,coverage=cov);r['status']='NOT_APPLICABLE';out.append(r)
- return out
+def weather(source, now, days, start_override=None, end_override=None):
+    return open_meteo.weather(sys.modules[__name__], source, now, days,
+                               start_override, end_override)
 
-def usgs(now,days,start_override=None,end_override=None):
- end=now.astimezone(JST).date();start=end-dt.timedelta(days=days-1)
- if start_override is not None:
-  if end_override is None or end_override>end or start_override>end_override:raise ValueError('invalid USGS range')
-  start,end=start_override,end_override
- def query(lo,hi):
-  a,_=span(lo);_,b=span(hi)
-  # USGS timestamps are milliseconds. Exclude the next day's midnight.
-  last=min(now,b-dt.timedelta(milliseconds=1))
-  if last<a:return []
-  params={'format':'geojson','starttime':iso(a),'endtime':last.astimezone(UTC).isoformat(timespec='milliseconds').replace('+00:00','Z'),'minmagnitude':4.5,'limit':20000,'eventtype':'earthquake'}
-  try:
-   response=fetch(BASE['usgs'],params)
-   data=response[0];count_proof=None
-   if (isinstance(data,dict) and data.get('type')=='FeatureCollection'
-       and isinstance(data.get('features'),list) and isinstance(data.get('metadata',{}),dict)
-       and data.get('metadata',{}).get('count') is None):
-    # The catalog may omit metadata.count. Check the official independent count
-    # endpoint with exactly the same filters, without the query's result limit.
-    count_params={k:v for k,v in params.items() if k not in ('format','limit')}
-    expected,count_hash,count_url=fetch(USGS_COUNT,count_params)
-    if type(expected) is not int or expected<0:
-     raise USGSIncomplete('USGS count endpoint returned an invalid count')
-    actual=len(data['features'])
-    print('usgs count endpoint '+str(lo)+'..'+str(hi)+': expected='+str(expected)+', features='+str(actual))
-    if expected!=actual:
-     raise USGSIncomplete('USGS independent count mismatch: expected='+str(expected)+', features='+str(actual))
-    count_proof={'method':'independent_count','count':expected,'source_url':count_url,'raw_hash':count_hash}
-   rows=parse_usgs(*response,now,lo,hi,external_count=count_proof['count'] if count_proof else None)
-  except USGSIncomplete as e:
-   print('usgs validation '+str(lo)+'..'+str(hi)+': '+str(e),file=sys.stderr)
-   if lo>=hi:raise
-   mid=lo+(hi-lo)//2
-   return query(lo,mid)+query(mid+dt.timedelta(days=1),hi)
-  for r in rows:
-   r['fetched_at']=iso(dt.datetime.now(UTC));r['adapter_version']=USGS_VERSION
-   r['extra']['event_type']='earthquake'
-   r['extra']['count_verification']=count_proof or {'method':'metadata.count','count':response[0]['metadata']['count']}
-  return rows
- # Bound query size for backfills. No results are sent to DB until all ranges validate.
- rows=[];lo=start
- while lo<=end:
-  hi=min(end,lo+dt.timedelta(days=6));rows.extend(query(lo,hi));lo=hi+dt.timedelta(days=1)
- return rows
 
-def parse_noaa(data,digest,url,now):
- # Reject unknown formats rather than guessing columns. Kp is an estimated index.
- if not isinstance(data,list) or not data:raise ValueError('Kp schema')
- if isinstance(data[0],list):
-  head=data[0];
-  if 'time_tag' not in head or 'Kp' not in head:raise ValueError('Kp columns changed')
-  items=[dict(zip(head,x)) for x in data[1:] if isinstance(x,list) and len(x)==len(head)]
-  if len(items)!=len(data)-1:raise ValueError('Kp row shape')
- elif isinstance(data[0],dict):items=data
- else:raise ValueError('Kp row type')
- groups=defaultdict(dict)
- for x in items:
-  t=dt.datetime.fromisoformat(x['time_tag'].replace('Z','+00:00'));t=t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC);v=float(x.get('Kp',x.get('kp_index')))
-  if not number(v,0,9) or t.hour%3 or t.minute or t.second:raise ValueError('invalid Kp or interval')
-  # NOAA product tags a 3-hour UTC interval; complete intervals only. JST day aligns at UTC 15:00.
-  if t+dt.timedelta(hours=3)>now:continue
-  day=t.astimezone(JST).date();groups[day][iso(t)]=v
- loc={'id':'global-kp','name':'全球・NOAA推定Kp','kind':'global','timezone':'UTC'};out=[]
- for day,vals in groups.items():
-  if len(vals)>8:raise ValueError('unexpected Kp intervals')
-  if day<now.astimezone(JST).date() and len(vals)<8:continue # rolling window may lose old intervals; do not overwrite a complete day
-  out.append(record('noaa_swpc','SW.13',day,'OBS',max(vals.values()),'Kp',now,digest,url,loc,'推定Kp・取得済み3時間区間の最大（確定ではない）',coverage={'intervals':len(vals),'expected':8},extra={'interval_start_values':vals}))
- return out
+def parse_usgs(data, digest, url, now, start, end, *, external_count=None):
+    return usgs_catalog.parse_usgs(sys.modules[__name__], data, digest, url,
+                                  now, start, end, external_count=external_count)
 
-def noaa(now,days):
- response=fetch(BASE['noaa_swpc']);return parse_noaa(*response,dt.datetime.now(UTC))
+
+def usgs(now, days, start_override=None, end_override=None):
+    return usgs_catalog.usgs(sys.modules[__name__], now, days,
+                             start_override, end_override)
+
+
+def parse_noaa(data, digest, url, now):
+    return noaa_space_weather.parse_noaa(sys.modules[__name__], data, digest, url, now)
+
+
+def noaa(now, days):
+    return noaa_space_weather.noaa(sys.modules[__name__], now, days)
+
 
 def db_request(path,payload):
  root=os.environ.get('WORLD_SUPABASE_URL','').rstrip('/');key=os.environ.get('WORLD_SUPABASE_SECRET','')

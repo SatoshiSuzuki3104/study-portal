@@ -34,3 +34,8 @@ The phase-1 gate checks syntax, catalog parity, and selected core/JMA tests with
 
 ## Rollback
 Do not force-reset main. Before merge, close the PR if unsuitable. After merge, revert the specific merge/commit with a new reviewed commit, preserving unrelated concurrent changes.
+
+## Phase 2A implementation
+- Extracted the stable record builder to `world_backend/nexus_records.py`.
+- Moved the original daily weather, USGS and NOAA provider bodies to `world_backend/nexus_adapters/` with explicit facade context. Existing function signatures, mutable source registry, legacy fetch mocks and USGS exception type are retained. This is a transitional seam; later remove the facade dependency through typed adapter configuration.
+- Added adapter regression tests to CI. Production schedules and historical collection ranges are deliberately unchanged. Existing version-specific extra adapters remain to be migrated.
