@@ -3,6 +3,7 @@
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, urllib.request, urllib.parse, unicodedata
 from collections import defaultdict
 import collect as c
+from nexus_core import inclusive_date_window
 
 VERSION = "5.0.7"
 GOES = "https://services.swpc.noaa.gov/json/goes/primary/"
@@ -101,8 +102,7 @@ def record(s, m, d, v, now, digest, url, loc, quality, extra=None, coverage=None
 
 
 def date_window(now, days):
-    end = now.astimezone(c.JST).date()
-    return end - dt.timedelta(days=days - 1), end
+    return inclusive_date_window(now, days, c.JST)
 
 
 def numeric(v):

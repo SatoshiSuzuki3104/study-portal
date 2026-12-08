@@ -4,6 +4,7 @@ Date conventions: weather and earthquake JST; NOAA daily indices UTC and ECB pub
 
 import argparse, collections, datetime as dt, hashlib, json, math, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 import collect as c
+from nexus_core import inclusive_date_window
 import expanded as x
 
 VERSION = "5.0.6-extra2"
@@ -396,8 +397,7 @@ def weather(s, now, days):
 
 
 def date_window(now, days):
-    end = now.astimezone(c.JST).date()
-    return end - dt.timedelta(days=days - 1), end
+    return inclusive_date_window(now, days, c.JST)
 
 
 def solar_daily(raw, digest, url, now, days):
