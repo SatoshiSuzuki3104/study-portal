@@ -1,4 +1,4 @@
-/* Shared microphone controller: local by default, explicit remote opt-in for synthetic practice. */
+/* Shared microphone controller: standard recognition for user-facing controls, explicit consent before any external processing. */
 const nexusVoicePractice = (() => {
   let active = null,
     oralActive = false;
@@ -62,7 +62,9 @@ const nexusVoicePractice = (() => {
     }
     const S = speechClass();
     if (!S) {
-      status('端末内音声認識非対応。文字入力を使用してください。');
+      status(
+        'この環境では音声入力を利用できません。WindowsはWin＋H、スマートフォンはキーボードの音声入力も利用できます。',
+      );
       return false;
     }
     let r;
@@ -76,7 +78,9 @@ const nexusVoicePractice = (() => {
         options.remote &&
         (options.allowRemote !== true ||
           !window.confirm?.(
-            'ブラウザ標準音声認識では音声が外部の認識サービスへ送信される場合があります。架空の練習回答だけを入力してください。今回のみ許可しますか？',
+            options.sensitive
+              ? '音声が外部の認識サービスへ送信される場合があります。日記や個人情報の入力は慎重に判断し、機密情報は話さないでください。今回の音声入力を許可しますか？（拒否した場合は文字入力できます）'
+              : '音声が外部の認識サービスへ送信される場合があります。練習内容のみを話してください。今回の音声入力を許可しますか？',
           ))
       ) {
         status('外部音声認識を開始しませんでした。');
@@ -195,12 +199,12 @@ const nexusVoicePractice = (() => {
           'not-allowed':
             'マイク権限が拒否されました。アドレスバーのサイト設定とOSのマイク権限を確認してください。',
           'service-not-allowed':
-            '音声認識サービスを利用できません。日本語音声認識を準備するか、模擬問題ではブラウザ標準認識をお試しください。',
+            '音声認識を利用できません。サイトと端末のマイク権限を確認してください。WindowsではWin＋Hで回答欄に入力できます。',
           'language-not-supported':
             '端末内日本語言語パックが未導入または非対応です。日本語音声認識を準備してください。',
           'audio-capture': 'マイクが見つかりません。OSの入力デバイスを確認してください。',
           'no-speech':
-            '認識サービスが音声を検出できませんでした。マイク入力レベルを確認してください。iPhoneではSafari直接表示やキーボード音声入力も試せます。',
+            '音声を検出できませんでした。入力レベルと既定のマイクを確認してください。Windowsでは回答欄にWin＋H、スマートフォンではキーボードのマイクも利用できます。',
           network: '音声認識サービスの通信に失敗しました。',
           aborted: '音声入力を中止しました。',
         };
@@ -379,6 +383,14 @@ const nexusVoicePractice = (() => {
     },
   };
 })();
+function nexusVoiceButton(node) {
+  node.classList.add('primary');
+  node.style.backgroundColor = '#087f5b';
+  node.style.borderColor = '#087f5b';
+  node.style.color = '#ffffff';
+  node.style.fontWeight = '700';
+  return node;
+}
 function nexusVoiceDigits(value) {
   const text = value.normalize('NFKC').replace(/[\s、。,.・\-]/g, '');
   const pairs = [
@@ -1286,13 +1298,13 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ),
     );
   }
-  function startLegacyVoice(remote) {
+  function startLegacyVoice() {
     if (stage !== 'answer' || voiceGradeAbort) {
       setStatus('問題の提示・採点が終わってから開始してください。');
       return;
     }
     nexusVoicePractice.start($('memResponse'), setStatus, {
-      remote,
+      remote: true,
       allowRemote: true,
       allowed: () => stage === 'answer',
       changed: () => {
@@ -1301,32 +1313,30 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     });
   }
   const voiceTools = node('div', '');
-  const quickLocal = $('memVoiceQuickLocal');
   const quickRemote = $('memVoiceQuickRemote');
   const quickStop = $('memVoiceQuickStop');
   const quickLevel = $('memVoiceQuickLevel');
   const quickText = $('memVoiceQuickText');
   const quickStatus = $('memVoiceQuickStatus');
-  if (quickLocal && quickRemote && quickStop && quickText && quickStatus) {
+  if (quickRemote && quickStop && quickText && quickStatus) {
     const showQuickStatus = (message) => {
       quickStatus.textContent = message;
     };
-    const startQuick = (remote) => {
+    const startQuick = () => {
       if (stage === 'present' || voiceGradeAbort) {
         showQuickStatus('問題提示中・採点中はマイク確認できません。');
         return;
       }
       nexusVoicePractice.start(quickText, showQuickStatus, {
-        remote,
+        remote: true,
         allowRemote: true,
         allowed: () => !p.hidden,
       });
     };
-    quickLocal.disabled = false;
     quickRemote.disabled = false;
     quickStop.disabled = false;
-    quickLocal.onclick = () => startQuick(false);
-    quickRemote.onclick = () => startQuick(true);
+    quickRemote.onclick = startQuick;
+    nexusVoiceButton(quickRemote);
     quickStop.onclick = () => nexusVoicePractice.finish(showQuickStatus);
     if (quickLevel) {
       quickLevel.disabled = false;
@@ -1339,14 +1349,12 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       };
     }
     showQuickStatus(
-      '音声入力機能を読み込み済み。端末内認識が非対応の場合は標準認識を選択してください。',
+      'マイク入力を押して話してください。反応しない場合は入力レベルを確認してください。',
     );
   }
   voiceTools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
   voiceTools.append(
-    btn('日本語音声認識を準備', () => nexusVoicePractice.prepare(setStatus)),
-    btn('マイク開始', () => startLegacyVoice(false)),
-    btn('ブラウザ標準認識で回答（外部処理の場合あり）', () => startLegacyVoice(true)),
+    nexusVoiceButton(btn('マイク入力', startLegacyVoice)),
     btn('マイク終了', () => nexusVoicePractice.finish(setStatus, $('memResponse'))),
     btn('回答を自動採点', async () => {
       if (stage !== 'answer' || !q || voiceGradeAbort || nexusVoicePractice.busy()) return;
@@ -1446,7 +1454,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   $('memResponseBox').append(
     node(
       'p',
-      '端末内認識が使えない場合はブラウザ標準認識（模擬課題のみ）またはWindowsのWin+H等を使用できます。認識途中の文字は状態欄、確定結果は回答欄に表示します。',
+      '緑のマイク入力ボタンで回答します。反応しない場合はWindowsのWin＋Hやスマートフォンのキーボード音声入力も利用できます。音声は外部で処理される場合があるため、開始前に確認します。',
       'muted',
     ),
   );
@@ -1693,14 +1701,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const plan = field(daily, '明日行うこと・外部メモで確認すること', 'textarea');
   let dailyGradeAbort = null;
   const dailyVoiceResult = note(daily, '');
-  const dailyMicStatus = note(daily, '音声入力は端末内処理のみ。');
-  dailyMicStatus.setAttribute('role', 'status');
-  actions(
+  const dailyMicStatus = note(
     daily,
-    button('日本語音声認識を準備', () =>
-      nexusVoicePractice.prepare((s) => (dailyMicStatus.textContent = s)),
-    ),
+    'マイク入力は外部処理への同意が必要です。機密情報は入力しないでください。',
   );
+  dailyMicStatus.setAttribute('role', 'status');
   for (const [target, label] of [
     [recall, '昨日の想起'],
     [event, '今日の出来事'],
@@ -1709,16 +1714,21 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   ]) {
     actions(
       daily,
-      button(label + '：マイク開始', () => {
-        if (oralBusy || dailyGradeAbort) {
-          dailyMicStatus.textContent = '採点・照合中です。';
-          return;
-        }
-        nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
-          owner: daily,
-          allowed: () => !pane.hidden,
-        });
-      }),
+      nexusVoiceButton(
+        button(label + '：マイク入力', () => {
+          if (oralBusy || dailyGradeAbort) {
+            dailyMicStatus.textContent = '採点・照合中です。';
+            return;
+          }
+          nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
+            owner: daily,
+            remote: true,
+            allowRemote: true,
+            sensitive: true,
+            allowed: () => !pane.hidden,
+          });
+        }),
+      ),
       button('マイク終了', () =>
         nexusVoicePractice.finish((s) => (dailyMicStatus.textContent = s), daily),
       ),
@@ -2792,7 +2802,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralOut.replaceChildren();
     oralSay('回答を入力してください。採点前に正答基準は表示しません。');
   }
-  function beginSpeech(remote = false) {
+  function beginSpeech() {
     if (oralBusy || nexusVoicePractice.busy()) {
       oralSay('採点または別の音声入力中です。');
       return;
@@ -2801,17 +2811,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       oralSay('先に課題を選択してください。');
       return;
     }
-    if (remote && oralSource.value !== 'practice') {
-      oralSay('外部音声認識は架空の仮想実務課題のみ利用できます。');
-      return;
-    }
     oralResult = null;
     oralOut.replaceChildren();
     oralStarted = performance.now();
     oralSeconds = null;
     nexusVoicePractice.start(oralText, oralSay, {
-      remote,
-      allowRemote: oralSource.value === 'practice',
+      remote: true,
+      allowRemote: true,
+      sensitive: oralSource.value !== 'practice',
       allowed: () => !pane.hidden && !oralBusy,
       changed: () => {
         oralInput = 'speech';
@@ -2824,14 +2831,12 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   actions(
     oral,
-    button('日本語音声認識を準備', () => nexusVoicePractice.prepare(oralSay)),
-    button('マイク開始', () => beginSpeech(false)),
-    button('ブラウザ標準認識で開始（模擬実務のみ）', () => beginSpeech(true)),
+    nexusVoiceButton(button('マイク入力', beginSpeech)),
     button('マイク終了', () => nexusVoicePractice.finish(oralSay, oralText)),
   );
   note(
     oral,
-    '端末内音声認識が使えない場合、架空の課題のみ外部処理を明示許可できます。個人のカードや機密は送らないでください。',
+    '音声認識の外部処理は開始時に確認します。機密情報は話さないでください。AI採点は従来どおりローカルAIを使用します。',
   );
   function validateOral(raw, task) {
     if (
@@ -3143,12 +3148,6 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const fluencyText = field(fluency, '回答（単語を区切って入力）', 'textarea');
   const fluencyStatus = note(fluency, '');
   fluencyStatus.setAttribute('role', 'status');
-  actions(
-    fluency,
-    button('日本語音声認識を準備', () =>
-      nexusVoicePractice.prepare((s) => (fluencyStatus.textContent = s)),
-    ),
-  );
   let fluencyTimer = null,
     fluencyCompleted = false,
     fluencySaved = false;
@@ -3160,34 +3159,38 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   actions(
     fluency,
-    button('60秒マイク開始', () => {
-      if (oralBusy || nexusVoicePractice.busy() || fluencyTimer) return;
-      fluencyText.value = '';
-      fluencyCompleted = false;
-      fluencySaved = false;
-      if (
-        !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
-          allowed: () => !pane.hidden,
-          maxDuration: 60000,
-          captureStarted: () => {
-            if (fluencyTimer !== null) return;
-            fluencyTimer = setTimeout(() => {
-              fluencyTimer = null;
-              fluencyCompleted = nexusVoicePractice.owns(fluencyText);
-              nexusVoicePractice.finish((s) => (fluencyStatus.textContent = s), fluencyText);
-            }, 60000);
-          },
-          ended: (ok) => {
-            if (fluencyTimer !== null) {
-              clearTimeout(fluencyTimer);
-              fluencyTimer = null;
-              fluencyCompleted = false;
-            } else if (!ok) fluencyCompleted = false;
-          },
-        })
-      )
-        return;
-    }),
+    nexusVoiceButton(
+      button('60秒マイク入力', () => {
+        if (oralBusy || nexusVoicePractice.busy() || fluencyTimer) return;
+        fluencyText.value = '';
+        fluencyCompleted = false;
+        fluencySaved = false;
+        if (
+          !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
+            allowed: () => !pane.hidden,
+            remote: true,
+            allowRemote: true,
+            maxDuration: 60000,
+            captureStarted: () => {
+              if (fluencyTimer !== null) return;
+              fluencyTimer = setTimeout(() => {
+                fluencyTimer = null;
+                fluencyCompleted = nexusVoicePractice.owns(fluencyText);
+                nexusVoicePractice.finish((s) => (fluencyStatus.textContent = s), fluencyText);
+              }, 60000);
+            },
+            ended: (ok) => {
+              if (fluencyTimer !== null) {
+                clearTimeout(fluencyTimer);
+                fluencyTimer = null;
+                fluencyCompleted = false;
+              } else if (!ok) fluencyCompleted = false;
+            },
+          })
+        )
+          return;
+      }),
+    ),
     button('中止', () => {
       stopFluency();
       fluencyStatus.textContent = '中止しました。';
