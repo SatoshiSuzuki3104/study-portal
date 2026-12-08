@@ -153,10 +153,13 @@ def audit_record(row, mid, now):
 
 
 def pair_evidence_status(payload, observations, now):
-    """Verify both midnight values against separately saved RIV.01 observations."""
+    """Compare separately retained observations, distinguishing changed source evidence."""
     if payload.get("location_id") != STATION:
         return "INVALID"
     extra = payload["extra"]
+    datum = extra.get("datum")
+    if not isinstance(datum, str) or not datum.strip():
+        return "INVALID"
     expected = (
         (extra["observed_at"], extra["current_m"], payload["raw_hash"]),
         (extra["previous_at"], extra["previous_m"], extra["previous_raw_hash"]),
@@ -165,20 +168,30 @@ def pair_evidence_status(payload, observations, now):
     for row in observations:
         audit_record(row, "RIV.01", now)
         observation = row["payload"]
-        if observation["extra"].get("datum") != extra.get("datum"):
+        if observation["extra"].get("datum") != datum:
             return "INVALID"
-        samples.update(gauge_samples(observation))
+        for key, sample in gauge_samples(observation).items():
+            samples.setdefault(key, []).append(sample)
     missing = False
+    changed = False
     for stamp, value, digest in expected:
-        key = iso(dt.datetime.fromisoformat(stamp))
-        sample = samples.get(key)
-        if sample is None:
+        parsed = dt.datetime.fromisoformat(stamp)
+        if parsed.utcoffset() is None:
+            return "INVALID"
+        candidates = samples.get(iso(parsed), [])
+        if not candidates:
             missing = True
-        elif sample["raw_hash"] != digest or not math.isclose(
-            sample["value"], value, rel_tol=0, abs_tol=1e-9
+            continue
+        if any(
+            not math.isclose(sample["value"], value, rel_tol=0, abs_tol=1e-9)
+            for sample in candidates
         ):
             return "INVALID"
-    return "EVIDENCE_MISSING" if missing else "PASS"
+        if not any(sample["raw_hash"] == digest for sample in candidates):
+            changed = True
+    if missing:
+        return "EVIDENCE_MISSING"
+    return "EVIDENCE_CHANGED" if changed else "PASS"
 
 
 def fetch_pair_evidence(payload):
@@ -251,6 +264,7 @@ def main():
         "LATEST_PUBLISHED means the latest official annual value matches; age remains visible.",
         "SOURCE_UNVERIFIED means the annual source could not be independently checked.",
         "RIV.02 additionally checks both saved RIV.01 samples; missing evidence is not a pass.",
+        "EVIDENCE_CHANGED means the retained value matches but the source digest differs.",
         "Forecast age is time since retrieval; other age is time since observation/period end.",
         "",
         "| ID | Status | Source date | Kind | Age (days) | Unit |",
