@@ -14,7 +14,9 @@ const nexusVoicePractice = (() => {
     active = null;
     if (r) {
       r.nexusClearTimer?.();
-      try { r.abort(); } catch (_) {}
+      try {
+        r.abort();
+      } catch (_) {}
       r.nexusStatus?.(message);
       r.nexusEnded?.(false);
     }
@@ -124,7 +126,10 @@ const nexusVoicePractice = (() => {
       const valid = () => active === r && options.allowed?.() !== false;
       let captureStarted = false;
       const notifyCapture = () => {
-        if (!captureStarted) { captureStarted = true; options.captureStarted?.(); }
+        if (!captureStarted) {
+          captureStarted = true;
+          options.captureStarted?.();
+        }
       };
       r.onstart = () => {
         if (valid() && !r.nexusStopping) {
@@ -290,9 +295,15 @@ const nexusVoicePractice = (() => {
       window.clearTimeout(timer);
       window.clearInterval(interval);
       for (const track of stream?.getTracks() || []) {
-        try { track.stop(); } catch (_) {}
+        try {
+          track.stop();
+        } catch (_) {}
       }
-      if (context) { try { context.close().catch(() => {}); } catch (_) {} }
+      if (context) {
+        try {
+          context.close().catch(() => {});
+        } catch (_) {}
+      }
       probe = null;
       status(message);
     };
@@ -314,7 +325,10 @@ const nexusVoicePractice = (() => {
       stream = input;
       await resume;
       if (closed) return;
-      if (context.state && context.state !== 'running') { stop('音声処理が開始できませんでした。再試行してください。'); return; }
+      if (context.state && context.state !== 'running') {
+        stop('音声処理が開始できませんでした。再試行してください。');
+        return;
+      }
       window.clearTimeout(timer);
       const analyser = context.createAnalyser();
       analyser.fftSize = 1024;
@@ -322,7 +336,12 @@ const nexusVoicePractice = (() => {
       const samples = new Float32Array(analyser.fftSize);
       status('5秒間、普通の声で話してください。録音・送信はしません。');
       interval = window.setInterval(() => {
-        try { analyser.getFloatTimeDomainData(samples); } catch (_) { stop('入力レベルの測定に失敗しました。再試行してください。'); return; }
+        try {
+          analyser.getFloatTimeDomainData(samples);
+        } catch (_) {
+          stop('入力レベルの測定に失敗しました。再試行してください。');
+          return;
+        }
         const rms = Math.sqrt(
           samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
         );
@@ -1691,13 +1710,18 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     actions(
       daily,
       button(label + '：マイク開始', () => {
-        if (oralBusy || dailyGradeAbort) { dailyMicStatus.textContent = '採点・照合中です。'; return; }
+        if (oralBusy || dailyGradeAbort) {
+          dailyMicStatus.textContent = '採点・照合中です。';
+          return;
+        }
         nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
           owner: daily,
           allowed: () => !pane.hidden,
         });
       }),
-      button('マイク終了', () => nexusVoicePractice.finish(s => dailyMicStatus.textContent = s, daily)),
+      button('マイク終了', () =>
+        nexusVoicePractice.finish((s) => (dailyMicStatus.textContent = s), daily),
+      ),
     );
   }
   actions(
@@ -1803,7 +1827,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       prior.hidden = false;
     }),
     button('日常記録を保存', () => {
-      if (nexusVoicePractice.busy() || dailyGradeAbort) { say('音声入力・照合を終了してから保存してください。'); return; }
+      if (nexusVoicePractice.busy() || dailyGradeAbort) {
+        say('音声入力・照合を終了してから保存してください。');
+        return;
+      }
       try {
         if (!date.value || date.value > today()) throw Error('日付を確認してください');
         const d = {
@@ -2790,7 +2817,8 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         oralInput = 'speech';
       },
       ended: () => {
-        oralSeconds = oralStarted === null ? null : Math.round((performance.now() - oralStarted) / 1000);
+        oralSeconds =
+          oralStarted === null ? null : Math.round((performance.now() - oralStarted) / 1000);
       },
     });
   }
@@ -3065,7 +3093,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         oralSay('読み上げを利用できません。');
         return;
       }
-      if (oralBusy || nexusVoicePractice.busy()) { oralSay('先に音声入力を終了してください。'); return; }
+      if (oralBusy || nexusVoicePractice.busy()) {
+        oralSay('先に音声入力を終了してください。');
+        return;
+      }
       const voice = window.speechSynthesis
         .getVoices()
         .find((v) => v.lang.startsWith('ja') && v.localService);
