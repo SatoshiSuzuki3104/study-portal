@@ -1,4 +1,5 @@
 """Synthetic fixture following JMA's published daily table column layout."""
+
 import datetime as dt
 import unittest
 
@@ -26,20 +27,53 @@ class DailyTests(unittest.TestCase):
         self.day = dt.date(2026, 11, 2)
         self.now = dt.datetime(2026, 11, 3, 12, tzinfo=c.UTC)
         self.main = [
-            "2", "1004.9", "1014.7", "4.5", "2.0", "1.0", "16.7",
-            "19.3", "14.8", "84", "68", "1.5", "3.7", "北", "6.3",
-            "北", "0.5", "--", "--", "雨", "晴",
+            "2",
+            "1004.9",
+            "1014.7",
+            "4.5",
+            "2.0",
+            "1.0",
+            "16.7",
+            "19.3",
+            "14.8",
+            "84",
+            "68",
+            "1.5",
+            "3.7",
+            "北",
+            "6.3",
+            "北",
+            "0.5",
+            "--",
+            "--",
+            "雨",
+            "晴",
         ]
         self.detail = [
-            "2", "1004.9", "1014.7", "1012.6", "13:54", "4.5",
-            "2.0", "13:48", "1.0", "08:40", "16.7", "19.3", "16:16",
-            "14.8", "04:17", "16.0", "84", "68", "00:27",
+            "2",
+            "1004.9",
+            "1014.7",
+            "1012.6",
+            "13:54",
+            "4.5",
+            "2.0",
+            "13:48",
+            "1.0",
+            "08:40",
+            "16.7",
+            "19.3",
+            "16:16",
+            "14.8",
+            "04:17",
+            "16.0",
+            "84",
+            "68",
+            "00:27",
         ]
 
     def parse(self, layout, values):
         return {
-            r["metric_id"]: r
-            for r in jma.parse(fixture(layout, values), self.day, self.now, layout)
+            r["metric_id"]: r for r in jma.parse(fixture(layout, values), self.day, self.now, layout)
         }
 
     def test_columns_and_units(self):
@@ -52,6 +86,15 @@ class DailyTests(unittest.TestCase):
         detail = self.parse("detail", self.detail)
         self.assertEqual(detail["WX.11"]["value_numeric"], 16.0)
         self.assertEqual(detail["WX.58"]["value_numeric"], 1012.6)
+
+    def test_derived_not_observed(self):
+        rows = self.parse("main", self.main)
+        self.assertEqual(rows["WX.07"]["value_numeric"], 4.5)
+        self.assertEqual(rows["WX.44"]["value_numeric"], 1.3)
+        self.assertEqual(rows["WX.45"]["value_numeric"], 0)
+        self.assertEqual(rows["WX.07"]["data_type"], "DERIVED")
+        self.main[7] = "19.3)"
+        self.assertNotIn("WX.07", self.parse("main", self.main))
 
     def test_missing_not_zero_and_qualified_excluded(self):
         self.main[3] = "×"

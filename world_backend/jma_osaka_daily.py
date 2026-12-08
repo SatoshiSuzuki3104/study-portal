@@ -1,4 +1,5 @@
 """JMA Osaka historical daily observations; no forecast fallback."""
+
 import argparse
 import datetime as dt
 import hashlib
@@ -80,8 +81,7 @@ class DailyTable(HTMLParser):
 def source_url(day, layout):
     view = "p1" if layout == "main" else "a2s"
     return (
-        f"{ROOT}?prec_no=62&block_no=47772&year={day.year}"
-        f"&month={day.month}&day=&view={view}"
+        f"{ROOT}?prec_no=62&block_no=47772&year={day.year}&month={day.month}&day=&view={view}"
     )
 
 
@@ -144,15 +144,71 @@ def parse(raw, day, now, layout):
             "conversion_factor": factor,
         }
         row = c.record(
-            SOURCE, metric, day, "OBS", value, unit, now,
-            hashlib.sha256(raw).hexdigest(), source_url(day, layout), LOC,
+            SOURCE,
+            metric,
+            day,
+            "OBS",
+            value,
+            unit,
+            now,
+            hashlib.sha256(raw).hexdigest(),
+            source_url(day, layout),
+            LOC,
             "気象庁日別観測・正常値（後日訂正あり）",
-            extra=extra, raw=original,
+            extra=extra,
+            raw=original,
         )
         row["adapter_version"] = VERSION
         result.append(row)
+    if layout == "main":
+        result.extend(derived_records(fields, raw, day, now))
     if not result:
         raise ValueError("no normal daily observations")
+    return result
+
+
+def derived_records(fields, raw, day, now):
+    """Separate calculations from completed, unqualified JMA observations."""
+    spec = FIELDS["main"]["WX.03"]
+    mean = normal_value(fields[6], "WX.03", spec)
+    maximum = normal_value(fields[7], "WX.01", spec)
+    minimum = normal_value(fields[8], "WX.02", spec)
+    values = []
+    if maximum is not None and minimum is not None and maximum >= minimum:
+        values.append(("WX.07", maximum - minimum, "℃", "Tmax-Tmin", [7, 8]))
+    if mean is not None:
+        values.extend(
+            [
+                ("WX.44", max(0, 18 - mean), "℃・日", "max(0,18-Tmean)", [6]),
+                ("WX.45", max(0, mean - 24), "℃・日", "max(0,Tmean-24)", [6]),
+            ]
+        )
+    result = []
+    for metric, value, unit, formula, indices in values:
+        row = c.record(
+            SOURCE,
+            metric,
+            day,
+            "DERIVED",
+            round(value, 4),
+            unit,
+            now,
+            hashlib.sha256(raw).hexdigest(),
+            source_url(day, "main"),
+            LOC,
+            "気象庁正常値から算出・直接観測ではない",
+            extra={
+                "station_number": "47772",
+                "day_complete": True,
+                "jma_quality": 8,
+                "formula": formula,
+                "source_columns": indices,
+                "source_values": [fields[index] for index in indices],
+            },
+            raw=[fields[index] for index in indices],
+        )
+        row["adapter_version"] = VERSION
+        result.append(row)
     return result
 
 
