@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'tests/browser/world_catalog_benchmark.py'
-      - '.github/workflows/world-catalog-benchmark.yml'
+      - '.github/workflows/quality-world-catalog-benchmark.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   catalog-benchmark:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

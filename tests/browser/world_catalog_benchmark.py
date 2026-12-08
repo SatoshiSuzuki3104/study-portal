@@ -137,9 +137,7 @@ def main():
                 "mutations": "childList records and direct added/removed node references",
                 "warmupRounds": 2,
                 "rounds": args.rounds,
-                "results": [
-                    benchmark(browser, markup, width, args.rounds) for width in (1200, 390)
-                ],
+                "results": [benchmark(browser, markup, width, args.rounds) for width in (1200, 390)],
             }
         finally:
             browser.close()
