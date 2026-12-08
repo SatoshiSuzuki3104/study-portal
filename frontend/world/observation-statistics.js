@@ -216,7 +216,24 @@ function createObservationStatistics(metricMap, periodicIds) {
           : '急変目安：基準値の絶対値に対して10%以上（基準0は判定外・参考ルール）'),
     };
   }
+  function savedCoverage(metrics, selectedIds, recentIds, checkedIds) {
+    let selected = 0,
+      available = 0,
+      unchecked = 0;
+    for (const metric of metrics) {
+      if (selectedIds.has(metric.id)) {
+        selected++;
+        available++;
+      } else if (recentIds.has(metric.id)) {
+        available++;
+      } else if (metric.supported && !checkedIds.has(metric.id)) {
+        unchecked++;
+      }
+    }
+    return { selected, available, unchecked, total: metrics.length };
+  }
   return {
+    savedCoverage,
     today,
     shift,
     fmt,
