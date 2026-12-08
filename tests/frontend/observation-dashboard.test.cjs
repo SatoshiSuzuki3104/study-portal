@@ -687,3 +687,10 @@ test('range zoom preserves raw series and includes only requested dates', () => 
   assert.equal(values.size, 3);
   assert.equal(d.sliceSeriesRange(source, '2025-01-01', '2025-01-02').length, 0);
 });
+
+test('favorites only restore catalog IDs and ignore invalid storage', () => {
+  const saved = d.parseFavorites('["WX.01","WX.01","unknown",null]');
+  assert.equal(saved.size, 1);
+  assert.equal(saved.has('WX.01'), true);
+  assert.equal(d.parseFavorites('invalid').size, 0);
+});
