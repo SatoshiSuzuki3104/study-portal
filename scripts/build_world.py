@@ -13,6 +13,7 @@ def build():
     for token, name in (
         ("/* @NEXUS_STATISTICS@ */", "observation-statistics.js"),
         ("/* @NEXUS_REPOSITORY@ */", "observation-repository.js"),
+        ("/* @NEXUS_DASHBOARD@ */", "observation-dashboard.js"),
     ):
         if result.count(token) != 1:
             raise SystemExit(f"Expected one placeholder: {token}")
