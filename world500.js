@@ -9265,6 +9265,233 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     };
     return button;
   }
+  // On-demand public station analysis. Never infer observations from forecast rows.
+  const airResearchMetrics = {
+    'AIR.01': ['PM2.5', 'μg/m³'],
+    'AIR.03': ['SPM', 'μg/m³'],
+    'AIR.04': ['NO₂', 'μg/m³'],
+    'AIR.05': ['NO', 'ppb'],
+    'AIR.06': ['NOx', 'ppb'],
+    'AIR.07': ['SO₂', 'μg/m³'],
+    'AIR.08': ['CO', 'μg/m³'],
+    'AIR.10': ['光化学オキシダント', 'ppb'],
+    'AIR.11': ['非メタン炭化水素', 'ppmC'],
+    'AIR.30': ['メタン', 'ppmC'],
+    'AIR.31': ['全炭化水素', 'ppmC'],
+  };
+  const airResearchWeather = {
+    'WX.03': ['平均気温', '℃', 'mean'],
+    'WX.08': ['相対湿度', '%', 'mean'],
+    'WX.15': ['平均風速', 'm/s', 'mean'],
+    'WX.19': ['降水量', 'mm', 'sum'],
+    'WX.25': ['全天日射量', 'MJ/m²', 'sum'],
+  };
+  function airResearchValue(row, spec, station) {
+    const p = row.payload;
+    if (!p || row.source_id !== osakaLazySource || row.data_type !== 'OBS') return null;
+    const keys = ['record_id', 'metric_id', 'source_id', 'location_id', 'local_date', 'data_type'];
+    if (keys.some((k) => !row[k] || row[k] !== p[k]) || row.location_id !== station) return null;
+    if (!validDate(row.local_date) || !/^[a-f0-9]{64}$/.test(p.raw_hash || '')) return null;
+    if (
+      !Number.isFinite(p.value_numeric) ||
+      (p.value_numeric < 0 && row.metric_id !== 'WX.03') ||
+      (row.metric_id === 'WX.08' && p.value_numeric > 100) ||
+      p.canonical_unit !== spec[1] ||
+      p.extra?.aggregation !== (spec[2] || 'mean') ||
+      p.extra?.value_available !== true ||
+      p.coverage?.valid_hours !== 24 ||
+      p.coverage?.expected !== 24 ||
+      p.coverage?.complete_time_window !== true
+    )
+      return null;
+    const start = Date.parse(row.local_date + 'T00:00:00+09:00');
+    const end = start + 86400000;
+    const fetched = Date.parse(p.fetched_at);
+    if (
+      Date.parse(p.valid_from) !== start ||
+      Date.parse(p.valid_to) !== end ||
+      !Number.isFinite(fetched) ||
+      fetched < end
+    )
+      return null;
+    try {
+      const u = new URL(p.source_url);
+      if (u.protocol !== 'https:' || u.hostname !== 'taiki.kankyo.pref.osaka.jp') return null;
+    } catch (_) {
+      return null;
+    }
+    return p.value_numeric;
+  }
+  function airResearchSeries(rows, station, id, spec) {
+    const series = new Map();
+    const conflicts = new Set();
+    for (const row of rows) {
+      if (row.metric_id !== id) continue;
+      const value = airResearchValue(row, spec, station);
+      if (value === null) continue;
+      const day = row.local_date;
+      if (series.has(day) && series.get(day) !== value) conflicts.add(day);
+      series.set(day, value);
+    }
+    for (const day of conflicts) series.delete(day);
+    return series;
+  }
+  function airResearchCorrelation(a, b) {
+    const days = [...a.keys()].filter((d) => b.has(d));
+    const n = days.length;
+    if (n < 10) return { n, r: null, reason: '標本数不足（10日未満）' };
+    const xs = days.map((d) => a.get(d));
+    const ys = days.map((d) => b.get(d));
+    const mean = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+    const mx = mean(xs);
+    const my = mean(ys);
+    const dx = xs.map((x) => x - mx);
+    const dy = ys.map((y) => y - my);
+    const xx = dx.reduce((s, x) => s + x * x, 0);
+    const yy = dy.reduce((s, y) => s + y * y, 0);
+    if (!xx || !yy) return { n, r: null, reason: '系列に変動なし' };
+    const xy = dx.reduce((s, x, i) => s + x * dy[i], 0);
+    const r = Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
+    return { n, r, reason: '' };
+  }
+  function airResearchPanel() {
+    const panel = el('details', '', 'world503-group');
+    panel.append(
+      el('summary', '大気環境の分析・データ品質'),
+      el('small', '大阪府実測・同一局・完全日だけを対象。予報や欠測を補いません。'),
+    );
+    const controls = el('div');
+    const metric = el('select');
+    metric.setAttribute('aria-label', '大気汚染物質');
+    for (const [id, spec] of Object.entries(airResearchMetrics)) {
+      const opt = el('option', spec[0]);
+      opt.value = id;
+      metric.append(opt);
+    }
+    const station = el('select');
+    station.setAttribute('aria-label', '測定局');
+    station.disabled = true;
+    const lookup = el('button', '測定局を照会');
+    const analyze = el('button', '30日間を分析');
+    lookup.type = analyze.type = 'button';
+    analyze.disabled = true;
+    const output = el('div');
+    let request = 0;
+    const selectedDay = currentDate || today();
+    const end = selectedDay < today() ? selectedDay : shift(today(), -1);
+    const start = shift(end, -29);
+    const period = el('small', start + ' ～ ' + end + ' JST（選択日まで・最大30日）');
+    controls.append(metric, lookup, station, analyze);
+    panel.append(period, controls, output);
+    const report = el('a', '定期品質監査・予報評価・相関分析の実行履歴 ↗');
+    report.href = 'https://github.com/SatoshiSuzuki3104/study-portal/actions';
+    report.target = '_blank';
+    report.rel = 'noopener noreferrer';
+    panel.append(report);
+    const reset = () => {
+      ++request;
+      station.replaceChildren();
+      station.disabled = analyze.disabled = true;
+      lookup.disabled = false;
+      output.replaceChildren();
+    };
+    metric.onchange = reset;
+    lookup.onclick = async () => {
+      reset();
+      const serial = request;
+      lookup.disabled = true;
+      output.textContent = '測定局を照会中…';
+      try {
+        const rows = await allRows(
+          'world500_records',
+          {
+            select: 'record_id,location_id',
+            metric_id: 'eq.' + metric.value,
+            source_id: 'eq.' + osakaLazySource,
+            data_type: 'eq.OBS',
+            and: '(local_date.gte.' + start + ',local_date.lte.' + end + ')',
+            order: 'record_id.asc',
+          },
+          cfg(),
+          6000,
+        );
+        if (serial !== request) return;
+        const ids = [...new Set(rows.map((r) => r.location_id).filter(Boolean))].sort();
+        for (const id of ids) {
+          const opt = el('option', id.replace(/^osaka-air-all:/, ''));
+          opt.value = id;
+          station.append(opt);
+        }
+        station.disabled = analyze.disabled = !ids.length;
+        output.textContent = ids.length
+          ? ids.length + '局の保存行あり。分析で有効値を検証します。'
+          : '指定期間に測定局の保存行なし。';
+      } catch (_) {
+        if (serial === request) output.textContent = '測定局照会失敗。未保存とは断定できません。';
+      } finally {
+        if (serial === request) lookup.disabled = false;
+      }
+    };
+    analyze.onclick = async () => {
+      const serial = ++request;
+      const id = metric.value;
+      const loc = station.value;
+      analyze.disabled = lookup.disabled = true;
+      output.textContent = '完全な日次実測値を照合中…';
+      try {
+        const rows = await allRows(
+          'world500_records',
+          {
+            select: 'record_id,metric_id,source_id,location_id,local_date,data_type,payload',
+            metric_id: 'in.(' + [id, ...Object.keys(airResearchWeather)].join(',') + ')',
+            source_id: 'eq.' + osakaLazySource,
+            data_type: 'eq.OBS',
+            location_id: 'eq.' + loc,
+            and: '(local_date.gte.' + start + ',local_date.lte.' + end + ')',
+            order: 'record_id.asc',
+          },
+          cfg(),
+          1000,
+        );
+        if (serial !== request) return;
+        const series = airResearchSeries(rows, loc, id, airResearchMetrics[id]);
+        output.replaceChildren(el('p', '有効な日平均：' + series.size + ' / 30日（速報値）'));
+        if (id === 'AIR.01' && series.size) {
+          const count = [...series.values()].filter((v) => v > 35).length;
+          output.append(
+            el(
+              'p',
+              'PM2.5の日平均参考基準35 μg/m³超過：' +
+                count +
+                '日 / ' +
+                series.size +
+                '日（' +
+                ((100 * count) / series.size).toFixed(1) +
+                '%）。正式な年度達成判定ではありません。',
+            ),
+          );
+        }
+        for (const [wx, spec] of Object.entries(airResearchWeather)) {
+          const other = airResearchSeries(rows, loc, wx, spec);
+          const { n, r, reason } = airResearchCorrelation(series, other);
+          const label = r === null ? reason : 'Pearson r = ' + r.toFixed(3);
+          output.append(el('p', spec[0] + ' ｜ ' + n + '日 ｜ ' + label));
+        }
+        output.append(el('small', '記述統計のみ。相関から因果関係や有意性を断定しません。'));
+      } catch (_) {
+        if (serial === request) output.textContent = '分析用データの照会失敗。再実行してください。';
+      } finally {
+        if (serial === request) analyze.disabled = lookup.disabled = false;
+      }
+    };
+    station.onchange = () => {
+      ++request;
+      output.replaceChildren();
+      analyze.disabled = lookup.disabled = false;
+    };
+    return panel;
+  }
+
   function dashboard(root, grouped) {
     let closed = new Set(
       [...root.querySelectorAll('details[data-dashboard-group]:not([open])')].map(
@@ -9288,7 +9515,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ' 表示用レコード ｜ 大阪府は代表局のみ。全局は観測解説で取得。予報・解析・観測を区別。',
       ),
     );
-    root.append(head, marineAuditLink());
+    root.append(head, marineAuditLink(), airResearchPanel());
     if (
       !grouped.size &&
       ![...riverReferenceIds].some((id) => riverReferenceRows(id, currentDate).length)
