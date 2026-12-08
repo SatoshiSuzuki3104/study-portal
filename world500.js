@@ -130,6 +130,7 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    egov_law_updates: ['デジタル庁 e-Gov法令検索', 'https://laws.e-gov.go.jp/'],
     noaa_igra_derived: [
       'NOAA IGRA 観測由来・安定度指標',
       'https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive',
@@ -10003,6 +10004,25 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         d.append(el('small', '水位基準区分：' + p.extra.stage_labels[p.value_numeric]));
     }
     if (p.extra?.sample_time) d.append(el('small', '観測値時刻：' + fmt(p.extra.sample_time)));
+    if (r.metric_id === 'SOC.15' && r.source_id === 'egov_law_updates') {
+      const entries = p.extra?.entries;
+      if (Array.isArray(entries)) {
+        const list = el('details');
+        list.append(el('summary', '公式更新法令一覧（' + entries.length + '件）'));
+        for (const entry of entries) {
+          const item = el('div', '', 'world503-line');
+          item.append(
+            el('strong', entry.LawName + ' ｜ ' + entry.LawNo),
+            el('small', '公布日：' + (entry.PromulgationDate || '原典未提供')),
+            el('small', '改正法令公布日：' + (entry.AmendPromulgationDate || '原典未提供')),
+            el('small', '施行日：' + (entry.EnforcementDate || '原典未提供')),
+            el('small', '施行注記：' + (entry.EnforcementComment || '原典未提供')),
+          );
+          list.append(item);
+        }
+        d.append(list);
+      }
+    }
     if (p.extra?.date_basis) d.append(el('small', '提供元暦日：' + p.extra.date_basis));
     if (p.extra?.samples) {
       let q = el('details');

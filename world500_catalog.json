@@ -3137,12 +3137,12 @@
       "id": "SOC.15",
       "name": "法令公布・施行情報",
       "category": "SOC",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
-      "candidate_source": "social",
-      "candidate_url": "https://laws.e-gov.go.jp/"
+      "supported": true,
+      "unit": "",
+      "stage": "adapter_unverified",
+      "blocker": "公式更新一覧の実通信確認済み。保存・読戻し・表示コードあり、本番照合未確認。掲載日と公布・施行日を区別。",
+      "candidate_source": "egov_law_updates",
+      "candidate_url": "https://laws.e-gov.go.jp/docs/law-data-basic/8529371-law-api-v1/"
     },
     {
       "id": "GLB.01",
