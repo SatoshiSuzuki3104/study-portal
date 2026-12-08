@@ -151,6 +151,39 @@ def legacy_revision(repo, mid):
     return load(f)["items"][mid]["revision"]
 
 
+def check_depth(entry):
+    depth = entry.get("learning_depth")
+    if "learning_depth" not in entry:
+        return
+    sections = entry["article"]["sections"]
+    figures = entry["article"]["figures"]
+    refs = {ref["id"] for ref in entry["references"]}
+
+    def chapter(ref):
+        chapters = sections[ref["tab"]]
+        need(ref["index"] < len(chapters), "depth chapter index out of range")
+        selected = chapters[ref["index"]]
+        need(selected["title"] == ref["title"], "depth chapter title mismatch")
+        return selected
+
+    for level in ("L1", "L2"):
+        item = depth[level]
+        for paragraph in item["paragraphs"]:
+            prose(paragraph)
+        need(set(item["figures"]) <= figures.keys(), "unknown depth figure")
+        need(set(item["refs"]) <= refs, "unknown depth reference")
+        for ref in item["chapters"]:
+            chapter(ref)
+    for ref in depth["L3"]["chapters"]:
+        selected = chapter(ref)
+        indexes = [block["index"] for block in ref["blocks"]]
+        need(len(set(indexes)) == len(indexes), "duplicate depth block")
+        for block in ref["blocks"]:
+            i = block["index"]
+            need(i < len(selected["blocks"]), "depth block index out of range")
+            need(selected["blocks"][i]["type"] == block["type"], "depth block type mismatch")
+
+
 def check(repo, pack=None):
     cat = load(repo / "world500_catalog.json")
     metrics = {m["id"]: m for m in cat["metrics"]}
@@ -241,6 +274,7 @@ def check(repo, pack=None):
             need(x["id"] in qual, "unknown qualification ID: " + x["id"])
         a = e["article"]
         fs = a["figures"]
+        check_depth(e)
         count = 0
         quiz = 0
         chars = 0
