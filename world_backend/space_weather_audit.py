@@ -399,12 +399,14 @@ ORIGIN_ROUTES = {
     "SW.13": ("noaa_swpc", ORIGIN_KP),
     "SW.15": ("noaa_kp_series", ORIGIN_KP),
     **{
-        metric: ("noaa_plasma", ORIGIN_WIND) if metric in ("SW.06", "SW.07", "SW.08")
+        metric: ("noaa_plasma", ORIGIN_WIND)
+        if metric in ("SW.06", "SW.07", "SW.08")
         else ("noaa_mag", ORIGIN_MAG)
         for metric in INSTANT_FIELDS
     },
     **{
-        metric: ("solar_plasma521", ORIGIN_WIND) if int(metric[3:]) <= 26
+        metric: ("solar_plasma521", ORIGIN_WIND)
+        if int(metric[3:]) <= 26
         else ("solar_mag521", ORIGIN_MAG)
         for metric in EARLY_FIELDS
     },
@@ -582,7 +584,8 @@ def compare_origin(metric, row, data, digest):
         return {**result, "status": "source_mismatch"}
     if metric in DAILY_COLUMNS or metric in EARLY_FIELDS:
         computed = (
-            daily_origin(metric, row, data) if metric in DAILY_COLUMNS
+            daily_origin(metric, row, data)
+            if metric in DAILY_COLUMNS
             else early_origin(metric, row, data)
         )
         if computed is None:
