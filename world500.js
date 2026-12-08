@@ -149,6 +149,7 @@
     ],
     om_forecast: ['Open-Meteo 予報', 'https://open-meteo.com/en/docs'],
     om_archive: ['Open-Meteo 再解析', 'https://open-meteo.com/en/docs/historical-weather-api'],
+    noaa_glotec: ['NOAA SWPC GloTEC（同化解析）', 'https://www.spaceweather.gov/products/glotec'],
     noaa_swpc: ['NOAA SWPC 推定Kp', 'https://www.spaceweather.gov/products/planetary-k-index'],
     usgs: ['USGS 地震カタログ', 'https://earthquake.usgs.gov/fdsnws/event/1/'],
   };
@@ -871,6 +872,14 @@ function createObservationStatistics(metricMap, periodicIds) {
   let marineSamplingReference = [],
     marineSamplingChecked = new Set(),
     marineSamplingFailed = new Set();
+  const upperGapSources = {
+    'UP.21': ['om_ecmwf_vertical', 'FCST', 'm/s'],
+    'UP.28': ['noaa_igra_derived', 'DERIVED', 'm'],
+    'UP.29': ['noaa_igra_derived', 'DERIVED', 'm'],
+  };
+  let upperGapReference = [],
+    upperGapChecked = new Set(),
+    upperGapFailed = new Set();
   const marinePeakIds = new Set(['SEA.26', 'SEA.27']);
   let marineFutureReference = [],
     marineFutureChecked = new Set();
@@ -1104,6 +1113,10 @@ function createObservationDashboard({
     ['日較差', 'line', [0, 25], 'WX.07'],
     ['相対湿度', 'line', [0, 100], 'WX.08 WX.55 WX.56'],
     ['地上気圧', 'line', [950, 1050], 'WX.12 WX.13 WX.58 WX.59'],
+    ['河川・湖沼水位（基準面は系列別）', 'line', null, 'RIV.01 RIV.06'],
+    ['河川・湖沼水位前日差', 'line', null, 'RIV.02 RIV.07'],
+    ['流域・上流雨量', 'bar', [0, 100], 'RIV.04 RIV.05'],
+    ['河川流量・ダム放流量', 'line', null, 'RIV.03 RIV.10'],
     ['風速', 'line', [0, 40], 'WX.15 WX.16 WX.17 WX.62'],
     ['卓越風向（日別の出現頻度）', 'rose', [0, 100], 'WX.18'],
     ['降水量・最大時間雨量', 'bar', [0, 100], 'WX.19 WX.20 WX.49 WX.50 WX.51 WX.52'],
@@ -1115,6 +1128,13 @@ function createObservationDashboard({
     ['水蒸気圧不足量', 'line', [0, 8], 'WX.36 WX.37'],
     ['視程', 'line', [0, 30000], 'WX.33 WX.57'],
     ['高層気温', 'line', [-80, 40], 'UP.01 UP.02 UP.03 UP.04 UP.05'],
+    [
+      '高層風速・鉛直風シア',
+      'line',
+      [0, 50],
+      'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50',
+    ],
+    ['高層ジオポテンシャル高度・層厚', 'line', null, 'UP.11 UP.12 UP.13 UP.14 UP.23 UP.40'],
     ['高層湿度', 'line', [0, 100], 'UP.08 UP.09 UP.10 UP.38 UP.39'],
     ['粒子状物質', 'line', [0, 100], 'AIR.01 AIR.02 AIR.16 AIR.17'],
     ['窒素酸化物', 'line', [0, 150], 'AIR.04 AIR.05 AIR.06 AIR.18'],
@@ -1133,6 +1153,7 @@ function createObservationDashboard({
     ['地震発生数（定義域別）', 'bar', [0, 150], 'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
     ['最大マグニチュード（日別）', 'point', [0, 10], 'EQ.05 EQ.06 EQ.25'],
     ['太陽風磁場', 'line', [-40, 40], 'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
+    ['高層風向', 'rose', [0, 100], 'UP.16 UP.20'],
     ['原油価格', 'line', [0, 200], 'FIN.14 FIN.15'],
     ['日米国債利回り', 'line', [-2, 10], 'FIN.11 FIN.12'],
     ['気候循環指数', 'line', [-6, 6], 'CLM.01 CLM.02 CLM.03 CLM.04'],
@@ -1148,7 +1169,7 @@ function createObservationDashboard({
     ['商品輸出・輸入総額', 'line', null, 'TRD.01 TRD.02'],
     ['気象現象の継続時間', 'bar', [0, 24], 'WX.40 WX.43 WX.47 WX.60 WX.61'],
     ['暖房・冷房度日', 'bar', [0, 40], 'WX.44 WX.45'],
-    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.43'],
+    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.34 UP.35 UP.43'],
     ['鉛直風シア', 'line', [0, 50], 'UP.31 UP.33'],
     ['気温減率', 'line', [-5, 15], 'UP.32 UP.44 UP.45'],
     ['高層高度日較差', 'line', [0, 400], 'UP.56 UP.57 UP.58 UP.59'],
@@ -1859,6 +1880,75 @@ function createObservationDashboard({
       median: (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2,
       sd: Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length),
     };
+  }
+  function heatmapRows(series, start, end) {
+    const dates = [];
+    const first = Date.parse(start + 'T00:00:00Z');
+    const last = Date.parse(end + 'T00:00:00Z');
+    if (!Number.isFinite(first) || !Number.isFinite(last) || first > last) return [];
+    for (let t = first; t <= last && dates.length < 366; t += 86400000)
+      dates.push(new Date(t).toISOString().slice(0, 10));
+    return series.map((s) => {
+      const cells = dates.map((date) => {
+        const value = s.values.get(date);
+        return { date, value: Number.isFinite(value) ? value : null };
+      });
+      const stats = summary(cells.map((c) => c.value));
+      return { cells, stats };
+    });
+  }
+  function appendHeatmap(details, series, card, start, end) {
+    if (['clock', 'rose', 'event'].includes(card.style)) return;
+    const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '日別ヒートマップ'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      const shown = eligible.slice(0, 12);
+      const rows = heatmapRows(shown, start, end);
+      const explanation = '系列内の最小～最大を着色。灰色は欠測、同一値は中間色。';
+      section.append(el('p', explanation, 'muted'));
+      section.append(el('p', '色は系列間で比較不可。', 'muted'));
+      const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
+      if (eligible.length > shown.length || truncated) {
+        const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
+        section.append(el('p', message, 'muted'));
+      }
+      const palette = ['#d9eaf5', '#a6cee3', '#6baed6', '#3182bd', '#08519c'];
+      rows.forEach(({ cells, stats }, i) => {
+        const line = el('div');
+        line.append(el('small', labelSeries(shown[i])));
+        const grid = el('div');
+        grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px';
+        const readout = el('small', '日付を選択すると数値を表示');
+        cells.forEach(({ date, value }) => {
+          const cell = el('button');
+          cell.type = 'button';
+          const display = value === null ? '欠測' : fmtNumber(value) + ' ' + shown[i].unit;
+          const label = date + '：' + display;
+          cell.title = label;
+          cell.setAttribute('aria-label', label);
+          const span = stats ? stats.max - stats.min : 0;
+          const ratio = span ? (value - stats.min) / span : 0.5;
+          const colorIndex = Math.min(4, Math.floor(ratio * 5));
+          const color = value === null ? '#929292' : palette[colorIndex];
+          cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
+          cell.style.borderRadius = '2px';
+          cell.style.background = color;
+          cell.onpointerenter =
+            cell.onfocus =
+            cell.onclick =
+              () => {
+                readout.textContent = label;
+              };
+          grid.append(cell);
+        });
+        line.append(grid, readout);
+        section.append(line);
+      });
+    });
+    details.append(section);
   }
   function correlation(a, b) {
     const pairs = [...a]
@@ -2672,7 +2762,7 @@ function createObservationDashboard({
         const value = s.values.get(date);
         const item = el('span');
         const dot = el('span', '● ');
-        dot.style.color = colors[index % colors.length];
+        dot.style.color = s.plotColor || colors[index % colors.length];
         const name = byId.get(s.id)?.name || s.id;
         const original = s.rawValues?.has(date)
           ? '（原値 ' + s.rawValues.get(date) + ' ' + s.rawUnit + '）'
@@ -2915,6 +3005,103 @@ function createObservationDashboard({
     }
     plot.addEventListener('nexus-profile-date', (event) => update(event.detail));
   }
+  // One plot per comparable unit. Series are selected locally, without querying or mutating data.
+  const selectedSeriesByCard = new Map();
+  function drawSelectable(root, series, card, start, end, auto) {
+    if (series.length <= 1) {
+      draw(root, series, card, start, end, auto);
+      return;
+    }
+    const key = JSON.stringify([
+      card.id,
+      series[0].unit,
+      series[0].location,
+      JSON.parse(series[0].key)[3],
+    ]);
+    const candidates = series.map((item, index) => ({
+      ...item,
+      plotColor: colors[index % colors.length],
+    }));
+    const saved = selectedSeriesByCard.get(key);
+    let chosen = new Set(saved || candidates.slice(0, 12).map((item) => item.key));
+    if (chosen.size && !candidates.some((item) => chosen.has(item.key)))
+      chosen = new Set(candidates.slice(0, 12).map((item) => item.key));
+    const controls = el('details');
+    controls.open = true;
+    const heading = el('summary');
+    const options = el('div');
+    options.style.cssText =
+      'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
+    const plot = el('div');
+    const checks = [];
+    function redraw() {
+      if (selectedSeriesByCard.size >= 100 && !selectedSeriesByCard.has(key))
+        selectedSeriesByCard.delete(selectedSeriesByCard.keys().next().value);
+      selectedSeriesByCard.set(key, [...chosen]);
+      const visible = candidates.filter((item) => chosen.has(item.key));
+      heading.textContent =
+        '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
+      for (const [check, item] of checks) check.checked = chosen.has(item.key);
+      plot.replaceChildren();
+      if (visible.length) draw(plot, visible, card, start, end, auto);
+      else plot.append(el('p', '表示する系列を選択してください。', 'muted'));
+    }
+    if (card.style === 'rose') {
+      const current = candidates.find((item) => chosen.has(item.key)) || candidates[0];
+      chosen = new Set([current.key]);
+      addSelect(
+        options,
+        '方位分布の表示系列',
+        candidates.map((item) => [item.key, labelSeries(item)]),
+        current.key,
+        (value) => {
+          chosen = new Set([value]);
+          redraw();
+        },
+      );
+    } else {
+      const actions = el('div');
+      actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+      for (const [title, values] of [
+        ['全選択', candidates],
+        ['先頭12系列', candidates.slice(0, 12)],
+        ['全解除', []],
+      ]) {
+        const button = el('button', title);
+        button.type = 'button';
+        button.onclick = () => {
+          chosen = new Set(values.map((item) => item.key));
+          redraw();
+        };
+        actions.append(button);
+      }
+      controls.append(heading, actions);
+      for (const item of candidates) {
+        const label = el('label');
+        label.style.cssText =
+          'display:inline-flex;align-items:center;gap:5px;font-size:12px;overflow-wrap:anywhere';
+        const check = el('input');
+        check.type = 'checkbox';
+        const dot = el('span', '●');
+        dot.style.color = item.plotColor;
+        const duplicate = candidates.filter((other) => other.id === item.id).length > 1;
+        const name = duplicate ? labelSeries(item) : byId.get(item.id)?.name || item.id;
+        label.append(check, dot, document.createTextNode(name));
+        label.title = labelSeries(item);
+        check.onchange = () => {
+          if (check.checked) chosen.add(item.key);
+          else chosen.delete(item.key);
+          redraw();
+        };
+        checks.push([check, item]);
+        options.append(label);
+      }
+    }
+    if (card.style === 'rose') controls.append(heading);
+    controls.append(options);
+    root.append(controls, plot);
+    redraw();
+  }
   function draw(root, series, card, start, end, auto) {
     if (!series.length) {
       root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
@@ -3104,7 +3291,7 @@ function createObservationDashboard({
     }
     let lower = new Map();
     series.forEach((s, i) => {
-      const c = colors[i % colors.length],
+      const c = s.plotColor || colors[i % colors.length],
         points = [...s.values].sort((a, b) => a[0].localeCompare(b[0]));
       let prev = null,
         path = '',
@@ -3179,7 +3366,7 @@ function createObservationDashboard({
       const item = el('span');
       item.style.cssText = 'font-size:12px;overflow-wrap:anywhere';
       const sw = el('span', '● ');
-      sw.style.color = colors[i % colors.length];
+      sw.style.color = s.plotColor || colors[i % colors.length];
       item.title = labelSeries(s);
       const name = byId.get(s.id)?.name || s.id;
       const duplicate = series.filter((other) => other.id === s.id).length > 1;
@@ -3281,6 +3468,7 @@ function createObservationDashboard({
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
+    appendHeatmap(details, series, card, start, end);
     details.append(csv);
     root.append(details);
   }
@@ -3376,7 +3564,7 @@ function createObservationDashboard({
       controls,
       el(
         'p',
-        '統合比較：比較可能な系列を重ね、異なる軸はテーマ内で日付を同期します。種別自動は保存候補から1種別を選び、実測・解析・計算・派生・予報を混合しません。',
+        '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
         'muted',
       ),
     );
@@ -3489,9 +3677,9 @@ function createObservationDashboard({
               chart.append(
                 el('p', '時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）', 'muted'),
               );
-              draw(
+              drawSelectable(
                 chart,
-                clocks.slice(0, 12),
+                clocks,
                 { ...card, style: 'clock', axis: [0, 24] },
                 start,
                 end,
@@ -3655,74 +3843,14 @@ function createObservationDashboard({
               axisSettings = el('details');
               axisSettings.append(el('summary', '縦軸設定'), axisBox);
             }
-            if (ss.length > 12 || (card.style === 'rose' && ss.length > 1)) {
-              const step = card.style === 'rose' ? 1 : 12;
-              const domain = unit === card.unit ? card.axis : null;
-              const sharedKey = JSON.stringify([card.id, unit]);
-              if (
-                axisMode === 'fixed' &&
-                !domain &&
-                !customAxes.has(sharedKey) &&
-                !axisMemory.has(sharedKey)
-              ) {
-                const range = bounds(ss, null, 'line');
-                axisMemory.set(sharedKey, [range.lo, range.hi]);
-              }
-              const limit = Math.min(ss.length, 48);
-              for (let first = 0; first < limit; first += step) {
-                const group = el('div');
-                group.append(
-                  el(
-                    'small',
-                    '系列 ' +
-                      (first + 1) +
-                      '～' +
-                      Math.min(first + step, limit) +
-                      ' / ' +
-                      ss.length,
-                    'muted',
-                  ),
-                );
-                draw(
-                  group,
-                  ss.slice(first, Math.min(first + step, limit)),
-                  { ...card, axis: domain },
-                  start,
-                  end,
-                  axisMode === 'auto',
-                );
-                sub.append(group);
-              }
-              if (ss.length > limit) {
-                const more = el('details');
-                more.append(el('summary', '残り ' + (ss.length - limit) + ' 系列（展開で描画）'));
-                more.addEventListener('toggle', () => {
-                  if (!more.open || more.dataset.rendered) return;
-                  more.dataset.rendered = '1';
-                  for (let first = limit; first < ss.length; first += step) {
-                    const group = el('div');
-                    draw(
-                      group,
-                      ss.slice(first, first + step),
-                      { ...card, axis: domain },
-                      start,
-                      end,
-                      axisMode === 'auto',
-                    );
-                    more.append(group);
-                  }
-                });
-                sub.append(more);
-              }
-            } else
-              draw(
-                sub,
-                ss,
-                { ...card, axis: unit === card.unit ? card.axis : null },
-                start,
-                end,
-                axisMode === 'auto',
-              );
+            drawSelectable(
+              sub,
+              ss,
+              { ...card, axis: unit === card.unit ? card.axis : null },
+              start,
+              end,
+              axisMode === 'auto',
+            );
             if (axisSettings) sub.append(axisSettings);
           }
         }
@@ -3970,6 +4098,7 @@ function createObservationDashboard({
     identity,
     summary,
     correlation,
+    heatmapRows,
     bounds,
     canStack,
     render,
@@ -4560,9 +4689,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           if (!has && !period) {
             const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
-            fallbackRows = sparseEqIds.has(m.id)
-              ? sparseEqReference(m.id, selectedPast, selectedDate)
-              : latestPastNumeric(selectedPast, m.id, selectedDate);
+            fallbackRows = latestPastNumeric(selectedPast, m.id, selectedDate);
+            if (sparseEqIds.has(m.id)) {
+              fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
+            }
+            if (Object.hasOwn(upperGapSources, m.id)) {
+              fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
+            }
           }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
@@ -4585,12 +4718,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             );
           } else if (!has) {
             if (fallbackRows.length) {
-              item.append(el('small', '選択日の値なし・以下は過去の参考値'));
+              item.append(el('small', '選択日の値なし・以下は直近の保存参考値'));
               for (const r of fallbackRows) {
                 const line = el('div', '', 'world503-line');
                 line.append(
                   ...observationValueHeading(r),
-                  el('small', '観測・対象日 ' + r.local_date + '（選択日とは別）'),
+                  el(
+                    'small',
+                    (r.data_type === 'FCST' ? '予報対象日 ' : '観測・対象日 ') +
+                      r.local_date +
+                      '（選択日とは別）',
+                  ),
                   el('small', fmt(r.payload.fetched_at) + ' 取得'),
                   el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
                   el('small', r.payload.location?.name || r.location_id),
@@ -4724,6 +4862,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ' / ' +
               coverage.total +
               (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
+          }
+          if (code === 'UP') {
+            const coverage = savedCoverage(
+              shownMetrics,
+              shownAvailable,
+              new Set([...recentReference, ...upperGapReference].map((r) => r.metric_id)),
+              new Set([...recentChecked, ...upperGapChecked]),
+            );
+            summary += ' ｜ 直近保存値含む ' + coverage.available + ' / ' + coverage.total;
+            if (coverage.unchecked) summary += '（未確認 ' + coverage.unchecked + '項目）';
           }
           if (code === 'SW') {
             const coverage = savedCoverage(
@@ -7024,6 +7172,78 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     };
     return b;
   }
+  function validUpperGapReference(row, id) {
+    const spec = upperGapSources[id];
+    const p = row?.payload;
+    if (
+      !spec ||
+      row?.metric_id !== id ||
+      row.source_id !== spec[0] ||
+      row.data_type !== spec[1] ||
+      p?.canonical_unit !== spec[2] ||
+      !validDate(row.local_date) ||
+      !validate([row], row.local_date).length ||
+      !numeric(row) ||
+      partialRecord(row)
+    )
+      return false;
+    if (id === 'UP.21') {
+      return (
+        p.extra?.model === 'ecmwf_ifs025' &&
+        p.extra?.pressure_hpa === 700 &&
+        p.coverage?.valid_hours === 24 &&
+        p.coverage?.expected === 24 &&
+        p.quality_flag === '24 hourly model forecast values; not observation'
+      );
+    }
+    return (
+      p.extra?.parent_data_type === 'OBS' &&
+      p.extra?.height_reference === 'AGL' &&
+      p.extra?.source_variable === (id === 'UP.28' ? 'LFCHGT' : 'LNBHGT') &&
+      Number.isFinite(Date.parse(p.extra?.nominal_time)) &&
+      p.value_numeric >= 0 &&
+      p.value_numeric <= 35000 &&
+      p.quality_flag === 'NOAA sounding-derived; missing levels not substituted'
+    );
+  }
+  function upperReferenceTime(row) {
+    return String(row.payload.extra?.nominal_time || '');
+  }
+  async function loadUpperGapReference(id, date, connection) {
+    const [source, kind] = upperGapSources[id];
+    const common = {
+      select: '*',
+      metric_id: 'eq.' + id,
+      source_id: 'eq.' + source,
+      data_type: 'eq.' + kind,
+      order: 'local_date.desc,fetched_at.desc,record_id.asc',
+      limit: 100,
+    };
+    async function find(bound) {
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const params = { ...common, local_date: bound, offset };
+        const rows = await req('world500_records', params, connection);
+        const valid = rows.filter((row) => validUpperGapReference(row, id));
+        if (valid.length) {
+          const day = valid[0].local_date;
+          return valid
+            .filter((row) => row.local_date === day)
+            .sort(
+              (a, b) =>
+                upperReferenceTime(b).localeCompare(upperReferenceTime(a)) ||
+                String(b.payload.fetched_at).localeCompare(String(a.payload.fetched_at)),
+            )
+            .slice(0, 1);
+        }
+        if (rows.length < 100) return [];
+      }
+      throw Error('高層気象の参照検索上限に達しました');
+    }
+    const past = await find('lt.' + date);
+    if (past.length) return past;
+    const latest = await find('lte.' + (kind === 'FCST' ? shift(today(), 3) : today()));
+    return latest.filter((row) => row.local_date !== date);
+  }
   // Sparse published earthquake/tsunami events need an unbounded past lookup.
   const sparseEqIds = new Set(['EQ.10', 'EQ.11']);
   function sparseEqReference(id, rows, day) {
@@ -7129,6 +7349,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (marineSamplingFailed.has(m.id)) return '採水観測の照会失敗（未保存とは断定不可）';
       return marineSamplingChecked.has(m.id) ? '有効な採水観測の保存値なし' : '採水観測を確認中…';
     }
+    if (Object.hasOwn(upperGapSources, m.id)) {
+      if (upperGapReference.some((r) => r.metric_id === m.id))
+        return '選択日なし・直近の保存値あり';
+      if (upperGapFailed.has(m.id)) return '直近保存値の照会失敗（未保存とは断定不可）';
+      return upperGapChecked.has(m.id) ? '有効な保存値なし' : '直近の保存値を確認中…';
+    }
     if (sparseEqIds.has(m.id)) {
       if (recentReference.some((r) => r.metric_id === m.id))
         return '選択日なし・過去の公表値保存あり';
@@ -7147,7 +7373,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       : '選択日なし・過去' + window + '未確認';
   }
   function referencePanel(root, grouped) {
-    const allReferences = [...recentReference, ...marineSamplingReference];
+    const allReferences = [...recentReference, ...marineSamplingReference, ...upperGapReference];
     let missing = [...new Set(allReferences.map((r) => r.metric_id))].filter(
       (id) => !grouped.has(id),
     );
@@ -7158,7 +7384,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(
       el(
         'p',
-        '選択日より前の30日間の最新保存値、大阪湾の直近の採水観測、長周期地震動・津波情報の保存履歴全体からの最新値を表示します。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の30日間の最新保存値と、直近の採水観測・長周期地震動・津波情報を表示します。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -7177,6 +7403,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           el('small', id + ' ｜ 選択日の保存値なし'),
         ),
       );
+      if (Object.hasOwn(upperGapSources, id)) {
+        rs = upperGapReference.filter((r) => r.metric_id === id);
+        day = rs[0]?.local_date || '';
+      }
       if (day && marineSamplingIds.has(id)) {
         marineSamplingPanel(card, latestSeries(rs.filter((r) => r.local_date === day)), true);
       } else if (day) {
@@ -7184,7 +7414,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           let line = el('div', '', 'world503-line');
           line.append(
             el('strong', displayValue(r)),
-            el('small', '対象日 ' + r.local_date + ' ｜ 過去日の参考値'),
+            el('small', '対象日 ' + r.local_date + ' ｜ 選択日とは別の参考値'),
+            el('small', fmt(r.payload.fetched_at) + ' 取得'),
             el('small', sources[r.source_id][0] + ' ｜ ' + types[r.data_type]),
             rowDetail(r),
           );
@@ -8202,6 +8433,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     marineSamplingFailed = new Set();
     marineFutureReference = [];
     marineFutureChecked = new Set();
+    upperGapReference = [];
+    upperGapChecked = new Set();
+    upperGapFailed = new Set();
     recentChecked = new Set();
     referenceStatus = '過去の参考値：未読込';
     currentDate = date;
@@ -8266,6 +8500,22 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             if (serial === token) render();
           }),
       );
+      const upperGapTask = Promise.allSettled(
+        Object.keys(upperGapSources)
+          .filter((id) => !rr.some((r) => r.metric_id === id))
+          .map(async (id) => {
+            try {
+              const rows = await loadUpperGapReference(id, date, c);
+              if (serial !== token) return;
+              upperGapReference.push(...rows);
+              upperGapChecked.add(id);
+            } catch (_) {
+              if (serial !== token) return;
+              upperGapFailed.add(id);
+            }
+            if (serial === token) render();
+          }),
+      );
       const comparisonTask = (async () => {
         const results = await Promise.allSettled(
           dates.map((d) => loadDayOverview(d, c, overview.preferred)),
@@ -8324,6 +8574,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         let end = shift(date, -1);
         const dailyIds = missingIds
           .filter((id) => !marineSamplingIds.has(id))
+          .filter((id) => !Object.hasOwn(upperGapSources, id))
           .filter((id) => !sparseEqIds.has(id));
         const batches = [];
         for (let i = 0; i < dailyIds.length; i += 25)
@@ -8453,7 +8704,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         indexComparisons();
         render();
       })();
-      await Promise.allSettled([samplingTask, comparisonTask, logsTask, refsTask]);
+      await Promise.allSettled([samplingTask, upperGapTask, comparisonTask, logsTask, refsTask]);
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';
