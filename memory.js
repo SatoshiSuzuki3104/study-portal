@@ -3260,6 +3260,45 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ],
     },
     {
+      id: 'work-school-led-v1',
+      title: '学校LED改修｜指示の聞き取り',
+      question:
+        '今日の15時までに、学校の照明器具台帳と平面図を照合してください。器具数が異なる教室は別表にまとめ、授業中は現地確認を行わないでください。未確認の箇所は未確認と明記し、係長へ報告してください。',
+      criteria: [
+        '今日の15時までという期限を把握する',
+        '器具台帳と平面図を照合する',
+        '器具数が異なる教室を別表にする',
+        '授業中の現地確認を避ける',
+        '未確認箇所を明記して係長へ報告する',
+      ],
+    },
+    {
+      id: 'work-generator-v1',
+      title: '非常用発電設備更新｜資料整理',
+      question:
+        '明日の午前中までに、庁舎の非常用発電設備の既存図面、点検記録、負荷一覧を整理してください。資料間で容量が一致しない場合は推定で修正せず、相違点を記録してください。現場操作はせず、担当者に確認してから係長へ報告してください。',
+      criteria: [
+        '明日の午前中までという期限を把握する',
+        '既存図面・点検記録・負荷一覧を整理する',
+        '容量の相違点を記録し推定で修正しない',
+        '現場操作をしない',
+        '担当者に確認してから係長へ報告する',
+      ],
+    },
+    {
+      id: 'work-pump-report-v1',
+      title: '浄水施設｜異常連絡と優先判断',
+      question:
+        'ポンプの振動が増えたとの連絡がありました。測定値と発生時刻は未確認です。まず運転担当者に状況を確認し、設備の操作は行わず、施設の安全手順に従って責任者に連絡してください。確認できた事実と未確認事項を分けて記録してください。',
+      criteria: [
+        '振動増加は連絡情報で測定値・発生時刻は未確認と区別する',
+        '運転担当者に状況を確認する',
+        '設備の無断操作をしない',
+        '施設の安全手順に従い責任者に連絡する',
+        '確認済みの事実と未確認事項を区別して記録する',
+      ],
+    },
+    {
       id: 'power-v1',
       title: '三相交流の技術説明',
       question:
@@ -3344,6 +3383,19 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const oralQuestion = el('p');
   oralQuestion.style.whiteSpace = 'pre-wrap';
   oral.append(oralQuestion);
+  const instructionVisibility = button('課題文を隠す', () => {
+    if (!currentOral()) return;
+    oralQuestion.hidden = !oralQuestion.hidden;
+    instructionVisibility.textContent = oralQuestion.hidden ? '課題文を再表示' : '課題文を隠す';
+    oralSay(
+      oralQuestion.hidden
+        ? '課題文を隠しました。問題を読み上げるボタンで聞き取り練習ができます。'
+        : '課題文を再表示しました。',
+    );
+  });
+  instructionVisibility.id = 'cognitiveInstructionVisibility';
+  actions(oral, instructionVisibility);
+  note(oral, '聞き取り練習では課題文を隠してください。必要ならいつでも再表示できます。');
   const oralModel = field(oral, 'Ollamaでインストール済みのローカルモデル名', 'input', 'text');
   oralModel.id = 'nexusVoiceModel';
   oralModel.placeholder = '例：qwen3:8b（導入済みの場合）';
@@ -3411,6 +3463,9 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralQuestion.textContent =
       currentOral()?.question ||
       '出題できるカードがありません。出題元を変更するかカードを登録してください。';
+    oralQuestion.hidden = false;
+    instructionVisibility.textContent = '課題文を隠す';
+    instructionVisibility.disabled = !currentOral();
     oralText.value = '';
     oralInput = 'typed';
     oralResult = null;

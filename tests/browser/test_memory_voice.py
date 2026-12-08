@@ -250,6 +250,28 @@ def main():
         assert page.evaluate("window.startCount") == count
         assert page.locator("#memResponse").input_value() == "一二 三四"
         assert "マイクOFF" in page.locator("#memVoiceState").inner_text()
+        # A listening exercise can hide the instruction and restore it without losing the answer.
+        oral = page.locator("#cognitiveLab section").filter(
+            has=page.get_by_role("heading", name="4｜AI音声実務テスト（試験版）")
+        )
+        choice = oral.get_by_role("combobox", name="課題", exact=True)
+        choice.select_option("work-school-led-v1")
+        toggle = page.locator("#cognitiveInstructionVisibility")
+        question = oral.get_by_text("今日の15時までに、学校の照明器具台帳", exact=False)
+        assert question.is_visible()
+        toggle.click()
+        assert question.is_hidden()
+        oral.get_by_role("textbox", name="音声認識結果／回答（認識誤りを訂正可）").fill(
+            "期限は15時です。"
+        )
+        toggle.click()
+        assert question.is_visible()
+        assert "期限は15時です。" == oral.locator("textarea").input_value()
+        toggle.click()
+        choice.select_option("work-generator-v1")
+        assert toggle.inner_text() == "課題文を隠す"
+        assert oral.get_by_text("明日の午前中までに、庁舎の非常用発電設備", exact=False).is_visible()
+        assert oral.locator("textarea").input_value() == ""
         # Delayed autobiographical recall uses a real saved record, never an invented event.
         lab = page.locator("#cognitiveDelayedRecall")
         assert lab.get_by_role("button", name="想起を開始").is_disabled()
