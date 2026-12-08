@@ -409,6 +409,32 @@ def main():
         start_transfer.click()
         transfer.get_by_role("button", name="応用課題を中止").click()
         assert "未出題 1/3題｜保存済み 1件" in transfer.inner_text()
+        # Daily suggestions use today's saved status; a timer never starts automatically.
+        menu = page.locator("#cognitiveDailyMenu")
+        assert "体調未確認" in menu.inner_text()
+        page.evaluate("""() => {
+            const key = 'nexus.cognitiveLab.v1';
+            const v = JSON.parse(localStorage.getItem(key));
+            const day = new Intl.DateTimeFormat('sv-SE', {
+                timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'
+            }).format(new Date());
+            v.daily[day] = {fatigue:8,worsening:'no'};
+            localStorage.setItem(key, JSON.stringify(v));
+            window.dispatchEvent(new StorageEvent('storage', {key}));
+        }""")
+        assert "休止を優先" in menu.inner_text()
+        assert "計測中" not in menu.inner_text()
+        menu.get_by_role("button", name="計測開始・再開").click()
+        assert "計測中" in menu.inner_text()
+        page.wait_for_timeout(1200)
+        menu.get_by_role("button", name="計測を一時停止").click()
+        assert "停止中" in menu.inner_text()
+        menu.get_by_role("button", name="練習時間を保存").click()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('nexus.cognitiveLab.v1'))")
+        assert len(saved["practiceTimeReviews"]) == 1
+        assert saved["practiceTimeReviews"][0]["seconds"] >= 1
+        assert menu.get_by_role("button", name="練習時間を保存").is_disabled()
+        assert "今日の計測記録：1件" in menu.inner_text()
         assert not errors, errors
         browser.close()
 

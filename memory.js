@@ -2272,6 +2272,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         ) {
           renderStats();
           refreshDelayed();
+          renderDailyMenu();
         }
       } catch (e) {
         say(e.message);
@@ -2282,6 +2283,124 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     daily,
     '疲労や活動後の症状悪化がある日は、課題を減らすか休止してください。未実施は失敗として扱いません。持続する強い疲労や記憶の問題は医療機関に相談してください。',
   );
+  const dailyMenu = section(root, '1-B｜今日の練習メニュー');
+  dailyMenu.id = 'cognitiveDailyMenu';
+  note(
+    dailyMenu,
+    '保存済みの今日の体調を参考にした任意の練習案です。医学的な判定ではありません。疲れや症状悪化を感じたらいつでも休止してください。',
+  );
+  const menuBody = el('div');
+  dailyMenu.append(menuBody);
+  const practiceTypes = [
+    ['recall', '過去の出来事の想起'],
+    ['cards', '期限が来た暗記カード'],
+    ['oral', '業務指示・説明・報告'],
+    ['transfer', '応用課題'],
+    ['other', 'その他の認知練習'],
+  ];
+  const timeType = field(dailyMenu, '計測する練習', 'select');
+  for (const [value, label] of practiceTypes) {
+    const option = el('option', label);
+    option.value = value;
+    timeType.append(option);
+  }
+  const timeDisplay = note(dailyMenu, '');
+  timeDisplay.id = 'cognitivePracticeTime';
+  const timeHistory = note(dailyMenu, '');
+  let timeRun = null,
+    timeAccumulated = 0,
+    timeDay = null,
+    timeTicker = null;
+  const elapsedPractice = () =>
+    timeAccumulated + (timeRun === null ? 0 : performance.now() - timeRun);
+  function renderPracticeTimer() {
+    const seconds = Math.floor(elapsedPractice() / 1000);
+    timeDisplay.textContent =
+      (timeRun === null ? '停止中' : '計測中') + '｜' + Math.floor(seconds / 60) + '分' + (seconds % 60) + '秒';
+    timeType.disabled = timeRun !== null || timeAccumulated > 0;
+    timeStart.disabled = timeRun !== null;
+    timePause.disabled = timeRun === null;
+    timeSave.disabled = timeRun !== null || seconds < 1;
+    timeReset.disabled = timeRun === null && timeAccumulated === 0;
+  }
+  function pausePracticeTimer() {
+    if (timeRun !== null) timeAccumulated = elapsedPractice();
+    timeRun = null;
+    if (timeTicker !== null) clearInterval(timeTicker);
+    timeTicker = null;
+    renderPracticeTimer();
+  }
+  function resetPracticeTimer() {
+    pausePracticeTimer();
+    timeAccumulated = 0;
+    timeDay = null;
+    renderPracticeTimer();
+  }
+  const timeStart = button('計測開始・再開', () => {
+    if (timeRun !== null || document.hidden || pane.hidden) return;
+    if (timeDay !== null && timeDay !== today()) {
+      say('日付が変わりました。前の計測を保存またはリセットしてください。');
+      return;
+    }
+    timeDay = today();
+    timeRun = performance.now();
+    timeTicker = setInterval(() => {
+      if (today() !== timeDay) pausePracticeTimer();
+      else renderPracticeTimer();
+    }, 1000);
+    renderPracticeTimer();
+  });
+  const timePause = button('計測を一時停止', pausePracticeTimer);
+  const timeSave = button('練習時間を保存', () => {
+    const seconds = Math.floor(timeAccumulated / 1000);
+    if (timeRun !== null || seconds < 1 || !timeDay) return;
+    if (
+      change((v) => {
+        if (!Array.isArray(v.practiceTimeReviews)) v.practiceTimeReviews = [];
+        v.practiceTimeReviews.push({ day: timeDay, type: timeType.value, seconds });
+      })
+    ) {
+      resetPracticeTimer();
+      renderDailyMenu();
+    }
+  });
+  const timeReset = button('計測をリセット', () => {
+    if (confirm('未保存の計測時間を破棄しますか？')) resetPracticeTimer();
+  });
+  actions(dailyMenu, timeStart, timePause, timeSave, timeReset);
+  note(dailyMenu, '計測は任意です。別の画面やタブに移動すると停止します。手入力した練習時間とは合算しません。');
+  function renderDailyMenu() {
+    menuBody.replaceChildren();
+    const v = load();
+    if (!v) return;
+    const d = v.daily[today()];
+    const dueCount = v.cards.filter((c) => c.due <= today()).length;
+    const hasFatigue = Number.isFinite(d?.fatigue) && d.fatigue >= 0 && d.fatigue <= 10;
+    if (d?.worsening === 'yes' || (hasFatigue && d.fatigue >= 7)) {
+      note(menuBody, '休止を優先：無理に課題を進めず、必要なら外部メモで予定を確認してください。');
+    } else if (!hasFatigue || d?.worsening !== 'no') {
+      note(menuBody, '体調未確認：今日の体調を確認し、無理のない範囲で練習してください。');
+    } else {
+      note(menuBody, d.fatigue >= 4 ? '軽めの練習案（任意）' : '今日の練習案（任意）');
+      note(menuBody, '過去の出来事を1件思い出す');
+      if (dueCount) note(menuBody, '期限が来たカードを1枚復習（残り ' + dueCount + '枚）');
+      if (d.fatigue < 4) note(menuBody, '業務指示・説明の練習を1題');
+    }
+    const rows = Array.isArray(v.practiceTimeReviews) ? v.practiceTimeReviews : [];
+    const current = rows.filter((row) => row.day === today() && Number.isFinite(row.seconds));
+    const total = current.reduce((sum, row) => sum + Math.max(0, row.seconds), 0);
+    timeHistory.textContent =
+      '今日の計測記録：' + current.length + '件・' + Math.floor(total / 60) + '分' + (total % 60) + '秒';
+  }
+  renderPracticeTimer();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pausePracticeTimer();
+  });
+  window.addEventListener('pagehide', pausePracticeTimer);
+  new MutationObserver(() => {
+    if (pane.hidden) pausePracticeTimer();
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+
   const delayed = section(root, '1-A｜過去の出来事を思い出す');
   delayed.id = 'cognitiveDelayedRecall';
   note(
@@ -4480,9 +4599,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         renderOralHistory();
         renderSelfHistory();
         clearTransfer();
+        resetPracticeTimer();
         fillDaily();
         renderCards();
         renderStats();
+        renderDailyMenu();
         say('研究室の記録を削除しました。');
       } catch (e) {
         say('削除できませんでした。');
@@ -4493,6 +4614,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   fillDaily();
   renderCards();
   renderStats();
+  renderDailyMenu();
   window.addEventListener('storage', (e) => {
     if (e.key === KEY || e.key === null) {
       renderCards();
@@ -4508,12 +4630,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       )
         clearTransfer();
       else refreshTransfer();
+      renderDailyMenu();
     }
   });
   new MutationObserver(() => {
     if (!pane.hidden) {
       renderCards();
       renderStats();
+      renderDailyMenu();
     } else if (active) {
       active = null;
       shown = false;
