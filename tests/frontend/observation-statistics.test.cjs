@@ -186,8 +186,7 @@ test('latest saved reference does not substitute incomplete observations or miss
   const missing = record(null, {}, { local_date: '2026-12-06' });
   missing.payload.value_text = '欠測';
   missing.payload.status = 'NOT_APPLICABLE';
-  assert.deepEqual(
-    stats.latestPastReference([partial, missing, complete], 'WX.01', '2026-12-08'),
-    [complete],
-  );
+  assert.deepEqual(stats.latestPastReference([partial, missing, complete], 'WX.01', '2026-12-08'), [
+    complete,
+  ]);
 });
