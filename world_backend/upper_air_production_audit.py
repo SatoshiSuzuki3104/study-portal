@@ -280,8 +280,8 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
             else:
                 try:
                     observations = fetch(station, day.year, day.month, hour, 850, now)
-                    official = [
-                        row["values"]["temperature"]["value"]
+                    official_rows = [
+                        row
                         for row in observations
                         if dt.datetime.fromisoformat(row["nominal_time"])
                         == dt.datetime.combine(day, dt.time(hour), JST)
@@ -292,16 +292,30 @@ def audit(day, rows, now, fetch=probe, live=True, inspect=inspect_missing_slot):
                         and "temperature" in row["values"]
                         and row["values"]["temperature"]["unit"] == "℃"
                     ]
-                    if len(official) == 1:
-                        item["official"] = official[0]
-                        item["status"] = (
-                            "matched"
-                            if math.isclose(values[0], official[0], rel_tol=0, abs_tol=1e-6)
-                            else "mismatch"
-                        )
-                        item["classification"] = (
-                            "OBSERVED" if item["status"] == "matched" else "MISMATCH"
-                        )
+                    if len(official_rows) == 1:
+                        official_row = official_rows[0]
+                        item["official"] = official_row["values"]["temperature"]["value"]
+                        item["source_url"] = official_row.get("source_url")
+                        item["raw_hash"] = official_row.get("raw_hash")
+                        if not has_source_evidence(item):
+                            item["status"] = "official_unavailable"
+                            item["classification"] = "PARSE_FAILED"
+                        else:
+                            item["status"] = (
+                                "matched"
+                                if math.isclose(
+                                    values[0],
+                                    item["official"],
+                                    rel_tol=0,
+                                    abs_tol=1e-6,
+                                )
+                                else "mismatch"
+                            )
+                            item["classification"] = (
+                                "OBSERVED"
+                                if item["status"] == "matched"
+                                else "MISMATCH"
+                            )
                     else:
                         item.update(inspect(station, day, hour, now))
                         diagnosis = classify_diagnosis(item)
