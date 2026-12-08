@@ -892,7 +892,8 @@ def main():
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
         favorite = first.get_by_role("button", name="お気に入り登録", exact=True)
         favorite.click()
-        assert first.get_by_role("button", name="お気に入り解除").get_attribute("aria-pressed") == "true"
+        unfavorite = first.get_by_role("button", name="お気に入り解除")
+        assert unfavorite.get_attribute("aria-pressed") == "true"
         target = page.get_by_label("表示対象", exact=True)
         target.select_option("favorites")
         page.wait_for_function(
@@ -903,6 +904,20 @@ def main():
         first.get_by_label("拡大開始日").fill("2024-02-29")
         first.get_by_role("button", name="期間を拡大", exact=True).click()
         assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        first.get_by_role("button", name="全期間に戻す").click()
+        zoom_plot = first.locator("svg.world500-interactive-plot")
+        drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
+            const p=svg.createSVGPoint(); p.x=x; p.y=120;
+            const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
+        })""")
+        page.mouse.move(drag_points[0]["x"], drag_points[0]["y"])
+        page.keyboard.down("Shift")
+        page.mouse.down()
+        page.mouse.move(drag_points[1]["x"], drag_points[1]["y"], steps=5)
+        page.mouse.up()
+        page.keyboard.up("Shift")
+        zoom_start = first.get_by_label("拡大開始日")
+        assert zoom_start.input_value() > zoom_start.get_attribute("min")
         first.get_by_role("button", name="全期間に戻す").click()
         target.select_option("all")
         page.wait_for_function(
