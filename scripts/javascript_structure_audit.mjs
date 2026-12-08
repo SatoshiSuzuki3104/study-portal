@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const eslintRequire = createRequire(require.resolve('eslint/package.json'));
 const { parse } = eslintRequire('espree');
 const root = fileURLToPath(new URL('../', import.meta.url));
+const functionTypes = ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'];
 const generated = new Set([
   'world500.js',
   'world500-catalog.js',
@@ -101,7 +102,6 @@ export function analyze(sources) {
           candidates: matches,
         });
       }
-      const functionTypes = ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'];
       if (!functionTypes.includes(node.type)) continue;
       entry.functions += 1;
       if ([...walk(node.body)].length < 30) continue;
@@ -130,9 +130,7 @@ function main() {
   const paths = git(['ls-tree', '-r', '--name-only', '-z', commit])
     .split('\0')
     .filter(selected);
-  const sources = Object.fromEntries(
-    paths.map((path) => [path, git(['show', commit + ':' + path])]),
-  );
+  const sources = Object.fromEntries(paths.map((path) => [path, git(['show', commit + ':' + path])]));
   const report = { commit, ...analyze(sources) };
   console.log(JSON.stringify(report, null, 2));
   if (!report.fileCount || report.parseErrors.length) process.exitCode = 1;
