@@ -152,8 +152,11 @@ def classification_evidence(metric, row):
     return {
         "scientific_kind": proposed,
         "classification_status": (
-            "identity_review_required" if row["record_id"] != expected_id
-            else "aligned" if stored == proposed else "migration_required"
+            "identity_review_required"
+            if row["record_id"] != expected_id
+            else "aligned"
+            if stored == proposed
+            else "migration_required"
         ),
         "candidate_record_id": sha([*identity, proposed, snapshot]),
         "stored_identity_matches": row["record_id"] == expected_id,
@@ -258,8 +261,11 @@ def audit(now, fetch=fetch_records):
         "classification_counts": {
             status: sum(row.get("classification_status") == status for row in results)
             for status in (
-                "migration_required", "aligned", "identity_review_required",
-                "source_review_required", "not_reviewed",
+                "migration_required",
+                "aligned",
+                "identity_review_required",
+                "source_review_required",
+                "not_reviewed",
             )
         },
         "metrics": results,
