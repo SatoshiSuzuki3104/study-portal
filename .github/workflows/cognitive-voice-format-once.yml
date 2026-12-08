@@ -1,0 +1,35 @@
+name: Cognitive voice isolated formatter
+on:
+  push:
+    branches: [ci/cognitive-voice-format-20261208]
+    paths: [.github/workflows/cognitive-voice-format-once.yml]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.ref == 'refs/heads/ci/cognitive-voice-format-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Format and test only cognitive voice files
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          files=(memory.js nexus-ai/voice.test.cjs)
+          node node_modules/prettier/bin/prettier.cjs --debug-check "${files[@]}"
+          node node_modules/prettier/bin/prettier.cjs --write "${files[@]}"
+          node node_modules/prettier/bin/prettier.cjs --check "${files[@]}"
+          node --test nexus-ai/*.test.cjs
+          node node_modules/eslint/bin/eslint.js --format json "${files[@]}" > /tmp/naming.json || test "$?" -eq 1
+          node -e 'for(const f of require("/tmp/naming.json"))for(const m of f.messages)console.log(f.filePath,m.line,m.ruleId,m.message)'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "${files[@]}"
+          if ! git diff --cached --quiet; then
+            git commit -m 'style: format cognitive microphone code'
+            git push origin HEAD:refs/heads/ci/cognitive-voice-format-20261208
+          fi
