@@ -99,8 +99,20 @@ def main():
         for path in py:
             if python_ast(path) != before[path]:
                 raise SystemExit(f"Python AST changed: {path}")
-        run([*prettier, "--debug-check", *js, *css])
+        # Prettier can require a second pass for a legacy member chain in paper.js.
+        # Independently compare its original and final JS syntax trees, then
+        # demand idempotence and Prettier's semantic check on the settled output.
+        original = (ROOT / "paper.js").read_text(encoding="utf-8")
+        run([*prettier, "--debug-check", *[p for p in js if p != "paper.js"], *css])
         run([*prettier, "--write", *js, *css])
+        run([*prettier, "--write", "paper.js"])
+        result = subprocess.run(
+            ["node", "scripts/verify_paper_ast.mjs"], cwd=ROOT, text=True,
+            encoding="utf-8", input=original, check=False,
+        )
+        if result.returncode:
+            raise SystemExit("paper.js AST changed")
+        run([*prettier, "--debug-check", "paper.js"])
         for name in ("build_world.py", "build_encyclopedia.py", "build_study.py"):
             run([sys.executable, "scripts/" + name, "--write"])
     run(["ruff", "format", "--check", *py])
