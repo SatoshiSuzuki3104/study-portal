@@ -144,11 +144,4 @@ test('seasonal decomposition reports numeric overflow instead of returning inval
   const result = analysis.seasonal(values, 2);
   assert.equal(result.status, 'numeric_overflow');
 });
-test('temporary Prettier formatting probe', async () => {
-  const prettier = require('prettier');
-  const formatted = await prettier.format(fs.readFileSync(__filename, 'utf8'), {
-    filepath: __filename,
-  });
-  console.log(`PRETTIER_PROBE_BEGIN\\n${formatted}PRETTIER_PROBE_END`);
-});
 
