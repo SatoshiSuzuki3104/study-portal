@@ -239,6 +239,7 @@ test('iPhone standard recognition uses a single utterance and a hung stop can re
     true,
   );
   assert.equal(instance.continuous, false);
+  instance.onstart();
   c.voice.finish();
   assert.equal(timers.size, 1);
   [...timers.values()][0]();
@@ -252,4 +253,106 @@ test('iPhone standard recognition uses a single utterance and a hung stop can re
   [...timers.values()][0]();
   assert.equal(c.voice.busy(), false);
   assert.match(statuses.at(-1), /応答がありません/);
+});
+
+test('stop watchdog survives late results and repeated stop releases immediately', () => {
+  let instance,
+    nextId = 0;
+  const timers = new Map();
+  class Local {
+    constructor() {
+      instance = this;
+      this.processLocally = false;
+    }
+    start() {}
+    stop() {}
+    abort() {
+      this.aborted = true;
+    }
+  }
+  const c = load({
+    window: {
+      SpeechRecognition: Local,
+      setTimeout: (fn) => {
+        timers.set(++nextId, fn);
+        return nextId;
+      },
+      clearTimeout: (id) => timers.delete(id),
+    },
+  });
+  const target = { value: '' },
+    statuses = [],
+    ended = [];
+  c.voice.start(target, (s) => statuses.push(s), { ended: (ok) => ended.push(ok) });
+  instance.onstart();
+  c.voice.finish();
+  const timerId = [...timers.keys()][0];
+  const item = Object.assign([{ transcript: '確定' }], { isFinal: true });
+  instance.onresult({ results: [item] });
+  instance.onaudiostart();
+  assert.equal([...timers.keys()][0], timerId);
+  assert.equal(target.value, '確定');
+  assert.match(statuses.at(-1), /終了中/);
+  c.voice.finish();
+  assert.equal(c.voice.busy(), false);
+  assert.equal(instance.aborted, true);
+  assert.equal(timers.size, 0);
+  assert.deepEqual(ended, [false]);
+  instance.onend();
+  assert.deepEqual(ended, [false]);
+});
+test('cancel during pending permission and wrong-owner stop are safe', () => {
+  let instance;
+  class Local {
+    constructor() {
+      instance = this;
+      this.processLocally = false;
+    }
+    start() {}
+    abort() {
+      this.aborted = true;
+    }
+  }
+  const c = load({ window: { SpeechRecognition: Local } });
+  const owner = {},
+    target = { value: '' };
+  c.voice.start(target, () => {}, { owner });
+  assert.equal(
+    c.voice.finish(() => {}, {}),
+    false,
+  );
+  assert.equal(c.voice.busy(), true);
+  assert.equal(
+    c.voice.finish(() => {}, owner),
+    true,
+  );
+  assert.equal(instance.aborted, true);
+  assert.equal(c.voice.busy(), false);
+  instance.onstart();
+  assert.equal(c.voice.busy(), false);
+});
+test('manual correction prevents old microphone results overwriting answer', () => {
+  let instance, listener;
+  class Local {
+    constructor() {
+      instance = this;
+      this.processLocally = false;
+    }
+    start() {}
+    abort() {}
+  }
+  const c = load({ window: { SpeechRecognition: Local } });
+  const target = {
+    value: '',
+    addEventListener: (name, fn) => {
+      listener = fn;
+    },
+    removeEventListener: () => {},
+  };
+  c.voice.start(target, () => {});
+  target.value = '手入力';
+  listener();
+  instance.onresult({ results: [Object.assign([{ transcript: '古い結果' }], { isFinal: true })] });
+  assert.equal(target.value, '手入力');
+  assert.equal(c.voice.busy(), false);
 });
