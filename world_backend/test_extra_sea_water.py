@@ -4,13 +4,13 @@ import datetime as dt
 import unittest
 import urllib.error
 
+from sea_readback import verify_saved
 from sea_water import (
     STATIONS,
     annual_page,
     discover,
     fiscal_year,
     parse_sheet,
-    verify_saved,
     workbook_link,
 )
 
