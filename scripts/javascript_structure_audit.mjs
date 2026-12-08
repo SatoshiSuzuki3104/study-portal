@@ -92,8 +92,8 @@ export function analyze(sources) {
       if (typeof value === 'string') {
         const candidate = posix.normalize(posix.join(posix.dirname(path), value));
         const matches = value.startsWith('.')
-          ? [candidate, ...['.js', '.cjs', '.mjs'].map((ext) => candidate + ext)].filter(
-              (target) => paths.has(target),
+          ? [candidate, ...['.js', '.cjs', '.mjs'].map((ext) => candidate + ext)].filter((target) =>
+              paths.has(target),
             )
           : [];
         entry.explicitImports.push({
@@ -127,10 +127,10 @@ function git(args) {
 function main() {
   const ref = process.argv[2] ?? 'HEAD';
   const commit = git(['rev-parse', '--verify', '--end-of-options', ref + '^{commit}']).trim();
-  const paths = git(['ls-tree', '-r', '--name-only', '-z', commit])
-    .split('\0')
-    .filter(selected);
-  const sources = Object.fromEntries(paths.map((path) => [path, git(['show', commit + ':' + path])]));
+  const paths = git(['ls-tree', '-r', '--name-only', '-z', commit]).split('\0').filter(selected);
+  const sources = Object.fromEntries(
+    paths.map((path) => [path, git(['show', commit + ':' + path])]),
+  );
   const report = { commit, ...analyze(sources) };
   console.log(JSON.stringify(report, null, 2));
   if (!report.fileCount || report.parseErrors.length) process.exitCode = 1;
