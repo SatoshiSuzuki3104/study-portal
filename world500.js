@@ -601,6 +601,21 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return m;
   }
+  function latestPastNumeric(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        numeric(r) &&
+        !partialRecord(r) &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
+    );
+    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
+    return observationFirst(result);
+  }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
     if (!validDate(start || '')) return null;
@@ -751,6 +766,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -772,6 +788,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -4478,6 +4495,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             ),
           );
           const referenceRows = !has && code === 'SEA' ? marineReferenceRows(m.id) : [];
+          const selectedDate = currentDate || $('world500Date').value;
+          let fallbackRows = [];
+          if (!has && !period && code !== 'SEA') {
+            const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
+            fallbackRows = latestPastNumeric(past, m.id, selectedDate);
+          }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, !has);
           } else if (!has && referenceRows.length && marinePeakIds.has(m.id)) {
@@ -4492,7 +4515,21 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               rowDetail(r),
             );
           } else if (!has) {
-            item.append(el('strong', '-'));
+            if (fallbackRows.length) {
+              item.append(el('small', '選択日の値なし・以下は過去の参考値'));
+              for (const r of fallbackRows) {
+                const line = el('div', '', 'world503-line');
+                line.append(
+                  el('strong', displayValue(r)),
+                  el('small', '対象日 ' + r.local_date + '（選択日とは別）'),
+                  el('small', '取得時 ' + fmt(r.payload.fetched_at)),
+                  el('small', types[r.data_type] + ' ｜ ' + sources[r.source_id][0]),
+                  el('small', r.payload.location?.name || r.location_id),
+                  rowDetail(r),
+                );
+                item.append(line);
+              }
+            } else item.append(el('strong', '-'));
             let missingStrip = el('div', '', 'world517-strip');
             for (let [label, d] of period
               ? m.period_type === 'month'
@@ -4528,7 +4565,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             }
             item.append(missingStrip);
             if (m.blocker) item.append(el('small', m.blocker));
-            if (!period) {
+            if (!period && !fallbackRows.length) {
               let past = priorByMetric.get(m.id) || [];
               if (past.length) {
                 let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
@@ -4595,7 +4632,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ),
             );
           }
-          attachMetricKinds(item, m.id, has ? rs : referenceRows);
+          const kindRows = has ? rs : referenceRows.concat(fallbackRows);
+          attachMetricKinds(item, m.id, kindRows);
           grid.append(item);
         }
         if (count) {
