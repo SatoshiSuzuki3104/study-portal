@@ -1,4 +1,4 @@
-name: NEXUS missing data recovery
+name: NEXUS - Missing data recovery
 on:
   push:
     branches: [main]
@@ -17,7 +17,16 @@ concurrency:
   group: world530-recovery
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != '' && vars.WORLD_516_ENABLED != '' && vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != vars.WORLD_516_ENABLED) || (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != '' && vars.WORLD_518_ENABLED != '' && vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != vars.WORLD_518_ENABLED) || (vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != '' && vars.WORLD_519_ENABLED != '' && vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != vars.WORLD_519_ENABLED) || (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   recovery:
+    if: ${{ !((vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != '' && vars.WORLD_516_ENABLED != '' && vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != vars.WORLD_516_ENABLED) || (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != '' && vars.WORLD_518_ENABLED != '' && vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != vars.WORLD_518_ENABLED) || (vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != '' && vars.WORLD_519_ENABLED != '' && vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != vars.WORLD_519_ENABLED) || (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -52,11 +61,11 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_516_ENABLED: ${{ vars.WORLD_516_ENABLED }}
-          WORLD_518_ENABLED: ${{ vars.WORLD_518_ENABLED }}
-          WORLD_519_ENABLED: ${{ vars.WORLD_519_ENABLED }}
-          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
-          WORLD_521_ENABLED: ${{ vars.WORLD_521_ENABLED }}
+          WORLD_516_ENABLED: ${{ (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED || vars.WORLD_516_ENABLED) }}
+          WORLD_518_ENABLED: ${{ (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED || vars.WORLD_518_ENABLED) }}
+          WORLD_519_ENABLED: ${{ (vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED || vars.WORLD_519_ENABLED) }}
+          WORLD_520_ENABLED: ${{ (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED || vars.WORLD_520_ENABLED) }}
+          WORLD_521_ENABLED: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) }}
           FAMILY: ${{ matrix.family }}
           SOURCE: ${{ matrix.source }}
           MODE: ${{ inputs.mode || 'collect' }}
