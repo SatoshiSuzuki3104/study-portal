@@ -87,9 +87,8 @@ test('review-only palette audit: 66 pairs in each of five vision models', (t) =>
     assert.ok(pairs.every((pair) => Number.isFinite(pair.deltaE)));
     pairs.sort((a, b) => a.deltaE - b.deltaE);
     const review = pairs.filter((pair) => pair.deltaE < 10);
-    t.diagnostic(
-      JSON.stringify({ mode, pairs: pairs.length, review: review.length, closest: pairs[0] }),
-    );
+    const report = { mode, pairs: pairs.length, review: review.length, closest: pairs[0] };
+    t.diagnostic(JSON.stringify(report));
   }
 });
 
@@ -114,9 +113,8 @@ test('review-only numerical stability audit with analytical reference results', 
     return ok;
   };
   assert.ok(check('ordinary mean', dashboard.summary([1, 2, 3]).mean, 2));
-  assert.ok(
-    check('ordinary correlation', dashboard.correlation(map([1, 2, 3]), map([2, 4, 6])).r, 1),
-  );
+  const ordinary = dashboard.correlation(map([1, 2, 3]), map([2, 4, 6]));
+  assert.ok(check('ordinary correlation', ordinary.r, 1));
   const huge = dashboard.summary([1e308, 1e308]);
   check('finite mean near IEEE754 limit', huge.mean, 1e308);
   check('finite median near IEEE754 limit', huge.median, 1e308);
@@ -223,9 +221,8 @@ test('review-only audit of reference arithmetic limitations', (t) => {
       name === 'large offset mean'
         ? actual === expected
         : Math.abs(actual - expected) / Math.abs(expected) <= 1e-12;
-    t.diagnostic(
-      JSON.stringify({ referenceLimit: name, actual, expected, status: ok ? 'pass' : 'review' }),
-    );
+    const status = ok ? 'pass' : 'review';
+    t.diagnostic(JSON.stringify({ referenceLimit: name, actual, expected, status }));
   }
 });
 
@@ -267,16 +264,16 @@ function binaryUnits(value) {
   const bits = view.getBigUint64(0);
   const exponent = Number((bits >> 52n) & 2047n);
   const fraction = bits & ((1n << 52n) - 1n);
-  const units = exponent ? ((1n << 52n) | fraction) << BigInt(exponent - 1) : fraction;
+  const significand = (1n << 52n) | fraction;
+  const units = exponent ? significand << BigInt(exponent - 1) : fraction;
   return bits >> 63n ? -units : units;
 }
 
 function rationalExponent(numerator, denominator) {
   let exponent = numerator.toString(2).length - denominator.toString(2).length;
-  const below =
-    exponent >= 0
-      ? numerator < denominator << BigInt(exponent)
-      : numerator << BigInt(-exponent) < denominator;
+  const left = exponent >= 0 ? numerator : numerator << BigInt(-exponent);
+  const right = exponent >= 0 ? denominator << BigInt(exponent) : denominator;
+  const below = left < right;
   if (below) exponent--;
   return exponent;
 }
