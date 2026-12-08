@@ -1069,6 +1069,34 @@ def main():
         assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
         assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
         assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        page.evaluate("""() => {
+            window.catalogScopeNodes = ['world500Metrics', 'world500Sources'].map(
+                id => document.getElementById(id).firstElementChild
+            );
+            const search = document.getElementById('world500Search');
+            search.value = 'WX.01';
+            search.dispatchEvent(new Event('input', {bubbles:true}));
+        }""")
+        assert page.locator('#world500Catalog [data-icon-metric="WX.01"]').count() == 1
+        assert page.locator('#world500Catalog [data-icon-metric="WX.02"]').count() == 0
+        page.evaluate("""() => {
+            const filter = document.getElementById('world500Filter');
+            filter.value = 'available';
+            filter.dispatchEvent(new Event('change', {bubbles:true}));
+        }""")
+        assert page.locator("#world500Catalog [data-icon-metric]").count() == 0
+        page.evaluate("""() => {
+            const filter = document.getElementById('world500Filter');
+            filter.value = 'all';
+            filter.dispatchEvent(new Event('change', {bubbles:true}));
+            const search = document.getElementById('world500Search');
+            search.value = '';
+            search.dispatchEvent(new Event('input', {bubbles:true}));
+        }""")
+        assert page.locator('#world500Catalog [data-icon-metric="WX.02"]').count() == 1
+        assert page.evaluate("""() => ['world500Metrics', 'world500Sources'].every(
+            (id, i) => document.getElementById(id).firstElementChild === catalogScopeNodes[i]
+        )""")
         page.locator("#world500Metrics [data-marine-audit-link]").click()
         assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
         sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
