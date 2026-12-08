@@ -121,3 +121,7 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 - Import main 7c2ae9b CSS and HTML unchanged, preserving parallel UI changes.
 - Make storage initialization single-flight for the page lifetime. Close a late IndexedDB connection after an open request was blocked, observe transaction failures alongside requests, verify every migrated value before any matching legacy key is removed, and reject writes when storage is faulted even if the optimistic value matches. Reject undefined serialization. Preserve DB name, keys, schema, recovery retention and export format.
 - Add real Chromium IndexedDB regression on a routed fixture: migration, duplicate init, two queued writes, cross-tab conflict, rejected post-fault write, committed export and reload. No UI, production DB or live user data touched.
+
+## Ver.6.1 architecture consolidation phase E1
+- Introduce a Python canonical metric catalog reader/validator shared by browser projection and adapter contract tests. All existing 700 entries stay unchanged; the original daily weather field declarations are checked against canonical units. Candidate sources are not proof of live observations; further provider/location reconciliation remains open.
+- Extract legacy daily adapter dispatch into a pure dependency-injected module; preserve all modes and collection windows. Fix the pending service worker test formatting without changing assertions.

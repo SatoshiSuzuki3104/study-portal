@@ -6,10 +6,12 @@ Does not call build_catalog.py, which contains historical migration assumptions.
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT / "world500_catalog.json"
+sys.path.insert(0, str(ROOT / "world_backend"))
+from nexus_catalog import load_catalog
 PROJECTION = ROOT / "world500-catalog.js"
 PATTERN = re.compile(
     r"\s*const WORLD500_GROUPS\s*=\s*(.*?);\s*"
@@ -22,7 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    master = json.loads(MASTER.read_text(encoding="utf-8"))
+    master = load_catalog()
     groups, metrics = master["groups"], master["metrics"]
     ids = [item["id"] for item in metrics]
     if len(ids) != len(set(ids)):
