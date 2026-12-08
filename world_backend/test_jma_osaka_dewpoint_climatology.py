@@ -1,6 +1,7 @@
 """Verify aggregate error weighting, seasonal bins and missing-day coverage."""
 
 import datetime as dt
+import hashlib
 import unittest
 
 import jma_osaka_dewpoint_climatology as audit
@@ -24,6 +25,16 @@ class DewpointClimatologyTests(unittest.TestCase):
         self.assertEqual(result["strata"]["temperature"]["30_or_above"]["n"], 1)
         self.assertEqual(result["strata"]["humidity"]["90_or_above"]["n"], 1)
 
+    def test_quality_screen_refuses_small_samples_and_flags_large_error(self):
+        day = dt.date(2025, 1, 1)
+        rows = [(day, 15, 60, 0.03)] * 24
+        result = audit.summarize(rows, 1, [])
+        self.assertEqual(result["quality_screen"]["status"], "INSUFFICIENT")
+        self.assertEqual(result["strata"]["season"]["DJF"]["distinct_days"], 1)
+        rows[0] = (day, 15, 60, 0.6)
+        self.assertEqual(audit.summarize(rows, 1, [])["quality_screen"]["status"], "REVIEW")
+        self.assertEqual(audit.summarize(rows, 2, [])["quality_screen"]["status"], "INCOMPLETE")
+
     def test_published_fixture_and_failed_day(self):
         day = dt.date(2025, 11, 2)
         samples = [line.split() for line in PUBLISHED.splitlines()]
@@ -34,6 +45,9 @@ class DewpointClimatologyTests(unittest.TestCase):
         self.assertEqual(result["valid_days"], 1)
         self.assertEqual(len(result["failed_days"]), 1)
         self.assertTrue(result["not_ten_minute_validation"])
+        self.assertEqual(result["quality_screen"]["status"], "INCOMPLETE")
+        self.assertEqual(len(result["source_manifest"]), 1)
+        self.assertEqual(result["source_manifest"][0]["sha256"], hashlib.sha256(raw).hexdigest())
         with self.assertRaises(ValueError):
             audit.audit([day, day], lambda _: raw, delay=0)
 
