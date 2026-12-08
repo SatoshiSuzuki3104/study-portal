@@ -108,9 +108,7 @@ def main():
             capture_output=True,
             timeout=20,
         )
-    rows = parse(
-        result.stdout.decode("utf-8"), hashlib.sha256(raw).hexdigest(), now, url, month
-    )
+    rows = parse(result.stdout.decode("utf-8"), hashlib.sha256(raw).hexdigest(), now, url, month)
     # Independently read source table (2026-09-02): center 29.5 C, pH 7.9, flow 161.81.
     expected = [29.5, 7.9, 161.81]
     if url == URL and [r["value_numeric"] for r in rows] != expected:
