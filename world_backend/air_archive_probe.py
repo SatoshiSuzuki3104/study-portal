@@ -14,7 +14,7 @@ import zipfile
 from air_station_coordinates import match_catalog, parse_station_file
 
 NIES = "https://www.nies.go.jp/igreen/tm_down.html"
-MODERN = "https://tenbou.nies.go.jp/download/"
+MODERN = "https://tenbou.nies.go.jp/download/index.html"
 OSAKA = "https://taiki.kankyo.pref.osaka.jp/download/"
 YEAR = 2024
 TARGET = "TM20240027.txt"
@@ -129,29 +129,59 @@ def original_file(path):
 
 
 def main():
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import Error, sync_playwright
 
     out = Path("air_archive_evidence")
     out.mkdir(exist_ok=True)
     evidence = {}
+
+    def save_controls():
+        (out / "official_controls.json").write_text(
+            json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         try:
-            page = browser.new_page(accept_downloads=True)
-            pages = ((MODERN, "nies_current"), (OSAKA, "osaka_archive"), (NIES, "nies_legacy"))
-            for url, label in pages:
+            # Use separate pages for diagnostics, preserving the modern page for
+            # the actual search. Do not reload a successful navigation.
+            for url, label in ((OSAKA, "osaka_archive"), (NIES, "nies_legacy")):
+                page = browser.new_page()
                 try:
                     response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
                     if response is None or response.status != 200:
                         raise ValueError("archive page unavailable")
-                    page.wait_for_timeout(1500)
                     evidence[label] = {"status": response.status, "controls": controls(page)}
-                except Exception as exc:
-                    evidence[label] = {"error": type(exc).__name__}
-            (out / "official_controls.json").write_text(
-                json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
-            page.goto(MODERN, wait_until="load", timeout=30000)
+                except (Error, ValueError) as exc:
+                    evidence[label] = {"error": type(exc).__name__, "detail": str(exc)[:400]}
+                finally:
+                    page.close()
+                    save_controls()
+            attempts = []
+            evidence["nies_current"] = {"attempts": attempts}
+            page = browser.new_page(accept_downloads=True)
+            for attempt in range(2):
+                try:
+                    response = page.goto(MODERN, wait_until="domcontentloaded", timeout=30000)
+                except Error as exc:
+                    attempts.append({"error": type(exc).__name__, "detail": str(exc)[:400]})
+                    save_controls()
+                    # One bounded retry only for transport failure; never retry
+                    # HTTP denial or attempt to circumvent access restrictions.
+                    if attempt or "ERR_CONNECTION_RESET" not in str(exc):
+                        raise
+                    page.wait_for_timeout(3000)
+                    continue
+                if response is None or response.status != 200:
+                    attempts.append({"status": response.status if response else None})
+                    save_controls()
+                    raise ValueError("modern archive page unavailable")
+                attempts.append({"status": response.status, "url": page.url})
+                save_controls()
+                break
+            page.locator("#ms_search_button").wait_for(state="visible", timeout=30000)
+            evidence["nies_current"]["controls"] = controls(page)
+            save_controls()
             select_station_search(page)
             file = download_station_file(page, out)
             raw = original_file(file)
