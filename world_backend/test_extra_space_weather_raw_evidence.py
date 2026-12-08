@@ -13,6 +13,7 @@ from space_weather_raw_evidence import (
     read_evidence,
     reference_from_payload,
     replay_evidence,
+    restore_referenced_evidence,
     store_evidence,
 )
 
@@ -101,6 +102,44 @@ class SpaceWeatherRawEvidenceTest(unittest.TestCase):
         for args in ((-1, 3650, 2), (1000, 0, 2), (1000, 3650, 0), (True, 3650, 2)):
             with self.assertRaises(ValueError):
                 capacity_projection(*args)
+
+    def test_restore_distinct_archive_and_idempotence(self):
+        raw = b"original response"
+        digest = digest_of(raw)
+        payload = {
+            "record_id": "a" * 64,
+            "metric_id": "SW.14",
+            "source_id": "kyoto_dst",
+            "adapter_version": "test",
+            "fetched_at": "2026-12-08T10:00:00Z",
+            "raw_hash": digest,
+        }
+        references = [reference_from_payload(payload, 1), reference_from_payload(payload, 2)]
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "source"
+            destination = Path(root) / "backup"
+            store_evidence(source, raw, digest)
+            for _ in range(2):
+                report = restore_referenced_evidence(source, destination, references)
+                self.assertEqual(report["status"], "restored")
+                self.assertEqual(report["copied_or_verified_objects"], 1)
+                self.assertEqual(report["destination_audit"]["verified_references"], 2)
+                self.assertEqual(read_evidence(destination, digest), raw)
+            with self.assertRaises(ValueError):
+                restore_referenced_evidence(source, source / "nested", references)
+            with self.assertRaises(ValueError):
+                restore_referenced_evidence(source, source, references)
+            bad = {**references[0], "revision": 3, "raw_hash": "b" * 64}
+            empty = Path(root) / "empty"
+            report = restore_referenced_evidence(source, empty, [*references, bad])
+            self.assertEqual(report["status"], "preflight_failed")
+            self.assertFalse(empty.exists())
+            path = evidence_path(destination, digest)
+            path.write_bytes(b"corrupt")
+            report = restore_referenced_evidence(source, destination, references)
+            self.assertEqual(report["status"], "destination_conflict")
+            self.assertEqual(path.read_bytes(), b"corrupt")
+            self.assertEqual(read_evidence(source, digest), raw)
 
 
 if __name__ == "__main__":
