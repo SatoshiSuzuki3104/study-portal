@@ -31,6 +31,11 @@ function makeFixture() {
     quality: 'verified',
     missingRate: 0,
   }));
+  result.series = references.map(
+    ({ metricId, sourceId, location, unit, timeBasis, aggregation, origin }) => ({
+      metricId, sourceId, location, unit, timeBasis, aggregation, origin,
+    }),
+  );
   const request = {
     id: 'note-1',
     theme: 'synthetic study',
@@ -175,4 +180,50 @@ async function verifyPanels(api, assert) {
 test('EXP-beta optional DOM panels and explicit save', async () => {
   const api = await import('../../frontend/expansion/world/world-ui.mjs');
   await verifyPanels(api, assert);
+});
+
+async function verifyBinding(api, assert, makeRepository, makeStorage) {
+  const { result, context, request } = makeFixture();
+  for (const field of ['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin']) {
+    const refs = request.references.map((ref, i) => i ? ref : { ...ref, [field]: 'different' });
+    assert.throws(() => api.researchNoteInput({ ...request, result, scope: context.scope, references: refs }));
+  }
+  assert.throws(() => api.researchNoteInput({ ...request, result: {...result, series: undefined}, scope: context.scope }));
+  if (!makeRepository || !makeStorage) return;
+  let owner = context.scope;
+  let state = { unrelated: { keep: true } };
+  let writes = 0;
+  const storage = makeStorage({
+    field: 'fixtureNotes',
+    activeScope: () => owner,
+    readState: async () => state,
+    compareAndSwapState: async (scope, before, after) => {
+      if (scope !== owner || JSON.stringify(before) !== JSON.stringify(state)) return false;
+      state = after;
+      writes++;
+      return true;
+    },
+  });
+  const repo = makeRepository({scope: owner, activeScope: () => owner, ...storage});
+  const input = {context, result, request, repository: repo, getContext: () => ({...context, scope: owner})};
+  assert.equal((await api.saveResearchResult(input)).state, 'ready');
+  assert.equal((await api.saveResearchResult(input)).state, 'ready');
+  assert.equal(writes, 1);
+  const restored = makeRepository({scope: owner, activeScope: () => owner, ...storage});
+  const notes = await restored.list();
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].revision, 1);
+  assert.equal(notes[0].references[0].sourceId, result.series[0].sourceId);
+  assert.equal(notes[0].references[1].metricId, result.series[1].metricId);
+  assert.equal(state.unrelated.keep, true);
+  assert.equal((await api.saveResearchResult({...input, request:{...request, operationId:'other'}})).state, 'error');
+  assert.equal(writes, 1);
+  owner = 'other';
+  assert.equal((await api.saveResearchResult(input)).state, 'unavailable');
+  assert.equal(writes, 1);
+}
+
+test('EXP-beta rejects references that differ from the analyzed series', async () => {
+  const api = await import('../../frontend/expansion/world/world-ui.mjs');
+  await verifyBinding(api, assert);
 });

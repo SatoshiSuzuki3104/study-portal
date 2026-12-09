@@ -16,11 +16,13 @@ function researchNoteInput({ result, scope, id, theme, references, analysisVersi
     typeof analysisVersion !== 'string' ||
     !analysisVersion.trim() ||
     !Array.isArray(references) ||
-    references.length !== 2
+    references.length !== 2 ||
+    !Array.isArray(result.series) ||
+    result.series.length !== 2
   ) {
     throw Error('invalid research result');
   }
-  const refs = references.map((ref) => {
+  const refs = references.map((ref, index) => {
     if (
       !ref ||
       ref.kind !== 'observation' ||
@@ -34,7 +36,11 @@ function researchNoteInput({ result, scope, id, theme, references, analysisVersi
       ref.end !== result.end ||
       ref.dataType !== 'OBS' ||
       ref.quality !== 'verified' ||
-      ref.missingRate !== 0
+      ref.missingRate !== 0 ||
+      !result.series[index] ||
+      !['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin'].every(
+        (key) => ref[key] === result.series[index][key],
+      )
     ) {
       throw Error('invalid observation reference');
     }

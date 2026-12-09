@@ -210,6 +210,15 @@ function crossScienceFoundation({ left, right, start, end, asOf, engines, confou
     confounders: Array.isArray(confounders) ? confounders.filter((v) => typeof v === 'string') : [],
     uncertainty: 'exploratory; autocorrelation, selection bias and confounding not adjusted',
     units: [left.spec.unit, right.spec.unit],
+    series: [left.spec, right.spec].map((spec) => ({
+      metricId: spec.metricId,
+      sourceId: spec.sourceId,
+      location: spec.locationId,
+      unit: spec.unit,
+      timeBasis: spec.dayBoundary,
+      aggregation: spec.aggregation,
+      origin: spec.origin,
+    })),
   };
 }
 
