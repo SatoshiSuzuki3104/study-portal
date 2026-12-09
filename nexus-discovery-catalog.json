@@ -856,7 +856,14 @@
     "category": "岩手県奥州市",
     "body": "緯度観測の歴史を持つ天文学の研究拠点。位置を精密に測る技術の発展に注目します。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mizusawa.html",
-    "credit": "国立天文台"
+    "credit": "国立天文台",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg/330px-NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg",
+      "credit": "Suikotei / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "緯度観測の歴史を持つ天文学の研究拠点。位置を精密に測る技術の発展に注目します。 写真は2025年4月26日撮影の水沢VLBI観測所の3.3mパラボラアンテナ。"
   },
   {
     "id": "T23",
@@ -887,7 +894,14 @@
     "category": "チリ・アタカマ砂漠",
     "body": "標高約5000mにある電波観測施設。複数アンテナを組み合わせる観測技術を学ぶ入口です。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
-    "credit": "国立天文台施設一覧"
+    "credit": "国立天文台施設一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:14_antennas_at_the_ALMA_AOS_(alma-14-ants-aos-3).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg/330px-14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg",
+      "credit": "ALMA (ESO/NAOJ/NRAO), J. Guarda (ALMA)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "標高約5000mにある電波観測施設。複数アンテナを組み合わせる観測技術を学ぶ入口です。 写真は2011年5月、標高約5,000mのチャナントール高原に設置された14基の口径12mアンテナ（縮小画像）。"
   },
   {
     "id": "P21",
@@ -1198,7 +1212,14 @@
     "category": "三重県伊賀市",
     "body": "洪水の一部を貯留し下流への流量を抑える施設。洪水調節用容量と河川流量確保の両立を学びます。",
     "url": "https://www.water.go.jp/kansai/kizugawa/kawakami/outline/index.htm",
-    "credit": "水資源機構"
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kawakami_dam_in_Iga_city.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Kawakami_dam_in_Iga_city.jpg/330px-Kawakami_dam_in_Iga_city.jpg",
+      "credit": "ブルーノ・プラス / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "洪水の一部を貯留し下流への流量を抑える施設。洪水調節用容量と河川流量確保の両立を学びます。 写真は2023年12月撮影の川上ダムの堤体。"
   },
   {
     "id": "T33",
@@ -1236,7 +1257,14 @@
     "category": "奈良県五條市",
     "body": "十津川上流のダム。大滝ダムと同じ統合管理事務所の管理対象であり、複数施設の運用体制に注目します。",
     "url": "https://www.kkr.mlit.go.jp/kinokawa/",
-    "credit": "国土交通省紀の川ダム統合管理事務所"
+    "credit": "国土交通省紀の川ダム統合管理事務所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sarutani_Dam_left_view.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sarutani_Dam_left_view.jpg/250px-Sarutani_Dam_left_view.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "十津川上流のダム。大滝ダムと同じ統合管理事務所の管理対象であり、複数施設の運用体制に注目します。 写真は2010年8月8日撮影の猿谷ダムの堤体と放流設備。"
   },
   {
     "id": "P31",
@@ -3196,7 +3224,14 @@
     "category": "福岡県",
     "body": "用水供給を支える貯水を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Egawa-2424-r1.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Egawa-2424-r1.JPG/330px-Egawa-2424-r1.JPG",
+      "credit": "河川一等兵（Qurrenによる色調・回転・トリミング調整） / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "用水供給を支える貯水を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2008年公開の江川ダムの堤体と洪水吐。"
   },
   {
     "id": "T99",
