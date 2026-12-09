@@ -1,4 +1,5 @@
 'use strict';
 
-// Include the local AI contract in the existing frontend CI test entrypoint.
+// Include local AI contracts and forecast verification in the existing frontend CI entrypoint.
 require('../../nexus-ai/world-insight.test.cjs');
+require('../../nexus-ai/forecast-verification.test.cjs');
