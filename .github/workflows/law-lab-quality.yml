@@ -1,0 +1,38 @@
+name: LAW LAB quality
+on:
+  pull_request:
+    paths:
+      - 'law-lab/**'
+      - '.github/workflows/law-lab-quality.yml'
+  workflow_dispatch:
+    inputs:
+      live_probe:
+        description: 'Read-only official e-Gov probe (artifact only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check law-lab/app.mjs
+      - run: node --test law-lab/model.test.mjs
+      - run: python3 -m unittest discover -s law-lab -p 'test_*.py' -v
+  live-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.live_probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 law-lab/fetch_original.py --law-id 339AC0000000170 --output law-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: law-lab-egov-evidence
+          path: law-evidence
+          retention-days: 7
