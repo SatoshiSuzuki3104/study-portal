@@ -40,7 +40,8 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
       res.end(status === 204 ? undefined : JSON.stringify(body));
     }
     if (!allowed) return send(403, { error: 'origin_denied' });
-    if (!['/v1/grade', '/v1/status', '/v1/world-insight'].includes(req.url)) return send(404, { error: 'not_found' });
+    if (!['/v1/grade', '/v1/status', '/v1/world-insight'].includes(req.url))
+      return send(404, { error: 'not_found' });
     if (req.method === 'OPTIONS') return send(204);
     if (req.method !== 'POST') return send(405, { error: 'method_denied' });
     const actual = Buffer.from(req.headers.authorization || '');
@@ -74,7 +75,9 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
       let input;
       try {
         const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        input = scientific ? insight.validateInsightRequest(parsed, model) : validateRequest(parsed, model);
+        input = scientific
+          ? insight.validateInsightRequest(parsed, model)
+          : validateRequest(parsed, model);
       } catch (_) {
         return send(400, { error: 'invalid_request' });
       }
@@ -91,7 +94,9 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
       if (raw.length > 131072) return send(502, { error: 'invalid_ai_output' });
       const body = JSON.parse(raw);
       const output = JSON.parse(body.message?.content || '');
-      const result = scientific ? insight.validateInsightResult(output) : validateResult(output, input);
+      const result = scientific
+        ? insight.validateInsightResult(output)
+        : validateResult(output, input);
       send(200, { ...result, version: scientific ? insight.VERSION : VERSION, model });
     } catch (_) {
       send(502, { error: 'assessment_failed' });

@@ -4025,7 +4025,8 @@ function createObservationDashboard({
       }
       if (!insightSession) {
         config.hidden = false;
-        result.textContent = 'PCで起動したNEXUS AIのローカルモデルとトークンを入力してください。';
+        result.textContent =
+          'PCで起動したNEXUS AIのローカルモデルとトークンを入力してください。';
         return;
       }
       if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
@@ -4052,6 +4053,10 @@ function createObservationDashboard({
         })),
       };
       const key = JSON.stringify(payload);
+      if (new TextEncoder().encode(key).length > 32768) {
+        result.textContent = '分析データ量が多いため、期間または系列を絞ってください。';
+        return;
+      }
       function show(lines) {
         result.replaceChildren();
         for (const line of lines) {
@@ -4073,7 +4078,9 @@ function createObservationDashboard({
           }
           result.append(p);
         }
-        result.append(el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'));
+        result.append(
+          el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'),
+        );
       }
       if (insightCache.has(key)) {
         show(insightCache.get(key));
@@ -4081,6 +4088,7 @@ function createObservationDashboard({
       }
       insightBusy = true;
       button.disabled = true;
+      connect.disabled = true;
       result.textContent = 'AIが現象を考察しています…';
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 125000);
@@ -4116,18 +4124,21 @@ function createObservationDashboard({
           throw new Error('AI出力形式エラー');
         insightCache.set(key, data.lines);
         if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
-        if (root.isConnected) show(data.lines);
+        if (box.isConnected) show(data.lines);
       } catch (error) {
-        if (root.isConnected)
-          result.textContent = 'AI考察を取得できません。ローカルAIの起動・接続を確認してください。';
+        if (box.isConnected)
+          result.textContent =
+            'AI考察を取得できません。ローカルAIの起動・接続を確認してください。';
       } finally {
         clearTimeout(timeout);
         insightBusy = false;
         button.disabled = false;
+        connect.disabled = false;
       }
     }
     button.onclick = run;
     connect.onclick = () => {
+      if (insightBusy) return;
       if (!/^[a-f0-9]{64}$/.test(token.value) || !model.value.trim()) {
         result.textContent = 'モデル名と64桁のセッショントークンを確認してください。';
         return;
