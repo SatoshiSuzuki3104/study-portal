@@ -1,0 +1,845 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "GHG",
+  "items": {
+    "GHG.04": {
+      "metric_id": "GHG.04",
+      "title_ja": "全球六フッ化硫黄（SF₆） 月平均濃度",
+      "title_en": "Global monthly mean atmospheric SF6 mole fraction",
+      "unit": "ppt",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "六フッ化硫黄は硫黄一原子とフッ素六原子がつくる対称性の高い化合物である。気体は電気設備の絶縁や遮断などに利用され、排出された分子の大気中での残留が長いことから気候変化との関係が研究されている。分子の振動による赤外線との相互作用と、電気的な絶縁の性質は異なる物理現象である。全球観測統計はこうした人工ガスの大気への蓄積を調べる手掛かりとなるが、局所の設備内部や作業環境の測定とは異なる。濃度・増加量・質量排出は区別して扱う。",
+        "scope": "化合物の分子構造・性質・電気用途の独立した導入。日英記事の該当箇所を照合。",
+        "difference": "本指標はNOAAの背景大気観測網に基づく全球月平均乾燥モル分率で、化合物一般の説明や設備内濃度ではない。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "六フッ化硫黄",
+          "url": "https://ja.wikipedia.org/wiki/六フッ化硫黄"
+        },
+        "en": {
+          "title": "Sulfur hexafluoride",
+          "url": "https://en.wikipedia.org/wiki/Sulfur_hexafluoride"
+        },
+        "attribution": "Wikipedia contributors（日英記事へのリンク）。逐語引用・画像転用なし。独立した日本語説明。数値係数の一次資料には用いない。"
+      },
+      "article": {
+        "version": 1,
+        "title": "全球六フッ化硫黄（SF₆） 月平均濃度",
+        "lead": "SF₆の月平均濃度は、背景大気に蓄積した六フッ化硫黄の乾燥モル分率です。 単位pptは一兆分率。月平均と年増加量、設備内のガス量は別です。 電力設備の保守と気候変化をつなぐ指標ですが、特定施設の排出は直接測れません。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 微量の人工ガスをなぜ測るか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電力設備に用いられる六フッ化硫黄は、漏えい後に大気へ移動し長期にわたって残る。受変電設備の保守という局地的な活動と、全球の気候変化を一つの物質で結ぶことができる。濃度を観測する目的は、設備の密閉性能を直接測定することではなく、背景大気の蓄積の推移を独立した証拠で捉えることである。国別インベントリと突き合わせる場合にも、濃度から特定施設の寄与を即断せず、輸送と排出の情報を別途集める。"
+                },
+                {
+                  "type": "figure",
+                  "id": "molecule"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "EPA"
+              ]
+            },
+            {
+              "title": "B02 乾燥空気モル分率の定義",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象は全球六フッ化硫黄（SF₆） 月平均濃度である。pptは乾燥試料中の物質量比を一兆倍した数値であり、気体の質量分率や体積当たり質量とは異なる。圧縮容器のガス密度を示す値でもない。湿った試料と乾燥試料は分母が異なるため、比較時には水蒸気除去や補正の定義を統一する。月平均は指定月の代表値であり、月末の瞬間濃度でも、当日の実測値でもない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "x_{\\rm ppt}=10^{12}\\frac{n_{\\rm SF_6}}{n_{\\rm dry}}",
+                  "note": "nは物質量 mol。xはppt表示の数値。"
+                },
+                {
+                  "type": "key",
+                  "text": "濃度と排出量は異なる物理量である。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B03 分子の立体構造",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中心の硫黄に対してフッ素六個が三つの互いに直交する軸の正負方向に配置される。理想化した構造は正八面体であり、平衡状態の永久双極子モーメントは対称性により打ち消し合う。ただし、原子は固定されず振動しているため、平衡時に無極性であることと赤外線を吸収しないことは同じではない。立体図の奥行き表現は投影上の模式であり、実際の原子半径や結合距離は縮尺どおりではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "molecule"
+                }
+              ],
+              "refs": [
+                "WIKI",
+                "EPA"
+              ]
+            },
+            {
+              "title": "B04 単位混同と観測史",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ppm、ppb、pptはいずれも無次元の比の表し方で、順に百万分率、十億分率、一兆分率を意味する。SF₆の数字がCO₂の数字より小さいことだけでは環境影響の大小を判断できない。NOAAの観測系列は1990年代からの試料に基づくが、公式図では2001年以降を信頼性の高い時系列として示している。初期データの利用には原典の注意書きを併読し、単純に存在する全行を同品質とはみなさない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\ \\mathrm{ppm}=10^3\\ \\mathrm{ppb}=10^6\\ \\mathrm{ppt}",
+                  "note": "同じモル分率を異なる倍率で表現。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "DATA"
+              ]
+            },
+            {
+              "title": "B05 知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分子物理では振動と赤外吸収、電気工学では電子付着と放電、気象学では大気輸送と観測代表性、統計学では月平均と不確かさ、環境工学では排出インベントリを扱う。これらの領域を結び付ける際は測定対象と系の境界を明示する。気候に関する指標をそのまま作業場の安全判定へ持ち込むことも、盤内のガス圧を全球濃度に変換することもできない。局所と全球のスケールの違いが中心となる。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "IPCC",
+                "EU"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 赤外吸収と放射伝達",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "振動によって分子の双極子が時間変化するモードでは、電磁場と相互作用し赤外線を吸収できる。単純な均質層で自己放射と散乱を無視するなら、透過強度は光学的厚さに対して指数関数的に減少する。実際の大気は温度や圧力の高度分布を持ち、分子自身も放射する。吸収帯の重なりを含む放射伝達計算なしに、吸収強度から地上温度の変化を直ちに求めてはいけない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_\\nu=I_{\\nu,0}\\exp(-\\kappa_\\nu L)",
+                  "note": "均質な非放射・非散乱層の近似。κはm⁻¹、Lはm。"
+                },
+                {
+                  "type": "figure",
+                  "id": "radiation"
+                }
+              ],
+              "refs": [
+                "IPCC",
+                "WIKI"
+              ]
+            },
+            {
+              "title": "T02 気体の状態方程式と濃度換算",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "理想気体近似で乾燥空気の圧力と絶対温度を指定すれば、モル分率を単位体積当たりの質量に換算できる。SF₆のモル質量は約146 g/molである。気圧や温度が違えば同じpptでも質量濃度は変わる。たとえば地上と高層では単位体積内の空気分子数が異なるためである。モル分率は混合を追うのに便利だが、容積と密度を知りたい保守作業では別の量を選ぶ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho_{\\rm SF_6}=x_{\\rm ppt}10^{-12}\\frac{p_dM}{RT}",
+                  "note": "p_dは乾燥空気分圧Pa、Mはkg/mol、RはJ/(mol K)、TはK。結果kg/m³。"
+                }
+              ],
+              "refs": [
+                "NOAA"
+              ]
+            },
+            {
+              "title": "T03 観測網から全球値へ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "背景大気を代表する観測地点から採取した試料を校正された測定系で分析し、各地点の時間変動を平滑化する。次に緯度方向の分布を推定し、全球代表値を求める。NOAAの方法は地点数を分母にした単純平均ではない。全高度を同時に測ったものでもない。NEXUSは公開ファイルのaverage列を採用し、trend列の季節調整済み濃度を代用しない。元ファイルの期間・ヘッダー・単位に不一致があれば取り込みを中止する仕様である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "DATA",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 不確かさの分離",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分析装置のランダムな誤差と、観測網の地点配置に由来する代表性の不確かさを分ける。観測地点を復元抽出した仮想ネットワークと、測定値を変動させる数値実験によって、集計値がどれだけ揺れるかを推定できる。互いに独立とみなす二成分の標準不確かさは二乗和平方根で統合する。速報の偏り、校正の系統誤差、古い版の改訂はこの単純な式ですべて解決するわけではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "u_c=\\sqrt{u_{\\rm network}^2+u_{\\rm analytical}^2}",
+                  "note": "独立近似。各不確かさの単位はppt。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "DATA"
+              ]
+            },
+            {
+              "title": "T05 仮想計算と有効数字",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に乾燥空気のモル分率が12 ppt、圧力101325 Pa、温度298.15 Kとする。理想気体式で乾燥空気の物質量密度は約40.9 mol/m³となる。SF₆はその12兆分の一ではなく、12を一兆で割った割合を占める。質量濃度は約7.16×10⁻¹¹ kg/m³、すなわち約0.0716 µg/m³となる。これは指定した仮想条件での換算例であり、局所実測値や環境基準を示すものではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "12\\times10^{-12}\\times40.9\\times0.146\\approx7.16\\times10^{-11}",
+                  "note": "結果kg/m³。仮想例。"
+                }
+              ],
+              "refs": [
+                "NOAA"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "まず正式名称、ppt、月という期間を確認する。次に対象月の終了、公開日時、版、欠測フラグ、品質を調べる。続けて同じNOAAシリーズの過去同月や長期的な推移を参照する。NEXUSの取得系列はDERIVEDであるが、これは観測に基づく統計処理を表すもので、予報を意味しない。表示されないときは未公表、収集障害、品質検査失敗、保存障害などを区別する必要があり、濃度ゼロに置き換えてはならない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "NOAA"
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前年同月差は季節的な周期をある程度相殺する比較だが、NOAA公表の年増加量とは異なる。月平均と長期trendを混ぜない。複数ガスの比較ではモル分率の桁、放射効率、背景濃度、寿命を区別する。気候影響を質量ベースで比較するGWPは期間を指定した排出指標であり、pptにGWPを掛けただけでは排出量にも放射強制力にもならない。規制・報告制度が指定する係数の版を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta x_{12}=x_{y,m}-x_{y-1,m}",
+                  "note": "同一月・同一定義の差。ppt。年増加量の公式定義ではない。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "DATA",
+                "IPCC"
+              ]
+            },
+            {
+              "title": "E03 原典の例を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの2026年11月19日更新ページでは、2025年8月12.28 ppt、2026年8月12.77 pptという値が示されている。二つの表示値から計算する前年同月差は0.49 ppt、前年値に対する相対差は約4.0%である。これは出典版を指定した学習例であり、現在値として固定表示するものではない。公開テキストの取得時点・桁が公式ページと違う場合は、版や表示丸めを確認し、異なる版の行を混ぜない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{12.77-12.28}{12.28}\\times100\\approx3.99\\%",
+                  "note": "NOAA 2026-11公表ページの丸め値による計算。"
+                },
+                {
+                  "type": "figure",
+                  "id": "example"
+                }
+              ],
+              "refs": [
+                "NOAA"
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "月平均との差が小さくても個々の地点に局所的な放出が存在し得る。背景観測網は局地排出を直接計量するために設計されたものではない。反対に濃度増加が観測されても、特定国の設備台数増加だけで原因を説明できない。原典では不確かさが未算出の場合に負の予約値が現れることがある。値と不確かさの列を区別し、欠測コードの数字を通常の値としてグラフ化しない。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "DATA",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E05 判断チェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象期間が月であるか、正式単位がpptであるか、average列か、対象月は終了しているか、品質表示と版が記録されているかを確認する。日付は公開日と対象月を区別する。前月差や前年同月差を表示するときは計算種別を明記し、異なる機関の同名系列は無条件に連結しない。正式な安全基準や自治体の目標がこの全球指標に設定されているとはみなさず、施設評価は施設側の資料によって行う。"
+                },
+                {
+                  "type": "key",
+                  "text": "取得コードが存在しても本番通信・保存の成功を意味しない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "NOAA"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 電力設備と絶縁",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SF₆はガス絶縁開閉装置や遮断器などで絶縁および消弧に利用される。自由電子を捕獲して移動度の低い負イオンを生じやすくすることは、電子なだれの発達を抑える一因となる。ただし高電界の局所集中、絶縁物表面、粒子、温度、圧力などで性能が変わる。絶縁性能と遮断性能は別の要求であり、ガスだけを置き換えれば既存設備の定格がそのまま保たれるとは限らない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "equipment"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "EU"
+              ]
+            },
+            {
+              "title": "P02 仮想施設の更新ケース",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎の高圧受変電設備にSF₆を使用する開閉装置があると仮定する。現況調査で銘板、製造年、ガス種、充填量、警報履歴、点検報告、メーカー指定の管理方法を整理する。更新候補には真空遮断と固体絶縁、乾燥空気などの方式を含め、短絡遮断容量、耐電圧、外形、保守スペース、既設接続、停電時間、部品供給を比較する。具体的な改造やガス作業は専門業者とメーカーの仕様を前提とする。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "EU"
+              ]
+            },
+            {
+              "title": "P03 公共施設の保全書類",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "保守委託では設備台帳と点検記録をひも付け、ガス密度警報の発生・復旧、漏えい調査、補充・回収、廃棄時の処理証跡を別々に記録する。単なる容器の圧力比較では気温の影響を受けるので、指定された温度補償方式や密度監視を用いる。設備の安全性、停電リスク、環境負荷、費用を一つの表で比較しても、評価軸は混同しない。アーク後の分解物や酸欠の危険を軽視せず、現場の安全手順を優先する。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "EU"
+              ]
+            },
+            {
+              "title": "P04 資格・学問横断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の学習では大気の放射と温室効果、電験二種の学習では高電圧絶縁と遮断、技術士の学習では環境負荷と保守計画の横断が有効である。ここでは個別試験の出題を確認したわけではないため、出題年度や問題番号は登録しない。学習課題として、分子の対称性と赤外活性、電子付着と放電、ガス密度と温度補償、モル分率と排出インベントリを自分の言葉で区別する。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "IPCC"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "12 pptは何ppbか。",
+                  "answer": "0.012 ppb。pptからppbへは1000で割る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SF₆は無極性だから赤外線を吸収しないか。",
+                  "answer": "誤り。振動に伴う双極子変化があれば赤外活性を持つ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じpptなら質量濃度も必ず同じか。",
+                  "answer": "誤り。圧力・温度・モル質量に依存する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全球月平均はGIS内部の濃度測定値か。",
+                  "answer": "違う。背景大気の観測統計である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測をゼロと置いてよいか。",
+                  "answer": "不可。濃度ゼロと未取得は別の状態。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月平均とtrend列は同じか。",
+                  "answer": "違う。trendは季節周期を除いた長期成分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "前年同月差は公式の年増加量か。",
+                  "answer": "違う。年増加は季節調整後の年初から翌年初の差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "GWPをpptに掛ければCO₂換算排出量か。",
+                  "answer": "違う。GWPは指定期間の質量ベース排出比較に用いる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥空気と湿潤空気の比は常に同じか。",
+                  "answer": "違う。水蒸気の分母への寄与を区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SF₆フリーなら既設遮断器のガスだけ交換できるか。",
+                  "answer": "不可と考えるべき。機器設計・認証・定格適合性を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "NOAA全球値上昇から一つの自治体の漏えいを断定できるか。",
+                  "answer": "できない。排出源、輸送、局所記録が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "不確かさが丸め表示0なら測定誤差はゼロか。",
+                  "answer": "違う。表示精度や未評価の系統成分がある。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "EPA",
+                "EU"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "molecule": {
+            "path": "figures/GHG.04/molecule.svg",
+            "alt": "正八面体の投影",
+            "caption": "自作模式図・仮想条件。正八面体の投影",
+            "source": "自作図"
+          },
+          "radiation": {
+            "path": "figures/GHG.04/radiation.svg",
+            "alt": "均質層の吸収モデル",
+            "caption": "自作模式図・仮想条件。均質層の吸収モデル",
+            "source": "自作図"
+          },
+          "pipeline": {
+            "path": "figures/GHG.04/pipeline.svg",
+            "alt": "観測から月平均への工程",
+            "caption": "自作模式図・仮想条件。観測から月平均への工程",
+            "source": "自作図"
+          },
+          "example": {
+            "path": "figures/GHG.04/example.svg",
+            "alt": "NOAA公表値の比較",
+            "caption": "NOAA 2026-11版の表示値を基にした自作図。学習例。",
+            "source": "NOAA GML, Lan, Thoning & Dlugokencky, DOI 10.15138/P8XG-AA10"
+          },
+          "equipment": {
+            "path": "figures/GHG.04/equipment.svg",
+            "alt": "設備管理の工程",
+            "caption": "自作模式図・仮想条件。設備管理の工程",
+            "source": "自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定700観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world500_catalog.json",
+          "section": "正式ID・名称・単位・期間",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
+          "section": "取得経路・列・終了期間・系列分類",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "NOAA",
+          "organization": "NOAA GML",
+          "title": "Trends in Atmospheric Sulfur Hexafluoride",
+          "url": "https://www.gml.noaa.gov/ccgg/trends_sf6/",
+          "section": "2026-11版・観測網・定義・年増加・不確かさ。Lan, Thoning & Dlugokencky, DOI 10.15138/P8XG-AA10",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA GML",
+          "title": "Global monthly SF6 means",
+          "url": "https://www.gml.noaa.gov/webdata/ccgg/trends/sf6/sf6_mm_gl.txt",
+          "section": "原典テキストのヘッダーとデータ行を確認。取得経路のwww付きURL。",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Sulfur Hexafluoride (SF6) Basics",
+          "url": "https://www.epa.gov/eps-partnership/sulfur-hexafluoride-sf6-basics",
+          "section": "電力機器用途、排出経路、管理。米国資料の係数を日本の法定係数としない。",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "EU",
+          "organization": "European Commission",
+          "title": "Electrical equipment (SF6)",
+          "url": "https://climate.ec.europa.eu/areas-action/fluorinated-greenhouse-gases/climate-friendly-alternatives-f-gases/electrical-equipment-sf6_en?prefLang=lv",
+          "section": "中高圧機器の代替絶縁・遮断技術",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "IPCC",
+          "organization": "IPCC",
+          "title": "AR6 WGI Chapter 7: Earth's Energy Budget",
+          "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-7/?trk=public_post_comment-text",
+          "section": "検索抜粋で放射効率・放射強制力評価を確認。全文と訂正表の照合は未完。",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "WIKI",
+          "organization": "Wikipedia contributors",
+          "title": "Sulfur hexafluoride",
+          "url": "https://en.wikipedia.org/wiki/Sulfur_hexafluoride",
+          "section": "分子構造と双極子モーメントの記述確認。係数の一次根拠には使用しない。",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "大気組成・放射・観測統計"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 4,
+          "theme": "絶縁・遮断器・電力設備"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境管理・科学的推論"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "GHG.08",
+          "relation": "同一物質の濃度と年増加量の区別"
+        },
+        {
+          "id": "GHG.03",
+          "relation": "異なる温室効果ガスと単位の比較"
+        },
+        {
+          "id": "GHG.01",
+          "relation": "全球背景大気の期間統計"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "NOAA GML同一定義・版の月次average・pptのみ。DERIVED、終了済み期間。未公表・欠測・速報改訂を区別し、日次値に変換しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "SF₆の月平均濃度は、背景大気に蓄積した六フッ化硫黄の乾燥モル分率です。",
+            "単位pptは一兆分率。月平均と年増加量、設備内のガス量は別です。",
+            "電力設備の保守と気候変化をつなぐ指標ですが、特定施設の排出は直接測れません。"
+          ],
+          "figures": [
+            "molecule"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 乾燥空気モル分率の定義"
+            }
+          ],
+          "refs": [
+            "NOAA",
+            "EPA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "SF₆の月平均濃度は、背景大気に蓄積した六フッ化硫黄の乾燥モル分率です。",
+            "単位pptは一兆分率。月平均と年増加量、設備内のガス量は別です。",
+            "電力設備の保守と気候変化をつなぐ指標ですが、特定施設の排出は直接測れません。",
+            "背景大気を代表する観測地点から採取した試料を校正された測定系で分析し、各地点の時間変動を平滑化する。次に緯度方向の分布を推定し、全球代表値を求める。NOAAの方法は地点数を分母にした単純平均ではない。全高度を同時に測ったものでもない。NEXUSは公開ファイルのaverage列を採用し、trend列の季節調整済み濃度を代用しない。元ファイルの期間・ヘッダー・単位に不一致があれば取り込みを中止する仕様である。",
+            "NOAAの2026年11月19日更新ページでは、2025年8月12.28 ppt、2026年8月12.77 pptという値が示されている。二つの表示値から計算する前年同月差は0.49 ppt、前年値に対する相対差は約4.0%である。これは出典版を指定した学習例であり、現在値として固定表示するものではない。公開テキストの取得時点・桁が公式ページと違う場合は、版や表示丸めを確認し、異なる版の行を混ぜない。",
+            "保守委託では設備台帳と点検記録をひも付け、ガス密度警報の発生・復旧、漏えい調査、補充・回収、廃棄時の処理証跡を別々に記録する。単なる容器の圧力比較では気温の影響を受けるので、指定された温度補償方式や密度監視を用いる。設備の安全性、停電リスク、環境負荷、費用を一つの表で比較しても、評価軸は混同しない。アーク後の分解物や酸欠の危険を軽視せず、現場の安全手順を優先する。"
+          ],
+          "figures": [
+            "molecule",
+            "pipeline",
+            "example"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 乾燥空気モル分率の定義"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 観測網から全球値へ"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典の例を読む"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設の保全書類"
+            }
+          ],
+          "refs": [
+            "NOAA",
+            "DATA",
+            "CODE",
+            "EPA",
+            "EU"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 乾燥空気モル分率の定義",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 赤外吸収と放射伝達",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 観測網から全球値へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 不確かさの分離",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典の例を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 仮想施設の更新ケース",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "濃度と排出量は異なる",
+          "欠測"
+        ],
+        "principle": [
+          "正八面体",
+          "赤外吸収",
+          "乾燥空気",
+          "電子付着"
+        ],
+        "practice": [
+          "受変電設備",
+          "設備台帳"
+        ],
+        "definition": [
+          "モル分率"
+        ],
+        "contrast": [
+          "月平均",
+          "年増加量"
+        ]
+      }
+    }
+  }
+}
