@@ -1,0 +1,36 @@
+name: Discovery pinned Ruff diagnostic
+on:
+  push:
+    branches:
+      - diagnostics/465-pinned-ruff-20261209
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9f54faa06d717d6fec9a75ddc83d08500b7b3a9b
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements-style.txt
+      - name: Verify exact formatter output and AST preservation
+        run: |
+          ruff --version
+          python - <<'PY'
+          import ast, pathlib, subprocess, hashlib
+          p = pathlib.Path("tests/browser/test_discovery.py")
+          old = p.read_bytes()
+          assert subprocess.check_output(["git", "hash-object", str(p)], text=True).strip() == "02f32dd1ad67310e8e6485dd91afb8339b03b59f"
+          subprocess.run(["ruff", "format", str(p)], check=True)
+          new = p.read_bytes()
+          assert ast.dump(ast.parse(old)) == ast.dump(ast.parse(new))
+          subprocess.run(["ruff", "format", "--check", str(p)], check=True)
+          print("FORMATTED_SHA256", hashlib.sha256(new).hexdigest())
+          print("FORMATTED_GIT_BLOB", subprocess.check_output(["git", "hash-object", str(p)], text=True).strip())
+          PY
+          git diff -- tests/browser/test_discovery.py
