@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -22,8 +22,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '4f2267c4d77a8df8c1fc7c0314a477738c2d98b4'
-          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 2
+          git merge-base --is-ancestor '4f2267c4d77a8df8c1fc7c0314a477738c2d98b4' HEAD
+          test "$(git diff --name-only '4f2267c4d77a8df8c1fc7c0314a477738c2d98b4' HEAD | wc -l)" -eq 2
+          test "$(git diff --name-only '4f2267c4d77a8df8c1fc7c0314a477738c2d98b4' HEAD | sort | paste -sd ',' -)" = '.github/audits/b06-technos-browser.py,.github/workflows/b06-technos-isolated-browser.yml'
           python .github/audits/b06-technos-browser.py
         env:
           PYTHONUNBUFFERED: '1'
