@@ -1,5 +1,5 @@
-# WX.12 revision 3 検証
-基準main 9ae8ee73dac3891f7140c3e30f97f09f2b71e903、旧HEAD 22858b843233ea283bfb62bea8a90af9b7306be7。A担当の固定カタログ12番・現地気圧・hPa。取得候補jma_obs。保存列・時刻対応・本番取得は未実証。
-本文文字数はtext/keyのみで統一計測（数式note、確認問題、Wikipedia、深度要約除外）。{"body":5456,"figures":12,"math":15,"quiz":25,"refs":10,"wiki":231}。
-実施：気象庁2025年1月大阪日別表の現地平均1〜7日、海面平均1/3/4日を再取得し照合、差分検算。FAQ5/17、地上観測、航空気圧計、過去データヘルプ、NOAA、NASA、PSU、NIST TN1297 §5、日英Wikipediaの原典URLを2026-12-09に閲覧。等温式100m=1001.2953578795 hPa、スケールハイト8425.688m、独立不確かさ0.25 hPa、完全正相関0.35 hPaを検算。本文・statusを同時revision3、現行item/status schemaのJS簡易再帰検査（対象キーワード：$schema, additionalProperties, anyOf, const, enum, items, maxItems, maxLength, maxProperties, maximum, minItems, minLength, minProperties, minimum, oneOf, pattern, properties, propertyNames, required, title, type, uniqueItems）エラー0。Pythonの正式validate.py実行とは別。章4×5、図/出典/深度参照、emphasis存在・重複、契約baselineの資格ID/nameを照合。図は自作（実測日別表または仮想値を明示）。
-残課題：全主張の独立校閲、現行アプリ資格マスタ、正式Python validator、全SVG・MathJax実描画・PC/iPad/iPhone・テーマ別、保存系列実証、最新CI、公開。旧版CIを流用しない。4タブ・4深度は統一。WX.01との字数・図・数式の差は質的比較対象。作成中、Draft維持。
+# WX.12 revision 4 検証
+基準main e0f414bbaad6ff6ac5b5fc267bfae2c77d054387、旧HEAD 3d063df0d2da00db748c5372a4d155bdf24e653a。固定割当Aの12番、名称・hPa、取得候補jma_obs。本文/status revision 4、作成中。
+{"body":5855,"figures":12,"math":16,"quiz":25,"refs":15,"wiki":231}（本文text/keyのみ）。原典：気象庁大阪2025年1月1〜7日表を再取得。新規出典5件（平年値、気象予報士試験、一級建築士試験、建築設備士、国交省令和7年11月修補版177・198頁を画像含め確認）。資格3 ID/名称を現行HTMLのQマスタ（23件）から照合。静水圧力のつり合い式を補強。旧版の一般CI 4/4成功は旧HEADの証跡に限る。
+図版：既存9 SVGのローカル復元は元Git blob SHAと一致。3図を再設計し、全12図の日本語代替フォント・表示をCairoSVGで720×360 PNGに実描画・目視。初回の日本語文字欠落、添字、軸ラベル、力/信号方向を修正し再描画。ローカル最終版12 SVGのGit blob SHAを照合してからブランチを更新する。一時検査PNGはリポジトリに追加しない。アプリ実ブラウザ描画、MathJax、4テーマ、実機Safariとは別。
+残課題：正式validate.pyの全体実行（GitHubへの直接DNS/取得不可）、全主張の独立校閲、新HEAD CI、アプリ個別描画、保存列・対象日時実証、正式マージ・公開。本文完成/検証済みに昇格しない。公式指標カード・共通コードは変更なし。
