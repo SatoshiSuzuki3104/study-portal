@@ -1,0 +1,31 @@
+name: Isolated measurement lineage diagnostics
+on:
+  push:
+    branches: [diagnostics/lineage-format-budget-20261209]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact formatter output and compression baseline
+        shell: bash
+        run: |
+          set -eu
+          git show c59c85f4f6d69917d88d4f107583f4d60eeb06bf:frontend/world/world.template.js > /tmp/world.template.js
+          node node_modules/prettier/bin/prettier.cjs --config .prettierrc.json /tmp/world.template.js > /tmp/formatted.js
+          diff -u /tmp/world.template.js /tmp/formatted.js || true
+          node node_modules/prettier/bin/prettier.cjs --write assets/world-encyclopedia/measurement-lineage.mjs tests/frontend/encyclopedia-measurement-lineage.test.cjs
+          git diff -- assets/world-encyclopedia/measurement-lineage.mjs tests/frontend/encyclopedia-measurement-lineage.test.cjs
+          node --test tests/frontend/encyclopedia-measurement-lineage.test.cjs
+          git show 3a8ad189814bd40aac58b1ade6ec76eb9a8d52c6:world-encyclopedia.js > /tmp/baseline.js
+          node -e 'const fs=require("node:fs"),z=require("node:zlib"); for(const f of ["/tmp/baseline.js","world-encyclopedia.js","assets/world-encyclopedia/measurement-lineage.mjs"]){const b=fs.readFileSync(f);console.log(f,b.length,z.gzipSync(b).length,z.brotliCompressSync(b).length)}'
