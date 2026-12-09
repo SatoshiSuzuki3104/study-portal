@@ -133,6 +133,11 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
+      - name: Diagnostic formatter diff (temporary branch only)
+        if: ${{ failure() }}
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --write supabase/functions/nexus-ai-insight/contract.mjs
+          git diff -- supabase/functions/nexus-ai-insight/contract.mjs
 
   provider-regression:
     runs-on: ubuntu-24.04
