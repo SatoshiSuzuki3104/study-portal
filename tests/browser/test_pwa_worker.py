@@ -78,13 +78,20 @@ def check_asset_payload_traffic(browser, validators=False):
         assert ".." not in Path(path).parts and not Path(path).is_absolute()
         bodies[PREFIX + path] = (ROOT / path).read_bytes()
     assert len(bodies) == len(urls)
+    # Test the exact catalog URL requested by the current Discovery module.
+    discovery = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
+    catalog_urls = re.findall(
+        r"""fetch\(\s*['"](\./nexus-discovery-catalog\.json\?v=\d+)['"]""", discovery
+    )
+    assert len(catalog_urls) == 1, catalog_urls
+    assert catalog_urls[0] in urls, (catalog_urls, urls)
     targets = (
         "world500-catalog.js?v=6.0",
-        "world500.js?v=6.0-regression-8-clock-axis-7",
+        "world500.js?v=6.0-regression-8-clock-axis-10",
         "world-encyclopedia.js?v=6.0",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
-        "nexus-discovery-catalog.json?v=6",
+        catalog_urls[0].removeprefix("./"),
     )
     expected = {
         asset: [
@@ -302,9 +309,9 @@ def main():
             for asset in (
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
-                "world-loader.js?v=3",
+                "world-loader.js?v=6",
                 "world500-catalog.js?v=6.0",
-                "world500.js?v=6.0-regression-8-clock-axis-7",
+                "world500.js?v=6.0-regression-8-clock-axis-10",
             ):
                 content = page.evaluate(
                     """async path => {
