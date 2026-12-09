@@ -1,0 +1,28 @@
+name: Startup formatting preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'nexus-startup-art.js'
+      - '.github/workflows/startup-format-preview.yml'
+permissions:
+  contents: read
+jobs:
+  format-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          node node_modules/prettier/bin/prettier.cjs --debug-check nexus-startup-art.js
+          node node_modules/prettier/bin/prettier.cjs --write nexus-startup-art.js
+          node node_modules/prettier/bin/prettier.cjs --check nexus-startup-art.js
+          node node_modules/eslint/bin/eslint.js nexus-startup-art.js
+      - if: always()
+        run: |
+          echo START_FORMATTED_SOURCE
+          cat nexus-startup-art.js
+          echo END_FORMATTED_SOURCE
