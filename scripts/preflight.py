@@ -10,8 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def checks():
     frontend = sorted(
-        path.relative_to(ROOT).as_posix()
-        for path in (ROOT / "tests/frontend").glob("*.test.cjs")
+        path.relative_to(ROOT).as_posix() for path in (ROOT / "tests/frontend").glob("*.test.cjs")
     )
     if not frontend:
         raise ValueError("No frontend tests found")
