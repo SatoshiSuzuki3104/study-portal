@@ -1,0 +1,29 @@
+name: World catalog performance benchmark
+on:
+  pull_request:
+    paths:
+      - 'tests/browser/world_catalog_benchmark.py'
+      - '.github/workflows/quality-world-catalog-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-catalog-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  catalog-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser/world_catalog_benchmark.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-catalog-benchmark
+          path: world-catalog-benchmark.json
+          if-no-files-found: error
