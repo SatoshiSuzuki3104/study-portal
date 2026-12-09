@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 529,
-  "individual_review_pending": 171,
+  "official_reference_added": 557,
+  "individual_review_pending": 143,
   "metrics": [
     {
       "id": "WX.01",
@@ -337,32 +337,44 @@
       "name": "体感温度",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.35",
       "name": "天気コード",
       "category": "WX",
       "unit": "WMO",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.36",
       "name": "水蒸気圧不足量 VPD 日平均",
       "category": "WX",
       "unit": "kPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.37",
       "name": "水蒸気圧不足量 VPD 日最大",
       "category": "WX",
       "unit": "kPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.38",
@@ -399,16 +411,22 @@
       "name": "湿球温度 日平均",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.42",
       "name": "湿球温度 日最大",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.43",
@@ -2245,24 +2263,33 @@
       "name": "日経平均",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://indexes.nikkei.co.jp/nkave/index/profile",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.02",
       "name": "TOPIX",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jpx.co.jp/markets/indices/topix/index.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.03",
       "name": "東証グロース250指数",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jpx.co.jp/markets/indices/realvalues/index.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.04",
@@ -2301,16 +2328,22 @@
       "name": "ユーロ円",
       "category": "FIN",
       "unit": "円/EUR",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.09",
       "name": "ユーロドル",
       "category": "FIN",
       "unit": "USD/EUR",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.10",
@@ -2333,40 +2366,55 @@
       "name": "米国10年国債利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.13",
       "name": "VIX",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.cboe.com/tradable-products/vix",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.14",
       "name": "WTI原油",
       "category": "FIN",
       "unit": "USD/bbl",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.eia.gov/dnav/pet/tbldefs/pet_pri_spt_tbldef2.asp",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.15",
       "name": "ブレント原油",
       "category": "FIN",
       "unit": "USD/bbl",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.eia.gov/dnav/pet/tbldefs/pet_pri_spt_tbldef2.asp",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.16",
       "name": "天然ガス",
       "category": "FIN",
       "unit": "USD/MMBtu",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.eia.gov/dnav/ng/TblDefs/ng_pri_fut_tbldef2.asp",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.17",
@@ -2413,8 +2461,11 @@
       "name": "日経平均前営業日比",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://indexes.nikkei.co.jp/nkave/index/profile",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.23",
@@ -2764,32 +2815,44 @@
       "name": "地温 0cm 日平均",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.02",
       "name": "地温 6cm 日平均",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.03",
       "name": "地温 18cm 日平均",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.04",
       "name": "地温 54cm 日平均",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.05",
@@ -2851,16 +2914,22 @@
       "name": "地表面最低温度",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.11",
       "name": "地表面最高温度",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.12",
@@ -3186,16 +3255,22 @@
       "name": "地温 6cm 日較差",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.16",
       "name": "地温 18cm 日較差",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.01",
@@ -5201,16 +5276,22 @@
       "name": "体感温度 日最低",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.54",
       "name": "体感温度 日最高",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.55",
@@ -5516,8 +5597,11 @@
       "name": "地温54cm 日較差",
       "category": "SOIL",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.18",
