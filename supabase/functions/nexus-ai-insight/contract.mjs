@@ -98,10 +98,7 @@ export function outputContractReason(error) {
     : 'unknown_output_error';
 }
 export function validateOutput(raw, input, profile) {
-  outputAssert(
-    raw && Object.keys(raw).length === 1 && Array.isArray(raw.sections),
-    'output_shape',
-  );
+  outputAssert(raw && Object.keys(raw).length === 1 && Array.isArray(raw.sections), 'output_shape');
   outputAssert(
     raw.sections.length >= 1 && raw.sections.length <= profile.maxSections,
     'section_count',
