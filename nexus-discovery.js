@@ -71,6 +71,7 @@
   let state = { saved: [], seen: [], unlocked: [] };
   let comparison = null;
   let comparisonStatus = '';
+  let comparisonDay = '';
   function completedStudyCount() {
     try {
       const db = doc.defaultView.portalDB;
@@ -147,7 +148,7 @@
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }
   function analyzeExports(texts, today) {
-    if (!validDay(today)) throw Error('比較日が不正です');
+    if (!validDay(today) || today > new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10)) throw Error('比較日が不正です');
     const groups = new Map();
     let accepted = 0;
     let excluded = 0;
@@ -183,7 +184,7 @@
         }
         const from = Date.parse(r.valid_from);
         const to = Date.parse(r.valid_to);
-        if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || to - from !== 86400000) {
+        if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || to - from !== 86400000 || to > Date.now()) {
           excluded++;
           continue;
         }
@@ -223,14 +224,18 @@
     return { today, changes: changes.slice(0, 30), total: changes.length, accepted, excluded };
   }
   async function importObservations(files) {
+    const activeDialog = dialog;
     try {
       if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
         throw Error('CSVを1〜31件、合計8MB以内で選択してください');
+      const selectedDay = comparisonDay;
       const texts = await Promise.all(files.map((f) => f.text()));
-      comparison = analyzeExports(texts, new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10));
+      if (dialog !== activeDialog || !dialog || selectedDay !== comparisonDay) return;
+      comparison = analyzeExports(texts, selectedDay);
       comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
       unlockEquipment();
     } catch (e) {
+      if (dialog !== activeDialog || !dialog) return;
       comparison = null;
       comparisonStatus = e.message || 'CSV読取失敗';
     }
@@ -251,7 +256,20 @@
     }
   }
   function renderEarth(list) {
-    content.append(node('p', '', '世界観測ログから出力した観測CSVを複数選択します。今日と直前30日以内の同一地点・同一原典・同一単位・同じ24時間観測枠を比較し、7日以上の過去値の範囲外だけを紹介します。平年差や統計的な異常判定ではありません。'));
+    content.append(node('p', '', '世界観測ログから出力した観測CSVを複数選択します。指定日と直前30日以内の同一地点・同一原典・同一単位・同じ24時間観測枠を比較し、7日以上の過去値の範囲外だけを紹介します。終了済み観測のみ対象。平年差や統計的な異常判定ではありません。'));
+    const day = node('input');
+    day.type = 'date';
+    day.max = new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
+    day.value = comparisonDay || day.max;
+    comparisonDay = day.value;
+    day.setAttribute('aria-label', '比較対象日');
+    day.addEventListener('change', () => {
+      comparisonDay = day.value;
+      comparison = null;
+      comparisonStatus = '比較日を変更しました。CSVを選び直してください。';
+      render();
+    });
+    content.append(node('p', '', '比較対象日'), day);
     const input = node('input');
     input.type = 'file';
     input.accept = '.csv,text/csv';
@@ -266,7 +284,7 @@
       const item = node('article', 'nx-discovery-card');
       item.append(
         node('h3', '', change.metric + ' ｜ ' + change.direction),
-        node('p', '', '今日 ' + change.value + ' ' + change.unit + ' ／ 過去範囲 ' + change.min + '〜' + change.max + ' ' + change.unit),
+        node('p', '', '対象日 ' + change.value + ' ' + change.unit + ' ／ 過去範囲 ' + change.min + '〜' + change.max + ' ' + change.unit),
         node('small', '', '比較 ' + change.count + '日（' + change.start + '〜' + change.end + '）'),
         node('small', '', '地点 ' + change.location + ' ｜ 原典 ' + change.source + ' ｜ OBS ｜ 観測終了 ' + change.fetched),
       );
@@ -400,6 +418,7 @@
     dialog = null;
     comparison = null;
     comparisonStatus = '';
+    comparisonDay = '';
     if (current) current.remove();
     if (style) style.remove();
     style = null;
