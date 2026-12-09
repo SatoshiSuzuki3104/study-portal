@@ -7,3 +7,5 @@
 - 本文text/key 4627字。状態は作成中。正式統合は統合責任者へ引渡し。
 
 - revision 2: 追加6段落・追加数式。正式validator等は未実施のまま。
+
+- revision 3: 最新main schema独自検査後の装飾不一致修繕。公式validator・新HEAD CI未確認。
