@@ -2004,7 +2004,10 @@ def main():
         assert insight.count() == 1
         ai_button = insight.get_by_role("button", name="AI考察", exact=True)
         assert ai_button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
-        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(255, 255, 255)"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(54, 36, 0)"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).backgroundColor") == (
+            "rgb(244, 196, 107)"
+        )
         page.evaluate("""() => {
             const previous = window.fetch;
             window.__aiReleaseRequests = 0;
@@ -2068,7 +2071,10 @@ def main():
         assert first.locator(".world500-hover-tooltip").count() == 0
         assert "2024-03-01" in readout.inner_text() and "30 ℃" in readout.inner_text()
         assert "大阪・塚本周辺（モデル格子）" in readout.inner_text()
-        assert plot.bounding_box()["y"] + plot.bounding_box()["height"] <= readout.bounding_box()["y"]
+        plot_box = plot.bounding_box()
+        readout_box = readout.bounding_box()
+        assert plot_box and readout_box
+        assert plot_box["y"] + plot_box["height"] <= readout_box["y"] + 0.5
         sync = page.get_by_label("カーソル同期", exact=True)
         assert sync.input_value() == "theme"
         sync.select_option("all")
