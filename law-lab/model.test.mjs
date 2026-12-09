@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { articleKey, validState, searchArticles, learningProgress } from './model.mjs';
+import { articleKey, articleLabel, validState, searchArticles, learningProgress } from './model.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('./articles.json', import.meta.url)));
 const { lawId, articles } = catalog;
@@ -66,4 +66,28 @@ test('source evidence does not imply editorial verification', () => {
   assert.ok(
     evidence.results.every((result) => result.status === 'provider-response-not-editor-reviewed'),
   );
+});
+
+test('branch article label and full-width search preserve canonical number', () => {
+  assert.equal(articleLabel('57_2'), '第57条の2');
+  assert.deepEqual(
+    searchArticles(articles, '第５７条の２', 'all', {}, lawId).map((article) => article.number),
+    ['57_2'],
+  );
+});
+test('hash-bound lessons refer to the stored main article', () => {
+  const folder = new URL('./original/' + lawId + '/', import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL('manifest.json', folder)));
+  const bound = articles.filter((article) => article.referenceArticleSha256);
+  assert.ok(bound.length >= 11);
+  for (const article of bound) {
+    const filename = manifest.mainArticles[article.number];
+    assert.ok(filename);
+    const shard = JSON.parse(readFileSync(new URL(filename, folder)));
+    assert.equal(shard.entry.number, article.number);
+    assert.equal(shard.entry.sha256, article.referenceArticleSha256);
+    assert.equal(shard.revisionId, article.referenceRevision);
+    assert.equal(article.reviewStatus, 'source-referenced-draft');
+    assert.ok(article.paragraphNotes.length > 0);
+  }
 });

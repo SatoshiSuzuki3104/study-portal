@@ -2,6 +2,10 @@ export const STATES = ['unseen', 'review', 'done'];
 export function articleKey(lawId, number) {
   return lawId + ':' + number;
 }
+export function articleLabel(number) {
+  const [base, ...suffix] = String(number).split('_');
+  return '第' + base + '条' + suffix.map((part) => 'の' + part).join('');
+}
 export function validState(value) {
   return STATES.includes(value) ? value : 'unseen';
 }
@@ -12,7 +16,7 @@ export function searchArticles(articles, query, filter, states, lawId) {
     const haystack = normalize(
       [
         article.number,
-        '第' + article.number + '条',
+        articleLabel(article.number),
         article.title,
         article.summary,
         article.engineering,

@@ -1,4 +1,4 @@
-import { articleKey, validState, searchArticles, learningProgress } from './model.mjs';
+import { articleKey, articleLabel, validState, searchArticles, learningProgress } from './model.mjs';
 import { loadOriginal } from './original.mjs';
 
 const storageKey = 'nexus.law-lab.v1.progress';
@@ -37,7 +37,7 @@ function renderList() {
   const target = byId('results');
   target.replaceChildren();
   for (const article of list) {
-    const button = node('button', '第' + article.number + '条 ' + article.title);
+    const button = node('button', articleLabel(article.number) + ' ' + article.title);
     button.type = 'button';
     button.setAttribute('aria-pressed', String(selected === article.number));
     button.addEventListener('click', () => {
@@ -57,7 +57,7 @@ function renderArticle() {
     target.append(node('p', '条文を選択してください。'));
     return;
   }
-  target.append(node('h2', '第' + article.number + '条 ' + article.title));
+  target.append(node('h2', articleLabel(article.number) + ' ' + article.title));
   const source = node('a', '公式原文を開く（法令全文）');
   source.href = catalog.source;
   source.target = '_blank';
@@ -86,7 +86,15 @@ function renderArticle() {
       attempted = false;
     }
   });
-  target.append(originalPanel, node('p', '以下は未照合の編集者初稿です。'));
+  target.append(
+    originalPanel,
+    node(
+      'p',
+      article.reviewStatus === 'source-referenced-draft'
+        ? '原典参照済みの初稿。独立校閲は未完了です。'
+        : '以下は未照合の編集者初稿です。',
+    ),
+  );
   for (const [heading, value] of [
     ['概要', article.summary],
     ['制度の目的', article.purpose],
@@ -105,7 +113,7 @@ function renderArticle() {
   answer.append(node('summary', '解答を表示'), node('p', article.answer));
   target.append(answer, node('h3', '関連条文'));
   for (const number of article.related) {
-    const button = node('button', '第' + number + '条');
+    const button = node('button', articleLabel(number));
     button.type = 'button';
     button.addEventListener('click', () => {
       selected = number;
