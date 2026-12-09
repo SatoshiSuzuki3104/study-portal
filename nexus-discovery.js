@@ -1,4 +1,4 @@
-/* NEXUS Discovery: optional daily science reading, no tracking or external fetch. */
+/* NEXUS Discovery: optional daily science reading, lazy attributed external images. */
 (function (doc) {
   'use strict';
   const button = doc.getElementById('nx-discovery-open');
@@ -768,15 +768,102 @@
   }
   function addPhoto(article, art, item) {
     const photo = item.photo;
-    // Allow only official image providers, with separate reuse terms.
+    // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
+    const reviewedPhotos = {
+      T73: [
+        'https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T74: [
+        'https://commons.wikimedia.org/wiki/File:Nagara_Dam_(Chiba_Pref.).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Nagara_Dam_(Chiba_Pref.).jpg/330px-Nagara_Dam_(Chiba_Pref.).jpg',
+        'CC BY-SA 3.0',
+      ],
+      T76: [
+        'https://commons.wikimedia.org/wiki/File:Takizawa_Dam_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Takizawa_Dam_01.jpg/330px-Takizawa_Dam_01.jpg',
+        'CC BY 3.0',
+      ],
+      T77: [
+        'https://commons.wikimedia.org/wiki/File:Makio_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Makio_Dam.jpg/330px-Makio_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T78: [
+        'https://commons.wikimedia.org/wiki/File:Aichi-ike.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Aichi-ike.jpg/330px-Aichi-ike.jpg',
+        'CC BY-SA 2.5',
+      ],
+      T79: [
+        'https://commons.wikimedia.org/wiki/File:Iwaya_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Iwaya_Dam.jpg/330px-Iwaya_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T80: [
+        'https://commons.wikimedia.org/wiki/File:Agigawa_ko-and-agigawa_damu.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/0e/Agigawa_ko-and-agigawa_damu.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T81: [
+        'https://commons.wikimedia.org/wiki/File:Nakazato_Dam_and_Yoro_Mountains.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Nakazato_Dam_and_Yoro_Mountains.jpg/330px-Nakazato_Dam_and_Yoro_Mountains.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T01: [
+        'https://commons.wikimedia.org/wiki/File:Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg/330px-Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
+        'CC0 1.0',
+      ],
+      T08: [
+        'https://commons.wikimedia.org/wiki/File:Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg/330px-Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg',
+        'CC0 1.0',
+      ],
+      T11: [
+        'https://commons.wikimedia.org/wiki/File:Nobeyama_45m_radiotelescope.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Nobeyama_45m_radiotelescope.jpg/330px-Nobeyama_45m_radiotelescope.jpg',
+        'CC BY 4.0',
+      ],
+      P01: [
+        'https://www.fws.gov/media/arctic-tundra-sundog',
+        'https://www.fws.gov/sites/default/files/styles/max_650x650/public/2021-07/A-1_n5hJgatryZK8nwZW8MolDA.jpeg?itok=oyHc6X9a',
+        'Public Domain',
+      ],
+      P02: [
+        'https://commons.wikimedia.org/wiki/File:Cloud_iridescence_or_irisation.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Cloud_iridescence_or_irisation.jpg/250px-Cloud_iridescence_or_irisation.jpg',
+        'CC BY 4.0',
+      ],
+      P03: [
+        'https://commons.wikimedia.org/wiki/File:Halo_and_sun_dog_-_NOAA.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Halo_and_sun_dog_-_NOAA.jpg/330px-Halo_and_sun_dog_-_NOAA.jpg',
+        'Public Domain',
+      ],
+    };
+    const reviewed = Object.hasOwn(reviewedPhotos, item.id) ? reviewedPhotos[item.id] : null;
+    const supplemental =
+      reviewed &&
+      photo.source === reviewed[0] &&
+      photo.url === reviewed[1] &&
+      photo.license === reviewed[2];
     const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
     const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
     const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
+    const reviewedNasaSources = {
+      P06: 'https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/',
+      P07: 'https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/',
+      P11: 'https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/',
+      P14: 'https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/',
+      P53: 'https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/',
+    };
     const nasa =
-      photo.source === item.url &&
+      (photo.source === item.url ||
+        (Object.hasOwn(reviewedNasaSources, item.id) &&
+          photo.source === reviewedNasaSources[item.id])) &&
       nasaSource.test(photo.source) &&
       typeof photo.url === 'string' &&
       photo.url.startsWith(nasaRoot) &&
@@ -838,9 +925,10 @@
       photo.url ===
         'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
       photo.license === 'CC NC SA (version unspecified)';
-    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC) return;
+    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC && !supplemental) return;
     let provider = 'NASA Photojournal';
-    if (nasa) provider = 'NASA Earth Observatory';
+    if (supplemental) provider = item.id === 'P01' ? 'USFWS' : 'Wikimedia Commons';
+    else if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     else if (eso) provider = 'ESO';
     else if (usgs) provider = 'USGS';
@@ -852,6 +940,15 @@
     source.rel = 'noopener noreferrer';
     const license = node('a', '', photo.license);
     license.href = 'https://creativecommons.org/licenses/by/4.0/';
+    if (supplemental && photo.license === 'CC0 1.0')
+      license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
+    if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 3.0')
+      license.href = 'https://creativecommons.org/licenses/by/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 3.0')
+      license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 2.5')
+      license.href = 'https://creativecommons.org/licenses/by-sa/2.5/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
     if (usgs || junoNC) license.href = photo.source;
     if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
@@ -868,7 +965,7 @@
       loading = true;
       show.hidden = true;
       const image = node('img', 'nx-discovery-photo');
-      image.alt = item.title + ' の公式観測画像';
+      image.alt = item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像');
       image.referrerPolicy = 'no-referrer';
       image.decoding = 'async';
       image.addEventListener(
@@ -910,7 +1007,11 @@
       show.hidden = false;
       show.textContent = '観測画像を表示';
     }
-    const summarySource = node('a', '', '原典の解説（' + provider + '）');
+    const summarySource = node(
+      'a',
+      '',
+      (supplemental ? '写真の原典（' : '原典の解説（') + provider + '）',
+    );
     summarySource.href = photo.source;
     summarySource.target = '_blank';
     summarySource.rel = 'noopener noreferrer';
@@ -935,7 +1036,11 @@
       article.append(details);
     }
     addPhoto(article, art, item);
-    const link = node('a', '', type === 'V' ? '公式の観測画像・解説を見る' : '公式資料を見る');
+    const link = node(
+      'a',
+      '',
+      type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
+    );
     link.href = item.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -1054,7 +1159,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=19', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=21', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

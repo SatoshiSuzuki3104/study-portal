@@ -230,7 +230,14 @@
     "category": "京都府南丹市",
     "body": "桂川の洪水調節や利水を支える施設。貯水・放流・水門設備のつながりを学べます。",
     "url": "https://www.water.go.jp/kansai/hiyoshi/html/home.html",
-    "credit": "水資源機構"
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg/330px-Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg",
+      "credit": "Saigen Jiro / Wikimedia Commons",
+      "license": "CC0 1.0"
+    },
+    "summary": "日吉ダムは桂川に建設された重力式コンクリートダム。堤高67 m、堤頂長438 m、総貯水容量6,600万m³。写真は堤体と放流設備の全景です。"
   },
   {
     "id": "T02",
@@ -286,7 +293,14 @@
     "category": "埼玉県春日部市",
     "body": "地下の巨大な放水路。洪水を地下で受け入れ、排水する治水技術です。",
     "url": "https://www.ktr.mlit.go.jp/edogawa/edogawa_index048.html",
-    "credit": "国土交通省"
+    "credit": "国土交通省",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg/330px-Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg",
+      "credit": "Ubahnverleih / Wikimedia Commons",
+      "license": "CC0 1.0"
+    },
+    "summary": "調圧水槽の見学時に撮影された写真。巨大な柱が並ぶ地下空間で、洪水を排水機場へ導く際の流れを調整する治水施設です。"
   },
   {
     "id": "T09",
@@ -310,7 +324,14 @@
     "category": "長野県南牧村",
     "body": "45m電波望遠鏡などで宇宙を観測します。電波とアンテナの技術を学べます。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/nobeyama.html",
-    "credit": "国立天文台"
+    "credit": "国立天文台",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nobeyama_45m_radiotelescope.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Nobeyama_45m_radiotelescope.jpg/330px-Nobeyama_45m_radiotelescope.jpg",
+      "credit": "Lapinov / Wikimedia Commons",
+      "license": "CC BY 4.0"
+    },
+    "summary": "野辺山の口径45 m電波望遠鏡。大きな反射鏡で宇宙から届く電波を集め、星間物質や星形成などを観測します。"
   },
   {
     "id": "T12",
@@ -350,7 +371,14 @@
     "category": "大気光学",
     "body": "太陽の左右などに明るい光が現れることがあります。氷晶による屈折に関係します。太陽を直視しないでください。",
     "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
-    "credit": "気象庁"
+    "credit": "気象庁",
+    "photo": {
+      "source": "https://www.fws.gov/media/arctic-tundra-sundog",
+      "url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2021-07/A-1_n5hJgatryZK8nwZW8MolDA.jpeg?itok=oyHc6X9a",
+      "credit": "Will Wiese/USFWS",
+      "license": "Public Domain"
+    },
+    "summary": "北極圏の凍った地表付近で撮影された幻日。低い太陽の左右に光点が現れています。六角板状の氷晶による屈折が主な原因です。太陽は直視しないでください。"
   },
   {
     "id": "P02",
@@ -358,7 +386,14 @@
     "category": "大気光学",
     "body": "雲の小さな粒子によって光が回折し、色づいて見える現象です。太陽を直視しないでください。",
     "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
-    "credit": "気象庁"
+    "credit": "気象庁",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cloud_iridescence_or_irisation.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Cloud_iridescence_or_irisation.jpg/250px-Cloud_iridescence_or_irisation.jpg",
+      "credit": "Bhaiyaji Smile 123 / Wikimedia Commons",
+      "license": "CC BY 4.0"
+    },
+    "summary": "雲の縁が虹色に見える彩雲の実例。細かな水滴や氷晶による光の回折が関係します。太陽は直視しないでください。"
   },
   {
     "id": "P03",
@@ -366,7 +401,14 @@
     "category": "大気光学",
     "body": "太陽や月の周囲に光の輪が見える現象。氷晶の形と光の屈折に関係します。",
     "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
-    "credit": "気象庁"
+    "credit": "気象庁",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Halo_and_sun_dog_-_NOAA.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Halo_and_sun_dog_-_NOAA.jpg/330px-Halo_and_sun_dog_-_NOAA.jpg",
+      "credit": "Commander John Bortniak, NOAA Corps / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "1979年1月、南極点で観測された22度ハローと幻日。氷晶による光の屈折により太陽の周囲に光の輪が生じます。太陽は直視しないでください。"
   },
   {
     "id": "P04",
@@ -390,7 +432,14 @@
     "category": "高層大気",
     "body": "非常に高い場所にある氷の雲が薄明時に輝きます。中間圏の状態を研究する材料です。",
     "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-3695/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/8000/8366/npnoctilucent_aim_2007162_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
+      "credit": "Cloud Imaging and Particle Size Experiment data processing team, University of Colorado Laboratory for Atmospheric and Space Physics",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2007年6月11日のAIM衛星観測による北極域の氷雲分布。高度約80 kmの氷粒子が日没後も太陽光を散乱します。白色は粒子密度が高い領域、黒色は欠測域を示す観測可視化です。"
   },
   {
     "id": "P07",
@@ -398,7 +447,14 @@
     "category": "宇宙天気",
     "body": "高層大気と荷電粒子の相互作用で発光します。磁気圏の状態を考える手がかりです。",
     "url": "https://science.nasa.gov/earth/earth-observatory/image-spacecraft-pictures-aurora-6226/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/purple-haze-aurora/ISS075-E-88592_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/",
+      "credit": "ISS Crew Earth Observations Facility; Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2026年9月7日、ISSがキルギス上空約411kmで撮影。太陽風に伴う磁気圏の変動で上層大気の酸素や窒素が励起され、緑・赤・青などの発光が重なると紫色にも見えます。"
   },
   {
     "id": "P08",
@@ -430,7 +486,14 @@
     "category": "流体",
     "body": "流体が障害物の周囲を流れると、交互に渦が生じることがあります。雲の模様からも見られます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/the-stability-of-von-karmans-vortices-147743/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/a-sea-of-spinning-clouds/peteriisland_oli_20260211_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/",
+      "credit": "NASA Earth Observatory/Michala Garrison; Landsat data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2026年2月11日のLandsat 8画像。南極海のピョートル1世島を回り込む風が交互に逆回転する渦を形成しました。流体のカルマン渦列を雲の模様から観察できます。"
   },
   {
     "id": "P12",
@@ -446,7 +509,14 @@
     "category": "海洋光学",
     "body": "水面が太陽光を衛星方向へ反射する現象。海面の粗さの違いが見えることがあります。",
     "url": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84333/crete_amo_2014184_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+      "credit": "NASA images courtesy LANCE/EOSDIS MODIS Rapid Response Team, GSFC",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年7月3日のAqua/MODIS画像。太陽光が海面で鏡面反射して衛星に届くと海面が明るく見えます。エーゲ海では島の風下の波や風の分布を読み取る手掛かりになります。"
   },
   {
     "id": "P14",
@@ -454,7 +524,14 @@
     "category": "海洋生物",
     "body": "微小な生物が大量に増え、海の色が変化することがあります。海色観測の対象です。",
     "url": "https://science.nasa.gov/earth/earth-observatory/what-are-phytoplankton/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5473/Japan_AMO_2005124_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/",
+      "credit": "NASA image courtesy Jeff Schmaltz, MODIS Land Rapid Response Team at NASA GSFC",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2005年5月4日のAqua/MODIS画像。本州南方の海に植物プランクトンの増殖域が見えます。春に大陸から飛来する黄砂が鉄を供給した可能性が指摘されています。"
   },
   {
     "id": "P15",
@@ -462,7 +539,14 @@
     "category": "地球科学",
     "body": "氷河の流動速度が一時的に増加する現象。地表の堆積物の模様から流れを考えられます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/152000/152121/malaspinaglacier_oli2_2023300_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+      "credit": "NASA Earth Observatory/Wanmei Liang; Landsat data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年10月27日のLandsat 9画像。沿岸・近赤外・短波赤外の3波長を使い、水域を赤系、植生を緑、岩石を青系で強調。氷河の速度変化で曲がった堆石の筋が見えます。"
   },
   {
     "id": "P16",
@@ -470,7 +554,14 @@
     "category": "地球科学",
     "body": "融解水と氷の構造により氷山の表面に色や筋が現れます。衛星観測で変化を追えます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2025/the-final-days-of-iceberg-a-23a/iceberga23a_tmo_20251226_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+      "credit": "NASA Earth Observatory/Michala Garrison; MODIS data: NASA EOSDIS LANCE and GIBS/Worldview",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2025年12月26日のTerra/MODIS画像。1986年に分離した巨大氷山A-23Aの表面に青い融解水の池が広がりました。水の重みが亀裂を押し広げ、崩壊を促す可能性があります。"
   },
   {
     "id": "P17",
@@ -478,7 +569,14 @@
     "category": "天文",
     "body": "形成途中の星から高速の物質流が放出され、周囲のガスと相互作用します。",
     "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2216b.jpg",
+      "source": "https://esawebb.org/images/weic2216b/",
+      "credit": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,500光年先のわし星雲では、ガスと塵が重力で集まり新しい星が生まれています。近赤外線画像は、原始星や若い星から放出されたジェットを捉えています。"
   },
   {
     "id": "P18",
@@ -1582,7 +1680,14 @@
     "category": "火山",
     "body": "火口などのくぼみに溶融した溶岩がたまる現象。長く存続する例は少なく、熱観測が研究に役立ちます。",
     "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lavalake.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/145000/145328/lavalakeswir_oli_201831_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/",
+      "credit": "NASA Earth Observatory images by Lauren Dauphin, using Landsat data from the U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2018年1月31日のLandsat観測。南サンドイッチ諸島のマイケル山で、約30年分の複数衛星の熱異常を調べ、幅約110mの持続的な溶岩湖の存在を確認しました。"
   },
   {
     "id": "P54",
@@ -2651,72 +2756,129 @@
     "title": "浦山ダム",
     "category": "埼玉県",
     "body": "ダムの水位管理と下流への放流を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/urayama.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "堤高156 m、堤頂長372 mの重力式コンクリートダム。2013年撮影の堤体写真で、谷を閉じるコンクリート構造を観察できます。"
   },
   {
     "id": "T74",
     "title": "長柄ダム",
     "category": "千葉県",
     "body": "用水供給を支える貯水池を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/nagara.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nagara_Dam_(Chiba_Pref.).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Nagara_Dam_(Chiba_Pref.).jpg/330px-Nagara_Dam_(Chiba_Pref.).jpg",
+      "credit": "河川一等兵（明度調整：Archiroid21） / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "堤高52 m、堤頂長250 mのゾーン型アースダム。盛土の広い法面がコンクリートダムと異なります。"
   },
   {
     "id": "T75",
     "title": "東金ダム",
     "category": "千葉県",
     "body": "地域への水供給と貯水量管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/tougane.html",
+    "credit": "水資源機構",
+    "summary": "堤高28.3 m、堤頂長248 mのゾーン型アースダム。房総導水路の一部で、総貯水容量230万m³。公式の個別資料にはダムカード写真があります。"
   },
   {
     "id": "T76",
     "title": "滝沢ダム",
     "category": "埼玉県",
     "body": "山間部の貯水施設と河川管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/takizawa.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Takizawa_Dam_01.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Takizawa_Dam_01.jpg/330px-Takizawa_Dam_01.jpg",
+      "credit": "Σ64 / Wikimedia Commons",
+      "license": "CC BY 3.0"
+    },
+    "summary": "埼玉県秩父市の滝沢ダム。2015年7月25日の写真で、重力式コンクリートダムの下流側の堤体形状を観察できます。"
   },
   {
     "id": "T77",
     "title": "牧尾ダム",
     "category": "長野県",
     "body": "愛知用水の水源と貯水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/makio.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Makio_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Makio_Dam.jpg/330px-Makio_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "長野県の牧尾ダム。2006年撮影の写真で、ロックフィル堤体と右側の洪水吐を観察できます。"
   },
   {
     "id": "T78",
     "title": "東郷調整池（愛知池）",
     "category": "愛知県",
     "body": "用水の需要と供給の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/tougou.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Aichi-ike.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Aichi-ike.jpg/330px-Aichi-ike.jpg",
+      "credit": "KAMUI / Wikimedia Commons",
+      "license": "CC BY-SA 2.5"
+    },
+    "summary": "愛知用水の人工湖である愛知池。2008年4月15日に東郷町から撮影した貯水池の風景です。"
   },
   {
     "id": "T79",
     "title": "岩屋ダム",
     "category": "岐阜県",
     "body": "木曽川水系の水資源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/iwaya.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Iwaya_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Iwaya_Dam.jpg/330px-Iwaya_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "岐阜県下呂市の岩屋ダム。2006年撮影の写真で、岩石を積み上げた堤体と周囲の地形を観察できます。"
   },
   {
     "id": "T80",
     "title": "阿木川ダム",
     "category": "岐阜県",
     "body": "流域の貯水と放流を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/agigawa.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Agigawa_ko-and-agigawa_damu.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Agigawa_ko-and-agigawa_damu.jpg",
+      "credit": "TaitaFkm / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "2008年7月21日撮影の阿木川ダムと阿木川湖。貯水池越しにロックフィル堤体と取水・放流設備周辺を観察できます。"
   },
   {
     "id": "T81",
     "title": "中里ダム",
     "category": "三重県",
     "body": "用水の貯留と供給を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/nakazato.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nakazato_Dam_and_Yoro_Mountains.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Nakazato_Dam_and_Yoro_Mountains.jpg/330px-Nakazato_Dam_and_Yoro_Mountains.jpg",
+      "credit": "kazu2011 / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "2008年12月15日撮影。鈴鹿山脈から中里ダムと養老山地を望む写真で、貯水池と周辺地形の関係を観察できます。"
   },
   {
     "id": "T82",
