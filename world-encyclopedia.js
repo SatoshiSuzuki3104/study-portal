@@ -2356,6 +2356,358 @@ function applyEditorial526(root, entry) {
     }
   }
 }
+
+function studyExcerpt526(entry, term) {
+  if (entry.title_ja === term && typeof entry.definition === 'string') {
+    return { text: entry.definition, source: '登録済みの定義' };
+  }
+  for (const tab of ['basic', 'theory', 'evaluation', 'practice']) {
+    for (const chapter of entry.article?.sections?.[tab] || []) {
+      for (const block of chapter.blocks) {
+        if (!['text', 'key'].includes(block.type)) continue;
+        const sentence = block.text
+          .split(/(?<=[。！？])|\n/u)
+          .find((part) => part.includes(term) && part.length <= 220);
+        if (sentence) return { text: sentence.trim(), source: chapter.title };
+      }
+    }
+  }
+  for (const key of ['definition', 'principle', 'mechanism', 'summary']) {
+    const value = entry[key];
+    if (typeof value === 'string' && value.includes(term) && value.length <= 220) {
+      return { text: value, source: '登録済み解説' };
+    }
+  }
+  return null;
+}
+
+function validPersonalNote526(note) {
+  return (
+    note &&
+    typeof note.paragraph === 'string' &&
+    note.paragraph.length <= 4000 &&
+    typeof note.quote === 'string' &&
+    note.quote.length > 0 &&
+    note.quote.length <= 400 &&
+    Number.isInteger(note.start) &&
+    note.start >= 0 &&
+    note.paragraph.slice(note.start, note.start + note.quote.length) === note.quote &&
+    typeof note.memo === 'string' &&
+    note.memo.length <= 500
+  );
+}
+
+function studyTools526(root, entry) {
+  const make = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const btn = (text, action) => {
+    const node = make('button', text);
+    node.type = 'button';
+    node.onclick = action;
+    return node;
+  };
+  const selector = '.world526-article p, p.world526-editorial, li.world526-editorial';
+  const paragraphs = [...root.querySelectorAll(selector)].filter(
+    (node) =>
+      !node.closest('.world526-quiz, .world526-sim, .world526-equation, .world526-figure') &&
+      !node.matches('.world526-note, .world526-kicker') &&
+      !node.querySelector('a, math, mjx-container, .world526-inline') &&
+      node.textContent.trim(),
+  );
+  if (!paragraphs.length) return;
+  const originalChildren = [...root.children];
+  const bar = make('div', null, 'world526-study-tools');
+  const controls = make('div', null, 'world526-study-controls');
+  const mode = make('select');
+  const density = make('select');
+  const modeLabel = make('label', '学習モード ');
+  const densityLabel = make('label', '装飾量 ');
+  for (const [value, label] of [
+    ['read', '通常の解説'],
+    ['review', '重要事項だけ'],
+    ['recall', '赤シート暗記'],
+    ['terms', '専門用語を調べる'],
+  ]) {
+    const option = make('option', label);
+    option.value = value;
+    mode.append(option);
+  }
+  for (const [value, label] of [
+    ['none', '装飾なし'],
+    ['light', '控えめ'],
+    ['normal', '標準'],
+    ['strong', '学習重視'],
+  ]) {
+    const option = make('option', label);
+    option.value = value;
+    density.append(option);
+  }
+  const prefKey = 'nexus.encyclopedia.editorialDensity.v1';
+  try {
+    density.value = localStorage.getItem(prefKey) || 'normal';
+  } catch {
+    density.value = 'normal';
+  }
+  if (!density.value) density.value = 'normal';
+  root.dataset.editorialDensity = density.value;
+  const status = make('small');
+  status.setAttribute('role', 'status');
+  density.onchange = () => {
+    root.dataset.editorialDensity = density.value;
+    try {
+      localStorage.setItem(prefKey, density.value);
+    } catch {
+      status.textContent = '装飾量はこの画面のみ変更しました（設定保存不可）。';
+    }
+  };
+  modeLabel.append(mode);
+  densityLabel.append(density);
+  controls.append(modeLabel, densityLabel);
+  const review = make('section', null, 'world526-review-panel');
+  review.hidden = true;
+  const important = paragraphs.filter((node) =>
+    node.querySelector('.world526-marker, .world526-ink-critical, .world526-ink-definition'),
+  );
+  review.append(make('h3', '現在の学習範囲の重要事項（原文抜粋）'));
+  review.append(make('small', '現在の深さ・タブのみ。確認問題の解答は含めません。'));
+  for (const node of important) {
+    const chapter = node.closest('.world526-chapter')?.querySelector('h3')?.textContent;
+    if (chapter) review.append(make('small', chapter));
+    review.append(make('p', node.textContent, 'world526-review-quote'));
+  }
+  if (!important.length) review.append(make('p', 'この範囲には指定された重要語句がありません。'));
+  const notes = make('details', null, 'world526-personal-notes');
+  notes.append(make('summary', '自分のマーカー・付箋（この端末のみ）'));
+  const noteKey = 'nexus.encyclopedia.personalNotes.v1.' + entry.metric_id;
+  let saved = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(noteKey) || '[]');
+    if (Array.isArray(raw)) saved = raw.filter(validPersonalNote526).slice(0, 30);
+  } catch {
+    status.textContent = '端末の付箋保存領域を読み込めませんでした。';
+  }
+  const noteStatus = make('small', '本文の語句を選択してから「選択を取得」を押してください。');
+  noteStatus.setAttribute('role', 'status');
+  const memo = make('textarea');
+  memo.maxLength = 500;
+  memo.rows = 2;
+  memo.placeholder = 'メモ（任意）';
+  memo.setAttribute('aria-label', '付箋のメモ');
+  const list = make('div');
+  let pending = null;
+  const capture = () => {
+    const selection = document.getSelection();
+    if (!selection || selection.rangeCount !== 1 || selection.isCollapsed) return null;
+    const range = selection.getRangeAt(0);
+    const node = paragraphs.find(
+      (item) => item.contains(range.startContainer) && item.contains(range.endContainer),
+    );
+    if (!node) return null;
+    const prefix = document.createRange();
+    prefix.selectNodeContents(node);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const note = {
+      paragraph: node.textContent,
+      quote: range.toString(),
+      start: prefix.toString().length,
+      memo: '',
+    };
+    return validPersonalNote526(note) ? note : null;
+  };
+  function clearPersonal() {
+    for (const mark of root.querySelectorAll('.world526-personal-mark')) {
+      const parent = mark.parentNode;
+      mark.replaceWith(document.createTextNode(mark.textContent));
+      parent.normalize();
+    }
+  }
+  function paintPersonal() {
+    clearPersonal();
+    for (const node of paragraphs) {
+      const text = node.textContent;
+      const matches = saved.filter((note) => note.paragraph === text);
+      if (!matches.length) continue;
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const parts = [];
+      let offset = 0;
+      while (walker.nextNode()) {
+        const child = walker.currentNode;
+        parts.push({ child, start: offset });
+        offset += child.data.length;
+      }
+      for (const part of parts) {
+        const value = part.child.data;
+        const fragment = document.createDocumentFragment();
+        let start = 0;
+        const flags = Array.from({ length: value.length }, (_, i) =>
+          matches.some((note) => {
+            const pos = part.start + i;
+            return pos >= note.start && pos < note.start + note.quote.length;
+          }),
+        );
+        while (start < value.length) {
+          let end = start + 1;
+          while (end < value.length && flags[end] === flags[start]) end++;
+          fragment.append(
+            flags[start]
+              ? make('span', value.slice(start, end), 'world526-personal-mark')
+              : document.createTextNode(value.slice(start, end)),
+          );
+          start = end;
+        }
+        if (flags.some(Boolean)) part.child.replaceWith(fragment);
+      }
+    }
+  }
+  function persist(next) {
+    try {
+      localStorage.setItem(noteKey, JSON.stringify(next));
+      saved = next;
+      return true;
+    } catch {
+      noteStatus.textContent = '保存できませんでした。端末の保存容量・設定を確認してください。';
+      return false;
+    }
+  }
+  function renderNotes() {
+    list.replaceChildren();
+    saved.forEach((note, index) => {
+      const item = make('div', null, 'world526-note-item');
+      item.append(make('strong', note.quote));
+      if (note.memo) item.append(make('p', note.memo));
+      if (!paragraphs.some((node) => node.textContent === note.paragraph)) {
+        item.append(make('small', '別の学習範囲、または本文改訂により位置未照合'));
+      }
+      item.append(
+        btn('削除', () => {
+          if (persist(saved.filter((_, i) => i !== index))) {
+            paintPersonal();
+            renderNotes();
+          }
+        }),
+      );
+      list.append(item);
+    });
+  }
+  const getSelectionButton = btn('選択を取得', () => {
+    pending = pending || capture();
+    noteStatus.textContent = pending
+      ? '選択：' + pending.quote
+      : '同じ本文段落内の400文字以内を選択してください。';
+  });
+  getSelectionButton.onpointerdown = (event) => {
+    pending = capture();
+    if (pending) event.preventDefault();
+  };
+  const saveButton = btn('付箋を保存', () => {
+    if (!pending || saved.length >= 30) {
+      noteStatus.textContent = '選択を取得してください（1指標30件まで）。';
+      return;
+    }
+    const next = [...saved, { ...pending, memo: memo.value }];
+    if (!persist(next)) return;
+    pending = null;
+    memo.value = '';
+    noteStatus.textContent = 'この端末に保存しました。';
+    paintPersonal();
+    renderNotes();
+  });
+  notes.append(noteStatus, getSelectionButton, memo, saveButton, list);
+  paintPersonal();
+  renderNotes();
+  let replaced = [];
+  let termPanel;
+  function restore() {
+    termPanel?.remove();
+    for (const [replacement, original] of replaced) replacement.replaceWith(original);
+    replaced = [];
+  }
+  function setMode() {
+    restore();
+    const current = mode.value;
+    for (const node of originalChildren) {
+      node.classList.toggle('world526-study-hidden', current === 'review');
+    }
+    review.hidden = current !== 'review';
+    notes.hidden = current !== 'read';
+    if (current === 'read' || current === 'review') return;
+    for (const paragraph of paragraphs) {
+      const words = paragraph.querySelectorAll('.world526-ink-principle, .world526-ink-definition');
+      for (const word of words) {
+        const answer = word.textContent;
+        if (current === 'recall') {
+          const reveal = btn('••••', () => {
+            const shown = reveal.getAttribute('aria-expanded') === 'true';
+            reveal.textContent = shown ? '••••' : answer;
+            reveal.setAttribute('aria-expanded', String(!shown));
+            reveal.setAttribute('aria-label', shown ? '答えを表示' : '答え：' + answer);
+          });
+          reveal.className = 'world526-recall-word';
+          reveal.setAttribute('aria-label', '答えを表示');
+          reveal.setAttribute('aria-expanded', 'false');
+          word.replaceWith(reveal);
+          replaced.push([reveal, word]);
+        } else {
+          const lookup = btn(answer, () => {
+            termPanel?.remove();
+            termPanel = make('aside', null, 'world526-term-panel');
+            termPanel.setAttribute('role', 'status');
+            const excerpt = studyExcerpt526(entry, answer);
+            termPanel.append(make('strong', answer));
+            if (excerpt) {
+              termPanel.append(make('p', excerpt.text), make('small', '出典：' + excerpt.source));
+            } else {
+              termPanel.append(make('p', '個別の定義・短い本文抜粋は未登録です。'));
+            }
+            termPanel.append(btn('閉じる', () => termPanel.remove()));
+            paragraph.after(termPanel);
+          });
+          lookup.className = 'world526-term-word';
+          word.replaceWith(lookup);
+          replaced.push([lookup, word]);
+        }
+      }
+    }
+  }
+  const chapters = [...root.querySelectorAll('.world526-chapter > h3')];
+  const navigator = make('div', null, 'world526-chapter-nav');
+  if (chapters.length) {
+    const select = make('select');
+    select.setAttribute('aria-label', '章を選択');
+    chapters.forEach((heading, index) => {
+      const label = index + 1 + ' / ' + chapters.length + ' ｜ ' + heading.textContent;
+      const option = make('option', label);
+      option.value = String(index);
+      select.append(option);
+    });
+    const jump = (index) => {
+      if (!chapters[index]) return;
+      if (mode.value === 'review') {
+        mode.value = 'read';
+        setMode();
+      }
+      select.value = String(index);
+      chapters[index].tabIndex = -1;
+      chapters[index].focus({ preventScroll: true });
+      chapters[index].scrollIntoView({ block: 'start' });
+      previous.disabled = index === 0;
+      next.disabled = index === chapters.length - 1;
+    };
+    const previous = btn('前の章', () => jump(Number(select.value) - 1));
+    const next = btn('次の章', () => jump(Number(select.value) + 1));
+    previous.disabled = true;
+    next.disabled = chapters.length === 1;
+    select.onchange = () => jump(Number(select.value));
+    navigator.append(select, previous, next);
+  }
+  mode.onchange = setMode;
+  bar.append(controls, navigator, status, notes, review);
+  root.prepend(bar);
+}
   const validator = createEncyclopediaValidator();
   const { STATUS528, wiki528 } = validator;
   const { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 } =
@@ -2473,6 +2825,30 @@ function applyEditorial526(root, entry) {
 .world523-dialog .world526-legend summary{cursor:pointer;width:fit-content}
 .world523-dialog .world526-legend div{display:flex;flex-wrap:wrap;gap:6px 14px;padding:7px 0}
 @media(forced-colors:active){.world523-dialog .world526-marker{background:transparent;text-decoration:underline double}}
+
+.world523-dialog .world526-study-tools{border-block:1px solid #8884;margin:8px 0 16px;padding:10px 0}
+.world523-dialog .world526-study-controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.world523-dialog .world526-study-controls label{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.world523-dialog .world526-chapter-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.world523-dialog .world526-chapter-nav:empty{display:none}
+.world523-dialog .world526-chapter-nav select{min-width:0;max-width:100%;flex:1 1 220px}
+.world523-dialog .world526-study-hidden{display:none!important}
+.world523-dialog .world526-review-panel[hidden],.world523-dialog .world526-personal-notes[hidden]{display:none}
+.world523-dialog .world526-review-quote{border-left:3px solid #178372;padding-left:12px}
+.world523-dialog [data-editorial-density=none] .world526-emphasis{color:inherit!important;font-weight:inherit;text-decoration:none;background:none!important}
+.world523-dialog [data-editorial-density=light] .world526-emphasis:not(.world526-marker):not(.world526-ink-critical){color:inherit;font-weight:inherit;text-decoration:none;background:none}
+.world523-dialog [data-editorial-density=strong] .world526-emphasis{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.world523-dialog .world526-recall-word{display:inline;color:inherit;background:#d05a5a22;border:1px solid #b64545;padding:0 7px;min-width:2.8em;font-weight:700;border-radius:4px;line-height:1.5}
+.world523-dialog .world526-recall-word[aria-expanded=true]{background:transparent;color:inherit}
+.world523-dialog .world526-term-word{display:inline;color:#1558a6;padding:0;border:0;border-radius:0;text-decoration:underline dotted;text-underline-offset:3px;font-weight:700;line-height:inherit}
+.world523-dialog.world526-dark-ink .world526-term-word{color:#95c7ff}
+.world523-dialog .world526-term-panel{margin:8px 0 14px;border:1px solid #8885;border-radius:8px;padding:10px;background:#64748b0a}
+.world523-dialog .world526-personal-notes{margin-top:10px;font-size:.86rem}
+.world523-dialog .world526-personal-notes summary{cursor:pointer}
+.world523-dialog .world526-personal-notes textarea{box-sizing:border-box;display:block;width:100%;margin:6px 0;padding:8px;font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:6px}
+.world523-dialog .world526-note-item{margin-top:8px;padding:6px 0;border-top:1px solid #8884;overflow-wrap:anywhere}
+.world523-dialog .world526-personal-mark{background:#b3df9c80;color:inherit;border-bottom:1px solid #278a58;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.world523-dialog.world526-dark-ink .world526-personal-mark{background:#478f5555;border-color:#8fe1ad}
 
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
 `;
@@ -3827,6 +4203,7 @@ const figures525 = {
       const article = body.querySelector('.world526-article');
       (article || body).prepend(legend);
     }
+    studyTools526(body, c.entry);
   }
   function drawContent526(c) {
     if (context !== c) return;
