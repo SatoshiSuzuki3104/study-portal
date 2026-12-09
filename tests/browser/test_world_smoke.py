@@ -8,6 +8,8 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
+from check_encyclopedia_cache_update import check_encyclopedia_cache_update
+
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
@@ -133,6 +135,96 @@ def check_encyclopedia_study_tools(browser):
     assert "復習" in page.locator(".world526-note-item").inner_text()
     page.get_by_role("button", name="削除", exact=True).click()
     assert page.locator(".world526-personal-mark").count() == 0
+    page.close()
+
+
+def check_indicator_backgrounds(browser):
+    """Exercise the generated background decoder and actual pseudo-element CSS."""
+    script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
+    start = script.index("  // Lossless SVG tag dictionary.")
+    end = script.index("  function renderOfficialIndicator(c)", start)
+    css_start = script.index("style.textContent += `.world523-main .official-hero")
+    css_start = script.index("`", css_start) + 1
+    css_end = script.index("`;", css_start)
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    ids = [metric["id"] for metric in metrics]
+    assert len(ids) == len(set(ids)) == 700
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    requests = []
+    errors = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(
+        '<main class="world523-main"><section class="official-hero">'
+        "<h3>公式指標</h3><p>観測データの表示</p></section></main>"
+    )
+    page.add_style_tag(content=script[css_start:css_end])
+    page.add_script_tag(content=script[start:end])
+    result = page.evaluate(
+        """async ids => {
+            const images = new Set();
+            for (const id of ids) {
+                const background = indicatorBackground(id);
+                if (background.key !== id.toLowerCase().replace('.', '')) {
+                    throw new Error('Background ID mismatch: ' + id);
+                }
+                const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+                const image = new Image();
+                image.src = uri;
+                await image.decode();
+                if (!image.naturalWidth || !image.naturalHeight) {
+                    throw new Error('Empty image: ' + id);
+                }
+                images.add(background.svg);
+            }
+            return images.size;
+        }""",
+        ids,
+    )
+    assert result == 700
+    measurements = []
+    for width in (1200, 768, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            result = page.evaluate(
+                """({ids, dark}) => {
+                    document.body.classList.toggle('world526-dark-ink', dark);
+                    const panel = document.querySelector('.official-hero');
+                    const start = performance.now();
+                    for (const id of ids) {
+                        const background = indicatorBackground(id);
+                        panel.dataset.background = background.key;
+                        const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+                        panel.style.setProperty('--indicator-background', 'url("' + uri + '")');
+                        const style = getComputedStyle(panel, '::before');
+                        if (!style.backgroundImage.includes('data:image/svg+xml,')
+                            || !style.backgroundImage.includes(encodeURIComponent(background.svg))
+                            || style.backgroundRepeat !== 'no-repeat'
+                            || !['100%', '100% auto'].includes(style.backgroundSize)
+                            || Number(style.opacity) !== (dark ? 0.22 : 1)
+                            || panel.scrollWidth > panel.clientWidth + 1) {
+                            throw new Error('Background CSS mismatch: ' + id + ' ' + JSON.stringify({
+                                imageMatches: style.backgroundImage.includes(
+                                    encodeURIComponent(background.svg)),
+                                repeat: style.backgroundRepeat,
+                                size: style.backgroundSize,
+                                opacity: style.opacity,
+                                scrollWidth: panel.scrollWidth,
+                                clientWidth: panel.clientWidth,
+                                dark,
+                            }));
+                        }
+                    }
+                    return {count: ids.length, elapsedMs: performance.now() - start};
+                }""",
+                {"ids": ids, "dark": dark},
+            )
+            assert result["count"] == 700
+            measurements.append({"width": width, "dark": dark, **result})
+    assert not errors, errors
+    assert not [url for url in requests if not url.startswith("data:")], requests
+    print("Background browser checks:", json.dumps(measurements))
     page.close()
 
 
@@ -1914,6 +2006,8 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_encyclopedia_study_tools(browser)
+        check_indicator_backgrounds(browser)
+        check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
         check_source_log_freshness(browser)
