@@ -771,6 +771,46 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T73: [
+        'https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T74: [
+        'https://commons.wikimedia.org/wiki/File:Nagara_Dam_(Chiba_Pref.).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Nagara_Dam_(Chiba_Pref.).jpg/330px-Nagara_Dam_(Chiba_Pref.).jpg',
+        'CC BY-SA 3.0',
+      ],
+      T76: [
+        'https://commons.wikimedia.org/wiki/File:Takizawa_Dam_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Takizawa_Dam_01.jpg/330px-Takizawa_Dam_01.jpg',
+        'CC BY 3.0',
+      ],
+      T77: [
+        'https://commons.wikimedia.org/wiki/File:Makio_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Makio_Dam.jpg/330px-Makio_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T78: [
+        'https://commons.wikimedia.org/wiki/File:Aichi-ike.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Aichi-ike.jpg/330px-Aichi-ike.jpg',
+        'CC BY-SA 2.5',
+      ],
+      T79: [
+        'https://commons.wikimedia.org/wiki/File:Iwaya_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Iwaya_Dam.jpg/330px-Iwaya_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T80: [
+        'https://commons.wikimedia.org/wiki/File:Agigawa_ko-and-agigawa_damu.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/0e/Agigawa_ko-and-agigawa_damu.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T81: [
+        'https://commons.wikimedia.org/wiki/File:Nakazato_Dam_and_Yoro_Mountains.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Nakazato_Dam_and_Yoro_Mountains.jpg/330px-Nakazato_Dam_and_Yoro_Mountains.jpg',
+        'CC BY-SA 3.0',
+      ],
       T01: [
         'https://commons.wikimedia.org/wiki/File:Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg/330px-Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
@@ -903,6 +943,12 @@
     if (supplemental && photo.license === 'CC0 1.0')
       license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 3.0')
+      license.href = 'https://creativecommons.org/licenses/by/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 3.0')
+      license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 2.5')
+      license.href = 'https://creativecommons.org/licenses/by-sa/2.5/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
     if (usgs || junoNC) license.href = photo.source;
     if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
@@ -990,7 +1036,11 @@
       article.append(details);
     }
     addPhoto(article, art, item);
-    const link = node('a', '', type === 'V' ? '公式の観測画像・解説を見る' : '公式資料を見る');
+    const link = node(
+      'a',
+      '',
+      type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
+    );
     link.href = item.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -1109,7 +1159,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=20', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=21', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
