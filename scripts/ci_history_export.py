@@ -150,7 +150,6 @@ def capture(start, end, get=api):
     )
 
 
-
 def capture_job_evidence(originals, get=api):
     """Capture exact attempt-one job pages for ci_job_metrics.summarize.
 
@@ -178,6 +177,60 @@ def capture_job_evidence(originals, get=api):
                 unavailable.append({"run_id": run["id"], "reason": "job_evidence_unavailable"})
         evidence.append({"run": run, "job_pages": pages})
     return evidence, unavailable
+
+
+
+def capture_pr_snapshot(start, end, originals, evidence, get=api):
+    """Build an observed PR cohort without claiming historical completeness.
+
+    REST pages cannot establish that deleted or unlinked historical runs never existed.
+    """
+    pages = get(f"repos/{REPO}/pulls?state=all&base=main&per_page=100", paginate=True)
+    prs = {}
+    for page in pages:
+        for pr in page:
+            created = datetime.fromisoformat(pr["created_at"])
+            if start <= created < end:
+                number = pr["number"]
+                prs[number] = {"number": number, "history_complete": False, "runs": []}
+    jobs_by_run = {item["run"]["id"]: item["job_pages"] for item in evidence}
+    unlinked = []
+    for run in originals:
+        links = run.get("pull_requests") or []
+        if len(links) != 1 or links[0].get("base", {}).get("ref") != "main":
+            unlinked.append(run["id"])
+            continue
+        number = links[0]["number"]
+        if number not in prs:
+            continue
+        failed_steps = set()
+        for page in jobs_by_run.get(run["id"], []):
+            for job in page["jobs"]:
+                if job.get("conclusion") == "failure":
+                    failed_steps.update(
+                        step["name"]
+                        for step in job.get("steps", [])
+                        if step.get("conclusion") == "failure"
+                    )
+        prs[number]["runs"].append(
+            {
+                "id": run["id"],
+                "created_at": run["created_at"],
+                "attempt": run.get("run_attempt"),
+                "status": run.get("status"),
+                "conclusion": run.get("conclusion"),
+                "failed_steps": sorted(failed_steps),
+            }
+        )
+    return {
+        "cohort_start": start.isoformat(),
+        "cohort_end": end.isoformat(),
+        "cohort_complete": False,
+        "completeness_reason": "REST observations do not prove all historical runs are retained",
+        "unlinked_run_ids": sorted(unlinked),
+        "prs": sorted(prs.values(), key=lambda pr: pr["number"]),
+        "pr_pages": pages,
+    }
 
 
 def render(report):
@@ -218,6 +271,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--days", type=int, default=7)
     parser.add_argument("--jobs", action="store_true", help="Capture exact attempt-one job pages")
+    parser.add_argument("--prs", action="store_true", help="Export observed PR cohort")
     args = parser.parse_args()
     if not 1 <= args.days <= 30:
         parser.error("--days must be 1 through 30")
@@ -235,7 +289,7 @@ def main():
             payload = json.dumps(data, ensure_ascii=False, indent=2)
             path.write_text(payload, encoding="utf-8")
         (args.output_dir / "daily.html").write_text(render(report), encoding="utf-8")
-        if args.jobs:
+        if args.jobs or args.prs:
             evidence, unavailable = capture_job_evidence(originals)
             for name, data in (
                 ("job_evidence.json", evidence),
@@ -244,6 +298,13 @@ def main():
                 (args.output_dir / name).write_text(
                     json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
+        if args.prs:
+            cohort_start = datetime.fromisoformat(start).replace(tzinfo=timezone.utc)
+            cohort_end = datetime.now(timezone.utc)
+            snapshot = capture_pr_snapshot(cohort_start, cohort_end, originals, evidence)
+            (args.output_dir / "pr_snapshot.json").write_text(
+                json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     print(f"Captured {report['listed_runs']} runs; outputs: {args.output_dir}")
