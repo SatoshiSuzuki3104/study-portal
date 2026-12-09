@@ -222,7 +222,7 @@ test('pending draft blocks registration and replay cannot register twice', async
   assert.deepEqual(replay.moves, [scope + '|3']);
 });
 
-function focusFixture(initial = null, brokenStorage = false) {
+function focusFixture(initial = null, brokenStorage = false, canRecord = () => true) {
   const ids = new Map();
   const classes = new Set();
   const stored = [];
@@ -255,7 +255,8 @@ function focusFixture(initial = null, brokenStorage = false) {
       },
     };
   }
-  for (const id of ['quickStudyHint', 'openQuestion', 'studyRecord']) ids.set(id, node());
+  for (const id of ['quickStudyHint', 'openQuestion', 'studyRecord', 'review', 'done'])
+    ids.set(id, node());
   const doc = {
     head: node(),
     documentElement: {
@@ -284,7 +285,7 @@ function focusFixture(initial = null, brokenStorage = false) {
     location: { href: 'https://example.com/portal/index.html' },
     document: { getElementById: () => null },
   });
-  install(doc, storage);
+  install(doc, storage, canRecord);
   const [toggle, shortcuts] = ids.get('direct414FocusControls').children;
   return { doc, storage, ids, classes, stored, install, toggle, shortcuts };
 }
@@ -329,4 +330,40 @@ test('focus mode works for the session when preference storage is unavailable', 
   assert.equal(f.toggle.attributes['aria-pressed'], 'true');
   f.toggle.click();
   assert.equal(f.toggle.attributes['aria-pressed'], 'false');
+});
+
+test('quick review and understood actions delegate only the explicitly selected status', () => {
+  const f = focusFixture('on');
+  f.shortcuts.children[2].click();
+  assert.equal(f.ids.get('review').clicks, 1);
+  assert.equal(f.ids.get('done').clicks, 0);
+  f.shortcuts.children[3].click();
+  assert.equal(f.ids.get('review').clicks, 1);
+  assert.equal(f.ids.get('done').clicks, 1);
+});
+
+test('record shortcuts refuse to run while the existing save guard blocks', () => {
+  const f = focusFixture('on', false, () => false);
+  f.shortcuts.children[2].click();
+  f.shortcuts.children[3].click();
+  assert.equal(f.ids.get('review').clicks, 0);
+  assert.equal(f.ids.get('done').clicks, 0);
+  f.shortcuts.children[0].click();
+  assert.equal(f.ids.get('openQuestion').clicks, 1);
+});
+
+test('hidden shortcuts do not perform actions even if programmatically triggered', () => {
+  const f = focusFixture();
+  for (const button of f.shortcuts.children) button.click();
+  for (const id of ['openQuestion', 'review', 'done']) assert.equal(f.ids.get(id).clicks, 0);
+  assert.equal(f.ids.get('studyRecord').scrolls, 0);
+});
+
+test('disabled or missing original record controls cannot be bypassed', () => {
+  const f = focusFixture('on');
+  f.ids.get('review').disabled = true;
+  f.ids.delete('done');
+  f.shortcuts.children[2].click();
+  f.shortcuts.children[3].click();
+  assert.equal(f.ids.get('review').clicks, 0);
 });
