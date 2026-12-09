@@ -287,7 +287,10 @@ def run(browser, width):
         credit = card.locator(".nx-discovery-photo-credit")
         assert credit.is_visible()
         assert item["photo"]["credit"] in credit.inner_text()
-        assert credit.get_by_role("link", name="画像原典・クレジット").get_attribute("href") == item["photo"]["source"]
+        assert (
+            credit.get_by_role("link", name="画像原典・クレジット").get_attribute("href")
+            == item["photo"]["source"]
+        )
         license = credit.get_by_role("link", name=item["photo"]["license"], exact=True)
         assert license.count() == 1
         if item["id"] in ("V14", "V47"):
