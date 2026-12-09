@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const { gzipSync, brotliCompressSync } = require('node:zlib');
 const root = path.join(__dirname, '../..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const validatorCode = read('frontend/encyclopedia/content-validator.js');
@@ -692,7 +693,7 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
   });
   const ids = [...Object.keys(indicator.officialIndicatorRules), 'BIO.15'];
   assert.equal(ids.length, 700);
-  const backgrounds = new Set();
+  const backgrounds = new Map();
   const bridge = {
     numeric: () => true,
     partial: (r) => Boolean(r.partial),
@@ -718,10 +719,12 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       assert.equal(panel.dataset.background, id.toLowerCase().replace('.', ''), id);
       const uri = panel.style['--indicator-background'];
       assert.ok(uri.startsWith('url("data:image/svg+xml,'), id);
+      assert.ok(uri.endsWith('")'), id);
       const svg = decodeURIComponent(uri.slice('url("data:image/svg+xml,'.length, -2));
-      assert.match(svg, /^<svg[\\s>]/, id);
+      assert.match(svg, /^<svg[\s>]/, id);
       assert.ok(svg.endsWith('</svg>'), id);
-      if (mode === 'missing') backgrounds.add(svg);
+      if (mode === 'missing') backgrounds.set(id, svg);
+      else assert.equal(svg, backgrounds.get(id), id);
       assert.ok(panel.dataset.displayType, id + ' ' + mode);
       assert.notEqual(panel.dataset.displayType, 'pending', id);
       assert.notEqual(panel.dataset.displayType, 'reference_definition', id);
@@ -742,4 +745,30 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
     }
   }
   assert.equal(backgrounds.size, 700);
+  assert.equal(new Set(backgrounds.values()).size, 700);
+  let fingerprint = 2166136261;
+  for (const id of [...backgrounds.keys()].sort()) {
+    const value = id + '|' + backgrounds.get(id) + '\n';
+    for (let i = 0; i < value.length; i++) {
+      fingerprint = Math.imul(fingerprint ^ value.charCodeAt(i), 16777619) >>> 0;
+    }
+  }
+  assert.equal(fingerprint, 2088045605);
+});
+
+test('report background payload and generated JS transfer sizes', () => {
+  const source = officialTemplate.slice(
+    officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
+    officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
+  );
+  assert.ok(source.length > 0);
+  for (const [name, value] of [
+    ['background dictionary and decoder', source],
+    ['world-encyclopedia.js', read('world-encyclopedia.js')],
+  ]) {
+    const raw = Buffer.from(value, 'utf8');
+    const gzip = gzipSync(raw).length;
+    const brotli = brotliCompressSync(raw).length;
+    console.log(name + ': raw=' + raw.length + ' gzip=' + gzip + ' brotli=' + brotli);
+  }
 });
