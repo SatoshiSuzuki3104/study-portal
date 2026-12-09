@@ -1,6 +1,7 @@
 """Isolated Discovery browser regression; no production account or data access."""
 
 import json
+import re
 import statistics
 import time
 from pathlib import Path
@@ -103,6 +104,38 @@ def run(browser, width):
     launch.click()
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
+    # The dialog must follow the actual application palette without reopening.
+    theme_css = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    palette_rules = re.findall(
+        r':root(?:\[data-theme="(?:light|green|sepia)"\])?\{[^{}]*--bg:[^{}]*\}',
+        theme_css,
+    )
+    assert len(palette_rules) >= 4
+    page.add_style_tag(content="\n".join(palette_rules))
+    for theme in ("dark", "light", "green", "sepia", "dark"):
+        page.evaluate("(theme) => document.documentElement.dataset.theme = theme", theme)
+        assert panel.evaluate("""el => {
+            const probe = document.createElement('span');
+            el.append(probe);
+            const checks = [
+                [el, 'backgroundColor', '--bg'],
+                [el, 'color', '--txt'],
+                [el, 'borderTopColor', '--line'],
+                [el.querySelector('article'), 'backgroundColor', '--panel'],
+                [el.querySelector('h3'), 'color', '--txt'],
+                [el.querySelector('nav button[aria-pressed=true]'), 'backgroundColor', '--active-bg'],
+                [el.querySelector('nav button[aria-pressed=true]'), 'color', '--done-ink'],
+                [el.querySelector('article a'), 'color', '--blue'],
+                [el.querySelector('.nx-discovery-summary-label'), 'color', '--accent'],
+            ];
+            const result = checks.every(([target, property, token]) => {
+                probe.style.color = 'var(' + token + ')';
+                return target && getComputedStyle(target)[property] === getComputedStyle(probe).color;
+            }) && getComputedStyle(el).colorScheme ===
+                getComputedStyle(document.documentElement).colorScheme;
+            probe.remove();
+            return result;
+        }"""), theme
     assert len(requests) == 2, requests
     assert panel.locator(".nx-discovery-art svg").count() == 3
     assert panel.locator(".nx-discovery-summary").count() == 3
