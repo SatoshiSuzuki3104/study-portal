@@ -1,7 +1,7 @@
-/* NEXUS startup art: decorative, no runtime network or storage access. */
+/* NEXUS startup art: optional science gallery; bounded device-local history, no external API. */
 (function startupArt(doc, random = Math.random) {
   const host = doc.getElementById("storageStartup");
-  if (!host || host.hidden || host.querySelector(".nx-launch-art")) return;
+  if (!host || host.querySelector(".nx-launch-art")) return;
   const target = host.querySelector(".nexus-startup-content");
   if (!target) return;
   const c = (x,y,r,extra="") => `<circle cx="${x}" cy="${y}" r="${r}" ${extra}/>`;
@@ -44,26 +44,84 @@
   const rareCutoffs = [.03,.045,.053,.058,.06];
   const rareIndex = rareCutoffs.findIndex(limit=>roll<limit);
   const index = rareIndex < 0 ? Math.min(14,Math.floor((roll-.06)/.94*15)) : 15+rareIndex;
-  const [codes,title,english,color,draw] = rows[index];
-  const isRare = index>=15;
+  const facts = [
+    ["相対湿度は、その気温での飽和水蒸気圧に対する水蒸気圧の割合です。","雨滴は雲粒が成長することで生じます。"],
+    ["ジェット気流は対流圏上部などを流れる強い帯状の風です。","気圧傾度力とコリオリ力がつり合う風を地衡風と呼びます。"],
+    ["月相は月・地球・太陽の位置関係によって変化します。","地球の自転軸は公転面の法線に対して約23.4度傾いています。"],
+    ["太陽フレアは太陽大気で起こる急激なエネルギー解放現象です。","太陽風は太陽から流れ出すプラズマです。"],
+    ["二酸化炭素は地表から放射される赤外線の一部を吸収します。","PM2.5は粒径2.5マイクロメートルを基準に捕集される微小粒子状物質です。"],
+    ["潮汐には主に月と太陽の重力が関わります。","海水の密度は水温・塩分・圧力に依存します。"],
+    ["河川の流量は単位時間に断面を通過する水の体積です。","浄水処理では原水の性質に応じて凝集・沈殿・ろ過などを組み合わせます。"],
+    ["P波はS波より一般に速く伝わります。","地球の外核は液体で、S波は液体中を伝わりません。"],
+    ["平衡三相交流では各相の位相が120度ずれています。","風が持つ運動エネルギーの通過率は、密度と面積が一定なら風速の3乗に比例します。"],
+    ["物価指数は選定した財やサービスの価格の変化を表します。","実質GDPは価格変動の影響を除いて生産活動の変化を把握する指標です。"],
+    ["光合成は光エネルギーを利用して有機物を合成する過程です。","土壌の空隙には水や空気が存在し、植物の生育に関わります。"],
+    ["電動機は電気エネルギーを機械エネルギーに変換します。","都市のヒートアイランド現象には土地被覆や人工排熱などが関わります。"],
+    ["極軌道衛星は高緯度を含む広い範囲を繰り返し観測できます。","地球観測には反射した太陽光や地表からの熱放射などが利用されます。"],
+    ["人口密度は人口を面積で割った指標です。","年齢構成の異なる集団を比較するときには年齢調整率が用いられます。"],
+    ["電磁波は真空中を光速で伝わります。","光ファイバーは屈折率の差を利用して光を導波します。"],
+    ["オーロラの緑色の光は主に酸素原子の発光によるものです。","オーロラは磁気圏から大気に入射する粒子と大気成分の相互作用で発光します。"],
+    ["皆既日食では月が太陽の光球を覆い、コロナが見えることがあります。","太陽が完全に隠れる皆既の時間以外は、適切な日食観察用の遮光器具が必要です。"],
+    ["流星は宇宙から飛来した物質が大気中で発光する現象です。","流星群は地球が彗星などに由来するダストの流れを通過するときに見られます。"],
+    ["超新星は恒星の進化に伴う大規模な爆発現象です。","大質量星の中心核が重力崩壊して超新星を起こす場合があります。"],
+    ["気象・地震・海洋などの観測値を比較するには時刻・地点・単位の整合が重要です。","欠測値はゼロとは異なり、有効な観測値が得られていないことを示します。"]
+  ];
+  const selected = { theme: index, fact: Math.min(1, Math.floor(random() * 2)), time: Date.now() };
+  const probabilities = ["3%", "1.5%", "0.8%", "0.5%", "0.2%"];
+  const storageKey = "nexus.startup.gallery.v1";
+  const validTheme = (value) => Number.isInteger(value) && value >= 0 && value < rows.length;
+  const validEntry = (entry) => entry && validTheme(entry.theme) &&
+    (entry.fact === 0 || entry.fact === 1) &&
+    Number.isFinite(entry.time) && entry.time >= 0 && entry.time <= 8640000000000000;
+  let history = [];
+  let discovered = [];
+  try {
+    const previous = JSON.parse(doc.defaultView.localStorage.getItem(storageKey) || "{}");
+    if (Array.isArray(previous.history)) history = previous.history.filter(validEntry).slice(0, 30);
+    if (Array.isArray(previous.discovered)) discovered = [...new Set(previous.discovered.filter(validTheme))];
+  } catch (_) {
+    // The gallery remains usable when local storage is unavailable.
+  }
+  history = [selected, ...history].slice(0, 30);
+  discovered = [...new Set([...discovered, ...history.map((entry) => entry.theme)])];
+  let persistent = true;
+  try {
+    doc.defaultView.localStorage.setItem(storageKey, JSON.stringify({ history, discovered }));
+  } catch (_) {
+    persistent = false;
+  }
   const style = doc.createElement("style");
   style.textContent = `
-#storageStartup .nx-launch-art{--nx-gold:#f1d69c;position:relative;box-sizing:border-box;width:min(100%,340px);margin:0 auto 15px;padding:10px 12px 13px;border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#24414e,#11232e 68%,#0c1a24);color:var(--nx-color);overflow:hidden;box-shadow:0 5px 20px #0c1a2420;font-family:system-ui,sans-serif;text-align:center}
-#storageStartup .nx-launch-art svg{display:block;width:100%;height:auto;max-height:165px;overflow:hidden}
-#storageStartup .nx-launch-art .nx-art-top{font-size:10px;letter-spacing:.11em;display:flex;justify-content:space-between;gap:5px;color:#c3d6dc}
-#storageStartup .nx-launch-art .nx-art-title{font-size:15px;font-weight:650;color:#eef5f5}
-#storageStartup .nx-launch-art .nx-art-en{font-size:10px;letter-spacing:.1em;color:#b1cbd2}
-#storageStartup .nx-launch-art .nx-art-note{font-size:10px;color:#b1cbd2;margin-top:4px}
-#storageStartup .nx-launch-art .nx-rare{color:var(--nx-gold);font-weight:700}
-#storageStartup .nx-turn{transform-origin:160px 86px;animation:nx-art-turn 13s linear infinite}
-#storageStartup .nx-turn-local{transform-origin:var(--nx-origin);animation:nx-art-turn 4s linear infinite}
-#storageStartup .nx-breathe{transform-origin:var(--nx-origin,160px 86px);animation:nx-art-breathe 3.6s ease-in-out infinite}
-#storageStartup .nx-drift{animation:nx-art-drift 4s ease-in-out infinite alternate}
-#storageStartup .nx-drift-small{animation:nx-art-small 6s ease-in-out infinite alternate}
-#storageStartup .nx-fall{animation:nx-art-fall 1.5s linear infinite}
-#storageStartup .nx-flow{animation:nx-art-flow 3s linear infinite}
-#storageStartup .nx-sway{transform-origin:var(--nx-origin,160px 86px);animation:nx-art-sway 4s ease-in-out infinite alternate}
-#storageStartup .nx-meteor{animation:nx-art-meteor 2.8s ease-in-out infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art{--nx-gold:#f1d69c;position:relative;box-sizing:border-box;width:min(100%,340px);margin:0 auto 15px;padding:10px 12px 13px;border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#24414e,#11232e 68%,#0c1a24);color:var(--nx-color);overflow:hidden;box-shadow:0 5px 20px #0c1a2420;font-family:system-ui,sans-serif;text-align:center}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art svg{display:block;width:100%;height:auto;max-height:165px;overflow:hidden}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-art-top{font-size:10px;letter-spacing:.11em;display:flex;justify-content:space-between;gap:5px;color:#c3d6dc}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-art-title{font-size:15px;font-weight:650;color:#eef5f5}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-art-en{font-size:10px;letter-spacing:.1em;color:#b1cbd2}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-art-note{font-size:10px;color:#b1cbd2;margin-top:4px}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-rare{color:var(--nx-gold);font-weight:700}
+:is(#storageStartup,#nx-launch-gallery) .nx-turn{transform-origin:160px 86px;animation:nx-art-turn 13s linear infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-turn-local{transform-origin:var(--nx-origin);animation:nx-art-turn 4s linear infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-breathe{transform-origin:var(--nx-origin,160px 86px);animation:nx-art-breathe 3.6s ease-in-out infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-drift{animation:nx-art-drift 4s ease-in-out infinite alternate}
+:is(#storageStartup,#nx-launch-gallery) .nx-drift-small{animation:nx-art-small 6s ease-in-out infinite alternate}
+:is(#storageStartup,#nx-launch-gallery) .nx-fall{animation:nx-art-fall 1.5s linear infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-flow{animation:nx-art-flow 3s linear infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-sway{transform-origin:var(--nx-origin,160px 86px);animation:nx-art-sway 4s ease-in-out infinite alternate}
+:is(#storageStartup,#nx-launch-gallery) .nx-meteor{animation:nx-art-meteor 2.8s ease-in-out infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-art-fact{font-size:12px;line-height:1.65;margin:8px 0 0;color:#e2eeed;overflow-wrap:anywhere}
+#nx-launch-gallery-button{white-space:nowrap;flex:none}
+#nx-launch-gallery{box-sizing:border-box;width:min(540px,calc(100% - 24px));max-height:calc(100% - 24px);padding:16px;border:1px solid #60747d;border-radius:14px;background:#152831;color:#e8f1f3;overflow:auto;overscroll-behavior:contain;color-scheme:dark;z-index:2147483646;text-align:left}
+#nx-launch-gallery::backdrop{background:#07121ac0}
+#nx-launch-gallery .nx-gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#nx-launch-gallery h2{font-size:17px;margin:0}
+#nx-launch-gallery h3{font-size:14px;margin:16px 0 8px}
+#nx-launch-gallery .nx-gallery-description{font-size:12px;line-height:1.6;color:#c3d6dc;overflow-wrap:anywhere}
+#nx-launch-gallery button{border:1px solid #59747c;border-radius:7px;padding:7px 9px;background:#253e48;color:#e8f1f3;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+#nx-launch-gallery button:disabled{opacity:.5}
+#nx-launch-gallery .nx-gallery-collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:5px}
+#nx-launch-gallery .nx-gallery-history{display:grid;gap:5px}
+#nx-launch-gallery .nx-gallery-history button{text-align:left}
+#nx-launch-gallery .nx-gallery-actions{display:flex;justify-content:center}
 @keyframes nx-art-turn{to{transform:rotate(360deg)}}
 @keyframes nx-art-breathe{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
 @keyframes nx-art-drift{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
@@ -72,15 +130,96 @@
 @keyframes nx-art-flow{to{stroke-dashoffset:-48}}
 @keyframes nx-art-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @keyframes nx-art-meteor{0%,100%{transform:translate(12px,-12px);opacity:.15}45%{opacity:1}85%{transform:translate(-15px,15px);opacity:.1}}
-@media(prefers-reduced-motion:reduce){#storageStartup .nx-launch-art *{animation:none!important}}
-@media(max-height:480px){#storageStartup .nx-launch-art svg{max-height:92px}#storageStartup .nx-launch-art{margin-bottom:6px;padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
+@media(max-height:480px){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art svg{max-height:92px}:is(#storageStartup,#nx-launch-gallery) .nx-launch-art{margin-bottom:6px;padding:5px 10px}}
 `;
-  const art = doc.createElement("div");
-  art.className = "nx-launch-art";
+  function makeArt(entry) {
+    const index = entry.theme;
+    const [codes,title,english,color,draw] = rows[index];
+    const isRare = index >= 15;
+    const art = doc.createElement("div");
+    art.className = "nx-launch-art";
   art.dataset.theme = String(index+1);
   art.dataset.categories = codes;
   art.style.setProperty("--nx-color", "#"+color);
-  art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare?"nx-rare":""}">${isRare?"SPECIAL EDITION":String(index+1).padStart(2,"0")+" / 15"}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8,i=>line(20+i*40,10,20+i*40,162,'opacity=".07"'))}${seq(4,i=>line(12,25+i*40,308,25+i*40,'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
+  art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare?"nx-rare":""}">${isRare?"SPECIAL "+probabilities[index-15]:String(index+1).padStart(2,"0")+" / 15"}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8,i=>line(20+i*40,10,20+i*40,162,'opacity=".07"'))}${seq(4,i=>line(12,25+i*40,308,25+i*40,'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact">${facts[index][entry.fact]}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
+    return art;
+  }
+
   doc.head.appendChild(style);
-  target.insertBefore(art,target.firstChild);
+  if (!host.hidden) target.insertBefore(makeArt(selected), target.firstChild);
+
+  function installGallery() {
+    const controls = doc.querySelector(".nexus-command-controls");
+    if (!controls || doc.getElementById("nx-launch-gallery-button")) return;
+    const button = doc.createElement("button");
+    button.id = "nx-launch-gallery-button";
+    button.type = "button";
+    button.className = "small nx-gallery-button";
+    button.textContent = "◇ 起動演出";
+    button.title = "直前の起動演出・科学の豆知識・発見履歴";
+    button.setAttribute("aria-haspopup", "dialog");
+    controls.appendChild(button);
+
+    let dialog;
+    let panel;
+    let detail;
+    let historyList;
+    let collection;
+    function showEntry(entry) {
+      panel.replaceChildren(makeArt(entry));
+      detail.textContent = new Date(entry.time).toLocaleString("ja-JP") + " に抽選";
+    }
+    function buildGallery() {
+      dialog = doc.createElement("dialog");
+      dialog.id = "nx-launch-gallery";
+      dialog.setAttribute("aria-labelledby", "nx-gallery-title");
+      dialog.innerHTML = '<div class="nx-gallery-heading"><h2 id="nx-gallery-title">起動演出ライブラリ</h2><button type="button" data-close>閉じる</button></div><p class="nx-gallery-description">起動時に選ばれた演出を何度でも再生できます。再生しても発見数は増えません。</p><div data-panel></div><p data-detail class="nx-gallery-description"></p><div class="nx-gallery-actions"><button type="button" data-latest>直前の演出を再生</button></div><h3 data-count></h3><div data-collection class="nx-gallery-collection"></div><h3>直近30回の抽選履歴</h3><div data-history class="nx-gallery-history"></div><p data-storage class="nx-gallery-description"></p>';
+      doc.body.appendChild(dialog);
+      panel = dialog.querySelector("[data-panel]");
+      detail = dialog.querySelector("[data-detail]");
+      historyList = dialog.querySelector("[data-history]");
+      collection = dialog.querySelector("[data-collection]");
+      dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+      dialog.querySelector("[data-latest]").addEventListener("click", () => showEntry(selected));
+      dialog.addEventListener("close", () => {
+        panel.replaceChildren();
+        button.focus();
+      });
+      dialog.querySelector("[data-count]").textContent = "発見コレクション " + discovered.length + " / " + rows.length;
+      dialog.querySelector("[data-storage]").textContent = persistent ?
+        "履歴はこのブラウザ内に保存されます。端末間同期は行いません。" :
+        "端末保存が利用できないため、この画面を閉じると履歴を失う場合があります。";
+      rows.forEach((row, theme) => {
+        const item = doc.createElement("button");
+        item.type = "button";
+        const found = discovered.includes(theme);
+        item.disabled = !found;
+        item.textContent = found ? row[1] : "未発見 " + String(theme + 1).padStart(2, "0");
+        if (found) item.addEventListener("click", () => {
+          const entry = history.find((value) => value.theme === theme);
+          if (entry) showEntry(entry);
+          else {
+            panel.replaceChildren(makeArt({ theme, fact: 0 }));
+            detail.textContent = "発見済み・日時は履歴範囲外";
+          }
+        });
+        collection.appendChild(item);
+      });
+      history.forEach((entry) => {
+        const item = doc.createElement("button");
+        item.type = "button";
+        item.textContent = new Date(entry.time).toLocaleString("ja-JP") + "　" + rows[entry.theme][1];
+        item.addEventListener("click", () => showEntry(entry));
+        historyList.appendChild(item);
+      });
+    }
+    button.addEventListener("click", () => {
+      if (!dialog) buildGallery();
+      showEntry(selected);
+      if (!dialog.open) dialog.showModal();
+    });
+  }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", installGallery, { once: true });
+  else installGallery();
 })(document);
