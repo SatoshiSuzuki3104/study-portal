@@ -1017,7 +1017,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     laggedMetrics.add(id);
   let recentChecked = new Set();
   let periodReference = [],
-    periodStatus = '',
+    periodStatus = '期間統計：未読込（必要時取得）',
     recentReference = [],
     referenceStatus = '',
     current = [],
@@ -1284,6 +1284,32 @@ async function fetchHistoricalDelta(previous, readIndex, readChanged, full) {
     // A complete ordinary read is the existing recovery path; its errors propagate.
     return full();
   }
+}
+
+/* A generation owns one optional request. Reset never accepts an old completion. */
+function createObservationDemand() {
+  let active = null;
+  function reset() {
+    active = null;
+  }
+  function run(key, task) {
+    if (active?.key === key) return active.promise;
+    const entry = { key, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task(() => active === entry) : false))
+      .then((ok) => {
+        if (active !== entry) return false;
+        if (ok !== true) active = null;
+        return ok === true;
+      })
+      .catch(() => {
+        if (active === entry) active = null;
+        return false;
+      });
+    return entry.promise;
+  }
+  return { run, reset };
 }
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
@@ -5436,6 +5462,7 @@ function createObservationDashboard({
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
   const historicalOverviewCache = createHistoricalOverviewCache();
+  const periodDemand = createObservationDemand();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -5875,7 +5902,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
           (grouped.size + periodicCount) +
           ' / ' +
-          fullCount,
+          fullCount +
+          (periodStatus ? '（期間統計未確認）' : ''),
       ),
       el('p', '大阪府全局は詳細で取得。一覧の急変判定は代表局・既存系列のみ。'),
       el(
@@ -5885,7 +5913,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ' / ' +
           (fullCount - periodicIds.size) +
           ' ｜ 期間統計 ' +
-          periodicCount +
+          (periodStatus ? '未確認' : periodicCount) +
           ' / ' +
           periodicIds.size +
           ' ｜ コード実装 ' +
@@ -5919,7 +5947,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       })
       .join(' ｜ ');
     panel.append(el('small', state));
-    if (periodStatus) panel.append(el('small', periodStatus));
+    if (periodStatus) panel.append(el('small', periodStatus), periodLoadButton());
     if (referenceStatus) panel.append(el('small', referenceStatus));
     let controls = el('div', '', 'world517-controls'),
       expand = el('button', '全分類を展開'),
@@ -6021,7 +6049,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               ),
             );
           if (
-            (f === 'missing' && stored) ||
+            (f === 'missing' && (stored || (period && periodStatus && m.supported))) ||
             (f === 'available' && !stored) ||
             (f === 'unsupported' && m.supported) ||
             (f === 'sharp' && !sharp)
@@ -6032,7 +6060,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           if (has) {
             have++;
             shownAvailable.add(m.id);
-          } else missingNames.push(m.id + ' ' + m.name);
+          } else if (!period || !periodStatus) missingNames.push(m.id + ' ' + m.name);
           let item = el('article', '', 'world517-audit-item');
           item.dataset.metricId = m.id;
           item.append(
@@ -6050,7 +6078,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                     : /probeのみ|保存.*停止/.test(m.blocker || '')
                       ? '保存制限あり'
                       : period
-                        ? '期間統計の保存値なし（理由未確定）'
+                        ? periodStatus || '期間統計の保存値なし（理由未確定）'
                         : missingStatus(m)),
             ),
           );
@@ -6224,7 +6252,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const kindRows = has ? rs : referenceRows.concat(fallbackRows);
           const unchecked =
             !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
-          const emptyLabel = code === 'SEA' && unchecked ? '保存値未確認' : '保存値なし';
+          const periodUnchecked = period && periodStatus;
+          const uncheckedSea = code === 'SEA' && unchecked;
+          const emptyLabel = periodUnchecked || uncheckedSea ? '保存値未確認' : '保存値なし';
           attachMetricKinds(item, m.id, kindRows, emptyLabel);
           grid.append(item);
         }
@@ -8580,6 +8610,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       b.disabled = true;
       try {
         let api = await encLoad();
+        if ((!id || periodicIds.has(id)) && periodStatus) await ensurePeriodReference(day);
+        if (day !== encBridge.date()) return;
         if (id) api.open(encBridge, id, day, r, icon, b);
         else api.index(encBridge, day, b);
       } catch (e) {
@@ -9168,6 +9200,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     card.append(details);
   }
   function missingStatus(m) {
+    if (periodicIds.has(m.id) && periodStatus) return periodStatus;
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
     if (riverReferenceIds.has(m.id)) {
       if (riverReferenceRows(m.id, currentDate).length) return '選択日なし・別日保存値あり';
@@ -9267,6 +9300,73 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     section.append(grid);
     root.append(section);
   }
+  function ensurePeriodReference(day = currentDate) {
+    const c = cfg();
+    if (!c || !validDate(day) || day !== currentDate) return Promise.resolve(false);
+    const serial = token;
+    const key = JSON.stringify([serial, day, c.root, c.key]);
+    return periodDemand.run(key, async (active) => {
+      const valid = () => {
+        const connection = cfg();
+        return (
+          active() &&
+          serial === token &&
+          currentDate === day &&
+          connection?.root === c.root &&
+          connection?.key === c.key
+        );
+      };
+      if (!valid()) return false;
+      const date = day;
+      periodStatus = '期間統計：読込中';
+      for (const button of document.querySelectorAll('[data-period-load]')) button.disabled = true;
+      try {
+        let start = shift(date, -5480);
+        let rawPeriods = await allRows(
+          'world500_records',
+          {
+            select: '*',
+            source_id: 'in.(' + [...periodicSources].join(',') + ')',
+            metric_id: 'in.(' + [...periodicIds].join(',') + ')',
+            local_date: 'gte.' + start,
+            and: '(local_date.lte.' + date + ')',
+            order: 'record_id.asc',
+          },
+          c,
+          5000,
+        );
+        const periodRows = rawPeriods.filter(
+          (r) =>
+            periodicIds.has(r.metric_id) &&
+            periodicSources.has(r.source_id) &&
+            r.local_date >= start &&
+            r.local_date <= date &&
+            r.payload?.extra?.reference_only === true &&
+            ['month', 'year'].includes(r.payload.extra.period_type) &&
+            validate([r], r.local_date).length,
+        );
+        if (!valid()) return false;
+        periodReference = periodRows;
+        periodStatus = '';
+        indexComparisons();
+        render();
+        return true;
+      } catch (e) {
+        if (!valid()) return false;
+        periodStatus = '期間統計の読み込み失敗（未保存とは断定不可）：' + e.message;
+        render();
+        return false;
+      }
+    });
+  }
+  function periodLoadButton() {
+    const b = el('button', '月次・年次統計を読み込む');
+    b.type = 'button';
+    b.dataset.periodLoad = 'true';
+    b.disabled = !currentDate || periodStatus === '期間統計：読込中';
+    b.onclick = () => void ensurePeriodReference();
+    return b;
+  }
   function periodicPanel(root) {
     let section = el('details', '', 'world503-group');
     section.open = true;
@@ -9274,7 +9374,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       el(
         'summary',
         '月次・年次統計 ' +
-          new Set(periodReference.map((r) => r.metric_id)).size +
+          (periodStatus ? '未確認' : new Set(periodReference.map((r) => r.metric_id)).size) +
           ' / ' +
           periodicIds.size +
           '（選択日とは別）',
@@ -9287,7 +9387,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         'muted',
       ),
     );
-    if (periodStatus) section.append(el('small', periodStatus));
+    if (periodStatus) {
+      section.append(el('small', periodStatus), periodLoadButton());
+      root.append(section);
+      return;
+    }
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
       if (code === 'SEA') continue;
       let ids = [...periodicIds].filter((id) => metricMap.get(id).category === code);
@@ -10587,6 +10691,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       [...cat.querySelectorAll('details[data-category][open]')].map((x) => x.dataset.category),
     );
     cat.replaceChildren();
+    if (periodStatus) cat.append(el('small', periodStatus), periodLoadButton());
     for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
       let ms = WORLD500_CATALOG.filter(
         (m) =>
@@ -10630,7 +10735,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               'small',
               n.length
                 ? '期間統計の保存値あり（専用欄参照）'
-                : '期間統計の保存値なし（専用欄・取得ログ参照）',
+                : periodStatus || '期間統計の保存値なし（専用欄・取得ログ参照）',
             ),
           );
           const latestDay = n.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
@@ -10638,6 +10743,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             x,
             m.id,
             n.filter((r) => r.local_date === latestDay),
+            periodStatus ? '保存値未確認' : '保存値なし',
           );
           d.append(x);
           continue;
@@ -10798,8 +10904,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     historyAudit = null;
     historyAuditStatus = '';
     historyAuditBusy = false;
+    periodDemand.reset();
     periodReference = [];
-    periodStatus = '期間統計：未読込';
+    periodStatus = '期間統計：未読込（必要時取得）';
     recentReference = [];
     marineSamplingReference = [];
     marineSamplingChecked = new Set();
@@ -11106,39 +11213,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           }
         }
         if (failed) refState = '参考値：' + failed + '項目の照会失敗（未保存とは断定不可）';
-        let periodRows = [],
-          periodError = '';
-        try {
-          let start = shift(date, -5480);
-          let rawPeriods = await allRows(
-            'world500_records',
-            {
-              select: '*',
-              source_id: 'in.(' + [...periodicSources].join(',') + ')',
-              metric_id: 'in.(' + [...periodicIds].join(',') + ')',
-              local_date: 'gte.' + start,
-              and: '(local_date.lte.' + date + ')',
-              order: 'record_id.asc',
-            },
-            c,
-            5000,
-          );
-          periodRows = rawPeriods.filter(
-            (r) =>
-              periodicIds.has(r.metric_id) &&
-              periodicSources.has(r.source_id) &&
-              r.local_date >= start &&
-              r.local_date <= date &&
-              r.payload?.extra?.reference_only === true &&
-              ['month', 'year'].includes(r.payload.extra.period_type) &&
-              validate([r], r.local_date).length,
-          );
-        } catch (e) {
-          periodError = '期間統計の読み込み失敗：' + e.message;
-        }
         if (serial !== token) return;
-        periodReference = periodRows;
-        periodStatus = periodError;
         recentReference = refRows;
         marineFutureReference = futureRows;
         marineFutureChecked = futureChecked;
@@ -11161,13 +11236,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         [...comparisonState.values()].every((state) => state === 'ok') &&
         marineSamplingFailed.size === 0 &&
         upperGapFailed.size === 0 &&
-        referenceStatus === '' &&
-        periodStatus === ''
+        referenceStatus === ''
       );
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';
-      periodStatus = '期間統計はオンラインで再読み込みしてください。';
+      // Optional period loading has its own status and retry path.
       $('world500Status').textContent =
         err.message +
         (fromCache
