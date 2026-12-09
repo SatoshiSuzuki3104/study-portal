@@ -4,6 +4,8 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const { VERSION, localModel, validateRequest, makePayload, validateResult } = require('./core.cjs');
 
+const insight = require('./world-insight.cjs');
+
 const HOST = '127.0.0.1';
 const PORT = 8765;
 const DEFAULT_ORIGIN = 'https://satoshisuzuki3104.github.io';
@@ -38,7 +40,7 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
       res.end(status === 204 ? undefined : JSON.stringify(body));
     }
     if (!allowed) return send(403, { error: 'origin_denied' });
-    if (!['/v1/grade', '/v1/status'].includes(req.url)) return send(404, { error: 'not_found' });
+    if (!['/v1/grade', '/v1/status', '/v1/world-insight'].includes(req.url)) return send(404, { error: 'not_found' });
     if (req.method === 'OPTIONS') return send(204);
     if (req.method !== 'POST') return send(405, { error: 'method_denied' });
     const actual = Buffer.from(req.headers.authorization || '');
@@ -68,16 +70,18 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
         }
         chunks.push(chunk);
       }
+      const scientific = req.url === '/v1/world-insight';
       let input;
       try {
-        input = validateRequest(JSON.parse(Buffer.concat(chunks).toString('utf8')), model);
+        const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        input = scientific ? insight.validateInsightRequest(parsed, model) : validateRequest(parsed, model);
       } catch (_) {
         return send(400, { error: 'invalid_request' });
       }
       const upstream = await fetchImpl(OLLAMA, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(makePayload(input)),
+        body: JSON.stringify(scientific ? insight.makeInsightPayload(input) : makePayload(input)),
         signal: controller.signal,
         redirect: 'error',
       });
@@ -86,8 +90,9 @@ function createGateway({ model, token, origin = DEFAULT_ORIGIN, fetchImpl = fetc
       const raw = await upstream.text();
       if (raw.length > 131072) return send(502, { error: 'invalid_ai_output' });
       const body = JSON.parse(raw);
-      const result = validateResult(JSON.parse(body.message?.content || ''), input);
-      send(200, { ...result, version: VERSION, model });
+      const output = JSON.parse(body.message?.content || '');
+      const result = scientific ? insight.validateInsightResult(output) : validateResult(output, input);
+      send(200, { ...result, version: scientific ? insight.VERSION : VERSION, model });
     } catch (_) {
       send(502, { error: 'assessment_failed' });
     } finally {
