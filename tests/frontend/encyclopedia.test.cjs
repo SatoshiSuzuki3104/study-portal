@@ -683,6 +683,8 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
     officialTemplate.indexOf('  function renderDepthSelector(c)'),
   );
   const renderer = vm.runInNewContext(source + '\nrenderOfficialIndicator', {
+    atob,
+    TextDecoder,
     E: node,
     fmt: (value) => String(value),
     safeLink: (url, label) => node('a', label),
@@ -756,6 +758,22 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
   assert.equal(fingerprint, 2088045605);
 });
 
+test('background block decoder rejects corrupt payloads and unknown IDs', () => {
+  const source = officialTemplate.slice(
+    officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
+    officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
+  );
+  const { decodeIndicatorBackgroundBlock, indicatorBackground } = vm.runInNewContext(
+    source + '\n({ decodeIndicatorBackgroundBlock, indicatorBackground })',
+    { atob, TextDecoder },
+  );
+  assert.throws(() => decodeIndicatorBackgroundBlock('AAAA', 1));
+  assert.throws(() => decodeIndicatorBackgroundBlock('', 1));
+  assert.throws(() => decodeIndicatorBackgroundBlock('EA==', 5));
+  assert.equal(indicatorBackground('BAD.01'), null);
+  assert.equal(indicatorBackground('WX.999'), null);
+});
+
 test('report background payload and generated JS transfer sizes', () => {
   const source = officialTemplate.slice(
     officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
@@ -763,7 +781,7 @@ test('report background payload and generated JS transfer sizes', () => {
   );
   assert.ok(source.length > 0);
   for (const [name, value] of [
-    ['background dictionary and decoder', source],
+    ['background blocks and decoder', source],
     ['world-encyclopedia.js', read('world-encyclopedia.js')],
   ]) {
     const raw = Buffer.from(value, 'utf8');
