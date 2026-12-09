@@ -3756,6 +3756,7 @@
           line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
         else if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row, { compact: true }));
+        if (scope === 'dashboard') observationDashboard.appendCardInsight(line, row, currentDate);
         fragment.append(line);
       }
       filtered.append(fragment);
@@ -5585,6 +5586,7 @@
           if (!reference) line.append(compareStrip(r));
           line.append(encButton(r.metric_id, r));
           line.append(rowDetail(r, { compact: true }));
+          observationDashboard.appendCardInsight(line, r, currentDate);
           card.append(line);
         }
         attachMetricKinds(card, m.id, list);

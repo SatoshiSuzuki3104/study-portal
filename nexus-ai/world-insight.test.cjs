@@ -95,3 +95,28 @@ test('related data cannot replace the primary chart', () => {
   input.series[0].role = 'related';
   assert.throws(() => validateInsightRequest(input, model));
 });
+
+
+test('accept a sourced textual event without interpreting it as a measured number', () => {
+  const input = sample();
+  input.style = 'event';
+  input.series[0].valueType = 'text';
+  input.series[0].points = [['2026-12-09', '流星群の極大予報 23:00頃 JST']];
+  const result = validateInsightRequest(input, model);
+  assert.equal(result.series[0].valueType, 'text');
+  assert.equal(result.series[0].kind, 'FCST');
+  assert.equal(result.series[0].points[0][1], '流星群の極大予報 23:00頃 JST');
+});
+
+test('reject unsourced text, numeric chart text and excessively long event text', () => {
+  const input = sample();
+  input.series[0].valueType = 'text';
+  input.series[0].points = [['2026-12-09', 'event']];
+  assert.throws(() => validateInsightRequest(input, model));
+  input.style = 'event';
+  input.series[0].source = '';
+  assert.throws(() => validateInsightRequest(input, model));
+  input.series[0].source = 'fixture';
+  input.series[0].points[0][1] = 'a'.repeat(501);
+  assert.throws(() => validateInsightRequest(input, model));
+});

@@ -4025,7 +4025,8 @@ function createObservationDashboard({
           primary.every((item) => Number.isFinite(item.values.get(date))),
       )
       .sort();
-    if (dates.length < 2) return [];
+    const minimumDays = card.style === 'snapshot' ? 1 : 2;
+    if (dates.length < minimumDays) return [];
     const latest = dates.at(-1);
     const compatible = (a, b) => {
       try {
@@ -4075,7 +4076,7 @@ function createObservationDashboard({
           .filter((date) => Number.isFinite(item.values.get(date)))
           .map((date) => [date, item.values.get(date)]),
       );
-      if (values.size < 2 || points + values.size > 300) continue;
+      if (values.size < minimumDays || points + values.size > 300) continue;
       output.push({ ...item, values });
       ids.add(id);
       points += values.size;
@@ -4107,7 +4108,7 @@ function createObservationDashboard({
   let insightBusy = false;
   let insightSession = null;
   const insightCache = new Map();
-  function appendScientificInsight(root, series, card, start, end) {
+  function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
     const box = el('div', '', 'world500-scientific-insight');
     const button = el('button', 'AI考察');
     const result = el('div');
@@ -4183,6 +4184,7 @@ function createObservationDashboard({
         end,
         series: [...series, ...related].map((item, index) => ({
           role: index < series.length ? 'primary' : 'related',
+          ...(item.valueType === 'text' ? { valueType: 'text' } : {}),
           name: byId.get(item.id)?.name || item.id,
           unit: item.unit || '',
           source: sources?.[item.source]?.[0] || item.source || '',
@@ -4222,7 +4224,7 @@ function createObservationDashboard({
         }
         const scope = related.length
           ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
-          : '照合系列なし（単独グラフからの仮説）';
+          : '照合系列なし（単独データからの仮説）';
         const evidence = el('details');
         evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
         evidence.append(
@@ -4300,6 +4302,54 @@ function createObservationDashboard({
       insightCache.clear();
       run();
     };
+    if (startImmediately) run();
+  }
+  function appendCardInsight(root, row, date) {
+    const metric = byId.get(row?.metric_id);
+    if (
+      !metric ||
+      row.local_date !== date ||
+      row.payload?.extra?.period_type ||
+      !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(row.data_type) ||
+      !row.source_id ||
+      !row.location_id ||
+      !collectEvents([row], { metrics: [metric] }, row.data_type).length
+    )
+      return;
+    const button = el('button', 'AI横断考察');
+    button.type = 'button';
+    button.onclick = () => {
+      const card = { title: metric.name, category: metric.category, metrics: [metric], period: 'day' };
+      let series = collectSeries([row], card, row.data_type);
+      card.style = 'snapshot';
+      if (!series.length) {
+        const p = row.payload;
+        if (typeof p.value_text !== 'string' || !p.value_text.trim() || p.value_text.length > 500) {
+          button.after(el('small', '有効な考察対象データなし。'));
+          button.disabled = true;
+          return;
+        }
+        card.style = 'event';
+        series = [
+          {
+            id: metric.id,
+            key: identity(row),
+            source: row.source_id,
+            location: row.location_id,
+            locationName: displayLocation(row.location_id, p.location?.name),
+            unit: p.canonical_unit || '',
+            snapshot: snapshot(row),
+            context: JSON.stringify([p.valid_from || '', p.valid_to || '', p.extra?.period_label || '']),
+            values: new Map([[date, p.value_text]]),
+            valueType: 'text',
+          },
+        ];
+      }
+      installObservationCommentStyle();
+      button.remove();
+      appendScientificInsight(root, series, card, date, date, true);
+    };
+    root.append(button);
   }
   function draw(root, series, card, start, end, auto, onZoom, options = {}) {
     const { averageWindow = 0, averages = new Map() } = options;
@@ -5546,6 +5596,7 @@ function createObservationDashboard({
     parseFavorites,
     sliceSeriesRange,
     selectInsightRelated,
+    appendCardInsight,
     identity,
     summary,
     correlation,
@@ -8609,6 +8660,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
         else if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row, { compact: true }));
+        if (scope === 'dashboard') observationDashboard.appendCardInsight(line, row, currentDate);
         fragment.append(line);
       }
       filtered.append(fragment);
@@ -10438,6 +10490,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           if (!reference) line.append(compareStrip(r));
           line.append(encButton(r.metric_id, r));
           line.append(rowDetail(r, { compact: true }));
+          observationDashboard.appendCardInsight(line, r, currentDate);
           card.append(line);
         }
         attachMetricKinds(card, m.id, list);
