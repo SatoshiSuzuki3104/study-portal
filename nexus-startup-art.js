@@ -1180,7 +1180,7 @@
       const v3=v2*(tH/tC)**(1/(gamma-1)),v4=v1*(tH/tC)**(1/(gamma-1));
       const segment=(a,b,fn)=>many(41,i=>{
         const v=a+(b-a)*i/40;
-        return (i?'L':'M')+n(37+(v-1)*67)+' '+n(142-fn(v)*75);
+        return (i?'L':'M')+n(37+245*(v-1)/(v3-1))+' '+n(142-fn(v)*75);
       });
       s=grid+path(segment(v1,v2,v=>tH/v),R,1.8)
       +path(segment(v2,v3,v=>tH*v2**(gamma-1)/v**gamma),G,1.6)
