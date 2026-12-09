@@ -177,9 +177,8 @@
     else window.portalRecommendStatus?.(s);
     $('syncBadge').textContent = pending ? s + '・履歴未復元' : s;
     $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
-    $('syncDetail').textContent = pending
-      ? d + ' ／ 履歴の件数は未確定です。同期が完了するまで0件を消失と判断しないでください。'
-      : d;
+    const notice = ' ／ 履歴未復元：表示件数は未確定です。';
+    $('syncDetail').textContent = pending ? d + notice : d;
     $('resetStudy').disabled =
       pending ||
       busy ||
@@ -320,10 +319,8 @@
     if (initial.sel.id === 'gasC') initial.sel = { ...initial.sel, id: 'gasK' };
     redraw(initial);
     window.portalRecommendStart?.(true);
-    label(
-      '同期待ち',
-      prior ? '端末記録を読み込みました。' : '端末キャッシュがありません。クラウド記録を確認します。',
-    );
+    const detail = prior ? '端末記録を読み込みました。' : 'クラウド履歴を確認します。';
+    label('同期待ち', detail);
   }
   function dirty() {
     return (
@@ -1281,7 +1278,8 @@
     );
     $('storageStatus').textContent = 'IndexedDB初期化・移行失敗：' + String(e.message || e);
   } finally {
-    $('resetStudy').disabled = restorePending() || blocked || pausedStorage || !window.portalDB.ready;
+    $('resetStudy').disabled =
+      restorePending() || blocked || pausedStorage || !window.portalDB.ready;
     document.getElementById('storageStartup').hidden = true;
     document.querySelector('main').inert = false;
     document.querySelector('aside').inert = false;
