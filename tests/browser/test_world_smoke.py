@@ -1117,6 +1117,95 @@ def check_analysis_category_audit(page):
     print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
 
 
+def check_analysis_detail_layout_audit(page):
+    """Audit every detail card shell against the catalogue in six layout conditions."""
+    root = page.locator("#world500Chart")
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8")
+    )
+    expected = page.evaluate("""() => {
+        const dashboard = createObservationDashboard({
+            catalog: WORLD500_CATALOG, groups: WORLD500_GROUPS
+        });
+        const cards = dashboard.makeCards();
+        return cards.map(card => ({
+            id: card.id, category: card.category, metrics: card.metrics.map(m => m.id)
+        }));
+    }""")
+    supported = page.evaluate("WORLD500_CATALOG.filter(m => m.supported).map(m => m.id)")
+    assigned = [metric for card in expected for metric in card["metrics"]]
+    assert sorted(assigned) == sorted(supported)
+    assert len({card["id"] for card in expected}) == len(expected)
+    report = []
+    original_viewport = page.viewport_size
+    original_layout = root.get_by_label("グラフ配置", exact=True).input_value()
+    original_mode = root.get_by_label("グラフ構成", exact=True).input_value()
+    try:
+        root.get_by_label("グラフ構成", exact=True).select_option("detail")
+        for category in sorted({card["category"] for card in expected}):
+            root.get_by_label("分野", exact=True).select_option(category)
+            root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
+            cards = root.locator(".world500-chart-card")
+            ids = sorted(card["id"] for card in expected if card["category"] == category)
+            assert sorted(cards.evaluate_all("nodes => nodes.map(n => n.dataset.chartId)")) == ids
+            for layout in ("one", "two"):
+                root.get_by_label("グラフ配置", exact=True).select_option(layout)
+                for width, height in ((390, 844), (768, 1024), (1200, 900)):
+                    page.set_viewport_size({"width": width, "height": height})
+                    result = cards.evaluate_all("""nodes => {
+                        for (const node of nodes) {
+                            const parent = node.closest('details');
+                            if (parent) parent.open = true;
+                        }
+                        return nodes.map(node => ({
+                            id: node.dataset.chartId,
+                            visible: node.getClientRects().length > 0 && node.clientWidth > 0,
+                            overflow: node.scrollWidth > node.clientWidth + 1,
+                            structure: Boolean(node.querySelector('h4') &&
+                                node.querySelector('.world500-card-controls') &&
+                                node.querySelector('.world500-card-status') &&
+                                node.querySelector('.world500-chart-actions'))
+                        }));
+                    }""")
+                    assert sorted(item["id"] for item in result) == ids
+                    failures = [
+                        item
+                        for item in result
+                        if not item["visible"] or item["overflow"] or not item["structure"]
+                    ]
+                    assert not failures, (category, layout, width, failures)
+                    report.append(
+                        {"category": category, "layout": layout, "width": width, "cards": len(ids)}
+                    )
+    finally:
+        root.get_by_label("グラフ構成", exact=True).select_option(original_mode)
+        root.get_by_label("グラフ配置", exact=True).select_option(original_layout)
+        root.get_by_label("分野", exact=True).select_option("all")
+        page.set_viewport_size(original_viewport)
+    total = sum(item["cards"] for item in report)
+    assert total == len(expected) * 6
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "detail-layout-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "isolated detail card shells, not full data plots",
+                    "cards": len(expected),
+                    "supported_metrics": len(supported),
+                    "conditions": total,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
+
+
 def check_observation_cache_migration(browser):
     page = browser.new_page()
     page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
@@ -1801,6 +1890,7 @@ def main():
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         check_analysis_category_audit(page)
+        check_analysis_detail_layout_audit(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
