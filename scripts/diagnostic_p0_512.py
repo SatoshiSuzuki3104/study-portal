@@ -122,6 +122,37 @@ def run(workdir):
             expect(phone.locator("#resetStudy")).to_be_enabled()
             actual = phone.evaluate("(id) => state.dailyActivity[id]", event_id)
             assert actual == event, "Existing activity not restored on second device"
+            # Actual UI export, not a manually assembled imitation.
+            phone.evaluate("""() => {
+                document.querySelector('#cloudSettings').open = true;
+                document.querySelector('#dataManagement').open = true;
+            }""")
+            with phone.expect_download(timeout=30000) as info:
+                phone.locator("#deviceExport").click()
+            exported = info.value
+            assert exported.suggested_filename == "study-portal-device-backup.json"
+            backup = json.loads(exported.path().read_text(encoding="utf-8"))
+            assert backup["format"] == "study-portal-device-v1"
+            assert backup["current"]["dailyActivity"][event_id] == event
+            assert any(
+                json.loads(item["raw"]).get("state", {}).get("dailyActivity", {}).get(event_id) == event
+                for item in backup["entries"]
+                if item["key"].startswith("techStudyPortal.v2.account.")
+            ), "Restored event missing from durable account entry"
+            # Publish only sanitized synthetic test evidence, never the raw export.
+            report = {
+                "synthetic_test_only": True,
+                "backup_format": backup["format"],
+                "filename": exported.suggested_filename,
+                "event_id": event_id,
+                "current_event_matches": True,
+                "durable_event_matches": True,
+                "raw_backup_uploaded": False,
+            }
+            (Path(os.environ["RUNNER_TEMP"]) / "nexus-backup-test.json").write_text(
+                json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print("SYNTHETIC_JSON_EXPORT_PASS " + json.dumps(report, ensure_ascii=False))
             after = api.request(endpoint, anon, token=token)
             assert after[0]["revision"] == revision and after[0]["payload"] == payload
             assert not any(p == rpc for _, p in calls), "Unexpected write on fresh-device restore"

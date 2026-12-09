@@ -1,4 +1,4 @@
-name: P0 512 patched guard two-device regression
+name: P0 512 published assets and synthetic JSON export
 on:
   push:
     branches: ['diagnostics/p0-512-guard-regression']
@@ -49,3 +49,66 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/fixtures/isolated_study_portal_schema.sql" supabase/migrations/20000101000002_fixture_account.sql
           supabase start > "$scratch/start.log" 2>&1 || { echo 'Local stack start failed'; exit 1; }
           python "$GITHUB_WORKSPACE/scripts/diagnostic_p0_512.py" --workdir "$scratch"
+
+      - name: Upload sanitized JSON test evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-backup-test
+          path: ${{ runner.temp }}/nexus-backup-test.json
+          retention-days: 7
+          if-no-files-found: error
+  published-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Read public static assets only and verify restore guard deployment
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          import urllib.parse
+          import os
+          from pathlib import Path
+
+          base = "https://satoshisuzuki3104.github.io/study-portal/"
+          version = "cloud.js?v=6.0-compact-status-discovery-1-restore512"
+          paths = {
+              "entry": urllib.parse.quote("技術資格 Study Portal Ver.2.6.html"),
+              "cloud": version,
+              "worker": "sw.js",
+          }
+          result = {"public_static_get_only": True, "checks": {}}
+          for name, path in paths.items():
+              try:
+                  req = urllib.request.Request(base + path, headers={"Cache-Control": "no-cache"})
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      body = res.read(10_000_000).decode("utf-8")
+                      expected = [version] if name == "entry" else (
+                          ["function restorePending()", "履歴未復元", "if (restorePending())"]
+                          if name == "cloud" else [version, "restore512"]
+                      )
+                      result["checks"][name] = {
+                          "http_status": res.status,
+                          "expected_markers_present": all(s in body for s in expected),
+                      }
+              except Exception as exc:
+                  result["checks"][name] = {"error": type(exc).__name__}
+          result["pass"] = all(c.get("http_status") == 200 and c.get("expected_markers_present")
+                               for c in result["checks"].values())
+          (Path(os.environ["RUNNER_TEMP"]) / "nexus-published-assets.json").write_text(
+              json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(json.dumps(result, ensure_ascii=False))
+          if not result["pass"]:
+              raise SystemExit("Published asset verification incomplete")
+          PY
+      - name: Upload public asset verification JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-published-assets
+          path: ${{ runner.temp }}/nexus-published-assets.json
+          retention-days: 7
+          if-no-files-found: error
