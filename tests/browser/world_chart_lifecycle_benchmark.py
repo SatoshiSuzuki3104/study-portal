@@ -175,6 +175,75 @@ def benchmark(browser, markup, width, rounds, variant):
         page.close()
 
 
+
+def measure_picker(browser, markup, width):
+    """Compare initial composite selection with all cards; no real network."""
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.route("**/*", lambda route: route.abort())
+        page.route(
+            URL,
+            lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
+        )
+        page.goto(URL)
+        page.evaluate(FIXTURE)
+        for filename in ("world500-catalog.js", "world500.js"):
+            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+        page.evaluate("""() => {
+            world500SetDate('2024-03-01', false);
+            document.getElementById('world500Metric').value = '__all__';
+            document.getElementById('world500Series').value = 'ANALYSIS';
+        }""")
+        page.evaluate(ENTER, "stats")
+        result = page.evaluate("""() => {
+            const root = document.getElementById('world500Chart');
+            const snapshot = () => {
+                const choices = [...root.querySelectorAll('[data-chart-choice]')];
+                const cards = root.querySelectorAll('[data-chart-id]').length;
+                const checked = choices.filter(node => node.checked).length;
+                const invalidFamilies = [...root.querySelectorAll('.world500-theme')]
+                    .filter(node => node.hidden === Boolean(node.querySelector('[data-chart-id]')))
+                    .length;
+                const label = root.querySelector('.world500-chart-picker p')?.textContent;
+                if (cards !== checked || invalidFamilies ||
+                    label !== '表示 ' + cards + ' / ' + choices.length + ' グラフ')
+                    throw Error('Picker count or family visibility mismatch');
+                return {choices:choices.length, cards, checked,
+                    descendants:root.querySelectorAll('*').length, invalidFamilies};
+            };
+            const change = text => {
+                const button = [...root.querySelectorAll('.world500-picker-tools button')]
+                    .find(node => node.textContent === text);
+                if (!button) throw Error('Picker button missing: ' + text);
+                const start = performance.now();
+                button.click();
+                const ms = performance.now() - start;
+                return {...snapshot(), synchronousMs:ms};
+            };
+            const initial = snapshot();
+            const all = change('表示候補をすべて選択');
+            const none = change('表示候補を全解除');
+            const restored = change('複合のみ表示');
+            const allAgain = change('表示候補をすべて選択');
+            const noneAgain = change('表示候補を全解除');
+            return {initial, all, none, restored, allAgain, noneAgain};
+        }""")
+        assert 0 < result["initial"]["cards"] < result["all"]["cards"]
+        assert result["all"]["cards"] == result["all"]["choices"]
+        assert result["allAgain"]["cards"] == result["all"]["cards"]
+        assert result["none"]["cards"] == result["noneAgain"]["cards"] == 0
+        assert result["restored"]["cards"] == result["initial"]["cards"]
+        assert result["initial"]["descendants"] < result["all"]["descendants"]
+        assert not errors, errors
+        print(f"Picker {width}px: {json.dumps(result, ensure_ascii=False)}")
+        return {"width": width, **result}
+    finally:
+        page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rounds", type=int, default=5)
@@ -211,6 +280,7 @@ def main():
                 "memory": "Chromium CDP JS heap and DOM counters after forced GC; not process RSS",
                 "warmupRounds": 2,
                 "rounds": args.rounds,
+                "picker": [measure_picker(browser, markup, width) for width in (1200, 390)],
                 "results": [
                     benchmark(browser, markup, width, args.rounds, variant)
                     for width in (1200, 390)
