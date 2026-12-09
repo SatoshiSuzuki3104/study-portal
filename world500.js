@@ -2610,12 +2610,8 @@ function createObservationDashboard({
           selectB.prepend(placeholder);
         }
         selectB.value = bi;
-        availability.textContent =
-          '現在のA系列・時間差で比較可能：' +
-          valid +
-          ' / ' +
-          (list.length - 1) +
-          '系列（Aを除く）';
+        const total = list.length - 1;
+        availability.textContent = `現在のA系列・時間差で比較可能：${valid} / ${total}系列（Aを除く）`;
         calculate();
       }
       function calculate() {
@@ -2626,8 +2622,8 @@ function createObservationDashboard({
           const reasons = [...new Set(results.map((item) => item.reason))].filter(
             (reason) => reason && reason !== '同一系列',
           );
-          output.textContent =
-            '算出不可：' + reasons.join('・') + '。A系列・時間差を変更してください。';
+          const reason = reasons.join('・');
+          output.textContent = `算出不可：${reason}。A系列・時間差を変更してください。`;
           return;
         }
         const a = list[Number(ai)];
@@ -2635,14 +2631,9 @@ function createObservationDashboard({
         const { fit } = result;
         const pairs = pairedDays(a.values, b.values, Number(lag));
         const kindA = JSON.parse(a.key)[3];
-        output.textContent =
-          'r = ' +
-          fit.r.toFixed(3) +
-          ' ｜ n = ' +
-          pairs.length +
-          ' ｜ ' +
-          kindA +
-          ' ｜ 相関は因果関係を示しません。';
+        const coefficientText = fit.r.toFixed(3);
+        const sampleText = `r = ${coefficientText} ｜ n = ${pairs.length} ｜ ${kindA}`;
+        output.textContent = sampleText + ' ｜ 相関は因果関係を示しません。';
         const sign = fit.slope < 0 ? ' − ' : ' + ';
         const coefficient = fmtNumber(Math.abs(fit.slope));
         const formula = 'B = ' + fmtNumber(fit.intercept) + sign + coefficient + ' × A';
@@ -5622,12 +5613,10 @@ function createObservationDashboard({
     let typeFilter = 'all';
     const toggleButtons = new Map();
     function toggleTargets(choice) {
-      return slots.filter(
-        (slot) =>
-          matches(slot) &&
-          (choice === 'all' ||
-            (choice === 'single' ? slot.card.metrics.length === 1 : slot.card.metrics.length > 1)),
-      );
+      return slots.filter((slot) => {
+        const single = slot.card.metrics.length === 1;
+        return matches(slot) && (choice === 'all' || (choice === 'single' ? single : !single));
+      });
     }
     function syncToggleButtons() {
       for (const [choice, button] of toggleButtons) {
