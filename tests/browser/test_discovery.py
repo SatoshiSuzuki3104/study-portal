@@ -166,6 +166,10 @@ def run(browser, width):
     earthlike = panel.locator("article").filter(
         has=panel.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
     )
+    diagram = earthlike.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較")
+    assert diagram.count() == 1
+    radii = diagram.locator("circle").evaluate_all("(els) => els.map(e => +e.getAttribute('r'))")
+    assert abs(radii[1] / radii[0] - 0.92) < 1e-10
     earthlike.get_by_text("物理量の計算・専門解説").click()
     assert earthlike.get_by_text("重力加速度（計算値）：地球の0.818倍").is_visible()
     search.fill("Proxima Cen b")
@@ -181,13 +185,12 @@ def run(browser, width):
     panel.get_by_text("該当 2108 件", exact=False).wait_for()
     radius.select_option("unknown")
     panel.get_by_text("該当 50 件", exact=False).wait_for()
+    assert panel.get_by_text("半径不明・比較図なし", exact=True).count() == 24
     radius.select_option("")
     sort = panel.get_by_role("combobox", name="惑星を並べ替える")
     sort.select_option("sy_dist:asc")
-    assert (
-        panel.locator("article").first.get_by_role("heading", name="Proxima Cen b", exact=True).count()
-        == 1
-    )
+    nearest = panel.locator("article").first
+    assert nearest.get_by_role("heading", name="Proxima Cen b", exact=True).count() == 1
     panel.get_by_role("button", name="絞り込みを解除").click()
     panel.get_by_text("該当 6476 件", exact=False).wait_for()
     payload = [

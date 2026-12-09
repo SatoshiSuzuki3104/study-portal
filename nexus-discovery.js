@@ -1655,6 +1655,44 @@
       return value;
     });
   }
+  function radiusScale(radius) {
+    if (!Number.isFinite(radius) || radius <= 0) return null;
+    const factor = 44 / Math.max(1, radius);
+    return [factor, factor * radius];
+  }
+  // Same linear radius scale within each pair; colours are schematic only.
+  function planetSizeDiagram(p) {
+    const radii = radiusScale(p.pl_rade);
+    const art = node('div', 'nx-discovery-art');
+    if (!radii) {
+      art.append(node('span', '', '半径不明・比較図なし'));
+      return art;
+    }
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 144');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '地球と対象惑星の同一縮尺半径比較');
+    function shape(tag, attrs, text) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (text) element.textContent = text;
+      svg.append(element);
+    }
+    for (const [i, cx, fill, label] of [
+      [0, 72, '#74b9e8', '地球 1 R⊕'],
+      [1, 208, '#e4bc81', p.pl_rade.toPrecision(3) + ' R⊕'],
+    ]) {
+      shape('circle', { cx, cy: 57, r: radii[i], fill });
+      shape(
+        'text',
+        { x: cx, y: 116, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12 },
+        label,
+      );
+    }
+    art.append(svg, node('span', 'nx-discovery-art-label', '半径比較模式図・外観非再現'));
+    return art;
+  }
   function planetPhysics(p) {
     const m = p.pl_bmasse;
     const r = p.pl_rade;
@@ -1959,6 +1997,7 @@
         article.append(
           node('small', 'nx-discovery-category', '太陽系外惑星'),
           node('h3', '', p.pl_name),
+          planetSizeDiagram(p),
           node('p', 'nx-discovery-summary', '恒星：' + (p.hostname || '未収録')),
           node('small', '', '発見方法：' + (p.discoverymethod || '未収録')),
         );
