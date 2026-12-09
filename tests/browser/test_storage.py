@@ -66,9 +66,7 @@ def check_startup_screen(browser):
         assert loader.is_visible(), theme
         assert not page.locator("#startupHelp").is_visible()
         assert loader.evaluate("(node) => getComputedStyle(node).position") == "fixed"
-        assert page.locator("header").evaluate(
-            "(node) => getComputedStyle(node).opacity"
-        ) == "0"
+        assert page.locator("header").evaluate("(node) => getComputedStyle(node).opacity") == "0"
         assert page.locator("main").evaluate(
             "(node) => getComputedStyle(node.closest('.layout')).opacity"
         ) == "0"
@@ -78,9 +76,7 @@ def check_startup_screen(browser):
         assert page.evaluate("portalDB.ready && !portalDB.fault"), theme
         assert page.locator("html").get_attribute("data-theme") == theme
         assert page.locator("#themeSelect").input_value() == theme
-        assert page.locator("header").evaluate(
-            "(node) => getComputedStyle(node).opacity"
-        ) == "1"
+        assert page.locator("header").evaluate("(node) => getComputedStyle(node).opacity") == "1"
         assert page.locator("main").evaluate("(node) => !node.inert")
         assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
         context.close()
