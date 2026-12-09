@@ -262,11 +262,21 @@ test('EXP-beta rejects references that differ from the analyzed series', async (
   await verifyBinding(api, assert);
 });
 
- test('EXP-beta note version must match analyzed input', async () => {
+test('EXP-beta note version must match analyzed input', async () => {
   const api = await import('../../frontend/expansion/world/world-ui.mjs');
   const { result, context, request } = makeFixture();
-  assert.equal(api.researchNoteInput({ ...request, result, scope: context.scope }).references[0].inputVersion, result.series[0].inputVersion);
+  assert.equal(
+    api.researchNoteInput({ ...request, result, scope: context.scope }).references[0].inputVersion,
+    result.series[0].inputVersion,
+  );
   for (const inputVersion of [null, '', 'sha256:' + 'f'.repeat(64), 'SHA256:' + '1'.repeat(64)]) {
-    assert.throws(() => api.researchNoteInput({ ...request, result, scope: context.scope, references: [{ ...request.references[0], inputVersion }, request.references[1]] }));
+    assert.throws(() =>
+      api.researchNoteInput({
+        ...request,
+        result,
+        scope: context.scope,
+        references: [{ ...request.references[0], inputVersion }, request.references[1]],
+      }),
+    );
   }
 });

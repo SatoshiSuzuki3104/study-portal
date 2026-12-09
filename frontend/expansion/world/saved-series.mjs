@@ -116,7 +116,15 @@ function pastTodayDates(date, years, validDay) {
 
 function seriesSnapshotText(loaded, spec, start, end) {
   if (loaded?.state !== 'ready' || !Array.isArray(loaded.rows) || !spec) return null;
-  const keys = ['metricId', 'sourceId', 'locationId', 'unit', 'dayBoundary', 'aggregation', 'origin'];
+  const keys = [
+    'metricId',
+    'sourceId',
+    'locationId',
+    'unit',
+    'dayBoundary',
+    'aggregation',
+    'origin',
+  ];
   if (!keys.every((key) => typeof spec[key] === 'string' && spec[key].trim())) return null;
   const rows = loaded.rows.filter((row) => row.date >= start && row.date <= end);
   if (
@@ -162,10 +170,19 @@ async function seriesInputVersion(loaded, spec, start, end) {
     const text = seriesSnapshotText(loaded, spec, start, end);
     if (!text || !globalThis.crypto?.subtle) return null;
     const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return 'sha256:' + Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return (
+      'sha256:' +
+      Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    );
   } catch {
     return null;
   }
 }
 
-export { buildApplicability, readSavedSeries, pastTodayDates, seriesSnapshotText, seriesInputVersion };
+export {
+  buildApplicability,
+  readSavedSeries,
+  pastTodayDates,
+  seriesSnapshotText,
+  seriesInputVersion,
+};
