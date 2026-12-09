@@ -3751,7 +3751,7 @@
     );
   }
   const metricKindSelections = new Map();
-  function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし') {
+  function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし', appendInsight = null) {
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
@@ -3813,6 +3813,7 @@
           line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
         else if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row, { compact: true }));
+        appendInsight?.(line, row, currentDate);
         fragment.append(line);
       }
       filtered.append(fragment);
@@ -4638,13 +4639,14 @@
     return b;
   }
   function periodicPanel(root) {
+    const periods = groupObservationRows(periodReference);
     let section = el('details', '', 'world503-group');
     section.open = true;
     section.append(
       el(
         'summary',
         '月次・年次統計 ' +
-          (periodStatus ? '未確認' : new Set(periodReference.map((r) => r.metric_id)).size) +
+          (periodStatus ? '未確認' : periods.size) +
           ' / ' +
           periodicIds.size +
           '（選択日とは別）',
@@ -4668,22 +4670,13 @@
       if (!ids.length) continue;
       let group = el('details', '', 'world503-group');
       group.open = true;
-      group.append(
-        el(
-          'summary',
-          name +
-            ' ｜ ' +
-            ids.filter((id) => periodReference.some((r) => r.metric_id === id)).length +
-            ' / ' +
-            ids.length +
-            '期間項目',
-        ),
-      );
+      const availableCount = ids.filter((id) => periods.has(id)).length;
+      group.append(el('summary', `${name} ｜ ${availableCount} / ${ids.length}期間項目`));
       let grid = el('div', '', 'world503-grid');
       for (let id of ids) {
         let m = metricMap.get(id),
           card = el('article', '', 'world503-card'),
-          rs = periodReference.filter((r) => r.metric_id === id),
+          rs = periods.get(id) || [],
           day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
         card.append(
           iconHeader524(
@@ -5716,9 +5709,10 @@
           if (!reference) line.append(compareStrip(r));
           line.append(encButton(r.metric_id, r));
           line.append(rowDetail(r, { compact: true }));
+          observationDashboard.appendCardInsight(line, r, currentDate);
           card.append(line);
         }
-        attachMetricKinds(card, m.id, list);
+        attachMetricKinds(card, m.id, list, '保存値なし', observationDashboard.appendCardInsight);
         grid.append(card);
       }
       d.append(grid);
@@ -5946,16 +5940,18 @@
       elapsedHours: Number.isFinite(age) && age >= 0 ? Math.floor(age / 3600000) : null,
     };
   }
-  function render() {
-    let filter = $('world500Filter').value,
-      q = $('world500Search').value.trim().toLowerCase();
-    let grouped = new Map();
-    for (let r of current) {
-      if (!grouped.has(r.metric_id)) grouped.set(r.metric_id, []);
-      grouped.get(r.metric_id).push(r);
+  function groupObservationRows(rows) {
+    const grouped = new Map();
+    for (const row of rows) {
+      if (!grouped.has(row.metric_id)) grouped.set(row.metric_id, []);
+      grouped.get(row.metric_id).push(row);
     }
-    dashboard($('world500Metrics'), grouped);
-    auditPanel($('world500Metrics'), grouped);
+    return grouped;
+  }
+  function renderCatalog(grouped = groupObservationRows(current)) {
+    const filter = $('world500Filter').value;
+    const q = $('world500Search').value.trim().toLowerCase();
+    const periods = groupObservationRows(periodReference);
     let cat = $('world500Catalog');
     let opens = new Set(
       [...cat.querySelectorAll('details[data-category][open]')].map((x) => x.dataset.category),
@@ -5970,7 +5966,7 @@
           (filter === 'all' ||
             (filter === 'available' &&
               (grouped.has(m.id) ||
-                periodReference.some((r) => r.metric_id === m.id) ||
+                periods.has(m.id) ||
                 (code === 'SEA' && marineReferenceRows(m.id).length))) ||
             (filter === 'supported' && m.supported)),
       );
@@ -5981,7 +5977,7 @@
       d.append(
         el(
           'summary',
-          `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periodReference.some((r) => r.metric_id === m.id)).length}）`,
+          `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length}）`,
         ),
       );
       if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
@@ -5999,7 +5995,7 @@
           el('small', m.blocker || ''),
         );
         if (periodicIds.has(m.id)) {
-          let n = periodReference.filter((r) => r.metric_id === m.id);
+          const n = periods.get(m.id) || [];
           x.append(
             el(
               'small',
@@ -6070,6 +6066,12 @@
       }
       cat.append(d);
     }
+  }
+  function render() {
+    const grouped = groupObservationRows(current);
+    dashboard($('world500Metrics'), grouped);
+    auditPanel($('world500Metrics'), grouped);
+    renderCatalog(grouped);
     let sr = $('world500Sources');
     sr.replaceChildren();
     const logNote = '取得ログは全取得元の直近100件です。受理成功日時は観測対象日とは異なります。';
@@ -6812,8 +6814,8 @@
     $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
   $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
-  $('world500Search').oninput = render;
-  $('world500Filter').onchange = render;
+  $('world500Search').oninput = () => renderCatalog();
+  $('world500Filter').onchange = () => renderCatalog();
   $('world500ChartGo').onclick = () => observationDashboard.refresh();
   render();
   window.world500SetDate = setDate;
