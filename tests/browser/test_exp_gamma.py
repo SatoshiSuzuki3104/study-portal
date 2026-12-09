@@ -61,10 +61,14 @@ def check_browser(browser):
         page.set_viewport_size({"width": width, "height": 844})
         assert page.evaluate("openFeature('EX04')")
         page.get_by_role("button", name="非常用発電機の始動失敗").click()
-        page.get_by_role("button", name="立入・操作を制限し、責任者に連絡して影響を確認する。").click()
+        answer = "立入・操作を制限し、責任者に連絡して影響を確認する。"
+        page.get_by_role("button", name=answer).click()
         page.get_by_role("button", name="記録を出力する").click()
         assert page.locator("textarea").input_value()
-        assert page.evaluate("JSON.parse(document.querySelector('textarea').value).record.answers.length === 1")
+        assert page.evaluate(
+            "JSON.parse(document.querySelector('textarea').value)"
+            ".record.answers.length === 1"
+        )
         assert page.evaluate("openFeature('EX09')")
         page.get_by_role("button", name="ブラウザ容量を計測する").click()
         page.get_by_text("ブラウザ使用量：", exact=False).wait_for()
