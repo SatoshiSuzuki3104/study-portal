@@ -896,6 +896,86 @@ function paperRenderResearchLab() {
   anchor.before(panel);
 }
 
+function paperResearchChartContext(panel) {
+  const title = paperText(panel.querySelector('h4')?.textContent, 400);
+  const id = paperText(panel.dataset.chartId, 150);
+  if (!title || !id) return null;
+  const metrics = paperText(panel.querySelector(':scope > details > small')?.textContent, 800);
+  const settings = [
+    ['基準日', $('world500Date')?.value],
+    ['期間（日）', $('world500Period')?.value],
+    ['データ種別', $('world500Series')?.selectedOptions[0]?.textContent],
+  ]
+    .filter((entry) => entry[1])
+    .map((entry) => entry.join('：'))
+    .join(' / ');
+  return {
+    question: title.split(' ｜ ')[0] + 'の変動を説明する科学的要因と検証方法は何か？',
+    context: [
+      '世界観測グラフ：' + title,
+      'グラフID：' + id,
+      metrics ? '対象項目：' + metrics : '',
+      settings ? '現在の画面設定（描画条件との一致未確認）：' + settings : '',
+      '観測値・地点・原典URLは未転送。値や変動の有無を推測せず、原典確認後に検証すること。',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  };
+}
+function paperResearchChartOpen(panel) {
+  // Capture before navigation: leaving world observations can remove the chart DOM.
+  const input = paperResearchChartContext(panel);
+  const mode = $('modePaper');
+  if (!input || !mode) return;
+  mode.click();
+  paperRenderResearchLab();
+  const question = $('paperResearchQuestion');
+  const context = $('paperResearchContext');
+  const lens = $('paperResearchLens');
+  if (!question || !context || !lens) return;
+  const hasDraft = question.value.trim() || context.value.trim();
+  if (
+    hasDraft &&
+    !window.confirm('科学探究ラボの入力中の問い・背景を、このグラフの内容に置き換えますか？')
+  )
+    return;
+  question.value = input.question.slice(0, question.maxLength);
+  context.value = input.context.slice(0, context.maxLength);
+  lens.value = 'observation';
+  question.dispatchEvent(new Event('input', { bubbles: true }));
+  $('paperResearchLab').scrollIntoView({ block: 'start' });
+}
+function paperResearchAttachChart(panel) {
+  const actions = panel.querySelector(':scope > .world500-chart-actions');
+  if (!actions || actions.querySelector('[data-paper-research-chart]')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.paperResearchChart = 'true';
+  button.textContent = 'このグラフを科学探究';
+  button.onclick = () => paperResearchChartOpen(panel);
+  actions.append(button);
+}
+function paperResearchObserveCharts() {
+  const root = $('world500Chart');
+  if (!root || typeof MutationObserver !== 'function') return;
+  const selector = 'section.world500-chart-card[data-chart-id]';
+  const attach = (node) => {
+    if (node.nodeType !== 1) return;
+    if (node.matches(selector)) paperResearchAttachChart(node);
+    for (const panel of node.querySelectorAll(selector)) paperResearchAttachChart(panel);
+  };
+  attach(root);
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      // Ignore mutations within mounted cards, including chart repaints and our own button.
+      if (record.target.closest?.(selector)) continue;
+      for (const node of record.addedNodes) attach(node);
+    }
+  });
+  observer.observe(root, { childList: true, subtree: true });
+}
+paperResearchObserveCharts();
+
 function paperRenderDaily() {
   const date = todayJST();
   let panel = $('paperDailyResearch');
