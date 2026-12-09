@@ -649,7 +649,23 @@
   }
 
   doc.head.appendChild(style);
-  if (!host.hidden) target.insertBefore(makeArt(selected), target.firstChild);
+  if (!host.hidden) {
+    const art = makeArt(selected);
+    const visual = doc.createElement('div');
+    const note = doc.createElement('div');
+    visual.className = 'nx-startup-visual';
+    note.className = 'nx-startup-note';
+    for (const child of Array.from(art.children)) {
+      const group =
+        child.classList.contains('nx-art-fact') || child.classList.contains('nx-art-note')
+          ? note
+          : visual;
+      group.appendChild(child);
+    }
+    art.appendChild(visual);
+    art.appendChild(note);
+    target.insertBefore(art, target.firstChild);
+  }
 
   function installGallery() {
     const controls = doc.querySelector('.nexus-command-controls');
