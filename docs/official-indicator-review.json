@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 117,
-  "individual_review_pending": 583,
+  "official_reference_added": 147,
+  "individual_review_pending": 553,
   "metrics": [
     {
       "id": "WX.01",
@@ -345,16 +345,22 @@
       "name": "蒸発散量",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490E/x0490e04.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.39",
       "name": "基準蒸発散量 ET₀",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490E/x0490e04.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.40",
@@ -409,8 +415,11 @@
       "name": "気候水収支 P−ET₀",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490E/x0490e04.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.47",
@@ -1203,8 +1212,11 @@
       "name": "PM10",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health/health-impacts/types-of-pollutants",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.03",
@@ -1260,7 +1272,7 @@
       "category": "AIR",
       "unit": "μg/m³",
       "status": "official_reference_added",
-      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "source": "https://www.env.go.jp/kijun/taiki.html",
       "reference_checked_on": "2026-12-09",
       "review_scope": "official_reference_text_only",
       "applicability_review": "pending"
@@ -1271,7 +1283,7 @@
       "category": "AIR",
       "unit": "未設定",
       "status": "official_reference_added",
-      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "source": "https://www.env.go.jp/kijun/taiki.html",
       "reference_checked_on": "2026-12-09",
       "review_scope": "official_reference_text_only",
       "applicability_review": "pending"
@@ -2499,40 +2511,55 @@
       "name": "土壌水分 0–1cm 日平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.06",
       "name": "土壌水分 1–3cm 日平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.07",
       "name": "土壌水分 3–9cm 日平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.08",
       "name": "土壌水分 9–27cm 日平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.09",
       "name": "土壌水分 27–81cm 日平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.10",
@@ -2555,8 +2582,11 @@
       "name": "土壌水分 0–27cm 層平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOL.01",
@@ -2619,8 +2649,11 @@
       "name": "PM10 日最大（時別モデル値）",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health/health-impacts/types-of-pollutants",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.18",
@@ -2652,7 +2685,7 @@
       "category": "AIR",
       "unit": "μg/m³",
       "status": "official_reference_added",
-      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "source": "https://www.env.go.jp/kijun/taiki.html",
       "reference_checked_on": "2026-12-09",
       "review_scope": "official_reference_text_only",
       "applicability_review": "pending"
@@ -2822,16 +2855,22 @@
       "name": "土壌水分 0–81cm 層平均",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.14",
       "name": "土壌水分 0–1cm 日較差",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.15",
@@ -2854,64 +2893,88 @@
       "name": "全球二酸化炭素（CO₂） 月平均濃度",
       "category": "GHG",
       "unit": "ppm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.gml.noaa.gov/ccgg/trends/gl_data.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.05",
       "name": "全球二酸化炭素（CO₂） 年増加量",
       "category": "GHG",
       "unit": "ppm/年",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends/gl_gr.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.02",
       "name": "全球メタン（CH₄） 月平均濃度",
       "category": "GHG",
       "unit": "ppb",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends_ch4/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.06",
       "name": "全球メタン（CH₄） 年増加量",
       "category": "GHG",
       "unit": "ppb/年",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends_ch4/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.03",
       "name": "全球一酸化二窒素（N₂O） 月平均濃度",
       "category": "GHG",
       "unit": "ppb",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends_n2o/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.07",
       "name": "全球一酸化二窒素（N₂O） 年増加量",
       "category": "GHG",
       "unit": "ppb/年",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends_n2o/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.04",
       "name": "全球六フッ化硫黄（SF₆） 月平均濃度",
       "category": "GHG",
       "unit": "ppt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends_sf6/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GHG.08",
       "name": "全球六フッ化硫黄（SF₆） 年増加量",
       "category": "GHG",
       "unit": "ppt/年",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://gml.noaa.gov/ccgg/trends_sf6/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.29",
@@ -3358,8 +3421,11 @@
       "name": "日本 研究開発支出の対GDP比（年次）",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal9",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "IND.01",
@@ -3430,8 +3496,11 @@
       "name": "日本 人口加重PM2.5年平均曝露濃度（年次）",
       "category": "ENV",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health/health-impacts/types-of-pollutants",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "ENV.02",
@@ -3630,24 +3699,33 @@
       "name": "日本 初等教育総就学率（年次）",
       "category": "EDU",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://datahelpdesk.worldbank.org/knowledgebase/articles/1986157-how-can-school-enrollment-and-completion-indicator",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EDU.02",
       "name": "日本 中等教育総就学率（年次）",
       "category": "EDU",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://datahelpdesk.worldbank.org/knowledgebase/articles/1986157-how-can-school-enrollment-and-completion-indicator",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EDU.03",
       "name": "日本 高等教育総就学率（年次）",
       "category": "EDU",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://datahelpdesk.worldbank.org/knowledgebase/articles/1986157-how-can-school-enrollment-and-completion-indicator",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EDU.04",
@@ -3662,16 +3740,22 @@
       "name": "日本 人口百万人当たり研究者数（R&D）（年次）",
       "category": "SCI",
       "unit": "人/百万人",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal9",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SCI.02",
       "name": "日本 人口百万人当たり研究開発技術者数（年次）",
       "category": "SCI",
       "unit": "人/百万人",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal9",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SCI.03",
@@ -4286,8 +4370,11 @@
       "name": "日本 WHO指針超過PM2.5曝露人口割合（原典旧基準）（年次）",
       "category": "ENV",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.who.int/news-room/questions-and-answers/item/who-global-air-quality-guidelines",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RES.07",
@@ -4597,7 +4684,7 @@
       "category": "AIR",
       "unit": "μg/m³",
       "status": "official_reference_added",
-      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "source": "https://www.env.go.jp/kijun/taiki.html",
       "reference_checked_on": "2026-12-09",
       "review_scope": "official_reference_text_only",
       "applicability_review": "pending"
@@ -4639,8 +4726,11 @@
       "name": "土壌水分27–81cm 日較差",
       "category": "SOIL",
       "unit": "m³/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/4/X0490e/x0490e0e.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.17",
