@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WND.01",
+  "title_ja": "地上80m風速 日平均",
+  "unit": "m/s",
+  "revision": 1,
+  "status": "作成中"
+}

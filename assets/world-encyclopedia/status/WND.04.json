@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WND.04",
+  "title_ja": "地上80m 理論風力密度（標準密度）",
+  "unit": "W/m²",
+  "revision": 1,
+  "status": "作成中"
+}

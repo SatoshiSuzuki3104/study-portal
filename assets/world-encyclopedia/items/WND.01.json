@@ -1,0 +1,1106 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WND",
+  "items": {
+    "WND.01": {
+      "metric_id": "WND.01",
+      "title_ja": "地上80m風速 日平均",
+      "title_en": "Daily mean wind speed at 80 m above ground",
+      "unit": "m/s",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "風速は風の速度の大きさを表す量であり、気象観測や工学では測定高さと平均時間が重要となる。地表面付近では地面との摩擦や地表の状態、温度成層によって風の鉛直分布が変化する。風速を測定するには回転式や超音波式の風速計などが利用される。高い位置の風況は風力発電や大気境界層の理解に関係するが、単一高度の値から他の高さの風速を必ず求められるわけではない。風速の大きさを平均した値と、風向を含む速度ベクトルを平均した値は異なる場合がある。時間平均と瞬間の極値も区別する必要がある。",
+        "scope": "関連概念：風速",
+        "difference": "NEXUSはwind_speed_80mのJST24時刻の算術平均のモデル予報。現地観測や実発電量とは異なる。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "風速",
+          "url": "https://ja.wikipedia.org/wiki/風速"
+        },
+        "en": {
+          "title": "Wind speed",
+          "url": "https://en.wikipedia.org/wiki/Wind_speed"
+        },
+        "attribution": "関連概念の独自説明。Wikipedia本文は未照合、リンク候補。専門資料の検索結果と現行コードを参照。"
+      },
+      "article": {
+        "version": 1,
+        "title": "地上80m風速 日平均 — 大気境界層・風速鉛直分布・風況計測",
+        "lead": "大気境界層・風速鉛直分布・風況計測を取得仕様、科学理論、公共施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上80mの風速は地表近くの10m風速より高い位置の大気の流れを知る指標である。風車のハブ高さを検討する場合や境界層の鉛直構造を学ぶ際の参考になる。高さ80mの全ての設備で同じ風速となるわけではなく、局所地形や建物の影響を別に考える。"
+                },
+                {
+                  "type": "text",
+                  "text": "風況の評価では測定高度、地点の地形、風の時間変化を明示する。地表の摩擦や大気の安定度によって鉛直方向の風速分布は変わるため、一地点の風速を他の高さや地域にそのまま適用しない。モデル格子の予報と現地の実測も区別する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "wind_speed_80mは地上80mにおける水平風速の大きさのモデル出力である。24時刻の算術平均を日平均とする。観測塔で連続測定した風速の日平均や地上10mの最大瞬間風速とは異なる。地上高80mは海抜80mではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはOpen-MeteoのDWD ICON系の予報からicon_globalを指定して取得する。日界は日本時間で、0時から23時までの24時刻が全て有効な場合だけ集計する。風速はm/sを指定し、欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar v=\\frac1{24}\\sum_{i=0}^{23}v_i",
+                  "note": "24標本完全時、m/s。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の12時刻が4m/s、残る12時刻が8m/sなら日平均は6m/sとなる。最大は8m/sであり平均の6m/sとは異なる。東風と西風が等しい速さで吹く仮想例ではベクトル平均がゼロになる一方、風速平均はゼロにならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "図解の数値は理論や集約方法を理解するための仮想例であり、実際の塚本周辺の予報値や発電実績ではない。風速の単位と高度、時間の軸を確認して、どの量を算出したのかを説明する。計算結果を実設備の保証性能に転用しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地面の摩擦によって風速は一般に高さとともに変化するが、必ず単調増加するわけではない。夜間の下層ジェットや温度逆転、地形による流れの変形もある。80m風速を地上10m風速の一定倍として全ての日に適用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "風速は速度の大きさであり、風向を含むベクトルとは区別する。風速の平均は風速ベクトルを平均してその大きさを求めた値とは一般に一致しない。風向が変動していても平均風速は正となる場合がある。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WND.02の120mとWND.03の180mは高さの異なる風速である。WND.04は同じ80mの風速を三乗して標準空気密度を用いた理論風力密度を計算する。平均風速と風力密度は単位も演算も異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する際には同じ格子、予報モデル、取得時点、対象日、時刻を揃える。高さごとの平均値の比は、時刻別の比を平均した値とは一般に異なる。鉛直分布を調べるときは対応する時刻の元系列を確認する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "鉛直風速を経験的なべき乗則v(z)=v(zr)(z/zr)^αで近似する場合、αは地表粗度や大気安定度による。仮に10mの風速4m/s、α=0.15とすれば80mでは約5.46m/sとなる。これは説明用の仮定でモデルの実出力ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "風の運動エネルギーは質量と速さの二乗に比例する。受風面に垂直な一様流の仮定では、その面を単位時間に通過する質量は密度と面積と風速の積である。したがって風のエネルギー流束は風速の三乗に比例する。実機の出力は別に評価する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "v(z)=v(z_r)(z/z_r)^\\alpha",
+                  "note": "経験的べき乗則。"
+                },
+                {
+                  "type": "math",
+                  "latex": "v(80)=4(80/10)^{0.15}\\simeq5.46",
+                  "note": "仮想m/s。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中立成層で水平に一様な地表の接地境界層を理想化すると対数則v(z)=u*/κ ln(z/z0)が使われることがある。u*は摩擦速度、κはカルマン定数、z0は粗度長である。適用範囲や変位高さを確認する必要があり、80mで常に成立するとは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "理論式を使う場合は入力の単位を先に統一する。例えば1m/sは3.6km/hであり、風速を三乗する計算で単位を誤ると大きな誤差につながる。仮想の計算条件と結果を記録し、丸める前の値を使って検算する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "v(z)=\\frac{u_*}{\\kappa}\\ln(z/z_0)",
+                  "note": "中立・理想接地境界層、適用範囲に注意。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "風速計の例には回転式風速計、超音波風速計、風況観測用のドップラーライダーがある。測定塔の影響、校正、観測高さ、平均時間を確認する。ライダーによる遠隔測定では視線方向速度から風を推定する際の仮定にも注意する。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードは返却座標、時刻列、UTCオフセット、単位m/s、有限値と0～200m/sの範囲を検査する。最大3日分の予報を対象とする。2026年11月30日のICONネイティブ格子への移行後の実通信・本番保存は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の風速4m/sを10mで測定し、べき乗指数を0.10と0.20に変更すると80m風速は約4.92m/sと6.06m/sになる。指数の選択が推定値に大きく影響するため、一律の係数を現地の実測値の代用にしない。"
+                },
+                {
+                  "type": "text",
+                  "text": "モデルの格子間隔より小さな地形や建物による局所的な乱流を十分解像できない場合がある。入力が数値検査を通過しても、現地での予報精度が保証されるわけではない。測器の校正と設置位置を確認して独立の観測を行う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_v=\\sqrt{\\frac1{24}\\sum_i(v_i-\\bar v)^2}",
+                  "note": "時別標本の母標準偏差。"
+                },
+                {
+                  "type": "text",
+                  "text": "中立条件の対数則では地表粗度長と摩擦速度が重要だが、都市域の建物や樹木の存在によって有効な変位高さを導入する場合がある。観測点の風速とモデル格子の代表的な地表特性を区別し、実測から粗度の推定を行う際には対象高度や大気成層の条件を確認する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の80m風速が4と8m/sの二状態を各12時刻とすれば平均6m/sである。分散は母分散の定義では4(m/s)²、標準偏差は2m/sとなる。平均だけでなく変動の程度を確認すると、風況の差を説明しやすくなる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は時間内の変動の順序、ピーク、継続時間を保持しない。同じ日平均を持つ二つの系列でも風速分布や風力密度は異なり得る。標本値の時間集約を、連続時間の平均を直接計測した値と同一視しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar v=(12v_1+12v_2)/24",
+                  "note": "仮想6m/s。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高さ80mの値が高いか低いかは季節、地域、取得条件による。同じ格子で比較する場合には対象日時が一致しているか確認する。80mの値が6m/sでも地上付近の風速や最大瞬間風速はこの数値だけでは分からない。"
+                },
+                {
+                  "type": "text",
+                  "text": "読む順序は変数名、地上高、単位、日界、モデル、取得日時、24時刻の完全性である。対象日の予報が更新されて値が変わることもある。記録種別はFCSTで、現地の風況観測を置き換えるものではない。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "風況の事業評価では年平均や風速階級ごとの出現頻度が重要である。日平均風速だけを用いて風車の導入可否を判定しない。施設の強風時作業の基準は、使用する機器や作業方法、現場で測る風速に関する規定を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "この指標に全国共通の風車設置可否や施設の安全を決める閾値は設定されていない。建築物や電気設備の設計に必要な風荷重、機器の運転制限、長期風況はそれぞれ別の資料・設計条件を用いる。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の平均風速6m/sと標準偏差2m/sの系列では、単純に標準偏差を平均で割ると約0.333になる。ただし時別標本の日内変動を風車設計で用いる短時間の乱流強度と呼ばない。時間尺度と測定方式が異なるためである。"
+                },
+                {
+                  "type": "text",
+                  "text": "ここで取り上げる計算例の数値は仮想入力から得た結果であり、実際の予報の検証結果ではない。実測事例を追加する際は測定地点、機器の高さ、期間、校正、データの欠測を明確にし、予報との差を評価する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_v/\\bar v=2/6",
+                  "note": "仮想日内標本変動。設計乱流強度とは別。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "都市の建物の高さに近い領域では建物配置の影響で局所的な風の加速や減速が生じ得る。格子平均的な風況だけではビル風や屋上の乱流を評価できない。必要に応じて現地計測や適切な流体解析を行う。"
+                },
+                {
+                  "type": "text",
+                  "text": "地上からの高さと海抜高度は異なる。モデル格子の地表標高と現地の地盤高が一致するとも限らない。風況解析では地形、障害物、地表粗度、温度成層の条件を確認し、単純な鉛直分布式の適用限界を明示する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "80mと120mの観測を比較する場合は同一時刻に揃え、観測高さと測定機器が正確か確認する。風向と安定度を追加して風速の高度差の原因を検討する。高さごとの日平均だけから乱流構造を復元しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には元の時刻別風速、地点座標、予報取得日時、対象日、モデル、地上高、単位と集約式を残す。欠測と有効な無風を区別し、測定結果を比較する場合には測器の時間平均とモデルの標本時刻も確認する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設で風況計測や小型風力発電を検討する場合は周囲の障害物、測定位置、地盤や屋上の構造条件を調べる。高所のモデル風速は参考情報であり、設備の構造安全や設置許可を保証するものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "風力発電の計画は単日の予報よりも長期間の風速分布と設備特性に依存する。発電以外にも建物の風環境や保守作業への影響などがある。目的に応じて必要な時間分解能や現地の測定高さを選ぶ。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の80m風速6m/sを受風面に垂直な一様流と仮定すると、標準密度1.225kg/m³で風力密度は132.3W/m²である。ただしこれは平均速度を代入した単一条件の値で、変動する一日の風力密度の平均とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算はエネルギー流束、受風面積、効率、運転時間などの仮定を明示する。風の持つエネルギーと電気出力は異なる。実際の機器は定格や保護動作、制御方式などに従うため簡略式だけで運転を決定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=0.5\\times1.225\\,v^3",
+                  "note": "仮想一定風速6m/s、132.300W/m²。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職が風速計の信号を監視する際は、センサ故障時の扱い、通信断、電源異常、計測周期を仕様に記録する。高所作業の中止判断には現場で適切に測った風速と所定の手順を用い、80m予報だけに依存しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体電気職は環境計測装置の設置位置、電源、信号、通信、点検履歴を確認する。屋外機器の保守では所管部署の作業手順と安全条件に従う。予報値は現地調査を検討する参考であり、独立した安全機能を代替しない。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の境界層、技術士一次の流体力学、電験二種一次の風力発電と計装、一級建築士の風環境に関連する。べき乗則と対数則の仮定が異なること、風速の平均とエネルギー平均が異なることを理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のIDと名称は直近のマスター照合結果を利用する。個別過去問との対応は未確認である。資格関連は学習分野の目安であり、現場の法定資格要件や特定問題の出題実績を意味しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は基準風速を一定としてαを変え、10mから80mへの推定値の感度を計算することである。さらに同じ平均風速を持つ二系列を作り、風力密度が同じになるとは限らない理由を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では高度、速度の単位、日界、集約、欠測、理論エネルギーと実出力の違いを確認する。正答の計算だけでなく、仮定や不足する情報を説明する。仮想値と実際の予報値の区別を維持する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "wind_speed_80m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "高さは",
+                  "answer": "地上80m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海抜高度と同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "必要標本数は",
+                  "answer": "24。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻は",
+                  "answer": "0時～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0m/sは有効値になり得るか",
+                  "answer": "なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力上限200m/sは安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1m/sは何km/hか",
+                  "answer": "3.6。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実際の発電量か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備の安全を予報だけで判断するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均でピーク時刻は分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想4・8m/s各半日の平均は",
+                  "answer": "6m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "その母標準偏差は",
+                  "answer": "2m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "10mで4、指数0.15の80m風速は",
+                  "answer": "約5.46m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "べき乗指数は常に一定か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日内変動と設計乱流強度は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6m/s一定の理論風力密度は",
+                  "answer": "132.3W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "風速平均とベクトル平均の大きさは常に同じか",
+                  "answer": "違う。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/WND.01/definition.svg",
+            "alt": "地上高の定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/WND.01/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/WND.01/physics.svg",
+            "alt": "専門理論",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/WND.01/pipeline.svg",
+            "alt": "日集計",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/WND.01/aggregate.svg",
+            "alt": "仮想統計量",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/WND.01/comparison.svg",
+            "alt": "評価対象の違い",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "地上高80・120・180mの風速、Instant、単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOE",
+          "organization": "US DOE",
+          "title": "Small Wind Guidebook",
+          "url": "https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook",
+          "section": "風力と密度・風車性能",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SAM",
+          "organization": "NLR",
+          "title": "SAM Help: Wind",
+          "url": "https://samrepo.nlr.gov/help/wind_power.html",
+          "section": "風速べき乗則・高さ補間",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "TURB",
+          "organization": "NLR",
+          "title": "SAM Help: Wind Turbine",
+          "url": "https://samrepo.nlr.gov/help/wind_turbine.html",
+          "section": "ハブ高度・パワーカーブ",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2a0d8e6e471dc610352bd1093c33049f217e2ba6/world500_catalog.json",
+          "section": "WND.01–06",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2a0d8e6e471dc610352bd1093c33049f217e2ba6/world_backend/extra514.py",
+          "section": "ROUTES・parse・day_values・run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "境界層・風況"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "風力発電・計測"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "大気境界層・風速鉛直分布・風況計測"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "風環境"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WND.02",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.03",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.04",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.05",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.06",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST全24時刻有効のICON Global 80m予報。風速の大きさの算術平均。瞬間最大・実測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "地上80m風速 日平均です。",
+            "24時刻の風速の大きさを平均します。",
+            "現地実測や実発電量とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "wind_speed_80mは地上80mにおける水平風速の大きさのモデル出力である。24時刻の算術平均を日平均とする。観測塔で連続測定した風速の日平均や地上10mの最大瞬間風速とは異なる。地上高80mは海抜80mではない。",
+            "仮想の12時刻が4m/s、残る12時刻が8m/sなら日平均は6m/sとなる。最大は8m/sであり平均の6m/sとは異なる。東風と西風が等しい速さで吹く仮想例ではベクトル平均がゼロになる一方、風速平均はゼロにならない。",
+            "地面の摩擦によって風速は一般に高さとともに変化するが、必ず単調増加するわけではない。夜間の下層ジェットや温度逆転、地形による流れの変形もある。80m風速を地上10m風速の一定倍として全ての日に適用しない。",
+            "JSTの24標本が揃う場合だけ出力します。",
+            "実設備の評価には現地調査と仕様が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "DOE",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "風速",
+          "鉛直分布"
+        ],
+        "definition": [
+          "地上高",
+          "日平均"
+        ],
+        "contrast": [
+          "欠測",
+          "実測"
+        ],
+        "practice": [
+          "自治体電気職",
+          "風力発電"
+        ],
+        "critical": [
+          "仮想",
+          "予報"
+        ]
+      }
+    }
+  }
+}
