@@ -514,3 +514,37 @@ test('SHA-256 envelope detects changed input and legacy reports are explicitly u
   envelope.snapshot.input[0].y = 7;
   await assert.rejects(() => diary418VerifyResearch(JSON.stringify(envelope)), /SHA-256不一致/);
 });
+
+test('diary prompt includes confirmed voice or typed notes without requesting re-entry', () => {
+  const notes = '今日は設備の勉強をした。\n散歩もした。';
+  const result = context.diary418Prompt('2026-12-09', notes, ['学習項目']);
+  assert.ok(result.includes(JSON.stringify(notes)));
+  assert.ok(result.includes('再入力を要求せず'));
+  assert.ok(result.includes('学習項目'));
+  assert.ok(result.includes('STUDY_PORTAL_DIARY_META'));
+  assert.ok(!result.includes('この下に今日の出来事・感想をマイクで自由に入力してください。'));
+});
+
+test('empty diary notes preserve the existing ChatGPT voice-input flow', () => {
+  const result = context.diary418Prompt('2026-12-09', '   ', []);
+  assert.ok(result.includes('まだ入力が無い場合'));
+  assert.ok(result.includes('この下に今日の出来事・感想をマイクで自由に入力してください。'));
+});
+
+test('diary prompt blocks a draft associated with a different date', () => {
+  const date = elements.get('diary418Date');
+  date.value = '2026-12-09';
+  elements.set('diary418Include', { checked: false });
+  elements.set('diary418VoiceNotes', {
+    value: '昨日の記録',
+    dataset: { date: '2026-12-08' },
+  });
+  try {
+    assert.throws(() => context.diary418BuildPrompt(), /記述対象日と選択日が異なります/);
+    elements.get('diary418VoiceNotes').dataset.date = '2026-12-09';
+    assert.ok(context.diary418BuildPrompt().includes('昨日の記録'));
+  } finally {
+    elements.delete('diary418VoiceNotes');
+    elements.delete('diary418Include');
+  }
+});
