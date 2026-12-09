@@ -3564,7 +3564,14 @@
     "category": "氷河地形",
     "body": "氷河が深く削った谷に海水が入り込んでできる細長い湾。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Norwegian_Fjord.jpg/330px-Norwegian_Fjord.jpg",
+      "credit": "Erik A. Drabløs / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.5"
+    },
+    "summary": "氷河が深く削った谷に海水が入り込んでできる細長い湾。 写真は2006年6月1日、ノルウェーのスンニルヴスフィヨルド越しにガイランゲルフィヨルドを望むもの。"
   },
   {
     "id": "P73",
@@ -3602,7 +3609,14 @@
     "category": "氷河地形",
     "body": "氷床や氷河の上に突出した岩峰。氷の広がりと岩盤の関係を示します。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Auriga_Nunataks_from_TO.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Auriga_Nunataks_from_TO.jpg/330px-Auriga_Nunataks_from_TO.jpg",
+      "credit": "euphro / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷床や氷河の上に突出した岩峰。氷の広がりと岩盤の関係を示します。 写真は2003年8月14日、南極のオーリガ・ヌナタク群。氷床から岩峰が突き出ています。"
   },
   {
     "id": "P76",
@@ -3610,7 +3624,14 @@
     "category": "氷河地形",
     "body": "隣り合う氷河谷の侵食で残された鋭い尾根。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Ar%C3%AAte,_Garden_Wall_(32238845140).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg/330px-Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg",
+      "credit": "NPS / Jacob W. Frank / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "隣り合う氷河谷の侵食で残された鋭い尾根。 米国モンタナ州グレーシャー国立公園のガーデンウォール。米国国立公園局が2017年1月30日に公開した写真で、鋭い稜線と中央付近の鞍部を確認できます。"
   },
   {
     "id": "P77",
@@ -3664,7 +3685,14 @@
     "category": "海岸地形",
     "body": "波の侵食で海岸の岩盤の弱い部分が削られてできる洞窟。危険な海岸には立ち入りません。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Seacaving.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Seacaving.jpg/330px-Seacaving.jpg",
+      "credit": "Dave Bunnell / Under Earth Images / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.5"
+    },
+    "summary": "波の侵食で海岸の岩盤の弱い部分が削られてできる洞窟。危険な海岸には立ち入りません。 写真は米国カリフォルニア州メンドシーノ郡の海食洞内部。原典ではEXIFに基づく撮影日を2005年12月30日としています。"
   },
   {
     "id": "P82",
@@ -3717,7 +3745,14 @@
     "category": "海岸地形",
     "body": "沿岸を運ばれた砂礫が堆積し、海へ細長く伸びる地形。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_sand_spit,_Ringabella,_at_high_tide_-_geograph.org.uk_-_6301131.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg/330px-The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg",
+      "credit": "Jonathan Thacker / The sand spit, Ringabella, at high tide / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "沿岸を運ばれた砂礫が堆積し、海へ細長く伸びる地形。 写真は2019年9月27日、アイルランドのリンガベラで満潮時に撮影された砂嘴。"
   },
   {
     "id": "P86",
