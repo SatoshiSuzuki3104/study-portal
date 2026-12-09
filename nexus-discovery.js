@@ -771,6 +771,26 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P61: [
+        'https://commons.wikimedia.org/wiki/File:Snow_Roller.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Snow_Roller.jpg/330px-Snow_Roller.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P63: [
+        'https://commons.wikimedia.org/wiki/File:Penitentes_Agua_Negra.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Penitentes_Agua_Negra.JPG/330px-Penitentes_Agua_Negra.JPG',
+        'CC BY-SA 4.0',
+      ],
+      P64: [
+        'https://commons.wikimedia.org/wiki/File:Gloria_around_plane_shadow.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Gloria_around_plane_shadow.jpg/330px-Gloria_around_plane_shadow.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P65: [
+        'https://commons.wikimedia.org/wiki/File:Cloud_and_crepuscular_rays.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Cloud_and_crepuscular_rays.jpg/250px-Cloud_and_crepuscular_rays.jpg',
+        'CC BY-SA 4.0',
+      ],
       P09: [
         'https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg',
