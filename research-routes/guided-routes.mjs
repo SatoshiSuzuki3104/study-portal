@@ -56,11 +56,11 @@ const routes = [
 const nav = {
   world: ['世界観測', 'modeWorld'],
   worldStats: ['世界解析', 'modeWorldStats'],
-  paper: ['文献探究', 'modePaper'],
-  qual: ['資格学習', 'modeQual'],
-  practice: ['実務学習', 'modePractice'],
-  text: ['テキスト学習', 'modeText'],
-  diary: ['日記', 'modeDiary'],
+  paper: ['学術探究', 'modePaper'],
+  qual: ['技術学習', 'modeQual'],
+  practice: ['技術実務', 'modePractice'],
+  text: ['文献学習', 'modeText'],
+  diary: ['人生記録', 'modeDiary'],
 };
 
 function normalizeTopic(value) {
