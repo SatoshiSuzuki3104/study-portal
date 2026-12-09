@@ -101,7 +101,7 @@
         }
         catalogLoaded = true;
       }
-      await script('world500.js?v=6.0-regression-8-clock-axis-8');
+      await script('world500.js?v=6.0-regression-8-clock-axis-9');
     } catch (_) {
       state = 'failed';
       show('世界観測を読み込めませんでした。通信を確認してください。', true);
