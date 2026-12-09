@@ -1498,6 +1498,9 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         insight = first.locator(".world500-scientific-insight")
         assert insight.count() == 1
+        ai_button = insight.get_by_role("button", name="AI考察", exact=True)
+        assert ai_button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(255, 255, 255)"
         page.evaluate("""() => {
             const previous = window.fetch;
             window.__aiReleaseRequests = 0;
@@ -1569,7 +1572,10 @@ def main():
         axis_font = first.locator(".world500-axis-label").first.evaluate(
             "(node) => parseFloat(getComputedStyle(node).fontSize)"
         )
-        assert axis_font >= 18
+        assert 12 <= axis_font <= 16
+        date_labels = first.locator(".world500-axis-date").all_text_contents()
+        assert date_labels and all(len(label) == 5 and label[2] == "/" for label in date_labels)
+        assert first.locator(".world500-axis-year").first.text_content() == "2024"
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
