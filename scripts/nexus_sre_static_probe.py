@@ -1,4 +1,5 @@
 """Bounded, anonymous static Pages probes. No database or browser telemetry."""
+
 import json
 import sys
 import time
@@ -115,9 +116,8 @@ class ProbeTests(unittest.TestCase):
             self.assertEqual((result["result"], result["http_status"]), ("http_error", 503))
 
     def test_redirect_refused(self):
-        self.assertIsNone(
-            NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.com")
-        )
+        handler = NoRedirect()
+        self.assertIsNone(handler.redirect_request(None, None, 302, "", {}, "https://example.com"))
 
 
 if __name__ == "__main__":
