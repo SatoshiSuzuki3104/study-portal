@@ -22,10 +22,11 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+  actions: read
 jobs:
   audit-regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +43,36 @@ jobs:
               raise SystemExit("No audit tests discovered")
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           raise SystemExit(0 if result.wasSuccessful() else 1)
+          PY
+      - name: Verify CI history live export and readback
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('scripts/ci_history_export.py') != ''
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/ci_history_export.py --days 1 --output-dir "$RUNNER_TEMP/ci-history"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts")
+          from ci_history_export import daily_trend
+          root = Path(os.environ["RUNNER_TEMP"]) / "ci-history"
+          pages = json.loads((root / "runs.json").read_text())
+          originals = json.loads((root / "first_attempts.json").read_text())
+          report = json.loads((root / "daily.json").read_text())
+          raw_ids = {r["id"] for p in pages for r in p["workflow_runs"]}
+          ids = [r["id"] for r in originals]
+          assert ids and len(ids) == len(set(ids)), "Empty or duplicate run evidence"
+          assert set(ids) == raw_ids, "Run IDs differ after export"
+          assert report["listed_runs"] == len(ids)
+          assert report["daily"] == daily_trend(originals)
+          assert report["true_first_pass_pr_percent"] is None
+          assert (root / "daily.html").is_file()
+          print("Live run readback:", len(ids))
+          print("List coverage verified:", report["list_coverage_verified"])
+          print("Unavailable initial attempts:", report["unavailable_original_attempts"])
           PY
       - name: Analyze immutable checkout
         run: |
