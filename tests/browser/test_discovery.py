@@ -110,7 +110,9 @@ def run(browser, width):
         assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         if name == "絶景一覧":
-            assert panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 100
+            assert (
+                panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 100
+            )
         assert len(requests) == 2, requests
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
