@@ -153,3 +153,56 @@ function createObservationLoadGate(now = Date.now) {
   }
   return { run };
 }
+
+/* Short-lived, bounded historical snapshots. Never persist credentials or extend timestamps. */
+function createHistoricalOverviewCache(now = Date.now) {
+  const entries = new Map();
+  const ttl = 120000;
+  let scope = null;
+  let epoch = 0;
+  let rows = 0;
+  function clear() {
+    entries.clear();
+    rows = 0;
+    epoch++;
+  }
+  function useConnection(c) {
+    const next = JSON.stringify([c?.root, c?.key]);
+    if (next !== scope) {
+      clear();
+      scope = next;
+    }
+  }
+  function remove(key) {
+    const entry = entries.get(key);
+    if (!entry) return;
+    rows -= entry.value.rows.length;
+    entries.delete(key);
+  }
+  async function read(date, c, preferred, task, historical) {
+    useConnection(c);
+    if (!c || !historical) return task();
+    const key = JSON.stringify([date, [...preferred].sort(([a], [b]) => a.localeCompare(b))]);
+    const started = now();
+    for (const [k, entry] of entries) {
+      if (started < entry.started || started - entry.started >= ttl) remove(k);
+    }
+    const existing = entries.get(key);
+    if (existing) {
+      entries.delete(key);
+      entries.set(key, existing);
+      return { ...existing.value, reused: true };
+    }
+    const generation = epoch;
+    const value = await task();
+    if (generation !== epoch || now() - started >= ttl || value.rows.length > 8000) return value;
+    const current = entries.get(key);
+    if (current && current.started > started) return value;
+    remove(key);
+    entries.set(key, { started, value });
+    rows += value.rows.length;
+    while (entries.size > 8 || rows > 8000) remove(entries.keys().next().value);
+    return value;
+  }
+  return { read, clear, useConnection };
+}

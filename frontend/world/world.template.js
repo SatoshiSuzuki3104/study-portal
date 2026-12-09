@@ -752,6 +752,7 @@
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
+  const historicalOverviewCache = createHistoricalOverviewCache();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -759,7 +760,16 @@
   let osakaDailyCounts = new Map();
   const osakaDetailCache = new Map();
   /* @NEXUS_OSAKA_REPRESENTATIVES@ */
-  async function loadDayOverview(date, c, preferred = new Map()) {
+  function loadDayOverview(date, c, preferred = new Map()) {
+    return historicalOverviewCache.read(
+      date,
+      c,
+      preferred,
+      () => fetchDayOverview(date, c, preferred),
+      date < today(),
+    );
+  }
+  async function fetchDayOverview(date, c, preferred) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
     const [ordinary, meta] = await Promise.all([
       allRows(
@@ -803,6 +813,7 @@
       counts,
       preferred: new Map(picks.map((r) => [r.metric_id, r.location_id])),
       metadataRows: meta.length,
+      fetchedAt: new Date().toISOString(),
     };
   }
   async function loadOsakaMetric(id, day) {
@@ -6019,11 +6030,13 @@
     const c = cfg();
     return observationLoadGate.run(
       JSON.stringify([c?.root, c?.key, date]),
-      () => loadFresh(date, c),
+      () => loadFresh(date, c, force === true),
       force === true,
     );
   }
-  async function loadFresh(date, c) {
+  async function loadFresh(date, c, force) {
+    historicalOverviewCache.useConnection(c);
+    if (force) historicalOverviewCache.clear();
     let serial = ++token,
       key = (c?.root || 'unconfigured') + '|overview-v1|' + date,
       t0 = performance.now();
@@ -6079,7 +6092,7 @@
       rr = validate(overview.rows, date).filter((r) => !periodicIds.has(r.metric_id));
       current = rr;
       osakaDailyCounts = overview.counts;
-      lastFresh = new Date().toISOString();
+      lastFresh = overview.fetchedAt;
       fromCache = false;
       $('world500Status').textContent =
         date +
@@ -6087,7 +6100,8 @@
         rr.length +
         '行・大阪府索引 ' +
         overview.metadataRows +
-        '行（全局詳細は選択時） ｜ 初期取得 ' +
+        '行（全局詳細は選択時） ｜ ' +
+        (overview.reused ? '短時間再利用（前回取得値） ' : '初期取得 ') +
         Math.round(performance.now() - t0) +
         'ms ｜ ' +
         fmt(lastFresh);
