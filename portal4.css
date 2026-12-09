@@ -3293,7 +3293,9 @@ button.world500-ai-button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.world523-dialog .world523-main button.world-depth-card[aria-pressed='false']:not(:disabled)::after {
+.world523-dialog
+  .world523-main
+  button.world-depth-card[aria-pressed='false']:not(:disabled)::after {
   content: '選択する →';
   font-size: 12px;
   font-weight: 650;
