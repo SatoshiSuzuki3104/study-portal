@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -483,6 +483,24 @@ test('scientific reference diagrams preserve definitions without fabricating mea
   for (const [id, kind] of Object.entries(indicator.indicatorScienceRefs)) {
     assert.ok(indicator.officialIndicatorRules[id]);
     assert.equal(indicator.indicatorScienceDefinitions[kind].length, 3);
+    assert.equal(indicator.indicatorShareRefs[id], undefined);
+    assert.equal(indicator.indicatorRatioRefs[id], undefined);
+  }
+});
+
+test('process diagrams distinguish physical, statistical and financial definitions', () => {
+  const refs = indicator.indicatorProcessRefs;
+  assert.equal(Object.keys(refs).length, 84);
+  assert.equal(refs['UP.25'][0], 'cape');
+  assert.equal(refs['UP.26'][0], 'cin');
+  assert.equal(refs['UP.27'][0], 'lcl');
+  assert.equal(refs['EQ.07'][0], 'intensity');
+  assert.equal(refs['EQ.10'][0], 'longPeriod');
+  assert.equal(refs['FIN.09'][2], 'USD（USD/EUR）');
+  for (const [id, definition] of Object.entries(refs)) {
+    assert.ok(indicator.officialIndicatorRules[id]);
+    assert.equal(definition.length, 3);
+    assert.equal(indicator.indicatorScienceRefs[id], undefined);
     assert.equal(indicator.indicatorShareRefs[id], undefined);
     assert.equal(indicator.indicatorRatioRefs[id], undefined);
   }
