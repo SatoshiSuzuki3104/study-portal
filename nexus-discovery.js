@@ -805,12 +805,20 @@
       photo.source === item.url &&
       photo.url === 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
       photo.license === 'Public Domain';
-    if (!nasa && !esa && !planet && !eso && !usgs) return;
+    const hubbleImages = {
+      V79: ['https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/', 'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp'],
+      V92: ['https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/', 'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg'],
+    };
+    const hubbleEntry = Object.hasOwn(hubbleImages, item.id) ? hubbleImages[item.id] : null;
+    const hubble = hubbleEntry && photo.source === hubbleEntry[0] &&
+      photo.url === hubbleEntry[1] && photo.license === 'NASA media usage guidelines';
+    if (!nasa && !esa && !planet && !eso && !usgs && !hubble) return;
     let provider = 'NASA Photojournal';
     if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     else if (eso) provider = 'ESO';
     else if (usgs) provider = 'USGS';
+    else if (hubble) provider = 'NASA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
@@ -820,7 +828,7 @@
     license.href = 'https://creativecommons.org/licenses/by/4.0/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
     if (usgs) license.href = photo.source;
-    if (planet) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
+    if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
     const credit = node('span', '', photo.credit + ' ／ ');
