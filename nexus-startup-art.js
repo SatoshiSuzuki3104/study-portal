@@ -1551,7 +1551,7 @@
       };
       s=grid+[.18,1,1.8].map((z,i)=>path(curve(t=>85-48*response(z,12*t)),[C,G,B][i],1.6)).join('')
         +label(23,20,'FREE RESPONSE / DAMPING')
-        +label(243,155,'TIME')+path('M20 85H300',D,.8);
+        +label(243,155,'TIME')+path('M20 85H300',D,.8)+group(path('M112 25V145',G,.8,dash),'nx-ob-scan');
       break;
     }
     case 42:
@@ -1608,7 +1608,7 @@
       const gaussian=(x,t)=>Math.exp(-x*x/(4*t))/Math.sqrt(t);
       s=grid+[.18,.5,1.2].map((t,i)=>path(curve(q=>141-43*gaussian(6*q-3,t)),[G,C,B][i],1.7)).join('')
         +label(24,20,'CONSERVATIVE DIFFUSION')
-        +label(23,155,'EARLY / LATE / WIDER');
+        +label(23,155,'EARLY / LATE / WIDER')+pulse(path('M160 25V141',C,.8,dash));
       break;
     }
     case 49:
@@ -1623,7 +1623,7 @@
         +many(11,i=>{const y=35+i*10.2;const len=175*(1-((y-86)/51)**2);return path('M45 '+n(y)+'h'+n(len),C,1.3)+(len>5?path('M'+n(45+len)+' '+n(y)+'l-5 -3m5 3l-5 3',G,.8):'');})
         +path(curve(t=>35+102*t,45,0),D,.6)
         +path(many(81,i=>{const t=i/80;return (i?'L':'M')+n(45+175*(1-(2*t-1)**2))+' '+n(35+102*t);}),G,1.6)
-        +label(24,22,'FULLY DEVELOPED PIPE FLOW')+label(23,155,'NO SLIP AT WALL');
+        +label(24,22,'FULLY DEVELOPED PIPE FLOW')+label(23,155,'NO SLIP AT WALL')+flow('M45 86H220',C);
       break;
     case 51:
       s=grid+path('M160 142V25',D,1,dash)
@@ -1647,7 +1647,7 @@
     case 53:
       s=path('M22 55V117 M22 86H48',D,2)
         +path(many(17,i=>{const x=48+i*7,y=i===0||i===16?86:86+(i%2?12:-12);return (i?'L':'M')+x+' '+y;}),G,1.5)
-        +rect(160,65,45,42,'#41617a',B)+path('M180 53H224m0 0l-7 -4m7 4l-7 4',C,1.3)
+        +rect(160,65,45,42,'#41617a',B)+flow('M180 53H224',C)+path('M224 53l-7 -4m7 4l-7 4',C,1.3)
         +path(sine(0,131,12,2,224,72),C,1.4)
         +label(23,20,'MASS / SPRING')+label(166,94,'m')
         +label(222,113,'x(t)');
