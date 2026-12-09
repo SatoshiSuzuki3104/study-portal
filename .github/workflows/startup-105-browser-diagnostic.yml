@@ -1,0 +1,96 @@
+name: Startup 105 isolated browser audit
+on:
+  push:
+    branches: [diagnostic/startup-105-browser]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.58.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Check startup layout and every gallery scene
+        run: |
+          mkdir -p /tmp/nx105
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          src=Path('nexus-startup-art.js').read_text()
+          html=Path('技術資格 Study Portal Ver.2.6.html').read_text()
+          css='\n'.join(re.findall(r'<style\b[^>]*>(.*?)</style>',html,re.S))
+          markup=re.search(r'<div id="storageStartup">.*?(?=<script src="nexus-startup-art.js)',html,re.S).group()
+          fixture='<html lang="ja"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style><link rel="stylesheet" href="portal4.css"></head><body>'+markup+'<div class="nexus-command-controls"></div></body></html>'
+          key='nexus.startup.gallery.v1'
+          results=[]
+          layouts=[]
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width,height in [(390,844),(768,1024),(1280,800),(844,390)]:
+                  for motion in ['no-preference','reduce']:
+                      page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=motion)
+                      errors=[]
+                      remote=[]
+                      page.on('pageerror',lambda e:errors.append(str(e)))
+                      page.on('request',lambda req:remote.append(req.url) if req.url.startswith(('http://','https://')) and not req.url.startswith('http://nexus.test/') else None)
+                      def route_local(route):
+                          url=route.request.url
+                          if url=='http://nexus.test/':
+                              route.fulfill(status=200,content_type='text/html',body=fixture)
+                          elif '/portal4.css' in url:
+                              route.fulfill(path='portal4.css',content_type='text/css')
+                          elif '/icon-192.png' in url:
+                              route.fulfill(path='icon-192.png',content_type='image/png')
+                          else:
+                              route.abort()
+                      page.route('**/*',route_local)
+                      page.goto('http://nexus.test/')
+                      page.evaluate("""key => {localStorage.setItem(key,JSON.stringify({history:[{theme:0,fact:0,time:0}],discovered:Array.from({length:105},(_,i)=>i)}));Math.random=()=>0.1}""",key)
+                      page.add_script_tag(content=src)
+                      svg=page.locator('#storageStartup .nx-launch-art svg')
+                      assert svg.count()==1 and svg.is_visible()
+                      assert page.locator('#storageStartup .nx-art-fact').is_visible()
+                      layout=page.evaluate("""()=>{const root=document.querySelector('#storageStartup');const parts=['.nx-startup-visual','.nx-startup-note','.nexus-startup-brand'].map(s=>{const r=root.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,w:r.width,h:r.height}});const sum=parts.reduce((a,x)=>a+x.h,0);return {ratios:parts.map(x=>Math.round(x.h/sum*100)),positive:parts.every(x=>x.w>0&&x.h>0),ordered:parts[0].bottom<=parts[1].top+2&&parts[1].bottom<=parts[2].top+2,overflowX:root.scrollWidth>root.clientWidth+2}}""")
+                      assert layout['positive'] and layout['ordered'] and not layout['overflowX'],(width,height,motion,layout)
+                      layouts.append({'width':width,'height':height,'motion':motion,**layout})
+                      page.evaluate("document.getElementById('storageStartup').hidden=true")
+                      page.locator('#nx-launch-gallery-button').click()
+                      initial=page.evaluate("key=>localStorage.getItem(key)",key)
+                      assert page.locator('[data-collection] button').count()==105
+                      assert len(json.loads(initial)['discovered'])==105
+                      for i in range(105):
+                          page.locator('[data-collection] button').nth(i).click()
+                          art=page.locator('#nx-launch-gallery .nx-launch-art')
+                          assert art.get_attribute('data-theme')==str(i+1),(width,motion,i)
+                          svg=art.locator('svg')
+                          assert svg.is_visible()
+                          stats=svg.evaluate("""svg=>{const r=svg.getBoundingClientRect();const panel=document.querySelector('#nx-launch-gallery').getBoundingClientRect();const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);const refs=[...svg.querySelectorAll('*')].flatMap(e=>[...e.attributes].flatMap(a=>[...a.value.matchAll(/url\\(#([^)]+)\\)/g)].map(m=>m[1])));return {w:r.width,h:r.height,inside:r.left>=panel.left-1&&r.right<=panel.right+1,unique:new Set(ids).size===ids.length,refs:refs.every(id=>document.getElementById(id)),animations:[...svg.querySelectorAll('*')].filter(e=>getComputedStyle(e).animationName!=='none').length}}""")
+                          assert stats['w']>0 and stats['h']>0 and stats['inside'] and stats['unique'] and stats['refs'],(width,motion,i,stats)
+                          assert (stats['animations']==0 if motion=='reduce' else stats['animations']>0),(width,motion,i,stats)
+                          results.append({'width':width,'height':height,'motion':motion,'theme':i+1,**stats})
+                      assert initial==page.evaluate("key=>localStorage.getItem(key)",key)
+                      page.locator('[data-close]').click()
+                      expect(page.locator('#nx-launch-gallery .nx-launch-art')).to_have_count(0,timeout=5000)
+                      assert not errors,errors
+                      assert not remote,remote
+                      print('NX_VIEWPORT_PASS',width,height,motion,layout,flush=True)
+                      page.close()
+              browser.close()
+          Path('/tmp/nx105/results.json').write_text(json.dumps({'gallery':results,'startup':layouts},indent=2))
+          print('NX_BROWSER_CASES',len(results))
+          print('NX_REDUCED_CASES',sum(x['motion']=='reduce' for x in results))
+          print('NX_ANIMATED_CASES',sum(x['animations']>0 for x in results))
+          print('NX_STARTUP_LAYOUTS',len(layouts))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-105-browser-results
+          path: /tmp/nx105
+          retention-days: 1
