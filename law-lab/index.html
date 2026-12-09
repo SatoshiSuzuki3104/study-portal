@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LAW LAB | NEXUS</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header><a href="../index.html">← NEXUS</a><h1>LAW LAB</h1><p>電験二種・電気法規逐条解説 / 初期試作</p></header>
+    <main>
+      <p class="notice">初稿教材です。原文・改正履歴・試験との対応は未照合です。実務判断には公式法令を確認してください。</p>
+      <section aria-label="法令検索">
+        <h2>電気事業法</h2>
+        <label for="query">条番号・キーワード</label>
+        <input id="query" type="search" placeholder="39、保安規程、接地など">
+        <label for="filter">学習状態</label>
+        <select id="filter"><option value="all">すべて</option><option value="unseen">未学習</option><option value="review">復習</option><option value="done">学習済み</option></select>
+        <p id="progress" role="status"></p>
+        <nav id="results" aria-label="該当条文"></nav>
+      </section>
+      <section id="article" aria-live="polite" aria-label="解説"></section>
+      <p><a href="https://www.shiken.or.jp/chief/second/overview/" target="_blank" rel="noopener noreferrer">公式試験範囲</a> ・ <a href="https://www.meti.go.jp/policy/safety_security/industrial_safety/law/denjikokuji.html" target="_blank" rel="noopener noreferrer">経産省 技術基準・解釈</a></p>
+    </main>
+  </body>
+</html>
