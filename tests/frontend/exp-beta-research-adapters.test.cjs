@@ -112,11 +112,60 @@ function checks(api, foundation, catalog, analyze, assert) {
   const home = summary('EX05', { state: 'ready', sections });
   assert.equal(home.count, 1);
   assert.ok(!JSON.stringify(home).includes('private'));
-  assert.equal(summary('EX05', { state: 'empty' }).count, null);
+  assert.equal(summary('EX05', { state: 'empty' }).count, 0);
 }
 
 test('EXP-beta existing DISCOVERY bridge, research themes and private home summary', async () => {
   const api = await import('../../frontend/expansion/world/research-adapters.mjs');
   const foundation = await import('../../frontend/expansion/world/foundation.mjs');
   checks(api, foundation, catalog, actualDiscovery(), assert);
+});
+
+function verifyHomeContract(summary, assert, projectHome) {
+  const asOf = '2026-02-01T00:00:00Z';
+  const ready = summary('EX06', 'ready', 1, asOf);
+  const empty = summary('EX02', 'ready', 0, asOf);
+  const diary = summary('EX05', 'empty', null, asOf);
+  assert.equal(ready.state, 'ready');
+  assert.equal(empty.state, 'empty');
+  assert.equal(empty.count, 0);
+  assert.equal(diary.count, 0);
+  assert.equal(summary('EX02', 'unavailable', 0, asOf).count, null);
+  assert.equal(summary('EX02', 'ready', -1, asOf), null);
+  assert.equal(summary('EX05', 'empty', 1, asOf), null);
+  assert.equal(summary('EX02', 'stale', null, asOf).state, 'unavailable');
+  assert.equal(summary('EX02', 'stale', 2, asOf).count, 2);
+  if (!projectHome) return;
+  const scope = 'fixture';
+  const date = '2026-01-30';
+  const context = {
+    authorized: true,
+    scope,
+    date,
+    now: Date.parse(asOf),
+    summaries: [ready, empty, diary].map((item) => ({ ...item, scope, date, integrated: true })),
+  };
+  const get = (id, input = context) => projectHome(input).find((row) => row.featureId === id);
+  assert.equal(get('EX02').state, 'empty');
+  assert.equal(get('EX05').state, 'empty');
+  assert.equal(get('EX06').count, 1);
+  assert.equal(get('EX02', { ...context, scope: 'other' }).state, 'unavailable');
+  assert.equal(get('EX05', { ...context, date: '2026-01-31' }).state, 'unavailable');
+  assert.equal(get('EX06', { ...context, authorized: false }).state, 'unavailable');
+  assert.equal(
+    get('EX06', {
+      ...context,
+      summaries: context.summaries.map((row) => ({ ...row, integrated: false })),
+    }).state,
+    'unavailable',
+  );
+  assert.equal(
+    get('EX06', { ...context, summaries: [...context.summaries, context.summaries[0]] }).state,
+    'unavailable',
+  );
+}
+
+test('EXP-beta home summary distinguishes confirmed zero from unavailable', async () => {
+  const { homeSummary } = await import('../../frontend/expansion/world/foundation.mjs');
+  verifyHomeContract(homeSummary, assert);
 });

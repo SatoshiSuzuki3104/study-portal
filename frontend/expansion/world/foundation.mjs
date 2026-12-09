@@ -310,7 +310,16 @@ function homeSummary(featureId, state, count, asOf) {
   if (!['ready', 'empty', 'stale', 'unavailable', 'error'].includes(state)) return null;
   if (!validTimestamp(asOf)) return null;
   if (state === 'ready' && (!Number.isSafeInteger(count) || count < 0)) return null;
-  return { featureId, state, count: state === 'ready' ? count : null, asOf };
+  if (state === 'ready' && count === 0) state = 'empty';
+  if (state === 'empty' && count != null && count !== 0) return null;
+  // A stale result without a verified count must not masquerade as an empty result.
+  if (state === 'stale' && (!Number.isSafeInteger(count) || count < 0)) state = 'unavailable';
+  return {
+    featureId,
+    state,
+    count: state === 'empty' ? 0 : ['ready', 'stale'].includes(state) ? count : null,
+    asOf,
+  };
 }
 
 // A scope change or later request invalidates a pending read, even if the date returns to its old value.
