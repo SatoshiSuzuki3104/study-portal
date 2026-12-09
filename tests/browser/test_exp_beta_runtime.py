@@ -108,7 +108,10 @@ def check_browser(browser):
         page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
         for width in (320, 390, 768, 1200):
             page.set_viewport_size({"width": width, "height": 844})
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (theme, width)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+                theme,
+                width,
+            )
             for feature in ("EX02", "EX06", "EX05"):
                 assert page.locator(f"#exp-beta-{feature} summary").is_visible()
     print("PASS: 16 theme/viewport combinations, 48 visible panel summaries")
@@ -132,7 +135,9 @@ def check_browser(browser):
     assert page.get_by_text("既存画面", exact=True).count() == 3
     assert not errors, errors
     assert not external, external
-    print("PASS: explicit load, privacy, account/date change, pending writes, disposal, no external IO")
+    print(
+        "PASS: explicit load, privacy, account/date change, pending writes, disposal, no external IO"
+    )
     page.close()
 
 
