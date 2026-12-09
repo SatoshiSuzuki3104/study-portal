@@ -1,0 +1,1126 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOIL",
+  "items": {
+    "SOIL.04": {
+      "metric_id": "SOIL.04",
+      "title_ja": "地温 54cm 日平均",
+      "title_en": [
+        "Heat equation",
+        "Heat_equation"
+      ],
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "地中の温度は地表の気象条件と地盤内部の熱移動に応じて変化する。熱伝導によって周期的な温度変化が地中へ伝わると、深度が大きくなるにつれて振幅は小さくなり、変化の時刻が遅れる。長い周期の温度変動は短い周期のものよりも深くまで伝わる。地盤の熱伝導率と体積熱容量は温度の変化を決める重要な物性であり、土質や水分によっても異なる。地下構造物や埋設設備を検討する場合は、気象に由来する地温の変化と設備自身の発熱を区別する必要がある。",
+        "scope": "関連概念：熱伝導・熱方程式",
+        "difference": "NEXUSは深度54cmのモデル予報24時刻の日平均。実測地温や0～54cm層平均ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "熱伝導",
+          "url": "https://ja.wikipedia.org/wiki/熱伝導"
+        },
+        "en": {
+          "title": "Heat equation",
+          "url": "https://en.wikipedia.org/wiki/Heat_equation"
+        },
+        "attribution": "関連概念の独自解説。日英Wikipedia本文の直接照合は未実施。逐語引用・図版転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "地温 54cm 日平均 — 季節周期と地中の熱環境",
+        "lead": "日周期と季節周期の分離、地盤の熱物性、地中設備の放熱条件を学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "深さ54cmの地温は地表付近の日変化よりも緩やかな熱環境を考えるための指標である。地面の温度が日中に急激に上昇しても、地中の温度が同じ時刻に同じ大きさだけ上がるとは限らない。土壌に熱を蓄える能力があり、熱が伝わるのに時間を要するからである。"
+                },
+                {
+                  "type": "text",
+                  "text": "地下の電力ケーブルや配管を考える際にも地中の熱環境は重要である。しかしモデルの54cm温度は個別の設備の実際の埋設位置を測った結果ではない。設計に必要な地盤温度や土壌の熱物性は対象現場で独立に確認する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "SCI"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "54cmは地表から鉛直下方0.54mの点深度であり、0～54cmの平均温度ではない。SOIL.04はこの深度のICON Globalモデルの1時間ごとの予報温度をJSTの24時刻で平均した値である。出力単位は℃である。"
+                },
+                {
+                  "type": "text",
+                  "text": "土壌水分の27～81cm層平均とは定義が異なる。54cmがその区間の中央に位置することから、二つの変数の空間的な代表範囲が同じだとはいえない。点深度の温度と層全体の平均水分を別々に管理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra512.pyではsoil_temperature_54cmを取得し、JSTの0時から23時まで24時刻がすべて有効な場合のみ算術平均する。欠測値をゼロに置換せず、当該日の出力を行わない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac1{24}\\sum_{i=0}^{23}x_i",
+                  "note": "JST24時刻の算術平均。全時刻有効。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地表の温度に24時間周期の波がある場合と365日周期の波がある場合を考える。同じ熱拡散率でも周期が長い波ほど地中へ深く伝わりやすい。模式図では0、18、54cmの位置と、深度ごとに小さくなる日周期成分を示す。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想熱拡散率5×10⁻⁷m²/sでは、54cmの日周期振幅は地表の約1%に減衰する。一方年周期は約79%が残る。これらは均質土壌を仮定した理論値であり、ICONの54cm予報の実際の振幅を求めたものではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "layer"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "深い位置の地温は一定と考えがちだが、短周期成分が小さいことと季節変化がないことは異なる。秋に地表が冷えていく時期でも、それ以前の暖かさの影響が地中に残る場合がある。平均温度の大小は深さだけでは決まらない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均値だけでは日較差も地温の極大時刻も復元できない。理想的な周期モデルの振幅比を実際の1日の平均値の比として使うのも誤りである。日平均には周期成分の平均が相殺される場合があるため、変動の解析には時間別系列を用いる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOIL.01、02、03は0、6、18cmの温度であり、54cmと合わせれば深度方向の温度プロファイルを考えることができる。SOIL.09の27～81cmの体積含水率は熱伝導率・体積熱容量に関わる環境条件の一つだが、含水率だけで熱拡散率は確定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "地下構造物の熱損失、地中配管、土壌凍結、埋設電力ケーブルなどの分野につながる。地温モデルは背景環境の推移を把握する補助資料であり、設備設計上の許容電流や凍結深の直接測定値ではない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "SCI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "均質な半無限土壌で、鉛直方向の熱移動のみ、一定熱伝導率・体積熱容量、内部発熱なしと仮定する。エネルギー保存とフーリエの法則から熱拡散方程式が得られる。熱拡散率は熱伝導率を体積熱容量で割った量であり、単位はm²/sである。"
+                },
+                {
+                  "type": "text",
+                  "text": "境界温度が正弦波で変動する定常周期解では、振幅が深度に対して指数関数的に小さくなる。位相は深度に比例して遅れる。実際の土壌には水分移動や層状の物性、凍結融解、人工発熱があるため、理論解の条件を明示する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{\\partial T}{\\partial t}=\\alpha\\frac{\\partial^2T}{\\partial z^2}",
+                  "note": "均質土壌・一定物性の鉛直熱拡散。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\alpha=\\lambda/C_v",
+                  "note": "単位m²/s。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "周期P、角周波数ω=2π/Pとすると減衰深さδ=√(αP/π)である。α=5×10⁻⁷m²/sの日周期δは約0.1173m、年周期365日のδは約2.24mとなる。深度0.54mで日周期振幅比はexp(-0.54/0.1173)≈0.0100、年周期は約0.786となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "位相遅れは日周期で約17.6時間、年周期で約14.0日となる。日周期の遅れは周期と等価な位相の範囲で理解する。仮に地表の振幅が8℃なら54cmの日振幅は約0.08℃であり、年周期に同じ8℃を仮定すると約6.29℃になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "周期を365倍しただけで減衰深さは√365倍となる。この周波数依存性は、地中が高周波の温度変動を抑える性質を持つことを理解するための重要な例である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\delta=\\sqrt{\\alpha P/\\pi}",
+                  "note": "Pは秒、δはm。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T(z,t)=T_m+A_0e^{-z/\\delta}\\cos(\\omega t-z/\\delta)",
+                  "note": "ω=2π/P。定常周期解。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta t=z/(\\omega\\delta)",
+                  "note": "位相遅れの時間換算、秒。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\delta_y/\\delta_d=\\sqrt{365}",
+                  "note": "同じ熱物性の仮想条件。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地中温度を実際に測定するには、深さ54cmに感温部を設置した温度計や地中温度プロファイル測定器を用いる。設置時には地盤を掘削して元の土の締固めや含水状態を変化させる可能性がある。測定の目的に応じ、施工直後と安定後のデータを区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "複数深度を同時に計測する場合はセンサの校正、深度の精度、時刻同期、保護管による熱伝導、記録間隔を確認する。地中設備の周囲温度を測るときは設備自身の発熱の影響も調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードはicon_global、Asia/Tokyo、cell_selection=landを指定し、座標、UTCオフセット32400秒、日付時刻列、単位、値域を検査する。記録種別はFCSTであり、現在日から最大3日間を対象とする。実通信やDB保存は今回の制作では未確認である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "MEASURE",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地温の短周期変動が小さい深度では、日較差が測定分解能や測定誤差と同程度になる場合がある。仮想条件の日振幅0.08℃を測るなら、0.1℃の量子化幅やセンサ間の系統偏差は無視できない。小さな差を過大に解釈しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "熱拡散率を一定とする理想モデルでは、日周期と年周期のそれぞれの振幅比・位相遅れから物性を考えられる。しかし深層の日振幅が小さい場合には相対誤差が大きくなり、逆解析が不安定になる。解析目的に合わせて期間と深度を選ぶ。"
+                },
+                {
+                  "type": "text",
+                  "text": "Open-MeteoのDWD ICON APIの案内によれば2026年11月30日に対象モデルの格子提供方法がネイティブICON格子へ切り替わっている。格子選択や返却座標、旧データとの比較可能性については実際の応答で再検証する必要がある。コードの指定と実際に取得した結果は区別する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "API",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地表の平均温度を20℃、日振幅8℃、表面の極大時刻14時とする仮想例では、54cmの日周期成分の極大は約0.08℃、位相遅れは約17.6時間である。極大時刻は翌朝の7時36分頃に相当するが、仮想の連続周期解の結果であり、明日の実際の予報ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日周期だけの完全な1周期を平均すれば、地表と54cmの平均はともに20℃になる。日振幅は異なるため、日平均が一致したことから土壌の熱的な差が存在しないと結論できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "daily"
+                },
+                {
+                  "type": "math",
+                  "latex": "A(0.54)=8e^{-0.54/\\delta_d}\\simeq0.080",
+                  "note": "仮想日振幅、℃。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を読む際は変数名、深度、単位、予報の対象日、取得時刻、日界、モデル、格子座標の順に照合する。地中の季節変化を知る場合には、日平均の短期予報を集めた系列と、実際に観測した連続長期系列の違いを確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "短期間の54cm予報では季節変動の全周期を含まない場合が多い。年周期の振幅や位相を推定するなら、十分な期間の同質データを用い、予報の取得時点と対象時刻を分けて記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日付は日本時間で区切られる。UTC日付で平均した値と同じ時刻範囲とはならない。予報モデルの発表・更新時刻と対象時刻が異なるので、予報取得日時も記録し、同じ対象日の改訂値を混同しない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "本指標に全国一律の安全地温や地盤の正常・異常の基準値は設定されていない。電力ケーブルの許容電流の計算に用いる周囲温度の条件は、設備の設計基準、製品仕様、埋設方法等に従う。予報日平均を安全基準に置き換えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ暦日の地温を異なる年で比較する場合にも予報モデルと格子、集計日界、取得条件をそろえる。モデルの変更や観測方法の変更があれば、長期比較への影響を確認する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CAT"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "本教材では実際のICON Globalの時系列を取得していないため、日周期・年周期の比較は仮想熱物性から算出した値を用いる。モデルの予報値、本番DB値、観測値を模擬計算と混同しない。日・年の減衰深さを比較することで周期の影響を理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば27cmと54cmで同じ周期の振幅を比較したとき、その差を地温の平均値の差と読み替えてはならない。振幅比は変動成分について定義する量であり、平均値の大小を決めるものではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地盤中の熱伝導を考える際に、地熱流、地下水の移流、地層の不均質性、建物や配管による発熱があると理想周期解からずれる場合がある。54cmの地温だけでこれらの要因を区別することはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "地温の年周期の解析で長期的な平均温度の変化を調べる場合には、地表面の状態や土地利用、測定地点の変更なども確認する。周期的な成分と長期傾向を分離し、季節差を温暖化の長期傾向と混同しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "深度別の温度系列がある場合、同一時刻の温度差と深度差から温度勾配を概算できる。ただし熱流密度を得るには熱伝導率が必要である。対象の土層の物性が一定かを確認し、設備発熱による局所的な温度勾配がある場合には別の評価を行う。"
+                },
+                {
+                  "type": "text",
+                  "text": "調査結果は深度、温度センサ、時刻、気象条件、地盤の状態、使用した熱物性、適用式とともに記録する。仮想条件と計測条件を区別し、他者が同じ条件で計算を再現できるようにする。"
+                },
+                {
+                  "type": "text",
+                  "text": "対象変数と単位・地点・集計期間・欠測の照合を優先し、元データの取得経路や更新の履歴を保存する。24時間分の標本の完全性と、予報の物理的な精度は別の検査項目である。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "SCI"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地中熱利用設備や埋設設備の計画では地下の季節変化を調査することがある。浅い54cmの予報温度を数m以上の地温として読み替えることはできない。建物周囲の舗装や断熱、地下水条件なども現場ごとに異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "植物の根の温度環境を調べる際にも、根が分布する深さと土壌の含水率などを確認する。54cmの日平均だけで生育適否や根域全体の環境を判断しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想的に埋設ケーブルの導体から周囲へ流れる定常発熱が10W/m、単位長さ当たりの等価熱抵抗が2K・m/Wとすれば、温度上昇は20Kになる。周囲温度を仮に20℃とすると導体温度は40℃となる簡略計算である。"
+                },
+                {
+                  "type": "text",
+                  "text": "実際のケーブルでは導体抵抗の温度依存性、誘電損、金属シース損、熱抵抗の構成、複数回路の相互加熱、運転履歴を考える。モデルの54cm日平均を入力にしただけで設計計算が完了するわけではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T=q'R'_{th}",
+                  "note": "仮想10W/m×2K・m/W=20K。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職が埋設ケーブルの改修を検討する場合、既存図面と現地調査で埋設深度、管路、ケーブル断面、回路数、負荷、埋め戻し材を確認する。地盤の熱抵抗率や温度を適切な条件で把握し、設計の前提を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "工事監督では設計条件と施工条件の一致を確認する。例えば管路の配置や埋め戻し材に変更がある場合には、必要な技術確認を経て設計への影響を評価する。地温の気象予報だけから許容電流を決定しない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の地表面過程、電験二種の熱と電気設備の理解、一級建築士の環境工学、技術士一次の物理・工学の学習を結び付ける補助題材である。資格の法定要件や実際の過去問への出題を示すものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "発展的には周期解のフーリエ成分への拡張や熱抵抗網を学び、現実の設備に適用する際には専門の設計式と条件を確認する。資格マスターとのID・名称照合は実施したが、出題範囲の個別照合は未実施である。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独自問題では深度の定義、日周期と年周期、振幅比、位相遅れ、単位、欠測、予報と実測、埋設電気設備の応用を確認する。計算式を使う前に仮定と測定対象を明らかにする。"
+                },
+                {
+                  "type": "text",
+                  "text": "発展課題は仮想の熱拡散率を半分・二倍に変えたときに54cmの日周期と年周期の振幅比を比較することである。日平均の値だけでは物性を一意に求められない理由も説明する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象深度は",
+                  "answer": "54cm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0～54cm平均か",
+                  "answer": "違う。点深度。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均の標本数は",
+                  "answer": "24。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1時刻欠測なら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0℃にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "熱拡散率の単位は",
+                  "answer": "m²/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "熱拡散率は何の比か",
+                  "answer": "熱伝導率/体積熱容量。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "減衰深さと周期の関係は",
+                  "answer": "周期の平方根に比例。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想の日周期減衰深さは",
+                  "answer": "約0.117m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想の年周期減衰深さは",
+                  "answer": "約2.24m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "54cmの日周期振幅比は",
+                  "answer": "約0.010。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "54cmの年周期振幅比は",
+                  "answer": "約0.786。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日周期の位相遅れは",
+                  "answer": "約17.6時間。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年周期の遅れは",
+                  "answer": "約14日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表日振幅8℃なら54cmは",
+                  "answer": "約0.08℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均が同じなら振幅も同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "深部は常に低温か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想値は実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "10W/m×2K・m/Wの上昇は",
+                  "answer": "20K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "54cm地温だけで導体温度を確定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "格子変更後の実通信・保存を確認したか",
+                  "answer": "未確認。別途検証が必要。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "layer": {
+            "path": "figures/SOIL.04/layer.svg",
+            "alt": "深度54cm",
+            "caption": "地表、6cm、18cm、54cmの模式位置。",
+            "source": "自作模式図・仮想条件（pipelineは取得コードに基づく）"
+          },
+          "concept": {
+            "path": "figures/SOIL.04/concept.svg",
+            "alt": "周期の違い",
+            "caption": "日周期と年周期の振幅比。",
+            "source": "自作模式図・仮想条件（pipelineは取得コードに基づく）"
+          },
+          "physics": {
+            "path": "figures/SOIL.04/physics.svg",
+            "alt": "振幅の減衰",
+            "caption": "仮想α=5×10⁻⁷m²/s。",
+            "source": "自作模式図・仮想条件（pipelineは取得コードに基づく）"
+          },
+          "pipeline": {
+            "path": "figures/SOIL.04/pipeline.svg",
+            "alt": "日平均予報集計",
+            "caption": "24時刻検査・FCST。",
+            "source": "自作模式図・仮想条件（pipelineは取得コードに基づく）"
+          },
+          "daily": {
+            "path": "figures/SOIL.04/daily.svg",
+            "alt": "54cmの日周期",
+            "caption": "仮想表面8℃振幅、54cm約0.08℃。",
+            "source": "自作模式図・仮想条件（pipelineは取得コードに基づく）"
+          },
+          "comparison": {
+            "path": "figures/SOIL.04/comparison.svg",
+            "alt": "日周期と年周期",
+            "caption": "54cmの仮想振幅比約0.010と0.786。",
+            "source": "自作模式図・仮想条件（pipelineは取得コードに基づく）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "soil_temperature_54cm、soil_moisture_0_to_1cmの定義とモデル",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "FORECAST",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "時間別予報変数、単位、日界",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "Journal of Geophysical Research",
+          "title": "Comparison of two soil temperature algorithms for a bare ground site on the Loess Plateau in China",
+          "url": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2008JD010285",
+          "section": "周期熱伝導解、減衰深さ",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MEASURE",
+          "organization": "Global Change Biology",
+          "title": "When Statistical Learning Violates Physics: An Extensive Mismatch in Soil Temperature–Depth Relationships in Global Maps of Soil Temperature",
+          "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.70574",
+          "section": "熱伝導、振幅減衰と位相遅れ",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/b436fcc1790b14f921f5c4971007ecd34274b1e1/world500_catalog.json",
+          "section": "SOIL.04/05",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra512.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/b436fcc1790b14f921f5c4971007ecd34274b1e1/world_backend/extra512.py",
+          "section": "ROUTES、parse_grid、day_values、rec、run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "地中熱伝導・地表面過程"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "埋設電力ケーブルの熱環境"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "熱拡散・物性"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "建築環境工学・地盤熱交換"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOIL.01",
+          "relation": "深度別地温または土壌水分との関連"
+        },
+        {
+          "id": "SOIL.02",
+          "relation": "深度別地温または土壌水分との関連"
+        },
+        {
+          "id": "SOIL.03",
+          "relation": "深度別地温または土壌水分との関連"
+        },
+        {
+          "id": "SOIL.09",
+          "relation": "深度別地温または土壌水分との関連"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一モデル・地点・深度または層・JST対象日・取得条件のFCSTを比較。24時刻すべて有効な場合のみ。実測・設備設計値とは別扱い。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "地表から54cmの温度です。",
+            "ICON GlobalのJST24時刻の予報値を平均します。",
+            "短周期の変動は地中で減衰しますが、季節周期は残ります。"
+          ],
+          "figures": [
+            "layer"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "54cmは点深度で0～54cm平均ではありません。",
+            "仮想の均質土壌では54cmの日周期振幅比は約1%、年周期は約79%です。",
+            "JSTの24時刻がすべて揃ったときのみ算術平均します。",
+            "実測とは区別し、モデルと地点、対象日を確認します。",
+            "公共施設の設備条件は現地調査と仕様で別に確認します。"
+          ],
+          "figures": [
+            "layer",
+            "physics",
+            "pipeline"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "熱拡散率",
+          "減衰深さ",
+          "位相遅れ"
+        ],
+        "definition": [
+          "算術平均"
+        ],
+        "contrast": [
+          "日周期",
+          "年周期"
+        ],
+        "practice": [
+          "現地調査",
+          "自治体電気職"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}
