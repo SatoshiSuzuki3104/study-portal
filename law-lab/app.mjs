@@ -7,6 +7,8 @@ import {
 } from './model.mjs';
 import { loadOriginal } from './original.mjs';
 import { loadLessonCatalog } from './lesson-catalogs.mjs';
+import { createInterpretationBrowser } from './interpretation-browser.mjs';
+import { STANDARD_LAW } from './interpretation-model.mjs';
 
 const storageKey = 'nexus.law-lab.v1.progress';
 const byId = (id) => document.getElementById(id);
@@ -26,6 +28,12 @@ try {
 let catalog;
 let selected = null;
 let catalogGeneration = 0;
+const interpretation = createInterpretationBrowser((number) => {
+  byId('lesson-law').value = STANDARD_LAW;
+  byId('query').value = '';
+  byId('filter').value = 'all';
+  switchLaw(number);
+});
 function renderList() {
   if (!catalog) return;
   const list = searchArticles(
@@ -119,6 +127,8 @@ function renderArticle() {
     target.append(node('h3', '項・規定別の解説（初稿）'));
     for (const note of article.paragraphNotes) target.append(node('p', note));
   }
+  const interpretationSection = interpretation.section(activeLawId, article.number);
+  if (interpretationSection) target.append(interpretationSection);
   target.append(node('h3', '確認問題'), node('p', article.question));
   const answer = node('details', '');
   answer.append(node('summary', '解答を表示'), node('p', article.answer));
@@ -159,7 +169,7 @@ function renderArticle() {
   });
   target.append(label, select);
 }
-async function switchLaw() {
+async function switchLaw(requestedNumber = null) {
   const generation = ++catalogGeneration;
   catalog = null;
   selected = null;
@@ -170,9 +180,10 @@ async function switchLaw() {
     const next = await loadLessonCatalog(byId('lesson-law').value);
     if (generation !== catalogGeneration) return;
     catalog = next;
-    selected = catalog.articles[0]?.number ?? null;
+    selected = requestedNumber ?? catalog.articles[0]?.number ?? null;
     renderList();
     renderArticle();
+    if (requestedNumber) byId('article').scrollIntoView({ block: 'start' });
   } catch {
     if (generation !== catalogGeneration) return;
     byId('progress').textContent =
@@ -181,5 +192,5 @@ async function switchLaw() {
 }
 byId('query').addEventListener('input', renderList);
 byId('filter').addEventListener('change', renderList);
-byId('lesson-law').addEventListener('change', switchLaw);
+byId('lesson-law').addEventListener('change', () => switchLaw());
 switchLaw();

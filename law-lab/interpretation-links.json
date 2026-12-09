@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "standardLawId": "409M50000400052",
+  "standardRevision": "409M50000400052_20230320_504M60000400096",
+  "interpretationRevision": "20251104保局第2号（2025-11-20改正）",
+  "source": "https://www.meti.go.jp/policy/safety_security/industrial_safety/law/files/dengikaishaku.pdf",
+  "sourceIndex": "https://www.meti.go.jp/policy/safety_security/industrial_safety/law/denjikokuji.html",
+  "status": "partial-source-referenced-draft",
+  "entries": [
+    {
+      "number": "13",
+      "title": "電路の絶縁",
+      "relations": [
+        {
+          "standardNumber": "5",
+          "scope": "第5条第1項"
+        }
+      ],
+      "studyNote": "接地や構造上絶縁困難な箇所に関する適用条件を確認する。"
+    },
+    {
+      "number": "14",
+      "title": "低圧電路の絶縁性能",
+      "relations": [
+        {
+          "standardNumber": "5",
+          "scope": "第5条第2項"
+        },
+        {
+          "standardNumber": "58",
+          "scope": "第58条"
+        }
+      ],
+      "studyNote": "絶縁抵抗基準と、測定困難時の漏えい電流による評価の条件を区別する。"
+    },
+    {
+      "number": "15",
+      "title": "高圧又は特別高圧の電路の絶縁性能",
+      "relations": [
+        {
+          "standardNumber": "5",
+          "scope": "第5条第2項"
+        }
+      ],
+      "studyNote": "電路区分ごとの耐電圧試験条件を確認する。"
+    },
+    {
+      "number": "17",
+      "title": "接地工事の種類及び施設方法",
+      "relations": [
+        {
+          "standardNumber": "11",
+          "scope": "第11条"
+        }
+      ],
+      "studyNote": "接地工事の種類、抵抗値、接地線・接地極の施設条件を確認する。"
+    },
+    {
+      "number": "35",
+      "title": "過電流遮断器の施設の例外",
+      "relations": [
+        {
+          "standardNumber": "14",
+          "scope": "第14条"
+        }
+      ],
+      "studyNote": "接地線や中性線等の遮断器施設の制限と例外を区別する。"
+    },
+    {
+      "number": "36",
+      "title": "地絡遮断装置の施設",
+      "relations": [
+        {
+          "standardNumber": "15",
+          "scope": "第15条"
+        }
+      ],
+      "studyNote": "設備区分ごとの地絡遮断装置の適用条件と例外を確認する。"
+    },
+    {
+      "number": "37",
+      "title": "避雷器等の施設",
+      "relations": [
+        {
+          "standardNumber": "49",
+          "scope": "第49条"
+        },
+        {
+          "standardNumber": "10",
+          "scope": "第10条（解釈第37条第3項の関連省令）"
+        },
+        {
+          "standardNumber": "11",
+          "scope": "第11条（解釈第37条第3項の関連省令）"
+        }
+      ],
+      "studyNote": "避雷器の施設箇所、例外、接地条件をそれぞれ確認する。"
+    },
+    {
+      "number": "37_2",
+      "title": "サイバーセキュリティの確保",
+      "relations": [
+        {
+          "standardNumber": "15_2",
+          "scope": "第15条の2"
+        }
+      ],
+      "studyNote": "運転管理用電子計算機に関する具体的な参照規格を確認する。"
+    },
+    {
+      "number": "202",
+      "title": "電波障害の防止",
+      "relations": [
+        {
+          "standardNumber": "42",
+          "scope": "第42条第1項"
+        }
+      ],
+      "studyNote": "電車線路による無線設備への妨害の評価条件を確認する。"
+    },
+    {
+      "number": "203",
+      "title": "直流電車線路の施設制限",
+      "relations": [
+        {
+          "standardNumber": "52",
+          "scope": "第52条"
+        }
+      ],
+      "studyNote": "直流電車線路の電圧、専用敷地及び方式別施設条件を確認する。"
+    },
+    {
+      "number": "204",
+      "title": "直流電車線等から架空弱電流電線路への通信障害の防止",
+      "relations": [
+        {
+          "standardNumber": "42",
+          "scope": "第42条第2項"
+        }
+      ],
+      "studyNote": "直流鉄道設備と通信線の並行施設条件、離隔及び対策を確認する。"
+    }
+  ]
+}
