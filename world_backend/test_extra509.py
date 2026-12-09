@@ -183,6 +183,20 @@ class Test509(unittest.TestCase):
         self.assertEqual(e.disaster_reports([], NOW, 7, "hash"), [])
         self.assertFalse(rows["EQ.11"]["coverage"]["complete_time_window"])
 
+    def test_tsunami_archive(self):
+        page = (
+            "<h1>令和８年７月28日16時27分頃の熊本県熊本地方の地震について</h1>"
+            "<h4>（津波警報等の発表状況（７月28日16時29分発表））</h4>"
+            "<p>（津波注意報）</p><p>有明・八代海</p><h4>（防災上の留意事項）</h4>"
+        )
+        row = e.tsunami_archive(page.encode(), NOW, "hash")[0]
+        self.assertEqual(row["metric_id"], "EQ.11")
+        self.assertEqual(row["local_date"], "2026-07-28")
+        self.assertTrue(row["extra"]["not_current_warning_status"])
+        self.assertIn("有明・八代海", row["value_text"])
+        with self.assertRaises(ValueError):
+            e.tsunami_archive(page.replace("有明・八代海", "不明").encode(), NOW, "hash")
+
     def test_catalog(self):
         import json, pathlib
 

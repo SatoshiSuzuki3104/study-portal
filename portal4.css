@@ -2449,7 +2449,7 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
 .world503-card small {
   display: block;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .world503-line {
@@ -2464,10 +2464,32 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
-.world503-detail > summary {
-  font-size: 11px;
+.world503-detail > summary,
+.world-row-detail > summary,
+.world-row-coverage > summary {
+  font-size: 12px;
+  line-height: 1.5;
   cursor: pointer;
-  margin-top: 3px;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.world-row-detail > small,
+.world-row-coverage small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.world-row-detail > p {
+  margin: 4px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.world-row-coverage pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.5;
 }
 @media (max-width: 550px) {
   .world503-grid {
@@ -2759,26 +2781,58 @@ header.nexus-command-center {
 }
 @media (max-width: 680px) {
   header.nexus-command-center {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    min-height: 0;
+    padding-block: 8px;
+  }
+  .nexus-command-center .sp41brand {
+    min-width: 0;
+    gap: 6px;
+  }
+  .nexus-command-center .sp41brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .nexus-command-center .nexus-command-label {
+    display: none;
   }
   .nexus-command-center > .nexus-command-controls {
-    justify-content: flex-start;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+  .nexus-command-center #studyModes {
+    gap: 4px;
   }
   .nexus-command-center #studyModes .nexus-module {
-    min-height: 70px;
-    padding: 7px 6px 10px;
+    min-height: 48px;
+    padding: 5px 4px 7px;
+    gap: 2px;
+    align-items: center;
+    text-align: center;
+  }
+  .nexus-module-top {
+    justify-content: center;
+  }
+  .nexus-module-top svg {
+    width: 17px;
+    height: 17px;
+  }
+  .nexus-module-number,
+  .nexus-module-en {
+    display: none;
   }
   .nexus-module-name {
     font-size: 12px;
-  }
-  .nexus-module-en {
-    font-size: 8px;
-    letter-spacing: 0;
+    white-space: nowrap;
   }
 }
 @media (max-width: 350px) {
   .nexus-command-center #studyModes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nexus-command-center .theme-control {
+    gap: 2px;
   }
 }
 
@@ -2814,4 +2868,34 @@ header.nexus-command-center {
 }
 #activityChart .activity-chart-tooltip-row b {
   font-variant-numeric: tabular-nums;
+}
+
+/* Shared administrative and registration controls: consistent spacing, no empty notices. */
+#cloudSettings .row,
+#global40 .g40actions,
+#global40 .g44bookmarkactions,
+#paperIndividualImport .row {
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#paperIndividualImport > summary {
+  cursor: pointer;
+}
+#paperIndividualImport[open] > summary {
+  margin-bottom: 12px;
+}
+#paperImportStatus:empty,
+#genreImportStatus:empty,
+#syncDetail:empty,
+#syncTime:empty {
+  display: none;
+}
+@media (max-width: 560px) {
+  #cloudSettings .row > button,
+  #paperIndividualImport .row > button {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+  }
 }

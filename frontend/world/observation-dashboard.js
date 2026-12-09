@@ -13,6 +13,10 @@ function createObservationDashboard({
   $,
   sources,
   types,
+  getAstronomySelection = () => null,
+  sharedHistory = null,
+  isHistorical = () => false,
+  onRefresh = () => {},
 }) {
   const byId = new Map(catalog.map((m) => [m.id, m]));
   const specs = [
@@ -26,6 +30,10 @@ function createObservationDashboard({
     ['日較差', 'line', [0, 25], 'WX.07'],
     ['相対湿度', 'line', [0, 100], 'WX.08 WX.55 WX.56'],
     ['地上気圧', 'line', [950, 1050], 'WX.12 WX.13 WX.58 WX.59'],
+    ['河川・湖沼水位（基準面は系列別）', 'line', null, 'RIV.01 RIV.06'],
+    ['河川・湖沼水位前日差', 'line', null, 'RIV.02 RIV.07'],
+    ['流域・上流雨量', 'bar', [0, 100], 'RIV.04 RIV.05'],
+    ['河川流量・ダム放流量', 'line', null, 'RIV.03 RIV.10'],
     ['風速', 'line', [0, 40], 'WX.15 WX.16 WX.17 WX.62'],
     ['卓越風向（日別の出現頻度）', 'rose', [0, 100], 'WX.18'],
     ['降水量・最大時間雨量', 'bar', [0, 100], 'WX.19 WX.20 WX.49 WX.50 WX.51 WX.52'],
@@ -37,6 +45,13 @@ function createObservationDashboard({
     ['水蒸気圧不足量', 'line', [0, 8], 'WX.36 WX.37'],
     ['視程', 'line', [0, 30000], 'WX.33 WX.57'],
     ['高層気温', 'line', [-80, 40], 'UP.01 UP.02 UP.03 UP.04 UP.05'],
+    [
+      '高層風速・鉛直風シア',
+      'line',
+      [0, 50],
+      'UP.15 UP.17 UP.18 UP.19 UP.31 UP.33 UP.46 UP.47 UP.48 UP.49 UP.50',
+    ],
+    ['高層ジオポテンシャル高度・層厚', 'line', null, 'UP.11 UP.12 UP.13 UP.14 UP.23 UP.40'],
     ['高層湿度', 'line', [0, 100], 'UP.08 UP.09 UP.10 UP.38 UP.39'],
     ['粒子状物質', 'line', [0, 100], 'AIR.01 AIR.02 AIR.16 AIR.17'],
     ['窒素酸化物', 'line', [0, 150], 'AIR.04 AIR.05 AIR.06 AIR.18'],
@@ -55,6 +70,7 @@ function createObservationDashboard({
     ['地震発生数（定義域別）', 'bar', [0, 150], 'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
     ['最大マグニチュード（日別）', 'point', [0, 10], 'EQ.05 EQ.06 EQ.25'],
     ['太陽風磁場', 'line', [-40, 40], 'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
+    ['高層風向', 'rose', [0, 100], 'UP.16 UP.20'],
     ['原油価格', 'line', [0, 200], 'FIN.14 FIN.15'],
     ['日米国債利回り', 'line', [-2, 10], 'FIN.11 FIN.12'],
     ['気候循環指数', 'line', [-6, 6], 'CLM.01 CLM.02 CLM.03 CLM.04'],
@@ -70,7 +86,7 @@ function createObservationDashboard({
     ['商品輸出・輸入総額', 'line', null, 'TRD.01 TRD.02'],
     ['気象現象の継続時間', 'bar', [0, 24], 'WX.40 WX.43 WX.47 WX.60 WX.61'],
     ['暖房・冷房度日', 'bar', [0, 40], 'WX.44 WX.45'],
-    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.43'],
+    ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.34 UP.35 UP.43'],
     ['鉛直風シア', 'line', [0, 50], 'UP.31 UP.33'],
     ['気温減率', 'line', [-5, 15], 'UP.32 UP.44 UP.45'],
     ['高層高度日較差', 'line', [0, 400], 'UP.56 UP.57 UP.58 UP.59'],
@@ -294,6 +310,11 @@ function createObservationDashboard({
     '#00a1a1',
     '#a64848',
   ];
+  function seriesColor(index) {
+    if (index < colors.length) return colors[index];
+    const hue = ((index - colors.length) * 137.508 + 28) % 360;
+    return 'hsl(' + hue.toFixed(2) + ', 72%, 43%)';
+  }
   const unitRange = {
     '%': [0, 100],
     '℃': [-10, 50],
@@ -640,6 +661,38 @@ function createObservationDashboard({
     const p = r.payload;
     return JSON.stringify([p.model_run_at || '', p.issued_at || '', p.fetched_at || '']);
   }
+  function formatSnapshotLabel(key) {
+    const labels = ['モデル初期時刻', '発表時刻', '取得時刻'];
+    const formatter = new Intl.DateTimeFormat('ja-JP', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    return (
+      JSON.parse(key)
+        .map((value, index) => {
+          if (!value) return '';
+          const date = new Date(value);
+          if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) || !Number.isFinite(date.getTime()))
+            return labels[index] + '：' + value + '（JST未確認）';
+          const fraction = value.match(/\.(\d+)(?:Z|[+-]\d{2}:\d{2})$/i);
+          return (
+            labels[index] +
+            '：' +
+            formatter.format(date) +
+            (fraction ? '.' + fraction[1] : '') +
+            ' JST'
+          );
+        })
+        .filter(Boolean)
+        .join(' ｜ ') || '時刻不明'
+    );
+  }
   function collectSeries(rows, card, kind) {
     const ids = new Set(card.metrics.map((m) => m.id)),
       map = new Map();
@@ -782,6 +835,75 @@ function createObservationDashboard({
       sd: Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length),
     };
   }
+  function heatmapRows(series, start, end) {
+    const dates = [];
+    const first = Date.parse(start + 'T00:00:00Z');
+    const last = Date.parse(end + 'T00:00:00Z');
+    if (!Number.isFinite(first) || !Number.isFinite(last) || first > last) return [];
+    for (let t = first; t <= last && dates.length < 366; t += 86400000)
+      dates.push(new Date(t).toISOString().slice(0, 10));
+    return series.map((s) => {
+      const cells = dates.map((date) => {
+        const value = s.values.get(date);
+        return { date, value: Number.isFinite(value) ? value : null };
+      });
+      const stats = summary(cells.map((c) => c.value));
+      return { cells, stats };
+    });
+  }
+  function appendHeatmap(details, series, card, start, end) {
+    if (['clock', 'rose', 'event'].includes(card.style)) return;
+    const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '日別ヒートマップ'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      const shown = eligible.slice(0, 12);
+      const rows = heatmapRows(shown, start, end);
+      const explanation = '系列内の最小～最大を着色。灰色は欠測・未取得、同一値は中間色。';
+      section.append(el('p', explanation, 'muted'));
+      section.append(el('p', '色は系列間で比較不可。', 'muted'));
+      const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
+      if (eligible.length > shown.length || truncated) {
+        const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
+        section.append(el('p', message, 'muted'));
+      }
+      const palette = ['#d9eaf5', '#a6cee3', '#6baed6', '#3182bd', '#08519c'];
+      rows.forEach(({ cells, stats }, i) => {
+        const line = el('div');
+        line.append(el('small', labelSeries(shown[i])));
+        const grid = el('div');
+        grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px';
+        const readout = el('small', '日付を選択すると数値を表示');
+        cells.forEach(({ date, value }) => {
+          const cell = el('button');
+          cell.type = 'button';
+          const display = formatSeriesValue(value, shown[i].unit);
+          const label = date + '：' + display;
+          cell.title = label;
+          cell.setAttribute('aria-label', label);
+          const span = stats ? stats.max - stats.min : 0;
+          const ratio = span ? (value - stats.min) / span : 0.5;
+          const colorIndex = Math.min(4, Math.floor(ratio * 5));
+          const color = value === null ? '#929292' : palette[colorIndex];
+          cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
+          cell.style.borderRadius = '2px';
+          cell.style.background = color;
+          cell.onpointerenter =
+            cell.onfocus =
+            cell.onclick =
+              () => {
+                readout.textContent = label;
+              };
+          grid.append(cell);
+        });
+        line.append(grid, readout);
+        section.append(line);
+      });
+    });
+    details.append(section);
+  }
   function correlation(a, b) {
     const pairs = [...a]
       .filter(([d, x]) => Number.isFinite(x) && Number.isFinite(b.get(d)))
@@ -797,19 +919,477 @@ function createObservationDashboard({
         (pairs.length * sx.sd * sy.sd),
     };
   }
+  const DAY_MS = 86400000;
+  function dayNumber(date) {
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
+    const time = Date.parse(date + 'T00:00:00Z');
+    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) return NaN;
+    return time / DAY_MS;
+  }
+  function dailyPoints(values) {
+    return [...values]
+      .map(([date, value]) => ({ date, day: dayNumber(date), value }))
+      .filter((p) => Number.isFinite(p.day) && Number.isFinite(p.value))
+      .sort((a, b) => a.day - b.day);
+  }
+  function movingAverage(values, window) {
+    const result = new Map();
+    if (!Number.isInteger(window) || window < 2 || window > 365) return result;
+    const points = dailyPoints(values);
+    let sum = 0;
+    let first = 0;
+    for (let i = 0; i < points.length; i++) {
+      const point = points[i];
+      if (i && point.day - points[i - 1].day !== 1) {
+        first = i;
+        sum = 0;
+      }
+      sum += point.value;
+      if (i - first + 1 > window) sum -= points[first++].value;
+      if (i - first + 1 === window) result.set(point.date, sum / window);
+    }
+    return result;
+  }
+  function dailyTrend(values) {
+    const points = dailyPoints(values);
+    if (points.length < 3) return null;
+    const origin = points[0].day;
+    const days = points.map((p) => p.day - origin);
+    const span = days.at(-1);
+    const meanX = days.reduce((a, b) => a + b, 0) / days.length;
+    const meanY = points.reduce((a, p) => a + p.value, 0) / points.length;
+    let xx = 0;
+    let xy = 0;
+    let largest = null;
+    for (let i = 0; i < points.length; i++) {
+      const dx = days[i] - meanX;
+      xx += dx * dx;
+      xy += dx * (points[i].value - meanY);
+      if (i && days[i] - days[i - 1] === 1) {
+        const delta = points[i].value - points[i - 1].value;
+        if (!largest || Math.abs(delta) > Math.abs(largest.delta)) {
+          largest = { date: points[i].date, delta };
+        }
+      }
+    }
+    return {
+      n: points.length,
+      span,
+      coverage: points.length / (span + 1),
+      slope: xy / xx,
+      largest,
+    };
+  }
+  function pairedDays(a, b, lag) {
+    if (!Number.isInteger(lag) || Math.abs(lag) > 90) return [];
+    const lookup = new Map(dailyPoints(b).map((p) => [p.day, p]));
+    return dailyPoints(a).flatMap((p) => {
+      const q = lookup.get(p.day + lag);
+      return q ? [{ dateA: p.date, dateB: q.date, x: p.value, y: q.value }] : [];
+    });
+  }
+  function pairRegression(pairs) {
+    if (pairs.length < 3) return null;
+    const a = summary(pairs.map((p) => p.x));
+    const b = summary(pairs.map((p) => p.y));
+    if (!a?.sd || !b?.sd) return null;
+    let xx = 0;
+    let xy = 0;
+    let yy = 0;
+    for (const p of pairs) {
+      const dx = p.x - a.mean;
+      const dy = p.y - b.mean;
+      xx += dx * dx;
+      xy += dx * dy;
+      yy += dy * dy;
+    }
+    const slope = xy / xx;
+    const intercept = b.mean - slope * a.mean;
+    const r = Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
+    const rmse = Math.sqrt(
+      pairs.reduce((sum, p) => sum + (p.y - (intercept + slope * p.x)) ** 2, 0) / pairs.length,
+    );
+    if (![slope, intercept, r, rmse].every(Number.isFinite)) return null;
+    return { n: pairs.length, slope, intercept, r, r2: r * r, rmse };
+  }
+  function lagCorrelation(a, b, lag) {
+    const result = pairRegression(pairedDays(a, b, lag));
+    return result ? { n: result.n, r: result.r } : null;
+  }
+  function madCandidates(values, threshold = 3.5) {
+    const points = dailyPoints(values);
+    if (points.length < 10 || !Number.isFinite(threshold) || threshold <= 0) return null;
+    const center = summary(points.map((p) => p.value)).median;
+    const mad = summary(points.map((p) => Math.abs(p.value - center))).median;
+    if (!(mad > 0) || !Number.isFinite(mad)) return null;
+    const candidates = points
+      .map((p) => ({ ...p, score: (0.67448975 * (p.value - center)) / mad }))
+      .filter((p) => Number.isFinite(p.score) && Math.abs(p.score) > threshold)
+      .sort((a, b) => Math.abs(b.score) - Math.abs(a.score) || a.day - b.day);
+    return { n: points.length, center, mad, threshold, candidates };
+  }
+  function appendMadAnalysis(details, series, card) {
+    const eligible = series.filter((item) => isDailyScalar(item, card));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '外れ値候補（MAD）'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      section.append(
+        el('p', '修正Zスコア：0.67448975 ×（値 − 中央値）÷ MAD。絶対値 > 3.5。', 'muted'),
+        el('p', '期間内の分布を基準とする探索的な候補。誤測定・災害とは断定しません。', 'muted'),
+      );
+      for (const item of eligible) {
+        section.append(el('h4', labelSeries(item)));
+        const result = madCandidates(item.values);
+        if (!result) {
+          section.append(el('p', '有効日10日未満、またはMADが0等のため判定保留。', 'muted'));
+          continue;
+        }
+        const info = 'n=' + result.n + ' ｜ 中央値 ' + fmtNumber(result.center);
+        section.append(
+          el('p', info + ' ｜ MAD ' + fmtNumber(result.mad) + ' ' + item.unit),
+          el('p', '外れ値候補 ' + result.candidates.length + '件（上位20件まで表示）'),
+        );
+        for (const p of result.candidates.slice(0, 20)) {
+          const value = p.date + ' ｜ ' + fmtNumber(p.value) + ' ' + item.unit;
+          section.append(el('small', value + ' ｜ 修正Z=' + fmtNumber(p.score)));
+        }
+      }
+    });
+    details.append(section);
+  }
+  function appendScatter(root, pairs, fit, a, b) {
+    if (!fit) return;
+    const xs = summary(pairs.map((p) => p.x));
+    const ys = summary(pairs.map((p) => p.y));
+    const yAt = (x) => fit.intercept + fit.slope * x;
+    const lo = Math.min(ys.min, yAt(xs.min), yAt(xs.max));
+    const hi = Math.max(ys.max, yAt(xs.min), yAt(xs.max));
+    const x = (v) => 80 + (580 * (v - xs.min)) / (xs.max - xs.min);
+    const y = (v) => 248 - (210 * (v - lo)) / (hi - lo);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 740 300');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '散布図と最小二乗回帰直線');
+    svg.style.cssText = 'width:100%;height:auto;display:block';
+    const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
+    for (let i = 0; i <= 4; i++) {
+      const xv = xs.min + ((xs.max - xs.min) * i) / 4;
+      const yv = lo + ((hi - lo) * i) / 4;
+      const grid = { stroke: 'currentColor', opacity: 0.15 };
+      put('line', { x1: x(xv), x2: x(xv), y1: 38, y2: 248, ...grid });
+      put('line', { x1: 80, x2: 660, y1: y(yv), y2: y(yv), ...grid });
+      const xl = { x: x(xv), y: 267, 'text-anchor': 'middle', fill: 'currentColor' };
+      const yl = { x: 74, y: y(yv) + 4, 'text-anchor': 'end', fill: 'currentColor' };
+      put('text', xl, fmtNumber(xv));
+      put('text', yl, fmtNumber(yv));
+    }
+    const step = Math.max(1, Math.ceil(pairs.length / 1000));
+    for (let i = 0; i < pairs.length; i += step) {
+      const p = pairs[i];
+      const point = put('circle', { cx: x(p.x), cy: y(p.y), r: 3, fill: colors[0], opacity: 0.7 });
+      svgNode(point, 'title', {}, p.dateA + ' / ' + p.dateB + ' ｜ ' + p.x + ' / ' + p.y);
+    }
+    put('line', {
+      x1: x(xs.min),
+      x2: x(xs.max),
+      y1: y(yAt(xs.min)),
+      y2: y(yAt(xs.max)),
+      stroke: 'currentColor',
+      'stroke-dasharray': '6 3',
+      'stroke-width': 2,
+    });
+    put('text', { x: 80, y: 20, fill: 'currentColor' }, 'B：' + b.unit);
+    put('text', { x: 660, y: 289, 'text-anchor': 'end', fill: 'currentColor' }, 'A：' + a.unit);
+    root.append(svg);
+    if (step > 1) root.append(el('small', '点のみ間引き。計算は全対応日を使用。', 'muted'));
+  }
+  function isDailyScalar(series, card) {
+    return (
+      card.period === 'day' &&
+      !['clock', 'rose', 'event', 'stack'].includes(card.style) &&
+      !/^(°|度|deg|JST 時|JST)$/.test(series.unit)
+    );
+  }
+  function appendDailyAnalysis(details, series, card) {
+    const eligible = series.filter((item) => isDailyScalar(item, card));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '日別トレンド・最大前日変化'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      section.append(
+        el('p', '最小二乗法の傾き。前日差は連続した2日だけで計算。', 'muted'),
+        el('p', '季節調整・有意性検定・異常判定なし。予測値は予測値の分析。', 'muted'),
+      );
+      for (const item of eligible) {
+        const result = dailyTrend(item.values);
+        section.append(el('h4', labelSeries(item)));
+        if (!result) {
+          section.append(el('p', '有効な3日分の値が必要です。', 'muted'));
+          continue;
+        }
+        const slope = fmtNumber(result.slope);
+        const coverage = fmtNumber(result.coverage * 100);
+        section.append(
+          el('p', '傾き ' + slope + ' ' + item.unit + '/日 ｜ 有効日 ' + result.n),
+          el('small', '最初～最後の観測日：' + (result.span + 1) + '日・充足率 ' + coverage + '%'),
+        );
+        if (result.largest) {
+          section.append(
+            el(
+              'p',
+              '最大前日変化：' +
+                result.largest.date +
+                ' ｜ ' +
+                fmtNumber(result.largest.delta) +
+                ' ' +
+                item.unit,
+            ),
+          );
+        }
+      }
+    });
+    details.append(section);
+  }
+  const analysisPlots = new WeakMap();
+  function appendCrossAnalysis(root) {
+    const section = el('details');
+    section.append(el('summary', '分野横断・時間差相関（読み込み済み系列）'));
+    const refresh = el('button', '比較候補を更新');
+    refresh.type = 'button';
+    const area = el('div');
+    section.append(
+      el('p', '読み込み後に候補を更新。同じ保存種別の日別数値を比較。', 'muted'),
+      refresh,
+      area,
+    );
+    function populate() {
+      area.replaceChildren();
+      const candidates = new Map();
+      for (const plot of root.querySelectorAll('svg.world500-interactive-plot')) {
+        for (const item of analysisPlots.get(plot) || []) {
+          if (candidates.size >= 200) break;
+          if (!candidates.has(item.key)) candidates.set(item.key, item);
+        }
+      }
+      const list = [...candidates.values()];
+      if (list.length < 2) {
+        area.append(el('p', '比較には読み込み済みの2系列以上が必要です。', 'muted'));
+        return;
+      }
+      const items = list.map((item, i) => [String(i), labelSeries(item) + ' ｜ ' + item.unit]);
+      let ai = '0';
+      let bi = '1';
+      let lag = '0';
+      const output = el('p');
+      const scatter = el('div');
+      function calculate() {
+        scatter.replaceChildren();
+        const a = list[Number(ai)];
+        const b = list[Number(bi)];
+        const kindA = JSON.parse(a.key)[3];
+        const kindB = JSON.parse(b.key)[3];
+        if (ai === bi || kindA !== kindB) {
+          output.textContent = '異なる系列かつ同じ保存種別を選択してください。';
+          return;
+        }
+        const pairs = pairedDays(a.values, b.values, Number(lag));
+        const fit = pairRegression(pairs);
+        const text = fit ? 'r = ' + fit.r.toFixed(3) : '算出不可（定数系列または標本不足）';
+        output.textContent =
+          text + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
+        if (!fit) return;
+        const sign = fit.slope < 0 ? ' − ' : ' + ';
+        const coefficient = fmtNumber(Math.abs(fit.slope));
+        const formula = 'B = ' + fmtNumber(fit.intercept) + sign + coefficient + ' × A';
+        scatter.append(
+          el('p', '最小二乗回帰（切片あり）：' + formula),
+          el('p', 'R² = ' + fit.r2.toFixed(3) + ' ｜ RMSE = ' + fmtNumber(fit.rmse) + ' ' + b.unit),
+          el('small', 'A：' + labelSeries(a) + ' ｜ B：' + labelSeries(b), 'muted'),
+          el('small', '説明的な当てはめ。予測・因果・有意性を保証しません。', 'muted'),
+        );
+        appendScatter(scatter, pairs, fit, a, b);
+      }
+      addSelect(area, '比較系列A', items, ai, (value) => {
+        ai = value;
+        calculate();
+      });
+      addSelect(area, '比較系列B', items, bi, (value) => {
+        bi = value;
+        calculate();
+      });
+      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
+      addSelect(area, '時間差（Bの日付－Aの日付）', offsets, lag, (value) => {
+        lag = value;
+        calculate();
+      });
+      const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
+      area.append(output, scatter, note);
+      calculate();
+    }
+    refresh.onclick = populate;
+    section.addEventListener('toggle', () => {
+      if (section.open) populate();
+    });
+    root.append(section);
+  }
+  function correlationMatrix(series) {
+    const selected = series.slice(0, 12);
+    return selected.map((a) =>
+      selected.map((b) => {
+        const count = [...a.values].filter(([d, x]) => {
+          return Number.isFinite(x) && Number.isFinite(b.values.get(d));
+        }).length;
+        const result = correlation(a.values, b.values);
+        const r = result && Number.isFinite(result.r) ? Math.max(-1, Math.min(1, result.r)) : null;
+        return { n: count, r };
+      }),
+    );
+  }
+  function appendCorrelationMatrix(details, series, card) {
+    if (['clock', 'rose', 'event'].includes(card.style)) return;
+    const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
+    if (eligible.length < 2) return;
+    const section = el('details');
+    section.append(el('summary', '系列間相関行列'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      const selected = eligible.slice(0, 12);
+      const matrix = correlationMatrix(selected);
+      section.append(el('p', 'Pearson r：共通日だけで計算。因果関係を示しません。', 'muted'));
+      section.append(el('p', '灰色：算出不可（3日未満または定数系列）。', 'muted'));
+      if (eligible.length > 12) section.append(el('p', '先頭12系列を表示。', 'muted'));
+      selected.forEach((s, i) => {
+        section.append(el('p', String(i + 1) + '：' + labelSeries(s), 'muted'));
+      });
+      const wrap = el('div');
+      wrap.style.overflowX = 'auto';
+      const table = el('table');
+      const head = el('tr');
+      head.append(el('th', 'r'));
+      selected.forEach((s, i) => {
+        const th = el('th', String(i + 1));
+        th.scope = 'col';
+        th.title = labelSeries(s);
+        head.append(th);
+      });
+      const thead = el('thead');
+      thead.append(head);
+      table.append(thead);
+      const tbody = el('tbody');
+      matrix.forEach((row, i) => {
+        const tr = el('tr');
+        const th = el('th', String(i + 1));
+        th.scope = 'row';
+        tr.append(th);
+        row.forEach(({ n, r }, j) => {
+          const td = el('td');
+          const coefficient = r === null ? '—' : r.toFixed(2);
+          const button = el('button', coefficient + ' / ' + n);
+          button.type = 'button';
+          button.style.whiteSpace = 'nowrap';
+          button.style.color = '#111827';
+          const opacity = r === null ? 0 : Math.abs(r) * 0.65;
+          const rgb = r < 0 ? '59,130,246' : '239,68,68';
+          button.style.background = r === null ? '#d1d5db' : 'rgba(' + rgb + ',' + opacity + ')';
+          const label = labelSeries(selected[i]) + ' × ' + labelSeries(selected[j]);
+          button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
+          button.setAttribute('aria-label', button.title);
+          button.addEventListener('click', () => {
+            readout.textContent = button.title;
+          });
+          td.append(button);
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+      const readout = el('p', 'セルを選択すると系列名と共通日数を表示します。', 'muted');
+      table.append(tbody);
+      wrap.append(table);
+      section.append(wrap, readout);
+    });
+    details.append(section);
+  }
+  // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
+  function niceAxisStep(span, integerCounts) {
+    const target = span / 4;
+    if (!Number.isFinite(target) || target <= 0) return 1;
+    const power = 10 ** Math.floor(Math.log10(target));
+    const scale = target / power;
+    const factor = [1, 2, 2.5, 5, 10].find((value) => value >= scale) || 10;
+    const step = factor * power;
+    return integerCounts ? Math.max(1, Math.ceil(step)) : step || target;
+  }
   function bounds(series, fixed, style) {
     const a = summary(series.flatMap((s) => [...s.values.values()]));
     if (!a) return { lo: 0, hi: 1, overflow: false };
-    let min = a.min,
-      max = a.max;
-    if (style === 'bar' || style === 'stack') {
-      min = Math.min(0, min);
-      max = Math.max(0, max);
-    }
+    const integerCounts = series.some((item) => item.unit === '件');
+    const zeroBase = style === 'bar' || style === 'stack' || integerCounts;
+    let min = zeroBase ? Math.min(0, a.min) : a.min,
+      max = zeroBase ? Math.max(0, a.max) : a.max;
     if (fixed) return { lo: fixed[0], hi: fixed[1], overflow: min < fixed[0] || max > fixed[1] };
-    const span = max - min || Math.max(Math.abs(max) * 0.1, 1),
-      pad = span * 0.08;
-    return { lo: min - pad, hi: max + pad, overflow: false };
+    if (min === 0 && max === 0 && zeroBase)
+      return { lo: 0, hi: 1, step: integerCounts ? 1 : 0.25, overflow: false };
+    const span = max - min || Math.abs(max) * 0.02 || 1;
+    const pad = span * 0.08;
+    if (!zeroBase || min < 0) min -= pad;
+    if (!zeroBase || max > 0) max += pad;
+    const step = niceAxisStep(max - min, integerCounts);
+    const lo = Math.floor(min / step) * step;
+    const hi = Math.ceil(max / step) * step;
+    // Degenerate floating-point ranges must not produce a zero-width or nonfinite axis.
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo)
+      return { lo: min, hi: max, overflow: false };
+    return { lo: lo || 0, hi: hi || 0, step, overflow: false };
+  }
+  function clockBounds(series, fixed) {
+    if (fixed) return bounds(series, fixed, 'line');
+    const a = summary(series.flatMap((item) => [...item.values.values()]));
+    if (!a) return { lo: 0, hi: 24, step: 6, overflow: false };
+    const min = Math.round(a.min * 60);
+    const max = Math.round(a.max * 60);
+    const pad = Math.max(1, Math.ceil((max - min) * 0.08));
+    const target = (max - min + 2 * pad) / 4;
+    const steps = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360];
+    const step = steps.find((value) => value >= target) || 360;
+    const lo = Math.max(0, Math.floor((min - pad) / step) * step);
+    const hi = Math.min(1440, Math.ceil((max + pad) / step) * step);
+    return { lo: lo / 60, hi: hi / 60, step: step / 60, overflow: false };
+  }
+  function clockTickLabel(value) {
+    const minutes = Math.round(value * 60);
+    const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const remainder = String(minutes % 60).padStart(2, '0');
+    return hours + ':' + remainder;
+  }
+  function axisTickLabel(value, step) {
+    if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6))
+      return Number(value.toPrecision(12)).toExponential().replace(/\.0+e/, 'e');
+    const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
+    return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
+  }
+  function chartAxisTicks(axis, clock = false) {
+    const count = axis.step
+      ? Math.max(1, Math.min(10, Math.round((axis.hi - axis.lo) / axis.step)))
+      : 4;
+    const step = (axis.hi - axis.lo) / count;
+    const hasZero = !clock && axis.lo <= 0 && axis.hi >= 0;
+    return Array.from({ length: count + 1 }, (_, index) => {
+      const raw = axis.lo + step * index;
+      const zero = hasZero && Math.abs(raw) <= Math.abs(step) * 1e-10;
+      const value = zero ? 0 : raw;
+      return {
+        value,
+        zero,
+        label: clock ? clockTickLabel(value) : axisTickLabel(value, step),
+      };
+    });
+  }
+  function chartAxisLeft(ticks) {
+    // Allow for the largest axis font (16 SVG units) without a DOM measurement.
+    return Math.max(72, ...ticks.map((tick) => 14 + tick.label.length * 11));
   }
   function canStack(series) {
     if (
@@ -839,7 +1419,8 @@ function createObservationDashboard({
   let pending = 0,
     queue = [],
     generation = 0,
-    observer = null;
+    observer = null,
+    generationController = null;
   function limited(task, token) {
     return new Promise((resolve, reject) => {
       queue.push({ task, token, resolve, reject });
@@ -854,8 +1435,13 @@ function createObservationDashboard({
         continue;
       }
       pending++;
+      generationController ||= new AbortController();
+      const signal = generationController.signal;
       Promise.resolve()
-        .then(job.task)
+        .then(() => {
+          if (signal.aborted) throw signal.reason;
+          return job.task(signal);
+        })
         .then(job.resolve, job.reject)
         .finally(() => {
           pending--;
@@ -893,8 +1479,8 @@ function createObservationDashboard({
     const p = params(card, kind, start, end);
     // Metadata only, bounded sample. Explicitly label sampling and offer manual exact-ID selection.
     return cached(
-      JSON.stringify(['locations', c.root, p]),
-      () =>
+      JSON.stringify(['locations', c.root, c.key, p]),
+      (signal) =>
         req(
           'world500_records',
           {
@@ -904,6 +1490,7 @@ function createObservationDashboard({
             limit: 200,
           },
           c,
+          signal,
         ),
       token,
       force,
@@ -915,8 +1502,9 @@ function createObservationDashboard({
       : 'eq.' + location;
     const p = { ...params(card, kind, start, end), location_id: locationFilter };
     return cached(
-      JSON.stringify(['records', c.root, p]),
-      async () => {
+      JSON.stringify(['records', c.root, c.key, p]),
+      async (signal) => {
+        const ticket = sharedHistory?.use(c);
         const result = [];
         for (let offset = 0; offset < 6000; offset += 500) {
           if (token !== generation) throw Error('cancelled');
@@ -931,9 +1519,25 @@ function createObservationDashboard({
               offset,
             },
             c,
+            signal,
           );
           result.push(...rows);
-          if (rows.length < 500) return result;
+          if (rows.length < 500) {
+            if (sharedHistory && isHistorical(end) && !signal.aborted && token === generation) {
+              sharedHistory.remember(
+                ticket,
+                {
+                  start,
+                  end,
+                  kind,
+                  metrics: card.metrics.map((m) => m.id),
+                  locations: Array.isArray(location) ? location : [location],
+                },
+                result,
+              );
+            }
+            return result;
+          }
         }
         throw Error('6,000行の取得上限。期間または項目を絞ってください。');
       },
@@ -946,6 +1550,62 @@ function createObservationDashboard({
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
   }
+  function formatSeriesValue(value, unit) {
+    if (!Number.isFinite(value)) return '欠測・未取得';
+    return fmtNumber(value) + (unit ? ' ' + unit : '');
+  }
+  function formatEventValue(payload) {
+    const text = typeof payload.value_text === 'string' ? payload.value_text.trim() : '';
+    const numeric = Number.isFinite(payload.value_numeric) ? String(payload.value_numeric) : '';
+    const value = text || numeric;
+    if (!value) return '欠測・未取得';
+    const unit = payload.canonical_unit || '';
+    return unit && !value.endsWith(' ' + unit) ? value + ' ' + unit : value;
+  }
+  function astroSharedMetric(id) {
+    const ids = ['AST.15', 'AST.16', 'AST.23', 'AST.24', 'AST.25', 'AST.26', 'AST.27', 'AST.28'];
+    return ids.includes(id);
+  }
+  function preferSharedAstroRows(rows) {
+    const keys = new Set(
+      rows.filter(isSharedAstroRow).map((r) => JSON.stringify([r.metric_id, r.local_date])),
+    );
+    return rows.filter((r) => {
+      if (isSharedAstroRow(r)) return true;
+      const key = JSON.stringify([r.metric_id, r.local_date]);
+      return r.data_type !== 'CALC' || !keys.has(key);
+    });
+  }
+  function isSharedAstroRow(row) {
+    return (
+      astroSharedMetric(row.metric_id) &&
+      row.location_id === 'astro-common:jst' &&
+      row.data_type === 'CALC' &&
+      row.payload?.extra?.spatial_scope === 'common_jst'
+    );
+  }
+  function preferredAstroLocations(card, kind, candidates, selected) {
+    if (card.category !== 'AST' || !Array.isArray(selected)) return null;
+    const result = new Set();
+    if (kind === 'CALC' && card.metrics.some((metric) => astroSharedMetric(metric.id))) {
+      result.add('astro-common:jst');
+    }
+    if (card.metrics.some((metric) => metric.id !== 'AST.30')) {
+      for (const id of selected) {
+        if (id === 'tsukamoto-model-grid') {
+          for (const candidate of candidates) {
+            if (candidate.startsWith('tsukamoto-grid:')) result.add(candidate);
+          }
+        } else if (typeof id === 'string' && id) {
+          result.add(id);
+        }
+      }
+    }
+    if (kind === 'CALC' && card.metrics.some((metric) => metric.id === 'AST.30')) {
+      result.add('meteor_calendar511');
+    }
+    return [...result];
+  }
   function displayLocation(id, name = '') {
     if (typeof id === 'string' && id.startsWith('tsukamoto-grid:')) {
       const coordinates = id.slice('tsukamoto-grid:'.length).split(',').map(Number);
@@ -957,15 +1617,21 @@ function createObservationDashboard({
           : '';
       return '大阪・塚本周辺（モデル格子）' + suffix;
     }
-    return name && name !== id ? name : id || '地点不明';
+    if (id === 'astro-common:jst') return '日本標準時共通（地点によらない暦計算）';
+    if (id?.startsWith('naoj-astro:') && name && name !== id) {
+      return name.replace(/（標高\s*0\s*m）/g, '');
+    }
+    if (name && name !== id) return name;
+    return id ? '地点名未確認（' + id + '）' : '地点不明';
   }
   function labelSeries(s) {
     return (
       (byId.get(s.id)?.name || s.id) +
       ' ｜ ' +
-      (sources[s.source]?.[0] || s.source) +
+      (sources?.[s.source]?.[0] || s.source || '出典不明') +
       (s.model ? ' ｜ ' + s.model : '') +
-      (s.locationName ? ' ｜ ' + s.locationName : '')
+      ' ｜ ' +
+      (s.locationName || displayLocation(s.location))
     );
   }
   function svgNode(svg, tag, attrs, text) {
@@ -1370,21 +2036,79 @@ function createObservationDashboard({
     const style = el('style');
     style.id = 'world500-comment-style';
     style.textContent = `
-    .world500-observation-comment { --comment-important: #ff9d95; --comment-hypothesis: #9bc7ff; --comment-followup: #8be3b1; }
-    :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
-    :root:not([data-theme]) .world500-observation-comment { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
-    .world500-observation-comment p { margin: 4px 0; }
+    :is(.world500-observation-comment,.world500-scientific-insight) { --comment-important: #ff9d95; --comment-hypothesis: #9bc7ff; --comment-followup: #8be3b1; }
+    :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) :is(.world500-observation-comment,.world500-scientific-insight) { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    :root:not([data-theme]) :is(.world500-observation-comment,.world500-scientific-insight) { --comment-important: #a61b1b; --comment-hypothesis: #174ea6; --comment-followup: #14663e; }
+    :is(.world500-observation-comment,.world500-scientific-insight) { border-top:1px solid rgba(127,127,127,.24); padding:12px 0; margin:8px 0; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+    :is(.world500-observation-comment,.world500-scientific-insight) p { margin: 4px 0; }
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
     .world500-comment-followup { color: var(--comment-followup); }
-    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr)); gap:20px; align-items:start; }
+    .world500-comment-key-number { background: #fde047; color: #222; }
+    .world500-comment-cross-domain { color: #a78bfa; }
+    :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) .world500-comment-cross-domain { color: #6d28d9; }
+    .world500-comment-underline { text-decoration: underline; }
+    #world500Chart .world500-analysis-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; min-width:0; }
+    #world500Chart .world500-analysis-workspace > div { min-width:0; }
+    #world500Chart .world500-chart-picker { min-width:0; padding:12px; border:1px solid rgba(127,127,127,.24); border-radius:12px; }
+    #world500Chart .world500-picker-list { max-height:260px; overflow:auto; margin-top:8px; }
+    #world500Chart .world500-picker-list summary { cursor:pointer; font-weight:600; padding:6px 0; }
+    #world500Chart .world500-picker-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:start; padding:5px 2px; font-size:13px; overflow-wrap:anywhere; }
+    #world500Chart .world500-picker-row[hidden] { display:none; }
+    #world500Chart .world500-picker-row input { margin:3px 0 0; width:16px; height:16px; }
+    #world500Chart .world500-picker-tools { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+    #world500Chart .world500-picker-search { box-sizing:border-box; width:100%; min-width:0; }
+    @media (min-width:1280px) {
+      #world500Chart .world500-analysis-workspace { grid-template-columns:230px minmax(0,1fr); }
+      #world500Chart .world500-chart-picker { position:sticky; top:12px; }
+      #world500Chart .world500-picker-list { max-height:65vh; }
+    }
+    #world500Chart .world500-theme { container-type:inline-size; }
+    #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
+    @container (min-width:900px) {
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
+      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
+      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:16px; }
+    }
+    #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
+    #world500Chart .world500-scientific-insight input, #world500Chart .world500-scientific-insight button { box-sizing:border-box; min-width:0; max-width:100%; }
+    #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
+    #world500Chart .world500-theme-grid > .world500-chart-card[data-expanded='true'] { grid-column:1 / -1; }
+    #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
     #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
+    #world500Chart .world500-card-controls { display:grid; gap:8px; margin:10px 0; min-width:0; }
+    #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: 10em minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; }
+    #world500Chart .world500-card-controls .world500-select-field { margin:0; }
+    #world500Chart .world500-chart-card .world500-select-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; font-size:12px; }
+    #world500Chart .world500-chart-card .world500-card-advanced { margin:0; }
+    #world500Chart .world500-advanced-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+    #world500Chart .world500-advanced-controls input { max-width:100%; min-width:0; }
+    #world500Chart .world500-card-status { font-size:12px; line-height:1.6; margin:8px 0 12px; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-legend > span, #world500Chart .world500-chart-readout-values > span { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-statistics { font-size:12px; line-height:1.65; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-statistics > p { margin:8px 0; }
+    #world500Chart .world500-chart-statistics > small { display:block; margin:6px 0; }
+    @media (max-width:400px) { #world500Chart .world500-chart-card .world500-select-field { grid-template-columns:minmax(0,1fr); gap:4px; } }
     #world500Chart .world500-chart-readout { padding:10px 12px; margin:6px 0 14px; border:1px solid rgba(127,127,127,.22); border-radius:8px; font-size:12px; line-height:1.65; }
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
+    #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
+    #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
+    #world500Chart .world500-hover-tooltip span { display:block; }
+    #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
+    #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
+    @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
+    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #2563eb; border-radius:9px; background:linear-gradient(135deg,#2563eb,#3b64cb); color:#fff; font-size:13px; font-weight:650; cursor:pointer; }
+    .world500-ai-button:hover:not(:disabled) { background:#1d4ed8; }
+    .world500-ai-button:focus-visible { outline:2px solid #60a5fa; outline-offset:3px; }
+    .world500-ai-button:disabled { opacity:.6; cursor:wait; }
+    .world500-ai-button-icon { font-size:16px; line-height:1; }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
@@ -1512,14 +2236,12 @@ function createObservationDashboard({
       parent.append(el('span', part.text, part.highlight ? 'world500-comment-' + role : ''));
     }
   }
-  function appendObservationComment(root, value) {
+  function appendObservationComment(root, value, heading = '自動考察（統計ルール）') {
     installObservationCommentStyle();
     const box = el('div');
     box.setAttribute('role', 'note');
     box.className = 'world500-observation-comment';
-    box.style.cssText =
-      'border-top:1px solid rgba(127,127,127,.24);padding:12px 0;margin:8px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere';
-    box.append(el('strong', '自動考察（統計ルール）'));
+    box.append(el('strong', heading));
     if (typeof value === 'string') {
       box.append(el('p', value, 'muted'));
       if (value === '日常')
@@ -1548,12 +2270,57 @@ function createObservationDashboard({
     }
     root.append(box);
   }
+  function chartBarWidth(plotWidth, days, seriesCount) {
+    // One slot per calendar date, including both endpoints. A fixed minimum
+    // width would overlap adjacent groups at long spans or high series counts.
+    return Math.min(18, (plotWidth * 0.8) / (Math.max(1, days) + 1) / Math.max(1, seriesCount));
+  }
+  function chartBarNeedsDetail(barWidth) {
+    // Two SVG units are roughly one CSS pixel on a half-width chart.
+    return barWidth < 2;
+  }
+  function chartDateLabels(start, end) {
+    const span = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const dates = [
+      ...new Set(Array.from({ length: 5 }, (_, i) => shift(start, Math.round((span * i) / 4)))),
+    ];
+    const years = new Set(dates.map((date) => date.slice(0, 4)));
+    const yearOnly = span >= 1095 && years.size === dates.length;
+    const monthOnly = !yearOnly && span >= 180;
+    let previousYear = '';
+    return dates.map((date) => {
+      const year = date.slice(0, 4);
+      const label = yearOnly
+        ? year
+        : monthOnly
+          ? date.slice(5, 7) + '月'
+          : date.slice(5).replace('-', '/');
+      const secondary = !yearOnly && year !== previousYear ? year : '';
+      previousYear = year;
+      return { date, label, secondary };
+    });
+  }
   function chartDateAtFraction(fraction, dates) {
     if (!dates.length) return null;
     const bounded = Math.max(0, Math.min(1, fraction));
     return dates[Math.round(bounded * (dates.length - 1))];
   }
-  function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x) {
+  function attachChartCursor(
+    root,
+    svg,
+    series,
+    card,
+    start,
+    end,
+    x0,
+    x1,
+    y0,
+    y1,
+    x,
+    onZoom,
+    hitLeft = x0,
+    hitRight = x1,
+  ) {
     const calendarDays = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const dates =
       card.period === 'day'
@@ -1565,7 +2332,12 @@ function createObservationDashboard({
     const heading = el('strong');
     const values = el('div', '', 'world500-chart-readout-values');
     readout.append(heading, values, el('small', 'マウス・タップ・左右キーで日付を選択', 'muted'));
-    root.append(readout);
+    const wrap = el('div', '', 'world500-plot-wrap');
+    const tooltip = el('div', '', 'world500-hover-tooltip');
+    tooltip.hidden = true;
+    root.insertBefore(wrap, svg);
+    wrap.append(svg, tooltip);
+    wrap.after(readout);
     const guide = svgNode(svg, 'line', {
       x1: x0,
       x2: x0,
@@ -1582,9 +2354,27 @@ function createObservationDashboard({
     svg.setAttribute('aria-label', card.title + '。左右キーで日付を選択');
     let selected = null;
     const family = svg.closest('.world500-theme');
+    const dashboard = svg.closest('#world500Chart');
+    function syncTarget() {
+      if (cursorScope === 'all') return dashboard;
+      if (cursorScope === 'theme') return family;
+      return null;
+    }
     function select(date, broadcast = false) {
-      if (!date || date < start || date > end || date === selected) return;
+      if (!date) return;
+      if (date < start || date > end) {
+        selected = null;
+        heading.textContent = date + ' JST（表示期間外）';
+        readout.dataset.date = date;
+        guide.setAttribute('visibility', 'hidden');
+        values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
+        tooltip.hidden = true;
+        svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
+        return;
+      }
+      if (date === selected) return;
       selected = date;
+      guide.removeAttribute('visibility');
       heading.textContent = date + ' JST';
       readout.dataset.date = date;
       guide.setAttribute('x1', x(date));
@@ -1594,38 +2384,65 @@ function createObservationDashboard({
         const value = s.values.get(date);
         const item = el('span');
         const dot = el('span', '● ');
-        dot.style.color = colors[index % colors.length];
+        dot.style.color = s.plotColor || colors[index % colors.length];
         const name = byId.get(s.id)?.name || s.id;
+        const provenance = [
+          sources?.[s.source]?.[0] || s.source || '出典不明',
+          s.model,
+          s.locationName || displayLocation(s.location),
+        ]
+          .filter(Boolean)
+          .join(' ｜ ');
         const original = s.rawValues?.has(date)
           ? '（原値 ' + s.rawValues.get(date) + ' ' + s.rawUnit + '）'
           : '';
         item.title = labelSeries(s);
-        item.append(
-          dot,
-          el('span', name + ' '),
-          el('strong', Number.isFinite(value) ? fmtNumber(value) + ' ' + s.unit : '欠測・未取得'),
-        );
+        item.append(dot, el('span', name + ' '), el('strong', formatSeriesValue(value, s.unit)));
         if (original) item.append(el('small', original));
+        item.append(el('small', '（' + provenance + '）', 'muted'));
         values.append(item);
       }
+      tooltip.replaceChildren(el('strong', date + ' JST'));
+      for (const item of [...values.children].slice(0, 8)) {
+        tooltip.append(el('span', item.textContent));
+      }
+      if (values.children.length > 8)
+        tooltip.append(el('small', 'ほか ' + (values.children.length - 8) + ' 系列は直下の一覧'));
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
-      if (broadcast && family) {
-        family.dataset.cursorDate = date;
-        for (const plot of family.querySelectorAll('svg.world500-interactive-plot')) {
-          if (plot !== svg)
-            plot.dispatchEvent(new CustomEvent('nexus-chart-date', { detail: date }));
+      if (broadcast) {
+        const scope = syncTarget();
+        if (scope) {
+          scope.dataset.cursorDate = date;
+          for (const plot of scope.querySelectorAll('svg.world500-interactive-plot')) {
+            if (plot !== svg)
+              plot.dispatchEvent(new CustomEvent('nexus-chart-date', { detail: date }));
+          }
         }
       }
     }
     svg.addEventListener('nexus-chart-date', (event) => select(event.detail));
-    function pointerDate(event) {
+    let drag = null;
+    function localPoint(event) {
       const matrix = svg.getScreenCTM();
       if (!matrix) return;
       const point = svg.createSVGPoint();
       point.x = event.clientX;
       point.y = event.clientY;
-      const local = point.matrixTransform(matrix.inverse());
-      if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) return;
+      return point.matrixTransform(matrix.inverse());
+    }
+    function pointerDate(event) {
+      const local = localPoint(event);
+      if (!local) return;
+      if (drag) {
+        const px = Math.max(x0, Math.min(x1, local.x));
+        drag.selection.setAttribute('x', Math.min(drag.x, px));
+        drag.selection.setAttribute('width', Math.abs(px - drag.x));
+        return;
+      }
+      if (local.x < hitLeft || local.x > hitRight || local.y < y0 || local.y > y1) {
+        tooltip.hidden = true;
+        return;
+      }
       if (card.period === 'day') {
         select(chartDateAtFraction((local.x - x0) / (x1 - x0), dates), true);
       } else {
@@ -1634,9 +2451,68 @@ function createObservationDashboard({
         );
         select(nearest, true);
       }
+      tooltip.hidden = false;
+      const rect = wrap.getBoundingClientRect();
+      const left = event.clientX - rect.left;
+      const top = event.clientY - rect.top;
+      const fitsRight = left + tooltip.offsetWidth + 12 <= rect.width;
+      const offset = fitsRight ? left + 12 : left - tooltip.offsetWidth - 12;
+      const maxTop = rect.height - tooltip.offsetHeight;
+      tooltip.style.left = Math.max(0, offset) + 'px';
+      tooltip.style.top = Math.max(0, Math.min(top + 10, maxTop)) + 'px';
     }
+    svg.addEventListener('pointerleave', () => {
+      tooltip.hidden = true;
+    });
     svg.addEventListener('pointermove', pointerDate);
-    svg.addEventListener('pointerdown', pointerDate);
+    svg.addEventListener('pointerdown', (event) => {
+      const local = localPoint(event);
+      if (
+        onZoom &&
+        card.period === 'day' &&
+        event.pointerType === 'mouse' &&
+        event.shiftKey &&
+        event.button === 0 &&
+        local &&
+        local.x >= x0 &&
+        local.x <= x1 &&
+        local.y >= y0 &&
+        local.y <= y1
+      ) {
+        event.preventDefault();
+        tooltip.hidden = true;
+        const selection = svgNode(svg, 'rect', {
+          x: local.x,
+          y: y0,
+          width: 0,
+          height: y1 - y0,
+          fill: '#538cc1',
+          opacity: 0.2,
+          'pointer-events': 'none',
+        });
+        drag = { x: local.x, selection, pointer: event.pointerId };
+        svg.setPointerCapture(event.pointerId);
+        return;
+      }
+      pointerDate(event);
+    });
+    function cancelDrag() {
+      if (!drag) return;
+      drag.selection.remove();
+      drag = null;
+    }
+    svg.addEventListener('pointercancel', cancelDrag);
+    svg.addEventListener('lostpointercapture', cancelDrag);
+    svg.addEventListener('pointerup', (event) => {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      const local = localPoint(event);
+      const first = drag.x;
+      cancelDrag();
+      if (!local || Math.abs(local.x - first) < 5) return;
+      const a = chartDateAtFraction((Math.min(first, local.x) - x0) / (x1 - x0), dates);
+      const b = chartDateAtFraction((Math.max(first, local.x) - x0) / (x1 - x0), dates);
+      if (a && b && a < b) onZoom(a, b);
+    });
     svg.addEventListener('keydown', (event) => {
       const index = Math.max(0, dates.indexOf(selected));
       const next = {
@@ -1649,7 +2525,9 @@ function createObservationDashboard({
       event.preventDefault();
       select(dates[next], true);
     });
-    select(family?.dataset.cursorDate || latest || dates.at(-1));
+    const scope = syncTarget();
+    const savedDate = scope?.dataset.cursorDate;
+    select(savedDate || latest || dates.at(-1));
   }
   // Match saved identity context. Variable names and pressure level may differ.
   function comparisonContext(series, profile = false) {
@@ -1704,12 +2582,54 @@ function createObservationDashboard({
     ['UP.04', 500],
     ['UP.05', 300],
   ];
-  function pressureProfiles(series, date) {
+  const PROFILE_TYPES = [
+    { title: '高層気温', unit: '℃', levels: PRESSURE_LEVELS, min: -80, max: 40, step: 20 },
+    {
+      title: '高層湿度',
+      unit: '%',
+      levels: [
+        ['UP.08', 850],
+        ['UP.09', 700],
+        ['UP.10', 500],
+      ],
+      min: 0,
+      max: 100,
+      step: 20,
+    },
+    {
+      title: '高層風速',
+      unit: 'm/s',
+      levels: [
+        ['UP.15', 850],
+        ['UP.17', 700],
+        ['UP.18', 500],
+        ['UP.19', 300],
+      ],
+      min: 0,
+      max: 50,
+      step: 10,
+    },
+    {
+      title: '高層風速 日最大',
+      unit: 'm/s',
+      levels: [
+        ['UP.46', 925],
+        ['UP.47', 850],
+        ['UP.48', 700],
+        ['UP.49', 500],
+        ['UP.50', 300],
+      ],
+      min: 0,
+      max: 50,
+      step: 10,
+    },
+  ];
+  function pressureProfiles(series, date, type = PROFILE_TYPES[0]) {
     const profiles = new Map();
     for (const s of series) {
-      const level = PRESSURE_LEVELS.find(([id]) => id === s.id);
+      const level = type.levels.find(([id]) => id === s.id);
       const context = comparisonContext(s, true);
-      if (!level || s.unit !== '℃' || !context) continue;
+      if (!level || s.unit !== type.unit || !context) continue;
       if (!profiles.has(context)) profiles.set(context, []);
       profiles.get(context).push({ s, pressure: level[1], value: s.values.get(date) });
     }
@@ -1721,11 +2641,14 @@ function createObservationDashboard({
       .filter((items) => items.length >= 2);
   }
   function appendPressureProfile(root, plot, series) {
-    if (!series.some((s) => PRESSURE_LEVELS.some(([id]) => id === s.id))) return;
+    for (const type of PROFILE_TYPES) appendTypedPressureProfile(root, plot, series, type);
+  }
+  function appendTypedPressureProfile(root, plot, series, type) {
+    if (!series.some((s) => type.levels.some(([id]) => id === s.id))) return;
     const panel = el('details');
     panel.className = 'world500-pressure-profile';
     panel.open = true;
-    panel.append(el('summary', '高層気温・鉛直プロファイル'));
+    panel.append(el('summary', type.title + '・鉛直プロファイル'));
     const content = el('div');
     panel.append(content);
     root.append(panel);
@@ -1738,7 +2661,7 @@ function createObservationDashboard({
           'muted',
         ),
       );
-      const profiles = pressureProfiles(series, date);
+      const profiles = pressureProfiles(series, date, type);
       if (!profiles.length) {
         content.append(el('p', '同一条件で比較できる気圧面が2点未満です。', 'muted'));
         return;
@@ -1747,11 +2670,16 @@ function createObservationDashboard({
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 740 230');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', '高層気温の鉛直分布 ' + date);
+        svg.setAttribute('aria-label', type.title + 'の鉛直分布 ' + date);
         svg.style.cssText = 'width:100%;height:auto;display:block';
-        const x = (v) => 72 + (643 * (Math.max(-80, Math.min(40, v)) + 80)) / 120;
+        const min = Math.min(type.min, ...items.map((item) => item.value));
+        const max = Math.max(type.max, ...items.map((item) => item.value));
+        const low = Math.floor(min / type.step) * type.step;
+        const high = Math.ceil(max / type.step) * type.step;
+        const step = Math.max(type.step, Math.ceil((high - low) / (6 * type.step)) * type.step);
+        const x = (v) => 72 + (643 * (v - low)) / (high - low);
         const y = (p) => 190 - (168 * Math.log(1000 / p)) / Math.log(1000 / 250);
-        for (const [, pressure] of PRESSURE_LEVELS) {
+        for (const [, pressure] of type.levels) {
           svgNode(svg, 'line', {
             x1: 72,
             x2: 715,
@@ -1773,7 +2701,7 @@ function createObservationDashboard({
             String(pressure),
           );
         }
-        for (const temperature of [-80, -60, -40, -20, 0, 20, 40]) {
+        for (let temperature = low; temperature <= high; temperature += step) {
           svgNode(svg, 'line', {
             x1: x(temperature),
             x2: x(temperature),
@@ -1792,7 +2720,7 @@ function createObservationDashboard({
               'font-size': 11,
               fill: 'currentColor',
             },
-            temperature + '℃',
+            temperature + type.unit,
           );
         }
         svgNode(svg, 'text', { x: 4, y: 14, fill: 'currentColor', 'font-size': 11 }, 'hPa');
@@ -1800,8 +2728,8 @@ function createObservationDashboard({
           const previous = items[index - 1];
           if (
             previous &&
-            PRESSURE_LEVELS.findIndex((level) => level[1] === item.pressure) -
-              PRESSURE_LEVELS.findIndex((level) => level[1] === previous.pressure) ===
+            type.levels.findIndex((level) => level[1] === item.pressure) -
+              type.levels.findIndex((level) => level[1] === previous.pressure) ===
               1
           ) {
             svgNode(svg, 'line', {
@@ -1819,14 +2747,7 @@ function createObservationDashboard({
             r: 4,
             fill: colors[0],
           });
-          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + '℃');
-          if (item.value < -80 || item.value > 40)
-            svgNode(
-              svg,
-              'text',
-              { x: x(item.value), y: y(item.pressure) - 7, 'font-size': 12, fill: colors[0] },
-              item.value < -80 ? '←' : '→',
-            );
+          svgNode(point, 'title', {}, item.pressure + 'hPa: ' + fmtNumber(item.value) + type.unit);
         }
         content.append(el('small', labelSeries(items[0].s), 'muted'), svg);
       }
@@ -1837,9 +2758,649 @@ function createObservationDashboard({
     }
     plot.addEventListener('nexus-profile-date', (event) => update(event.detail));
   }
-  function draw(root, series, card, start, end, auto) {
+  // One plot per comparable unit. Series are selected locally, without querying or mutating data.
+  const seriesStorageKey = 'nexus.world.analysis.seriesSelection.v1';
+  function parseSeriesPreferences(raw) {
+    if (typeof raw !== 'string' || raw.length > 500000) return new Map();
+    try {
+      const entries = JSON.parse(raw);
+      if (!Array.isArray(entries)) return new Map();
+      const valid = entries.slice(-100).filter((entry) => {
+        if (!Array.isArray(entry) || typeof entry[0] !== 'string') return false;
+        if (entry[0].length > 4000 || !Array.isArray(entry[1])) return false;
+        if (entry[1].length > 1000) return false;
+        return entry[1].every((key) => typeof key === 'string' && key.length <= 4000);
+      });
+      return new Map(valid);
+    } catch {
+      return new Map();
+    }
+  }
+  function readSeriesPreferences() {
+    try {
+      return parseSeriesPreferences(localStorage.getItem(seriesStorageKey));
+    } catch {
+      return new Map();
+    }
+  }
+  const selectedSeriesByCard = readSeriesPreferences();
+  function persistSeriesPreferences(key, chosen) {
+    selectedSeriesByCard.delete(key);
+    selectedSeriesByCard.set(key, [...chosen]);
+    let encoded = JSON.stringify([...selectedSeriesByCard]);
+    while (selectedSeriesByCard.size > 100 || encoded.length > 500000) {
+      selectedSeriesByCard.delete(selectedSeriesByCard.keys().next().value);
+      encoded = JSON.stringify([...selectedSeriesByCard]);
+    }
+    try {
+      localStorage.setItem(seriesStorageKey, encoded);
+    } catch {
+      // Local storage may be unavailable; retain the current in-memory selection.
+    }
+  }
+  function sliceSeriesRange(series, start, end) {
+    return series
+      .map((item) => ({
+        ...item,
+        values: new Map([...item.values].filter(([date]) => date >= start && date <= end)),
+      }))
+      .filter((item) => item.values.size);
+  }
+  function averagesInRange(series, window, start, end) {
+    const values = movingAverage(series, window);
+    return new Map([...values].filter(([date]) => date >= start && date <= end));
+  }
+  function drawRange(root, series, card, start, end, auto, view = {}) {
+    if (card.style === 'rose') {
+      draw(root, series, card, start, end, auto);
+      return;
+    }
+    const controls = el('details');
+    controls.open = Boolean(view.expanded);
+    controls.addEventListener('toggle', () => {
+      view.expanded = controls.open;
+    });
+    controls.append(el('summary', '期間拡大'));
+    if (card.period === 'day')
+      controls.append(el('p', 'PC：Shift＋ドラッグでも日付範囲を拡大できます。', 'muted'));
+    const from = el('input');
+    const to = el('input');
+    for (const [input, label, date] of [
+      [from, '拡大開始日', view.start || start],
+      [to, '拡大終了日', view.end || end],
+    ]) {
+      input.type = 'date';
+      input.min = start;
+      input.max = end;
+      input.value = date;
+      input.setAttribute('aria-label', label);
+      controls.append(input);
+    }
+    const apply = el('button', '期間を拡大');
+    const reset = el('button', '全期間に戻す');
+    const note = el('p', '', 'muted');
+    const plot = el('div');
+    let averageWindow = view.averageWindow || 0;
+    apply.type = reset.type = 'button';
+    function paint() {
+      const a = from.value;
+      const b = to.value;
+      if (!validDate(a) || !validDate(b) || a < start || b > end || a > b) {
+        note.textContent = '取得済み期間内の開始日・終了日を指定してください。';
+        return;
+      }
+      view.start = a;
+      view.end = b;
+      view.averageWindow = averageWindow;
+      view.expanded = controls.open;
+      note.textContent = a + ' ～ ' + b + '（取得済みデータ・追加通信なし）';
+      plot.replaceChildren();
+      const zoom = (first, last) => {
+        from.value = first;
+        to.value = last;
+        controls.open = true;
+        paint();
+      };
+      const visible = sliceSeriesRange(series, a, b);
+      const averages = new Map();
+      if (averageWindow) {
+        for (const item of series) {
+          if (isDailyScalar(item, card)) {
+            averages.set(item.key, averagesInRange(item.values, averageWindow, a, b));
+          }
+        }
+      }
+      draw(plot, visible, card, a, b, auto, zoom, { averageWindow, averages });
+    }
+    apply.onclick = paint;
+    reset.onclick = () => {
+      from.value = start;
+      to.value = end;
+      paint();
+    };
+    controls.append(apply, reset, note);
+    root.append(controls);
+    if (series.some((item) => isDailyScalar(item, card))) {
+      addSelect(
+        root,
+        '移動平均',
+        [
+          ['0', 'なし'],
+          ['7', '7日'],
+          ['30', '30日'],
+          ['90', '90日'],
+        ],
+        String(averageWindow),
+        (value) => {
+          averageWindow = Number(value);
+          paint();
+        },
+      );
+    }
+    root.append(plot);
+    paint();
+  }
+  function drawSelectable(root, series, card, start, end, auto) {
+    if (series.length <= 1) {
+      drawRange(root, series, card, start, end, auto);
+      return;
+    }
+    const key = JSON.stringify([
+      card.id,
+      series[0].unit,
+      [...new Set(series.map((item) => item.location))].sort(),
+      JSON.parse(series[0].key)[3],
+    ]);
+    const candidates = series.map((item, index) => ({
+      ...item,
+      plotColor: seriesColor(index),
+    }));
+    const saved = selectedSeriesByCard.get(key);
+    let chosen = new Set(saved || candidates.slice(0, 12).map((item) => item.key));
+    if (chosen.size && !candidates.some((item) => chosen.has(item.key)))
+      chosen = new Set(candidates.slice(0, 12).map((item) => item.key));
+    const controls = el('details');
+    controls.open = true;
+    const heading = el('summary');
+    const options = el('div');
+    options.style.cssText =
+      'display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;max-height:220px;overflow:auto';
+    const plot = el('div');
+    const checks = [];
+    const view = {};
+    function redraw(save = false) {
+      if (save) persistSeriesPreferences(key, chosen);
+      const visible = candidates.filter((item) => chosen.has(item.key));
+      heading.textContent =
+        '表示系列 ' + visible.length + ' / ' + candidates.length + '（選択・切替）';
+      for (const [check, item] of checks) check.checked = chosen.has(item.key);
+      plot.replaceChildren();
+      if (visible.length) drawRange(plot, visible, card, start, end, auto, view);
+      else plot.append(el('p', '表示する系列を選択してください。', 'muted'));
+    }
+    if (card.style === 'rose') {
+      const current = candidates.find((item) => chosen.has(item.key)) || candidates[0];
+      chosen = new Set([current.key]);
+      addSelect(
+        options,
+        '方位分布の表示系列',
+        candidates.map((item) => [item.key, labelSeries(item)]),
+        current.key,
+        (value) => {
+          chosen = new Set([value]);
+          redraw(true);
+        },
+      );
+    } else {
+      const actions = el('div');
+      actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+      for (const [title, values] of [
+        ['全選択', candidates],
+        ['先頭12系列', candidates.slice(0, 12)],
+        ['全解除', []],
+      ]) {
+        const button = el('button', title);
+        button.type = 'button';
+        button.onclick = () => {
+          chosen = new Set(values.map((item) => item.key));
+          redraw(true);
+        };
+        actions.append(button);
+      }
+      controls.append(heading, actions);
+      for (const item of candidates) {
+        const label = el('label');
+        label.style.cssText =
+          'display:inline-flex;align-items:center;gap:5px;font-size:12px;overflow-wrap:anywhere';
+        const check = el('input');
+        check.type = 'checkbox';
+        const dot = el('span', '●');
+        dot.style.color = item.plotColor;
+        const duplicate = candidates.filter((other) => other.id === item.id).length > 1;
+        const name = duplicate ? labelSeries(item) : byId.get(item.id)?.name || item.id;
+        label.append(check, dot, document.createTextNode(name));
+        label.title = labelSeries(item);
+        check.onchange = () => {
+          if (check.checked) chosen.add(item.key);
+          else chosen.delete(item.key);
+          redraw(true);
+        };
+        checks.push([check, item]);
+        options.append(label);
+      }
+    }
+    if (card.style === 'rose') controls.append(heading);
+    controls.append(options);
+    root.append(controls, plot);
+    redraw();
+  }
+  // Only already-loaded, compatible series may support a chart hypothesis.
+  const insightEvidence = new WeakMap();
+  const insightRelated = {
+    WX: 'UP.02 UP.16 UP.15 WX.13 WX.18 WX.15 WX.29 WX.25 WX.19 WX.08 WX.03',
+    UP: 'WX.13 WX.18 WX.19 WX.29 UP.02 UP.16 UP.15 UP.13 UP.21 UP.30 UP.25',
+    AIR: 'WX.15 WX.18 WX.19 WX.25 WX.08 AIR.01 AIR.02 AIR.04 AIR.09 AIR.12',
+    PWR: 'PWR.01 PWR.05 PWR.07 PWR.08 PWR.09 PWR.11 PWR.17 PWR.19',
+    RIV: 'RIV.01 RIV.02 RIV.03 RIV.04 RIV.05 RIV.08 RIV.10',
+    SEA: 'SEA.10 SEA.11 SEA.12 SEA.13 SEA.15 SEA.18 SEA.19 SEA.47 WX.13 WX.15',
+  };
+  function insightRelatedIds(primary, card) {
+    if (!primary.length || card.period !== 'day') return [];
+    const category = card.category || primary[0].id.split('.')[0];
+    return (insightRelated[category] || '').split(' ').filter(Boolean);
+  }
+  function selectInsightRelated(primary, candidates, card, start, end) {
+    if (!primary.length || card.period !== 'day') return [];
+    const ids = new Set(primary.map((item) => item.id));
+    const order = insightRelatedIds(primary, card);
+    const dates = [...primary[0].values.keys()]
+      .filter(
+        (date) =>
+          date >= start &&
+          date <= end &&
+          primary.every((item) => Number.isFinite(item.values.get(date))),
+      )
+      .sort();
+    const minimumDays = card.style === 'snapshot' ? 1 : 2;
+    if (dates.length < minimumDays) return [];
+    const latest = dates.at(-1);
+    const compatible = (a, b) => {
+      try {
+        const x = JSON.parse(a.key);
+        const y = JSON.parse(b.key);
+        if (
+          !x[2] ||
+          x[2] !== y[2] ||
+          x[3] !== y[3] ||
+          x[7] !== y[7] ||
+          x[8] !== y[8] ||
+          x[12] !== y[12] ||
+          x[17] !== y[17] ||
+          x[18] !== y[18] ||
+          x[29] !== y[29] ||
+          JSON.stringify(x[30]) !== JSON.stringify(y[30])
+        )
+          return false;
+        // An unknown time basis is not evidence of temporal equivalence.
+        if (!(x[17] && x[18]) && !x[30]) return false;
+        if (x[3] === 'FCST') {
+          const snapshot = JSON.parse(x[31] || '[]');
+          if ((!snapshot[0] && !snapshot[1]) || x[31] !== y[31]) return false;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const output = [];
+    let points = primary.reduce((n, item) => n + item.values.size, 0);
+    for (const id of order) {
+      if (ids.has(id) || output.length >= 6 || primary.length + output.length >= 12) continue;
+      const choices = candidates.filter(
+        (item) =>
+          item.id === id &&
+          !item.rawValues &&
+          primary.every((base) => compatible(base, item)) &&
+          Number.isFinite(item.values.get(latest)),
+      );
+      // Ambiguous alternative providers are not selected silently.
+      const unique = new Map(choices.map((item) => [item.key, item]));
+      if (unique.size !== 1) continue;
+      const item = unique.values().next().value;
+      const values = new Map(
+        dates
+          .filter((date) => Number.isFinite(item.values.get(date)))
+          .map((date) => [date, item.values.get(date)]),
+      );
+      if (values.size < minimumDays || points + values.size > 300) continue;
+      output.push({ ...item, values });
+      ids.add(id);
+      points += values.size;
+    }
+    return output;
+  }
+  async function fetchInsightRelated(primary, loaded, card, start, end, token) {
+    if (!primary.length || card.period !== 'day') return [];
+    if (['index', 'convert', 'clock', 'event'].includes(card.style)) return [];
+    if (Date.parse(end) - Date.parse(start) > 30 * DAY_MS) return [];
+    const location = primary[0].location;
+    const kind = JSON.parse(primary[0].key)[3];
+    if (!location || !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(kind)) return [];
+    if (primary.some((item) => item.location !== location || JSON.parse(item.key)[3] !== kind))
+      return [];
+    const known = new Set([...primary, ...loaded].map((item) => item.id));
+    const metrics = insightRelatedIds(primary, card)
+      .filter((id) => !known.has(id) && byId.get(id)?.supported)
+      .slice(0, 6)
+      .map((id) => byId.get(id));
+    const c = cfg();
+    if (!metrics.length || !c || token !== generation) return [];
+    const relatedCard = { metrics };
+    const rows = await records(relatedCard, kind, start, end, c, location, token, false);
+    if (token !== generation) return [];
+    return collectSeries(rows, relatedCard, kind);
+  }
+  // Cloud scientific AI: no request is made until an individual chart is selected.
+  const cloudInsightReleaseApproved = false;
+  let insightBusy = false;
+  let insightController = null;
+  const insightCache = new Map();
+  function createAiButton(label) {
+    const button = el('button', '', 'world500-ai-button');
+    const icon = el('span', '✦', 'world500-ai-button-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    button.type = 'button';
+    button.append(icon, document.createTextNode(label));
+    return button;
+  }
+  function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
+    const box = el('div', '', 'world500-scientific-insight');
+    const button = createAiButton('AI考察');
+    const result = el('div');
+    button.type = 'button';
+    result.setAttribute('aria-live', 'polite');
+    box.append(button, result);
+    root.append(box);
+    if (card.period === 'day' && !['index', 'convert', 'clock'].includes(card.style))
+      insightEvidence.set(box, series);
+    async function run() {
+      if (!cloudInsightReleaseApproved) {
+        result.textContent = 'AI考察は準備中です。無料枠・本番安全性の確認後に有効化します。';
+        return;
+      }
+      if (insightBusy) {
+        result.textContent = '別のAI考察を実行中です。完了後に押してください。';
+        return;
+      }
+      const connection = cfg();
+      let session;
+      try {
+        session = JSON.parse(localStorage.getItem('techStudyPortal.v2.session') || 'null');
+      } catch {
+        session = null;
+      }
+      if (
+        !connection ||
+        !session?.access ||
+        session.project?.replace(/\/$/, '') !== connection.root ||
+        session.expires <= Date.now()
+      ) {
+        result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
+        return;
+      }
+      if (series.some((item) => item.valueType === 'text')) {
+        result.textContent = '現在のAI試験は数値データのみ対応しています。';
+        return;
+      }
+      if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
+        result.textContent = '分析対象が多いため、期間または表示系列を絞ってください。';
+        return;
+      }
+      const candidates = [];
+      const dashboard = box.closest('#world500Chart');
+      for (const node of dashboard?.querySelectorAll('.world500-scientific-insight') || []) {
+        if (node !== box) candidates.push(...(insightEvidence.get(node) || []));
+      }
+      const requestGeneration = generation;
+      insightBusy = true;
+      button.disabled = true;
+      result.textContent = '関連データを照合しています…';
+      let lookupFailed = false;
+      try {
+        const fetched = await fetchInsightRelated(
+          series,
+          candidates,
+          card,
+          start,
+          end,
+          requestGeneration,
+        );
+        candidates.push(...fetched);
+      } catch {
+        lookupFailed = true;
+      } finally {
+        insightBusy = false;
+        button.disabled = false;
+      }
+      if (!box.isConnected || requestGeneration !== generation) return;
+      const related = ['index', 'convert', 'clock', 'event'].includes(card.style)
+        ? []
+        : selectInsightRelated(series, candidates, card, start, end);
+      const payload = {
+        title: card.title,
+        style: card.style,
+        period: card.period,
+        start,
+        end,
+        series: [...series, ...related].map((item, index) => ({
+          role: index < series.length ? 'primary' : 'related',
+          ...(item.valueType === 'text' ? { valueType: 'text' } : {}),
+          name: byId.get(item.id)?.name || item.id,
+          unit: item.unit || '',
+          source: sources?.[item.source]?.[0] || item.source || '',
+          kind: JSON.parse(item.key)[3] || '',
+          location: item.locationName || item.location || '',
+          model: item.model || '',
+          snapshot: item.snapshot || '',
+          context: item.context || '',
+          points: [...item.values].sort((a, b) => a[0].localeCompare(b[0])),
+        })),
+      };
+      const key = JSON.stringify(payload);
+      const cacheKey = JSON.stringify([connection.root, session.user?.id, key]);
+      if (new TextEncoder().encode(key).length > 32768) {
+        result.textContent = '分析データ量が多いため、期間または系列を絞ってください。';
+        return;
+      }
+      function show(data) {
+        result.replaceChildren();
+        const labels = {
+          conclusion: '結論',
+          fact: '事実',
+          hypothesis: '仮説',
+          impact: '影響',
+          verification: '追加確認',
+          uncertainty: '不確実性',
+        };
+        const styles = {
+          important: 'important',
+          hypothesis: 'hypothesis',
+          key_number: 'key-number',
+          verification: 'followup',
+          cross_domain: 'cross-domain',
+          underline: 'underline',
+        };
+        for (const section of data.sections) {
+          const p = el('p');
+          p.append(el('strong', labels[section.kind] + '：'));
+          const spans = section.emphasis
+            .map((item) => ({ ...item, at: section.text.indexOf(item.phrase) }))
+            .sort((a, b) => a.at - b.at);
+          let cursor = 0;
+          for (const span of spans) {
+            if (span.at < cursor || !styles[span.kind]) continue;
+            p.append(
+              document.createTextNode(section.text.slice(cursor, span.at)),
+              el('strong', span.phrase, 'world500-comment-' + styles[span.kind]),
+            );
+            cursor = span.at + span.phrase.length;
+          }
+          p.append(document.createTextNode(section.text.slice(cursor)));
+          if (section.evidenceIds.length)
+            p.append(el('small', ' [' + section.evidenceIds.join(', ') + ']', 'muted'));
+          result.append(p);
+        }
+        const providerLabel = '使用AI：' + data.provider + ' ｜ モデル：' + data.model;
+        result.append(el('small', providerLabel + ' ｜ ' + data.promptVersion, 'muted'));
+        const scope = related.length
+          ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
+          : '照合系列なし（単独データからの仮説）';
+        const evidence = el('details');
+        evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
+        evidence.append(
+          el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'),
+        );
+        if (lookupFailed)
+          evidence.append(
+            el('small', '関連データの追加取得に失敗。確認済みの系列のみ使用。', 'muted'),
+          );
+        result.append(evidence);
+      }
+      if (insightCache.has(cacheKey)) {
+        show(insightCache.get(cacheKey));
+        return;
+      }
+      insightBusy = true;
+      button.disabled = true;
+      result.textContent = 'AIが現象を考察しています…';
+      const controller = new AbortController();
+      insightController = controller;
+      const timeout = setTimeout(() => controller.abort(), 125000);
+      try {
+        const response = await fetch(connection.root + '/functions/v1/nexus-ai-insight', {
+          method: 'POST',
+          headers: {
+            apikey: connection.key,
+            Authorization: 'Bearer ' + session.access,
+            'Content-Type': 'application/json',
+          },
+          body: key,
+          signal: controller.signal,
+          redirect: 'error',
+        });
+        if (response.status === 429) {
+          if (requestGeneration === generation && box.isConnected)
+            result.textContent = 'AI無料枠または利用上限に達しました。';
+          return;
+        }
+        if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
+        const data = await response.json();
+        const allowedKinds = [
+          'conclusion',
+          'fact',
+          'hypothesis',
+          'impact',
+          'verification',
+          'uncertainty',
+        ];
+        if (
+          !Array.isArray(data.sections) ||
+          !data.sections.length ||
+          data.sections.length > 5 ||
+          typeof data.provider !== 'string' ||
+          typeof data.model !== 'string' ||
+          typeof data.promptVersion !== 'string' ||
+          data.sections.some(
+            (s) =>
+              !allowedKinds.includes(s.kind) ||
+              typeof s.text !== 'string' ||
+              !Array.isArray(s.evidenceIds) ||
+              !Array.isArray(s.emphasis) ||
+              s.emphasis.some(
+                (e) => typeof e.phrase !== 'string' || !e.phrase || !s.text.includes(e.phrase),
+              ),
+          )
+        ) {
+          throw new Error('AI出力形式エラー');
+        }
+        if (requestGeneration !== generation || !box.isConnected) return;
+        insightCache.set(cacheKey, data);
+        if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
+        show(data);
+      } catch (error) {
+        if (requestGeneration === generation && box.isConnected && !controller.signal.aborted)
+          result.textContent =
+            'クラウドAIを取得できません。ログイン・無料枠・サーバー設定を確認してください。';
+      } finally {
+        clearTimeout(timeout);
+        if (insightController === controller) insightController = null;
+        insightBusy = false;
+        button.disabled = false;
+      }
+    }
+    button.onclick = run;
+    if (startImmediately) run();
+  }
+  function appendCardInsight(root, row, date) {
+    const metric = byId.get(row?.metric_id);
+    if (
+      !metric ||
+      row.local_date !== date ||
+      row.payload?.extra?.period_type ||
+      !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(row.data_type) ||
+      !row.source_id ||
+      !row.location_id ||
+      !collectEvents([row], { metrics: [metric] }, row.data_type).length
+    )
+      return;
+    const button = createAiButton('AI横断考察');
+    button.type = 'button';
+    button.onclick = () => {
+      const card = {
+        title: metric.name,
+        category: metric.category,
+        metrics: [metric],
+        period: 'day',
+      };
+      let series = collectSeries([row], card, row.data_type);
+      card.style = 'snapshot';
+      if (!series.length) {
+        const p = row.payload;
+        if (typeof p.value_text !== 'string' || !p.value_text.trim() || p.value_text.length > 500) {
+          button.after(el('small', '有効な考察対象データなし。'));
+          button.disabled = true;
+          return;
+        }
+        card.style = 'event';
+        series = [
+          {
+            id: metric.id,
+            key: identity(row),
+            source: row.source_id,
+            location: row.location_id,
+            locationName: displayLocation(row.location_id, p.location?.name),
+            unit: p.canonical_unit || '',
+            snapshot: snapshot(row),
+            context: JSON.stringify([
+              p.valid_from || '',
+              p.valid_to || '',
+              p.extra?.period_label || '',
+            ]),
+            values: new Map([[date, p.value_text]]),
+            valueType: 'text',
+          },
+        ];
+      }
+      installObservationCommentStyle();
+      button.remove();
+      appendScientificInsight(root, series, card, date, date, true);
+    };
+    root.append(button);
+  }
+  function draw(root, series, card, start, end, auto, onZoom, options = {}) {
+    const { averageWindow = 0, averages = new Map() } = options;
     if (!series.length) {
-      root.append(el('p', '対象期間に完全な数値記録がありません（欠測を0にしません）。', 'muted'));
+      root.append(el('p', '有効データなし（欠測を0にしません）。', 'muted'));
       appendObservationComment(root, observationComment(series, card, start, end, true));
       return;
     }
@@ -1872,7 +3433,7 @@ function createObservationDashboard({
           total++;
         }
       if (!total) {
-        root.append(el('p', '数値の方位記録なし', 'muted'));
+        root.append(el('p', '有効データなし（方位記録なし）', 'muted'));
         appendObservationComment(root, '有効な方位値がないため判断保留。');
         return;
       }
@@ -1913,6 +3474,7 @@ function createObservationDashboard({
         root,
         observationComment(series.slice(0, 1), card, start, end, true),
       );
+      appendScientificInsight(root, series.slice(0, 1), card, start, end);
       return;
     }
     const axisKey = JSON.stringify([card.id, series[0].unit]);
@@ -1925,14 +3487,25 @@ function createObservationDashboard({
             ]),
           )
         : null;
-    const domainSeries = sums ? [{ values: sums }, ...series] : series;
+    const domainSeries = sums ? [{ values: sums }, ...series] : [...series];
+    if (averageWindow && style !== 'stack') {
+      for (const item of series) {
+        const values = averages.get(item.key);
+        if (values?.size) domainSeries.push({ ...item, values });
+      }
+    }
     let axis = auto ? null : customAxes.get(axisKey) || card.axis || axisMemory.get(axisKey);
     if (!auto && !axis) {
       const a = bounds(domainSeries, null, style);
       axis = [a.lo, a.hi];
       axisMemory.set(axisKey, axis);
     }
-    let b = bounds(domainSeries, axis, style);
+    const b =
+      card.style === 'clock' ? clockBounds(domainSeries, axis) : bounds(domainSeries, axis, style);
+    const formatAxis = (value) =>
+      card.style === 'clock'
+        ? clockTickLabel(value)
+        : axisTickLabel(value, b.step || (b.hi - b.lo) / 4);
     if (b.overflow) {
       const warn = el(
         'p',
@@ -1941,14 +3514,22 @@ function createObservationDashboard({
       );
       root.append(warn);
     }
-    if (!auto)
+    if (auto)
+      root.append(
+        el(
+          'small',
+          '自動軸 ' + formatAxis(b.lo) + ' ～ ' + formatAxis(b.hi) + '（表示系列に合わせて調整）',
+          'muted',
+        ),
+      );
+    else
       root.append(
         el(
           'small',
           '固定軸 ' +
-            fmtNumber(b.lo) +
+            formatAxis(b.lo) +
             ' ～ ' +
-            fmtNumber(b.hi) +
+            formatAxis(b.hi) +
             (customAxes.has(axisKey)
               ? '（手動設定）'
               : card.axis
@@ -1957,46 +3538,94 @@ function createObservationDashboard({
           'muted',
         ),
       );
-    const x0 = 72,
-      x1 = 715,
-      y0 = 18,
-      y1 = 250,
-      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)),
-      x = (d) =>
-        x0 +
-        (x1 - x0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
-      y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
-    for (let i = 0; i <= 4; i++) {
-      const v = b.lo + ((b.hi - b.lo) * i) / 4;
-      put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
-      put(
-        'text',
-        { x: x0 - 5, y: y(v) + 4, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11 },
-        card.style === 'clock' ? String(Math.floor(v)).padStart(2, '0') + ':00' : fmtNumber(v),
-      );
+    if (!auto) {
+      const resetAuto = el('button', '自動軸に戻す');
+      resetAuto.type = 'button';
+      resetAuto.onclick = () => {
+        axisMode = 'auto';
+        render();
+      };
+      root.append(resetAuto);
     }
-    for (let i = 0; i <= 4; i++) {
-      const d = shift(start, Math.round((days * i) / 4));
+    const ticks = chartAxisTicks(b, card.style === 'clock');
+    const x0 = chartAxisLeft(ticks),
+      x1 = 715,
+      y0 = 36, // Separate unit text from the top numeric tick, including long compound units.
+      y1 = 250,
+      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const barW = chartBarWidth(x1 - x0, days, series.length);
+    // Keep complete grouped bars inside the plot, including the first and last dates.
+    const barInset = style === 'bar' ? (barW * series.length) / 2 : 0;
+    const dateLeft = x0 + barInset,
+      dateRight = x1 - barInset,
+      x = (d) =>
+        dateLeft +
+        (dateRight - dateLeft) *
+          Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
+      y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
+    const drawGridLine = (value, zero) =>
+      put('line', {
+        x1: x0,
+        x2: x1,
+        y1: y(value),
+        y2: y(value),
+        stroke: 'currentColor',
+        opacity: zero ? 0.48 : 0.14,
+        'stroke-width': zero ? 1.4 : 1,
+        ...(zero ? { 'data-zero-baseline': 'true' } : {}),
+      });
+    if (card.style !== 'clock' && b.lo <= 0 && b.hi >= 0 && !ticks.some((tick) => tick.zero))
+      drawGridLine(0, true);
+    for (const { value: v, label, zero } of ticks) {
+      drawGridLine(v, zero);
       put(
         'text',
         {
-          x: x(d),
-          y: 272,
-          'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
+          x: x0 - 10,
+          y: y(v) + 4,
+          'text-anchor': 'end',
           fill: 'currentColor',
-          'font-size': 10,
+          class: 'world500-axis-label',
+          'font-size': 14,
         },
-        d,
+        label,
       );
+    }
+    const dateTicks = chartDateLabels(start, end);
+    for (const [index, { date, label, secondary }] of dateTicks.entries()) {
+      const anchor = index === 0 ? 'start' : index === dateTicks.length - 1 ? 'end' : 'middle';
+      put(
+        'text',
+        {
+          x: x(date),
+          y: 272,
+          'text-anchor': anchor,
+          fill: 'currentColor',
+          class: 'world500-axis-label world500-axis-date',
+          'data-axis-date': date,
+          'aria-label': date,
+          'font-size': 14,
+        },
+        label,
+      );
+      if (secondary) {
+        put(
+          'text',
+          {
+            x: x(date),
+            y: 289,
+            'text-anchor': anchor,
+            fill: 'currentColor',
+            class: 'world500-axis-year',
+          },
+          secondary,
+        );
+      }
     }
     put(
       'text',
-      { x: 4, y: 12, fill: 'currentColor', 'font-size': 11 },
+      { x: 4, y: 16, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
-    );
-    const barW = Math.max(
-      0.5,
-      Math.min(18, ((x1 - x0) / Math.max(1, days) / Math.max(1, series.length)) * 0.8),
     );
     if (style === 'line' && card.period === 'day') {
       const bands = rangeBands(series);
@@ -2026,7 +3655,7 @@ function createObservationDashboard({
     }
     let lower = new Map();
     series.forEach((s, i) => {
-      const c = colors[i % colors.length],
+      const c = s.plotColor || colors[i % colors.length],
         points = [...s.values].sort((a, b) => a[0].localeCompare(b[0]));
       let prev = null,
         path = '',
@@ -2091,17 +3720,81 @@ function createObservationDashboard({
           'stroke-linejoin': 'round',
         });
     });
+    if (averageWindow && style !== 'stack') {
+      let count = 0;
+      series.forEach((item, index) => {
+        if (!isDailyScalar(item, card)) return;
+        const averaged = averages.get(item.key) || new Map();
+        let path = '';
+        let previous = null;
+        for (const [date, value] of averaged) {
+          const consecutive = previous && dayNumber(date) - dayNumber(previous) === 1;
+          path += (consecutive ? 'L' : 'M') + x(date) + ' ' + y(value) + ' ';
+          previous = date;
+          count++;
+        }
+        if (path) {
+          const color = item.plotColor || seriesColor(index);
+          put('path', {
+            d: path,
+            fill: 'none',
+            stroke: color,
+            'stroke-width': 2.4,
+            'stroke-dasharray': '6 3',
+            'data-moving-average': averageWindow,
+          });
+          for (const [date, value] of averaged) {
+            const day = dayNumber(date);
+            const before = new Date((day - 1) * DAY_MS).toISOString().slice(0, 10);
+            const after = new Date((day + 1) * DAY_MS).toISOString().slice(0, 10);
+            if (!averaged.has(before) && !averaged.has(after)) {
+              put('circle', { cx: x(date), cy: y(value), r: 4, fill: color });
+            }
+          }
+        }
+      });
+      const message = count
+        ? averageWindow + '日移動平均（破線・取得済みの連続有効日から算出）'
+        : '移動平均：連続する有効日数が不足しています。';
+      root.append(el('small', message, 'muted'));
+    }
     root.append(svg);
-    appendObservationComment(root, observationComment(series, card, start, end, true));
+    analysisPlots.set(
+      svg,
+      series.filter((item) => isDailyScalar(item, card)),
+    );
     appendPressureProfile(root, svg, series);
-    attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x);
-    const legend = el('div');
-    legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px';
+    attachChartCursor(
+      root,
+      svg,
+      series,
+      card,
+      start,
+      end,
+      dateLeft,
+      dateRight,
+      y0,
+      y1,
+      x,
+      onZoom,
+      x0,
+      x1,
+    );
+    if (style === 'bar' && chartBarNeedsDetail(barW))
+      root.append(
+        el(
+          'small',
+          '棒が細くなる表示条件です。期間拡大または系列の絞り込みで確認してください。',
+          'muted world500-bar-density-note',
+        ),
+      );
+    appendObservationComment(root, observationComment(series, card, start, end, true));
+    appendScientificInsight(root, series, card, start, end);
+    const legend = el('div', '', 'world500-chart-legend');
     series.forEach((s, i) => {
       const item = el('span');
-      item.style.cssText = 'font-size:12px;overflow-wrap:anywhere';
       const sw = el('span', '● ');
-      sw.style.color = colors[i % colors.length];
+      sw.style.color = s.plotColor || colors[i % colors.length];
       item.title = labelSeries(s);
       const name = byId.get(s.id)?.name || s.id;
       const duplicate = series.filter((other) => other.id === s.id).length > 1;
@@ -2109,7 +3802,7 @@ function createObservationDashboard({
       legend.append(item);
     });
     root.append(legend);
-    const details = el('details');
+    const details = el('details', '', 'world500-chart-statistics');
     details.append(el('summary', '基礎統計・系列条件・相関'));
     for (const s of series) {
       const a = summary(s.values.values());
@@ -2118,7 +3811,7 @@ function createObservationDashboard({
         el(
           'p',
           labelSeries(s) +
-            ' ｜ n=' +
+            ' ｜ 有効件数 n=' +
             a.n +
             ' ｜ 最小 ' +
             fmtNumber(a.min) +
@@ -2130,10 +3823,8 @@ function createObservationDashboard({
             fmtNumber(a.median) +
             ' ｜ 標準偏差 ' +
             fmtNumber(a.sd) +
-            ' ｜ ' +
-            s.unit +
-            ' ｜ ' +
-            s.locationName,
+            ' ｜ 単位：' +
+            (s.unit || 'なし'),
         ),
       );
     }
@@ -2150,9 +3841,9 @@ function createObservationDashboard({
                 labelSeries(s) +
                 '：r=' +
                 c.r.toFixed(3) +
-                ' (共通日 n=' +
+                '（共通日 n=' +
                 c.n +
-                '、因果関係を示さない)',
+                '、因果関係を示さない）',
             ),
           );
       }
@@ -2203,12 +3894,17 @@ function createObservationDashboard({
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
+    appendDailyAnalysis(details, series, card);
+    appendMadAnalysis(details, series, card);
+    appendHeatmap(details, series, card, start, end);
+    appendCorrelationMatrix(details, series, card);
     details.append(csv);
     root.append(details);
   }
   function addSelect(parent, label, items, value, onchange) {
-    const wrap = el('label', label + ' '),
+    const wrap = el('label', '', 'world500-select-field'),
       s = el('select');
+    wrap.append(el('span', label, 'world500-select-label'));
     for (const [v, t] of items) s.append(new Option(t, v));
     s.setAttribute('aria-label', label);
     s.value = value;
@@ -2217,11 +3913,92 @@ function createObservationDashboard({
     parent.append(wrap);
     return s;
   }
+  const favoriteStorageKey = 'nexus.world.analysis.favorites.v1';
+  function parseFavorites(raw) {
+    try {
+      const ids = JSON.parse(raw || '[]');
+      if (!Array.isArray(ids)) return new Set();
+      const valid = ids.filter((id) => typeof id === 'string' && byId.has(id));
+      return new Set(valid.slice(0, 1000));
+    } catch {
+      return new Set();
+    }
+  }
+  function readFavorites() {
+    try {
+      return parseFavorites(localStorage.getItem(favoriteStorageKey));
+    } catch {
+      return new Set();
+    }
+  }
+  const favorites = readFavorites();
+  function saveFavorites() {
+    try {
+      localStorage.setItem(favoriteStorageKey, JSON.stringify([...favorites]));
+    } catch {
+      // The current session remains usable when storage is unavailable.
+    }
+  }
+  const chartLayoutStorageKey = 'nexus.world.analysis.chartLayout';
+  function readChartLayout() {
+    try {
+      return localStorage.getItem(chartLayoutStorageKey) === 'one' ? 'one' : 'two';
+    } catch {
+      return 'two';
+    }
+  }
+  const chartSelectionKey = 'nexus.world.analysis.chartSelection.v1';
+  function chartSelectionId(card, view) {
+    return view + ':' + card.metrics.map((metric) => metric.id).join(',');
+  }
+  function parseChartSelection(raw) {
+    try {
+      const entries = JSON.parse(raw || '[]');
+      if (!Array.isArray(entries)) return new Map();
+      return new Map(
+        entries
+          .filter(
+            (entry) =>
+              Array.isArray(entry) &&
+              typeof entry[0] === 'string' &&
+              entry[0].length <= 4000 &&
+              typeof entry[1] === 'boolean',
+          )
+          .slice(0, 2000),
+      );
+    } catch {
+      return new Map();
+    }
+  }
+  function readChartSelection() {
+    try {
+      return parseChartSelection(localStorage.getItem(chartSelectionKey));
+    } catch {
+      return new Map();
+    }
+  }
+  const chartSelection = readChartSelection();
+  function saveChartSelection() {
+    try {
+      localStorage.setItem(chartSelectionKey, JSON.stringify([...chartSelection]));
+    } catch {
+      // Keep the current session usable when storage is unavailable.
+    }
+  }
+  function defaultChartSelection(card, view, direct, favoriteOnly) {
+    return direct || favoriteOnly || view === 'detail' || card.metrics.length > 1;
+  }
   let mode = 'all',
-    axisMode = 'fixed',
-    graphMode = 'integrated';
+    axisMode = 'auto',
+    graphMode = 'integrated',
+    chartLayout = readChartLayout(),
+    cursorScope = 'theme',
+    favoritesOnly = false;
   function cancel() {
     generation++;
+    insightController?.abort();
+    generationController?.abort();
+    generationController = null;
     if (observer) {
       observer.disconnect();
       observer = null;
@@ -2230,7 +4007,15 @@ function createObservationDashboard({
     queue = [];
     pump();
   }
+  function leave() {
+    cancel();
+    const root = $('world500Chart');
+    root.replaceChildren();
+    delete root.dataset.cursorDate;
+  }
   function refresh() {
+    sharedHistory?.clear();
+    onRefresh();
     cache.clear();
     render();
   }
@@ -2245,6 +4030,8 @@ function createObservationDashboard({
       selected = $('world500Metric').value,
       c = cfg();
     root.replaceChildren();
+    delete root.dataset.cursorDate;
+    root.dataset.chartLayout = chartLayout;
     installObservationCommentStyle();
     if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
     if (!c) {
@@ -2254,7 +4041,8 @@ function createObservationDashboard({
     const start = shift(end, 1 - period),
       all = makeCards(selected === '__all__' ? catalog : catalog.filter((m) => m.id === selected)),
       filtered = all.filter((x) => mode === 'all' || x.category === mode),
-      cards = graphMode === 'integrated' ? makeIntegratedCards(filtered) : filtered;
+      allCards = graphMode === 'integrated' ? makeIntegratedCards(filtered) : filtered,
+      cards = favoritesOnly ? allCards.filter((card) => favorites.has(card.id)) : allCards;
     status.textContent =
       start +
       ' ～ ' +
@@ -2272,8 +4060,8 @@ function createObservationDashboard({
       controls,
       '縦軸',
       [
+        ['auto', '自動調整（表示系列に合わせる）'],
         ['fixed', '固定（標準・初回・手動範囲）'],
-        ['auto', '自動調整'],
       ],
       axisMode,
       (v) => {
@@ -2294,15 +4082,64 @@ function createObservationDashboard({
         render();
       },
     );
+    addSelect(
+      controls,
+      'グラフ配置',
+      [
+        ['one', '1列・拡大表示'],
+        ['two', '2列・比較表示'],
+      ],
+      chartLayout,
+      (value) => {
+        chartLayout = value;
+        root.dataset.chartLayout = value;
+        try {
+          localStorage.setItem(chartLayoutStorageKey, value);
+        } catch {
+          // Storage unavailable: the layout still works for the current session.
+        }
+      },
+    );
+    addSelect(
+      controls,
+      'カーソル同期',
+      [
+        ['theme', '同じテーマ'],
+        ['all', '全グラフ'],
+        ['off', '同期なし'],
+      ],
+      cursorScope,
+      (value) => {
+        cursorScope = value;
+        delete root.dataset.cursorDate;
+        for (const family of root.querySelectorAll('.world500-theme')) {
+          delete family.dataset.cursorDate;
+        }
+      },
+    );
+    addSelect(
+      controls,
+      '表示対象',
+      [
+        ['all', 'すべて'],
+        ['favorites', 'お気に入りのみ'],
+      ],
+      favoritesOnly ? 'favorites' : 'all',
+      (value) => {
+        favoritesOnly = value === 'favorites';
+        render();
+      },
+    );
     root.append(
       controls,
+      el('small', '解析表示 rev. regression-8', 'muted'),
       el(
         'p',
-        '統合比較：比較可能な系列を重ね、異なる軸はテーマ内で日付を同期します。種別自動は保存候補から1種別を選び、実測・解析・計算・派生・予報を混合しません。',
+        '統合比較：比較可能な系列を1グラフに重ね、チェックで表示を切り替えます。13系列以上は初期表示12系列・全選択可能。異なる軸はテーマ内で日付を同期します。実測・解析・計算・派生・予報は混合しません。',
         'muted',
       ),
     );
-    const activate = [],
+    const activate = new Map(),
       panels = makePanels(cards),
       audit = auditClassification();
     status.textContent +=
@@ -2316,12 +4153,136 @@ function createObservationDashboard({
       audit.pending +
       ' / 分類外 ' +
       audit.unclassified.length;
+    appendCrossAnalysis(root);
+    const workspace = el('div', '', 'world500-analysis-workspace');
+    const picker = el('section', '', 'world500-chart-picker');
+    picker.setAttribute('aria-label', 'グラフ一覧');
     const layout = el('div');
-    root.append(layout);
+    workspace.append(picker, layout);
+    root.append(workspace);
+    const selectedCount = el('p', '', 'muted');
+    const search = el('input', '', 'world500-picker-search');
+    search.type = 'search';
+    search.placeholder = 'グラフ・項目名を検索';
+    search.setAttribute('aria-label', 'グラフ検索');
+    const tools = el('div', '', 'world500-picker-tools');
+    const list = el('div', '', 'world500-picker-list');
+    picker.append(el('h3', 'グラフ一覧'), selectedCount, search, tools, list);
+    const slots = [];
+    const mountedByFamily = new Map();
+    let mountedCount = 0;
+    const pickerGroups = new Map();
+    const categoryGroups = new Map();
+    let typeFilter = 'all';
+    function updateStatus() {
+      selectedCount.textContent = '表示 ' + mountedCount + ' / ' + slots.length + ' グラフ';
+      for (const group of categoryGroups.values()) {
+        group.heading.hidden = group.families.every((family) => family.hidden);
+      }
+    }
+    function matches(slot) {
+      const query = search.value.trim().toLowerCase();
+      const n = slot.card.metrics.length;
+      return (
+        (typeFilter === 'all' || (typeFilter === 'multi' ? n > 1 : n === 1)) &&
+        slot.searchText.includes(query)
+      );
+    }
+    function updatePicker() {
+      for (const slot of slots) slot.row.hidden = !matches(slot);
+      for (const group of pickerGroups.values()) {
+        group.detail.hidden = group.slots.every((slot) => slot.row.hidden);
+        if (search.value.trim()) group.detail.open = !group.detail.hidden;
+      }
+    }
+    search.oninput = updatePicker;
+    addSelect(
+      picker,
+      '一覧の種類',
+      [
+        ['all', 'すべて'],
+        ['multi', '複合グラフ'],
+        ['single', '単一グラフ'],
+      ],
+      typeFilter,
+      (value) => {
+        typeFilter = value;
+        updatePicker();
+      },
+    );
+    function setSlot(slot, show, remember = true) {
+      if (remember) chartSelection.set(slot.key, show);
+      slot.checkbox.checked = show;
+      let delta = 0;
+      if (show && !slot.panel) {
+        slot.panel = slot.mount();
+        delta = 1;
+      } else if (!show && slot.panel) {
+        observer?.unobserve(slot.panel);
+        activate.delete(slot.panel);
+        slot.panel.remove();
+        slot.panel = null;
+        slot.updateUnavailable();
+        delta = -1;
+      }
+      if (delta) {
+        mountedCount += delta;
+        const count = (mountedByFamily.get(slot.family) || 0) + delta;
+        if (count) mountedByFamily.set(slot.family, count);
+        else mountedByFamily.delete(slot.family);
+        slot.family.hidden = count === 0;
+      }
+    }
+    for (const [label, choice] of [
+      ['表示候補をすべて選択', 'all'],
+      ['複合のみ表示', 'multi'],
+      ['表示候補を全解除', 'none'],
+    ]) {
+      const button = el('button', label);
+      button.type = 'button';
+      button.onclick = () => {
+        for (const slot of slots) {
+          if (choice === 'multi' || matches(slot)) {
+            setSlot(slot, choice === 'all' || (choice === 'multi' && slot.card.metrics.length > 1));
+          }
+        }
+        saveChartSelection();
+        updateStatus();
+      };
+      tools.append(button);
+    }
+    if (typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (token !== generation) return;
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              observer?.unobserve(entry.target);
+              activate.get(entry.target)?.();
+            }
+          }
+        },
+        { rootMargin: '250px 0px' },
+      );
+    }
+    function registerPanel(panel, open) {
+      activate.set(panel, open);
+      if (observer) observer.observe(panel);
+      else {
+        const button = el('button', '読み込む');
+        button.type = 'button';
+        button.onclick = () => open();
+        panel.append(button);
+      }
+    }
+    if (favoritesOnly && !cards.length)
+      layout.append(el('p', 'この条件に一致するお気に入りグラフはありません。', 'muted'));
     let lastCategory = '';
     for (const theme of panels) {
       if (theme.category !== lastCategory) {
-        layout.append(el('h3', groups[theme.category] || theme.category));
+        const heading = el('h3', groups[theme.category] || theme.category);
+        layout.append(heading);
+        categoryGroups.set(theme.category, { heading, families: [] });
         lastCategory = theme.category;
       }
       const family = el('section', '', 'world500-theme');
@@ -2336,13 +4297,24 @@ function createObservationDashboard({
       unavailable.append(unavailableSummary);
       family.append(familyGrid, unavailable);
       layout.append(family);
+      family.hidden = true;
+      categoryGroups.get(theme.category).families.push(family);
+      let pickerGroup = pickerGroups.get(theme.category);
+      if (!pickerGroup) {
+        const detail = el('details');
+        detail.open = mode !== 'all' || theme.category === 'WX' || pickerGroups.size === 0;
+        detail.append(el('summary', groups[theme.category] || theme.category));
+        list.append(detail);
+        pickerGroup = { detail, slots: [] };
+        pickerGroups.set(theme.category, pickerGroup);
+      }
       function updateUnavailable() {
         const count = unavailable.querySelectorAll(':scope > section').length;
         unavailable.hidden = count === 0;
         unavailableSummary.textContent =
           '対象期間・種別の保存地点なし（' + count + 'グラフ・詳細を展開）';
       }
-      for (const card of theme.cards) {
+      function mountCard(card, slot) {
         const panel = el('section', '', 'world500-item world500-chart-card');
         panel.dataset.chartId = card.id;
         panel.append(
@@ -2355,19 +4327,61 @@ function createObservationDashboard({
               (card.period === 'day' ? '日別' : card.period === 'month' ? '月次' : '年次'),
           ),
         );
+        const actions = el('div', '', 'world500-chart-actions');
+        const favorite = el('button');
+        const expand = el('button', '横幅いっぱいに拡大');
+        const full = el('button', '全画面表示');
+        favorite.type = expand.type = full.type = 'button';
+        function updateFavorite() {
+          const active = favorites.has(card.id);
+          favorite.textContent = active ? 'お気に入り解除' : 'お気に入り登録';
+          favorite.setAttribute('aria-pressed', String(active));
+        }
+        favorite.onclick = () => {
+          if (favorites.has(card.id)) favorites.delete(card.id);
+          else favorites.add(card.id);
+          saveFavorites();
+          updateFavorite();
+          if (favoritesOnly) render();
+        };
+        updateFavorite();
+        expand.setAttribute('aria-pressed', 'false');
+        expand.onclick = () => {
+          const expanded = panel.dataset.expanded !== 'true';
+          panel.dataset.expanded = String(expanded);
+          expand.textContent = expanded ? '元の幅に戻す' : '横幅いっぱいに拡大';
+          expand.setAttribute('aria-pressed', String(expanded));
+        };
+        full.onclick = async () => {
+          try {
+            if (document.fullscreenElement === panel) await document.exitFullscreen();
+            else await panel.requestFullscreen();
+          } catch {
+            if (panel.dataset.expanded !== 'true') expand.click();
+          }
+        };
+        panel.addEventListener('fullscreenchange', () => {
+          const active = document.fullscreenElement === panel;
+          full.textContent = active ? '全画面を閉じる' : '全画面表示';
+        });
+        actions.append(favorite, expand);
+        if (typeof panel.requestFullscreen === 'function') actions.append(full);
+        panel.append(actions);
         const metricDetails = el('details');
         metricDetails.append(
           el('summary', '対象項目（' + card.metrics.length + '）'),
           el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
         );
         panel.append(metricDetails);
-        const holder = el('div'),
-          msg = el('p', '表示位置に近づくと読み込みます。', 'muted'),
+        const holder = el('div', '', 'world500-card-controls'),
+          msg = el('p', '表示位置に近づくと読み込みます。', 'muted world500-card-status'),
           chart = el('div');
-        holder.style.cssText =
-          'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0';
         panel.append(holder, msg, chart);
-        familyGrid.append(panel);
+        const next = slots
+          .slice(slots.indexOf(slot) + 1)
+          .find((other) => other.family === family && other.panel?.parentNode === familyGrid);
+        if (next) familyGrid.insertBefore(panel, next.panel);
+        else familyGrid.append(panel);
         let started = false,
           serial = 0,
           location = '',
@@ -2375,12 +4389,13 @@ function createObservationDashboard({
           eventRows = [],
           snapshotChoice = '',
           offset = 0,
-          sampledLocations = [];
+          sampledLocations = [],
+          preferredLocations = null;
         const locationNames = new Map();
         let locationSelect = null;
         let cardKind = kind;
         let discoveryRows = [];
-        const active = () => token === generation;
+        const active = () => token === generation && panel.isConnected;
         function paint() {
           chart.replaceChildren();
           if (card.style === 'event') {
@@ -2391,7 +4406,7 @@ function createObservationDashboard({
               addSelect(
                 chart,
                 '予報スナップショット',
-                shots.map((s) => [s, JSON.parse(s).filter(Boolean).join(' / ') || '時刻不明']),
+                shots.map((s) => [s, formatSnapshotLabel(s)]),
                 snapshotChoice,
                 (v) => {
                   snapshotChoice = v;
@@ -2402,25 +4417,24 @@ function createObservationDashboard({
               rows = rows.filter((r) => snapshot(r) === snapshotChoice);
             }
             if (!rows.length) {
-              chart.append(el('p', '有効な時刻・分類・イベントの記録なし', 'muted'));
-              appendObservationComment(chart, eventComment(rows));
+              chart.append(el('p', '有効データなし（時刻・分類・イベント記録なし）', 'muted'));
+              appendObservationComment(chart, eventComment(rows), 'イベント記録の集計');
               return;
             }
             const clocks = clockSeries(rows);
             if (clocks.length) {
-              chart.append(
-                el('p', '時刻グラフ（JST 0～24時、日付をまたぐイベントは下の原値一覧）', 'muted'),
-              );
-              draw(
+              const clockNote = '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）';
+              chart.append(el('p', clockNote, 'muted'));
+              drawSelectable(
                 chart,
-                clocks.slice(0, 12),
+                clocks,
                 { ...card, style: 'clock', axis: [0, 24] },
                 start,
                 end,
-                false,
+                axisMode === 'auto',
               );
             }
-            appendObservationComment(chart, eventComment(rows));
+            appendObservationComment(chart, eventComment(rows), 'イベント記録の集計');
             const dates = new Map();
             for (const r of rows) {
               if (!dates.has(r.local_date)) dates.set(r.local_date, []);
@@ -2454,9 +4468,7 @@ function createObservationDashboard({
                     'p',
                     (byId.get(r.metric_id)?.name || r.metric_id) +
                       '：' +
-                      (p.value_text || String(p.value_numeric)) +
-                      ' ' +
-                      (p.canonical_unit || '') +
+                      formatEventValue(p) +
                       ' ｜ ' +
                       (sources[r.source_id]?.[0] || r.source_id) +
                       ' ｜ ' +
@@ -2475,7 +4487,7 @@ function createObservationDashboard({
             addSelect(
               chart,
               '予報スナップショット',
-              shots.map((s) => [s, JSON.parse(s).filter(Boolean).join(' / ') || '時刻不明']),
+              shots.map((s) => [s, formatSnapshotLabel(s)]),
               snapshotChoice,
               (v) => {
                 snapshotChoice = v;
@@ -2486,7 +4498,7 @@ function createObservationDashboard({
             list = list.filter((s) => s.snapshot === snapshotChoice);
           }
           if (!list.length) {
-            chart.append(el('p', '有効な数値系列なし（未取得・欠測・対象外など）。', 'muted'));
+            chart.append(el('p', '有効データなし（未取得・欠測・対象外など）。', 'muted'));
             appendObservationComment(chart, observationComment([], card, start, end));
             return;
           }
@@ -2577,74 +4589,14 @@ function createObservationDashboard({
               axisSettings = el('details');
               axisSettings.append(el('summary', '縦軸設定'), axisBox);
             }
-            if (ss.length > 12 || (card.style === 'rose' && ss.length > 1)) {
-              const step = card.style === 'rose' ? 1 : 12;
-              const domain = unit === card.unit ? card.axis : null;
-              const sharedKey = JSON.stringify([card.id, unit]);
-              if (
-                axisMode === 'fixed' &&
-                !domain &&
-                !customAxes.has(sharedKey) &&
-                !axisMemory.has(sharedKey)
-              ) {
-                const range = bounds(ss, null, 'line');
-                axisMemory.set(sharedKey, [range.lo, range.hi]);
-              }
-              const limit = Math.min(ss.length, 48);
-              for (let first = 0; first < limit; first += step) {
-                const group = el('div');
-                group.append(
-                  el(
-                    'small',
-                    '系列 ' +
-                      (first + 1) +
-                      '～' +
-                      Math.min(first + step, limit) +
-                      ' / ' +
-                      ss.length,
-                    'muted',
-                  ),
-                );
-                draw(
-                  group,
-                  ss.slice(first, Math.min(first + step, limit)),
-                  { ...card, axis: domain },
-                  start,
-                  end,
-                  axisMode === 'auto',
-                );
-                sub.append(group);
-              }
-              if (ss.length > limit) {
-                const more = el('details');
-                more.append(el('summary', '残り ' + (ss.length - limit) + ' 系列（展開で描画）'));
-                more.addEventListener('toggle', () => {
-                  if (!more.open || more.dataset.rendered) return;
-                  more.dataset.rendered = '1';
-                  for (let first = limit; first < ss.length; first += step) {
-                    const group = el('div');
-                    draw(
-                      group,
-                      ss.slice(first, first + step),
-                      { ...card, axis: domain },
-                      start,
-                      end,
-                      axisMode === 'auto',
-                    );
-                    more.append(group);
-                  }
-                });
-                sub.append(more);
-              }
-            } else
-              draw(
-                sub,
-                ss,
-                { ...card, axis: unit === card.unit ? card.axis : null },
-                start,
-                end,
-                axisMode === 'auto',
-              );
+            drawSelectable(
+              sub,
+              ss,
+              { ...card, axis: unit === card.unit ? card.axis : null },
+              start,
+              end,
+              axisMode === 'auto',
+            );
             if (axisSettings) sub.append(axisSettings);
           }
         }
@@ -2652,6 +4604,13 @@ function createObservationDashboard({
           if (!loc || !active()) return;
           const n = ++serial;
           location = loc;
+          if (loc === '__none__') {
+            chart.replaceChildren();
+            msg.textContent = '観測ログで選択した地点なし。地点を個別に選択できます。';
+            return;
+          }
+          const preferred = loc === '__preferred__';
+          const target = preferred ? preferredLocations : loc;
           msg.textContent = '取得中…';
           chart.replaceChildren();
           try {
@@ -2661,7 +4620,7 @@ function createObservationDashboard({
               start,
               end,
               c,
-              loc === '__sampled__' ? sampledLocations : loc,
+              loc === '__sampled__' ? sampledLocations : target,
               token,
               force,
             );
@@ -2673,7 +4632,7 @@ function createObservationDashboard({
             }
             if (locationSelect) {
               for (const option of locationSelect.options) {
-                if (option.value !== '__sampled__') {
+                if (!['__sampled__', '__preferred__', '__none__'].includes(option.value)) {
                   option.textContent = displayLocation(
                     option.value,
                     locationNames.get(option.value),
@@ -2682,27 +4641,36 @@ function createObservationDashboard({
                 }
               }
             }
-            allSeries = card.style === 'event' ? [] : collectSeries(rows, card, cardKind);
-            eventRows = card.style === 'event' ? collectEvents(rows, card, cardKind) : [];
+            const shared = preferred && card.category === 'AST';
+            const shown = shared ? preferSharedAstroRows(rows) : rows;
+            allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
+            eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
             offset = 0;
             if (panel.parentNode === unavailable) {
               familyGrid.append(panel);
               updateUnavailable();
             }
-            msg.textContent =
-              (loc === '__sampled__'
+            const label = preferred
+              ? '観測ログの選択地点（' + preferredLocations.length + '系列地点）'
+              : loc === '__sampled__'
                 ? '候補地点比較（' + sampledLocations.length + '地点）'
-                : displayLocation(loc, locationNames.get(loc))) +
+                : displayLocation(loc, locationNames.get(loc));
+            msg.textContent =
+              label +
               ' ｜ ' +
               (types?.[cardKind] || cardKind) +
-              ' ｜ 保存行 ' +
+              ' ｜ 保存行数：' +
               rows.length +
-              '件 ｜ ' +
+              ' 件 ｜ ' +
               (card.style === 'event'
-                ? '有効イベント ' + eventRows.length
-                : '有効系列 ' + allSeries.length) +
+                ? '有効イベント：' + eventRows.length + ' 件'
+                : '有効系列：' + allSeries.length + ' 系列') +
               '（不完全集計は除外）';
-            msg.title = loc === '__sampled__' ? sampledLocations.join(' / ') : loc;
+            msg.title = preferred
+              ? preferredLocations.join(' / ')
+              : loc === '__sampled__'
+                ? sampledLocations.join(' / ')
+                : loc;
             paint();
           } catch (e) {
             if (active() && n === serial) {
@@ -2717,6 +4685,7 @@ function createObservationDashboard({
           location = '';
           locationSelect = null;
           sampledLocations = [];
+          preferredLocations = null;
           allSeries = [];
           eventRows = [];
           snapshotChoice = '';
@@ -2728,7 +4697,7 @@ function createObservationDashboard({
             const options = kinds.length
               ? kinds.map((entry) => [
                   entry.kind,
-                  (types?.[entry.kind] || entry.kind) + '（候補' + entry.count + '項目）',
+                  (types?.[entry.kind] || entry.kind) + '（候補 ' + entry.count + ' 項目）',
                 ])
               : ['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].map((value) => [
                   value,
@@ -2750,7 +4719,13 @@ function createObservationDashboard({
                 a[0].localeCompare(b[0]),
             )
             .map((entry) => entry[0]);
-          if (locs.length) {
+          preferredLocations = preferredAstroLocations(
+            card,
+            cardKind,
+            locs,
+            getAstronomySelection(),
+          );
+          if (locs.length || preferredLocations !== null) {
             sampledLocations = locs.slice(0, 12);
             const compare =
               card.integrated ||
@@ -2759,6 +4734,12 @@ function createObservationDashboard({
             const options = locs.map((loc) => [loc, displayLocation(loc, locationNames.get(loc))]);
             if (compare && sampledLocations.length > 1)
               options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);
+            if (preferredLocations !== null) {
+              const preferredOption = preferredLocations.length
+                ? ['__preferred__', '観測ログの選択地点（' + preferredLocations.length + '）']
+                : ['__none__', '観測ログの選択地点なし'];
+              options.unshift(preferredOption);
+            }
             locationSelect = addSelect(holder, '地点', options, options[0][0], (value) =>
               load(value),
             );
@@ -2777,8 +4758,10 @@ function createObservationDashboard({
           const refresh = el('button', '再取得');
           refresh.type = 'button';
           refresh.onclick = () => (location ? load(location, true) : retryDiscovery());
-          const advanced = el('details');
-          advanced.append(el('summary', '地点ID・再取得'), manual, go, refresh);
+          const advanced = el('details', '', 'world500-card-advanced');
+          const advancedControls = el('div', '', 'world500-advanced-controls');
+          advancedControls.append(manual, go, refresh);
+          advanced.append(el('summary', '地点ID・再取得'), advancedControls);
           holder.append(advanced);
           if (location) await load(location);
           else {
@@ -2818,13 +4801,56 @@ function createObservationDashboard({
             }
           }
         }
-        activate.push([panel, open]);
+        registerPanel(panel, open);
+        return panel;
+      }
+      for (const card of theme.cards) {
+        const key = chartSelectionId(card, graphMode);
+        const row = el('label', '', 'world500-picker-row');
+        const checkbox = el('input');
+        checkbox.type = 'checkbox';
+        checkbox.dataset.chartChoice = card.id;
+        const count = el('span', String(card.metrics.length));
+        count.title = '構成パラメータ数';
+        row.append(checkbox, el('span', card.title), count);
+        pickerGroup.detail.append(row);
+        const slot = {
+          card,
+          key,
+          row,
+          checkbox,
+          family,
+          updateUnavailable,
+          searchText: [card.title, ...card.metrics.map((metric) => metric.id + ' ' + metric.name)]
+            .join(' ')
+            .toLowerCase(),
+          panel: null,
+          mount: () => mountCard(card, slot),
+        };
+        slots.push(slot);
+        pickerGroup.slots.push(slot);
+        checkbox.onchange = () => {
+          setSlot(slot, checkbox.checked);
+          saveChartSelection();
+          updateStatus();
+        };
       }
     }
+    for (const slot of slots) {
+      const direct = selected !== '__all__';
+      const initial =
+        direct ||
+        favoritesOnly ||
+        (chartSelection.get(slot.key) ??
+          defaultChartSelection(slot.card, graphMode, direct, favoritesOnly));
+      setSlot(slot, initial, false);
+    }
+    updateStatus();
+    updatePicker();
     const pendingItems = catalog.filter(
       (m) => !m.supported && (mode === 'all' || m.category === mode),
     );
-    if (selected === '__all__' && pendingItems.length) {
+    if (!favoritesOnly && selected === '__all__' && pendingItems.length) {
       const pendingBox = el('section', '', 'world500-item');
       pendingBox.append(
         el('h3', '取得機能未対応 ' + pendingItems.length + '項目（値なし・グラフ未描画）'),
@@ -2846,35 +4872,14 @@ function createObservationDashboard({
       }
       root.append(pendingBox);
     }
-    if (typeof IntersectionObserver === 'function') {
-      const opens = new Map(activate);
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (token !== generation) return;
-          for (const e of entries)
-            if (e.isIntersecting) {
-              observer?.unobserve(e.target);
-              opens.get(e.target)?.();
-            }
-        },
-        { rootMargin: '250px 0px' },
-      );
-      for (const [panel] of activate) observer.observe(panel);
-    } else {
-      for (const [panel, open] of activate) {
-        const b = el('button', '読み込む');
-        b.type = 'button';
-        b.onclick = open;
-        panel.append(b);
-      }
-      if (activate.length) activate[0][1]();
-    }
+    if (!observer && activate.size) activate.values().next().value();
   }
   return {
     makeCards,
     makeIntegratedCards,
     rangeBands,
     pressureProfiles,
+    PROFILE_TYPES,
     availableKinds,
     makePanels,
     themeFor,
@@ -2888,14 +4893,44 @@ function createObservationDashboard({
     eventComment,
     commentKeywordParts,
     displayLocation,
+    formatSnapshotLabel,
+    formatSeriesValue,
+    formatEventValue,
+    preferredAstroLocations,
     chartDateAtFraction,
+    chartBarWidth,
+    chartBarNeedsDetail,
+    chartAxisTicks,
+    chartAxisLeft,
+    chartDateLabels,
+    seriesColor,
+    parseSeriesPreferences,
+    parseFavorites,
+    parseChartSelection,
+    defaultChartSelection,
+    chartSelectionId,
+    sliceSeriesRange,
+    selectInsightRelated,
+    appendCardInsight,
     identity,
     summary,
     correlation,
+    correlationMatrix,
+    movingAverage,
+    averagesInRange,
+    dailyTrend,
+    lagCorrelation,
+    pairedDays,
+    pairRegression,
+    madCandidates,
+    heatmapRows,
     bounds,
+    clockBounds,
+    clockTickLabel,
     canStack,
     render,
     cancel,
+    leave,
     refresh,
   };
 }

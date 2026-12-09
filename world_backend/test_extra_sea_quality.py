@@ -1,0 +1,83 @@
+"""Marine monitoring regression tests; no database access."""
+
+import datetime as dt
+import unittest
+
+from sea_quality_audit import catalog, inspect, metric_summary, run_summary
+
+NOW = dt.datetime(2026, 12, 8, 9, tzinfo=dt.timezone.utc)
+
+
+def sample(mid="SEA.10", date="2026-12-08"):
+    m = catalog()[mid]
+    source = m["candidate_source"]
+    from sea_quality_audit import POLICY
+
+    kind, host, _, _ = POLICY[source]
+    payload = {
+        "record_id": "a" * 64,
+        "metric_id": mid,
+        "source_id": source,
+        "location_id": "test",
+        "local_date": date,
+        "data_type": kind,
+        "canonical_unit": m["unit"],
+        "raw_hash": "b" * 64,
+        "source_url": "https://" + host + "/source",
+        "fetched_at": "2026-12-08T00:00:00Z",
+        "valid_from": "2026-12-07T15:00:00Z",
+        "valid_to": "2026-12-08T15:00:00Z",
+        "value_numeric": 1,
+        "extra": {},
+    }
+    return {**payload, "payload": payload}
+
+
+class TestSeaQualityAudit(unittest.TestCase):
+    def test_catalog(self):
+        self.assertEqual(len(catalog()), 56)
+
+    def test_hash_url_unit_and_identity(self):
+        m = catalog()["SEA.10"]
+        for key, value in (
+            ("raw_hash", "fake"),
+            ("source_url", "https://example.org/source"),
+            ("canonical_unit", "cm"),
+            ("metric_id", "SEA.11"),
+            ("fetched_at", "2026-12-08T01:00:00Z"),
+        ):
+            row = sample()
+            row["payload"][key] = value
+            self.assertEqual(inspect(row, m, NOW)[0], "invalid")
+        self.assertEqual(inspect(sample(), m, NOW)[0], "valid")
+
+    def test_forecast_freshness(self):
+        m = catalog()["SEA.10"]
+        self.assertEqual(metric_summary(m, [sample()], NOW)["alerts"], [])
+        row = sample()
+        row["fetched_at"] = row["payload"]["fetched_at"] = "2026-12-01T00:00:00Z"
+        self.assertIn("no_current_forecast", metric_summary(m, [row], NOW)["alerts"])
+
+    def test_sampling_freshness(self):
+        m = catalog()["SEA.17"]
+        self.assertEqual(metric_summary(m, [sample("SEA.17", "2026-10-01")], NOW)["alerts"], [])
+        self.assertIn(
+            "stale_target_date",
+            metric_summary(m, [sample("SEA.17", "2026-08-01")], NOW)["alerts"],
+        )
+
+    def test_partial_tide(self):
+        m = catalog()["SEA.08"]
+        row = sample("SEA.08")
+        row["payload"].update(value_numeric=None, value_text="時別値", extra={"hourly_values": [0]})
+        self.assertEqual(inspect(row, m, NOW)[0], "partial")
+        row["payload"]["extra"]["hourly_values"] = [None]
+        self.assertEqual(inspect(row, m, NOW)[0], "invalid")
+
+    def test_run_stopped(self):
+        row = {"source_id": "om_marine", "status": "success", "end_at": "2026-12-01T00:00:00Z"}
+        self.assertIn("collection_stopped", run_summary("om_marine", [row], NOW)["alerts"])
+
+
+if __name__ == "__main__":
+    unittest.main()

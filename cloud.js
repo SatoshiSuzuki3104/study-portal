@@ -171,6 +171,7 @@
     if (s === '同期済み') window.portalRecommendSynced?.();
     else window.portalRecommendStatus?.(s);
     $('syncBadge').textContent = s;
+    $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
     $('syncDetail').textContent = d;
     $('syncTime').textContent = meta?.syncedAt
       ? '最終同期：' + new Date(meta.syncedAt).toLocaleString('ja-JP')
@@ -185,6 +186,7 @@
     $('cloudIdentity').textContent = session
       ? '利用者：' + (session.user.email || session.user.id) + '（端末データはアカウント別に保存）'
       : 'ログインしていません。ローカルモードです。';
+    window.dispatchEvent(new Event('nexus-discovery-context'));
   }
   function download(name, obj) {
     let u = URL.createObjectURL(
@@ -249,6 +251,24 @@
     else await window.portalDB.verify('techStudyPortal.v1');
   }
   window.portalStore = store;
+  // Read-only Discovery context: no access/refresh tokens or account state exposed.
+  window.portalDiscoveryContext = () => {
+    const db = window.portalDB;
+    if (!db?.ready || db.fault || transition || blocked || pausedStorage) return null;
+    if (session && (!accountKey || accountKey !== account())) return null;
+    const scope = accountKey || 'guest';
+    let completed = null;
+    if (!db.stats().pending) {
+      const record = accountKey
+        ? db.read(accountKey, null)?.state
+        : db.read('techStudyPortal.v1', null);
+      const learning = record?.v15?.learning;
+      completed = Object.values(plain(learning) ? learning : {}).filter(
+        (item) => item?.completed === true && /^\d{4}-\d{2}-\d{2}$/.test(item.completedDate || ''),
+      ).length;
+    }
+    return { scope, completed };
+  };
   function redraw(s) {
     state = normalize(s);
     answerEdit = null;
@@ -835,6 +855,9 @@
     }
   };
   $('cloudToggle').onclick = () => ($('cloudSettings').open = !$('cloudSettings').open);
+  $('cloudSettings').addEventListener('toggle', () => {
+    $('cloudToggle').setAttribute('aria-expanded', String($('cloudSettings').open));
+  });
   $('cloudConfig').onclick = () => {
     if (session) return;
     try {
@@ -1025,9 +1048,13 @@
     try {
       n = window.portalDB.stats();
     } catch (e) {
+      $('cloudPanel').dataset.storageQuiet = 'false';
       $('storageStatus').textContent = '保存領域を取得できません';
       return;
     }
+    $('cloudPanel').dataset.storageQuiet = String(
+      n.ready && !n.fault && !n.pending && !n.remaining,
+    );
     const mb = (x) => (x / 1048576).toFixed(3) + ' MiB';
     $('storageStatus').textContent =
       (n.fault

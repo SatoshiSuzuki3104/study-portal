@@ -6,6 +6,7 @@ import argparse, collections, datetime as dt, hashlib, json, math, os, re, stati
 from pathlib import Path
 from bs4 import BeautifulSoup
 import collect as c
+from nexus_readback import ingest_verified
 
 SOURCE = "osaka_air_all_obs"
 VERSION = "osaka-air-all-p2"
@@ -371,6 +372,24 @@ def evidence(folder, label, raw, url, now):
     return digest
 
 
+def summarize_quality(rows):
+    """Separate verified record existence, valid hours and complete daily values."""
+    result = {}
+    for row in rows:
+        item = result.setdefault(
+            row["metric_id"],
+            {"rows": 0, "valid_series": 0, "complete_days": 0, "missing_series": 0},
+        )
+        item["rows"] += 1
+        if row["extra"]["value_available"]:
+            item["valid_series"] += 1
+            if row["coverage"]["complete_time_window"]:
+                item["complete_days"] += 1
+        else:
+            item["missing_series"] += 1
+    return result
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--mode", choices=["probe", "collect"], default="probe")
@@ -461,15 +480,31 @@ def main():
         print("PROBE OK; no DB writes:", len(rows), "candidate rows")
         return
     accepted = 0
+    verified_rows = []
     db_error = False
-    try:
-        for i in range(0, len(rows), 100):
-            accepted += json.loads(
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-            )
-    except Exception as e:
-        db_error = True
-        errors.append("DB: " + str(e))
+    # Keep request URLs and payload sizes bounded for station/hourly evidence.
+    for i in range(0, len(rows), 40):
+        batch = rows[i : i + 40]
+        try:
+            changed, confirmed = ingest_verified(batch)
+            if confirmed != len(batch):
+                raise ValueError("incomplete readback")
+            accepted += changed
+            verified_rows.extend(batch)
+        except Exception as exc:
+            db_error = True
+            errors.append(f"DB batch {i}: {type(exc).__name__}")
+    summary = {
+        "source_id": SOURCE,
+        "candidate_rows": len(rows),
+        "inserted_or_revised": accepted,
+        "verified_rows": len(verified_rows),
+        "metrics": summarize_quality(verified_rows),
+        "errors": errors,
+    }
+    (folder / "quality_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     c.db_request(
         "rpc/world500_log",
         {
@@ -479,13 +514,13 @@ def main():
                 "start_at": c.iso(start),
                 "end_at": c.iso(dt.datetime.now(c.UTC)),
                 "status": "failed" if db_error or not rows else "partial" if errors else "success",
-                "accepted": accepted,
+                "accepted": len(verified_rows),
                 "error": "; ".join(errors)[:500] or None,
                 "adapter_version": VERSION,
             }
         },
     )
-    print("accepted", accepted)
+    print("inserted/revised", accepted, "verified", len(verified_rows))
     if errors or not rows:
         raise SystemExit("collect incomplete: " + str(errors))
 

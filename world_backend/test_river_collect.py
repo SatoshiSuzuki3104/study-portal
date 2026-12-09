@@ -7,6 +7,7 @@ from unittest.mock import patch
 from nexus_core import JST, iso
 from nexus_records import build_record
 import river_collect as river
+from river_monthly_index import latest_report
 
 
 def gauge(day, value):
@@ -55,6 +56,21 @@ class RiverTests(unittest.TestCase):
         previous["extra"]["hourly_samples"][0]["at"] = iso(stamp)
         self.assertEqual(len(river.prepare_gauge([gauge(day, -3.61)], [previous], now)), 1)
 
+    def test_recover_pair_from_retained_days(self):
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime.combine(day, dt.time(12), JST)
+        first = gauge(day - dt.timedelta(days=2), -3.63)
+        second = gauge(day - dt.timedelta(days=1), -3.61)
+        current = gauge(day, -3.60)
+        current["extra"]["hourly_samples"][0]["at"] = iso(now)
+        current["extra"]["observed_at"] = iso(now)
+        rows = river.prepare_gauge([current], [first, second], now)
+        delta = [r for r in rows if r["metric_id"] == "RIV.02"]
+        self.assertEqual(len(delta), 1)
+        self.assertEqual(delta[0]["local_date"], str(day - dt.timedelta(days=1)))
+        self.assertEqual(delta[0]["value_numeric"], 0.02)
+        self.assertEqual(len([r for r in rows if r["metric_id"] == "RIV.01"]), 1)
+
     def test_readback_rejects_wrong_value(self):
         row = gauge(dt.date(2026, 12, 8), -3.61)
         with (
@@ -73,6 +89,38 @@ class RiverTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 river.save_and_verify([row])
+
+
+class MonthlyIndexTests(unittest.TestCase):
+    def test_latest_published_region(self):
+        page = """
+        <table>
+          <tr><td>2026年10月測定値</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>2026年9月測定値</td>
+            <td><a href="report-att/osaka.pdf">PDF</a></td>
+            <td><a href="report-att/pref.pdf">PDF</a></td>
+            <td><a href="report-att/city.pdf">PDF</a></td>
+            <td><a href="report-att/all.zip">ZIP</a></td>
+          </tr>
+        </table>
+        """
+        today = dt.date(2026, 12, 8)
+        osaka, month = latest_report(page, "osaka", today)
+        city, city_month = latest_report(page, "kyoto_city", today)
+        self.assertTrue(osaka.endswith("/osaka.pdf"))
+        self.assertTrue(city.endswith("/city.pdf"))
+        self.assertEqual(month, (2026, 9))
+        self.assertEqual(city_month, month)
+
+    def test_untrusted_pdf_rejected(self):
+        page = """
+        <tr><td>2026年9月測定値</td>
+          <td><a href="https://example.org/report.pdf">PDF</a></td>
+          <td></td><td></td><td></td>
+        </tr>
+        """
+        with self.assertRaises(ValueError):
+            latest_report(page, "osaka", dt.date(2026, 12, 8))
 
 
 if __name__ == "__main__":

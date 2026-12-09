@@ -1,16 +1,18 @@
-name: EQ official source live validation
+name: NEXUS - Earthquake and volcano official source validation
 on:
   pull_request:
     branches: [main]
     paths:
       - 'world_backend/extra509.py'
       - 'world_backend/eq_live_audit.py'
+      - 'world_backend/test_extra_eq_live_audit.py'
       - '.github/workflows/eq-live-check.yml'
   push:
     branches: [main]
     paths:
       - 'world_backend/extra509.py'
       - 'world_backend/eq_live_audit.py'
+      - 'world_backend/test_extra_eq_live_audit.py'
       - '.github/workflows/eq-live-check.yml'
   workflow_dispatch:
 permissions:
@@ -19,7 +21,16 @@ concurrency:
   group: eq-live-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != '' && vars.WORLD_509_ENABLED != '' && vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != vars.WORLD_509_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   official-source:
+    if: ${{ !((vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != '' && vars.WORLD_509_ENABLED != '' && vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != vars.WORLD_509_ENABLED)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -33,6 +44,8 @@ jobs:
         run: python3 -m pip install --require-hashes -r world_backend/requirements-astro504.txt
       - name: Provider regression
         run: python3 -m unittest discover -s world_backend -p test_extra509.py -v
+      - name: Run-log regression
+        run: python3 -m unittest discover -s world_backend -p test_extra_eq_live_audit.py -v
       - name: Read-only official source probe
         if: github.event_name != 'push'
         env:
@@ -44,7 +57,19 @@ jobs:
         env:
           SOURCE: ${{ matrix.source }}
           MODE: collect
-          WORLD_509_ENABLED: ${{ vars.WORLD_509_ENABLED }}
+          WORLD_509_ENABLED: ${{ (vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED || vars.WORLD_509_ENABLED) }}
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
         run: python3 world_backend/eq_live_audit.py
+  inventory-after-collection:
+    needs: [official-source, configuration-conflict]
+    if: ${{ !((vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != '' && vars.WORLD_509_ENABLED != '' && vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != vars.WORLD_509_ENABLED)) && always() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all EQ stored routes and run logs after collection
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/eq_inventory.py

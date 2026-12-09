@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 
 import collect as c
+from sea_readback import readback
 
 SOURCE = "pacioos_ww3_kii"
 VERSION = "sea-wave-1"
@@ -125,6 +126,7 @@ def main():
         error = None
         try:
             accepted = int(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
+            print("DB readback verified", readback(rows))
         except Exception as exc:
             error = type(exc).__name__
             raise

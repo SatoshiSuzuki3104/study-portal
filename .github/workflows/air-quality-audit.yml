@@ -1,0 +1,55 @@
+name: AIR data quality audit
+on:
+  pull_request:
+    paths:
+      - 'world_backend/air_quality_audit.py'
+      - 'world_backend/test_air_quality_audit.py'
+      - 'world_backend/air_forecast_evaluation.py'
+      - 'world_backend/test_air_forecast_evaluation.py'
+      - 'world_backend/air_pm25_threshold.py'
+      - 'world_backend/test_air_pm25_threshold.py'
+      - '.github/workflows/air-quality-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/air_quality_audit.py'
+      - 'world_backend/test_air_quality_audit.py'
+      - 'world_backend/air_forecast_evaluation.py'
+      - 'world_backend/test_air_forecast_evaluation.py'
+      - 'world_backend/air_pm25_threshold.py'
+      - 'world_backend/test_air_pm25_threshold.py'
+      - '.github/workflows/air-quality-audit.yml'
+  schedule:
+    - cron: '15 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: air-quality-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.11.13
+      - run: ruff format --diff world_backend/air_quality_audit.py world_backend/test_air_quality_audit.py world_backend/air_forecast_evaluation.py world_backend/test_air_forecast_evaluation.py world_backend/air_pm25_threshold.py world_backend/test_air_pm25_threshold.py
+      - run: python -m unittest discover -s world_backend -p test_air_quality_audit.py -v
+      - run: python -m unittest discover -s world_backend -p test_air_forecast_evaluation.py -v
+      - run: python -m unittest discover -s world_backend -p test_air_pm25_threshold.py -v
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python world_backend/air_quality_audit.py --days 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: air-quality-audit
+          path: air_quality_audit.json
+          if-no-files-found: ignore
+          retention-days: 30

@@ -6,6 +6,7 @@ import argparse, csv, io, datetime as dt, hashlib, json, math, os, re, statistic
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 import collect as c
+from sea_readback import audit_marine_rows
 import extra506 as old
 import extra520 as prev
 
@@ -993,8 +994,12 @@ def main():
         if o.mode == "collect":
             for i in range(0, len(rows), 100):
                 batch = rows[i : i + 100]
-                c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += len(batch)
+                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
+                if s in ("marine_osaka521", "marine_kii521"):
+                    accepted += int(response)
+                else:
+                    accepted += len(batch)
+            audit_marine_rows(rows)
     except Exception as e:
         err = type(e).__name__ + ": " + str(e)[:500]
         print(err, file=sys.stderr)
