@@ -1,6 +1,5 @@
 """Bounded, anonymous static Pages probes. No database or browser telemetry."""
 import json
-import re
 import sys
 import time
 import unittest
@@ -14,7 +13,12 @@ LIMIT = 16384
 TIMEOUT = 10
 TARGETS = (
     ("index", "", b"NEXUS", b"Study%20Portal"),
-    ("entry", "%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html", b"<html", b"NEXUS"),
+    (
+        "entry",
+        "%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html",
+        b"<html",
+        b"NEXUS",
+    ),
     ("service_worker", "sw.js", b"addEventListener", b"install"),
 )
 
@@ -33,8 +37,11 @@ def probe(target):
     try:
         req = Request(
             BASE + path,
-            headers={"Range": f"bytes=0-{LIMIT - 1}", "Accept-Encoding": "identity",
-                     "User-Agent": "NEXUS-static-health/1"},
+            headers={
+                "Range": f"bytes=0-{LIMIT - 1}",
+                "Accept-Encoding": "identity",
+                "User-Agent": "NEXUS-static-health/1",
+            },
         )
         with build_opener(NoRedirect()).open(req, timeout=TIMEOUT) as response:
             status = response.status
@@ -52,14 +59,23 @@ def probe(target):
         result = "http_error"
     except (URLError, OSError, TimeoutError):
         result = "transport_error"
-    return {"target": name, "result": result, "http_status": status,
-            "sample_bytes": size, "sample_ms": round((time.monotonic() - start) * 1000)}
+    return {
+        "target": name,
+        "result": result,
+        "http_status": status,
+        "sample_bytes": size,
+        "sample_ms": round((time.monotonic() - start) * 1000),
+    }
 
 
 def main():
     results = [probe(target) for target in TARGETS]
-    report = {"schema": 1, "checked_at": datetime.now(timezone.utc).isoformat(),
-              "scope": "anonymous_static_prefix_only", "results": results}
+    report = {
+        "schema": 1,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "scope": "anonymous_static_prefix_only",
+        "results": results,
+    }
     with open("nexus-sre-report.json", "w", encoding="utf-8") as file:
         json.dump(report, file, indent=2)
         file.write("\n")
@@ -69,7 +85,6 @@ def main():
 
 class ProbeTests(unittest.TestCase):
     def test_static_success(self):
-        from unittest.mock import MagicMock
         with patch(__name__ + ".build_opener") as opener:
             response = opener.return_value.open.return_value.__enter__.return_value
             response.status = 206
@@ -100,7 +115,9 @@ class ProbeTests(unittest.TestCase):
             self.assertEqual((result["result"], result["http_status"]), ("http_error", 503))
 
     def test_redirect_refused(self):
-        self.assertIsNone(NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.com"))
+        self.assertIsNone(
+            NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.com")
+        )
 
 
 if __name__ == "__main__":
