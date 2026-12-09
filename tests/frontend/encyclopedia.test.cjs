@@ -764,9 +764,35 @@ test('background dictionary rejects invalid references and unknown IDs', () => {
   const { expandIndicatorBackground, indicatorBackground } = vm.runInNewContext(
     source + '\n({ expandIndicatorBackground, indicatorBackground })',
   );
-  assert.throws(() => expandIndicatorBackground('^__', []));
+  assert.throws(() =>
+    expandIndicatorBackground('^__', () => {
+      throw new Error('Invalid background token');
+    }),
+  );
   assert.equal(indicatorBackground('BAD.01'), null);
   assert.equal(indicatorBackground('WX.999'), null);
+});
+
+test('measure cold and warm background lookup across all 700 IDs', () => {
+  const source = officialTemplate.slice(
+    officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
+    officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
+  );
+  const ids = JSON.parse(read('world500_catalog.json')).metrics.map((metric) => metric.id);
+  assert.equal(ids.length, 700);
+  const render = vm.runInNewContext(source + '\nindicatorBackground');
+  const now = () => process.hrtime.bigint();
+  let start = now();
+  assert.ok(render(ids[0]));
+  const cold = Number(now() - start) / 1e6;
+  start = now();
+  for (let repeat = 0; repeat < 5; repeat++) {
+    for (const id of ids) assert.ok(render(id), id);
+  }
+  const elapsed = Number(now() - start) / 1e6;
+  console.log(
+    'background lookup cold=' + cold.toFixed(3) + ' ms; 3500 warm=' + elapsed.toFixed(3) + ' ms',
+  );
 });
 
 test('report background payload and generated JS transfer sizes', () => {
@@ -775,6 +801,7 @@ test('report background payload and generated JS transfer sizes', () => {
     officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
   );
   assert.ok(source.length > 0);
+  const sizes = new Map();
   for (const [name, value] of [
     ['background dictionary and decoder', source],
     ['world-encyclopedia.js', read('world-encyclopedia.js')],
@@ -783,10 +810,10 @@ test('report background payload and generated JS transfer sizes', () => {
     const gzip = gzipSync(raw).length;
     const brotli = brotliCompressSync(raw).length;
     console.log(name + ': raw=' + raw.length + ' gzip=' + gzip + ' brotli=' + brotli);
-    if (name === 'background dictionary and decoder') {
-      assert.ok(raw.length <= 100000, 'raw background budget');
-      assert.ok(gzip <= 26225, 'gzip background budget');
-      assert.ok(brotli <= 20554, 'Brotli background budget');
-    }
+    sizes.set(name, { raw: raw.length, gzip, brotli });
   }
+  const background = sizes.get('background dictionary and decoder');
+  assert.ok(background.raw <= 100000, 'raw background budget');
+  assert.ok(background.gzip <= 26225, 'gzip background budget');
+  assert.ok(background.brotli <= 20554, 'Brotli background budget');
 });

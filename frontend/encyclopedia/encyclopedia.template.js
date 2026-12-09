@@ -3674,99 +3674,308 @@
       : '桜島の公式発表由来・取得時点を未確認。現在の警報として扱わない。';
   }
 
-  // Lossless SVG tag dictionary. Textual tokens preserve HTTP compression efficiency.
+  // Lossless SVG tag dictionary. Frequency-ranked textual tokens.
   let indicatorBackgroundIndex;
-  function expandIndicatorBackground(value, dictionary) {
+  function expandIndicatorBackground(value, resolve) {
     const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+    const singles = '!%*+,?[]{}';
     return value.replace(
-      /~([0-9A-Za-z_-])|\^([0-9A-Za-z_-])([0-9A-Za-z_-])/g,
-      (_, short, high, low) => {
-        const offset = short
-          ? alphabet.indexOf(short)
-          : alphabet.indexOf(high) * 64 + alphabet.indexOf(low);
-        if (offset >= dictionary.length) throw new Error('Invalid background token');
-        return dictionary[offset];
+      /([!%*+,?\[\]{}])|~([0-9A-Za-z_-])|\^([0-9A-Za-z_-])([0-9A-Za-z_-])/g,
+      (_, single, short, high, low) => {
+        const offset = single
+          ? singles.indexOf(single)
+          : short
+            ? singles.length + alphabet.indexOf(short)
+            : singles.length + 64 + alphabet.indexOf(high) * 64 + alphabet.indexOf(low);
+        return resolve(offset);
       },
     );
   }
   function indicatorBackground(id) {
     if (!indicatorBackgroundIndex) {
-      const tagData = `</text>
+      const tagData = `path d='M
+' fill='
+,#91b2c9%none
+'/><circle cx='
+' stroke='
+circle cx='
+%~c!
+rect x='
+~3none"~L
+Z,none%#
+' height='
+' width='
+' rx='3%#
+" fill="
+%#a5b5c0+
+%none'/
 </g>
-<circle cx='0' cy='0' r='16' fill='#b9d0de'/>
-<path d='M0 18v57m-24-37h48m-24 37-24 40m24-40 24 40' stroke='#91b2c9' fill='none'/>
+c9%none
+%none+
+) scale(0.
+</text>
+<path d=
+' r='6%#
+^17~c!
+,#92b3
+g transform='translate(
+"/>~B"M
+" stroke
+)'>^0R~h~6
+' r='5%#
+?^7y37%^80
+ stroke=
+</svg>
+ opacity=".
+^6_*'/
 <g opacity='.52' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 820 360'>
+' r='4%#
+8'/><!
+%#7e9db4,none'>
+' r='7%#
+"#87aac3"/
+<text x='
+,#82b1ce
+l-10 24{~b
+^0A~B"M
+circle cx=
+~V>~B"M
+none'/><
+2'/><!
+~2c6dce8
+' cy='161' r='
+^84^85^8D~3#d0e0ec"~L
+<path d='M0 18v57m-24-37h48m-24 37-24 40m24-40 24 40' stroke='#91b2c9' fill='none'/>
+25^1656%#edd5a8'/>
+' font^6j^6l
+"/><~a"
+~A^8E~5
+80 0t80 0
+]^86~1150~0^87%^81
+^6w~B"M
+735' cy='
+ r='17%#dcb4c5+
+<!760 
+<!510 
+H805,#8eafc8
+b5cac9'/><!
+^8L}a6cde
+v17l13 7*
+~130~0
+'http:/^8FV280M741 
+~nBOND~A^2K
+^0A<~a"
+~j18~T
+' cy='115' r='
+700' cy='
+30^1w42%#bad6e3'/>
+4%#b99ea6
+,#a9bac8
+780' cy='
+705 130L
+-width="
+translate(
+' cy='100' r='
+g~N52~H^63~H^6k~H^7x
+' cy='120' r='
+" width="25"^4a"
+ r='12%#c6d8da
+%#dce7
+ 35 0t35 0q17.5
+<!750 
+' cy='138~R^8U
+^71^8G#a7a0b^67
+^1x^0T />~B"M
+~3#dceaf2~G
+^71#d3dfe6+
+ 70l-13 28
+h155^75^67
+<g^2V"^08
+^00^03+
+700' y='
+<circle cx='0' cy='0' r='16' fill='#b9d0de'/>
+<path d='M640 125h130M705 60q-52 65 0 130m0-130q52 65 0 130M650 93h110M650 157h110' stroke='#a3becc' fill='none'/>
+-linecap="round"
+^6U<!^6v,#a3b9
+?705^1w65%#dce7ed'/>
+' r='10%#
+' r='8%#
+<!740 55q-30-
+^8O-55 30 55h85*
+q^8T 0-80}a8cce1
+~3#f2d297~G
+!530 202~t
+!530 168~t
+!^89}^8e
+,#d6a48c
+'/>^0U~7
+/><path 
+/><rect x=
+opacity=".
+transform=
+,#92b3c9
+"~L^6w~B"M
+' r='9%#
+^6u25 22-5 0-25
+%#d4e3ed
+' cy='65' r='
+='37%#e1d1b0+
+' r='13%#
+?^01130' r='
+-8^8c^8mC23 1 8-^8V
+^6E^3U0~X
+!530 115~t
+)" d="M0-28C
+h^8W-18M610 
+^1yd8~5>^7a
+' r='26%#
+v60m-^8X^8k
+%#d2a596
+^18'/><!
+96b4c9+
+^76~5>^6V
+<rect x='669' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
+<text x='745' y='139' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>
+' cy='105' r='
+,#91b2c9%
+' r='9%#d6a182
+570 105~972~I^6X^0R~h~6^7g^0R
+h18,#a98e79%~c]760
+,#91adbd
+H810,#a9b8c5%none
+h20,#a8b2c4%none
+'/><!650 
+v30m-10-30h20m-20
+" rx="3~3#8eb9d
+a0c9e1'/><
+95l-^8bl-42-43h25}
+510^72}d4dfc3'/>^6W
+^8J~2d9e5ed'/>^7e^7f
+' rx^6F6d5e1'/>
+b4c9b3'/>^7b^7c^7d
+^8M}ccdce4'/>
+ stop-color="#
+^70}c4
+m-8 0^8I~5>
+<!730 
+^8ah65l15-
+<circle cx='695' cy='80' r='4' fill='#bca18e'/>
+<path d='M689 102h22v20h20v22h-20v20h-22v-20h-20v-22h20Z' stroke='none' fill='#9dbbb9'/>
+text x='
+ed'/><!
+225H810,#9bb2c3%none
+ 640 145T800 145,#86b
+' cy='85' r='
+40%#e1cfab'/><!
++750' cy='
+a4'/>^7h<^8N12^62^6znone
+^8PM^8gm-34-32^8Sh80^8d
+20 25 0^8H#a6cce2^0m
+~112~042~2f6f4^1W
+^8R^8f}d8e7ef'/><
+^8Z}dfd5ca'/>^7k^7l
+^6Dv85H570}d3e0e7
+h-20q-14 0^8l 0^8n
+!535 ^6A}^6H
+~148~037~2d6b6
+v27,#d6a182~8
+!480 145Q560 
+^70}c4^8Yq90-
+18 28-55 28^8Q
+v60,#b9a681
+115 65 0 1 0
+' r='18%#
+<circle cx='714' cy='103' r='5' fill='#bca18e'/>
+<path d='M550 229h240M560 215h220M578 112v103m45-103v103m45-103v103m45-103v103m45-103v103' stroke='#91b2c9' fill='none'/>
+' cy='116' r='
+' cy='125' r='
+~H^63~H
+!440 200H820,#b3c9
+' r='17%#
+b5cac9'/>
+' r='29%~c^1V
+638' cy='112' r='
+711' cy='159' r='
+622' cy='113' r='
+695' cy='160' r='
+<!650 
+784' cy='66' r='
+!480 195^6E^3U0~X[
+l22-33 23 33h50~E~7
+ 52-73h-32l16-34}
+-65 110 0-55 65-110
+0Zm0 0-32-27v54}
+?785' cy='55' r=
+V131,#d1a18b~8
+l-32 62h29l-12 45
+<!765 
++730' cy='
+131^0Wd1a18b
+~Rbbad96+
 <path d='M638 104h104m-104 23h104m-104 23h80m-80 23h104' stroke='#91b2c9' fill='none'/>
 <text x='690' y='215' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>
-<circle cx='610' cy='116' r='29' fill='none'/>
-<text x='610' y='123' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
-<circle cx='758' cy='116' r='37' fill='#e1d1b0'/>
-<circle cx='758' cy='116' r='29' fill='none'/>
-<text x='758' y='123' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
-<path d='M650 103L715 103M704 96L715 103 704 110' stroke='#91b2c9' fill='none'/>
-</svg>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 820 360'>
-<circle cx='765' cy='80' r='29' fill='#d7e3ea'/>
 <text x='690' y='86' font-family='sans-serif' text-anchor='middle' font-size='17' fill='#7e9db4' stroke='none'>
-<path d='M480 100Q610 90 820 100V280H480Z' stroke='none' fill='#d9c5b2'/>
-<path d='M480 100Q610 90 820 100' stroke='#9bb58b' fill='none'/>
-<path d='M500 133H820M500 174H820M500 225H820' stroke='#c1a58c' fill='none'/>
-<rect x='735' y='82' width='28' height='148' rx='3' fill='#c6dce8'/>
-<rect x='565' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
-<rect x='617' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
-<path d='M640 125h130M705 60q-52 65 0 130m0-130q52 65 0 130M650 93h110M650 157h110' stroke='#a3becc' fill='none'/>
 <path d='M730 55Q560 30 585 125T730 195M730 55Q900 30 875 125T730 195M730 70Q630 80 640 125T730 180M730 70Q830 80 820 125T730 180' stroke='#a0b9d4' fill='none'/>
-<rect x='669' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
-<path d='M540 203l52-30 44 15 52-60 45 25 58-50' stroke='#91b2c9' fill='none'/>
-<rect x='620' y='136' width='130' height='45' rx='3' fill='#c6dce8'/>
-<rect x='700' y='102' width='27' height='34' rx='3' fill='#c6dce8'/>
-<path d='M500 247q40-14 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>
-<path d='M510 200Q665 20 820 200' stroke='#a5bbd0' fill='none'/>
-<path d='M575 235l40-80m30 80v-80m60 80-25-80m95 80-55-80' stroke='#a9bea1' fill='none'/>
-<g transform='translate(638 120) scale(0.72)'>
-<path d='M570 211v29' stroke='#aab7a6' fill='none'/>
-<path d='M645 75l-41 73h25l-42 43h116l-42-43h25Z' stroke='none' fill='#b4c9b3'/>
-<path d='M645 191v29' stroke='#aab7a6' fill='none'/>
-<rect x='690' y='89' width='110' height='123' rx='3' fill='#c5d7e5'/>
-<text x='615' y='139' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>
-<text x='745' y='139' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>
-<path d='M665 169h30' stroke='#91b2c9' fill='none'/>
-<g transform='translate(706 105) scale(0.72)'>
-<path d='M530 158h270' stroke='#a7bfce' fill='none'/>
-<path d='M650 90L695 140M692 126L695 140 682 136' stroke='#91b2c9' fill='none'/>
-<path d='M690 185L750 215M742 203L750 215 736 216' stroke='#91b2c9' fill='none'/>
-<path d='M500 155h320M500 205h320' stroke='#b8aa9e' fill='none'/>
-<path d='M725 110l-90 150' stroke='#a58d8d' fill='none'/>
-<circle cx='695' cy='80' r='4' fill='#bca18e'/>
-<path d='M705 130L760 130' stroke='#a9bac8' fill='none'/>
-<circle cx='700' cy='133' r='55' fill='#dce7e8'/>
-<path d='M689 102h22v20h20v22h-20v20h-22v-20h-20v-22h20Z' stroke='none' fill='#9dbbb9'/>
-<circle cx='714' cy='103' r='5' fill='#bca18e'/>
-<circle cx='490' cy='65' r='4' fill='#b4bdd6'/>
-<circle cx='527' cy='106' r='4' fill='#b4bdd6'/>
-<circle cx='564' cy='147' r='4' fill='#b4bdd6'/>
-<circle cx='601' cy='188' r='4' fill='#b4bdd6'/>
-<circle cx='638' cy='84' r='4' fill='#b4bdd6'/>
-<circle cx='675' cy='125' r='4' fill='#b4bdd6'/>
-<path d='M550 229h240M560 215h220M578 112v103m45-103v103m45-103v103m45-103v103m45-103v103' stroke='#91b2c9' fill='none'/>
 <circle cx='733' cy='126' r='6' fill='#bca18e'/>
-<circle cx='492' cy='166' r='4' fill='#b4bdd6'/>
-<circle cx='529' cy='207' r='4' fill='#b4bdd6'/>
-<circle cx='566' cy='103' r='4' fill='#b4bdd6'/>
 <rect x='540' y='211' width='26' height='19' rx='3' fill='#c6dce8'/>
 <rect x='585' y='192' width='26' height='38' rx='3' fill='#c6dce8'/>
 <circle cx='760' cy='130' r='12' fill='#d4b29f'/>
 <text x='695' y='68' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
-<circle cx='765' cy='78' r='30' fill='#dce7ed'/>
 <path d='M570 150l105-80 105 80M655 235v-58h40v58' stroke='#91b2c9' fill='none'/>
-<path d='M560 236h240' stroke='#91b2c9' fill='none'/>
-<text x='680' y='65' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>
 <rect x='682' y='90' width='110' height='128' rx='3' fill='#d9e6ed'/>
+ 52 0t52 0q26 -
+#a5b5c0'/><
+ transform=
+' y='65' 
+font^6j^6l
+0-29Z~3#a6cce2"~L
+q-20 25 0 29 20-
+!505 215q65-30 105-12
+H820,#
+t95-45 100-33,#9bb
+<!550 
+!510 226h90l22-18 22
+ 700 135)%none,#aab7cd
+H810,#
+768' cy='67' r='
+650 130L705 130^04~5>^6Y
+^1x^0T />
+ 27^742 30 30,#afbb92
+^7p<!765 48v30h30*'
+'/><^8i='24'^2V'rotate
+!670 145l22 22 39-47
+^4x<!689 102h22v20h20
+ 25 60-20 84}b4cbae
+20h-20v-22h20}9dbbb
+?^01133' r='55^0Ee8
+-63h-13m113 0h13{
+-20 38 51-21 42Z,
+-125m0 40^742 30 30
+' y='130~132~055
+ 0 1-13-44}a4bad
+^6Z^6a^6b^6c^6d^6e^7m^7n^7o
+l40 57 23-77,#e1
+ 28q35-10 30-30-25
+~F710 132~954~I
+v-13m0 113v13m-50
+l45-105,#93b397
+1b9bf%#c6c9c~S
+^0917%#b4cbd~S
+230h295,#b2c4cf
+ 1 0 13 44 30 30
+q28 -38 56 0t56 
+v22h-20v20h-22v-
+{~V><~a"
+690' cy='
+^0o}a0c9e1^1E
+27%#d8e3f0'/>
+' cy='110' r='
+q40-18 ~mt~m
+^02^2L<!
+<path d='M665 169h30' stroke='#91b2c9' fill='none'/>
 <rect x="-8" y="0" width="16" height="70" rx="8" fill="#edf5fb"/>
 <circle cx='752' cy='102' r='4' fill='#bca18e'/>
-<path d='M475 75L595 75M583 68L595 75 583 82' stroke='#91b2c9' fill='none'/>
-<path d='M475 111L595 111M583 104L595 111 583 118' stroke='#91b2c9' fill='none'/>
-<path d='M475 147L595 147M583 140L595 147 583 154' stroke='#91b2c9' fill='none'/>
 <circle cx='603' cy='144' r='4' fill='#b4bdd6'/>
 <path d='M580 160l96-70 96 70M657 232v-50h38v50' stroke='#91b2c9' fill='none'/>
 <circle cx='705' cy='130' r='15' fill='#b9b4cc'/>
@@ -3780,15 +3989,52 @@
 <circle cx='710' cy='132' r='13' fill='#d7c5c4'/>
 <path d='M700 58l63 24v59q0 52-63 88-63-36-63-88V82Z' stroke='none' fill='#c6dbd5'/>
 <path d='M678 89v132M584 115h72m-72 23h72m-72 23h58M701 115h72m-72 23h72m-72 23h58' stroke='#91b2c9' fill='none'/>
+q26 -18 52 0t52 
+<rect x=
+-width="3"
+9%none
+' rx='4%#
+%#a6c5d8
+'/><!740 
+%~c]
+h18,#a98e
+-36-34 30 2 36 34
+!620 246Q700 180 655 118
+~112~044^3Yf7f4^1W690 
+v25,#dba282~8690' cy=
+]540' y='140~156~094
+{"#e3b879
+705 95l^8K^8j,#e0c092
+!540 235v-90^8h38l65-
+25t-30-20M450 140h220
+' y='190~136~012~2
+96-70 96 70v72H580}
+~A^3E^6f^6gN - R</text
+470 100h140q35 0 35-
+0 34 22t-32 22{~V
+~H^077"^4Zcy="70" r
+m-9 0h18~E~7+755
+19 17-20-27 16-57}
+" r="5~3#8caeca~k
+~Cb98d6d'/><]684
+7-7,#a88d7f%~c
+~4606' cy='114' r=
+10 8 -10 8 10~E~7
+-46h-10m82 0h10,
+ 45 24-12 27-31 45
+"/><stop offset="
+10m0 86v10m-38-48
+T700 54,#8eabc3
+ 73-31 83-65-7-35
+,#9dbda7%none
+38v128}c8d9e0'/
+v-10m0 82v10m-36
+^02^7q^7r^7s<!
 <path d="M-49 23A54 54 0 1 1 49 23" fill="#eef5fb" stroke="#91aec8" stroke-width="3"/>
 <path d="M-36-21l7 5M0-45v9M36-21l-7 5M0 0l23-23" stroke="#7299bc" stroke-width="3" stroke-linecap="round"/>
 <circle r="5" fill="#7299bc"/>
-<circle cx='663' cy='127' r='15' fill='#d2a596'/>
-<circle cx='711' cy='82' r='15' fill='#d2a596'/>
-<circle cx='759' cy='127' r='15' fill='#d2a596'/>
 <rect x='729' y='166' width='12' height='42' rx='3' fill='#f6f4ed'/>
 <path d='M735 183v27' stroke='#d6a182' fill='none'/>
-<path d='M730 62v116M672 120h116M690 80l80 80m-80 0 80-80' stroke='#92b3c9' fill='none'/>
 <rect x='729' y='77' width='12' height='54' rx='3' fill='#f0f3f4'/>
 <path d='M675 170l35-70h45l-25 145' stroke='#a6b7c3' fill='none'/>
 <path d='M480 140q17 -9 34 0t34 0q17 -9 34 0t34 0q17 -9 34 0t34 0q17 -9 34 0t34 0q17 -9 34 0t34 0' stroke='#82b1ce' fill='none'/>
@@ -3812,6 +4058,31 @@
 <circle cx='790' cy='200' r='37' fill='#e1d1b0'/>
 <circle cx='790' cy='200' r='29' fill='none'/>
 <text x='790' y='207' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+/><circle 
+ height=
+opacity="
+~H^63~H^6k~H
+%#c6dce
+%#a6c5d
+ 35 0t35 0
+]760' y='
+v103m45-103v103m45-103
+~112~0
+!480 145
+?730^0B58^0p'/>^7w<!730
+-45 48 45^1B~5>^7t^7u^7v
+510 170h165l35^7B}d3dee
+ 275-20L795 250H520}bad
+!510 165h154l40^7B}c8
+]650' y='75~186~0154
+y='120~136~030~2e8eff
+]530' y='115~1275~0
+h92M625 232h92M640 118
+100 20-50-55-100-20}
+ 35q-40-5^3d,#aebd98
+^01140' r='66%#dfe9
+!695 230V108m0 0-57
+<circle cx='700' cy='133' r='55' fill='#dce7e8'/>
 </linearGradient>
 <path d="M440 234H820" fill="none" stroke="#87aac3"/>
 <circle cx="710" cy="67" r="18" fill="#bdd1e1"/>
@@ -3880,1186 +4151,926 @@
 <circle cx='785' cy='209' r='14' fill='#a6c5d8'/>
 <path d='M674 143l19 20 35-45' stroke='#91b3aa' fill='none'/>
 <rect x='565' y='90' width='110' height='128' rx='3' fill='#c2d5e2'/>
-' fill='
-' stroke='
- stroke=
-path d='M
-'/><circle cx='
-<path d=
-circle cx='
-circle cx=
-/><circle 
-/><path 
-><circle 
-" stroke
-none'/><
-" fill="
- fill="none"
-' height='
--family='sans-serif' text-anchor
-' width='
--linecap="round"
- height=
--linecap="round
-rect x='
-g transform='translate(
  fill="#
--linejoin="round">
-q26 -18 52 0t52 
-='middle' font-size='
- 52 0t52 0q26 -
-/><rect x=
-715 145L650 145M661 152L
 -width="3" 
- opacity=".
-<rect x=
-#a5b5c0'/><
-opacity=".
- transform=
--width="3"
  52 0t52 0
-"#87aac3"/
-opacity="
-transform=
 -width="3
--width="
+"none"/><
+610' cy='
+,#91b2c9
+8%none
+,#91adbd%none
+'http://www^6p='0^6s
+230v-83^8234l60-34v117
+17%#dcb4c5+
+~1150~0
+!570 150l105-80 105 80
+^3U0^3U0
+='4%#b
+105-12t95-45 100-33,
+c6d7df'/>^7U^7V^7W
+" r="5~3#8caeca"
+' cy='85' r
+l-10 24{
+~2c6dce
+^1x^0T /
+ ^6A}^6H^14
+!640 232V80h62v152M625
+!525 120h140v72h100v-
+<circle cx='758' cy='116' r='37' fill='#e1d1b0'/>
+<circle cx='758' cy='116' r='29' fill='none'/>
+<text x='758' y='123' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+<path d='M650 103L715 103M704 96L715 103 704 110' stroke='#91b2c9' fill='none'/>
+<circle cx='765' cy='80' r='29' fill='#d7e3ea'/>
+<path d='M540 203l52-30 44 15 52-60 45 25 58-50' stroke='#91b2c9' fill='none'/>
+<path d='M575 235l40-80m30 80v-80m60 80-25-80m95 80-55-80' stroke='#a9bea1' fill='none'/>
+<g transform='translate(638 120) scale(0.72)'>
+<path d='M705 130L760 130' stroke='#a9bac8' fill='none'/>
+<circle cx='490' cy='65' r='4' fill='#b4bdd6'/>
+<circle cx='527' cy='106' r='4' fill='#b4bdd6'/>
+<circle cx='564' cy='147' r='4' fill='#b4bdd6'/>
+<circle cx='601' cy='188' r='4' fill='#b4bdd6'/>
+<circle cx='638' cy='84' r='4' fill='#b4bdd6'/>
+<circle cx='675' cy='125' r='4' fill='#b4bdd6'/>
+<path d='M560 236h240' stroke='#91b2c9' fill='none'/>
+<text x='680' y='65' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>
+><circle 
+ fill="none"
+-family='sans-serif' text-anchor
+-linecap="round
+='middle' font-size='
+715 145L650 145M661 152L
 #87aac3"/
-translate(
-610' cy='116' r='
-' cy='116' r='
-' cy='125' r='
-) scale(0.
- cx='700' cy='
-~0~9~A~BJPY~0~C<
 650 145 661 138
 .w3.org/2000/svg' viewBox
 http://www.w3.org/2000
+) scale(
+ 0 820 360'>~P^7R^7S^7T
+' cy='125
+q-22 30 0 
+765 51v29h29
+"none"/>
+,none%#
+H805,#8eafc8%
+,#82b1ce%
+^6U<!^6v,#a3b9c9
+^7-!^6m^6o
+540 45Q690 80^7_^83
+Z,#a7bac8%
+ 235l65-80h180l65 80
+' r='10%
+q-35-10-30-30 25 
+,#a7a0b
+!^88,#b8cbd8
+' r='12%#
+510 226h90l22-18 22 
+' cy='112' r='
+%#ccb69b+
+-70h45l-25 145H510
+%#c9b598+
++638' cy='112
++711' cy='159
++622' cy='113
++695' cy='160
+^72}d4dfc3'/>
+535 ^6A}^6H
+,#dba282~8690
+ 130^04~5>^6Y
+ 56 0t56 0q28 -
+606' cy='114
+760 100v100m-9-100h18
+100v100m-9-100h18M751
+<circle cx='610' cy='116' r='29' fill='none'/>
+<text x='610' y='123' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+<path d='M480 100Q610 90 820 100V280H480Z' stroke='none' fill='#d9c5b2'/>
+<path d='M480 100Q610 90 820 100' stroke='#9bb58b' fill='none'/>
+<path d='M500 133H820M500 174H820M500 225H820' stroke='#c1a58c' fill='none'/>
+<rect x='735' y='82' width='28' height='148' rx='3' fill='#c6dce8'/>
+<rect x='565' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
+<rect x='617' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
+<rect x='620' y='136' width='130' height='45' rx='3' fill='#c6dce8'/>
+<rect x='700' y='102' width='27' height='34' rx='3' fill='#c6dce8'/>
+<path d='M500 247q40-14 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>
+<path d='M510 200Q665 20 820 200' stroke='#a5bbd0' fill='none'/>
+<path d='M570 211v29' stroke='#aab7a6' fill='none'/>
+<path d='M645 75l-41 73h25l-42 43h116l-42-43h25Z' stroke='none' fill='#b4c9b3'/>
+<path d='M645 191v29' stroke='#aab7a6' fill='none'/>
+<rect x='690' y='89' width='110' height='123' rx='3' fill='#c5d7e5'/>
+<text x='615' y='139' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>
+<g transform='translate(706 105) scale(0.72)'>
+<path d='M530 158h270' stroke='#a7bfce' fill='none'/>
+<path d='M650 90L695 140M692 126L695 140 682 136' stroke='#91b2c9' fill='none'/>
+<path d='M690 185L750 215M742 203L750 215 736 216' stroke='#91b2c9' fill='none'/>
+<path d='M500 155h320M500 205h320' stroke='#b8aa9e' fill='none'/>
+<path d='M725 110l-90 150' stroke='#a58d8d' fill='none'/>
+<circle cx='492' cy='166' r='4' fill='#b4bdd6'/>
+<circle cx='529' cy='207' r='4' fill='#b4bdd6'/>
+<circle cx='566' cy='103' r='4' fill='#b4bdd6'/>
+<circle cx='765' cy='78' r='30' fill='#dce7ed'/>
+<path d='M475 75L595 75M583 68L595 75 583 82' stroke='#91b2c9' fill='none'/>
+<path d='M475 111L595 111M583 104L595 111 583 118' stroke='#91b2c9' fill='none'/>
+<path d='M475 147L595 147M583 140L595 147 583 154' stroke='#91b2c9' fill='none'/>
+<circle cx='663' cy='127' r='15' fill='#d2a596'/>
+<circle cx='711' cy='82' r='15' fill='#d2a596'/>
+<circle cx='759' cy='127' r='15' fill='#d2a596'/>
+<path d='M730 62v116M672 120h116M690 80l80 80m-80 0 80-80' stroke='#92b3c9' fill='none'/>
+-linejoin="round">
+610' cy='116' r='
+ cx='700' cy='
+~A^6Q^6R^6SJPY~A^6T<
  610 145T745 260L805 260
-#e1d1b0'/>~7~8
-#e1e9ee'/>~5~6
+#e1d1b0'/>^7P^7Q
+#e1e9ee'/>^2I^2J
 l60-34v34l60-34v
 Q660 175 690 135T610 45
-) scale(
-' cy='105' r='
 -25-30 12-39 13-36
  45-18 29-12 39 17
-)'>~2~3~1
- 0 820 360'>~4~H~I~J
-' cy='115' r='
-' cy='125
-' y='65' 
-"none"/><
-<text x='
-80 0t80 0
-700' cy='
 615' y='65
 175' rx='3
-' cy='161' r='
-q-22 30 0 
-610' cy='
-765 51v29h29
 510 230h290M530 230V75
 520 181h285l-36 47H560
 480 245h65l15-15 14 
-"none"/>
-text x='
 #d3dfe6'/><
-' cy='100' r='
  60 15-45 15 15h155
  28 7 13 40Z
-^2-#91b2c9^2znone
-^2-#91b2c9^2z
-Z^2-none^2z#
-^2-#91b2c9
-^2-none^2z#
-c9^2znone
-9^2znone
-^2znone'/
-^3Anone"^2_
-' rx='3^2z#
-g^3S52^38^3c^38^3H^38^3L
-^2z^39^30
-^2znone^31
-^2z#a5b5c0^31
-H805^2-#8eafc8^2z
-^3I^45^3E150^3C^46^2z^3r
-^38^3c^38^3H^38
-^2z#7e9db4^2-none'>
-H805^2-#8eafc8
-^2-#82b1ce^2z
-^38^3c^38
-^2-#92b3c9
-<^30550 245h245^2-#a3bdcf
-^3w^3x^4J^3A#d0e0ec"^2_
-8^2znone
-' r='6^2z#
-30^3i42^2z#bad6e3'/>
-~F<^30^4A^2-#a3b9c9
-' r='5^2z#
-^33^3g37^2z^3q
-^2-#82b1ce
-^2-#91adbd^2znone
-^2-#92b3
-~F<^30^4A^2-#a3b9
-"^2_^4E^32"M
-25^3v56^2z#edd5a8'/>
-^30440 200H820^2-#b3c9
-' r='4^2z#
-"/>^32"M
-4^2z#b99ea6
-' font^3D^3N
-/www^3n='0^3z<^30750 100
-'http://www^3n='0^3z
-^3Z>^32"M
-^3l^30^3Q^3m
-font^3D^3N
-540 45Q690 80^3p^3t
- r='17^2z#dcb4c5^31
-Z^2-#a7bac8^2z
-^4G^30^4D30 14-45 15^4I^2-
-8'/><^30
-230v-83^3s34l60-34v117
-17^2z#dcb4c5^31
-' r='9^2z#d6a182
-^33705^3i65^2z#dce7ed'/>
-0-29Z^3A#a6cce2"^2_
-^3E150^3C
-' r='7^2z#
-570 105^3j72^3y~W~2~3~1~e~2
-' r='9^2z#
-^30570 150l105-80 105 80
-' r='17^2z#
- 29 20-4 0-29Z^3A
-h18^2-#a98e79^2z^39^3I760
-h16M500 245H820^2-#91adbd
-' r='10^2z#
-^3I560' y='89^3E110^3C123
-^3M0^3M0
+<!550 245h245,#a3bdcf
+/www^6p='0^6s<!750 100
+^8B!^8A30 14-45 15^8C,
+ 29 20-4 0-29Z~3
+h16M500 245H820,#91adbd
+]560' y='89~1110~0123
 -90 100m115-100-90 100
-^4E^32"M
- 235l65-80h180l65 80
-q-20 25 0 29 20-
-^4825 22-5 0-25
-' r='10^2z
-' r='8^2z#
-^4829 22-1 0-29
-^30550 110l120-65 120 65
-='4^2z#b
-' cy='120' r='
-^2z#c6dce
-^2-#91adbd
-^2z#d4e3ed
-^30505 215q65-30 105-12
-^30480 220q26 -12^3O12^3O
-q-35-10-30-30 25 
-' rx='4^2z#
-105-12t95-45 100-33^2-
-ed'/><^30
-H820^2-#
+^6u29 22-1 0-29
+!550 110l120-65 120 65
+!480 220q26 -12^2T12^2T
 h85l22-15 24 15 30
-225H810^2-#9bb2c3^2znone
-^30640 240l45-156 45 156
-H810^2-#a9b8c5^2znone
-^2-#a7a0b
-c6d7df'/>~K~L~M
-" width="25"^3G"
- r='12^2z#c6d8da
-' cy='65' r='
- 55h88^2-#86a8be^2znone
- 640 145T800 145^2-#86b
-^2z#a6c5d8
-^30520 85Q640 48 800 85
+!640 240l45-156 45 156
+ 55h88,#86a8be%none
+!520 85Q640 48 800 85
 h26M630 120h110M645 145
 -56 70 0 80 56-10
-b5cac9'/><^30
-b99ea6^31
-h20^2-#a8b2c4^2znone
-t95-45 100-33^2-#9bb
-15 0-28Z^3A#9ac9df
-^2z#dce7
+b99ea6+
+15 0-28Z~3#9ac9df
 150q29 0 29-18t-22
 24-38h48m-24 38-25
-<^30550 
-^30510 226h90l22-18 22
-dce8'/>~g~h<^30520 240
-^30500 120h320v130H500
- 35 0t35 0q17.5
-<^30750 
-^30^4B^2-#b8cbd8
-<^30480 220
-'/><^30740 
+dce8'/>^7i^7j<!520 240
+!500 120h320v130H500
+<!480 220
 41 73h25l-42 43h116
 -15-23 1-23 13a23
 M645 120l75 120m0-120
-^2-#a9bac8
-='37^2z#e1d1b0^31
-b5cac9'/>
-' cy='85' r='
-^2z#a6c5d
-<^30740 55q-30-
-' r='12^2z#
-b7cedc'/>~R~S~T
-510 226h90l22-18 22 
+b7cedc'/>^7X^7Y^7Z
 V205Q650 235 520 205
 655 190h60m-51-32h42
-' r='29^2z^39^4F
 l65-38v38l65-38v
-<^30510 
- 700 135)^2znone^2-#aab7cd
-'/><^30650 
-638' cy='112' r='
-711' cy='159' r='
-622' cy='113' r='
-695' cy='160' r='
-v30m-10-30h20m-20
-40^2z#e1cfab'/><^30
-"/><^34"
-' cy='112' r='
-H810^2-#
-^2z#ccb69b^31
-ellipse^3k135' rx='67' ry
-^2z^39^3I
-735' cy='
+ellipse^7z135' rx='67' ry
 m115-100-90 100
  42m25-42 25 42
-<^30650 
-2'/><^30
- 35 0t35 0
--70h45l-25 145H510
 -14 12t14 12h12q14
-" rx="3^3A#8eb9d
-h18^2-#a98e
-^3I760' y='
-784' cy='66' r='
-768' cy='67' r='
-' r='13^2z#
-^2z#c9b598^31
  23 0 0 0 46 0
-^31750' cy='
-^33^44130' r='
-" r="5^3A#8caeca"
-a0c9e1'/><
- 14 12t-14 12h-20
--36-34 30 2 36 34
-^31638' cy='112
-^31711' cy='159
-^31622' cy='113
-^31695' cy='160
-' cy='85' r
-780' cy='
-^4L^39^30
-l-10 24^4S^4_
-'http:/^4zV280M741 
-l-10 24^4S
-^5j-55 30 55h85^4K
-q^5x 0-80^4Ma8cce1
--8^6E^6xC23 1 8-^60
-a4'/>~f<^5d12^3Y^4dnone
-^5lM^6Qm-34-32^5wh80^6F
-^50^4K'/
-95l-^6Dl-42-43h25^4M
-510^5Q^4Md4dfc3'/>~V
-' cy='138^4v^5z
-^54^55#a7a0b^4i
-^5M^4Td9e5ed'/>~a~b
-^4e^3F />^32"M
-^30480 195^5N^3M0^4o^4V
-^4Tc6dce8
-^5Q^4Md4dfc3'/>
-20 25 0^5I#a6cce2^4s
-^3E12^3C42^4Tf6f4^5h
-^4Tc6dce
-^5V^4Ma6cde
-v17l13 7^4K
-^5N^3M0^4o
-^5v^6P^4Md8e7ef'/><
-^67^4Mdfd5ca'/>~i~j
-^5Gv85H570^4Md3e0e7
-^4U^32"M
-^3A#dceaf2^4w
-^54#d3dfe6^31
-l22-33 23 33h50^4q^4P
-h-20q-14 0^6p 0^70
-650 130L705 130^6G^4R>~l
-^30535 ^57^4M^5o
-^4ZBOND~0~G
-^4e^3F />
-^4e^3F /
-^3A#f2d297^4w
-^30530 202^4c
-^30530 168^4c
- 27^5e2 30 30^2-#afbb92
-^12<^30765 48v30h30^4K'
-^3E48^3C37^4Td6b6
-' rx^5X6d5e1'/>
- 52-73h-32l16-34^4M
-b4c9b3'/>~X~Y~Z
--65 110 0-55 65-110
-^5W^4Mccdce4'/>
-'/><^6g='24'^3W'rotate
-^30670 145l22 22 39-47
-~m<^30689 102h22v20h20
-v103m45-103v103m45-103
-^30620 246Q700 180 655 118
-v27^2-#d6a182^4W
-^30530 115^4c
-535 ^57^4M^5o
- ^57^4M^5o~P
- 25 60-20 84^4Mb4cbae
-0Zm0 0-32-27v54^4M
-^33785' cy='55' r=
-~0^4g^4R
-^30^4C^4M^6N
-20h-20v-22h20^4M9dbbb
-^33^44133' r='55^61e8
- stop-color="#
-^3E12^3C44^5ff7f4^5h690 
-v25^2-#dba282^4W690' cy=
-^30480 145Q560 
-V131^2-#d1a18b^4W
-^52^4Mc4^66q90-
-l-32 62h29l-12 45
-^3I540' y='140^3E56^3C94
-)" d="M0-28C
-h^62-18M610 
--63h-13m113 0h13^4S
-^4S"#e3b879
-^3E12^3C
-<^30760 
-705 95l^5O^6j^2-#e0c092
-^52^4Mc4
--20 38 51-21 42Z^2-
--125m0 40^5e2 30 30
-^30540 235v-90^6S38l65-
-^2-#dba282^4W690
-18 28-55 28^5s
-^30480 145
- 70l-13 28
-h155^5n^4i
-' y='130^3E32^3C55
- 0 1-13-44^4Ma4bad
-~p~q~r~s~t~u~x~y~z
-l40 57 23-77^2-#e1
- 28q35-10 30-30-25
-^3J710 132^3j54^3y
-25t-30-20M450 140h220
-m-8 0^5K^4R>
-^4ud8^4R>~U
-' r='26^2z#
-^33730^5Y58^5b'/>^1X<^30730
-' y='190^3E36^3C12^4T
-96-70 96 70v72H580^4M
-v60m-^63^6k
-~0~d^14^15N - R</text
-v-13m0 113v13m-50
-^3E30^3C
-^2-#d6a48c
-l45-105^2-#93b397
-v60^2-#b9a681
-1b9bf^2z#c6c9c^56
-^4H17^2z#b4cbd^56
- 130^6G^4R>~l
-230h295^2-#b2c4cf
-470 100h140q35 0 35-
-0 34 22t-32 22^4S^3Z
-^38^3d7"^35cy="70" r
-m-9 0h18^4q^4P^31755
-19 17-20-27 16-57^4M
-<g^3W"^3f
--45 48 45^5a^4R>^1S^1T^1U
-510 170h165l35^6o^4Md3dee
- 275-20L795 250H520^4Mbad
-^3-^4x^31
-^30510 165h154l40^6o^4Mc8
-^4U<^34"
- 1 0 13 44 30 30
-q28 -38 56 0t56 
-^4y18^4b
-v22h-20v20h-22v-
-" r="5^3A#8caeca^6c
-^4jb98d6d'/><^3I684
-7-7^2-#a88d7f^2z^39
-^4X606' cy='114' r=
-10 8 -10 8 10^4q^4P
-^4S^3Z><^34"
-^2z#d2a596
-^59'/><^30
-115 65 0 1 0
-^30640 232V80h62v152M625
-^3I650' y='75^3E86^3C154
-y='120^3E36^3C30^4Te8eff
-690' cy='
-^5S^4Ma0c9e1^6V
-^3I530' y='115^3E275^3C
--46h-10m82 0h10^2-
-<^30765 
-<^30730 
-27^2z#d8e3f0'/>
- 56 0t56 0q28 -
-700' y='
- 45 24-12 27-31 45
-'/>^4r^4P
-705 130L
-^30525 120h140v72h100v-
-h92M625 232h92M640 118
-100 20-50-55-100-20^4M
- 35q-40-5^71^2-#aebd98
-"/><stop offset="
-10m0 86v10m-38-48
-T700 54^2-#8eabc3
-' r='18^2z#
-^6Bh65l15-
- 73-31 83-65-7-35
-^2-#9dbda7^2znone
-38v128^4Mc8d9e0'/
-' cy='110' r='
-q40-18 ^43t^43
-606' cy='114
-96b4c9^31
-^31730' cy='
-131^5Ld1a18b
-760 100v100m-9-100h18
-100v100m-9-100h18M751
-^4vbbad96^31
-^4k~O<^30
-^44140' r='66^2z#dfe9
-^30695 230V108m0 0-57
-^6A^4R>~Q
-v-10m0 82v10m-36
-^4k^19^1A^1B<^30`;
-      const rowData = `@WX|<svg xmlns="^3o/svg" viewBox="0 0 820 360"><|>~1~D
-01|defs><radialGradient id="sun"><stop^89ffcf72" stop-^3V75^9b1"^89ffcf72" stop-^3a0"/></radialGradient><linearGradient id="fade"><stop^89fff" stop-^3a0^9b1"^89f9c480" stop-^3V3"/>^1v</defs><^34"724" cy="76" r="113^3Aurl(#sun)^6c724" cy="76" r="36^3A#fff0b8"^3S85"/><g^2_"#ffe3a2^38^3d8^38^3F>^32"M724 22v-13M770 34l12-10M781 76h15"/>~1<g^3B^2_"#fff8e7^38^3d4"^3S8^38^3F>^32"M650 116q-10 14 0 28t0 28M669 108q-10 14 0 28t0 28"/>~1^32"M340 236Q440 195 520 222T660 184T820 220V360H340Z^3Aurl(#fade)^4w340 236Q440 195 520 222T660 184T820 220^4S"#f5bc73^38-^3V45^38^3X/><^34"660" cy="184" r="6^3A#f5bc73"/>^8-756 117)"^3S85">^3T"-8" y="0" width="16"^3G"56" rx="8^3A#fff9ed^4w0 14V56"^2_"#ef9e74^38^3d6^38^3F^35cy="55" r="12^3A#f3a27b"^2_"#fff9ed^38^3X/
-02|^34"728" cy="76" r="43^3A#c7d9f3"^3S45^4w738 43a34 34 0 1 0 19 54 38 38 0 0 1-19-54Z^3A#f1f5ff"^3S9"/><g^3Kfff"^3S8"><^34"665" cy="44" r="3^6c785" cy="37" r="2.5^6c680" cy="95" r="2"/>~1^32"M410 216Q500 250 590 267T820 210^4S"#779ac6^38^3R^3V35^6c590" cy="267" r="6^3A#779ac6"^3S45"/>^8-778 116)"^3S72">^3T"-7" width="14"^3G"54" rx="7^3A#f5f9ff^4w0 39V54"^2_"#739fc8^38^3d6^38^3F^35cy="54" r="10^3A#739fc8"^2_"#f5f9ff^38^3X/
-03|path d="M405 210Q490 120 570 170T820 151V360H405Z^3A#9bb9d2"^3S12^4w405 210Q490 120 570 170T820 151^4S"#7faac9^38^3R^3V38^4w400 183H820"^2_"#7faac9^4e-dasharray="9 9"^3S5"/>^8-720 82)"^3S65"^37r="44^3A#edf5fc"^2_"#9ab7cb^38^3d2^4w-19 -9H19M-19 9H19"^2_"#89a9c3^38^3d5^38^3F/><^34"-26" cy="-27" r="4^3A#e6b679^6c25" cy="28" r="4^3A#91b6d3"/
-04|g^3W"^3f732 79)"^3S66"^37r="44^3A#f4f9ff"^2_"#8db0ce^38^3X/>^32"M0-33V-28M33 0H28M0 33V28M-33 0H-28M0 0V-21M0 0L17 10"^2_"#779cbe^4e^3F^35r="4^3A#779cbe"/>~1<g^3B^2_"#9ab9d2"^3S28">^32"M435 250H820M435 207H820M435 164H820M490 145V260M550 145V260M610 145V260M670 145V260M730 145V260M790 145V260"/>~1^32"M435 238L490 222 550 232 610 179 670 155 730 187 790 208 820 218^4S"#80abc9^38^3R^3V48"/><g^3K80abc9"^3S55"><^34"490" cy="222" r="4^6c550" cy="232" r="4^6c610" cy="179" r="4^6c670" cy="155" r="4^6c730" cy="187" r="4^6c790" cy="208" r="4"/
-05|g^3S54">^32"M440 180H810^4S"#95adc1^4a-dasharray="8 9^4w460 205Q540 218 620 156T810 120^4S"#d8a77c^7N710 180V142m-7 7 7-7 7 7^4S"#d8a77c^7N560 180V214m-7-7 7 7 7-7^4S"#88accd^7i<^34"620" cy="156" r="6^3A#d8a77c"/
-06|g^3S54">^32"M440 180H810^4S"#95adc1^4a-dasharray="8 9^4w455 148Q525 115 600 186T810 207^4S"#8daecb^7N725 180V211m-7-7 7 7 7-7^4S"#8daecb^7N530 180V125m-7 7 7-7 7 7^4S"#d8a77c^7i<^34"725" cy="211^6-/
-07|g^3S54">^32"M435 211Q500 251 560 227T670 108T810 189^4S"#8caeca^7i<^34"670" cy="108" r="7^3A#e1b486^6c500" cy="239" r="7^3A#8caeca^4w759 108V239M746 108h26M746 239h26^4S"#9ea6b9^7N760 117l-7 9m7-9 7 9M760 230l-7-9m7 9 7-9^4S"#9ea6b9^7j
-08|g^3S54"><path^3W"^3f730 88^3u1.7^8H^7E"^36^3b"^3f785 130^3j55^8H^7E"^36^3b"^3f655 128^3j7^8H^7E^4w470 219H800M470 235H710^4S"#a0b9d0^7N715 87h30m-27 12 24-24"^2_"#f7fbff^4e^3F/
-09|g^3S54"><g^3Kd7e9f4"^2_"#8fb5ce^38^3d2">^32"M650 78l90-36 60 42-90 37Z^4w650 78v100l60 43V121Z^4w710 121v100l90-38V84Z"/>~1<path^3W"^3f690 133^3j48^8H^7E"^36^3b"^3f755 155^3j55^8H^7E"^36^3b"^3f745 74^3j3^8H^7E"/
-10|g^3S54"><path^3W"^3f740 105^3u1.05^8H^7E^4w470 70Q570 102 810 170^4S"#88aacb^7N470 205Q570 185 810 124^4S"#a7bdce^7i<^34"698" cy="146" r="7^3A#8caeca^4w640 244H810^4S"#a0b9d0^4e^3F ^36^3b"^3f670 226^3j32^8H^7E"^36^3b"^3f775 226^3j38^8H^7E"/
-11|g^3S54"><g^2_"#9cb6cc^3Anone^38^3d2">^3T"645" y="47" width="158"^3G"160" rx="14^4w632 87h35m-9-8 9 8-9 8M785 165h35m-9-8 9 8-9 8"/>~1<^34"668" cy="77^99722" cy="94^99773" cy="122^99684" cy="169^99742" cy="183^99774" cy="66^6-^36^3b"^3f720 138^3j55^8H^7E"/
-12|g^3S54">^32"M435 230L560 204 650 143 700 175 810 132^4S"#9aaeb2^7i^8-745 84)">^1P^1Q^1R~1^32"M745 136V160^4S"#88a3b6^4a-dasharray="5 5^6c745" cy="160^6-/
-13|g^3S54">^32"M440 224Q480 210 520 224T600 224T680 224T760 224T820 224^4S"#7eafca^7N520 216L630 95 720 216^4S"#a4b5b3^7i^8-751 74)">^1P^1Q^1R~1^32"M751 128V215^4S"#88a3b6^4a-dasharray="6 6"/
-14|g^3S54">^8-635 94)">^1P^1Q^1R~1^8-775 94)">^1P^1Q^1R~1^32"M658 207H752m-12-10 12 10-12 10^4S"#91a8bd^7N635 150v35M775 150v35^4S"#a3b7ca^7j
-15|g^3S54">^32"M470 83H699Q737 83 737 59T700 35^4S"#8fb6cc^7N430 128H775Q810 128 810 101T780 77^4S"#8fb6cc^7N470 170H695Q729 170 729 193T695 215^4S"#8fb6cc^7N555 240H790^4S"#a6c2d5^7j
-16|^7a440 82h280q45 0 45-28t-42-25M440 126h335q38 0 38-25t-32-24M510 170h200q35 0 35 22t-32 22^4S^4_768 145h45m-13-10 13 10-13 10^4S^3Z
-17|^7a465 90h130l28-22 27 62 40-96 26 56h84^4S^4_455 184h240q37 0 37 24t-34 24^4S^3Z
-18|^94730" cy="113" r="62^3A#e0ecf4^4w730 49v128M666 113h128M685 158l90-90m-90 0 90 90^4S^4_730 113l28-43-11 48Z^3A#91b5cb"^2_"none"/
-19|^7a682 84q^4h^5P700 105^79728 105^79756 105^79465 217H810M495 217v-45h28v45m27 0v-67h28v67m27 0v-31h28v31m27 0v-83h28v83^4S^3Z
-20|^7a690 81q^4h^5P690 97^79710 97^79730 97^79750 97^79770 97^7B^3Z><^34"624" cy="155" r="35^7b624 133v22l16 9^4S^4_445 238h360m-138 0v-63h32v63m28 0v-36h32v36^4S^3Z
-21|^7a690 81q^4h^5P738 100^5R4 ^5B^41^34"646" cy="165" r="39^7b632 179l28-28^9E632" cy="151" r="5^3A#86aec8^6c660" cy="179" r="5^3A#86aec8"/
-22|^7a693 85q^4h^5P686 124h24m-12-12v24m-8-20 16 16m0-16-16 16^4S^4_723 143h24m-12-12v24m-8-20 16 16m0-16-16 16^4S^4_761 115h24m-12-12v24m-8-20 16 16m0-16-16 16^4S^4_440 230H810M545 230v-25h30v25m28 0v-57h30v57m28 0v-38h30v38^4S^3Z
-23|^7a450 220Q530 196 610 207T810 179V250H450Z^3A#dcecf8^4s755 77v153m0-130h18m-18 25h10m-10 25h18m-18 25h10m-10 25h18^4S^4_678 85h24m-12-12v24m-8-20 16 16m0-16-16 16^4S^3Z
-24|^94743" cy="80" r="31^7k743 30^8m^8J"#e3b879^6c630" cy="155" r="35^7b630 133v22l16 9^4S^4_460 236h350M530 236q110-150 220 0^4S"#dcb97c"/
-25|^94745" cy="65" r="31^7k745 15^8m^8J"#e3b879^4w704 107l-64 108m98-107-37 108m70-101-11 101^4S"#dcb97c^4w510 218h300l-45 28H465Z^3A#d5e4ec"^2_"none"/
-26|^94743" cy="65" r="31^7k743 15^8m^8J"#e3b879^4w719 104l-90 98m119-95-90 98m116-89-90 98^4S"#dcb97c^4w585 182l116 65 22-35-116-65Z^3A#bfd9e9"^2_"none"/
-27|^94741" cy="65" r="31^7k741 15^8m^8J"#e3b879^4w610 100q^4h^5P682 111l-96 102m115-94-10 94m33-97 58 97^4S"#bdc8b2^4w440 234H820^4S^3Z
-28|^94749" cy="77" r="31^7k749 27^8m^8J"#e3b879^4w693 117l-72 105m104-100-32 100m66-99 9 99^4S"#b8a6d0^4w480 231h335^4S"#b8a6d0"/
-29|^7a590 85q^4h^5P682 123q^4h^5P707 69q^4h^41^34"766" cy="46" r="31^7k766 -4^8m^8J"#e3b879"/
-30|^4U^1w^32"M620 185q^4h^5P718 175q^4h^5P460 185h100^4S"#a4b7c6"/
-31|^4U^1w^32"M620 120q^4h^5P718 103q^4h^5P460 115h100^4S"#a4b7c6"/
-32|^4U^1w^32"M585 61q50-18 97 0t115-10M600 83q50-18 96 0t110-10M620 100q35-10 78 1t93-8^4S^3Z
-33|^7a490 230l110-93 100 93m-32 0 70-78 78 78^3A#c9dce7^4s450 100h358M510 130h305M450 160h325M500 190h315^4S"#c8d9e5"/
-34|^4U^1x^1y<^34"780" cy="79" r="26^7k780 41v-^9ch-10m86 0h10^8K^4w^8v^8dq34 ^8w
-35|^94653" cy="68" r="26^7k653 30v-^9ch-10m86 0h10^8K^4w706 111q^4h^5P732 126^79757 126^79782 126^79650 150^5R4 ^5B"none"/
-36|^7a460 128q130-70 320-32M460 185q130-70 320-32^4S^4_729 110v57m-8-47 8-10 8 10m-8 37-8 10-8-10^4S^4_620 196^5R4 ^5B"none"/
-37|^7a455 112q130-100 340-48M455 188q130-50 340-52^4S^4_690 67v92m-8-82 8-10 8 10m-8 72-8 10-8-10^4S^4_770 196^5R4 ^5B"none"/
-38|^7a680 205q-80-75 35-92-4 77-35 92Z^3A#bed6bb^4s665 223l45-100^4S"#9dbd9c"/>^1z^32"M460 233h355^4S"#a8c5b7^4w592 173^5R4 ^5B"none"/
-39|^7a500 223h305m-280 0 5-26m35 26 5-25m35 25 5-26m35 26 5-25m35 25 5-26m35 26 5-25^4S"#a0c2a0"/>^1z<^34"775" cy="80" r="26^7k775 42v-^9ch-10m86 0h10^8K"/
-40|^94730" cy="81" r="34^7b730 61v20l15 9^4S^4_640 140q^4h^5P665 157^79690 157^79715 157^7B^3Z
-41|^4U^8-680 78)">^17^32"M0 40V70"^2_"#80b5cf^8x="13^3A#80b5cf"/>~1^32"M668 145q12 13 24 0v25h-24Z^3A#a9d6e6^4s750 131q-^7R^8v^8dq34 ^8w
-42|^4U^8-680 78)">^17^32"M0 22V70"^2_"#80b5cf^8x="13^3A#80b5cf"/>~1^32"M668 145q12 13 24 0v25h-24Z^3A#a9d6e6^4s750 131q-^7R^8v^8dq34 ^8w><^34"765" cy="60" r="12^3A#e3bc8c"/
-43|^94745" cy="75" r="34^7b745 55v20l15 9^4S^3Z>^8-645 97)">^17^32"M0 56V70"^2_"#83afd4^8x="13^3A#83afd4"/>~1^32"M760 145h36m-18-18v36m-13-31 26 26m0-26-26 26^4S^3Z
-44|^7a622 148l86-62 86 62v88H622Z^3A#dbe5ee^4s605 151l103-75 103 75M704 236v-55h37v55^4S^4_640 199q-10-12 0-24t0-24m18 48q-10-12 0-24t0-24^4S"#d6a27d"/
-45|^7a622 148l86-62 86 62v88H622Z^3A#dbe5ee^4s605 151l103-75 103 75M704 236v-55h37v55^4S^4_650 179h103m-103 20h103^4S"#83b5d1^6c710" cy="144" r="14^3A#dceaf2"/
-46|^7a590 90q^4h^5P615 110^79640 110^79665 110^79680 205q-80-75 35-92-4 77-35 92Z^3A#bed6bb^4s665 223l45-100^4S"#9dbd9c"/>^1z^32"M630 236h140^4S^3Z
-47|^94720" cy="78" r="34^7b720 58v20l15 9^4S^4_655 131q-^7R710 147q-^7R765 129^5R4 ^5B"none"/
-48|^7a740 81q-^7R475 84q150 10 318 88M475 212q150-50 318-96^9E705" cy="142" r="7^3A#9ebfd5"/
-49|^7a610 88q^4h^5P695 88q^4h^5P635 106^79665 106^79695 106^79725 106^79755 106^79785 106^7B^3Z
-50|^7a690 90q^4h^5P713 60q^4h^5P710 108^79735 108^79760 108^79785 108^79748 103l-24 46h21l-17 41 47-55h-24l17-32Z^3A#e7c683"^2_"none"/
-51|^4U^3T"510" y="204^5p21^6q1"^3P"554" y="191^5p34^6q1"^3P"598" y="156^5p69^6q1"^3P"642" y="172^5p53" rx="3^3A#d5e5ee"^3P"686" y="198^5p27" rx="3^3A#d5e5ee"^3P"730" y="210^5p15" rx="3^3A#d5e5ee^6c757" cy="78" r="34^7b757 58v20l15 9^4S^4_510 238v8h113v-8^4S^3Z
-52|^4U^3T"510" y="204^5p21^6q1"^3P"554" y="191^5p34^6q1"^3P"598" y="156^5p69^6q1"^3P"642" y="172^5p53^6q1"^3P"686" y="198^5p27^6q1"^3P"730" y="210^5p15^6q1^6c757" cy="78" r="34^7b757 58v20l15 9^4S^4_510 238v8h245v-8^4S^3Z
-53|^4U^1x^1y^32"M^8v^8dq34 ^8w>^8-780 120)">^17^32"M0 56V70"^2_"#83afd4^8x="13^3A#83afd4"/></g
-54|^4U^1x^1y<^34"780" cy="65" r="26^7k780 27v-^9ch-10m86 0h10^8K"/>^8-780 120)">^17^32"M0 18V70"^2_"#dca883^8x="13^3A#dca883"/></g
-55|^7a720 81q-^7R480 190q100-10 200 30t120-10^9E680" cy="220" r="6^3A#8eb4ce"/
-56|^7a720 81q-^7R768 103q-^7R480 195q110 30 190-60t130 10^9E670" cy="135" r="6^3A#8eb4ce"/
-57|^7a485 230l105-100 100 100 65-72 65 72^3A#d6e4ec^4s460 100h350M460 130h350M460 160h350M460 190h350^4S"#c7d9e5^4w520 245h120m-120-7v14m120-14v14^4S^3Z
-58|^94740" cy="98" r="52^7b704 83l8 5M740 56v9M776 83l-8 5M740 98l-26 12^9E740" cy="98" r="5^3A^3e>^32"M455 230q40-12 ^43t^43^4S^3Z
-59|^94740" cy="98" r="52^7b704 83l8 5M740 56v9M776 83l-8 5M740 98l26 -28^9E740" cy="98" r="5^3A^3e>^32"M455 230q40-12 ^43t^43^4S^3Z
-60|^94755" cy="78" r="26^7k755 40v-^9ch-10m86 0h10^8K^4w625 100q^4h^41^34"665" cy="170" r="34^7b665 150v20l15 9^4S^3Z
-61|^94750" cy="82" r="34^7b750 62v20l15 9^4S^4_470 145h135q23 0 23-16t-20-16M490 180h100^4S^3Z
-62|^7a460 190h90l24-16 23 16 35-90 28 60 23-28 37 58h90^4S^4_^8v^8dq34 ^8w
-@SOIL|<svg xmlns=|>~D
-04|"^3o/svg" viewBox="0 0 820 360"><defs><linearGradient id="fade"><stop^89fff" stop-^3a0^9b.55"^89cba78a" stop-^3V16^9b1"^89cba78a" stop-^3V46"/>^1v<linearGradient id="heat"><stop^89f4bc85" stop-^3a0^9b1"^89f4bc85" stop-^3V5"/>^1v</defs>^32"M290 107Q480 116 620 97T820 95V360H290Z^3Aurl(#fade)^4w430 106Q600 111 820 92^4S"#b5bc8d^38^3d5"^3S65^4w390 153Q590 139 820 154M390 209Q590 196 820 210M390 269Q590 256 820 270^4S"#b38f74^38-^3V2^38^3d16^4w390 220Q600 229 820 212V245Q600 260 390 246Z^3Aurl(#heat)"/><g^2_"#fff6e7^38^3d2^3Anone"^3S9">^32"M725 110V292M716 110h18M718 155h14M718 200h14M718 245h14M716 292h18^6c725" cy="230" r="6^3A#efb17f^4w754 95Q750 117 738 127M754 95Q760 114 771 128"/>~1^32"M754 96V72"^2_"#a7af79^38^3X/>^32"M754 78Q729 74 731 58Q753 58 754 78M754 72Q756 50 779 51Q778 71 754 72^3A#a7af79"^3S8"/
-01|^4-^1-^1_^20<^30690 91v25^8S^3h9^2z#dba282'/></g
-02|^7A121^6r7^4Q^6y121^9A' y='91^8A112^8B'137^5Fdba282'/></g
-03|^7A158^6r7^4Q^6y158^9A' y='128^8A149^8B'174^5Fdba282'/></g
-05|^7A100h18M741 105^5J' y='100^8n5^7q^21^6l102^5S^4M^6_/g
-06|^7A105h18M741 113^5J' y='105^8n8^7q^21^6l106^5S^4M^6_/g
-07|^7A113h18M741 130^5J' y='113^8n17^7q<^30685 109.5^9M118.5^5S^4M^6_/g
-08|^7A130h18M741 183^5J' y='130^8n53^7q<^30685 144.5^9M153.5^5S^4M^6_/g
-09|^7A183h18M741 278^5J' y='183^8n95^7q<^30685 218.5^9M227.5^5S^4M^6_/g
-10|^4-^1-^1_^20<^30690 108v8^2-#89b4d1^4W690^3h9^2z#89b4d1'/></g
-11|^4-^1-^1_^20<^30690 79v37^8S^3h9^2z#dba282'/></g
-12|^7A100h18M741 183^5J' y='100^8n83^7q<^30685 129.5^9M138.5^5S^4M^6_/g
-13|^7A100h18M741 278^5J' y='100^8n178^7q<^30685 177^9M186^5S^4M^6_/g
-14|^7A100h18M741 105^5J' y='100^8n5^7q^21^6l102^5S^4M^6_^30610 107v36m-7-29 7-7 7 7m-7 22-7 7 ^9B/g
-15|^7A121^6r7^4Q^6y121^9A' y='91^8A112^8B'137^5Fdba28^6m610 107v36m-7-29 7-7 7 7m-7 22-7 7 ^9B/g
-16|^7A158^6r7^4Q^6y158^9A' y='128^8A149^8B'174^5Fdba28^6m610 140v36m-7-29 7-7 7 7m-7 22-7 7 ^9B/g
-17|^7A239^6r7^4Q^6y239^9A' y='209^8A230^8B'255^5Fdba28^6m610 221v36m-7-29 7-7 7 7m-7 22-7 7 ^9B/g
-18|^7A183h18M741 278^5J' y='183^8n95^7q<^30685 218.5^9M227.5^5S^4M^6_^30610 212.5v36m-7-29 7-7 7 7m-7 22-7 7 ^9B/g
-@WND|~E~4<^30710 245V|^4R>~1~D
-01|150^8e^22<^30685 175h70^2-#a6b9c4
-02|115^8e^23<^30685 140h70^2-#a6b9c4
-03|65^8e^24<^30685 90h70^2-#a6b9c4
-04|150^8e^22<^33710' cy='150^5La9c3d^6m710 150l-36-24m36 24 40-20m-40 20-2 43^2-#82a9be
-05|115^8e^23<^33710^3-10^2z#a9c3d^6m710 115l-36-24m36 24 40-20m-40 20-2 43^2-#82a9be
-06|65^8e^24<^33710' cy='65^5La9c3d^6m710 65l-36-24m36 24 40-20m-40 20-2 43^2-#82a9be
-07|150^8e^22^6l198h35l18-33 16 33h44^2-#89a6b9
-08|115^8e^23^6l163h35l18-33 16 33h44^2-#89a6b9
-09|65^8e^24^6l113h35l18-33 16 33h44^2-#89a6b9
-@AIR|~E~4<|'/>~1~D
-01|^33565^5r5^4X^6W3^4X^6X3^4X^6t5^4X^6Y3^4X^6Z3^4X^6u5^9C'3^4X679^473^4X752' cy='68' r='5^4X590^3-3^4X663' cy='162' r='3^4X736' cy='69' r='5^4X574^3h3^4X647' cy='163' r='3^2z^3U^30510 ^5k
-02|^33565^5r10^4X^6W8^4X^6X8^4X^6t10^4X^6Y8^4X^6Z8^4X^6u10^9C'8^4X679^478^4X752' cy='68^5T^3U^30510 ^5k
-03|^33565^5r8^4X^6W6^4X^6X6^4X^6t8^4X^6Y6^4X^6Z6^4X^6u8^9C'6^4X679^476^4X752' cy='68' r='8^4X590^3-6^4X663' cy='162' r='6^2z^3U^30510 215H805m-295 10h295^4p
-04|^30670 94l45 40 49-40^5a^4W715' cy='134' r='16^2z#^9m670' cy='94' r='14^9F^31764' cy='94' r='14^9F'/>^6T^5k
-05|^30675 99L728 139^2-#96b4^4P^31675' cy='99^6v^9m728' cy='139' r='11^5Z8
-06|^30630 95L668 118^2-#96b4^4P^31630' cy='95^6v^9m668' cy='118' r='11^5Z^56705 164l35-35 35 35^5a^4W740' cy='129^6v^9m705' cy='164^5Ld2a596^31775' cy='164^5Ld2a596
-07|^30665 100l50 32 48-32^5a^4W715' cy='132' r='19^2z#d9c68b^31665^4H13^9F^31763^4H13^9F'/>^6T^5k
-08|^30668 118L734 118^2-#a3b0bd^4W668' cy='118^6va3b0bd^31734' cy='118' r='11^5Z^56510 ^5k
-09|^30663 127l48^8_<^30685 76l-80 146m115-146-34 146m69-146 20 146^2-#b6a9d4^4W728' cy='56' r='24^2z#f0d39d
-10|^30663 127l48^8_^6T215h295^2-#a5bdce^2znone
-11|^30640 120l45-35 45 35 45-35^5a^4W640^5Y13^2z#^9m685^6J13^2z#^9m730^5Y13^2z#^9m775^6J13^2z#96b4c9'/>^6T^5k
-12|^33565' cy='65^5Uccb69b^72^4jccb69b^73^4jccb69b^31784' cy='66^5Uccb69b^74^4jccb69b^75^4jccb69b^31768' cy='67^5Uccb69b^31^9l^4jccb69b^31679^476^6f752' cy='68^5Uccb69b^31590^3-6^6f663' cy='162^4jccb69b^31736' cy='69^5Uccb69b'/><^30475 170h245q32 0 32-22t-29-22M525 187h260q25 0 25 17t-25 17^2-#87b4ca^2znone
-13|^30480 210H820M480 100^5ib1c3d0^4V520 48l245 184M570 48l245 184^2-#c7b98e^4W565^5r7^4X^6W5^4X^6X5^4X^6t7^4X^6Y5^4X^6Z5^4X768' cy='67^5Da5b5c0
-14|^3I545^8X^5fa6c7ab'/><^3I587^8X^5fcfcea0'/><^3I629^8X^5fdfbd91'/><^3I671^8X^5fd5a3a0'/><^3I713^8X' rx^5X5a5c8'/><^3I755^8X' rx^5X19aa7
-15|^33720^3h48^2z#e1e7eb^31720^3h8^2z#a0b1bf'^36^3b'rotate(0 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z^2z#a0b1bf'^36^3b'rotate(120 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z^2z#a0b1bf'^36^3b'rotate(240 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z^2z#a0b1bf
-16|^33565^5r5^4X^6W3^4X^6X3^4X^6t5^4X^6Y3^4X^6Z3^4X^6u5^9C'3^4X679^473^4X752' cy='68' r='5^4X590^3-3^4X663' cy='162' r='3^4X736' cy='69' r='5^4X574^3h3^4X647' cy='163' r='3^2z^3U^65 ^8T
-17|^33565^5r10^4X^6W8^4X^6X8^4X^6t10^4X^6Y8^4X^6Z8^4X^6u10^9C'8^4X679^478^4X752' cy='68^5T^3U^65 ^8T
-18|^30670 94l45 40 49-40^5a^4W715' cy='134' r='16^2z#^9m670' cy='94' r='14^9F^31764' cy='94' r='14^9F'/><^65 ^8T
-19|^30665 100l50 32 48-32^5a^4W715' cy='132' r='19^2z#d9c68b^31665^4H13^9F^31763^4H13^9F'/><^65 ^8T
-20|^30668 118L734 118^2-#a3b0bd^4W668' cy='118^6va3b0bd^31734' cy='118' r='11^5Z^56^6O^8T
-21|^30663 127l48^8_<^65 ^8T
-22|^30480 210H820M480 100^5ib1c3d0^4V520 48l245 184M570 48l245 184^2-#c7b98e^4W565^5r7^4X^6W5^4X^6X5^4X^6t7^4X^6Y5^4X^6Z5^4X^6u7^2z^3U^65 ^8T
-23|^33670^9j42^2z#dce6ec^31670' cy='110^5H9cbdd2^31765^9j42^2z#b7c9d3^6V180h140m-140 10h80^4p
-24|^30650 120h132^5a^4W650^5Y15^9F^31716' cy='120^5H^9m782^5Y15^9F'/>^6T^5k
-25|^30715 125l-48-42m48 42 48-42m-48 42-48 42m48-42 48 42^5a^4W715^3i19^2z#^9m667' cy='83^5Ldbe6eb^31763' cy='83^5Ldbe6eb^31667' cy='167^5Ldbe6eb^31763' cy='167^5Ldbe6eb'/>^6T^5k
-26|^30685 76l-80 146m115-146-34 146m69-146 20 146^2-#b6a9d4^4W728' cy='56' r='24^2z#f0d39d
-27|^33565' cy='65^5Fc9b598^72^5Dc9b598^73^5Dc9b598^31784' cy='66^5Fc9b598^74^5Dc9b598^75^5Dc9b598^31768' cy='67^5Fc9b598^31^9l^5Dc9b598^31679^477^6w752' cy='68^5Fc9b598^31590^3-7^6w663' cy='162^5Dc9b59^56^6O^8T
-28|^30685 76l-80 146m115-146-34 146m69-146 20 146^2-#b6a9d4^4W728' cy='56' r='24^2z#f0d39d^31635' cy='175' r='27^61f1'/><^30635 157v18l13 7^4p
-29|^30663 127l48^8_^6T225h295m-240-12h50m10-15h50m10-15h50^2-#99b1c5^2znone
-@UP|~E~4<^30470 246H820M490 224H820M490 202H820M490 168H820M490 115H820M490 54^5ic3d6e3^2z^39|'/>~1~D
-01|^30530 224^4c^4R>^25^26<^33^6i232^59
-02|^7l^4R>^1V^1W<^33^6i210^59
-03|^7m^4R>^27^28<^33^6i176^59
-04|^7_^4R>^29^2A<^33^6i123^59
-05|^30530 54^4Y^39^3I729' y='18^7S735 35^7-^6i62^59
-06|^7l^4R>^1V^1W^2B<^30680 161^7U^6m630 220V145m-8 ^9D
-07|^7l^4R>^1V^1W^2B<^30630 220V145m-8 ^9D
-08|^7l^4V735 168^7U^6m680 176^7U2
-09|^7m^4V735 134^7U^6m680 142^7U2
-10|^7_^4V735 81^7U^6m680 89^7U2
-11|^7l^4V755 246V202^8y' cy='202^4md4e3ed
-12|^7m^4V755 246V168^8y' cy='168^4md4e3ed
-13|^7_^4V755 246V115^8y^3-5^5b
-14|^30530 54^4c^4V755 246V54^8y' cy='54^4md4e3ed
-15|^7l^4V565 194^8I210h169^4q^4P
-16|^7l^4W737' cy='202' r='27^5b'/><^30737 179v46M714 202h46M737 202l17-15^4q^4P
-17|^7m^4V565 160^8I176h169^4q^4P
-18|^7_^4V565 107^8I123h169^4q^4P
-19|^30530 54^4c^4V565 46^8I62h169^4q^4P
-20|^30530 54^4c^4W737' cy='54' r='27^5b'/><^30737 31v46M714 54h46M737 54l17-15^4q^4P
-21|^7m^4V710 230V100m-8 10 8 -10 8 10^4f^4V765 100V220m-8 -10 8 10 8 -10^4q^4P
-22|^7_^4V745 78a40 40 0 1 0 20 55l-14-2 14 2 2-14^4q^4P
-23|^9N131^4Tc2d9e6'/><^30775 115v131m-10-131h20m-20 131h20^4q^4P
-24|^30720 246l-30-44 20-34-55-53 25-61^2-#d5a48d^4V620 153h170^2-#a7bb^4P
-25|^30660 165Q700 140 680 95L655 118^4Md6bda0'/><^7z^9d^4V650 246Q655 180 710 118T680 54^2-#d3a88e^2znone
-26|^30620 246Q655 212 665 190L650 246^4Ma7c8de'/><^7z^9d^4V650 246Q655 180 710 118T680 54^2-#d3a88e^2znone
-27|^7z^9d^4R>^2C<^33660' cy='198^5D8eafc8
-28|^7z^9d^4R>^2C<^33681' cy='160^5D8eafc8
-29|^7z^9d^4R>^2C<^33687' cy='91^5D8eafc8
-30|^3I677' y='54^3E85^3C192^4Tc8e0^5h719 61^7U^6m719 111^7U^6m719 161^7U^6m719 211^7U2
-31|^9N87^4Tc2d9e6'/>^2D<^30565 107^8I123h169^4f^4V790 202l-24 -87^4q^4P
-32|^9N87^4Tc2d9e6'/><^3I674' y='166^7S680 183^7-680' cy='210^59'/><^3I749' y='79^7S755 96^7-755' cy='123^9G680 202L755 115^2-#c9a990^2znone
-33|^3I530' y='202^3E275^3C22^4Tc2d9e6'/><^30565 216^8I232h169^4q^4P'/>^2D<^30790 224l-24 -22^4q^4P
-34|^7m^4R>^27^28<^33^6i176^9G635 240V100m-8 ^9D
-35|^7_^4R>^29^2A<^33^6i123^9G635 240V100m-8 ^9D
-36|^7l^4V710 173^7U2^31758' cy='182^5Ud4e3ed^31^77197^4jd4e3ed
-37|^7m^4V710 139^7U2^31758' cy='148^5Ud4e3ed^31^77163^4jd4e3ed
-38|^30530 224^4c^4V735 200^7U^6m620 242h70^4q^4P
-39|^30530 54^4c^4V735 30^7U^6m620 72h70^4q^4P
-40|^30530 224^4c^4V755 246V224^8y' cy='224^4md4e3ed
-41|^7m^4W737' cy='168' r='27^5b'/><^30737 145v46M714 168h46M737 168l17-15^4q^4P
-42|^7_^4W737^3-27^5b'/><^30737 92v46M714 115h46M737 115l17-15^4q^4P
-43|^30530 224^4c^4R>^25^26<^33^6i232^9G630 240V150m-8 ^9D
-44|^9N53^4Tc2d9e6'/><^3I674' y='132^7S680 149^7-680' cy='176^59'/><^3I749' y='79^7S755 96^7-755' cy='123^9G680 168L755 115^2-#c9a990^2znone
-45|^3I530' y='168^3E275^3C34^4Tc2d9e6'/><^3I674' y='166^7S680 183^7-680' cy='210^59'/><^3I749' y='132^7S755 149^7-755' cy='176^9G680 202L755 168^2-#c9a990^2znone
-46|^30530 224^4c^4V565 216^8I232h169^4f^4V590 247h45^7d
-47|^7l^4R>^2D<^30590 225h45^7d
-48|^7m^4V565 160^8I176h169^4f^4V590 191h45^7d
-49|^7_^4V565 107^8I123h169^4f^4V590 138h45^7d
-50|^30530 54^4c^4V565 46^8I62h169^4f^4V590 77h45^7d
-51|^30530 224^4c^4R>^25^26<^33^6i232^9G770 209^6a 30^5-
-52|^7l^4R>^1V^1W^2B<^30770 187^6a 30^5-
-53|^7m^4R>^27^28<^33^6i176^9G770 153^6a 30^5-
-54|^7_^4R>^29^2A<^33^6i123^9G770 100^6a 30^5-
-55|^30530 54^4Y^39^3I729' y='18^7S735 35^7-^6i62^9G770 39^6a 30^5-
-56|^7l^4V720 246V202^4f^4V770 187^6a 30^5-
-57|^7m^4V720 246V168^4f^4V770 153^6a 30^5-
-58|^7_^4V720 246V115^4f^4V770 100^6a 30^5-
-59|^30530 54^4c^4V720 246V54^4f^4V770 39^6a 30^5-
-@AST|~E~4<|'/>~1~D
-01|^8f<^33560' cy='191^8gefd09a'/><^30560 155^9w^9O#e3bd86^2znone
-02|^8f<^33^77191^8gefd09a'/><^30780 155^9w^9O#e3bd86^2znone
-03|^8f^2E^2F<^33765' cy='70' r='23^5b'/>^9P55v15l10 6^4q^4P
-04|^8f^2E^2F<^30665 200V110m0 90h110^4q^4P
-05|^8h 120l48-26^4q^4P
-06|^8h 120l-48-26^4q^4P
-07|^8f^2E^2F^6T220h310m-310-8v16m310-16v16^4q^4P
-08|^8f^6T222h310M550 240h230m-270-25v14m310-14v14^4q^4P
-09|^4ud8^4V510 210^6ea4b3cf^4W560' cy='210^9eeacda6'/>^8M200v10^4q^4P
-10|^4ud8^4V510 210^6ea4b3cf^4W^77210^9eeacda6'/>^8M200v10^4q^4P
-11|^4ud8^4V510 221^6ea4b3cf^4W560' cy='221^9eb9c9e1'/>^8M200v21^4q^4P
-12|^4ud8^4V510 221^6ea4b3cf^4W^77221^9eb9c9e1'/>^8M200v21^4q^4P
-13|^4ud8^4V510 232^6ea4b3cf^4W560' cy='232^9e9daed0'/>^8M200v32^4q^4P
-14|^4ud8^4V510 232^6ea4b3cf^4W^77232^9e9daed0'/>^8M200v32^4q^4P
-15|^30560 125a^9H 230 0 ^9H-230 0^2-#b5c9dc^4W665^3i30^2z#d1e0ec^31760' cy='90' r='^9R<^30768 65a25 25 0^95 0^8Y2
-16|^33720^5Y55^2z#b1c3da'/><^30720 65a55 55 0 0 1 0 110^4Mf2f3e8
-17|^8f<^33560' cy='191' r='^9R<^30568 166a25 25 0^95 0^8Y2
-18|^8f<^33^77191' r='^9R<^30788 166a25 25 0^95 0^8Y2
-19|^8f<^33665^9j^9R<^30673 85a25 25 0^95 0^8Y2^31765' cy='70' r='23^5b'/>^9P55v15l10 6^4q^4P
-20|^8f<^33665^9j^9R<^30673 85a25 25 0^95 0^8Y^6m665 200V110m0 90h110^4q^4P
-21|^8h 120l43 32^4q^4P
-22|^8h 120l-43 32^4q^4P
-23|^33575^5Y40^2z#a7c9d7^31785^5Y^9R<^30793 95a25 25 0^95 0^8Y^6m620 120h133^4q^4P
-24|^33565^5Y26^2z#efd09a'/><^30565 84^9w^9O#e3bd86^4W785^5Y21^2z#a7c9d7'/><^30600 120h155^4q^4P
-25|^33720^9j48^2z#a4b6cd^31620' cy='182' r='23^5b'/><^30620 167v15l10 6^4q^4P
-26|^33720^9j48^2z#f0efdf^31620' cy='182' r='23^5b'/><^30620 167v15l10 6^4q^4P
-27|^30560 125a^9H 230 0 ^9H-230 0^2-#b5c9dc^4W675^3i26^2z#efd09a'/><^30675 89^9w^9O#e3bd86^4W785^3i8^2z#b1c9ad^31675' cy='190^5Ue7cd9e^31565^3_.00000000000001^5Ud4b0a2^31675' cy='60^5Ub4c9e0
-28|^30560 125a^9H 230 0 ^9H-230 0^2-#b5c9dc^4W785^3i7^2z#b0c9ad^9n181.2916512459885^5Dc4d5b5^31620' cy='181.29165124598853^5De5ce9d^31565^3_.00000000000001^5De0b69e^31620' cy='68.7083487540115^5Db9c6dc^9n68.7083487540115^5Da8bdd9
-29|^30560 125a^9H 230 0 ^9H-230 0^2-#b5c9dc^4W620^4H21^2z#e3c19b^31765' cy='155' r='15^2z#a6bfd8^31710' cy='70^4jd4e3ed
-30|^30550 76l100 70m-20-102 100 70m-15-80 90 60^2-#9db6d2^4W590' cy='190^4vd4e3ed^31770' cy='200^4vd4e3ed
-@SOL|~E~4<^33750' cy='60^8gefd09a'/>^6924^9w^9O#e3bd86^4V|'/>~1~D
-01|^8N^4V580 165l120 108^4q^4P
-02|^8N^4V565 205l205-78 15 28-205 78^4Mb7cedd
-03|510 200Q660 110 820 200^2-#afc6db^4V^8N^2znone
-04|700 95l-130 100m130-100 15 100m0-100 85 100^2-#b9c8be^2znone
-05|^8N^4V440 200^5ib3c9d8^4V590 243h45^7d
-06|^8N^4V565 205l205-78 15 28-205 78^4Mb7cedd'/><^30590 263h45^7d
-@SEA|~E~4<|'/>~1~D
-01|^8C65^5t1ca^4R>^2G^6968^7V^31560^3v5^5u
-02|^8C65^5t1ca^4V560 100v50m-9-50h18M551 150h18^4K
-03|^8C225^5t1ca^4R>^2G^6968^7V^31560' cy='185^4ma6c5d8
-04|^8C225^5t1ca^4V560 140v50m-9-50h18M551 190h18^4K
-05|^8C65^5t1ca^4V755 105v80m-9-80h18M746 185h18^4K
-06|^33645^6d24^6Ka^31755^6d21^2z#e1d0a^56535 195Q630 160 730 195T820 195^4K
-07|^8C65^5t1ca^4V485 145H815^2-#b7c9d^4i
-08|^8C225^5t1ca^4V732 130h36l-8 12h-20^4Mb3c8d4'/>^69130v-33m-9 8h18^4K^6y94^4jdbbd91
-09|^8C65^5t1ca^4V480 170Q560 100 640 170T800 170^2-#c1a9a1^4V600 127v36m-9-36h18M591 163h18^4K
-10|^8U^960^960^960^4o^4V770 109v72m-9-72h18M761 181h18^4K
-11|^30480 155q36 -20 72 0t72 0q36 -20 72 0t72 0^4o^4V550 205h144m-144-8v16m144-16v16^4K
-12|^30480 150^7W^4V610 100L760 134M750 125L760 134 747 138^4K
-13|^30480 150q39 -32 78 0t78 0q39 -32 78 0t78 0^4o^4V770 120v60m-9-60h18M761 180h18^4K
-14|^30480 155q40 -24 ^43q40 -24 ^43^4o^4R>^2G^6968^7V
-15|^30480 190^7W^4R>^1Y<^30735 97^8D^6i^9o
-16|^30480 190^7W^4R>^1Y<^30735 105^8D^6i^9o'/>^6T220h290m-220-12 45 12 50-26 45 26^2-#cda88f^2znone
-17|^30480 185^7W^4W630' cy='110^4mb3c4d0^31670' cy='133^4mb3c4d0^31710' cy='110^4mb3c4d0^6y133^4mb3c4d0
-18|^7O550 110L730 110M718 103L730 110 718 117^4K
-19|^7O660 150L755 85M741 86L755 85 749 98^4K
-20|^30480 95^7W^4W660' cy='155^5Daac7d7^31694' cy='185^5Uaac7d7^31728' cy='155^5Faac7d7^31762' cy='185^5Laac7d7
-21|^8U^960^960^960^4o^4V500 225^7C
-22|^30480 155q17.5 -19^68 -19^68 -19^68 -19^6n^4o^4V500 220^5m
-23|^30480 155q17.5 -29^68 -29^68 -29^68 -29^6n^4o^4V500 220^7C
-24|^8Uq17.5 -19^68 -19^68 -19^68 -19^6n^4o^4W750' cy='74^8ge3edf4'/>^6957^7V
-25|^30480 155q32.5 -24 65 0t65 0q32.5 -24 65 0t65 0^4o^4W750' cy='74^8ge3edf4'/>^6957v17l13 7^78500 220^7C
-26|^30480 150q19 -30 38 0t38 0q19 -30 38 0t38 0q19 -30 38 0t38 0q19 -30 38 0t38 0^4o^4W750' cy='72^8ge3edf4'/>^6955^7V^31620' cy='104^4ja6c5d8
-27|^30480 160q39 -28 78 0t78 0q39 -28 78 0t78 0^4o^4W750' cy='72^8ge3edf4'/>^6955^7V^31640' cy='108^4ja6c5d8
-28|^30480 160q39 -40 78 0t78 0q39 -40 78 0t78 0^4o^4V500 240^7C
-29|^7X^3I540' y='112^7p^7F
-30|^7X^3I569' y='142^7p^7F
-31|^7X^3I598' y='112^7p^7F
-32|^7X^3I627' y='142^7p^7F
-33|^7X^3I656' y='112^7p^7F
-34|^7X^3I685' y='142^7p^7F
-35|^7X^3I714' y='112^7p^7F
-36|^7X^3I743' y='142^7p^7F
-37|^30480 190^7W^4R>^1Y<^30735 114^8D^6i^9o
-38|^30480 190^7W^4R>^1Y<^30735 82^8D^6i^9o
-39|^7O550 110L730 110M718 103L730 110 718 117^78500 238^7C
-40|^7O590 115L745 115M733 108L745 115 733 122^4K
-41|^7O690 155L690 55M683 67L690 55 697 67^4K
-42|^30480 175q17.5 -24^68 -24^68 -24^68 -24^6n^4o^4V560 85L730 130M720 120L730 130 717 134^4K
-43|^30480 175q40 -24 ^43q40 -24 ^43^4o^4V560 85L730 130M720 120L730 130 717 134^4K
-44|^30480 175^7W^4V480 130^5ib0c6d4^4V760 138v50m-9-50h18M751 188h18^4K
-45|^30480 115^7W^4V480 170^5ib0c6d4^4V760 110v50m-9-50h18M751 160h18^4K
-46|^30480 130q26 -30^3O30^3O30^3Y^4o^4V480 190q26 -30^3O30^3O30^3Y^4o^4V770 130v60m-9-60h18M761 190h18^4K
-47|^30480 185^7W^4W740^6J36^2z#e1ebf2^6C58L740 120M747 108L740 120 733 108^4K
-48|^30510 205l80-68 80 68 80-68 60 68^78590 137v68h80^2-#b9b9ad^2znone
-49|^8Uq28 -34^9S34^9S34 56 0t56 0^4o^4V702 110h36l-8 12h-20^4Mb3c8d4'/><^30720 110v-33m-9 8h18^4K^31720' cy='74^4jdbbd91
-50|^30480 160q32.5 -18 65 0t65 0q32.5 -18 65 0t65 0^4o^4W650' cy='75^8ge3edf4^6V58^7V
-51|^30480 150q27.5 -18 55 0t55 0q27.5 -18 55 0t55 0q27.5 -18 55 0t55 0^4o^4V620 75L750 120M741 109L750 120 736 123^4K
-52|^30480 150q40 -33 ^43q40 -33 ^43^4o^4V620 118v64m-9-64h18M611 182h18^4K
-53|^30480 155q40 -25 ^43q40 -25 ^43^4o^4W650' cy='75^8ge3edf4^6V58^7V
-54|^30480 195^5N^3M0^4d^39^3I644' y='82^8L54^4Tf0f3f4^6V102V136^2-#d1a18b^4W650' cy='136^5Ld1a18b
-55|^7O535 135L745 135M733 128L745 135 733 142^4K
-56|^7O590 150L720 95M706 93L720 95 712 106^4K^31590' cy='150^5Da6c5d8
-@RIV|~E~4<^30|'/>~1~D
-01|^8Odce^56^9pM751 200h18^4K
-02|^8Odce^56^9pM751 200h18^78735 175L735 120M728 132L735 120 742 132^4K
-03|^8Odce^56590 110L715 145M705 135L715 145 702 149^4K
-04|^906'/>^1Z^1a<^30580^8V^78619^8V^78658^8V^78697^8V^78736^8V^78775^8V^4K
-05|^8Odce^56580^8V^78619^8V^78658^8V^78697^8V^78736^8V^78775^8V^4K
-06|575 104Q630 55 702 90T775 180Q715 235 630 203T575 104^4Mc2dce9'/>^8M^9q 200h18^4K
-07|575 104Q630 55 702 90T775 180Q715 235 630 203T575 104^4Mc2dce9'/>^8M^9q 200h18^78735 175L735 120M728 132L735 120 742 132^4K
-08|^906'/>^1Z^1a<^3I545' y='155^3E120^3C65^7P
-09|^906'/>^1Z^1a<^3I545' y='155^3E95^3C65^7T^56545 155h120v65^4K
-10|^906'/>^1Z^1a^9Q225L810 225M798 218L810 225 798 232^4K
-11|^8Odce8'/><^3I734' y='77^8L54^4Tf0f3f4^6C95^8D740' cy='^9o
-12|^8Odce8^31620' cy='95^9r653' cy='109^9r686' cy='123^9r719' cy='137^9r642' cy='151^9r675' cy='165^9r708' cy='179^9r631' cy='193^4vbbad96
-13|690 102q-21 28 0 26 21-2 0-26^4Ma9d0e3'/><^30545 195h260^4L^39^3I550^8id2b1a0'/><^3I600^8ie2caa0'/><^3I650^8ib7cbb5'/><^3I700^8ia6c9cf'/><^3I750^8iaebed8
-14|^8Odce^56675 95v72m55-72v72m-55-36h55^4K
-15|^8Odce8'/><^3I745' y='85^3E43^3C22^4Tc6dbe8'/><^3I745' y='118^3E43^3C22^4Tc8d2b6'/><^3I745' y='151^3E43^3C22^4Te4cca0'/><^3I745' y='184^3E43^3C22^4Td7aea7
-16|575 104Q630 55 702 90T775 180Q715 235 630 203T575 104^4Mc2dce9'/><^30^8Odce^56780 62q-21 28 0 26 21-2 0-26^4Ma9d0e3
-17|^8E20 275-30^4K
-18|^8E30^913e4
-19|^8E25 275-30^4K
-20|^8E34^913e4
-21|^8E30 275-30^4K
-22|^8E38^913e4
-23|^8E35 275-30^4K
-24|^8E42^913e4
-@EQ|~E~4<|'/>~1~D
-01|^5A~N<^33662' cy='90^4vb899a0^31689' cy='133^4vb899a0^31716' cy='106^4vb899a0^31743' cy='149^4vb899a0^31680' cy='122^4vb899a0
-02|^5A~N<^3I720' y='92^8n40^4Tbacbd6'/>^9f6 14 12 14-18 15 24 15-18 15 6^8W
-03|^7Y^9f8 14 16 14-24 15 32 15-24 15 8^8W
-04|^7Y<^30480 205h65l15-6 14 12 14-18 15 24 15-18 15 6^8W
-05|^5A~N^9f20 14 40 14-60 15 80 15-60 15 20^8W
-06|^7Y^9f17 14 34 14-51 15 68 15-51 15 17^8W
-07|^30600 200v-65l52-43 52 43v65^4Md1dce4'/><^30480 230h65l15-13.5 14 27 14-40.5 15 54 15-40.5 15 13.5^8W
-08|^7Y<^30770 120v110m-9-110h18M761 230h18^4K
-09|^5A~N<^33720^3v8^2z#bc999b'/><^30720 90v-25^4K
-10|^30480 130h65l15-7.5 14 15 14-22.5 15 30 15-22.5 15 7.5h155^5n8^4V510 220q45-52 90 0t90 0t90 0^4K
-11|^30480 170q40 -38 ^43q40 -38 ^43^4o^4V690 235l80-65 50 65^4Ob8c7c8
-12|^30510 238l120-130 30 18 23-18 130 130^4Md4c0b5^6V120q-30-40 0-65t35-12M670 115q32-38 10-65^2-#b9a5a1^2znone
-13|^30510 238l120-130 30 18 23-18 130 130^4Md4c0b5^6V120q-30-40 0-65t35-12M670 115q32-38 10-65^2-#b9a5a1^4V480 250h65l15-6.5 14 13 14-19.5 15 26 15-19.5 15 6.5^8W
-14|^30510 238l120-130 30 18 23-18 130 130^4Md4c0b5^6V120q-30-40 0-65t35-12M670 115q32-38 10-65^2-#b9a5a1^6h760' y='65^8n20^4Tc7d6c1'/><^6s92^8n20^4Td7d8b0'/><^6s119^8n20^4Te0c5a0'/><^6s146^8n20^4Td6aca1'/><^6s173^8n20^4Tc0a6b9
-15|^5A~N<^30620 125a85 85 0 1 1 25 60l-5-18m5 18 18-5^4K
-16|^5A~N^9f11 14 22 14-33 15 44 15-33 15 11^8W
-17|^5A~N^9f16 14 32 14-48 15 64 15-48 15 16^8W
-18|^5A~N^9f21.5 14 43 14-64.5 15 86 15-64.5 15 21.5^8W
-19|^7Y<^33^9L143^5Db899a0
-20|^7Y<^33670' cy='185^5Db899a0
-21|^7Y<^33640' cy='235^5Db899a0
-22|^7Y^8M152v66m-9-66h18M751 218h18^4K^31760' cy='185^4ja6c5d8
-23|^5A~N^2H^9f8.5 14 17 14-25.5 15 34 15-25.5 15 8.5^8W
-24|^5A~N^2H^9f13.5 14 27 14-40.5 15 54 15-40.5 15 13.5^8W
-25|^5A~N^2H<^30500 240^7C
-26|^30590 102q60-38 140-5l38 35-110 40-68-33^7c625^92653^7K681^47^4x
-27|^30590 102q60-38 140-5l38 35-110 40-68-33^7L
-28|^30610 70l45 28 75 108-20 22-50-40-56-88^7c633^92661^7K689^47^4x
-29|^30610 70l45 28 75 108-20 22-50-40-56-88^7L
-30|^30580 104l85 16 25 32 77 28-25 25-92-37^7c641^92669^7K697^47^4x
-31|^30580 104l85 16 25 32 77 28-25 25-92-37^7L
-32|^30650 55q55 40 50 90t-35 95l-34-30 20-75^7c649^92677^7K705^47^4x
-33|^30650 55q55 40 50 90t-35 95l-34-30 20-75^7L
-34|^30630 98q45-45 85-8l45 38-70 35-65-28^7c657^92685^7K713^47^4x
-35|^30630 98q45-45 85-8l45 38-70 35-65-28^7L
-36|^30570 110q80-40 132 0t100 30l-55 30-85-22-92 4^7c665^92693^7K721^47^4x
-37|^30570 110q80-40 132 0t100 30l-55 30-85-22-92 4^7L
-38|^30560 184l45-70 50 36 60-80 75 115^7c673^92701^7K729^47^4x
-39|^30560 184l45-70 50 36 60-80 75 115^7L
-40|^30685 55l35 26-25 125-35-20^7c681^92709^7K737^47^4x
-41|^30685 55l35 26-25 125-35-20^7L
-42|^30570 130l70-8 32 17 45-10 75 25-30 16-85-8-77 7^7c689^92717^7K745^47^4x
-43|^30570 130l70-8 32 17 45-10 75 25-30 16-85-8-77 7^7L
-44|^30665 70l36 42-15 32 32 48-32 20-44-60^7c697^92725^7K753^47^4x
-45|^30665 70l36 42-15 32 32 48-32 20-44-60^7L
-46|^30720 55l35 30-64 65-43 68-24-24 54-78^7c705^92733^7K761^47^4x
-47|^30720 55l35 30-64 65-43 68-24-24 54-78^7L
-48|^30620 90l15 20-15 20-15-20ZM715 125l15 20-15 20-15-20ZM770 190l12 15-12 15-12-15^7c713^92741^7K769^47^4x
-49|^30620 90l15 20-15 20-15-20ZM715 125l15 20-15 20-15-20ZM770 190l12 15-12 15-12-15^7L
-@SW|~E~4<^337|'/>~1~D
-01|^4t~k~o~w^18^1b^2I<^33747' cy='124^4vbca18e
-02|^4t<^30640 80q-50 25 0 50M615 65q-85 45 0 90M590 50q-110 60 0 120^2-#a8b6d2^2znone
-03|^4t^6L35 20-35t25 27^8o^4V500 220^7C
-04|^4t^6L22 20-22t25 14^8o^6h530' y='195^3E22^3C20^4Td7bba1'/><^3I565' y='183^3E22^3C32^4Td7bba1'/><^3I600' y='171^3E22^3C44^4Td7bba1'/><^3I635' y='159^3E22^3C56^4Td7bba1
-05|^4t^6L30 20-30t25 22^8o^4R>~k~o<^33733' cy='126^4jbca18e
-06|^9x475 183L595 183M583 176L595 183 583 190^4K
-07|^4k^8Z^1C^2J^2K^2L<^33531' cy='163^4vb4bdd6
-08|^4t~p~q~r~s~t~u<^3I604' y='77^8L54^4Tf0f3f4'/><^30610 85^8D^49^9o
-09|^4k^9Q55Q560 30 585 125T730 195M730 55Q900 30 875 125T730 195M730 70Q630 80 640 125T730 180M730 70Q830 80 820 125T730 180^2-#a0b9d4^2znone
-10|^4k~O^9Q45L730 111M737 99L730 111 723 99^4K
-11|^9x475 183L595 183M583 176L595 183 583 190^78610 125L675 125M663 118L675 125 663 132^4K
-12|^9s500 230^7C
-13|^9s500 230^5m
-14|^9s490 145q70-65 140 0t140 0^2-#abb9d4^2znone
-15|^4k~O<^3I500' y='230^3E20^3C15^4Tc2b2cd'/><^3I530' y='216^3E20^3C29^4Tc2b2cd'/><^3I560' y='202^3E20^3C43^4Tc2b2cd'/><^3I590' y='188^3E20^3C57^4Tc2b2cd'/><^3I620' y='174^3E20^3C71^4Tc2b2cd
-16|^4t^8Z<^30505 220h180^2-#d2b8a2^2znone
-17|^4t^6L30 20-30t25 22^8o^4V640 80q-50 25 0 50M615 65q-85 45 0 90M590 50q-110 60 0 120^2-#a8b6d2^2znone
-18|^4t^8Z^1C^2J^2K^2L<^33531' cy='163^4vb4bdd6^31568' cy='204^4vb4bdd6
-19|^4k^8Z^1C^2J^2K^2L<^33531' cy='163^4vb4bdd6^31568' cy='204^4vb4bdd6^31605^4H4^2z#b4bdd6^31642' cy='141^4vb4bdd6'/><^30525 215h210^4K
-20|^4k<^30675 125a55 55 0 0 1 110 0M660 125a70 70 0 0 1 140 0^2-#9bbbd0^2znone
-21|^9x500 220^5m
-22|^9x500 220^7C
-23|^4k^8Z^1C<^30500 220^5m
-24|^4k^8Z^1C<^30500 220^7C
-25|^4t<^3I604' y='77^8L54^4Tf0f3f4'/><^30610 85^8D^49^9o'/><^30500 220^5m
-26|^9x475 183L595 183M583 176L595 183 583 190^78500 220^5m
-27|^9s500 240^5m
-28|^9s500 240^7C
-29|^4k~O^9Q50L730 110M737 98L730 110 723 98^78500 240^5m
-30|^4k~O^9Q50L730 135M737 123L730 135 723 123^78795 150v50m-9-50h18M786 200h18^4K
-31|^9s680 125L785 125M773 118L785 125 773 132^78500 240^5m
-32|^4k~O^9Q50L730 110M737 98L730 110 723 98^4L^39^3I510' y='215^3E140^3C11^4Tb0c3d8
-33|^4t~k~o~w^18^1b^2I<^33747' cy='124^4vbca18e^31704^4H5^2z#bca18e^31723' cy='123^4jbca18e^31742' cy='99^4vbca18e^31699' cy='122^4mbca18e^31718' cy='98^4jbca18e
-34|^4t~k~o~w^18<^33745^6J22^4V723 85h44m-22-22v44^4K
-35|^4t^6L13 20-13t25 5^8o^6h545' y='210^3E25^3C15^4Td8c6ab
-36|^4t^6L23 20-23t25 15^8o^6h545' y='195^3E25^3C30^4Td8bda3
-37|^4t^6L38 20-38t25 30^8o^6h545' y='173^3E25^3C52^4Td4ae98
-38|^4t^6L12 20-12t25 4^8o^4R>~k<^33714' cy='103^4mbca18e
-39|^4t^6L19 20-19t25 11^8o^4R>~k~o~w<^33752' cy='102^4vbca18e
-40|^4t^6L26 20-26t25 18^8o^4R>~k~o~w^18^1b<^33728' cy='101^4jbca18e
-41|^4t^6L34 20-34t25 26^8o^4R>~k~o~w^18^1b^2I<^33747' cy='124^4vbca18e^31704^4H5^2z#bca18e
-@PWR|~E~4<|'/>~1~D
-01|^7G-75 120^78700 100^8F^7re3c594'/><^5c^5_5ca^2znone
-02|^7G-75 120^78510 230h60l25-35 30 35h25l40-65 30 65h85^4K
-03|^7G-75 120^4K'/>~-~_^2M<^3I675' y='211^3E26^3C19^7P'/><^3I720' y='192^3E26^3C38^7P
-04|^7G-75 120^78510 220q70-75 140-35t155-38^2-#b6bccd^2znone
-05|^7G-75 120^78^80<^3I669' y='176^3E22^3C24^4Teef3f4
-06|^33^9tef'/>^1c^2N<^30780 120^8F^7re3c594
-07|^33^9tef'/>^1c^2N<^30540 220h92m-92 10h120^4K
-08|^30560 190l45-77h167l-45 77^4Ma5bfd3'/>^2O^2P<^33740^5r30^2z#ead3a2^6C22v-10m0 96v10m-43-53h-10m96 0h10^2-#d6bc8b^2znone
-09|^9u-43m57 43 67-28m-67 28-9 76^4K'/>^1d<^30490 235^9k^4K
-10|^93d9e4'/>^1e^1f^69210L800 210M789 203L800 210 789 217^4K
-11|^7g~P<^30690 40q25 30 4^9U^9g-57 2 22 ^8zd7b09b
-12|^7g~P<^33^44135^6Mb3b3ce^7v(0^6U^7v(60^6U^7v(120^6U
-13|^7g~P<^30680 98q-75-60 20-84^82'/><^30660 125^8p^2znone
-14|^93d9e4'/>^1e^1f<^30755 90L755 195M762 184L755 195 748 184^4K
-15|^93d9e4'/>^1e^1f<^30755 210L755 105M748 116L755 105 762 116^4K
-16|^3I575' y='106^3E178^3C88^4Tc3d8df'/><^3I753' y='130^3E13^3C40^7P'/><^3I585' y='116^3E98^3C68^4Tafc9b^6m607 150h29m-14-14v28M711 150h25^78600 225L730 225M719 218L730 225 719 232^78730 246L600 246M611 253L600 246 611 239^4K
-17|^7G-75 120^78520 205L625 205M614 198L625 205 614 212^78810 205L745 205M756 212L745 205 756 198^4K
-18|^30560 190l45-77h167l-45 77^4Ma5bfd3'/>^2O^2P<^9u-43m57 43 67-28m-67 28-9 76^4K'/>^1d^4r^4P
-19|^7G-75 120^4K^31760^5Y^6b772 104^7eM760 95^8q^2znone
-20|^6z76^61ee'/>^2Q<^33765^5Y^6b777 104^7eM765 95^8q^2znone
-21|^30700 130q-75-60 20-84^82'/><^30680 157^8p^4V770 110^8F^7re3c594^9V
-22|^30580 160l^8jd2dee5'/>^1D^9Q110^8F^7re3c594
-23|^7g~P<^30642 125l18-60 63^8P#b^8r660 65^8ae5e6^4R>^4r^4P
-24|^7g~P<^30720 57q25 30 4^9U^9g-57 2 22 ^8zd7b09b^9V
-25|^33^44135^6Mb3b3ce^7v(0^6U^7v(60^6U^7v(120^6U^9V
-26|^93d9e4'/>^1e^1f^4r^4P
-27|^9u-43m57 43 67-28m-67 28-9 76^4K'/>^1d<^30560 190l45-77h167l-45 77^4Ma5bfd3'/>^2O^2P^4r^4P
-28|^7G-75 120^78520 215h135m80 0h70^2-#c5afaa^2znone
-29|^33650^8s650 118^8k^78760 100^8F^7re3c594
-30|^7g~P^8M100^8F^7re3c594'/>~-~_<^3I630' y='173^3E26^3C57^7P
-31|^9I 80^9Yh62M640 194h62^4K'/>^2R^8M62q25 30 4^9U^9g-57 2 22 ^8zd7b09b^9V
-32|^30520 185h285l-32 45H560^4Mb9cfdd'/>^2S^2T^2U^8M75^8F^7re3c594'/><^30570 95L680 95M669 88L680 95 669 102^4K
-33|^30580 160l^8jd2dee5'/>^1D<^30630 190h110m-95 0v-12h80v12^78680 102q25 30 4^9U^9g-57 2 22 ^8zd7b09b
-34|^9u-43m57 43 67-28m-67 28-9 76^4K'/>^1d<^33770' cy='72' r='30^2z#ead3a^6m770 29v-10m0 96v10m-43-53h-10m96 0h10^2-#d6bc8b^4R>^4r^4P
-35|^33620^8s620 118^8k^78640 232V80h62v152M625 80^9Yh62M640 194h62^78755 103^7D
-@GHG|~E~4<^30|^4R>~1~D
-01|^7f^2V^2W^10^6T^8u
-02|^9W660 88^6G^4R>^2X^2Y^2Z^1E^2a^2b^2c^2d^6T^8u
-03|^7f^2e^2f^10^6T^8u
-04|^9W650^8t<^30^9W705 75^6G^4V^9W705 185^6G^4V^9W668 93^6G^4V^9W742 167^6G^4R>^1E<^33650' cy='130'^5q^31760' cy='130'^5q^31705' cy='75'^5q^31705' cy='185'^5q^31668' cy='93'^5q^31742' cy='167'^5q'/>^6T^8u
-05|^7f^2V^2W^10<^5c^5_5ca
-06|^9W660 88^6G^4R>^2X^2Y^2Z^1E^2a^2b^2c^2d<^5c^5_5ca
-07|^7f^2e^2f^10<^5c^5_5ca
-08|^9W650^8t<^30^9W705 75^6G^4V^9W705 185^6G^4V^9W668 93^6G^4V^9W742 167^6G^4R>^1E<^33650' cy='130'^5q^31760' cy='130'^5q^31705' cy='75'^5q^31705' cy='185'^5q^31668' cy='93'^5q^31742' cy='167'^5q'/><^5c^5_5ca
-@AGR|~E~4<^30|'/>~1~D
-01|570 ^7I^7s^1F^1G^4r^4P
-02|^7J<^30570 ^7I^7s^4r^4P
-03|^7J^4r^4P
-04|^7J<^30710 228v^8Qm0^8b 2-30 30m0^7n^4R>~-~_<^3I630' y='173^3E26^3C57^7P
-05|^7J^6958^7D^9V
-06|^7J<^3I665' y='85^3E72^3C75^4Td8d7bd'/><^30665 85l36-18 36 18M680 132h42^4K
-07|630 208v^8Qm0^8b 2-30 30m0^7n^4V700 105q55^7t ^83a9c7d8^31790^4H4^2z#879eaf'/>~-~_^2M<^3I675' y='211^3E26^3C19^7P
-08|^7J<^30755 208v^8Qm0^8b 2-30 30m0^7n^4V505 215q65-30 ^5g#9bb5ca^2znone
-09|565 135h145l25-28 35 12 18 45-42 10-22 51h-15v-53h-90v53h-15v-54h-39^4Mc6d4cf'/><^5c^5_5ca^2znone
-10|600 208v^8Qm0^8b 2-30 30m0^7n^4V690 198v^8Qm0^8b 2-30 30m0^7n^4V780 218v^8Qm0^8b 2-30 30m0^7n^2znone
-11|520 185h285l-32 45H560^4Mb9cfdd'/>^2S^2T^2U<^30655 90q55^7t ^83a9c7d8^31745' cy='85^4v879eaf
-12|595 145q55^7t ^83a9c7d8^31685' cy='140^4v879eaf'/><^30700 180q55^7t ^83a9c7d8^31790' cy='175^4v879eaf'/><^30560 90h245v146H560Z^4K
-13|^7J^6T245h310m-310-8v16m310-16v16^4K
-14|570 ^7I^7s^1F^1G<^30^7J<^33785' cy='70' r='29^2z#d7e3ea'/><^30785 41v29h29^2-#a3b9^4P
-15|^80~P<^3I710' y='90^3E65^3C68^4Td7d8bf^9V
-@WAT|~E~4<|'/>~1~D
-01|^9X52h55^4K'/>^1g^1h<^30780 153^7D
-02|^30700 78^7D'/>^1H<^7w^9h
-03|^30580 160l^8jd2dee5'/>^1D<^30655 150h70v32h-38v45m-22 0h44^4K
-04|^9X52h55^4K'/>^1g^1h^1H<^7w^9h
-05|^30^7J^8M58^7D^9V
-06|^30580 160l^8jd2dee5'/>^1D^8M68^7D^9V
-07|^7g~P^8M53^7D^9V
-08|^30490 200^9k^4K^31^9tef'/>^1c^2N<^30780 23^7D
-09|^30630 68^7D^6y145' r='^6b762 129^7eM750 120^8q^2znone
-10|^33630' cy='95^5Hb4cbd^56630 113^8k^78760 88^7D
-11|^30490 125^9k^78490 175^9k^78490 225^9k^78780 33^7D
-12|^30490 200^9k^78525 120h140v72h100v-52h55^4K'/>^1g^1h^4r^4P
-@IND|~E~4<^305|'/>~1~D
-01|35^81^4r^4P
-02|35^81^64120V58h170m-130 0v62m130-62v70^4K
-03|80 160l^8jd2dee5'/>^1D<^33740^8s740 118^8k^4K^9V
-04|10^7Q~V<^30695 100q55^7t ^83a9c7d8^31785' cy='95^4v879eaf^9V
-05|35^81<^3I^9T100^3E60^3C60^7T^56715 115h30v30h-30Z M700 110h-18m18 18h-18m18 18h-18m78-36h18m-18 18h18m-18 18h18^4K
-06|00 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10^4Mbacfdd^9n90^5Hb4cbd^56730 108^8k^4K
-07|00 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10^4Mbacfdd'/><^3I^9T180^3E70^3C46^7P
-08|20 185h285l-32 45H560^4Mb9cfdd'/>^2S^2T^2U<^3I570' y='145^3E62^3C38^4Tb8cbd5'/><^3I642' y='145^3E62^3C38^4Tc7d5ce'/><^3I714' y='145^3E62^3C38^4Td8c8b6
-09|50 190v-65q0-15 15-15h210q20 0 20 20v60^4Mc5d6e2'/>^2g^2h^2i^2j^2k^2l^2m<^30520 242h300^4K
-10|50 190v-65q0-15 15-15h210q20 0 20 20v60^4Mc5d6e2'/>^2g^2h^2i^2j^2k^2l^2m<^33750' cy='55^5Hb4cbd^56750 73^8k^4K
-11|50 190v-65q0-15 15-15h210q20 0 20 20v60^4Mc5d6e2'/>^2g^2h^2i^2j^2k^2l^2m<^3I720' y='64^3E65^3C40^7P
-12|00 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10^4Mbacfdd^31765' cy='80^8ge0eaf0'/>^9P63v17l12 8^4K
-@ENV|~E~4<|'/>~1~D
-01|^33675^8s675 118^8k^4K^31555' cy='70^4mbec5cc^31592' cy='101^4mbec5cc^31629' cy='132^4mbec5cc^31666' cy='83^4mbec5cc^31703' cy='114^4mbec5cc^31740' cy='145^4mbec5cc^31777' cy='96^4mbec5cc
-02|^30570 ^7I^7s^1F^1G^1H<^7w^9h
-03|^30645 145q55^7t ^83a9c7d8^31^6i140^4v879eaf'/>^1H<^7w^9h
-04|^30^7f^2V^2W^10<^33590' cy='90^5Hb4cbd^56590 108^8k^4K
-05|^30^9W660 88^6G^4R>^2X^2Y^2Z^1E^2a^2b^2c^2d<^7g<^3I669' y='176^3E22^3C24^4Teef3f4
-06|^30^7f^2e^2f^10<^30510^7Q<^30575 235l40-80m30 80v-80m60 80-25-80m95 80-55-80^2-#a9bea1^2znone
-07|^30600 145q45-70 100 0 55-70 100 0q-50-35-^9Za7bdce'/>^1H<^7w^9h
-08|^30700 60l70 25v65q0 45-70 85-70-40-70-85V85^4Mc4d9ce'/><^7w^2-#9dbda7^4V620 164h104l30-27 40 20-30 25h-30l-10 44h-17v-45h-60v45h-17^4Mbdcbd0
-09|^30645 145q55^7t ^83a9c7d8^31^6i140^4v879eaf'/>^6T230h295^4K
-10|^33680^8s680 118^8k^4K^31^9tef'/>^1c<^33^44140^5Da6c5d8
-@RES|~E~4<|^4R>~1~D
-01|^30570 ^7I^7s<^30707 180l18-60 63^8P#b^8r725 120^8ae5e6^4R>^4l
-02|^9I 80^9Yh62M640 194h62^4K'/>^2R<^33780^3-^6b792 99^7eM780 90^8q
-03|^9X52h55^4K'/>^1g^1h<^30745 72q25 30 4^9U^9g-57 2 22 ^8zd7b09b^31^4990' r='^6b622 74^7eM610 65^8q
-04|^30642 170l18-60 63^8P#b^8r660 110^8ae5e6^4W780^4H^6b792 84^7eM780 75^8q
-05|^30562 175l18-60 63^8P#b^8r580 115^8ae5e6^4V692 205l18-60 63^8P#b^8r710 145^8ae5e6^4R>^4l
-06|^30570 ^7I^7s^1F^1G<^33^7790' r='^6b792 74^7eM780 65^8q
-07|^30642 170l18-60 63^8P#b^8r660 110^8ae5e6^4V510 100l295 125^2-#baaeb2
-08|^9I 80^9Yh62M640 194h62^4K'/>^2R<^30780 85L780 195M787 184L780 195 773 184^4N
-09|^30570 ^7I^7s^9Q205h75m-45 0v-55m-30 55 30-25 30 25^4N
-10|^33650^4H^6b662 84^7eM650 75^8q^4V505 215q65-30 ^5g#9bb5ca^4W780^8s780 118^8k^4N
-@BIO|~E~4<|'/>~1~D
-01|^33744^3v^58727' cy='128'^53701' cy='119'^53701' cy='91'^53727' cy='82'^53720^3v11^2z#e1c99a'/><^30720 138v100^2-#a5bd9f^2znone
-02|^33639^3-^58622' cy='138'^53596' cy='129'^53596' cy='101'^53622' cy='92'^53615^3-11^2z#e1c99a'/><^30615 148v100^2-#a5bd9f^4W759' cy='85'^53742' cy='108'^53716' cy='99'^53716' cy='71'^53742' cy='62'^53735^6J11^2z#e1c99a'/><^30735 118v100^2-#a5bd9f^4W814' cy='175'^53797' cy='198'^53771' cy='189'^53771^47^58797' cy='152'^53790' cy='175' r='11^2z#e1c99a'/><^30790 208v100^2-#a5bd9f^2znone
-03|^30700 150q-75-60 20-84^82'/><^30680 177^8p^4V570 150q80-100 120 30-50 75-120-30^4Md7cc95
-04|^30700 70l25 48 45-8-18 39 35 30-60 12-27 46-23-46-60-12 35-30-18-39 45 8^4Md6b2a6
-05|^30630 95q-75-60 20-84^82'/><^30610 122^8p^4V750 180q-75-60 20-84^82'/>^9Q207^8p^4V490 244h330^2-#a6b8ac^2znone
-06|^30570 ^7I^7s<^33710' cy='65^4md9c99b^31728' cy='96^4md9c99b^31746' cy='127^4md9c99b^31764' cy='78^4md9c99b^31782' cy='109^4md9c99b
-07|^30570 ^7I^7s^1F^1G<^33740' cy='65^5Dd5c4a0^31757' cy='83^5Dd5c4a0^31774' cy='101^5Dd5c4a0^31791' cy='119^5Dd5c4a0
-08|^33740^5r30^2z#ead3a2^6C22v-10m0 96v10m-43-53h-10m96 0h10^2-#d6bc8b^4R>~-~_^2M<^3I675' y='211^3E26^3C19^7P'/><^3I720' y='192^3E26^3C38^7T^56505 215q65-30 ^5g#9bb5ca^2znone
-09|^33740^5r30^2z#ead3a2^6C22v-10m0 96v10m-43-53h-10m96 0h10^2-#d6bc8b^4V650 170q-75-60 20-84^82'/><^30630 197^8p^4R>~-~_<^3I630' y='173^3E26^3C57^7P
-10|^30490 244h330^2-#a6b8ac^4V620 145v80m-35-60 70 40m-70 0 70-40M745 175v50m-22-38 44 26m-44 0 44-26^2-#b5d1e5^2znone
-11|^33705' cy='140' r='24^2z#b8c4b^6m705 116q-80-70-68 35 38 50 68-11 30 61 68 11 12-105-68-35M705 116V98m-15-10 15 10 15-10^78780 100q20 20 0 40m10-60q40 40 0 80^4K
-12|^30590 120q45-70 100 0 55-70 100 0q-50-35-^9Za7bdce'/><^30570 220L775 180M763 175L775 180 766 189^4K
-13|^30520 120q45-70 100 0 55-70 100 0q-50-35-^9Za7bdce'/><^30630 185q45-70 100 0 55-70 100 0q-50-35-^9Za7bdce
-14|^33^44140' r='20^2z#b4c7b^6m700 120q-75-75-70-10 5 60 70 30 65 30 70-30 5-65-70 10M700 120V80m-15-15 15 15 15-15^4K
-15|^3I570' y='75^3E210^3C160^4Tdbe7e7'/><^30595 115h160m-160 30h160m-160 30h100M745 210l50-110^4K
-@GLB|~E~4<^6z76^61ee'/>^2Q<|'/>~1~D
-01|^84'30^2z#ead3a2'/>^2n<^33658^3v5^2z#9fb5c7^31685' cy='155^4m9fb5c7^31712^3v5^2z#9fb5c7^31739' cy='155^4m9fb5c7
-02|^84'25^2z#b9cfe4^31658^3v5^2z#9fb5c7^31685' cy='155^4m9fb5c7^31712^3v5^2z#9fb5c7^31739' cy='155^4m9fb5c7
-03|^84'30^2z#ead3a2'/>^2n^6l80v100m25-120v140m50-140v140m25-120v100^2-#bfd0dd^2znone
-04|^84'25^2z#b9cfe4^6V80v100m25-120v140m50-140v140m25-120v100^2-#bfd0dd^2znone
-05|^30510 ^8u^4V650 80v100m25-120v140m50-140v140m25-120v100^2-#bfd0dd^2znone
-06|^84'30^2z#ead3a2'/>^2n<^30645 95v60^4K
-07|^84'25^2z#b9cfe4'/><^30685 95v60^4K
-08|^30510 ^8u^4V725 95v60^4K
-@CLM|~E~4<^6z76^61ee'/>^2Q<|'/>~1~D
-01|^30650 75q50-35 100 0m-100 15q50-35 100 0^78650 105L750 105M739 98L750 105 739 112^4K
-02|^30650 185q50 35 100 0m-100-15q50 35 100 0^78650 160L750 160M739 153L750 160 739 167^4K
-03|^33680' cy='92^9ed3b9b1^31680' cy='165^9ea8c5d9
-04|^33650' cy='92^6vd3b9b1^31^9L135^6va8c5d9^31740' cy='95^6vd3b9b1^31770' cy='155^6va8c5d9
-@FIN|~E~4<|>~1~D
-01|^9v^11N225</text
-02|^9v^11TOPIX</text
-03|^9v^11G250</text
-04|^9v^11DJIA</text
-05|^9v^11NASDAQ</text
-06|^9v^11S&amp;P 500</text
-07|^4nUSD^7H
-08|^4nEUR^7H
-09|^4nEUR~0~9~A~BUSD~0~C<^30^3Q^3m^4K'/
-10|^4nGBP^7H
-11|^7hJP 10Y^85
-12|^7hUS 10Y^85
-13|^30510 200l36-20 28 39 44-102 35 82 34-120 31 115 42-35 45 15^4L^39^4F740^40^5120^4bVIX</text
-14|^9J^4Tc4ced4'/>^1i^42740' y='57^97WTI</text
-15|^9J^4Tc4ced4'/>^1i^42740' y='57^97BRENT</text
-16|^30700 68q30 35 0 65 35-12 36-48 53 92-36 125-80-24-43-88 0 30 20 25-22-44 23-79^4Mdbb5a0'/>^42740' y='55^97HH</text
-17|^3I630' y='105^5C87^4Te5d3a5'/>^2oAu</text
-18|^3I630' y='105^5C87^4Td8e0e5'/>^2oAg</text
-19|^3I630' y='105^5C87^4Td8b6a6'/>^2oCu</text
-20|^33^44135' r^6H^44135^6R^9T142^4y20^4bBTC~0^42780' y='205^97JPY</text
-21|^33^44135' r^6H^44135^6R^9T142^4y20^4bETH~0^42780' y='205^97JPY</text
-22|^9v^42710' y='66^97N225 Δ</text
-23|^4nUSD^50^4L^39^4F^9T210^4y24^4bΔ</text
-24|^4ZRELEASE~0^1j^9P58^7V'/
-25|^4ZSTATISTICS~0<^3I545' y='195^3E28^3C30^7P'/><^3I588' y='173^3E28^3C52^7P'/><^3I631' y='151^3E28^3C74^7P'/
-26|^3J590 95^3j8^3y<^33745' cy='140' r^6H745' cy='140^6R745' y='147^4y20^4bGDP</text
-27|^9v^42710' y='67^97GDP Δ</text
-28|^3I660' y='108^3E112^3C98^4Tcddbdc'/>^1k<^33^7790' r^6H^7790^6R780' y='97^4y20^4bCPI</text
-29|^9v^42700^40^5118^4bDEFLATOR</text
-30|^8R^9i>^1l^7o/
-31|^7u~v<^33^7786' r^6H^7786^6R780' y='93^4y20^4bS</text
-32|^86<^30580 85L760 85M749 78L760 85 749 92^4K'/
-33|^86^8M85L580 85M591 92L580 85 591 78^4K'/
-34|^86<^30580 77L760 77M749 70L760 77 749 84^78760 100L580 100M591 107L580 100 591 93^4K'/
-35|^8R^9i>^1l^6485L680 85M669 78L680 85 669 92^4K'/
-36|^30676 70h46m-35 0v55l-48 83q-7 20 14 20h92q21 0 14-20l-48-83V70^4Od6e6e9'/>^1m<^33^9L195^4ma6c5d8'/>^7o/
-37|^8G^7P'/>^1I^1J^1K^1n^42720' y='50^97GDP</text
-38|^7u~v^1L~5~6DEBT</text
-39|^7u~v<^33780^76^6H780^6J29^2z^39^4F780' y='92^4y20^4bAu</text
-40|^7Z'/>^13<^33765' cy='90' r^6H765' cy='90^6R765' y='97^4y20^4bC</text
-41|^8G^7P'/>^1I^1J^1K^1n^42720' y='50^97GNI</text
-42|^3J590 95^3j8^3y<^33745' cy='140' r^6H745' cy='140^6R745' y='147^4y20^4bGNI</text
-43|^3J590 80^3j7^3y^2p~Q^42730^40^5118^4bGDP / P</text
-44|^7u~v^7o/
-45|^7u~v<^30560 245L780 245M769 238L780 245 769 252^4K'/
-46|^9v<^8G^7P'/>^1I^1J^1K^64160h35m-35 22h35m30-67h44m-44 25h44m30-55h45m-45 25h45m-45 25h45m30 10h30m-30 22h30^2-#e7eef2^4R
-47|^7u~v^1L~5~6TAX</text
-48|^7u~v<^33780^76^6H780^6J29^2z^39^4F780' y='92^4y20^4bREV</text
-49|^86<^30570 100h210m-210-18v36m210-36v36^4L^39^4F675' y='80^97X - M</text
-50|^8R^9i>^1l^8M85L630 85M641 92L630 85 641 78^4K'/
-51|^7h1M^85
-52|^7h2M^85
-53|^7h3M^85
-54|^7h4M^85
-55|^7h6M^85
-56|^7h1Y^85
-57|^7h2Y^85
-58|^7h3Y^85
-59|^7h5Y^85
-60|^7h7Y^85
-61|^7h20Y^85
-62|^7h30Y^85
-63|^4ZTIPS~0~G5Y^85
-64|^4ZTIPS~0~G7Y^85
-65|^4ZTIPS~0~G10Y^85
-66|^4ZTIPS~0~G20Y^85
-67|^4ZTIPS~0~G30Y^85
-68|^7M10Y~0~c2Y~0~d<^30560 236h240^4K'/
-69|^7M10Y~0~c3M~0~d<^30560 236h240^4K'/
-70|^7M30Y~0~c5Y~0~d<^30560 236h240^4K'/
-71|^4nAUD^7H
-72|^4nCAD^7H
-73|^4nCHF^7H
-74|^4nCNY^7H
-75|^4nHKD^7H
-76|^4nSGD^7H
-77|^4nKRW^7H
-78|^4nINR^7H
-79|^4nIDR^7H
-80|^4nMYR^7H
-81|^4nTHB^7H
-82|^4nPHP^7H
-83|^4nNZD^7H
-84|^4nSEK^7H
-85|^4nNOK^7H
-86|^4nDKK^7H
-87|^4nPLN^7H
-88|^4nCZK^7H
-89|^4nHUF^7H
-90|^4nRON^7H
-91|^4nISK^7H
-92|^4nMXN^7H
-93|^4nBRL^7H
-94|^4nZAR^7H
-95|^4nTRY^7H
-96|^4nILS^7H
-97|^7M5Y N~0~c5Y R^8l
-98|^7M7Y N~0~c7Y R^8l
-99|^7M10Y N~0~c10Y R^8l
-100|^7M20Y N~0~c20Y R^8l
-101|^7M30Y N~0~c30Y R^8l
-@SOC|~E~4<|>~1~D
-01|^6z44^2z#c2d4d2'/>^1o^1p<^30731 161L742 172^4K^31742' cy='172^4j^5y700 174L700 189^4K^31^44189^4j^5y669 161L658 172^4K^31658' cy='172^4j^6I^1q^1r<^30669 99L658 88^4K^31658' cy='88^4j^5y700 86L700 71^4K^31^4471^4j^5y731 99L742 88^4K^31742' cy='88^4j^6I^1L~5~6FLU</text
-02|^6z44^2z#c2d4d2'/>^1o^1p<^30736 156L748 165^4K^31748' cy='165^4j^5y714 172L718 186^4K^31718' cy='186^4j^5y686 172L682 186^4K^31682' cy='186^4j^5y664 156L652 165^4K^31652' cy='165^4j^6I^1q^1r<^30664 104L652 95^4K^31652' cy='95^4j^5y686 88L682 74^4K^31682' cy='74^4j^5y714 88L718 74^4K^31718' cy='74^4j^5y736 104L748 95^4K^31748' cy='95^4j^6I^42^9T216^4y15^4bCOVID-19</text
-03|^6z44^2z#c2d4d2'/>^1o^1p<^30722 168L730 181^4K^9n181^4j^5y678 168L671 181^4K^31671' cy='181^4j^6I^1q^1r<^30678 92L671 79^4K^31671' cy='79^4j^5y722 92L730 79^4K^9n79^4j^5y665 100q-24 25 0 55t65 35^4K'/
-04|^3J610 95^3j8^3y<^3I690' y='63^3E24^3C125^4Te8edef'/><^30702 112v78^2-#d4a69c^4W702' cy='196' r='24^2z#d4a69c'/
-05|^30700 235V75m0 47q-40-5^71m0 32q40-5 36-34-30 2-36 34m0^9a^4R>^2q^1k^7x^98^879'/
-06|^30555 155l35-53h137l50 53v46H555^4Mc8dbe4^31603' cy='201' r='18^5u^31736' cy='201' r='18^6K^56590 155h145^78520 240h290^4K'/
-07|^7Z'/>^13<^30700 68q30 35 0 65 35-12 36-48 53 92-36 125-80-24-43-88 0 30 20 25-22-44 23-79^4Mdbb5a0'/
-08|^7Z'/>^13<^30630 172l32-48-8 42h38l-32 48^4K'/
-09|^7Z'/>^13<^30700 70q-83 105 0 130 83-25 0-130^4Mb6d4e5'/
-10|^3I550' y='100^3E240^3C104^4Tc7d9e4'/><^3I570' ^9K3'/><^3I622' ^9K3'/><^3I674' ^9K3'/><^3I726' ^9K3^31602' cy='210' r='12^5u^31740' cy='210' r='12^6K^56530 233h280^4K'/>^1j^9P58^7V'/
-11|^30510 144l140-10 67-62 23 7-31 56 85 13 20 17-106-3 32 58-23 7-67-64-140-9^4Mbcd1df'/>^1j^9P58^7V'/
-12|^4ZNEWS~0^42690' y='60^97OSAKA</text
-13|^4ZNEWS~0^42690' y='60^97SUITA</text
-14|^4ZNEWS~0^2r^1m<^33^9L195^4ma6c5d8'/
-15|^4ZLAW~0<^7u^64229h240M560 215h220M578 112^7y^7yv103^4K'/
-16|^3J^5E~3~1^2s~2~3</g
-17|^3J^5E~3~1<^30780 170v53q12 0 12-12^4K'/
-18|^3J620 90^3j8^3y<^8c<^33710' cy='132^6vd7c5c4'/
-19|^3J610 100^3j7^3y<^33760^3-28^61^5h760 98^7V'/
-20|^8G^7P'/>^1I^1J^1K^1n<^3J^5E~3</g
-21|^8c^1M^1N<^30674 143l19 20 35-45^2-#91b3aa^4R
-22|^3I620' y='120^3E154^3C93^4Tcadce4'/><^30669 120V95h56v25m-105 35h154^4L^39^3J590 90^3j7)'>~2~3</g
-23|^3J640 100^3j8^3y^7x^98^879'/
-24|^3I560' y='150^3E220^3C53^4Td6e4e8^31592' cy='134^5Ha6c5d^56550 120v110m240-80v80M550 203h240^4K'/>^7x^98^879'/
-25|^88'/>~n^1s^1t^1u$~0^7o/
-26|^3I652' y='65^3E94^3C173^4Tb9d0de'/><^3I661' y='80^3E76^3C130^4Te6edf1^31699' cy='223^4ja6c5d^56585 105l115 38 86-65m-86 65 85 66m-85-66-112 70^4K'/>^2t^2u^2v^2w<^33588' cy='213' r='14^5u'/
-27|^3J^5E~3~1^2p<^30540 203l52-30 44 15 52-60 45 25 58-50^4K'/
-28|^8c^1M^1L~5~6BIRTH</text
-29|^3J610 105^3j8^3y^1L~5~6MORTALITY</text
-30|^3J570 105^3j72^3y~W~2~3~1<^30690 110L790 110M779 103L790 110 779 117^4K'/
-31|^3J630 100^3j85^3y<^3J755 110^3j75^3y<^30780 170v53q12 0 12-12^4K'/
-32|^3J650 95^3j9^3y<^3J755 145^3j48)'>~2~3</g
-33|^3J620 130^3j55^3y<^3J700 130^3j55^3y<^3J780 130^3j55^3y^7o/
-34|^8c^1M~m~n^42720^40^5115^4bNEONATAL</text
-35|^8c^1M<^33765' cy='76' r='28^61^5h765 59^7V'/
-36|^30637 170l78-78 27 27-78 78^4Mc4d9dc'/><^30725 88l20-20m-5-5 20 20M651 195l-30 30^4K'/>^1N^2x^42^9T56^97DPT</text
-37|^30637 170l78-78 27 27-78 78^4Mc4d9dc'/><^30725 88l20-20m-5-5 20 20M651 195l-30 30^4K'/>~m~n^42^9T56^4y15^4bMEASLES</text
-38|^88'/>~n^1s^1t^1u$~0<^3J580 95^3j7)'>~2~3</g
-39|^88'/>~n<^6z44^2z#c2d4d2'/>^1o^1p<^30722 168L730 181^4K^9n181^4j^5y678 168L671 181^4K^31671' cy='181^4j^6I^1q^1r<^30678 92L671 79^4K^31671' cy='79^4j^5y722 92L730 79^4K^9n79^4j^6I^42^9T60^97TB</text
-40|^3J650 95^3j9^3y<^8c^1M^7x^98^879'/
-41|^3J610 90^3j85^3y<^3J755 90^3j85^3y<^30695 110h18v21h21v18h-21v21h-18v-21h-21v-18h21^4Ma6bfb9'/
-42|^88'/>~n^1s^1t^1u$~0<^3J590 90^3j7^3y^42^9T58^4y15^4bPER CAPITA</text
-43|^88'/>~n^1s^1t^1u$~0<^7u^64229h240M560 215h220M578 112^7y^7yv103^4K'/
-44|^4ZL / CAPITA~0^7x^98^879'/
-45|^4ZPREVALENCE~0^7x^98^879'/
-46|^30700 58l63 24v59q0 52-63 88-63-36-63-88V82^4Mc6dbd5'/>^2x<^3J600 95^3j8^3y^42730' y='250^4y15^4bPUBLIC HEALTH</text
-47|^88'/>~n^1N^2x<^33^7775' r='28^61^5h780 58^7V'/
-@LAB|~E~4<^3J|>~1~D
-01|^5E~3~1<^3I620' y='120^3E154^3C93^4Tcadce4'/><^30669 120V95h56v25m-105 35h154^4K'/
-02|^5E~3~1^42700^40^5122^4bF</text
-03|^5E~3~1^42700^40^5122^4bM</text
-04|610 115^3j7^3y<^3I620' y='120^3E154^3C93^4Tcadce4'/><^30669 120V95h56v25m-105 35h154^4K'/>^1j^9P58^7V'/
-05|620 95^3j8^3y<^30700 235V75m0 47q-40-5^71m0 32q40-5 36-34-30 2-36 34m0^9a^4R
-06|590 95^3j8^3y<^8R^9i><^3I748' y='78^3E27^3C157^7P'/
-07|590 95^3j8^3y<^7Z'/><^5GM655 235v-58h40v58^4K'/
-08|^5E~3~1^2s~2~3~1^7o/
-09|610 105^3j8^3y^2p<^30540 203l52-30 44 15 52-60 45 25 58-50^4K'/
-10|610 105^3j8^3y^1N<^30674 143l19 20 35-45^2-#91b3aa^4R
-@EDU|~E~4<|>~1~D
-01|^7Z'/>^13<^30675 70v-34h70v24h-70^4K'/>^2y^16^1O^42^9T56^4y16^4bPRIMARY</text
-02|^7Z'/>^13<^30675 70v-34h70v24h-70^4K'/>^2y^16^1O^42^9T56^4y16^4bSECONDARY</text
-03|^3I565' y='90^3E110^3C128^4Tc2d5e2'/>^16^1O^6495l150-55 105 55-105 43^4Mb6cddd'/
-04|^3I565' y='90^3E110^3C128^4Tc2d5e2'/>^16^1O<^33790^76^6H790^6J29^2z^39^4F790' y='92^4y20^4b$</text
-05|^3J615 95^3j8^3y^2y^16<^30678 89v132M584 115h72m-72 23h72m-72 23h58M701 115h72m-72 23h72m-72 23h58^4K'/
-06|^3J575 90^3j9^3y<^3J700 145^3j55^3y<^3J770 145^3j55)'>~2~3</g
-@SCI|~E~4<|'/>~1~D
-01|^3J610 90^3j8^3y^2r^1m<^33^9L195^4ma6c5d8
-02|^3J610 90^3j8^3y<^3I650' y='95^3E102^3C98^4Tc4d7de'/><^3I675' y='119^3E52^3C50^4Te4ea^5h670 95V75m20 20V75m20 20V75m20 20V75M670 193v20m20-20v20m20-20v20m20-20v20M650 118h-20m20 25h-20m20 25h-20m122-50h20m-20 25h20m-20 25h20^4K
-03|^4ZPATENT~0<^7Z'/><^5GM655 235v-58h40v58^4K
-04|^4ZPATENT~0<^6z74^61ee'/><^30626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126^4K
-05|^4ZDESIGN~0<^30655 100l80 44-80 44Z^4K
-06|^4ZDESIGN~0<^6z74^61ee'/><^30626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126^4K
-07|^3I565' y='90^3E110^3C128^4Tc2d5e2'/>^16^1O^2r^1m<^33^9L195^4ma6c5d8
-@ICT|~E~4<|'/>~1~D
-01|^3I652' y='65^3E94^3C173^4Tb9d0de'/><^3I661' y='80^3E76^3C130^4Te6edf1^31699' cy='223^4ja6c5d^56755 80q40 30 0 60m15-75q60 45 0 90^4K
-02|^30570 116q35-60 125-60t125 60l-48 25-38-28h-68l-38 28^4Mb9cfdc'/><^3I610' y='150^3E180^3C70^7P
-03|^30585 105l115 38 86-65m-86 65 85 66m-85-66-112 70^4K'/>^2t^2u^2v^2w<^33588' cy='213' r='14^6K^56560 232h245^4K
-04|^30585 105l115 38 86-65m-86 65 85 66m-85-66-112 70^4K'/>^2t^2u^2v^2w<^33588' cy='213' r='14^5u'/>^1N<^30674 143l19 20 35-45^2-#91b3aa^2znone
-@TRD|~E~4<|>~1~D
-01|^86^2q^1k<^30570 75L750 75M739 68L750 75 739 82^4K'/
-02|^86^2q^1k^6975L570 75M581 82L570 75 581 68^4K'/
-03|^6z74^61ee'/><^30626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126^4L^39^3J600 90^3j7^3y<^30580 232L790 232M779 225L790 232 779 239^4K'/
-04|^7MEXPORT~0~cIMPORT~0~d^14^15PRICE INDEX</text
-05|^86<^30700 235V75m0 47q-40-5^71m0 32q40-5 36-34-30 2-36 34m0^9a^4V570 75L720 75M709 68L720 75 709 82^4K'/
-06|^86<^30700 235V75m0 47q-40-5^71m0 32q40-5 36-34-30 2-36 34m0^9a^4V720 75L570 75M581 82L570 75 581 68^4K'/
-07|^86<^9J^4Tc4ced4'/>^1i<^30570 75L720 75M709 68L720 75 709 82^4K'/
-08|^86<^9J^4Tc4ced4'/>^1i<^30720 75L570 75M581 82L570 75 581 68^4K'/
-09|^86<^8R^9i>^1l<^30570 75L720 75M709 68L720 75 709 82^4K'/
-@URB|~E~4<^8G^7P'/>^1I^1J^1K^1n<|>~1~D
-01|^3J^5E~3~1^2s~2~3</g
-02|^6A^4V540 203l52-30 44 15 52-60 45 25 58-50^4K'/
-03|^84'30^61^5h785 25v30h30^4K'/
-04|^30510 205q40-10 ^43t^43^2-#9ebdd3^4V790 205v-40m-9 0h18^4L^39^4F775' y='155^4y15^4b5 m</text`;
+ 14 12t-14 12h-20`;
+      const rowData = `@WX|<svg xmlns="^6q/svg" viewBox="0 0 820 360"><|>~6~M
+01|defs><radialGradient id="sun"><stop^1Offcf72" stop-^0j75^3_1"^1Offcf72" stop-^4b0"/></radialGradient><linearGradient id="fade"><stop^1Offf" stop-^4b0^3_1"^1Of9c480" stop-^0j3"/>^4y</defs><~a"724" cy="76" r="113~3url(#sun)~k724" cy="76" r="36~3#fff0b8"~N85"/><g~L"#ffe3a2~H^078~H^0T>~B"M724 22v-13M770 34l12-10M781 76h15"/>~6<g^6i~L"#fff8e7~H^074"~N8~H^0T>~B"M650 116q-10 14 0 28t0 28M669 108q-10 14 0 28t0 28"/>~6~B"M340 236Q440 195 520 222T660 184T820 220V360H340Z~3url(#fade)~G340 236Q440 195 520 222T660 184T820 220{"#f5bc73~H-^0j45~H^3W/><~a"660" cy="184" r="6~3#f5bc73"/>^0O756 117)"~N85">^3V"-8" y="0" width="16"^4a"56" rx="8~3#fff9ed~G0 14V56"~L"#ef9e74~H^076~H^0T^4Zcy="55" r="12~3#f3a27b"~L"#fff9ed~H^3W/
+02|~a"728" cy="76" r="43~3#c7d9f3"~N45~G738 43a34 34 0 1 0 19 54 38 38 0 0 1-19-54Z~3#f1f5ff"~N9"/><g^60fff"~N8"><~a"665" cy="44" r="3~k785" cy="37" r="2.5~k680" cy="95" r="2"/>~6~B"M410 216Q500 250 590 267T820 210{"#779ac6~H^61^0j35~k590" cy="267" r="6~3#779ac6"~N45"/>^0O778 116)"~N72">^3V"-7" width="14"^4a"54" rx="7~3#f5f9ff~G0 39V54"~L"#739fc8~H^076~H^0T^4Zcy="54" r="10~3#739fc8"~L"#f5f9ff~H^3W/
+03|path d="M405 210Q490 120 570 170T820 151V360H405Z~3#9bb9d2"~N12~G405 210Q490 120 570 170T820 151{"#7faac9~H^61^0j38~G400 183H820"~L"#7faac9^1x-dasharray="9 9"~N5"/>^0O720 82)"~N65"^6hr="44~3#edf5fc"~L"#9ab7cb~H^072~G-19 -9H19M-19 9H19"~L"#89a9c3~H^075~H^0T/><~a"-26" cy="-27" r="4~3#e6b679~k25" cy="28" r="4~3#91b6d3"/
+04|g^2V"^08732 79)"~N66"^6hr="44~3#f4f9ff"~L"#8db0ce~H^3W/>~B"M0-33V-28M33 0H28M0 33V28M-33 0H-28M0 0V-21M0 0L17 10"~L"#779cbe^1x^0T^4Zr="4~3#779cbe"/>~6<g^6i~L"#9ab9d2"~N28">~B"M435 250H820M435 207H820M435 164H820M490 145V260M550 145V260M610 145V260M670 145V260M730 145V260M790 145V260"/>~6~B"M435 238L490 222 550 232 610 179 670 155 730 187 790 208 820 218{"#80abc9~H^61^0j48"/><g^6080abc9"~N55"><~a"490" cy="222" r="4~k550" cy="232" r="4~k610" cy="179" r="4~k670" cy="155" r="4~k730" cy="187" r="4~k790" cy="208" r="4"/
+05|g~N54">~B"M440 180H810{"#95adc1^4c-dasharray="8 9~G460 205Q540 218 620 156T810 120{"#d8a77c^0J710 180V142m-7 7 7-7 7 7{"#d8a77c^0J560 180V214m-7-7 7 7 7-7{"#88accd^2j<~a"620" cy="156" r="6~3#d8a77c"/
+06|g~N54">~B"M440 180H810{"#95adc1^4c-dasharray="8 9~G455 148Q525 115 600 186T810 207{"#8daecb^0J725 180V211m-7-7 7 7 7-7{"#8daecb^0J530 180V125m-7 7 7-7 7 7{"#d8a77c^2j<~a"725" cy="211^6I/
+07|g~N54">~B"M435 211Q500 251 560 227T670 108T810 189{"#8caeca^2j<~a"670" cy="108" r="7~3#e1b486~k500" cy="239" r="7~3#8caeca~G759 108V239M746 108h26M746 239h26{"#9ea6b9^0J760 117l-7 9m7-9 7 9M760 230l-7-9m7 9 7-9{"#9ea6b9^6M
+08|g~N54"><path^2V"^08730 88^6r1.7^0x^0u"^0h^0k"^08785 130~955^0x^0u"^0h^0k"^08655 128~97^0x^0u~G470 219H800M470 235H710{"#a0b9d0^0J715 87h30m-27 12 24-24"~L"#f7fbff^1x^0T/
+09|g~N54"><g^60d7e9f4"~L"#8fb5ce~H^072">~B"M650 78l90-36 60 42-90 37Z~G650 78v100l60 43V121Z~G710 121v100l90-38V84Z"/>~6<path^2V"^08690 133~948^0x^0u"^0h^0k"^08755 155~955^0x^0u"^0h^0k"^08745 74~93^0x^0u"/
+10|g~N54"><path^2V"^08740 105^6r1.05^0x^0u~G470 70Q570 102 810 170{"#88aacb^0J470 205Q570 185 810 124{"#a7bdce^2j<~a"698" cy="146" r="7~3#8caeca~G640 244H810{"#a0b9d0^1x^0T ^0h^0k"^08670 226~932^0x^0u"^0h^0k"^08775 226~938^0x^0u"/
+11|g~N54"><g~L"#9cb6cc~3none~H^072">^3V"645" y="47" width="158"^4a"160" rx="14~G632 87h35m-9-8 9 8-9 8M785 165h35m-9-8 9 8-9 8"/>~6<~a"668" cy="77^3u722" cy="94^3u773" cy="122^3u684" cy="169^3u742" cy="183^3u774" cy="66^6I^0h^0k"^08720 138~955^0x^0u"/
+12|g~N54">~B"M435 230L560 204 650 143 700 175 810 132{"#9aaeb2^2j^0O745 84)">^47^48^49~6~B"M745 136V160{"#88a3b6^4c-dasharray="5 5~k745" cy="160^6I/
+13|g~N54">~B"M440 224Q480 210 520 224T600 224T680 224T760 224T820 224{"#7eafca^0J520 216L630 95 720 216{"#a4b5b3^2j^0O751 74)">^47^48^49~6~B"M751 128V215{"#88a3b6^4c-dasharray="6 6"/
+14|g~N54">^0O635 94)">^47^48^49~6^0O775 94)">^47^48^49~6~B"M658 207H752m-12-10 12 10-12 10{"#91a8bd^0J635 150v35M775 150v35{"#a3b7ca^6M
+15|g~N54">~B"M470 83H699Q737 83 737 59T700 35{"#8fb6cc^0J430 128H775Q810 128 810 101T780 77{"#8fb6cc^0J470 170H695Q729 170 729 193T695 215{"#8fb6cc^0J555 240H790{"#a6c2d5^6M
+16|~Z440 82h280q45 0 45-28t-42-25M440 126h335q38 0 38-25t-32-24M510 170h200q35 0 35 22t-32 22{~b768 145h45m-13-10 13 10-13 10{~V
+17|~Z465 90h130l28-22 27 62 40-96 26 56h84{~b455 184h240q37 0 37 24t-34 24{~V
+18|~-730" cy="113" r="62~3#e0ecf4~G730 49v128M666 113h128M685 158l90-90m-90 0 90 90{~b730 113l28-43-11 48Z~3#91b5cb"~L"none"/
+19|~Z682 84q~g~o700 105~Y728 105~Y756 105~Y465 217H810M495 217v-45h28v45m27 0v-67h28v67m27 0v-31h28v31m27 0v-83h28v83{~V
+20|~Z690 81q~g~o690 97~Y710 97~Y730 97~Y750 97~Y770 97^6K~V><~a"624" cy="155" r="35^0K624 133v22l16 9{~b445 238h360m-138 0v-63h32v63m28 0v-36h32v36{~V
+21|~Z690 81q~g~o738 100^2Z4 ^2Y^64~a"646" cy="165" r="39^0K632 179l28-28^37632" cy="151" r="5~3#86aec8~k660" cy="179" r="5~3#86aec8"/
+22|~Z693 85q~g~o686 124h24m-12-12v24m-8-20 16 16m0-16-16 16{~b723 143h24m-12-12v24m-8-20 16 16m0-16-16 16{~b761 115h24m-12-12v24m-8-20 16 16m0-16-16 16{~b440 230H810M545 230v-25h30v25m28 0v-57h30v57m28 0v-38h30v38{~V
+23|~Z450 220Q530 196 610 207T810 179V250H450Z~3#dcecf8^0m755 77v153m0-130h18m-18 25h10m-10 25h18m-18 25h10m-10 25h18{~b678 85h24m-12-12v24m-8-20 16 16m0-16-16 16{~V
+24|~-743" cy="80" r="31^0b743 30^2_^2s"#e3b879~k630" cy="155" r="35^0K630 133v22l16 9{~b460 236h350M530 236q110-150 220 0{"#dcb97c"/
+25|~-745" cy="65" r="31^0b745 15^2_^2s"#e3b879~G704 107l-64 108m98-107-37 108m70-101-11 101{"#dcb97c~G510 218h300l-45 28H465Z~3#d5e4ec"~L"none"/
+26|~-743" cy="65" r="31^0b743 15^2_^2s"#e3b879~G719 104l-90 98m119-95-90 98m116-89-90 98{"#dcb97c~G585 182l116 65 22-35-116-65Z~3#bfd9e9"~L"none"/
+27|~-741" cy="65" r="31^0b741 15^2_^2s"#e3b879~G610 100q~g~o682 111l-96 102m115-94-10 94m33-97 58 97{"#bdc8b2~G440 234H820{~V
+28|~-749" cy="77" r="31^0b749 27^2_^2s"#e3b879~G693 117l-72 105m104-100-32 100m66-99 9 99{"#b8a6d0~G480 231h335{"#b8a6d0"/
+29|~Z590 85q~g~o682 123q~g~o707 69q~g^64~a"766" cy="46" r="31^0b766 -4^2_^2s"#e3b879"/
+30|^0A^4z~B"M620 185q~g~o718 175q~g~o460 185h100{"#a4b7c6"/
+31|^0A^4z~B"M620 120q~g~o718 103q~g~o460 115h100{"#a4b7c6"/
+32|^0A^4z~B"M585 61q50-18 97 0t115-10M600 83q50-18 96 0t110-10M620 100q35-10 78 1t93-8{~V
+33|~Z490 230l110-93 100 93m-32 0 70-78 78 78~3#c9dce7^0m450 100h358M510 130h305M450 160h325M500 190h315{"#c8d9e5"/
+34|^0A^4-^4_<~a"780" cy="79" r="26^0b780 41v-^40h-10m86 0h10^3i~G^3p^3lq34 ^3q
+35|~-653" cy="68" r="26^0b653 30v-^40h-10m86 0h10^3i~G706 111q~g~o732 126~Y757 126~Y782 126~Y650 150^2Z4 ^2Y"none"/
+36|~Z460 128q130-70 320-32M460 185q130-70 320-32{~b729 110v57m-8-47 8-10 8 10m-8 37-8 10-8-10{~b620 196^2Z4 ^2Y"none"/
+37|~Z455 112q130-100 340-48M455 188q130-50 340-52{~b690 67v92m-8-82 8-10 8 10m-8 72-8 10-8-10{~b770 196^2Z4 ^2Y"none"/
+38|~Z680 205q-80-75 35-92-4 77-35 92Z~3#bed6bb^0m665 223l45-100{"#9dbd9c"/>^50~B"M460 233h355{"#a8c5b7~G592 173^2Z4 ^2Y"none"/
+39|~Z500 223h305m-280 0 5-26m35 26 5-25m35 25 5-26m35 26 5-25m35 25 5-26m35 26 5-25{"#a0c2a0"/>^50<~a"775" cy="80" r="26^0b775 42v-^40h-10m86 0h10^3i"/
+40|~-730" cy="81" r="34^0K730 61v20l15 9{~b640 140q~g~o665 157~Y690 157~Y715 157^6K~V
+41|^0A^0O680 78)">^3F~B"M0 40V70"~L"#80b5cf^3r="13~3#80b5cf"/>~6~B"M668 145q12 13 24 0v25h-24Z~3#a9d6e6^0m750 131q-^1e^3p^3lq34 ^3q
+42|^0A^0O680 78)">^3F~B"M0 22V70"~L"#80b5cf^3r="13~3#80b5cf"/>~6~B"M668 145q12 13 24 0v25h-24Z~3#a9d6e6^0m750 131q-^1e^3p^3lq34 ^3q><~a"765" cy="60" r="12~3#e3bc8c"/
+43|~-745" cy="75" r="34^0K745 55v20l15 9{~V>^0O645 97)">^3F~B"M0 56V70"~L"#83afd4^3r="13~3#83afd4"/>~6~B"M760 145h36m-18-18v36m-13-31 26 26m0-26-26 26{~V
+44|~Z622 148l86-62 86 62v88H622Z~3#dbe5ee^0m605 151l103-75 103 75M704 236v-55h37v55{~b640 199q-10-12 0-24t0-24m18 48q-10-12 0-24t0-24{"#d6a27d"/
+45|~Z622 148l86-62 86 62v88H622Z~3#dbe5ee^0m605 151l103-75 103 75M704 236v-55h37v55{~b650 179h103m-103 20h103{"#83b5d1~k710" cy="144" r="14~3#dceaf2"/
+46|~Z590 90q~g~o615 110~Y640 110~Y665 110~Y680 205q-80-75 35-92-4 77-35 92Z~3#bed6bb^0m665 223l45-100{"#9dbd9c"/>^50~B"M630 236h140{~V
+47|~-720" cy="78" r="34^0K720 58v20l15 9{~b655 131q-^1e710 147q-^1e765 129^2Z4 ^2Y"none"/
+48|~Z740 81q-^1e475 84q150 10 318 88M475 212q150-50 318-96^37705" cy="142" r="7~3#9ebfd5"/
+49|~Z610 88q~g~o695 88q~g~o635 106~Y665 106~Y695 106~Y725 106~Y755 106~Y785 106^6K~V
+50|~Z690 90q~g~o713 60q~g~o710 108~Y735 108~Y760 108~Y785 108~Y748 103l-24 46h21l-17 41 47-55h-24l17-32Z~3#e7c683"~L"none"/
+51|^0A^3V"510" y="204^0C21^1G1"^0i"554" y="191^0C34^1G1"^0i"598" y="156^0C69^1G1"^0i"642" y="172^0C53" rx="3~3#d5e5ee"^0i"686" y="198^0C27" rx="3~3#d5e5ee"^0i"730" y="210^0C15" rx="3~3#d5e5ee~k757" cy="78" r="34^0K757 58v20l15 9{~b510 238v8h113v-8{~V
+52|^0A^3V"510" y="204^0C21^1G1"^0i"554" y="191^0C34^1G1"^0i"598" y="156^0C69^1G1"^0i"642" y="172^0C53^1G1"^0i"686" y="198^0C27^1G1"^0i"730" y="210^0C15^1G1~k757" cy="78" r="34^0K757 58v20l15 9{~b510 238v8h245v-8{~V
+53|^0A^4-^4_~B"M^3p^3lq34 ^3q>^0O780 120)">^3F~B"M0 56V70"~L"#83afd4^3r="13~3#83afd4"/></g
+54|^0A^4-^4_<~a"780" cy="65" r="26^0b780 27v-^40h-10m86 0h10^3i"/>^0O780 120)">^3F~B"M0 18V70"~L"#dca883^3r="13~3#dca883"/></g
+55|~Z720 81q-^1e480 190q100-10 200 30t120-10^37680" cy="220" r="6~3#8eb4ce"/
+56|~Z720 81q-^1e768 103q-^1e480 195q110 30 190-60t130 10^37670" cy="135" r="6~3#8eb4ce"/
+57|~Z485 230l105-100 100 100 65-72 65 72~3#d6e4ec^0m460 100h350M460 130h350M460 160h350M460 190h350{"#c7d9e5~G520 245h120m-120-7v14m120-14v14{~V
+58|~-740" cy="98" r="52^0K704 83l8 5M740 56v9M776 83l-8 5M740 98l-26 12^37740" cy="98" r="5~3^6n>~B"M455 230q40-12 ~mt~m{~V
+59|~-740" cy="98" r="52^0K704 83l8 5M740 56v9M776 83l-8 5M740 98l26 -28^37740" cy="98" r="5~3^6n>~B"M455 230q40-12 ~mt~m{~V
+60|~-755" cy="78" r="26^0b755 40v-^40h-10m86 0h10^3i~G625 100q~g^64~a"665" cy="170" r="34^0K665 150v20l15 9{~V
+61|~-750" cy="82" r="34^0K750 62v20l15 9{~b470 145h135q23 0 23-16t-20-16M490 180h100{~V
+62|~Z460 190h90l24-16 23 16 35-90 28 60 23-28 37 58h90{~b^3p^3lq34 ^3q
+@SOIL|<svg xmlns=|>~M
+04|"^6q/svg" viewBox="0 0 820 360"><defs><linearGradient id="fade"><stop^1Offf" stop-^4b0^3_.55"^1Ocba78a" stop-^0j16^3_1"^1Ocba78a" stop-^0j46"/>^4y<linearGradient id="heat"><stop^1Of4bc85" stop-^4b0^3_1"^1Of4bc85" stop-^0j5"/>^4y</defs>~B"M290 107Q480 116 620 97T820 95V360H290Z~3url(#fade)~G430 106Q600 111 820 92{"#b5bc8d~H^075"~N65~G390 153Q590 139 820 154M390 209Q590 196 820 210M390 269Q590 256 820 270{"#b38f74~H-^0j2~H^0716~G390 220Q600 229 820 212V245Q600 260 390 246Z~3url(#heat)"/><g~L"#fff6e7~H^072~3none"~N9">~B"M725 110V292M716 110h18M718 155h14M718 200h14M718 245h14M716 292h18~k725" cy="230" r="6~3#efb17f~G754 95Q750 117 738 127M754 95Q760 114 771 128"/>~6~B"M754 96V72"~L"#a7af79~H^3W/>~B"M754 78Q729 74 731 58Q753 58 754 78M754 72Q756 50 779 51Q778 71 754 72~3#a7af79"~N8"/
+01|^69^51^52^53<!690 91v25^7J^1v9%#dba282'/></g
+02|~y121^3c7^3X^1b121^3v' y='91^3f112^3g'137^0ndba282'/></g
+03|~y158^3c7^3X^1b158^3v' y='128^3f149^3g'174^0ndba282'/></g
+05|~y100h18M741 105^1A' y='100~x5^1L^54^24102^0o}^1H/g
+06|~y105h18M741 113^1A' y='105~x8^1L^54^24106^0o}^1H/g
+07|~y113h18M741 130^1A' y='113~x17^1L<!685 109.5^39118.5^0o}^1H/g
+08|~y130h18M741 183^1A' y='130~x53^1L<!685 144.5^39153.5^0o}^1H/g
+09|~y183h18M741 278^1A' y='183~x95^1L<!685 218.5^39227.5^0o}^1H/g
+10|^69^51^52^53<!690 108v8,#89b4d1~8690^1v9%#89b4d1'/></g
+11|^69^51^52^53<!690 79v37^7J^1v9%#dba282'/></g
+12|~y100h18M741 183^1A' y='100~x83^1L<!685 129.5^39138.5^0o}^1H/g
+13|~y100h18M741 278^1A' y='100~x178^1L<!685 177^39186^0o}^1H/g
+14|~y100h18M741 105^1A' y='100~x5^1L^54^24102^0o}^1H!610 107v36m-7-29 7-7 7 7m-7 22-7 7 ^3w/g
+15|~y121^3c7^3X^1b121^3v' y='91^3f112^3g'137^0ndba28~d610 107v36m-7-29 7-7 7 7m-7 22-7 7 ^3w/g
+16|~y158^3c7^3X^1b158^3v' y='128^3f149^3g'174^0ndba28~d610 140v36m-7-29 7-7 7 7m-7 22-7 7 ^3w/g
+17|~y239^3c7^3X^1b239^3v' y='209^3f230^3g'255^0ndba28~d610 221v36m-7-29 7-7 7 7m-7 22-7 7 ^3w/g
+18|~y183h18M741 278^1A' y='183~x95^1L<!685 218.5^39227.5^0o}^1H!610 212.5v36m-7-29 7-7 7 7m-7 22-7 7 ^3w/g
+@WND|~Q~P<!710 245V|~5>~6~M
+01|150^1Q^55<!685 175h70,#a6b9c4
+02|115^1Q^56<!685 140h70,#a6b9c4
+03|65^1Q^57<!685 90h70,#a6b9c4
+04|150^1Q^55<?710' cy='150^0Wa9c3d~d710 150l-36-24m36 24 40-20m-40 20-2 43,#82a9be
+05|115^1Q^56<?710^0010%#a9c3d~d710 115l-36-24m36 24 40-20m-40 20-2 43,#82a9be
+06|65^1Q^57<?710' cy='65^0Wa9c3d~d710 65l-36-24m36 24 40-20m-40 20-2 43,#82a9be
+07|150^1Q^55^24198h35l18-33 16 33h44,#89a6b9
+08|115^1Q^56^24163h35l18-33 16 33h44,#89a6b9
+09|65^1Q^57^24113h35l18-33 16 33h44,#89a6b9
+@AIR|~Q~P<|'/>~6~M
+01|?565^0q5~4^203~4^213~4^255~4^223~4^233~4^2h5^3x'3~4679~f3~4752' cy='68' r='5~4590^003~4663' cy='162' r='3~4736' cy='69' r='5~4574^1v3~4647' cy='163' r='3%^2U!510 ^1X
+02|?565^0q10~4^208~4^218~4^2510~4^228~4^238~4^2h10^3x'8~4679~f8~4752' cy='68^73^2U!510 ^1X
+03|?565^0q8~4^206~4^216~4^258~4^226~4^236~4^2h8^3x'6~4679~f6~4752' cy='68' r='8~4590^006~4663' cy='162' r='6%^2U!510 215H805m-295 10h295^68
+04|!670 94l45 40 49-40^1B~8715' cy='134' r='16%#^12670' cy='94' r='14^10+764' cy='94' r='14^10'/>~s^1X
+05|!675 99L728 139,#96b4~7+675' cy='99^0s^12728' cy='139' r='11^4d8
+06|!630 95L668 118,#96b4~7+630' cy='95^0s^12668' cy='118' r='11^4d~S705 164l35-35 35 35^1B~8740' cy='129^0s^12705' cy='164^0Wd2a596+775' cy='164^0Wd2a596
+07|!665 100l50 32 48-32^1B~8715' cy='132' r='19%#d9c68b+665^0913^10+763^0913^10'/>~s^1X
+08|!668 118L734 118,#a3b0bd~8668' cy='118^0sa3b0bd+734' cy='118' r='11^4d~S510 ^1X
+09|!663 127l48^4l<!685 76l-80 146m115-146-34 146m69-146 20 146,#b6a9d4~8728' cy='56' r='24%#f0d39d
+10|!663 127l48^4l~s215h295,#a5bdce%none
+11|!640 120l45-35 45 35 45-35^1B~8640^0B13%#^12685^1Z13%#^12730^0B13%#^12775^1Z13%#96b4c9'/>~s^1X
+12|?565' cy='65^0Xccb69b^7D~Cccb69b^7E~Cccb69b+784' cy='66^0Xccb69b^7F~Cccb69b^7G~Cccb69b+768' cy='67^0Xccb69b+^7M~Cccb69b+679~f6^7A752' cy='68^0Xccb69b+590^006^7A663' cy='162~Cccb69b+736' cy='69^0Xccb69b'/><!475 170h245q32 0 32-22t-29-22M525 187h260q25 0 25 17t-25 17,#87b4ca%none
+13|!480 210H820M480 100^2bb1c3d0[520 48l245 184M570 48l245 184,#c7b98e~8565^0q7~4^205~4^215~4^257~4^225~4^235~4768' cy='67~Ua5b5c0
+14|]545^2v^3Ya6c7ab'/><]587^2v^3Ycfcea0'/><]629^2v^3Ydfbd91'/><]671^2v^3Yd5a3a0'/><]713^2v' rx^6F5a5c8'/><]755^2v' rx^6F19aa7
+15|?720^1v48%#e1e7eb+720^1v8%#a0b1bf'^0h^0k'rotate(0 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z%#a0b1bf'^0h^0k'rotate(120 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z%#a0b1bf'^0h^0k'rotate(240 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z%#a0b1bf
+16|?565^0q5~4^203~4^213~4^255~4^223~4^233~4^2h5^3x'3~4679~f3~4752' cy='68' r='5~4590^003~4663' cy='162' r='3~4736' cy='69' r='5~4574^1v3~4647' cy='163' r='3%^2U^2e ^1p
+17|?565^0q10~4^208~4^218~4^2510~4^228~4^238~4^2h10^3x'8~4679~f8~4752' cy='68^73^2U^2e ^1p
+18|!670 94l45 40 49-40^1B~8715' cy='134' r='16%#^12670' cy='94' r='14^10+764' cy='94' r='14^10'/><^2e ^1p
+19|!665 100l50 32 48-32^1B~8715' cy='132' r='19%#d9c68b+665^0913^10+763^0913^10'/><^2e ^1p
+20|!668 118L734 118,#a3b0bd~8668' cy='118^0sa3b0bd+734' cy='118' r='11^4d~S^78^1p
+21|!663 127l48^4l<^2e ^1p
+22|!480 210H820M480 100^2bb1c3d0[520 48l245 184M570 48l245 184,#c7b98e~8565^0q7~4^205~4^215~4^257~4^225~4^235~4^2h7%^2U^2e ^1p
+23|?670^3B42%#dce6ec+670' cy='110^1z9cbdd2+765^3B42%#b7c9d3^1E180h140m-140 10h80^68
+24|!650 120h132^1B~8650^0B15^10+716' cy='120^1z^12782^0B15^10'/>~s^1X
+25|!715 125l-48-42m48 42 48-42m-48 42-48 42m48-42 48 42^1B~8715^1w19%#^12667' cy='83^0Wdbe6eb+763' cy='83^0Wdbe6eb+667' cy='167^0Wdbe6eb+763' cy='167^0Wdbe6eb'/>~s^1X
+26|!685 76l-80 146m115-146-34 146m69-146 20 146,#b6a9d4~8728' cy='56' r='24%#f0d39d
+27|?565' cy='65^0nc9b598^7D~Uc9b598^7E~Uc9b598+784' cy='66^0nc9b598^7F~Uc9b598^7G~Uc9b598+768' cy='67^0nc9b598+^7M~Uc9b598+679~f7^7C752' cy='68^0nc9b598+590^007^7C663' cy='162~Uc9b59~S^78^1p
+28|!685 76l-80 146m115-146-34 146m69-146 20 146,#b6a9d4~8728' cy='56' r='24%#f0d39d+635' cy='175' r='27^0Ef1'/><!635 157v18l13 7^68
+29|!663 127l48^4l~s225h295m-240-12h50m10-15h50m10-15h50,#99b1c5%none
+@UP|~Q~P<!470 246H820M490 224H820M490 202H820M490 168H820M490 115H820M490 54^2bc3d6e3%~c|'/>~6~M
+01|!530 224~t~5>^58^59<?~p232^18
+02|^0c~5>^4A^4B<?~p210^18
+03|^0d~5>^5A^5B<?~p176^18
+04|^0w~5>^5C^5D<?~p123^18
+05|!530 54^6y~c]729' y='18^1f735 35^1m~p62^18
+06|^0c~5>^4A^4B^5E<!680 161~v~d630 220V145m-8 ^3y
+07|^0c~5>^4A^4B^5E<!630 220V145m-8 ^3y
+08|^0c[735 168~v~d680 176~v2
+09|^0d[735 134~v~d680 142~v2
+10|^0w[735 81~v~d680 89~v2
+11|^0c[755 246V202^3s' cy='202~Jd4e3ed
+12|^0d[755 246V168^3s' cy='168~Jd4e3ed
+13|^0w[755 246V115^3s^005^0p
+14|!530 54~t[755 246V54^3s' cy='54~Jd4e3ed
+15|^0c[565 194^0y210h169~E~7
+16|^0c~8737' cy='202' r='27^0p'/><!737 179v46M714 202h46M737 202l17-15~E~7
+17|^0d[565 160^0y176h169~E~7
+18|^0w[565 107^0y123h169~E~7
+19|!530 54~t[565 46^0y62h169~E~7
+20|!530 54~t~8737' cy='54' r='27^0p'/><!737 31v46M714 54h46M737 54l17-15~E~7
+21|^0d[710 230V100m-8 10 8 -10 8 10^0l[765 100V220m-8 -10 8 10 8 -10~E~7
+22|^0w[745 78a40 40 0 1 0 20 55l-14-2 14 2 2-14~E~7
+23|^4r131~2c2d9e6'/><!775 115v131m-10-131h20m-20 131h20~E~7
+24|!720 246l-30-44 20-34-55-53 25-61,#d5a48d[620 153h170,#a7bb~7
+25|!660 165Q700 140 680 95L655 118}d6bda0'/><^3e^41[650 246Q655 180 710 118T680 54,#d3a88e%none
+26|!620 246Q655 212 665 190L650 246}a7c8de'/><^3e^41[650 246Q655 180 710 118T680 54,#d3a88e%none
+27|^3e^41~5>^5F<?660' cy='198~U8eafc8
+28|^3e^41~5>^5F<?681' cy='160~U8eafc8
+29|^3e^41~5>^5F<?687' cy='91~U8eafc8
+30|]677' y='54~185~0192~2c8e0^1W719 61~v~d719 111~v~d719 161~v~d719 211~v2
+31|^4r87~2c2d9e6'/>^5G<!565 107^0y123h169^0l[790 202l-24 -87~E~7
+32|^4r87~2c2d9e6'/><]674' y='166^1f680 183^1m680' cy='210^18'/><]749' y='79^1f755 96^1m755' cy='123^11680 202L755 115,#c9a990%none
+33|]530' y='202~1275~022~2c2d9e6'/><!565 216^0y232h169~E~7'/>^5G<!790 224l-24 -22~E~7
+34|^0d~5>^5A^5B<?~p176^11635 240V100m-8 ^3y
+35|^0w~5>^5C^5D<?~p123^11635 240V100m-8 ^3y
+36|^0c[710 173~v2+758' cy='182^0Xd4e3ed+^05197~Cd4e3ed
+37|^0d[710 139~v2+758' cy='148^0Xd4e3ed+^05163~Cd4e3ed
+38|!530 224~t[735 200~v~d620 242h70~E~7
+39|!530 54~t[735 30~v~d620 72h70~E~7
+40|!530 224~t[755 246V224^3s' cy='224~Jd4e3ed
+41|^0d~8737' cy='168' r='27^0p'/><!737 145v46M714 168h46M737 168l17-15~E~7
+42|^0w~8737^0027^0p'/><!737 92v46M714 115h46M737 115l17-15~E~7
+43|!530 224~t~5>^58^59<?~p232^11630 240V150m-8 ^3y
+44|^4r53~2c2d9e6'/><]674' y='132^1f680 149^1m680' cy='176^18'/><]749' y='79^1f755 96^1m755' cy='123^11680 168L755 115,#c9a990%none
+45|]530' y='168~1275~034~2c2d9e6'/><]674' y='166^1f680 183^1m680' cy='210^18'/><]749' y='132^1f755 149^1m755' cy='176^11680 202L755 168,#c9a990%none
+46|!530 224~t[565 216^0y232h169^0l[590 247h45^27
+47|^0c~5>^5G<!590 225h45^27
+48|^0d[565 160^0y176h169^0l[590 191h45^27
+49|^0w[565 107^0y123h169^0l[590 138h45^27
+50|!530 54~t[565 46^0y62h169^0l[590 77h45^27
+51|!530 224~t~5>^58^59<?~p232^11770 209^1F 30^1D
+52|^0c~5>^4A^4B^5E<!770 187^1F 30^1D
+53|^0d~5>^5A^5B<?~p176^11770 153^1F 30^1D
+54|^0w~5>^5C^5D<?~p123^11770 100^1F 30^1D
+55|!530 54^6y~c]729' y='18^1f735 35^1m~p62^11770 39^1F 30^1D
+56|^0c[720 246V202^0l[770 187^1F 30^1D
+57|^0d[720 246V168^0l[770 153^1F 30^1D
+58|^0w[720 246V115^0l[770 100^1F 30^1D
+59|!530 54~t[720 246V54^0l[770 39^1F 30^1D
+@AST|~Q~P<|'/>~6~M
+01|^0z<?560' cy='191^0-efd09a'/><!560 155^45^3z#e3bd86%none
+02|^0z<?^05191^0-efd09a'/><!780 155^45^3z#e3bd86%none
+03|^0z^5H^5I<?765' cy='70' r='23^0p'/>^2E55v15l10 6~E~7
+04|^0z^5H^5I<!665 200V110m0 90h110~E~7
+05|^4k 120l48-26~E~7
+06|^4k 120l-48-26~E~7
+07|^0z^5H^5I~s220h310m-310-8v16m310-16v16~E~7
+08|^0z~s222h310M550 240h230m-270-25v14m310-14v14~E~7
+09|^1yd8[510 210^2ga4b3cf~8560' cy='210^1seacda6'/>~r200v10~E~7
+10|^1yd8[510 210^2ga4b3cf~8^05210^1seacda6'/>~r200v10~E~7
+11|^1yd8[510 221^2ga4b3cf~8560' cy='221^1sb9c9e1'/>~r200v21~E~7
+12|^1yd8[510 221^2ga4b3cf~8^05221^1sb9c9e1'/>~r200v21~E~7
+13|^1yd8[510 232^2ga4b3cf~8560' cy='232^1s9daed0'/>~r200v32~E~7
+14|^1yd8[510 232^2ga4b3cf~8^05232^1s9daed0'/>~r200v32~E~7
+15|!560 125a^1r 230 0 ^1r-230 0,#b5c9dc~8665^1w30%#d1e0ec+760' cy='90' r='^3A<!768 65a25 25 0^34 0^2w2
+16|?720^0B55%#b1c3da'/><!720 65a55 55 0 0 1 0 110}f2f3e8
+17|^0z<?560' cy='191' r='^3A<!568 166a25 25 0^34 0^2w2
+18|^0z<?^05191' r='^3A<!788 166a25 25 0^34 0^2w2
+19|^0z<?665^3B^3A<!673 85a25 25 0^34 0^2w2+765' cy='70' r='23^0p'/>^2E55v15l10 6~E~7
+20|^0z<?665^3B^3A<!673 85a25 25 0^34 0^2w~d665 200V110m0 90h110~E~7
+21|^4k 120l43 32~E~7
+22|^4k 120l-43 32~E~7
+23|?575^0B40%#a7c9d7+785^0B^3A<!793 95a25 25 0^34 0^2w~d620 120h133~E~7
+24|?565^0B26%#efd09a'/><!565 84^45^3z#e3bd86~8785^0B21%#a7c9d7'/><!600 120h155~E~7
+25|?720^3B48%#a4b6cd+620' cy='182' r='23^0p'/><!620 167v15l10 6~E~7
+26|?720^3B48%#f0efdf+620' cy='182' r='23^0p'/><!620 167v15l10 6~E~7
+27|!560 125a^1r 230 0 ^1r-230 0,#b5c9dc~8675^1w26%#efd09a'/><!675 89^45^3z#e3bd86~8785^1w8%#b1c9ad+675' cy='190^0Xe7cd9e+565^6t.00000000000001^0Xd4b0a2+675' cy='60^0Xb4c9e0
+28|!560 125a^1r 230 0 ^1r-230 0,#b5c9dc~8785^1w7%#b0c9ad^2F181.2916512459885~Uc4d5b5+620' cy='181.29165124598853~Ue5ce9d+565^6t.00000000000001~Ue0b69e+620' cy='68.7083487540115~Ub9c6dc^2F68.7083487540115~Ua8bdd9
+29|!560 125a^1r 230 0 ^1r-230 0,#b5c9dc~8620^0921%#e3c19b+765' cy='155' r='15%#a6bfd8+710' cy='70~Cd4e3ed
+30|!550 76l100 70m-20-102 100 70m-15-80 90 60,#9db6d2~8590' cy='190~Rd4e3ed+770' cy='200~Rd4e3ed
+@SOL|~Q~P<?750' cy='60^0-efd09a'/>^0G24^45^3z#e3bd86[|'/>~6~M
+01|^3j[580 165l120 108~E~7
+02|^3j[565 205l205-78 15 28-205 78}b7cedd
+03|510 200Q660 110 820 200,#afc6db[^3j%none
+04|700 95l-130 100m130-100 15 100m0-100 85 100,#b9c8be%none
+05|^3j[440 200^2bb3c9d8[590 243h45^27
+06|^3j[565 205l205-78 15 28-205 78}b7cedd'/><!590 263h45^27
+@SEA|~Q~P<|'/>~6~M
+01|^1n65^1Y1ca~5>^5J^0G68~w+560^165^3Z
+02|^1n65^1Y1ca[560 100v50m-9-50h18M551 150h18*
+03|^1n225^1Y1ca~5>^5J^0G68~w+560' cy='185~Ja6c5d8
+04|^1n225^1Y1ca[560 140v50m-9-50h18M551 190h18*
+05|^1n65^1Y1ca[755 105v80m-9-80h18M746 185h18*
+06|?645^7924^4ea+755^7921%#e1d0a~S535 195Q630 160 730 195T820 195*
+07|^1n65^1Y1ca[485 145H815,#b7c9d^67
+08|^1n225^1Y1ca[732 130h36l-8 12h-20}b3c8d4'/>^0G130v-33m-9 8h18*^1b94~Cdbbd91
+09|^1n65^1Y1ca[480 170Q560 100 640 170T800 170,#c1a9a1[600 127v36m-9-36h18M591 163h18*
+10|^4j^350^350^350~X[770 109v72m-9-72h18M761 181h18*
+11|!480 155q36 -20 72 0t72 0q36 -20 72 0t72 0~X[550 205h144m-144-8v16m144-16v16*
+12|!480 150^0v[610 100L760 134M750 125L760 134 747 138*
+13|!480 150q39 -32 78 0t78 0q39 -32 78 0t78 0~X[770 120v60m-9-60h18M761 180h18*
+14|!480 155q40 -24 ~mq40 -24 ~m~X~5>^5J^0G68~w
+15|!480 190^0v~5>^4C<!735 97^2C~p^2G
+16|!480 190^0v~5>^4C<!735 105^2C~p^2G'/>~s220h290m-220-12 45 12 50-26 45 26,#cda88f%none
+17|!480 185^0v~8630' cy='110~Jb3c4d0+670' cy='133~Jb3c4d0+710' cy='110~Jb3c4d0^1b133~Jb3c4d0
+18|^26550 110L730 110M718 103L730 110 718 117*
+19|^26660 150L755 85M741 86L755 85 749 98*
+20|!480 95^0v~8660' cy='155~Uaac7d7+694' cy='185^0Xaac7d7+728' cy='155^0naac7d7+762' cy='185^0Waac7d7
+21|^4j^350^350^350~X[500 225^0Z
+22|!480 155q17.5 -19^0F -19^0F -19^0F -19^4f~X[500 220^1C
+23|!480 155q17.5 -29^0F -29^0F -29^0F -29^4f~X[500 220^0Z
+24|^4jq17.5 -19^0F -19^0F -19^0F -19^4f~X~8750' cy='74^0-e3edf4'/>^0G57~w
+25|!480 155q32.5 -24 65 0t65 0q32.5 -24 65 0t65 0~X~8750' cy='74^0-e3edf4'/>^0G57v17l13 7~D500 220^0Z
+26|!480 150q19 -30 38 0t38 0q19 -30 38 0t38 0q19 -30 38 0t38 0q19 -30 38 0t38 0~X~8750' cy='72^0-e3edf4'/>^0G55~w+620' cy='104~Ca6c5d8
+27|!480 160q39 -28 78 0t78 0q39 -28 78 0t78 0~X~8750' cy='72^0-e3edf4'/>^0G55~w+640' cy='108~Ca6c5d8
+28|!480 160q39 -40 78 0t78 0q39 -40 78 0t78 0~X[500 240^0Z
+29|^1g]540' y='112^1l^1c
+30|^1g]569' y='142^1l^1c
+31|^1g]598' y='112^1l^1c
+32|^1g]627' y='142^1l^1c
+33|^1g]656' y='112^1l^1c
+34|^1g]685' y='142^1l^1c
+35|^1g]714' y='112^1l^1c
+36|^1g]743' y='142^1l^1c
+37|!480 190^0v~5>^4C<!735 114^2C~p^2G
+38|!480 190^0v~5>^4C<!735 82^2C~p^2G
+39|^26550 110L730 110M718 103L730 110 718 117~D500 238^0Z
+40|^26590 115L745 115M733 108L745 115 733 122*
+41|^26690 155L690 55M683 67L690 55 697 67*
+42|!480 175q17.5 -24^0F -24^0F -24^0F -24^4f~X[560 85L730 130M720 120L730 130 717 134*
+43|!480 175q40 -24 ~mq40 -24 ~m~X[560 85L730 130M720 120L730 130 717 134*
+44|!480 175^0v[480 130^2bb0c6d4[760 138v50m-9-50h18M751 188h18*
+45|!480 115^0v[480 170^2bb0c6d4[760 110v50m-9-50h18M751 160h18*
+46|!480 130q26 -30^2T30^2T30^62~X[480 190q26 -30^2T30^2T30^62~X[770 130v60m-9-60h18M761 190h18*
+47|!480 185^0v~8740^1Z36%#e1ebf2^3a58L740 120M747 108L740 120 733 108*
+48|!510 205l80-68 80 68 80-68 60 68~D590 137v68h80,#b9b9ad%none
+49|^4jq28 -34^7L34^7L34 56 0t56 0~X[702 110h36l-8 12h-20}b3c8d4'/><!720 110v-33m-9 8h18*+720' cy='74~Cdbbd91
+50|!480 160q32.5 -18 65 0t65 0q32.5 -18 65 0t65 0~X~8650' cy='75^0-e3edf4^1E58~w
+51|!480 150q27.5 -18 55 0t55 0q27.5 -18 55 0t55 0q27.5 -18 55 0t55 0~X[620 75L750 120M741 109L750 120 736 123*
+52|!480 150q40 -33 ~mq40 -33 ~m~X[620 118v64m-9-64h18M611 182h18*
+53|!480 155q40 -25 ~mq40 -25 ~m~X~8650' cy='75^0-e3edf4^1E58~w
+54|!480 195^6E^3U0^6z~c]644' y='82^4i54~2f0f3f4^1E102V136,#d1a18b~8650' cy='136^0Wd1a18b
+55|^26535 135L745 135M733 128L745 135 733 142*
+56|^26590 150L720 95M706 93L720 95 712 106*+590' cy='150~Ua6c5d8
+@RIV|~Q~P<!|'/>~6~M
+01|^1Pdce~S^7NM751 200h18*
+02|^1Pdce~S^7NM751 200h18~D735 175L735 120M728 132L735 120 742 132*
+03|^1Pdce~S590 110L715 145M705 135L715 145 702 149*
+04|^4m6'/>^4D^4E<!580^0M~D619^0M~D658^0M~D697^0M~D736^0M~D775^0M*
+05|^1Pdce~S580^0M~D619^0M~D658^0M~D697^0M~D736^0M~D775^0M*
+06|575 104Q630 55 702 90T775 180Q715 235 630 203T575 104}c2dce9'/>~r^7O 200h18*
+07|575 104Q630 55 702 90T775 180Q715 235 630 203T575 104}c2dce9'/>~r^7O 200h18~D735 175L735 120M728 132L735 120 742 132*
+08|^4m6'/>^4D^4E<]545' y='155~1120~065~e
+09|^4m6'/>^4D^4E<]545' y='155~195~065^6L~S545 155h120v65*
+10|^4m6'/>^4D^4E^1R225L810 225M798 218L810 225 798 232*
+11|^1Pdce8'/><]734' y='77^4i54~2f0f3f4^3a95^2C740' cy='^2G
+12|^1Pdce8+620' cy='95^2H653' cy='109^2H686' cy='123^2H719' cy='137^2H642' cy='151^2H675' cy='165^2H708' cy='179^2H631' cy='193~Rbbad96
+13|690 102q-21 28 0 26 21-2 0-26}a9d0e3'/><!545 195h260^17~c]550^3md2b1a0'/><]600^3me2caa0'/><]650^3mb7cbb5'/><]700^3ma6c9cf'/><]750^3maebed8
+14|^1Pdce~S675 95v72m55-72v72m-55-36h55*
+15|^1Pdce8'/><]745' y='85~143~022~2c6dbe8'/><]745' y='118~143~022~2c8d2b6'/><]745' y='151~143~022~2e4cca0'/><]745' y='184~143~022~2d7aea7
+16|575 104Q630 55 702 90T775 180Q715 235 630 203T575 104}c2dce9'/><!^1Pdce~S780 62q-21 28 0 26 21-2 0-26}a9d0e3
+17|^1o20 275-30*
+18|^1o30^4n3e4
+19|^1o25 275-30*
+20|^1o34^4n3e4
+21|^1o30 275-30*
+22|^1o38^4n3e4
+23|^1o35 275-30*
+24|^1o42^4n3e4
+@EQ|~Q~P<|'/>~6~M
+01|^0V^0S<?662' cy='90~Rb899a0+689' cy='133~Rb899a0+716' cy='106~Rb899a0+743' cy='149~Rb899a0+680' cy='122~Rb899a0
+02|^0V^0S<]720' y='92~x40~2bacbd6'/>^1S6 14 12 14-18 15 24 15-18 15 6^0N
+03|^1h^1S8 14 16 14-24 15 32 15-24 15 8^0N
+04|^1h<!480 205h65l15-6 14 12 14-18 15 24 15-18 15 6^0N
+05|^0V^0S^1S20 14 40 14-60 15 80 15-60 15 20^0N
+06|^1h^1S17 14 34 14-51 15 68 15-51 15 17^0N
+07|!600 200v-65l52-43 52 43v65}d1dce4'/><!480 230h65l15-13.5 14 27 14-40.5 15 54 15-40.5 15 13.5^0N
+08|^1h<!770 120v110m-9-110h18M761 230h18*
+09|^0V^0S<?720^168%#bc999b'/><!720 90v-25*
+10|!480 130h65l15-7.5 14 15 14-22.5 15 30 15-22.5 15 7.5h155^758[510 220q45-52 90 0t90 0t90 0*
+11|!480 170q40 -38 ~mq40 -38 ~m~X[690 235l80-65 50 65^6xb8c7c8
+12|!510 238l120-130 30 18 23-18 130 130}d4c0b5^1E120q-30-40 0-65t35-12M670 115q32-38 10-65,#b9a5a1%none
+13|!510 238l120-130 30 18 23-18 130 130}d4c0b5^1E120q-30-40 0-65t35-12M670 115q32-38 10-65,#b9a5a1[480 250h65l15-6.5 14 13 14-19.5 15 26 15-19.5 15 6.5^0N
+14|!510 238l120-130 30 18 23-18 130 130}d4c0b5^1E120q-30-40 0-65t35-12M670 115q32-38 10-65,#b9a5a1^3b760' y='65~x20~2c7d6c1'/><^4g92~x20~2d7d8b0'/><^4g119~x20~2e0c5a0'/><^4g146~x20~2d6aca1'/><^4g173~x20~2c0a6b9
+15|^0V^0S<!620 125a85 85 0 1 1 25 60l-5-18m5 18 18-5*
+16|^0V^0S^1S11 14 22 14-33 15 44 15-33 15 11^0N
+17|^0V^0S^1S16 14 32 14-48 15 64 15-48 15 16^0N
+18|^0V^0S^1S21.5 14 43 14-64.5 15 86 15-64.5 15 21.5^0N
+19|^1h<?^38143~Ub899a0
+20|^1h<?670' cy='185~Ub899a0
+21|^1h<?640' cy='235~Ub899a0
+22|^1h~r152v66m-9-66h18M751 218h18*+760' cy='185~Ca6c5d8
+23|^0V^0S^5K^1S8.5 14 17 14-25.5 15 34 15-25.5 15 8.5^0N
+24|^0V^0S^5K^1S13.5 14 27 14-40.5 15 54 15-40.5 15 13.5^0N
+25|^0V^0S^5K<!500 240^0Z
+26|!590 102q60-38 140-5l38 35-110 40-68-33^0L625^0P653^0H681~f^03
+27|!590 102q60-38 140-5l38 35-110 40-68-33^0I
+28|!610 70l45 28 75 108-20 22-50-40-56-88^0L633^0P661^0H689~f^03
+29|!610 70l45 28 75 108-20 22-50-40-56-88^0I
+30|!580 104l85 16 25 32 77 28-25 25-92-37^0L641^0P669^0H697~f^03
+31|!580 104l85 16 25 32 77 28-25 25-92-37^0I
+32|!650 55q55 40 50 90t-35 95l-34-30 20-75^0L649^0P677^0H705~f^03
+33|!650 55q55 40 50 90t-35 95l-34-30 20-75^0I
+34|!630 98q45-45 85-8l45 38-70 35-65-28^0L657^0P685^0H713~f^03
+35|!630 98q45-45 85-8l45 38-70 35-65-28^0I
+36|!570 110q80-40 132 0t100 30l-55 30-85-22-92 4^0L665^0P693^0H721~f^03
+37|!570 110q80-40 132 0t100 30l-55 30-85-22-92 4^0I
+38|!560 184l45-70 50 36 60-80 75 115^0L673^0P701^0H729~f^03
+39|!560 184l45-70 50 36 60-80 75 115^0I
+40|!685 55l35 26-25 125-35-20^0L681^0P709^0H737~f^03
+41|!685 55l35 26-25 125-35-20^0I
+42|!570 130l70-8 32 17 45-10 75 25-30 16-85-8-77 7^0L689^0P717^0H745~f^03
+43|!570 130l70-8 32 17 45-10 75 25-30 16-85-8-77 7^0I
+44|!665 70l36 42-15 32 32 48-32 20-44-60^0L697^0P725^0H753~f^03
+45|!665 70l36 42-15 32 32 48-32 20-44-60^0I
+46|!720 55l35 30-64 65-43 68-24-24 54-78^0L705^0P733^0H761~f^03
+47|!720 55l35 30-64 65-43 68-24-24 54-78^0I
+48|!620 90l15 20-15 20-15-20ZM715 125l15 20-15 20-15-20ZM770 190l12 15-12 15-12-15^0L713^0P741^0H769~f^03
+49|!620 90l15 20-15 20-15-20ZM715 125l15 20-15 20-15-20ZM770 190l12 15-12 15-12-15^0I
+@SW|~Q~P<?7|'/>~6~M
+01|~i^1T^1t^2M^3G^4F^5L<?747' cy='124~Rbca18e
+02|~i<!640 80q-50 25 0 50M615 65q-85 45 0 90M590 50q-110 60 0 120,#a8b6d2%none
+03|~i^0Y35 20-35t25 27^0f[500 220^0Z
+04|~i^0Y22 20-22t25 14^0f^3b530' y='195~122~020~2d7bba1'/><]565' y='183~122~032~2d7bba1'/><]600' y='171~122~044~2d7bba1'/><]635' y='159~122~056~2d7bba1
+05|~i^0Y30 20-30t25 22^0f~5>^1T^1t<?733' cy='126~Cbca18e
+06|^46475 183L595 183M583 176L595 183 583 190*
+07|^02^2x^3H^5M^5N^5O<?531' cy='163~Rb4bdd6
+08|~i^6Z^6a^6b^6c^6d^6e<]604' y='77^4i54~2f0f3f4'/><!610 85^2C^65^2G
+09|^02^1R55Q560 30 585 125T730 195M730 55Q900 30 875 125T730 195M730 70Q630 80 640 125T730 180M730 70Q830 80 820 125T730 180,#a0b9d4%none
+10|^02^2L^1R45L730 111M737 99L730 111 723 99*
+11|^46475 183L595 183M583 176L595 183 583 190~D610 125L675 125M663 118L675 125 663 132*
+12|^3D500 230^0Z
+13|^3D500 230^1C
+14|^3D490 145q70-65 140 0t140 0,#abb9d4%none
+15|^02^2L<]500' y='230~120~015~2c2b2cd'/><]530' y='216~120~029~2c2b2cd'/><]560' y='202~120~043~2c2b2cd'/><]590' y='188~120~057~2c2b2cd'/><]620' y='174~120~071~2c2b2cd
+16|~i^2x<!505 220h180,#d2b8a2%none
+17|~i^0Y30 20-30t25 22^0f[640 80q-50 25 0 50M615 65q-85 45 0 90M590 50q-110 60 0 120,#a8b6d2%none
+18|~i^2x^3H^5M^5N^5O<?531' cy='163~Rb4bdd6+568' cy='204~Rb4bdd6
+19|^02^2x^3H^5M^5N^5O<?531' cy='163~Rb4bdd6+568' cy='204~Rb4bdd6+605^094%#b4bdd6+642' cy='141~Rb4bdd6'/><!525 215h210*
+20|^02<!675 125a55 55 0 0 1 110 0M660 125a70 70 0 0 1 140 0,#9bbbd0%none
+21|^46500 220^1C
+22|^46500 220^0Z
+23|^02^2x^3H<!500 220^1C
+24|^02^2x^3H<!500 220^0Z
+25|~i<]604' y='77^4i54~2f0f3f4'/><!610 85^2C^65^2G'/><!500 220^1C
+26|^46475 183L595 183M583 176L595 183 583 190~D500 220^1C
+27|^3D500 240^1C
+28|^3D500 240^0Z
+29|^02^2L^1R50L730 110M737 98L730 110 723 98~D500 240^1C
+30|^02^2L^1R50L730 135M737 123L730 135 723 123~D795 150v50m-9-50h18M786 200h18*
+31|^3D680 125L785 125M773 118L785 125 773 132~D500 240^1C
+32|^02^2L^1R50L730 110M737 98L730 110 723 98^17~c]510' y='215~1140~011~2b0c3d8
+33|~i^1T^1t^2M^3G^4F^5L<?747' cy='124~Rbca18e+704^095%#bca18e+723' cy='123~Cbca18e+742' cy='99~Rbca18e+699' cy='122~Jbca18e+718' cy='98~Cbca18e
+34|~i^1T^1t^2M^3G<?745^1Z22[723 85h44m-22-22v44*
+35|~i^0Y13 20-13t25 5^0f^3b545' y='210~125~015~2d8c6ab
+36|~i^0Y23 20-23t25 15^0f^3b545' y='195~125~030~2d8bda3
+37|~i^0Y38 20-38t25 30^0f^3b545' y='173~125~052~2d4ae98
+38|~i^0Y12 20-12t25 4^0f~5>^1T<?714' cy='103~Jbca18e
+39|~i^0Y19 20-19t25 11^0f~5>^1T^1t^2M<?752' cy='102~Rbca18e
+40|~i^0Y26 20-26t25 18^0f~5>^1T^1t^2M^3G^4F<?728' cy='101~Cbca18e
+41|~i^0Y34 20-34t25 26^0f~5>^1T^1t^2M^3G^4F^5L<?747' cy='124~Rbca18e+704^095%#bca18e
+@PWR|~Q~P<|'/>~6~M
+01|^1d-75 120~D700 100^2D^28e3c594'/><^2a^2c5ca%none
+02|^1d-75 120~D510 230h60l25-35 30 35h25l40-65 30 65h85*
+03|^1d-75 120*'/>^2N^2O^5P<]675' y='211~126~019~e'/><]720' y='192~126~038~e
+04|^1d-75 120~D510 220q70-75 140-35t155-38,#b6bccd%none
+05|^1d-75 120~D^7I<]669' y='176~122~024~2eef3f4
+06|?^4vef'/>^4G^5Q<!780 120^2D^28e3c594
+07|?^4vef'/>^4G^5Q<!540 220h92m-92 10h120*
+08|!560 190l45-77h167l-45 77}a5bfd3'/>^5R^5S<?740^0q30%#ead3a2^3a22v-10m0 96v10m-43-53h-10m96 0h10,#d6bc8b%none
+09|^4w-43m57 43 67-28m-67 28-9 76*'/>^4H<!490 235^3C*
+10|^4od9e4'/>^4I^4J^0G210L800 210M789 203L800 210 789 217*
+11|^1k^14<!690 40q25 30 4^3-^42-57 2 22 ^3td7b09b
+12|^1k^14<?^01135^77b3b3ce^2m(0^2f^2m(60^2f^2m(120^2f
+13|^1k^14<!680 98q-75-60 20-84^2p'/><!660 125^30%none
+14|^4od9e4'/>^4I^4J<!755 90L755 195M762 184L755 195 748 184*
+15|^4od9e4'/>^4I^4J<!755 210L755 105M748 116L755 105 762 116*
+16|]575' y='106~1178~088~2c3d8df'/><]753' y='130~113~040~e'/><]585' y='116~198~068~2afc9b~d607 150h29m-14-14v28M711 150h25~D600 225L730 225M719 218L730 225 719 232~D730 246L600 246M611 253L600 246 611 239*
+17|^1d-75 120~D520 205L625 205M614 198L625 205 614 212~D810 205L745 205M756 212L745 205 756 198*
+18|!560 190l45-77h167l-45 77}a5bfd3'/>^5R^5S<^4w-43m57 43 67-28m-67 28-9 76*'/>^4H^0U~7
+19|^1d-75 120*+760^0B^1a772 104^1jM760 95^1q%none
+20|^0t76^0Eee'/>^5T<?765^0B^1a777 104^1jM765 95^1q%none
+21|!700 130q-75-60 20-84^2p'/><!680 157^30[770 110^2D^28e3c594^0g
+22|!580 160l^3nd2dee5'/>^3I^1R110^2D^28e3c594
+23|^1k^14<!642 125l18-60 63^2t#b^31660 65^2ye5e6~5>^0U~7
+24|^1k^14<!720 57q25 30 4^3-^42-57 2 22 ^3td7b09b^0g
+25|?^01135^77b3b3ce^2m(0^2f^2m(60^2f^2m(120^2f^0g
+26|^4od9e4'/>^4I^4J^0U~7
+27|^4w-43m57 43 67-28m-67 28-9 76*'/>^4H<!560 190l45-77h167l-45 77}a5bfd3'/>^5R^5S^0U~7
+28|^1d-75 120~D520 215h135m80 0h70,#c5afaa%none
+29|?650^32650 118^0_~D760 100^2D^28e3c594
+30|^1k^14~r100^2D^28e3c594'/>^2N^2O<]630' y='173~126~057~e
+31|^6O 80^4sh62M640 194h62*'/>^5U~r62q25 30 4^3-^42-57 2 22 ^3td7b09b^0g
+32|!520 185h285l-32 45H560}b9cfdd'/>^5V^5W^5X~r75^2D^28e3c594'/><!570 95L680 95M669 88L680 95 669 102*
+33|!580 160l^3nd2dee5'/>^3I<!630 190h110m-95 0v-12h80v12~D680 102q25 30 4^3-^42-57 2 22 ^3td7b09b
+34|^4w-43m57 43 67-28m-67 28-9 76*'/>^4H<?770' cy='72' r='30%#ead3a~d770 29v-10m0 96v10m-43-53h-10m96 0h10,#d6bc8b~5>^0U~7
+35|?620^32620 118^0_~D640 232V80h62v152M625 80^4sh62M640 194h62~D755 103^0a
+@GHG|~Q~P<!|~5>~6~M
+01|^2i^5Y^5Z^2P~s^33
+02|^06660 88^04~5>^5a^5b^5c^3J^5d^5e^5f^5g~s^33
+03|^2i^5h^5i^2P~s^33
+04|^06650^7K<!^06705 75^04[^06705 185^04[^06668 93^04[^06742 167^04~5>^3J<?650' cy='130'^0D+760' cy='130'^0D+705' cy='75'^0D+705' cy='185'^0D+668' cy='93'^0D+742' cy='167'^0D'/>~s^33
+05|^2i^5Y^5Z^2P<^2a^2c5ca
+06|^06660 88^04~5>^5a^5b^5c^3J^5d^5e^5f^5g<^2a^2c5ca
+07|^2i^5h^5i^2P<^2a^2c5ca
+08|^06650^7K<!^06705 75^04[^06705 185^04[^06668 93^04[^06742 167^04~5>^3J<?650' cy='130'^0D+760' cy='130'^0D+705' cy='75'^0D+705' cy='185'^0D+668' cy='93'^0D+742' cy='167'^0D'/><^2a^2c5ca
+@AGR|~Q~P<!|'/>~6~M
+01|570 ^1I^1M^3K^3L^0U~7
+02|^1J<!570 ^1I^1M^0U~7
+03|^1J^0U~7
+04|^1J<!710 228v^2um0^2z 2-30 30m0^2k~5>^2N^2O<]630' y='173~126~057~e
+05|^1J^0G58^0a^0g
+06|^1J<]665' y='85~172~075~2d8d7bd'/><!665 85l36-18 36 18M680 132h42*
+07|630 208v^2um0^2z 2-30 30m0^2k[700 105q55^29 ^2Aa9c7d8+790^094%#879eaf'/>^2N^2O^5P<]675' y='211~126~019~e
+08|^1J<!755 208v^2um0^2z 2-30 30m0^2k[505 215q65-30 ^6G#9bb5ca%none
+09|565 135h145l25-28 35 12 18 45-42 10-22 51h-15v-53h-90v53h-15v-54h-39}c6d4cf'/><^2a^2c5ca%none
+10|600 208v^2um0^2z 2-30 30m0^2k[690 198v^2um0^2z 2-30 30m0^2k[780 218v^2um0^2z 2-30 30m0^2k%none
+11|520 185h285l-32 45H560}b9cfdd'/>^5V^5W^5X<!655 90q55^29 ^2Aa9c7d8+745' cy='85~R879eaf
+12|595 145q55^29 ^2Aa9c7d8+685' cy='140~R879eaf'/><!700 180q55^29 ^2Aa9c7d8+790' cy='175~R879eaf'/><!560 90h245v146H560Z*
+13|^1J~s245h310m-310-8v16m310-16v16*
+14|570 ^1I^1M^3K^3L<!^1J<?785' cy='70' r='29%#d7e3ea'/><!785 41v29h29,#a3b9~7
+15|^7I^14<]710' y='90~165~068~2d7d8bf^0g
+@WAT|~Q~P<|'/>~6~M
+01|^6P52h55*'/>^4K^4L<!780 153^0a
+02|!700 78^0a'/>^3M<^2n^43
+03|!580 160l^3nd2dee5'/>^3I<!655 150h70v32h-38v45m-22 0h44*
+04|^6P52h55*'/>^4K^4L^3M<^2n^43
+05|!^1J~r58^0a^0g
+06|!580 160l^3nd2dee5'/>^3I~r68^0a^0g
+07|^1k^14~r53^0a^0g
+08|!490 200^3C*+^4vef'/>^4G^5Q<!780 23^0a
+09|!630 68^0a^1b145' r='^1a762 129^1jM750 120^1q%none
+10|?630' cy='95^1zb4cbd~S630 113^0_~D760 88^0a
+11|!490 125^3C~D490 175^3C~D490 225^3C~D780 33^0a
+12|!490 200^3C~D525 120h140v72h100v-52h55*'/>^4K^4L^0U~7
+@IND|~Q~P<!5|'/>~6~M
+01|35^6N^0U~7
+02|35^6N^2d120V58h170m-130 0v62m130-62v70*
+03|80 160l^3nd2dee5'/>^3I<?740^32740 118^0_*^0g
+04|10^7H^6W<!695 100q55^29 ^2Aa9c7d8+785' cy='95~R879eaf^0g
+05|35^6N<]^0Q100~160~060^6L~S715 115h30v30h-30Z M700 110h-18m18 18h-18m18 18h-18m78-36h18m-18 18h18m-18 18h18*
+06|00 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10}bacfdd^2F90^1zb4cbd~S730 108^0_*
+07|00 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10}bacfdd'/><]^0Q180~170~046~e
+08|20 185h285l-32 45H560}b9cfdd'/>^5V^5W^5X<]570' y='145~162~038~2b8cbd5'/><]642' y='145~162~038~2c7d5ce'/><]714' y='145~162~038~2d8c8b6
+09|50 190v-65q0-15 15-15h210q20 0 20 20v60}c5d6e2'/>^5j^5k^5l^5m^5n^5o^5p<!520 242h300*
+10|50 190v-65q0-15 15-15h210q20 0 20 20v60}c5d6e2'/>^5j^5k^5l^5m^5n^5o^5p<?750' cy='55^1zb4cbd~S750 73^0_*
+11|50 190v-65q0-15 15-15h210q20 0 20 20v60}c5d6e2'/>^5j^5k^5l^5m^5n^5o^5p<]720' y='64~165~040~e
+12|00 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10}bacfdd+765' cy='80^0-e0eaf0'/>^2E63v17l12 8*
+@ENV|~Q~P<|'/>~6~M
+01|?675^32675 118^0_*+555' cy='70~Jbec5cc+592' cy='101~Jbec5cc+629' cy='132~Jbec5cc+666' cy='83~Jbec5cc+703' cy='114~Jbec5cc+740' cy='145~Jbec5cc+777' cy='96~Jbec5cc
+02|!570 ^1I^1M^3K^3L^3M<^2n^43
+03|!645 145q55^29 ^2Aa9c7d8+~p140~R879eaf'/>^3M<^2n^43
+04|!^2i^5Y^5Z^2P<?590' cy='90^1zb4cbd~S590 108^0_*
+05|!^06660 88^04~5>^5a^5b^5c^3J^5d^5e^5f^5g<^1k<]669' y='176~122~024~2eef3f4
+06|!^2i^5h^5i^2P<!510^7H<!575 235l40-80m30 80v-80m60 80-25-80m95 80-55-80,#a9bea1%none
+07|!600 145q45-70 100 0 55-70 100 0q-50-35-^4ta7bdce'/>^3M<^2n^43
+08|!700 60l70 25v65q0 45-70 85-70-40-70-85V85}c4d9ce'/><^2n,#9dbda7[620 164h104l30-27 40 20-30 25h-30l-10 44h-17v-45h-60v45h-17}bdcbd0
+09|!645 145q55^29 ^2Aa9c7d8+~p140~R879eaf'/>~s230h295*
+10|?680^32680 118^0_*+^4vef'/>^4G<?^01140~Ua6c5d8
+@RES|~Q~P<|~5>~6~M
+01|!570 ^1I^1M<!707 180l18-60 63^2t#b^31725 120^2ye5e6~5>^6-
+02|^6O 80^4sh62M640 194h62*'/>^5U<?780^00^1a792 99^1jM780 90^1q
+03|^6P52h55*'/>^4K^4L<!745 72q25 30 4^3-^42-57 2 22 ^3td7b09b+^6590' r='^1a622 74^1jM610 65^1q
+04|!642 170l18-60 63^2t#b^31660 110^2ye5e6~8780^09^1a792 84^1jM780 75^1q
+05|!562 175l18-60 63^2t#b^31580 115^2ye5e6[692 205l18-60 63^2t#b^31710 145^2ye5e6~5>^6-
+06|!570 ^1I^1M^3K^3L<?^0590' r='^1a792 74^1jM780 65^1q
+07|!642 170l18-60 63^2t#b^31660 110^2ye5e6[510 100l295 125,#baaeb2
+08|^6O 80^4sh62M640 194h62*'/>^5U<!780 85L780 195M787 184L780 195 773 184^66
+09|!570 ^1I^1M^1R205h75m-45 0v-55m-30 55 30-25 30 25^66
+10|?650^09^1a662 84^1jM650 75^1q[505 215q65-30 ^6G#9bb5ca~8780^32780 118^0_^66
+@BIO|~Q~P<|'/>~6~M
+01|?744^16^6B727' cy='128'~q701' cy='119'~q701' cy='91'~q727' cy='82'~q720^1611%#e1c99a'/><!720 138v100,#a5bd9f%none
+02|?639^00^6B622' cy='138'~q596' cy='129'~q596' cy='101'~q622' cy='92'~q615^0011%#e1c99a'/><!615 148v100,#a5bd9f~8759' cy='85'~q742' cy='108'~q716' cy='99'~q716' cy='71'~q742' cy='62'~q735^1Z11%#e1c99a'/><!735 118v100,#a5bd9f~8814' cy='175'~q797' cy='198'~q771' cy='189'~q771~f^6B797' cy='152'~q790' cy='175' r='11%#e1c99a'/><!790 208v100,#a5bd9f%none
+03|!700 150q-75-60 20-84^2p'/><!680 177^30[570 150q80-100 120 30-50 75-120-30}d7cc95
+04|!700 70l25 48 45-8-18 39 35 30-60 12-27 46-23-46-60-12 35-30-18-39 45 8}d6b2a6
+05|!630 95q-75-60 20-84^2p'/><!610 122^30[750 180q-75-60 20-84^2p'/>^1R207^30[490 244h330,#a6b8ac%none
+06|!570 ^1I^1M<?710' cy='65~Jd9c99b+728' cy='96~Jd9c99b+746' cy='127~Jd9c99b+764' cy='78~Jd9c99b+782' cy='109~Jd9c99b
+07|!570 ^1I^1M^3K^3L<?740' cy='65~Ud5c4a0+757' cy='83~Ud5c4a0+774' cy='101~Ud5c4a0+791' cy='119~Ud5c4a0
+08|?740^0q30%#ead3a2^3a22v-10m0 96v10m-43-53h-10m96 0h10,#d6bc8b~5>^2N^2O^5P<]675' y='211~126~019~e'/><]720' y='192~126~038^6L~S505 215q65-30 ^6G#9bb5ca%none
+09|?740^0q30%#ead3a2^3a22v-10m0 96v10m-43-53h-10m96 0h10,#d6bc8b[650 170q-75-60 20-84^2p'/><!630 197^30~5>^2N^2O<]630' y='173~126~057~e
+10|!490 244h330,#a6b8ac[620 145v80m-35-60 70 40m-70 0 70-40M745 175v50m-22-38 44 26m-44 0 44-26,#b5d1e5%none
+11|?705' cy='140' r='24%#b8c4b~d705 116q-80-70-68 35 38 50 68-11 30 61 68 11 12-105-68-35M705 116V98m-15-10 15 10 15-10~D780 100q20 20 0 40m10-60q40 40 0 80*
+12|!590 120q45-70 100 0 55-70 100 0q-50-35-^4ta7bdce'/><!570 220L775 180M763 175L775 180 766 189*
+13|!520 120q45-70 100 0 55-70 100 0q-50-35-^4ta7bdce'/><!630 185q45-70 100 0 55-70 100 0q-50-35-^4ta7bdce
+14|?^01140' r='20%#b4c7b~d700 120q-75-75-70-10 5 60 70 30 65 30 70-30 5-65-70 10M700 120V80m-15-15 15 15 15-15*
+15|]570' y='75~1210~0160~2dbe7e7'/><!595 115h160m-160 30h160m-160 30h100M745 210l50-110*
+@GLB|~Q~P<^0t76^0Eee'/>^5T<|'/>~6~M
+01|^2B'30%#ead3a2'/>^5q<?658^165%#9fb5c7+685' cy='155~J9fb5c7+712^165%#9fb5c7+739' cy='155~J9fb5c7
+02|^2B'25%#b9cfe4+658^165%#9fb5c7+685' cy='155~J9fb5c7+712^165%#9fb5c7+739' cy='155~J9fb5c7
+03|^2B'30%#ead3a2'/>^5q^2480v100m25-120v140m50-140v140m25-120v100,#bfd0dd%none
+04|^2B'25%#b9cfe4^1E80v100m25-120v140m50-140v140m25-120v100,#bfd0dd%none
+05|!510 ^33[650 80v100m25-120v140m50-140v140m25-120v100,#bfd0dd%none
+06|^2B'30%#ead3a2'/>^5q<!645 95v60*
+07|^2B'25%#b9cfe4'/><!685 95v60*
+08|!510 ^33[725 95v60*
+@CLM|~Q~P<^0t76^0Eee'/>^5T<|'/>~6~M
+01|!650 75q50-35 100 0m-100 15q50-35 100 0~D650 105L750 105M739 98L750 105 739 112*
+02|!650 185q50 35 100 0m-100-15q50 35 100 0~D650 160L750 160M739 153L750 160 739 167*
+03|?680' cy='92^1sd3b9b1+680' cy='165^1sa8c5d9
+04|?650' cy='92^0sd3b9b1+^38135^0sa8c5d9+740' cy='95^0sd3b9b1+770' cy='155^0sa8c5d9
+@FIN|~Q~P<|>~6~M
+01|^13^2QN225</text
+02|^13^2QTOPIX</text
+03|^13^2QG250</text
+04|^13^2QDJIA</text
+05|^13^2QNASDAQ</text
+06|^13^2QS&amp;P 500</text
+07|~KUSD~O
+08|~KEUR~O
+09|~KEUR~A^6Q^6R^6SUSD~A^6T<!^6m^6o*'/
+10|~KGBP~O
+11|~zJP 10Y~l
+12|~zUS 10Y~l
+13|!510 200l36-20 28 39 44-102 35 82 34-120 31 115 42-35 45 15^17~c^1V740^2W^2X20~TVIX</text
+14|^4p~2c4ced4'/>^4M~W740' y='57~_WTI</text
+15|^4p~2c4ced4'/>^4M~W740' y='57~_BRENT</text
+16|!700 68q30 35 0 65 35-12 36-48 53 92-36 125-80-24-43-88 0 30 20 25-22-44 23-79}dbb5a0'/>~W740' y='55~_HH</text
+17|]630' y='105^6C87~2e5d3a5'/>^5rAu</text
+18|]630' y='105^6C87~2d8e0e5'/>^5rAg</text
+19|]630' y='105^6C87~2d8b6a6'/>^5rCu</text
+20|?^01135' r^0r^01135^1_^0Q142~j20~TBTC~A~W780' y='205~_JPY</text
+21|?^01135' r^0r^01135^1_^0Q142~j20~TETH~A~W780' y='205~_JPY</text
+22|^13~W710' y='66~_N225 Δ</text
+23|~KUSD^6_^17~c^1V^0Q210~j24~TΔ</text
+24|~nRELEASE~A^4N^2E58~w'/
+25|~nSTATISTICS~A<]545' y='195~128~030~e'/><]588' y='173~128~052~e'/><]631' y='151~128~074~e'/
+26|~F590 95~98~I<?745' cy='140' r^0r745' cy='140^1_745' y='147~j20~TGDP</text
+27|^13~W710' y='67~_GDP Δ</text
+28|]660' y='108~1112~098~2cddbdc'/>^4O<?^0590' r^0r^0590^1_780' y='97~j20~TCPI</text
+29|^13~W700^2W^2X18~TDEFLATOR</text
+30|^3k^44>^4P^2l/
+31|^1N^1u<?^0586' r^0r^0586^1_780' y='93~j20~TS</text
+32|^0e<!580 85L760 85M749 78L760 85 749 92*'/
+33|^0e~r85L580 85M591 92L580 85 591 78*'/
+34|^0e<!580 77L760 77M749 70L760 77 749 84~D760 100L580 100M591 107L580 100 591 93*'/
+35|^3k^44>^4P^2d85L680 85M669 78L680 85 669 92*'/
+36|!676 70h46m-35 0v55l-48 83q-7 20 14 20h92q21 0 14-20l-48-83V70^6xd6e6e9'/>^4Q<?^38195~Ja6c5d8'/>^2l/
+37|^3h~e'/>^3N^3O^3P^4R~W720' y='50~_GDP</text
+38|^1N^1u^3Q^2I^2JDEBT</text
+39|^1N^1u<?780^6J^0r780^1Z29%~c^1V780' y='92~j20~TAu</text
+40|^1i'/>^2R<?765' cy='90' r^0r765' cy='90^1_765' y='97~j20~TC</text
+41|^3h~e'/>^3N^3O^3P^4R~W720' y='50~_GNI</text
+42|~F590 95~98~I<?745' cy='140' r^0r745' cy='140^1_745' y='147~j20~TGNI</text
+43|~F590 80~97~I^5s^6V~W730^2W^2X18~TGDP / P</text
+44|^1N^1u^2l/
+45|^1N^1u<!560 245L780 245M769 238L780 245 769 252*'/
+46|^13<^3h~e'/>^3N^3O^3P^2d160h35m-35 22h35m30-67h44m-44 25h44m30-55h45m-45 25h45m-45 25h45m30 10h30m-30 22h30,#e7eef2~5
+47|^1N^1u^3Q^2I^2JTAX</text
+48|^1N^1u<?780^6J^0r780^1Z29%~c^1V780' y='92~j20~TREV</text
+49|^0e<!570 100h210m-210-18v36m210-36v36^17~c^1V675' y='80~_X - M</text
+50|^3k^44>^4P~r85L630 85M641 92L630 85 641 78*'/
+51|~z1M~l
+52|~z2M~l
+53|~z3M~l
+54|~z4M~l
+55|~z6M~l
+56|~z1Y~l
+57|~z2Y~l
+58|~z3Y~l
+59|~z5Y~l
+60|~z7Y~l
+61|~z20Y~l
+62|~z30Y~l
+63|~nTIPS~A^2K5Y~l
+64|~nTIPS~A^2K7Y~l
+65|~nTIPS~A^2K10Y~l
+66|~nTIPS~A^2K20Y~l
+67|~nTIPS~A^2K30Y~l
+68|^1K10Y~A^152Y~A^3E<!560 236h240*'/
+69|^1K10Y~A^153M~A^3E<!560 236h240*'/
+70|^1K30Y~A^155Y~A^3E<!560 236h240*'/
+71|~KAUD~O
+72|~KCAD~O
+73|~KCHF~O
+74|~KCNY~O
+75|~KHKD~O
+76|~KSGD~O
+77|~KKRW~O
+78|~KINR~O
+79|~KIDR~O
+80|~KMYR~O
+81|~KTHB~O
+82|~KPHP~O
+83|~KNZD~O
+84|~KSEK~O
+85|~KNOK~O
+86|~KDKK~O
+87|~KPLN~O
+88|~KCZK~O
+89|~KHUF~O
+90|~KRON~O
+91|~KISK~O
+92|~KMXN~O
+93|~KBRL~O
+94|~KZAR~O
+95|~KTRY~O
+96|~KILS~O
+97|^1K5Y N~A^155Y R^3o
+98|^1K7Y N~A^157Y R^3o
+99|^1K10Y N~A^1510Y R^3o
+100|^1K20Y N~A^1520Y R^3o
+101|^1K30Y N~A^1530Y R^3o
+@SOC|~Q~P<|>~6~M
+01|^0t44%#c2d4d2'/>^4S^4T<!731 161L742 172*+742' cy='172~C~u700 174L700 189*+^01189~C~u669 161L658 172*+658' cy='172~C^1-^4U^4V<!669 99L658 88*+658' cy='88~C~u700 86L700 71*+^0171~C~u731 99L742 88*+742' cy='88~C^1-^3Q^2I^2JFLU</text
+02|^0t44%#c2d4d2'/>^4S^4T<!736 156L748 165*+748' cy='165~C~u714 172L718 186*+718' cy='186~C~u686 172L682 186*+682' cy='186~C~u664 156L652 165*+652' cy='165~C^1-^4U^4V<!664 104L652 95*+652' cy='95~C~u686 88L682 74*+682' cy='74~C~u714 88L718 74*+718' cy='74~C~u736 104L748 95*+748' cy='95~C^1-~W^0Q216~j15~TCOVID-19</text
+03|^0t44%#c2d4d2'/>^4S^4T<!722 168L730 181*^2F181~C~u678 168L671 181*+671' cy='181~C^1-^4U^4V<!678 92L671 79*+671' cy='79~C~u722 92L730 79*^2F79~C~u665 100q-24 25 0 55t65 35*'/
+04|~F610 95~98~I<]690' y='63~124~0125~2e8edef'/><!702 112v78,#d4a69c~8702' cy='196' r='24%#d4a69c'/
+05|!700 235V75m0 47q-40-5^3dm0 32q40-5 36-34-30 2-36 34m0^4u~5>^5t^4O^2o^36^2q9'/
+06|!555 155l35-53h137l50 53v46H555}c8dbe4+603' cy='201' r='18^3Z+736' cy='201' r='18^4e~S590 155h145~D520 240h290*'/
+07|^1i'/>^2R<!700 68q30 35 0 65 35-12 36-48 53 92-36 125-80-24-43-88 0 30 20 25-22-44 23-79}dbb5a0'/
+08|^1i'/>^2R<!630 172l32-48-8 42h38l-32 48*'/
+09|^1i'/>^2R<!700 70q-83 105 0 130 83-25 0-130}b6d4e5'/
+10|]550' y='100~1240~0104~2c7d9e4'/><]570' ^4q3'/><]622' ^4q3'/><]674' ^4q3'/><]726' ^4q3+602' cy='210' r='12^3Z+740' cy='210' r='12^4e~S530 233h280*'/>^4N^2E58~w'/
+11|!510 144l140-10 67-62 23 7-31 56 85 13 20 17-106-3 32 58-23 7-67-64-140-9}bcd1df'/>^4N^2E58~w'/
+12|~nNEWS~A~W690' y='60~_OSAKA</text
+13|~nNEWS~A~W690' y='60~_SUITA</text
+14|~nNEWS~A^5u^4Q<?^38195~Ja6c5d8'/
+15|~nLAW~A<^1N^2d229h240M560 215h220M578 112^4h^4hv103*'/
+16|~F^19~h~6^5v^0R~h</g
+17|~F^19~h~6<!780 170v53q12 0 12-12*'/
+18|~F620 90~98~I<^2-<?710' cy='132^0sd7c5c4'/
+19|~F610 100~97~I<?760^0028^0E^1W760 98~w'/
+20|^3h~e'/>^3N^3O^3P^4R<~F^19~h</g
+21|^2-^3R^3S<!674 143l19 20 35-45,#91b3aa~5
+22|]620' y='120~1154~093~2cadce4'/><!669 120V95h56v25m-105 35h154^17~c~F590 90~97)'>^0R~h</g
+23|~F640 100~98~I^2o^36^2q9'/
+24|]560' y='150~1220~053~2d6e4e8+592' cy='134^1za6c5d~S550 120v110m240-80v80M550 203h240*'/>^2o^36^2q9'/
+25|^2r'/>^1U^4W^4X^4Y$~A^2l/
+26|]652' y='65~194~0173~2b9d0de'/><]661' y='80~176~0130~2e6edf1+699' cy='223~Ca6c5d~S585 105l115 38 86-65m-86 65 85 66m-85-66-112 70*'/>^5w^5x^5y^5z<?588' cy='213' r='14^3Z'/
+27|~F^19~h~6^5s<!540 203l52-30 44 15 52-60 45 25 58-50*'/
+28|^2-^3R^3Q^2I^2JBIRTH</text
+29|~F610 105~98~I^3Q^2I^2JMORTALITY</text
+30|~F570 105~972~I^6X^0R~h~6<!690 110L790 110M779 103L790 110 779 117*'/
+31|~F630 100~985~I<~F755 110~975~I<!780 170v53q12 0 12-12*'/
+32|~F650 95~99~I<~F755 145~948)'>^0R~h</g
+33|~F620 130~955~I<~F700 130~955~I<~F780 130~955~I^2l/
+34|^2-^3R^4x^1U~W720^2W^2X15~TNEONATAL</text
+35|^2-^3R<?765' cy='76' r='28^0E^1W765 59~w'/
+36|!637 170l78-78 27 27-78 78}c4d9dc'/><!725 88l20-20m-5-5 20 20M651 195l-30 30*'/>^3S^5-~W^0Q56~_DPT</text
+37|!637 170l78-78 27 27-78 78}c4d9dc'/><!725 88l20-20m-5-5 20 20M651 195l-30 30*'/>^4x^1U~W^0Q56~j15~TMEASLES</text
+38|^2r'/>^1U^4W^4X^4Y$~A<~F580 95~97)'>^0R~h</g
+39|^2r'/>^1U<^0t44%#c2d4d2'/>^4S^4T<!722 168L730 181*^2F181~C~u678 168L671 181*+671' cy='181~C^1-^4U^4V<!678 92L671 79*+671' cy='79~C~u722 92L730 79*^2F79~C^1-~W^0Q60~_TB</text
+40|~F650 95~99~I<^2-^3R^2o^36^2q9'/
+41|~F610 90~985~I<~F755 90~985~I<!695 110h18v21h21v18h-21v21h-18v-21h-21v-18h21}a6bfb9'/
+42|^2r'/>^1U^4W^4X^4Y$~A<~F590 90~97~I~W^0Q58~j15~TPER CAPITA</text
+43|^2r'/>^1U^4W^4X^4Y$~A<^1N^2d229h240M560 215h220M578 112^4h^4hv103*'/
+44|~nL / CAPITA~A^2o^36^2q9'/
+45|~nPREVALENCE~A^2o^36^2q9'/
+46|!700 58l63 24v59q0 52-63 88-63-36-63-88V82}c6dbd5'/>^5-<~F600 95~98~I~W730' y='250~j15~TPUBLIC HEALTH</text
+47|^2r'/>^1U^3S^5-<?^0575' r='28^0E^1W780 58~w'/
+@LAB|~Q~P<~F|>~6~M
+01|^19~h~6<]620' y='120~1154~093~2cadce4'/><!669 120V95h56v25m-105 35h154*'/
+02|^19~h~6~W700^2W^2X22~TF</text
+03|^19~h~6~W700^2W^2X22~TM</text
+04|610 115~97~I<]620' y='120~1154~093~2cadce4'/><!669 120V95h56v25m-105 35h154*'/>^4N^2E58~w'/
+05|620 95~98~I<!700 235V75m0 47q-40-5^3dm0 32q40-5 36-34-30 2-36 34m0^4u~5
+06|590 95~98~I<^3k^44><]748' y='78~127~0157~e'/
+07|590 95~98~I<^1i'/><^6DM655 235v-58h40v58*'/
+08|^19~h~6^5v^0R~h~6^2l/
+09|610 105~98~I^5s<!540 203l52-30 44 15 52-60 45 25 58-50*'/
+10|610 105~98~I^3S<!674 143l19 20 35-45,#91b3aa~5
+@EDU|~Q~P<|>~6~M
+01|^1i'/>^2R<!675 70v-34h70v24h-70*'/>^5_^2S^3T~W^0Q56~j16~TPRIMARY</text
+02|^1i'/>^2R<!675 70v-34h70v24h-70*'/>^5_^2S^3T~W^0Q56~j16~TSECONDARY</text
+03|]565' y='90~1110~0128~2c2d5e2'/>^2S^3T^2d95l150-55 105 55-105 43}b6cddd'/
+04|]565' y='90~1110~0128~2c2d5e2'/>^2S^3T<?790^6J^0r790^1Z29%~c^1V790' y='92~j20~T$</text
+05|~F615 95~98~I^5_^2S<!678 89v132M584 115h72m-72 23h72m-72 23h58M701 115h72m-72 23h72m-72 23h58*'/
+06|~F575 90~99~I<~F700 145~955~I<~F770 145~955)'>^0R~h</g
+@SCI|~Q~P<|'/>~6~M
+01|~F610 90~98~I^5u^4Q<?^38195~Ja6c5d8
+02|~F610 90~98~I<]650' y='95~1102~098~2c4d7de'/><]675' y='119~152~050~2e4ea^1W670 95V75m20 20V75m20 20V75m20 20V75M670 193v20m20-20v20m20-20v20m20-20v20M650 118h-20m20 25h-20m20 25h-20m122-50h20m-20 25h20m-20 25h20*
+03|~nPATENT~A<^1i'/><^6DM655 235v-58h40v58*
+04|~nPATENT~A<^0t74^0Eee'/><!626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126*
+05|~nDESIGN~A<!655 100l80 44-80 44Z*
+06|~nDESIGN~A<^0t74^0Eee'/><!626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126*
+07|]565' y='90~1110~0128~2c2d5e2'/>^2S^3T^5u^4Q<?^38195~Ja6c5d8
+@ICT|~Q~P<|'/>~6~M
+01|]652' y='65~194~0173~2b9d0de'/><]661' y='80~176~0130~2e6edf1+699' cy='223~Ca6c5d~S755 80q40 30 0 60m15-75q60 45 0 90*
+02|!570 116q35-60 125-60t125 60l-48 25-38-28h-68l-38 28}b9cfdc'/><]610' y='150~1180~070~e
+03|!585 105l115 38 86-65m-86 65 85 66m-85-66-112 70*'/>^5w^5x^5y^5z<?588' cy='213' r='14^4e~S560 232h245*
+04|!585 105l115 38 86-65m-86 65 85 66m-85-66-112 70*'/>^5w^5x^5y^5z<?588' cy='213' r='14^3Z'/>^3S<!674 143l19 20 35-45,#91b3aa%none
+@TRD|~Q~P<|>~6~M
+01|^0e^5t^4O<!570 75L750 75M739 68L750 75 739 82*'/
+02|^0e^5t^4O^0G75L570 75M581 82L570 75 581 68*'/
+03|^0t74^0Eee'/><!626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126^17~c~F600 90~97~I<!580 232L790 232M779 225L790 232 779 239*'/
+04|^1KEXPORT~A^15IMPORT~A^3E^6f^6gPRICE INDEX</text
+05|^0e<!700 235V75m0 47q-40-5^3dm0 32q40-5 36-34-30 2-36 34m0^4u[570 75L720 75M709 68L720 75 709 82*'/
+06|^0e<!700 235V75m0 47q-40-5^3dm0 32q40-5 36-34-30 2-36 34m0^4u[720 75L570 75M581 82L570 75 581 68*'/
+07|^0e<^4p~2c4ced4'/>^4M<!570 75L720 75M709 68L720 75 709 82*'/
+08|^0e<^4p~2c4ced4'/>^4M<!720 75L570 75M581 82L570 75 581 68*'/
+09|^0e<^3k^44>^4P<!570 75L720 75M709 68L720 75 709 82*'/
+@URB|~Q~P<^3h~e'/>^3N^3O^3P^4R<|>~6~M
+01|~F^19~h~6^5v^0R~h</g
+02|^76[540 203l52-30 44 15 52-60 45 25 58-50*'/
+03|^2B'30^0E^1W785 25v30h30*'/
+04|!510 205q40-10 ~mt~m,#9ebdd3[790 205v-40m-9 0h18^17~c^1V775' y='155~j15~T5 m</text`;
+      const tags = tagData.split('\n');
       const dictionary = [];
-      for (const tag of tagData.split('\n')) {
-        dictionary.push(expandIndicatorBackground(tag, dictionary));
-      }
+      const visiting = new Set();
+      const resolve = (offset) => {
+        if (!Number.isInteger(offset) || offset < 0 || offset >= tags.length || visiting.has(offset))
+          throw new Error('Invalid background token');
+        if (dictionary[offset] !== undefined) return dictionary[offset];
+        visiting.add(offset);
+        const value = expandIndicatorBackground(tags[offset], resolve);
+        visiting.delete(offset);
+        dictionary[offset] = value;
+        return value;
+      };
       const index = new Map();
       let category = '';
       let prefix = '';
@@ -5074,13 +5085,13 @@ v-10m0 82v10m-36
           index.set(category + '.' + key, { prefix, value, suffix });
         }
       }
-      indicatorBackgroundIndex = { dictionary, index };
+      indicatorBackgroundIndex = { resolve, index };
     }
-    const { dictionary, index } = indicatorBackgroundIndex;
+    const { resolve, index } = indicatorBackgroundIndex;
     const entry = index.get(id);
     if (!entry) return null;
     const svg = [entry.prefix, entry.value, entry.suffix]
-      .map((part) => expandIndicatorBackground(part, dictionary))
+      .map((part) => expandIndicatorBackground(part, resolve))
       .join('');
     return { key: id.toLowerCase().replace('.', ''), svg };
   }
