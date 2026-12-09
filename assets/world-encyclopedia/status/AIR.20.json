@@ -3,6 +3,6 @@
   "metric_id": "AIR.20",
   "title_ja": "CO 日最大（時別モデル値）",
   "unit": "μg/m³",
-  "revision": 1,
+  "revision": 2,
   "status": "作成中"
 }
