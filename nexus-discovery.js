@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P58: [
+        'https://commons.wikimedia.org/wiki/File:Haboob_(dust_storm)_in_suburbs_of_Phoenix_Arizona.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg/330px-Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P93: [
+        'https://commons.wikimedia.org/wiki/File:Steamfog.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/0/08/Steamfog.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P97: [
+        'https://commons.wikimedia.org/wiki/File:Wall_cloud12_-_NOAA.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Wall_cloud12_-_NOAA.jpg/330px-Wall_cloud12_-_NOAA.jpg',
+        'Public Domain',
+      ],
+      P99: [
+        'https://commons.wikimedia.org/wiki/File:Graupel.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Graupel.jpg/330px-Graupel.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P100: [
+        'https://commons.wikimedia.org/wiki/File:Ice_on_a_branch_in_Bois-de-Coulonge.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ice_on_a_branch_in_Bois-de-Coulonge.jpg/330px-Ice_on_a_branch_in_Bois-de-Coulonge.jpg',
+        'CC0 1.0',
+      ],
       P72: [
         'https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Norwegian_Fjord.jpg/330px-Norwegian_Fjord.jpg',
