@@ -1,0 +1,32 @@
+name: B-02 PR 482 isolated real article rendering
+on:
+  push:
+    branches: ['validation/b02-pr482-browser-855c426']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: diagnostic
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '855c4260d5ead640dd1a2fe4ae6fc522a55fd6f4'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r base/tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Test actual candidate content using current base loader
+        run: python diagnostic/test_b02_render.py
