@@ -13,3 +13,6 @@ Rollback: revert this commit on integration branch, remove or disable the Edge F
 
 ## Browser-only pilot deployment
 After integration approval and passing CI, use Edge Functions > Deploy a new function > Via Editor. Select a blank/Hello World template, name the function `nexus-ai-insight`, and replace index.ts with the complete contents of `docs/nexus-ai-insight-dashboard.txt`. This is a generated snapshot; regenerate from the source contract and function after updates. Keep JWT verification enabled and the server owner gate; never insert secrets in the editor. Deploy, then verify with the signed-in NEXUS UI. No deployment was performed by this commit.
+
+## Request cancellation
+Authentication and provider fetches combine the incoming request signal with existing timeouts. Cancellation is best-effort: the Edge runtime must propagate client disconnects, and provider computation or quota consumption may continue. This is not a distributed rate limiter or proof of billing status. Do not deploy until both are independently verified.

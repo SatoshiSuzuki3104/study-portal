@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   const auth = req.headers.get('authorization');
   if (!auth?.startsWith('Bearer ')) return reply(401, { error: 'login_required' });
   try {
-    const user = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+    const user = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.any([req.signal, AbortSignal.timeout(8000)]), redirect: 'error' });
     if (!user.ok || (await user.json()).id !== owner) return reply(403, { error: 'owner_only' });
     if (!req.headers.get('content-type')?.startsWith('application/json')) return reply(415, { error: 'invalid_type' });
     const reader = req.body?.getReader();
@@ -37,12 +37,13 @@ Deno.serve(async (req) => {
     let input;
     try { input = validateInput(JSON.parse(new TextDecoder().decode(bytes))); }
     catch { return reply(400, { error: 'invalid_input' }); }
+    if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
     // No paid fallback; the dedicated Google project must have billing disabled.
     const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify(makeGeminiBody(contract, input)),
-      signal: AbortSignal.timeout(35000),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(35000)]),
       redirect: 'error',
     });
     if (upstream.status === 429) return reply(429, { error: 'free_quota_exhausted' });
@@ -53,5 +54,8 @@ Deno.serve(async (req) => {
     const raw = candidate.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('');
     const sections = validateOutput(JSON.parse(raw), input, contract.profiles.world_insight);
     return reply(200, { sections, provider: 'Google Gemini', model: typeof data.modelVersion === 'string' ? data.modelVersion : MODEL + ' (設定モデル)', promptVersion: contract.version });
-  } catch { return reply(502, { error: 'ai_unavailable' }); }
+  } catch {
+    if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
+    return reply(502, { error: 'ai_unavailable' });
+  }
 });
