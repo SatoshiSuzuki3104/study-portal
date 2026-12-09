@@ -102,7 +102,13 @@ def main():
             }"""
             )
             assert content == [200, "/* offline fixture asset */"], content
-            for asset in ("memory-loader.js?v=1", "memory.js?v=6.0-voice11"):
+            for asset in (
+                "memory-loader.js?v=1",
+                "memory.js?v=6.0-voice11",
+                "world-loader.js?v=1",
+                "world500-catalog.js?v=6.0",
+                "world500.js?v=6.0-regression-8-clock-axis-5",
+            ):
                 content = page.evaluate(
                     """async path => {
                     const r = await fetch('./' + path);
