@@ -45,7 +45,14 @@ test('compare matching observed and archived forecast values without claiming ca
 });
 
 test('reject another location, indicator, unit, aggregation or target interval', () => {
-  for (const key of ['locationId', 'indicatorId', 'unit', 'aggregation', 'targetStart', 'targetEnd']) {
+  for (const key of [
+    'locationId',
+    'indicatorId',
+    'unit',
+    'aggregation',
+    'targetStart',
+    'targetEnd',
+  ]) {
     const [f, o] = fixture();
     o[key] = 'different';
     assert.equal(verifyForecast(f, o).reason, 'incompatible_scope');
@@ -62,7 +69,10 @@ test('do not treat another forecast or analysis as an observation', () => {
 test('reject retrospective forecasts and observations not yet complete', () => {
   const [f, o] = fixture();
   assert.equal(verifyForecast({ ...f, issuedAt: f.targetStart }, o).reason, 'invalid_chronology');
-  assert.equal(verifyForecast(f, { ...o, availableAt: o.targetStart }).reason, 'invalid_chronology');
+  assert.equal(
+    verifyForecast(f, { ...o, availableAt: o.targetStart }).reason,
+    'invalid_chronology',
+  );
   assert.equal(
     verifyForecast({ ...f, issuedAt: '2026-11-31T12:00:00Z' }, o).reason,
     'invalid_chronology',
