@@ -1,0 +1,824 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "LAB",
+  "items": {
+    "LAB.06": {
+      "metric_id": "LAB.06",
+      "title_ja": "日本 鉱工業等就業者割合（ILO推計）（年次）",
+      "title_en": "Employment in industry (% of total employment) (modeled ILO estimate), Japan",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "経済活動の部門分類は生産の性質によって仕事の所属先を整理する概念である。鉱工業等は鉱業、製造業、電気・ガス等供給、水道・廃棄物関連、建設業などの活動に関係する。産業構成の長期的な変化を調べる際には就業者数と生産額を別々に扱う必要がある。同じ技能を使う人でも所属する事業所の活動によって産業区分が異なる場合がある。一般的な三部門分類と統計上の区分は常に一致するとは限らず、国際比較では正式な分類コードと統計の範囲を確認する。",
+        "scope": "英語版 Economic sector の上位概念を参考。日本語版本文は今回未照合のためnull。",
+        "difference": "本指標はWDIのSL.IND.EMPL.ZSに限定される。公式ISIC対応と全就業者を分母にした年次ILO推計を優先する。",
+        "checked_at": "2026-12-10",
+        "ja": null,
+        "en": {
+          "title": "Economic sector",
+          "url": "https://en.wikipedia.org/wiki/Economic_sector"
+        },
+        "attribution": "Wikipedia Economic sector の執筆者。独自要約。直接引用・画像転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 鉱工業等就業者割合（ILO推計）（年次）",
+        "lead": "製造業だけではないを、分類・分母・産業構造から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01｜製造業だけではない",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WDIのindustryは製造業だけでなく鉱業、建設業、電気・ガス・水道等の供給活動を含む。ISIC Rev.4ではBからFの区分に対応する。製造業就業者割合のみをLAB.06の値として使わない。産業区分は用語の一般的な印象ではなく原典の定義で決める。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "建設業を除いて製造業だけ集計すればよいか。",
+                  "answer": "いいえ。建設業なども含む。"
+                }
+              ]
+            },
+            {
+              "title": "B02｜公式指標と分母",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ISIC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "LAB.06は日本の鉱工業等就業者数を全産業の就業者数で割った年次のILOモデル推計であり、WDIコードはSL.IND.EMPL.ZSである。対象産業は鉱業、製造業、電気・ガス等供給、水道・廃棄物関連、建設業。ISIC Rev.4の対応はB〜Fである。全人口や労働力人口ではなく就業者を分母とする。"
+                },
+                {
+                  "type": "math",
+                  "latex": "s=100\\frac{E_s}{E}",
+                  "note": "E_s：対象部門就業者、E：全就業者。E>0、sは%。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "分母に失業者を含めるか。",
+                  "answer": "含めない。全産業の就業者である。"
+                }
+              ]
+            },
+            {
+              "title": "B03｜産業と職業",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ISIC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "製造工場の事務職員も所属する事業所の主たる経済活動が製造業なら、産業別統計では製造業に分類され得る。一方、通信技術者が通信サービス事業所に勤める場合はサービス業に分類され得る。職業別統計と産業別統計は別の分類軸である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "composition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "製造業就業者は全員製造技術者か。",
+                  "answer": "違う。所属産業と職務は異なる。"
+                }
+              ]
+            },
+            {
+              "title": "B04｜就業者と生産の区別",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "key",
+                  "text": "仮想全就業者1000人のうち鉱工業等就業者を240人とすると割合は24%となる。残る760人は他産業の就業者である。これは就業者の配分であってGDP構成比、産業の生産量、企業数、設備数の比率ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ割合ならGDP構成比も同じか。",
+                  "answer": "同じとは限らない。"
+                }
+              ]
+            },
+            {
+              "title": "B05｜関連指標の知識地図",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "LAB.05〜07は全就業者を分母とする産業構成比であり、LAB.08は対象年齢人口を分母とする就業率である。LAB.01は労働市場への参加を測る。三部門を組み合わせる場合、対象年、推計版、性別、分類規則をそろえる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "就業率と産業別割合をそのまま加算できるか。",
+                  "answer": "できない。分母が違う。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01｜構成比の数学",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象部門の人数をE_s、全就業者数をEとする。Eが正であれば部門割合はE_s/Eの百分率となる。分母がゼロなら割合は未定義である。人数の推計単位が千人なら、両者を同じ単位で割れば比率の単位は消去される。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E_s=\\frac{sE}{100}",
+                  "note": "人数単位をそろえる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全就業者2000人、対象部門200人の割合は。",
+                  "answer": "10%。"
+                }
+              ]
+            },
+            {
+              "title": "T02｜就業者人口比への変換",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全人口に対する就業率eと部門構成比sを同じ母集団から得た場合、対象部門就業者の人口比はe×s/100である。仮想就業率60%、部門構成比24%なら人口比は14.399999999999999%となる。異なる国・年齢・年次の値を掛け合わせない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "b=\\frac{es}{100}",
+                  "note": "eは就業率%、sは部門構成比%、bは対象人口に占める部門就業者%。"
+                },
+                {
+                  "type": "figure",
+                  "id": "denominator"
+                },
+                {
+                  "type": "quiz",
+                  "question": "就業率60%、部門構成比20%なら人口比は。",
+                  "answer": "12%。"
+                }
+              ]
+            },
+            {
+              "title": "T03｜国際統計の生成",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各国の労働力調査などから産業別の就業情報を把握し、ILOモデル推計を通して世界銀行WDIに収録する。NEXUSのextra518.pyは原典公表値を取得する年次DERIVED経路であり、産業別個票を独自に再推計するものではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "quiz",
+                  "question": "センサーが日々測定する統計か。",
+                  "answer": "いいえ。年次の統計推計。"
+                }
+              ]
+            },
+            {
+              "title": "T04｜生産性と自動化",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "工場の生産量が増えても、設備自動化によって就業者数が減る可能性がある。産業別就業者割合だけでは生産額、設備能力、稼働率、設備の安全性を評価できない。労働生産性は産出量や付加価値を労働投入で割った別の指標である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "鉱工業就業者割合の低下は必ず産業衰退か。",
+                  "answer": "そうとは限らない。生産性や産出も確認する。"
+                }
+              ]
+            },
+            {
+              "title": "T05｜構成比と人数の変化",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想的に全就業者が1000人から900人へ減り、対象部門が240人から216人へ変わったとすると構成比は24%から24%になる。人数変化と構成比変化を別に確認する。全体の雇用規模が変わると部門人数が減っても比率が維持され得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta s=s_2-s_1",
+                  "note": "差の単位はパーセントポイント。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "人数と構成比は必ず同方向に動くか。",
+                  "answer": "いいえ。全就業者数による。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01｜時系列と保存キー",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NEXUSは年次の対象年末を検索キーにする。12月31日単日の就業者割合を示すものではない。年次推計と国内の月次調査、暦年と年度、取得日と公表日を区別する。分類基準の改定やモデルの更新で過去の値が改訂される場合もある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年末キーは単日観測値か。",
+                  "answer": "いいえ。対象年の検索キー。"
+                }
+              ]
+            },
+            {
+              "title": "E02｜三部門の合計",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "農林水産業、鉱工業等、サービス業が同一母集団の全就業者を相互排他的に覆う場合、三割合の合計は100%となる。独立丸め、未分類、資料の版や範囲の不一致があれば公表値の合計がずれる場合がある。勝手に再配分して原典値を変更しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "s_A+s_I+s_S=100",
+                  "note": "三部門が重複なく全就業者を覆う場合。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "三部門合計が99.9%なら必ず誤データか。",
+                  "answer": "いいえ。丸めなども確認する。"
+                }
+              ]
+            },
+            {
+              "title": "E03｜仮想比較演習",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全就業者1000人、部門人数240人の年Aと、全就業者2000人、部門人数480人の年Bを比較する。両年の部門割合は24%で等しいが、人数は2倍となる。実際の日本の公表値ではなく、割合と規模の違いを学ぶ仮想例である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "g=100\\frac{s_2-s_1}{s_1}",
+                  "note": "s_1>0。相対変化率%。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この例の部門人数は何倍になったか。",
+                  "answer": "2倍。"
+                }
+              ]
+            },
+            {
+              "title": "E04｜分類改定と欠測",
+              "depth": "標準",
+              "refs": [
+                "JP",
+                "ISIC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "総務省の労働力調査では日本標準産業分類を用いた集計が行われる。国際ISICとの対応や分類改定の影響を確認し、国内表とWDIを同じ数値と断定しない。原典欠測、取得失敗、保存失敗をゼロで埋めず、データの取得版を記録する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典の欠測を0%に置換するか。",
+                  "answer": "しない。欠測と実値は別。"
+                }
+              ]
+            },
+            {
+              "title": "E05｜外部委託と構造変化",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "工場内の清掃、情報処理、設備点検を外部サービス事業者へ委託すると、仕事内容が大きく変わらなくても統計上の産業構成が変化する場合がある。外部委託による分類の移動と、経済活動そのものの増減を区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ現場の仕事なら常に同じ産業分類か。",
+                  "answer": "いいえ。所属事業所等の分類条件による。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01｜設備産業との接続",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電力供給や水道施設などはISICの産業分類に含まれる活動があるが、自治体の職員全員がこの区分になるわけではない。行政機関の組織や事業所の主たる活動に応じた分類を確認する。電力需要、設備数、工事受注高は別の統計である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "自治体電気職をすべて鉱工業就業者と分類できるか。",
+                  "answer": "できない。事業所の活動や統計分類を確認する。"
+                }
+              ]
+            },
+            {
+              "title": "P02｜業務量との関係",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の設計・積算・監督では、就業者構成比と必要な職種別人員・作業時間を分ける。全国構成比を根拠に委託費を機械的に増減させてはならない。設備数量、施工条件、技術要件、地域の事業者の供給状況を調べる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "産業別就業者割合だけで工事費を算定できるか。",
+                  "answer": "できない。積算条件が必要。"
+                }
+              ]
+            },
+            {
+              "title": "P03｜公共工事の応用",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "受変電設備更新の積算では機器費、労務費、施工条件、停電切替、試験、仮設などを個別に整理する。鉱工業等就業者割合は施工供給の社会的背景であって、工事の人工数や単価を示さない。仮想工事で6人が各8時間勤務すれば48人時だが、必要人工は工事量と作業条件から求める。"
+                },
+                {
+                  "type": "figure",
+                  "id": "practice"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6人が各8時間作業した工数は。",
+                  "answer": "48人時。"
+                }
+              ]
+            },
+            {
+              "title": "P04｜技術士と統計の利用",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公的統計の分母、単位、対象期間、分類、推計方法を明示することは技術士の社会背景分析や人的資源の検討に役立つ。設計条件や法定資格の基準は別の一次資料で確認する。個別試験問題との対応は未確認のため番号を記載しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全国構成比は法定配置基準か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "P05｜総合演習",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "数値を使用する前に、部門人数、全就業者数、全人口、労働力人口の区別を確認する。以下の例は仮想値であり、実際の日本のデータではない。産業別就業割合の増減から生産性や設備性能を断定せず、必要な補助指標を選ぶ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "部門人数100人、全就業者500人の割合は。",
+                  "answer": "20%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全人口1000、就業者600、部門就業者120の部門構成比は。",
+                  "answer": "20%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上の部門就業者の人口比は。",
+                  "answer": "12%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "部門割合20%から25%への差は。",
+                  "answer": "5パーセントポイント。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ変化の相対増加率は。",
+                  "answer": "25%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "部門割合20%、全就業者ゼロの場合、人数の比率として定義できるか。",
+                  "answer": "できない。分母がゼロ。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/LAB.06/definition.svg",
+            "alt": "分母：全産業の就業者。鉱工業等 240人。全就業者1000人。構成比 24%",
+            "caption": "鉱工業等 240人。全就業者1000人。構成比 24%。自作模式図。数値は仮想。",
+            "source": "自作／公式定義と学習用仮想条件"
+          },
+          "composition": {
+            "path": "figures/LAB.06/composition.svg",
+            "alt": "産業分類と職業分類。ISIC Rev.4 B〜F。鉱業、製造業、電気・ガス等供給、水道・廃棄物関連、建設業。職業・職務の分類とは異なる",
+            "caption": "ISIC Rev.4 B〜F。鉱業、製造業、電気・ガス等供給、水道・廃棄物関連、建設業。職業・職務の分類とは異なる。自作模式図。数値は仮想。",
+            "source": "自作／公式定義と学習用仮想条件"
+          },
+          "denominator": {
+            "path": "figures/LAB.06/denominator.svg",
+            "alt": "部門就業者人口比。対象人口 → 就業者 → 部門就業者。就業率60% × 部門割合24%。対象人口比14.399999999999999%",
+            "caption": "対象人口 → 就業者 → 部門就業者。就業率60% × 部門割合24%。対象人口比14.399999999999999%。自作模式図。数値は仮想。",
+            "source": "自作／公式定義と学習用仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/LAB.06/pipeline.svg",
+            "alt": "年次統計の生成。各国労働統計 → ILOモデル推計。世界銀行 WDI。SL.IND.EMPL.ZS → NEXUS",
+            "caption": "各国労働統計 → ILOモデル推計。世界銀行 WDI。SL.IND.EMPL.ZS → NEXUS。自作模式図。数値は仮想。",
+            "source": "自作／公式定義と学習用仮想条件"
+          },
+          "comparison": {
+            "path": "figures/LAB.06/comparison.svg",
+            "alt": "構成比と人数（仮想）。年A 240/1000 = 24%。年B 480/2000 = 24%。割合一定・人数2倍",
+            "caption": "年A 240/1000 = 24%。年B 480/2000 = 24%。割合一定・人数2倍。自作模式図。数値は仮想。",
+            "source": "自作／公式定義と学習用仮想条件"
+          },
+          "practice": {
+            "path": "figures/LAB.06/practice.svg",
+            "alt": "公共施設の実務。全国の産業別構成比。業務量・設備仕様・資格・施工条件。現場に即した設計・人員計画",
+            "caption": "全国の産業別構成比。業務量・設備仕様・資格・施工条件。現場に即した設計・人員計画。自作模式図。数値は仮想。",
+            "source": "自作／公式定義と学習用仮想条件"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "WDI",
+          "organization": "世界銀行",
+          "title": "SL.IND.EMPL.ZS 指標メタデータ",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.IND.EMPL.ZS",
+          "section": "定義、産業範囲、年次推計",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ILO",
+          "organization": "ILO",
+          "title": "Labour Force Statistics",
+          "url": "https://ilostat.ilo.org/databases/lfs/description/",
+          "section": "就業者分類、推計、産業活動",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ISIC",
+          "organization": "ILO",
+          "title": "International Standard Industrial Classification of All Economic Activities",
+          "url": "https://ilostat.ilo.org/methods/concepts-and-definitions/classification-economic-activities/",
+          "section": "ISICの部門対応",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "JP",
+          "organization": "総務省統計局",
+          "title": "労働力調査 産業分類別の結果について",
+          "url": "https://www.stat.go.jp/data/roudou/sangyo.html",
+          "section": "国内の産業分類・改定",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OTHER",
+          "organization": "世界銀行",
+          "title": "Employment in services (% of total employment)",
+          "url": "https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS",
+          "section": "関連する部門構成比",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe2",
+          "name": "技術士・第二次",
+          "stars": 2,
+          "theme": "社会背景、人的資源、産業別統計の解釈。過去問未照合。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "LAB.05",
+          "relation": "同一全就業者を分母とする他部門構成比"
+        },
+        {
+          "id": "LAB.07",
+          "relation": "同一全就業者を分母とする他部門構成比"
+        },
+        {
+          "id": "LAB.08",
+          "relation": "対象人口に対する就業率"
+        },
+        {
+          "id": "LAB.01",
+          "relation": "対象人口に対する労働力率"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "日本全国、同一部門・ILOモデル推計・年次系列のみを比較。対象年、ISIC版、欠測、母集団を確認。日次観測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "LAB.06は日本の鉱工業等就業者数を全産業の就業者数で割った年次のILOモデル推計であり、WDIコードはSL.IND.EMPL.ZSである。対象産業は鉱業、製造業、電気・ガス等供給、水道・廃棄物関連、建設業。ISIC Rev.4の対応はB〜Fである。全人口や労働力人口ではなく就業者を分母とする。",
+            "仮想全就業者1000人のうち鉱工業等就業者を240人とすると割合は24%となる。残る760人は他産業の就業者である。これは就業者の配分であってGDP構成比、産業の生産量、企業数、設備数の比率ではない。",
+            "NEXUSは年次の対象年末を検索キーにする。12月31日単日の就業者割合を示すものではない。年次推計と国内の月次調査、暦年と年度、取得日と公表日を区別する。分類基準の改定やモデルの更新で過去の値が改訂される場合もある。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02｜公式指標と分母"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "ILO"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "製造工場の事務職員も所属する事業所の主たる経済活動が製造業なら、産業別統計では製造業に分類され得る。一方、通信技術者が通信サービス事業所に勤める場合はサービス業に分類され得る。職業別統計と産業別統計は別の分類軸である。",
+            "全人口に対する就業率eと部門構成比sを同じ母集団から得た場合、対象部門就業者の人口比はe×s/100である。仮想就業率60%、部門構成比24%なら人口比は14.399999999999999%となる。異なる国・年齢・年次の値を掛け合わせない。",
+            "農林水産業、鉱工業等、サービス業が同一母集団の全就業者を相互排他的に覆う場合、三割合の合計は100%となる。独立丸め、未分類、資料の版や範囲の不一致があれば公表値の合計がずれる場合がある。勝手に再配分して原典値を変更しない。"
+          ],
+          "figures": [
+            "definition",
+            "composition",
+            "denominator"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03｜産業と職業"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02｜就業者人口比への変換"
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02｜三部門の合計"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "ILO",
+            "ISIC"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02｜公式指標と分母",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02｜就業者人口比への変換",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05｜構成比と人数の変化",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02｜三部門の合計",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03｜仮想比較演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03｜公共工事の応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "分母がゼロ",
+          "日次観測ではない"
+        ],
+        "definition": [
+          "鉱工業等就業者"
+        ],
+        "principle": [
+          "産業分類",
+          "構成比"
+        ],
+        "contrast": [
+          "全就業者",
+          "対象年"
+        ],
+        "practice": [
+          "施工条件",
+          "業務量"
+        ]
+      }
+    }
+  }
+}
