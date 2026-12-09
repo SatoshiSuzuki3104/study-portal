@@ -90,7 +90,7 @@ test('EXP-beta portal access and current observation coverage', async () => {
     const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
     const transition=false,blocked=false,pausedStorage=false;
     let session=true; const account=()=>getScope();
-    return ()=>{const accountKey=getScope(); ${cloud.slice(start,end)};
+    return ()=>{const accountKey=getScope(); ${cloud.slice(start, end)};
     return window.portalDiscoveryContext();};`,
   );
   verifyAccess(api, assert, makeDiscovery);
@@ -188,7 +188,9 @@ async function verifyRuntime(installPortalExpansion, assert) {
   await details().children[1].events.click();
   assert.equal(snapshotReads, 1);
   assert.ok(output().children.some((node) => node.textContent === '1件'));
-  assert.ok(!JSON.stringify(output().children.map((node) => node.textContent)).includes('private fixture'));
+  assert.ok(
+    !JSON.stringify(output().children.map((node) => node.textContent)).includes('private fixture'),
+  );
   assert.equal(runtime.summary('EX05').state, 'unavailable');
   owner = 'techStudyPortal.v2.account.synthetic.other';
   listeners.get('nexus-discovery-context')();
@@ -215,6 +217,7 @@ async function verifyRuntime(installPortalExpansion, assert) {
 }
 
 test('EXP-beta portal runtime mounts, invalidates and disposes without automatic observation IO', async () => {
-  const { installPortalExpansion } = await import('../../frontend/expansion/world/portal-runtime.mjs');
+  const { installPortalExpansion } =
+    await import('../../frontend/expansion/world/portal-runtime.mjs');
   await verifyRuntime(installPortalExpansion, assert);
 });
