@@ -170,7 +170,7 @@
               84,
               rx,
               ry,
-              `class="nx-ob-orbit" pathLength="100" fill="none" stroke="${[ice, ink, gold, '#a8b5d9'][i]}" stroke-width="${[4.6, 6, 8, 5][i]}" stroke-dasharray=".01 99.99" stroke-linecap="round" style="--nx-orbit-period:${[9, 15, 23, 34][i]}s;--nx-orbit-phase:${[2, 34, 16, 64][i]}"`,
+              `class="nx-ob-orbit" pathLength="100" fill="none" stroke="${[ice, ink, gold, '#a8b5d9'][i]}" stroke-width="${[4.6, 6, 8, 5][i]}" stroke-dasharray=".01 99.99" stroke-linecap="round" style="--nx-orbit-period:${[9, 15, 23, 34][i]}s;--nx-orbit-phase:${[2, 34, 16, 64][i]}px"`,
             )
           );
         }) +
@@ -894,7 +894,7 @@
 @keyframes nx-ob-aurora{from{transform:translateX(-2px) scaleY(.96);opacity:.75}to{transform:translateX(2px) scaleY(1.04);opacity:1}}
 @keyframes nx-ob-corona{from{opacity:.75}to{opacity:1}}
 :is(#storageStartup,#nx-launch-gallery) .nx-ob-orbit{stroke-dashoffset:var(--nx-orbit-phase);animation:nx-ob-orbit var(--nx-orbit-period) linear infinite}
-@keyframes nx-ob-orbit{from{stroke-dashoffset:var(--nx-orbit-phase)}to{stroke-dashoffset:calc(var(--nx-orbit-phase) - 100)}}
+@keyframes nx-ob-orbit{from{stroke-dashoffset:var(--nx-orbit-phase)}to{stroke-dashoffset:calc(var(--nx-orbit-phase) - 100px)}}
 @keyframes nx-ob-meteor-streak{0%,58%,100%{opacity:0;transform:translate(0,0)}61%{opacity:.9;transform:translate(0,0)}70%{opacity:0;transform:translate(var(--nx-meteor-x),var(--nx-meteor-y))}}
 @keyframes nx-ob-remnant{from{transform:scale(.98);opacity:.82}to{transform:scale(1.04);opacity:1}}
 @media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
