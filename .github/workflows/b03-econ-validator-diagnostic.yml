@@ -1,0 +1,108 @@
+name: B03 ECON official isolated pack validation
+on:
+  push:
+    branches: ['diagnostics/b03-econ-fin27-31-validator-20261210']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - uses: actions/checkout@v4
+        with:
+          ref: '0495fd14116fe715b09e066a3f3fccd8b3acb256'
+          path: input1
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.27.json
+            assets/world-encyclopedia/status/FIN.27.json
+            assets/world-encyclopedia/figures/FIN.27
+            assets/world-encyclopedia/notes/FIN.27
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cfaf8c32c2c487a5a5c81ab37a2efccb2184b043'
+          path: input2
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.28.json
+            assets/world-encyclopedia/status/FIN.28.json
+            assets/world-encyclopedia/figures/FIN.28
+            assets/world-encyclopedia/notes/FIN.28
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'e30055a6d3078e33329cebf8497fb8494a098c98'
+          path: input3
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.29.json
+            assets/world-encyclopedia/status/FIN.29.json
+            assets/world-encyclopedia/figures/FIN.29
+            assets/world-encyclopedia/notes/FIN.29
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '96e50239c4c60051c83c8bc300085618bb4696e2'
+          path: input4
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.30.json
+            assets/world-encyclopedia/status/FIN.30.json
+            assets/world-encyclopedia/figures/FIN.30
+            assets/world-encyclopedia/notes/FIN.30
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '85181e101b7e6daf70bb53c862e6aef47c5ecf28'
+          path: input5
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.31.json
+            assets/world-encyclopedia/status/FIN.31.json
+            assets/world-encyclopedia/figures/FIN.31
+            assets/world-encyclopedia/notes/FIN.31
+          sparse-checkout-cone-mode: false
+      - name: Assemble dedicated pack and run official validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PACK="$RUNNER_TEMP/b03-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          test "$(git -C input1 rev-parse HEAD)" = "0495fd14116fe715b09e066a3f3fccd8b3acb256"
+          cp "input1/assets/world-encyclopedia/items/FIN.27.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input1/assets/world-encyclopedia/status/FIN.27.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input1/assets/world-encyclopedia/figures/FIN.27" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input1/assets/world-encyclopedia/notes/FIN.27" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input2 rev-parse HEAD)" = "cfaf8c32c2c487a5a5c81ab37a2efccb2184b043"
+          cp "input2/assets/world-encyclopedia/items/FIN.28.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input2/assets/world-encyclopedia/status/FIN.28.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input2/assets/world-encyclopedia/figures/FIN.28" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input2/assets/world-encyclopedia/notes/FIN.28" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input3 rev-parse HEAD)" = "e30055a6d3078e33329cebf8497fb8494a098c98"
+          cp "input3/assets/world-encyclopedia/items/FIN.29.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input3/assets/world-encyclopedia/status/FIN.29.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input3/assets/world-encyclopedia/figures/FIN.29" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input3/assets/world-encyclopedia/notes/FIN.29" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input4 rev-parse HEAD)" = "96e50239c4c60051c83c8bc300085618bb4696e2"
+          cp "input4/assets/world-encyclopedia/items/FIN.30.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input4/assets/world-encyclopedia/status/FIN.30.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input4/assets/world-encyclopedia/figures/FIN.30" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input4/assets/world-encyclopedia/notes/FIN.30" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input5 rev-parse HEAD)" = "85181e101b7e6daf70bb53c862e6aef47c5ecf28"
+          cp "input5/assets/world-encyclopedia/items/FIN.31.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input5/assets/world-encyclopedia/status/FIN.31.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input5/assets/world-encyclopedia/figures/FIN.31" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input5/assets/world-encyclopedia/notes/FIN.31" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(find "$PACK" -type f | wc -l)" -eq 35
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
