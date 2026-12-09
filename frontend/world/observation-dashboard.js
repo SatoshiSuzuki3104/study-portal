@@ -1370,6 +1370,27 @@ function createObservationDashboard({
     const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
     return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
   }
+  function chartAxisTicks(axis, clock = false) {
+    const count = axis.step
+      ? Math.max(1, Math.min(10, Math.round((axis.hi - axis.lo) / axis.step)))
+      : 4;
+    const step = (axis.hi - axis.lo) / count;
+    const hasZero = !clock && axis.lo <= 0 && axis.hi >= 0;
+    return Array.from({ length: count + 1 }, (_, index) => {
+      const raw = axis.lo + step * index;
+      const zero = hasZero && Math.abs(raw) <= Math.abs(step) * 1e-10;
+      const value = zero ? 0 : raw;
+      return {
+        value,
+        zero,
+        label: clock ? clockTickLabel(value) : axisTickLabel(value, step),
+      };
+    });
+  }
+  function chartAxisLeft(ticks) {
+    // Allow for the largest axis font (16 SVG units) without a DOM measurement.
+    return Math.max(72, ...ticks.map((tick) => 14 + tick.label.length * 11));
+  }
   function canStack(series) {
     if (
       series.length < 2 ||
@@ -2048,7 +2069,7 @@ function createObservationDashboard({
       #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
       #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
       #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
-      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:26px; }
+      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:16px; }
     }
     #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
     #world500Chart .world500-scientific-insight input, #world500Chart .world500-scientific-insight button { box-sizing:border-box; min-width:0; max-width:100%; }
@@ -2078,10 +2099,18 @@ function createObservationDashboard({
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
     #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
-    #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
-    #world500Chart .world500-hover-tooltip span { display:block; }
-    #world500Chart .world500-axis-label { font-size:18px; font-weight:500; }
-    @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:22px; } }
+    #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
+    #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
+    @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
+    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
+    .world500-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    .world500-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
+    .world500-ai-button:disabled { opacity:.6; cursor:wait; }
+    .world500-ai-button-icon { font-size:16px; line-height:1; }
+    button.world500-cross-ai-button { background:#f4c46b; color:#362400; border-color:#a86b13; }
+    button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
+    #world500Chart .world500-interactive-plot { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
@@ -2243,12 +2272,57 @@ function createObservationDashboard({
     }
     root.append(box);
   }
+  function chartBarWidth(plotWidth, days, seriesCount) {
+    // One slot per calendar date, including both endpoints. A fixed minimum
+    // width would overlap adjacent groups at long spans or high series counts.
+    return Math.min(18, (plotWidth * 0.8) / (Math.max(1, days) + 1) / Math.max(1, seriesCount));
+  }
+  function chartBarNeedsDetail(barWidth) {
+    // Two SVG units are roughly one CSS pixel on a half-width chart.
+    return barWidth < 2;
+  }
+  function chartDateLabels(start, end) {
+    const span = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const dates = [
+      ...new Set(Array.from({ length: 5 }, (_, i) => shift(start, Math.round((span * i) / 4)))),
+    ];
+    const years = new Set(dates.map((date) => date.slice(0, 4)));
+    const yearOnly = span >= 1095 && years.size === dates.length;
+    const monthOnly = !yearOnly && span >= 180;
+    let previousYear = '';
+    return dates.map((date) => {
+      const year = date.slice(0, 4);
+      const label = yearOnly
+        ? year
+        : monthOnly
+          ? date.slice(5, 7) + '月'
+          : date.slice(5).replace('-', '/');
+      const secondary = !yearOnly && year !== previousYear ? year : '';
+      previousYear = year;
+      return { date, label, secondary };
+    });
+  }
   function chartDateAtFraction(fraction, dates) {
     if (!dates.length) return null;
     const bounded = Math.max(0, Math.min(1, fraction));
     return dates[Math.round(bounded * (dates.length - 1))];
   }
-  function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom) {
+  function attachChartCursor(
+    root,
+    svg,
+    series,
+    card,
+    start,
+    end,
+    x0,
+    x1,
+    y0,
+    y1,
+    x,
+    onZoom,
+    hitLeft = x0,
+    hitRight = x1,
+  ) {
     const calendarDays = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const dates =
       card.period === 'day'
@@ -2261,10 +2335,8 @@ function createObservationDashboard({
     const values = el('div', '', 'world500-chart-readout-values');
     readout.append(heading, values, el('small', 'マウス・タップ・左右キーで日付を選択', 'muted'));
     const wrap = el('div', '', 'world500-plot-wrap');
-    const tooltip = el('div', '', 'world500-hover-tooltip');
-    tooltip.hidden = true;
     root.insertBefore(wrap, svg);
-    wrap.append(svg, tooltip);
+    wrap.append(svg);
     wrap.after(readout);
     const guide = svgNode(svg, 'line', {
       x1: x0,
@@ -2296,7 +2368,6 @@ function createObservationDashboard({
         readout.dataset.date = date;
         guide.setAttribute('visibility', 'hidden');
         values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
-        tooltip.hidden = true;
         svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
         return;
       }
@@ -2330,12 +2401,6 @@ function createObservationDashboard({
         item.append(el('small', '（' + provenance + '）', 'muted'));
         values.append(item);
       }
-      tooltip.replaceChildren(el('strong', date + ' JST'));
-      for (const item of [...values.children].slice(0, 8)) {
-        tooltip.append(el('span', item.textContent));
-      }
-      if (values.children.length > 8)
-        tooltip.append(el('small', 'ほか ' + (values.children.length - 8) + ' 系列は直下の一覧'));
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
       if (broadcast) {
         const scope = syncTarget();
@@ -2367,8 +2432,7 @@ function createObservationDashboard({
         drag.selection.setAttribute('width', Math.abs(px - drag.x));
         return;
       }
-      if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) {
-        tooltip.hidden = true;
+      if (local.x < hitLeft || local.x > hitRight || local.y < y0 || local.y > y1) {
         return;
       }
       if (card.period === 'day') {
@@ -2379,19 +2443,7 @@ function createObservationDashboard({
         );
         select(nearest, true);
       }
-      tooltip.hidden = false;
-      const rect = wrap.getBoundingClientRect();
-      const left = event.clientX - rect.left;
-      const top = event.clientY - rect.top;
-      const fitsRight = left + tooltip.offsetWidth + 12 <= rect.width;
-      const offset = fitsRight ? left + 12 : left - tooltip.offsetWidth - 12;
-      const maxTop = rect.height - tooltip.offsetHeight;
-      tooltip.style.left = Math.max(0, offset) + 'px';
-      tooltip.style.top = Math.max(0, Math.min(top + 10, maxTop)) + 'px';
     }
-    svg.addEventListener('pointerleave', () => {
-      tooltip.hidden = true;
-    });
     svg.addEventListener('pointermove', pointerDate);
     svg.addEventListener('pointerdown', (event) => {
       const local = localPoint(event);
@@ -2408,7 +2460,6 @@ function createObservationDashboard({
         local.y <= y1
       ) {
         event.preventDefault();
-        tooltip.hidden = true;
         const selection = svgNode(svg, 'rect', {
           x: local.x,
           y: y0,
@@ -3033,9 +3084,17 @@ function createObservationDashboard({
   let insightBusy = false;
   let insightController = null;
   const insightCache = new Map();
+  function createAiButton(label) {
+    const button = el('button', '', 'world500-ai-button');
+    const icon = el('span', '✦', 'world500-ai-button-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    button.type = 'button';
+    button.append(icon, document.createTextNode(label));
+    return button;
+  }
   function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
     const box = el('div', '', 'world500-scientific-insight');
-    const button = el('button', 'AI考察');
+    const button = createAiButton('AI考察');
     const result = el('div');
     button.type = 'button';
     result.setAttribute('aria-live', 'polite');
@@ -3066,6 +3125,10 @@ function createObservationDashboard({
         session.expires <= Date.now()
       ) {
         result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
+        return;
+      }
+      if (series.some((item) => item.valueType === 'text')) {
+        result.textContent = '現在のAI試験は数値データのみ対応しています。';
         return;
       }
       if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
@@ -3269,7 +3332,9 @@ function createObservationDashboard({
       !collectEvents([row], { metrics: [metric] }, row.data_type).length
     )
       return;
-    const button = el('button', 'AI横断考察');
+    installObservationCommentStyle();
+    const button = createAiButton('AI横断考察');
+    button.classList.add('world500-cross-ai-button');
     button.type = 'button';
     button.onclick = () => {
       const card = {
@@ -3463,56 +3528,85 @@ function createObservationDashboard({
       };
       root.append(resetAuto);
     }
-    const x0 = 72,
+    const ticks = chartAxisTicks(b, card.style === 'clock');
+    const x0 = chartAxisLeft(ticks),
       x1 = 715,
-      y0 = 24,
+      y0 = 36, // Separate unit text from the top numeric tick, including long compound units.
       y1 = 250,
-      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)),
+      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const barW = chartBarWidth(x1 - x0, days, series.length);
+    // Keep complete grouped bars inside the plot, including the first and last dates.
+    const barInset = style === 'bar' ? (barW * series.length) / 2 : 0;
+    const dateLeft = x0 + barInset,
+      dateRight = x1 - barInset,
       x = (d) =>
-        x0 +
-        (x1 - x0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
+        dateLeft +
+        (dateRight - dateLeft) *
+          Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
       y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
-    const tickCount = b.step ? Math.max(1, Math.min(10, Math.round((b.hi - b.lo) / b.step))) : 4;
-    const tickStep = (b.hi - b.lo) / tickCount;
-    for (let i = 0; i <= tickCount; i++) {
-      const v = b.lo + tickStep * i;
-      put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
+    const drawGridLine = (value, zero) =>
+      put('line', {
+        x1: x0,
+        x2: x1,
+        y1: y(value),
+        y2: y(value),
+        stroke: 'currentColor',
+        opacity: zero ? 0.48 : 0.14,
+        'stroke-width': zero ? 1.4 : 1,
+        ...(zero ? { 'data-zero-baseline': 'true' } : {}),
+      });
+    if (card.style !== 'clock' && b.lo <= 0 && b.hi >= 0 && !ticks.some((tick) => tick.zero))
+      drawGridLine(0, true);
+    for (const { value: v, label, zero } of ticks) {
+      drawGridLine(v, zero);
       put(
         'text',
         {
-          x: x0 - 5,
+          x: x0 - 10,
           y: y(v) + 4,
           'text-anchor': 'end',
           fill: 'currentColor',
           class: 'world500-axis-label',
-          'font-size': 18,
+          'font-size': 14,
         },
-        card.style === 'clock' ? clockTickLabel(v) : axisTickLabel(v, tickStep),
+        label,
       );
     }
-    for (let i = 0; i <= 4; i++) {
-      const d = shift(start, Math.round((days * i) / 4));
+    const dateTicks = chartDateLabels(start, end);
+    for (const [index, { date, label, secondary }] of dateTicks.entries()) {
+      const anchor = index === 0 ? 'start' : index === dateTicks.length - 1 ? 'end' : 'middle';
       put(
         'text',
         {
-          x: x(d),
+          x: x(date),
           y: 272,
-          'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
+          'text-anchor': anchor,
           fill: 'currentColor',
-          class: 'world500-axis-label',
-          'font-size': 18,
+          class: 'world500-axis-label world500-axis-date',
+          'data-axis-date': date,
+          'aria-label': date,
+          'font-size': 14,
         },
-        d,
+        label,
       );
+      if (secondary) {
+        put(
+          'text',
+          {
+            x: x(date),
+            y: 289,
+            'text-anchor': anchor,
+            fill: 'currentColor',
+            class: 'world500-axis-year',
+          },
+          secondary,
+        );
+      }
     }
     put(
       'text',
-      { x: 4, y: 16, fill: 'currentColor', 'font-size': 16 },
+      { x: 4, y: 16, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
-    );
-    const barW = Math.max(
-      0.5,
-      Math.min(18, ((x1 - x0) / Math.max(1, days) / Math.max(1, series.length)) * 0.8),
     );
     if (style === 'line' && card.period === 'day') {
       const bands = rangeBands(series);
@@ -3651,7 +3745,30 @@ function createObservationDashboard({
       series.filter((item) => isDailyScalar(item, card)),
     );
     appendPressureProfile(root, svg, series);
-    attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom);
+    attachChartCursor(
+      root,
+      svg,
+      series,
+      card,
+      start,
+      end,
+      dateLeft,
+      dateRight,
+      y0,
+      y1,
+      x,
+      onZoom,
+      x0,
+      x1,
+    );
+    if (style === 'bar' && chartBarNeedsDetail(barW))
+      root.append(
+        el(
+          'small',
+          '棒が細くなる表示条件です。期間拡大または系列の絞り込みで確認してください。',
+          'muted world500-bar-density-note',
+        ),
+      );
     appendObservationComment(root, observationComment(series, card, start, end, true));
     appendScientificInsight(root, series, card, start, end);
     const legend = el('div', '', 'world500-chart-legend');
@@ -4762,6 +4879,11 @@ function createObservationDashboard({
     formatEventValue,
     preferredAstroLocations,
     chartDateAtFraction,
+    chartBarWidth,
+    chartBarNeedsDetail,
+    chartAxisTicks,
+    chartAxisLeft,
+    chartDateLabels,
     seriesColor,
     parseSeriesPreferences,
     parseFavorites,

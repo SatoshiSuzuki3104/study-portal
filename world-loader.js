@@ -76,7 +76,10 @@
       setMode40(tab === 'log' ? 'world' : 'diary');
     enter(tab);
   }
-  const openLog = (date) => open('log', date);
+  const openLog = (date) => {
+    open('log', date);
+    window.scrollTo(0, 0);
+  };
   const openDiary = (date) => open('diary', date);
   window.world527Enter = enter;
   window.world500OpenLog = openLog;
@@ -98,7 +101,7 @@
         }
         catalogLoaded = true;
       }
-      await script('world500.js?v=6.0-regression-8-clock-axis-5');
+      await script('world500.js?v=6.0-regression-8-clock-axis-10');
     } catch (_) {
       state = 'failed';
       show('世界観測を読み込めませんでした。通信を確認してください。', true);
