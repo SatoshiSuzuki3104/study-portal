@@ -16,13 +16,16 @@ function createObservationRepository() {
       return null;
     }
   }
-  async function req(table, params, c) {
+  async function req(table, params, c, signal) {
     if (!c) throw Error('既存Supabaseの接続設定が必要です');
     let h = { apikey: c.key, Accept: 'application/json' };
     if (c.key.split('.').length === 3) h.Authorization = 'Bearer ' + c.key;
-    let ctl = new AbortController(),
-      timer = setTimeout(() => ctl.abort(), 12000);
+    if (signal?.aborted) throw signal.reason;
+    const ctl = new AbortController();
+    const abort = () => ctl.abort();
+    const timer = setTimeout(abort, 12000);
     try {
+      signal?.addEventListener('abort', abort, { once: true });
       let r = await fetch(c.root + '/rest/v1/' + table + '?' + new URLSearchParams(params), {
         headers: h,
         signal: ctl.signal,
@@ -30,9 +33,11 @@ function createObservationRepository() {
       });
       if (!r.ok) throw Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
       let j = await r.json();
+      if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
       return j;
     } finally {
+      signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
     }
   }
@@ -46,13 +51,38 @@ function createObservationRepository() {
     throw Error('表示上限を超えました。期間を短くしてください。');
   }
   function db() {
-    if (!dbPromise)
+    if (!dbPromise) {
       dbPromise = new Promise((resolve, reject) => {
-        let r = indexedDB.open('study-portal-world500-cache', 1);
-        r.onupgradeneeded = () => r.result.createObjectStore('days', { keyPath: 'key' });
-        r.onsuccess = () => resolve(r.result);
+        const r = indexedDB.open('study-portal-world500-cache', 2);
+        let blocked = false;
+        r.onupgradeneeded = () => {
+          const store = r.result.objectStoreNames.contains('days')
+            ? r.transaction.objectStore('days')
+            : r.result.createObjectStore('days', { keyPath: 'key' });
+          if (!store.indexNames.contains('cachedAt')) store.createIndex('cachedAt', 'cachedAt');
+        };
+        r.onblocked = () => {
+          blocked = true;
+          reject(Error('Observation cache upgrade blocked'));
+        };
+        r.onsuccess = () => {
+          const connection = r.result;
+          if (blocked) {
+            connection.close();
+            return;
+          }
+          connection.onversionchange = () => {
+            connection.close();
+            dbPromise = undefined;
+          };
+          resolve(connection);
+        };
         r.onerror = () => reject(r.error);
+      }).catch((error) => {
+        dbPromise = undefined;
+        throw error;
       });
+    }
     return dbPromise;
   }
   async function cacheGet(key) {
@@ -74,17 +104,152 @@ function createObservationRepository() {
         let t = d.transaction('days', 'readwrite'),
           s = t.objectStore('days');
         s.put(item);
-        let r = s.getAll();
+        // Indexed keys only: never deserialize every cached observation to prune.
+        const r = s.index('cachedAt').openKeyCursor(null, 'prev');
+        let skipped = false;
         r.onsuccess = () => {
-          let all = r.result.sort((a, b) => b.cachedAt.localeCompare(a.cachedAt));
-          for (let x of all.slice(30)) s.delete(x.key);
+          const cursor = r.result;
+          if (!cursor) return;
+          if (!skipped) {
+            skipped = true;
+            cursor.advance(30);
+            return;
+          }
+          s.delete(cursor.primaryKey);
+          cursor.continue();
         };
         t.oncomplete = resolve;
         t.onerror = () => reject(t.error);
+        t.onabort = () => reject(t.error);
       });
     } catch (_) {
       /* public cache only; personal data unaffected */
     }
   }
   return { cfg, req, allRows, cacheGet, cachePut };
+}
+
+/* Share automatic observation loads without changing their observation timestamps. */
+function createObservationLoadGate(now = Date.now) {
+  const ttl = 5 * 60 * 1000;
+  let active = null;
+  function run(key, task, force = false) {
+    if (active?.key === key) {
+      if (active.pending) return active.promise;
+      if (!force && active.success && now() - active.started < ttl) return active.promise;
+    }
+    const entry = { key, started: now(), pending: true, success: false, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task() : false))
+      .then((success) => {
+        entry.success = success === true;
+        return success;
+      })
+      .finally(() => {
+        entry.pending = false;
+      });
+    return entry.promise;
+  }
+  return { run };
+}
+
+/* Short-lived, bounded historical snapshots. Never persist credentials or extend timestamps. */
+function createHistoricalOverviewCache(now = Date.now) {
+  const entries = new Map();
+  const ttl = 120000;
+  const retention = 30 * 60 * 1000;
+  let scope = null;
+  let epoch = 0;
+  let rows = 0;
+  function clear() {
+    entries.clear();
+    rows = 0;
+    epoch++;
+  }
+  function useConnection(c) {
+    const next = JSON.stringify([c?.root, c?.key]);
+    if (next !== scope) {
+      clear();
+      scope = next;
+    }
+  }
+  function remove(key) {
+    const entry = entries.get(key);
+    if (!entry) return;
+    rows -= entry.value.rows.length;
+    entries.delete(key);
+  }
+  async function read(date, c, preferred, task, historical) {
+    useConnection(c);
+    if (!c || !historical) return task();
+    const key = JSON.stringify([date, [...preferred].sort(([a], [b]) => a.localeCompare(b))]);
+    const started = now();
+    for (const [k, entry] of entries) {
+      if (started < entry.started || started - entry.started >= retention) remove(k);
+    }
+    const existing = entries.get(key);
+    if (existing && started - existing.started < ttl) {
+      entries.delete(key);
+      entries.set(key, existing);
+      return { ...existing.value, reused: true };
+    }
+    const generation = epoch;
+    const value = await task(existing?.value);
+    if (generation !== epoch || now() - started >= ttl || value.rows.length > 8000) return value;
+    const current = entries.get(key);
+    if (current && current.started > started) return value;
+    remove(key);
+    entries.set(key, { started, value });
+    rows += value.rows.length;
+    while (entries.size > 8 || rows > 8000) remove(entries.keys().next().value);
+    return value;
+  }
+  return { read, clear, useConnection };
+}
+
+/* Compare complete revision manifests; never treat a failed scan as an empty result. */
+async function fetchHistoricalDelta(previous, readIndex, readChanged, full) {
+  function index(rows) {
+    const result = new Map();
+    for (const row of rows) {
+      if (
+        typeof row.record_id !== 'string' ||
+        !row.record_id ||
+        !Number.isInteger(row.revision) ||
+        row.revision < 1 ||
+        typeof row.fetched_at !== 'string' ||
+        !row.fetched_at ||
+        result.has(row.record_id)
+      )
+        throw Error('Invalid observation revision manifest');
+      result.set(row.record_id, row);
+    }
+    return result;
+  }
+  function same(a, b) {
+    return a && b && a.revision === b.revision && a.fetched_at === b.fetched_at;
+  }
+  try {
+    const old = index(previous);
+    const manifest = index(await readIndex());
+    const changed = [...manifest.keys()].filter((id) => !same(old.get(id), manifest.get(id)));
+    if (changed.length > manifest.size / 2) throw Error('Full refresh more appropriate');
+    const updates = index(changed.length ? await readChanged(changed) : []);
+    if (
+      updates.size !== changed.length ||
+      changed.some((id) => !same(updates.get(id), manifest.get(id)))
+    )
+      throw Error('Changed observations do not match manifest');
+    const confirmed = index(await readIndex());
+    if (
+      confirmed.size !== manifest.size ||
+      [...manifest].some(([id, row]) => !same(row, confirmed.get(id)))
+    )
+      throw Error('Observation manifest changed during refresh');
+    return [...manifest.keys()].map((id) => updates.get(id) || old.get(id));
+  } catch (_) {
+    // A complete ordinary read is the existing recovery path; its errors propagate.
+    return full();
+  }
 }
