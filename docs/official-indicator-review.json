@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 15,
-  "individual_review_pending": 685,
+  "official_reference_added": 39,
+  "individual_review_pending": 661,
   "metrics": [
     {
       "id": "WX.01",
@@ -122,24 +122,24 @@
       "name": "平均風速",
       "category": "WX",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
     },
     {
       "id": "WX.16",
       "name": "最大風速",
       "category": "WX",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
     },
     {
       "id": "WX.17",
       "name": "最大瞬間風速",
       "category": "WX",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
     },
     {
       "id": "WX.18",
@@ -170,8 +170,8 @@
       "name": "降水確率",
       "category": "WX",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/yoho.html"
     },
     {
       "id": "WX.22",
@@ -227,7 +227,7 @@
       "category": "WX",
       "unit": "指数",
       "status": "official_reference_added",
-      "source": "https://www.jma.go.jp/jma/kishou/know/env/ozonehp/terminfo.html"
+      "source": "https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index"
     },
     {
       "id": "WX.29",
@@ -946,16 +946,16 @@
       "name": "太陽X線フラックス",
       "category": "SW",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.04",
       "name": "最大フレア等級",
       "category": "SW",
       "unit": "class",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.05",
@@ -1018,16 +1018,16 @@
       "name": "Kp指数",
       "category": "SW",
       "unit": "Kp",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.13",
       "name": "日最大Kp",
       "category": "SW",
       "unit": "Kp",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.14",
@@ -1042,32 +1042,32 @@
       "name": "磁気嵐G等級",
       "category": "SW",
       "unit": "G",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.16",
       "name": "放射線嵐S等級",
       "category": "SW",
       "unit": "S",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.17",
       "name": "電波障害R等級",
       "category": "SW",
       "unit": "R",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.18",
       "name": "陽子フラックス",
       "category": "SW",
       "unit": "pfu",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.swpc.noaa.gov/noaa-scales-explanation"
     },
     {
       "id": "SW.19",
@@ -1106,16 +1106,16 @@
       "name": "SPM",
       "category": "AIR",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.04",
       "name": "NO₂",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.05",
@@ -1138,16 +1138,16 @@
       "name": "SO₂",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.08",
       "name": "CO",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.09",
@@ -1170,8 +1170,8 @@
       "name": "非メタン炭化水素",
       "category": "AIR",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.12",
@@ -1602,8 +1602,8 @@
       "name": "国内最大震度",
       "category": "EQ",
       "unit": "震度",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/shindo/index.html"
     },
     {
       "id": "EQ.08",
@@ -1626,8 +1626,8 @@
       "name": "長周期地震動最大階級",
       "category": "EQ",
       "unit": "階級",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/jishin/ltpgm_explain/about_level.html"
     },
     {
       "id": "EQ.11",
@@ -1658,8 +1658,8 @@
       "name": "代表火山噴火警戒レベル",
       "category": "EQ",
       "unit": "レベル",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/kazan/level_toha/level_toha.htm"
     },
     {
       "id": "EQ.15",
@@ -2498,24 +2498,24 @@
       "name": "NO₂ 日最大（時別モデル値）",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.19",
       "name": "SO₂ 日最大（時別モデル値）",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.20",
       "name": "CO 日最大（時別モデル値）",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/taiki.html"
     },
     {
       "id": "AIR.21",
@@ -4298,8 +4298,8 @@
       "name": "10m突風速度 日平均",
       "category": "WX",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
     },
     {
       "id": "UP.46",
@@ -4435,7 +4435,7 @@
       "category": "AIR",
       "unit": "指数",
       "status": "official_reference_added",
-      "source": "https://www.jma.go.jp/jma/kishou/know/env/ozonehp/terminfo.html"
+      "source": "https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index"
     },
     {
       "id": "AIR.27",

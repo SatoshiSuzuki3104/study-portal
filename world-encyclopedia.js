@@ -3191,368 +3191,10 @@ const figures525 = {
       else body.scrollIntoView({ block: 'start' });
     }
   }
-  // Individual official references. Unreviewed does not mean no standard exists.
-  const officialIndicatorRules = {
-    "WX.01": {
-      "org": "気象庁",
-      "kind": "予報用語",
-      "unit": "℃",
-      "period": "日最高気温",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "extra": "https://www.jma.go.jp/jma/press/2604/17a/40degree_name.html",
-      "note": "2026年4月17日酷暑日決定。該当する最上位名称を表示。熱中症危険度・警報とは別。",
-      "bands": [
-        [
-          null,
-          0,
-          "真冬日"
-        ],
-        [
-          0,
-          25,
-          "夏日・真冬日には該当しない"
-        ],
-        [
-          25,
-          30,
-          "夏日"
-        ],
-        [
-          30,
-          35,
-          "真夏日"
-        ],
-        [
-          35,
-          40,
-          "猛暑日"
-        ],
-        [
-          40,
-          null,
-          "酷暑日"
-        ]
-      ]
-    },
-    "WX.02": {
-      "org": "気象庁",
-      "kind": "予報用語",
-      "unit": "℃",
-      "period": "日最低気温",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "note": "熱帯夜は夜間最低気温であり、日最低気温のみで判定しない。",
-      "bands": [
-        [
-          null,
-          0,
-          "冬日"
-        ],
-        [
-          0,
-          null,
-          "冬日には該当しない"
-        ]
-      ]
-    },
-    "WX.08": {
-      "org": "気象庁",
-      "kind": "予報用語の参考目安",
-      "unit": "%",
-      "period": "相対湿度（選択集計値）",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "note": "概略表現。日平均・日最低・日最高から瞬時の状態は断定しない。室内管理基準・実効湿度とは別。",
-      "bands": [
-        [
-          0,
-          50,
-          "乾燥した空気の目安"
-        ],
-        [
-          50,
-          80,
-          "中間範囲（独自表示）"
-        ],
-        [
-          80,
-          100,
-          "湿潤な空気の目安"
-        ]
-      ],
-      "maxInclusive": true
-    },
-    "WX.55": {
-      "org": "気象庁",
-      "kind": "予報用語の参考目安",
-      "unit": "%",
-      "period": "相対湿度（選択集計値）",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "note": "概略表現。日平均・日最低・日最高から瞬時の状態は断定しない。室内管理基準・実効湿度とは別。",
-      "bands": [
-        [
-          0,
-          50,
-          "乾燥した空気の目安"
-        ],
-        [
-          50,
-          80,
-          "中間範囲（独自表示）"
-        ],
-        [
-          80,
-          100,
-          "湿潤な空気の目安"
-        ]
-      ],
-      "maxInclusive": true
-    },
-    "WX.56": {
-      "org": "気象庁",
-      "kind": "予報用語の参考目安",
-      "unit": "%",
-      "period": "相対湿度（選択集計値）",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "note": "概略表現。日平均・日最低・日最高から瞬時の状態は断定しない。室内管理基準・実効湿度とは別。",
-      "bands": [
-        [
-          0,
-          50,
-          "乾燥した空気の目安"
-        ],
-        [
-          50,
-          80,
-          "中間範囲（独自表示）"
-        ],
-        [
-          80,
-          100,
-          "湿潤な空気の目安"
-        ]
-      ],
-      "maxInclusive": true
-    },
-    "WX.20": {
-      "org": "気象庁",
-      "kind": "予報用語",
-      "unit": "mm",
-      "period": "最大1時間雨量",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/amehyo.html",
-      "note": "日雨量・3時間雨量には適用不可。警報発表の判定ではない。",
-      "bands": [
-        [
-          0,
-          10,
-          "強雨区分未満"
-        ],
-        [
-          10,
-          20,
-          "やや強い雨"
-        ],
-        [
-          20,
-          30,
-          "強い雨"
-        ],
-        [
-          30,
-          50,
-          "激しい雨"
-        ],
-        [
-          50,
-          80,
-          "非常に激しい雨"
-        ],
-        [
-          80,
-          null,
-          "猛烈な雨"
-        ]
-      ]
-    },
-    "AIR.01": {
-      "org": "環境省",
-      "kind": "環境基準（原典参照のみ）",
-      "unit": "μg/m³",
-      "period": "1日平均・1年平均",
-      "source": "https://www.env.go.jp/kijun/taiki4.html",
-      "note": "測定法・年間98パーセンタイル等を含む正式な達成評価ではない。モデル値・日最大には適用不可。",
-      "reference": "1日平均35 μg/m³以下、かつ1年平均15 μg/m³以下"
-    },
-    "AIR.16": {
-      "org": "環境省",
-      "kind": "環境基準（原典参照のみ）",
-      "unit": "μg/m³",
-      "period": "1日平均・1年平均",
-      "source": "https://www.env.go.jp/kijun/taiki4.html",
-      "note": "測定法・年間98パーセンタイル等を含む正式な達成評価ではない。モデル値・日最大には適用不可。",
-      "reference": "1日平均35 μg/m³以下、かつ1年平均15 μg/m³以下"
-    },
-    "SEA.10": {
-      "org": "気象庁",
-      "kind": "波浪表（参考）",
-      "unit": "m",
-      "period": "有義波高（選択集計値）",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/harou.html",
-      "note": "日平均・日最大は集計値のみの比較。海域の常時状態や警報を断定しない。",
-      "upperBands": [
-        [
-          0.1,
-          "おだやか"
-        ],
-        [
-          0.5,
-          "おだやかなほう"
-        ],
-        [
-          1.25,
-          "多少波がある"
-        ],
-        [
-          2.5,
-          "波がやや高い"
-        ],
-        [
-          4,
-          "波が高い"
-        ],
-        [
-          6,
-          "しける"
-        ],
-        [
-          9,
-          "大しけ"
-        ],
-        [
-          null,
-          "猛烈にしける"
-        ]
-      ]
-    },
-    "SEA.21": {
-      "org": "気象庁",
-      "kind": "波浪表（参考）",
-      "unit": "m",
-      "period": "有義波高（選択集計値）",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/harou.html",
-      "note": "日平均・日最大は集計値のみの比較。海域の常時状態や警報を断定しない。",
-      "upperBands": [
-        [
-          0.1,
-          "おだやか"
-        ],
-        [
-          0.5,
-          "おだやかなほう"
-        ],
-        [
-          1.25,
-          "多少波がある"
-        ],
-        [
-          2.5,
-          "波がやや高い"
-        ],
-        [
-          4,
-          "波が高い"
-        ],
-        [
-          6,
-          "しける"
-        ],
-        [
-          9,
-          "大しけ"
-        ],
-        [
-          null,
-          "猛烈にしける"
-        ]
-      ]
-    },
-    "SEA.49": {
-      "org": "気象庁",
-      "kind": "波浪表（参考）",
-      "unit": "m",
-      "period": "有義波高（選択集計値）",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/harou.html",
-      "note": "日平均・日最大は集計値のみの比較。海域の常時状態や警報を断定しない。",
-      "upperBands": [
-        [
-          0.1,
-          "おだやか"
-        ],
-        [
-          0.5,
-          "おだやかなほう"
-        ],
-        [
-          1.25,
-          "多少波がある"
-        ],
-        [
-          2.5,
-          "波がやや高い"
-        ],
-        [
-          4,
-          "波が高い"
-        ],
-        [
-          6,
-          "しける"
-        ],
-        [
-          9,
-          "大しけ"
-        ],
-        [
-          null,
-          "猛烈にしける"
-        ]
-      ]
-    },
-    "WX.10": {
-      "org": "気象庁",
-      "kind": "物理的定義（関連指標）",
-      "unit": "℃",
-      "period": "露点温度",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "note": "露点単独の危険階級は未確認。同時刻・同地点の気温と比較する。",
-      "reference": "気温＝露点温度：相対湿度100%（同一条件）"
-    },
-    "WX.48": {
-      "org": "気象庁",
-      "kind": "物理的定義（関連指標）",
-      "unit": "℃",
-      "period": "露点温度",
-      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
-      "note": "露点単独の危険階級は未確認。同時刻・同地点の気温と比較する。",
-      "reference": "気温＝露点温度：相対湿度100%（同一条件）"
-    },
-    "WX.28": {
-      "org": "気象庁",
-      "kind": "紫外線の指標（参考）",
-      "unit": "指数",
-      "period": "UVインデックス",
-      "source": "https://www.jma.go.jp/jma/kishou/know/env/ozonehp/terminfo.html",
-      "note": "晴天仮定値は実際の紫外線とは異なる。日最大等の集計条件に注意。",
-      "reference": "UVインデックス3以上・8以上で対策の目安が強まる。"
-    },
-    "AIR.26": {
-      "org": "気象庁",
-      "kind": "紫外線の指標（参考）",
-      "unit": "指数",
-      "period": "UVインデックス",
-      "source": "https://www.jma.go.jp/jma/kishou/know/env/ozonehp/terminfo.html",
-      "note": "晴天仮定値は実際の紫外線とは異なる。日最大等の集計条件に注意。",
-      "reference": "UVインデックス3以上・8以上で対策の目安が強まる。"
-    }
-  };
+  // Reference register: unreviewed does not mean no standard exists.
+  const officialIndicatorRules = JSON.parse(
+    '{"WX.01":{"org":"気象庁","kind":"予報用語","unit":"℃","period":"日最高気温","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","extra":"https://www.jma.go.jp/jma/press/2604/17a/20260417_40degree_name.pdf","note":"2026年4月17日酷暑日決定。該当する最上位名称を表示。熱中症危険度・警報とは別。","bands":[[null,0,"真冬日"],[0,25,"夏日・真冬日には該当しない"],[25,30,"夏日"],[30,35,"真夏日"],[35,40,"猛暑日"],[40,null,"酷暑日"]]},"WX.02":{"org":"気象庁","kind":"予報用語","unit":"℃","period":"日最低気温","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","note":"熱帯夜は夜間最低気温であり、日最低気温のみで判定しない。","bands":[[null,0,"冬日"],[0,null,"冬日には該当しない"]]},"WX.08":{"org":"気象庁","kind":"予報用語の参考目安","unit":"%","period":"相対湿度（選択集計値）","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","note":"概略表現。日平均・日最低・日最高から瞬時の状態は断定しない。室内管理基準・実効湿度とは別。","bands":[[0,50,"乾燥した空気の目安"],[50,80,"中間範囲（独自表示）"],[80,100,"湿潤な空気の目安"]],"maxInclusive":true},"WX.55":{"org":"気象庁","kind":"予報用語の参考目安","unit":"%","period":"相対湿度（選択集計値）","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","note":"概略表現。日平均・日最低・日最高から瞬時の状態は断定しない。室内管理基準・実効湿度とは別。","bands":[[0,50,"乾燥した空気の目安"],[50,80,"中間範囲（独自表示）"],[80,100,"湿潤な空気の目安"]],"maxInclusive":true},"WX.56":{"org":"気象庁","kind":"予報用語の参考目安","unit":"%","period":"相対湿度（選択集計値）","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","note":"概略表現。日平均・日最低・日最高から瞬時の状態は断定しない。室内管理基準・実効湿度とは別。","bands":[[0,50,"乾燥した空気の目安"],[50,80,"中間範囲（独自表示）"],[80,100,"湿潤な空気の目安"]],"maxInclusive":true},"WX.20":{"org":"気象庁","kind":"予報用語","unit":"mm","period":"最大1時間雨量","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/amehyo.html","note":"日雨量・3時間雨量には適用不可。警報発表の判定ではない。","bands":[[0,10,"強雨区分未満"],[10,20,"やや強い雨"],[20,30,"強い雨"],[30,50,"激しい雨"],[50,80,"非常に激しい雨"],[80,null,"猛烈な雨"]]},"AIR.01":{"org":"環境省","kind":"環境基準（原典参照のみ）","unit":"μg/m³","period":"1日平均・1年平均","source":"https://www.env.go.jp/kijun/taiki4.html","note":"測定法・年間98パーセンタイル等を含む正式な達成評価ではない。モデル値・日最大には適用不可。","reference":"1日平均35 μg/m³以下、かつ1年平均15 μg/m³以下"},"AIR.16":{"org":"環境省","kind":"環境基準（原典参照のみ）","unit":"μg/m³","period":"1日平均・1年平均","source":"https://www.env.go.jp/kijun/taiki4.html","note":"測定法・年間98パーセンタイル等を含む正式な達成評価ではない。モデル値・日最大には適用不可。","reference":"1日平均35 μg/m³以下、かつ1年平均15 μg/m³以下"},"SEA.10":{"org":"気象庁","kind":"波浪表（参考）","unit":"m","period":"有義波高（選択集計値）","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/harou.html","note":"日平均・日最大は集計値のみの比較。海域の常時状態や警報を断定しない。","upperBands":[[0.1,"おだやか"],[0.5,"おだやかなほう"],[1.25,"多少波がある"],[2.5,"波がやや高い"],[4,"波が高い"],[6,"しける"],[9,"大しけ"],[null,"猛烈にしける"]]},"SEA.21":{"org":"気象庁","kind":"波浪表（参考）","unit":"m","period":"有義波高（選択集計値）","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/harou.html","note":"日平均・日最大は集計値のみの比較。海域の常時状態や警報を断定しない。","upperBands":[[0.1,"おだやか"],[0.5,"おだやかなほう"],[1.25,"多少波がある"],[2.5,"波がやや高い"],[4,"波が高い"],[6,"しける"],[9,"大しけ"],[null,"猛烈にしける"]]},"SEA.49":{"org":"気象庁","kind":"波浪表（参考）","unit":"m","period":"有義波高（選択集計値）","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/harou.html","note":"日平均・日最大は集計値のみの比較。海域の常時状態や警報を断定しない。","upperBands":[[0.1,"おだやか"],[0.5,"おだやかなほう"],[1.25,"多少波がある"],[2.5,"波がやや高い"],[4,"波が高い"],[6,"しける"],[9,"大しけ"],[null,"猛烈にしける"]]},"WX.10":{"org":"気象庁","kind":"物理的定義（関連指標）","unit":"℃","period":"露点温度","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","note":"露点単独の危険階級は未確認。同時刻・同地点の気温と比較する。","reference":"気温＝露点温度：相対湿度100%（同一条件）"},"WX.48":{"org":"気象庁","kind":"物理的定義（関連指標）","unit":"℃","period":"露点温度","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html","note":"露点単独の危険階級は未確認。同時刻・同地点の気温と比較する。","reference":"気温＝露点温度：相対湿度100%（同一条件）"},"WX.28":{"org":"WHO","kind":"紫外線の指標（参考）","unit":"指数","period":"UVインデックス","source":"https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index","note":"晴天仮定値は実際の紫外線とは異なる。日最大等の集計条件に注意。","reference":"UVインデックス0～2、3～7、8以上で紫外線対策の目安を区分。"},"AIR.26":{"org":"WHO","kind":"紫外線の指標（参考）","unit":"指数","period":"UVインデックス","source":"https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index","note":"晴天仮定値は実際の紫外線とは異なる。日最大等の集計条件に注意。","reference":"UVインデックス0～2、3～7、8以上で紫外線対策の目安を区分。"},"WX.15":{"org":"気象庁","kind":"風の強さ（参考）","source":"https://www.jma.go.jp/jma/kishou/know/faq/faq2.html","period":"10分間平均風速","reference":"10～15未満：やや強い風、15～20未満：強い風、20～30未満：非常に強い風、30以上：猛烈な風（m/s）","note":"日平均風速やモデル値の集計条件を確認するまで自動判定しない。","unit":"m/s"},"WX.16":{"org":"気象庁","kind":"風の強さ（参考）","source":"https://www.jma.go.jp/jma/kishou/know/faq/faq2.html","period":"10分間平均風速","reference":"10～15未満：やや強い風、15～20未満：強い風、20～30未満：非常に強い風、30以上：猛烈な風（m/s）","note":"日平均風速やモデル値の集計条件を確認するまで自動判定しない。","unit":"m/s"},"WX.17":{"org":"気象庁","kind":"関連指標（適用外）","source":"https://www.jma.go.jp/jma/kishou/know/faq/faq2.html","period":"瞬間風速・突風","reference":"風の強さの公式区分は10分間平均風速に基づく。","note":"瞬間風速や突風の平均に直接適用しない。","unit":"m/s"},"WX.62":{"org":"気象庁","kind":"関連指標（適用外）","source":"https://www.jma.go.jp/jma/kishou/know/faq/faq2.html","period":"瞬間風速・突風","reference":"風の強さの公式区分は10分間平均風速に基づく。","note":"瞬間風速や突風の平均に直接適用しない。","unit":"m/s"},"WX.21":{"org":"気象庁","kind":"予報用語","source":"https://www.jma.go.jp/jma/kishou/know/yougo_hp/yoho.html","period":"指定期間の降水確率","reference":"1 mm以上の降水が生じる確率。30%は同条件の予報100回中約30回に相当する。","note":"降水量や降水時間割合ではない。モデル提供者の確率定義は別途照合。","unit":"%"},"SW.12":{"org":"NOAA","kind":"地磁気嵐Gスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"Kp（3時間）または正式G階級","reference":"G1～G5はKp 5、6、7、8（9-を含む）、9に対応。","note":"Kpの端数符号、日最大集計、既に発表されたG階級を区別し、自動変換はしない。","unit":"Kp"},"SW.13":{"org":"NOAA","kind":"地磁気嵐Gスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"Kp（3時間）または正式G階級","reference":"G1～G5はKp 5、6、7、8（9-を含む）、9に対応。","note":"Kpの端数符号、日最大集計、既に発表されたG階級を区別し、自動変換はしない。","unit":"Kp"},"SW.15":{"org":"NOAA","kind":"地磁気嵐Gスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"Kp（3時間）または正式G階級","reference":"G1～G5はKp 5、6、7、8（9-を含む）、9に対応。","note":"Kpの端数符号、日最大集計、既に発表されたG階級を区別し、自動変換はしない。","unit":"G"},"SW.03":{"org":"NOAA","kind":"電波障害Rスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"ピークX線フラックス・正式R階級","reference":"R1: M1、R2: M5、R3: X1、R4: X10、R5: X20。","note":"波長帯・ピーク値・集計条件の一致が必要。日平均やフレア件数には適用しない。","unit":"W/m²"},"SW.04":{"org":"NOAA","kind":"電波障害Rスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"ピークX線フラックス・正式R階級","reference":"R1: M1、R2: M5、R3: X1、R4: X10、R5: X20。","note":"波長帯・ピーク値・集計条件の一致が必要。日平均やフレア件数には適用しない。","unit":"class"},"SW.17":{"org":"NOAA","kind":"電波障害Rスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"ピークX線フラックス・正式R階級","reference":"R1: M1、R2: M5、R3: X1、R4: X10、R5: X20。","note":"波長帯・ピーク値・集計条件の一致が必要。日平均やフレア件数には適用しない。","unit":"R"},"SW.16":{"org":"NOAA","kind":"太陽放射線嵐Sスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"10 MeV以上の陽子フラックス","reference":"S1～S5の下限：10、100、1000、10000、100000 pfu。","note":"エネルギー閾値、測定系列、正式発表の区別が必要。","unit":"S"},"SW.18":{"org":"NOAA","kind":"太陽放射線嵐Sスケール","source":"https://www.swpc.noaa.gov/noaa-scales-explanation","period":"10 MeV以上の陽子フラックス","reference":"S1～S5の下限：10、100、1000、10000、100000 pfu。","note":"エネルギー閾値、測定系列、正式発表の区別が必要。","unit":"pfu"},"EQ.07":{"org":"気象庁","kind":"震度階級","source":"https://www.jma.go.jp/jma/kishou/know/shindo/index.html","period":"観測地点の揺れ","reference":"0、1、2、3、4、5弱、5強、6弱、6強、7の10階級。","note":"マグニチュードとは異なる。震度の符号化を確認するまで自動変換しない。","unit":"震度"},"EQ.10":{"org":"気象庁","kind":"長周期地震動階級","source":"https://www.jma.go.jp/jma/kishou/know/jishin/ltpgm_explain/about_level.html","period":"長周期地震動","reference":"階級1～4。高層建物の長周期の揺れを評価する指標。","note":"通常の震度とは異なる。","unit":"階級"},"EQ.14":{"org":"気象庁","kind":"噴火警戒レベル","source":"https://www.jma.go.jp/jma/kishou/know/kazan/level_toha/level_toha.htm","period":"火山別の公式発表","reference":"1：活火山であることに留意、2：火口周辺規制、3：入山規制、4：高齢者等避難、5：避難。","note":"火山性地震数等から独自に警戒レベルを決定しない。","unit":"レベル"},"AIR.03":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"SPM 1時間値と日平均","reference":"日平均0.10 mg/m³以下、1時間値0.20 mg/m³以下。","note":"PM10とは粒径定義が異なる。測定法と単位を確認するまで適合判定しない。","unit":"未設定"},"AIR.04":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"NO₂の1時間値の日平均","reference":"日平均0.04～0.06 ppmのゾーン内またはそれ以下。","note":"日最大値や質量濃度に直接適用しない。","unit":"μg/m³"},"AIR.18":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"NO₂の1時間値の日平均","reference":"日平均0.04～0.06 ppmのゾーン内またはそれ以下。","note":"日最大値や質量濃度に直接適用しない。","unit":"μg/m³"},"AIR.07":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"SO₂の1時間値と日平均","reference":"日平均0.04 ppm以下、1時間値0.1 ppm以下。","note":"質量濃度への変換条件と測定法を確認するまで適合判定しない。","unit":"μg/m³"},"AIR.19":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"SO₂の1時間値と日平均","reference":"日平均0.04 ppm以下、1時間値0.1 ppm以下。","note":"質量濃度への変換条件と測定法を確認するまで適合判定しない。","unit":"μg/m³"},"AIR.08":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"COの1時間値の日平均および8時間平均","reference":"日平均10 ppm以下、8時間平均20 ppm以下。","note":"日最大の1時間値や質量濃度に直接適用しない。","unit":"μg/m³"},"AIR.20":{"org":"環境省","kind":"環境基準（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"COの1時間値の日平均および8時間平均","reference":"日平均10 ppm以下、8時間平均20 ppm以下。","note":"日最大の1時間値や質量濃度に直接適用しない。","unit":"μg/m³"},"AIR.11":{"org":"環境省","kind":"指針（参考）","source":"https://www.env.go.jp/kijun/taiki.html","period":"非メタン炭化水素6～9時の3時間平均","reference":"0.20～0.31 ppmC（光化学オキシダント生成防止のための指針）。","note":"日平均や別の測定期間に適用しない。","unit":"未設定"}}',
+  );
   function renderOfficialIndicator(c) {
     const panel = E('section', null, 'world526-note');
     panel.append(E('h3', '公式指標・現在の状態'));
@@ -3562,46 +3204,71 @@ const figures525 = {
     if (!rule) {
       panel.append(E('p', '公式指標：個別原典の照合未完了（基準なしとは限りません）。'));
       panel.append(E('small', '季節・地点・測定期間・単位を照合するまでは判定しません。'));
-    } else {
-      panel.append(E('p', rule.org + ' ｜ ' + rule.kind + ' ｜ ' + rule.period));
-      const r = c.r;
-      const p = r?.payload;
-      const v = p?.value_numeric;
-      const valid =
-        r && c.b.numeric(r) && !c.b.partial(r) &&
-        typeof v === 'number' && Number.isFinite(v) && p.canonical_unit === rule.unit;
-      let label = '判定不可（有効値・単位・完全性を確認できない）';
-      if (valid) {
-        if (rule.bands) {
-          const band = rule.bands.find(([lo, hi]) =>
-            (lo === null || v >= lo) &&
-            (hi === null || v < hi || (rule.maxInclusive && hi === 100 && v === hi))
-          );
-          label = band ? '参考分類：' + band[2] : '判定不可（対象範囲外）';
-        } else if (rule.upperBands && v >= 0) {
-          label = '参考分類：' + rule.upperBands.find(([hi]) => hi === null || v <= hi)[1];
-        } else {
-          label = '参考基準を掲載（自動判定は行わない）';
-        }
-      }
-      panel.append(E('p', label + (valid ? ' ｜ ' + c.b.value(r) : '')));
-      if (rule.bands) {
-        table(panel, rule.bands.map(([lo, hi, name]) => [
-          (lo === null ? '' : lo + '以上') + (hi === null ? '' : (lo === null ? '' : '～') + hi + (rule.maxInclusive && hi === 100 ? '以下' : '未満')) + ' ' + rule.unit,
-          name,
-        ]));
-      }
-      if (rule.upperBands) {
-        table(panel, rule.upperBands.map(([hi, name], i) => [
-          (i ? rule.upperBands[i - 1][0] + '超' : '0以上') + (hi === null ? '' : '～' + hi + '以下') + ' ' + rule.unit,
-          name,
-        ]));
-      }
-      if (rule.reference) panel.append(E('p', rule.reference));
-      panel.append(E('small', rule.note + ' 選択系列との参考比較であり、公式の警報・適合判定ではありません。'));
-      panel.append(safeLink(rule.source, rule.org + '・公式原典'));
-      if (rule.extra) panel.append(document.createTextNode(' ｜ '), safeLink(rule.extra, '追加公式資料'));
+      c.depthSelector.append(panel);
+      return;
     }
+    panel.append(E('p', rule.org + ' ｜ ' + rule.kind + ' ｜ ' + rule.period));
+    const r = c.r;
+    const p = r?.payload;
+    const v = p?.value_numeric;
+    const valid =
+      r &&
+      c.b.numeric(r) &&
+      !c.b.partial(r) &&
+      typeof v === 'number' &&
+      Number.isFinite(v) &&
+      p.canonical_unit === rule.unit;
+    const band =
+      valid &&
+      rule.bands?.find(
+        ([lo, hi]) =>
+          (lo === null || v >= lo) &&
+          (hi === null || v < hi || (rule.maxInclusive && hi === 100 && v === hi)),
+      );
+    let label = '参考基準を掲載（自動判定は行わない）';
+    if (!valid) {
+      label = '判定不可（有効値・単位・完全性を確認できない）';
+    } else if (band) {
+      label = '参考分類：' + band[2];
+    } else if (rule.upperBands && v >= 0) {
+      label = '参考分類：' + rule.upperBands.find(([hi]) => hi === null || v <= hi)[1];
+    }
+    panel.append(E('p', label + (valid ? ' ｜ ' + c.b.value(r) : '')));
+    if (rule.bands) {
+      table(
+        panel,
+        rule.bands.map(([lo, hi, name]) => [
+          (lo === null ? '' : lo + '以上') +
+            (hi === null
+              ? ''
+              : (lo === null ? '' : '～') +
+                hi +
+                (rule.maxInclusive && hi === 100 ? '以下' : '未満')) +
+            ' ' +
+            rule.unit,
+          name,
+        ]),
+      );
+    }
+    if (rule.upperBands) {
+      table(
+        panel,
+        rule.upperBands.map(([hi, name], i) => [
+          (i ? rule.upperBands[i - 1][0] + '超' : '0以上') +
+            (hi === null ? '' : '～' + hi + '以下') +
+            ' ' +
+            rule.unit,
+          name,
+        ]),
+      );
+    }
+    if (rule.reference) panel.append(E('p', rule.reference));
+    panel.append(
+      E('small', rule.note + ' 選択系列との参考比較であり、公式の警報・適合判定ではありません。'),
+    );
+    panel.append(safeLink(rule.source, rule.org + '・公式原典'));
+    if (rule.extra)
+      panel.append(document.createTextNode(' ｜ '), safeLink(rule.extra, '追加公式資料'));
     c.depthSelector.append(panel);
   }
 
