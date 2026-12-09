@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T41: [
+        'https://commons.wikimedia.org/wiki/File:Okutataragi_power_station_substation.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Okutataragi_power_station_substation.jpg/330px-Okutataragi_power_station_substation.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T67: [
+        'https://commons.wikimedia.org/wiki/File:Water_diversion_facility_of_Tone_weir.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Water_diversion_facility_of_Tone_weir.jpg/330px-Water_diversion_facility_of_Tone_weir.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T70: [
+        'https://commons.wikimedia.org/wiki/File:Tone_River_Estuary_Weir_05.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tone_River_Estuary_Weir_05.jpg/330px-Tone_River_Estuary_Weir_05.jpg',
+        'CC BY 3.0',
+      ],
+      T85: [
+        'https://commons.wikimedia.org/wiki/File:Nagaragawa_Mouth_of_River_Floodgate-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Nagaragawa_Mouth_of_River_Floodgate-1.jpg/330px-Nagaragawa_Mouth_of_River_Floodgate-1.jpg',
+        'CC BY 3.0',
+      ],
+      T09: [
+        'https://commons.wikimedia.org/wiki/File:Kurobe_Dam_intake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Kurobe_Dam_intake.jpg/330px-Kurobe_Dam_intake.jpg',
+        'CC BY-SA 3.0',
+      ],
       T22: [
         'https://commons.wikimedia.org/wiki/File:NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg/330px-NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg',
