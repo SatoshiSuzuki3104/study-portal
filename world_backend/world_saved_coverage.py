@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 import urllib.parse
 import urllib.request
 
@@ -15,6 +16,8 @@ from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
 
 JST = dt.timezone(dt.timedelta(hours=9))
+AUDIT_BUDGET_SECONDS = 300
+MAX_RESPONSE_BYTES = 16_384
 KINDS = {"OBS", "FCST", "CALC", "ANALYSIS", "DERIVED"}
 LEDGER_PATH = Path(__file__).resolve().parents[1] / "world502_ledger.json"
 EVENT_METRICS = {
@@ -82,6 +85,18 @@ def assess_period(item, entry, record, cutoff):
     return result
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class AuditBudgetExceeded(TimeoutError):
+    pass
+
+
+OPENER = urllib.request.build_opener(NoRedirect())
+
+
 def fetch_latest(metric_id, cutoff):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
@@ -103,8 +118,11 @@ def fetch_latest(metric_id, cutoff):
         root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params),
         headers=headers,
     )
-    with urllib.request.urlopen(request, timeout=12) as response:
-        return json.load(response)
+    with OPENER.open(request, timeout=12) as response:
+        raw = response.read(MAX_RESPONSE_BYTES + 1)
+        if response.status != 200 or len(raw) > MAX_RESPONSE_BYTES:
+            raise ValueError("invalid metadata response")
+        return json.loads(raw)
 
 
 def inspect_metric(item, cutoff, fetch):
@@ -143,7 +161,9 @@ def inspect_metric(item, cutoff, fetch):
     return result
 
 
-def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None):
+def coverage(
+    catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.monotonic
+):
     index = validate_catalog(catalog)
     if ledger is None:
         ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
@@ -151,8 +171,17 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None):
     if consistency["issues"]:
         raise ValueError("catalog and operation ledger mismatch")
     entries = {item["metric_id"]: item for item in ledger}
+    started = clock()
+
+    def bounded_fetch(metric_id, date):
+        if clock() - started >= AUDIT_BUDGET_SECONDS:
+            raise AuditBudgetExceeded("audit request-start budget exhausted")
+        return fetch(metric_id, date)
+
     with ThreadPoolExecutor(max_workers=4) as pool:
-        metrics = list(pool.map(lambda item: inspect_metric(item, cutoff, fetch), index.values()))
+        metrics = list(
+            pool.map(lambda item: inspect_metric(item, cutoff, bounded_fetch), index.values())
+        )
     categories = {}
     for item in metrics:
         mid = item["metric_id"]
@@ -168,6 +197,10 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None):
         "as_of_date": cutoff.isoformat(),
         "scope": "record metadata on or before cutoff; not numeric validity, freshness or completeness",
         "metric_count": len(metrics),
+        "request_start_budget_seconds": AUDIT_BUDGET_SECONDS,
+        "budget_exhausted_count": sum(
+            item.get("reason") == "AuditBudgetExceeded" for item in metrics
+        ),
         "status_counts": dict(Counter(item["status"] for item in metrics)),
         "categories": {category: dict(counts) for category, counts in categories.items()},
         "cadence_counts": dict(Counter(item["period_assessment"]["cadence"] for item in metrics)),
@@ -185,6 +218,7 @@ def main():
     report = coverage(load_catalog(), dt.datetime.now(JST).date())
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("metric count:", report["metric_count"])
+    print("budget exhausted:", report["budget_exhausted_count"])
     print(json.dumps(report["status_counts"], ensure_ascii=False))
     print("cadence:", json.dumps(report["cadence_counts"], ensure_ascii=False))
     print("period relation:", json.dumps(report["period_relation_counts"], ensure_ascii=False))

@@ -1,7 +1,12 @@
 """Synthetic coverage fixtures; no network or production credentials."""
 
 import datetime as dt
+import json
 import unittest
+from unittest.mock import MagicMock, patch
+import urllib.parse
+
+import world_saved_coverage as saved
 
 from nexus_catalog import load_catalog
 from world_saved_coverage import assess_period, cadence, coverage, inspect_metric
@@ -93,6 +98,59 @@ class TestSavedCoverage(unittest.TestCase):
             result = assess_period(item, {}, None, cutoff)
             self.assertEqual(result["reference_period_end"], expected)
             self.assertEqual(result["period_relation"], "no_record_checked")
+
+    def test_budget_exhaustion_never_reports_unqueried_metrics_as_missing(self):
+        catalog = load_catalog()
+        with patch.object(saved, "AUDIT_BUDGET_SECONDS", 0):
+            fetch = MagicMock()
+            report = coverage(catalog, CUTOFF, fetch, clock=lambda: 0)
+        fetch.assert_not_called()
+        self.assertEqual(report["status_counts"], {"query_error": 700})
+        self.assertEqual(report["budget_exhausted_count"], 700)
+        self.assertEqual(sum(report["cadence_counts"].values()), 700)
+
+    def test_http_metadata_only_and_no_redirect(self):
+        body = json.dumps([row()]).encode()
+        response = MagicMock(status=200)
+        response.read.return_value = body
+        with patch.dict(
+            "os.environ",
+            {
+                "WORLD_SUPABASE_URL": "https://example.supabase.co",
+                "WORLD_SUPABASE_SECRET": "sb_secret_fixture",
+            },
+        ):
+            with patch.object(saved.OPENER, "open") as opener:
+                opener.return_value.__enter__.return_value = response
+                self.assertEqual(saved.fetch_latest("TRD.01", CUTOFF), [row()])
+        request = opener.call_args.args[0]
+        self.assertEqual(request.get_method(), "GET")
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(request.full_url).query)
+        self.assertEqual(query["select"], ["metric_id,local_date,source_id,data_type"])
+        self.assertEqual(query["limit"], ["1"])
+        self.assertEqual(query["local_date"], ["lte.2026-12-09"])
+        self.assertIsNone(request.get_header("Authorization"))
+        self.assertEqual(opener.call_args.kwargs["timeout"], 12)
+        response.read.assert_called_once_with(saved.MAX_RESPONSE_BYTES + 1)
+        self.assertIsNone(
+            saved.NoRedirect().redirect_request(request, None, 302, "", {}, "https://other.invalid")
+        )
+
+    def test_http_rejects_oversized_metadata_and_non_200(self):
+        with patch.dict(
+            "os.environ",
+            {
+                "WORLD_SUPABASE_URL": "https://example.supabase.co",
+                "WORLD_SUPABASE_SECRET": "fixture",
+            },
+        ):
+            for status, body in ((200, b"x" * (saved.MAX_RESPONSE_BYTES + 1)), (206, b"[]")):
+                response = MagicMock(status=status)
+                response.read.return_value = body
+                with patch.object(saved.OPENER, "open") as opener:
+                    opener.return_value.__enter__.return_value = response
+                    with self.assertRaises(ValueError):
+                        saved.fetch_latest("TRD.01", CUTOFF)
 
     def test_canonical_catalog_all_metrics_are_inspected(self):
         catalog = load_catalog()
