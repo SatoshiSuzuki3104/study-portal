@@ -47,3 +47,26 @@ test('EXP-beta explicit qualification completion dates without invented timestam
   const foundation = await import('../../frontend/expansion/world/foundation.mjs');
   verifyLearning(api, foundation, assert);
 });
+
+test('EXP-beta qualification-only snapshot never claims complete history', async () => {
+  const { createTimelineReader } = await import('../../frontend/expansion/world/host-bridge.mjs');
+  const c = {
+    authorized: true,
+    scope: 'owner',
+    date: '2026-01-02',
+    asOf: '2026-01-03T00:00:00Z',
+    generation: 1,
+  };
+  const reader = createTimelineReader({
+    getContext: () => c,
+    getState: () => ({ diaryStudy: { items: {} }, v15: { learning: {} } }),
+    readers: {
+      observation: async () => ({ state: 'complete', records: [] }),
+      news: async () => ({ state: 'complete', records: [] }),
+    },
+  });
+  const snapshot = await reader(c);
+  assert.equal(snapshot.complete, false);
+  assert.equal(snapshot.learningCoverage, 'current-qualification-completions');
+  assert.equal(snapshot.sectionStates.learning, 'complete');
+});

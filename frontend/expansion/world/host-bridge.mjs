@@ -107,6 +107,7 @@ function createTimelineReader({ getContext, getState, readers = {} }) {
     };
     const stale = { complete: false, records: [] };
     if (before?.authorized !== true || !active()) return stale;
+    const qualificationOnly = typeof readers.learning !== 'function';
     const sectionStates = {};
     const records = [];
     for (const kind of kinds) {
@@ -134,7 +135,8 @@ function createTimelineReader({ getContext, getState, readers = {} }) {
     }
     if (!active()) return stale;
     return {
-      complete: kinds.every((kind) => sectionStates[kind] === 'complete'),
+      complete: !qualificationOnly && kinds.every((kind) => sectionStates[kind] === 'complete'),
+      learningCoverage: qualificationOnly ? 'current-qualification-completions' : 'host-reader',
       sectionStates,
       records,
     };

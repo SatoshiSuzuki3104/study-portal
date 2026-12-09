@@ -149,6 +149,9 @@ function renderResult(root, featureId, result) {
     ]) {
       const items = result.sections?.[key] ?? [];
       root.append(element(root, 'h4', label));
+      if (key === 'learning' && result.learningCoverage === 'current-qualification-completions') {
+        root.append(element(root, 'p', '資格の現在の完了状態のみ。他分野・取消済み履歴は未確認。'));
+      }
       if (result.partial && result.sectionStates?.[key] !== 'complete') {
         root.append(element(root, 'p', '確認不可・未接続'));
         continue;
