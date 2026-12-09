@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 613,
-  "individual_review_pending": 87,
+  "official_reference_added": 653,
+  "individual_review_pending": 47,
   "metrics": [
     {
       "id": "WX.01",
@@ -713,16 +713,22 @@
       "name": "700hPa鉛直流",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.22",
       "name": "500hPa渦度",
       "category": "UP",
       "unit": "s⁻¹",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.23",
@@ -872,16 +878,22 @@
       "name": "850hPa 水蒸気混合比（水面基準近似）",
       "category": "UP",
       "unit": "g/kg",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.37",
       "name": "700hPa 水蒸気混合比（水面基準近似）",
       "category": "UP",
       "unit": "g/kg",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.01",
@@ -1053,8 +1065,11 @@
       "name": "月照明率",
       "category": "AST",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://aa.usno.navy.mil/data/MoonFraction",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.17",
@@ -1127,16 +1142,22 @@
       "name": "地球月距離",
       "category": "AST",
       "unit": "km",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.24",
       "name": "地球太陽距離",
       "category": "AST",
       "unit": "AU",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.25",
@@ -1184,8 +1205,11 @@
       "name": "惑星可視情報",
       "category": "AST",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.30",
@@ -1304,8 +1328,11 @@
       "name": "太陽風動圧",
       "category": "SW",
       "unit": "nPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.12",
@@ -1870,16 +1897,22 @@
       "name": "琵琶湖水位（6時）",
       "category": "RIV",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kkr.mlit.go.jp/biwako/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.07",
       "name": "琵琶湖水位前日差（6時）",
       "category": "RIV",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kkr.mlit.go.jp/biwako/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.08",
@@ -2353,32 +2386,44 @@
       "name": "NYダウ",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spglobal.com/spdji/en/indices/equity/dow-jones-industrial-average/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.05",
       "name": "NASDAQ総合",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://indexes.nasdaqomx.com/Index/Overview/COMP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.06",
       "name": "S&P500",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spglobal.com/spdji/jp/indices/equity/sp-500/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.07",
       "name": "ドル円",
       "category": "FIN",
       "unit": "円/USD",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.boj.or.jp/statistics/market/forex/fxdaily/index.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.08",
@@ -2415,8 +2460,11 @@
       "name": "日本10年国債利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.12",
@@ -2529,8 +2577,11 @@
       "name": "ドル円前日比",
       "category": "FIN",
       "unit": "円",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.boj.or.jp/statistics/market/forex/fxdaily/index.htm",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.24",
@@ -2688,56 +2739,77 @@
       "name": "インフルエンザ定点報告",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://id-info.jihs.go.jp/surveillance/idwr/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.02",
       "name": "新型コロナ定点報告",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://id-info.jihs.go.jp/surveillance/idwr/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.03",
       "name": "感染性胃腸炎定点報告",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://id-info.jihs.go.jp/surveillance/idwr/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.04",
       "name": "熱中症搬送数",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fdma.go.jp/disaster/heatstroke/post3.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.05",
       "name": "食中毒発表",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/syokuchu/04.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.06",
       "name": "交通事故公表件数",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.npa.go.jp/publications/statistics/koutsuu/index_jiko.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.07",
       "name": "火災公表件数",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fdma.go.jp/pressrelease/statistics/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.08",
@@ -2808,64 +2880,88 @@
       "name": "全球日最高気温（観測網）",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.02",
       "name": "全球日最低気温（観測網）",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.03",
       "name": "全球日最高気温（モデル/解析）",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.04",
       "name": "全球日最低気温（モデル/解析）",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.05",
       "name": "全球平均気温（モデル/解析）",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=321005572",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.06",
       "name": "世界主要地点の日最高気温",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.07",
       "name": "世界主要地点の日最低気温",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.08",
       "name": "世界主要地点の日平均気温",
       "category": "GLB",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.01",
@@ -6568,8 +6664,11 @@
       "name": "太陽風陽子動圧 早朝平均",
       "category": "SW",
       "unit": "nPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.27",
@@ -6642,16 +6741,22 @@
       "name": "黒点総面積",
       "category": "SW",
       "unit": "百万分の太陽半球",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-region-summary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.34",
       "name": "新活動領域数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-region-summary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.35",
@@ -6691,32 +6796,44 @@
       "name": "光学フレア S級件数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-and-geophysical-event-reports",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.39",
       "name": "光学フレア 1級件数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-and-geophysical-event-reports",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.40",
       "name": "光学フレア 2級件数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-and-geophysical-event-reports",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.41",
       "name": "光学フレア 3級件数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-and-geophysical-event-reports",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.37",
@@ -6833,8 +6950,11 @@
       "name": "大阪湾モデル 気圧による海面高度変化 日平均",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/marine-weather-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.48",
