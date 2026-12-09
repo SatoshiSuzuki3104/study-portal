@@ -146,3 +146,21 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
     25,
   );
 });
+
+const editorial = vm.runInNewContext(
+  read('frontend/encyclopedia/editorial-emphasis.js') +
+    '\n({ selectEditorial526, editorialRules526, editorialTerms526 })',
+);
+test('editorial keywords preserve text, prefer longer terms and cap emphasis', () => {
+  const input = '晴天で大気が一定なら直達日射が強くなり、熱収支によって気温が上がる。';
+  const result = editorial.selectEditorial526(input, { principle: ['日射', '直達日射', '熱収支'] });
+  assert.ok(result.some((match) => input.slice(match.start, match.end) === '直達日射'));
+  assert.ok(result.every((match, i) => i === 0 || result[i - 1].end <= match.start));
+  assert.ok(result.length <= 4);
+  assert.ok(result.reduce((n, match) => n + match.end - match.start, 0) <= input.length * 0.3);
+  assert.equal(editorial.selectEditorial526('熱収支', { principle: ['熱収支'] }).length, 0);
+  assert.equal(editorial.selectEditorial526('値は140℃以上という仮定です。', { number: ['40℃以上'] }).length, 0);
+  assert.equal(Object.keys(editorial.editorialTerms526).length, 18);
+  assert.equal(Object.keys(editorial.editorialRules526({ metric_id: 'UNREGISTERED.01' })).length, 0);
+  assert.equal(Object.keys(editorial.editorialRules526({ emphasis: { evil: ['<script>'] } })).length, 0);
+});
