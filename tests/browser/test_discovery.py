@@ -32,7 +32,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=20":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=21":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
@@ -162,7 +162,7 @@ def run(browser, width):
         assert panel.get_by_role("button", name="観測画像を表示").count() == len(expected)
         for item in expected:
             card = panel.locator("article").filter(
-                has=panel.get_by_role("heading", name=item["title"], exact=True)
+                has=page.get_by_role("heading", name=item["title"], exact=True)
             )
             assert card.locator("details").count() == 1
             assert card.locator(".nx-discovery-photo-credit a").count() == 2
@@ -376,7 +376,7 @@ def run(browser, width):
             panel.get_by_role("button", name=name, exact=True).click()
             for item in added:
                 card = panel.locator("article").filter(
-                    has=panel.get_by_role("heading", name=item["title"], exact=True)
+                    has=page.get_by_role("heading", name=item["title"], exact=True)
                 )
                 card.locator(".nx-discovery-art").scroll_into_view_if_needed()
                 if success:
