@@ -170,7 +170,10 @@ def check_encyclopedia_click_affordance(browser):
           </div>
         </main></div>""")
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
-    for token in ("style.textContent = `.world-depth-grid", "style.textContent += `.world523-main .official-hero"):
+    for token in (
+        "style.textContent = `.world-depth-grid",
+        "style.textContent += `.world523-main .official-hero",
+    ):
         start = source.index("`", source.index(token)) + 1
         page.add_style_tag(content=source[start : source.index("`;", start)])
     status = page.locator(".official-state")
