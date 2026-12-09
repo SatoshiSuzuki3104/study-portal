@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 169,
-  "individual_review_pending": 531,
+  "official_reference_added": 189,
+  "individual_review_pending": 511,
   "metrics": [
     {
       "id": "WX.01",
@@ -70,8 +70,11 @@
       "name": "日較差",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.08",
@@ -102,24 +105,33 @@
       "name": "水蒸気圧",
       "category": "WX",
       "unit": "hPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/fukuoka/chosa/kaisetsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.12",
       "name": "現地気圧",
       "category": "WX",
       "unit": "hPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/fukuoka/chosa/kaisetsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.13",
       "name": "海面更正気圧",
       "category": "WX",
       "unit": "hPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/fukuoka/chosa/kaisetsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.14",
@@ -509,16 +521,22 @@
       "name": "850hPa相当温位",
       "category": "UP",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/mlb/adas_glossary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.07",
       "name": "850hPa温位",
       "category": "UP",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://marine.weather.gov/glossary.php?letter=p",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.08",
@@ -700,88 +718,121 @@
       "name": "CAPE",
       "category": "UP",
       "unit": "J/kg",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/oun/spotterglossary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.26",
       "name": "CIN",
       "category": "UP",
       "unit": "J/kg",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/oun/spotterglossary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.27",
       "name": "LCL",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://forecast.weather.gov/glossary.php?word=a",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.28",
       "name": "LFC",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/lmk/indices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.29",
       "name": "EL",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://marine.weather.gov/glossary.php?word=equilibrium+level",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.30",
       "name": "可降水量",
       "category": "UP",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://forecast.weather.gov/glossary.php?word=b",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.31",
       "name": "850–500hPa 鉛直風シア",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/oun/spotterglossary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.32",
       "name": "850–500hPa 気温減率",
       "category": "UP",
       "unit": "℃/km",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/lmk/indices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.33",
       "name": "925–850hPa 鉛直風シア",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/oun/spotterglossary",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.34",
       "name": "700hPa 温位",
       "category": "UP",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://marine.weather.gov/glossary.php?letter=p",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.35",
       "name": "500hPa 温位",
       "category": "UP",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://marine.weather.gov/glossary.php?letter=p",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.36",
@@ -2865,24 +2916,33 @@
       "name": "925hPa温位 日平均",
       "category": "UP",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://marine.weather.gov/glossary.php?letter=p",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.44",
       "name": "700–500hPa気温減率",
       "category": "UP",
       "unit": "℃/km",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/lmk/indices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.45",
       "name": "850–700hPa気温減率",
       "category": "UP",
       "unit": "℃/km",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.weather.gov/lmk/indices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.49",
