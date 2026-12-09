@@ -1,0 +1,1188 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WND",
+  "items": {
+    "WND.05": {
+      "metric_id": "WND.05",
+      "title_ja": "地上120m 理論風力密度（標準密度）",
+      "title_en": "Daily mean theoretical wind power density at 120 m above ground, standard density",
+      "unit": "W/m²",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "風力は風の持つ運動エネルギーを利用する技術に関係する。一定の空気密度のもとで、風が受風面に垂直に流れる場合、単位時間に通過する質量は風速に比例し、単位質量当たりの運動エネルギーは風速の二乗に比例する。このため単位面積を通過する理論的なパワーは風速の三乗に比例する。風車は風の持つ全エネルギーを取り出せるわけではなく、空力特性や発電機、制御装置の条件によって出力が変わる。変動する風速の理論風力密度を求めるときは、風速の平均と三乗の平均の違いに注意する。",
+        "scope": "関連概念：風力発電",
+        "difference": "NEXUSはwind_speed_120mのJST24時刻の固定密度での三乗平均のモデル予報。現地観測や実発電量とは異なる。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "風力発電",
+          "url": "https://ja.wikipedia.org/wiki/風力発電"
+        },
+        "en": {
+          "title": "Wind power",
+          "url": "https://en.wikipedia.org/wiki/Wind_power"
+        },
+        "attribution": "関連概念の独自説明。日英Wikipedia本文未照合。専門資料検索結果と現行コードを参照。"
+      },
+      "article": {
+        "version": 1,
+        "title": "地上120m 理論風力密度（標準密度） — Weibull分布・三次モーメント・パワーカーブ",
+        "lead": "Weibull分布・三次モーメント・パワーカーブを取得仕様・科学理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上120mの風力密度は指定高度の風が運ぶ運動エネルギーの理論的な面積流束である。風速の頻度分布が重要であり、同じ平均風速でも強風側の標本数によって資源評価が変わる。特定の風車の発電量を測定した値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "風況の評価では測定高度、地点の地形、風の時間変化を明示する。地表の摩擦や大気の安定度によって鉛直方向の風速分布は変わるため、一地点の風速を他の高さや地域にそのまま適用しない。モデル格子の予報と現地の実測も区別する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "wind_speed_120mのJST24時刻の瞬時モデル値を各々三乗し、固定密度1.225kg/m³の半分を掛けて平均する。W/m²の面積は風に垂直な受風面を意味する。風車の敷地面積や設備容量とは別の量である。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはOpen-MeteoのDWD ICON系の予報からicon_globalを指定して取得する。日界は日本時間で、0時から23時までの24時刻が全て有効な場合だけ集計する。風速はm/sを指定し、欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar p=\\frac1{24}\\sum_{i=0}^{23}\\frac12(1.225)v_i^3",
+                  "note": "全24標本、固定密度、W/m²。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の5m/sと9m/sが各12標本なら、風力密度は76.5625と446.5125W/m²、その平均は261.5375W/m²である。平均風速7m/sを先に三乗すると210.0875W/m²となり、同じ平均風速でも約24.49%の差が生じる。"
+                },
+                {
+                  "type": "text",
+                  "text": "図解の数値は理論や集約方法を理解するための仮想例であり、実際の塚本周辺の予報値や発電実績ではない。風速の単位と高度、時間の軸を確認して、どの量を算出したのかを説明する。計算結果を実設備の保証性能に転用しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平均風速の三乗は非負風速の三乗平均を一般に過小評価する。しかし実発電の推定では高風速時の定格制御や停止によって逆方向の偏りも起こり得る。理論資源の統計と機器性能の推定を別に扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "風速は速度の大きさであり、風向を含むベクトルとは区別する。風速の平均は風速ベクトルを平均してその大きさを求めた値とは一般に一致しない。風向が変動していても平均風速は正となる場合がある。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WND.02は同じ120mの風速平均、WND.04と06は80mと180mの風力密度である。各高度の同時刻系列を比較し、固定のべき乗指数を使った単純な高さ換算をモデルの実出力と同一視しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する際には同じ格子、予報モデル、取得時点、対象日、時刻を揃える。高さごとの平均値の比は、時刻別の比を平均した値とは一般に異なる。鉛直分布を調べるときは対応する時刻の元系列を確認する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Weibull分布は非負風速の頻度分布を近似する方法の一つである。形状母数kは無次元、尺度母数cはm/sである。現行コードはこの分布を当てはめず、24個のモデル風速を直接使う。分布の仮定は長期資源の学習用である。"
+                },
+                {
+                  "type": "text",
+                  "text": "風の運動エネルギーは質量と速さの二乗に比例する。受風面に垂直な一様流の仮定では、その面を単位時間に通過する質量は密度と面積と風速の積である。したがって風のエネルギー流束は風速の三乗に比例する。実機の出力は別に評価する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f(v)=\\frac{k}{c}(v/c)^{k-1}e^{-(v/c)^k}",
+                  "note": "Weibull分布、v≥0、k,c>0。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=\\frac12\\rho v^3",
+                  "note": "理論風力密度W/m²。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Weibull分布のr次モーメントはcのr乗とガンマ関数Γ(1+r/k)の積で表せる。仮想k=2、c=8m/sなら平均は約7.09m/s、固定密度による風力密度の期待値は約417W/m²となる。単日の観測から求めた母数ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "理論式を使う場合は入力の単位を先に統一する。例えば1m/sは3.6km/hであり、風速を三乗する計算で単位を誤ると大きな誤差につながる。仮想の計算条件と結果を記録し、丸める前の値を使って検算する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "E[V^r]=c^r\\Gamma(1+r/k)",
+                  "note": "Weibull分布のモーメント。"
+                },
+                {
+                  "type": "math",
+                  "latex": "(76.5625+446.5125)/2=261.5375",
+                  "note": "仮想W/m²。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "風況調査で風速階級ごとの出現回数を求める際は測器の高さと平均時間、欠測率、観測期間を記録する。モデルの時別標本と現地の連続観測は同じ分布とは限らない。年間発電量の評価には期間の代表性も重要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードは返却座標、時刻列、UTCオフセット、単位m/s、有限値と0～200m/sの範囲を検査する。最大3日分のICON Global予報を対象とする。実通信と本番保存は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "風速の1%の正の誤差は固定密度の三乗演算では1.01³=1.030301倍に対応する。高風速側の誤差が資源評価へ与える影響を調べるには時刻別の風速と誤差分布が必要であり、平均誤差だけでは十分でない。"
+                },
+                {
+                  "type": "text",
+                  "text": "モデルの格子間隔より小さな地形や建物による局所的な乱流を十分解像できない場合がある。入力が数値検査を通過しても、現地での予報精度が保証されるわけではない。測器の校正と設置位置を確認して独立の観測を行う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1.01^3=1.030301",
+                  "note": "風速1%増の密度比。"
+                },
+                {
+                  "type": "text",
+                  "text": "Weibull分布は長期風況を近似する道具であり、短期間に偶然出現した強風を年間へ単純に拡張しない。季節別の風向・風速分布や年々変動、欠測の偏りが結果に影響する。強風時に測定が途絶える場合、有効標本だけの平均は選択偏差を持つ可能性がある。観測の有効率と期間の代表性を記録する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E[P_e]=\\int_0^\\infty P_e(v)f(v)\\,dv",
+                  "note": "期待電気出力。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の一定7m/sで24時間なら理論エネルギーは5.0421kWh/m²、5・9m/s各半日なら6.2769kWh/m²となる。等間隔標本を日全体の代表とする近似であり、発電電力量ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は時間内の変動の順序、ピーク、継続時間を保持しない。同じ日平均を持つ二つの系列でも風速分布や風力密度は異なり得る。標本値の時間集約を、連続時間の平均を直接計測した値と同一視しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar v=(12v_1+12v_2)/24",
+                  "note": "仮想7m/s。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を読む順序は120m、標準密度、24標本の三乗平均、対象日と取得時刻である。年平均風力密度、瞬間の最大風力密度、実設備の日発電量の違いを明確にする。"
+                },
+                {
+                  "type": "text",
+                  "text": "読む順序は変数名、地上高、単位、日界、モデル、取得日時、24時刻の完全性である。対象日の予報が更新されて値が変わることもある。記録種別はFCSTで、現地の風況観測を置き換えるものではない。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "実風車のパワーカーブには運転開始、定格出力、強風時の停止といった機器固有の条件がある。全風速域で電気出力が三乗比例するわけではない。実機の仕様や稼働率を用いる。"
+                },
+                {
+                  "type": "text",
+                  "text": "この指標に全国共通の風車設置可否や施設の安全を決める閾値は設定されていない。建築物や電気設備の設計に必要な風荷重、機器の運転制限、長期風況はそれぞれ別の資料・設計条件を用いる。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想パワーカーブで5m/s時20kW、9m/s時100kWを各12時間とすれば日発電量は1440kWhとなる。これは仮想の電気出力から求めた値であって、理論風力密度と同じ単位ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "ここで取り上げる計算例の数値は仮想入力から得た結果であり、実際の予報の検証結果ではない。実測事例を追加する際は測定地点、機器の高さ、期間、校正、データの欠測を明確にし、予報との差を評価する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "E[P_e]=\\int_0^\\infty P_e(v)f(v)\\,dv",
+                  "note": "仮想パワーカーブと確率密度。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "実密度、風向、ロータ面の速度分布が変われば入力エネルギーも変わり得る。出力係数が機械出力と電気出力のどちらを表すか確認し、変換効率の二重計上を避ける。点高度の値はロータ全面を代表しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "地上からの高さと海抜高度は異なる。モデル格子の地表標高と現地の地盤高が一致するとも限らない。風況解析では地形、障害物、地表粗度、温度成層の条件を確認し、単純な鉛直分布式の適用限界を明示する。"
+                },
+                {
+                  "type": "text",
+                  "text": "期待電気出力は風速確率密度と風車固有のパワーカーブの積を積分して求めることができる。理論風力密度の期待値では被積分関数が風速の三乗となるが、電気出力の場合は定格制御や停止によって異なる関数になる。設備の利用可能率や出力抑制を扱う際には条件と適用範囲を明記する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検算時は24標本すべてをm/sで用い、先に三乗して平均する。単位異常や欠測のある日を採用しない。発電実績を照合するときには電力量計の位置と受風面積、運転履歴を明示する。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には元の時刻別風速、地点座標、予報取得日時、対象日、モデル、地上高、単位と集約式を残す。欠測と有効な無風を区別し、測定結果を比較する場合には測器の時間平均とモデルの標本時刻も確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データの品質を比較するには有効標本数だけでなく、元系列の時刻とモデルの版を保存し、計算式を再実行できるようにする。予報値が更新されたときは取得時刻と対象時刻の違いを記録する。同じ日付の値でも更新前後で異なる可能性があるため、複数モデルや異なる取得時点の値を無条件に連結しない。観測と比較する場合は時間解像度と測定高度が一致しているか調べる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "長期の風力事業評価には風速分布に加え、送電設備や系統制約、出力抑制、保守停止の影響を含める。単日のモデル風力密度だけで事業採算や設備規模を決めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "風力発電の計画は単日の予報よりも長期間の風速分布と設備特性に依存する。発電以外にも建物の風環境や保守作業への影響などがある。目的に応じて必要な時間分解能や現地の測定高さを選ぶ。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想定格100kWの設備が一日に1440kWhを発電すれば日設備利用率は60%となる。この比は定格容量と電力量から求めるもので、理論風力密度の値だけから算出できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算はエネルギー流束、受風面積、効率、運転時間などの仮定を明示する。風の持つエネルギーと電気出力は異なる。実際の機器は定格や保護動作、制御方式などに従うため簡略式だけで運転を決定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "CF=1440/(100\\times24)=0.60",
+                  "note": "仮想日設備利用率。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は発電機や変換装置、受変電設備の計測境界、停止ログ、運転条件を確認する。風力資源と電気出力の相違は直ちに故障を意味しない。仕様と現地記録を照合する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体電気職は環境計測装置の設置位置、電源、信号、通信、点検履歴を確認する。屋外機器の保守では所管部署の作業手順と安全条件に従う。予報値は現地調査を検討する参考であり、独立した安全機能を代替しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "風況調査の委託仕様では風速階級だけでなく、観測期間・高度・測定頻度、測器の校正、時刻基準、有効データ率を明確にする。後からパワーカーブを変更して計算できるように元系列を保存することが重要である。集約値のみを納品すると発電量の再計算や欠測の原因分析が困難となる。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電験二種一次の発電と変換、技術士一次の確率統計・流体、気象予報士の風況、建築士の風環境に関連する。確率分布の期待値と有限標本平均の違いを説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のIDと名称は直近のマスター照合結果を利用する。個別過去問との対応は未確認である。資格関連は学習分野の目安であり、現場の法定資格要件や特定問題の出題実績を意味しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題では形状母数の異なる仮想風速分布を比較し、平均風速を揃えても三次モーメントが変わる例を作る。パワーカーブを分布に重ねて期待発電出力も計算する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では高度、速度の単位、日界、集約、欠測、理論エネルギーと実出力の違いを確認する。正答の計算だけでなく、仮定や不足する情報を説明する。仮想値と実際の予報値の区別を維持する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "wind_speed_120m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地上高は",
+                  "answer": "120m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海抜高度と同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "標本数は",
+                  "answer": "24。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力は前1時間平均か",
+                  "answer": "時刻別瞬時値。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力上限200m/sは安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1m/sは何km/hか",
+                  "answer": "3.6。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "発電電力量そのものか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "予報だけで作業安全を判断するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均から時系列を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "5・9m/s各12標本の風力密度は",
+                  "answer": "261.5375W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "7m/s一定なら",
+                  "answer": "210.0875W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "標準密度は",
+                  "answer": "1.225kg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Weibull尺度母数の単位は",
+                  "answer": "m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現行コードはWeibull当てはめをするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100kW設備1440kWhの日利用率は",
+                  "answer": "60%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均風力密度と年間発電量は同じか",
+                  "answer": "異なる。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "SAM",
+                "TURB",
+                "HANDBOOK",
+                "LOSS"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/WND.05/definition.svg",
+            "alt": "地上高",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/WND.05/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/WND.05/physics.svg",
+            "alt": "Weibull分布・三次モーメント・パワーカーブ",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/WND.05/pipeline.svg",
+            "alt": "日集約",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/WND.05/aggregate.svg",
+            "alt": "仮想集約比較",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/WND.05/comparison.svg",
+            "alt": "評価対象の違い",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "地上高80・120・180mの風速、Instant、単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOE",
+          "organization": "US DOE",
+          "title": "Small Wind Guidebook",
+          "url": "https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook",
+          "section": "風力と密度・風車性能",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SAM",
+          "organization": "NLR",
+          "title": "SAM Help: Wind",
+          "url": "https://samrepo.nlr.gov/help/wind_power.html",
+          "section": "風速べき乗則・高さ補間",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "TURB",
+          "organization": "NLR",
+          "title": "SAM Help: Wind Turbine",
+          "url": "https://samrepo.nlr.gov/help/wind_turbine.html",
+          "section": "ハブ高度・パワーカーブ",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2a0d8e6e471dc610352bd1093c33049f217e2ba6/world500_catalog.json",
+          "section": "WND.01–06",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2a0d8e6e471dc610352bd1093c33049f217e2ba6/world_backend/extra514.py",
+          "section": "ROUTES・parse・day_values・run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "LOSS",
+          "organization": "NLR",
+          "title": "SAM Help: Losses",
+          "url": "https://samrepo.nlr.gov/help/wind_losses.html",
+          "section": "後流・利用可能率・出力制限等の損失",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "HANDBOOK",
+          "organization": "US DOE",
+          "title": "Large Community Wind Handbook",
+          "url": "https://www.energy.gov/cmei/systems/windexchange/large-community-wind-handbook",
+          "section": "風況測定、分布、発電量の不確かさ",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "境界層・風況"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "風力発電・計測"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "Weibull分布・三次モーメント・パワーカーブ"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "風環境"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WND.01",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.02",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.03",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.04",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        },
+        {
+          "id": "WND.06",
+          "relation": "地上高・風速平均・理論風力密度の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST全24時刻有効のICON Global地上120m予報。固定密度1.225kg/m³で三乗後平均。発電量ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "地上120m 理論風力密度（標準密度）です。",
+            "標準密度で風速を三乗した後で平均します。",
+            "現地実測や発電電力量ではありません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "wind_speed_120mのJST24時刻の瞬時モデル値を各々三乗し、固定密度1.225kg/m³の半分を掛けて平均する。W/m²の面積は風に垂直な受風面を意味する。風車の敷地面積や設備容量とは別の量である。",
+            "仮想の5m/sと9m/sが各12標本なら、風力密度は76.5625と446.5125W/m²、その平均は261.5375W/m²である。平均風速7m/sを先に三乗すると210.0875W/m²となり、同じ平均風速でも約24.49%の差が生じる。",
+            "平均風速の三乗は非負風速の三乗平均を一般に過小評価する。しかし実発電の推定では高風速時の定格制御や停止によって逆方向の偏りも起こり得る。理論資源の統計と機器性能の推定を別に扱う。",
+            "JST24標本すべて有効の場合だけ出力します。",
+            "設備評価には現地調査と仕様が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "DOE",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "風力密度",
+          "三乗平均"
+        ],
+        "definition": [
+          "地上高",
+          "日平均"
+        ],
+        "contrast": [
+          "欠測",
+          "実測"
+        ],
+        "practice": [
+          "自治体電気職",
+          "風力発電"
+        ],
+        "critical": [
+          "仮想",
+          "予報"
+        ]
+      }
+    }
+  }
+}
