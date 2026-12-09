@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T50: [
+        'https://commons.wikimedia.org/wiki/File:Lake_biwa_Canal_Museum.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lake_biwa_Canal_Museum.jpg/330px-Lake_biwa_Canal_Museum.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T49: [
+        'https://commons.wikimedia.org/wiki/File:Keage_Incline_20161116.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Keage_Incline_20161116.jpg/330px-Keage_Incline_20161116.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T66: [
+        'https://commons.wikimedia.org/wiki/File:Yagisawa-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Yagisawa-1.jpg/330px-Yagisawa-1.jpg',
+        'Public Domain',
+      ],
+      T71: [
+        'https://commons.wikimedia.org/wiki/File:Kusaki_Dam_spillway.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Kusaki_Dam_spillway.jpg/330px-Kusaki_Dam_spillway.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T13: [
+        'https://commons.wikimedia.org/wiki/File:Tanegashima_Space_Center_H2ALP1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/d/d8/Tanegashima_Space_Center_H2ALP1.jpg',
+        'CC BY-SA 3.0',
+      ],
       T29: [
         'https://commons.wikimedia.org/wiki/File:Nunome-1580-r1.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nunome-1580-r1.jpg/330px-Nunome-1580-r1.jpg',
@@ -1010,6 +1035,8 @@
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
     if (supplemental && photo.license === 'CC BY 3.0')
       license.href = 'https://creativecommons.org/licenses/by/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 4.0')
+      license.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
     if (supplemental && photo.license === 'CC BY-SA 3.0')
       license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
     if (supplemental && photo.license === 'CC BY-SA 2.0')
