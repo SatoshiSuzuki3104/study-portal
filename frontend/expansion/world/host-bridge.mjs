@@ -115,6 +115,14 @@ function createTimelineReader({
     const stale = { complete: false, records: [] };
     if (before?.authorized !== true || !active()) return stale;
     const qualificationOnly = typeof readers.learning !== 'function';
+    // One synchronous saved-state snapshot for both personal record categories.
+    let savedState = null;
+    try {
+      savedState = getState();
+    } catch {
+      // A storage error is not an empty diary or learning record.
+    }
+    if (!active()) return stale;
     const sectionStates = {};
     let observationCoverage = null;
     const records = [];
@@ -123,9 +131,9 @@ function createTimelineReader({
       try {
         const part =
           kind === 'diary'
-            ? readDiaryReferences(getState(), query)
+            ? readDiaryReferences(savedState, query)
             : kind === 'learning' && typeof readers.learning !== 'function'
-              ? readLearningReferences(getState(), query)
+              ? readLearningReferences(savedState, query)
               : kind === 'observation' &&
                   typeof readers.observation !== 'function' &&
                   typeof readObservationSnapshot === 'function'

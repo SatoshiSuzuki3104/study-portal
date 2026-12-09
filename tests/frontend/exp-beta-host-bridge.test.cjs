@@ -118,3 +118,73 @@ test('EXP-beta host mount lifecycle and read-only diary references', async () =>
   const api = await import('../../frontend/expansion/world/host-bridge.mjs');
   await verifyHost(api, assert);
 });
+
+async function verifySingleSnapshot(createTimelineReader, assert) {
+  const c = {
+    scope: 'owner',
+    authorized: true,
+    date: '2026-01-02',
+    asOf: '2026-01-03T00:00:00Z',
+    generation: 1,
+  };
+  const state = {
+    diaryStudy: {
+      items: {
+        [c.date]: {
+          date: c.date,
+          summary: { one: 'synthetic' },
+          created: c.asOf,
+          updated: c.asOf,
+        },
+      },
+    },
+    v15: { learning: { q: { completed: true, completedDate: c.date } } },
+  };
+  let reads = 0;
+  const reader = createTimelineReader({
+    getContext: () => c,
+    getState: () => {
+      reads++;
+      return reads === 1 ? state : {};
+    },
+  });
+  assert.equal(reads, 0);
+  const first = await reader(c);
+  assert.equal(reads, 1);
+  assert.equal(first.sectionStates.diary, 'complete');
+  assert.equal(first.sectionStates.learning, 'complete');
+  assert.equal(first.records.length, 2);
+  assert.equal(first.complete, false);
+  const second = await reader(c);
+  assert.equal(reads, 2);
+  assert.equal(second.sectionStates.diary, 'unavailable');
+  assert.equal(second.sectionStates.learning, 'unavailable');
+  assert.equal(second.records.length, 0);
+  const failing = createTimelineReader({
+    getContext: () => c,
+    getState: () => {
+      throw Error('storage unavailable');
+    },
+  });
+  const failed = await failing(c);
+  assert.equal(failed.sectionStates.diary, 'unavailable');
+  assert.equal(failed.sectionStates.learning, 'unavailable');
+  const switched = createTimelineReader({
+    getContext: () => c,
+    getState: () => {
+      c.generation++;
+      return state;
+    },
+  });
+  const stale = await switched(c);
+  assert.equal(stale.complete, false);
+  assert.equal(stale.records.length, 0);
+  c.authorized = false;
+  await reader(c);
+  assert.equal(reads, 2);
+}
+
+test('EXP-beta reads one consistent personal snapshot per explicit timeline request', async () => {
+  const { createTimelineReader } = await import('../../frontend/expansion/world/host-bridge.mjs');
+  await verifySingleSnapshot(createTimelineReader, assert);
+});
