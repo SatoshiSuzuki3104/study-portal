@@ -1,0 +1,32 @@
+name: Research 511 one-image retrieval probe
+on:
+  push:
+    branches:
+      - research/511-exoplanet-media-seed
+    paths:
+      - .github/workflows/research-511-image-probe.yml
+permissions:
+  contents: read
+jobs:
+  retrieve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch one attributed source image
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p probe-511
+          curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 30 --max-filesize 300000 --user-agent 'NEXUS exoplanet educational image verification (github.com/SatoshiSuzuki3104/study-portal)' 'https://upload.wikimedia.org/wikipedia/commons/e/eb/First_Directly_Imaged_Planet_Confirmed_Around_Sun-Like_Star_%28gemini1008b%29.jpg' -o probe-511/gemini1008b.jpg
+          test "$(wc -c < probe-511/gemini1008b.jpg)" -eq 263913
+          echo 'd2dcf497d20aece075f45496e5a085f5d7a0e081  probe-511/gemini1008b.jpg' | sha1sum -c -
+          file probe-511/gemini1008b.jpg
+          sha256sum probe-511/gemini1008b.jpg
+          cp assets/exoplanets/media-seed-511.json probe-511/attribution.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-511-verified-original
+          path: probe-511/
+          if-no-files-found: error
+          retention-days: 1
