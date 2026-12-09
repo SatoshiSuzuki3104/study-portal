@@ -761,6 +761,11 @@
     art.append(svg, node('span', 'nx-discovery-art-label', '模式図・イメージ'));
     return art;
   }
+  const photoObservers = new Set();
+  function clearPhotoObservers() {
+    for (const observer of photoObservers) observer.disconnect();
+    photoObservers.clear();
+  }
   function addPhoto(article, art, item) {
     const photo = item.photo;
     // Allow only official image providers, with separate reuse terms.
@@ -855,8 +860,13 @@
     const credit = node('span', '', photo.credit + ' ／ ');
     const separator = node('span', '', ' ／ ');
     caption.append(credit, source, separator, license);
-    const show = action('実際の観測画像を表示（外部通信）', () => {
-      show.disabled = true;
+    const show = action('画像取得失敗・再試行', loadPhoto);
+    show.hidden = true;
+    let loading = false;
+    function loadPhoto() {
+      if (loading || !art.isConnected) return;
+      loading = true;
+      show.hidden = true;
       const image = node('img', 'nx-discovery-photo');
       image.alt = item.title + ' の公式観測画像';
       image.referrerPolicy = 'no-referrer';
@@ -874,14 +884,32 @@
       image.addEventListener(
         'error',
         () => {
+          loading = false;
           if (!art.isConnected) return;
-          show.disabled = false;
           show.textContent = '画像取得失敗・再試行';
+          show.hidden = false;
         },
         { once: true },
       );
       image.src = photo.url;
-    });
+    }
+    // Observe only visible artwork; do not download the entire catalog on entry.
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          photoObservers.delete(observer);
+          loadPhoto();
+        },
+        { root: dialog },
+      );
+      observer.observe(art);
+      photoObservers.add(observer);
+    } else {
+      show.hidden = false;
+      show.textContent = '観測画像を表示';
+    }
     const summarySource = node('a', '', '原典の解説（' + provider + '）');
     summarySource.href = photo.source;
     summarySource.target = '_blank';
@@ -953,6 +981,7 @@
   }
   function render() {
     if (!dialog) return;
+    clearPhotoObservers();
     nav.replaceChildren();
     const options = [
       ['today', '今日の3つ'],
@@ -1007,6 +1036,7 @@
     updateNotice();
   }
   function close() {
+    clearPhotoObservers();
     const current = dialog;
     dialog = null;
     comparison = null;
