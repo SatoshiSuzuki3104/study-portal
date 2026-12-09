@@ -197,3 +197,60 @@ test('term excerpts come only from registered text', () => {
   assert.equal(editorial.studyExcerpt526(entry, '露点温度').text, entry.definition);
   assert.equal(editorial.studyExcerpt526(entry, '未登録語'), null);
 });
+
+const officialTemplate = read('frontend/encyclopedia/encyclopedia.template.js');
+const officialStart = officialTemplate.indexOf('  // Reference register:');
+const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
+const indicator = vm.runInNewContext(
+  officialTemplate.slice(officialStart, officialEnd) +
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord })',
+);
+test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
+  const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
+  for (const [value, index] of [
+    [-0.1, 0],
+    [0, 1],
+    [14.2, 1],
+    [25, 2],
+    [30, 3],
+    [35, 4],
+    [40, 5],
+    [50, 5],
+    [null, -1],
+    [NaN, -1],
+  ]) {
+    assert.equal(indicator.indicatorZoneIndex(zones, value), index);
+  }
+});
+test('official indicator respects upper inclusive wave boundaries', () => {
+  const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['SEA.10']);
+  assert.equal(indicator.indicatorZoneIndex(zones, -1), -1);
+  assert.equal(indicator.indicatorZoneIndex(zones, 0.1), 0);
+  assert.equal(indicator.indicatorZoneIndex(zones, 0.1001), 1);
+  assert.equal(indicator.indicatorZoneIndex(zones, 9), 6);
+  assert.equal(indicator.indicatorZoneIndex(zones, 9.001), 7);
+});
+test('official indicator uses selected record and distinguishes provisional observations', () => {
+  const rule = indicator.officialIndicatorRules['WX.01'];
+  const ctx = {
+    id: 'WX.01',
+    b: { numeric: () => true, partial: () => true },
+    r: {
+      metric_id: 'WX.01',
+      data_type: 'OBS',
+      payload: { canonical_unit: '℃', value_numeric: 14.2 },
+    },
+  };
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, true);
+  assert.equal(indicator.indicatorRecord(ctx, rule).partial, true);
+  ctx.r.data_type = 'FCST';
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+  ctx.r.data_type = 'OBS';
+  ctx.r.payload.canonical_unit = 'K';
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+  ctx.r.payload.canonical_unit = '℃';
+  ctx.r.payload.quality_flag = 'MISSING';
+  assert.equal(indicator.indicatorRecord(ctx, rule).numeric, false);
+  ctx.r = null;
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+});

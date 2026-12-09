@@ -137,7 +137,8 @@ class Annual(unittest.TestCase):
         self.assertEqual(record["local_date"], "2024-12-31")
         self.assertTrue(record["extra"]["reference_only"])
         for held in ("TRD.05", "TRD.06", "TRD.08"):
-            self.assertEqual(e.saveable(source, [e.record(source, held, 2024, 1, NOW, "x", "u")]), [])
+            held_record = e.record(source, held, 2024, 1, NOW, "x", "u")
+            self.assertEqual(e.saveable(source, [held_record]), [])
 
     def test_signed_growth(self):
         s = "wb_economy519"
