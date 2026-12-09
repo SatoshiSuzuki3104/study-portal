@@ -1048,13 +1048,16 @@ function createObservationRepository() {
       return null;
     }
   }
-  async function req(table, params, c) {
+  async function req(table, params, c, signal) {
     if (!c) throw Error('既存Supabaseの接続設定が必要です');
     let h = { apikey: c.key, Accept: 'application/json' };
     if (c.key.split('.').length === 3) h.Authorization = 'Bearer ' + c.key;
-    let ctl = new AbortController(),
-      timer = setTimeout(() => ctl.abort(), 12000);
+    if (signal?.aborted) throw signal.reason;
+    const ctl = new AbortController();
+    const abort = () => ctl.abort();
+    const timer = setTimeout(abort, 12000);
     try {
+      signal?.addEventListener('abort', abort, { once: true });
       let r = await fetch(c.root + '/rest/v1/' + table + '?' + new URLSearchParams(params), {
         headers: h,
         signal: ctl.signal,
@@ -1062,9 +1065,11 @@ function createObservationRepository() {
       });
       if (!r.ok) throw Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
       let j = await r.json();
+      if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
       return j;
     } finally {
+      signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
     }
   }
@@ -1078,13 +1083,38 @@ function createObservationRepository() {
     throw Error('表示上限を超えました。期間を短くしてください。');
   }
   function db() {
-    if (!dbPromise)
+    if (!dbPromise) {
       dbPromise = new Promise((resolve, reject) => {
-        let r = indexedDB.open('study-portal-world500-cache', 1);
-        r.onupgradeneeded = () => r.result.createObjectStore('days', { keyPath: 'key' });
-        r.onsuccess = () => resolve(r.result);
+        const r = indexedDB.open('study-portal-world500-cache', 2);
+        let blocked = false;
+        r.onupgradeneeded = () => {
+          const store = r.result.objectStoreNames.contains('days')
+            ? r.transaction.objectStore('days')
+            : r.result.createObjectStore('days', { keyPath: 'key' });
+          if (!store.indexNames.contains('cachedAt')) store.createIndex('cachedAt', 'cachedAt');
+        };
+        r.onblocked = () => {
+          blocked = true;
+          reject(Error('Observation cache upgrade blocked'));
+        };
+        r.onsuccess = () => {
+          const connection = r.result;
+          if (blocked) {
+            connection.close();
+            return;
+          }
+          connection.onversionchange = () => {
+            connection.close();
+            dbPromise = undefined;
+          };
+          resolve(connection);
+        };
         r.onerror = () => reject(r.error);
+      }).catch((error) => {
+        dbPromise = undefined;
+        throw error;
       });
+    }
     return dbPromise;
   }
   async function cacheGet(key) {
@@ -1106,19 +1136,54 @@ function createObservationRepository() {
         let t = d.transaction('days', 'readwrite'),
           s = t.objectStore('days');
         s.put(item);
-        let r = s.getAll();
+        // Indexed keys only: never deserialize every cached observation to prune.
+        const r = s.index('cachedAt').openKeyCursor(null, 'prev');
+        let skipped = false;
         r.onsuccess = () => {
-          let all = r.result.sort((a, b) => b.cachedAt.localeCompare(a.cachedAt));
-          for (let x of all.slice(30)) s.delete(x.key);
+          const cursor = r.result;
+          if (!cursor) return;
+          if (!skipped) {
+            skipped = true;
+            cursor.advance(30);
+            return;
+          }
+          s.delete(cursor.primaryKey);
+          cursor.continue();
         };
         t.oncomplete = resolve;
         t.onerror = () => reject(t.error);
+        t.onabort = () => reject(t.error);
       });
     } catch (_) {
       /* public cache only; personal data unaffected */
     }
   }
   return { cfg, req, allRows, cacheGet, cachePut };
+}
+
+/* Share automatic observation loads without changing their observation timestamps. */
+function createObservationLoadGate(now = Date.now) {
+  const ttl = 5 * 60 * 1000;
+  let active = null;
+  function run(key, task, force = false) {
+    if (active?.key === key) {
+      if (active.pending) return active.promise;
+      if (!force && active.success && now() - active.started < ttl) return active.promise;
+    }
+    const entry = { key, started: now(), pending: true, success: false, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task() : false))
+      .then((success) => {
+        entry.success = success === true;
+        return success;
+      })
+      .finally(() => {
+        entry.pending = false;
+      });
+    return entry.promise;
+  }
+  return { run };
 }
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
@@ -2517,7 +2582,8 @@ function createObservationDashboard({
   let pending = 0,
     queue = [],
     generation = 0,
-    observer = null;
+    observer = null,
+    generationController = null;
   function limited(task, token) {
     return new Promise((resolve, reject) => {
       queue.push({ task, token, resolve, reject });
@@ -2532,8 +2598,13 @@ function createObservationDashboard({
         continue;
       }
       pending++;
+      generationController ||= new AbortController();
+      const signal = generationController.signal;
       Promise.resolve()
-        .then(job.task)
+        .then(() => {
+          if (signal.aborted) throw signal.reason;
+          return job.task(signal);
+        })
         .then(job.resolve, job.reject)
         .finally(() => {
           pending--;
@@ -2571,8 +2642,8 @@ function createObservationDashboard({
     const p = params(card, kind, start, end);
     // Metadata only, bounded sample. Explicitly label sampling and offer manual exact-ID selection.
     return cached(
-      JSON.stringify(['locations', c.root, p]),
-      () =>
+      JSON.stringify(['locations', c.root, c.key, p]),
+      (signal) =>
         req(
           'world500_records',
           {
@@ -2582,6 +2653,7 @@ function createObservationDashboard({
             limit: 200,
           },
           c,
+          signal,
         ),
       token,
       force,
@@ -2593,8 +2665,8 @@ function createObservationDashboard({
       : 'eq.' + location;
     const p = { ...params(card, kind, start, end), location_id: locationFilter };
     return cached(
-      JSON.stringify(['records', c.root, p]),
-      async () => {
+      JSON.stringify(['records', c.root, c.key, p]),
+      async (signal) => {
         const result = [];
         for (let offset = 0; offset < 6000; offset += 500) {
           if (token !== generation) throw Error('cancelled');
@@ -2609,6 +2681,7 @@ function createObservationDashboard({
               offset,
             },
             c,
+            signal,
           );
           result.push(...rows);
           if (rows.length < 500) return result;
@@ -4499,6 +4572,8 @@ function createObservationDashboard({
     favoritesOnly = false;
   function cancel() {
     generation++;
+    generationController?.abort();
+    generationController = null;
     if (observer) {
       observer.disconnect();
       observer = null;
@@ -5259,6 +5334,7 @@ function createObservationDashboard({
   };
 }
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
+  const observationLoadGate = createObservationLoadGate();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -10556,11 +10632,18 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     $('world500Export').disabled = !current.length;
     renderDiaryWorld(grouped);
   }
-  async function load() {
-    let date = $('world500Date').value;
-    if (!validDate(date)) return;
+  function load(force = false) {
+    const date = $('world500Date').value;
+    if (!validDate(date)) return Promise.resolve(false);
+    const c = cfg();
+    return observationLoadGate.run(
+      JSON.stringify([c?.root, c?.key, date]),
+      () => loadFresh(date, c),
+      force === true,
+    );
+  }
+  async function loadFresh(date, c) {
     let serial = ++token,
-      c = cfg(),
       key = (c?.root || 'unconfigured') + '|overview-v1|' + date,
       t0 = performance.now();
     current = [];
@@ -10716,6 +10799,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           osakaCounts: [...osakaDailyCounts],
         });
         render();
+        return logs !== null && jobRows !== null;
       })();
       const refsTask = (async () => {
         let refRows = [],
@@ -10923,7 +11007,23 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         indexComparisons();
         render();
       })();
-      await Promise.allSettled([samplingTask, upperGapTask, comparisonTask, logsTask, refsTask]);
+      const settled = await Promise.allSettled([
+        samplingTask,
+        upperGapTask,
+        comparisonTask,
+        logsTask,
+        refsTask,
+      ]);
+      return (
+        serial === token &&
+        settled.every((result) => result.status === 'fulfilled') &&
+        settled[3].value === true &&
+        [...comparisonState.values()].every((state) => state === 'ok') &&
+        marineSamplingFailed.size === 0 &&
+        upperGapFailed.size === 0 &&
+        referenceStatus === '' &&
+        periodStatus === ''
+      );
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';
@@ -11219,7 +11319,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     ['world500Tomorrow', 1, true],
   ])
     $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
-  $('world500Refresh').onclick = load;
+  $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
   $('world500Search').oninput = render;
   $('world500Filter').onchange = render;
