@@ -1,0 +1,52 @@
+name: World series combined integration preflight
+on:
+  push:
+    branches:
+      - diagnostics/458-combined-preflight-20261209
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 026837ab51f1e8d471a1bc8fd6ef8d87c780d613
+          path: integration
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f32106c22d02268ebef3fcb9d2132ef987fc24a7
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compose only verified candidate files
+        working-directory: integration
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "026837ab51f1e8d471a1bc8fd6ef8d87c780d613"
+          test "$(git -C ../candidate rev-parse HEAD)" = "f32106c22d02268ebef3fcb9d2132ef987fc24a7"
+          test "$(git hash-object frontend/world/observation-dashboard.js)" = "bc07ae7b5405a02d65b4d3a17e0175b7cb46a6ce"
+          test "$(git hash-object world500.js)" = "cab80bd45d3598d142aebe3b39d1a520d1878c03"
+          test ! -e tests/frontend/world-series-id-index.test.cjs
+          for path in frontend/world/observation-dashboard.js world500.js tests/frontend/world-series-id-index.test.cjs; do
+            cp "../candidate/$path" "$path"
+            cmp "../candidate/$path" "$path"
+            git add -- "$path"
+          done
+          git diff --cached --stat
+          test "$(git diff --cached --name-only | wc -l)" -eq 3
+      - name: Install repository pinned dependencies
+        working-directory: integration
+        run: |
+          python -m pip install -r tests/requirements-style.txt -r tests/requirements-core.txt
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Execute official preflight against composed tree
+        working-directory: integration
+        run: python scripts/preflight.py --fail-fast
