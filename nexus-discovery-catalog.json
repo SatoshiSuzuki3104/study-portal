@@ -368,7 +368,14 @@
     "category": "鹿児島県",
     "body": "ロケット発射場。打ち上げを支える地上設備に注目できます。",
     "url": "https://www.jaxa.jp/about/centers/tnsc/index_j.html",
-    "credit": "JAXA"
+    "credit": "JAXA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tanegashima_Space_Center_H2ALP1.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Tanegashima_Space_Center_H2ALP1.jpg",
+      "credit": "Tubame2004 (Japanese Wikipedia) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "ロケット発射場。打ち上げを支える地上設備に注目できます。 写真は2003年4月撮影の吉信射場。当時の設備の記録です。"
   },
   {
     "id": "T14",
@@ -1645,7 +1652,14 @@
     "category": "京都府京都市",
     "body": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。",
     "url": "https://biwakososui.city.kyoto.lg.jp/episode/detail/8",
-    "credit": "京都市・琵琶湖疏水日本遺産"
+    "credit": "京都市・琵琶湖疏水日本遺産",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Keage_Incline_20161116.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Keage_Incline_20161116.jpg/330px-Keage_Incline_20161116.jpg",
+      "credit": "Suicasmo / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。 写真は2016年11月16日撮影の蹴上インクラインの線路。"
   },
   {
     "id": "T50",
@@ -1653,7 +1667,14 @@
     "category": "京都府京都市",
     "body": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。",
     "url": "https://www.city.kyoto.lg.jp/suido/page/0000359831.html",
-    "credit": "京都市上下水道局"
+    "credit": "京都市上下水道局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_biwa_Canal_Museum.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lake_biwa_Canal_Museum.jpg/330px-Lake_biwa_Canal_Museum.jpg",
+      "credit": "Kumiko Korezumi / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。 写真は2014年8月30日撮影の琵琶湖疏水記念館の外観。"
   },
   {
     "id": "P41",
@@ -2778,7 +2799,14 @@
     "category": "群馬県",
     "body": "貯水量と河川への放流の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yagisawa-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Yagisawa-1.jpg/330px-Yagisawa-1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "貯水量と河川への放流の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2007年3月10日付の矢木沢ダムの放流水。"
   },
   {
     "id": "T67",
@@ -2818,7 +2846,14 @@
     "category": "群馬県",
     "body": "流入量と貯水量の変化を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kusaki_Dam_spillway.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Kusaki_Dam_spillway.jpg/330px-Kusaki_Dam_spillway.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "流入量と貯水量の変化を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2013年1月20日撮影の草木ダムの洪水吐。"
   },
   {
     "id": "T72",
