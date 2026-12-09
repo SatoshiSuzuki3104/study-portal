@@ -25,7 +25,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          from playwright.sync_api import sync_playwright
+          from playwright.sync_api import sync_playwright, expect
           src=Path('nexus-startup-art.js').read_text()
           html=Path('技術資格 Study Portal Ver.2.6.html').read_text()
           startup_css='\n'.join(line for line in html.splitlines() if line.startswith(('#storageStartup','#startupHelp','html:has(#storageStartup','@keyframes nexus-startup-spin','@media(prefers-reduced-motion:reduce){#storageStartup')))
@@ -63,11 +63,13 @@ jobs:
                           if width==1280 and motion=='no-preference':
                               svg.screenshot(path=f'/tmp/nx-review/scene-{i+1:02}.png',animations='disabled')
                           result.append({'width':width,'height':height,'motion':motion,'theme':i+1,**stats})
+                          Path('/tmp/nx-review/results.json').write_text(json.dumps(result,indent=2))
                       assert initial==page.evaluate("key=>localStorage.getItem(key)",key)
                       page.locator('[data-close]').click()
-                      assert page.locator('#nx-launch-gallery .nx-launch-art').count()==0
+                      expect(page.locator('#nx-launch-gallery .nx-launch-art')).to_have_count(0,timeout=5000)
                       assert not errors,errors
                       assert not remote,remote
+                      print('NX_VIEWPORT_PASS',width,height,motion,flush=True)
                       page.close()
               browser.close()
           Path('/tmp/nx-review/results.json').write_text(json.dumps(result,indent=2))
