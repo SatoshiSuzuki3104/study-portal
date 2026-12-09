@@ -1206,6 +1206,148 @@ def check_analysis_detail_layout_audit(page):
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
 
 
+def check_catalog_event_ledgers(page):
+    """Use production filtering, ledger row rendering and time-series drawing in isolation."""
+    original_viewport = page.viewport_size
+    report = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const cards = api.makeCards().filter(card => card.style === 'event');
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                document.getElementById('world500Chart').append(shell);
+                const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+                const kind = 'ANALYSIS';
+                const record = (metric, date, value, revision = 1, extra = {}) => {
+                    const fields = {metric_id: metric.id, local_date: date,
+                        source_id: 'om_archive', location_id: 'tsukamoto-grid:fixture',
+                        data_type: kind};
+                    return {...fields, revision, payload: {...fields,
+                        canonical_unit: metric.unit || '',
+                        ...(typeof value === 'number' ? {value_numeric: value} : {value_text: value}),
+                        fetched_at: '2024-03-02T00:00:00Z',
+                        location: {name: '模擬塚本'}, extra: {}, ...extra}};
+                };
+                const checked = [];
+                let pagination = false;
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const input = card.metrics.flatMap(metric => [
+                                record(metric, dates[0], metric.unit === 'JST' ? '06:15' : 0),
+                                record(metric, dates[2], '旧版', 1),
+                                record(metric, dates[2], metric.unit === 'JST'
+                                    ? '18:45' : '模擬分類', 2),
+                                record(metric, dates[1], '欠測候補', 1, {quality_flag: 'MISSING'}),
+                                record(metric, dates[1], '不完全候補', 1,
+                                    {extra: {day_complete: false}}),
+                                record(metric, dates[1], '対象外候補', 1,
+                                    {status: 'NOT_APPLICABLE'})
+                            ]);
+                            const rows = api.collectEvents(input, card, kind);
+                            const ledger = document.createElement('div');
+                            root.append(ledger);
+                            api.fixtureRenderEventRows(ledger, rows, 0);
+                            const days = [...ledger.children];
+                            const paragraphs = [...ledger.querySelectorAll('p')];
+                            const retained = rows.length === card.metrics.length * 2
+                                && rows.every(row => row.local_date === dates[0]
+                                    || (row.local_date === dates[2] && row.revision === 2))
+                                && rows.every(row => api.formatEventValue(row.payload)
+                                    !== '欠測・未取得');
+                            const groups = days.length === 2
+                                && days[0].querySelector('strong')?.textContent === dates[2]
+                                && days[1].querySelector('strong')?.textContent === dates[0]
+                                && days.every(day => day.querySelectorAll('p').length
+                                    === card.metrics.length);
+                            const text = paragraphs.length === rows.length
+                                && paragraphs.every((p, i) =>
+                                    p.textContent.includes(api.formatEventValue(rows[i].payload)))
+                                && !/旧版|欠測候補|不完全候補|対象外候補/.test(ledger.textContent);
+                            const clocks = api.clockSeries(rows);
+                            const expectedClocks = card.metrics.filter(m => m.unit === 'JST').length;
+                            let clockOK = clocks.length === expectedClocks;
+                            if (clocks.length) {
+                                const plot = document.createElement('div');
+                                root.append(plot);
+                                api.draw(plot, clocks, {...card, style: 'clock', axis: [0, 24]},
+                                    dates[0], dates[2], true, () => {});
+                                const svg = plot.querySelector('svg.world500-interactive-plot');
+                                const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
+                                    : [];
+                                clockOK = clockOK && clocks.every(item =>
+                                    item.values.get(dates[0]) === 6.25 &&
+                                    item.values.get(dates[2]) === 18.75 &&
+                                    !item.values.has(dates[1])) &&
+                                    Boolean(svg && svg.querySelector('.world500-axis-unit')
+                                        ?.textContent === 'JST 時') &&
+                                    paths.length === clocks.length && paths.every(path =>
+                                        (path.getAttribute('d').match(/M/g) || []).length === 2 &&
+                                        !/NaN|Infinity/.test(path.getAttribute('d')));
+                            }
+                            checked.push({id: card.id, metrics: card.metrics.length,
+                                records: rows.length, clockSeries: clocks.length,
+                                ok: retained && groups && text && clockOK &&
+                                    root.getBoundingClientRect().width > 0});
+                        } catch (error) {
+                            checked.push({id: card.id, ok: false, error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                    // Check the production 20-date row slice at its boundary.
+                    const card = cards[0];
+                    const rows = api.collectEvents(Array.from({length: 21}, (_, i) =>
+                        record(card.metrics[0], '2024-02-' + String(i + 1).padStart(2, '0'),
+                            '模擬分類')), card, kind);
+                    const first = document.createElement('div');
+                    const second = document.createElement('div');
+                    api.fixtureRenderEventRows(first, rows, 0);
+                    api.fixtureRenderEventRows(second, rows, 1);
+                    pagination = rows.length === 21 && first.children.length === 20
+                        && second.children.length === 1
+                        && first.firstElementChild.querySelector('strong').textContent
+                            === '2024-02-21'
+                        && second.firstElementChild.querySelector('strong').textContent
+                            === '2024-02-01';
+                } finally {
+                    shell.remove();
+                }
+                return {checked, pagination};
+            }""")
+            failures = [item for item in result["checked"] if not item["ok"]]
+            assert result["checked"] and not failures, (width, failures)
+            assert result["pagination"], width
+            report.append({"width": width, **result})
+    finally:
+        page.set_viewport_size(original_viewport)
+    count = sum(len(item["checked"]) for item in report)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "event-ledger-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "synthetic event rows and clock plots",
+                    "conditions": count,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic event ledger conditions; no live DB")
+
+
 def check_catalog_special_plots(page):
     """Audit transformations and actual SVG output for specialized numeric cards."""
     original_viewport = page.viewport_size
@@ -1667,7 +1809,25 @@ def main():
                     "  function chart() {\n    return observationDashboard.render();\n  }"
                 )
                 assert content.count(export_anchor) == content.count(instance_anchor) == 1
-                content = content.replace(export_anchor, "  return {\n    draw,\n    makeCards,\n")
+                ledger_anchor = (
+                    "            for (const [date, items] of ds.slice(page * 20, (page + 1) * 20)) {"
+                )
+                assert content.count(ledger_anchor) == 1
+                ledger_start = content.index(ledger_anchor)
+                ledger_end = content.index("            return;\n", ledger_start)
+                ledger_source = content[ledger_start:ledger_end]
+                fixture_export = (
+                    "  function fixtureRenderEventRows(chart, rows, page) {\n"
+                    "    const dates = new Map();\n"
+                    "    for (const r of rows) {\n"
+                    "      if (!dates.has(r.local_date)) dates.set(r.local_date, []);\n"
+                    "      dates.get(r.local_date).push(r);\n"
+                    "    }\n"
+                    "    const ds = [...dates];\n"
+                    + ledger_source
+                    + "  }\n  return {\n    draw,\n    fixtureRenderEventRows,\n    makeCards,\n"
+                )
+                content = content.replace(export_anchor, fixture_export)
                 content = content.replace(
                     instance_anchor,
                     "  window.__fixturePlotAudit = observationDashboard;\n" + instance_anchor,
@@ -2166,6 +2326,7 @@ def main():
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
+        check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)
         check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
