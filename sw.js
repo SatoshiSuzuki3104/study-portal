@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-5-watercolor-logo-20261209-discovery-12-lazy-memory1-lazy-world5-axis9-etag1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-5-watercolor-logo-20261209-discovery-12-lazy-memory1-lazy-world6-axis10-etag1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -14,9 +14,9 @@ const ASSETS = [
   './portal4.js?v=6.0-shared-ui-final',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=5',
+  './world-loader.js?v=6',
   './world500-catalog.js',
-  './world500.js?v=6.0-regression-8-clock-axis-9',
+  './world500.js?v=6.0-regression-8-clock-axis-10',
   './world-encyclopedia.js',
   './memory-loader.js?v=1',
   './memory.js',
