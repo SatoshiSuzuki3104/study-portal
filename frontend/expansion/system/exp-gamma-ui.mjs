@@ -321,7 +321,7 @@ function mountSystemMonitor(root, getContext) {
     });
     root.append(measure, status);
     if (context.deviceStatsAllowed === true) {
-      const deviceStatus = element(root, 'p', '端末保存状態：未計測');
+      const deviceStatus = element(root, 'div', '端末保存状態：未計測');
       deviceStatus.setAttribute('role', 'status');
       const deviceButton = button(root, '端末保存状態を確認する', () => {
         if (disposed || token !== generation) return;
@@ -331,10 +331,18 @@ function mountSystemMonitor(root, getContext) {
           return;
         }
         const stats = readDeviceStats(live);
-        deviceStatus.textContent =
-          stats.status === 'estimated'
-            ? '端末全体の概算：' + stats.managedBytes + ' bytes、保存待ち：' + stats.pending + '件'
-            : '端末保存状態：利用不可または取得失敗';
+        if (stats.status !== 'estimated') {
+          deviceStatus.textContent = '端末保存状態：利用不可または取得失敗';
+          return;
+        }
+        deviceStatus.replaceChildren(
+          element(root, 'p', '端末全体の概算：' + stats.managedBytes + ' bytes'),
+          element(root, 'p', 'ローカル保存概算：' + stats.localBytes + ' bytes'),
+          element(root, 'p', '保存待ち：' + stats.pending + '件'),
+          element(root, 'p', '復旧用記録：' + stats.recoveryCount + '件'),
+          element(root, 'p', '旧形式退避記録：' + stats.legacyCount + '件'),
+          element(root, 'p', '移行残存キー：' + stats.remaining + '件'),
+        );
       });
       root.append(deviceButton, deviceStatus);
     }

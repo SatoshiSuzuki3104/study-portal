@@ -24,6 +24,10 @@ def serve_fixture(route):
 <body><main id="fixture"></main></body></html>""",
         )
         return
+    if parsed.path == "/storage.js":
+        body = (ROOT / "storage.js").read_text(encoding="utf-8")
+        route.fulfill(content_type="text/javascript", body=body)
+        return
     name = parsed.path.removeprefix(PREFIX)
     if parsed.path.startswith(PREFIX) and "/" not in name and name.endswith(".mjs"):
         source = MODULE_ROOT / name
@@ -40,6 +44,15 @@ def check_browser(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/*", serve_fixture)
     page.goto("https://fixture.test/")
+    page.add_script_tag(url="https://fixture.test/storage.js")
+    page.evaluate(
+        """async () => {
+        await portalDB.init();
+        await portalDB.put('techStudyPortal.v1', {fixture: 'synthetic'});
+        await portalDB.flush();
+        await portalDB.verify('techStudyPortal.v1');
+        }"""
+    )
     page.evaluate(
         """async () => {
         const {createExpansionHost} = await import(
@@ -48,6 +61,7 @@ def check_browser(browser):
           authorized: true, scope: 'synthetic-owner', date: '2026-12-09',
           now: Date.parse('2026-12-09T12:00:00Z'), maxAgeMs: 86400000,
           rows: [['w:ojt-trouble-03', {name: '非常用発電機の始動失敗'}]],
+          deviceStatsAllowed: true, portalDB: window.portalDB,
           searchAvailable: true, summaries: [{
             featureId: 'EX08', scope: 'synthetic-owner', date: '2026-12-09',
             integrated: true, state: 'ready', count: 3, asOf: '2026-12-09T00:00:00Z'
@@ -104,7 +118,12 @@ def check_browser(browser):
         assert meter.get_attribute("max") == "500"
         page.get_by_role("button", name="ブラウザ容量を計測する").click()
         page.get_by_text("ブラウザ使用量：", exact=False).wait_for()
-        assert "123 bytes" in page.get_by_role("status").inner_text()
+        assert "123 bytes" in page.get_by_text("ブラウザ使用量：", exact=False).inner_text()
+        page.get_by_role("button", name="端末保存状態を確認する").click()
+        page.get_by_text("端末全体の概算：", exact=False).wait_for()
+        assert page.get_by_text("保存待ち：0件", exact=False).is_visible()
+        assert page.get_by_text("復旧用記録：0件", exact=False).is_visible()
+        assert "synthetic" not in page.locator("#fixture").inner_text()
         assert page.evaluate("openFeature('EX10')")
         page.get_by_role("button", name="共通横断検索").click()
         assert page.evaluate("routes.at(-1) === 'EX01'")
@@ -112,6 +131,9 @@ def check_browser(browser):
         assert page.evaluate("routes.at(-1) === 'EX08'")
         assert page.locator("h4").count() == 5
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("context.deviceStatsAllowed = false")
+    assert page.evaluate("openFeature('EX09')")
+    assert page.get_by_role("button", name="端末保存状態を確認する").count() == 0
     page.evaluate("context.scope = 'synthetic-other'; host.refresh()")
     assert page.locator("#fixture").inner_text() == ""
     page.evaluate("context.authorized = false")

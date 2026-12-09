@@ -27,3 +27,11 @@ No new key, database, migration, API or actual persistence in this PR.
 Dedicated tests use synthetic stats and records. Existing account storage
 and production integration remain unverified. Rollback: revert only this
 focused change after integration review.
+
+Browser integration fixture: load the unmodified existing storage.js on the
+isolated fixture origin, initialize IndexedDB, write only a synthetic legacy
+state key, flush and verify, then read actual device stats through EX09.
+No production origin, production key contents or real account data are
+accessed. UI displays all six aggregate fields, never the state contents.
+A denied device-diagnostics context hides the control. EX04 revision tests
+also cover completed-state immutability. These are not production saves.

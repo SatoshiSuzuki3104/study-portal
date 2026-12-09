@@ -62,6 +62,16 @@ test('EX04 save proposal preserves revisions and rejects divergent records', asy
   assert.equal(prepare(partial, first, 0).status, 'conflict');
   assert.equal(prepare(partial, null, 1).status, 'conflict');
   assert.equal(prepareCheckpointSave(partial, context, null, 0, false).status, 'denied');
+  let full = lab.answerStage(partial, context.scope, 'alternative');
+  full = lab.answerStage(full, context.scope, 'safe');
+  const third = prepare(full, second, 2);
+  const finished = lab.finishAttempt(full, context.scope, true);
+  const fourth = prepare(finished, third, 3);
+  assert.equal(fourth.revision, 4);
+  assert.equal(fourth.record.completed, true);
+  assert.equal(prepare(full, fourth, 4).status, 'conflict');
+  assert.equal(prepare(finished, fourth, 4).status, 'unchanged');
+  assert.equal(first.record.answers.length, 0);
   const foreign = { ...context, scope: 'other' };
   assert.equal(prepareCheckpointSave(partial, foreign, null, 0, true).status, 'invalid');
 });
