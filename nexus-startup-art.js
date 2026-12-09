@@ -7,77 +7,653 @@
   const line = (x, y, X, Y, extra = '') => `<path d="M${x} ${y}L${X} ${Y}" ${extra}/>`;
   const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
   let sceneSerial = 0;
-  function scienceScene(index,id){
-    const u=(name)=>`url(#${id}-${name})`;
-    const n=(v)=>Number(v.toFixed(2));
-    const many=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
-    const p=(d,a='')=>`<path d="${d}" ${a}/>`;
-    const l=(x,y,X,Y,a='')=>p(`M${n(x)} ${n(y)}L${n(X)} ${n(Y)}`,a);
-    const c=(x,y,r,a='')=>`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${a}/>`;
-    const e=(x,y,rx,ry,a='')=>`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" ${a}/>`;
-    const rect=(x,y,w,h,a='')=>`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${a}/>`;
-    const g=(body,a='')=>`<g ${a}>${body}</g>`;
-    const txt=(x,y,t,a='')=>`<text x="${x}" y="${y}" fill="#c6d7e1" stroke="none" font-size="7" letter-spacing=".55" ${a}>${t}</text>`;
-    const a=(color,opacity=1,width=.8)=>`stroke="${color}" opacity="${opacity}" stroke-width="${width}" fill="none"`;
-    const fill=(color,opacity=1)=>`fill="${color}" stroke="none" opacity="${opacity}"`;
-    const ink='#83d9db', gold='#e8be7c', ice='#a5c9f5', muted='#425c74';
-    const rad=(name,stops)=>`<radialGradient id="${id}-${name}">${stops.map(([offset,color,opacity])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</radialGradient>`;
-    const lin=(name,stops)=>`<linearGradient id="${id}-${name}" x1="0" y1="0" x2="0" y2="1">${stops.map(([offset,color,opacity])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
-    const defs=`<defs>${rad('halo',[[0,'#92cbff',.38],[.45,'#4378a8',.13],[1,'#07131e',0]])}${rad('sun',[[0,'#fff2c9',1],[.65,'#f2b76c',1],[1,'#b44e30',1]])}${rad('earth',[[0,'#3679a0',1],[.7,'#174560',1],[1,'#071724',1]])}${rad('flare',[[0,'#fff3d1',1],[.15,'#efb479',.85],[.48,'#bc5890',.27],[1,'#597bd8',0]])}${lin('aurora',[[0,'#abffe5',.04],[.35,'#71e4bd',.32],[.72,'#4ce2c4',.68],[1,'#748eff',0]])}${lin('water',[[0,'#30657c',.65],[1,'#081c2e',.85]])}${lin('land',[[0,'#6a8678',.75],[1,'#172f35',1]])}<clipPath id="${id}-globe">${c(160,84,48)}</clipPath></defs>`;
-    const starfield=(count=52)=>many(count,i=>c(15+(i*83)%290,27+(i*47)%117,i%11===0?1.05:.42,fill('#d3e5ff',.22+(i%5)*.12)));
-    const waveform=(y,amp,phase=0)=>Array.from({length:81},(_,i)=>`${i?'L':'M'}${n(24+i*3.4)} ${n(y+amp*Math.sin(i*.135+phase))}`).join(' ');
-    const flow=(y,phase,amp=13)=>p(`M-8 ${y}C65 ${n(y-amp)} 94 ${n(y+amp*1.5)} 154 ${n(y+Math.sin(phase)*amp)}S252 ${n(y-amp)} 328 ${n(y+amp*.3)}`,a(ink,.28,.65));
-    const grid=()=>many(7,i=>l(22,24+i*18,298,24+i*18,a(muted,.36,.45)))+many(12,i=>l(28+i*24,14,28+i*24,148,a(muted,.24,.45)));
-    const globe=()=>c(160,84,65,fill(u('halo')))+c(160,84,48,fill(u('earth')))+g(many(5,i=>{const theta=(i-2)*Math.PI/6;const x=160+48*Math.sin(theta);return p(`M160 36Q${n(2*x-160)} 84 160 132`,a(ice,.36,.6));})+many(5,i=>{const theta=(i-2)*Math.PI/6,y=84+48*Math.sin(theta),w=48*Math.cos(theta);return l(160-w,y,160+w,y,a(ice,.32,.6));}),`clip-path="url(#${id}-globe)"`)+c(160,84,48,a(ice,.75,1));
-    const axis=()=>l(25,143,25,23,a(muted,.8))+l(25,143,296,143,a(muted,.8));
-    const marker=(x,y,color=ink)=>c(x,y,5,a(color,.35))+c(x,y,1.6,fill(color));
-    const frame=(label,right)=>rect(6,6,308,160,'rx="5" fill="#091827" stroke="#30475a" stroke-width=".6"')+l(16,22,304,22,a(muted,.55))+txt(16,17,label)+txt(304,17,right,'text-anchor="end"')+l(16,151,304,151,a(muted,.55))+txt(16,161,'NEXUS / CONCEPTUAL MODEL')+txt(304,161,'NOT OBSERVED DATA','text-anchor="end"')+'<!--nx-scene-content-->';
-    const scenes=[
-      ()=>frame('01 / ATMOSPHERE','PRECIPITATION')+g(many(9,i=>p(`M${8+i*14} ${80+i*4}C${46+i*12} ${31+i*4} ${126+i*6} ${26+i*6} ${169+i*9} ${60+i*4}S${237+i*3} ${125-i*4} 310 ${88+i*4}`,a(ice,.2+i*.035,.8))))+g(many(14,i=>l(72+i*12,82+(i%3)*9,65+i*12,111+(i%3)*9,a(ink,.25+(i%4)*.13,.8))),'class="nx-ob-rain"')+p('M19 140Q80 122 125 136T300 135',a(ice,.5))+txt(25,38,'CLOUD FIELD')+txt(228,128,'RAIN SHAFT'),
-      ()=>frame('02 / ATMOSPHERIC DYNAMICS','JET STREAM')+grid()+many(13,i=>p(`M12 ${39+i*7}C68 ${17+i*7} 96 ${104+i*4} 157 ${67+i*5}S234 ${37+i*7} 308 ${64+i*5}`,a(i>4&&i<8?ice:ink,i>4&&i<8?.72:.23,i>4&&i<8?1.4:.6)))+g(p('M12 77C68 55 96 128 157 97S234 79 308 94','stroke="#e8be7c" stroke-width="1.5" stroke-dasharray="8 28" fill="none"'),'class="nx-ob-flow"')+txt(20,38,'UPPER TROPOSPHERE'),
-      ()=>frame('03 / CELESTIAL MECHANICS','ORBITS')+starfield()+c(160,84,36,fill(u('halo')))+c(160,84,11,fill(u('sun')))+many(4,i=>{const rx=33+i*29,ry=13+i*12,theta=[.15,3.8,1.1,3.65][i];return e(160,84,rx,ry,a(ice,.38,.65))+c(160+rx*Math.cos(theta),84+ry*Math.sin(theta),[2.3,3,4.6,3.2][i],fill([ice,ink,gold,'#a8b5d9'][i]));})+txt(18,140,'ORBITAL PATHS / NOT TO SCALE'),
-      ()=>frame('04 / SPACE WEATHER','MAGNETOSPHERE')+starfield()+c(26,84,35,fill(u('flare')))+c(26,84,16,fill(u('sun')))+many(8,i=>p(`M68 ${30+i*14}C111 ${30+i*14} 126 ${34+i*10} 152 ${48+i*9}`,a(gold,.26,.8)))+many(6,i=>p(`M${143-i*5} 84C${143-i*5} ${18+i*5} 207 ${21+i*5} 300 ${35+i*8}M${143-i*5} 84C${143-i*5} ${150-i*5} 207 ${147-i*5} 300 ${133-i*8}`,a(ice,.35,.85)))+c(177,84,13,fill(u('earth')))+g(many(5,i=>marker(76+i*12,60+i*11,gold)),'class="nx-ob-drift"')+txt(59,140,'SOLAR WIND')+txt(219,140,'MAGNETOTAIL'),
-      ()=>frame('05 / ATMOSPHERIC CHEMISTRY','INFRARED ABSORPTION')+grid()+many(21,i=>c(25+(i*67)%270,29+(i*41)%111,.8+(i%3)*.6,fill(ice,.26)))+l(112,84,150,84,a(ice,.8,2))+l(170,84,208,84,a(ice,.8,2))+c(105,84,12,fill('#b56c67'))+c(160,84,10,fill('#647e97'))+c(215,84,12,fill('#b56c67'))+txt(105,87,'O','text-anchor="middle"')+txt(160,87,'C','text-anchor="middle"')+txt(215,87,'O','text-anchor="middle"')+g(p(waveform(53,4),a(gold,.78,1.1))+p(waveform(114,4,2),a(gold,.46,1.1)),'class="nx-ob-pulse"')+txt(19,38,'CO₂ / SCHEMATIC'),
-      ()=>frame('06 / OCEAN DYNAMICS','CURRENT STREAMLINES')+rect(12,25,296,123,fill(u('water')))+many(15,i=>flow(32+i*7,i*.7,12+i%4*3))+many(6,i=>p(`M${20+i*45} ${60+i%2*32}q12 -10 22 -4`,a(ice,.8,1))+p(`M${40+i*45} ${51+i%2*32}l3 5-6 1`,a(ice,.8,1)))+g(p('M16 88C90 61 106 106 163 88S247 70 304 82','stroke="#78e1dc" stroke-width="1.4" stroke-dasharray="5 24" fill="none"'),'class="nx-ob-flow"')+txt(21,37,'ILLUSTRATIVE FLOW'),
-      ()=>frame('07 / HYDROLOGY','CATCHMENT')+p('M12 139L42 105 68 50 95 83 119 45 148 95 173 72 201 116 238 100 307 139Z',fill(u('land')))+p('M68 50L57 74 70 68 81 76Z M119 45L103 77 118 68 133 77Z',fill(ice,.85))+many(4,i=>p(`M${56+i*5} ${83+i*6}Q${115+i*7} ${95+i*8} ${134+i*12} 111`,a(ice,.4)))+p('M123 68Q137 99 161 103T216 124Q253 125 299 141',a(ice,.65,3))+g(p('M123 68Q137 99 161 103T216 124Q253 125 299 141','stroke="#77e6e4" stroke-width="1.5" stroke-dasharray="6 19" fill="none"'),'class="nx-ob-flow"')+txt(22,38,'HEADWATERS')+txt(239,140,'OUTLET'),
-      ()=>frame('08 / SEISMOLOGY','BODY WAVES')+many(4,i=>c(84,85,49-i*11,fill(['#28495c','#6f5657','#b27e59','#e0af6c'][i],.9)))+many(4,i=>p(`M${84-46+i*11} 85Q84 ${32+i*12} ${84+46-i*11} 85`,a(ice,.52,.65)))+g(c(84,85,52,a(gold,.6,.85)),'class="nx-ob-pulse"')+l(145,85,300,85,a(muted,.7))+p('M145 85h14l4-4 4 8 5-13 5 18 5-15 5 7h12l4-6 5 12 5-23 7 35 8-39 7 30 8-17 8 6h34',a(ink,.9,1.2))+txt(161,62,'P / S ARRIVALS')+txt(31,140,'EARTH SECTION'),
-      ()=>frame('09 / POWER ENGINEERING','THREE-PHASE AC')+grid()+axis()+many(3,i=>p(waveform(85,35,i*2*Math.PI/3),a([ice,ink,gold][i],.88,1.3)))+g(l(160,29,160,143,a('#ffffff',.55,.75))+c(160,85,2.5,fill('#ffffff')),'class="nx-ob-scan"')+txt(30,36,'120° PHASE SEPARATION')+txt(298,140,'TIME','text-anchor="end"'),
-      ()=>frame('10 / ECONOMIC SYSTEMS','FLOW NETWORK')+many(5,i=>rect(35,40+i*20,14,10,fill(ice,.62)))+many(5,i=>rect(271,40+i*20,14,10,fill(ink,.62)))+many(10,i=>p(`M49 ${45+i%5*20}C124 ${45+i%5*20} 185 ${45+(i*3)%5*20} 271 ${45+(i*3)%5*20}`,a(i%2?ink:ice,.32,1.4+i%3*.6)))+g(p('M49 65C124 65 185 105 271 105','stroke="#e8be7c" stroke-width="1.2" stroke-dasharray="5 26" fill="none"'),'class="nx-ob-flow"')+txt(24,139,'ORIGIN')+txt(296,139,'DESTINATION','text-anchor="end"')+txt(160,34,'NO REAL TRANSACTION DATA','text-anchor="middle"'),
-      ()=>frame('11 / BIOSPHERE','LEAF VENATION')+p('M73 133C72 49 164 23 247 33C250 102 181 144 73 133Z',fill(u('land')))+p('M73 133C134 103 194 73 247 33',a(ink,.9,1.3))+many(7,i=>{const x=98+i*19,y=121-i*10;return p(`M${x} ${y}Q${x-7} ${y-25} ${x-8} ${y-40}M${x} ${y}Q${x+26} ${y+5} ${x+42} ${y-1}`,a(ink,.43,.65));})+g(c(194,73,8,a(gold,.38))+c(194,73,2,fill(gold)),'class="nx-ob-pulse"')+txt(20,38,'TRANSPORT TISSUE'),
-      ()=>frame('12 / BUILT ENVIRONMENT','STRUCTURAL GRID')+many(7,i=>{const x=28+i*37,h=20+(i*23)%64,y=137-h;return p(`M${x} 137V${y}l13 -9 17 7v${h+2}Z`,fill('#284b63',.95))+p(`M${x} ${y}l13 -9 17 7-13 9Z`,fill('#6e9fb0',.6))+p(`M${x+17} ${y+7}V137`,a(ice,.45))+many(Math.floor(h/9),j=>l(x+4,y+8+j*9,x+12,y+8+j*9,a(ink,.6,.9)));})+l(18,142,302,142,a(ice,.55))+g(l(40,144,280,144,'stroke="#e8be7c" stroke-dasharray="9 31" stroke-width="1.3"'),'class="nx-ob-flow"')+txt(22,38,'INFRASTRUCTURE / SCHEMATIC'),
-      ()=>frame('13 / REMOTE SENSING','EARTH OBSERVATION')+starfield()+globe()+e(160,84,100,26,'transform="rotate(-27 160 84)" '+a(gold,.65,.8))+p('M242 48L178 68 205 116Z',fill('#7cd9db',.1))+g(rect(234,42,13,8,'rx="1" '+fill(ice))+rect(217,43,14,6,fill('#3b789d'))+rect(250,43,14,6,fill('#3b789d'))+l(231,46,250,46,a(ice,.9)),'class="nx-ob-pulse"')+txt(20,140,'GRATICULE / NO LAND BOUNDARIES'),
-      ()=>frame('14 / HUMAN SYSTEMS','POPULATION NETWORK')+many(8,i=>{const x=49+i*31,y=45+(i*37)%77;return l(x,y,160,84,a(ice,.22,.6))+c(x,y,7,a(ink,.55))+c(x,y,2.1,fill(ink));})+c(160,84,22,a(gold,.5))+c(160,84,10,a(gold,.8))+g(c(160,84,30,a(ice,.5,.65)),'class="nx-ob-pulse"')+txt(20,140,'CONCEPTUAL RELATIONSHIPS'),
-      ()=>frame('15 / SCIENCE AND TECHNOLOGY','OPTICAL SIGNAL')+grid()+p('M25 84H94L120 49H200L226 84H295',a(ice,.65,1))+p('M94 84L120 119H200L226 84',a(ice,.65,1))+rect(119,49,81,70,'rx="5" fill="#17344a" stroke="#63869b" stroke-width=".7"')+many(9,i=>p(`M125 ${57+i*6}Q160 ${51+i*7} 194 ${57+i*6}`,a(ink,.28,.75)))+g(p('M25 84H94L120 49H200L226 84H295','stroke="#e8be7c" stroke-width="1.8" stroke-dasharray="7 23" fill="none"'),'class="nx-ob-flow"')+txt(20,38,'SIGNAL PATH')+txt(160,140,'OPTICAL NETWORK / CONCEPT','text-anchor="middle"'),
-      ()=>frame('SPECIAL / AURORA','UPPER ATMOSPHERE')+starfield()+g(many(9,i=>p(`M12 ${48+i*2}C57 ${12+i*2} 86 ${73+i*3} 139 ${52+i*2}S237 ${8+i*3} 308 ${53+i*2}L308 ${91+i*3}C242 ${41+i*4} 196 ${124+i*2} 139 ${103+i*2}S58 ${63+i*3} 12 ${103+i*2}Z`,fill(u('aurora'),.24))),'class="nx-ob-aurora"')+many(44,i=>{const x=16+i*6.6,y=53+15*Math.sin(i*.25)+5*Math.sin(i*.56);return p(`M${n(x)} ${n(y)}q-2 18 1 ${n(23+i%5*4)}`,a(i%4===0?'#b5f5e1':ink,.13+i%4*.04,.55));})+p('M12 148L47 125 66 135 106 114 147 138 187 120 226 137 265 117 308 145V149H12Z',fill('#071421'))+txt(19,143,'EMISSION CURTAIN / SCHEMATIC'),
-      ()=>frame('SPECIAL / ECLIPSE','SOLAR CORONA')+starfield()+c(160,85,67,fill(u('halo'),.8))+g(many(56,i=>{const t=i*2*Math.PI/56,polar=.45+.55*Math.abs(Math.cos(t-.35)),r=40+(13+11*Math.sin(i*1.9)**2)*polar;return p(`M${n(160+35*Math.cos(t))} ${n(85+35*Math.sin(t))}Q${n(160+(r-2)*Math.cos(t+.09))} ${n(85+(r-2)*Math.sin(t+.09))} ${n(160+(r+6)*Math.cos(t+.17))} ${n(85+(r+6)*Math.sin(t+.17))}`,a(i%5===0?'#e9d9bb':'#e4edfa',.12+i%4*.055,.55+i%3*.16));}),'class="nx-ob-corona"')+c(160,85,35,a('#fff4dc',.92,1.4))+c(160,85,34.2,fill('#07111b'))+txt(20,140,'OCCULTED PHOTOSPHERE'),
-      ()=>frame('SPECIAL / METEOR SHOWER','RADIANT')+starfield(65)+many(8,i=>{const t=i*2*Math.PI/8+.25,dx=Math.cos(t),dy=Math.sin(t),start=20+(i%3)*7,len=24+i%4*7,x=160+start*dx,y=84+start*dy;return g(l(x,y,x+len*dx,y+len*dy,a(ice,.13,.55))+g(l(x,y,x+len*dx,y+len*dy,a('#d5edff',.88,1.1))+c(x+len*dx,y+len*dy,.9,fill('#f1f8ff')),`class="nx-ob-meteor-streak" style="--nx-meteor-delay:${n(i*-.67)}s;--nx-meteor-x:${n(dx*12)}px;--nx-meteor-y:${n(dy*12)}px"`));})+c(160,84,5,a(gold,.48))+txt(160,95,'RADIANT','text-anchor="middle"')+txt(20,140,'APPARENT TRAJECTORIES'),
-      ()=>frame('SPECIAL / STELLAR EVOLUTION','SUPERNOVA REMNANT')+starfield()+c(160,84,60,fill(u('flare'),.45))+g(many(42,i=>{const t=i*2*Math.PI/42,r=23+11*Math.sin(t*3+.9)**2+5*Math.cos(t*5),w=9+i%5*2;return p(`M${n(160+r*Math.cos(t))} ${n(84+r*Math.sin(t))}Q${n(160+(r+w)*Math.cos(t+.32))} ${n(84+(r+w)*Math.sin(t+.32))} ${n(160+(r+w+8)*Math.cos(t+.11))} ${n(84+(r+w+8)*Math.sin(t+.11))}`,a([gold,'#b19ddc',ice,'#df9c8b'][i%4],.22+i%5*.09,.55+i%4*.25));})+many(35,i=>{const t=i*2.39996,r=16+i%13*3;return c(160+r*Math.cos(t),84+r*Math.sin(t),.45+i%3*.22,fill(i%2?gold:ice,.43));}),'class="nx-ob-remnant"')+txt(20,140,'EXPANDING EJECTA / CONCEPT'),
-      ()=>frame('SPECIAL / NEXUS','OBSERVATION NETWORK')+starfield()+globe()+many(9,i=>{const t=i*Math.PI*2/9,x=160+99*Math.cos(t),y=84+56*Math.sin(t);return l(x,y,160+30*Math.cos(t),84+30*Math.sin(t),a(ice,.25))+marker(x,y,i%3===0?gold:ink);})+e(160,84,101,27,'transform="rotate(-25 160 84)" '+a(gold,.48,.75))+e(160,84,91,23,'transform="rotate(28 160 84)" '+a(ice,.38,.75))+g(e(160,84,101,27,'transform="rotate(-25 160 84)" stroke="#f3ce93" stroke-width="1.4" stroke-dasharray="9 45" fill="none"'),'class="nx-ob-flow"')+g(e(160,84,91,23,'transform="rotate(28 160 84)" stroke="#8edbdf" stroke-width="1.4" stroke-dasharray="4 34" fill="none"'),'class="nx-ob-network"')+txt(20,140,'MULTI-DOMAIN OBSERVATION')
+  function scienceScene(index, id) {
+    const u = (name) => `url(#${id}-${name})`;
+    const n = (v) => Number(v.toFixed(2));
+    const many = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join('');
+    const p = (d, a = '') => `<path d="${d}" ${a}/>`;
+    const l = (x, y, X, Y, a = '') => p(`M${n(x)} ${n(y)}L${n(X)} ${n(Y)}`, a);
+    const c = (x, y, r, a = '') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${a}/>`;
+    const e = (x, y, rx, ry, a = '') =>
+      `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" ${a}/>`;
+    const rect = (x, y, w, h, a = '') =>
+      `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${a}/>`;
+    const g = (body, a = '') => `<g ${a}>${body}</g>`;
+    const txt = (x, y, t, a = '') =>
+      `<text x="${x}" y="${y}" fill="#c6d7e1" stroke="none" font-size="7" letter-spacing=".55" ${a}>${t}</text>`;
+    const a = (color, opacity = 1, width = 0.8) =>
+      `stroke="${color}" opacity="${opacity}" stroke-width="${width}" fill="none"`;
+    const fill = (color, opacity = 1) => `fill="${color}" stroke="none" opacity="${opacity}"`;
+    const ink = '#83d9db',
+      gold = '#e8be7c',
+      ice = '#a5c9f5',
+      muted = '#425c74';
+    const rad = (name, stops) =>
+      `<radialGradient id="${id}-${name}">${stops.map(([offset, color, opacity]) => `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</radialGradient>`;
+    const lin = (name, stops) =>
+      `<linearGradient id="${id}-${name}" x1="0" y1="0" x2="0" y2="1">${stops.map(([offset, color, opacity]) => `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+    const defs = `<defs>${rad('halo', [
+      [0, '#92cbff', 0.38],
+      [0.45, '#4378a8', 0.13],
+      [1, '#07131e', 0],
+    ])}${rad('sun', [
+      [0, '#fff2c9', 1],
+      [0.65, '#f2b76c', 1],
+      [1, '#b44e30', 1],
+    ])}${rad('earth', [
+      [0, '#3679a0', 1],
+      [0.7, '#174560', 1],
+      [1, '#071724', 1],
+    ])}${rad('flare', [
+      [0, '#fff3d1', 1],
+      [0.15, '#efb479', 0.85],
+      [0.48, '#bc5890', 0.27],
+      [1, '#597bd8', 0],
+    ])}${lin('aurora', [
+      [0, '#abffe5', 0.04],
+      [0.35, '#71e4bd', 0.32],
+      [0.72, '#4ce2c4', 0.68],
+      [1, '#748eff', 0],
+    ])}${lin('water', [
+      [0, '#30657c', 0.65],
+      [1, '#081c2e', 0.85],
+    ])}${lin('land', [
+      [0, '#6a8678', 0.75],
+      [1, '#172f35', 1],
+    ])}<clipPath id="${id}-globe">${c(160, 84, 48)}</clipPath></defs>`;
+    const starfield = (count = 52) =>
+      many(count, (i) =>
+        c(
+          15 + ((i * 83) % 290),
+          27 + ((i * 47) % 117),
+          i % 11 === 0 ? 1.05 : 0.42,
+          fill('#d3e5ff', 0.22 + (i % 5) * 0.12),
+        ),
+      );
+    const waveform = (y, amp, phase = 0) =>
+      Array.from(
+        { length: 81 },
+        (_, i) => `${i ? 'L' : 'M'}${n(24 + i * 3.4)} ${n(y + amp * Math.sin(i * 0.135 + phase))}`,
+      ).join(' ');
+    const flow = (y, phase, amp = 13) =>
+      p(
+        `M-8 ${y}C65 ${n(y - amp)} 94 ${n(y + amp * 1.5)} 154 ${n(y + Math.sin(phase) * amp)}S252 ${n(y - amp)} 328 ${n(y + amp * 0.3)}`,
+        a(ink, 0.28, 0.65),
+      );
+    const grid = () =>
+      many(7, (i) => l(22, 24 + i * 18, 298, 24 + i * 18, a(muted, 0.36, 0.45))) +
+      many(12, (i) => l(28 + i * 24, 14, 28 + i * 24, 148, a(muted, 0.24, 0.45)));
+    const globe = () =>
+      c(160, 84, 65, fill(u('halo'))) +
+      c(160, 84, 48, fill(u('earth'))) +
+      g(
+        many(5, (i) => {
+          const theta = ((i - 2) * Math.PI) / 6;
+          const x = 160 + 48 * Math.sin(theta);
+          return p(`M160 36Q${n(2 * x - 160)} 84 160 132`, a(ice, 0.36, 0.6));
+        }) +
+          many(5, (i) => {
+            const theta = ((i - 2) * Math.PI) / 6,
+              y = 84 + 48 * Math.sin(theta),
+              w = 48 * Math.cos(theta);
+            return l(160 - w, y, 160 + w, y, a(ice, 0.32, 0.6));
+          }),
+        `clip-path="url(#${id}-globe)"`,
+      ) +
+      c(160, 84, 48, a(ice, 0.75, 1));
+    const axis = () => l(25, 143, 25, 23, a(muted, 0.8)) + l(25, 143, 296, 143, a(muted, 0.8));
+    const marker = (x, y, color = ink) => c(x, y, 5, a(color, 0.35)) + c(x, y, 1.6, fill(color));
+    const frame = (label, right) =>
+      rect(6, 6, 308, 160, 'rx="5" fill="#091827" stroke="#30475a" stroke-width=".6"') +
+      l(16, 22, 304, 22, a(muted, 0.55)) +
+      txt(16, 17, label) +
+      txt(304, 17, right, 'text-anchor="end"') +
+      l(16, 151, 304, 151, a(muted, 0.55)) +
+      txt(16, 161, 'NEXUS / CONCEPTUAL MODEL') +
+      txt(304, 161, 'NOT OBSERVED DATA', 'text-anchor="end"') +
+      '<!--nx-scene-content-->';
+    const scenes = [
+      () =>
+        frame('01 / ATMOSPHERE', 'PRECIPITATION') +
+        g(
+          many(9, (i) =>
+            p(
+              `M${8 + i * 14} ${80 + i * 4}C${46 + i * 12} ${31 + i * 4} ${126 + i * 6} ${26 + i * 6} ${169 + i * 9} ${60 + i * 4}S${237 + i * 3} ${125 - i * 4} 310 ${88 + i * 4}`,
+              a(ice, 0.2 + i * 0.035, 0.8),
+            ),
+          ),
+        ) +
+        g(
+          many(14, (i) =>
+            l(
+              72 + i * 12,
+              82 + (i % 3) * 9,
+              65 + i * 12,
+              111 + (i % 3) * 9,
+              a(ink, 0.25 + (i % 4) * 0.13, 0.8),
+            ),
+          ),
+          'class="nx-ob-rain"',
+        ) +
+        p('M19 140Q80 122 125 136T300 135', a(ice, 0.5)) +
+        txt(25, 38, 'CLOUD FIELD') +
+        txt(228, 128, 'RAIN SHAFT'),
+      () =>
+        frame('02 / ATMOSPHERIC DYNAMICS', 'JET STREAM') +
+        grid() +
+        many(13, (i) =>
+          p(
+            `M12 ${39 + i * 7}C68 ${17 + i * 7} 96 ${104 + i * 4} 157 ${67 + i * 5}S234 ${37 + i * 7} 308 ${64 + i * 5}`,
+            a(i > 4 && i < 8 ? ice : ink, i > 4 && i < 8 ? 0.72 : 0.23, i > 4 && i < 8 ? 1.4 : 0.6),
+          ),
+        ) +
+        g(
+          p(
+            'M12 77C68 55 96 128 157 97S234 79 308 94',
+            'stroke="#e8be7c" stroke-width="1.5" stroke-dasharray="8 28" fill="none"',
+          ),
+          'class="nx-ob-flow"',
+        ) +
+        txt(20, 38, 'UPPER TROPOSPHERE'),
+      () =>
+        frame('03 / CELESTIAL MECHANICS', 'ORBITS') +
+        starfield() +
+        c(160, 84, 36, fill(u('halo'))) +
+        c(160, 84, 11, fill(u('sun'))) +
+        many(4, (i) => {
+          const rx = 33 + i * 29,
+            ry = 13 + i * 12,
+            theta = [0.15, 3.8, 1.1, 3.65][i];
+          return (
+            e(160, 84, rx, ry, a(ice, 0.38, 0.65)) +
+            c(
+              160 + rx * Math.cos(theta),
+              84 + ry * Math.sin(theta),
+              [2.3, 3, 4.6, 3.2][i],
+              fill([ice, ink, gold, '#a8b5d9'][i]),
+            )
+          );
+        }) +
+        txt(18, 140, 'ORBITAL PATHS / NOT TO SCALE'),
+      () =>
+        frame('04 / SPACE WEATHER', 'MAGNETOSPHERE') +
+        starfield() +
+        c(26, 84, 35, fill(u('flare'))) +
+        c(26, 84, 16, fill(u('sun'))) +
+        many(8, (i) =>
+          p(
+            `M68 ${30 + i * 14}C111 ${30 + i * 14} 126 ${34 + i * 10} 152 ${48 + i * 9}`,
+            a(gold, 0.26, 0.8),
+          ),
+        ) +
+        many(6, (i) =>
+          p(
+            `M${143 - i * 5} 84C${143 - i * 5} ${18 + i * 5} 207 ${21 + i * 5} 300 ${35 + i * 8}M${143 - i * 5} 84C${143 - i * 5} ${150 - i * 5} 207 ${147 - i * 5} 300 ${133 - i * 8}`,
+            a(ice, 0.35, 0.85),
+          ),
+        ) +
+        c(177, 84, 13, fill(u('earth'))) +
+        g(
+          many(5, (i) => marker(76 + i * 12, 60 + i * 11, gold)),
+          'class="nx-ob-drift"',
+        ) +
+        txt(59, 140, 'SOLAR WIND') +
+        txt(219, 140, 'MAGNETOTAIL'),
+      () =>
+        frame('05 / ATMOSPHERIC CHEMISTRY', 'INFRARED ABSORPTION') +
+        grid() +
+        many(21, (i) =>
+          c(25 + ((i * 67) % 270), 29 + ((i * 41) % 111), 0.8 + (i % 3) * 0.6, fill(ice, 0.26)),
+        ) +
+        l(112, 84, 150, 84, a(ice, 0.8, 2)) +
+        l(170, 84, 208, 84, a(ice, 0.8, 2)) +
+        c(105, 84, 12, fill('#b56c67')) +
+        c(160, 84, 10, fill('#647e97')) +
+        c(215, 84, 12, fill('#b56c67')) +
+        txt(105, 87, 'O', 'text-anchor="middle"') +
+        txt(160, 87, 'C', 'text-anchor="middle"') +
+        txt(215, 87, 'O', 'text-anchor="middle"') +
+        g(
+          p(waveform(53, 4), a(gold, 0.78, 1.1)) + p(waveform(114, 4, 2), a(gold, 0.46, 1.1)),
+          'class="nx-ob-pulse"',
+        ) +
+        txt(19, 38, 'CO₂ / SCHEMATIC'),
+      () =>
+        frame('06 / OCEAN DYNAMICS', 'CURRENT STREAMLINES') +
+        rect(12, 25, 296, 123, fill(u('water'))) +
+        many(15, (i) => flow(32 + i * 7, i * 0.7, 12 + (i % 4) * 3)) +
+        many(
+          6,
+          (i) =>
+            p(`M${20 + i * 45} ${60 + (i % 2) * 32}q12 -10 22 -4`, a(ice, 0.8, 1)) +
+            p(`M${40 + i * 45} ${51 + (i % 2) * 32}l3 5-6 1`, a(ice, 0.8, 1)),
+        ) +
+        g(
+          p(
+            'M16 88C90 61 106 106 163 88S247 70 304 82',
+            'stroke="#78e1dc" stroke-width="1.4" stroke-dasharray="5 24" fill="none"',
+          ),
+          'class="nx-ob-flow"',
+        ) +
+        txt(21, 37, 'ILLUSTRATIVE FLOW'),
+      () =>
+        frame('07 / HYDROLOGY', 'CATCHMENT') +
+        p(
+          'M12 139L42 105 68 50 95 83 119 45 148 95 173 72 201 116 238 100 307 139Z',
+          fill(u('land')),
+        ) +
+        p('M68 50L57 74 70 68 81 76Z M119 45L103 77 118 68 133 77Z', fill(ice, 0.85)) +
+        many(4, (i) =>
+          p(
+            `M${56 + i * 5} ${83 + i * 6}Q${115 + i * 7} ${95 + i * 8} ${134 + i * 12} 111`,
+            a(ice, 0.4),
+          ),
+        ) +
+        p('M123 68Q137 99 161 103T216 124Q253 125 299 141', a(ice, 0.65, 3)) +
+        g(
+          p(
+            'M123 68Q137 99 161 103T216 124Q253 125 299 141',
+            'stroke="#77e6e4" stroke-width="1.5" stroke-dasharray="6 19" fill="none"',
+          ),
+          'class="nx-ob-flow"',
+        ) +
+        txt(22, 38, 'HEADWATERS') +
+        txt(239, 140, 'OUTLET'),
+      () =>
+        frame('08 / SEISMOLOGY', 'BODY WAVES') +
+        many(4, (i) =>
+          c(84, 85, 49 - i * 11, fill(['#28495c', '#6f5657', '#b27e59', '#e0af6c'][i], 0.9)),
+        ) +
+        many(4, (i) =>
+          p(`M${84 - 46 + i * 11} 85Q84 ${32 + i * 12} ${84 + 46 - i * 11} 85`, a(ice, 0.52, 0.65)),
+        ) +
+        g(c(84, 85, 52, a(gold, 0.6, 0.85)), 'class="nx-ob-pulse"') +
+        l(145, 85, 300, 85, a(muted, 0.7)) +
+        p(
+          'M145 85h14l4-4 4 8 5-13 5 18 5-15 5 7h12l4-6 5 12 5-23 7 35 8-39 7 30 8-17 8 6h34',
+          a(ink, 0.9, 1.2),
+        ) +
+        txt(161, 62, 'P / S ARRIVALS') +
+        txt(31, 140, 'EARTH SECTION'),
+      () =>
+        frame('09 / POWER ENGINEERING', 'THREE-PHASE AC') +
+        grid() +
+        axis() +
+        many(3, (i) =>
+          p(waveform(85, 35, (i * 2 * Math.PI) / 3), a([ice, ink, gold][i], 0.88, 1.3)),
+        ) +
+        g(
+          l(160, 29, 160, 143, a('#ffffff', 0.55, 0.75)) + c(160, 85, 2.5, fill('#ffffff')),
+          'class="nx-ob-scan"',
+        ) +
+        txt(30, 36, '120° PHASE SEPARATION') +
+        txt(298, 140, 'TIME', 'text-anchor="end"'),
+      () =>
+        frame('10 / ECONOMIC SYSTEMS', 'FLOW NETWORK') +
+        many(5, (i) => rect(35, 40 + i * 20, 14, 10, fill(ice, 0.62))) +
+        many(5, (i) => rect(271, 40 + i * 20, 14, 10, fill(ink, 0.62))) +
+        many(10, (i) =>
+          p(
+            `M49 ${45 + (i % 5) * 20}C124 ${45 + (i % 5) * 20} 185 ${45 + ((i * 3) % 5) * 20} 271 ${45 + ((i * 3) % 5) * 20}`,
+            a(i % 2 ? ink : ice, 0.32, 1.4 + (i % 3) * 0.6),
+          ),
+        ) +
+        g(
+          p(
+            'M49 65C124 65 185 105 271 105',
+            'stroke="#e8be7c" stroke-width="1.2" stroke-dasharray="5 26" fill="none"',
+          ),
+          'class="nx-ob-flow"',
+        ) +
+        txt(24, 139, 'ORIGIN') +
+        txt(296, 139, 'DESTINATION', 'text-anchor="end"') +
+        txt(160, 34, 'NO REAL TRANSACTION DATA', 'text-anchor="middle"'),
+      () =>
+        frame('11 / BIOSPHERE', 'LEAF VENATION') +
+        p('M73 133C72 49 164 23 247 33C250 102 181 144 73 133Z', fill(u('land'))) +
+        p('M73 133C134 103 194 73 247 33', a(ink, 0.9, 1.3)) +
+        many(7, (i) => {
+          const x = 98 + i * 19,
+            y = 121 - i * 10;
+          return p(
+            `M${x} ${y}Q${x - 7} ${y - 25} ${x - 8} ${y - 40}M${x} ${y}Q${x + 26} ${y + 5} ${x + 42} ${y - 1}`,
+            a(ink, 0.43, 0.65),
+          );
+        }) +
+        g(c(194, 73, 8, a(gold, 0.38)) + c(194, 73, 2, fill(gold)), 'class="nx-ob-pulse"') +
+        txt(20, 38, 'TRANSPORT TISSUE'),
+      () =>
+        frame('12 / BUILT ENVIRONMENT', 'STRUCTURAL GRID') +
+        many(7, (i) => {
+          const x = 28 + i * 37,
+            h = 20 + ((i * 23) % 64),
+            y = 137 - h;
+          return (
+            p(`M${x} 137V${y}l13 -9 17 7v${h + 2}Z`, fill('#284b63', 0.95)) +
+            p(`M${x} ${y}l13 -9 17 7-13 9Z`, fill('#6e9fb0', 0.6)) +
+            p(`M${x + 17} ${y + 7}V137`, a(ice, 0.45)) +
+            many(Math.floor(h / 9), (j) =>
+              l(x + 4, y + 8 + j * 9, x + 12, y + 8 + j * 9, a(ink, 0.6, 0.9)),
+            )
+          );
+        }) +
+        l(18, 142, 302, 142, a(ice, 0.55)) +
+        g(
+          l(40, 144, 280, 144, 'stroke="#e8be7c" stroke-dasharray="9 31" stroke-width="1.3"'),
+          'class="nx-ob-flow"',
+        ) +
+        txt(22, 38, 'INFRASTRUCTURE / SCHEMATIC'),
+      () =>
+        frame('13 / REMOTE SENSING', 'EARTH OBSERVATION') +
+        starfield() +
+        globe() +
+        e(160, 84, 100, 26, 'transform="rotate(-27 160 84)" ' + a(gold, 0.65, 0.8)) +
+        p('M242 48L178 68 205 116Z', fill('#7cd9db', 0.1)) +
+        g(
+          rect(234, 42, 13, 8, 'rx="1" ' + fill(ice)) +
+            rect(217, 43, 14, 6, fill('#3b789d')) +
+            rect(250, 43, 14, 6, fill('#3b789d')) +
+            l(231, 46, 250, 46, a(ice, 0.9)),
+          'class="nx-ob-pulse"',
+        ) +
+        txt(20, 140, 'GRATICULE / NO LAND BOUNDARIES'),
+      () =>
+        frame('14 / HUMAN SYSTEMS', 'POPULATION NETWORK') +
+        many(8, (i) => {
+          const x = 49 + i * 31,
+            y = 45 + ((i * 37) % 77);
+          return (
+            l(x, y, 160, 84, a(ice, 0.22, 0.6)) + c(x, y, 7, a(ink, 0.55)) + c(x, y, 2.1, fill(ink))
+          );
+        }) +
+        c(160, 84, 22, a(gold, 0.5)) +
+        c(160, 84, 10, a(gold, 0.8)) +
+        g(c(160, 84, 30, a(ice, 0.5, 0.65)), 'class="nx-ob-pulse"') +
+        txt(20, 140, 'CONCEPTUAL RELATIONSHIPS'),
+      () =>
+        frame('15 / SCIENCE AND TECHNOLOGY', 'OPTICAL SIGNAL') +
+        grid() +
+        p('M25 84H94L120 49H200L226 84H295', a(ice, 0.65, 1)) +
+        p('M94 84L120 119H200L226 84', a(ice, 0.65, 1)) +
+        rect(119, 49, 81, 70, 'rx="5" fill="#17344a" stroke="#63869b" stroke-width=".7"') +
+        many(9, (i) =>
+          p(`M125 ${57 + i * 6}Q160 ${51 + i * 7} 194 ${57 + i * 6}`, a(ink, 0.28, 0.75)),
+        ) +
+        g(
+          p(
+            'M25 84H94L120 49H200L226 84H295',
+            'stroke="#e8be7c" stroke-width="1.8" stroke-dasharray="7 23" fill="none"',
+          ),
+          'class="nx-ob-flow"',
+        ) +
+        txt(20, 38, 'SIGNAL PATH') +
+        txt(160, 140, 'OPTICAL NETWORK / CONCEPT', 'text-anchor="middle"'),
+      () =>
+        frame('SPECIAL / AURORA', 'UPPER ATMOSPHERE') +
+        starfield() +
+        g(
+          many(9, (i) =>
+            p(
+              `M12 ${48 + i * 2}C57 ${12 + i * 2} 86 ${73 + i * 3} 139 ${52 + i * 2}S237 ${8 + i * 3} 308 ${53 + i * 2}L308 ${91 + i * 3}C242 ${41 + i * 4} 196 ${124 + i * 2} 139 ${103 + i * 2}S58 ${63 + i * 3} 12 ${103 + i * 2}Z`,
+              fill(u('aurora'), 0.24),
+            ),
+          ),
+          'class="nx-ob-aurora"',
+        ) +
+        many(44, (i) => {
+          const x = 16 + i * 6.6,
+            y = 53 + 15 * Math.sin(i * 0.25) + 5 * Math.sin(i * 0.56);
+          return p(
+            `M${n(x)} ${n(y)}q-2 18 1 ${n(23 + (i % 5) * 4)}`,
+            a(i % 4 === 0 ? '#b5f5e1' : ink, 0.13 + (i % 4) * 0.04, 0.55),
+          );
+        }) +
+        p(
+          'M12 148L47 125 66 135 106 114 147 138 187 120 226 137 265 117 308 145V149H12Z',
+          fill('#071421'),
+        ) +
+        txt(19, 143, 'EMISSION CURTAIN / SCHEMATIC'),
+      () =>
+        frame('SPECIAL / ECLIPSE', 'SOLAR CORONA') +
+        starfield() +
+        c(160, 85, 67, fill(u('halo'), 0.8)) +
+        g(
+          many(56, (i) => {
+            const t = (i * 2 * Math.PI) / 56,
+              polar = 0.45 + 0.55 * Math.abs(Math.cos(t - 0.35)),
+              r = 40 + (13 + 11 * Math.sin(i * 1.9) ** 2) * polar;
+            return p(
+              `M${n(160 + 35 * Math.cos(t))} ${n(85 + 35 * Math.sin(t))}Q${n(160 + (r - 2) * Math.cos(t + 0.09))} ${n(85 + (r - 2) * Math.sin(t + 0.09))} ${n(160 + (r + 6) * Math.cos(t + 0.17))} ${n(85 + (r + 6) * Math.sin(t + 0.17))}`,
+              a(i % 5 === 0 ? '#e9d9bb' : '#e4edfa', 0.12 + (i % 4) * 0.055, 0.55 + (i % 3) * 0.16),
+            );
+          }),
+          'class="nx-ob-corona"',
+        ) +
+        c(160, 85, 35, a('#fff4dc', 0.92, 1.4)) +
+        c(160, 85, 34.2, fill('#07111b')) +
+        txt(20, 140, 'OCCULTED PHOTOSPHERE'),
+      () =>
+        frame('SPECIAL / METEOR SHOWER', 'RADIANT') +
+        starfield(65) +
+        many(8, (i) => {
+          const t = (i * 2 * Math.PI) / 8 + 0.25,
+            dx = Math.cos(t),
+            dy = Math.sin(t),
+            start = 20 + (i % 3) * 7,
+            len = 24 + (i % 4) * 7,
+            x = 160 + start * dx,
+            y = 84 + start * dy;
+          return g(
+            l(x, y, x + len * dx, y + len * dy, a(ice, 0.13, 0.55)) +
+              g(
+                l(x, y, x + len * dx, y + len * dy, a('#d5edff', 0.88, 1.1)) +
+                  c(x + len * dx, y + len * dy, 0.9, fill('#f1f8ff')),
+                `class="nx-ob-meteor-streak" style="--nx-meteor-delay:${n(i * -0.67)}s;--nx-meteor-x:${n(dx * 12)}px;--nx-meteor-y:${n(dy * 12)}px"`,
+              ),
+          );
+        }) +
+        c(160, 84, 5, a(gold, 0.48)) +
+        txt(160, 95, 'RADIANT', 'text-anchor="middle"') +
+        txt(20, 140, 'APPARENT TRAJECTORIES'),
+      () =>
+        frame('SPECIAL / STELLAR EVOLUTION', 'SUPERNOVA REMNANT') +
+        starfield() +
+        c(160, 84, 60, fill(u('flare'), 0.45)) +
+        g(
+          many(42, (i) => {
+            const t = (i * 2 * Math.PI) / 42,
+              r = 23 + 11 * Math.sin(t * 3 + 0.9) ** 2 + 5 * Math.cos(t * 5),
+              w = 9 + (i % 5) * 2;
+            return p(
+              `M${n(160 + r * Math.cos(t))} ${n(84 + r * Math.sin(t))}Q${n(160 + (r + w) * Math.cos(t + 0.32))} ${n(84 + (r + w) * Math.sin(t + 0.32))} ${n(160 + (r + w + 8) * Math.cos(t + 0.11))} ${n(84 + (r + w + 8) * Math.sin(t + 0.11))}`,
+              a(
+                [gold, '#b19ddc', ice, '#df9c8b'][i % 4],
+                0.22 + (i % 5) * 0.09,
+                0.55 + (i % 4) * 0.25,
+              ),
+            );
+          }) +
+            many(35, (i) => {
+              const t = i * 2.39996,
+                r = 16 + (i % 13) * 3;
+              return c(
+                160 + r * Math.cos(t),
+                84 + r * Math.sin(t),
+                0.45 + (i % 3) * 0.22,
+                fill(i % 2 ? gold : ice, 0.43),
+              );
+            }),
+          'class="nx-ob-remnant"',
+        ) +
+        txt(20, 140, 'EXPANDING EJECTA / CONCEPT'),
+      () =>
+        frame('SPECIAL / NEXUS', 'OBSERVATION NETWORK') +
+        starfield() +
+        globe() +
+        many(9, (i) => {
+          const t = (i * Math.PI * 2) / 9,
+            x = 160 + 99 * Math.cos(t),
+            y = 84 + 56 * Math.sin(t);
+          return (
+            l(x, y, 160 + 30 * Math.cos(t), 84 + 30 * Math.sin(t), a(ice, 0.25)) +
+            marker(x, y, i % 3 === 0 ? gold : ink)
+          );
+        }) +
+        e(160, 84, 101, 27, 'transform="rotate(-25 160 84)" ' + a(gold, 0.48, 0.75)) +
+        e(160, 84, 91, 23, 'transform="rotate(28 160 84)" ' + a(ice, 0.38, 0.75)) +
+        g(
+          e(
+            160,
+            84,
+            101,
+            27,
+            'transform="rotate(-25 160 84)" stroke="#f3ce93" stroke-width="1.4" stroke-dasharray="9 45" fill="none"',
+          ),
+          'class="nx-ob-flow"',
+        ) +
+        g(
+          e(
+            160,
+            84,
+            91,
+            23,
+            'transform="rotate(28 160 84)" stroke="#8edbdf" stroke-width="1.4" stroke-dasharray="4 34" fill="none"',
+          ),
+          'class="nx-ob-network"',
+        ) +
+        txt(20, 140, 'MULTI-DOMAIN OBSERVATION'),
     ];
-    const [chrome,body]=scenes[index]().split('<!--nx-scene-content-->');
-    return defs+chrome+`<defs><clipPath id="${id}-panel">${rect(12,24,296,125)}</clipPath></defs>`+g(body,`clip-path="url(#${id}-panel)"`);
+    const [chrome, body] = scenes[index]().split('<!--nx-scene-content-->');
+    return (
+      defs +
+      chrome +
+      `<defs><clipPath id="${id}-panel">${rect(12, 24, 296, 125)}</clipPath></defs>` +
+      g(body, `clip-path="url(#${id}-panel)"`)
+    );
   }
   const rows = [
-    ["WX", "地上気象", "CLOUD & PRECIPITATION", "79cce5", () => scienceScene(0, 'nxscene' + ++sceneSerial)],
-    ["UP CLM", "高層気象・大気循環", "JET STREAM", "91c7ff", () => scienceScene(1, 'nxscene' + ++sceneSerial)],
-    ["AST", "天文・暦", "PLANETARY ORBITS", "a6baff", () => scienceScene(2, 'nxscene' + ++sceneSerial)],
-    ["SW", "宇宙天気", "SOLAR WIND", "ffc17a", () => scienceScene(3, 'nxscene' + ++sceneSerial)],
-    ["AIR GHG", "大気環境・温室効果ガス", "ATMOSPHERIC PARTICLES", "a8d8ad", () => scienceScene(4, 'nxscene' + ++sceneSerial)],
-    ["SEA", "海洋", "OCEAN CURRENTS", "6cdbe5", () => scienceScene(5, 'nxscene' + ++sceneSerial)],
-    ["RIV WAT", "河川・水資源", "WATER CYCLE", "78d4ef", () => scienceScene(6, 'nxscene' + ++sceneSerial)],
-    ["EQ", "地震・地球科学", "SEISMIC WAVES", "efba92", () => scienceScene(7, 'nxscene' + ++sceneSerial)],
-    ["PWR SOL WND", "電力・日射・風況", "ENERGY SYSTEMS", "e7d58a", () => scienceScene(8, 'nxscene' + ++sceneSerial)],
-    ["FIN TRD", "経済・金融・貿易", "GLOBAL MARKETS", "a0e4b0", () => scienceScene(9, 'nxscene' + ++sceneSerial)],
-    ["BIO AGR SOIL", "季節・生物・農林業・土壌", "BIOSPHERE", "b6d68e", () => scienceScene(10, 'nxscene' + ++sceneSerial)],
-    ["IND URB", "産業・交通・都市", "INFRASTRUCTURE", "9cc5da", () => scienceScene(11, 'nxscene' + ++sceneSerial)],
-    ["GLB ENV RES", "全球観測・環境保全・天然資源", "EARTH OBSERVATION", "7cdec9", () => scienceScene(12, 'nxscene' + ++sceneSerial)],
-    ["SOC LAB EDU", "社会・公衆衛生・労働・教育", "HUMAN SYSTEMS", "c2b6ed", () => scienceScene(13, 'nxscene' + ++sceneSerial)],
-    ["SCI ICT", "科学技術・知的財産・通信", "SCIENCE NETWORK", "92d1ef", () => scienceScene(14, 'nxscene' + ++sceneSerial)],
-    ["RARE", "オーロラ", "AURORA OBSERVATORY", "9bf5c0", () => scienceScene(15, 'nxscene' + ++sceneSerial)],
-    ["RARE", "皆既日食", "TOTAL SOLAR ECLIPSE", "ffd7a0", () => scienceScene(16, 'nxscene' + ++sceneSerial)],
-    ["RARE", "流星群", "METEOR SHOWER", "c4e1ff", () => scienceScene(17, 'nxscene' + ++sceneSerial)],
-    ["RARE", "超新星", "SUPERNOVA", "ff9ebf", () => scienceScene(18, 'nxscene' + ++sceneSerial)],
-    ["RARE", "NEXUS全観測網", "NEXUS GRAND CONVERGENCE", "e9d598", () => scienceScene(19, 'nxscene' + ++sceneSerial)],
+    [
+      'WX',
+      '地上気象',
+      'CLOUD & PRECIPITATION',
+      '79cce5',
+      () => scienceScene(0, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'UP CLM',
+      '高層気象・大気循環',
+      'JET STREAM',
+      '91c7ff',
+      () => scienceScene(1, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'AST',
+      '天文・暦',
+      'PLANETARY ORBITS',
+      'a6baff',
+      () => scienceScene(2, 'nxscene' + ++sceneSerial),
+    ],
+    ['SW', '宇宙天気', 'SOLAR WIND', 'ffc17a', () => scienceScene(3, 'nxscene' + ++sceneSerial)],
+    [
+      'AIR GHG',
+      '大気環境・温室効果ガス',
+      'ATMOSPHERIC PARTICLES',
+      'a8d8ad',
+      () => scienceScene(4, 'nxscene' + ++sceneSerial),
+    ],
+    ['SEA', '海洋', 'OCEAN CURRENTS', '6cdbe5', () => scienceScene(5, 'nxscene' + ++sceneSerial)],
+    [
+      'RIV WAT',
+      '河川・水資源',
+      'WATER CYCLE',
+      '78d4ef',
+      () => scienceScene(6, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'EQ',
+      '地震・地球科学',
+      'SEISMIC WAVES',
+      'efba92',
+      () => scienceScene(7, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'PWR SOL WND',
+      '電力・日射・風況',
+      'ENERGY SYSTEMS',
+      'e7d58a',
+      () => scienceScene(8, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'FIN TRD',
+      '経済・金融・貿易',
+      'GLOBAL MARKETS',
+      'a0e4b0',
+      () => scienceScene(9, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'BIO AGR SOIL',
+      '季節・生物・農林業・土壌',
+      'BIOSPHERE',
+      'b6d68e',
+      () => scienceScene(10, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'IND URB',
+      '産業・交通・都市',
+      'INFRASTRUCTURE',
+      '9cc5da',
+      () => scienceScene(11, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'GLB ENV RES',
+      '全球観測・環境保全・天然資源',
+      'EARTH OBSERVATION',
+      '7cdec9',
+      () => scienceScene(12, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'SOC LAB EDU',
+      '社会・公衆衛生・労働・教育',
+      'HUMAN SYSTEMS',
+      'c2b6ed',
+      () => scienceScene(13, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'SCI ICT',
+      '科学技術・知的財産・通信',
+      'SCIENCE NETWORK',
+      '92d1ef',
+      () => scienceScene(14, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'RARE',
+      'オーロラ',
+      'AURORA OBSERVATORY',
+      '9bf5c0',
+      () => scienceScene(15, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'RARE',
+      '皆既日食',
+      'TOTAL SOLAR ECLIPSE',
+      'ffd7a0',
+      () => scienceScene(16, 'nxscene' + ++sceneSerial),
+    ],
+    [
+      'RARE',
+      '流星群',
+      'METEOR SHOWER',
+      'c4e1ff',
+      () => scienceScene(17, 'nxscene' + ++sceneSerial),
+    ],
+    ['RARE', '超新星', 'SUPERNOVA', 'ff9ebf', () => scienceScene(18, 'nxscene' + ++sceneSerial)],
+    [
+      'RARE',
+      'NEXUS全観測網',
+      'NEXUS GRAND CONVERGENCE',
+      'e9d598',
+      () => scienceScene(19, 'nxscene' + ++sceneSerial),
+    ],
   ];
   // Rare outcomes occupy exactly 6% of the unit interval. All 15 normal themes share 94%.
   const roll = random();
