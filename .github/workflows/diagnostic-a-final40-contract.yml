@@ -1,0 +1,63 @@
+name: Isolated A final forty contracts
+on:
+  push:
+    branches: [diagnostics/encyclopedia-a-final40-contract-20261209]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - batch: structure-astronomy
+            ref: '70e6d867a0971f21d701a7b24d4d30785d638d09'
+            ids: 'AST.01 AST.02 AST.03 AST.04 AST.05 AST.06 AST.07 AST.08 UP.31 UP.32 UP.33 UP.34 UP.35 UP.36 UP.37'
+          - batch: twilight
+            ref: '554140cdba2e98df543d22d4a5c57b03449b606d'
+            ids: 'AST.09 AST.10 AST.11 AST.12 AST.13'
+          - batch: lunar-twilight
+            ref: 'a30dfe5ffe9e0cf1287b03612e53addd65cea38d'
+            ids: 'AST.14 AST.15 AST.16 AST.17 AST.18'
+          - batch: lunar-coordinates
+            ref: 'b4c6ed965a58e1caed9e615325817ca9277b9503'
+            ids: 'AST.19 AST.20 AST.21 AST.22 AST.23'
+          - batch: solar-calendar
+            ref: '7d3a17ee5c7b66f5296d9157268449d1b13c8864'
+            ids: 'AST.24 AST.25 AST.26 AST.27 AST.28'
+          - batch: space-weather
+            ref: 'a83e45e6805dc6e1f45f179bec765e29551b9550'
+            ids: 'AST.29 AST.30 SW.01 SW.02 SW.03'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '83d1296e90fcaf3d16832c970edd72c2b17981cc'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - name: Validate using current official contract
+        shell: bash
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/a-pack/assets/world-encyclopedia"
+          mkdir -p "$p/items" "$p/status" "$p/figures" "$p/notes"
+          for id in $IDS; do
+            cp "candidate/assets/world-encyclopedia/items/$id.json" "$p/items/"
+            cp "candidate/assets/world-encyclopedia/status/$id.json" "$p/status/"
+            cp -r "candidate/assets/world-encyclopedia/figures/$id" "$p/figures/"
+            cp -r "candidate/assets/world-encyclopedia/notes/$id" "$p/notes/"
+          done
+          python baseline/world_backend/encyclopedia_contract/validate.py --repo baseline --pack "$RUNNER_TEMP/a-pack"
