@@ -1399,7 +1399,14 @@
     "category": "雪氷",
     "body": "波立つ海で氷の粒が集まり、円盤状の氷になることがあります。パンケーキアイスと呼ばれる形態です。",
     "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
-    "credit": "米国雪氷データセンター"
+    "credit": "米国雪氷データセンター",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pancake_ice.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Pancake_ice.jpg/330px-Pancake_ice.jpg",
+      "credit": "Stanisław Węsławski / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "波立つ海で氷の粒が集まり、円盤状の氷になることがあります。パンケーキアイスと呼ばれる形態です。 写真は2018年3月3日、ポーランドのグディニャ・オルウォヴォで撮影された円盤状の氷。"
   },
   {
     "id": "P40",
@@ -1822,7 +1829,14 @@
     "category": "地熱",
     "body": "地下の熱水と蒸気が狭い通路などの条件によって周期的に噴出します。高温のため指定区域外には入らず資料で観察します。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg",
+      "credit": "Phil Konstantin (Philkon) / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "地下の熱水と蒸気が狭い通路などの条件によって周期的に噴出します。高温のため指定区域外には入らず資料で観察します。 写真は2003年5月27日、米国イエローストーン国立公園のオールド・フェイスフル間欠泉を近くの山上から撮影したもの。"
   },
   {
     "id": "P42",
@@ -1854,7 +1868,14 @@
     "category": "地質",
     "body": "溶岩などが冷却・収縮すると規則的な割れ目が発達し、多角形の柱をつくる場合があります。幾何学的な岩壁の成因を考えます。",
     "url": "https://www.nps.gov/subjects/volcanoes/columnar-jointing.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Columnar_basalt_King_George_Island.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Columnar_basalt_King_George_Island.JPG/330px-Columnar_basalt_King_George_Island.JPG",
+      "credit": "Acaro / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "溶岩などが冷却・収縮すると規則的な割れ目が発達し、多角形の柱をつくる場合があります。幾何学的な岩壁の成因を考えます。 写真は2007年12月20日、南極キングジョージ島の柱状玄武岩。"
   },
   {
     "id": "P46",
@@ -1870,7 +1891,14 @@
     "category": "火山・海洋",
     "body": "水中で溶岩が急冷され、丸みを帯びた形に成長することがあります。水中での噴出を示す地質学的な証拠です。",
     "url": "https://volcano.wr.usgs.gov/vsc/glossary/pillow_lava.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pillow_lava.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Pillow_lava.jpg/330px-Pillow_lava.jpg",
+      "credit": "Hiral jain 1 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "水中で溶岩が急冷され、丸みを帯びた形に成長することがあります。水中での噴出を示す地質学的な証拠です。 写真は2018年4月7日撮影の枕状溶岩の露頭。撮影地は原典に記載されていません。"
   },
   {
     "id": "P48",
@@ -1878,7 +1906,14 @@
     "category": "火山",
     "body": "滑らかで縄状にも見える表面を持つ玄武岩質溶岩。冷却しつつ流れる溶岩の表面形態の一つです。",
     "url": "https://volcano.wr.usgs.gov/volcanic_ash/glossary/pahoehoe.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:PahoehoeLava.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/PahoehoeLava.jpg/250px-PahoehoeLava.jpg",
+      "credit": "J.D. Griggs, USGS / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "滑らかで縄状にも見える表面を持つ玄武岩質溶岩。冷却しつつ流れる溶岩の表面形態の一つです。 写真は1990年7月16日、ハワイ島キラウエア火山のカラパナで道路上を前進するパホイホイ溶岩。"
   },
   {
     "id": "P49",
