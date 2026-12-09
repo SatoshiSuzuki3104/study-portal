@@ -50,3 +50,47 @@ test('new source families distinguish observations, forecast models and derived 
   assert.match(explain(row('SW.11', 'noaa_plasma', 'OBS')).process, /P＝/);
   assert.match(explain(row('SW.16', 'goes_proton', 'DERIVED')).process, /S1–S5/);
 });
+
+test('river general study remains available without a saved series', () => {
+  const study = vm.runInNewContext(
+    source.replace(/export function /g, 'function ') + '\ngeneralMeasurementStudy',
+  );
+  for (const id of ['RIV.01', 'RIV.02']) {
+    const d = study(id);
+    assert.match(d.note, /採用型式/);
+    assert.equal(d.topics.length, 7);
+    assert.match(d.topics[1][1], /9.81 kPa/);
+    assert.match(d.topics[2][1], /Δt\/2/);
+    assert.equal(d.links.length, 2);
+  }
+  assert.match(study('RIV.02').topics[6][1], /片方が欠測/);
+  assert.equal(study('FIN.01'), null);
+  assert.match(explain({ id: 'RIV.01' }).status, /未取得/);
+});
+
+test('river rendering displays the diagram and general content with no row', () => {
+  const render = vm.runInNewContext(
+    source.replace(/export function /g, 'function ') + '\nrenderMeasurementLineage',
+  );
+  function E(tag, text) {
+    return {
+      tag,
+      text,
+      style: {},
+      children: [],
+      append(...children) {
+        this.children.push(...children);
+      },
+    };
+  }
+  const section = (root, title, text) => root.append(E('h4', title), E('p', text));
+  const safeLink = (url, label) => E('a', label);
+  const flatten = (n) => [n, ...n.children.flatMap(flatten)];
+  for (const c of [{ id: 'RIV.01' }, { id: 'RIV.02' }]) {
+    const nodes = flatten(render(c, { E, section, safeLink }));
+    assert.ok(nodes.some((n) => n.text === '保存系列未選択・未取得'));
+    assert.ok(nodes.some((n) => n.text === '水位観測の一般原理（保存データ不要）'));
+    assert.ok(nodes.some((n) => n.tag === 'img' && n.src.startsWith('data:image/svg+xml')));
+    assert.ok(nodes.some((n) => n.text === '自治体電気職の点検'));
+  }
+});
