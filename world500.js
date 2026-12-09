@@ -3120,12 +3120,15 @@ function createObservationDashboard({
     .world500-comment-followup { color: var(--comment-followup); }
     #world500Chart .world500-theme { container-type:inline-size; }
     #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
-    @container (min-width:660px) {
+    @container (min-width:900px) {
       #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
       #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
       #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
-      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:22px; }
+      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:26px; }
     }
+    #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
+    #world500Chart .world500-scientific-insight input, #world500Chart .world500-scientific-insight button { box-sizing:border-box; min-width:0; max-width:100%; }
+    #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
     #world500Chart .world500-theme-grid > .world500-chart-card[data-expanded='true'] { grid-column:1 / -1; }
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
     #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
@@ -4005,10 +4008,15 @@ function createObservationDashboard({
     RIV: 'RIV.01 RIV.02 RIV.03 RIV.04 RIV.05 RIV.08 RIV.10',
     SEA: 'SEA.10 SEA.11 SEA.12 SEA.13 SEA.15 SEA.18 SEA.19 SEA.47 WX.13 WX.15',
   };
+  function insightRelatedIds(primary, card) {
+    if (!primary.length || card.period !== 'day') return [];
+    const category = card.category || primary[0].id.split('.')[0];
+    return (insightRelated[category] || '').split(' ').filter(Boolean);
+  }
   function selectInsightRelated(primary, candidates, card, start, end) {
     if (!primary.length || card.period !== 'day') return [];
     const ids = new Set(primary.map((item) => item.id));
-    const order = (insightRelated[card.category || primary[0].id.split('.')[0]] || '').split(' ');
+    const order = insightRelatedIds(primary, card);
     const dates = [...primary[0].values.keys()]
       .filter(
         (date) =>
@@ -4075,6 +4083,31 @@ function createObservationDashboard({
     }
     return output;
   }
+  async function fetchInsightRelated(primary, loaded, card, start, end, token) {
+    if (!primary.length || card.period !== 'day') return [];
+    if (['index', 'convert', 'clock', 'event'].includes(card.style)) return [];
+    if (Date.parse(end) - Date.parse(start) > 30 * DAY_MS) return [];
+    const location = primary[0].location;
+    const kind = JSON.parse(primary[0].key)[3];
+    if (!location || !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(kind)) return [];
+    if (
+      primary.some(
+        (item) => item.location !== location || JSON.parse(item.key)[3] !== kind,
+      )
+    )
+      return [];
+    const known = new Set([...primary, ...loaded].map((item) => item.id));
+    const metrics = insightRelatedIds(primary, card)
+      .filter((id) => !known.has(id) && byId.get(id)?.supported)
+      .slice(0, 6)
+      .map((id) => byId.get(id));
+    const c = cfg();
+    if (!metrics.length || !c || token !== generation) return [];
+    const relatedCard = { metrics };
+    const rows = await records(relatedCard, kind, start, end, c, location, token, false);
+    if (token !== generation) return [];
+    return collectSeries(rows, relatedCard, kind);
+  }
   // Local scientific AI: no request is made until an individual chart is selected.
   let insightBusy = false;
   let insightSession = null;
@@ -4120,7 +4153,28 @@ function createObservationDashboard({
       for (const node of dashboard?.querySelectorAll('.world500-scientific-insight') || []) {
         if (node !== box) candidates.push(...(insightEvidence.get(node) || []));
       }
-      const related = selectInsightRelated(series, candidates, card, start, end);
+      const requestGeneration = generation;
+      insightBusy = true;
+      button.disabled = true;
+      connect.disabled = true;
+      result.textContent = '関連データを照合しています…';
+      let lookupFailed = false;
+      try {
+        const fetched = await fetchInsightRelated(
+          series, candidates, card, start, end, requestGeneration,
+        );
+        candidates.push(...fetched);
+      } catch {
+        lookupFailed = true;
+      } finally {
+        insightBusy = false;
+        button.disabled = false;
+        connect.disabled = false;
+      }
+      if (!box.isConnected || requestGeneration !== generation) return;
+      const related = ['index', 'convert', 'clock', 'event'].includes(card.style)
+        ? []
+        : selectInsightRelated(series, candidates, card, start, end);
       const payload = {
         model: insightSession.model,
         title: card.title,
@@ -4173,6 +4227,7 @@ function createObservationDashboard({
         const evidence = el('details');
         evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
         evidence.append(el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'));
+        if (lookupFailed) evidence.append(el('small', '関連データの追加取得に失敗。確認済みの系列のみ使用。', 'muted'));
         result.append(evidence);
       }
       if (insightCache.has(key)) {

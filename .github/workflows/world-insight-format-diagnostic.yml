@@ -1,0 +1,20 @@
+name: World insight formatting diagnostic
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  formatting-diff:
+    if: github.head_ref == 'feature/world-scientific-insight-20261209'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Format candidate files and print patch (no repository write)
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --write frontend/world/observation-dashboard.js nexus-ai/world-insight.cjs nexus-ai/world-insight.test.cjs tests/frontend/observation-dashboard.test.cjs
+          git diff -- frontend/world/observation-dashboard.js nexus-ai/world-insight.cjs nexus-ai/world-insight.test.cjs tests/frontend/observation-dashboard.test.cjs
