@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOL.03",
+  "title_ja": "大気上端水平面日射 日積算",
+  "unit": "kWh/m²",
+  "revision": 1,
+  "status": "作成中"
+}

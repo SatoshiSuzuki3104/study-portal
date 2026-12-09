@@ -1,0 +1,1078 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOL",
+  "items": {
+    "SOL.01": {
+      "metric_id": "SOL.01",
+      "title_ja": "直達法線日射 日積算",
+      "title_en": "Daily integrated direct normal irradiation",
+      "unit": "kWh/m²",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "太陽から地表に届く短波放射のうち、太陽の方向から到来する成分を、太陽光線に垂直な面で評価する量が直達法線放射照度である。大気による吸収や散乱によって地表へ届く直達成分は変化する。水平面で受ける直達成分は太陽の高度に応じて変化し、天空からの散乱成分を含む全天日射とは異なる。放射照度を時間について積分すると単位面積当たりの放射エネルギーとなる。直達成分は集光型太陽エネルギー利用などで重要だが、固定された受光面で利用できる全放射量とは区別する。",
+        "scope": "関連概念：Direct solar irradiance",
+        "difference": "NEXUSはdirect_normal_irradianceの前1時間平均24区間の日積算予報。現地実測や発電電力量ではない。",
+        "checked_at": "2026-12-09",
+        "ja": null,
+        "en": {
+          "title": "Direct solar irradiance",
+          "url": "https://en.wikipedia.org/wiki/Direct_solar_irradiance"
+        },
+        "attribution": "英語Wikipediaの関連概念の検索結果を参照した独自解説。日本語対応記事の本文照合は未実施。"
+      },
+      "article": {
+        "version": 1,
+        "title": "直達法線日射 日積算 — DNI・光路長・直達成分",
+        "lead": "DNI・光路長・直達成分をモデル仕様、科学理論、施設電気設備への応用から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直達法線日射は太陽の方向を追う受光面に入射する直達成分を評価する。雲によって太陽が遮られると直達成分が小さくても、天空からの散乱日射が残る場合がある。集光器のように太陽の方向からの光を利用する設備ではDNIが重要な入力となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射をエネルギー資源として考える際は、受光面の向きと対象時間を定めることが重要である。単位面積当たりの電磁波のエネルギーであり、照度や気温、日照時間、電力計が示す電力量とは別の量である。予報を利用する場合は現地で測定した値との違いも考慮する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "FAO"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直達法線日射の英語略称はDNIである。法線面とは太陽光線に対して垂直な面を意味し、地表の水平面とは異なる。NEXUSのSOL.01はdirect_normal_irradianceの前1時間平均を日積算したもので、散乱成分や固定パネルの全入射日射を含まない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra513.pyは前1時間平均の放射照度W/m²を1時間ずつ積算し、1000で割ってkWh/m²に変換する。JSTの00時から翌日00時までの24区間を含めるため、入力の時刻ラベルは01時から翌00時までとなる。00時の値は前日の最後の1時間に属する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=\\frac{1}{1000}\\sum_{i=1}^{24}\\bar I_i\\Delta t",
+                  "note": "前1時間平均W/m²、Δt=1h、HはkWh/m²。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽天頂角60度、仮想DNI800W/m²なら水平面上の直達成分は400W/m²になる。さらに散乱水平面日射100W/m²なら全天水平面日射は500W/m²である。三つの量は受光面と成分の区別によって関係づけられる。"
+                },
+                {
+                  "type": "text",
+                  "text": "模式図の数値は原理を理解するための仮想条件であり、実際の塚本周辺の予報値や発電実績を表さない。1kWh/m²は3.6MJ/m²である。日積算値とW/m²で表示される1時間平均最大値を混同すると、エネルギーとパワーを取り違える。"
+                },
+                {
+                  "type": "figure",
+                  "id": "geometry"
+                },
+                {
+                  "type": "figure",
+                  "id": "components"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直達法線日射が水平面全天日射より大きくても矛盾とは限らない。太陽高度が低いと水平面への直達成分は投影によって小さくなるためである。反対に厚い雲でDNIが弱くても散乱日射が存在する。数値の大小だけで異常判定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射計の値を比較するときは、センサがどの方向を向き、どの波長域と方向範囲の放射を受けるかを確認する。光の明るさを人の視感度で重み付けした照度luxを、波長分布の情報なしに一定係数で放射照度へ換算しない。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOL.02は南向き30度の面の全天成分、SOL.03は大気上端の水平面日射であり、本指標とは面の向きと放射成分が異なる。SOL.04の散乱割合は散乱水平面と全天水平面の積算値の比であり、DNIとの比ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "他の指標と比較する場合には同じ地点、対象日、JSTの集計区間、予報モデル、取得時点を揃える。太陽位置は太陽時に関係するので、時計の12時を必ず太陽南中と見なさない。地理的な経度と均時差も関係する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽からの平行光線に対し水平面に垂直な方向と光線の角を天頂角θzとする。直達水平面放射照度はDNI×cosθzであり、太陽が地平線上にある昼の条件で適用する。散乱水平面日射DHIを加えると全天水平面日射GHIとなる。時間平均の積にそのまま適用すると誤差が生じ得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "幾何学的な入射角は受光面の法線と太陽光の方向から定義する。角度を水平面から測る場合と鉛直方向から測る場合では余弦と正弦の関係が変わる。放射束を扱う理論は面積の定義と角度の規約を先に確認すると誤りを防げる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "GHI=DNI\\cos\\theta_z+DHI",
+                  "note": "昼の瞬間値、単位W/m²。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大気を均質な減衰媒質と仮定した単純モデルでは直達成分は光学的厚さτと相対光学空気質量mにより指数関数的に減少する。仮想の大気外法線放射1361W/m²、τ=0.2、m=2なら約912W/m²になる。実際の大気では波長依存性、雲、散乱の複雑さがある。"
+                },
+                {
+                  "type": "text",
+                  "text": "放射照度の積分は時間とともに到達するエネルギーを合計する操作である。1時間平均値はその1時間の積分を時間で割った量であるため、完全な時間区間なら平均に区間長を掛けて加算できる。毎正時の瞬間値を足す場合とは意味が違う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "DNI\\simeq I_0e^{-\\tau m}",
+                  "note": "I0は大気外法線放射照度。仮想灰色減衰。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1361e^{-0.4}\\simeq912",
+                  "note": "仮想W/m²。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直達日射を測定するには太陽を追尾する直達日射計が用いられる。追尾誤差や視野、光学窓の汚れ、校正が測定に影響する。モデルのdirect_normal_irradianceは予報から提供される量であり、対象地点に設置した直達日射計の実測ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得元はOpen-MeteoのDWD ICON API。icon_global、Asia/Tokyo、cell_selection=land、tilt=30、azimuth=0を指定する。取得対象は最大3日間で、前1時間平均に対応するため最後の対象日の翌日まで取得する。単位、時刻列、座標、値域を検査する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CODE",
+                "FAO"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽高度が低い場合、水平面の直達成分からDNIを逆算するとcosθzが小さいため誤差が増幅される。仮想θz=80度で水平面直達成分の誤差10W/m²があれば、角度が正確と仮定してDNIの誤差は約57.6W/m²となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射の値域検査と物理的な予報精度は独立である。0～1800W/m²を満たす入力でも、雲や太陽位置の時間解像度、モデルの格子、日陰の扱いなどによって誤差が生じ得る。実際の通信・保存と現地観測との比較は別途必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta DNI=\\Delta I_b/\\cos\\theta_z",
+                  "note": "角度固定の誤差伝播。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想のDNIが6時間800W/m²、残り18時間0なら日積算は4.8kWh/m²になる。同じ6時間で天頂角が一定60度と仮定すれば水平面直達成分は2.4kWh/m²になる。実際の太陽角度は時間変化するので区間ごとの投影が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例で6時間にわたって平均500W/m²、その他の18区間で0なら日積算は3kWh/m²になる。同じ日積算値でも短時間の強い放射と長時間の弱い放射では設備の出力変動が異なる。欠測を0として補うことは現行仕様では行わない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "daily"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=6\\times800/1000=4.8",
+                  "note": "仮想DNI日積算kWh/m²。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "FAO"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日積算DNIを読んだら太陽法線面での値であることを最初に確認する。固定された南向きパネルや水平面への入射量を知るには太陽位置や散乱成分が必要になる。DNIが高くても実際の受光面に影があれば利用できるエネルギーは減る。"
+                },
+                {
+                  "type": "text",
+                  "text": "まず対象変数、単位、面の方向、対象日と取得時刻、24入力の完全性を調べる。記録種別はFCSTであって、日射計による実測値の代替ではない。予報更新により同じ対象日の値が変化する可能性も記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "晴天のDNIは太陽高度や大気の透明度に関係する。正常範囲を一つの数値で設定せず、同じ季節・条件の長期値や大気外日射を参照する。日積算DNIを大気上端水平面日射で割った値を単純な水平面晴天指数としない。"
+                },
+                {
+                  "type": "text",
+                  "text": "本指標には全国共通の発電設備や建築物の安全性を決める判定値は設定されていない。長期比較には同じ定義の系列と比較期間を確保する。単日の予報から年発電量や経済性を決めず、設備条件と長期的な気象資料を用いる。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の太陽天頂角を0、30、60、80度と変えると、800W/m²のDNIの水平面直達成分は800、約693、400、約139W/m²になる。太陽が低いほど水平面の投影が小さくなるが、この計算では大気減衰の変化を含めていない。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の教材の計算例は自作の仮想入力から求めた結果である。原典の定義とコードの集約条件は確認したが、実際の予報数値・DB保存・現地計測は確認していない。予報、観測、理論計算の値を明示して区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_b=800\\cos60^\\circ=400",
+                  "note": "仮想水平面直達W/m²。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単純な平面大気の近似m≈1/cosθzは地平線付近で不適切になる。地球大気の曲率や屈折を考慮するモデルが必要になる場合がある。波長別の吸収や散乱を一つの光学的厚さで表す仮想式も万能ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射の単一の値から、設備の発電量や室内熱負荷を一意に決めることはできない。受光面の面積、方向、影、光学特性、温度、電気的な損失などを目的に応じて追加する。相関の有無と現象の因果関係は別に検討する。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直達日射のデータを検算する際は直達水平面と直達法線を取り違えない。同一時刻のGHI、DHI、太陽位置との関係を調べる場合、前1時間平均における太陽角度の変化を考慮する。単一時刻の角度で平均値の厳密な関係を要求しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証時は元の24区間の時刻と値を保存し、日積算の再計算を行う。値域内であっても単位が異なるデータを受け入れず、欠測と夜間の物理的なゼロを区別する。日射計を用いる場合は設置方向と校正記録も確認する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "FAO"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "集光型太陽熱発電では太陽を追尾し、直達光を受熱器に集める方式がある。一方一般的な太陽電池は散乱成分も利用できるので、DNI単独で発電量を評価することは適切ではない。設備の方式に応じて必要な日射成分を選ぶ。"
+                },
+                {
+                  "type": "text",
+                  "text": "太陽光利用では設備の方式によって必要な放射成分が異なる。事業計画では長期間の日射データ、発電機器の特性、施設の屋根や敷地条件を組み合わせる。日射量は資源の指標であり、電気として利用できるエネルギーとは区別する。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "PV"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に太陽法線を追尾する集光開口面積10m²、DNI日積算4.8kWh/m²、光学効率0.70とすれば受熱器に到達する仮想エネルギーは33.6kWhとなる。これは熱エネルギーであり、タービン等の変換効率や設備損失は別に考える。"
+                },
+                {
+                  "type": "text",
+                  "text": "ここで扱う仮想設備計算は放射エネルギーを面積に掛け、適切な変換効率などを考慮する練習である。定格容量、設備の損失、日陰、温度、運用上の制約が実際の出力に影響する。仮想条件での結果を実施設の設計値としない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=4.8\\times10\\times0.7=33.6",
+                  "note": "仮想集光受熱kWh。"
+                }
+              ],
+              "refs": [
+                "PV",
+                "FAO"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設に固定式の太陽光パネルがある場合、DNIは日射成分の分析に用いても、パネル面の全入射エネルギーの代用にはしない。配置、影、傾斜面日射、モジュール温度と電気出力を調査し、必要な保守を判断する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体電気職が公共施設の太陽光発電設備を調査する場合には、現場の配線図、モジュール配置、インバータ仕様、電力計の記録を確認する。予報と設備実績を比較するときも計測対象と日時を揃え、異常と天候変化を区別する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の放射・大気光学、電験二種一次の発電・エネルギー変換、技術士一次の物理・エネルギー分野と関連する。指数減衰と余弦投影の違いを理解すると、光の大気伝搬と面への入射を分けて説明できる。"
+                },
+                {
+                  "type": "text",
+                  "text": "資格のID・名称は直近のマスター照合結果を使用する。関連分野の紹介は法的な資格要件や特定の試験問題への出題を意味しない。過去問と対応させる際には年度、科目、問題文を個別に照合する。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は天頂角と光学的厚さを変えたときのDNIおよび水平面直達成分を比較することである。法線面への放射が減る要因と水平面への幾何学的な投影が減る要因を分け、仮想の固定面で利用可能なエネルギーを考える。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では受光面、角度、日射成分、単位、日界、欠測とゼロ、発電量への変換条件を確認する。式を使う前に対象物理量と仮定を説明し、数値が一致しても意味の違う指標を同一視しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "direct_normal_irradiance。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "kWh/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力単位は",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間区間は",
+                  "answer": "前1時間平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "必要な区間数は",
+                  "answer": "24。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日集計の入力時刻ラベルは",
+                  "answer": "01時～翌00時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "00時の前1時間平均は",
+                  "answer": "前日最後の1時間。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "500W/m²が6時間なら",
+                  "answer": "3kWh/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1kWh/m²は何MJ/m²か",
+                  "answer": "3.6。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "データ種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1区間欠測なら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "夜間の0と欠測は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日積算を1時間最大と同じに扱うか",
+                  "answer": "扱わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日射量は発電電力量そのものか",
+                  "answer": "違う。面積・変換条件が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "照度luxと放射照度は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実際の予報数値を図示したか",
+                  "answer": "いいえ。仮想条件。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "太陽正午は時計12時と必ず一致するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "本指標だけで設備設計を確定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "DNIの受光面は",
+                  "answer": "太陽光に垂直。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "DNI800、天頂角60度の水平直達は",
+                  "answer": "400W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "DHI100なら全天水平面は",
+                  "answer": "500W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想800W/m²×6hのDNI積算は",
+                  "answer": "4.8kWh/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "固定パネルの全日射と同じか",
+                  "answer": "違う。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "geometry": {
+            "path": "figures/SOL.01/geometry.svg",
+            "alt": "受光面の定義",
+            "caption": "面の方向を表す模式図。",
+            "source": "自作模式図・仮想条件（pipelineは現行コード）"
+          },
+          "components": {
+            "path": "figures/SOL.01/components.svg",
+            "alt": "放射成分",
+            "caption": "仮想の放射照度比較。",
+            "source": "自作模式図・仮想条件（pipelineは現行コード）"
+          },
+          "physics": {
+            "path": "figures/SOL.01/physics.svg",
+            "alt": "DNI・光路長・直達成分",
+            "caption": "仮想の専門計算。",
+            "source": "自作模式図・仮想条件（pipelineは現行コード）"
+          },
+          "pipeline": {
+            "path": "figures/SOL.01/pipeline.svg",
+            "alt": "取得・集計",
+            "caption": "現行コードの前1時間平均。",
+            "source": "自作模式図・仮想条件（pipelineは現行コード）"
+          },
+          "daily": {
+            "path": "figures/SOL.01/daily.svg",
+            "alt": "日積算の例",
+            "caption": "仮想6区間500W/m²。",
+            "source": "自作模式図・仮想条件（pipelineは現行コード）"
+          },
+          "comparison": {
+            "path": "figures/SOL.01/comparison.svg",
+            "alt": "仮想比較",
+            "caption": "同一仮想条件の面・成分または日射量の比較。",
+            "source": "自作模式図・仮想条件（pipelineは現行コード）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "前1時間平均、DNI・GTI・大気外日射",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "日射変数・方位角・傾斜角",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "FAO",
+          "organization": "FAO",
+          "title": "Chapter 3 - Meteorological data",
+          "url": "https://www.fao.org/4/X0490e/x0490e07.htm",
+          "section": "太陽幾何学・大気外日射・水平面日射",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PV",
+          "organization": "pvlib",
+          "title": "pvlib.irradiance.get_total_irradiance",
+          "url": "https://pvlib-python.readthedocs.io/en/stable/reference/generated/pvlib.irradiance.get_total_irradiance.html",
+          "section": "直達、天空散乱、地表反射",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/859009651cdb86b075ad569ebb4c5b40c9f529ee/world500_catalog.json",
+          "section": "SOL.01–06",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra513.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/859009651cdb86b075ad569ebb4c5b40c9f529ee/world_backend/extra513.py",
+          "section": "ROUTES、day_values、run、rec",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "太陽放射・大気光学"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 3,
+          "theme": "太陽光発電・エネルギー変換"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "放射・エネルギー"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "建築環境工学・日射"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOL.02",
+          "relation": "受光面・放射成分または集計方法の比較"
+        },
+        {
+          "id": "SOL.03",
+          "relation": "受光面・放射成分または集計方法の比較"
+        },
+        {
+          "id": "SOL.04",
+          "relation": "受光面・放射成分または集計方法の比較"
+        },
+        {
+          "id": "SOL.05",
+          "relation": "受光面・放射成分または集計方法の比較"
+        },
+        {
+          "id": "SOL.06",
+          "relation": "受光面・放射成分または集計方法の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一受光面・地点・モデル・JST日界・取得条件で比較。24区間完全時のみ。発電電力量や実測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "直達法線日射 日積算です。",
+            "前1時間平均をJST24区間で積算します。",
+            "発電電力量や現地実測とは異なります。"
+          ],
+          "figures": [
+            "geometry"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "太陽光に垂直な面の直達成分です。",
+            "日射照度W/m²を時間積分してkWh/m²にします。",
+            "前1時間平均の01時～翌00時を用います。",
+            "24区間すべて有効な場合のみ出力します。",
+            "設備の発電量とは別の値です。"
+          ],
+          "figures": [
+            "geometry",
+            "physics",
+            "pipeline"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "FAO",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "直達法線日射",
+          "放射照度"
+        ],
+        "definition": [
+          "前1時間平均",
+          "日積算"
+        ],
+        "contrast": [
+          "欠測",
+          "実測"
+        ],
+        "practice": [
+          "自治体電気職",
+          "発電量"
+        ],
+        "critical": [
+          "仮想",
+          "水平面"
+        ]
+      }
+    }
+  }
+}
