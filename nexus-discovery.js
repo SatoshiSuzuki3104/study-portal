@@ -771,6 +771,26 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P12: [
+        'https://commons.wikimedia.org/wiki/File:Lenticular.cloud.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Lenticular.cloud.jpg/250px-Lenticular.cloud.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P23: [
+        'https://commons.wikimedia.org/wiki/File:Mammatus_clouds.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mammatus_clouds.jpg/330px-Mammatus_clouds.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P21: [
+        'https://commons.wikimedia.org/wiki/File:SunPillar-Osaka-20080706.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/01/SunPillar-Osaka-20080706.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P24: [
+        'https://commons.wikimedia.org/wiki/File:Cb_virga_1.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/c/c6/Cb_virga_1.JPG',
+        'CC BY-SA 3.0',
+      ],
       T42: [
         'https://commons.wikimedia.org/wiki/File:Yomikaki_power_station.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yomikaki_power_station.jpg/330px-Yomikaki_power_station.jpg',
