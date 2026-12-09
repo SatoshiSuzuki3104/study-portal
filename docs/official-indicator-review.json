@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 653,
-  "individual_review_pending": 47,
+  "official_reference_added": 688,
+  "individual_review_pending": 12,
   "metrics": [
     {
       "id": "WX.01",
@@ -89,8 +89,11 @@
       "name": "絶対湿度",
       "category": "WX",
       "unit": "g/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.grc.nasa.gov/www/k-12/TRC/laefs/laefs_a.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.10",
@@ -447,16 +450,22 @@
       "name": "暖房度日 基準18℃",
       "category": "WX",
       "unit": "℃・日",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.eia.gov/energyexplained/units-and-calculators/degree-days.php",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.45",
       "name": "冷房度日 基準24℃",
       "category": "WX",
       "unit": "℃・日",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.eia.gov/energyexplained/units-and-calculators/degree-days.php",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.46",
@@ -1216,8 +1225,11 @@
       "name": "流星群活動予定",
       "category": "AST",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.nao.ac.jp/astro/basic/major-meteor-shower.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.01",
@@ -1466,8 +1478,11 @@
       "name": "NOx",
       "category": "AIR",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/hourei/04/000073.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.07",
@@ -1520,8 +1535,11 @@
       "name": "黄砂濃度",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/env/kosahp/4-5kosa.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.13",
@@ -1550,8 +1568,11 @@
       "name": "空間放射線量率",
       "category": "AIR",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://radioactivity.nra.go.jp/ja",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.01",
@@ -1881,8 +1902,11 @@
       "name": "日吉ダム流域平均日雨量",
       "category": "RIV",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.05",
@@ -1919,24 +1943,33 @@
       "name": "日吉ダム貯水量",
       "category": "RIV",
       "unit": "m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.09",
       "name": "日吉ダム貯水率",
       "category": "RIV",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.10",
       "name": "日吉ダム放流量",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.11",
@@ -1951,8 +1984,11 @@
       "name": "桂川濁度（渡月橋）",
       "category": "RIV",
       "unit": "度",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www1.river.go.jp/cgi-bin/SiteInfoDetail.exe?ID=406041286606200",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.13",
@@ -1967,8 +2003,11 @@
       "name": "桂川電気伝導率（渡月橋）",
       "category": "RIV",
       "unit": "mS/m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www1.river.go.jp/cgi-bin/SiteInfoDetail.exe?ID=406041286606200",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.15",
@@ -2452,8 +2491,11 @@
       "name": "ポンド円",
       "category": "FIN",
       "unit": "円/GBP",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.11",
@@ -2526,24 +2568,33 @@
       "name": "金",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.lbma.org.uk/prices-and-data/lbma-precious-metal-prices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.18",
       "name": "銀",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.lbma.org.uk/prices-and-data/lbma-precious-metal-prices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.19",
       "name": "銅",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.lme.com/Market-data/Reports-and-data/LME-Official-Prices",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.20",
@@ -2588,16 +2639,22 @@
       "name": "経済指標発表予定",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.e-stat.go.jp/release-calendar",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.25",
       "name": "経済指標発表値",
       "category": "FIN",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.boj.or.jp/statistics/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.01",
@@ -2659,16 +2716,22 @@
       "name": "スギ花粉",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/chemi/anzen/kafun/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.07",
       "name": "ヒノキ花粉",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/chemi/anzen/kafun/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.08",
@@ -2691,40 +2754,55 @@
       "name": "霜観測",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kori.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.11",
       "name": "セミ初鳴",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/osaka/kansoku/seibutsukisetsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.12",
       "name": "渡り鳥観察",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/press/files/jp/3382.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.13",
       "name": "野鳥種数",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/press/files/jp/3382.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.14",
       "name": "昆虫観察",
       "category": "BIO",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/press/files/jp/3382.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.15",
@@ -2816,24 +2894,33 @@
       "name": "停電情報",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kansai-td.co.jp/teiden-info/index.php",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.09",
       "name": "断水情報",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.city.osaka.lg.jp/suido/page/0000548794.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.10",
       "name": "鉄道運行障害",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://trafficinfo.westjr.co.jp/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.11",
@@ -2848,16 +2935,22 @@
       "name": "大阪市行政発表",
       "category": "SOC",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.city.osaka.lg.jp/hodoshiryo/0-Curr.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.13",
       "name": "吹田市行政発表",
       "category": "SOC",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.city.suita.osaka.jp/shisei/1018880/1018886/1043885/index.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.14",
@@ -2872,8 +2965,11 @@
       "name": "法令公布・施行情報",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kanpo.go.jp/index.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "GLB.01",
@@ -5738,16 +5834,22 @@
       "name": "地表付近CO₂モデル濃度 日平均",
       "category": "AIR",
       "unit": "ppm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-greenhouse-gas-forecasts",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.25",
       "name": "地表付近メタンモデル濃度 日平均",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-greenhouse-gas-forecasts",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.26",
@@ -6961,8 +7063,11 @@
       "name": "大阪湾モデル 深海波近似 波形勾配 日平均",
       "category": "SEA",
       "unit": "無次元",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ndbc.noaa.gov/faq/wavecalc.shtml",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.49",
