@@ -1,0 +1,53 @@
+name: Isolated A cloud and upper air contracts
+on:
+  push:
+    branches: [diagnostics/encyclopedia-a-upper-contract-20261209]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - batch: cloud
+            ref: 'c1a4713e528c9083ee6d4355f0ab49bc28668e24'
+            ids: 'UP.01 WX.32 WX.33 WX.34 WX.35'
+          - batch: temperature
+            ref: 'bc184daeef24d94b0f27e9c468fbca66dec55646'
+            ids: 'UP.02 UP.03 UP.04 UP.05 UP.06 UP.07 UP.08 UP.09 UP.10'
+          - batch: height-wind
+            ref: 'b486a6d174ac2b41ac0b0e634f371620b1723564'
+            ids: 'UP.11 UP.12 UP.13 UP.14 UP.15 UP.16 UP.17 UP.18 UP.19 UP.20 UP.21 UP.22 UP.23 UP.24 UP.25 UP.26 UP.27 UP.28 UP.29 UP.30'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'da3f87e7adfbb7ce42d1539859417102099e3826'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - name: Validate using current official contract
+        shell: bash
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/a-pack/assets/world-encyclopedia"
+          mkdir -p "$p/items" "$p/status" "$p/figures" "$p/notes"
+          for id in $IDS; do
+            cp "candidate/assets/world-encyclopedia/items/$id.json" "$p/items/"
+            cp "candidate/assets/world-encyclopedia/status/$id.json" "$p/status/"
+            cp -r "candidate/assets/world-encyclopedia/figures/$id" "$p/figures/"
+            cp -r "candidate/assets/world-encyclopedia/notes/$id" "$p/notes/"
+          done
+          python baseline/world_backend/encyclopedia_contract/validate.py --repo baseline --pack "$RUNNER_TEMP/a-pack"
