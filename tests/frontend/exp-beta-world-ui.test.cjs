@@ -33,7 +33,13 @@ function makeFixture() {
   }));
   result.series = references.map(
     ({ metricId, sourceId, location, unit, timeBasis, aggregation, origin }) => ({
-      metricId, sourceId, location, unit, timeBasis, aggregation, origin,
+      metricId,
+      sourceId,
+      location,
+      unit,
+      timeBasis,
+      aggregation,
+      origin,
     }),
   );
   const request = {
@@ -184,11 +190,27 @@ test('EXP-beta optional DOM panels and explicit save', async () => {
 
 async function verifyBinding(api, assert, makeRepository, makeStorage) {
   const { result, context, request } = makeFixture();
-  for (const field of ['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin']) {
-    const refs = request.references.map((ref, i) => i ? ref : { ...ref, [field]: 'different' });
-    assert.throws(() => api.researchNoteInput({ ...request, result, scope: context.scope, references: refs }));
+  for (const field of [
+    'metricId',
+    'sourceId',
+    'location',
+    'unit',
+    'timeBasis',
+    'aggregation',
+    'origin',
+  ]) {
+    const refs = request.references.map((ref, i) => (i ? ref : { ...ref, [field]: 'different' }));
+    assert.throws(() =>
+      api.researchNoteInput({ ...request, result, scope: context.scope, references: refs }),
+    );
   }
-  assert.throws(() => api.researchNoteInput({ ...request, result: {...result, series: undefined}, scope: context.scope }));
+  assert.throws(() =>
+    api.researchNoteInput({
+      ...request,
+      result: { ...result, series: undefined },
+      scope: context.scope,
+    }),
+  );
   if (!makeRepository || !makeStorage) return;
   let owner = context.scope;
   let state = { unrelated: { keep: true } };
@@ -204,19 +226,29 @@ async function verifyBinding(api, assert, makeRepository, makeStorage) {
       return true;
     },
   });
-  const repo = makeRepository({scope: owner, activeScope: () => owner, ...storage});
-  const input = {context, result, request, repository: repo, getContext: () => ({...context, scope: owner})};
+  const repo = makeRepository({ scope: owner, activeScope: () => owner, ...storage });
+  const input = {
+    context,
+    result,
+    request,
+    repository: repo,
+    getContext: () => ({ ...context, scope: owner }),
+  };
   assert.equal((await api.saveResearchResult(input)).state, 'ready');
   assert.equal((await api.saveResearchResult(input)).state, 'ready');
   assert.equal(writes, 1);
-  const restored = makeRepository({scope: owner, activeScope: () => owner, ...storage});
+  const restored = makeRepository({ scope: owner, activeScope: () => owner, ...storage });
   const notes = await restored.list();
   assert.equal(notes.length, 1);
   assert.equal(notes[0].revision, 1);
   assert.equal(notes[0].references[0].sourceId, result.series[0].sourceId);
   assert.equal(notes[0].references[1].metricId, result.series[1].metricId);
   assert.equal(state.unrelated.keep, true);
-  assert.equal((await api.saveResearchResult({...input, request:{...request, operationId:'other'}})).state, 'error');
+  assert.equal(
+    (await api.saveResearchResult({ ...input, request: { ...request, operationId: 'other' } }))
+      .state,
+    'error',
+  );
   assert.equal(writes, 1);
   owner = 'other';
   assert.equal((await api.saveResearchResult(input)).state, 'unavailable');
