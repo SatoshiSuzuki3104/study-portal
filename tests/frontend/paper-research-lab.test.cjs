@@ -32,7 +32,10 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(source.slice(start, chartStart), sandbox);
-vm.runInContext(source.slice(chartStart, end).replace('paperResearchObserveCharts();', ''), sandbox);
+vm.runInContext(
+  source.slice(chartStart, end).replace('paperResearchObserveCharts();', ''),
+  sandbox,
+);
 const prompt = (lens, level, question = 'なぜ変動する？') =>
   sandbox.paperResearchLabPrompt(question, '出典未確認', lens, level, '2026-12-09');
 
@@ -115,7 +118,11 @@ test('research notes reject unsupported versions, unsafe URLs, and invalid evide
   assert.throws(() => parseNote({ ...note, question: ' ' }));
   assert.throws(() => parseNote({ ...note, findings: [''] }));
   assert.throws(() => parseNote({ ...note, sources: Array(11).fill(sourceEntry) }));
-  for (const url of ['javascript:alert(1)', 'data:text/html,evil', 'https://user:pass@example.org']) {
+  for (const url of [
+    'javascript:alert(1)',
+    'data:text/html,evil',
+    'https://user:pass@example.org',
+  ]) {
     assert.throws(() => parseNote({ ...note, sources: [{ ...sourceEntry, url }] }));
   }
   assert.throws(() => parseNote({ ...note, sources: [{ ...sourceEntry, scope: 'verified' }] }));
