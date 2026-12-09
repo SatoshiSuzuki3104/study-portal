@@ -480,8 +480,7 @@ function diary418VoiceSetup() {
     if (!Recognizer || active) return;
     const date = $('diary418Date').value;
     if (notes.value.trim() && notes.dataset.date !== date) {
-      status.textContent =
-        '別の日付の記述が残っています。元の日付へ戻るか記述を消してください。';
+      status.textContent = '別の日付の記述が残っています。元の日付へ戻るか記述を消してください。';
       return;
     }
     try {
@@ -588,10 +587,9 @@ $('diary418PromptBtn').onclick = () => {
   try {
     diary418BuildPrompt();
     copyGenreText($('diary418Prompt').value);
-    $('diary418Status').textContent =
-      $('diary418VoiceNotes')?.value?.trim()
-        ? '記述を含めてコピーしました。ChatGPTへ貼り付けてください。'
-        : 'コピーしました。ChatGPTへ貼り付けたあと、続けて「日記記述欄」として今日の出来事・感想を音声入力してください。';
+    $('diary418Status').textContent = $('diary418VoiceNotes')?.value?.trim()
+      ? '記述を含めてコピーしました。ChatGPTへ貼り付けてください。'
+      : 'コピーしました。ChatGPTへ貼り付けたあと、続けて「日記記述欄」として今日の出来事・感想を音声入力してください。';
   } catch (e) {
     $('diary418Status').textContent = e.message;
   }
@@ -602,10 +600,9 @@ if ($('diary418Open'))
       let prompt = diary418BuildPrompt();
       copyGenreText(prompt);
       window.open('https://chatgpt.com/', '_blank', 'noopener');
-      $('diary418Status').textContent =
-        $('diary418VoiceNotes')?.value?.trim()
-          ? '記述を含めてコピーし、ChatGPTを開きました。貼り付けてください。'
-          : 'コピーしてChatGPTを開きました。貼り付け後、続けて「日記記述欄」として今日の出来事・感想を音声入力してください。';
+      $('diary418Status').textContent = $('diary418VoiceNotes')?.value?.trim()
+        ? '記述を含めてコピーし、ChatGPTを開きました。貼り付けてください。'
+        : 'コピーしてChatGPTを開きました。貼り付け後、続けて「日記記述欄」として今日の出来事・感想を音声入力してください。';
     } catch (e) {
       $('diary418Status').textContent = e.message;
     }
