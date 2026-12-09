@@ -809,7 +809,14 @@
     "category": "鹿児島県肝付町",
     "body": "宇宙観測用ロケットの打ち上げを支える施設。発射設備と追跡設備の役割を考える題材です。",
     "url": "https://www.jaxa.jp/about/centers/",
-    "credit": "JAXA施設一覧"
+    "credit": "JAXA施設一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:UchinouraSpaceCenterFromHoshigaoka.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/UchinouraSpaceCenterFromHoshigaoka.JPG/330px-UchinouraSpaceCenterFromHoshigaoka.JPG",
+      "credit": "Ippukucho / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "宇宙観測用ロケットの打ち上げを支える施設。発射設備と追跡設備の役割を考える題材です。 写真は2015年5月5日撮影の衛星ヶ丘から見た内之浦宇宙空間観測所。"
   },
   {
     "id": "T18",
@@ -865,7 +872,14 @@
     "category": "米国ハワイ州",
     "body": "マウナケア山頂の光学赤外線望遠鏡。高地の観測環境と精密な光学技術に注目します。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
-    "credit": "国立天文台施設一覧"
+    "credit": "国立天文台施設一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Subaru_mk_summit_light.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Subaru_mk_summit_light.jpg",
+      "credit": "Avriette (English Wikipedia) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "マウナケア山頂の光学赤外線望遠鏡。高地の観測環境と精密な光学技術に注目します。 写真は2005年公開のマウナケア山頂のすばる望遠鏡。"
   },
   {
     "id": "T25",
@@ -1644,7 +1658,14 @@
     "category": "滋賀県大津市から京都府京都市",
     "body": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。",
     "url": "https://www.maff.go.jp/j/nousin/sekkei/museum/m_bunka/siseki4/",
-    "credit": "農林水産省"
+    "credit": "農林水産省",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg/330px-The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg",
+      "credit": "鵜飼 実幸 / Wikimedia Commons（縮小画像）",
+      "license": "CC0 1.0"
+    },
+    "summary": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。 写真は2025年3月13日撮影の琵琶湖疏水・夷川閘門。"
   },
   {
     "id": "T49",
@@ -3044,7 +3065,14 @@
     "category": "長野県",
     "body": "上流域の貯水と水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg/250px-%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg",
+      "credit": "経済特区 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "上流域の貯水と水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2022年9月18日の味噌川ダムの貯水池と石積み斜面。"
   },
   {
     "id": "T87",
