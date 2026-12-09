@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 189,
-  "individual_review_pending": 511,
+  "official_reference_added": 240,
+  "individual_review_pending": 460,
   "metrics": [
     {
       "id": "WX.01",
@@ -5007,408 +5007,561 @@
       "name": "米国債1か月パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.52",
       "name": "米国債2か月パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.53",
       "name": "米国債3か月パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.54",
       "name": "米国債4か月パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.55",
       "name": "米国債6か月パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.56",
       "name": "米国債1年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.57",
       "name": "米国債2年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.58",
       "name": "米国債3年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.59",
       "name": "米国債5年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.60",
       "name": "米国債7年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.61",
       "name": "米国債20年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.62",
       "name": "米国債30年パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.68",
       "name": "米国債10年−2年利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.69",
       "name": "米国債10年−3か月利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.70",
       "name": "米国債30年−5年利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.63",
       "name": "米国債5年実質パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.64",
       "name": "米国債7年実質パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.65",
       "name": "米国債10年実質パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.66",
       "name": "米国債20年実質パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.67",
       "name": "米国債30年実質パー利回り",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.71",
       "name": "豪ドル対円 ECB換算（AUD）",
       "category": "FIN",
       "unit": "円/AUD",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.72",
       "name": "カナダドル対円 ECB換算（CAD）",
       "category": "FIN",
       "unit": "円/CAD",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.73",
       "name": "スイスフラン対円 ECB換算（CHF）",
       "category": "FIN",
       "unit": "円/CHF",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.74",
       "name": "人民元対円 ECB換算（CNY）",
       "category": "FIN",
       "unit": "円/CNY",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.75",
       "name": "香港ドル対円 ECB換算（HKD）",
       "category": "FIN",
       "unit": "円/HKD",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.76",
       "name": "シンガポールドル対円 ECB換算（SGD）",
       "category": "FIN",
       "unit": "円/SGD",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.77",
       "name": "韓国ウォン対円 ECB換算（KRW）",
       "category": "FIN",
       "unit": "円/KRW",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.78",
       "name": "インドルピー対円 ECB換算（INR）",
       "category": "FIN",
       "unit": "円/INR",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.79",
       "name": "インドネシアルピア対円 ECB換算（IDR）",
       "category": "FIN",
       "unit": "円/IDR",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.80",
       "name": "マレーシアリンギット対円 ECB換算（MYR）",
       "category": "FIN",
       "unit": "円/MYR",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.81",
       "name": "タイバーツ対円 ECB換算（THB）",
       "category": "FIN",
       "unit": "円/THB",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.82",
       "name": "フィリピンペソ対円 ECB換算（PHP）",
       "category": "FIN",
       "unit": "円/PHP",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.83",
       "name": "NZドル対円 ECB換算（NZD）",
       "category": "FIN",
       "unit": "円/NZD",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.84",
       "name": "スウェーデンクローナ対円 ECB換算（SEK）",
       "category": "FIN",
       "unit": "円/SEK",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.85",
       "name": "ノルウェークローネ対円 ECB換算（NOK）",
       "category": "FIN",
       "unit": "円/NOK",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.86",
       "name": "デンマーククローネ対円 ECB換算（DKK）",
       "category": "FIN",
       "unit": "円/DKK",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.87",
       "name": "ポーランドズロチ対円 ECB換算（PLN）",
       "category": "FIN",
       "unit": "円/PLN",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.88",
       "name": "チェココルナ対円 ECB換算（CZK）",
       "category": "FIN",
       "unit": "円/CZK",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.89",
       "name": "ハンガリーフォリント対円 ECB換算（HUF）",
       "category": "FIN",
       "unit": "円/HUF",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.90",
       "name": "ルーマニアレウ対円 ECB換算（RON）",
       "category": "FIN",
       "unit": "円/RON",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.91",
       "name": "アイスランドクローナ対円 ECB換算（ISK）",
       "category": "FIN",
       "unit": "円/ISK",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.92",
       "name": "メキシコペソ対円 ECB換算（MXN）",
       "category": "FIN",
       "unit": "円/MXN",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.93",
       "name": "ブラジルレアル対円 ECB換算（BRL）",
       "category": "FIN",
       "unit": "円/BRL",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.94",
       "name": "南アフリカランド対円 ECB換算（ZAR）",
       "category": "FIN",
       "unit": "円/ZAR",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.95",
       "name": "トルコリラ対円 ECB換算（TRY）",
       "category": "FIN",
       "unit": "円/TRY",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.96",
       "name": "イスラエルシェケル対円 ECB換算（ILS）",
       "category": "FIN",
       "unit": "円/ILS",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.97",
       "name": "米国債5年 名目−実質パー利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.98",
       "name": "米国債7年 名目−実質パー利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.99",
       "name": "米国債10年 名目−実質パー利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.100",
       "name": "米国債20年 名目−実質パー利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.101",
       "name": "米国債30年 名目−実質パー利回り差",
       "category": "FIN",
       "unit": "pt",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.21",
