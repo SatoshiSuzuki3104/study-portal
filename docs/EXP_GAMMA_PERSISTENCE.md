@@ -35,3 +35,23 @@ No production origin, production key contents or real account data are
 accessed. UI displays all six aggregate fields, never the state contents.
 A denied device-diagnostics context hides the control. EX04 revision tests
 also cover completed-state immutability. These are not production saves.
+
+## Host repository bridge
+
+createCheckpointBridge(getContext, repository) accepts only an approved
+host-owned repository. Explicit load/save calls read the current record;
+save validates the expected revision and progress before calling commit.
+A stored response must echo the exact validated revision and record.
+An unknown acknowledgement is not success; reload explicitly. Invalidate
+on account/date/navigation changes; stale results are suppressed, not
+rolled back. The repository must recheck authority and revision atomically
+at commit, serialize with all existing state writes, and acknowledge
+only after durable verification. No new production state key or field
+is selected here. Only one bridge operation can run concurrently.
+
+The browser fixture adds a synthetic checkpoint field to its isolated
+legacy state and uses unmodified portalDB put/flush/verify. It tests
+first save, progress update, reload, revision rejection and preservation
+of an unrelated field. This fixture is not the production repository.
+The actual shared account-state adapter and UI buttons remain pending
+coordinator approval. No new production storage or API.

@@ -131,6 +131,7 @@ def check_browser(browser):
         assert page.evaluate("routes.at(-1) === 'EX08'")
         assert page.locator("h4").count() == 5
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    check_checkpoint_bridge(page)
     page.evaluate("context.deviceStatsAllowed = false")
     assert page.evaluate("openFeature('EX09')")
     assert page.get_by_role("button", name="端末保存状態を確認する").count() == 0
@@ -140,6 +141,61 @@ def check_browser(browser):
     assert not page.evaluate("openFeature('EX10')")
     assert not errors, errors
     page.close()
+
+
+def check_checkpoint_bridge(page):
+    result = page.evaluate(
+        """async () => {
+        const {createCheckpointBridge} = await import(
+          '/frontend/expansion/system/checkpoint-bridge.mjs');
+        const lab = await import('/frontend/expansion/system/engineering-lab.mjs');
+        const key = 'techStudyPortal.v1';
+        const id = 'w:ojt-trouble-03';
+        // Fixture-only state owner: serialize through existing portalDB.
+        // Production must supply its own approved atomic state-owner adapter.
+        const repo = {
+          async read() {
+            await portalDB.flush();
+            await portalDB.verify(key);
+            return portalDB.read(key).checkpoint || {status: 'empty'};
+          },
+          async commit(proposal) {
+            await portalDB.flush();
+            const state = portalDB.read(key);
+            if ((state.checkpoint?.revision || 0) !== proposal.expectedRevision) {
+              return {status: 'conflict'};
+            }
+            const checkpoint = {
+              status: 'stored', revision: proposal.revision, record: proposal.record
+            };
+            await portalDB.put(key, {...state, checkpoint});
+            await portalDB.flush();
+            await portalDB.verify(key);
+            return portalDB.read(key).checkpoint;
+          }
+        };
+        const bridge = createCheckpointBridge(() => context, repo);
+        const initial = lab.startAttempt(id, context.scope, context.rows);
+        const first = await bridge.save(initial, 0, true);
+        const partial = lab.answerStage(initial, context.scope, 'safe');
+        const second = await bridge.save(partial, 1, true);
+        const restored = await bridge.load(id, true);
+        const conflict = await bridge.save(initial, 1, true);
+        return {
+          first: first.status, second: second.status, restored: restored.record.answers,
+          revision: restored.revision, conflict: conflict.status,
+          preserved: portalDB.read(key).fixture === 'synthetic'
+        };
+        }"""
+    )
+    assert result == {
+        "first": "stored",
+        "second": "stored",
+        "restored": ["safe"],
+        "revision": 2,
+        "conflict": "conflict",
+        "preserved": True,
+    }
 
 
 def main():
