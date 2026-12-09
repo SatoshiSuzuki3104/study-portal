@@ -529,6 +529,15 @@ function direct414BookmarkFunction(destination) {
     manual('分類検索エラー：' + String(e.message || e).slice(0, 180));
   }
 }
+/* Select a later unanswered question without wrapping or changing scope. */
+function direct414NextQuestion(current, count, hasAnswer) {
+  if (!Number.isInteger(current) || !Number.isInteger(count) || current < 1 || current > count)
+    return null;
+  for (let q = current + 1; q <= count; q++) {
+    if (!hasAnswer(q)) return q;
+  }
+  return null;
+}
 /* Direct handoff: only the existing Portal tab writes through the normal importer. */
 (() => {
   'use strict';
@@ -567,6 +576,25 @@ function direct414BookmarkFunction(destination) {
     toast('このリンクをブックマークバーへドラッグしてください');
   };
   document.getElementById('direct414Copy').onclick = () => copyGenreText(code);
+  const nextKey = 'sp414.continuousQualification';
+  const hint = document.getElementById('quickStudyHint');
+  let continuous = null;
+  if (hint) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:block;margin:8px 0;font-size:0.9em';
+    continuous = document.createElement('input');
+    continuous.type = 'checkbox';
+    try {
+      continuous.checked = localStorage.getItem(nextKey) === 'on';
+    } catch (_) {}
+    continuous.addEventListener('change', () => {
+      try {
+        localStorage.setItem(nextKey, continuous.checked ? 'on' : 'off');
+      } catch (_) {}
+    });
+    label.append(continuous, ' 新規解説の保存後、同じ科目・年度の次の未解説問題へ');
+    hint.before(label);
+  }
   const channel = new BroadcastChannel(CHANNEL),
     tab = id(),
     offers = new Map(),
@@ -611,10 +639,56 @@ function direct414BookmarkFunction(destination) {
       const p = sp40Packet(d.packet);
       if (!['qual', 'text'].includes(p.kind) || !p.url)
         throw Error('資格またはテキストの分類コードと会話URLが必要です。');
+      let follow = null;
       if (p.kind === 'text') text417Plan(p);
-      else sp40QualPlan(p); // Validate scope and rows before any mutation.
+      else {
+        const plan = sp40QualPlan(p); // Validate scope and rows before any mutation.
+        const current = state.sel;
+        if (
+          continuous?.checked &&
+          $('auto40').checked &&
+          current.id === plan.sel.id &&
+          current.sub === plan.sel.sub &&
+          current.year === plan.sel.year &&
+          plan.rows.some((r) => r.n === current.q)
+        ) {
+          const key = recordKey(current.q);
+          if (!answerEntries(key).some((e) => sp47Conversation(e.url) === plan.url)) {
+            follow = {
+              scope: p.meta.scope,
+              current: current.q,
+              first: plan.rows[0].n,
+              key,
+              url: plan.url,
+            };
+          }
+        }
+      }
       const ok = await sp40Register(d.packet, 'direct414');
-      reply(ok === true, $('status40').textContent);
+      let message = $('status40').textContent;
+      // Navigation is optional; it must never turn a completed save into a failed registration.
+      if (ok === true && follow && continuous?.checked && $('auto40').checked) {
+        try {
+          if (
+            recordKey() === follow.scope + '|' + follow.first &&
+            !window.portalHasDraft?.() &&
+            answerEntries(follow.key).some((e) => sp47Conversation(e.url) === follow.url)
+          ) {
+            const next = direct414NextQuestion(follow.current, sub().count, (q) =>
+              answerEntries(follow.scope + '|' + q).length > 0,
+            );
+            if (next !== null) {
+              sp40Move({ mode: 'qual', id: follow.scope + '|' + next });
+              message += '｜次の未解説問題を選択しました';
+            } else {
+              message += '｜同じ科目・年度に後続の未解説問題はありません';
+            }
+          }
+        } catch (_) {
+          message += '｜保存済み・次問の選択はできませんでした';
+        }
+      }
+      reply(ok === true, message);
     } catch (e) {
       reply(false, e.message || String(e));
     }
