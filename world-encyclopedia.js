@@ -4141,8 +4141,7 @@ const figures525 = {
   }
   function renderIndicatorAnomaly(panel, c, rec, rule) {
     panel.dataset.displayType = 'anomaly';
-    const position =
-      rec.unitMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
+    const position = rec.unitMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
     const diagram = E('div', null, 'official-deviation');
     const labels = E('div', null, 'official-deviation-labels');
     labels.append(E('span', '負の偏差'), E('strong', '基準 0'), E('span', '正の偏差'));
@@ -4152,9 +4151,7 @@ const figures525 = {
       const dot = E('span', null, 'official-dot');
       dot.style.left = position.position + '%';
       track.append(dot);
-      diagram.append(
-        E('strong', '選択値：' + rec.value + ' ' + rule.unit, 'official-deviation-value'),
-      );
+      diagram.append(E('strong', '選択値：' + rec.value + ' ' + rule.unit, 'official-deviation-value'));
     }
     diagram.append(track);
     if (position) {

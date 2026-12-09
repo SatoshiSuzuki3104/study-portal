@@ -285,8 +285,8 @@ test('Wikipedia introduction preserves the stored wording and uses shared annota
     ),
   );
   assert.ok(
-    editorial.wikipediaParagraphs526(w.difference).some((p) =>
-      editorial.selectEditorial526(p, rules).some((match) => match.role === 'critical'),
-    ),
+    editorial
+      .wikipediaParagraphs526(w.difference)
+      .some((p) => editorial.selectEditorial526(p, rules).some((match) => match.role === 'critical')),
   );
 });
