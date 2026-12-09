@@ -31,7 +31,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
-          ref: '63e8079b931f8ae0eb4797cb5eafdb1157bb80be'
+          ref: 'ac3bf3d36b2d546a74eff1da5d2e150621c7f2a9'
           path: input2
           persist-credentials: false
           sparse-checkout: |
@@ -95,7 +95,7 @@ jobs:
           cp "input1/assets/world-encyclopedia/status/AGR.01.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input1/assets/world-encyclopedia/figures/AGR.01" "$PACK/assets/world-encyclopedia/figures/"
           cp -r "input1/assets/world-encyclopedia/notes/AGR.01" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input2 rev-parse HEAD)" = "63e8079b931f8ae0eb4797cb5eafdb1157bb80be"
+          test "$(git -C input2 rev-parse HEAD)" = "ac3bf3d36b2d546a74eff1da5d2e150621c7f2a9"
           cp "input2/assets/world-encyclopedia/items/AGR.02.json" "$PACK/assets/world-encyclopedia/items/"
           cp "input2/assets/world-encyclopedia/status/AGR.02.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input2/assets/world-encyclopedia/figures/AGR.02" "$PACK/assets/world-encyclopedia/figures/"
