@@ -32,7 +32,7 @@ with sync_playwright() as p:
         page.evaluate("""catalog=>{window.writes=[];window.bridge={catalog,groups:{FIN:'経済'},metric:id=>catalog.find(x=>x.id===id),records:()=>[],study:()=>({}),saveStudy:async(...a)=>writes.push(a),qualifications:()=>[],missing:()=> '未取得',periodic:()=>false,icon:()=>null}}""",catalog)
         page.evaluate('id=>WorldEncyclopedia.open(bridge,id,"2026-12-10")',mid)
         d=page.locator(".world523-dialog")
-        article=d.locator(".world526-article")
+        article=d.locator("article.world526-article")
         def figures():
             for img in article.locator("figure img").all():
                 img.scroll_into_view_if_needed()
