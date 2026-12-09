@@ -1108,7 +1108,14 @@
     "category": "京都府南山城村",
     "body": "アーチ式と重力式の性質を併せ持つ形式のダム。水圧を堤体から地盤に伝える仕組みを考えます。",
     "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
-    "credit": "水資源機構・木津川ダム総合管理所"
+    "credit": "水資源機構・木津川ダム総合管理所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Takayama-1405-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Takayama-1405-r1.jpg/330px-Takayama-1405-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "アーチ式と重力式の性質を併せ持つ形式のダム。水圧を堤体から地盤に伝える仕組みを考えます。 写真は高山ダムの堤体と放流設備。"
   },
   {
     "id": "T27",
@@ -1148,7 +1155,14 @@
     "category": "兵庫県川西市",
     "body": "猪名川水系のダム。洪水時の貯留と放流の調整、警報設備など防災運用に注目します。",
     "url": "https://www.water.go.jp/kansai/hitokura/gaiyou/index.html",
-    "credit": "水資源機構"
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Hitokura-1511-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Hitokura-1511-r1.jpg/330px-Hitokura-1511-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "猪名川水系のダム。洪水時の貯留と放流の調整、警報設備など防災運用に注目します。 写真は一庫ダムの下流側から見た堤体。"
   },
   {
     "id": "T32",
@@ -1164,7 +1178,14 @@
     "category": "京都府宇治市",
     "body": "宇治川の洪水調節と用水供給、発電に関係する多目的ダム。水管理とエネルギーの関係が見どころです。",
     "url": "https://www.kkr.mlit.go.jp/river/dam/amagase.html",
-    "credit": "国土交通省近畿地方整備局"
+    "credit": "国土交通省近畿地方整備局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Amagase_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Amagase_Dam.jpg/330px-Amagase_Dam.jpg",
+      "credit": "ccfarmer (Prst) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "宇治川の洪水調節と用水供給、発電に関係する多目的ダム。水管理とエネルギーの関係が見どころです。 写真は2007年11月の天ヶ瀬ダムと鳳凰湖。"
   },
   {
     "id": "T34",
@@ -2968,7 +2989,14 @@
     "category": "岐阜県",
     "body": "大規模貯水池の水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tokuyama_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Tokuyama_Dam.jpg/250px-Tokuyama_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "大規模貯水池の水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2008年5月23日の徳山ダムの堤体。"
   },
   {
     "id": "T88",
@@ -3000,7 +3028,14 @@
     "category": "高知県",
     "body": "吉野川水系の水資源配分を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sameura_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Sameura_Dam.jpg/330px-Sameura_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "吉野川水系の水資源配分を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2008年8月27日の早明浦ダムの下流側。"
   },
   {
     "id": "T92",
