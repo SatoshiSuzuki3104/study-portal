@@ -90,7 +90,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-class AuditBudgetExceeded(TimeoutError):
+class AuditBudgetExceededError(TimeoutError):
     pass
 
 
@@ -173,7 +173,7 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
 
     def bounded_fetch(metric_id, date):
         if clock() - started >= AUDIT_BUDGET_SECONDS:
-            raise AuditBudgetExceeded("audit request-start budget exhausted")
+            raise AuditBudgetExceededError("audit request-start budget exhausted")
         return fetch(metric_id, date)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -197,7 +197,7 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
         "metric_count": len(metrics),
         "request_start_budget_seconds": AUDIT_BUDGET_SECONDS,
         "budget_exhausted_count": sum(
-            item.get("reason") == "AuditBudgetExceeded" for item in metrics
+            item.get("reason") == "AuditBudgetExceededError" for item in metrics
         ),
         "status_counts": dict(Counter(item["status"] for item in metrics)),
         "categories": {category: dict(counts) for category, counts in categories.items()},
