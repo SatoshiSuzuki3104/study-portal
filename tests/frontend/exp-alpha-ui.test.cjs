@@ -75,7 +75,10 @@ test('EX01 UI renders search and evidence and delegates navigation', async () =>
   assert.deepEqual(visits, [['paper', 'p']]);
   invalidate();
   panel.refresh();
-  assert.equal(root.find((node) => node.textContent === '論文｜気温研究'), null);
+  assert.equal(
+    root.find((node) => node.textContent === '論文｜気温研究'),
+    null,
+  );
   panel.dispose();
   assert.equal(root.children.length, 0);
 });
@@ -90,7 +93,10 @@ test('EX08 UI exposes reasons and does not write review history', async () => {
   assert.deepEqual(visits, [['paper', 'p']]);
   invalidate();
   panel.refresh();
-  assert.equal(root.find((node) => node.textContent === '論文｜気温研究'), null);
+  assert.equal(
+    root.find((node) => node.textContent === '論文｜気温研究'),
+    null,
+  );
   panel.dispose();
   assert.equal(root.children.length, 0);
 });

@@ -7,7 +7,10 @@ export function createKnowledgeIndex(scope) {
   kinds.add('observation');
   const rows = new Map();
   function norm(value) {
-    return String(value ?? '').normalize('NFKC').toLowerCase().trim();
+    return String(value ?? '')
+      .normalize('NFKC')
+      .toLowerCase()
+      .trim();
   }
   const key = (kind, id) => JSON.stringify([kind, id]);
   function upsert(row) {
