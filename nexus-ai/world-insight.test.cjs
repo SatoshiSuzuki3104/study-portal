@@ -96,7 +96,6 @@ test('related data cannot replace the primary chart', () => {
   assert.throws(() => validateInsightRequest(input, model));
 });
 
-
 test('accept a sourced textual event without interpreting it as a measured number', () => {
   const input = sample();
   input.style = 'event';

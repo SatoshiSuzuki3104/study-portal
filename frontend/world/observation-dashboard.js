@@ -3197,7 +3197,12 @@ function createObservationDashboard({
     const button = el('button', 'AI横断考察');
     button.type = 'button';
     button.onclick = () => {
-      const card = { title: metric.name, category: metric.category, metrics: [metric], period: 'day' };
+      const card = {
+        title: metric.name,
+        category: metric.category,
+        metrics: [metric],
+        period: 'day',
+      };
       let series = collectSeries([row], card, row.data_type);
       card.style = 'snapshot';
       if (!series.length) {
@@ -3217,7 +3222,11 @@ function createObservationDashboard({
             locationName: displayLocation(row.location_id, p.location?.name),
             unit: p.canonical_unit || '',
             snapshot: snapshot(row),
-            context: JSON.stringify([p.valid_from || '', p.valid_to || '', p.extra?.period_label || '']),
+            context: JSON.stringify([
+              p.valid_from || '',
+              p.valid_to || '',
+              p.extra?.period_label || '',
+            ]),
             values: new Map([[date, p.value_text]]),
             valueType: 'text',
           },

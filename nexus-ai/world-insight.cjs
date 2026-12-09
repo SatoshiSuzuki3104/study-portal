@@ -53,12 +53,13 @@ function validateInsightRequest(body, model) {
     total += s.points.length;
     const seen = new Set();
     const valueType = s.valueType ?? 'number';
-    if (
-      !['number', 'text'].includes(valueType) ||
-      (valueType === 'text' &&
-        (body.style !== 'event' || !s.source?.trim() || !s.location?.trim()))
-    )
-      throw new Error('Invalid value type');
+    if (!['number', 'text'].includes(valueType)) throw new Error('Invalid value type');
+    if (valueType === 'text') {
+      const hasSource = typeof s.source === 'string' && s.source.trim();
+      const hasLocation = typeof s.location === 'string' && s.location.trim();
+      if (body.style !== 'event' || !hasSource || !hasLocation)
+        throw new Error('Invalid event provenance');
+    }
     const points = s.points.map((p) => {
       if (
         !Array.isArray(p) ||

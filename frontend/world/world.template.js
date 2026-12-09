@@ -3694,7 +3694,7 @@
     );
   }
   const metricKindSelections = new Map();
-  function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし') {
+  function attachMetricKinds(card, id, rows, emptyLabel = '保存値なし', appendInsight = null) {
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
@@ -3756,7 +3756,7 @@
           line.append(el('small', '暫定・資料不足・品質未確認の参考値（比較対象外）'));
         else if (!isReference || periodLabel) line.append(compareStrip(row));
         line.append(encButton(id, row), rowDetail(row, { compact: true }));
-        if (scope === 'dashboard') observationDashboard.appendCardInsight(line, row, currentDate);
+        appendInsight?.(line, row, currentDate);
         fragment.append(line);
       }
       filtered.append(fragment);
@@ -5589,7 +5589,7 @@
           observationDashboard.appendCardInsight(line, r, currentDate);
           card.append(line);
         }
-        attachMetricKinds(card, m.id, list);
+        attachMetricKinds(card, m.id, list, '保存値なし', observationDashboard.appendCardInsight);
         grid.append(card);
       }
       d.append(grid);
