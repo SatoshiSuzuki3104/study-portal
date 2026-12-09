@@ -2275,6 +2275,10 @@ function createObservationDashboard({
     // width would overlap adjacent groups at long spans or high series counts.
     return Math.min(18, (plotWidth * 0.8) / (Math.max(1, days) + 1) / Math.max(1, seriesCount));
   }
+  function chartBarNeedsDetail(barWidth) {
+    // Two SVG units are roughly one CSS pixel on a half-width chart.
+    return barWidth < 2;
+  }
   function chartDateLabels(start, end) {
     const span = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const dates = [
@@ -3546,7 +3550,7 @@ function createObservationDashboard({
     const ticks = chartAxisTicks(b, card.style === 'clock');
     const x0 = chartAxisLeft(ticks),
       x1 = 715,
-      y0 = 24,
+      y0 = 36, // Separate unit text from the top numeric tick, including long compound units.
       y1 = 250,
       days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const barW = chartBarWidth(x1 - x0, days, series.length);
@@ -3776,6 +3780,14 @@ function createObservationDashboard({
       x0,
       x1,
     );
+    if (style === 'bar' && chartBarNeedsDetail(barW))
+      root.append(
+        el(
+          'small',
+          '棒が細くなる表示条件です。期間拡大または系列の絞り込みで確認してください。',
+          'muted world500-bar-density-note',
+        ),
+      );
     appendObservationComment(root, observationComment(series, card, start, end, true));
     appendScientificInsight(root, series, card, start, end);
     const legend = el('div', '', 'world500-chart-legend');
@@ -4887,6 +4899,7 @@ function createObservationDashboard({
     preferredAstroLocations,
     chartDateAtFraction,
     chartBarWidth,
+    chartBarNeedsDetail,
     chartAxisTicks,
     chartAxisLeft,
     chartDateLabels,
