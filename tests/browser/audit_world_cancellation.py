@@ -96,6 +96,7 @@ def audit(browser, markup):
         aborted_on_exit = page.evaluate("window.auditPending.filter(x=>x.signal.aborted).length")
         assert aborted_on_exit == 2, "Both obsolete requests must be aborted"
         chart_before = page.locator("#world500Chart").inner_html()
+        assert chart_before == "", "Leaving statistics must release chart DOM"
         page.evaluate("""() => {
             const {observer,target} = window.auditStale;
             observer.callback([{target,isIntersecting:true}]);
@@ -130,6 +131,7 @@ def audit(browser, markup):
             "in_flight_aborted_on_exit": aborted_on_exit,
             "new_generation_request_started": True,
             "observer_targets_after_exit": 0,
+            "chart_nodes_after_exit": 0,
             "page_errors": len(errors),
         }
     finally:
