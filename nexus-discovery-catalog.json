@@ -1343,7 +1343,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの比較画像。正面に近い向きの銀河で、渦巻腕に沿う星と塵の分布を比較できます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-628/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403c.jpg",
+      "source": "https://esawebb.org/images/weic2403c/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,200万光年先のうお座の銀河。Webbの赤外線画像では正面を向いた渦巻腕に沿って塵の細かな構造が見えます。PHANGS計画では星の誕生から周囲へのエネルギー放出までを調べています。"
   },
   {
     "id": "V52",
@@ -1351,7 +1358,14 @@
     "category": "宇宙",
     "body": "近赤外線・中赤外線などを用いたWebbとHubbleの観測比較。中心の棒状構造と渦巻腕の配置を見ます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1365/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403f.jpg",
+      "source": "https://esawebb.org/images/weic2403f/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5,600万光年先のろ座の銀河。中心を横切る棒状構造には逆S字状に曲がる塵の筋が重なっています。Webbの近・中赤外線観測から星形成に関わる星間物質の構造を研究できます。"
   },
   {
     "id": "V53",
@@ -1367,7 +1381,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの観測を比較し、銀河中心と腕に沿った発光領域を見比べます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1672/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403k.jpg",
+      "source": "https://esawebb.org/images/weic2403k/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,000万光年先のかじき座の銀河。中央の棒状構造から二本の渦巻腕が伸びています。Webbの赤外線画像は星と細い塵の筋が組み合わさった銀河中心部の構造を示しています。"
   },
   {
     "id": "V55",
@@ -1383,7 +1404,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの比較画像。中心の棒状構造から伸びる腕と星間物質の分布を見ます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1512/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403i.jpg",
+      "source": "https://esawebb.org/images/weic2403i/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のとけい座の棒渦巻銀河。中心の明るい核とそれを囲む環、棒を横切る塵の筋、棒の両端につながる渦巻腕がWebbの赤外線画像に現れています。"
   },
   {
     "id": "V57",
@@ -1391,7 +1419,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの異なる波長の画像を見比べ、渦巻構造と星間物質の見え方を学びます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1566/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403j.jpg",
+      "source": "https://esawebb.org/images/weic2403j/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), R. Chandar (UToledo), D. Calzetti (UMass), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,000万光年先のかじき座の渦巻銀河。中心部を取り巻く二本の際立った渦巻腕をWebbが赤外線で観測しました。腕に沿う塵の構造を手掛かりに星形成の過程を研究しています。"
   },
   {
     "id": "V58",
@@ -1399,7 +1434,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの画像で、銀河中心を横切る棒と渦巻腕のつながりを観察します。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1300/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403e.jpg",
+      "source": "https://esawebb.org/images/weic2403e/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,900万光年先のエリダヌス座の棒渦巻銀河。Webbの赤外線画像では明るい中心から伸びる棒と二本の渦巻腕が逆S字を描きます。星間物質の分布と星形成を調べる題材です。"
   },
   {
     "id": "V59",
