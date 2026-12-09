@@ -765,19 +765,45 @@
       date,
       c,
       preferred,
-      () => fetchDayOverview(date, c, preferred),
+      (previous) => fetchDayOverview(date, c, preferred, previous),
       date < today(),
     );
   }
-  async function fetchDayOverview(date, c, preferred) {
+  async function fetchDayOverview(date, c, preferred, previous) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
+    const ordinaryParams = { ...params, source_id: 'neq.' + osakaLazySource };
+    const full = () => allRows('world500_records', { ...ordinaryParams, select: '*' }, c, 10000);
+    const prior = previous?.rows.filter((r) => r.source_id !== osakaLazySource);
+    const ordinaryTask =
+      prior && prior.length >= 50
+        ? fetchHistoricalDelta(
+            prior,
+            () =>
+              allRows(
+                'world500_records',
+                { ...ordinaryParams, select: 'record_id,revision,fetched_at' },
+                c,
+                10000,
+              ),
+            async (ids) => {
+              const changed = [];
+              for (let i = 0; i < ids.length; i += 25) {
+                changed.push(
+                  ...(await allRows(
+                    'world500_records',
+                    { ...ordinaryParams, select: '*', record_id: rowIn(ids.slice(i, i + 25)) },
+                    c,
+                    500,
+                  )),
+                );
+              }
+              return changed;
+            },
+            full,
+          )
+        : full();
     const [ordinary, meta] = await Promise.all([
-      allRows(
-        'world500_records',
-        { ...params, select: '*', source_id: 'neq.' + osakaLazySource },
-        c,
-        10000,
-      ),
+      ordinaryTask,
       allRows(
         'world500_records',
         {
