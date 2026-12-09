@@ -89,6 +89,23 @@ jobs:
               verified += len(jobs)
           assert verified > 0, "No verified live jobs"
           assert len({pr["number"] for pr in snapshot["prs"]}) == len(snapshot["prs"])
+          from collections import Counter
+          diagnostics = snapshot["unlinked_diagnostics"]
+          expected = {}
+          for run in originals:
+              links = run.get("pull_requests") or []
+              if not links:
+                  expected[run["id"]] = "missing_pr_links"
+              elif len(links) > 1:
+                  expected[run["id"]] = "multiple_pr_links"
+              elif links[0].get("base", {}).get("ref") != "main":
+                  expected[run["id"]] = "non_main_or_missing_base"
+          assert len(diagnostics) == len(expected)
+          assert {d["run_id"]: d["reason"] for d in diagnostics} == expected
+          assert snapshot["unlinked_run_ids"] == sorted(expected)
+          assert snapshot["unlinked_reason_counts"] == dict(Counter(expected.values()))
+          print("Unlinked reason counts:", json.dumps(snapshot["unlinked_reason_counts"], sort_keys=True))
+          print("Unlinked run diagnostics:", json.dumps(diagnostics, sort_keys=True))
           assert snapshot["cohort_complete"] is False
           assert pr_report(snapshot)["first_pass_rate"] is None
           print("Verified live jobs:", verified)
