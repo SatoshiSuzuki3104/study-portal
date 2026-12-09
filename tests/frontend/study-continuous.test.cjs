@@ -221,3 +221,112 @@ test('pending draft blocks registration and replay cannot register twice', async
   assert.equal(replay.registrations, 1);
   assert.deepEqual(replay.moves, [scope + '|3']);
 });
+
+function focusFixture(initial = null, brokenStorage = false) {
+  const ids = new Map();
+  const classes = new Set();
+  const stored = [];
+  function node() {
+    return {
+      children: [],
+      events: {},
+      attributes: {},
+      style: {},
+      clicks: 0,
+      scrolls: 0,
+      append(child) {
+        this.children.push(child);
+      },
+      before(child) {
+        ids.set(child.id, child);
+      },
+      setAttribute(name, value) {
+        this.attributes[name] = value;
+      },
+      addEventListener(name, handler) {
+        this.events[name] = handler;
+      },
+      click() {
+        this.clicks++;
+        this.events.click?.();
+      },
+      scrollIntoView() {
+        this.scrolls++;
+      },
+    };
+  }
+  for (const id of ['quickStudyHint', 'openQuestion', 'studyRecord']) ids.set(id, node());
+  const doc = {
+    head: node(),
+    documentElement: {
+      classList: {
+        toggle(name, enabled) {
+          if (enabled) classes.add(name);
+          else classes.delete(name);
+        },
+      },
+    },
+    getElementById: (id) => ids.get(id) || null,
+    createElement: node,
+  };
+  const storage = {
+    getItem() {
+      if (brokenStorage) throw Error('unavailable');
+      return initial;
+    },
+    setItem(key, value) {
+      if (brokenStorage) throw Error('unavailable');
+      stored.push([key, value]);
+    },
+  };
+  const install = vm.runInNewContext(source + '\ndirect414InstallFocus', {
+    URL,
+    location: { href: 'https://example.com/portal/index.html' },
+    document: { getElementById: () => null },
+  });
+  install(doc, storage);
+  const [toggle, shortcuts] = ids.get('direct414FocusControls').children;
+  return { doc, storage, ids, classes, stored, install, toggle, shortcuts };
+}
+
+test('focus mode defaults off and is reversible without changing underlying panels', () => {
+  const f = focusFixture();
+  assert.equal(f.toggle.attributes['aria-pressed'], 'false');
+  assert.equal(f.shortcuts.hidden, true);
+  f.toggle.click();
+  assert.equal(f.classes.has('sp414-qualification-focus'), true);
+  assert.equal(f.toggle.attributes['aria-pressed'], 'true');
+  assert.equal(f.shortcuts.hidden, false);
+  f.toggle.click();
+  assert.equal(f.classes.size, 0);
+  assert.equal(f.shortcuts.hidden, true);
+  assert.deepEqual(f.stored.map((entry) => entry[1]), ['on', 'off']);
+});
+
+test('focus mode restores preference and delegates shortcuts to existing controls', () => {
+  const f = focusFixture('on');
+  assert.equal(f.toggle.attributes['aria-pressed'], 'true');
+  f.shortcuts.children[0].click();
+  f.shortcuts.children[1].click();
+  assert.equal(f.ids.get('openQuestion').clicks, 1);
+  assert.equal(f.ids.get('studyRecord').scrolls, 1);
+});
+
+test('focus mode is idempotent and hides only the approved analysis sections', () => {
+  const f = focusFixture('on');
+  f.install(f.doc, f.storage);
+  assert.equal(f.doc.head.children.length, 1);
+  const css = f.doc.head.children[0].textContent;
+  assert.match(css, /#recommendPanel/);
+  assert.match(css, /#v15Dashboard/);
+  assert.doesNotMatch(css, /#(?:answerPanel|studyRecord|studyPrompt|studySource|global40)/);
+});
+
+test('focus mode works for the session when preference storage is unavailable', () => {
+  const f = focusFixture(null, true);
+  assert.equal(f.toggle.attributes['aria-pressed'], 'false');
+  f.toggle.click();
+  assert.equal(f.toggle.attributes['aria-pressed'], 'true');
+  f.toggle.click();
+  assert.equal(f.toggle.attributes['aria-pressed'], 'false');
+});
