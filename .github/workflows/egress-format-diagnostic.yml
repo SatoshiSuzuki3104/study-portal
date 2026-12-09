@@ -1,0 +1,25 @@
+name: Egress format diagnostic (temporary)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/egress-format-diagnostic.yml'
+      - 'tests/frontend/observation-load-gate.test.cjs'
+permissions:
+  contents: read
+jobs:
+  formatter-diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Print exact formatter diff without changing repository
+        run: |
+          file=tests/frontend/observation-load-gate.test.cjs
+          node node_modules/prettier/bin/prettier.cjs --version
+          node node_modules/prettier/bin/prettier.cjs "$file" > /tmp/egress-format.cjs
+          diff -u "$file" /tmp/egress-format.cjs || test "$?" = 1
