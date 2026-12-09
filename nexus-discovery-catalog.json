@@ -1291,10 +1291,16 @@
     "id": "V47",
     "title": "グランド・プリズマティック温泉",
     "category": "地熱・生命",
-    "body": "イエローストーンの色鮮やかな温泉を上空から見た資料。地熱環境に生きる微生物と水の色に注目します。画像は第三者の権利表示があるため公式ページで鑑賞します。",
+    "body": "イエローストーンの色鮮やかな温泉を上空から見た資料。地熱環境に生きる微生物と水の色に注目します。画像は第三者の権利表示があるため公式ページで鑑賞します。 追加のUSGS地上写真はパブリックドメインです。",
     "url": "https://www.usgs.gov/media/images/grand-prismatic-spring-0",
     "credit": "USGS（Public Domain）",
-    "summary": "米国最大の温泉を展望歩道から撮影した別資料。中心の青色と周辺の橙色の対比から、地熱水と微生物の生息環境を考察できます。既存紹介の衛星画像とは異なる地上写真です。"
+    "summary": "米国最大の温泉を展望歩道から撮影した別資料。中心の青色と周辺の橙色の対比から、地熱水と微生物の生息環境を考察できます。既存紹介の衛星画像とは異なる地上写真です。",
+    "photo": {
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U",
+      "source": "https://www.usgs.gov/media/images/grand-prismatic-spring-0",
+      "credit": "U.S. Geological Survey",
+      "license": "Public Domain"
+    }
   },
   {
     "id": "V48",
