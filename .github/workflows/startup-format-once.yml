@@ -1,0 +1,26 @@
+name: Startup isolated formatter audit
+on:
+  push:
+    branches:
+      - audit/startup-format-v6-20261209
+    paths:
+      - .github/workflows/startup-format-once.yml
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Format and verify only startup source
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --debug-check nexus-startup-art.js
+          node node_modules/prettier/bin/prettier.cjs --write nexus-startup-art.js
+          node node_modules/prettier/bin/prettier.cjs --check nexus-startup-art.js
+          node --check nexus-startup-art.js
+          node -e "const s=require('fs').readFileSync('nexus-startup-art.js','utf8');const prefix=s.slice(0,s.indexOf('  // Rare outcomes'));console.log('NX_FORMAT_BEGIN');console.log(prefix);console.log('NX_FORMAT_END')"
