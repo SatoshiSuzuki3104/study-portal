@@ -173,3 +173,33 @@ test('EX04 ignores detached stage controls after rerender', async () => {
   assert.equal(JSON.parse(field.value).record.answers.length, 1);
   mount.dispose();
 });
+
+test('EX09 discards late storage results even when the context object is mutated', async () => {
+  const ui = await import('../../frontend/expansion/system/exp-gamma-ui.mjs');
+  const root = rootFixture();
+  let resolve;
+  const context = {
+    authorized: true,
+    scope: 'owner-a',
+    now: Date.parse('2026-12-09T00:00:00Z'),
+    maxAgeMs: 86400000,
+    storage: {
+      estimate() {
+        return new Promise((done) => {
+          resolve = done;
+        });
+      },
+    },
+  };
+  const mount = ui.mountSystemMonitor(root, () => context);
+  const pending = click(root, 'ブラウザ容量を計測する');
+  context.scope = 'owner-b';
+  resolve({ usage: 123, quota: 1000 });
+  await pending;
+  assert.ok(find(root, (node) => node.textContent === 'ブラウザ容量：未計測'));
+  assert.equal(
+    find(root, (node) => node.textContent.includes('123 bytes')),
+    undefined,
+  );
+  mount.dispose();
+});

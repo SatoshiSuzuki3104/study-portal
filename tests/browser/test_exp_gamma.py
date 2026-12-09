@@ -48,9 +48,23 @@ def check_browser(browser):
           authorized: true, scope: 'synthetic-owner', date: '2026-12-09',
           now: Date.parse('2026-12-09T12:00:00Z'), maxAgeMs: 86400000,
           rows: [['w:ojt-trouble-03', {name: '非常用発電機の始動失敗'}]],
-          searchAvailable: true, summaries: [], storage: {estimate: async () => ({
+          searchAvailable: true, summaries: [{
+            featureId: 'EX08', scope: 'synthetic-owner', date: '2026-12-09',
+            integrated: true, state: 'ready', count: 3, asOf: '2026-12-09T00:00:00Z'
+          }], storage: {estimate: async () => ({
             usage: 123, quota: 1000
           })}
+        };
+        const sample = (value, measuredAt) => ({
+          scope: 'synthetic-owner', status: 'measured', unit: 'bytes',
+          basis: 'verified-billing-quota', environment: 'fixture', origin: 'fixture',
+          value, measuredAt
+        });
+        context.capacity = {
+          sameBillingPeriod: true,
+          samples: [sample(100, '2026-12-07T00:00:00Z'),
+            sample(150, '2026-12-08T00:00:00Z'), sample(200, '2026-12-09T00:00:00Z')],
+          limit: sample(500, '2026-12-09T00:00:00Z')
         };
         window.routes = [];
         window.host = createExpansionHost(() => window.context, id => routes.push(id));
@@ -67,13 +81,35 @@ def check_browser(browser):
         assert page.locator("textarea").input_value()
         checkpoint = page.locator("textarea").input_value()
         assert json.loads(checkpoint)["record"]["answers"] == ["safe"]
+        assert page.evaluate("openFeature('EX04')")
+        page.locator("textarea").fill(checkpoint)
+        page.get_by_role("button", name="記録を復元する").click()
+        page.get_by_role("heading", name="判断 2/3：技術").wait_for()
+        technical = "原因未確定として追加資料と点検結果を権限者に求める。"
+        page.get_by_role("button", name=technical).click()
+        page.get_by_role("heading", name="判断 3/3：報告").wait_for()
+        report = "確認していない復旧結果を報告し、案件を完了する。"
+        page.get_by_role("button", name=report).click()
+        page.get_by_role("heading", name="判断評価：要振り返り").wait_for()
+        page.get_by_role("button", name="振り返りを完了する").click()
+        page.get_by_text("演習内の完了。既存学習台帳には未反映。").wait_for()
+        page.get_by_role("button", name="記録を出力する").click()
+        completed = json.loads(page.locator("textarea").input_value())["record"]
+        assert completed["completed"] is True
+        assert completed["answers"] == ["safe", "alternative", "unsafe"]
         assert page.evaluate("openFeature('EX09')")
+        page.get_by_text("上限到達予測：約6日（単純外挿・保証なし）").wait_for()
+        meter = page.get_by_role("meter")
+        assert meter.get_attribute("value") == "200"
+        assert meter.get_attribute("max") == "500"
         page.get_by_role("button", name="ブラウザ容量を計測する").click()
         page.get_by_text("ブラウザ使用量：", exact=False).wait_for()
         assert "123 bytes" in page.get_by_role("status").inner_text()
         assert page.evaluate("openFeature('EX10')")
         page.get_by_role("button", name="共通横断検索").click()
         assert page.evaluate("routes.at(-1) === 'EX01'")
+        page.get_by_role("button", name="詳細を開く：今日の復習候補").click()
+        assert page.evaluate("routes.at(-1) === 'EX08'")
         assert page.locator("h4").count() == 5
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.evaluate("context.scope = 'synthetic-other'; host.refresh()")

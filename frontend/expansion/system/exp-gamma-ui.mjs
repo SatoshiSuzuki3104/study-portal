@@ -278,6 +278,15 @@ function mountSystemMonitor(root, getContext) {
     const forecast = capacityDisplay(context);
     item('容量増加予測', forecast.text);
     if (forecast.status === 'estimated') {
+      const meter = element(root, 'meter');
+      meter.setAttribute('min', '0');
+      meter.setAttribute('max', String(forecast.limit));
+      meter.setAttribute('value', String(Math.min(forecast.used, forecast.limit)));
+      meter.setAttribute('aria-label', '確認済み課金上限に対する使用量');
+      const usage = element(root, 'dd');
+      const usageText = ' ' + forecast.used + ' / ' + forecast.limit + ' bytes';
+      usage.append(meter, element(root, 'span', usageText));
+      list.append(element(root, 'dt', '課金容量の使用量'), usage);
       item('予測の標本数', String(forecast.sampleCount));
       item('増加速度', String(forecast.bytesPerDay) + ' bytes/日');
       item('予測基準時点', forecast.asOf);
@@ -285,10 +294,11 @@ function mountSystemMonitor(root, getContext) {
     root.append(list);
     const status = element(root, 'p', 'ブラウザ容量：未計測');
     status.setAttribute('role', 'status');
+    const scope = context.scope;
     const measure = button(root, 'ブラウザ容量を計測する', async () => {
-      if (disposed) return;
+      if (disposed || token !== generation || measure.disabled) return;
       const live = trustedContext(getContext);
-      if (!live || live.scope !== context.scope || token !== generation) {
+      if (!live || live.scope !== scope) {
         render();
         return;
       }
@@ -297,7 +307,7 @@ function mountSystemMonitor(root, getContext) {
       const result = await readBrowserStorage(live.storage, live.scope, live.now, live.maxAgeMs);
       if (disposed || token !== generation) return;
       const current = trustedContext(getContext);
-      if (!current || current.scope !== live.scope) {
+      if (!current || current.scope !== scope) {
         render();
         return;
       }

@@ -12,3 +12,10 @@ It does not validate production CSS/themes, real device performance,
 authentication, PWA cache or shared screen integration. Dedicated CI
 consumes runner time; coordinator may consolidate after integration.
 Rollback: remove this dedicated gate via a reviewed revert only.
+
+Expanded coverage: explicit checkpoint restore across remount, all three
+decision stages and completion with an incorrect reporting answer, a
+synthetic verified-billing quota and native accessible usage meter,
+and authorized EX08 detail navigation. All fixture data remain synthetic.
+A separate Node test checks late storage results when the caller mutates
+the same context object. This is not a production billing measurement.
