@@ -1224,7 +1224,7 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -1386,12 +1386,10 @@ def main():
         assert page.evaluate("window.__aiReleaseRequests") == 0
         # A valid-looking session must not bypass the release gate.
         page.evaluate("""() => {
-            const key = 'techStudyPortal.v2.session';
-            window.__priorAiSession = localStorage.getItem(key);
-            localStorage.setItem(key, JSON.stringify({
+            window.__mockAiSession = JSON.stringify({
                 access: 'fixture-only', expires: Date.now() + 60000,
                 project: 'https://fixture.supabase.co', user: {id: 'fixture'}
-            }));
+            });
         }""")
         try:
             insight.get_by_role("button", name="AI考察", exact=True).click()
@@ -1399,10 +1397,7 @@ def main():
             assert page.evaluate("window.__aiReleaseRequests") == 0
         finally:
             page.evaluate("""() => {
-                const key = 'techStudyPortal.v2.session';
-                if (window.__priorAiSession === null) localStorage.removeItem(key);
-                else localStorage.setItem(key, window.__priorAiSession);
-                delete window.__priorAiSession;
+                delete window.__mockAiSession;
             }""")
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
