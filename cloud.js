@@ -187,7 +187,6 @@
       ? '利用者：' + (session.user.email || session.user.id) + '（端末データはアカウント別に保存）'
       : 'ログインしていません。ローカルモードです。';
     window.dispatchEvent(new Event('nexus-discovery-context'));
-
   }
   function download(name, obj) {
     let u = URL.createObjectURL(
