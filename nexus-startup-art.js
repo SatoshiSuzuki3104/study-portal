@@ -818,6 +818,88 @@
     "曲面は空間の曲がりを説明する比喩で、四次元時空そのものではありません。"
   ]
 ];
+  extraThemes.push(...[
+  [
+    "SCI",
+    "ドップラー効果",
+    "DOPPLER SHIFT",
+    "9bdaf2",
+    "波源と観測者の相対運動によって観測周波数が変化します。",
+    "音波では接近する波源の前方で波面間隔が短くなります。"
+  ],
+  [
+    "SCI",
+    "共振",
+    "RESONANCE RESPONSE",
+    "efc184",
+    "減衰を伴う振動系では駆動周波数によって応答振幅が変化します。",
+    "弱い減衰では固有振動数付近で大きな応答が生じます。"
+  ],
+  [
+    "SCI",
+    "熱伝導",
+    "THERMAL DIFFUSION",
+    "f4ad86",
+    "熱伝導は温度勾配に伴う熱輸送です。",
+    "一次元定常熱伝導では熱伝導率が一定なら熱流束は温度勾配に比例します。"
+  ],
+  [
+    "SCI",
+    "ブラウン運動",
+    "BROWNIAN MOTION",
+    "b5d8f0",
+    "流体中の微粒子は周囲の分子の熱運動により不規則に動きます。",
+    "図の軌跡は説明用で、測定された粒子の運動ではありません。"
+  ],
+  [
+    "SCI",
+    "半導体PN接合",
+    "SEMICONDUCTOR JUNCTION",
+    "b8d4fc",
+    "PN接合ではキャリアの拡散によって空乏層と内部電場が形成されます。",
+    "順方向バイアスは一般に接合の障壁を低下させます。"
+  ],
+  [
+    "PWR",
+    "整流回路",
+    "FULL-WAVE RECTIFICATION",
+    "d9cc91",
+    "全波整流では交流の両半周期を同じ極性の出力に変換します。",
+    "理想的な全波整流出力の脈動周波数は入力周波数の二倍です。"
+  ],
+  [
+    "WX",
+    "断熱膨張と雲",
+    "ADIABATIC ASCENT",
+    "a8dce9",
+    "上昇する空気塊は周囲の気圧低下に伴って膨張し、断熱的なら冷却します。",
+    "飽和に達した後は凝結が生じ得ます。"
+  ],
+  [
+    "SEA",
+    "表面重力波",
+    "SURFACE GRAVITY WAVES",
+    "79d9e5",
+    "水面の変位に対して重力が復元力として働く波があります。",
+    "小振幅の深水波では流体粒子の軌道半径は深さとともに減少します。"
+  ],
+  [
+    "SCI",
+    "結晶格子と回折",
+    "CRYSTAL DIFFRACTION",
+    "c5bdf6",
+    "結晶の周期構造によって散乱波が特定の方向で強め合います。",
+    "ブラッグ条件は面間隔、波長、入射角の関係を表します。"
+  ],
+  [
+    "SCI",
+    "質量分析",
+    "MASS SPECTROMETRY",
+    "a6e2ca",
+    "磁場型質量分析ではイオンの軌道が運動量と電荷に依存します。",
+    "同じ速度と電荷なら質量の大きいイオンほど曲率半径が大きくなります。"
+  ]
+]);
   function extraScene(k,id){
  const n=x=>Number(x.toFixed(2));
  const many=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join('');
@@ -860,6 +942,78 @@
  case 17:s=circ(160,86,24,'#25496d',B)+circ(160,86,13,'#7295c9',B)+ell(160,86,53,16,B,'transform="rotate(-25 160 86)"')+path('M148 68L95 17L156 65Z M172 104L225 155L164 107Z',C,1)+flow('M148 68L95 17 M172 104L225 155',P)+path('M240 86h12l3-12 4 24 4-12h22',G,1.4)+label(24,154,'ROTATION / BEAM');break;
  case 18:s=path('M35 140Q78 38 121 140M105 140Q160 -15 215 140M199 140Q242 38 285 140',G,2)+path('M25 145H295',R,5)+many(7,i=>path(`M${123+i*12} ${45+Math.abs(i-3)*7}Q160 86 ${197-i*12} ${125-Math.abs(i-3)*7}`,i%2?B:C,.8))+pulse(circ(160,86,8,R,'none'))+label(168,81,'RECONNECTION');break;
  case 19:s=many(11,i=>{const x=20+i*28;return path(many(41,j=>{const t=j/40;return `${j?'L':'M'}${n(x+18*(x-160)/140*gauss((t-.5)*4))} ${n(28+112*t+25*gauss((x-160)/56)*gauss((t-.5)*5))}`;}),D,.6);})+many(9,i=>path(curve(t=>32+i*14+25*gauss((t-.5)*5)*gauss((i-4)/2)),B,.8))+circ(160,90,17,'#285275',C)+flow(curve(t=>58+50*gauss((t-.5)*4)),G)+label(27,20,'CURVATURE / ANALOGY');break;
+
+    case 20:
+      s = many(7,i=>circ(141-i*10,86,12+i*11,'none',i%2?B:C,'opacity=".65"'))
+        +circ(141,86,4,G,'none')+flow('M145 86H211',G)
+        +path('M211 86l-9 -5m9 5l-9 5',G,1.5)
+        +label(20,20,'LONGER WAVELENGTH')+label(208,20,'SHORTER')+label(119,153,'MOVING SOURCE');
+      break;
+    case 21:
+      s=grid+[.08,.2,.42].map((z,i)=>path(curve(t=>{
+        const f=.05+2*t;
+        return 141-16/Math.sqrt((1-f*f)**2+(2*z*f)**2);
+      }),[G,C,B][i],1.6)).join('')+path('M151 25V145',G,.8,dash)
+      +label(27,20,'DRIVEN OSCILLATOR')+label(223,158,'FREQUENCY')
+      +pulse(circ(151,41,3,G,'none'));
+      break;
+    case 22:
+      s=many(24,i=>rect(37+i*10,51,10,60,'rgb('+Math.round(232-112*i/23)+',132,'+Math.round(96+126*i/23)+')','none'))
+      +path('M37 51H277V111H37Z',B,.8)+many(3,i=>flow('M60 '+(66+i*15)+'H256',G))
+      +path('M256 81l-9 -5m9 5l-9 5',G,1.4)+label(37,39,'HOT')+label(254,39,'COLD')+label(101,132,'HEAT FLUX / GRADIENT');
+      break;
+    case 23: {
+      let x=160,y=86,d='M160 86';
+      let seed=173;
+      for(let i=1;i<=180;i++){
+        seed=(seed*16807)%2147483647;
+        const a=seed/2147483647*Math.PI*2;
+        x=Math.min(287,Math.max(33,x+5*Math.cos(a)));
+        y=Math.min(139,Math.max(30,y+5*Math.sin(a)));
+        d+='L'+n(x)+' '+n(y);
+      }
+      s=grid+many(45,i=>circ(25+(i*83)%270,28+(i*59)%111,.7,B,'none','opacity=".45"'))
+      +path(d,C,1.1)+pulse(circ(x,y,3.8,G,'none'))+label(28,20,'ILLUSTRATIVE RANDOM WALK')+label(28,158,'NOT MEASURED');
+      break;
+    }
+    case 24:
+      s=rect(28,43,132,83,'#402d48')+rect(160,43,132,83,'#223e59')+rect(136,43,48,83,'#223243',G)
+      +many(12,i=>label(43+(i%4)*22,59+Math.floor(i/4)*23,'+'))
+      +many(12,i=>label(196+(i%4)*22,59+Math.floor(i/4)*23,'−'))
+      +many(6,i=>label(142+(i%2)*31,59+Math.floor(i/2)*23,i%2?'+':'−'))
+      +flow('M179 85H141',G)+path('M141 85l7 -4m-7 4l7 4',G,1.5)
+      +label(69,31,'P REGION')+label(222,31,'N REGION')+label(128,144,'DEPLETION');
+      break;
+    case 25:
+      s=grid+path(sine(0,63,26,2),B,1.6)+path(curve(t=>140-35*Math.abs(Math.sin(4*Math.PI*t))),G,1.9)
+      +flow('M35 92H292',C)+label(30,20,'AC INPUT')+label(30,100,'RECTIFIED OUTPUT');
+      break;
+    case 26:
+      s=many(5,i=>path('M22 '+(40+i*23)+'H298',D,.6,dash))+path('M154 142V35',C,2)+path('M154 35l-6 9m6 -9l6 9',C,1.6)
+      +many(4,i=>circ(154,133-i*24,9+i*4,'none',B,'opacity=".7"'))
+      +many(7,i=>circ(195+(i*21)%76,35+(i*11)%22,12+(i%3)*3,'#50738a',B,'opacity=".6"'))
+      +flow('M154 139V35',G)+label(23,20,'LOWER PRESSURE')+label(195,81,'CONDENSATION')+label(24,155,'ASCENT / EXPANSION / COOLING');
+      break;
+    case 27:
+      s=path(sine(0,47,12,2),C,1.8)+many(4,i=>{
+        const rr=11*Math.exp(-i*.6);
+        return many(9,j=>ell(37+j*31,63+i*24,n(rr),n(rr),B,'opacity=".65"'));
+      })+flow(sine(0,47,12,2),G)+label(23,20,'SURFACE GRAVITY WAVE')+label(25,158,'DEEP-WATER ORBITS / SMALL AMPLITUDE');
+      break;
+    case 28:
+      s=many(5,i=>path('M83 '+(62+i*17)+'H251',D,.9))
+      +many(5,i=>many(7,j=>circ(84+j*27,62+i*17,2.8,'#44678b',B)))
+      +path('M23 22L124 79L263 22 M23 39L124 96L263 39',C,1.3)
+      +flow('M23 22L124 79L263 22',G)+label(28,15,'INCIDENT')+label(240,15,'DIFFRACTED')+label(85,157,'PERIODIC LATTICE');
+      break;
+    case 29:
+      s=rect(72,31,220,115,'#152c42')+many(4,i=>many(7,j=>{
+        const x=90+j*29,y=43+i*28;
+        return path('M'+(x-3)+' '+(y-3)+'l6 6m-6 0l6 -6',D,.9);
+      }))+path('M22 126H94',G,2)
+      +[34,52,76].map((rad,i)=>path('M94 126a'+rad+' '+rad+' 0 0 1 '+(2*rad)+' 0',[G,C,B][i],1.6)).join('')
+      +flow('M22 126H94',G)+label(24,20,'ION BEAM')+label(204,20,'B FIELD INTO PAGE')+label(100,156,'RADIUS / MOMENTUM / CHARGE');
+      break;
  default:throw new RangeError('Unknown extra scene');
  }
  return `<defs><clipPath id="${id}-extra"><rect x="10" y="8" width="300" height="156" rx="5"/></clipPath></defs><g clip-path="url(#${id}-extra)">${s}</g>`;
@@ -868,7 +1022,9 @@
  const ids=[15,16,17,18,19,35,36,37,38,39],weights=[250,120,70,40,20,40,25,15,12,8];
  let edge=0;
  for(let i=0;i<weights.length;i++){edge+=weights[i];if(roll<edge/10000)return ids[i];}
- const n=Math.min(29,Math.floor((roll-.06)/.94*30));return n<15?n:n+5;
+ const normalIds=Array.from({length:50},(_,i)=>i).filter(i=>!ids.includes(i));
+ const n=Math.min(normalIds.length-1,Math.max(0,Math.floor((roll-.06)/.94*normalIds.length)));
+ return normalIds[n];
 }
   extraThemes.forEach(([codes, title, english, color], i) => {
     rows.push([codes, title, english, color, () => extraScene(i, 'nxscene' + ++sceneSerial)]);
@@ -1105,7 +1261,7 @@
     const [codes, title, english, color, draw] = rows[index];
     const rarePosition = rareIds.indexOf(index);
     const isRare = rarePosition !== -1;
-    const normalNumber = index < 15 ? index + 1 : index - 4;
+    const normalNumber = index + 1 - rareIds.filter((id) => id < index).length;
     const note = entry.fact >= 2 ? appliedFacts[index][entry.fact - 2] : null;
     const escape = (value) =>
       String(value)
@@ -1121,7 +1277,7 @@
     art.dataset.theme = String(index + 1);
     art.dataset.categories = codes;
     art.style.setProperty('--nx-color', '#' + color);
-    art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare ? 'nx-rare' : ''}">${isRare ? 'SPECIAL ' + probabilities[rarePosition] : String(normalNumber).padStart(2, '0') + ' / 30'}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8, (i) => line(20 + i * 40, 10, 20 + i * 40, 162, 'opacity=".07"'))}${seq(4, (i) => line(12, 25 + i * 40, 308, 25 + i * 40, 'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact"><span class="nx-art-fact-label">SCIENCE NOTE / 科学の豆知識</span>${factMarkup}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
+    art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare ? 'nx-rare' : ''}">${isRare ? 'SPECIAL ' + probabilities[rarePosition] : String(normalNumber).padStart(2, '0') + ' / 40'}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8, (i) => line(20 + i * 40, 10, 20 + i * 40, 162, 'opacity=".07"'))}${seq(4, (i) => line(12, 25 + i * 40, 308, 25 + i * 40, 'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact"><span class="nx-art-fact-label">SCIENCE NOTE / 科学の豆知識</span>${factMarkup}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
     return art;
   }
 
