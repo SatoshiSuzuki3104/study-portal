@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 240,
-  "individual_review_pending": 460,
+  "official_reference_added": 254,
+  "individual_review_pending": 446,
   "metrics": [
     {
       "id": "WX.01",
@@ -710,8 +710,11 @@
       "name": "0℃高度",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://forecast.weather.gov/glossary.php?word=Freezing+Level",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.25",
@@ -3171,40 +3174,55 @@
       "name": "日本 総人口（年次）",
       "category": "SOC",
       "unit": "人",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.17",
       "name": "日本 65歳以上人口割合（年次）",
       "category": "SOC",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.18",
       "name": "日本 合計特殊出生率（年次）",
       "category": "SOC",
       "unit": "人/女性",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.19",
       "name": "日本 出生時平均余命（年次）",
       "category": "SOC",
       "unit": "年",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.20",
       "name": "日本 都市人口割合（国内定義）（年次）",
       "category": "SOC",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.21",
@@ -3219,56 +3237,77 @@
       "name": "日本 1人当たり名目GDP（米ドル）（年次）",
       "category": "FIN",
       "unit": "USD/人",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.22",
       "name": "日本 失業率（ILOモデル推計）（年次）",
       "category": "SOC",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.01",
       "name": "日本 森林面積割合（年次）",
       "category": "AGR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.02",
       "name": "日本 農用地面積割合（年次）",
       "category": "AGR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/AG.LND.AGRI.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.03",
       "name": "日本 耕地面積割合（年次）",
       "category": "AGR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/AG.LND.ARBL.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.04",
       "name": "日本 穀物単収（年次）",
       "category": "AGR",
       "unit": "kg/ha",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/AG.YLD.CREL.KG?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.05",
       "name": "日本 農用地に占める灌漑農地割合（年次）",
       "category": "AGR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/AG.LND.IRIG.AG.ZS?locations=JP",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.06",
@@ -4008,8 +4047,11 @@
       "name": "日本 穀物収穫面積（年次）",
       "category": "AGR",
       "unit": "ha",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://data.worldbank.org/indicator/AG.LND.CREL.HA",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AGR.14",
