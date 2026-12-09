@@ -4374,8 +4374,8 @@ PWR.15|~1~0^2Y^2k^2Z<path d='M755 210L755 105M748 116L755 105 762 116' stroke='#
 PWR.16|~1~0<rect x='575' y='106' width='178' height='88' rx='3' fill='#c3d8df'/><rect x='753' y='130' width='13' height='40' rx='3' fill='#c6dce8'/><rect x='585' y='116' width='98' height='68' rx='3' fill='#afc9b2'/><path d='M607 150h29m-14-14v28M711 150h25' stroke='#91b2c9' fill='none'/><path d='M600 225L730 225M719 218L730 225 719 232' stroke='#91b2c9' fill='none'/><path d='M730 246L600 246M611 253L600 246 611 239' stroke='#91b2c9' fill='none'/></g></svg>
 PWR.17|~1~0^17<path d='M520 205L625 205M614 198L625 205 614 212' stroke='#91b2c9' fill='none'/><path d='M810 205L745 205M756 212L745 205 756 198' stroke='#91b2c9' fill='none'/></g></svg>
 PWR.18|~1~0^3r^3Q^3v^2S^2x~J~I</g></svg>
-PWR.19|~1~0^17<circle cx='760' cy='120' r='40' fill='#e1cfab'/><path d='M772 104h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M760 95v60' stroke='#b9a681' fill='none'/></g></svg>
-PWR.20|~1~0~d~X<circle cx='765' cy='120' r='40' fill='#e1cfab'/><path d='M777 104h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M765 95v60' stroke='#b9a681' fill='none'/></g></svg>
+PWR.19|~1~0^17<circle cx='760' cy='120' r='40' fill='#e1cfab'/><path d='M745 100l15 19 15-19m-15 19v28m-15-22h30m-30 9h30' stroke='#b9a681' fill='none'/></g></svg>
+PWR.20|~1~0~d~X<circle cx='765' cy='120' r='40' fill='#e1cfab'/><path d='M750 100l15 19 15-19m-15 19v28m-15-22h30m-30 9h30' stroke='#b9a681' fill='none'/></g></svg>
 PWR.21|~1~0<path d='M700 130q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M680 157l45-105' stroke='#93b397' fill='none'/><path d='M770 110l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/>~J~I</g></svg>
 PWR.22|~1~0^2B^26<path d='M730 110l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/></g></svg>
 PWR.23|~1~0~Y~Z~a~b~c<path d='M642 125l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M660 65l40 57 23-77' stroke='#e1e5e6' fill='none'/>~J~I</g></svg>
@@ -4606,7 +4606,7 @@ SOC.17|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g><path d='M780 170v53q12 0 12-12' strok
 SOC.18|~1~0<g transform='translate(620 90) scale(0.8)'>~3~2</g>^1-~3~2</g>^1t</g></svg>
 SOC.19|~1~0<g transform='translate(610 100) scale(0.7)'>~3~2</g><circle cx='760' cy='115' r='28' fill='#dce7ed'/><path d='M760 98v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
 SOC.20|~1~0^1I^1J^1K^1H^18~t~3~2</g>~u~3~2</g>^16~3~2</g></g></svg>
-SOC.21|~1~0^1-~3~2</g>^1t^1f^1n</g></svg>
+SOC.21|~1~0^1-~3~2</g>^1dUNDER 5</text></g></svg>
 SOC.22|~1~0^3f^3d<g transform='translate(590 90) scale(0.7)'>~3~2</g></g></svg>
 SOC.23|~1~0<g transform='translate(640 100) scale(0.8)'>~3~2</g>~W~T</g></svg>
 SOC.24|~1~0<rect x='560' y='150' width='220' height='53' rx='3' fill='#d6e4e8'/><circle cx='592' cy='134' r='17' fill='#a6c5d8'/><path d='M550 120v110m240-80v80M550 203h240' stroke='#91b2c9' fill='none'/>~W~T</g></svg>
@@ -4624,7 +4624,7 @@ SOC.35|~1~0^1-~3~2</g>^1t<circle cx='765' cy='76' r='28' fill='#dce7ed'/><path d
 SOC.36|~1~0<path d='M637 170l78-78 27 27-78 78Z' stroke='none' fill='#c4d9dc'/><path d='M725 88l20-20m-5-5 20 20M651 195l-30 30' stroke='#91b2c9' fill='none'/>^1f^1n<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>DPT</text></g></svg>
 SOC.37|~1~0<path d='M637 170l78-78 27 27-78 78Z' stroke='none' fill='#c4d9dc'/><path d='M725 88l20-20m-5-5 20 20M651 195l-30 30' stroke='#91b2c9' fill='none'/>~W~T<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>MEASLES</text></g></svg>
 SOC.38|~1~0~W~T^2z^37^2K$</text><g transform='translate(580 95) scale(0.7)'>~3~2</g></g></svg>
-SOC.39|~1~0~W~T^2y^2n^35<path d='M722 168L730 181' stroke='#91b2c9' fill='none'/><circle cx='730' cy='181' r='6' fill='#b5cac9'/><path d='M678 168L671 181' stroke='#91b2c9' fill='none'/><circle cx='671' cy='181' r='6' fill='#b5cac9'/>^2o^36<path d='M678 92L671 79' stroke='#91b2c9' fill='none'/><circle cx='671' cy='79' r='6' fill='#b5cac9'/><path d='M722 92L730 79' stroke='#91b2c9' fill='none'/><circle cx='730' cy='79' r='6' fill='#b5cac9'/><text x='700' y='60' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>TB</text></g></svg>
+SOC.39|~1~0<rect x='642' y='110' width='100' height='26' rx='13' fill='#c2d4d2'/><rect x='670' y='151' width='100' height='26' rx='13' fill='#b5cac9'/>^1dTB</text></g></svg>
 SOC.40|~1~0<g transform='translate(650 95) scale(0.9)'>~3~2</g>^1-~3~2</g>^1t~W~T</g></svg>
 SOC.41|~1~0<g transform='translate(610 90) scale(0.85)'>~3~2</g><g transform='translate(755 90) scale(0.85)'>~3~2</g><path d='M695 110h18v21h21v18h-21v21h-18v-21h-21v-18h21Z' stroke='none' fill='#a6bfb9'/></g></svg>
 SOC.42|~1~0~W~T^2z^37^2K$</text><g transform='translate(590 90) scale(0.7)'>~3~2</g><text x='700' y='58' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>PER CAPITA</text></g></svg>
@@ -4642,7 +4642,7 @@ LAB.06|~1~0^38~3~2</g>^21^2C</g></svg>
 LAB.07|~1~0^38~3~2</g>^1G^1D</g></svg>
 LAB.08|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g>^4Z~3~2</g>^1z^1p</g></svg>
 LAB.09|~1~0^4a~3~2</g>~V~U</g></svg>
-LAB.10|~1~0^4a~3~2</g>^1f^1n</g></svg>
+LAB.10|~1~0^4a~3~2</g>^1dVULNERABLE</text></g></svg>
 EDU.01|~1~0^1G^1D<path d='M675 70v-34h70v24h-70' stroke='#91b2c9' fill='none'/>^1h^1i^1b<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>PRIMARY</text></g></svg>
 EDU.02|~1~0^1G^1D<path d='M675 70v-34h70v24h-70' stroke='#91b2c9' fill='none'/>^1h^1i^1b<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>SECONDARY</text></g></svg>
 EDU.03|~1~0^1h^1i^1b<path d='M550 95l150-55 105 55-105 43Z' stroke='none' fill='#b6cddd'/></g></svg>
@@ -4663,7 +4663,7 @@ ICT.04|~1~0^3J^4C^4D^4X^4E^4F^1f^1n</g></svg>
 TRD.01|~1~0~m~j~k~i^2c^2l<path d='M570 75L750 75M739 68L750 75 739 82' stroke='#91b2c9' fill='none'/></g></svg>
 TRD.02|~1~0~m~j~k~i^2c^2l<path d='M750 75L570 75M581 82L570 75 581 68' stroke='#91b2c9' fill='none'/></g></svg>
 TRD.03|~1~0^4G^3B<g transform='translate(600 90) scale(0.7)'>~3~2</g><path d='M580 232L790 232M779 225L790 232 779 239' stroke='#91b2c9' fill='none'/></g></svg>
-TRD.04|~1~0~_^10~wEXPORT</text>~xIMPORT</text>^15^12^1dPRICE INDEX</text></g></svg>
+TRD.04|~1~0~_^10~wEXPORT</text>~xIMPORT</text>^1dEXPORT / IMPORT</text></g></svg>
 TRD.05|~1~0~m~j~k~i^2I^3W</g></svg>
 TRD.06|~1~0~m~j~k~i^2I<path d='M720 75L570 75M581 82L570 75 581 68' stroke='#91b2c9' fill='none'/></g></svg>
 TRD.07|~1~0~m~j~k~i^2g^2P^3W</g></svg>

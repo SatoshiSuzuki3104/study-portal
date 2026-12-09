@@ -753,7 +753,14 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       fingerprint = Math.imul(fingerprint ^ value.charCodeAt(i), 16777619) >>> 0;
     }
   }
-  assert.equal(fingerprint, 2088045605);
+  assert.equal(fingerprint, 591078084);
+  assert.match(backgrounds.get('SOC.39'), /rx='13'/);
+  assert.doesNotMatch(backgrounds.get('SOC.39'), /<circle/);
+  assert.match(backgrounds.get('TRD.04'), /EXPORT \/ IMPORT/);
+  assert.match(backgrounds.get('PWR.19'), /M745 100l15 19/);
+  assert.match(backgrounds.get('PWR.20'), /M750 100l15 19/);
+  assert.match(backgrounds.get('LAB.10'), /VULNERABLE/);
+  assert.match(backgrounds.get('SOC.21'), /UNDER 5/);
 });
 
 test('background dictionary rejects unknown IDs and contains only valid tokens', () => {
