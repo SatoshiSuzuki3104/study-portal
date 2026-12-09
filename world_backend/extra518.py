@@ -1,8 +1,8 @@
 """WDI annual population, labor, science, ICT, agriculture and economic indicators. No forecast or daily imputation."""
 
-import argparse, datetime as dt, hashlib, json, os, sys, urllib.parse, urllib.request
+import argparse, datetime as dt, json, os, sys
 import collect as c
-from nexus_adapters.world_bank import annual_request_url
+from nexus_adapters.world_bank import annual_request_url, fetch_annual, run_annual
 
 VERSION = "5.1.8"
 WB = "https://api.worldbank.org/v2/country/JPN/indicator/"
@@ -583,23 +583,7 @@ def request_url(r, now):
 
 
 def fetch(url):
-    base = url.split("?")[0]
-    if base not in {WB + r["variable"] for rs in ROUTES.values() for r in rs.values()}:
-        raise ValueError("source allowlist")
-    with c.OPENER.open(
-        urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "StudyPortal-WorldLog/5.1.8 noncommercial",
-                "Accept": "application/json",
-            },
-        ),
-        timeout=25,
-    ) as response:
-        raw = response.read(1_000_001)
-        if response.status != 200 or not raw or len(raw) > 1_000_000:
-            raise ValueError("invalid HTTP response")
-    return raw, hashlib.sha256(raw).hexdigest()
+    return fetch_annual(c.OPENER, WB, ROUTES, VERSION, url)
 
 
 def record(s, m, y, v, now, digest, url):
@@ -678,20 +662,7 @@ def parse(s, m, raw, digest, url, now, periods):
 
 
 def run(s, now, periods):
-    rows = []
-    warnings = []
-    for m, r in ROUTES[s].items():
-        url = request_url(r, now)
-        try:
-            raw, digest = fetch(url)
-            rs, ws = parse(s, m, raw, digest, url, now, periods)
-            rows.extend(rs)
-            warnings.extend(ws)
-            if not rs:
-                warnings.append(m + " no valid annual values")
-        except Exception as e:
-            warnings.append(m + " " + type(e).__name__ + " " + str(e)[:180])
-    return rows, warnings
+    return run_annual(ROUTES, s, now, periods, request_url, fetch, parse)
 
 
 def saveable(s, rows):
