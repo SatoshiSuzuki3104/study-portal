@@ -39,6 +39,18 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
       entries.set(key, { ...item, scope });
       if (review) candidates.push({ ...item, ...review, scope });
     }
+    const registered = new Map();
+    for (const row of study.searchRows?.() ?? []) {
+      if (!row || typeof row.id !== 'string' || !row.id) continue;
+      registered.set(row.id, row);
+      add({
+        kind: 'qualification',
+        id: row.id,
+        title: row.label,
+        origin: 'academy',
+        tags: [row.text],
+      });
+    }
     for (const row of study.reviewRows()) {
       if (!row || typeof row.k !== 'string' || !row.k) continue;
       const record = study.learn(row.k) ?? {};
@@ -48,7 +60,10 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
           id: row.k,
           title: study.label(row.k),
           origin: 'academy',
-          tags: record.topics,
+          tags: [
+            ...(Array.isArray(record.topics) ? record.topics : []),
+            registered.get(row.k)?.text,
+          ],
         },
         {
           available: true,
@@ -122,11 +137,10 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
   function navigate(kind, id) {
     checkScope();
     if (!previous.has(JSON.stringify([kind, id]))) return false;
-    if (kind === 'qualification') study.navigate(id);
-    else if (kind === 'paper') paper.navigate(id);
-    else if (extra.has(kind)) extra.get(kind).navigate(id);
-    else return false;
-    return true;
+    if (kind === 'qualification') return study.navigate(id) !== false;
+    if (kind === 'paper') return paper.navigate(id) !== false;
+    if (extra.has(kind)) return extra.get(kind).navigate(id) !== false;
+    return false;
   }
   return { refresh, search, related, recall, navigate };
 }
