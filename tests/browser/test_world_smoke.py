@@ -1206,6 +1206,109 @@ def check_analysis_detail_layout_audit(page):
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
 
 
+def check_catalog_numeric_plots(page):
+    """Render each ordinary numeric card with explicit synthetic values, not live records."""
+    original_viewport = page.viewport_size
+    results = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const all = api.makeCards();
+                const cards = all.filter(card => ['line', 'bar', 'point'].includes(card.style));
+                const dashboard = document.getElementById('world500Chart');
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                dashboard.append(shell);
+                const results = [];
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const dates = card.period === 'year'
+                                ? ['2022-12-31', '2023-12-31', '2024-12-31']
+                                : card.period === 'month'
+                                    ? ['2024-01-31', '2024-02-29', '2024-03-31']
+                                    : ['2024-02-28', '2024-02-29', '2024-03-01'];
+                            const series = card.metrics.map((metric, index) => {
+                                const row = {
+                                    metric_id: metric.id, source_id: 'fixture',
+                                    location_id: 'fixture', data_type: 'ANALYSIS',
+                                    local_date: dates[0],
+                                    payload: {canonical_unit: card.unit || '', extra: {}}
+                                };
+                                return {
+                                    id: metric.id, key: api.identity(row), source: 'fixture',
+                                    location: 'fixture', locationName: '模擬データ',
+                                    unit: card.unit || '',
+                                    values: new Map(dates.map((date, i) => [date, i + index + 2]))
+                                };
+                            });
+                            api.draw(root, series, card, dates[0], dates[2], true, () => {});
+                            const svg = root.querySelector('svg.world500-interactive-plot');
+                            const unit = svg?.querySelector('.world500-axis-unit');
+                            const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
+                                ? 'rect[fill][opacity="0.78"]' : 'circle[fill]')] : [];
+                            const geometry = marks.every(mark => {
+                                const box = mark.getBBox();
+                                return [box.x, box.y, box.width, box.height].every(Number.isFinite)
+                                    && box.x >= 0 && box.y >= 0
+                                    && box.x + box.width <= 740.01
+                                    && box.y + box.height <= 300.01;
+                            });
+                            const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
+                                : [];
+                            const finitePaths = paths.every(path =>
+                                !/NaN|Infinity/.test(path.getAttribute('d')));
+                            const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && unit?.textContent === (card.unit || '単位なし')
+                                && marks.length === series.length * dates.length
+                                && geometry && finitePaths
+                                && (card.style !== 'line' || paths.length === series.length));
+                            results.push({id: card.id, style: card.style, metrics: series.length,
+                                marks: marks.length, ok});
+                        } catch (error) {
+                            results.push({id: card.id, style: card.style, ok: false,
+                                error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                } finally {
+                    shell.remove();
+                }
+                return {cards: all.length, checked: results,
+                    excluded: all.filter(card => !cards.includes(card)).map(card => ({
+                        id: card.id, style: card.style
+                    }))};
+            }""")
+            failures = [item for item in result["checked"] if not item["ok"]]
+            assert not failures, (width, failures)
+            assert result["checked"]
+            results.append({"width": width, **result})
+    finally:
+        page.set_viewport_size(original_viewport)
+        page.evaluate("delete window.__fixturePlotAudit")
+    count = sum(len(result["checked"]) for result in results)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "numeric-plot-coverage.json").write_text(
+            json.dumps(
+                {"scope": "synthetic numeric SVG plots", "conditions": count, "results": results},
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic numeric plot conditions; no live DB")
+
+
 def check_observation_cache_migration(browser):
     page = browser.new_page()
     page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
@@ -1416,7 +1519,21 @@ def main():
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
-            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+            content = (ROOT / filename).read_text(encoding="utf-8")
+            if filename == "world500.js":
+                # Expose the actual private renderer only in this isolated fixture.
+                # The generated production bundle on disk remains unchanged.
+                export_anchor = "  return {\n    makeCards,\n"
+                instance_anchor = (
+                    "  function chart() {\n    return observationDashboard.render();\n  }"
+                )
+                assert content.count(export_anchor) == content.count(instance_anchor) == 1
+                content = content.replace(export_anchor, "  return {\n    draw,\n    makeCards,\n")
+                content = content.replace(
+                    instance_anchor,
+                    "  window.__fixturePlotAudit = observationDashboard;\n" + instance_anchor,
+                )
+            page.add_script_tag(content=content)
         assert not errors, f"World initialization exceptions: {errors}"
         assert page.evaluate("typeof window.world500SetDate === 'function'"), (
             "World initialization did not finish"
@@ -1910,6 +2027,7 @@ def main():
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
+        check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
