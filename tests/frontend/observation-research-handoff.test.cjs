@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const modulePath = '../../frontend/expansion/research/observation-handoff.mjs';
 
 test('observation research handoff: validation and explicit draft transfer', async () => {
-  const { buildObservationResearchDraft, createObservationResearchHandoff } = await import(modulePath);
+  const { buildObservationResearchDraft, createObservationResearchHandoff } = await import(
+    modulePath
+  );
   const catalog = new Map([
     ['WX.01', { name: '最高気温', supported: true }],
     ['WX.02', { name: '最低気温', supported: true }],
