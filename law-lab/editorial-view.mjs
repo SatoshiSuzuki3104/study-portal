@@ -68,27 +68,37 @@ function diagramFigure(diagram) {
   } else if (diagram.type === 'compare') {
     for (const [index, item] of diagram.items.entries()) {
       const x = 5 + index * 120;
-      svg.append(svgNode('rect', { x, y: 28, width: 110, height: 125, rx: 8, class: 'law-svg-box' }));
+      svg.append(
+        svgNode('rect', { x, y: 28, width: 110, height: 125, rx: 8, class: 'law-svg-box' }),
+      );
       for (const [line, value] of item.entries()) {
         svg.append(
-          svgNode('text', {
-            x: x + 55,
-            y: 55 + line * 35,
-            class: line === 2 ? 'law-svg-value' : 'law-svg-text',
-          }, value),
+          svgNode(
+            'text',
+            {
+              x: x + 55,
+              y: 55 + line * 35,
+              class: line === 2 ? 'law-svg-value' : 'law-svg-text',
+            },
+            value,
+          ),
         );
       }
     }
   } else {
     for (const [index, item] of diagram.items.entries()) {
       const y = 4 + index * 64;
-      svg.append(svgNode('rect', { x: 36, y, width: 288, height: 48, rx: 8, class: 'law-svg-box' }));
+      svg.append(
+        svgNode('rect', { x: 36, y, width: 288, height: 48, rx: 8, class: 'law-svg-box' }),
+      );
       svg.append(
         svgNode('text', { x: 180, y: y + 18, class: 'law-svg-value' }, item[0]),
         svgNode('text', { x: 180, y: y + 36, class: 'law-svg-text' }, item[1]),
       );
       if (index < diagram.items.length - 1)
-        svg.append(svgNode('path', { d: 'M180 ' + (y + 49) + 'v13m-5-5 5 5 5-5', class: 'law-axis' }));
+        svg.append(
+          svgNode('path', { d: 'M180 ' + (y + 49) + 'v13m-5-5 5 5 5-5', class: 'law-axis' }),
+        );
     }
   }
   figure.append(svg, node('figcaption', diagram.caption));
@@ -104,7 +114,9 @@ export function renderEditorial(target, article, lawId) {
   body.lastChild.className = 'law-kicker';
   if (entry) body.append(emphasis('問い｜' + entry.openingQuestion, words));
   body.append(emphasis(article.summary, words));
-  body.append(callout(entry ? '発見' : '要点', entry?.discovery ?? article.purpose, 'discovery', words));
+  body.append(
+    callout(entry ? '発見' : '要点', entry?.discovery ?? article.purpose, 'discovery', words),
+  );
   if (entry) {
     body.append(emphasis(entry.narrative, words), diagramFigure(entry.diagram));
     body.append(callout('原理', entry.principle, 'principle', words));
@@ -114,7 +126,11 @@ export function renderEditorial(target, article, lawId) {
   body.append(callout('注意', article.trap, 'warning', words));
   if (entry) {
     const details = node('details');
-    details.append(node('summary', '工学的背景・制度の目的'), node('p', article.purpose), node('p', article.engineering));
+    details.append(
+      node('summary', '工学的背景・制度の目的'),
+      node('p', article.purpose),
+      node('p', article.engineering),
+    );
     body.append(details);
   }
   body.append(node('h3', '自治体実務の例'), emphasis(article.example, words));

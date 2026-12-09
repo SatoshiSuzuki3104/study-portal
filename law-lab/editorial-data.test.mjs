@@ -25,7 +25,10 @@ test('same number in another law and revised originals never use stale editorial
   assert.equal(editorialFor(EDITORIAL_LAW, { ...article, number: '12' }), null);
 });
 test('illustrative Joule heating is normalized and not a statutory limit', () => {
-  assert.deepEqual(EDITORIAL_LESSONS['14'].diagram.items.map((item) => item[1]), [1, 4, 9]);
+  assert.deepEqual(
+    EDITORIAL_LESSONS['14'].diagram.items.map((item) => item[1]),
+    [1, 4, 9],
+  );
   assert.match(EDITORIAL_LESSONS['14'].diagram.caption, /法定値ではない/);
 });
 test('article 58 threshold labels match the teaching catalog', () => {
