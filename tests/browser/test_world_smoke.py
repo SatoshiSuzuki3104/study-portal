@@ -1370,8 +1370,40 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         insight = first.locator(".world500-scientific-insight")
         assert insight.count() == 1
+        page.evaluate("""() => {
+            const previous = window.fetch;
+            window.__aiReleaseRequests = 0;
+            window.fetch = (url, ...args) => {
+                if (String(url).includes('/functions/v1/nexus-ai-insight')) {
+                    window.__aiReleaseRequests++;
+                    throw new Error('Disabled AI must not contact Edge');
+                }
+                return previous(url, ...args);
+            };
+        }""")
         insight.get_by_role("button", name="AI考察", exact=True).click()
-        assert "ログイン" in insight.inner_text()
+        assert "AI考察は準備中" in insight.inner_text()
+        assert page.evaluate("window.__aiReleaseRequests") == 0
+        # A valid-looking session must not bypass the release gate.
+        page.evaluate("""() => {
+            const key = 'techStudyPortal.v2.session';
+            window.__priorAiSession = localStorage.getItem(key);
+            localStorage.setItem(key, JSON.stringify({
+                access: 'fixture-only', expires: Date.now() + 60000,
+                project: 'https://fixture.supabase.co', user: {id: 'fixture'}
+            }));
+        }""")
+        try:
+            insight.get_by_role("button", name="AI考察", exact=True).click()
+            assert "AI考察は準備中" in insight.inner_text()
+            assert page.evaluate("window.__aiReleaseRequests") == 0
+        finally:
+            page.evaluate("""() => {
+                const key = 'techStudyPortal.v2.session';
+                if (window.__priorAiSession === null) localStorage.removeItem(key);
+                else localStorage.setItem(key, window.__priorAiSession);
+                delete window.__priorAiSession;
+            }""")
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         controls = first.locator(".world500-card-controls")
