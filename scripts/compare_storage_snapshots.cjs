@@ -33,10 +33,15 @@ function snapshot(rows) {
     if (row.status !== 'MEASURED' || integer(row.present_tables, 'present_tables') !== 4) {
       throw new Error('Incomplete audit: missing tables are not zero');
     }
-    if (typeof row.measured_at !== 'string' || !/(Z|[+-]\d{2}:?\d{2})$/i.test(row.measured_at)) {
+    if (
+      typeof row.measured_at !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(
+        row.measured_at,
+      )
+    ) {
       throw new Error('Measurement timestamp requires an explicit timezone');
     }
-    const stamp = Date.parse(row.measured_at);
+    const stamp = Date.parse(row.measured_at.replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
     if (!Number.isFinite(stamp) || (time !== undefined && stamp !== time)) {
       throw new Error('Invalid or inconsistent measurement timestamp');
     }
