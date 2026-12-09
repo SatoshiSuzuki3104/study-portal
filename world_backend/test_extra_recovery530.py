@@ -1,11 +1,11 @@
 import datetime as dt
-import io
 import importlib
-import re
-from pathlib import Path
+import io
 import json
+import re
 import unittest
 import urllib.parse
+from pathlib import Path
 from unittest.mock import patch
 
 import recovery530 as recovery
@@ -22,8 +22,7 @@ class RecoveryTests(unittest.TestCase):
 
     def test_recovery_routes_and_workflow_matrix_agree(self):
         workflow = (
-            Path(__file__).resolve().parents[1]
-            / ".github/workflows/world530-recovery.yml"
+            Path(__file__).resolve().parents[1] / ".github/workflows/world530-recovery.yml"
         ).read_text()
         entries = re.findall(r"\{family: '(\d+)', source: ([a-z0-9_]+)\}", workflow)
         expected = {
