@@ -9,7 +9,7 @@
       "title_en": "Japan GDP (current US$), annual",
       "unit": "USD",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "国内総生産は、一国の経済活動を一定期間の生産という視点から捉える指標である。工場で生産される財だけでなく、サービスの提供によって生まれた価値も対象となる。中間財を含めて売上を合算すると同じ価値を重ねて数えるため、新たに加えられた価値に注目する。生産、所得の分配、最終的な支出は、経済活動の異なる側面を表す。金額には価格と数量の影響が含まれ、外国通貨へ換算すると為替の影響も加わる。生活水準や所得の分布までGDP単独で評価することはできない。",
@@ -67,7 +67,8 @@
               "depth": "入門",
               "refs": [
                 "META",
-                "WB"
+                "WB",
+                "NEXUS_CAT"
               ],
               "blocks": [
                 {
@@ -250,7 +251,9 @@
                 "SNA",
                 "META",
                 "SNADEF",
-                "API"
+                "API",
+                "NEXUS_CAT",
+                "NEXUS_CODE"
               ],
               "blocks": [
                 {
@@ -359,7 +362,8 @@
               "refs": [
                 "WB",
                 "API",
-                "META"
+                "META",
+                "NEXUS_CAT"
               ],
               "blocks": [
                 {
@@ -372,7 +376,7 @@
                 },
                 {
                   "type": "key",
-                  "text": "年次系列を日次系列へ変換しない。"
+                  "text": "年次系列を日次系列へ変換しない。年の対象期間と公表日を区別し、欠けている日々の数値を補間して生成することも避ける。"
                 }
               ]
             },
@@ -522,7 +526,10 @@
             {
               "title": "P02 輸入機器の概算費用ケース",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "MLIT_EST",
+                "MLIT_QUOTE"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -549,13 +556,20 @@
                 {
                   "type": "figure",
                   "id": "procurement-r2"
+                },
+                {
+                  "type": "text",
+                  "text": "国土交通省の公共建築工事見積標準書式には、令和8年3月11日改定の設備工事編が掲載されている。見積の書式を学ぶ際の参照先になるが、この例の換算係数や機器価格は国の公表単価ではない。比較する二案の見積条件をそろえることが目的であり、実際の工事費を算定するときは採用する積算基準と対象工事の条件を確認する。"
                 }
               ]
             },
             {
               "title": "P03 自治体電気職の設計・維持管理",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "MLIT_EST",
+                "MLIT_QUOTE"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -572,13 +586,20 @@
                 {
                   "type": "text",
                   "text": "実務の記録例では、予算要求時に想定する換算係数と、積算時に得られた円建て正式見積とを区別する。工事費増額の理由を整理する際には数量変更、仕様変更、単価変更、為替影響を分ける。国のGDPの変化だけではどの要因が生じたか確認できない。自治体の正式な予算・契約ルールは当該自治体の文書を照合する必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "国土交通省の営繕工事積算チェックマニュアルは、拾い忘れや計算間違いを防ぐために積算の各工程で確認する事項を整理したもので、電気設備工事編も公開されている。国の官庁営繕の資料であるため、そのまま市の契約条件や独自単価を決める根拠にはしない。設備の要求性能・工事数量・単価の根拠・見積の版を別々に管理する学習に利用できる。"
                 }
               ]
             },
             {
               "title": "P04 資格学習への接続",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "PE1",
+                "PE2"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -591,6 +612,10 @@
                 {
                   "type": "text",
                   "text": "関連資格の評価は技術士・第一次および第二次をいずれも★2とした。指標そのものが試験の主要論点であることを確認したわけではないため、関連度を高く設定しない。電気工事・電気主任技術者等の資格へは、直接的な出題・法規上の関連を確認できないため登録しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日本技術士会の第一次試験案内と文部科学省の令和9年度合否決定基準を確認した。第二次試験では専門知識と応用能力に加えて問題解決・課題遂行能力が問われ、口頭試験の評価項目にもマネジメントや評価がある。GDPを直接出題される公式の学習項目とするのではなく、技術課題の経済的背景を読み、仮定を明示した比較案を説明する周辺学習として扱う。"
                 }
               ]
             },
@@ -872,6 +897,60 @@
           "section": "基準年・SNA方式別の公表表",
           "checked_at": "2026-12-09",
           "supports": "基準改定と歴史的な版の区別"
+        },
+        {
+          "id": "MLIT_EST",
+          "organization": "国土交通省",
+          "title": "公共建築工事積算基準等関連資料",
+          "url": "https://www.mlit.go.jp/gobuild/shiryou_sekisan_unnyou.htm",
+          "section": "公共建築工事積算基準等資料、営繕工事積算チェックマニュアル（令和8年3月11日改定）",
+          "checked_at": "2026-12-09",
+          "supports": "P02・P03の数量・見積・積算チェックに関する実務資料の所在。自治体への直接適用は未確認"
+        },
+        {
+          "id": "MLIT_QUOTE",
+          "organization": "国土交通省",
+          "title": "公共建築工事見積標準書式",
+          "url": "https://www.mlit.go.jp/gobuild/kijun_touitukijyun_s_mitumori_syosiki.htm",
+          "section": "設備工事編（令和8年3月11日改定）掲載案内",
+          "checked_at": "2026-12-09",
+          "supports": "P02・P03の設備見積書式の参照先。書式PDFの個別項目までは未確認"
+        },
+        {
+          "id": "PE1",
+          "organization": "日本技術士会",
+          "title": "令和8年度技術士第一次試験 実施案内",
+          "url": "https://www.engineer.or.jp/c_topics/011/011780.html",
+          "section": "試験科目・受験案内",
+          "checked_at": "2026-12-09",
+          "supports": "P04の第一次試験への学習接続。GDPの直接出題を示す資料ではない"
+        },
+        {
+          "id": "PE2",
+          "organization": "文部科学省",
+          "title": "令和9年度技術士試験合否決定基準",
+          "url": "https://www.mext.go.jp/b_menu/shingi/gijyutu/gijyutu7/toushin/1412635_00010.htm",
+          "section": "令和8年11月26日、第二次試験の問題解決能力・課題遂行能力・評価",
+          "checked_at": "2026-12-09",
+          "supports": "P04の複数案評価・課題整理の学習接続"
+        },
+        {
+          "id": "NEXUS_CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター（確認時main）",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e0f414bbaad6ff6ac5b5fc267bfae2c77d054387/world500_catalog.json",
+          "section": "FIN.37、USD、year、wb_economy518、adapter_unverified",
+          "checked_at": "2026-12-09",
+          "supports": "B02・T03・E01の観測ID・単位・年次・保存未検証区分"
+        },
+        {
+          "id": "NEXUS_CODE",
+          "organization": "NEXUS",
+          "title": "年次経済統計アダプター（確認時main）",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e0f414bbaad6ff6ac5b5fc267bfae2c77d054387/world_backend/extra518.py",
+          "section": "FIN.37、NY.GDP.MKTP.CD、年次リクエスト",
+          "checked_at": "2026-12-09",
+          "supports": "T03の取得コード経路の説明。実通信や保存成功を保証しない"
         }
       ],
       "qualifications": [
