@@ -22,3 +22,6 @@ Review and apply `world_backend/nexus_ai_quota.sql` only with explicit productio
 
 ## Release hold
 The browser cloud execution gate is disabled in this integration revision. Neither an old nor a new Edge endpoint is contacted from this UI while the gate is false. A separate reviewed release commit is required after billing verification, quota migration authorization, and production endpoint validation. This is a browser release gate, not protection for previously deployed clients or endpoints.
+
+## Diagnostic-only follow-up
+A production synthetic request returned HTTP 502 `ai_unavailable` after the owner reported a successful invalid-input test. This does not establish whether the provider was called. The diagnostic revision adds fixed stage identifiers to failure responses and logs, and numeric upstream HTTP status for provider failures. No raw output, credentials or exception text is logged. The release gate remains disabled. No quota bypass, retry, billing change or schema change. Review and pass CI before replacing the deployed editor snapshot. For diagnosis without any new provider attempt, inspect the current quota row via a read-only aggregate query and the existing function invocations. A reservation does not prove a provider call.

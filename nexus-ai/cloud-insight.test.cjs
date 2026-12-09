@@ -55,3 +55,32 @@ test('cloud observation contract uses real series IDs and rejects forged evidenc
     makeGeminiBody(contract, input).systemInstruction.parts[0].text.includes(contract.systemPrompt),
   );
 });
+
+test('dashboard deployment snapshot contains the exact diagnostic handler', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const source = fs.readFileSync(
+    path.join(root, 'supabase/functions/nexus-ai-insight/index.ts'),
+    'utf8',
+  );
+  const snapshot = fs.readFileSync(path.join(root, 'docs/nexus-ai-insight-dashboard.txt'), 'utf8');
+  const handler = source
+    .split('\n')
+    .filter((line) => !line.startsWith('import '))
+    .join('\n')
+    .trim();
+  assert.ok(snapshot.includes(handler));
+  for (const stage of [
+    'quota_request',
+    'quota_response',
+    'provider_request',
+    'provider_response',
+    'output_json',
+    'output_contract',
+  ]) {
+    assert.ok(source.includes("stage = '" + stage + "'"));
+  }
+  assert.ok(source.includes("console.warn('nexus_ai_failure_stage', stage)"));
+  assert.ok(source.includes("error: 'ai_unavailable', stage"));
+});

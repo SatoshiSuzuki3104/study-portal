@@ -290,10 +290,13 @@ Deno.serve(async (req) => {
   if (!key || !owner || !url || !anon || !serviceRole || Deno.env.get('NEXUS_AI_FREE_ONLY_CONFIRMED') !== '1') return reply(503, { error: 'not_configured' });
   const auth = req.headers.get('authorization');
   if (!auth?.startsWith('Bearer ')) return reply(401, { error: 'login_required' });
+  let stage = 'auth_request';
   try {
     const user = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.any([req.signal, AbortSignal.timeout(8000)]), redirect: 'error' });
+    stage = 'auth_response';
     if (!user.ok || (await user.json()).id !== owner) return reply(403, { error: 'owner_only' });
     if (!req.headers.get('content-type')?.startsWith('application/json')) return reply(415, { error: 'invalid_type' });
+    stage = 'request_body';
     const reader = req.body?.getReader();
     if (!reader) return reply(400, { error: 'invalid_input' });
     const chunks: Uint8Array[] = [];
@@ -313,6 +316,7 @@ Deno.serve(async (req) => {
     catch { return reply(400, { error: 'invalid_input' }); }
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
     // Reserve before sending; failed or cancelled attempts are not refunded.
+    stage = 'quota_request';
     const quota = await fetch(url + '/rest/v1/rpc/nexus_ai_reserve_attempt', {
       method: 'POST',
       headers: { apikey: serviceRole, Authorization: 'Bearer ' + serviceRole, 'Content-Type': 'application/json' },
@@ -321,10 +325,12 @@ Deno.serve(async (req) => {
       redirect: 'error',
     });
     if (!quota.ok) return reply(503, { error: 'quota_unavailable' });
+    stage = 'quota_response';
     const reserved = await quota.json();
     if (reserved !== true) return reply(reserved === false ? 429 : 503, { error: reserved === false ? 'application_quota_exhausted' : 'quota_unavailable' });
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
     // No paid fallback; the dedicated Google project must have billing disabled.
+    stage = 'provider_request';
     const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -333,15 +339,22 @@ Deno.serve(async (req) => {
       redirect: 'error',
     });
     if (upstream.status === 429) return reply(429, { error: 'free_quota_exhausted' });
-    if (!upstream.ok) return reply(502, { error: 'provider_failed' });
+    if (!upstream.ok) return reply(502, { error: 'provider_failed', upstreamStatus: upstream.status });
+    stage = 'provider_response';
     const data = await upstream.json();
     const candidate = data.candidates?.[0];
     if (candidate?.finishReason !== 'STOP') return reply(502, { error: 'incomplete_response' });
+    stage = 'output_json';
     const raw = candidate.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('');
-    const sections = validateOutput(JSON.parse(raw), input, contract.profiles.world_insight);
+    const parsed = JSON.parse(raw);
+    stage = 'output_contract';
+    const sections = validateOutput(parsed, input, contract.profiles.world_insight);
     return reply(200, { sections, provider: 'Google Gemini', model: typeof data.modelVersion === 'string' ? data.modelVersion : MODEL + ' (設定モデル)', promptVersion: contract.version });
   } catch {
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
-    return reply(502, { error: 'ai_unavailable' });
+    // Only fixed stage identifiers are exposed. Never log tokens, input, raw output or exceptions.
+    console.warn('nexus_ai_failure_stage', stage);
+    if (stage === 'quota_request' || stage === 'quota_response') return reply(503, { error: 'quota_unavailable', stage });
+    return reply(502, { error: 'ai_unavailable', stage });
   }
 });
