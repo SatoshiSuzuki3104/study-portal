@@ -104,6 +104,9 @@ def capture(browser, root, output, theme):
 
     for category in sorted(categories):
         selector.select_option(category)
+        select_all = dashboard.get_by_role("button", name="表示候補をすべて選択", exact=True)
+        if select_all.count():
+            select_all.click()
         card = dashboard.locator(".world500-chart-card").first
         card.wait_for(state="visible")
         save(card, category)
