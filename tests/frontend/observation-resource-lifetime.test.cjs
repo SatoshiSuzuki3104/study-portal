@@ -208,12 +208,12 @@ test('owner abort stops repository fetch and preserves independent requests', as
 });
 
 test('owner abort reaches response body and clears repository timeout', async () => {
-  let reading = false;
+  const bodyStarted = Promise.withResolvers();
   const owner = new AbortController();
   const { repo, active } = fixture(async (url, options) => ({
     ok: true,
     json: () => {
-      reading = true;
+      bodyStarted.resolve();
       return new Promise((resolve, reject) => {
         options.signal.addEventListener('abort', () => reject(options.signal.reason), {
           once: true,
@@ -222,8 +222,8 @@ test('owner abort reaches response body and clears repository timeout', async ()
     },
   }));
   const work = repo.req('rows', {}, repo.cfg(), owner.signal);
-  await Promise.resolve();
-  assert.equal(reading, true);
+  const early = work.then(() => assert.fail('Body unexpectedly completed'));
+  await Promise.race([bodyStarted.promise, early]);
   owner.abort();
   await assert.rejects(work, { name: 'AbortError' });
   assert.equal(active.size, 0);
