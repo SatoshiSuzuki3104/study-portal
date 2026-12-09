@@ -161,9 +161,7 @@ def inspect_metric(item, cutoff, fetch):
     return result
 
 
-def coverage(
-    catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.monotonic
-):
+def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.monotonic):
     index = validate_catalog(catalog)
     if ledger is None:
         ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
