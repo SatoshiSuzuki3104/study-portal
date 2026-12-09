@@ -1192,6 +1192,12 @@ def main():
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
+        insight = first.locator(".world500-scientific-insight")
+        assert insight.count() == 1
+        assert not insight.get_by_label("ローカルモデル名").is_visible()
+        insight.get_by_role("button", name="AI考察", exact=True).click()
+        assert insight.get_by_label("ローカルモデル名").is_visible()
+        assert insight.get_by_label("AIセッショントークン").get_attribute("type") == "password"
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         controls = first.locator(".world500-card-controls")
@@ -1330,7 +1336,8 @@ def main():
         first.get_by_role("button", name="元の幅に戻す").click()
         assert first.get_attribute("data-expanded") == "false"
         layout = page.get_by_label("グラフ配置", exact=True)
-        assert layout.input_value() == "one"
+        assert layout.input_value() == "two"
+        layout.select_option("one")
         page.set_viewport_size({"width": 1800, "height": 900})
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
         columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
