@@ -1224,7 +1224,7 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -1288,6 +1288,46 @@ def main():
         check_observation_row_detail(browser)
         check_source_log_freshness(browser)
         check_source_run_history(browser)
+        # Exercise optional long-period reads on the actual generated world UI.
+        # All requests are synthetic, including the explicit period query.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__periodRequests=0;
+            window.__periodReject=true;
+            window.fetch=async url=>{
+                const p=new URL(url).searchParams;
+                if(p.get('local_date')?.startsWith('gte.') &&
+                    p.get('and')==='(local_date.lte.2024-03-01)' &&
+                    p.get('source_id')?.startsWith('in.(')){
+                    window.__periodRequests++;
+                    if(window.__periodReject) return {ok:false,status:503};
+                }
+                return {ok:true,json:async()=>[]};
+            };
+        }""")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('初期取得')"
+        )
+        assert page.evaluate("window.__periodRequests") == 0
+        assert "未読込" in page.locator("#world500Metrics").inner_text()
+        button = page.locator("#world500Metrics [data-period-load]").first
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.getElementById('world500Metrics').textContent.includes('期間統計の読み込み失敗')"
+        )
+        assert page.evaluate("window.__periodRequests") == 1
+        page.evaluate("window.__periodReject=false")
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.querySelectorAll('#world500Metrics [data-period-load]').length===0"
+        )
+        assert page.evaluate("window.__periodRequests") == 2
+        page.evaluate("window.__mockConfig=null")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
@@ -1328,6 +1368,37 @@ def main():
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
+        insight = first.locator(".world500-scientific-insight")
+        assert insight.count() == 1
+        page.evaluate("""() => {
+            const previous = window.fetch;
+            window.__aiReleaseRequests = 0;
+            window.fetch = (url, ...args) => {
+                if (String(url).includes('/functions/v1/nexus-ai-insight')) {
+                    window.__aiReleaseRequests++;
+                    throw new Error('Disabled AI must not contact Edge');
+                }
+                return previous(url, ...args);
+            };
+        }""")
+        insight.get_by_role("button", name="AI考察", exact=True).click()
+        assert "AI考察は準備中" in insight.inner_text()
+        assert page.evaluate("window.__aiReleaseRequests") == 0
+        # A valid-looking session must not bypass the release gate.
+        page.evaluate("""() => {
+            window.__mockAiSession = JSON.stringify({
+                access: 'fixture-only', expires: Date.now() + 60000,
+                project: 'https://fixture.supabase.co', user: {id: 'fixture'}
+            });
+        }""")
+        try:
+            insight.get_by_role("button", name="AI考察", exact=True).click()
+            assert "AI考察は準備中" in insight.inner_text()
+            assert page.evaluate("window.__aiReleaseRequests") == 0
+        finally:
+            page.evaluate("""() => {
+                delete window.__mockAiSession;
+            }""")
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         controls = first.locator(".world500-card-controls")
@@ -1466,7 +1537,8 @@ def main():
         first.get_by_role("button", name="元の幅に戻す").click()
         assert first.get_attribute("data-expanded") == "false"
         layout = page.get_by_label("グラフ配置", exact=True)
-        assert layout.input_value() == "one"
+        assert layout.input_value() == "two"
+        layout.select_option("one")
         page.set_viewport_size({"width": 1800, "height": 900})
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
         columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
