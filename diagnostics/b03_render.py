@@ -39,12 +39,12 @@ with sync_playwright() as p:
     page.evaluate("""catalog=>{window.bridge={catalog,groups:{FIN:'金融'},metric:id=>catalog.find(x=>x.id===id),records:()=>[],study:()=>({}),saveStudy:async()=>{},qualifications:()=>[],missing:()=> '未取得',periodic:()=>false,icon:()=>null}}""",[m for m in catalog if m["id"] in ids])
     d=page.locator(".world523-dialog")
     def verify_blocks(blocks):
-        article=d.locator(".world526-article")
+        article=d.locator("article.world526-article")
         counts={k:sum(b["type"]==k for b in blocks) for k in ["math","figure","quiz"]}
         eq=article.locator(".world526-equation")
         assert eq.count()==counts["math"],("math count",eq.count(),counts)
         if counts["math"]:
-            page.wait_for_function("""n=>document.querySelectorAll('.world526-article .world526-equation mjx-container svg').length===n""",arg=counts["math"],timeout=20000)
+            page.wait_for_function("""n=>document.querySelectorAll('article.world526-article .world526-equation mjx-container svg').length===n""",arg=counts["math"],timeout=20000)
             assert eq.locator('[data-mml-node="merror"]').count()==0
         figures=article.locator("figure")
         assert figures.count()==counts["figure"],("figure count",figures.count(),counts)
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     for i in ids:
         e=entries[i]
         page.evaluate('id=>WorldEncyclopedia.open(bridge,id,"2026-12-10")',i)
-        d.locator(".world526-article").wait_for(timeout=15000)
+        d.locator("article.world526-article").wait_for(timeout=15000)
         assert d.locator('[data-level="L1"]').get_attribute("aria-pressed")=="true"
         verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L1"]["figures"]))
         d.locator('[data-level="L2"]').click()
@@ -70,12 +70,12 @@ with sync_playwright() as p:
         d.locator('[data-level="L3"]').click()
         blocks=[e["article"]["sections"][r["tab"]][r["index"]]["blocks"][b["index"]] for r in e["learning_depth"]["L3"]["chapters"] for b in r["blocks"]]
         counts=verify_blocks(blocks)
-        assert d.locator(".world526-article .world526-chapter").count()==20
+        assert d.locator("article.world526-article .world526-chapter").count()==20
         d.locator('[data-level="L4"]').click()
         assert d.get_by_role("tab").count()==4
         for tab,label in zip(["basic","theory","evaluation","practice"],["基本解説","原理・数式","数値の評価","実務・資格"]):
             d.get_by_role("tab",name=label).click()
-            assert d.locator(".world526-article .world526-chapter").count()==5
+            assert d.locator("article.world526-article .world526-chapter").count()==5
             verify_blocks([b for c in e["article"]["sections"][tab] for b in c["blocks"]])
         results.append({"id":i,"revision":e["revision"],"depths":4,"tabs":4,"math":counts["math"],"figures":counts["figure"],"quizzes":counts["quiz"]})
         print("ITEM PASS",json.dumps(results[-1],ensure_ascii=False),flush=True)
