@@ -150,6 +150,36 @@ def capture(start, end, get=api):
     )
 
 
+
+def capture_job_evidence(originals, get=api):
+    """Capture exact attempt-one job pages for ci_job_metrics.summarize.
+
+    Failed requests remain explicit empty evidence; never substitute latest jobs.
+    """
+    evidence = []
+    unavailable = []
+    for run in originals:
+        if run.get("run_attempt") != 1:
+            unavailable.append({"run_id": run["id"], "reason": "original_attempt_unavailable"})
+            continue
+        pages = []
+        if run.get("status") == "completed":
+            endpoint = f"repos/{REPO}/actions/runs/{run['id']}/attempts/1/jobs?per_page=100"
+            try:
+                pages = get(endpoint, paginate=True)
+                if not isinstance(pages, list) or not pages:
+                    raise ValueError("Missing job pages")
+                for page in pages:
+                    for job in page["jobs"]:
+                        if job["run_id"] != run["id"] or job.get("run_attempt") != 1:
+                            raise ValueError("Job belongs to a different attempt")
+            except (RuntimeError, ValueError, KeyError, TypeError):
+                pages = []
+                unavailable.append({"run_id": run["id"], "reason": "job_evidence_unavailable"})
+        evidence.append({"run": run, "job_pages": pages})
+    return evidence, unavailable
+
+
 def render(report):
     parts = [
         "<!doctype html><html lang='ja'><meta charset='utf-8'>",
@@ -187,6 +217,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--days", type=int, default=7)
+    parser.add_argument("--jobs", action="store_true", help="Capture exact attempt-one job pages")
     args = parser.parse_args()
     if not 1 <= args.days <= 30:
         parser.error("--days must be 1 through 30")
@@ -204,6 +235,15 @@ def main():
             payload = json.dumps(data, ensure_ascii=False, indent=2)
             path.write_text(payload, encoding="utf-8")
         (args.output_dir / "daily.html").write_text(render(report), encoding="utf-8")
+        if args.jobs:
+            evidence, unavailable = capture_job_evidence(originals)
+            for name, data in (
+                ("job_evidence.json", evidence),
+                ("job_evidence_unavailable.json", unavailable),
+            ):
+                (args.output_dir / name).write_text(
+                    json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     print(f"Captured {report['listed_runs']} runs; outputs: {args.output_dir}")
