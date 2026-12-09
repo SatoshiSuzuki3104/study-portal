@@ -1239,6 +1239,12 @@ def main():
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
         assert "30 ℃" in readout.inner_text()
+        assert comment.locator(".world500-comment-summary").is_visible()
+        details = comment.locator("details")
+        assert details.count() == 1
+        assert not details.locator("p").first.is_visible()
+        details.locator("summary").click()
+        assert details.locator("p").first.is_visible()
         assert comment.locator("strong.world500-comment-important").count() == 1
         assert comment.locator("span.world500-comment-hypothesis").count() == 2
         assert comment.locator("span.world500-comment-followup").count() == 2

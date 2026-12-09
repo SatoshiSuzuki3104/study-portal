@@ -2857,6 +2857,9 @@ function createObservationDashboard({
     if (unit === '℃') return 2;
     if (unit === 'K') return 3;
     if (unit === 'pt' || (/利回り/.test(name) && unit === '%')) return 0.25;
+    // Cloud cover fluctuates naturally by tens of percentage points from day to day.
+    // This is an attention filter, not a climatological anomaly or safety threshold.
+    if (unit === '%' && /雲量/.test(name)) return 35;
     if (unit === '%') return 5;
     if (unit === 'hPa') return 4;
     if (unit === 'm/s') return 3;
@@ -2885,6 +2888,8 @@ function createObservationDashboard({
       if (/気圧/.test(name)) return '高低気圧の移動などが候補。気圧配置と風向の照合が必要。';
       if (/降水|雨量|雪|水収支|可降水量/.test(name))
         return '前線・低気圧・水蒸気流入などが候補。気圧配置と雲・降水の分布を確認したい。';
+      if (/雲量/.test(name))
+        return '気圧配置や湿潤層の変化が候補。雲量・日射・気圧配置を照合したい。';
       if (/湿度|水蒸気/.test(name))
         return '気温変化や水蒸気の移流が候補。露点・風向と合わせて確認したい。';
       if (/風|渦度/.test(name)) return '気圧傾度や大気循環の変化が候補。気圧・高層風を確認したい。';
@@ -2966,16 +2971,15 @@ function createObservationDashboard({
         /地震数|発生数|フレア数|件数/.test(name) &&
         points.some((p) => p[1] > 0) &&
         points.every((p) => p[1] === first[1]);
-      const forecast =
-        s.snapshot != null ||
-        (typeof s.key === 'string' &&
-          (() => {
-            try {
-              return JSON.parse(s.key)[3] === 'FCST';
-            } catch {
-              return false;
-            }
-          })());
+      let dataType = '';
+      try {
+        const identity = JSON.parse(s.key);
+        if (Array.isArray(identity)) dataType = identity[3] || '';
+      } catch {
+        // Missing or malformed provenance cannot establish an observed quiet period.
+      }
+      const forecast = s.snapshot != null || dataType === 'FCST';
+      const observed = dataType === 'OBS' && !forecast;
       evaluations.push({
         s,
         points,
@@ -2992,24 +2996,28 @@ function createObservationDashboard({
         overall,
         nonzeroCount,
         forecast,
+        observed,
       });
     }
-    if (!evaluations.length) return factComment(series, card, start, end);
+    if (!evaluations.length)
+      return '判定保留（有効な変動評価対象なし）。' + factComment(series, card, start, end);
     const best = evaluations.slice().sort((a, b) => b.score - a.score)[0];
     if (
       !incomplete &&
       evaluations.length === series.length &&
-      evaluations.every((e) => e.range < e.threshold && !e.nonzeroCount && !e.forecast)
+      evaluations.every((e) => e.score < 1 && !e.nonzeroCount && e.observed)
     )
       return '日常';
     if (best.score < 1) {
-      if (incomplete)
-        return '目立つ変化は確認できないが、期間・記録数・単位などの制約から日常とは判定しない。';
+      if (incomplete) return '判定保留（記録数・期間・単位に制約あり）。';
       if (evaluations.some((e) => e.forecast))
         return '予報期間内の変化は小さい。実測による確認が必要。';
+      if (evaluations.some((e) => !e.observed))
+        return '判定保留（実測以外、またはデータ種別未確認）。';
       return factComment(series, card, start, end);
     }
-    if (best.points.length < 3) return factComment([best.s], card, start, end);
+    if (best.points.length < 3)
+      return '判定保留（有効な記録が3点未満）。' + factComment([best.s], card, start, end);
     const { s, name, first, last, min, max, jump, jumpSize, overall } = best;
     let a = first,
       b = last;
@@ -3022,7 +3030,10 @@ function createObservationDashboard({
       unit = s.unit || '';
     const location = s.locationName || s.location || '地点不明';
     const provenance = sources?.[s.source]?.[0] || s.source || '出典不明';
-    const limited = best.points.length < 5 || incomplete ? '（記録・判定条件に制約あり）' : '';
+    const limited =
+      best.points.length < 5 || incomplete || (!best.observed && !best.forecast)
+        ? '（記録・判定条件に制約あり）'
+        : '';
     const evidence =
       name +
       '（' +
@@ -3058,7 +3069,24 @@ function createObservationDashboard({
       .map((sentence) => sentence + '。')
       .join('');
     const changeLabel = best.forecast ? '予報上の変化' : '保存値の注目変化';
+    const day = (date) => date.slice(5).replace('-', '/');
+    const isJump = jump && a === jump[0] && b === jump[1];
+    let direction = delta > 0 ? '増加' : '減少';
+    if (isJump) direction = delta > 0 ? '急増' : '急減';
+    const concise =
+      (best.forecast ? '予報では、' : '') +
+      day(a[0]) +
+      '→' +
+      day(b[0]) +
+      'に' +
+      name +
+      'が' +
+      direction +
+      '。' +
+      (hypothesis ? hypothesis.replace(/。$/, '（未照合）。') : '') +
+      (limited ? '記録に制約あり。' : '');
     return {
+      concise,
       kind: 'notable',
       context: name + '（' + location + '・' + provenance + '）' + a[0] + '→' + b[0] + '：',
       evidence:
@@ -3171,6 +3199,8 @@ function createObservationDashboard({
       '水蒸気流入',
       '低気圧',
       '前線',
+      '気圧配置',
+      '湿潤層',
       '気温変化',
       '水蒸気の移流',
       '気圧傾度',
@@ -3292,25 +3322,30 @@ function createObservationDashboard({
       box.append(el('p', value, 'muted'));
       if (value === '日常')
         box.title =
-          '表示された日別系列の変動幅が簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
+          '表示された日別系列の変化スコアが簡易判定閾値未満、かつ有効日数80%以上・5日以上。平年値・安全基準との比較ではありません。';
     } else if (value && value.kind === 'notable') {
+      const concise = el('p', value.concise, 'world500-comment-summary');
+      box.append(concise);
+      const detail = el('details');
+      detail.append(el('summary', '判定根拠・関連確認'));
       const evidence = el('p');
       evidence.append(
         el('span', value.context + value.changeLabel + ' '),
         el('strong', value.changeText, 'world500-comment-important'),
       );
       if (value.limitation) evidence.append(el('span', value.limitation, 'muted'));
-      box.append(evidence);
+      detail.append(evidence);
       if (value.hypothesis) {
         const paragraph = el('p', '要因候補（未照合）：');
         appendCommentKeywords(paragraph, value.hypothesis, 'hypothesis');
-        box.append(paragraph);
+        detail.append(paragraph);
       }
       if (value.followUp) {
         const paragraph = el('p', '関連確認：');
         appendCommentKeywords(paragraph, value.followUp, 'followup');
-        box.append(paragraph);
+        detail.append(paragraph);
       }
+      box.append(detail);
       box.title =
         '赤は簡易閾値を超えた注目変化であり、公的な警報や安全判定ではありません。青は未検証の仮説、緑は確認候補です。';
     }

@@ -225,6 +225,7 @@ test('observation commentary uses only actual finite records and distinguishes m
     '2024-01-01',
     '2024-01-03',
   );
+  assert.match(msg, /判定保留/);
   assert.match(msg, /20→10/);
   assert.match(msg, /対象3日のうち2日/);
   assert.doesNotMatch(msg, /原因|異常/);
@@ -263,6 +264,7 @@ test('direction commentary handles north across 360 degrees and event missing da
 
 test('quiet daily series returns exactly 日常 but sparse and forecast series do not', () => {
   const make = (a) => ({
+    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS']),
     id: 'WX.01',
     unit: '℃',
     source: 'fixture',
@@ -280,6 +282,13 @@ test('quiet daily series returns exactly 日常 but sparse and forecast series d
     '日常',
   );
   assert.notEqual(d.observationComment([stable, make([12])], card, start, end), '日常');
+  for (const key of [
+    undefined,
+    'invalid',
+    JSON.stringify(['WX.01', 'fixture', 'fixture', 'CALC']),
+  ]) {
+    assert.match(d.observationComment([{ ...stable, key }], card, start, end), /判定保留/);
+  }
 });
 test('comment selects changed series rather than quiet first series and marks influences as unverified hypotheses', () => {
   const make = (id, a) => ({
@@ -333,6 +342,7 @@ test('zero-to-spike-to-zero is detected and unknown units do not produce quiet v
 
 test('structured comment distinguishes evidence from hypotheses and follow-up; quiet stays plain', () => {
   const stable = {
+    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS']),
     id: 'WX.01',
     unit: '℃',
     source: 'fixture',
@@ -348,6 +358,8 @@ test('structured comment distinguishes evidence from hypotheses and follow-up; q
     end = '2024-01-07';
   const result = d.observationComment([changed], card, start, end, true);
   assert.equal(result.kind, 'notable');
+  assert.match(result.concise, /最高気温が急減/);
+  assert.match(result.concise, /寒気移流.*未照合/);
   assert.match(result.evidence, /18→8/);
   assert.doesNotMatch(result.evidence, /寒気/);
   assert.match(result.hypothesis, /寒気移流/);
@@ -831,4 +843,31 @@ test('clock auto axis resolves minute-level changes and respects the day boundar
     assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
     assert.ok(edge.lo <= value && value <= edge.hi);
   }
+});
+
+test('cloud cover screens modest daily fluctuations and describes large changes briefly', () => {
+  const make = (values) => ({
+    key: JSON.stringify(['WX.雲量', 'fixture', 'fixture', 'OBS']),
+    id: 'WX.雲量',
+    unit: '%',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map(values.map((v, i) => ['2024-01-0' + (i + 1), v])),
+  });
+  const card = { style: 'line', period: 'day' },
+    start = '2024-01-01',
+    end = '2024-01-07';
+  assert.equal(
+    d.observationComment([make([30, 40, 50, 35, 45, 30, 40])], card, start, end, true),
+    '日常',
+  );
+  const changed = d.observationComment(
+    [make([80, 80, 80, 10, 10, 10, 10])],
+    card,
+    start,
+    end,
+    true,
+  );
+  assert.match(changed.concise, /雲量が急減/);
+  assert.match(changed.concise, /湿潤層.*未照合/);
 });
