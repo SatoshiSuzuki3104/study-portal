@@ -1,0 +1,884 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.31": {
+      "metric_id": "SEA.31",
+      "title_ja": "Niño 3 海面水温 月平均",
+      "title_en": "Niño 3 monthly mean sea surface temperature",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "エルニーニョ・南方振動は熱帯太平洋で海洋と大気の状態が相互作用する気候変動である。海面水温の分布、貿易風、気圧、降水などが変動し、その影響は熱帯域の外にも及ぶ。東部と西部の海洋状態の差や赤道付近の海洋力学が、現象の発達と衰退を理解する上で重要になる。海面水温の監視には複数の領域と統計指標があり、現象の定義は観測機関と集計方法によって異なる。海面水温の単独の値から世界各地の天候を決定できるわけではない。",
+        "scope": "ENSO上位概念。日英記事の目次を確認。詳細本文・独立校閲未完。",
+        "difference": "CPC Niño 3の絶対水温の月平均。ENSO判定指数とは異なる。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "エルニーニョ・南方振動",
+          "url": "https://ja.wikipedia.org/wiki/エルニーニョ・南方振動"
+        },
+        "en": {
+          "title": "El Niño–Southern Oscillation",
+          "url": "https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation"
+        },
+        "attribution": "Wikipedia contributors。逐語引用・図版転用なし。独立説明。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Niño 3 海面水温 月平均",
+        "lead": "Niño 3は南米沿岸だけでなく赤道太平洋の東部を広く覆う海域である。東西方向の海面水温差、赤道冷水帯、風による熱輸送がどう関係するかを理解する指標となる。暖水が東に広がると大気の対流分布が変わる可能性があるが、海面水温のみで降水量を確定できない。海洋の状態を測る指標と、その状態に対する大気の応答を別の段階として扱う。広い海域平均は狭い沿岸海域の指数とは異なる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 東部赤道太平洋の温度を測る意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 3は南米沿岸だけでなく赤道太平洋の東部を広く覆う海域である。東西方向の海面水温差、赤道冷水帯、風による熱輸送がどう関係するかを理解する指標となる。暖水が東に広がると大気の対流分布が変わる可能性があるが、海面水温のみで降水量を確定できない。海洋の状態を測る指標と、その状態に対する大気の応答を別の段階として扱う。広い海域平均は狭い沿岸海域の指数とは異なる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "region"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B02 定義と領域",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象領域は北緯5度から南緯5度、西経150度から90度であり、単位は℃、期間は月である。CPCの月次OISST v2.1の絶対水温列を使用する。海面付近の解析温度であって、海底水温、海洋全層平均、気温とは異なる。領域を設定して平均するため、局地的な冷水舌や熱帯低気圧通過後の低温帯が均される場合がある。月平均値は任意の日の温度として表示してはならず、日単位の運転制御に直接利用しない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "CPC"
+              ]
+            },
+            {
+              "title": "B03 赤道冷水帯",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平常時の東部赤道太平洋では東風、赤道の湧昇、比較的浅い水温躍層が冷水帯の形成に関わる。赤道付近では自転に伴う水平運動の応答が北側と南側で異なる。海面の冷却は深い層の冷水が表層へ供給されることだけでなく、水平移流や海面熱流束にも支配される。沿岸湧昇とは境界条件が異なるためNiño 1+2の説明をそのまま全領域へ適用しない。季節によって冷水帯の幅や強度が変わる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "cold"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B04 絶対温度と異常",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海洋の絶対温度は海と大気の間の熱交換や飽和水蒸気量の背景を理解するのに適する。一方、気候的に通常の状態からどれだけずれているかを調べるには平年差が適する。暖かい季節の絶対水温が高いという理由だけでエルニーニョの発生を宣言しない。1982年12月と1983年4月のNiño 3は後者の絶対温度が高いが、偏差は前者の方が大きい。季節性を除いた比較と絶対状態の比較は相補的である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "JMA"
+              ]
+            },
+            {
+              "title": "B05 知識の接続",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海面水温を測る技術には熱放射の観測、海洋ブイの温度計、格子解析、統計集約が関わる。海洋力学では風応力、海水の圧力勾配、温度躍層、鉛直混合を学ぶ。気象力学では東西の対流と気圧の関係が重要である。温度と熱量は別の物理量なので、表面の温度から海洋全体の熱含有量を直接求めない。温度と熱流束を区別して、物理的な原因の候補を観測とモデルで検討する。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "PHYS"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 風応力と運動量",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大気と海洋の境界で風は運動量を海面へ渡す。単純なバルク式では風応力は風速の二乗に比例する。風向も含めてベクトルとして扱うため、東向きを正に取ると西向きの東風の応力成分は負になる。抗力係数は海面の粗さや安定度に依存し一定とは限らない。強い風は表層流や混合にも影響するが、応力だけから鉛直速度を決めることはできない。赤道の近くでは地球自転の緯度依存性を考慮する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\boldsymbol{\\tau}=\\rho_a C_D|\\mathbf U|\\mathbf U",
+                  "note": "τ N/m²、空気密度ρa kg/m³、CD無次元、相対風速U m/s。バルク近似。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T02 赤道の回転力学",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平運動のコリオリパラメータは緯度の正弦に比例し、赤道を挟んで符号が変わる。赤道上では水平のコリオリパラメータがゼロとなるため、中緯度の定常エクマン輸送式にそのまま代入すると不適切な特異点が生じる。赤道近傍では緯度による変化を一次近似する赤道β平面が有用である。これによって赤道に捕捉された海洋波や東西風の応答を学ぶことができるが、局地の流速を得るには境界条件や摩擦なども必要となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f=2\\Omega\\sin\\phi\\approx\\beta y,\\quad \\beta=2\\Omega/R",
+                  "note": "Ω rad/s、緯度φ、赤道からの距離y m、R m。赤道近傍の近似。"
+                },
+                {
+                  "type": "text",
+                  "text": "赤道β平面の導出は緯度が小さいときsinφをφで近似し、赤道からの距離をRφと置く。地球の自転角速度を7.29×10⁻⁵ rad/s、半径を6.37×10⁶ mとすればβは約2.29×10⁻¹¹ m⁻¹s⁻¹になる。赤道から約100 km離れた位置ではfの大きさは約2.29×10⁻⁶ s⁻¹である。これは球形地球と小緯度を仮定した理論値であり、流速の実測ではない。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T03 海洋上層の温度収支",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度変化には水平方向の温度移流、鉛直移流、乱流混合、海面からの熱流束が関係する。湧昇した冷水が上層を冷却するのは、単に水が動くからではなく、水温の鉛直勾配と輸送方向に依存するためである。zを上向き正とした場合、上方ほど暖かい成層では上向き速度に対応する移流項は冷却方向となる。符号規約を変えると式の見かけが変わるため、座標と温度勾配を記録してから計算する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\partial_t T=-u\\partial_xT-v\\partial_yT-w\\partial_zT+S_T",
+                  "note": "u,v,w m/s、T K、z上向き、ST K/sは加熱・混合等。各項K/s。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮に上向きの鉛直流速が1×10⁻⁵ m/sで、鉛直温度勾配が0.05 K/mなら鉛直移流による冷却項は−5×10⁻⁷ K/sになる。一日当たりでは約−0.043 Kである。実際には熱収支の他項が同時に働くため一か月の水温変化を単純な掛け算で予測しない。符号を正しく解釈して他項と合計することが目的である。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T04 観測と格子解析",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの日次OISSTは衛星や現場観測などを統合し、異なる観測手段の偏りを調整して格子を埋める。これは海面全域を一台の測器で直接測った値ではない。観測の空間分布や雲による観測制約が解析の不確かさに関わる。格子を細かくしても実際の情報量が同じ割合で増えるとは限らない。温度の急変する前線では空間的な平均化が現象を弱めることがある。CPCの月次領域指数を公式値として用い、日次製品からの再集計と混同しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "OI",
+                "CPC"
+              ]
+            },
+            {
+              "title": "T05 風応力の計算実験",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "空気密度を1.2 kg/m³、抗力係数を0.0012とし、海面に対する相対風速を5 m/sと仮定する。応力の大きさは0.036 N/m²である。10 m/sに増加させると0.144 N/m²となり、他条件一定なら4倍になる。この計算は風速の感度を把握する仮想実験であり、実際の赤道海域の応力を測った値ではない。実用上は気象観測や再解析の風、海面流、安定度、抗力係数の適用条件を考える。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1.2\\times0.0012\\times5^2=0.036\\ \\mathrm{N/m^2}",
+                  "note": "風応力の大きさ、仮想例。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 原典の列と取得期間",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CPCのsstoi.indicesでは年と月の後に四つの海域の絶対水温と偏差が交互に並ぶ。SEA.31はNiño 3のSST列であり、直後のANOMではない。現行取得コードは月の終了、列数、期間重複、値の範囲を検査し、ANALYSISとして記録する。取得日と対象月は区別する。原典の更新が遅れるときは未取得状態を保持し、他の製品や日次値で穴埋めしない。品質フラグや取得証拠を参照する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "DATA"
+              ]
+            },
+            {
+              "title": "E02 温度差の比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 3とNiño 4を比較すると、東西の温度分布の大まかな状態を知ることができる。ただし両海域の代表面積と空間的位置は同じではなく、差を局地的な温度傾度とみなしてはならない。1982年5月のNiño 4は29.19℃、Niño 3は27.70℃で差は1.49℃。同年12月には28.81℃と28.07℃で0.74℃となる。異なる季節を比較した差には季節変動も含まれるので、異常の変化を調べる場合には各海域の偏差も検討する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T_{4-3}=T_4-T_3",
+                  "note": "海域平均間の温度差℃。局地勾配ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "単位面積の海洋の熱含有量を評価するには、密度と比熱を考慮した水温の深さ方向の積分が必要である。海面だけが同じ温度でも、暖かい層が厚い場合と薄い場合では貯熱量が違う。指数を比較して熱エネルギーを評価する場合は対象深さと基準温度を指定し、海面温度を全層の代表値とする仮定の妥当性を検討する。"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "E03 原典に基づく時系列",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1982年1月のNiño 3水温は25.84℃、5月は27.70℃、8月は26.05℃、12月は28.07℃である。季節の進行に沿って必ず単調に上昇するわけではない。1983年4月には28.76℃となり、その時の偏差は+1.19℃である。対して1982年12月は+2.80℃であり、絶対温度の大小と偏差の大小が逆転する。原典の固定した過去年月を例示しており、現在の水温や予報を示す数字ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "history"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱帯大気の対流は海面水温のほか湿度、大気安定度、収束、風、対流抑制などに依存する。海面水温の固定された一つの閾値で、世界中の積乱雲発生を確定することはできない。暖水が拡大したとしても降水分布や風の応答には時間遅れと空間的なばらつきがある。水温の解析値と降水観測を比較するときは対象領域、集計周期、データの性質をそろえ、相関から即座に因果を断定しない。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "JMA"
+              ]
+            },
+            {
+              "title": "E05 データ品質の手順",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "まず指標ID、名称、領域、年月、単位、原典製品を照合する。次に値がSST列であること、欠測や速報改訂の扱いを確認し、時系列を比較する。海域ごとの平均方法や観測分布が違う場合には、同じ単位でも無条件に結合しない。異常が疑われたときは元ファイルと現行取得結果を別々に確認し、実通信や保存が確認できない場合は未確認と明示する。値の存在を品質保証の完了とみなさない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 気候リスクへの接続",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海面水温分布は熱帯大気の循環変動を理解する材料となり、その変動は中高緯度にも伝わり得る。季節予測の理解には地域ごとの気象統計と予測モデルが必要である。Niño 3の水温と大阪の暑熱、河川水位や需要電力が必ず一定の関係になるとはいえない。施設の設計基準には地域の外気条件、洪水ハザード、過去の故障、運転条件を採用し、海洋指数は背景情報として扱う。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "P02 仮想電気設備ケース",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎の空調電力を検討する場合、気候情報はシナリオ設定の参考になり得る。仮に地域の負荷計算で冷房熱負荷が60 kW、成績係数COPが3と与えられれば、冷凍機への電力は20 kWとなる。ポンプや送風機などの補機は別途計上する。これを一日8時間、30日運転すると4800 kWhとなる。数値は仮定であり、Niño 3水温から直接得られたものではない。設計ではピーク負荷と運転費を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P=Q_c/\\mathrm{COP}=60/3=20\\ \\mathrm{kW}",
+                  "note": "冷房能力Qc kW、COP無次元。補機別、仮想条件。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P03 公共施設の保守管理",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "学校、浄水場、下水処理場の高温リスクは、実際の施設室温、盤内温度、負荷電流、換気設備、受電条件を確認して管理する。季節予測で高温の可能性が高まった際には点検計画や予備品の見直しの参考にできるが、監視指数を機器の停止設定値にしない。設計積算書には機器の定格、適用規格、メーカー仕様、計算に用いた地域条件を記録する。研究データを保安上の実測と取り違えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の空調運転費4800 kWhに単価30円/kWhを掛けると14万4000円となる。単価は実契約の値ではない。基本料金や燃料費調整、補機の電力などを含めると実際の請求額は変化する。気候予測を予算へ使う際は、このような入力条件を明記し、モデルの変更と観測値の変動を区別する。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P04 資格・学習の展開",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では熱帯の大気海洋相互作用、力学、放射と観測が重要である。技術士の環境や電気設備の学習では熱収支、データの代表性、予測不確実性を応用できる。風応力の単位を力と面積で導出し、コリオリパラメータの単位を時間の逆数として確認する。個別国家試験の問題番号は照合していないので登録しない。次は平年差による年々変動の比較を学び、絶対温度の情報と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "OI"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "Niño 3の緯度は？",
+                  "answer": "5°S～5°N。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "経度は？",
+                  "answer": "150°W～90°W。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SSTは海洋全層の平均か。",
+                  "answer": "違う。海面付近の温度。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "風速が2倍で抗力係数一定なら応力は？",
+                  "answer": "4倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "東向きを正とすると東風の応力符号は？",
+                  "answer": "負。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "赤道直上のfは？",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "z上向きでw>0、温度勾配正なら鉛直移流項は？",
+                  "answer": "負、冷却方向。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "OISSTの格子は全部直接観測か。",
+                  "answer": "違う。統合・補間された解析。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1982年5月のNiño 4−3差は？",
+                  "answer": "1.49℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1982年12月の同じ差は？",
+                  "answer": "0.74℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月平均は日内最大水温か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海域平均の差は局地傾度か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SSTから全海洋熱含有量を求められるか。",
+                  "answer": "鉛直水温などが必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "60kWの冷房能力、COP3の電力は？",
+                  "answer": "20kW。補機別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "20kWを240時間運転すると？",
+                  "answer": "4800kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水温の欠測は0℃でよいか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気象庁の現象判定は絶対水温か。",
+                  "answer": "違う。基準との差と持続条件。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "固定の対流発生閾値は全世界に適用可能か。",
+                  "answer": "不可。大気環境も関与。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Niño 3から大阪の設計気温を直接求めるか。",
+                  "answer": "不可。地域資料が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ANALYSISは予報か。",
+                  "answer": "別系列。観測情報等を統合した解析。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA",
+                "JMA"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "region": {
+            "path": "figures/SEA.31/region.svg",
+            "alt": "Niño 3海域の概念図",
+            "caption": "自作概念図。実測断面ではない。",
+            "source": "自作模式図"
+          },
+          "cold": {
+            "path": "figures/SEA.31/cold.svg",
+            "alt": "東西断面の冷水帯",
+            "caption": "自作概念図。実測断面ではない。",
+            "source": "自作模式図"
+          },
+          "pipeline": {
+            "path": "figures/SEA.31/pipeline.svg",
+            "alt": "SSTの観測解析工程",
+            "caption": "自作概念図。実測断面ではない。",
+            "source": "自作模式図"
+          },
+          "history": {
+            "path": "figures/SEA.31/history.svg",
+            "alt": "1982–1983年の時系列",
+            "caption": "NOAA CPC sstoi.indicesの過去値を用いた自作図。",
+            "source": "NOAA CPC sstoi.indices"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world500_catalog.json",
+          "section": "ID、名称、単位、期間",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
+          "section": "月次10列、SST/ANOM、ANALYSIS",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CPC",
+          "organization": "NOAA CPC",
+          "title": "Current Monthly Atmospheric and Sea Surface Temperatures Index Values",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+          "section": "公式月次OISST v2.1・1991–2020、海域・ERSSTv6/ONI/RONIの区別",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA CPC",
+          "title": "sstoi.indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+          "section": "1982～1983年の24行と列ヘッダーを再取得",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OI",
+          "organization": "NOAA NCEI",
+          "title": "Optimum Interpolation Sea Surface Temperature",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "section": "衛星・船舶・ブイ、偏り補正、補間、Huang et al. DOI 10.1175/JCLI-D-20-0166.1",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA",
+          "title": "Effects of ENSO in the Pacific",
+          "url": "https://www.noaa.gov/jetstream/tropical/enso/enso-patterns",
+          "section": "NOAA ENSO太平洋影響解説。数式は一般物理の仮定付き導出。",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONI",
+          "organization": "NOAA CPC",
+          "title": "CPC adopts Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/announcement.php",
+          "section": "2026年2月公式運用変更の告知本文",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "エルニーニョ/ラニーニャ現象 FAQ",
+          "url": "https://www.data.jma.go.jp/cpd/elnino/mikata/mikata3.html",
+          "section": "公式図表の見方、基準と中心5か月、6か月継続・予測区分",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "大気海洋相互作用・ENSO"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境・データ評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.32",
+          "relation": "同海域の絶対水温・偏差の区別"
+        },
+        {
+          "id": "SEA.29",
+          "relation": "沿岸寄りの東端海域との比較"
+        },
+        {
+          "id": "SEA.33",
+          "relation": "西側海域との比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一CPC OISST v2.1のNiño 3 SST列、月次ANALYSIS。1991–2020基準、終了月、版・欠測を区別。気象庁監視指数やRONIで代用しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Niño 3は東部赤道太平洋の広域を表します。",
+            "月平均SSTは海面付近の解析温度です。",
+            "赤道冷水帯、風応力、季節性を考えます。"
+          ],
+          "figures": [
+            "region"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義と領域"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "Niño 3は東部赤道太平洋の広域を表します。",
+            "月平均SSTは海面付近の解析温度です。",
+            "赤道冷水帯、風応力、季節性を考えます。",
+            "大気と海洋の境界で風は運動量を海面へ渡す。単純なバルク式では風応力は風速の二乗に比例する。風向も含めてベクトルとして扱うため、東向きを正に取ると西向きの東風の応力成分は負になる。抗力係数は海面の粗さや安定度に依存し一定とは限らない。強い風は表層流や混合にも影響するが、応力だけから鉛直速度を決めることはできない。赤道の近くでは地球自転の緯度依存性を考慮する。",
+            "1982年1月のNiño 3水温は25.84℃、5月は27.70℃、8月は26.05℃、12月は28.07℃である。季節の進行に沿って必ず単調に上昇するわけではない。1983年4月には28.76℃となり、その時の偏差は+1.19℃である。対して1982年12月は+2.80℃であり、絶対温度の大小と偏差の大小が逆転する。原典の固定した過去年月を例示しており、現在の水温や予報を示す数字ではない。"
+          ],
+          "figures": [
+            "region",
+            "cold",
+            "history"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義と領域"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 風応力と運動量"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典に基づく時系列"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA",
+            "PHYS",
+            "JMA"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義と領域",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 風応力と運動量",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 赤道の回転力学",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 海洋上層の温度収支",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 風応力の計算実験",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典に基づく時系列",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 仮想電気設備ケース",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "風応力",
+          "コリオリパラメータ",
+          "鉛直移流",
+          "赤道冷水帯"
+        ],
+        "definition": [
+          "月平均"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "絶対水温",
+          "偏差"
+        ]
+      }
+    }
+  }
+}
