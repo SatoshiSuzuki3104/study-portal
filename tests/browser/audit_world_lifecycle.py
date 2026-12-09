@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from time import monotonic
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
@@ -112,11 +113,14 @@ def summarize(samples):
     }
 
 
-def audit_world(browser, cycles):
+def audit_world(browser, cycles, *, lazy=False):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     panes = [document.find(id=pid) for pid in PANES]
     assert all(pane is not None for pane in panes), "Required panes missing"
     markup = "<!doctype html><html><head></head><body>"
+    if lazy:
+        for pane in panes:
+            pane["hidden"] = ""
     markup += "".join(str(pane) for pane in panes) + "</body></html>"
     page = browser.new_page(viewport={"width": 1200, "height": 900})
     try:
@@ -132,8 +136,29 @@ def audit_world(browser, cycles):
             Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('disabled')}}});
         }""")
-        for filename in ("world500-catalog.js", "world500.js"):
-            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+        if lazy:
+            requests = []
+
+            def serve_script(route):
+                name = route.request.url.split("/")[-1].split("?")[0]
+                requests.append(name)
+                route.fulfill(
+                    content_type="application/javascript; charset=utf-8",
+                    body=(ROOT / name).read_text(encoding="utf-8"),
+                )
+
+            for name in ("world500-catalog.js", "world500.js"):
+                page.route(FIXTURE_URL.replace("lifecycle.html", name) + "*", serve_script)
+            page.add_script_tag(content=(ROOT / "world-loader.js").read_text(encoding="utf-8"))
+            assert not requests
+            page.evaluate("document.getElementById('diary418Pane').hidden = false")
+            page.evaluate("window.world527Enter('diary')")
+            page.wait_for_function("typeof window.world500SetDate === 'function'")
+            page.wait_for_function("!document.getElementById('world527DateNav').inert")
+            assert requests == ["world500-catalog.js", "world500.js"], requests
+        else:
+            for filename in ("world500-catalog.js", "world500.js"):
+                page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
         assert page.evaluate("typeof window.world527Enter === 'function'")
         assert not errors, errors
         enter(page, "diary")
@@ -141,6 +166,7 @@ def audit_world(browser, cycles):
         for _ in range(2):
             world_cycle(page)
         session = page.context.new_cdp_session(page)
+        started = monotonic()
         samples = [{"cycle": 0, **sample(page, session)}]
         for cycle in range(1, cycles + 1):
             world_cycle(page)
@@ -159,8 +185,12 @@ def audit_world(browser, cycles):
             world_cycle(page)
             samples.append({"cycle": cycle, **sample(page, session)})
         assert not errors, errors
+        if lazy:
+            assert requests == ["world500-catalog.js", "world500.js"], requests
         return {
             "scenario": "log -> stats -> diary; no DB configuration",
+            "loading": "lazy" if lazy else "eager",
+            "measured_elapsed_seconds": round(monotonic() - started, 3),
             "fixed_date": fixed,
             "alternating_dates": summarize(samples),
             "measured_view_transitions": 9 * cycles,
@@ -173,7 +203,8 @@ def audit_world(browser, cycles):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--cycles", type=int, default=32, choices=range(8, 65))
+    parser.add_argument("--cycles", type=int, default=32, choices=range(8, 129))
+    parser.add_argument("--lazy", action="store_true")
     args = parser.parse_args()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
@@ -181,7 +212,7 @@ def main():
             report = {
                 "chromium_version": browser.version,
                 "control": verify_counter_control(browser),
-                "world": audit_world(browser, args.cycles),
+                "world": audit_world(browser, args.cycles, lazy=args.lazy),
                 "interpretation": (
                     "Counter validation and scenario completion only. "
                     "Heap/DOM/listener changes are diagnostic observations, not proof of leaks. "
