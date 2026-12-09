@@ -1922,14 +1922,13 @@
       break;
     }
     case 77: {
-      s=rect(95,36,130,12,'#774e48',R)+rect(95,120,130,12,'#355c80',B)
-        +rect(112,48,32,72,'#496980',B)+rect(176,48,32,72,'#816056',R)
-        +path('M128 120V145H55V82H95 M192 120V145H265V82H225',G,1.3)
-        +path('M128 36V23H192V36',G,1.3)
-        +path('M55 82H75 M245 82H265',G,1.3)+circ(160,145,10,'#213b50',G)
-        +pulse(circ(160,145,14,'none',C,'opacity=".55"'))
-        +label(153,148,'V')+label(104,32,'HOT JUNCTION')+label(104,143,'COLD')
-        +label(117,89,'A')+label(181,89,'B');
+      s=path('M160 36L100 112',R,3)+path('M160 36L220 112',B,3)
+        +circ(160,36,5,G,'none')+circ(100,112,4,B,'none')+circ(220,112,4,B,'none')
+        +path('M100 112V137H146 M220 112V137H174',G,1.2)
+        +circ(160,137,14,'#213b50',G)+label(157,140,'V')
+        +pulse(circ(160,137,19,'none',C,'opacity=".55"'))
+        +label(115,23,'HOT JUNCTION')+label(63,124,'COLD')+label(226,124,'COLD')
+        +label(111,75,'A')+label(204,75,'B')+label(22,153,'THERMOCOUPLE / VOLTAGE');
       break;
     }
     case 78: {
