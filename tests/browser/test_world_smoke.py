@@ -966,6 +966,23 @@ def check_upper_station_rows(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function upperAuditMatches")
+    end = source.index("  function indexComparisons", start)
+    page.add_script_tag(content=source[start:end])
+    scope_result = page.evaluate("""() => {
+        const r = (id, location, region, kind) => ({
+            metric_id:id,location_id:location,data_type:kind,payload:{location:{region}}
+        });
+        const samples = [
+            r('UP.02','jma-upper-47778','近畿','OBS'),
+            r('UP.02','jma-upper-47646','関東','OBS'),
+            r('UP.21','model','近畿','FCST'),
+            r('UP.28','igra',null,'DERIVED'),
+            r('WX.01','other','関東','FCST')
+        ];
+        return samples.map(row => upperAuditMatches(row,'近畿','OBS'));
+    }""")
+    assert scope_result == [True, False, False, False, True]
     start = source.index("  function upperStationRows")
     end = source.index("  async function loadUpperStation", start)
     page.add_script_tag(content=source[start:end])
