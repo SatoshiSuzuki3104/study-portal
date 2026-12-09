@@ -1356,6 +1356,7 @@ def main():
             };
         }""")
         enter("stats")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1507,6 +1508,7 @@ def main():
         assert unfavorite.get_attribute("aria-pressed") == "true"
         target = page.get_by_label("表示対象", exact=True)
         target.select_option("favorites")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1548,6 +1550,7 @@ def main():
         assert zoom_start.input_value() > zoom_start.get_attribute("min")
         first.get_by_role("button", name="全期間に戻す").click()
         target.select_option("all")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
