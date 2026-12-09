@@ -181,3 +181,16 @@ a {
   stroke-linejoin: round;
   fill: none;
 }
+
+.law-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+.law-data-table th,
+.law-data-table td {
+  padding: 0.35rem;
+  border-bottom: 1px solid var(--law-border);
+  text-align: right;
+}

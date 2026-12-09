@@ -129,6 +129,25 @@ function diagramFigure(diagram) {
     }
   }
   figure.append(svg, node('figcaption', diagram.caption));
+  if (diagram.type === 'curve') {
+    const details = node('details');
+    details.append(node('summary', 'グラフの計算点・単位'));
+    const table = node('table');
+    table.className = 'law-data-table';
+    const header = node('tr');
+    header.append(node('th', diagram.xLabel), node('th', diagram.yLabel));
+    const head = node('thead');
+    head.append(header);
+    const body = node('tbody');
+    for (const [x, y] of diagram.items) {
+      const row = node('tr');
+      row.append(node('td', String(x)), node('td', String(Number(y.toPrecision(6)))));
+      body.append(row);
+    }
+    table.append(head, body);
+    details.append(table);
+    figure.append(details);
+  }
   return figure;
 }
 
