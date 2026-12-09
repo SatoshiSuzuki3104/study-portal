@@ -672,7 +672,7 @@
       () => scienceScene(19, 'nxscene' + ++sceneSerial),
     ],
   ];
-  // Append IDs 20–59; historic IDs 0–19 remain fixed.
+  // Append IDs 20–74; historic IDs 0–59 remain fixed.
   const extraThemes = [
   [
     "SCI",
@@ -1001,6 +1001,128 @@
 ]);
   extraThemes.push(...[
   [
+    "SCI",
+    "LC振動回路",
+    "LC OSCILLATION",
+    "8ed8e7",
+    "理想LC回路では電場と磁場に蓄えられたエネルギーが周期的に交換されます。",
+    "固有角周波数は1/√(LC)です。抵抗があると振動は減衰します。"
+  ],
+  [
+    "SCI",
+    "RLC回路の減衰",
+    "RLC DAMPING",
+    "c6bdf4",
+    "直列RLC回路の自由応答は抵抗によって不足減衰・臨界減衰・過減衰に分かれます。",
+    "臨界減衰の条件はR=2√(L/C)です。"
+  ],
+  [
+    "SCI",
+    "ホール効果",
+    "HALL EFFECT",
+    "9acdf5",
+    "磁場中を流れる電荷にローレンツ力が働き、電流と磁場に垂直な電圧が生じます。",
+    "単一キャリア近似ではホール電圧の符号からキャリアの符号を推定できます。"
+  ],
+  [
+    "SCI ICT",
+    "アンテナ放射",
+    "DIPOLE RADIATION",
+    "a3e4cf",
+    "理想的な微小電気双極子の遠方放射強度は軸に対する角度の正弦の二乗に比例します。",
+    "放射パターンは三次元形状の断面として示しています。"
+  ],
+  [
+    "SCI",
+    "光の屈折",
+    "SNELL REFRACTION",
+    "b8d4ff",
+    "屈折率の異なる媒質の境界ではスネルの法則が成り立ちます。",
+    "屈折角と入射角は境界面の法線から測ります。"
+  ],
+  [
+    "SCI",
+    "レンズの結像",
+    "THIN LENS IMAGING",
+    "e5c69c",
+    "薄い凸レンズでは物体距離と像距離が焦点距離によって関係づけられます。",
+    "物体が焦点より遠い場合、反対側に倒立実像が生じます。"
+  ],
+  [
+    "SCI",
+    "半導体のバンド構造",
+    "ENERGY BAND GAP",
+    "b7c2ff",
+    "半導体では価電子帯と伝導帯の間に禁制帯があります。",
+    "熱や光などによって電子が伝導帯に励起され、価電子帯に正孔が残る場合があります。"
+  ],
+  [
+    "SCI",
+    "電解質のイオン移動",
+    "ION MIGRATION",
+    "9be0d2",
+    "電解質中ではイオンが電荷を運びます。",
+    "電場中の陽イオンと陰イオンは互いに反対方向へ移動します。"
+  ],
+  [
+    "SCI",
+    "拡散方程式",
+    "DIFFUSION PROFILE",
+    "9ac9f5",
+    "単純な一次元拡散では濃度分布が時間とともに広がります。",
+    "一定拡散係数の無限領域で点源から広がる分布はガウス型になります。"
+  ],
+  [
+    "SCI",
+    "流体の連続の式",
+    "FLOW CONTINUITY",
+    "7fded8",
+    "定常非圧縮流の流量は流路断面積と断面平均流速の積です。",
+    "同じ流量なら狭い断面で平均流速が大きくなります。"
+  ],
+  [
+    "SCI",
+    "層流の速度分布",
+    "POISEUILLE FLOW",
+    "a6d6eb",
+    "円管内の十分発達したニュートン流体の定常層流では軸方向速度は放物線分布になります。",
+    "壁面で速度はゼロ、中心軸で最大です。"
+  ],
+  [
+    "WX",
+    "コリオリ効果",
+    "CORIOLIS DEFLECTION",
+    "9bcaf0",
+    "回転座標系では運動する物体に見かけのコリオリ加速度が現れます。",
+    "北半球の水平運動では進行方向の右側へ偏向する成分があります。"
+  ],
+  [
+    "EQ",
+    "プレートの沈み込み",
+    "PLATE SUBDUCTION",
+    "eeb591",
+    "収束境界では海洋プレートが別のプレートの下に沈み込む場合があります。",
+    "沈み込むプレート周辺では地震や火山活動が生じ得ます。"
+  ],
+  [
+    "SCI",
+    "ばねと単振動",
+    "SIMPLE HARMONIC MOTION",
+    "e3c68e",
+    "理想ばねの復元力は変位に比例し、向きは変位と逆です。",
+    "摩擦のない質点ばね系の固有角周波数は√(k/m)です。"
+  ],
+  [
+    "SCI",
+    "フィードバック制御",
+    "CLOSED LOOP CONTROL",
+    "a2dfb7",
+    "負帰還制御では目標値と出力の差を用いて制御入力を調整します。",
+    "安定性や応答速度はプラントと制御器の動特性に依存します。"
+  ]
+]);
+  extraThemes.push(...[
+  [
     "AST",
     "渦巻銀河",
     "SPIRAL GALAXY",
@@ -1057,14 +1179,6 @@
     "対流の発生には温度差、流体物性、層の厚さなどが関係します。"
   ],
   [
-    "EQ",
-    "プレートの沈み込み",
-    "SUBDUCTION ZONE",
-    "d9b89e",
-    "海洋プレートは条件によって他のプレートの下へ沈み込みます。",
-    "沈み込み帯では地震や火山活動が生じ得ますが、図は特定の地域の断面ではありません。"
-  ],
-  [
     "PWR WAT",
     "水力タービン",
     "HYDRAULIC TURBINE",
@@ -1079,9 +1193,7 @@
     "c4baff",
     "同じ周波数と振幅の逆向きの波が重なると定在波を形成できます。",
     "両端固定弦の固有振動では節の位置は変化せず、腹の振幅が大きくなります。"
-  ]
-]);
-  extraThemes.push(...[
+  ],
   [
     "AST",
     "系外惑星のトランジット",
@@ -1161,6 +1273,54 @@
     "c9b8ed",
     "多くの神経細胞では電位依存性イオンチャネルの開閉により活動電位が生じます。",
     "活動電位は脱分極と再分極を伴います。模式波形は特定の細胞の測定値ではありません。"
+  ],
+  [
+    "SCI WAT",
+    "ベンチュリ効果",
+    "VENTURI FLOW",
+    "90d9e6",
+    "定常で非圧縮の流れでは、流路断面が狭い場所ほど平均流速が大きくなります。",
+    "水平な理想流れでは流速の増加に伴い静圧が低下します。実際の管路には損失があります。"
+  ],
+  [
+    "SCI WAT",
+    "毛細管現象",
+    "CAPILLARY RISE",
+    "91dfce",
+    "ぬれやすい細管では表面張力により液面が上昇します。",
+    "円管の静的な上昇高さは、接触角などが一定なら管半径に反比例します。"
+  ],
+  [
+    "SCI IND",
+    "向流熱交換器",
+    "COUNTERFLOW HEAT EXCHANGE",
+    "e4bd9c",
+    "向流式熱交換器では高温流体と低温流体が逆方向へ流れます。",
+    "熱は壁を介して高温側から低温側へ移動します。温度分布は流量や熱容量などに依存します。"
+  ],
+  [
+    "SCI PWR",
+    "ゼーベック効果",
+    "SEEBECK EFFECT",
+    "e2c3a2",
+    "異なる導体や半導体を組み合わせ、接合部に温度差を設けると熱起電力が生じます。",
+    "熱起電力の大きさは材料のゼーベック係数の差と温度差に関係します。"
+  ],
+  [
+    "SCI IND",
+    "オイラー座屈",
+    "EULER BUCKLING",
+    "a9c9ec",
+    "細長い柱は軸方向圧縮力によって横方向に不安定になることがあります。",
+    "理想的な両端ピン支持柱の弾性座屈荷重はπ²EI/L²です。図は変形を誇張しています。"
+  ],
+  [
+    "SCI",
+    "蛍光発光",
+    "FLUORESCENCE",
+    "d7b9f8",
+    "蛍光では物質が光を吸収して励起され、光を放出して低いエネルギー状態に移ります。",
+    "多くの蛍光では緩和により放出光の波長が励起光より長くなります。"
   ]
 ]);
   function extraScene(k,id){
@@ -1374,7 +1534,134 @@
       +label(227,129,'RF SIGNAL');
       break;
 
-    case 40: {
+    case 40:
+      s=path('M45 47H126 M153 47H275V131H45V47',C,1.5)
+        +path('M126 31V63 M153 31V63',G,2)
+        +many(5,i=>path('M'+(151+i*18)+' 131a9 14 0 0 1 18 0',B,1.5))
+        +flow('M45 47H124 M155 47H275V131',G)
+        +label(128,23,'C')+label(194,154,'L')
+        +label(24,20,'ELECTRIC / MAGNETIC ENERGY');
+      break;
+    case 41: {
+      const response=(z,t)=>{
+        if(z<1){const w=Math.sqrt(1-z*z);return Math.exp(-z*t)*(Math.cos(w*t)+z/w*Math.sin(w*t));}
+        if(z===1)return Math.exp(-t)*(1+t);
+        const w=Math.sqrt(z*z-1);
+        return Math.exp(-z*t)*(Math.cosh(w*t)+z/w*Math.sinh(w*t));
+      };
+      s=grid+[.18,1,1.8].map((z,i)=>path(curve(t=>85-48*response(z,12*t)),[C,G,B][i],1.6)).join('')
+        +label(23,20,'FREE RESPONSE / DAMPING')
+        +label(243,155,'TIME')+path('M20 85H300',D,.8);
+      break;
+    }
+    case 42:
+      s=path('M68 70L220 45 267 87 115 112Z',B,1.7)
+        +path('M68 70L115 112V126L68 84Z M115 112L267 87V101L115 126Z',D,1)
+        +flow('M89 91L242 65',G)+path('M242 65l-10 -3m10 3l-7 7',G,1.3)
+        +many(5,i=>path('M'+(108+i*28)+' 36v28l-3 -6m3 6l3 -6',C,.9))
+        +label(114,29,'B')+label(251,58,'I')
+        +path('M152 58V37H290V105H221V96',G,1.2)
+        +label(260,31,'VH')+label(23,155,'HALL VOLTAGE');
+      break;
+    case 43: {
+      const polar=many(121,i=>{const a=i*2*Math.PI/120;const rr=64*Math.sin(a)**2;return (i?'L':'M')+n(160+rr*Math.sin(a))+' '+n(86-rr*Math.cos(a));});
+      s=ell(160,86,65,65,D,'stroke-dasharray="3 5"')
+        +path('M160 25V147',G,2)+path(polar+'Z',C,1.7)
+        +pulse(path(polar+'Z',B,.8))
+        +label(172,27,'DIPOLE AXIS')+label(23,155,'NORMALIZED POWER PATTERN');
+      break;
+    }
+    case 44: {
+      const theta1=Math.PI/4,theta2=Math.asin(Math.sin(theta1)/1.5);
+      const x2=160+62*Math.tan(theta2);
+      s=rect(20,25,280,61,'#132f42')+rect(20,86,280,64,'#2e515f')
+        +path('M20 86H300',C,1.3)+path('M160 25V150',B,.8,dash)
+        +path('M98 24L160 86L'+n(x2)+' 148',G,2)
+        +flow('M98 24L160 86L'+n(x2)+' 148',G)
+        +label(24,20,'n1 = 1.0')+label(24,104,'n2 = 1.5')+label(173,73,'NORMAL');
+      break;
+    }
+    case 45:
+      s=path('M20 86H300',D,.8,dash)+ell(160,86,10,54,B,'stroke-width="2"')
+        +path('M60 86V43l-4 7m4 -7l4 7 M260 86V129l-4 -7m4 7l4 -7',G,1.7)
+        +path('M60 43H160L260 129 M60 43L260 129',C,1.4)
+        +circ(110,86,2,B,'none')+circ(210,86,2,B,'none')
+        +flow('M60 43H160L260 129',G)
+        +label(52,32,'OBJECT')+label(235,145,'REAL IMAGE');
+      break;
+    case 46:
+      s=rect(54,27,212,40,'#254b70',B)+rect(54,105,212,40,'#473f5b',P)
+        +many(9,i=>circ(72+i*21,123,3,P,'none'))
+        +circ(160,123,5,'none',G)+pulse(circ(160,47,4,C,'none'))
+        +path('M160 118V53l-4 8m4 -8l4 8',G,1.6)
+        +flow('M160 118V53',G)+label(63,22,'CONDUCTION BAND')
+        +label(171,91,'BAND GAP')+label(62,156,'VALENCE BAND');
+      break;
+    case 47:
+      s=rect(28,30,264,112,'#173b4e')+rect(28,30,9,112,'#b36e79',R)+rect(283,30,9,112,'#537ca6',B)
+        +many(8,i=>{const x=65+(i%4)*55,y=52+Math.floor(i/4)*47;return circ(x,y,8,'#31566b',C)+label(x-2,y+2,'+')+path('M'+(x+10)+' '+y+'h19',G,1,dash);})
+        +many(6,i=>{const x=78+i*31,y=85;return circ(x,y,7,'#534860',P)+label(x-2,y+2,'−')+path('M'+(x-9)+' '+y+'h-16',B,1,dash);})
+        +flow('M45 151H275',G)+label(27,22,'+')+label(283,22,'−')
+        +label(139,162,'E FIELD');
+      break;
+    case 48: {
+      const gaussian=(x,t)=>Math.exp(-x*x/(4*t))/Math.sqrt(t);
+      s=grid+[.18,.5,1.2].map((t,i)=>path(curve(q=>141-43*gaussian(6*q-3,t)),[G,C,B][i],1.7)).join('')
+        +label(24,20,'CONSERVATIVE DIFFUSION')
+        +label(23,155,'EARLY / LATE / WIDER');
+      break;
+    }
+    case 49:
+      s=path('M20 37H83Q128 37 155 65H300 M20 135H83Q128 135 155 107H300',B,1.8)
+        +many(6,i=>{const y=46+i*16;const yy=70+i*6;return flow('M22 '+y+'H82Q128 '+y+' 158 '+yy+'H294',i%2?C:G);})
+        +path('M65 39V133 M244 65V107',D,.8,dash)
+        +label(23,26,'WIDE SECTION')+label(211,56,'NARROW')
+        +label(100,155,'A1 v1 = A2 v2');
+      break;
+    case 50:
+      s=path('M25 35H295 M25 137H295',B,1.5)
+        +many(11,i=>{const y=35+i*10.2;const len=175*(1-((y-86)/51)**2);return path('M45 '+n(y)+'h'+n(len),C,1.3)+(len>5?path('M'+n(45+len)+' '+n(y)+'l-5 -3m5 3l-5 3',G,.8):'');})
+        +path(curve(t=>35+102*t,45,0),D,.6)
+        +path(many(81,i=>{const t=i/80;return (i?'L':'M')+n(45+175*(1-(2*t-1)**2))+' '+n(35+102*t);}),G,1.6)
+        +label(24,22,'FULLY DEVELOPED PIPE FLOW')+label(23,155,'NO SLIP AT WALL');
+      break;
+    case 51:
+      s=grid+path('M160 142V25',D,1,dash)
+        +path('M160 142Q162 80 223 27',C,2)
+        +path('M223 27l-10 4m10 -4l-4 10',C,1.3)
+        +flow('M160 142Q162 80 223 27',G)
+        +path('M160 91H206l-7 -4m7 4l-7 4',G,1.4)
+        +label(24,20,'NORTHERN HEMISPHERE')+label(166,83,'RIGHTWARD')
+        +label(145,156,'NORTHWARD MOTION');
+      break;
+    case 52:
+      s=path('M20 52H152L190 76H300V24H20Z',D,1)
+        +path('M20 52H141L274 146L258 158L123 75H20Z',G,1.6)
+        +path('M153 52L220 52L251 26L266 52H300',C,1.4)
+        +many(6,i=>circ(150+i*22,72+i*12,2.6,R,'none'))
+        +flow('M25 63H135L267 153',B)+path('M103 42H139l-7 -4m7 4l-7 4',G,1.3)
+        +path('M211 67Q235 43 251 29',R,1.6,dash)
+        +label(23,20,'OCEANIC PLATE')+label(219,18,'VOLCANIC ARC')
+        +label(27,157,'SUBDUCTION / SEISMICITY');
+      break;
+    case 53:
+      s=path('M22 55V117 M22 86H48',D,2)
+        +path(many(17,i=>{const x=48+i*7,y=i===0||i===16?86:86+(i%2?12:-12);return (i?'L':'M')+x+' '+y;}),G,1.5)
+        +rect(160,65,45,42,'#41617a',B)+path('M180 53H224m0 0l-7 -4m7 4l-7 4',C,1.3)
+        +path(sine(0,131,12,2,224,72),C,1.4)
+        +label(23,20,'MASS / SPRING')+label(166,94,'m')
+        +label(222,113,'x(t)');
+      break;
+    case 54:
+      s=rect(99,48,62,35,'#254c62',B)+rect(200,48,70,35,'#28574e',C)
+        +circ(60,65,11,'#254052',G)+label(56,68,'Σ')
+        +path('M20 65H49 M71 65H99 M161 65H200 M270 65H296 M286 65V129H60V76',C,1.5)
+        +flow('M286 65V129H60V76',G)
+        +label(23,54,'r')+label(76,54,'e')+label(110,69,'CONTROL')
+        +label(215,69,'PLANT')+label(287,54,'y')
+        +label(47,88,'−')+label(115,146,'NEGATIVE FEEDBACK');
+      break;
+    case 55: {
       const arms = many(3, arm => many(62, i => {
         const r = 7 + i * .91, t = arm * 2 * Math.PI / 3 + i * .075;
         const x = 160 + r * Math.cos(t) + 2.5 * Math.sin(i * 2.4);
@@ -1387,7 +1674,7 @@
         +label(24,21,'SPIRAL GALAXY / FACE-ON SCHEMATIC')+label(23,153,'STAR FORMATION / SPIRAL STRUCTURE');
       break;
     }
-    case 41: {
+    case 56: {
       s=many(44,i=>circ(17+(i*83)%286,22+(i*37)%128,.4+(i%4)*.16,B,'none','opacity=".45"'))
         +circ(28,86,16,G,'none')+label(18,116,'SUN')
         +many(8,i=>path('M137 '+(83+i*.9)+'Q200 '+(80+i*2)+' 298 '+(57+i*7),B,.7,'opacity=".42"'))
@@ -1397,7 +1684,7 @@
         +label(210,148,'DUST TAIL')+label(94,67,'NUCLEUS');
       break;
     }
-    case 42: {
+    case 57: {
       const phases=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,5*Math.PI/4,3*Math.PI/2,7*Math.PI/4];
       s=many(8,i=>{
         const x=38+(i%4)*81,y=55+Math.floor(i/4)*71,r=17;
@@ -1411,7 +1698,7 @@
       })+pulse(path('M18 22H302',G,1,'stroke-dasharray="3 8"'))+label(20,15,'ILLUMINATION / 8 PHASES');
       break;
     }
-    case 43: {
+    case 58: {
       const colors=['#d66b65','#eab477','#e5db8d','#8ad2ae','#8ab9ec','#ac93da'];
       const center=[145,86],radius=46;
       const dot=(u,v)=>u[0]*v[0]+u[1]*v[1];
@@ -1437,7 +1724,7 @@
         +label(22,24,'SUNLIGHT')+label(110,33,'WATER DROP')+label(214,24,'PRIMARY BOW');
       break;
     }
-    case 44: {
+    case 59: {
       const arms=many(6,i=>{
         const angle=i*Math.PI/3,x=160,y=86,dx=Math.cos(angle),dy=Math.sin(angle);
         const branch=many(4,j=>{
@@ -1451,14 +1738,14 @@
         +label(24,20,'SIXFOLD SYMMETRY')+label(24,155,'DENDRITIC GROWTH / CONCEPT');
       break;
     }
-    case 45: {
+    case 60: {
       const strand=(phase)=>curve(t=>86+37*Math.sin(6*Math.PI*t+phase),35,250,100);
       s=many(25,i=>{const t=i/24,x=35+250*t,v=37*Math.sin(6*Math.PI*t);return path('M'+n(x)+' '+n(86+v)+'V'+n(86-v),i%2?G:P,.8,'opacity=".65"');})
         +path(strand(0),C,2.3)+path(strand(Math.PI),B,2.3)
         +flow(strand(0),G)+label(24,22,'ANTIPARALLEL STRANDS')+label(24,153,'BASE PAIRING / SCHEMATIC');
       break;
     }
-    case 46: {
+    case 61: {
       s=rect(24,39,272,96,'#193344',D)+rect(24,130,272,5,'#c86d59',R)+rect(24,39,272,5,'#517baf',B)
         +many(3,i=>{
           const x=70+i*90;
@@ -1467,17 +1754,7 @@
         })+label(25,28,'COOL BOUNDARY')+label(25,153,'HEATED BOUNDARY / BUOYANCY');
       break;
     }
-    case 47: {
-      s='<path d="M18 61H115L150 81 297 81V149H18Z" fill="#243c48" stroke="none"/>'
-        +'<path d="M18 65H116L218 145H191L107 88H18Z" fill="#55758a" stroke="#91b2ca"/>'
-        +'<path d="M120 63L150 70 177 64 195 53 207 34 220 53 240 61 298 61V84L146 85Z" fill="#5e665a" stroke="#a7b29c"/>'
-        +path('M18 56H115',C,1.2)+flow('M27 76H108L202 145',B)
-        +many(6,i=>circ(125+i*14,86+i*9,2.2,R,'none','opacity=".8"'))
-        +path('M206 125Q199 94 209 60',G,1.4,'stroke-dasharray="3 4"')
-        +label(20,42,'OCEANIC PLATE')+label(222,28,'VOLCANIC ARC')+label(21,153,'SUBDUCTION / SCHEMATIC');
-      break;
-    }
-    case 48: {
+    case 62: {
       const blades=many(10,i=>{
         const t=i*Math.PI/5,x=160+31*Math.cos(t),y=86+31*Math.sin(t);
         const d='M160 86Q'+n(160+12*Math.cos(t+.8))+' '+n(86+12*Math.sin(t+.8))+' '+n(x)+' '+n(y);
@@ -1489,7 +1766,7 @@
         +label(24,48,'WATER IN')+label(244,48,'OUTLET')+label(114,153,'RUNNER / CROSS SECTION');
       break;
     }
-    case 49: {
+    case 63: {
       const wave=phase=>curve(t=>86+37*Math.sin(3*Math.PI*t)*phase,25,270,100);
       s=path('M25 44V128 M295 44V128 M25 86H295',D,1.3)
         +path(wave(1),B,.8,'stroke-dasharray="3 4" opacity=".6"')
@@ -1500,7 +1777,7 @@
       break;
     }
 
-    case 50: {
+    case 64: {
       const transit=curve(t=>114+24*Math.max(0,Math.min(1,(t-.18)/.09,(.82-t)/.09)),35,250,100);
       s=circ(160,62,35,'#79563c',G,'stroke-width="1.4"')
         +circ(160,62,29,'#a47647','none')+circ(160,62,22,'#c6985c','none')
@@ -1511,7 +1788,7 @@
         +label(264,156,'TIME');
       break;
     }
-    case 51: {
+    case 65: {
       s=many(20,i=>circ(22+(i*57)%275,24+(i*19)%35,.6,B,'none','opacity=".5"'))
         +circ(160,48,4,G,'none')+circ(144,26,3,'none',B)+circ(176,26,3,'none',B)
         +ell(160,123,62,15,D,'stroke-dasharray="3 4"')
@@ -1521,7 +1798,7 @@
         +label(68,149,'EARTH A')+label(218,149,'EARTH B');
       break;
     }
-    case 52: {
+    case 66: {
       s=rect(24,33,128,106,'#183245',D)+rect(24,100,128,14,'#8a5c45',G)
         +rect(24,133,128,6,'#536052',D)
         +many(26,i=>circ(30+(i*31)%115,116+(i*11)%15,.75+(i%3)*.32,G,'none','opacity=".44"'))
@@ -1532,7 +1809,7 @@
         +label(237,151,'TEMPERATURE')+label(196,96,'dT/dz > 0');
       break;
     }
-    case 53: {
+    case 67: {
       s=ell(150,86,57,39,C,'stroke-width="2"')+circ(150,86,39,'#254d66',B)
         +many(4,i=>ell(150,86,12+i*7,39,D,'opacity=".55"'))
         +path('M111 86H189 M121 61H179 M121 111H179',D,.6)
@@ -1542,7 +1819,7 @@
         +label(103,148,'TIDAL DEFORMATION');
       break;
     }
-    case 54: {
+    case 68: {
       const surface='M20 101H111Q130 101 139 68Q150 57 165 64H299';
       s='<path d="M20 101H111Q130 101 139 68Q150 57 165 64H299V137H20Z" fill="#28566b" stroke="none"/>'
         +path(surface,B,1.8)+path('M20 137H299',G,2)
@@ -1553,7 +1830,7 @@
         +label(116,48,'JUMP / ROLLER')+label(24,152,'FLOW DIRECTION →');
       break;
     }
-    case 55: {
+    case 69: {
       const box=(x,y,t,color)=>rect(x,y,72,26,'#243d50',color)+label(x+7,y+16,t);
       s=box(23,73,'EVAPORATOR',B)+box(124,25,'COMPRESSOR',G)
         +box(225,73,'CONDENSER',R)+box(124,121,'EXPANSION',C)
@@ -1565,7 +1842,7 @@
         +label(22,129,'HEAT IN')+label(248,45,'HEAT OUT')+label(172,15,'WORK');
       break;
     }
-    case 56: {
+    case 70: {
       const nodes=Array.from({length:5},(_,i)=>[32+i*64,118]);
       const top=Array.from({length:4},(_,i)=>[64+i*64,63]);
       const segment=(a,b)=>path('M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1],C,1.6);
@@ -1577,7 +1854,7 @@
         +label(138,36,'LOAD')+label(20,151,'PIN-JOINTED MODEL / NOT A STRESS ANALYSIS');
       break;
     }
-    case 57: {
+    case 71: {
       const resistor=(x1,y1,x2,y2)=> {
         const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),px=-dy/len,py=dx/len;
         const pts=Array.from({length:11},(_,i)=>{
@@ -1595,7 +1872,7 @@
         +label(218,20,'BALANCED BRIDGE');
       break;
     }
-    case 58: {
+    case 72: {
       s=rect(69,51,182,36,'#28496d',B)+rect(69,87,182,36,'#6a424b',R)
         +rect(69,83,182,8,'#38495b',D)
         +many(5,i=>flow('M'+(85+i*37)+' 19V48',G))
@@ -1607,12 +1884,70 @@
         +label(149,146,'LOAD')+label(197,156,'EXTERNAL CIRCUIT');
       break;
     }
-    case 59: {
+    case 73: {
       s=path('M28 25V145H298',D,.9)+path('M28 119H298 M28 93H298',D,.7,dash)
         +path('M28 119H78Q100 119 110 92Q124 20 139 37Q153 56 167 116Q178 143 204 130Q231 119 298 119',C,2)
         +group(path('M28 119H78Q100 119 110 92Q124 20 139 37Q153 56 167 116Q178 143 204 130Q231 119 298 119',G,1.3,'stroke-dasharray="7 70"'),'nx-ob-flow')
         +label(26,18,'MEMBRANE POTENTIAL')+label(89,54,'DEPOLARIZATION')+label(161,53,'REPOLARIZATION')
         +label(215,90,'THRESHOLD')+label(220,115,'RESTING')+label(264,155,'TIME');
+      break;
+    }
+
+    case 74: {
+      const top='M20 50H90Q115 50 135 72H185Q205 50 230 50H300';
+      const bottom='M20 122H90Q115 122 135 100H185Q205 122 230 122H300';
+      s=path(top,B,2)+path(bottom,B,2)
+        +many(5,i=>{const y=60+i*13,ny=78+i*4;const d='M24 '+y+'H90Q115 '+y+' 135 '+ny+'H185Q205 '+y+' 230 '+y+'H296';return path(d,D,.8)+flow(d,C);})
+        +path('M65 50V24H80V50 M160 72V44H175V72',G,.9)
+        +label(24,17,'LARGER SECTION')+label(144,35,'LOWER P')
+        +label(24,150,'CONTINUITY / HORIZONTAL IDEAL FLOW');
+      break;
+    }
+    case 75: {
+      s=rect(26,110,267,31,'#27596e',B)+path('M26 110H293',C,1.2)
+        +many(3,i=>{const x=62+i*83,w=[10,18,30][i],h=[67,37,22][i],y=110-h;
+          return rect(x,y,w,140-y,'#235065',D)+path('M'+x+' 27V141 M'+(x+w)+' 27V141',B,1.6)
+            +path('M'+x+' '+y+'Q'+(x+w/2)+' '+(y+8)+' '+(x+w)+' '+y,C,1.4)
+            +flow('M'+(x+w/2)+' 127V'+(y+8),G);})
+        +label(23,17,'WETTING LIQUID / CAPILLARY RISE')
+        +label(24,155,'NARROWER TUBE / GREATER RISE');
+      break;
+    }
+    case 76: {
+      s=rect(26,49,268,74,'#203a4c',D)+path('M26 86H294',B,1.4)
+        +many(4,i=>{const x=45+i*65;return path('M'+x+' 64h38l-7 -5m7 5l-7 5',R,1.7)+path('M'+(x+38)+' 108h-38l7 -5m-7 5l7 5',C,1.7)+path('M'+(x+19)+' 72V100l-4 -7m4 7 4 -7',G,1.1);})
+        +flow('M28 60H292',R)+flow('M292 112H28',C)
+        +label(25,31,'HOT IN')+label(247,31,'HOT OUT')
+        +label(25,140,'COLD OUT')+label(244,140,'COLD IN');
+      break;
+    }
+    case 77: {
+      s=rect(95,36,130,12,'#774e48',R)+rect(95,120,130,12,'#355c80',B)
+        +rect(112,48,32,72,'#496980',B)+rect(176,48,32,72,'#816056',R)
+        +path('M128 120V145H55V82H95 M192 120V145H265V82H225',G,1.3)
+        +path('M128 36V23H192V36',G,1.3)
+        +path('M55 82H75 M245 82H265',G,1.3)+circ(160,145,10,'#213b50',G)
+        +pulse(circ(160,145,14,'none',C,'opacity=".55"'))
+        +label(153,148,'V')+label(104,32,'HOT JUNCTION')+label(104,143,'COLD')
+        +label(117,89,'A')+label(181,89,'B');
+      break;
+    }
+    case 78: {
+      const deflected='M160 38Q233 86 160 134';
+      s=path('M160 38V134',D,1.2,dash)+path('M160 38l-11 -13h22Z M160 134l-11 13h22Z',B,1.2)
+        +group(path(deflected,C,3),'nx-ob-buckle')+path('M160 8V22m0 0-4-6m4 6 4-6M160 164V150m0 0-4 6m4-6 4 6',G,1.6)
+        +label(176,21,'P')+label(176,159,'P')+label(24,20,'PINNED COLUMN')
+        +label(195,89,'LATERAL DEFLECTION');
+      break;
+    }
+    case 79: {
+      s=path('M36 129H126 M36 43H126 M194 129H284 M194 60H284',B,1.4)
+        +path('M81 124V48l-5 8m5-8 5 8',P,1.8)
+        +flow('M81 124V48',P)+path('M126 43L194 60',D,.9,dash)
+        +path('M239 65V124l-5 -8m5 8 5 -8',G,1.6)+flow('M239 65V124',G)
+        +label(22,22,'ABSORPTION')+label(211,22,'EMISSION')+label(131,38,'RELAXATION')
+        +label(29,145,'GROUND STATE')+label(198,145,'GROUND STATE')
+        +label(36,74,'EXCITATION')+label(245,91,'LIGHT');
       break;
     }
  default:throw new RangeError('Unknown extra scene');
@@ -1862,6 +2197,8 @@
 @keyframes nx-ob-standing{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}
 :is(#storageStartup,#nx-launch-gallery) .nx-ob-transit{animation:nx-ob-transit 10s ease-in-out infinite alternate}
 @keyframes nx-ob-transit{from{transform:translateX(-22px)}to{transform:translateX(94px)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-buckle{transform-origin:160px 86px;animation:nx-ob-buckle 5s ease-in-out infinite alternate}
+@keyframes nx-ob-buckle{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
 @media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:110px}}
 
 `;
