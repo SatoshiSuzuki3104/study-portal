@@ -99,3 +99,76 @@ test('EX09 DOM mount reads storage only on demand and drops late results', async
   mount.dispose();
   assert.equal(root.children.length, 0);
 });
+
+test('EX10 stale home controls cannot navigate after a scope or date change', async () => {
+  const { mountNexusToday } = await import('../../frontend/expansion/system/nexus-today.mjs');
+  const root = rootFixture();
+  const routes = [];
+  const context = {
+    authorized: true,
+    scope: 'owner-a',
+    date: '2026-12-09',
+    now: Date.parse('2026-12-09T12:00:00Z'),
+    searchAvailable: true,
+    summaries: [],
+  };
+  const mount = mountNexusToday(root, () => context, (id) => routes.push(id));
+  click(root, '共通横断検索');
+  assert.deepEqual(routes, ['EX01']);
+  const old = find(root, (node) => node.tag === 'button');
+  context.scope = 'owner-b';
+  old.click();
+  assert.deepEqual(routes, ['EX01']);
+  mount.refresh();
+  const next = find(root, (node) => node.tag === 'button');
+  context.date = '2026-12-10';
+  next.click();
+  assert.deepEqual(routes, ['EX01']);
+  mount.dispose();
+  old.click();
+  assert.equal(root.children.length, 0);
+});
+
+test('EXP gamma host disposes previous mounts and denies a changed account', async () => {
+  const { createExpansionHost } = await import('../../frontend/expansion/system/exp-gamma-host.mjs');
+  const home = rootFixture();
+  const monitor = rootFixture();
+  const routes = [];
+  let context = { authorized: true, scope: 'owner-a', searchAvailable: true };
+  const host = createExpansionHost(
+    () => context,
+    (id) => routes.push(id),
+  );
+  assert.equal(host.open('EX10', home), true);
+  click(home, '共通横断検索');
+  assert.deepEqual(routes, ['EX01']);
+  assert.equal(host.open('EX09', monitor), true);
+  assert.equal(home.children.length, 0);
+  assert.ok(monitor.children.length > 0);
+  context = { ...context, scope: 'owner-b' };
+  host.refresh();
+  assert.equal(monitor.children.length, 0);
+  context = { ...context, authorized: false };
+  assert.equal(host.open('EX10', home), false);
+  host.dispose();
+  assert.equal(host.open('EX09', monitor), false);
+});
+
+test('EX04 ignores detached stage controls after rerender', async () => {
+  const ui = await import('../../frontend/expansion/system/exp-gamma-ui.mjs');
+  const root = rootFixture();
+  const context = {
+    authorized: true,
+    scope: 'owner-a',
+    rows: [['w:ojt-trouble-03', { name: '非常用発電機の始動失敗' }]],
+  };
+  const mount = ui.mountEngineeringLab(root, () => context);
+  click(root, '非常用発電機の始動失敗');
+  const old = find(root, (node) => node.tag === 'button');
+  old.click();
+  old.click();
+  click(root, '記録を出力する');
+  const field = find(root, (node) => node.tag === 'textarea');
+  assert.equal(JSON.parse(field.value).record.answers.length, 1);
+  mount.dispose();
+});

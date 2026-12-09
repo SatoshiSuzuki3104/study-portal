@@ -11,7 +11,7 @@ function projectHome(context) {
   const unavailable = (featureId, title) => ({ featureId, title, state: 'unavailable' });
   return FEATURES.map(([featureId, title]) => {
     const fallback = unavailable(featureId, title);
-    if (!context?.authorized || !context.scope || !Array.isArray(context.summaries)) {
+    if (context?.authorized !== true || typeof context.scope !== 'string' || !context.scope || !Array.isArray(context.summaries)) {
       return fallback;
     }
     const rows = context.summaries.filter((row) => row?.featureId === featureId);
@@ -54,17 +54,24 @@ function mountNexusToday(root, getContext, navigate) {
     if (disposed) return;
     const token = ++generation;
     root.replaceChildren();
-    const context = getContext();
+    let context;
+    try {
+      context = getContext();
+    } catch {
+      context = null;
+    }
     const node = (tag, value) => {
       const item = root.ownerDocument.createElement(tag);
       item.textContent = value;
       return item;
     };
     root.append(node('h3', 'NEXUS TODAY'));
-    if (!context?.authorized || !context.scope) {
+    if (context?.authorized !== true || typeof context.scope !== 'string' || !context.scope) {
       root.append(node('p', '利用不可：本人確認が必要です。'));
       return;
     }
+    const scope = context.scope;
+    const date = context.date;
     const labels = {
       ready: '件',
       empty: '対象なし',
@@ -77,8 +84,13 @@ function mountNexusToday(root, getContext, navigate) {
       button.type = 'button';
       button.addEventListener('click', () => {
         if (disposed || token !== generation) return;
-        const live = getContext();
-        if (!live?.authorized || live.scope !== context.scope || live.date !== context.date) {
+        let live;
+        try {
+          live = getContext();
+        } catch {
+          live = null;
+        }
+        if (live?.authorized !== true || live.scope !== scope || live.date !== date) {
           render();
           return;
         }

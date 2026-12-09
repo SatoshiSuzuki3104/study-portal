@@ -58,7 +58,7 @@ function restoreAttempt(input, scope) {
     input.scope !== scope ||
     !Array.isArray(input.answers) ||
     input.answers.length > 3 ||
-    input.answers.some((answer) => !['safe', 'alternative', 'unsafe'].includes(answer)) ||
+    [...input.answers].some((answer) => !['safe', 'alternative', 'unsafe'].includes(answer)) ||
     typeof input.completed !== 'boolean' ||
     (input.completed && input.answers.length !== 3)
   ) {

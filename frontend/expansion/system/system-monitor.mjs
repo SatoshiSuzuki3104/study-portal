@@ -59,7 +59,9 @@ function capacityForecast(samples, limit, scope, now, maxAgeMs) {
     return unavailable('verified-limit-required');
   }
   if (!Array.isArray(samples) || samples.length < 3) return unavailable('three-samples-required');
-  const points = samples.map((sample) => normalizeMeasurement(sample, scope, now, maxAgeMs));
+  const points = Array.from(samples, (sample) =>
+    normalizeMeasurement(sample, scope, now, maxAgeMs),
+  );
   if (
     points.some(
       (point) =>

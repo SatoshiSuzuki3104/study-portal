@@ -42,8 +42,10 @@ function mountEngineeringLab(root, getContext) {
   let scope = null;
   let message = '';
   let disposed = false;
+  let generation = 0;
   function render(focus = false) {
     if (disposed) return;
+    const token = ++generation;
     const context = trustedContext(getContext);
     root.replaceChildren();
     if (!context || !Array.isArray(context.rows)) {
@@ -76,7 +78,7 @@ function mountEngineeringLab(root, getContext) {
       message = '教材が利用できなくなりました。';
     }
     const act = (operation) => {
-      if (disposed) return;
+      if (disposed || token !== generation) return;
       const live = trustedContext(getContext);
       if (!live || live.scope !== scope || !Array.isArray(live.rows)) {
         render(true);
@@ -155,7 +157,7 @@ function mountEngineeringLab(root, getContext) {
     if (attempt) {
       root.append(
         button(root, '記録を出力する', () => {
-          if (disposed) return;
+          if (disposed || token !== generation) return;
           const live = trustedContext(getContext);
           if (!live || live.scope !== scope) {
             render(true);
