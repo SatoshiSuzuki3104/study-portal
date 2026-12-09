@@ -102,6 +102,15 @@ def main():
             }"""
             )
             assert content == [200, "/* offline fixture asset */"], content
+            for asset in ("memory-loader.js?v=1", "memory.js?v=6.0-voice11"):
+                content = page.evaluate(
+                    """async path => {
+                    const r = await fetch('./' + path);
+                    return [r.status, await r.text()];
+                }""",
+                    asset,
+                )
+                assert content == [200, "/* offline fixture asset */"], content
             page.goto(base)
             assert page.title() == "NEXUS fixture"
             assert "Ver.2.6.html" in page.url
