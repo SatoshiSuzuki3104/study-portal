@@ -71,7 +71,10 @@ test('switching date or project isolates the generation', async () => {
   await current;
   pending.resolve(true);
   await old;
-  assert.equal(gate.run('p/day2', () => false), current);
+  assert.equal(
+    gate.run('p/day2', () => false),
+    current,
+  );
   const other = gate.run('q/day2', () => true);
   assert.notEqual(other, current);
   await other;
