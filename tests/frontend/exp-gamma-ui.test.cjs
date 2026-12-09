@@ -136,10 +136,9 @@ test('EXP gamma host disposes previous mounts and denies a changed account', asy
   const monitor = rootFixture();
   const routes = [];
   let context = { authorized: true, scope: 'owner-a', searchAvailable: true };
-  const host = createExpansionHost(
-    () => context,
-    (id) => routes.push(id),
-  );
+  const readContext = () => context;
+  const navigate = (id) => routes.push(id);
+  const host = createExpansionHost(readContext, navigate);
   assert.equal(host.open('EX10', home), true);
   click(home, '共通横断検索');
   assert.deepEqual(routes, ['EX01']);
