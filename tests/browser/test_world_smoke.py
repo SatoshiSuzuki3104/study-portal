@@ -1117,6 +1117,95 @@ def check_analysis_category_audit(page):
     print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
 
 
+def check_analysis_detail_layout_audit(page):
+    """Audit every detail card shell against the catalogue in six layout conditions."""
+    root = page.locator("#world500Chart")
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8")
+    )
+    expected = page.evaluate("""() => {
+        const dashboard = createObservationDashboard({
+            catalog: WORLD500_CATALOG, groups: WORLD500_GROUPS
+        });
+        const cards = dashboard.makeCards();
+        return cards.map(card => ({
+            id: card.id, category: card.category, metrics: card.metrics.map(m => m.id)
+        }));
+    }""")
+    supported = page.evaluate("WORLD500_CATALOG.filter(m => m.supported).map(m => m.id)")
+    assigned = [metric for card in expected for metric in card["metrics"]]
+    assert sorted(assigned) == sorted(supported)
+    assert len({card["id"] for card in expected}) == len(expected)
+    report = []
+    original_viewport = page.viewport_size
+    original_layout = root.get_by_label("グラフ配置", exact=True).input_value()
+    original_mode = root.get_by_label("グラフ構成", exact=True).input_value()
+    try:
+        root.get_by_label("グラフ構成", exact=True).select_option("detail")
+        for category in sorted({card["category"] for card in expected}):
+            root.get_by_label("分野", exact=True).select_option(category)
+            root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
+            cards = root.locator(".world500-chart-card")
+            ids = sorted(card["id"] for card in expected if card["category"] == category)
+            assert sorted(cards.evaluate_all("nodes => nodes.map(n => n.dataset.chartId)")) == ids
+            for layout in ("one", "two"):
+                root.get_by_label("グラフ配置", exact=True).select_option(layout)
+                for width, height in ((390, 844), (768, 1024), (1200, 900)):
+                    page.set_viewport_size({"width": width, "height": height})
+                    result = cards.evaluate_all("""nodes => {
+                        for (const node of nodes) {
+                            const parent = node.closest('details');
+                            if (parent) parent.open = true;
+                        }
+                        return nodes.map(node => ({
+                            id: node.dataset.chartId,
+                            visible: node.getClientRects().length > 0 && node.clientWidth > 0,
+                            overflow: node.scrollWidth > node.clientWidth + 1,
+                            structure: Boolean(node.querySelector('h4') &&
+                                node.querySelector('.world500-card-controls') &&
+                                node.querySelector('.world500-card-status') &&
+                                node.querySelector('.world500-chart-actions'))
+                        }));
+                    }""")
+                    assert sorted(item["id"] for item in result) == ids
+                    failures = [
+                        item
+                        for item in result
+                        if not item["visible"] or item["overflow"] or not item["structure"]
+                    ]
+                    assert not failures, (category, layout, width, failures)
+                    report.append(
+                        {"category": category, "layout": layout, "width": width, "cards": len(ids)}
+                    )
+    finally:
+        root.get_by_label("グラフ構成", exact=True).select_option(original_mode)
+        root.get_by_label("グラフ配置", exact=True).select_option(original_layout)
+        root.get_by_label("分野", exact=True).select_option("all")
+        page.set_viewport_size(original_viewport)
+    total = sum(item["cards"] for item in report)
+    assert total == len(expected) * 6
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "detail-layout-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "isolated detail card shells, not full data plots",
+                    "cards": len(expected),
+                    "supported_metrics": len(supported),
+                    "conditions": total,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
+
+
 def check_observation_cache_migration(browser):
     page = browser.new_page()
     page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
@@ -1214,7 +1303,7 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-7"
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10"
     )
 
     def serve_script(route):
@@ -1282,10 +1371,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=3") == 1
+    assert scripts.count("world-loader.js?v=6") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=3") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=3").has_attr("defer")
+    assert scripts.index("world-loader.js?v=6") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=6").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -1498,6 +1587,9 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         insight = first.locator(".world500-scientific-insight")
         assert insight.count() == 1
+        ai_button = insight.get_by_role("button", name="AI考察", exact=True)
+        assert ai_button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(255, 255, 255)"
         page.evaluate("""() => {
             const previous = window.fetch;
             window.__aiReleaseRequests = 0;
@@ -1581,6 +1673,7 @@ def main():
         bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
         bar_plot = bar_card.locator("svg.world500-interactive-plot")
         bar_plot.scroll_into_view_if_needed()
+        assert bar_card.locator(".world500-bar-density-note").count() == 0
         assert bar_plot.evaluate("""svg => {
             const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];
             const dates = [...svg.querySelectorAll('.world500-axis-date')];
@@ -1597,6 +1690,37 @@ def main():
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
         assert "30 ℃" in readout.inner_text()
+        original_viewport = page.viewport_size
+        try:
+            for width in (390, 768, 1200):
+                page.set_viewport_size({"width": width, "height": 900})
+                unit_audit = plot.evaluate("""svg => {
+                    const unit = svg.querySelector('.world500-axis-unit');
+                    const tick = [...svg.querySelectorAll(
+                        '.world500-axis-label:not(.world500-axis-date)'
+                    )].at(-1);
+                    const units = [...new Set(WORLD500_CATALOG.map(m => m.unit || '単位なし'))];
+                    const previous = unit.textContent;
+                    const failures = [];
+                    try {
+                        const top = tick.getBBox();
+                        for (const text of units) {
+                            unit.textContent = text;
+                            const box = unit.getBBox();
+                            if (box.x < -0.5 || box.y < -0.5 ||
+                                box.x + box.width > 740.5 ||
+                                box.y + box.height > top.y - 1)
+                                failures.push(text);
+                        }
+                    } finally {
+                        unit.textContent = previous;
+                    }
+                    return {count: units.length, failures};
+                }""")
+                assert unit_audit["count"] >= 140
+                assert not unit_audit["failures"], (width, unit_audit)
+        finally:
+            page.set_viewport_size(original_viewport)
         assert comment.locator("strong.world500-comment-important").count() == 1
         assert comment.locator("span.world500-comment-hypothesis").count() == 2
         assert comment.locator("span.world500-comment-followup").count() == 2
@@ -1766,6 +1890,7 @@ def main():
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         check_analysis_category_audit(page)
+        check_analysis_detail_layout_audit(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
