@@ -241,9 +241,28 @@
     }
     if (dialog && tab === 'earth') render();
   }
+  // Static, dependency-free vector room. All markup is authored locally; only known equipment IDs select layers.
+  function labRoom(owned) {
+    const layers = {
+      desk: '<g><path d="M190 119L266 91L310 115L234 145Z" fill="#b58a60" stroke="#654d37"/><path d="M190 119V126L234 152V145Z" fill="#78583d"/><path d="M234 145L310 115V122L234 152Z" fill="#926b48"/><path d="M195 128V162M234 152V188M305 125V163" stroke="#674d3c" stroke-width="5"/><path d="M248 173L268 165L286 176L265 186Z" fill="#365a61"/><path d="M248 173V156L265 166V186L248 177Z" fill="#557b7d"/><path d="M265 186V202M253 180V195M281 180V193" stroke="#474e50" stroke-width="3"/></g>',
+      globe: '<g transform="translate(155 180)"><ellipse cy="20" rx="17" ry="7" fill="#805d43"/><path d="M0 18V11" stroke="#8b6849" stroke-width="4"/><circle cy="-5" r="17" fill="#4e879f"/><path d="M-12 -15L-2 -20L4 -14L0 -7L-7 -5L-9 2L-16 -3ZM4 -1L14 -6L15 1L9 13L4 9Z" fill="#8eb59a"/><ellipse cy="-5" rx="20" ry="18" fill="none" stroke="#c0a076" stroke-width="2" transform="rotate(-20)"/></g>',
+      telescope: '<g><path d="M68 157L52 194M68 157L84 198M68 157L99 183" stroke="#485961" stroke-width="3"/><path d="M49 142L94 116" stroke="#d8dbd3" stroke-width="13" stroke-linecap="round"/><path d="M87 120L98 114" stroke="#526e7b" stroke-width="14" stroke-linecap="round"/><path d="M42 147L49 142" stroke="#263e48" stroke-width="8"/></g>',
+      library: '<g><path d="M122 49L166 34L178 41L134 57Z" fill="#bf956b"/><path d="M122 49V133L134 140V57Z" fill="#6b4935"/><path d="M134 57L178 41V123L134 140Z" fill="#463b34"/><g fill="#c9a278"><path d="M134 81L178 65V69L134 85ZM134 106L178 90V94L134 110ZM134 131L178 115V119L134 135Z"/></g><g stroke-width="5"><path d="M142 58V76M142 83V101M142 108V126" stroke="#bb855c"/><path d="M150 55V73M150 80V98M150 105V123" stroke="#86a7a0"/><path d="M158 52V70M158 77V95M158 102V120" stroke="#d4b975"/><path d="M166 49V67M166 74V92M166 99V117" stroke="#9b9bb0"/><path d="M173 47V65M173 72V90M173 97V115" stroke="#a36b66"/></g></g>',
+      meter: '<g><path d="M210 110L228 104L242 112L224 119Z" fill="#4b6871"/><path d="M210 110V122L224 131V119Z" fill="#263e48"/><path d="M224 119L242 112V125L224 131Z" fill="#637c80"/><path d="M228 120L238 116V121L228 125Z" fill="#9bddb2"/></g>',
+      microscope: '<g transform="translate(248 116)"><ellipse cy="11" rx="11" ry="4" fill="#273f46"/><path d="M0 10Q11 1 5 -9" stroke="#b9c6c4" stroke-width="5" fill="none"/><path d="M-4 -13L6 -9" stroke="#344f5b" stroke-width="6"/><path d="M-3 2H5" stroke="#172e38" stroke-width="3"/></g>',
+      map: '<g><path d="M193 30L247 47V92L193 73Z" fill="#cfbc90" stroke="#a18257" stroke-width="3"/><path d="M201 39L217 45L218 54L207 61L201 53ZM225 48L240 53L240 70L231 67L225 59ZM213 63L219 68L217 78L210 73Z" fill="#638c80"/><circle cx="229" cy="58" r="3" fill="#b75c4f"/></g>',
+      monitor: '<g><path d="M262 91L294 103V126L262 114Z" fill="#16242d" stroke="#7d979a" stroke-width="2"/><path d="M267 108L272 102L277 109L282 106L288 116" stroke="#80d6b8" stroke-width="1.5" fill="none"/><path d="M278 120V126" stroke="#15242e" stroke-width="3"/><path d="M270 127L283 132L290 129L277 124Z" fill="#354c54"/></g>',
+    };
+    const order = ['library', 'map', 'desk', 'monitor', 'meter', 'microscope', 'telescope', 'globe'];
+    const selected = new Set(owned);
+    const room = node('div', 'nx-discovery-room');
+    room.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-label="獲得設備を配置した研究室の模式図"><path d="M18 175L179 87L342 175L180 269Z" fill="#b7a28b"/><path d="M18 175V62L179 8V87Z" fill="#41565b"/><path d="M179 8L342 62V175L179 87Z" fill="#304b55"/><path d="M18 175L180 269L342 175V182L180 277L18 182Z" fill="#655449"/><path d="M40 72L104 49V118L40 148Z" fill="#a18c71" stroke="#273d43" stroke-width="3"/><path d="M44 75L100 55V115L44 141Z" fill="#8cbcc4"/><circle cx="61" cy="84" r="6" fill="#fae8be"/><path d="M44 130L64 107L76 120L93 94L100 107V115L44 141Z" fill="#3a6475"/><path d="M72 65V129M44 108L100 85" stroke="#acb6b3" stroke-width="3"/>' + order.filter((id) => selected.has(id)).map((id) => '<g data-equipment="' + id + '">' + layers[id] + '</g>').join('') + '<g transform="translate(311 166)"><path d="M-10 0L-7 15L7 15L10 0Z" fill="#956e51"/><path d="M0 0Q-22 -9 -12 -23Q0 -16 0 0M0 0Q17 -22 13 -31Q-2 -29 0 0M0 0Q23 -8 20 -17Q3 -19 0 0" fill="#649b82"/></g></svg>';
+    return room;
+  }
   function renderLab(list) {
     unlockEquipment();
     const count = completedStudyCount();
+    content.append(labRoom(state.unlocked));
     content.append(node('p', 'nx-discovery-sub', '獲得済み ' + state.unlocked.length + ' / ' + equipment.length + '｜休んでも失われません。'));
     content.append(node('p', '', count === null ? '学習完了記録は保存準備が整ってから確認します。' : '保存済み資格学習完了：' + count + '問。'));
     for (const [id, title, icon, condition] of equipment) {
@@ -478,7 +497,7 @@
 #nx-discovery .nx-discovery-card h3{font-size:18px;color:#fff;margin:0}
 #nx-discovery .nx-discovery-card p{margin:0}
 #nx-discovery .nx-discovery-card a{color:#b5efd9;text-decoration:underline}
-#nx-discovery .nx-discovery-card small,#nx-discovery .nx-discovery-sub,#nx-discovery .nx-discovery-notice{color:#bfd5d7;font-size:12px;line-height:1.6}
+#nx-discovery .nx-discovery-card small,#nx-discovery .nx-discovery-sub,#nx-discovery .nx-discovery-room{width:100%;max-width:660px;margin:12px auto;background:#0d2028;border-radius:14px;overflow:hidden}\n#nx-discovery .nx-discovery-room svg{display:block;width:100%;height:auto;max-height:430px}\n#nx-discovery .nx-discovery-notice{color:#bfd5d7;font-size:12px;line-height:1.6}
 #nx-discovery .nx-discovery-art{display:grid;place-items:center;min-height:92px;border-radius:10px;background:radial-gradient(ellipse at 65% 25%,#456f82,#10212f 75%);color:#e6d9ae;font-size:60px}
 #nx-discovery [data-kind=T] .nx-discovery-art{background:linear-gradient(135deg,#1d5660,#102732);color:#a9e7dc}
 #nx-discovery [data-kind=P] .nx-discovery-art{background:radial-gradient(ellipse,#655782,#15243a 75%);color:#e3d1fc}
