@@ -153,7 +153,15 @@ function createExpansionController({
           if (loaded.state !== 'ready') return loaded;
           const normal = typeof readNormal === 'function' ? await readNormal(spec, end) : null;
           if (!current()) return { state: 'stale' };
-          result = anomalyFoundation({ rows: loaded.rows, spec, start, end, asOf: c.asOf, engines, normal });
+          result = anomalyFoundation({
+            rows: loaded.rows,
+            spec,
+            start,
+            end,
+            asOf: c.asOf,
+            engines,
+            normal,
+          });
         } else {
           const theme = themes.find((item) => item.id === selection.themeId);
           const left = selection.left;
