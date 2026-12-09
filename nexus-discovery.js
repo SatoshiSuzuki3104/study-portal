@@ -771,6 +771,41 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P22: [
+        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Red_sprite_lightning_seen_from_ISS_%28ISS031-E-010712%29.jpg/330px-Red_sprite_lightning_seen_from_ISS_%28ISS031-E-010712%29.jpg',
+        'Public Domain',
+      ],
+      P29: [
+        'https://commons.wikimedia.org/wiki/File:Severn_Bore_looking_W_from_Garden_Cliff.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Severn_Bore_looking_W_from_Garden_Cliff.jpg/330px-Severn_Bore_looking_W_from_Garden_Cliff.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P32: [
+        'https://commons.wikimedia.org/wiki/File:Sea_foam_at_beach.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sea_foam_at_beach.jpg/330px-Sea_foam_at_beach.jpg',
+        'CC BY 4.0',
+      ],
+      P34: [
+        'https://commons.wikimedia.org/wiki/File:Blacksmoker_in_Atlantic_Ocean.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Blacksmoker_in_Atlantic_Ocean.jpg/330px-Blacksmoker_in_Atlantic_Ocean.jpg',
+        'Public Domain',
+      ],
+      P51: [
+        'https://commons.wikimedia.org/wiki/File:A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/6a/A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
+        'Public Domain',
+      ],
+      P87: [
+        'https://commons.wikimedia.org/wiki/File:Assateague_Island_aerial_view.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Assateague_Island_aerial_view.jpg/330px-Assateague_Island_aerial_view.jpg',
+        'Public Domain',
+      ],
+      P88: [
+        'https://commons.wikimedia.org/wiki/File:Coastal_Dunes_(26763585902).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Coastal_Dunes_%2826763585902%29.jpg/330px-Coastal_Dunes_%2826763585902%29.jpg',
+        'Public Domain',
+      ],
       P66: [
         'https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Lateral_Moraine,_Root_Glacier_(32239101190).jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg/330px-Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg',

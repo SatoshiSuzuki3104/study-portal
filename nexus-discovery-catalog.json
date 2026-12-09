@@ -959,7 +959,14 @@
     "category": "高層大気",
     "body": "雷雨の上空で起こる短時間の赤い発光。雷放電に伴う電界の変化と高層大気の相互作用が関係します。雷雨には近づかないでください。",
     "url": "https://science.nasa.gov/sun/the-atmosphere-after-dark/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Red_sprite_lightning_seen_from_ISS_%28ISS031-E-010712%29.jpg/330px-Red_sprite_lightning_seen_from_ISS_%28ISS031-E-010712%29.jpg",
+      "credit": "NASA/Expedition 31 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "2012年4月30日にISSから撮影された映像の1コマ。明るい雷光の右上に赤い発光が見える。雷雲上方の高層大気に生じる短時間の発光で、通常の対地雷とは区別する。"
   },
   {
     "id": "P23",
@@ -1043,7 +1050,14 @@
     "category": "河川・海洋",
     "body": "河口の地形と潮汐の条件が合うと、潮が波のような前縁をつくって河川を遡ることがあります。水際に近づかず資料で観察します。",
     "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Severn_Bore_looking_W_from_Garden_Cliff.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Severn_Bore_looking_W_from_Garden_Cliff.jpg/330px-Severn_Bore_looking_W_from_Garden_Cliff.jpg",
+      "credit": "Sheepishangel / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "2025年3月30日、英国セヴァーン川のGarden Cliff付近。川幅全体を横切る白い波の前縁が上流へ進む。河口形状と潮汐の関係を示す実例。"
   },
   {
     "id": "P30",
@@ -1357,7 +1371,14 @@
     "category": "海洋",
     "body": "有機物を含む海水が波などでかき混ぜられると泡が生じることがあります。界面の物理化学を考える題材です。",
     "url": "https://oceanservice.noaa.gov/facts/seafoam.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sea_foam_at_beach.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sea_foam_at_beach.jpg/330px-Sea_foam_at_beach.jpg",
+      "credit": "Misaochan2 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2018年4月29日（EXIF）、オーストラリアの海岸で撮影。岩場に白い泡が集積する様子。写真だけで泡の化学組成や汚染の有無は判定できない。"
   },
   {
     "id": "P33",
@@ -1373,7 +1394,14 @@
     "category": "海洋・地球科学",
     "body": "海底の割れ目を通った海水が加熱され、鉱物を含む熱水として噴出します。海底地質と化学のつながりを考えます。",
     "url": "https://www.pmel.noaa.gov/eoi/nemo/explorer/concepts/hydrothermal.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Blacksmoker_in_Atlantic_Ocean.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Blacksmoker_in_Atlantic_Ocean.jpg/330px-Blacksmoker_in_Atlantic_Ocean.jpg",
+      "credit": "P. Rona / OAR/National Undersea Research Program (NURP); NOAA / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "大西洋中央海嶺のブラックスモーカー。噴出した熱水が冷たい海水と混ざると鉱物粒子が析出し、煙のような噴流が見える。"
   },
   {
     "id": "P35",
@@ -2007,7 +2035,14 @@
     "category": "火山・水文",
     "body": "水と火山性の土砂が混ざって流下する現象。降雨や雪氷の融解などが関係し、河川沿いの防災に重要です。",
     "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lahar.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg",
+      "credit": "Chris Newhall, U.S. Geological Survey / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "1991年10月13日、フィリピンのピナトゥボ火山東側のPasig-Potrero川。降雨が火山灰や軽石の堆積物を再移動させ、濁った泥流が発生した。噴火後の継続的な土砂災害を示す。"
   },
   {
     "id": "P52",
@@ -3810,7 +3845,14 @@
     "category": "海岸地形",
     "body": "海岸線に沿って砂が堆積した細長い島。背後の水域を外海と隔てます。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Assateague_Island_aerial_view.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Assateague_Island_aerial_view.jpg/330px-Assateague_Island_aerial_view.jpg",
+      "credit": "Susanne Bledsoe, U.S. Army Corps of Engineers / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "1998年6月1日、米国メリーランド州のアサティーグ島を空撮。外洋と背後の水域の間に砂質の細長い島が延び、嵐による海岸侵食も確認できる。"
   },
   {
     "id": "P88",
@@ -3818,7 +3860,14 @@
     "category": "海岸地形",
     "body": "風で運ばれた海岸の砂が堆積してできる丘。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Coastal_Dunes_(26763585902).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Coastal_Dunes_%2826763585902%29.jpg/330px-Coastal_Dunes_%2826763585902%29.jpg",
+      "credit": "NPS Natural Resources / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "2016年5月6日、米国ケープコッド国立海岸。風で運ばれた砂が起伏をつくり、植生が砂の移動を抑える部分も見られる。海岸の地形変化を考える資料。"
   },
   {
     "id": "P89",
