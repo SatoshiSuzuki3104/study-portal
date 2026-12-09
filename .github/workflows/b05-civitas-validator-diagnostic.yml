@@ -1,0 +1,125 @@
+name: B05 CIVITAS official isolated pack validation
+on:
+  push:
+    branches: ['diagnostics/b05-civitas-soc16-21-validator-20261210']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - uses: actions/checkout@v4
+        with:
+          ref: 'b37e7e3b5a229ff68031f69a7330a93c0cc1ab15'
+          path: input1
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/SOC.16.json
+            assets/world-encyclopedia/status/SOC.16.json
+            assets/world-encyclopedia/figures/SOC.16
+            assets/world-encyclopedia/notes/SOC.16
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'dc56828e49eb4d5e52d7f34456862217aa727fe7'
+          path: input2
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/SOC.17.json
+            assets/world-encyclopedia/status/SOC.17.json
+            assets/world-encyclopedia/figures/SOC.17
+            assets/world-encyclopedia/notes/SOC.17
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '891c335681fc4bb01854ac15c7591e30e4a1b92a'
+          path: input3
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/SOC.18.json
+            assets/world-encyclopedia/status/SOC.18.json
+            assets/world-encyclopedia/figures/SOC.18
+            assets/world-encyclopedia/notes/SOC.18
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '0fce649d866e66243f72f2221884278c52090919'
+          path: input4
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/SOC.19.json
+            assets/world-encyclopedia/status/SOC.19.json
+            assets/world-encyclopedia/figures/SOC.19
+            assets/world-encyclopedia/notes/SOC.19
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '6351ce5312cdeb8b0262cbd6cd2d95725430affc'
+          path: input5
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/SOC.20.json
+            assets/world-encyclopedia/status/SOC.20.json
+            assets/world-encyclopedia/figures/SOC.20
+            assets/world-encyclopedia/notes/SOC.20
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'd40cdc445a89a2179fdf986c89ad758f2909fd6e'
+          path: input6
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/SOC.21.json
+            assets/world-encyclopedia/status/SOC.21.json
+            assets/world-encyclopedia/figures/SOC.21
+            assets/world-encyclopedia/notes/SOC.21
+          sparse-checkout-cone-mode: false
+      - name: Assemble dedicated pack and run official validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "db0ac8d72e55bb896e1c7fdee65448655d1fb74b"
+          export PACK="$RUNNER_TEMP/b05-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          test "$(git -C input1 rev-parse HEAD)" = "b37e7e3b5a229ff68031f69a7330a93c0cc1ab15"
+          cp "input1/assets/world-encyclopedia/items/SOC.16.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input1/assets/world-encyclopedia/status/SOC.16.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input1/assets/world-encyclopedia/figures/SOC.16" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input1/assets/world-encyclopedia/notes/SOC.16" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input2 rev-parse HEAD)" = "dc56828e49eb4d5e52d7f34456862217aa727fe7"
+          cp "input2/assets/world-encyclopedia/items/SOC.17.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input2/assets/world-encyclopedia/status/SOC.17.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input2/assets/world-encyclopedia/figures/SOC.17" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input2/assets/world-encyclopedia/notes/SOC.17" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input3 rev-parse HEAD)" = "891c335681fc4bb01854ac15c7591e30e4a1b92a"
+          cp "input3/assets/world-encyclopedia/items/SOC.18.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input3/assets/world-encyclopedia/status/SOC.18.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input3/assets/world-encyclopedia/figures/SOC.18" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input3/assets/world-encyclopedia/notes/SOC.18" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input4 rev-parse HEAD)" = "0fce649d866e66243f72f2221884278c52090919"
+          cp "input4/assets/world-encyclopedia/items/SOC.19.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input4/assets/world-encyclopedia/status/SOC.19.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input4/assets/world-encyclopedia/figures/SOC.19" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input4/assets/world-encyclopedia/notes/SOC.19" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input5 rev-parse HEAD)" = "6351ce5312cdeb8b0262cbd6cd2d95725430affc"
+          cp "input5/assets/world-encyclopedia/items/SOC.20.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input5/assets/world-encyclopedia/status/SOC.20.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input5/assets/world-encyclopedia/figures/SOC.20" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input5/assets/world-encyclopedia/notes/SOC.20" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(git -C input6 rev-parse HEAD)" = "d40cdc445a89a2179fdf986c89ad758f2909fd6e"
+          cp "input6/assets/world-encyclopedia/items/SOC.21.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input6/assets/world-encyclopedia/status/SOC.21.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input6/assets/world-encyclopedia/figures/SOC.21" "$PACK/assets/world-encyclopedia/figures/"
+          cp -r "input6/assets/world-encyclopedia/notes/SOC.21" "$PACK/assets/world-encyclopedia/notes/"
+          test "$(find "$PACK" -type f | wc -l)" -eq 47
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
