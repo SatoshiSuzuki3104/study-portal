@@ -5,3 +5,5 @@
 - 正式validator・CI・実機描画・本番通信保存・全PR変更ファイル重複監査未実施。作成中、独自マージなし。
 
 - revision 2: 本文text/key 4785字。正式validator・CI・実機・独立校閲は未確認。
+
+- revision 3: 最新main schema独自検査後の装飾不一致修繕。公式validator・新HEAD CI未確認。
