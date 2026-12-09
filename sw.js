@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-5';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-5-watercolor-logo-20261209';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -19,9 +19,9 @@ const ASSETS = [
   './register414.html',
   './practice-data.js',
   './portal4.css?v=6.0-shared-ui-final',
-  './manifest.webmanifest?v=6.0',
-  './icon-192.png?v=5.1.3',
-  './icon-512.png?v=5.1.3',
+  './manifest.webmanifest?v=6.0-watercolor-20261209',
+  './icon-192.png?v=20261209-watercolor',
+  './icon-512.png?v=20261209-watercolor',
 ];
 self.addEventListener('install', (event) =>
   event.waitUntil(
