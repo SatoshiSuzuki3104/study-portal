@@ -771,6 +771,26 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T42: [
+        'https://commons.wikimedia.org/wiki/File:Yomikaki_power_station.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yomikaki_power_station.jpg/330px-Yomikaki_power_station.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T36: [
+        'https://commons.wikimedia.org/wiki/File:Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology(JAMSTEC)_(Yokosuka,_Japan).JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG/330px-Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG',
+        'CC0 1.0',
+      ],
+      T37: [
+        'https://commons.wikimedia.org/wiki/File:Earth_Simulator_3_PB111946.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Earth_Simulator_3_PB111946.jpg/330px-Earth_Simulator_3_PB111946.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T94: [
+        'https://commons.wikimedia.org/wiki/File:Shingu-2267-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Shingu-2267-r1.jpg/330px-Shingu-2267-r1.jpg',
+        'Public Domain',
+      ],
       T41: [
         'https://commons.wikimedia.org/wiki/File:Okutataragi_power_station_substation.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Okutataragi_power_station_substation.jpg/330px-Okutataragi_power_station_substation.jpg',
