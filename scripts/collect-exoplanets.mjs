@@ -88,7 +88,10 @@ function selfTest() {
     [[{ ...sample[0], pl_rade: 'unknown' }, ...sample.slice(1)], 6476],
     [[{ ...sample[0], pl_eqt: Infinity }, ...sample.slice(1)], 6476],
     [
-      [Object.fromEntries(Object.entries(sample[0]).filter(([k]) => k !== 'pl_eqt')), ...sample.slice(1)],
+      [
+        Object.fromEntries(Object.entries(sample[0]).filter(([k]) => k !== 'pl_eqt')),
+        ...sample.slice(1),
+      ],
       6476,
     ],
     [sample, 999],
@@ -125,7 +128,8 @@ if (process.argv.includes('--self-test')) {
     count: rows.length,
     sha256: createHash('sha256').update(json).digest('hex'),
     reference: 'https://exoplanetarchive.ipac.caltech.edu/docs/API_TD_columns.html',
-    caveat: 'Composite parameters can originate from different publications; null means no value supplied.',
+    caveat:
+      'Composite parameters can originate from different publications; null means no value supplied.',
   };
   await mkdir('exoplanet-export', { recursive: true });
   await writeFile('exoplanet-export/nasa-confirmed-planets.json', json);
