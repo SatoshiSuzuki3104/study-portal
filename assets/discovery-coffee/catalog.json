@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "checked_on": "2026-12-10",
+  "scope": "Independent seed catalog; no UI integration. Image candidates not yet downloaded or visually verified.",
+  "wcr_catalog": {
+    "arabica": 55,
+    "robusta": 47,
+    "scope": "catalog entries, not global total",
+    "source": "https://worldcoffeeresearch.org/resources/coffee-varieties-catalog"
+  },
+  "items": [
+    {
+      "id": "C001",
+      "kind": "species",
+      "title": "アラビカ",
+      "english": "Coffea arabica",
+      "summary": "エチオピアに大きな遺伝的多様性を持つ主要栽培種。品種・栽培・焙煎によって風味は変わる。",
+      "source": "https://varieties.worldcoffeeresearch.org/arabica",
+      "price": null,
+      "image_candidate": null
+    },
+    {
+      "id": "C002",
+      "kind": "species",
+      "title": "ロブスタ",
+      "english": "Coffea canephora",
+      "summary": "世界で広く栽培されるもう一つの主要種。ロブスタは商業上の呼称として用いられる。",
+      "source": "https://varieties.worldcoffeeresearch.org/robusta/varieties",
+      "price": null,
+      "image_candidate": null
+    },
+    {
+      "id": "C003",
+      "kind": "cultivar",
+      "title": "ティピカ",
+      "english": "Typica",
+      "summary": "樹高が高く、収量は少なく、主要病害に弱い一方、良好なカップ品質が期待される。",
+      "source": "https://varieties.worldcoffeeresearch.org/varieties/typica",
+      "price": null,
+      "image_candidate": null
+    },
+    {
+      "id": "C004",
+      "kind": "cultivar",
+      "title": "ブルボン",
+      "english": "Bourbon",
+      "summary": "アラビカの重要な系統。高標高で良好な品質が期待される。",
+      "source": "https://varieties.worldcoffeeresearch.org/varieties/bourbon",
+      "price": null,
+      "image_candidate": null
+    },
+    {
+      "id": "C005",
+      "kind": "drink",
+      "title": "エスプレッソ",
+      "english": "Espresso",
+      "summary": "圧力を利用して抽出する少量の濃いコーヒー。",
+      "source": "https://menu.starbucks.co.jp/4524785000353",
+      "price": null,
+      "image_candidate": {
+        "source": "https://commons.wikimedia.org/wiki/File:Espresso_coffee.jpg",
+        "author": "Fraapal",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "C006",
+      "kind": "drink",
+      "title": "カフェラテ",
+      "english": "Caffè latte",
+      "summary": "エスプレッソとミルクを組み合わせた飲料。",
+      "source": "https://www.doutor.co.jp/dcs/menu/detail/20110907154342.html",
+      "price": {
+        "seller": "ドトールコーヒーショップ",
+        "size": "S",
+        "currency": "JPY",
+        "amount": 400,
+        "effective_date": "2026-07-23",
+        "source": "https://www.doutor.co.jp/news/newsrelease/detail/20260701110453.html",
+        "kind": "announced_price",
+        "checked_on": "2026-12-10",
+        "tax_note": "税込区分は販売元の現行表示で再確認"
+      },
+      "image_candidate": {
+        "source": "https://commons.wikimedia.org/wiki/File:Caffe_Latte_cup.jpg",
+        "author": "Maxim75",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "C007",
+      "kind": "drink",
+      "title": "ブレンドコーヒー",
+      "english": "Blend coffee",
+      "summary": "複数の豆を組み合わせたコーヒー。配合は商品によって異なる。",
+      "source": "https://www.doutor.co.jp/dcs/menu/detail/20110907153810.html",
+      "price": {
+        "seller": "ドトールコーヒーショップ",
+        "size": "S",
+        "currency": "JPY",
+        "amount": 300,
+        "effective_date": "2026-07-23",
+        "source": "https://www.doutor.co.jp/news/newsrelease/detail/20260701110453.html",
+        "kind": "announced_price",
+        "checked_on": "2026-12-10",
+        "tax_note": "税込区分は販売元の現行表示で再確認"
+      },
+      "image_candidate": null
+    },
+    {
+      "id": "C008",
+      "kind": "drink",
+      "title": "カフェモカ",
+      "english": "Caffè mocha",
+      "summary": "エスプレッソとミルク、チョコレートを組み合わせる飲料。",
+      "source": "https://menu.starbucks.co.jp/4524785000254",
+      "price": null,
+      "image_candidate": null
+    },
+    {
+      "id": "C009",
+      "kind": "drink",
+      "title": "ブリュードコーヒー",
+      "english": "Brewed coffee",
+      "summary": "焙煎・粉砕した豆から水を使って抽出したコーヒー。",
+      "source": "https://menu.starbucks.co.jp/4524785000018",
+      "price": null,
+      "image_candidate": null
+    },
+    {
+      "id": "C010",
+      "kind": "process",
+      "title": "焙煎",
+      "english": "Roasting",
+      "summary": "生豆を加熱する工程。色や香り、味わいに影響する。",
+      "source": "https://commons.wikimedia.org/wiki/Category:Coffee",
+      "price": null,
+      "image_candidate": {
+        "source": "https://commons.wikimedia.org/wiki/File:Coffee_beans_roasted.jpg",
+        "author": "Sridharao",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  ]
+}
