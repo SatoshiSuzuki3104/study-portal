@@ -454,7 +454,8 @@
         "第4項以降：検査体制の審査、関連手続は全文参照。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "495d3ad78e07315eed0ed2c5a4e33bd885772c969a47f8d48bd0db637667e560"
     },
     {
       "number": "56",
@@ -476,7 +477,8 @@
         "第2項：第39条第2項のうち第3号・第4号を除いた準用。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "511bd5113197739406b714ee661035b2fd658562e4b5315d155f9a502c4dd95f"
     },
     {
       "number": "57",

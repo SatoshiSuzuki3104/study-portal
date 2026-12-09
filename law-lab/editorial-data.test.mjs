@@ -171,7 +171,7 @@ test('monitoring and wiring diagrams preserve clause-specific distinctions', () 
   assert.equal(EDITORIAL_LESSONS['57'].diagram.items[2][2], '使用禁止');
 });
 
-test('eighteen electric act lessons bind to their own law and original identity', () => {
+test('all thirty-one electric act lessons bind to their own law and original identity', () => {
   const act = read('./articles.json');
   const manifest = read('./original/' + ELECTRIC_ACT_LAW + '/manifest.json');
   assert.deepEqual(Object.keys(ELECTRIC_ACT_LESSONS), [
@@ -193,6 +193,19 @@ test('eighteen electric act lessons bind to their own law and original identity'
     '52',
     '53',
     '54',
+    '55',
+    '56',
+    '57',
+    '58',
+    '59',
+    '60',
+    '61',
+    '62',
+    '63',
+    '64',
+    '65',
+    '66',
+    '57_2',
   ]);
   for (const [number, entry] of Object.entries(ELECTRIC_ACT_LESSONS)) {
     const article = act.articles.find((lesson) => lesson.number === number);
@@ -221,7 +234,7 @@ test('identical article numbers resolve to separate law-specific lessons', () =>
   assert.equal(editorialFor(EDITORIAL_LAW, act), null);
   assert.equal(
     Object.keys(ELECTRIC_ACT_LESSONS).length + Object.keys(EDITORIAL_LESSONS).length,
-    80,
+    93,
   );
 });
 
@@ -231,4 +244,28 @@ test('electric act procedures distinguish timing, actors and conditions', () => 
   assert.equal(ELECTRIC_ACT_LESSONS['53'].diagram.items[1][2], '使用開始後');
   assert.equal(ELECTRIC_ACT_LESSONS['51'].diagram.items[0][1], '設置者');
   assert.equal(ELECTRIC_ACT_LESSONS['54'].diagram.items[2][1], '主務大臣');
+});
+
+test('all existing law catalogs have source-bound illustrated drafts', () => {
+  const act = read('./articles.json');
+  assert.equal(act.articles.length, 31);
+  assert.deepEqual(
+    Object.keys(ELECTRIC_ACT_LESSONS).sort(),
+    act.articles.map((article) => article.number).sort(),
+  );
+  assert.equal(Object.keys(ELECTRIC_ACT_LESSONS).length + catalog.articles.length, 93);
+});
+
+test('land use diagrams distinguish time limits, authority and limited application', () => {
+  assert.deepEqual(
+    ELECTRIC_ACT_LESSONS['58'].diagram.items.map((item) => item[0]),
+    ['15日以内', '6か月', '1年'],
+  );
+  assert.equal(ELECTRIC_ACT_LESSONS['60'].diagram.items[1][2], '身分証明書');
+  assert.equal(ELECTRIC_ACT_LESSONS['63'].diagram.items[1][0], '都道府県知事');
+  assert.equal(ELECTRIC_ACT_LESSONS['65'].diagram.items[1][2], '前三項不適用');
+  assert.deepEqual(
+    ELECTRIC_ACT_LESSONS['66'].diagram.items.map((item) => item[0]),
+    ['第61条第3項', '第62条', '第63条'],
+  );
 });
