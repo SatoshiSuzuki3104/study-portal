@@ -853,9 +853,9 @@ def check_metric_kind_selection(browser):
         document.body.append(iconHeader524('WX.02', el('strong', '最低気温')));
     }""")
     assert not page.locator(".world524-icon-slot").last.is_visible()
-    assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
+    assert "実測・観測・予報値" in page.locator(".world-metric-kind").inner_text()
     selector.select_option("OBS")
-    assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
+    assert "（実測・観測）" == page.locator(".world-metric-kind").inner_text()
     assert "12 ℃" in page.locator("#metric").inner_text()
     assert "15 ℃" not in page.locator("#metric").inner_text()
     assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
