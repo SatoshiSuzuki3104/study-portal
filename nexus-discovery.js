@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P28: [
+        'https://commons.wikimedia.org/wiki/File:Sulu_Sea_internal_waves.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Sulu_Sea_internal_waves.jpg/250px-Sulu_Sea_internal_waves.jpg',
+        'Public Domain',
+      ],
+      P38: [
+        'https://commons.wikimedia.org/wiki/File:Bleachedcoral.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Bleachedcoral.jpg/330px-Bleachedcoral.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P43: [
+        'https://commons.wikimedia.org/wiki/File:Fourpeaked_-_Fumarole_on_NW_side_(2007-02-22).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Fourpeaked_-_Fumarole_on_NW_side_(2007-02-22).jpg/330px-Fourpeaked_-_Fumarole_on_NW_side_(2007-02-22).jpg',
+        'Public Domain',
+      ],
+      P46: [
+        'https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg',
+        'Public Domain',
+      ],
+      P65: [
+        'https://commons.wikimedia.org/wiki/File:Crepuscular_rays_01.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Crepuscular_rays_01.JPG/330px-Crepuscular_rays_01.JPG',
+        'Public Domain',
+      ],
       P34: [
         'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
@@ -1143,7 +1168,7 @@
       photo.source === reviewed[0] &&
       photo.url === reviewed[1] &&
       photo.license === reviewed[2];
-    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
+    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+|pillarsofcreation_composite)\/$/;
     const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
@@ -2415,7 +2440,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=23', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

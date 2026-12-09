@@ -654,7 +654,14 @@
     "category": "天文",
     "body": "赤外線の波長によってガスや塵の見え方が異なります。星形成の環境を知る手段です。",
     "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-and-miri-composite-image/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://esawebb.org/images/pillarsofcreation_composite/",
+      "url": "https://cdn.esawebb.org/archives/images/screen/pillarsofcreation_composite.jpg",
+      "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI), A. M. Koekemoer (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "赤外線の波長によってガスや塵の見え方が異なります。星形成の環境を知る手段です。 わし星雲の創造の柱。NIRCamとMIRIの合成画像で、近赤外線では多数の星、中間赤外線では塵の分布が目立つ。色は観測波長を可視化したもの。"
   },
   {
     "id": "P19",
@@ -1035,7 +1042,14 @@
     "category": "海洋",
     "body": "海水内部の密度成層を境に波が伝わる現象です。海面の波とは異なる海洋内部の運動を調べる入口です。",
     "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sulu_Sea_internal_waves.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Sulu_Sea_internal_waves.jpg/250px-Sulu_Sea_internal_waves.jpg",
+      "credit": "Visible Earth - NASA / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "海水内部の密度成層を境に波が伝わる現象です。海面の波とは異なる海洋内部の運動を調べる入口です。 2004年4月7日のスールー海の衛星画像。内部波が海面の粗さを変えるため、明暗の筋として検出されることがある。"
   },
   {
     "id": "P29",
@@ -1419,7 +1433,14 @@
     "category": "海洋生物",
     "body": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。",
     "url": "https://oceanservice.noaa.gov/facts/coral_bleach.html?os=__",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Bleachedcoral.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Bleachedcoral.jpg/330px-Bleachedcoral.jpg",
+      "credit": "J. Roff (Acropora at English Wikipedia) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。 2005年1月21日、ヘロン島の白化した枝状サンゴ。高水温などのストレスで共生藻や色素が減少すると白化する。"
   },
   {
     "id": "P39",
@@ -1880,7 +1901,14 @@
     "category": "火山",
     "body": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Fourpeaked_-_Fumarole_on_NW_side_(2007-02-22).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Fourpeaked_-_Fumarole_on_NW_side_(2007-02-22).jpg/330px-Fourpeaked_-_Fumarole_on_NW_side_(2007-02-22).jpg",
+      "credit": "Cyrus Reed, AVO/USGS / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。 2007年2月22日、Fourpeaked火山北西側の噴気孔。雪面の黄色は硫黄放出に由来する。"
   },
   {
     "id": "P44",
@@ -1911,7 +1939,14 @@
     "category": "火山・地質",
     "body": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。",
     "url": "https://volcano.wr.usgs.gov/vsc/glossary/lava_tube.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg",
+      "credit": "Michael Oswald / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。 2003年9月14日、ハワイ火山国立公園のサーストン溶岩洞窟内部。照明は人工照明。"
   },
   {
     "id": "P47",
@@ -2436,7 +2471,14 @@
     "category": "大気光学",
     "body": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Crepuscular_rays_01.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Crepuscular_rays_01.JPG/330px-Crepuscular_rays_01.JPG",
+      "credit": "ErgoSum88 / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。 雲の隙間から伸びる薄明光線。光の散乱と雲の影で可視化され、遠近法により放射状に見える。"
   },
   {
     "id": "P66",
