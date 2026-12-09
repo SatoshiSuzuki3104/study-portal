@@ -2410,7 +2410,8 @@ function studyTools526(root, entry) {
     node.onclick = action;
     return node;
   };
-  const paragraphs = [...root.querySelectorAll('.world526-article p, p.world526-editorial, li.world526-editorial')].filter(
+  const selector = '.world526-article p, p.world526-editorial, li.world526-editorial';
+  const paragraphs = [...root.querySelectorAll(selector)].filter(
     (node) =>
       !node.closest('.world526-quiz, .world526-sim, .world526-equation, .world526-figure') &&
       !node.matches('.world526-note, .world526-kicker') &&
@@ -2543,9 +2544,10 @@ function studyTools526(root, entry) {
         const fragment = document.createDocumentFragment();
         let start = 0;
         const flags = Array.from({ length: value.length }, (_, i) =>
-          matches.some(
-            (note) => part.start + i >= note.start && part.start + i < note.start + note.quote.length,
-          ),
+          matches.some((note) => {
+            const pos = part.start + i;
+            return pos >= note.start && pos < note.start + note.quote.length;
+          }),
         );
         while (start < value.length) {
           let end = start + 1;
@@ -2677,10 +2679,8 @@ function studyTools526(root, entry) {
     const select = make('select');
     select.setAttribute('aria-label', '章を選択');
     chapters.forEach((heading, index) => {
-      const option = make(
-        'option',
-        index + 1 + ' / ' + chapters.length + ' ｜ ' + heading.textContent,
-      );
+      const label = index + 1 + ' / ' + chapters.length + ' ｜ ' + heading.textContent;
+      const option = make('option', label);
       option.value = String(index);
       select.append(option);
     });
