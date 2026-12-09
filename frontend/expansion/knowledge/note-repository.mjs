@@ -2,7 +2,7 @@ import { applyNoteSave, prepareNote } from './research-note.mjs';
 
 const FORMAT = 'nexus-research-note-v1';
 
-function validateSnapshot(snapshot, scope) {
+export function validateSnapshot(snapshot, scope) {
   if (
     snapshot?.format !== FORMAT ||
     snapshot.scope !== scope ||
