@@ -11,6 +11,20 @@ on:
 permissions:
   contents: read
 jobs:
+  formatting-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Report exact pinned Ruff formatting differences
+        run: |
+          python -m pip install -r tests/requirements-style.txt
+          ruff format --diff scripts/egress_workflow_inventory.py scripts/local_supabase_fixture.py scripts/local_dev_server.py scripts/local_dev_browser.py
   local-supabase:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

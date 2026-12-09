@@ -10,7 +10,7 @@ import sys
 import tempfile
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -168,7 +168,9 @@ def live_app(workdir, executable):
 
                 context.route("**/*", route_request)
                 page = context.new_page()
-                page.goto(origin + "/", wait_until="domcontentloaded")
+                # Open the actual application, not the meta-refresh entry document.
+                app_path = quote("技術資格 Study Portal Ver.2.6.html")
+                page.goto(f"{origin}/{app_path}", wait_until="domcontentloaded")
                 wait_for_startup(page)
                 page.evaluate("document.querySelector('#cloudSettings').open = true")
                 page.locator("#cloudUrl").fill(API_ORIGIN)
