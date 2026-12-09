@@ -1,5 +1,5 @@
-# WX.12 revision 2 検証記録
-基準 main 182cedc9b2536972a33580243d20abc57b6d66ca、旧HEAD dcc4d2e0c40b1d207b209c0148dc4651f9a4015e。A担当カタログ12番、現地気圧、hPa、候補jma_obs。旧版を保存しrevisionを2へ更新。
-{"bodyChars":6475,"figures":9,"math":14,"quiz":24,"refs":9,"chapters":20,"wiki":192}（本文等は章内text/note/question/answerのJS文字数、Wikipedia・L1・L2除外）。
-実施：気象庁日別表1月1〜7日の現地平均と1・3日の海面平均を再照合。気象庁FAQ、地上観測、航空気圧計、ダウンロード説明、NOAA、NASA、PSU、日英Wikipediaを参照。式・単位・計算例は教材上の仮定。実測図のみ気象庁データ。資格IDと名称は制作契約baselineと一致。4×5章・深度章/ブロック/図/出典参照・emphasis語句存在を構築時に検査。旧HEADの品質ゲート48228494276は成功（新HEADに流用しない）。
-未実施：正式validate.py、独立校閲、最新アプリ資格マスタとの再照合、全図/式のブラウザ描画・各テーマ・iPad/iPhone実機、保存列・日付・品質の実証、最新HEAD CI、本番公開。公式指標カードは所管外。scalar=falseを維持。WX.01（23図・25問）との質的比較・図の実表示・相互レビューが残るため作成中。
+# WX.12 revision 3 検証
+基準main 9ae8ee73dac3891f7140c3e30f97f09f2b71e903、旧HEAD 22858b843233ea283bfb62bea8a90af9b7306be7。A担当の固定カタログ12番・現地気圧・hPa。取得候補jma_obs。保存列・時刻対応・本番取得は未実証。
+本文文字数はtext/keyのみで統一計測（数式note、確認問題、Wikipedia、深度要約除外）。{"body":5456,"figures":12,"math":15,"quiz":25,"refs":10,"wiki":231}。
+実施：気象庁2025年1月大阪日別表の現地平均1〜7日、海面平均1/3/4日を再取得し照合、差分検算。FAQ5/17、地上観測、航空気圧計、過去データヘルプ、NOAA、NASA、PSU、NIST TN1297 §5、日英Wikipediaの原典URLを2026-12-09に閲覧。等温式100m=1001.2953578795 hPa、スケールハイト8425.688m、独立不確かさ0.25 hPa、完全正相関0.35 hPaを検算。本文・statusを同時revision3、現行item/status schemaのJS簡易再帰検査（対象キーワード：$schema, additionalProperties, anyOf, const, enum, items, maxItems, maxLength, maxProperties, maximum, minItems, minLength, minProperties, minimum, oneOf, pattern, properties, propertyNames, required, title, type, uniqueItems）エラー0。Pythonの正式validate.py実行とは別。章4×5、図/出典/深度参照、emphasis存在・重複、契約baselineの資格ID/nameを照合。図は自作（実測日別表または仮想値を明示）。
+残課題：全主張の独立校閲、現行アプリ資格マスタ、正式Python validator、全SVG・MathJax実描画・PC/iPad/iPhone・テーマ別、保存系列実証、最新CI、公開。旧版CIを流用しない。4タブ・4深度は統一。WX.01との字数・図・数式の差は質的比較対象。作成中、Draft維持。
