@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 688,
-  "individual_review_pending": 12,
+  "official_reference_added": 699,
+  "individual_review_pending": 1,
   "metrics": [
     {
       "id": "WX.01",
@@ -141,8 +141,11 @@
       "name": "気圧前日差",
       "category": "WX",
       "unit": "hPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://ds.data.jma.go.jp/risk/obsdl/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.15",
@@ -1206,8 +1209,11 @@
       "name": "七十二候",
       "category": "AST",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/wiki/B5A8C0E12FBCB7BDBDC6F3B8F5.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.29",
@@ -1894,8 +1900,11 @@
       "name": "淀川流量（高浜）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www1.river.go.jp/cgi-bin/SiteInfoDetail.exe?ID=306041286606080",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.04",
@@ -1913,8 +1922,11 @@
       "name": "桂川上流日降水量（京北）",
       "category": "RIV",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.bousai.city.kyoto.lg.jp/weather/rainfall/172",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.06",
@@ -1976,8 +1988,11 @@
       "name": "淀川水温（枚方大橋）",
       "category": "RIV",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www1.river.go.jp/cgi-bin/SiteInfoDetail.exe?ID=406041286606070",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.12",
@@ -2601,16 +2616,22 @@
       "name": "ビットコイン円",
       "category": "FIN",
       "unit": "円",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://api.bitflyer.com/docs/api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.21",
       "name": "イーサリアム円",
       "category": "FIN",
       "unit": "円",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://api.bitflyer.com/docs/api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.22",
@@ -2738,16 +2759,22 @@
       "name": "積算気温",
       "category": "BIO",
       "unit": "℃・日",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://ds.data.jma.go.jp/risk/obsdl/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.09",
       "name": "有効積算温度",
       "category": "BIO",
       "unit": "℃・日",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.naro.go.jp/project/results/4th_laboratory/iam/2019/19_020.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.10",
@@ -2927,8 +2954,11 @@
       "name": "航空運航障害",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kansai-airport.or.jp/faq/401",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.12",
@@ -2957,8 +2987,11 @@
       "name": "科学技術ニュース",
       "category": "SOC",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://scienceportal.jst.go.jp/newsflash/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOC.15",
