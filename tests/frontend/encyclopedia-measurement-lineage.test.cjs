@@ -5,7 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 const source = read('assets/world-encyclopedia/measurement-lineage.mjs');
-const explain = vm.runInNewContext(source.replace(/export function /g, 'function ') + '\nmeasurementLineage');
+const explain = vm.runInNewContext(
+  source.replace(/export function /g, 'function ') + '\nmeasurementLineage',
+);
 const row = (id, source_id, data_type, extra = {}) => ({
   id,
   r: { source_id, data_type, payload: { extra } },
