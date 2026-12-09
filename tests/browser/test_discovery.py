@@ -1,0 +1,355 @@
+"""Isolated Discovery browser regression; no production account or data access."""
+
+import json
+import re
+import statistics
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
+CATALOG = (ROOT / "nexus-discovery-catalog.json").read_text(encoding="utf-8")
+LAB = (ROOT / "nexus-discovery-lab.mjs").read_text(encoding="utf-8")
+CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
+START = CLOUD.index("  window.portalDiscoveryContext = () => {")
+END = CLOUD.index("\n  };", START) + len("\n  };")
+BRIDGE = CLOUD[START:END]
+
+
+def setup_page(browser, width, successful_photo_urls, automatic=True):
+    # A fresh browser context isolates WebKit decoded-image memory caches.
+    page = browser.new_page(viewport={"width": width, "height": 850})
+    requests = []
+
+    def route_request(route):
+        url = route.request.url
+        requests.append(url)
+        if url == "https://fixture.test/":
+            route.fulfill(
+                content_type="text/html",
+                body='<button id="nx-discovery-open">日々の発見</button>',
+            )
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=19":
+            route.fulfill(content_type="application/json", body=CATALOG)
+        elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
+            route.fulfill(content_type="text/javascript", body=LAB)
+        elif url in successful_photo_urls:
+            route.fulfill(
+                content_type="image/svg+xml",
+                body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="blue"/></svg>',
+            )
+        else:
+            route.abort()
+
+    page.route("**/*", route_request)
+    page.goto("https://fixture.test/")
+    page.evaluate("""() => {
+        window.fixture = {account: null, pending: 0, transition: false};
+        window.portalDB = {
+            ready: true, fault: null,
+            stats: () => ({pending: fixture.pending}),
+            read: key => {
+                const n = key === 'techStudyPortal.v1' ? 1 :
+                    key === 'account-A' ? 30 : 0;
+                const state = {v15: {learning: Object.fromEntries(
+                    Array.from({length: n}, (_, i) => [i, {
+                        completed: true, completedDate: '2026-11-01'
+                    }])
+                )}};
+                return key === 'techStudyPortal.v1' ? state : {state};
+            }
+        };
+    }""")
+    # Exercise the actual read-only bridge, with synthetic authentication state.
+    page.add_script_tag(
+        content="""(() => {
+        const plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
+        const account = () => fixture.account;
+        const blocked = false, pausedStorage = false;
+        const install = () => {
+            const session = fixture.account ? {} : null;
+            const accountKey = fixture.account;
+            const transition = fixture.transition;
+            """
+        + BRIDGE
+        + """
+        };
+        window.switchFixture = (account, transition = false) => {
+            fixture.account = account;
+            fixture.transition = transition;
+            install();
+            window.dispatchEvent(new Event('nexus-discovery-context'));
+        };
+        install();
+    })();"""
+    )
+    if not automatic:
+        page.evaluate("window.IntersectionObserver = undefined")
+    page.add_script_tag(content=SCRIPT)
+    launch = page.locator("#nx-discovery-open")
+    panel = page.locator("#nx-discovery")
+    return page, launch, panel, requests
+
+
+def run(browser, width):
+    page, launch, panel, requests = setup_page(
+        browser,
+        width,
+        {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"},
+        automatic=False,
+    )
+    assert requests == ["https://fixture.test/"]
+    launch.click()
+    panel.wait_for(state="visible")
+    assert panel.locator("article").count() == 3
+    # The dialog must follow the actual application palette without reopening.
+    theme_css = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    palette_rules = re.findall(
+        r':root(?:\[data-theme="(?:light|green|sepia)"\])?\{[^{}]*--bg:[^{}]*\}',
+        theme_css,
+    )
+    assert len(palette_rules) >= 4
+    page.add_style_tag(content="\n".join(palette_rules))
+    for theme in ("dark", "light", "green", "sepia", "dark"):
+        page.evaluate("(theme) => document.documentElement.dataset.theme = theme", theme)
+        assert panel.evaluate("""el => {
+            const probe = document.createElement('span');
+            el.append(probe);
+            const checks = [
+                [el, 'backgroundColor', '--bg'],
+                [el, 'color', '--txt'],
+                [el, 'borderTopColor', '--line'],
+                [el.querySelector('article'), 'backgroundColor', '--panel'],
+                [el.querySelector('h3'), 'color', '--txt'],
+                [el.querySelector('nav button[aria-pressed=true]'), 'backgroundColor', '--active-bg'],
+                [el.querySelector('nav button[aria-pressed=true]'), 'color', '--done-ink'],
+                [el.querySelector('article a'), 'color', '--blue'],
+                [el.querySelector('.nx-discovery-summary-label'), 'color', '--accent'],
+            ];
+            const result = checks.every(([target, property, token]) => {
+                probe.style.color = 'var(' + token + ')';
+                return target && getComputedStyle(target)[property] === getComputedStyle(probe).color;
+            }) && getComputedStyle(el).colorScheme ===
+                getComputedStyle(document.documentElement).colorScheme;
+            probe.remove();
+            return result;
+        }"""), theme
+    assert len(requests) == 2, requests
+    assert panel.locator(".nx-discovery-art svg").count() == 3
+    assert panel.locator(".nx-discovery-summary").count() == 3
+    assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
+    for name, count in (("絶景一覧", 100), ("技術探訪", 100), ("現象図鑑", 100)):
+        panel.get_by_role("button", name=name, exact=True).click()
+        assert panel.locator("article").count() == count
+        assert panel.locator(".nx-discovery-art svg").count() == count
+        assert panel.locator(".nx-discovery-summary").count() == count
+        assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        if name == "絶景一覧":
+            assert panel.get_by_role("button", name="観測画像を表示").count() == 100
+        assert len(requests) == 2, requests
+    panel.get_by_role("button", name="今日の3つ", exact=True).click()
+    panel.get_by_role("button", name="行きたいリストに保存").click()
+    panel.get_by_role("button", name="発見として記録").click()
+    panel.get_by_role("button", name="自分だけの研究室").click()
+    panel.locator(".nx-discovery-room svg").wait_for(state="visible")
+    assert panel.locator("svg [data-equipment=library]").count() == 1
+    assert panel.locator("svg [data-equipment=microscope]").count() == 0
+    assert panel.locator("svg [data-equipment=globe]").count() == 1
+    assert panel.locator("svg [data-equipment=map]").count() == 1
+    panel.get_by_role("button", name="専門設備展示室").click()
+    assert panel.locator("article").count() == 12
+    assert panel.locator("svg [data-equipment]").count() == 0
+    for name in (
+        "電気・エネルギー",
+        "地球・宇宙観測",
+        "社会基盤・実験技術",
+        "光学・材料研究",
+        "機械・流体研究",
+        "生命・化学研究",
+        "情報・通信研究",
+        "計測・環境研究",
+    ):
+        panel.get_by_role("button", name=name, exact=True).click()
+        assert panel.locator("article").count() == 10
+        assert panel.locator("svg [data-equipment]").count() == 0
+        assert panel.locator(".nx-discovery-room svg").count() == 1
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    panel.get_by_role("button", name="基本研究室").click()
+    assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # A change of account dismisses the old dialog and isolates its local data.
+    page.evaluate("switchFixture('account-A')")
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="自分だけの研究室").click()
+    assert panel.locator("svg [data-equipment=microscope]").count() == 1
+    assert panel.locator("svg [data-equipment=globe]").count() == 0
+    assert panel.locator("svg [data-equipment=map]").count() == 0
+    page.evaluate("switchFixture('account-B')")
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="自分だけの研究室").click()
+    assert panel.locator("svg [data-equipment]").count() == 1
+    page.evaluate("switchFixture(null)")
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="自分だけの研究室").click()
+    assert panel.locator("svg [data-equipment=globe]").count() == 1
+    assert panel.locator("svg [data-equipment=microscope]").count() == 0
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    assert launch.evaluate("el => document.activeElement === el")
+    durations = []
+    for _ in range(20):
+        start = time.perf_counter()
+        launch.click()
+        panel.get_by_role("button", name="自分だけの研究室").click()
+        panel.locator("svg").wait_for(state="visible")
+        durations.append((time.perf_counter() - start) * 1000)
+        panel.get_by_role("button", name="閉じる").click()
+        panel.wait_for(state="detached")
+        assert page.locator(".nx-discovery-room").count() == 0
+    assert len(requests) == 3, requests
+    keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
+    assert len(keys) == 3, keys
+    print(
+        json.dumps(
+            {
+                "viewport": width,
+                "cycles": 20,
+                "median_ui_ms": round(statistics.median(durations), 2),
+                "residual_rooms": 0,
+                "catalog_requests": 1,
+                "lab_module_requests": 1,
+                "external_requests": 0,
+                "scope_isolation": "passed",
+            }
+        )
+    )
+    # Explicit image requests only, with synthetic response and failure (no live external fetch).
+    launch.click()
+    panel.get_by_role("button", name="絶景一覧", exact=True).click()
+    cards = panel.locator("article")
+    first = cards.nth(0)
+    second = cards.nth(1)
+    assert first.get_by_text("原典の要約", exact=True).count() == 1
+    assert first.locator("details").count() == 1
+    assert first.locator(".nx-discovery-art svg").count() == 1
+    first.get_by_role("button", name="観測画像を表示").click()
+    first.locator(".nx-discovery-photo").wait_for(state="visible")
+    assert first.locator(".nx-discovery-photo-credit").is_visible()
+    second.get_by_role("button", name="観測画像を表示").click()
+    second.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert second.locator(".nx-discovery-art svg").count() == 1
+    hubble = cards.nth(65)
+    assert hubble.get_by_text("原典の解説（ESA/Hubble）", exact=True).count() == 1
+    hubble.get_by_role("button", name="観測画像を表示").click()
+    hubble.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert hubble.locator(".nx-discovery-art svg").count() == 1
+    assert requests[-1] == "https://cdn.esahubble.org/archives/images/screen/potw1913a.jpg"
+    nasa = cards.nth(5)
+    assert nasa.get_by_text("原典の解説（NASA Earth Observatory）", exact=True).count() == 1
+    nasa.get_by_role("button", name="観測画像を表示").click()
+    nasa.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert nasa.locator(".nx-discovery-art svg").count() == 1
+    assert requests[-1] == next(x["photo"]["url"] for x in json.loads(CATALOG) if x["id"] == "V06")
+    planet = cards.nth(31)
+    assert planet.get_by_text("原典の解説（NASA Photojournal）", exact=True).count() == 1
+    planet.get_by_role("button", name="観測画像を表示").click()
+    planet.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert planet.locator(".nx-discovery-art svg").count() == 1
+    assert requests[-1] == next(x["photo"]["url"] for x in json.loads(CATALOG) if x["id"] == "V32")
+    eso = cards.nth(69)
+    assert eso.get_by_text("原典の解説（ESO）", exact=True).count() == 1
+    eso.get_by_role("button", name="観測画像を表示").click()
+    eso.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert eso.locator(".nx-discovery-art svg").count() == 1
+    assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
+    assert len(requests) == 9, requests
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    page.close()
+
+    # Start a fresh context for each outcome instead of changing responses
+    # for previously decoded images in the same page (WebKit memory cache).
+    vistas = [x for x in json.loads(CATALOG) if x["id"].startswith("V")]
+    assert len(vistas) == 100
+    assert len({x["id"] for x in vistas}) == 100
+    assert all(
+        x.get("summary")
+        and all(x.get("photo", {}).get(k) for k in ("url", "source", "credit", "license"))
+        for x in vistas
+    )
+    page, launch, panel, requests = setup_page(browser, width, set())
+    launch.click()
+    panel.get_by_role("button", name="絶景一覧", exact=True).click()
+    cards = panel.locator("article")
+    assert cards.count() == 100
+    assert len(requests) < 102, requests
+    assert vistas[-1]["photo"]["url"] not in requests
+    assert panel.get_by_role("button", name="観測画像を表示").count() == 0
+    for index, item in enumerate(vistas):
+        card = cards.nth(index)
+        card.locator(".nx-discovery-art").scroll_into_view_if_needed()
+        card.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+        assert card.locator(".nx-discovery-art svg").count() == 1
+        assert not card.locator(".nx-discovery-photo-credit").is_visible()
+        assert item["photo"]["url"] in requests, item["id"]
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    page.close()
+    print(json.dumps({"viewport": width, "vista_failure_cases": len(vistas)}), flush=True)
+
+    # Independently exercise successful loading and attribution in a fresh context.
+    page, launch, panel, requests = setup_page(
+        browser, width, {item["photo"]["url"] for item in vistas}
+    )
+    launch.click()
+    panel.get_by_role("button", name="絶景一覧", exact=True).click()
+    assert panel.locator("article").count() == 100
+    assert len(requests) < 102, requests
+    assert vistas[-1]["photo"]["url"] not in requests
+    for index, item in enumerate(vistas):
+        card = panel.locator("article").nth(index)
+        assert card.locator("h3").inner_text() == item["title"]
+        card.locator(".nx-discovery-art").scroll_into_view_if_needed()
+        card.locator(".nx-discovery-photo").wait_for(state="visible")
+        credit = card.locator(".nx-discovery-photo-credit")
+        assert credit.is_visible()
+        assert item["photo"]["credit"] in credit.inner_text()
+        assert (
+            credit.get_by_role("link", name="画像原典・クレジット").get_attribute("href")
+            == item["photo"]["source"]
+        )
+        license = credit.get_by_role("link", name=item["photo"]["license"], exact=True)
+        assert license.count() == 1
+        if item["id"] in ("V14", "V47"):
+            assert license.get_attribute("href") == item["photo"]["source"]
+        assert card.locator(".nx-discovery-art svg").count() == 0
+        assert item["photo"]["url"] in requests, item["id"]
+    print(
+        json.dumps(
+            {
+                "viewport": width,
+                "vista_success_cases": len(vistas),
+                "vista_failure_cases": len(vistas),
+                "mode": "mocked_network",
+            }
+        )
+    )
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    page.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        for engine in ("chromium", "webkit"):
+            browser = getattr(playwright, engine).launch()
+            for width in (390, 1200):
+                print(engine)
+                run(browser, width)
+            browser.close()

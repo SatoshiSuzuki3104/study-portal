@@ -1,0 +1,1160 @@
+/* NEXUS Discovery: optional daily science reading, no tracking or external fetch. */
+(function (doc) {
+  'use strict';
+  const button = doc.getElementById('nx-discovery-open');
+  if (!button) return;
+  const key = 'nexus.discovery.v1';
+  const types = ['V', 'T', 'P'];
+  const labels = {
+    V: '今日の科学の絶景',
+    T: '今日の技術探訪',
+    P: '珍しい自然現象',
+  };
+  const dateFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  function dayNumber(date) {
+    const parts = Object.fromEntries(
+      dateFormatter.formatToParts(date).map((p) => [p.type, p.value]),
+    );
+    return Math.floor(
+      Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) / 86400000,
+    );
+  }
+  function daily(list, day, offset) {
+    const index = (((day + offset) % list.length) + list.length) % list.length;
+    return list[index];
+  }
+  function validCatalog(value) {
+    if (!Array.isArray(value) || value.length < 3 || value.length > 930) return false;
+    const ids = new Set();
+    for (const item of value) {
+      if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return false;
+      if (ids.has(item.id)) return false;
+      if (
+        item.summary !== undefined &&
+        (typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 500)
+      )
+        return false;
+      ids.add(item.id);
+      if (
+        !['title', 'category', 'body', 'credit', 'url'].every(
+          (k) => typeof item[k] === 'string' && item[k].length > 0 && item[k].length < 2000,
+        )
+      )
+        return false;
+      try {
+        const url = new URL(item.url);
+        if (url.protocol !== 'https:' || url.username || url.password) return false;
+      } catch (_) {
+        return false;
+      }
+    }
+    return types.every((type) => value.some((item) => item.id.startsWith(type)));
+  }
+  const equipment = [
+    ['desk', '研究机', '▤', 'いつでも使える場所', () => true],
+    ['globe', '地球儀', '◎', '自然現象を1件発見', (x) => x.seen >= 1],
+    ['telescope', '望遠鏡', '◉', '自然現象を5件発見', (x) => x.seen >= 5],
+    ['library', '専門書棚', '▥', '学習完了を1問記録', (x) => x.completed >= 1],
+    ['meter', '計測器', '▧', '学習完了を10問記録', (x) => x.completed >= 10],
+    ['microscope', '顕微鏡', '✧', '学習完了を30問記録', (x) => x.completed >= 30],
+    ['map', '技術探訪地図', '◇', '訪ねたい施設を1件保存', (x) => x.saved >= 1],
+    ['monitor', '観測モニター', '▣', '観測CSVから比較可能な変動を確認', (x) => x.compared],
+    ['oscilloscope', 'オシロスコープ', '∿', '学習完了50問', (x) => x.completed >= 50],
+    ['transformer', '変圧器模型', '▧', '学習完了75問', (x) => x.completed >= 75],
+    ['circuit', '回路実験ボード', '▥', '学習完了100問', (x) => x.completed >= 100],
+    ['rainGauge', '雨量計模型', '☂', '現象を7件発見', (x) => x.seen >= 7],
+    ['weatherShelter', '百葉箱模型', '▤', '現象を10件発見', (x) => x.seen >= 10],
+    ['spectroscope', '分光器模型', '✧', '現象を15件発見', (x) => x.seen >= 15],
+    ['radioDish', '電波望遠鏡模型', '◉', '現象を20件発見', (x) => x.seen >= 20],
+    ['bridgeModel', '橋梁模型', '⌒', '施設を3件保存', (x) => x.saved >= 3],
+    ['waterTank', '水理実験水槽', '≈', '施設を5件保存', (x) => x.saved >= 5],
+    ['seismograph', '地震計模型', '∿', '学習完了150問', (x) => x.completed >= 150],
+    ['rockCase', '岩石標本棚', '◇', '施設を8件保存', (x) => x.saved >= 8],
+    ['serverRack', '計算機ラック', '▣', '学習完了200問', (x) => x.completed >= 200],
+    ['motor', '電動機模型', '◇', '学習完了250問', (x) => x.completed >= 250],
+    ['generator', '発電機模型', '◇', '学習完了300問', (x) => x.completed >= 300],
+    ['solarPanel', '太陽電池パネル', '◇', '学習完了350問', (x) => x.completed >= 350],
+    ['windTurbine', '風力発電機模型', '◇', '学習完了400問', (x) => x.completed >= 400],
+    ['batteryCell', '蓄電池模型', '◇', '学習完了450問', (x) => x.completed >= 450],
+    ['switchgear', '受配電盤模型', '◇', '学習完了500問', (x) => x.completed >= 500],
+    ['relay', '保護継電器模型', '◇', '学習完了550問', (x) => x.completed >= 550],
+    ['inverter', 'インバータ模型', '◇', '学習完了600問', (x) => x.completed >= 600],
+    ['powerMeter', '電力量計模型', '◇', '学習完了650問', (x) => x.completed >= 650],
+    ['fuelCell', '燃料電池模型', '◇', '学習完了700問', (x) => x.completed >= 700],
+    ['barometer', '気圧計模型', '◇', '学習完了750問', (x) => x.completed >= 750],
+    ['anemometer', '風速計模型', '◇', '学習完了800問', (x) => x.completed >= 800],
+    ['radiosonde', 'ラジオゾンデ模型', '◇', '学習完了850問', (x) => x.completed >= 850],
+    ['weatherRadar', '気象レーダー模型', '◇', '学習完了900問', (x) => x.completed >= 900],
+    ['satelliteModel', '人工衛星模型', '◇', '学習完了950問', (x) => x.completed >= 950],
+    ['magnetometer', '磁力計模型', '◇', '学習完了1000問', (x) => x.completed >= 1000],
+    ['lunarGlobe', '月球儀', '◇', '学習完了1050問', (x) => x.completed >= 1050],
+    ['oceanBuoy', '海洋観測ブイ模型', '◇', '学習完了1100問', (x) => x.completed >= 1100],
+    ['tideGauge', '潮位計模型', '◇', '学習完了1150問', (x) => x.completed >= 1150],
+    ['solarSystem', '太陽系模型', '◇', '学習完了1200問', (x) => x.completed >= 1200],
+    ['damModel', 'ダム模型', '◇', '施設を9件保存', (x) => x.saved >= 9],
+    ['pumpModel', '遠心ポンプ模型', '◇', '施設を10件保存', (x) => x.saved >= 10],
+    ['filterModel', 'ろ過装置模型', '◇', '施設を11件保存', (x) => x.saved >= 11],
+    ['treatmentTank', '沈殿池模型', '◇', '施設を12件保存', (x) => x.saved >= 12],
+    ['tunnelModel', 'トンネル断面模型', '◇', '施設を13件保存', (x) => x.saved >= 13],
+    ['buildingFrame', '建築構造模型', '◇', '施設を14件保存', (x) => x.saved >= 14],
+    ['craneModel', 'クレーン模型', '◇', '施設を15件保存', (x) => x.saved >= 15],
+    ['centrifuge', '遠心分離機模型', '◇', '学習完了1250問', (x) => x.completed >= 1250],
+    ['tensileTester', '材料引張試験機模型', '◇', '学習完了1300問', (x) => x.completed >= 1300],
+    ['robotArm', '産業用ロボット模型', '◇', '学習完了1350問', (x) => x.completed >= 1350],
+    ['prism', '光学プリズム', '◇', '学習完了35問', (x) => x.completed >= 35],
+    ['laserBench', '光学実験台', '◇', '学習完了45問', (x) => x.completed >= 45],
+    ['interferometer', '干渉計模型', '◇', '学習完了55問', (x) => x.completed >= 55],
+    ['polarizer', '偏光観察器', '◇', '学習完了65問', (x) => x.completed >= 65],
+    ['diffraction', '回折格子模型', '◇', '学習完了85問', (x) => x.completed >= 85],
+    ['crystalModel', '結晶格子模型', '◇', '学習完了95問', (x) => x.completed >= 95],
+    ['hardnessTester', '硬さ試験機模型', '◇', '学習完了115問', (x) => x.completed >= 115],
+    ['thermalCamera', '熱画像カメラ模型', '◇', '学習完了125問', (x) => x.completed >= 125],
+    ['metallograph', '金属組織標本', '◇', '学習完了140問', (x) => x.completed >= 140],
+    ['vacuumChamber', '真空チャンバー模型', '◇', '学習完了160問', (x) => x.completed >= 160],
+    ['gearTrain', '歯車機構模型', '◇', '学習完了175問', (x) => x.completed >= 175],
+    ['bearing', '軸受模型', '◇', '学習完了190問', (x) => x.completed >= 190],
+    ['hydraulicJack', '油圧シリンダ模型', '◇', '学習完了210問', (x) => x.completed >= 210],
+    ['venturi', 'ベンチュリ管模型', '◇', '学習完了225問', (x) => x.completed >= 225],
+    ['flowMeter', '流量計模型', '◇', '学習完了240問', (x) => x.completed >= 240],
+    ['windTunnel', '風洞模型', '◇', '学習完了260問', (x) => x.completed >= 260],
+    ['turbineRunner', '水車ランナ模型', '◇', '学習完了280問', (x) => x.completed >= 280],
+    ['heatExchanger', '熱交換器模型', '◇', '学習完了320問', (x) => x.completed >= 320],
+    ['refrigeration', '冷凍サイクル模型', '◇', '学習完了340問', (x) => x.completed >= 340],
+    ['vibrationRig', '振動実験装置模型', '◇', '学習完了360問', (x) => x.completed >= 360],
+    ['testTubes', '試験管ラック', '◇', '学習完了12問', (x) => x.completed >= 12],
+    ['phMeter', 'pH計模型', '◇', '学習完了22問', (x) => x.completed >= 22],
+    ['pipette', 'マイクロピペット模型', '◇', '学習完了32問', (x) => x.completed >= 32],
+    ['petriDish', '培養皿標本', '◇', '学習完了42問', (x) => x.completed >= 42],
+    ['dnaModel', 'DNA模型', '◇', '学習完了52問', (x) => x.completed >= 52],
+    ['cellModel', '細胞模型', '◇', '学習完了62問', (x) => x.completed >= 62],
+    ['chromatograph', 'クロマトグラフ模型', '◇', '学習完了72問', (x) => x.completed >= 72],
+    ['spectrometer', '吸光光度計模型', '◇', '学習完了82問', (x) => x.completed >= 82],
+    ['bioreactor', 'バイオリアクター模型', '◇', '学習完了92問', (x) => x.completed >= 92],
+    ['moleculeModel', '分子構造模型', '◇', '学習完了102問', (x) => x.completed >= 102],
+    ['logicGate', '論理回路模型', '◇', '学習完了380問', (x) => x.completed >= 380],
+    ['microcontroller', 'マイコンボード', '◇', '学習完了420問', (x) => x.completed >= 420],
+    ['networkSwitch', 'ネットワークスイッチ模型', '◇', '学習完了460問', (x) => x.completed >= 460],
+    ['fiberLink', '光ファイバー模型', '◇', '学習完了480問', (x) => x.completed >= 480],
+    ['antennaArray', 'アンテナアレイ模型', '◇', '学習完了520問', (x) => x.completed >= 520],
+    [
+      'spectrumAnalyzer',
+      'スペクトラムアナライザ模型',
+      '◇',
+      '学習完了560問',
+      (x) => x.completed >= 560,
+    ],
+    ['gpuBoard', 'GPU基板模型', '◇', '学習完了580問', (x) => x.completed >= 580],
+    ['storageArray', 'ストレージ装置模型', '◇', '学習完了620問', (x) => x.completed >= 620],
+    ['sensorNode', 'IoTセンサーノード模型', '◇', '学習完了640問', (x) => x.completed >= 640],
+    ['dataTerminal', 'データ解析端末模型', '◇', '学習完了680問', (x) => x.completed >= 680],
+    ['digitalCaliper', 'ノギス模型', '◇', '学習完了710問', (x) => x.completed >= 710],
+    ['micrometer', 'マイクロメータ模型', '◇', '学習完了730問', (x) => x.completed >= 730],
+    ['precisionBalance', '精密天びん模型', '◇', '学習完了770問', (x) => x.completed >= 770],
+    ['thermalProbe', '熱電対模型', '◇', '学習完了810問', (x) => x.completed >= 810],
+    ['soundMeter', '騒音計模型', '◇', '学習完了830問', (x) => x.completed >= 830],
+    ['lightMeter', '照度計模型', '◇', '学習完了870問', (x) => x.completed >= 870],
+    ['particleCounter', '粒子計数器模型', '◇', '学習完了910問', (x) => x.completed >= 910],
+    ['waterProbe', '水質計測プローブ模型', '◇', '学習完了930問', (x) => x.completed >= 930],
+    ['radiationMeter', '放射線測定器模型', '◇', '学習完了970問', (x) => x.completed >= 970],
+    ['calibrationBench', '校正実験台模型', '◇', '学習完了990問', (x) => x.completed >= 990],
+  ];
+  function cleanState(value, ids) {
+    const clean = (list, type) =>
+      Array.isArray(list)
+        ? [
+            ...new Set(
+              list.filter((id) => typeof id === 'string' && id.startsWith(type) && ids.has(id)),
+            ),
+          ]
+        : [];
+    const allowed = new Set(equipment.map((item) => item[0]));
+    const unlocked = Array.isArray(value?.unlocked)
+      ? [...new Set(value.unlocked.filter((id) => allowed.has(id)))]
+      : [];
+    return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P'), unlocked };
+  }
+  let catalog;
+  let pending;
+  let dialog;
+  let style;
+  let state = { saved: [], seen: [], unlocked: [] };
+  let comparison = null;
+  let comparisonStatus = '';
+  let comparisonDay = '';
+  let activeScope = null;
+  const memoryStates = new Map();
+  function currentContext() {
+    try {
+      const context = doc.defaultView.portalDiscoveryContext?.();
+      return context && typeof context.scope === 'string' && context.scope.length > 0
+        ? context
+        : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function completedStudyCount() {
+    const context = currentContext();
+    return context?.scope === activeScope && Number.isInteger(context.completed)
+      ? context.completed
+      : null;
+  }
+  function storageKey(scope) {
+    return scope === 'guest' ? key : key + '.account.' + encodeURIComponent(scope);
+  }
+  function scopeMatches() {
+    return activeScope !== null && currentContext()?.scope === activeScope;
+  }
+  function loadState(scope) {
+    const ids = new Set(catalog.map((item) => item.id));
+    activeScope = scope;
+    persistent = true;
+    try {
+      const raw = doc.defaultView.localStorage.getItem(storageKey(scope));
+      state = cleanState(raw === null ? memoryStates.get(scope) : JSON.parse(raw), ids);
+    } catch (_) {
+      persistent = false;
+      state = cleanState(memoryStates.get(scope), ids);
+    }
+  }
+  function unlockEquipment() {
+    if (!scopeMatches()) return;
+    const stats = {
+      saved: state.saved.length,
+      seen: state.seen.length,
+      completed: completedStudyCount() ?? 0,
+      compared: Boolean(comparison?.changes.length),
+    };
+    const next = equipment.filter((e) => e[4](stats)).map((e) => e[0]);
+    const unlocked = [...new Set([...state.unlocked, ...next])];
+    if (unlocked.length !== state.unlocked.length) {
+      state.unlocked = unlocked;
+      persist();
+    }
+  }
+  function readCsv(text) {
+    // The existing NEXUS export quotes every cell. Reject malformed input.
+    const rows = [];
+    let row = [];
+    let value = '';
+    let quoted = false;
+    let afterQuote = false;
+    const src = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (quoted) {
+        if (ch === '"' && src[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else if (ch === '"') {
+          quoted = false;
+          afterQuote = true;
+        } else value += ch;
+      } else if (ch === '"' && !value && !afterQuote) {
+        quoted = true;
+      } else if (ch === ',' || ch === '\r' || ch === '\n') {
+        row.push(value);
+        value = '';
+        afterQuote = false;
+        if (ch !== ',') {
+          if (ch === '\r' && src[i + 1] === '\n') i++;
+          if (row.some((cell) => cell !== '')) rows.push(row);
+          row = [];
+        }
+      } else {
+        if (afterQuote || ch === '"') throw Error('CSV引用形式が不正です');
+        value += ch;
+      }
+    }
+    if (quoted) throw Error('CSV引用形式が閉じていません');
+    if (value || row.length || afterQuote) {
+      row.push(value);
+      if (row.some((cell) => cell !== '')) rows.push(row);
+    }
+    if (rows.length > 30001) throw Error('CSV行数上限30,000');
+    return rows;
+  }
+  function validDay(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+  function analyzeExports(texts, today) {
+    if (
+      !validDay(today) ||
+      today > new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10)
+    )
+      throw Error('比較日が不正です');
+    const groups = new Map();
+    let accepted = 0;
+    let excluded = 0;
+    for (const text of texts) {
+      const rows = readCsv(text);
+      const header = rows.shift() || [];
+      const fields = [
+        'metric_id',
+        'local_date',
+        'location_id',
+        'source_id',
+        'data_type',
+        'value_numeric',
+        'canonical_unit',
+        'valid_from',
+        'valid_to',
+        'status',
+        'quality_flag',
+        'source_url',
+      ];
+      if (new Set(header).size !== header.length || fields.some((k) => !header.includes(k)))
+        throw Error('NEXUS観測CSVの列を確認してください');
+      const positions = Object.fromEntries(fields.map((k) => [k, header.indexOf(k)]));
+      for (const row of rows) {
+        if (row.length !== header.length) throw Error('CSV列数不一致');
+        const r = Object.fromEntries(fields.map((k) => [k, row[positions[k]]]));
+        const v = r.value_numeric.trim();
+        const flag = r.status + ' ' + r.quality_flag;
+        if (
+          !/^[A-Z]+\.\d{2,3}$/.test(r.metric_id) ||
+          !validDay(r.local_date) ||
+          r.local_date > today ||
+          !r.source_id ||
+          !r.location_id ||
+          !r.canonical_unit ||
+          !r.source_url ||
+          r.data_type !== 'OBS' ||
+          /^(wb_|gml_)/.test(r.source_id) ||
+          !v ||
+          !Number.isFinite(Number(v)) ||
+          !/^(OK|VALID|SUCCESS|OBSERVED|AVAILABLE)$/i.test(r.status.trim()) ||
+          /欠測|暫定|推計|予報|INVALID|MISSING|REJECTED|PARTIAL|PROVISIONAL|ESTIMATE|FORECAST|MODEL/i.test(
+            flag,
+          ) ||
+          !r.valid_from ||
+          !r.valid_to
+        ) {
+          excluded++;
+          continue;
+        }
+        const from = Date.parse(r.valid_from);
+        const to = Date.parse(r.valid_to);
+        if (
+          !Number.isFinite(from) ||
+          !Number.isFinite(to) ||
+          to <= from ||
+          to - from !== 86400000 ||
+          to > Date.now()
+        ) {
+          excluded++;
+          continue;
+        }
+        const fromClock = new Date(from).toISOString().slice(11, 19);
+        const toClock = new Date(to).toISOString().slice(11, 19);
+        const key = JSON.stringify([
+          r.metric_id,
+          r.location_id,
+          r.source_id,
+          r.data_type,
+          r.canonical_unit,
+          r.source_url,
+          fromClock,
+          toClock,
+        ]);
+        if (!groups.has(key)) groups.set(key, new Map());
+        const days = groups.get(key);
+        const old = days.get(r.local_date);
+        const next = { ...r, value: Number(v) };
+        if (old === null || (old && old.value !== next.value)) days.set(r.local_date, null);
+        else days.set(r.local_date, next);
+        accepted++;
+      }
+    }
+    const changes = [];
+    for (const days of groups.values()) {
+      const latest = days.get(today);
+      if (!latest) continue;
+      const before = [...days.values()].filter(
+        (r) =>
+          r &&
+          r.local_date < today &&
+          Date.parse(today) - Date.parse(r.local_date) <= 30 * 86400000,
+      );
+      if (before.length < 7) continue;
+      const values = before.map((r) => r.value).sort((a, b) => a - b);
+      const min = values[0];
+      const max = values[values.length - 1];
+      if (latest.value <= max && latest.value >= min) continue;
+      changes.push({
+        metric: latest.metric_id,
+        location: latest.location_id,
+        source: latest.source_id,
+        unit: latest.canonical_unit,
+        value: latest.value,
+        min,
+        max,
+        count: values.length,
+        start: before.map((r) => r.local_date).sort()[0],
+        end: before
+          .map((r) => r.local_date)
+          .sort()
+          .at(-1),
+        direction: latest.value > max ? '比較期間の最高値を上回る' : '比較期間の最低値を下回る',
+        fetched: latest.valid_to,
+      });
+    }
+    return { today, changes: changes.slice(0, 30), total: changes.length, accepted, excluded };
+  }
+  async function importObservations(files) {
+    const activeDialog = dialog;
+    const scope = activeScope;
+    try {
+      if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
+        throw Error('CSVを1〜31件、合計8MB以内で選択してください');
+      const selectedDay = comparisonDay;
+      const texts = await Promise.all(files.map((f) => f.text()));
+      if (
+        dialog !== activeDialog ||
+        !dialog ||
+        selectedDay !== comparisonDay ||
+        scope !== activeScope ||
+        !scopeMatches()
+      )
+        return;
+      comparison = analyzeExports(texts, selectedDay);
+      comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
+      unlockEquipment();
+    } catch (e) {
+      if (dialog !== activeDialog || !dialog || scope !== activeScope || !scopeMatches()) return;
+      comparison = null;
+      comparisonStatus = e.message || 'CSV読取失敗';
+    }
+    if (dialog && tab === 'earth') render();
+  }
+  // Static, dependency-free vector room. All markup is authored locally; only known equipment IDs select layers.
+  let labView = 'room';
+  let labModule;
+  let labPending;
+  function loadLaboratory() {
+    if (!labPending) {
+      labPending = import('./nexus-discovery-lab.mjs?v=1')
+        .then((module) => {
+          labModule = module;
+          return module;
+        })
+        .catch((error) => {
+          labPending = null;
+          throw error;
+        });
+    }
+    return labPending;
+  }
+  function renderLab(list) {
+    if (!labModule) {
+      const activeDialog = dialog;
+      const loading = node('p', '', '研究室を読み込んでいます…');
+      loading.setAttribute('role', 'status');
+      content.append(loading);
+      loadLaboratory()
+        .then(() => {
+          if (dialog === activeDialog && tab === 'lab' && scopeMatches()) {
+            render();
+            nav.querySelector('[data-active="true"]')?.focus();
+          }
+        })
+        .catch(() => {
+          if (dialog === activeDialog && tab === 'lab' && scopeMatches()) {
+            loading.textContent = '研究室を読み込めませんでした。';
+            loading.after(action('再試行', render));
+          }
+        });
+      return;
+    }
+    const { labRoom, labShelf, specialistRooms } = labModule;
+    unlockEquipment();
+    const count = completedStudyCount();
+    const rooms = node('div', 'nx-discovery-lab-nav');
+    for (const [id, label] of [
+      ['room', '基本研究室'],
+      ['shelf', '専門設備展示室'],
+      ...Object.entries(specialistRooms).map(([id, room]) => [id, room.title]),
+    ]) {
+      const control = action(label, () => {
+        labView = id;
+        render();
+        content.querySelector('.nx-discovery-lab-nav button[aria-pressed="true"]')?.focus();
+      });
+      control.setAttribute('aria-pressed', String(labView === id));
+      rooms.append(control);
+    }
+    const scene = node('div', 'nx-discovery-room');
+    scene.innerHTML =
+      labView === 'room' ? labRoom(state.unlocked) : labShelf(state.unlocked, labView);
+    content.append(rooms, scene);
+    content.append(
+      node(
+        'p',
+        'nx-discovery-sub',
+        '獲得済み ' + state.unlocked.length + ' / ' + equipment.length + '｜休んでも失われません。',
+      ),
+    );
+    content.append(
+      node(
+        'p',
+        '',
+        count === null
+          ? '学習完了記録は保存準備が整ってから確認します。'
+          : '保存済み資格学習完了：' + count + '問。',
+      ),
+    );
+    const visibleEquipment =
+      labView === 'room'
+        ? equipment.slice(0, 8)
+        : labView === 'shelf'
+          ? equipment.slice(8, 20)
+          : equipment.filter(([id]) => Object.hasOwn(specialistRooms[labView].layers, id));
+    for (const [id, title, icon, condition] of visibleEquipment) {
+      const owned = state.unlocked.includes(id);
+      const item = node('article', 'nx-discovery-card');
+      const art = node('div', 'nx-discovery-art', owned ? icon : '·');
+      art.setAttribute('aria-hidden', 'true');
+      item.append(
+        art,
+        node('h3', '', title),
+        node('p', '', owned ? '研究室に設置済み' : '解放条件：' + condition),
+      );
+      list.append(item);
+    }
+  }
+  function renderEarth(list) {
+    content.append(
+      node(
+        'p',
+        '',
+        '世界観測ログから出力した観測CSVを複数選択します。指定日と直前30日以内の同一地点・同一原典・同一単位・同じ24時間観測枠を比較し、7日以上の過去値の範囲外だけを紹介します。終了済み観測のみ対象。平年差や統計的な異常判定ではありません。',
+      ),
+    );
+    const day = node('input');
+    day.type = 'date';
+    day.max = new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
+    day.value = comparisonDay || day.max;
+    comparisonDay = day.value;
+    day.setAttribute('aria-label', '比較対象日');
+    day.addEventListener('change', () => {
+      comparisonDay = day.value;
+      comparison = null;
+      comparisonStatus = '比較日を変更しました。CSVを選び直してください。';
+      render();
+    });
+    content.append(node('p', '', '比較対象日'), day);
+    const input = node('input');
+    input.type = 'file';
+    input.accept = '.csv,text/csv';
+    input.multiple = true;
+    input.setAttribute('aria-label', 'NEXUS観測CSVを選択');
+    input.addEventListener('change', () => importObservations(Array.from(input.files || [])));
+    content.append(
+      input,
+      node('p', 'nx-discovery-sub', comparisonStatus || '未読込：発見を作りません。追加通信なし。'),
+    );
+    if (!comparison) return;
+    content.append(
+      node(
+        'p',
+        '',
+        comparison.today +
+          ' JST｜候補 ' +
+          comparison.total +
+          '件、読取対象 ' +
+          comparison.accepted +
+          '行、除外 ' +
+          comparison.excluded +
+          '行',
+      ),
+    );
+    if (!comparison.changes.length)
+      list.append(
+        node(
+          'p',
+          '',
+          '条件を満たす範囲外の観測値はありません。比較可能な過去値が不足している場合も含みます。',
+        ),
+      );
+    for (const change of comparison.changes) {
+      const item = node('article', 'nx-discovery-card');
+      item.append(
+        node('h3', '', change.metric + ' ｜ ' + change.direction),
+        node(
+          'p',
+          '',
+          '対象日 ' +
+            change.value +
+            ' ' +
+            change.unit +
+            ' ／ 過去範囲 ' +
+            change.min +
+            '〜' +
+            change.max +
+            ' ' +
+            change.unit,
+        ),
+        node(
+          'small',
+          '',
+          '比較 ' + change.count + '日（' + change.start + '〜' + change.end + '）',
+        ),
+        node(
+          'small',
+          '',
+          '地点 ' +
+            change.location +
+            ' ｜ 原典 ' +
+            change.source +
+            ' ｜ OBS ｜ 観測終了 ' +
+            change.fetched,
+        ),
+      );
+      list.append(item);
+    }
+  }
+  let persistent = true;
+  let tab = 'today';
+  let content;
+  let nav;
+  let notice;
+  function node(tag, cls, message) {
+    const el = doc.createElement(tag);
+    if (cls) el.className = cls;
+    if (message !== undefined) el.textContent = message;
+    return el;
+  }
+  function action(label, fn) {
+    const el = node('button', '', label);
+    el.type = 'button';
+    el.addEventListener('click', () => {
+      if (!scopeMatches()) {
+        if (dialog?.open) dialog.close();
+        return;
+      }
+      fn();
+    });
+    return el;
+  }
+  function persist() {
+    if (!scopeMatches()) return;
+    memoryStates.clear();
+    memoryStates.set(activeScope, cleanState(state, new Set(catalog.map((item) => item.id))));
+    try {
+      doc.defaultView.localStorage.setItem(storageKey(activeScope), JSON.stringify(state));
+    } catch (_) {
+      persistent = false;
+    }
+    updateNotice();
+  }
+  function updateNotice() {
+    if (!notice) return;
+    notice.textContent = persistent
+      ? '保存・発見履歴はこの端末内のみ。発見は図鑑を閲覧した記録で、実際の観測ではありません。'
+      : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
+  }
+  // Original schematic thumbnails, not photographs or measured data.
+  function thumbnail(item) {
+    const subject = item.title + ' ' + item.category;
+    const type = item.id[0];
+    const art = node('div', 'nx-discovery-art');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 320 160');
+    svg.setAttribute('aria-hidden', 'true');
+    function shape(tag, attrs) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      svg.append(element);
+    }
+    const path = (d, fill, stroke = 'none') =>
+      shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
+    const circle = (cx, cy, r, fill) => shape('circle', { cx, cy, r, fill });
+    const rect = (x, y, width, height, fill) => shape('rect', { x, y, width, height, rx: 3, fill });
+    const sky = () => {
+      for (let i = 0; i < 26; i++)
+        circle((i * 73 + 11) % 320, (i * 41 + 9) % 150, i % 5 === 0 ? 2 : 1, '#d4ebfa');
+    };
+    if (/ダム|堰|水路|浄水|配水|下水|調整池|疏水|水力|頭首工/.test(subject)) {
+      path('M0 100 L70 34 130 98 206 28 320 104 V160 H0Z', '#446c68');
+      path('M0 112 Q100 88 160 112 T320 105 V160 H0Z', '#2389a4');
+      path('M105 60 H220 L244 145 H80Z', '#b2bfc3');
+      for (let i = 0; i < 4; i++) rect(113 + i * 27, 74, 13, 54, '#3e5969');
+      path('M0 135 Q75 124 150 142 T320 130', 'none', '#a5e5e6');
+    } else if (type === 'T' && /望遠鏡|天文|観測所/.test(subject)) {
+      sky();
+      path('M0 145 Q95 107 160 126 T320 130 V160 H0Z', '#466b6d');
+      path('M105 35 Q149 96 225 39 Q205 111 157 109 Q118 97 105 35Z', '#b9d4dd');
+      path('M158 99 L143 145 H178Z', '#7ea1ae');
+      path('M161 80 L210 21', 'none', '#d5eaf3');
+    } else if (type === 'T') {
+      rect(36, 64, 248, 88, '#597b88');
+      path('M27 67 L92 24 160 67 224 24 293 67Z', '#adcbd0');
+      for (let i = 0; i < 5; i++) rect(52 + i * 45, 83, 25, 42, '#16394c');
+      rect(145, 105, 30, 47, '#b0c7c7');
+    } else if (/銀河|星団|星雲|宇宙|天文|恒星/.test(subject)) {
+      sky();
+      if (/銀河|星団/.test(subject)) {
+        shape('ellipse', {
+          cx: 160,
+          cy: 80,
+          rx: 105,
+          ry: 38,
+          fill: '#7d699e',
+          transform: 'rotate(-22 160 80)',
+        });
+        shape('ellipse', {
+          cx: 160,
+          cy: 80,
+          rx: 77,
+          ry: 23,
+          fill: '#d5a27d',
+          transform: 'rotate(-22 160 80)',
+        });
+        path('M61 103 C91 29 251 29 248 76 S112 139 112 84 S214 56 194 87', 'none', '#dbe9f7');
+        circle(160, 80, 13, '#fff0b8');
+      } else {
+        const cloudEdge =
+          'M0 160 L0 105 Q43 80 75 98 L111 49 134 91 175 35 203 102 244 55 320 95 V160Z';
+        path(cloudEdge, '#87668d');
+        path('M0 160 V125 L71 110 110 66 137 115 176 56 207 120 248 84 320 117 V160Z', '#bf8e73');
+      }
+    } else if (/火山|溶岩|噴火|地熱|間欠泉|噴気/.test(subject)) {
+      path('M0 160 L110 70 144 55 169 62 205 88 320 160Z', '#765e61');
+      path('M144 55 L153 97 180 110 193 160 H144 L166 119 140 85Z', '#f59b60');
+      circle(155, 41, 14, '#8c8997');
+      circle(174, 22, 19, '#8c8997');
+      circle(143, 17, 11, '#9a97a4');
+    } else if (/雪|氷|フィヨルド|カール|モレーン|ヌナタク|ドラムリン|エスカー/.test(subject)) {
+      path('M0 120 L70 19 132 102 219 13 320 128 V160 H0Z', '#8eafc4');
+      path('M34 68 L70 19 104 68 76 53 63 66Z M180 65 L219 13 260 67 221 53 205 67Z', '#e7f5fa');
+      path('M0 130 Q103 101 177 130 T320 121 V160 H0Z', '#71bfd1');
+      path('M20 147 Q112 123 175 145 T301 135', 'none', '#d1eff7');
+    } else if (/海|波|潮|サンゴ|水|河川|デルタ|流体/.test(subject)) {
+      path('M0 70 Q40 40 80 70 T160 70 T240 70 T320 70 V160 H0Z', '#267d9e');
+      path('M0 100 Q40 66 80 100 T160 100 T240 100 T320 100 V160 H0Z', '#329cae');
+      path('M0 124 Q40 94 80 124 T160 124 T240 124 T320 124', 'none', '#c8f0ea');
+      path(
+        'M160 22 C208 25 221 62 193 81 C169 97 126 77 144 49 C155 33 182 35 185 52',
+        'none',
+        '#9cdae1',
+      );
+    } else if (/気象|大気|雲|霧|雷|光|風|オーロラ/.test(subject)) {
+      circle(249, 38, 22, '#f7d9a1');
+      circle(107, 68, 25, '#c8d9e4');
+      circle(145, 52, 32, '#c8d9e4');
+      circle(182, 71, 22, '#c8d9e4');
+      rect(75, 69, 130, 24, '#c8d9e4');
+      path('M27 112 Q100 90 160 112 T293 112 M50 132 Q110 118 190 132 T295 132', 'none', '#a8d8dc');
+    } else {
+      path('M0 145 L60 66 118 113 184 34 320 135 V160 H0Z', '#6b918e');
+      path('M0 145 L90 105 160 131 230 88 320 142 V160 H0Z', '#99ac94');
+      path('M10 151 Q92 132 160 151 T310 140', 'none', '#bcd6bf');
+    }
+    art.append(svg, node('span', 'nx-discovery-art-label', '模式図・イメージ'));
+    return art;
+  }
+  const photoObservers = new Set();
+  function clearPhotoObservers() {
+    for (const observer of photoObservers) observer.disconnect();
+    photoObservers.clear();
+  }
+  function addPhoto(article, art, item) {
+    const photo = item.photo;
+    // Allow only official image providers, with separate reuse terms.
+    if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
+    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
+    const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
+    const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
+    const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
+    const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
+    const nasa =
+      photo.source === item.url &&
+      nasaSource.test(photo.source) &&
+      typeof photo.url === 'string' &&
+      photo.url.startsWith(nasaRoot) &&
+      nasaPath.test(photo.url.slice(nasaRoot.length)) &&
+      photo.license === 'NASA Earth Science reuse policy';
+    const esa =
+      match &&
+      photo.url === `https://cdn.${match[1]}.org/archives/images/screen/${match[2]}.jpg` &&
+      photo.license === 'CC BY 4.0';
+    const piaSource = /^https:\/\/science\.nasa\.gov\/photojournal\/[a-z0-9-]+\/$/;
+    const piaRoot =
+      'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/';
+    const pia = typeof photo.asset === 'string' && /^PIA[0-9]{5}$/.test(photo.asset);
+    const number = pia ? photo.asset.slice(3) : '';
+    const piaPath = `pia${number.slice(0, 2)}/pia${number}/${photo.asset}.jpg?fit=clip&h=150&w=150`;
+    const planet =
+      pia &&
+      photo.source === item.url &&
+      piaSource.test(photo.source) &&
+      photo.url === piaRoot + piaPath &&
+      photo.license === 'NASA media usage guidelines';
+    const esoSource = /^https:\/\/www\.eso\.org\/public\/images\/([a-z0-9-]+)\/$/;
+    const esoMatch = typeof photo.source === 'string' && photo.source.match(esoSource);
+    const eso =
+      esoMatch &&
+      photo.url === `https://cdn.eso.org/images/screen/${esoMatch[1]}.jpg` &&
+      photo.license === 'CC BY 4.0';
+    const usgs =
+      item.id === 'V47' &&
+      photo.source === 'https://www.usgs.gov/media/images/grand-prismatic-spring-0' &&
+      photo.source === item.url &&
+      photo.url ===
+        'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
+      photo.license === 'Public Domain';
+    const hubbleImages = {
+      V95: [
+        'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/',
+        'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg',
+      ],
+      V79: [
+        'https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/',
+        'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp',
+      ],
+      V92: [
+        'https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/',
+        'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg',
+      ],
+    };
+    const hubbleEntry = Object.hasOwn(hubbleImages, item.id) ? hubbleImages[item.id] : null;
+    const hubble =
+      hubbleEntry &&
+      photo.source === hubbleEntry[0] &&
+      photo.url === hubbleEntry[1] &&
+      photo.license === 'NASA media usage guidelines';
+    const junoNC =
+      item.id === 'V14' &&
+      photo.source === item.url &&
+      photo.source === 'https://science.nasa.gov/photojournal/clouds-up-close/' &&
+      photo.url ===
+        'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
+      photo.license === 'CC NC SA (version unspecified)';
+    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC) return;
+    let provider = 'NASA Photojournal';
+    if (nasa) provider = 'NASA Earth Observatory';
+    else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
+    else if (eso) provider = 'ESO';
+    else if (usgs) provider = 'USGS';
+    else if (hubble) provider = 'NASA/Hubble';
+    const caption = node('div', 'nx-discovery-photo-credit');
+    const source = node('a', '', '画像原典・クレジット');
+    source.href = photo.source;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    const license = node('a', '', photo.license);
+    license.href = 'https://creativecommons.org/licenses/by/4.0/';
+    if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
+    if (usgs || junoNC) license.href = photo.source;
+    if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
+    license.target = '_blank';
+    license.rel = 'noopener noreferrer';
+    const credit = node('span', '', photo.credit + ' ／ ');
+    const separator = node('span', '', ' ／ ');
+    caption.append(credit, source, separator, license);
+    const show = action('画像取得失敗・再試行', loadPhoto);
+    show.hidden = true;
+    let loading = false;
+    function loadPhoto() {
+      if (loading || !art.isConnected) return;
+      loading = true;
+      show.hidden = true;
+      const image = node('img', 'nx-discovery-photo');
+      image.alt = item.title + ' の公式観測画像';
+      image.referrerPolicy = 'no-referrer';
+      image.decoding = 'async';
+      image.addEventListener(
+        'load',
+        () => {
+          if (!art.isConnected) return;
+          art.replaceChildren(image);
+          caption.hidden = false;
+          show.remove();
+        },
+        { once: true },
+      );
+      image.addEventListener(
+        'error',
+        () => {
+          loading = false;
+          if (!art.isConnected) return;
+          show.textContent = '画像取得失敗・再試行';
+          show.hidden = false;
+        },
+        { once: true },
+      );
+      image.src = photo.url;
+    }
+    // Observe only visible artwork; do not download the entire catalog on entry.
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          photoObservers.delete(observer);
+          loadPhoto();
+        },
+        { root: dialog },
+      );
+      observer.observe(art);
+      photoObservers.add(observer);
+    } else {
+      show.hidden = false;
+      show.textContent = '観測画像を表示';
+    }
+    const summarySource = node('a', '', '原典の解説（' + provider + '）');
+    summarySource.href = photo.source;
+    summarySource.target = '_blank';
+    summarySource.rel = 'noopener noreferrer';
+    caption.hidden = true;
+    article.append(summarySource, show, caption);
+  }
+  function card(item) {
+    const type = item.id[0];
+    const article = node('article', 'nx-discovery-card');
+    article.dataset.kind = type;
+    const art = thumbnail(item);
+    article.append(
+      art,
+      node('small', 'nx-discovery-category', item.category),
+      node('h3', '', item.title),
+      node('small', 'nx-discovery-summary-label', item.summary ? '原典の要約' : '紹介・見どころ'),
+      node('p', 'nx-discovery-summary', item.summary || item.body),
+    );
+    if (item.summary) {
+      const details = node('details');
+      details.append(node('summary', '', '従来の紹介文'), node('p', '', item.body));
+      article.append(details);
+    }
+    addPhoto(article, art, item);
+    const link = node('a', '', type === 'V' ? '公式の観測画像・解説を見る' : '公式資料を見る');
+    link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    article.append(link, node('small', '', '出典：' + item.credit));
+    if (type === 'V')
+      article.append(
+        node('small', '', '過去の観測資料から日替わり紹介。今日撮影された画像ではありません。'),
+      );
+    if (type === 'T') {
+      article.append(node('small', '', '訪問・見学の可否は公式案内を確認してください。'));
+      const save = action(
+        state.saved.includes(item.id) ? '保存済み・解除' : '行きたいリストに保存',
+        () => {
+          if (state.saved.includes(item.id))
+            state.saved = state.saved.filter((id) => id !== item.id);
+          else state.saved.push(item.id);
+          persist();
+          if (tab === 'saved') {
+            render();
+            nav.querySelector('[data-active="true"]')?.focus();
+          } else {
+            save.textContent = state.saved.includes(item.id)
+              ? '保存済み・解除'
+              : '行きたいリストに保存';
+            save.setAttribute('aria-pressed', String(state.saved.includes(item.id)));
+          }
+        },
+      );
+      save.setAttribute('aria-pressed', String(state.saved.includes(item.id)));
+      article.append(save);
+    }
+    if (type === 'P') {
+      const discover = action(state.seen.includes(item.id) ? '発見済み' : '発見として記録', () => {
+        if (!state.seen.includes(item.id)) state.seen.push(item.id);
+        persist();
+        discover.textContent = '発見済み';
+        discover.setAttribute('aria-pressed', 'true');
+      });
+      discover.setAttribute('aria-pressed', String(state.seen.includes(item.id)));
+      article.append(discover);
+    }
+    return article;
+  }
+  function render() {
+    if (!dialog) return;
+    clearPhotoObservers();
+    nav.replaceChildren();
+    const options = [
+      ['today', '今日の3つ'],
+      ['V', '絶景一覧'],
+      ['T', '技術探訪'],
+      ['P', '現象図鑑'],
+      ['saved', '行きたいリスト'],
+      ['lab', '自分だけの研究室'],
+      ['earth', '地球の変化'],
+    ];
+    for (const [id, title] of options) {
+      const control = action(title, () => {
+        tab = id;
+        render();
+        nav.querySelector('[data-active="true"]')?.focus();
+      });
+      control.dataset.active = String(tab === id);
+      control.setAttribute('aria-pressed', String(tab === id));
+      nav.append(control);
+    }
+    content.replaceChildren();
+    const list = node('div', 'nx-discovery-grid');
+    if (tab === 'today') {
+      const now = new Date();
+      content.append(
+        node('p', 'nx-discovery-sub', dateFormatter.format(now) + ' JST｜毎日3つの出会い'),
+      );
+      types.forEach((type, index) => {
+        const items = catalog.filter((item) => item.id[0] === type);
+        const item = daily(items, dayNumber(now), index * 7);
+        const section = node('section', 'nx-discovery-section');
+        section.append(node('h2', '', labels[type]), card(item));
+        list.append(section);
+      });
+    } else if (tab === 'lab') {
+      renderLab(list);
+    } else if (tab === 'earth') {
+      renderEarth(list);
+    } else {
+      const items =
+        tab === 'saved'
+          ? catalog.filter((item) => state.saved.includes(item.id))
+          : catalog.filter((item) => item.id[0] === tab);
+      const status =
+        tab === 'P' ? '発見済み ' + state.seen.length + ' / ' + items.length : items.length + '件';
+      content.append(node('p', 'nx-discovery-sub', status + '｜いつでも自由に閲覧できます'));
+      items.forEach((item) => list.append(card(item)));
+      if (!items.length)
+        list.append(node('p', '', '気になる施設を見つけたら、ここに保存できます。'));
+    }
+    content.append(list);
+    updateNotice();
+  }
+  function close() {
+    clearPhotoObservers();
+    const current = dialog;
+    dialog = null;
+    comparison = null;
+    comparisonStatus = '';
+    comparisonDay = '';
+    labView = 'room';
+    activeScope = null;
+    state = { saved: [], seen: [], unlocked: [] };
+    if (current) current.remove();
+    if (style) style.remove();
+    style = null;
+    button.focus();
+  }
+  async function load() {
+    if (catalog) return;
+    if (!pending) {
+      pending = (async () => {
+        const response = await fetch('./nexus-discovery-catalog.json?v=19', {
+          credentials: 'same-origin',
+        });
+        if (!response.ok) throw new Error('catalog unavailable');
+        const value = await response.json();
+        if (!validCatalog(value)) throw new Error('invalid catalog');
+        catalog = value;
+      })();
+    }
+    try {
+      await pending;
+    } finally {
+      pending = null;
+    }
+  }
+  async function open() {
+    if (dialog || button.disabled) return;
+    const context = currentContext();
+    if (!context) {
+      button.textContent = '日々の発見（保存準備後に再試行）';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = '発見を準備中…';
+    try {
+      await load();
+    } catch (_) {
+      button.textContent = '日々の発見（再試行）';
+      button.disabled = false;
+      return;
+    }
+    button.disabled = false;
+    button.textContent = '日々の発見';
+    if (currentContext()?.scope !== context.scope) return;
+    loadState(context.scope);
+    style = node('style');
+    style.textContent = `
+#nx-discovery{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-height:calc(100% - 20px);padding:clamp(12px,3vw,28px);border:1px solid var(--line, #416672);border-radius:18px;background:var(--bg, #10232c);color:var(--txt, #eef7f7);color-scheme:inherit;overflow:auto;overscroll-behavior:contain;text-align:left}
+#nx-discovery::backdrop{background:color-mix(in srgb,var(--bg, #10232c) 55%,#000 45%);opacity:.78}
+#nx-discovery .nx-discovery-head{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#nx-discovery .nx-discovery-head h1{font-size:clamp(20px,4vw,30px);margin:0;color:var(--txt, #fff)}
+#nx-discovery p{font-size:14px;line-height:1.7;color:var(--txt, #e0eeee);margin:8px 0}
+#nx-discovery nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+#nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;background:var(--field, #1d3944);color:var(--txt, #fff);padding:8px 10px;white-space:normal;cursor:pointer}
+#nx-discovery button:hover{border-color:var(--accent, #9ed8bf)}
+#nx-discovery button[aria-pressed=true]{background:var(--active-bg, #286758);border-color:var(--active-border, #9ed8bf);color:var(--done-ink, #fff)}
+#nx-discovery button:focus-visible,#nx-discovery a:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
+#nx-discovery .nx-discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
+#nx-discovery .nx-discovery-section h2{font-size:15px;color:var(--mut, #c4e5df);margin:6px 0 9px}
+#nx-discovery .nx-discovery-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line, #3c5a64);border-radius:14px;background:var(--panel, #1b3540);padding:12px;min-width:0;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-card h3{font-size:18px;color:var(--txt, #fff);margin:0}
+#nx-discovery .nx-discovery-card p{margin:0}
+#nx-discovery a{color:var(--blue, #b5efd9);text-decoration:underline}
+#nx-discovery .nx-discovery-card small{display:block;color:var(--mut, #bcd8dd);font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}\n#nx-discovery .nx-discovery-card .nx-discovery-category{align-self:flex-start;background:var(--tag-bg, #0e2933);color:var(--txt, #d3f0e9);border:1px solid var(--line, #527783);border-radius:999px;padding:3px 9px}\n#nx-discovery .nx-discovery-card .nx-discovery-summary-label{color:var(--accent, #94cfc7);font-weight:700}\n#nx-discovery .nx-discovery-card .nx-discovery-summary{color:var(--txt, #f0f7f7);font-size:14px;line-height:1.75;white-space:normal}\n#nx-discovery .nx-discovery-sub{color:var(--mut, #c5dce0)}\n#nx-discovery .nx-discovery-room{width:100%;max-width:660px;margin:12px auto;background:var(--inset, #0d2028);border-radius:14px;overflow:hidden}\n#nx-discovery .nx-discovery-room svg{display:block;width:100%;height:auto;max-height:430px}\n#nx-discovery .nx-discovery-notice{color:var(--mut, #bfd5d7);font-size:12px;line-height:1.6}
+#nx-discovery .nx-discovery-art{position:relative;aspect-ratio:2/1;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 65% 25%,#456f82,#10212f 75%)}\n#nx-discovery .nx-discovery-art svg,#nx-discovery .nx-discovery-photo{display:block;width:100%;height:100%;object-fit:contain;max-height:220px}\n#nx-discovery .nx-discovery-art-label{position:absolute;right:6px;bottom:6px;background:#10212fe8;color:#fff;border-radius:5px;padding:3px 6px;font-size:10px}\n#nx-discovery .nx-discovery-photo-credit{font-size:12px;line-height:1.5;color:var(--mut, #d3e8e8)}
+#nx-discovery [data-kind=T] .nx-discovery-art{background:linear-gradient(135deg,#1d5660,#102732);color:#a9e7dc}
+#nx-discovery [data-kind=P] .nx-discovery-art{background:radial-gradient(ellipse,#655782,#15243a 75%);color:#e3d1fc}
+#nx-discovery .nx-discovery-notice{margin-top:18px}
+#nx-discovery .nx-discovery-future{border-top:1px solid var(--line, #416672);padding-top:12px;margin-top:18px}
+`;
+    doc.head.append(style);
+    dialog = node('dialog');
+    dialog.id = 'nx-discovery';
+    dialog.setAttribute('aria-labelledby', 'nx-discovery-title');
+    const header = node('div', 'nx-discovery-head');
+    const heading = node('h1', '', 'NEXUS / 日々の発見');
+    heading.id = 'nx-discovery-title';
+    const dismiss = action('閉じる', () => dialog.close());
+    header.append(heading, dismiss);
+    nav = node('nav');
+    nav.setAttribute('aria-label', '発見のカテゴリ');
+    content = node('div');
+    notice = node('p', 'nx-discovery-notice');
+    dialog.append(
+      header,
+      node('p', '', '今日は何に出会えるかな。学習を完了しなくても、自由に楽しめます。'),
+      nav,
+      content,
+      notice,
+    );
+    dialog.append(
+      node(
+        'p',
+        'nx-discovery-future',
+        '科学を自由に楽しむ場所。記録は端末内、観測CSVの比較結果は画面内だけで扱います。',
+      ),
+    );
+    dialog.addEventListener('close', close, { once: true });
+    doc.body.append(dialog);
+    tab = 'today';
+    render();
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      dismiss.focus();
+    } else {
+      close();
+      button.textContent = '日々の発見（対応ブラウザで開く）';
+    }
+  }
+  doc.defaultView.addEventListener('nexus-discovery-context', () => {
+    if (dialog?.open && !scopeMatches()) dialog.close();
+  });
+  button.addEventListener('click', open);
+})(document);

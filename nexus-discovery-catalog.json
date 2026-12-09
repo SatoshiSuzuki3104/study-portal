@@ -1,0 +1,3113 @@
+[
+  {
+    "id": "V01",
+    "title": "星が生まれる宇宙の崖",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測。ガスの空洞の縁に若い星の形成領域が浮かび上がります。色は波長を可視化したものです。",
+    "url": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+    "credit": "NASA・ESA・CSA・STScI",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg",
+      "source": "https://esawebb.org/images/weic2205a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約7,600光年離れたNGC 3324を近赤外線で観測。若い大質量星の紫外線と恒星風がガスの壁を削り、内部の新たな星やジェットが見えるようになりました。"
+  },
+  {
+    "id": "V02",
+    "title": "創造の柱",
+    "category": "宇宙",
+    "body": "ガスと塵の柱の内部で星が形成されます。赤外線で見ると可視光とは異なる構造が分かります。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+    "credit": "NASA・ESA・CSA・STScI",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2216b.jpg",
+      "source": "https://esawebb.org/images/weic2216b/",
+      "credit": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,500光年先のわし星雲では、ガスと塵が重力で集まり新しい星が生まれています。近赤外線画像は、原始星や若い星から放出されたジェットを捉えています。"
+  },
+  {
+    "id": "V03",
+    "title": "創造の柱を中赤外線で見る",
+    "category": "宇宙",
+    "body": "同じ天体を異なる波長で観測すると塵や星の見え方が変わります。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-miri-image/",
+    "credit": "NASA・ESA・CSA・STScI",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2218a.jpg",
+      "source": "https://esawebb.org/images/weic2218a/",
+      "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "中間赤外線では星より塵の分布が目立ちます。冷たい高密度の塵や、まだ塵に覆われた若い星を調べることで、星形成の過程を解明する手がかりが得られます。"
+  },
+  {
+    "id": "V04",
+    "title": "ライオン星雲",
+    "category": "宇宙",
+    "body": "惑星状星雲の塵の構造を赤外線で観察します。恒星の進化を考える入口です。",
+    "url": "https://science.nasa.gov/asset/webb/lion-nebula-nircam-and-miri-image/",
+    "credit": "NASA公式画像ページ",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2616a.jpg",
+      "source": "https://esawebb.org/images/weic2616a/",
+      "credit": "NASA, ESA, CSA, STScI. Image Processing: A. Pagan (STScI).",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2026年8月公開の近・中赤外線合成画像。中心の白色矮星を囲む電離ガスの泡と殻、外側の塵の塊や彗星状の尾が見えます。恒星が晩年に放出した物質の変化を調べられます。"
+  },
+  {
+    "id": "V05",
+    "title": "らせん星雲",
+    "category": "宇宙",
+    "body": "恒星が放出したガスと周囲の環境との相互作用を観測します。",
+    "url": "https://science.nasa.gov/asset/webb/helix-nebula-context-vista-and-webb/",
+    "credit": "NASA公式画像ページ",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2601b.jpg",
+      "source": "https://esawebb.org/images/weic2601b/",
+      "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "VISTAによる星雲全景とWebbの近赤外線拡大画像を並べた比較資料。膨張するガスの殻の一部に、彗星の尾に似た多数の柱状構造が密集する様子を確認できます。"
+  },
+  {
+    "id": "V06",
+    "title": "宇宙から見た紫のオーロラ",
+    "category": "地球",
+    "body": "ISSから撮影されたオーロラと大気光、地上の都市光を見比べられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/purple-haze-aurora/ISS075-E-88592_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/",
+      "credit": "ISS Crew Earth Observations Facility; Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2026年9月7日、ISSがキルギス上空約411kmで撮影。太陽風に伴う磁気圏の変動で上層大気の酸素や窒素が励起され、緑・赤・青などの発光が重なると紫色にも見えます。"
+  },
+  {
+    "id": "V07",
+    "title": "夜光雲の広がり",
+    "category": "大気",
+    "body": "地上の雲よりはるかに高い中間圏の氷の雲を観察します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
+    "credit": "NASA Earth Observatory",
+    "summary": "2007年6月11日のAIM衛星観測による北極域の氷雲分布。高度約80 kmの氷粒子が日没後も太陽光を散乱します。白色は粒子密度が高い領域、黒色は欠測域を示す観測可視化です。",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/8000/8366/npnoctilucent_aim_2007162_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
+      "credit": "Cloud Imaging and Particle Size Experiment data processing team, University of Colorado Laboratory for Atmospheric and Space Physics",
+      "license": "NASA Earth Science reuse policy"
+    }
+  },
+  {
+    "id": "V08",
+    "title": "南極海の渦巻く雲",
+    "category": "大気",
+    "body": "島の風下に交互に生じるカルマン渦列。衛星画像から空気の流れを考えられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/a-sea-of-spinning-clouds/peteriisland_oli_20260211_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/",
+      "credit": "NASA Earth Observatory/Michala Garrison; Landsat data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2026年2月11日のLandsat 8画像。南極海のピョートル1世島を回り込む風が交互に逆回転する渦を形成しました。流体のカルマン渦列を雲の模様から観察できます。"
+  },
+  {
+    "id": "V09",
+    "title": "色で見分ける氷河",
+    "category": "地球",
+    "body": "マラスピナ氷河の衛星画像。色を強調した観測画像で氷と堆積物の模様を追えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/152000/152121/malaspinaglacier_oli2_2023300_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+      "credit": "NASA Earth Observatory/Wanmei Liang; Landsat data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年10月27日のLandsat 9画像。沿岸・近赤外・短波赤外の3波長を使い、水域を赤系、植生を緑、岩石を青系で強調。氷河の速度変化で曲がった堆石の筋が見えます。"
+  },
+  {
+    "id": "V10",
+    "title": "日本近海の植物プランクトン",
+    "category": "海洋",
+    "body": "海面の色の変化を人工衛星で捉えます。海の生物活動を宇宙から調べる例です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5473/Japan_AMO_2005124_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/",
+      "credit": "NASA image courtesy Jeff Schmaltz, MODIS Land Rapid Response Team at NASA GSFC",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2005年5月4日のAqua/MODIS画像。本州南方の海に植物プランクトンの増殖域が見えます。春に大陸から飛来する黄砂が鉄を供給した可能性が指摘されています。"
+  },
+  {
+    "id": "V11",
+    "title": "海に映る太陽光",
+    "category": "海洋",
+    "body": "サングリントによって海面の粗さや流れの模様を見分ける手がかりが得られます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84333/crete_amo_2014184_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+      "credit": "NASA images courtesy LANCE/EOSDIS MODIS Rapid Response Team, GSFC",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年7月3日のAqua/MODIS画像。太陽光が海面で鏡面反射して衛星に届くと海面が明るく見えます。エーゲ海では島の風下の波や風の分布を読み取る手掛かりになります。"
+  },
+  {
+    "id": "V12",
+    "title": "青く変化した巨大氷山",
+    "category": "地球",
+    "body": "氷山の表面に現れた青と白の模様。融解水や氷の構造を考える資料です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2025/the-final-days-of-iceberg-a-23a/iceberga23a_tmo_20251226_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+      "credit": "NASA Earth Observatory/Michala Garrison; MODIS data: NASA EOSDIS LANCE and GIBS/Worldview",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2025年12月26日のTerra/MODIS画像。1986年に分離した巨大氷山A-23Aの表面に青い融解水の池が広がりました。水の重みが亀裂を押し広げ、崩壊を促す可能性があります。"
+  },
+  {
+    "id": "V13",
+    "title": "塩の湖の色",
+    "category": "地球",
+    "body": "エルトン湖の塩類が残る湖底を衛星画像で観察します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/brightening-lake-elton-84781/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84781/wideelton_oli_2014215_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/brightening-lake-elton-84781/",
+      "credit": "NASA Earth Observatory/Mike Taylor and Adam Voiland; Landsat 8 data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年8月3日のLandsat 8画像。塩の析出した湖底が明るく見えます。研究では最大アルベドが2004年の0.14から2009年の0.40へ増え、流入河川の堰などの影響が指摘されました。"
+  },
+  {
+    "id": "V14",
+    "title": "木星の渦巻く雲",
+    "category": "宇宙",
+    "body": "Juno探査機の近接観測で巨大惑星の雲の細かな模様を見られます。",
+    "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
+    "credit": "NASA/JPL-Caltech/SwRI/MSSS・Björn Jónsson（CC NC SA）",
+    "summary": "2019年11月3日、Junoが雲頂から約5,200 kmの高度で取得した北緯約38度の画像。渦状の雲と小規模な対流性の嵐が見えます。色強調処理を施した画像であり、原典で鑑賞します。",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/clouds-up-close/",
+      "credit": "Image data: NASA/JPL-Caltech/SwRI/MSSS, Image processing by Björn Jónsson, © CC NC SA",
+      "license": "CC NC SA (version unspecified)"
+    }
+  },
+  {
+    "id": "V15",
+    "title": "バレンツ海の色彩",
+    "category": "海洋",
+    "body": "植物プランクトンが増殖した海域を衛星観測で捉えた画像です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/barents-sea-phytoplankton-bloom-6899/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/6000/6899/barents_amo_2006241_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/barents-sea-phytoplankton-bloom-6899/",
+      "credit": "NASA Earth Observatory/Jesse Allen; MODIS Rapid Response team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2006年8月29日のAqua/MODIS画像。ノヴァヤゼムリャ西方に植物プランクトンの増殖域が広がります。炭酸カルシウムの殻を持つ円石藻は海を青緑色に見せ、炭素循環にも関わります。"
+  },
+  {
+    "id": "T01",
+    "title": "日吉ダム",
+    "category": "京都府南丹市",
+    "body": "桂川の洪水調節や利水を支える施設。貯水・放流・水門設備のつながりを学べます。",
+    "url": "https://www.water.go.jp/kansai/hiyoshi/html/home.html",
+    "credit": "水資源機構"
+  },
+  {
+    "id": "T02",
+    "title": "泉浄水所",
+    "category": "大阪府吹田市",
+    "body": "水道水をつくる処理工程と各装置を公式資料で確認できます。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/1008862.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T03",
+    "title": "片山浄水所の小水力発電",
+    "category": "大阪府吹田市",
+    "body": "水道の余剰水圧を利用する発電設備。水道と電気の技術を一緒に学べます。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/1038554.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T04",
+    "title": "佐井寺配水場の小水力発電",
+    "category": "大阪府吹田市",
+    "body": "配水施設で余剰エネルギーを回収する取り組みです。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/index.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T05",
+    "title": "津雲配水場の小水力発電",
+    "category": "大阪府吹田市",
+    "body": "水道施設の水圧を電気に変える事例。発電と給水の両立を考えます。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/index.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T06",
+    "title": "柴島浄水場",
+    "category": "大阪市",
+    "body": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。",
+    "url": "https://www.city.osaka.lg.jp/suido/page/0000640542.html",
+    "credit": "大阪市"
+  },
+  {
+    "id": "T07",
+    "title": "津守下水処理場",
+    "category": "大阪市",
+    "body": "汚泥処理で生じる消化ガスの発電・熱利用を学べます。現行設備の詳細は公式資料を確認します。",
+    "url": "https://www.city.osaka.lg.jp/kensetsu/page/0000140443.html",
+    "credit": "大阪市"
+  },
+  {
+    "id": "T08",
+    "title": "首都圏外郭放水路",
+    "category": "埼玉県春日部市",
+    "body": "地下の巨大な放水路。洪水を地下で受け入れ、排水する治水技術です。",
+    "url": "https://www.ktr.mlit.go.jp/edogawa/edogawa_index048.html",
+    "credit": "国土交通省"
+  },
+  {
+    "id": "T09",
+    "title": "黒部川第四発電所",
+    "category": "富山県",
+    "body": "ダム水路式の水力発電所。水の位置エネルギーを電気に変える設備を学びます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/list.html",
+    "credit": "関西電力"
+  },
+  {
+    "id": "T10",
+    "title": "国立天文台三鷹キャンパス",
+    "category": "東京都三鷹市",
+    "body": "天文学の研究と観測機器を知る場。公開施設を公式案内で確認できます。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mitaka/visit.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T11",
+    "title": "野辺山宇宙電波観測所",
+    "category": "長野県南牧村",
+    "body": "45m電波望遠鏡などで宇宙を観測します。電波とアンテナの技術を学べます。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/nobeyama.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T12",
+    "title": "筑波宇宙センター",
+    "category": "茨城県つくば市",
+    "body": "日本の宇宙開発の研究・試験・運用拠点。施設案内で技術を知ることができます。",
+    "url": "https://www.jaxa.jp/about/centers/tksc/",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T13",
+    "title": "種子島宇宙センター",
+    "category": "鹿児島県",
+    "body": "ロケット発射場。打ち上げを支える地上設備に注目できます。",
+    "url": "https://www.jaxa.jp/about/centers/tnsc/index_j.html",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T14",
+    "title": "臼田宇宙空間観測所",
+    "category": "長野県佐久市",
+    "body": "大型アンテナによる深宇宙探査通信を学べます。見学時期は公式案内を確認。",
+    "url": "https://www.isas.jaxa.jp/about/facilities/usuda.html",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T15",
+    "title": "SPring-8",
+    "category": "兵庫県",
+    "body": "強い放射光を使って物質の微細構造を調べる研究施設。加速器・電源・真空技術が関係します。",
+    "url": "https://new.spring8.or.jp/",
+    "credit": "大型放射光施設"
+  },
+  {
+    "id": "P01",
+    "title": "幻日",
+    "category": "大気光学",
+    "body": "太陽の左右などに明るい光が現れることがあります。氷晶による屈折に関係します。太陽を直視しないでください。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P02",
+    "title": "彩雲",
+    "category": "大気光学",
+    "body": "雲の小さな粒子によって光が回折し、色づいて見える現象です。太陽を直視しないでください。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P03",
+    "title": "ハロー",
+    "category": "大気光学",
+    "body": "太陽や月の周囲に光の輪が見える現象。氷晶の形と光の屈折に関係します。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P04",
+    "title": "ダイヤモンドダスト",
+    "category": "大気",
+    "body": "空気中の微細な氷晶が光を反射して輝きます。低温の環境で見られます。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P05",
+    "title": "上位蜃気楼",
+    "category": "大気光学",
+    "body": "地表付近の気温分布による光の屈折で、遠くの物体が通常とは異なって見えます。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P06",
+    "title": "夜光雲",
+    "category": "高層大気",
+    "body": "非常に高い場所にある氷の雲が薄明時に輝きます。中間圏の状態を研究する材料です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-3695/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P07",
+    "title": "オーロラ",
+    "category": "宇宙天気",
+    "body": "高層大気と荷電粒子の相互作用で発光します。磁気圏の状態を考える手がかりです。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/image-spacecraft-pictures-aurora-6226/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P08",
+    "title": "黄道光",
+    "category": "天文",
+    "body": "太陽系内の塵が太陽光を散乱して薄明後の空などで淡く光ります。暗い空で観察する対象です。",
+    "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/nsn-night-lights/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P09",
+    "title": "流星群",
+    "category": "天文",
+    "body": "地球が彗星などの残した粒子の流れを通過すると流星が増えます。",
+    "url": "https://science.nasa.gov/solar-system/meteors-meteorites/meteor-showers/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P10",
+    "title": "生物発光",
+    "category": "海洋生物",
+    "body": "生物自身の化学反応で光が生じます。深海ではコミュニケーションや捕食などに関係します。",
+    "url": "https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P11",
+    "title": "カルマン渦列",
+    "category": "流体",
+    "body": "流体が障害物の周囲を流れると、交互に渦が生じることがあります。雲の模様からも見られます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-stability-of-von-karmans-vortices-147743/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P12",
+    "title": "レンズ雲",
+    "category": "気象",
+    "body": "山岳などで生じる大気の波に伴いレンズ状の雲が現れます。風と地形の関係を示します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/swirling-skies-and-melting-icebergs-154040/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P13",
+    "title": "サングリント",
+    "category": "海洋光学",
+    "body": "水面が太陽光を衛星方向へ反射する現象。海面の粗さの違いが見えることがあります。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P14",
+    "title": "植物プランクトンブルーム",
+    "category": "海洋生物",
+    "body": "微小な生物が大量に増え、海の色が変化することがあります。海色観測の対象です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/what-are-phytoplankton/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P15",
+    "title": "氷河のサージ",
+    "category": "地球科学",
+    "body": "氷河の流動速度が一時的に増加する現象。地表の堆積物の模様から流れを考えられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P16",
+    "title": "氷山の融解水の模様",
+    "category": "地球科学",
+    "body": "融解水と氷の構造により氷山の表面に色や筋が現れます。衛星観測で変化を追えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P17",
+    "title": "星形成領域のジェット",
+    "category": "天文",
+    "body": "形成途中の星から高速の物質流が放出され、周囲のガスと相互作用します。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P18",
+    "title": "星雲の塵を赤外線で観測",
+    "category": "天文",
+    "body": "赤外線の波長によってガスや塵の見え方が異なります。星形成の環境を知る手段です。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-and-miri-composite-image/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P19",
+    "title": "木星の大気渦",
+    "category": "惑星科学",
+    "body": "木星の雲の渦を探査機で観測します。地球と異なる大気の流れを考える資料です。",
+    "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P20",
+    "title": "南極の氷晶による光象",
+    "category": "大気光学",
+    "body": "南極の低温環境では氷晶による多様な光象が見られます。太陽を直視せず観察します。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "V16",
+    "title": "衝突銀河がつくる車輪",
+    "category": "宇宙",
+    "body": "Webbの近・中赤外線合成画像。銀河同士の衝突に由来する環と、星形成の分布を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2211a.jpg",
+      "source": "https://esawebb.org/images/weic2211a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約4億年前の高速衝突で形成された車輪銀河。中心から広がる二つの環の間に、炭化水素に富む塵の筋と星形成領域が見えます。近・中赤外線を合成した観測です。"
+  },
+  {
+    "id": "V17",
+    "title": "南のリング星雲",
+    "category": "宇宙",
+    "body": "近赤外線で観測したNGC 3132。恒星の晩年に放出された物質がつくる複雑な構造に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/southern-ring-nebula-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2207b.jpg",
+      "source": "https://esawebb.org/images/weic2207b/",
+      "credit": "NASA, ESA, CSA, STScI, and the Webb ERO Production Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "NGC 3132では、中心付近の暗い方の恒星が数千年にわたりガスと塵を放出し、少なくとも8層の構造を形成しました。明るい伴星の光が物質の隙間を通る様子も観測されています。"
+  },
+  {
+    "id": "V18",
+    "title": "天王星の環",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測で、巨大惑星の淡い環を捉えます。可視光での見え方との違いが見どころです。",
+    "url": "https://science.nasa.gov/asset/webb/uranus-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2332a.jpg",
+      "source": "https://esawebb.org/images/weic2332a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "近赤外線観測で天王星の北極冠と、惑星に最も近い淡いゼータ環を確認できます。2023年公開の画像では9個の衛星も写り、複数の露光を組み合わせて天体の動きを補正しています。"
+  },
+  {
+    "id": "V19",
+    "title": "海王星を取り巻く環",
+    "category": "宇宙",
+    "body": "近赤外線カメラで撮影した海王星系。惑星の本体と細い環の明暗を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/neptune-nircam/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2214a.jpg",
+      "source": "https://esawebb.org/images/weic2214a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2022年7月12日の近赤外線観測で海王星の環を鮮明に捉えました。南半球の明るい斑点は高層のメタン氷雲で、赤道の細い明線は大気循環の兆候である可能性があります。"
+  },
+  {
+    "id": "V20",
+    "title": "かに星雲のフィラメント",
+    "category": "宇宙",
+    "body": "超新星残骸を近・中赤外線で観測した画像。爆発後に残されたガスや塵の構造をたどります。",
+    "url": "https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2417a.jpg",
+      "source": "https://esawebb.org/images/weic2417a/",
+      "credit": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "近・中赤外線観測によって、超新星残骸全体の温かい塵の放射を初めて地図化しました。塵はかご状に分布し、中心のパルサーがつくる磁場に沿った放射も見られます。"
+  },
+  {
+    "id": "V21",
+    "title": "馬頭星雲のたてがみ",
+    "category": "宇宙",
+    "body": "Webbの近赤外線画像で、馬頭星雲の縁の細かな形状を観察します。",
+    "url": "https://science.nasa.gov/asset/webb/horsehead-nebula-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2411a.jpg",
+      "source": "https://esawebb.org/images/weic2411a/",
+      "credit": "ESA/Webb, NASA, CSA, K. Misselt (University of Arizona) and A. Abergel (IAS/University Paris-Saclay, CNRS)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1,300光年先の馬頭星雲の縁を近赤外線で詳細に観測。近傍の高温星の紫外線がガスの化学反応や加熱に影響する領域で、放射と星間物質の相互作用を研究できます。"
+  },
+  {
+    "id": "V22",
+    "title": "へびつかい座の星形成領域",
+    "category": "宇宙",
+    "body": "ロー・オフィウキ雲の近赤外線観測。星が誕生する環境の複雑なガスと塵に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/rho-ophiuchi-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2316a.jpg",
+      "source": "https://esawebb.org/images/weic2316a/",
+      "credit": "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "地球に最も近い星形成領域。若い星から噴出するジェットが周囲のガスに衝突し、分子状水素を光らせます。一部の星の周囲には将来の惑星系となる円盤の影も見えます。"
+  },
+  {
+    "id": "V23",
+    "title": "星形砂丘と線状砂丘",
+    "category": "地形",
+    "body": "宇宙から砂丘の形を比較します。異なる砂丘の形が重なっていることから風と砂の移動を考えられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/linear-and-star-dunes-151503/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/151000/151503/iss069e003278_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/linear-and-star-dunes-151503/",
+      "credit": "ISS Crew Earth Observations Facility; Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年4月13日にISSから撮影したサウジアラビア南東部の砂丘。約34km続く線状砂丘の上に、三本以上の腕を持つ星形砂丘が形成されています。斜光で地形の高低が分かります。"
+  },
+  {
+    "id": "V24",
+    "title": "火星の砂丘",
+    "category": "惑星科学",
+    "body": "Mars Reconnaissance Orbiterの観測画像。地球以外の惑星でも風が地表の砂を動かすことを考える入口です。",
+    "url": "https://science.nasa.gov/photojournal/a-first-look-at-dunes/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23021/PIA23021.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/a-first-look-at-dunes/",
+      "credit": "NASA/JPL-Caltech/University of Arizona",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA23021"
+    },
+    "summary": "2018年12月3日のMRO/HiRISE観測。砂の供給量や局地風の方向に応じて三日月形に近い砂丘と複雑な砂丘が並んでいます。地図投影画像は50cm/画素で、移動の有無は再観測が必要です。"
+  },
+  {
+    "id": "V25",
+    "title": "黒い台地と砂丘",
+    "category": "地形",
+    "body": "モーリタニアの台地と砂丘を宇宙から観察します。地形が風と砂の運搬を変える様子が見どころです。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/black-mesas-and-sand-dunes-in-mauritania-151705/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/151000/151705/iss069e009197_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/black-mesas-and-sand-dunes-in-mauritania-151705/",
+      "credit": "ISS Crew Earth Observations Facility and Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年5月3日のISS撮影。モーリタニアの平原より300〜400m高い砂岩の台地が風を弱め、風上斜面に砂を堆積させます。風下では渦によって砂が運び去られるため、堆積の分布が異なります。"
+  },
+  {
+    "id": "T16",
+    "title": "相模原キャンパス",
+    "category": "神奈川県相模原市",
+    "body": "宇宙科学研究と搭載機器の開発・試験を行う拠点。観測機器が宇宙に届くまでの研究開発に注目します。",
+    "url": "https://www.jaxa.jp/about/centers/sagamihara/",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T17",
+    "title": "内之浦宇宙空間観測所",
+    "category": "鹿児島県肝付町",
+    "body": "宇宙観測用ロケットの打ち上げを支える施設。発射設備と追跡設備の役割を考える題材です。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T18",
+    "title": "角田宇宙センター",
+    "category": "宮城県角田市",
+    "body": "ロケット推進技術の研究を担う拠点。推進系の地上試験という観点から施設を調べます。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T19",
+    "title": "地球観測センター",
+    "category": "埼玉県鳩山町",
+    "body": "衛星による地球観測を支える拠点。観測データを地上で扱う技術に注目します。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T20",
+    "title": "能代ロケット実験場",
+    "category": "秋田県能代市",
+    "body": "ロケット関連の実験施設。宇宙機器の開発を支える試験設備に注目します。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T21",
+    "title": "大樹航空宇宙実験場",
+    "category": "北海道大樹町",
+    "body": "航空宇宙分野の実験拠点。地上の実験環境と飛行試験の関係を考えます。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T22",
+    "title": "水沢キャンパス",
+    "category": "岩手県奥州市",
+    "body": "緯度観測の歴史を持つ天文学の研究拠点。位置を精密に測る技術の発展に注目します。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mizusawa.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T23",
+    "title": "石垣島天文台",
+    "category": "沖縄県石垣市",
+    "body": "複数の機関が協力して運営する天文台。観測施設と地域の科学教育とのつながりを考えます。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/ishigakijima.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T24",
+    "title": "すばる望遠鏡",
+    "category": "米国ハワイ州",
+    "body": "マウナケア山頂の光学赤外線望遠鏡。高地の観測環境と精密な光学技術に注目します。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
+    "credit": "国立天文台施設一覧"
+  },
+  {
+    "id": "T25",
+    "title": "アルマ望遠鏡山頂施設",
+    "category": "チリ・アタカマ砂漠",
+    "body": "標高約5000mにある電波観測施設。複数アンテナを組み合わせる観測技術を学ぶ入口です。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
+    "credit": "国立天文台施設一覧"
+  },
+  {
+    "id": "P21",
+    "title": "太陽柱",
+    "category": "大気光学",
+    "body": "低い太陽の光が大気中の氷晶で反射し、縦方向の光の筋に見えることがあります。太陽を直視しないでください。",
+    "url": "https://www.weather.gov/arx/why_halos_sundogs_pillars?os=win",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P22",
+    "title": "レッドスプライト",
+    "category": "高層大気",
+    "body": "雷雨の上空で起こる短時間の赤い発光。雷放電に伴う電界の変化と高層大気の相互作用が関係します。雷雨には近づかないでください。",
+    "url": "https://science.nasa.gov/sun/the-atmosphere-after-dark/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P23",
+    "title": "乳房雲",
+    "category": "気象",
+    "body": "雲の底から袋状の突起が垂れ下がって見えます。積乱雲に伴うことがありますが、形だけで激しい気象の発生を断定できません。",
+    "url": "https://www.weather.gov/iln/skywarn_guide",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P24",
+    "title": "尾流雲",
+    "category": "気象",
+    "body": "雲から落ちる降水粒子が地面に届く前に消え、筋状に見えます。雲の下の乾燥した空気の状態を考えられます。",
+    "url": "https://www.weather.gov/ddc/glossary",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P25",
+    "title": "ロール雲",
+    "category": "気象",
+    "body": "水平な筒状の雲がほかの雲から離れて現れることがあります。突風前線に伴う場合があり、安全な場所で資料を確認します。",
+    "url": "https://forecast.weather.gov/glossary.php?word=l",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P26",
+    "title": "棚雲",
+    "category": "気象",
+    "body": "雷雨から吹き出す冷たい空気の前縁などに棚状の雲が形成されます。突風の可能性があるため接近観察は避けます。",
+    "url": "https://www.weather.gov/iln/skywarn_guide",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P27",
+    "title": "海の湧昇",
+    "category": "海洋",
+    "body": "海面付近の水の移動に伴い、深層の冷たい水が上がる現象です。海水温の分布や栄養塩供給に関係します。",
+    "url": "https://oceanservice.noaa.gov/education/tutorial_currents/03coastal4.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P28",
+    "title": "内部波",
+    "category": "海洋",
+    "body": "海水内部の密度成層を境に波が伝わる現象です。海面の波とは異なる海洋内部の運動を調べる入口です。",
+    "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P29",
+    "title": "潮汐段波",
+    "category": "河川・海洋",
+    "body": "河口の地形と潮汐の条件が合うと、潮が波のような前縁をつくって河川を遡ることがあります。水際に近づかず資料で観察します。",
+    "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P30",
+    "title": "オールド・ソウの渦潮",
+    "category": "海洋",
+    "body": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。",
+    "url": "https://oceanservice.noaa.gov/facts/old-sow.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "V26",
+    "title": "木星の赤外線世界",
+    "category": "宇宙",
+    "body": "Webbの近赤外線画像で木星の大気の明暗を観察します。可視光とは異なる波長の情報を色に割り当てています。",
+    "url": "https://science.nasa.gov/asset/webb/jupiter-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/jupiter-auroras1.jpg",
+      "source": "https://esawebb.org/images/jupiter-auroras1/",
+      "credit": "NASA, ESA, Jupiter ERS Team; image processing by Judy Schmidt",
+      "license": "CC BY 4.0"
+    },
+    "summary": "3種類の近赤外線フィルターで木星を観測し、波長を可視色に変換した合成画像。両極のオーロラや高層のもや、下層の雲を区別できます。大赤斑が白いのは太陽光を強く反射するためです。"
+  },
+  {
+    "id": "V27",
+    "title": "木星の極域オーロラ",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測で木星のオーロラを調べます。地球以外の惑星にも極域の発光現象があることを実感できます。",
+    "url": "https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2510b.jpg",
+      "source": "https://esawebb.org/images/weic2510b/",
+      "credit": "NASA, ESA, CSA, STScI, Ricardo Hueso (UPV), Imke de Pater (UC Berkeley), Thierry Fouchet (Observatory of Paris), Leigh Fletcher (University of Leicester), Michael H. Wong (UC Berkeley), Joseph DePasquale (STScI), J. Nichols (University of Leicester), M. Zamani (ESA/Webb)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2023年12月25日の近赤外線観測で、木星のオーロラに伴う三水素イオンH₃⁺の発光が従来の予想以上に変動することが分かりました。高エネルギー電子と水素分子の相互作用を探る資料です。"
+  },
+  {
+    "id": "V28",
+    "title": "ステファンの五つ子銀河",
+    "category": "宇宙",
+    "body": "近赤外線と中赤外線の合成観測で銀河群を見渡します。星と塵では異なる波長での見え方が異なります。",
+    "url": "https://science.nasa.gov/asset/webb/stephans-quintet-nircam-and-miri-composite-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2208a.jpg",
+      "source": "https://esawebb.org/images/weic2208a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1億5,000万画素の赤外線合成画像。5銀河のうち4銀河が約2億9,000万光年先で相互作用し、重力で引き出されたガスや塵、衝撃波、新しい星の形成を観測できます。"
+  },
+  {
+    "id": "V29",
+    "title": "カシオペヤ座Aの超新星残骸",
+    "category": "宇宙",
+    "body": "中赤外線観測による超新星残骸の画像。恒星の爆発後に広がる物質の構造に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/cassiopeia-a-miri-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2311a.jpg",
+      "source": "https://esawebb.org/images/weic2311a/",
+      "credit": "NASA, ESA, CSA, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (UGent), J. DePasquale (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約11,000光年先、直径約10光年の超新星残骸。中赤外線画像の外側では放出物質が周囲のガスに衝突し、温かい塵が光ります。内部には恒星由来の物質が複雑な筋状構造を作っています。"
+  },
+  {
+    "id": "V30",
+    "title": "環状星雲の細かな構造",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測で環状星雲の細部を見ます。恒星の進化に伴う物質放出を考える題材です。",
+    "url": "https://science.nasa.gov/asset/webb/ring-nebula-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2320b.jpg",
+      "source": "https://esawebb.org/images/weic2320b/",
+      "credit": "ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2,500光年先の惑星状星雲M57。近赤外線画像では内側の細い筋状構造が見えます。星雲には分子状水素に富む約2万個の高密度の塊があり、恒星の晩年の物質放出を調べられます。"
+  },
+  {
+    "id": "V31",
+    "title": "タランチュラ星雲の若い星",
+    "category": "宇宙",
+    "body": "近赤外線観測によって塵の向こうに隠れていた若い星が見えてきます。星形成領域の広がりに注目します。",
+    "url": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2212a.jpg",
+      "source": "https://esawebb.org/images/weic2212a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約340光年幅の近赤外線モザイク画像に、塵に隠れていた数万個の若い星が写りました。大質量星の風でガスが集まり、重力によって次世代の星が形成される過程を研究できます。"
+  },
+  {
+    "id": "V32",
+    "title": "エンケラドスの氷の噴出",
+    "category": "惑星科学",
+    "body": "カッシーニ探査機が逆光で捉えた南極域の噴出物。微粒子が太陽光を散乱する様子を観察します。",
+    "url": "https://science.nasa.gov/photojournal/fountains-of-enceladus/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia07/pia07758/PIA07758.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/fountains-of-enceladus/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA07758"
+    },
+    "summary": "2005年11月27日のカッシーニ観測。太陽の逆光でエンケラドス南極域から噴出する微粒子の複数の柱を捉えました。南極の亀裂と地下の液体の水との関係を調べる手掛かりです。"
+  },
+  {
+    "id": "V33",
+    "title": "タイタンとエンケラドスの対比",
+    "category": "惑星科学",
+    "body": "土星の二つの衛星を同じ画像で比較します。明るい氷の衛星と霞に覆われた衛星の違いが見どころです。",
+    "url": "https://science.nasa.gov/photojournal/a-tale-of-two-moons/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia07/pia07787/PIA07787.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/a-tale-of-two-moons/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA07787"
+    },
+    "summary": "2006年2月5日の赤・緑・青の画像を合成。エンケラドスは噴出した氷粒子に覆われて白く、タイタンはメタンなどの光化学反応で生じる黄橙色の霞に覆われています。"
+  },
+  {
+    "id": "V34",
+    "title": "氷の衛星と土星の環",
+    "category": "惑星科学",
+    "body": "エンケラドスのクレーターや変形した地表、その背後に写る土星の環を観察します。",
+    "url": "https://science.nasa.gov/photojournal/looking-over-enceladus/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia12/pia12750/PIA12750.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/looking-over-enceladus/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA12750"
+    },
+    "summary": "2010年11月30日の接近観測。中緯度の比較的新しい地形と北部の古いクレーター地形の境界を撮影し、背景には土星の環が見えます。画像の分解能は約276m/画素です。"
+  },
+  {
+    "id": "V35",
+    "title": "土星と大小の衛星たち",
+    "category": "惑星科学",
+    "body": "カッシーニが撮影した土星と複数の衛星。大きさや明るさの違いに注目します。画像処理による明るさの調整にも注意します。",
+    "url": "https://science.nasa.gov/photojournal/moons-small-to-large/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia12/pia12756/PIA12756.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/moons-small-to-large/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA12756"
+    },
+    "summary": "2011年1月15日の近赤外線観測。直径約5,150kmのタイタン、約504kmのエンケラドス、約81kmのパンドラを同時に撮影。パンドラは見やすくするため明るさを2倍に調整しています。"
+  },
+  {
+    "id": "T26",
+    "title": "高山ダム",
+    "category": "京都府南山城村",
+    "body": "アーチ式と重力式の性質を併せ持つ形式のダム。水圧を堤体から地盤に伝える仕組みを考えます。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T27",
+    "title": "青蓮寺ダム",
+    "category": "三重県名張市",
+    "body": "アーチ式コンクリートダム。湾曲した堤体の形と水圧を支える構造の関係に注目します。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T28",
+    "title": "室生ダム",
+    "category": "奈良県宇陀市",
+    "body": "重力式コンクリートダム。堤体の自重で水圧に抵抗するという土木技術を学ぶ題材です。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T29",
+    "title": "布目ダム",
+    "category": "奈良県奈良市",
+    "body": "重力式コンクリートダム。木津川水系の複数のダムを比較し、貯水と河川管理の関係を調べます。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T30",
+    "title": "比奈知ダム",
+    "category": "三重県名張市",
+    "body": "重力式コンクリートダム。流域全体の水管理と個々のダムの役割を調べる入口になります。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T31",
+    "title": "一庫ダム",
+    "category": "兵庫県川西市",
+    "body": "猪名川水系のダム。洪水時の貯留と放流の調整、警報設備など防災運用に注目します。",
+    "url": "https://www.water.go.jp/kansai/hitokura/gaiyou/index.html",
+    "credit": "水資源機構"
+  },
+  {
+    "id": "T32",
+    "title": "川上ダム",
+    "category": "三重県伊賀市",
+    "body": "洪水の一部を貯留し下流への流量を抑える施設。洪水調節用容量と河川流量確保の両立を学びます。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/kawakami/outline/index.htm",
+    "credit": "水資源機構"
+  },
+  {
+    "id": "T33",
+    "title": "天ヶ瀬ダム",
+    "category": "京都府宇治市",
+    "body": "宇治川の洪水調節と用水供給、発電に関係する多目的ダム。水管理とエネルギーの関係が見どころです。",
+    "url": "https://www.kkr.mlit.go.jp/river/dam/amagase.html",
+    "credit": "国土交通省近畿地方整備局"
+  },
+  {
+    "id": "T34",
+    "title": "大滝ダム",
+    "category": "奈良県川上村",
+    "body": "紀の川水系の多目的ダム。洪水対策、用水供給、水力発電という複数の役割を考えます。",
+    "url": "https://www.kkr.mlit.go.jp/river/dam/ootaki.html",
+    "credit": "国土交通省近畿地方整備局"
+  },
+  {
+    "id": "T35",
+    "title": "猿谷ダム",
+    "category": "奈良県五條市",
+    "body": "十津川上流のダム。大滝ダムと同じ統合管理事務所の管理対象であり、複数施設の運用体制に注目します。",
+    "url": "https://www.kkr.mlit.go.jp/kinokawa/",
+    "credit": "国土交通省紀の川ダム統合管理事務所"
+  },
+  {
+    "id": "P31",
+    "title": "海上の水上竜巻",
+    "category": "気象・海洋",
+    "body": "海面と接する回転する空気の柱。雷雨に伴う場合などがあり、危険なため接近せず観測資料で調べます。",
+    "url": "https://www.weather.gov/mfl/waterspouts",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P32",
+    "title": "海面に広がる泡",
+    "category": "海洋",
+    "body": "有機物を含む海水が波などでかき混ぜられると泡が生じることがあります。界面の物理化学を考える題材です。",
+    "url": "https://oceanservice.noaa.gov/facts/seafoam.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P33",
+    "title": "突発的な巨大波",
+    "category": "海洋",
+    "body": "周囲の波に比べて極端に大きな波が現れる現象。波の重なりや海流などが関係し得ます。航海上の危険性を資料で学びます。",
+    "url": "https://www.whoi.edu/ocean-learning-hub/ocean-facts/what-is-a-rogue-wave/",
+    "credit": "ウッズホール海洋研究所"
+  },
+  {
+    "id": "P34",
+    "title": "海底の熱水噴出孔",
+    "category": "海洋・地球科学",
+    "body": "海底の割れ目を通った海水が加熱され、鉱物を含む熱水として噴出します。海底地質と化学のつながりを考えます。",
+    "url": "https://www.pmel.noaa.gov/eoi/nemo/explorer/concepts/hydrothermal.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P35",
+    "title": "氷河から分離した氷山",
+    "category": "地球科学",
+    "body": "氷河や棚氷から分離した氷が水上に浮かびます。平らな形と不規則な形の違いなどから氷の生成過程を考えます。",
+    "url": "https://oceanservice.noaa.gov/facts/iceberg.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P36",
+    "title": "湖や湾の副振動",
+    "category": "海洋・水文",
+    "body": "閉じた水域や半閉鎖水域で水位が周期的に振動する現象。風や気圧などの外力と水域の形状が関係します。",
+    "url": "https://oceanservice.noaa.gov/facts/seiche.html?lv=true",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P37",
+    "title": "気象津波",
+    "category": "気象・海洋",
+    "body": "急な気圧や風の変化などに伴って津波に似た進行波が生じます。地震による津波とは発生原因が異なります。",
+    "url": "https://oceanservice.noaa.gov/facts/meteotsunami.html?pubDate=20250731",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P38",
+    "title": "サンゴの白化",
+    "category": "海洋生物",
+    "body": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。",
+    "url": "https://oceanservice.noaa.gov/facts/coral_bleach.html?os=__",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P39",
+    "title": "円盤状の海氷",
+    "category": "雪氷",
+    "body": "波立つ海で氷の粒が集まり、円盤状の氷になることがあります。パンケーキアイスと呼ばれる形態です。",
+    "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
+    "credit": "米国雪氷データセンター"
+  },
+  {
+    "id": "P40",
+    "title": "海氷に咲く霜の花",
+    "category": "雪氷",
+    "body": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。",
+    "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
+    "credit": "米国雪氷データセンター"
+  },
+  {
+    "id": "V36",
+    "title": "火星の青い夕暮れ",
+    "category": "惑星科学",
+    "body": "キュリオシティがゲールクレーターで撮影した日没。火星大気の微粒子による光の散乱を、地球の夕焼けと比べてみます。",
+    "url": "https://science.nasa.gov/photojournal/sunset-in-mars-gale-crater/",
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia19/pia19400/PIA19400.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/sunset-in-mars-gale-crater/",
+      "credit": "NASA/JPL-Caltech/MSSS/Texas A&M Univ.",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA19400"
+    },
+    "summary": "2015年4月15日、キュリオシティが火星のゲールクレーターで初めて夕日をカラー撮影しました。大気中の細かな塵による散乱で太陽の周囲が青く見えます。"
+  },
+  {
+    "id": "V37",
+    "title": "火星の巨大峡谷マリネリス",
+    "category": "惑星科学",
+    "body": "バイキング探査機の画像から峡谷群の広がりを見渡します。地球の峡谷とは異なる惑星規模の地形に注目します。",
+    "url": "https://science.nasa.gov/photojournal/valles-marineris/",
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00422/PIA00422.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/valles-marineris/",
+      "credit": "NASA/JPL/USGS",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA00422"
+    },
+    "summary": "バイキングの観測画像を合成したマリネリス峡谷の全景。原典では長さ3,000km超、平均深さ8kmと説明されています。地殻の構造運動と侵食による崩壊が形成に関わった可能性があります。"
+  },
+  {
+    "id": "V38",
+    "title": "ビクトリアクレーターの古い砂丘層",
+    "category": "惑星科学",
+    "body": "探査車オポチュニティの岩壁画像に残る地層を観察します。砂丘の移動が岩石の内部に記録されるという地質学の面白さを伝えます。",
+    "url": "https://science.nasa.gov/photojournal/details-of-layers-in-victoria-craters-cape-st-vincent/",
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia10/pia10210/PIA10210.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/details-of-layers-in-victoria-craters-cape-st-vincent/",
+      "credit": "NASA/JPL-Caltech/Cornell University",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA10210"
+    },
+    "summary": "2007年5月7日にオポチュニティが撮影した約12mの崖。16枚の青色フィルター画像から高解像度画像を再構成し、古い砂丘の堆積を示す斜交層理を識別しました。"
+  },
+  {
+    "id": "V39",
+    "title": "火星の巨大火山オリンポス山",
+    "category": "惑星科学",
+    "body": "バイキング探査機のモザイク画像で巨大な火山の全体像を観察します。裾野と山頂の形状に注目します。",
+    "url": "https://science.nasa.gov/photojournal/olympus-mons/",
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00300/PIA00300.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/olympus-mons/",
+      "credit": "NASA/JPL/USGS",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA00300"
+    },
+    "summary": "バイキング1号の観測モザイク。原典では基底幅600km超の巨大火山と最大約6kmの周縁崖が示されています。山頂のカルデラはマグマの流出に伴う反復的な陥没で形成されたと考えられます。"
+  },
+  {
+    "id": "V40",
+    "title": "土星の北極を囲む六角形",
+    "category": "惑星科学",
+    "body": "カッシーニ探査機が捉えた北極域の六角形の流れ。幾何学的な形を保つ惑星大気の運動を考えます。",
+    "url": "https://science.nasa.gov/photojournal/in-full-view-saturns-streaming-hexagon/",
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia17/pia17652/PIA17652.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/in-full-view-saturns-streaming-hexagon/",
+      "credit": "NASA/JPL-Caltech/SSI/Hampton University",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA17652"
+    },
+    "summary": "土星北極の六角形ジェット気流をカッシーニが観測。紫外線から赤外線までの波長を可視色に割り当て、中心の巨大渦や小規模な渦、内外の霞粒子の違いを示した画像です。"
+  },
+  {
+    "id": "V41",
+    "title": "北極圏のレナ川デルタ",
+    "category": "地球観測",
+    "body": "河口の分流と島々がつくる細かな模様。河川が運ぶ堆積物と北極圏の水環境を衛星画像から考えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lena-river-delta-2704/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/2000/2704/landsat_art_lena_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lena-river-delta-2704/",
+      "credit": "USGS EROS Data Center Satellite Systems Branch",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2000年7月27日のLandsat 7/ETM+観測。全長約4,400kmのレナ川が北極海へ流れ込むデルタを、短波赤外・赤外・赤の波長で合成しています。湿地はシベリアの野生生物の繁殖地です。"
+  },
+  {
+    "id": "V42",
+    "title": "ミシシッピ川の河口を宇宙から比較",
+    "category": "地球観測",
+    "body": "複数年の衛星画像を見比べ、海に向かって伸びるデルタの形を観察します。観測機器の違いによる見え方の変化にも注意します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/mississippi-river-delta-8103/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/8000/8103/missdelta_etm_2001288_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/mississippi-river-delta-8103/",
+      "credit": "NASA image created by Jesse Allen, using data provided by the University of Maryland’s Global Land Cover Facility",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2001年10月15日のLandsat 7画像。原典の1976年画像と比較すると河口部の堆積による陸地形成や海岸線の後退が見られます。ただしセンサーの違いも画像の色や細部に影響します。"
+  },
+  {
+    "id": "V43",
+    "title": "オカバンゴの内陸デルタ",
+    "category": "地球観測",
+    "body": "アフリカの湿地へ流れ込む季節的な洪水を衛星画像で見ます。水の供給に伴う湿地の広がりが見どころです。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/okavango-delta-84078/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84078/ISS040-E-008209_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/okavango-delta-84078/",
+      "credit": "ISS Crew Earth Observations Facility and Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年6月6日のISS撮影。太陽光の鏡面反射がカラハリ砂漠の内陸デルタの水域を際立たせます。アンゴラ高地からの洪水が約150kmの湿地を潤し、流入水の約2%だけがデルタ外へ流出します。"
+  },
+  {
+    "id": "V44",
+    "title": "アイスランドの夜間噴火を衛星で捉える",
+    "category": "地球観測",
+    "body": "ファグラダルスフィヤル付近の噴火を捉えたLandsatの資料。夜間にも識別される高温の溶岩に注目します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/landsat-views-a-nighttime-eruption-148085/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/148000/148085/iceland_oli_2021081_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/landsat-views-a-nighttime-eruption-148085/",
+      "credit": "NASA Earth Observatory image by Joshua Stevens, using Landsat data from the U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2021年3月22日のLandsat 8夜間観測。アイスランドの噴火で流れる高温の溶岩を短波赤外・近赤外のバンドで可視化しました。溶岩の熱放射を利用して夜間にも火山活動を観察できます。"
+  },
+  {
+    "id": "V45",
+    "title": "南大西洋の孤島に見つかった溶岩湖",
+    "category": "地球観測",
+    "body": "マウント・マイケルの山頂を調べた衛星観測。遠隔地の火山活動を熱の情報から研究する事例です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/145000/145328/lavalakeswir_oli_201831_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/",
+      "credit": "NASA Earth Observatory images by Lauren Dauphin, using Landsat data from the U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2018年1月31日のLandsat観測。南サンドイッチ諸島のマイケル山で、約30年分の複数衛星の熱異常を調べ、幅約110mの持続的な溶岩湖の存在を確認しました。"
+  },
+  {
+    "id": "V46",
+    "title": "サハラの目・リシャット構造",
+    "category": "地形",
+    "body": "モーリタニアに広がる巨大な同心円状地形。宇宙から識別できる岩石の模様を観察し、侵食と地質構造について考えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-eye-of-sahara-150060/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/150000/150060/iss063e043607_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/the-eye-of-sahara-150060/",
+      "credit": "ISS Crew Earth Observations Facility and Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2020年7月10日のISS撮影。直径約40kmのリシャット構造は、隕石衝突跡ではなく隆起した地質ドームです。岩石の侵食速度の違いが同心円状の尾根を生み出しました。"
+  },
+  {
+    "id": "V47",
+    "title": "グランド・プリズマティック温泉",
+    "category": "地熱・生命",
+    "body": "イエローストーンの色鮮やかな温泉を上空から見た資料。地熱環境に生きる微生物と水の色に注目します。画像は第三者の権利表示があるため公式ページで鑑賞します。 追加のUSGS地上写真はパブリックドメインです。",
+    "url": "https://www.usgs.gov/media/images/grand-prismatic-spring-0",
+    "credit": "USGS（Public Domain）",
+    "summary": "米国最大の温泉を展望歩道から撮影した別資料。中心の青色と周辺の橙色の対比から、地熱水と微生物の生息環境を考察できます。既存紹介の衛星画像とは異なる地上写真です。",
+    "photo": {
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U",
+      "source": "https://www.usgs.gov/media/images/grand-prismatic-spring-0",
+      "credit": "U.S. Geological Survey",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "V48",
+    "title": "ナトロン湖の赤い色彩",
+    "category": "地球観測",
+    "body": "タンザニアの塩湖の色と形を衛星画像で観察します。水位や塩類に富む環境が湖の景観に与える影響を考えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lake-natron-tanzania-5465/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5465/natron_ast_2003067_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lake-natron-tanzania-5465/",
+      "credit": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "タンザニアのナトロン湖は地溝帯の火山灰などに由来する強アルカリ性の塩湖です。降雨量や流入する温水によって水質と温度が変化し、フラミンゴの重要な繁殖地となっています。"
+  },
+  {
+    "id": "V49",
+    "title": "宇宙から見たグレートバリアリーフ",
+    "category": "海洋観測",
+    "body": "MISRによる自然色画像でオーストラリア沿岸のサンゴ礁を観察します。浅海と外洋の色の違いに注目します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/australias-great-barrier-reef-1337/",
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/1000/1337/PIA03401_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/australias-great-barrier-reef-1337/",
+      "credit": "NASA/GSFC/LaRC/JPL, MISR Team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "オーストラリアのクイーンズランド州沿岸を宇宙から観察した画像。沖合のサンゴ礁や島々が海岸線に沿って分布し、陸域にはサトウキビ栽培などの土地利用が見えます。"
+  },
+  {
+    "id": "V50",
+    "title": "火星のキャンドール峡谷の色彩",
+    "category": "惑星科学",
+    "body": "マーズ・オデッセイの画像で侵食された地層を観察します。岩石が重なっている様子と地形の関係が見どころです。",
+    "url": "https://science.nasa.gov/photojournal/candor-chasma-on-mars-in-color/",
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia04/pia04028/PIA04028.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/candor-chasma-on-mars-in-color/",
+      "credit": "NASA/JPL/Arizona State University/Cornell",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA04028"
+    },
+    "summary": "マーズ・オデッセイのTHEMIS可視3波長による約19×50kmの画像。峡谷内の層状岩石が風や重力による斜面移動で侵食され、暗い砂とみられる物質が一部を覆います。予備公開時点では放射・幾何補正が未完了の画像です。"
+  },
+  {
+    "id": "T36",
+    "title": "JAMSTEC横須賀本部",
+    "category": "神奈川県横須賀市",
+    "body": "海洋科学技術研究の本拠地。海洋観測を支える研究施設について公式資料から学びます。一般の施設見学可否は公式案内を確認してください。",
+    "url": "https://www.jamstec.go.jp/j/about/access/yokosuka.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T37",
+    "title": "JAMSTEC横浜研究所",
+    "category": "神奈川県横浜市",
+    "body": "スーパーコンピュータの地球シミュレータを利用した研究拠点。数値計算から地球環境や内部の動きを調べる技術に注目します。",
+    "url": "https://www.jamstec.go.jp/j/about/access/yokohama.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T38",
+    "title": "JAMSTECむつ研究所",
+    "category": "青森県むつ市",
+    "body": "旧研究船みらいの基地として開設された拠点。現在の津軽海峡などの海洋観測研究にも注目します。みらいは2025年12月退役済みです。",
+    "url": "https://www.jamstec.go.jp/mutsu/j/",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T39",
+    "title": "JAMSTEC高知コア研究所",
+    "category": "高知県南国市",
+    "body": "掘削で得られた地質試料の分析と保管を担う拠点。海底下の物質や生命の研究を支える分析技術を調べます。",
+    "url": "https://www.jamstec.go.jp/j/about/access/kochi.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T40",
+    "title": "国際海洋環境情報センターGODAC",
+    "category": "沖縄県名護市",
+    "body": "海洋研究データを集積し発信する情報拠点。観測結果が研究者や市民に届くまでの情報基盤を学びます。",
+    "url": "https://www.jamstec.go.jp/j/about/access/godac.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T41",
+    "title": "奥多々良木発電所",
+    "category": "兵庫県朝来市",
+    "body": "異なる水系に設けた上下の貯水池を水路で結ぶ純揚水式発電所。電力を水の位置エネルギーとして蓄える仕組みに注目します。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T42",
+    "title": "読書発電所",
+    "category": "長野県木曽郡",
+    "body": "大正期に運用を開始した水力発電所。運転中の発電所でありながら重要文化財に指定された産業遺産として、歴史と技術を学びます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T43",
+    "title": "蹴上発電所",
+    "category": "京都市",
+    "body": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T44",
+    "title": "宇治発電所",
+    "category": "京都府宇治市",
+    "body": "1913年に運転を開始した水路式発電所。琵琶湖の水を利用した発電と、近代の電力需要の拡大を考えます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T45",
+    "title": "大桑野尻発電所",
+    "category": "長野県木曽郡",
+    "body": "下流の河川環境を保つための放流水を利用する小規模水力発電所。既存の水管理とエネルギー回収の両立が見どころです。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T46",
+    "title": "新黒薙第二発電所",
+    "category": "富山県黒部市",
+    "body": "既存の水圧管から分岐して設けた発電所。水力資源の追加活用と既存設備を利用した改良を学ぶ事例です。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T47",
+    "title": "出し平発電所",
+    "category": "富山県黒部市",
+    "body": "ダム下流の環境維持に必要な放流水で発電する施設。水の利用目的を複数組み合わせる技術を考えます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T48",
+    "title": "琵琶湖疏水",
+    "category": "滋賀県大津市から京都市",
+    "body": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。",
+    "url": "https://www.maff.go.jp/j/nousin/sekkei/museum/m_bunka/siseki4/",
+    "credit": "農林水産省"
+  },
+  {
+    "id": "T49",
+    "title": "蹴上インクライン",
+    "category": "京都市",
+    "body": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。",
+    "url": "https://biwakososui.city.kyoto.lg.jp/episode/detail/8",
+    "credit": "京都市・琵琶湖疏水日本遺産"
+  },
+  {
+    "id": "T50",
+    "title": "琵琶湖疏水記念館",
+    "category": "京都市",
+    "body": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。",
+    "url": "https://www.city.kyoto.lg.jp/suido/page/0000359831.html",
+    "credit": "京都市上下水道局"
+  },
+  {
+    "id": "P41",
+    "title": "間欠泉",
+    "category": "地熱",
+    "body": "地下の熱水と蒸気が狭い通路などの条件によって周期的に噴出します。高温のため指定区域外には入らず資料で観察します。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P42",
+    "title": "泥火山状の熱水泥壺",
+    "category": "地熱",
+    "body": "熱水と地熱に由来する化学反応で変質した岩石が泥となり、気体で泡立つことがあります。熱水活動の一形態です。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P43",
+    "title": "噴気孔",
+    "category": "火山",
+    "body": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P44",
+    "title": "トラバーチンの石灰華段丘",
+    "category": "地熱・地質",
+    "body": "石灰岩を通過した温泉水から炭酸カルシウムが沈殿して、段状の地形が発達することがあります。水と岩石の化学反応が見どころです。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P45",
+    "title": "柱状節理",
+    "category": "地質",
+    "body": "溶岩などが冷却・収縮すると規則的な割れ目が発達し、多角形の柱をつくる場合があります。幾何学的な岩壁の成因を考えます。",
+    "url": "https://www.nps.gov/subjects/volcanoes/columnar-jointing.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P46",
+    "title": "溶岩洞窟",
+    "category": "火山・地質",
+    "body": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。",
+    "url": "https://volcano.wr.usgs.gov/vsc/glossary/lava_tube.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P47",
+    "title": "枕状溶岩",
+    "category": "火山・海洋",
+    "body": "水中で溶岩が急冷され、丸みを帯びた形に成長することがあります。水中での噴出を示す地質学的な証拠です。",
+    "url": "https://volcano.wr.usgs.gov/vsc/glossary/pillow_lava.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P48",
+    "title": "パホイホイ溶岩",
+    "category": "火山",
+    "body": "滑らかで縄状にも見える表面を持つ玄武岩質溶岩。冷却しつつ流れる溶岩の表面形態の一つです。",
+    "url": "https://volcano.wr.usgs.gov/volcanic_ash/glossary/pahoehoe.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P49",
+    "title": "アア溶岩",
+    "category": "火山",
+    "body": "表面が粗い岩塊状になる溶岩流の形態。なめらかなパホイホイ溶岩と対比し、溶岩の流れと固化を考えます。",
+    "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P50",
+    "title": "溶岩ドーム",
+    "category": "火山",
+    "body": "粘性の大きい溶岩が火口付近に盛り上がって形成する地形。崩壊による火砕流の危険があり、遠隔観測が重要です。",
+    "url": "https://volcanoes.usgs.gov/vsc/glossary/dome.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P51",
+    "title": "火山泥流ラハール",
+    "category": "火山・水文",
+    "body": "水と火山性の土砂が混ざって流下する現象。降雨や雪氷の融解などが関係し、河川沿いの防災に重要です。",
+    "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lahar.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P52",
+    "title": "火砕流",
+    "category": "火山",
+    "body": "高温の火山ガスと火山砕屑物が斜面を流れる危険な現象。噴煙柱や溶岩ドームの崩壊などで発生する場合があります。現地観察ではなく公開資料で学びます。",
+    "url": "https://volcanoes.usgs.gov/vsc/glossary/pyroclastic_flow.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P53",
+    "title": "溶岩湖",
+    "category": "火山",
+    "body": "火口などのくぼみに溶融した溶岩がたまる現象。長く存続する例は少なく、熱観測が研究に役立ちます。",
+    "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lavalake.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P54",
+    "title": "カルデラの形成",
+    "category": "火山・地形",
+    "body": "大規模な噴火などに伴い火山の地盤が陥没して広いくぼ地ができることがあります。火山内部のマグマと地表変化を考えます。",
+    "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P55",
+    "title": "離岸流",
+    "category": "沿岸海洋",
+    "body": "海岸近くから沖へ向かう強い流れ。波の分布や海岸地形と関係し、水難事故につながるため実地で追わず安全資料で学びます。",
+    "url": "https://oceanservice.noaa.gov/facts/ripcurrent.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "V51",
+    "title": "渦巻銀河NGC 628",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。正面に近い向きの銀河で、渦巻腕に沿う星と塵の分布を比較できます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-628/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403c.jpg",
+      "source": "https://esawebb.org/images/weic2403c/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,200万光年先のうお座の銀河。Webbの赤外線画像では正面を向いた渦巻腕に沿って塵の細かな構造が見えます。PHANGS計画では星の誕生から周囲へのエネルギー放出までを調べています。"
+  },
+  {
+    "id": "V52",
+    "title": "棒渦巻銀河NGC 1365",
+    "category": "宇宙",
+    "body": "近赤外線・中赤外線などを用いたWebbとHubbleの観測比較。中心の棒状構造と渦巻腕の配置を見ます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1365/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403f.jpg",
+      "source": "https://esawebb.org/images/weic2403f/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5,600万光年先のろ座の銀河。中心を横切る棒状構造には逆S字状に曲がる塵の筋が重なっています。Webbの近・中赤外線観測から星形成に関わる星間物質の構造を研究できます。"
+  },
+  {
+    "id": "V53",
+    "title": "NGC 7496の泡状構造",
+    "category": "宇宙",
+    "body": "Webbの中赤外線画像。渦巻腕の空洞や殻状の構造から若い星と周囲の物質の関係を考えます。",
+    "url": "https://science.nasa.gov/asset/webb/ngc-7496-miri-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403t.jpg",
+      "source": "https://esawebb.org/images/weic2403t/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2,400万光年先のつる座の銀河。明るい中心から逆S字を描く棒と腕が伸びています。PHANGS計画のWebb観測により、星形成と周囲のガス・塵の構造の関係を調べられます。"
+  },
+  {
+    "id": "V54",
+    "title": "渦巻銀河NGC 1672",
+    "category": "宇宙",
+    "body": "WebbとHubbleの観測を比較し、銀河中心と腕に沿った発光領域を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1672/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403k.jpg",
+      "source": "https://esawebb.org/images/weic2403k/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,000万光年先のかじき座の銀河。中央の棒状構造から二本の渦巻腕が伸びています。Webbの赤外線画像は星と細い塵の筋が組み合わさった銀河中心部の構造を示しています。"
+  },
+  {
+    "id": "V55",
+    "title": "NGC 1433の塵の網",
+    "category": "宇宙",
+    "body": "WebbのMIRIで観測した棒渦巻銀河。中赤外線で現れる塵の構造に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/ngc-1433-miri-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2306a.jpg",
+      "source": "https://esawebb.org/images/weic2306a/",
+      "credit": "NASA, ESA, CSA, and J. Lee (NOIRLab), A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "中赤外線では若い星が周囲の塵やガスにエネルギーを与え、空洞や明るい筋を生み出す様子が見えます。中心の二重環は棒の方向に沿って密に巻いた渦巻腕です。"
+  },
+  {
+    "id": "V56",
+    "title": "NGC 1512の棒と腕",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。中心の棒状構造から伸びる腕と星間物質の分布を見ます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1512/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403i.jpg",
+      "source": "https://esawebb.org/images/weic2403i/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のとけい座の棒渦巻銀河。中心の明るい核とそれを囲む環、棒を横切る塵の筋、棒の両端につながる渦巻腕がWebbの赤外線画像に現れています。"
+  },
+  {
+    "id": "V57",
+    "title": "渦巻銀河NGC 1566",
+    "category": "宇宙",
+    "body": "WebbとHubbleの異なる波長の画像を見比べ、渦巻構造と星間物質の見え方を学びます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1566/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403j.jpg",
+      "source": "https://esawebb.org/images/weic2403j/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), R. Chandar (UToledo), D. Calzetti (UMass), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,000万光年先のかじき座の渦巻銀河。中心部を取り巻く二本の際立った渦巻腕をWebbが赤外線で観測しました。腕に沿う塵の構造を手掛かりに星形成の過程を研究しています。"
+  },
+  {
+    "id": "V58",
+    "title": "NGC 1300の巨大な棒状構造",
+    "category": "宇宙",
+    "body": "WebbとHubbleの画像で、銀河中心を横切る棒と渦巻腕のつながりを観察します。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1300/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403e.jpg",
+      "source": "https://esawebb.org/images/weic2403e/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,900万光年先のエリダヌス座の棒渦巻銀河。Webbの赤外線画像では明るい中心から伸びる棒と二本の渦巻腕が逆S字を描きます。星間物質の分布と星形成を調べる題材です。"
+  },
+  {
+    "id": "V59",
+    "title": "NGC 3351の円環状構造",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。中心周辺と外側の腕の形状を見比べ、星形成と銀河構造を考えます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-3351/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403m.jpg",
+      "source": "https://esawebb.org/images/weic2403m/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,300万光年先のしし座の棒渦巻銀河。正面に近い向きで、中心の明るい核と楕円形の構造、外縁で大きな環を描く細い腕が見えます。"
+  },
+  {
+    "id": "V60",
+    "title": "IC 5332の繊細な渦巻腕",
+    "category": "宇宙",
+    "body": "WebbとHubbleの観測画像。星と塵の異なる見え方を比較します。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ic-5332/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403b.jpg",
+      "source": "https://esawebb.org/images/weic2403b/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), R. Chandar (UToledo), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のちょうこくしつ座の渦巻銀河。中心の淡い青色に対して骨格のように伸びる腕が目立ちます。赤外線観測で星と星間物質の分布を比較できます。"
+  },
+  {
+    "id": "V61",
+    "title": "渦巻銀河NGC 1385",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像で、銀河内の明るい領域と暗い筋の分布を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1385/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403g.jpg",
+      "source": "https://esawebb.org/images/weic2403g/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のろ座の渦巻銀河。正面に近い向きで、不規則な細い筋状構造が広がり、中心に淡い青色の領域があります。PHANGS計画の星形成研究に使われています。"
+  },
+  {
+    "id": "V62",
+    "title": "宇宙のクエスチョンマーク",
+    "category": "宇宙",
+    "body": "WebbとHubbleの画像で、銀河団の重力レンズによって背景銀河の像が複数現れる例を観察します。",
+    "url": "https://science.nasa.gov/asset/webb/question-mark-galaxy-hubble-and-webb-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/questionmark3.jpg",
+      "source": "https://esawebb.org/images/questionmark3/",
+      "credit": "NASA, ESA, CSA, STScI, V. Estrada-Carpenter (Saint Mary’s University)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "銀河団MACS-J0417.5-1154の重力レンズによって、背景銀河が複数の像となり疑問符状に見えます。Hubbleの紫外線とWebbの赤外線を比較すると塵に隠れた星形成領域を調べられます。"
+  },
+  {
+    "id": "V63",
+    "title": "小マゼラン雲の星団NGC 346",
+    "category": "宇宙",
+    "body": "Webbの近赤外線画像。若い星を含む星団と周囲のガスや塵の複雑な分布を見ます。",
+    "url": "https://science.nasa.gov/asset/webb/ngc-346-nircam-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2301a.jpg",
+      "source": "https://esawebb.org/images/weic2301a/",
+      "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "天の川銀河に近い小マゼラン雲の活発な星形成領域。近赤外線画像では不規則に広がるガス・塵の領域と多数の星が見えます。近傍の矮小銀河における星形成の観測例です。"
+  },
+  {
+    "id": "V64",
+    "title": "ソンブレロ銀河",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。銀河を取り巻く塵の環の細かな構造が見どころです。",
+    "url": "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2427a.jpg",
+      "source": "https://esawebb.org/images/weic2427a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のおとめ座の銀河。中赤外線観測で外側の環に分布する塵の塊を分解して観測しました。環の年間星形成量は太陽質量1個分未満とされています。"
+  },
+  {
+    "id": "V65",
+    "title": "ペンギンと卵の銀河Arp 142",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。相互作用する二つの銀河の形が重力によって変化する様子を観察します。",
+    "url": "https://science.nasa.gov/asset/webb/interacting-galaxies-arp-142-hubble-and-webb-image/",
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2420a.jpg",
+      "source": "https://esawebb.org/images/weic2420a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3億2,600万光年先の相互作用銀河。約2,500万〜7,500万年前の接近で渦巻腕が変形し、星形成が活発になりました。ガスの少ない楕円銀河は比較的コンパクトな形を保っています。"
+  },
+  {
+    "id": "T51",
+    "title": "建築研究所・防耐火実験棟",
+    "category": "茨城県つくば市",
+    "body": "建築材料や部材の火災時の性能を調べる施設。発熱や発煙の測定と防火設計の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/01.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T52",
+    "title": "建築研究所・屋外火災実験場",
+    "category": "茨城県つくば市",
+    "body": "屋内で扱いにくい実物大の火災などを研究する実験場。火災安全の評価に必要な観測技術を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/04.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T53",
+    "title": "建築研究所・屋外施工実験場",
+    "category": "茨城県つくば市",
+    "body": "実際の建設現場に近い条件で施工技術を検証する施設。実大試験と施工品質の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/06.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T54",
+    "title": "建築研究所・実大構造物実験棟",
+    "category": "茨城県つくば市",
+    "body": "反力床や反力壁を利用して建築構造物の耐震性能を調べます。実物大での載荷試験が見どころです。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/08.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T55",
+    "title": "建築研究所・風雨実験棟",
+    "category": "茨城県つくば市",
+    "body": "風と雨が建築物に与える影響を調べる研究施設。外装や雨水対策の性能評価を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T56",
+    "title": "建築研究所・建築基礎・地盤実験棟",
+    "category": "茨城県つくば市",
+    "body": "建築物を支える基礎と地盤に関する実験施設。上部構造と地盤の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T57",
+    "title": "建築研究所・建築環境実験棟",
+    "category": "茨城県つくば市",
+    "body": "室内環境と建築の性能を検討する研究施設。快適性と省エネルギーの両立を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T58",
+    "title": "建築研究所・設備実験棟",
+    "category": "茨城県つくば市",
+    "body": "空調・衛生・電気設備の性能評価に関する研究施設。設備の測定と検査方法を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/15.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T59",
+    "title": "建築研究所・建築音響実験棟",
+    "category": "茨城県つくば市",
+    "body": "建築の音環境に関する研究施設。遮音や室内音響の性能を評価する考え方に注目します。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T60",
+    "title": "建築研究所・建築材料実験棟",
+    "category": "茨城県つくば市",
+    "body": "各種建築材料を分析し性質を研究する施設。電子顕微鏡などを使う材料評価と設計の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/19.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T61",
+    "title": "土木研究所・水理実験施設",
+    "category": "茨城県つくば市",
+    "body": "複数のポンプを用いてダム模型や開水路の実験を行う施設。流量と水位の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
+    "credit": "土木研究所・実験施設一覧"
+  },
+  {
+    "id": "T62",
+    "title": "土木研究所・流速計検定施設",
+    "category": "茨城県つくば市",
+    "body": "水路上の台車で流速計を移動させて検定する施設。河川観測の計測精度を支える仕組みです。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
+    "credit": "土木研究所・実験施設一覧"
+  },
+  {
+    "id": "T63",
+    "title": "土木研究所・舗装走行実験場",
+    "category": "茨城県つくば市",
+    "body": "試験路を車両が繰り返し走行する実験施設。舗装の耐久性と交通荷重の関係を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
+    "credit": "土木研究所・実験施設一覧"
+  },
+  {
+    "id": "T64",
+    "title": "土木研究所・建設DX実験フィールド",
+    "category": "茨城県つくば市",
+    "body": "建設機械を用いて遠隔操作や自律施工などを検証する実験場。建設現場の自動化を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/team/advanced/facilities.html",
+    "credit": "土木研究所"
+  },
+  {
+    "id": "T65",
+    "title": "土木研究所・水中環境実験施設",
+    "category": "茨城県つくば市",
+    "body": "水槽を利用して水中で動く機器や施工方法を研究します。水中作業の計測と機械技術に注目します。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/team/advanced/facilities.html",
+    "credit": "土木研究所"
+  },
+  {
+    "id": "P56",
+    "title": "藤原の効果",
+    "category": "気象",
+    "body": "近づいた二つの低気圧性渦が互いの運動に影響を与える現象。台風の進路を考える手がかりですが、必ず合体するわけではありません。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P57",
+    "title": "ヒートバースト",
+    "category": "気象",
+    "body": "衰弱する雷雨に伴い乾いた空気が下降して断熱圧縮で昇温する現象。地上で急な高温や突風が発生することがあります。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P58",
+    "title": "ハブーブ",
+    "category": "気象",
+    "body": "雷雨からの冷気外出流などで砂塵が持ち上がり、壁のように進む現象。視程が急低下するため安全な屋内で避難します。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P59",
+    "title": "スコールライン",
+    "category": "気象",
+    "body": "雷雨が帯状に連なる組織化した対流。強風や雷、激しい降水を伴うため安全な場所で情報を確認します。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P60",
+    "title": "火山雷",
+    "category": "火山・電気",
+    "body": "噴煙中の火山灰などの粒子の衝突による帯電などで放電が起きる現象。危険な噴火現象のため遠隔資料で学びます。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P61",
+    "title": "雪まくり",
+    "category": "雪氷",
+    "body": "適度に湿った雪が風や斜面で巻き取られ、円筒状になることがあります。気温と雪質、風の組合せが見どころです。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P62",
+    "title": "ヘアアイス",
+    "category": "雪氷・生物",
+    "body": "腐朽した木の表面に毛髪のような細い氷が形成される現象。菌類が細い氷の形状の維持に関係します。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P63",
+    "title": "ペニテンテ",
+    "category": "雪氷",
+    "body": "高地など乾燥した環境で雪氷の昇華が不均一に進み、尖った雪氷の列が形成されることがあります。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P64",
+    "title": "光輪（グローリー）",
+    "category": "大気光学",
+    "body": "観察者から見て光源と反対側にある雲粒などによる光の後方散乱で色の輪が見える現象です。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P65",
+    "title": "薄明光線",
+    "category": "大気光学",
+    "body": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P66",
+    "title": "モレーンの形成",
+    "category": "氷河地形",
+    "body": "氷河が運んだ岩石や土砂が縁や末端などに堆積し、尾根状の地形をつくります。かつての氷河の広がりを読み解く手がかりです。",
+    "url": "https://www.nps.gov/articles/lateralmedialmoraines.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P67",
+    "title": "ケトル湖",
+    "category": "氷河地形",
+    "body": "堆積物に取り残された氷塊が融けてくぼ地ができ、水がたまると湖になります。",
+    "url": "https://www.nps.gov/articles/kettles.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P68",
+    "title": "ドラムリン",
+    "category": "氷河地形",
+    "body": "氷河の流れに沿って形成された細長い堆積物の丘。形や分布から過去の氷河の流れを考えます。",
+    "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局・氷河地形解説"
+  },
+  {
+    "id": "P69",
+    "title": "エスカー",
+    "category": "氷河地形",
+    "body": "氷河の下などを流れる融解水が運んだ砂礫が、氷河の消失後に細長い尾根として残ることがあります。",
+    "url": "https://www.nps.gov/articles/outwashplainsandeskers.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P70",
+    "title": "氷河粉による乳白色の水",
+    "category": "氷河・水文",
+    "body": "氷河が岩石を磨砕して生じた微粒子が水に混ざり、湖や河川の色を変えることがあります。",
+    "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局・氷河地形解説"
+  },
+  {
+    "id": "V66",
+    "title": "M2 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。可視光と赤外線を使った観測で星の密集した領域を比べます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1913a.jpg",
+      "source": "https://esahubble.org/images/potw1913a/",
+      "credit": "ESA/Hubble & NASA, G. Piotto et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5万5千光年先、直径約175光年の球状星団。約15万個の星が重力で結び付き、中心に質量が集中しています。約130億年前に形成された古い星団です。"
+  },
+  {
+    "id": "V67",
+    "title": "M3 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。多数の恒星が密集する星団。星の色と明るさの違いに注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1914a.jpg",
+      "source": "https://esahubble.org/images/potw1914a/",
+      "credit": "ESA/Hubble & NASA, G. Piotto et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3万4千光年先の球状星団。青色は必ずしも若い年齢を意味しません。近接する恒星から物質を受け取って質量が増え、青く見える青色はぐれ星が観測されています。"
+  },
+  {
+    "id": "V68",
+    "title": "M4 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。さそり座のアンタレスに近い方向に見える星団。中心部の星の分布を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1236a.jpg",
+      "source": "https://esahubble.org/images/potw1236a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約7千光年先にある数十万個の星の密集領域。中心付近には中間質量ブラックホールが存在する可能性が指摘されていますが、画像そのものは存在を確定するものではありません。"
+  },
+  {
+    "id": "V69",
+    "title": "M5 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。古い恒星の集団。星団の色と恒星進化の関係を学ぶ入口です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1416a.jpg",
+      "source": "https://esahubble.org/images/potw1416a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万4500光年先にある約130億歳の球状星団。古い星が大半を占める一方、若く見える青色はぐれ星が存在し、恒星同士の衝突や物質移動がその形成に関わると考えられています。"
+  },
+  {
+    "id": "V70",
+    "title": "M7 散開星団",
+    "category": "宇宙",
+    "body": "Hubble観測。メシエ天体の中で最も南に位置する天体。星の広がりを観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/eso1406a.jpg",
+      "source": "https://www.eso.org/public/images/eso1406a/",
+      "credit": "ESO",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約800光年先の散開星団NGC 6475。チリのラ・シヤ天文台のMPG/ESO 2.2m望遠鏡で可視光と近赤外線を観測した画像です。さそり座の尾の方向にあり、肉眼でも見える明るい星団です。"
+  },
+  {
+    "id": "V71",
+    "title": "M8 干潟星雲",
+    "category": "宇宙",
+    "body": "Hubble観測。若い星からの紫外線で周囲のガスが電離する星形成領域です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic1808a.jpg",
+      "source": "https://esahubble.org/images/heic1808a/",
+      "credit": "NASA, ESA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約4,000光年先の星形成領域。2018年2月12〜18日にWFC3で観測した画像は、星雲全体のうち約4光年幅の領域を写しています。星雲全体は幅約55光年、高さ約20光年です。"
+  },
+  {
+    "id": "V72",
+    "title": "M9 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。銀河系中心に比較的近い星団。恒星の密集度を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic1205a.jpg",
+      "source": "https://esahubble.org/images/heic1205a/",
+      "credit": "NASA & ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万5千光年先の球状星団を中心部まで個々の星に分解して撮影。赤い星と青い星の色の違いから、恒星の表面温度の違いを読み取れます。"
+  },
+  {
+    "id": "V73",
+    "title": "M10 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。可視光と赤外線で捉えた密集した中心領域を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1225a.jpg",
+      "source": "https://esahubble.org/images/potw1225a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1万5千光年先、直径約80光年の球状星団。可視光と近赤外線の合成画像は直径約13光年の明るい中心部を捉え、肉眼では見えない恒星を分解して示しています。"
+  },
+  {
+    "id": "V74",
+    "title": "M11 野鴨星団",
+    "category": "宇宙",
+    "body": "Hubble観測。明るい星の配列が特徴的な散開星団。球状星団とは異なる構造を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/eso1430a.jpg",
+      "source": "https://www.eso.org/public/images/eso1430a/",
+      "credit": "ESO",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,000光年先の散開星団をラ・シヤ天文台の広視野カメラで撮影。中心の青い星は若く高温の星団の恒星で、周囲の赤みを帯びた星はより古く低温の背景星です。"
+  },
+  {
+    "id": "V75",
+    "title": "M12 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。低質量星の減少と銀河系の重力の影響を考える題材です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1113a.jpg",
+      "source": "https://esahubble.org/images/potw1113a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万3千光年先の球状星団。低質量星が予想より少なく、銀河中心付近を通過する際に恒星を失った可能性があります。密集した星々の進化を考える観測例です。"
+  },
+  {
+    "id": "V76",
+    "title": "M13 ヘルクレス座球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。恒星が高密度で集まる球状星団。外側と中心の密度差に注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1011a.jpg",
+      "source": "https://esahubble.org/images/potw1011a/",
+      "credit": "ESA/Hubble and NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万5千光年先、直径約145光年の球状星団。可視光と近赤外線の三つのフィルターで中心部を撮影し、数十万個の恒星が集まる領域を詳細に観察できます。"
+  },
+  {
+    "id": "V77",
+    "title": "M14 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。多数の恒星で構成される星団。分解された個々の星を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo9012a.jpg",
+      "source": "https://esahubble.org/images/opo9012a/",
+      "credit": "NASA/ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "1990年公開の比較画像。左はチリの地上4m望遠鏡（分解能1.5秒角）、右はHubbleの微光天体カメラ（恒星像の直径0.08秒角）。密集する星を分離して観測する能力の違いを示します。"
+  },
+  {
+    "id": "V78",
+    "title": "M17 オメガ星雲",
+    "category": "宇宙",
+    "body": "Hubble観測。明るいガスと暗い塵が共存する星形成領域。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0305a.jpg",
+      "source": "https://esahubble.org/images/heic0305a/",
+      "credit": "European Space Agency, NASA, and J. Hester (Arizona State University)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5,500光年先の星形成領域。若い大質量星の紫外線が冷たい水素ガスを加熱し、波状の構造を作ります。画像の色は硫黄・水素・酸素の放射を区別するために割り当てられています。"
+  },
+  {
+    "id": "V79",
+    "title": "M19 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。へびつかい座方向にある星団。投影された輪郭を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-19/",
+    "credit": "NASA・ESA・Hubble",
+    "summary": "約28,500光年先の球状星団。Hubbleの紫外・可視・近赤外観測で星団の形成と恒星集団の構成を研究します。画像右中央の観測欠損は地上のVictor M. Blanco 4m望遠鏡のデータで補完されており、Hubble単独の画像ではありません。銀河中心の潮汐力が星団の形状に関与する可能性があります。",
+    "photo": {
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp",
+      "source": "https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/",
+      "credit": "NASA, ESA, and C. Johnson (STScI); Image Processing: Gladys Kober",
+      "license": "NASA media usage guidelines"
+    }
+  },
+  {
+    "id": "V80",
+    "title": "M20 三裂星雲",
+    "category": "宇宙",
+    "body": "Hubble観測。星間物質の暗い筋で分かれて見える星雲。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo0417a.jpg",
+      "source": "https://esahubble.org/images/opo0417a/",
+      "credit": "NASA, ESA, and The Hubble Heritage Team (AURA/STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "発光するガスを横切る三本の暗い塵の帯が特徴の星形成領域。塵が背後の光を遮ることで、星雲内部の物質分布が浮かび上がります。"
+  },
+  {
+    "id": "V81",
+    "title": "M22 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。いて座方向の球状星団。高密度の恒星集団を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1514a.jpg",
+      "source": "https://esahubble.org/images/potw1514a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1万光年先、直径約70光年の球状星団の中心部。密集する恒星を分解した画像です。手前のガスと塵による減光もあり、恒星の分布や進化を調べる際にはその影響を考慮する必要があります。"
+  },
+  {
+    "id": "V82",
+    "title": "M24 いて座スタークラウド",
+    "category": "宇宙",
+    "body": "Hubble観測。塵による遮蔽が少ない方向に銀河系の星が多数見える領域です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/potw2237a.jpg",
+      "source": "https://www.eso.org/public/images/potw2237a/",
+      "credit": "ESO/VPHAS+ team. Acknowledgement: Cambridge Astronomical Survey Unit",
+      "license": "CC BY 4.0"
+    },
+    "summary": "M24の一部にある暗黒星雲Barnard 92と93を、ESOのVLT Survey Telescopeで観測。背景の恒星の光を遮る塵の分布を比較でき、銀河面の星と星間物質を調べる資料です。"
+  },
+  {
+    "id": "V83",
+    "title": "M27 あれい星雲",
+    "category": "宇宙",
+    "body": "Hubble観測。恒星が晩年に放出したガスが二つの葉状に見える惑星状星雲です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo0306a.jpg",
+      "source": "https://esahubble.org/images/opo0306a/",
+      "credit": "NASA/ESA and the Hubble Heritage Team (STScI/AURA)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1200光年以上離れた惑星状星雲。晩年の恒星から放出された外層のガスが発光し、拡大画像ではガスの塊が筋を引くような構造が見えます。"
+  },
+  {
+    "id": "V84",
+    "title": "M28 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。高速自転する中性子星を含む星団。恒星の終末と星団の関係を考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1910a.jpg",
+      "source": "https://esahubble.org/images/potw1910a/",
+      "credit": "ESA/Hubble & NASA, J. E. Grindlay et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1万8千光年先の球状星団。地上から双眼鏡で見ると淡い雲のように見えますが、宇宙望遠鏡の高い分解能では密集した恒星を一つずつ見分けられます。"
+  },
+  {
+    "id": "V85",
+    "title": "M30 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。青色はぐれ星の研究対象。星同士の相互作用が恒星進化に与える影響を考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0918a.jpg",
+      "source": "https://esahubble.org/images/heic0918a/",
+      "credit": "NASA/ ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万8千光年先の約130億歳の球状星団。恒星の衝突と連星間の物質移動という二つの経路で形成された青色はぐれ星が、Hubbleの観測データから識別されています。"
+  },
+  {
+    "id": "V86",
+    "title": "M31 アンドロメダ銀河",
+    "category": "宇宙",
+    "body": "Hubble観測。多数の撮影画像を組み合わせた観測で近傍の巨大銀河を調べます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic2501a.jpg",
+      "source": "https://esahubble.org/images/heic2501a/",
+      "credit": "NASA, ESA, B. Williams (University of Washington)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2025年公開のアンドロメダ銀河のパノラマ。多数の画像をつないだモザイクで、約2億個の恒星を識別し、銀河の構造や形成史を調べる資料となっています。"
+  },
+  {
+    "id": "V87",
+    "title": "M32 矮小楕円銀河",
+    "category": "宇宙",
+    "body": "Hubble観測。アンドロメダ銀河の伴銀河。大きな銀河と小さな銀河の構造を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo9209a.jpg",
+      "source": "https://esahubble.org/images/opo9209a/",
+      "credit": "Tod R. Lauer/NASA/ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "1991年8月17日の緑色光による観測。中心へ向かって明るさが増す様子が、恒星の強い集中を示します。原典の理論モデルは約300万太陽質量の中心ブラックホールと整合するとしています。"
+  },
+  {
+    "id": "V88",
+    "title": "M33 さんかく座銀河",
+    "category": "宇宙",
+    "body": "Hubble観測。局所銀河群の渦巻銀河。天の川銀河との形態比較に役立ちます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic1901a.jpg",
+      "source": "https://esahubble.org/images/heic1901a/",
+      "credit": "NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約300万光年先の銀河を54方向の観測から合成した巨大モザイク。中心部と内側の渦巻腕に数百万の恒星、多数の星団と明るい星雲が見えます。"
+  },
+  {
+    "id": "V89",
+    "title": "M35 散開星団",
+    "category": "宇宙",
+    "body": "Hubble観測。ふたご座方向にある星団。恒星の色と分布を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/b10.jpg",
+      "source": "https://www.eso.org/public/images/b10/",
+      "credit": "ESO/S. Brunier",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000光年先の散開星団M35の写真。近くに見えるNGC 2158はより密集し、古い恒星を含む別の散開星団です。見かけの密度だけで星団の分類を決められないことが分かります。"
+  },
+  {
+    "id": "V90",
+    "title": "M42 オリオン大星雲",
+    "category": "宇宙",
+    "body": "Hubble観測。若い星が生まれるガスと塵の領域。星形成の観測例です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0601a.jpg",
+      "source": "https://esahubble.org/images/heic0601a/",
+      "credit": "NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2004〜2005年のHubble画像520枚と地上観測を合成したモザイク。3,000個以上の恒星が写り、中心のトラペジウムの紫外線が星雲に空洞を形成しています。"
+  },
+  {
+    "id": "V91",
+    "title": "M43 星雲",
+    "category": "宇宙",
+    "body": "Hubble観測。オリオン大星雲に隣接する電離ガス領域。周辺の暗い塵との境界を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1109a.jpg",
+      "source": "https://esahubble.org/images/potw1109a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "オリオン大星雲M42と暗い塵の帯で隔てられた星形成領域。ACSの555nmと814nmの観測を合成し、若い高温星や塵に覆われたさらに若い星の周囲の構造を示しています。"
+  },
+  {
+    "id": "V92",
+    "title": "M44 プレセペ星団",
+    "category": "宇宙",
+    "body": "Hubble観測。比較的広がった散開星団。星団の見かけの密度を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-44/",
+    "credit": "NASA・ESA・Hubble",
+    "summary": "約600光年先の散開星団で、約1,000個の恒星からなります。Hubbleの画像は星団全体ではなく周辺の狭い視野を捉え、背景銀河も写しています。",
+    "photo": {
+      "url": "https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg",
+      "source": "https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/",
+      "credit": "NASA, ESA and C. Scarlata (University of Minnesota - Twin Cities); Processing: Gladys Kober (NASA/Catholic University of America)",
+      "license": "NASA media usage guidelines"
+    }
+  },
+  {
+    "id": "V93",
+    "title": "M45 プレアデス星団",
+    "category": "宇宙",
+    "body": "Hubble観測。明るい若い星と周囲の星間物質の関係に注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo0420a.jpg",
+      "source": "https://esahubble.org/images/opo0420a/",
+      "credit": "NASA, ESA and AURA/Caltech",
+      "license": "CC BY 4.0"
+    },
+    "summary": "DSSの地上観測写真にHubbleの精密誘導センサーの観測範囲を重ねた図。2004年の発表では、このセンサーによる測定でプレアデス星団までの距離を約440光年と求めています。"
+  },
+  {
+    "id": "V94",
+    "title": "M46 散開星団",
+    "category": "宇宙",
+    "body": "Hubble観測。視線方向に星団と惑星状星雲が重なる観測例。見かけの位置と物理的な関係を区別します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/eso1441c.jpg",
+      "source": "https://www.eso.org/public/images/eso1441c/",
+      "credit": "ESO/Digitized Sky Survey 2. Acknowledgement: Davide De Martin",
+      "license": "CC BY 4.0"
+    },
+    "summary": "Digitized Sky Survey 2の画像を合成した広視野資料。中央のM47と左端付近のM46は同じ方向に見えますが、M46の方が遠く、多数の星を含みます。見かけの位置と距離を区別して観察できます。"
+  },
+  {
+    "id": "V95",
+    "title": "M48 散開星団",
+    "category": "宇宙",
+    "body": "Hubble観測。うみへび座方向にある星団。星の分布と色の違いを見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/",
+    "credit": "NASA・ESA・Hubble",
+    "summary": "約2,500光年先の散開星団NGC 2548。Hubbleの画像は星団の一部で、広視野カメラWFC3の較正に使われた観測です。星団全体と部分画像の違いに注意します。",
+    "photo": {
+      "url": "https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg",
+      "source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/",
+      "credit": "NASA, ESA, A. Riess (The Johns Hopkins University): Processing: Gladys Kober (NASA/Catholic University of America)",
+      "license": "NASA media usage guidelines"
+    }
+  },
+  {
+    "id": "V96",
+    "title": "M49 楕円銀河",
+    "category": "宇宙",
+    "body": "Hubble観測。多数の球状星団を持つ銀河。渦巻銀河との形態の違いを考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1911a.jpg",
+      "source": "https://esahubble.org/images/potw1911a/",
+      "credit": "ESA/Hubble & NASA, J. Blakenslee, P Cote et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5,600万光年先の楕円銀河。約6,000個の球状星団を持ち、中心には太陽質量の5億倍を超えるブラックホールがあるとされています。この赤外線画像には中心からのX線は写っていません。"
+  },
+  {
+    "id": "V97",
+    "title": "M51 子持ち銀河",
+    "category": "宇宙",
+    "body": "Hubble観測。渦巻腕に沿う星形成領域と伴銀河との相互作用に注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0506a.jpg",
+      "source": "https://esahubble.org/images/heic0506a/",
+      "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2500万光年先の渦巻銀河と伴銀河NGC 5195。腕の内側の暗いガス・塵、発光する星形成領域、青い若い星団の並びから、ガスの圧縮と星の誕生を考えられます。"
+  },
+  {
+    "id": "V98",
+    "title": "M53 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。銀河系の遠方にある球状星団の一例。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1140a.jpg",
+      "source": "https://esahubble.org/images/potw1140a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6万光年先の球状星団。古い星の集団でありながら青色はぐれ星が多く、恒星同士の接近や相互作用が恒星進化に与える影響を調べる題材です。"
+  },
+  {
+    "id": "V99",
+    "title": "M54 球状星団",
+    "category": "宇宙",
+    "body": "Hubble観測。天の川銀河の伴銀河と関連する球状星団。銀河の形成史を考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1145a.jpg",
+      "source": "https://esahubble.org/images/potw1145a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約9万光年先、いて座矮小銀河に属する球状星団。1994年に天の川銀河外の星団と判明し、矮小銀河が天の川銀河の重力で取り込まれていく過程を考える資料です。"
+  },
+  {
+    "id": "V100",
+    "title": "M63 ひまわり銀河",
+    "category": "宇宙",
+    "body": "Hubble観測。細かく途切れた渦巻腕を持つ銀河。明瞭な二本腕を持つ銀河と比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1536a.jpg",
+      "source": "https://esahubble.org/images/potw1536a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2700万光年先、M51銀河群に属するひまわり銀河。細かく巻いた渦巻腕には形成されたばかりの青白い巨星が分布し、腕が明るく見えます。"
+  },
+  {
+    "id": "T66",
+    "title": "矢木沢ダム",
+    "category": "群馬県",
+    "body": "貯水量と河川への放流の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T67",
+    "title": "利根大堰",
+    "category": "埼玉県・群馬県",
+    "body": "河川から用水路へ水を取り入れる仕組みを学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T68",
+    "title": "武蔵水路",
+    "category": "埼玉県",
+    "body": "河川間の導水と流量管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T69",
+    "title": "下久保ダム",
+    "category": "群馬県・埼玉県",
+    "body": "ダムの貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T70",
+    "title": "利根川河口堰",
+    "category": "千葉県・茨城県",
+    "body": "河口付近の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T71",
+    "title": "草木ダム",
+    "category": "群馬県",
+    "body": "流入量と貯水量の変化を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T72",
+    "title": "奈良俣ダム",
+    "category": "群馬県",
+    "body": "堤体と貯水池の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T73",
+    "title": "浦山ダム",
+    "category": "埼玉県",
+    "body": "ダムの水位管理と下流への放流を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T74",
+    "title": "長柄ダム",
+    "category": "千葉県",
+    "body": "用水供給を支える貯水池を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T75",
+    "title": "東金ダム",
+    "category": "千葉県",
+    "body": "地域への水供給と貯水量管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T76",
+    "title": "滝沢ダム",
+    "category": "埼玉県",
+    "body": "山間部の貯水施設と河川管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T77",
+    "title": "牧尾ダム",
+    "category": "長野県",
+    "body": "愛知用水の水源と貯水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T78",
+    "title": "東郷調整池（愛知池）",
+    "category": "愛知県",
+    "body": "用水の需要と供給の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T79",
+    "title": "岩屋ダム",
+    "category": "岐阜県",
+    "body": "木曽川水系の水資源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T80",
+    "title": "阿木川ダム",
+    "category": "岐阜県",
+    "body": "流域の貯水と放流を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T81",
+    "title": "中里ダム",
+    "category": "三重県",
+    "body": "用水の貯留と供給を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T82",
+    "title": "菰野調整池",
+    "category": "三重県",
+    "body": "用水の供給量の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T83",
+    "title": "加佐登調整池",
+    "category": "三重県",
+    "body": "水利用と調整池の役割を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T84",
+    "title": "宮川調整池",
+    "category": "三重県",
+    "body": "水路系統における貯留機能を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T85",
+    "title": "長良川河口堰",
+    "category": "三重県",
+    "body": "河口の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T86",
+    "title": "味噌川ダム",
+    "category": "長野県",
+    "body": "上流域の貯水と水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T87",
+    "title": "徳山ダム",
+    "category": "岐阜県",
+    "body": "大規模貯水池の水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T88",
+    "title": "宇連ダム",
+    "category": "愛知県",
+    "body": "豊川用水の水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T89",
+    "title": "大野頭首工",
+    "category": "愛知県",
+    "body": "河川から用水を取り入れる設備を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T90",
+    "title": "大島ダム",
+    "category": "愛知県",
+    "body": "貯水池と用水供給の関係を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T91",
+    "title": "早明浦ダム",
+    "category": "高知県",
+    "body": "吉野川水系の水資源配分を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T92",
+    "title": "池田ダム",
+    "category": "徳島県",
+    "body": "河川水位と取水設備の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T93",
+    "title": "香川用水調整池（宝山湖）",
+    "category": "香川県",
+    "body": "導水と需要変動に対応する貯留を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T94",
+    "title": "新宮ダム",
+    "category": "愛媛県",
+    "body": "流域の貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T95",
+    "title": "旧吉野川河口堰",
+    "category": "徳島県",
+    "body": "河口の水位と塩水の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T96",
+    "title": "今切川河口堰",
+    "category": "徳島県",
+    "body": "河口付近のゲート設備を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T97",
+    "title": "富郷ダム",
+    "category": "愛媛県",
+    "body": "水源確保と貯水池管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T98",
+    "title": "江川ダム",
+    "category": "福岡県",
+    "body": "用水供給を支える貯水を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T99",
+    "title": "寺内ダム",
+    "category": "福岡県",
+    "body": "降雨・流入量・放流量の関係を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "T100",
+    "title": "小石原川ダム",
+    "category": "福岡県",
+    "body": "貯水と地域の水資源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
+    "credit": "水資源機構・ダムカード一覧"
+  },
+  {
+    "id": "P71",
+    "title": "U字谷",
+    "category": "氷河地形",
+    "body": "氷河による侵食で谷底が広くなり、断面がU字状になる地形。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P72",
+    "title": "フィヨルド",
+    "category": "氷河地形",
+    "body": "氷河が深く削った谷に海水が入り込んでできる細長い湾。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P73",
+    "title": "懸谷",
+    "category": "氷河地形",
+    "body": "支流側の氷河谷が本流の谷より高い位置に残る地形。滝が形成されることもあります。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P74",
+    "title": "カール（圏谷）",
+    "category": "氷河地形",
+    "body": "山の高所を氷河が削り、椀状のくぼ地をつくる地形。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P75",
+    "title": "ヌナタク",
+    "category": "氷河地形",
+    "body": "氷床や氷河の上に突出した岩峰。氷の広がりと岩盤の関係を示します。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P76",
+    "title": "アレート",
+    "category": "氷河地形",
+    "body": "隣り合う氷河谷の侵食で残された鋭い尾根。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P77",
+    "title": "氷食尖峰",
+    "category": "氷河地形",
+    "body": "複数方向の氷河侵食で山頂が尖った地形。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P78",
+    "title": "漂礫",
+    "category": "氷河地形",
+    "body": "氷河に運ばれた岩塊が元の岩盤から離れた場所に残ることがあります。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P79",
+    "title": "氷河擦痕",
+    "category": "氷河地形",
+    "body": "氷河底の岩片が岩盤に刻んだ筋。過去の氷河流動方向を推定する手がかりです。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P80",
+    "title": "パターノスター湖群",
+    "category": "氷河地形",
+    "body": "氷河谷に並ぶ複数の小湖。氷食で生じたくぼ地に水がたまります。",
+    "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P81",
+    "title": "海食洞",
+    "category": "海岸地形",
+    "body": "波の侵食で海岸の岩盤の弱い部分が削られてできる洞窟。危険な海岸には立ち入りません。",
+    "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P82",
+    "title": "海食アーチ",
+    "category": "海岸地形",
+    "body": "波による侵食が岩盤を貫通して生じる橋状の地形。崩落の危険があります。",
+    "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P83",
+    "title": "海食柱",
+    "category": "海岸地形",
+    "body": "海食崖やアーチの侵食・崩壊で沖合に孤立した岩柱が残る地形。",
+    "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P84",
+    "title": "海食崖",
+    "category": "海岸地形",
+    "body": "波による侵食と崩壊が繰り返され、急斜面を形成します。",
+    "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P85",
+    "title": "砂嘴",
+    "category": "海岸地形",
+    "body": "沿岸を運ばれた砂礫が堆積し、海へ細長く伸びる地形。",
+    "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P86",
+    "title": "陸繋砂州（トンボロ）",
+    "category": "海岸地形",
+    "body": "島と陸地の間に砂礫が堆積して連結する地形。",
+    "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P87",
+    "title": "バリア島",
+    "category": "海岸地形",
+    "body": "海岸線に沿って砂が堆積した細長い島。背後の水域を外海と隔てます。",
+    "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P88",
+    "title": "海岸砂丘",
+    "category": "海岸地形",
+    "body": "風で運ばれた海岸の砂が堆積してできる丘。",
+    "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P89",
+    "title": "氷霧",
+    "category": "気象",
+    "body": "極低温の空気中に微小な氷粒子が浮遊して視程を低下させる現象。",
+    "url": "https://forecast.weather.gov/glossary.php?word=fog",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P90",
+    "title": "放射霧",
+    "category": "気象",
+    "body": "夜間の放射冷却で地表付近の空気が露点まで冷えて生じる霧。",
+    "url": "https://forecast.weather.gov/glossary.php?word=fog",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P91",
+    "title": "雨霧",
+    "category": "気象",
+    "body": "暖かい雨から供給された水蒸気が冷たい空気中で凝結する現象。",
+    "url": "https://forecast.weather.gov/glossary.php?word=fog",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P92",
+    "title": "海霧",
+    "category": "気象",
+    "body": "湿った空気が冷たい海面上を移動して冷却されると発生することがあります。",
+    "url": "https://forecast.weather.gov/glossary.php?word=fog",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P93",
+    "title": "蒸気霧",
+    "category": "気象",
+    "body": "冷たい空気が比較的暖かい水面を通過し、水蒸気が凝結する現象。",
+    "url": "https://forecast.weather.gov/glossary.php?word=fog",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P94",
+    "title": "滑昇霧",
+    "category": "気象",
+    "body": "湿った空気が斜面を上昇して断熱冷却し、凝結する現象。",
+    "url": "https://forecast.weather.gov/glossary.php?word=fog",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P95",
+    "title": "ダウンバースト",
+    "category": "気象",
+    "body": "雷雨の強い下降気流が地表に達して広がる現象。強風に注意し屋内で学びます。",
+    "url": "https://www.weather.gov/oun/stormspotting",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P96",
+    "title": "マイクロバースト",
+    "category": "気象",
+    "body": "局地的な下降気流による強い吹き出し。航空や地上の安全に関係します。",
+    "url": "https://www.weather.gov/spotterguide/downbursts",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P97",
+    "title": "壁雲",
+    "category": "気象",
+    "body": "雷雨の雲底の一部が低く垂れ下がる現象。必ず竜巻を伴うわけではありません。",
+    "url": "https://www.weather.gov/oun/stormspotting",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P98",
+    "title": "デレチョ",
+    "category": "気象",
+    "body": "組織化した対流系に伴う広範囲の直線的な突風被害をもたらす現象。",
+    "url": "https://forecast.weather.gov/glossary.php?word=DERECHO",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P99",
+    "title": "霰（あられ）",
+    "category": "気象",
+    "body": "雪片などに過冷却水滴が付着して丸みを帯びた氷粒になる現象。",
+    "url": "https://www.weather.gov/lub/wxglossary",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P100",
+    "title": "着氷性の雨",
+    "category": "気象",
+    "body": "液体の雨滴が地面や物体に当たって凍結する現象。道路や送電線への着氷に注意します。",
+    "url": "https://www.weather.gov/btv/product_descriptions",
+    "credit": "米国国立気象局"
+  }
+]
