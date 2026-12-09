@@ -4503,17 +4503,11 @@ function createObservationDashboard({
             const options = [[latestMode, '各系列の最新取得（標準）']];
             options.push(...shots.map((s) => [s, formatSnapshotLabel(s)]));
             if (!options.some(([value]) => value === snapshotChoice)) snapshotChoice = latestMode;
-            addSelect(
-              chart,
-              '予報スナップショット',
-              options,
-              snapshotChoice,
-              (v) => {
-                snapshotChoice = v;
-                offset = 0;
-                paint();
-              },
-            );
+            addSelect(chart, '予報スナップショット', options, snapshotChoice, (v) => {
+              snapshotChoice = v;
+              offset = 0;
+              paint();
+            });
             const latest = snapshotChoice === latestMode;
             if (latest) {
               list = latestForecastSeries(list);
