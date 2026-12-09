@@ -1,0 +1,29 @@
+name: Encyclopedia affordance CSS formatting diagnostic
+on:
+  push:
+    branches: [diagnostics/468-pinned-prettier-20261209]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Verify exact pinned formatter output
+        run: |
+          test "$(node node_modules/prettier/bin/prettier.cjs --version)" = "3.10.2"
+          git rev-parse HEAD:portal4.css
+          node node_modules/prettier/bin/prettier.cjs --write portal4.css
+          node node_modules/prettier/bin/prettier.cjs --check portal4.css
+          git diff --check
+          git diff -- portal4.css
+          git hash-object portal4.css
+          sha256sum portal4.css
+          test "$(git diff --name-only)" = "portal4.css"
