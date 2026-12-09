@@ -1,6 +1,7 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -16,6 +17,67 @@ def fixture(context):
     page.route(URL, lambda route: route.fulfill(body="<html></html>", content_type="text/html"))
     page.goto(URL)
     return page
+
+
+def check_startup_screen(browser):
+    html = ROOT / "技術資格 Study Portal Ver.2.6.html"
+    origin = "https://startup.nexus.test"
+    url = origin + "/startup.html"
+    delay_script = """
+    ;(() => {
+        const init = portalDB.init.bind(portalDB);
+        const gate = new Promise(resolve => {
+            window.releaseStartupTest = resolve;
+        });
+        portalDB.init = () => gate.then(init);
+    })();
+    """
+    for theme, width in (("light", 1200), ("dark", 390), ("green", 768), ("sepia", 320)):
+        viewport = {"width": width, "height": 844}
+        context = browser.new_context(viewport=viewport, service_workers="block")
+        page = context.new_page()
+        seed = f"localStorage.setItem('{KEY}', JSON.stringify({{theme: '{theme}'}}));"
+        page.add_init_script(seed)
+
+        def serve(route):
+            address = urlsplit(route.request.url)
+            if address.netloc != "startup.nexus.test":
+                route.abort()
+                return
+            name = unquote(address.path).lstrip("/")
+            asset = html if name == "startup.html" else ROOT / name
+            if not asset.is_file() or not asset.resolve().is_relative_to(ROOT):
+                route.abort()
+                return
+            if name == "storage.js":
+                body = SCRIPT + delay_script
+                route.fulfill(content_type="application/javascript", body=body)
+            else:
+                route.fulfill(path=asset)
+
+        page.route("**/*", serve)
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_function("typeof window.releaseStartupTest === 'function'")
+        loader = page.locator("#storageStartup")
+        header = page.locator("header")
+        main = page.locator("main")
+        opacity = "(node) => getComputedStyle(node).opacity"
+        layout_opacity = "(node) => getComputedStyle(node.closest('.layout')).opacity"
+        assert loader.is_visible(), theme
+        assert not page.locator("#startupHelp").is_visible()
+        assert loader.evaluate("(node) => getComputedStyle(node).position") == "fixed"
+        assert header.evaluate(opacity) == "0"
+        assert main.evaluate(layout_opacity) == "0"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("window.releaseStartupTest()")
+        loader.wait_for(state="hidden", timeout=60000)
+        assert page.evaluate("portalDB.ready && !portalDB.fault"), theme
+        assert page.locator("html").get_attribute("data-theme") == theme
+        assert page.locator("#themeSelect").input_value() == theme
+        assert header.evaluate(opacity) == "1"
+        assert main.evaluate("(node) => !node.inert")
+        assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
+        context.close()
 
 
 def main():
@@ -80,6 +142,7 @@ def main():
             KEY,
         )
         context.close()
+        check_startup_screen(browser)
         browser.close()
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")
 
