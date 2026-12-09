@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs, indicatorPeriodLabel })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -581,6 +581,28 @@ test('final diagrams cover all registered definitions and keep personal observat
   assert.deepEqual([...all].sort(), catalogIds.sort());
 });
 
+test('indicator card period labels distinguish annual and monthly records from daily dates', () => {
+  const label = (period, extra) =>
+    indicator.indicatorPeriodLabel({
+      m: { period_type: period },
+      r: { local_date: '2025-12-31', payload: { extra } },
+    });
+  assert.equal(label(undefined, {}), '対象日：2025-12-31');
+  assert.equal(label('year', { period_type: 'year', period_label: '2025' }), '対象期間：2025（年次）');
+  assert.equal(
+    label('month', { period_type: 'month', period_label: '2025-12' }),
+    '対象期間：2025-12（月次）',
+  );
+  assert.match(label('year', {}), /対象期間：未確認/);
+  assert.match(label('year', { period_type: 'month', period_label: '2025-12' }), /不一致/);
+  assert.match(label('year', { period_type: 'year', period_label: '2025-12-31' }), /不正/);
+  assert.match(label('month', { period_type: 'month', period_label: '2025-13' }), /不正/);
+  assert.equal(
+    label(undefined, { period_type: 'year', period_label: '2025' }),
+    '対象期間：2025（年次）',
+  );
+});
+
 test('all 700 indicator cards dispatch without a generic fallback', () => {
   function node(tag, value, className) {
     return {
@@ -643,7 +665,11 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       assert.ok(panel.dataset.displayType, id + ' ' + mode);
       assert.notEqual(panel.dataset.displayType, 'pending', id);
       assert.notEqual(panel.dataset.displayType, 'reference_definition', id);
-      if (id === 'BIO.15') assert.equal(panel.dataset.displayType, 'personal_observation');
+      if (id === 'BIO.15') {
+        assert.equal(panel.dataset.displayType, 'personal_observation');
+        assert.match(panel.children[0].textContent, /個人観察記録/);
+        assert.doesNotMatch(panel.children[0].textContent, /公式指標/);
+      }
       const walk = (el) => {
         if (el.tag === 'svg') {
           assert.equal(el.attrs.role, 'img', id);

@@ -6332,6 +6332,22 @@ const figures525 = {
     );
   }
 
+  function indicatorPeriodLabel(c) {
+    const expected = c.m?.period_type;
+    const extra = c.r?.payload?.extra;
+    const actual = extra?.period_type;
+    const periodic = ['year', 'month'].includes(expected) || ['year', 'month'].includes(actual);
+    if (!periodic) return c.r?.local_date ? '対象日：' + c.r.local_date : '';
+    if (['year', 'month'].includes(expected) && actual !== expected)
+      return '対象期間：未確認（登録周期と記録の不一致・欠落）';
+    const label = extra?.period_label;
+    const valid =
+      typeof label === 'string' &&
+      (actual === 'year' ? /^\d{4}$/.test(label) : /^\d{4}-(0[1-9]|1[0-2])$/.test(label));
+    if (!valid) return '対象期間：未確認（期間ラベル欠落・不正）';
+    return '対象期間：' + label + (actual === 'year' ? '（年次）' : '（月次）');
+  }
+
   function renderOfficialIndicator(c) {
     const panel = E('section', null, 'official-hero');
     const theme = {
@@ -6349,7 +6365,10 @@ const figures525 = {
       GHG: '#a9c9bb',
     };
     panel.style.setProperty('--indicator-glow', theme[c.id.split('.')[0]] || '#b6d2e6');
-    panel.append(E('h3', (c.m?.name || c.id) + '｜公式指標と現在の状態'));
+    const isPersonalMemo = c.id === 'BIO.15';
+    panel.append(
+      E('h3', (c.m?.name || c.id) + (isPersonalMemo ? '｜個人観察記録' : '｜公式指標と現在の状態')),
+    );
     const rule = Object.prototype.hasOwnProperty.call(officialIndicatorRules, c.id)
       ? officialIndicatorRules[c.id]
       : null;
@@ -6371,17 +6390,16 @@ const figures525 = {
     const number = E('div');
     number.append(
       E('small', '選択中の記録値', 'official-meta'),
-      E('div', c.r ? c.b.value(c.r) : '— 未取得', 'official-big'),
+      E('div', c.r ? c.b.value(c.r) : isPersonalMemo ? '— 未記録' : '— 未取得', 'official-big'),
     );
     if (c.r)
       number.append(
         E(
           'div',
-          [c.r.local_date, c.b.type(c.r), c.b.source(c.r)].filter(Boolean).join(' ｜ '),
+          [indicatorPeriodLabel(c), c.b.type(c.r), c.b.source(c.r)].filter(Boolean).join(' ｜ '),
           'official-meta',
         ),
       );
-    const isPersonalMemo = c.id === 'BIO.15';
     let status = isPersonalMemo ? '個人観察記録：公式統計ではない' : '原典未照合：評価保留';
     if (rule) {
       status = '公式基準・定義の参照';

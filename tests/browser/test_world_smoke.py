@@ -1075,6 +1075,7 @@ def check_analysis_category_audit(page):
     for category in categories:
         root.get_by_label("分野", exact=True).select_option(category)
         assert root.get_by_role("heading", name=groups[category], exact=True).count() == 1
+        root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
         cards = root.locator(".world500-chart-card")
         assert cards.count() > 0, category
         details = cards.evaluate_all("""nodes => nodes.map(node => ({
@@ -1355,6 +1356,7 @@ def main():
             };
         }""")
         enter("stats")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1477,6 +1479,25 @@ def main():
         assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
+        choice = page.locator('#world500Chart [data-chart-choice="WX.07"]')
+        assert not choice.is_checked()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        first.locator("svg.world500-interactive-plot").evaluate(
+            "(node) => { node.dataset.pickerTest = 'preserved'; }"
+        )
+        search = page.get_by_label("グラフ検索")
+        assert search.is_visible(), "Chart picker hidden by production stylesheet"
+        search.fill("WX.07")
+        assert choice.is_visible()
+        choice.check()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 1
+        choice.uncheck()
+        page.get_by_label("グラフ検索").fill("")
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        assert (
+            first.locator("svg.world500-interactive-plot").get_attribute("data-picker-test")
+            == "preserved"
+        )
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
@@ -1487,6 +1508,7 @@ def main():
         assert unfavorite.get_attribute("aria-pressed") == "true"
         target = page.get_by_label("表示対象", exact=True)
         target.select_option("favorites")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1528,6 +1550,7 @@ def main():
         assert zoom_start.input_value() > zoom_start.get_attribute("min")
         first.get_by_role("button", name="全期間に戻す").click()
         target.select_option("all")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1581,6 +1604,7 @@ def main():
         layout.select_option("one")
         assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
+        first.scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
             ?.textContent.includes('固定軸')"""

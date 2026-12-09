@@ -833,6 +833,20 @@ test('clock auto axis resolves minute-level changes and respects the day boundar
   }
 });
 
+test('chart picker defaults to multiple parameters and keeps explicit detail accessible', () => {
+  const cards = d.makeCards();
+  assert.equal(d.defaultChartSelection(cards[0], 'integrated', false, false), true);
+  const single = cards.find((card) => card.metrics.length === 1);
+  assert.equal(d.defaultChartSelection(single, 'integrated', false, false), false);
+  assert.equal(d.defaultChartSelection(single, 'detail', false, false), true);
+  assert.equal(d.defaultChartSelection(single, 'integrated', true, false), true);
+  assert.equal(d.defaultChartSelection(single, 'integrated', false, true), true);
+  const key = d.chartSelectionId(single, 'integrated');
+  assert.equal(d.parseChartSelection(JSON.stringify([[key, false]])).get(key), false);
+  assert.equal(d.parseChartSelection('invalid').size, 0);
+  assert.notEqual(key, d.chartSelectionId(single, 'detail'));
+});
+
 test('insight selects only aligned related metrics and excludes incompatible or ambiguous data', () => {
   const make = (id, kind = 'OBS', location = 'l', timezone = 'Asia/Tokyo') => {
     const record = row(id, 1, '2026-01-01', {
