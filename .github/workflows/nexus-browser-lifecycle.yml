@@ -1,0 +1,47 @@
+name: NEXUS browser lifecycle audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/world/**'
+      - 'world500*.js'
+      - '技術資格 Study Portal Ver.2.6.html'
+      - 'tests/browser/audit_world_lifecycle.py'
+      - 'tests/browser/requirements.txt'
+      - '.github/workflows/nexus-browser-lifecycle.yml'
+  push:
+    branches: [main, 'refactor/**']
+    paths:
+      - 'frontend/world/**'
+      - 'world500*.js'
+      - '技術資格 Study Portal Ver.2.6.html'
+      - 'tests/browser/audit_world_lifecycle.py'
+      - 'tests/browser/requirements.txt'
+      - '.github/workflows/nexus-browser-lifecycle.yml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Isolated world lifecycle counters
+        run: python tests/browser/audit_world_lifecycle.py --output "$RUNNER_TEMP/world-lifecycle.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-world-lifecycle
+          path: ${{ runner.temp }}/world-lifecycle.json
+          retention-days: 7

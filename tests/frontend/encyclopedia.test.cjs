@@ -683,8 +683,6 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
     officialTemplate.indexOf('  function renderDepthSelector(c)'),
   );
   const renderer = vm.runInNewContext(source + '\nrenderOfficialIndicator', {
-    atob,
-    TextDecoder,
     E: node,
     fmt: (value) => String(value),
     safeLink: (url, label) => node('a', label),
@@ -758,18 +756,15 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
   assert.equal(fingerprint, 2088045605);
 });
 
-test('background block decoder rejects corrupt payloads and unknown IDs', () => {
+test('background dictionary rejects invalid references and unknown IDs', () => {
   const source = officialTemplate.slice(
     officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
     officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
   );
-  const { decodeIndicatorBackgroundBlock, indicatorBackground } = vm.runInNewContext(
-    source + '\n({ decodeIndicatorBackgroundBlock, indicatorBackground })',
-    { atob, TextDecoder },
+  const { expandIndicatorBackground, indicatorBackground } = vm.runInNewContext(
+    source + '\n({ expandIndicatorBackground, indicatorBackground })',
   );
-  assert.throws(() => decodeIndicatorBackgroundBlock('AAAA', 1));
-  assert.throws(() => decodeIndicatorBackgroundBlock('', 1));
-  assert.throws(() => decodeIndicatorBackgroundBlock('EA==', 5));
+  assert.throws(() => expandIndicatorBackground('^__', []));
   assert.equal(indicatorBackground('BAD.01'), null);
   assert.equal(indicatorBackground('WX.999'), null);
 });
@@ -781,12 +776,17 @@ test('report background payload and generated JS transfer sizes', () => {
   );
   assert.ok(source.length > 0);
   for (const [name, value] of [
-    ['background blocks and decoder', source],
+    ['background dictionary and decoder', source],
     ['world-encyclopedia.js', read('world-encyclopedia.js')],
   ]) {
     const raw = Buffer.from(value, 'utf8');
     const gzip = gzipSync(raw).length;
     const brotli = brotliCompressSync(raw).length;
     console.log(name + ': raw=' + raw.length + ' gzip=' + gzip + ' brotli=' + brotli);
+    if (name === 'background dictionary and decoder') {
+      assert.ok(raw.length <= 100000, 'raw background budget');
+      assert.ok(gzip <= 26225, 'gzip background budget');
+      assert.ok(brotli <= 20554, 'Brotli background budget');
+    }
   }
 });
