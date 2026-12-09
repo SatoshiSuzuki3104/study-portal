@@ -15,11 +15,24 @@ def element(tag, *children, **attrs):
 
 
 def fixture(sentence="模擬文", revision="A"):
-    article = element("Article", element("ArticleTitle", "第一条"), element("Paragraph", element("ParagraphSentence", element("Sentence", sentence)), Num="1"), Num="1")
+    article = element(
+        "Article",
+        element("ArticleTitle", "第一条"),
+        element("Paragraph", element("ParagraphSentence", element("Sentence", sentence)), Num="1"),
+        Num="1",
+    )
     return {
         "law_info": {"law_id": LAW},
         "revision_info": {"law_revision_id": LAW + "_" + revision},
-        "law_full_text": element("Law", element("LawBody", element("MainProvision", article), element("SupplProvision", article), element("AppdxTable", element("AppdxTableTitle", "模擬別表")))),
+        "law_full_text": element(
+            "Law",
+            element(
+                "LawBody",
+                element("MainProvision", article),
+                element("SupplProvision", article),
+                element("AppdxTable", element("AppdxTableTitle", "模擬別表")),
+            ),
+        ),
     }
 
 

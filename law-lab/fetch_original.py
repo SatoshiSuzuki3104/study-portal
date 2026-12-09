@@ -11,7 +11,15 @@ from pathlib import Path
 BASE = "https://laws.e-gov.go.jp/api/2/law_data/"
 LAW_ID = re.compile(r"[0-9A-Z]{15}")
 MAX_BYTES = 32 * 1024 * 1024
-INDEX_TAGS = {"Article", "Appdx", "AppdxTable", "AppdxStyle", "AppdxFig", "AppdxNote", "AppdxFormat"}
+INDEX_TAGS = {
+    "Article",
+    "Appdx",
+    "AppdxTable",
+    "AppdxStyle",
+    "AppdxFig",
+    "AppdxNote",
+    "AppdxFormat",
+}
 
 
 def digest(value):
@@ -67,7 +75,11 @@ def build_snapshot(raw, law_id, fetched_at):
         raise ValueError("revision ID mismatch")
     if tree.get("tag") != "Law":
         raise ValueError("full Law root required")
-    if not any(child.get("tag") == "LawBody" for child in tree.get("children", []) if isinstance(child, dict)):
+    if not any(
+        child.get("tag") == "LawBody"
+        for child in tree.get("children", [])
+        if isinstance(child, dict)
+    ):
         raise ValueError("LawBody missing")
     entries = []
     for node, path in walk(tree, ("Law[1]",)):
@@ -76,17 +88,31 @@ def build_snapshot(raw, law_id, fetched_at):
         attrs = node.get("attr", {})
         if not isinstance(attrs, dict):
             raise ValueError("invalid attributes")
-        scope = "supplementary" if any(part.startswith("SupplProvision[") for part in path) else "main-or-appendix"
-        title = next((text_content(child) for child in node.get("children", []) if isinstance(child, dict) and child.get("tag") in ("ArticleTitle", "AppdxTableTitle", "AppdxStyleTitle")), "")
-        entries.append({
-            "path": "/".join(path),
-            "tag": node["tag"],
-            "number": attrs.get("Num"),
-            "scope": scope,
-            "title": title,
-            "deleted": attrs.get("Delete") == "true",
-            "sha256": digest(node),
-        })
+        scope = (
+            "supplementary"
+            if any(part.startswith("SupplProvision[") for part in path)
+            else "main-or-appendix"
+        )
+        title = next(
+            (
+                text_content(child)
+                for child in node.get("children", [])
+                if isinstance(child, dict)
+                and child.get("tag") in ("ArticleTitle", "AppdxTableTitle", "AppdxStyleTitle")
+            ),
+            "",
+        )
+        entries.append(
+            {
+                "path": "/".join(path),
+                "tag": node["tag"],
+                "number": attrs.get("Num"),
+                "scope": scope,
+                "title": title,
+                "deleted": attrs.get("Delete") == "true",
+                "sha256": digest(node),
+            }
+        )
     if not any(entry["tag"] == "Article" for entry in entries):
         raise ValueError("no articles found")
     return {
@@ -115,14 +141,20 @@ def compare_snapshots(old, new):
         "treeChanged": old["treeSha256"] != new["treeSha256"],
         "addedPaths": sorted(after.keys() - before.keys()),
         "removedPaths": sorted(before.keys() - after.keys()),
-        "changedPaths": sorted(key for key in before.keys() & after.keys() if before[key] != after[key]),
-        "requiresReview": old["treeSha256"] != new["treeSha256"] or old["revisionId"] != new["revisionId"],
+        "changedPaths": sorted(
+            key for key in before.keys() & after.keys() if before[key] != after[key]
+        ),
+        "requiresReview": old["treeSha256"] != new["treeSha256"]
+        or old["revisionId"] != new["revisionId"],
     }
 
 
 def fetch(law_id):
     url = source_url(law_id)
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NEXUS LAW LAB read-only evidence"})
+    request = urllib.request.Request(
+        url,
+        headers={"Accept": "application/json", "User-Agent": "NEXUS LAW LAB read-only evidence"},
+    )
     with urllib.request.urlopen(request, timeout=30) as response:
         if response.status != 200 or response.geturl() != url:
             raise ValueError("unexpected provider response")
@@ -142,10 +174,19 @@ def main():
     # Exclusive directory: never overwrite an existing evidence snapshot.
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "original.json").write_bytes(raw)
-    (args.output / "index.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.output / "index.json").write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     if delta is not None:
-        (args.output / "delta.json").write_text(json.dumps(delta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(snapshot["lawId"], snapshot["revisionId"], snapshot["articleCount"], "articles; editorial review pending")
+        (args.output / "delta.json").write_text(
+            json.dumps(delta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+    print(
+        snapshot["lawId"],
+        snapshot["revisionId"],
+        snapshot["articleCount"],
+        "articles; editorial review pending",
+    )
 
 
 if __name__ == "__main__":

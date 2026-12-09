@@ -18,16 +18,32 @@ try {
 let catalog;
 let selected = null;
 function renderList() {
-  const list = searchArticles(catalog.articles, byId('query').value, byId('filter').value, states, catalog.lawId);
+  const list = searchArticles(
+    catalog.articles,
+    byId('query').value,
+    byId('filter').value,
+    states,
+    catalog.lawId,
+  );
   const { done, total } = learningProgress(catalog.articles, states, catalog.lawId);
-  byId('progress').textContent = '初稿教材の学習済み ' + done + ' / ' + total + '件（全法令の完成率ではありません）' + (storageAvailable ? '' : ' / 保存不可：この画面内のみ');
+  byId('progress').textContent =
+    '初稿教材の学習済み ' +
+    done +
+    ' / ' +
+    total +
+    '件（全法令の完成率ではありません）' +
+    (storageAvailable ? '' : ' / 保存不可：この画面内のみ');
   const target = byId('results');
   target.replaceChildren();
   for (const article of list) {
     const button = node('button', '第' + article.number + '条 ' + article.title);
     button.type = 'button';
     button.setAttribute('aria-pressed', String(selected === article.number));
-    button.addEventListener('click', () => { selected = article.number; renderArticle(); renderList(); });
+    button.addEventListener('click', () => {
+      selected = article.number;
+      renderArticle();
+      renderList();
+    });
     target.append(button);
   }
   if (!list.length) target.append(node('p', '該当する初稿教材はありません。'));
@@ -36,14 +52,23 @@ function renderArticle() {
   const article = catalog.articles.find((entry) => entry.number === selected);
   const target = byId('article');
   target.replaceChildren();
-  if (!article) { target.append(node('p', '条文を選択してください。')); return; }
+  if (!article) {
+    target.append(node('p', '条文を選択してください。'));
+    return;
+  }
   target.append(node('h2', '第' + article.number + '条 ' + article.title));
   const source = node('a', '公式原文を開く（法令全文）');
   source.href = catalog.source;
   source.target = '_blank';
   source.rel = 'noopener noreferrer';
   target.append(source, node('p', '原文は未収録。以下は未照合の編集者初稿です。'));
-  for (const [heading, value] of [['概要', article.summary], ['制度の目的', article.purpose], ['工学的背景', article.engineering], ['自治体実務の例', article.example], ['ひっかけ', article.trap]]) {
+  for (const [heading, value] of [
+    ['概要', article.summary],
+    ['制度の目的', article.purpose],
+    ['工学的背景', article.engineering],
+    ['自治体実務の例', article.example],
+    ['ひっかけ', article.trap],
+  ]) {
     target.append(node('h3', heading), node('p', value));
   }
   target.append(node('h3', '確認問題'), node('p', article.question));
@@ -53,14 +78,22 @@ function renderArticle() {
   for (const number of article.related) {
     const button = node('button', '第' + number + '条');
     button.type = 'button';
-    button.addEventListener('click', () => { selected = number; renderArticle(); renderList(); });
+    button.addEventListener('click', () => {
+      selected = number;
+      renderArticle();
+      renderList();
+    });
     target.append(button);
   }
   const label = node('label', '学習状態');
   label.htmlFor = 'article-status';
   const select = node('select', '');
   select.id = 'article-status';
-  for (const [value, title] of [['unseen', '未学習'], ['review', '復習'], ['done', '学習済み']]) {
+  for (const [value, title] of [
+    ['unseen', '未学習'],
+    ['review', '復習'],
+    ['done', '学習済み'],
+  ]) {
     const option = node('option', title);
     option.value = value;
     select.append(option);
@@ -69,7 +102,11 @@ function renderArticle() {
   select.value = validState(states[key]);
   select.addEventListener('change', () => {
     states[key] = validState(select.value);
-    try { localStorage.setItem(storageKey, JSON.stringify(states)); } catch { storageAvailable = false; }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(states));
+    } catch {
+      storageAvailable = false;
+    }
     renderList();
   });
   target.append(label, select);
@@ -79,7 +116,8 @@ async function start() {
     const response = await fetch('./articles.json');
     if (!response.ok) throw new Error('HTTP ' + response.status);
     catalog = await response.json();
-    if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.articles)) throw new Error('invalid catalog');
+    if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.articles))
+      throw new Error('invalid catalog');
     selected = catalog.articles[0]?.number ?? null;
     byId('query').addEventListener('input', renderList);
     byId('filter').addEventListener('change', renderList);

@@ -8,10 +8,14 @@ const { lawId, articles } = catalog;
 test('article IDs are unique and related targets exist', () => {
   const numbers = new Set(articles.map((article) => article.number));
   assert.equal(numbers.size, articles.length);
-  for (const article of articles) for (const related of article.related) assert.ok(numbers.has(related));
+  for (const article of articles)
+    for (const related of article.related) assert.ok(numbers.has(related));
 });
 test('full width article number matches', () => {
-  assert.deepEqual(searchArticles(articles, '第４２条', 'all', {}, lawId).map((article) => article.number), ['42']);
+  assert.deepEqual(
+    searchArticles(articles, '第４２条', 'all', {}, lawId).map((article) => article.number),
+    ['42'],
+  );
 });
 test('search by concept', () => {
   assert.ok(searchArticles(articles, '保安規程', 'all', {}, lawId).some((article) => article.number === '42'));
@@ -23,7 +27,10 @@ test('state filtering and progress', () => {
 });
 test('invalid state is not counted as complete', () => {
   assert.equal(validState('invalid'), 'unseen');
-  assert.deepEqual(learningProgress(articles, { [articleKey(lawId, '39')]: 'invalid' }, lawId), { done: 0, total: 3 });
+  assert.deepEqual(learningProgress(articles, { [articleKey(lawId, '39')]: 'invalid' }, lawId), {
+    done: 0,
+    total: 3,
+  });
 });
 test('draft catalog cannot be confused with verified originals', () => {
   assert.equal(catalog.status, 'draft-unverified');

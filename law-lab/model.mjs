@@ -9,11 +9,24 @@ export function searchArticles(articles, query, filter, states, lawId) {
   const normalize = (value) => String(value).normalize('NFKC').toLowerCase().replace(/\s+/g, '');
   const term = normalize(query);
   return articles.filter((article) => {
-    const haystack = normalize([article.number, '第' + article.number + '条', article.title, article.summary, article.engineering, article.example].join(' '));
+    const haystack = normalize(
+      [
+        article.number,
+        '第' + article.number + '条',
+        article.title,
+        article.summary,
+        article.engineering,
+        article.example,
+      ].join(' '),
+    );
     const state = validState(states[articleKey(lawId, article.number)]);
     return haystack.includes(term) && (filter === 'all' || filter === state);
   });
 }
 export function learningProgress(articles, states, lawId) {
-  return { done: articles.filter((article) => validState(states[articleKey(lawId, article.number)]) === 'done').length, total: articles.length };
+  return {
+    done: articles.filter((article) => validState(states[articleKey(lawId, article.number)]) === 'done')
+      .length,
+    total: articles.length,
+  };
 }
