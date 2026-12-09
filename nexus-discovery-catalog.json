@@ -50,7 +50,14 @@
     "category": "宇宙",
     "body": "惑星状星雲の塵の構造を赤外線で観察します。恒星の進化を考える入口です。",
     "url": "https://science.nasa.gov/asset/webb/lion-nebula-nircam-and-miri-image/",
-    "credit": "NASA公式画像ページ"
+    "credit": "NASA公式画像ページ",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2616a.jpg",
+      "source": "https://esawebb.org/images/weic2616a/",
+      "credit": "NASA, ESA, CSA, STScI. Image Processing: A. Pagan (STScI).",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2026年8月公開の近・中赤外線合成画像。中心の白色矮星を囲む電離ガスの泡と殻、外側の塵の塊や彗星状の尾が見えます。恒星が晩年に放出した物質の変化を調べられます。"
   },
   {
     "id": "V05",
@@ -58,7 +65,14 @@
     "category": "宇宙",
     "body": "恒星が放出したガスと周囲の環境との相互作用を観測します。",
     "url": "https://science.nasa.gov/asset/webb/helix-nebula-context-vista-and-webb/",
-    "credit": "NASA公式画像ページ"
+    "credit": "NASA公式画像ページ",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2601b.jpg",
+      "source": "https://esawebb.org/images/weic2601b/",
+      "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "VISTAによる星雲全景とWebbの近赤外線拡大画像を並べた比較資料。膨張するガスの殻の一部に、彗星の尾に似た多数の柱状構造が密集する様子を確認できます。"
   },
   {
     "id": "V06",
@@ -723,7 +737,14 @@
     "category": "宇宙",
     "body": "Webbの近赤外線観測で木星のオーロラを調べます。地球以外の惑星にも極域の発光現象があることを実感できます。",
     "url": "https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2510b.jpg",
+      "source": "https://esawebb.org/images/weic2510b/",
+      "credit": "NASA, ESA, CSA, STScI, Ricardo Hueso (UPV), Imke de Pater (UC Berkeley), Thierry Fouchet (Observatory of Paris), Leigh Fletcher (University of Leicester), Michael H. Wong (UC Berkeley), Joseph DePasquale (STScI), J. Nichols (University of Leicester), M. Zamani (ESA/Webb)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2023年12月25日の近赤外線観測で、木星のオーロラに伴う三水素イオンH₃⁺の発光が従来の予想以上に変動することが分かりました。高エネルギー電子と水素分子の相互作用を探る資料です。"
   },
   {
     "id": "V28",
@@ -1373,7 +1394,14 @@
     "category": "宇宙",
     "body": "Webbの中赤外線画像。渦巻腕の空洞や殻状の構造から若い星と周囲の物質の関係を考えます。",
     "url": "https://science.nasa.gov/asset/webb/ngc-7496-miri-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403t.jpg",
+      "source": "https://esawebb.org/images/weic2403t/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2,400万光年先のつる座の銀河。明るい中心から逆S字を描く棒と腕が伸びています。PHANGS計画のWebb観測により、星形成と周囲のガス・塵の構造の関係を調べられます。"
   },
   {
     "id": "V54",
@@ -1396,7 +1424,14 @@
     "category": "宇宙",
     "body": "WebbのMIRIで観測した棒渦巻銀河。中赤外線で現れる塵の構造に注目します。",
     "url": "https://science.nasa.gov/asset/webb/ngc-1433-miri-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2306a.jpg",
+      "source": "https://esawebb.org/images/weic2306a/",
+      "credit": "NASA, ESA, CSA, and J. Lee (NOIRLab), A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "中赤外線では若い星が周囲の塵やガスにエネルギーを与え、空洞や明るい筋を生み出す様子が見えます。中心の二重環は棒の方向に沿って密に巻いた渦巻腕です。"
   },
   {
     "id": "V56",
@@ -1449,7 +1484,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの比較画像。中心周辺と外側の腕の形状を見比べ、星形成と銀河構造を考えます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-3351/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403m.jpg",
+      "source": "https://esawebb.org/images/weic2403m/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,300万光年先のしし座の棒渦巻銀河。正面に近い向きで、中心の明るい核と楕円形の構造、外縁で大きな環を描く細い腕が見えます。"
   },
   {
     "id": "V60",
@@ -1457,7 +1499,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの観測画像。星と塵の異なる見え方を比較します。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ic-5332/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403b.jpg",
+      "source": "https://esawebb.org/images/weic2403b/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), R. Chandar (UToledo), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のちょうこくしつ座の渦巻銀河。中心の淡い青色に対して骨格のように伸びる腕が目立ちます。赤外線観測で星と星間物質の分布を比較できます。"
   },
   {
     "id": "V61",
@@ -1465,7 +1514,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの比較画像で、銀河内の明るい領域と暗い筋の分布を見比べます。",
     "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1385/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2403g.jpg",
+      "source": "https://esawebb.org/images/weic2403g/",
+      "credit": "NASA, ESA, CSA, STScI, J. Lee (STScI), T. Williams (Oxford), PHANGS Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のろ座の渦巻銀河。正面に近い向きで、不規則な細い筋状構造が広がり、中心に淡い青色の領域があります。PHANGS計画の星形成研究に使われています。"
   },
   {
     "id": "V62",
@@ -1481,7 +1537,14 @@
     "category": "宇宙",
     "body": "Webbの近赤外線画像。若い星を含む星団と周囲のガスや塵の複雑な分布を見ます。",
     "url": "https://science.nasa.gov/asset/webb/ngc-346-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2301a.jpg",
+      "source": "https://esawebb.org/images/weic2301a/",
+      "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "天の川銀河に近い小マゼラン雲の活発な星形成領域。近赤外線画像では不規則に広がるガス・塵の領域と多数の星が見えます。近傍の矮小銀河における星形成の観測例です。"
   },
   {
     "id": "V64",
@@ -1489,7 +1552,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの比較画像。銀河を取り巻く塵の環の細かな構造が見どころです。",
     "url": "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2427a.jpg",
+      "source": "https://esawebb.org/images/weic2427a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000万光年先のおとめ座の銀河。中赤外線観測で外側の環に分布する塵の塊を分解して観測しました。環の年間星形成量は太陽質量1個分未満とされています。"
   },
   {
     "id": "V65",
@@ -1497,7 +1567,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの比較画像。相互作用する二つの銀河の形が重力によって変化する様子を観察します。",
     "url": "https://science.nasa.gov/asset/webb/interacting-galaxies-arp-142-hubble-and-webb-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2420a.jpg",
+      "source": "https://esawebb.org/images/weic2420a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3億2,600万光年先の相互作用銀河。約2,500万〜7,500万年前の接近で渦巻腕が変形し、星形成が活発になりました。ガスの少ない楕円銀河は比較的コンパクトな形を保っています。"
   },
   {
     "id": "T51",
