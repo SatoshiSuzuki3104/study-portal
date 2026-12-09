@@ -2899,3 +2899,76 @@ header.nexus-command-center {
     white-space: normal;
   }
 }
+
+/* Observation and forecast colors are separate from change-direction colors. */
+.world-series-badge {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 3px 0;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.world-series-badge.world-series-obs {
+  background: #e6f0ff;
+  color: #164b9b;
+}
+.world-series-badge.world-series-fcst {
+  background: #f0e8ff;
+  color: #6931a3;
+}
+.world503-line .world-series-value.world-series-obs {
+  color: #164b9b;
+  color: light-dark(#164b9b, #91bbff);
+}
+.world503-line .world-series-value.world-series-fcst {
+  color: #6931a3;
+  color: light-dark(#6931a3, #d7b7ff);
+}
+@media (max-width: 680px) {
+  #world527DateNav,
+  #world527DateNav > label,
+  #world500Date {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #world527DateNav > label,
+  #world500Date {
+    display: block;
+    width: 100%;
+  }
+  #world500Date {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+  #world500Date::-webkit-date-and-time-value {
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+  }
+  #world527DateNav .world500-date {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #world527DateNav .world500-date > button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  @media (max-width: 350px) {
+    #world527DateNav .world500-date {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
