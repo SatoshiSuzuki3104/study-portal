@@ -1,3 +1,5 @@
-# WX.55 検証
-- 20章、25問、4図、JSON往復、参照ID、図IDを簡易照合。
-- 外部原典再取得、正式validator、独立校閲、図の軸ラベル改善、実機、実通信保存は未完。4段階学習の最終段階の契約確認も未完。
+# WX.55 rev2
+- 公式EDITORIAL_SPEC、item.schema、validate.pyの実読。L1の段落数3と必須checked_at欄を修正。L4は全4タブでありJSONキー不要。
+- 20章・25問・4図・7数式、参照整合、revision一致を簡易確認。
+- 外部原典再取得未実施。Wikipedia日付は記録点検日で外部確認日ではない。正式validator、独立校閲、図軸改善、実機、CI、公開は未完。
+- DRAFT.mdは制作履歴。正式packに含めない。
