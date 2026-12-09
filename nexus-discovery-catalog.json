@@ -2261,7 +2261,13 @@
     "body": "Hubble観測。へびつかい座方向にある星団。投影された輪郭を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-19/",
     "credit": "NASA・ESA・Hubble",
-    "summary": "約28,500光年先の球状星団。紫外・可視・近赤外の観測を組み合わせ、恒星集団の形成を研究しています。銀河中心の潮汐力が星団の細長い形状に関与する可能性があります。"
+    "summary": "約28,500光年先の球状星団。紫外・可視・近赤外の観測を組み合わせ、恒星集団の形成を研究しています。銀河中心の潮汐力が星団の細長い形状に関与する可能性があります。",
+    "photo": {
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp",
+      "source": "https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/",
+      "credit": "NASA, ESA, and C. Johnson (STScI); Image Processing: Gladys Kober",
+      "license": "NASA media usage guidelines"
+    }
   },
   {
     "id": "V80",
@@ -2450,7 +2456,13 @@
     "body": "Hubble観測。比較的広がった散開星団。星団の見かけの密度を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-44/",
     "credit": "NASA・ESA・Hubble",
-    "summary": "約600光年先の散開星団で、約1,000個の恒星からなります。Hubbleの画像は星団全体ではなく周辺の狭い視野を捉え、背景銀河も写しています。"
+    "summary": "約600光年先の散開星団で、約1,000個の恒星からなります。Hubbleの画像は星団全体ではなく周辺の狭い視野を捉え、背景銀河も写しています。",
+    "photo": {
+      "url": "https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg",
+      "source": "https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/",
+      "credit": "NASA, ESA and C. Scarlata (University of Minnesota - Twin Cities); Processing: Gladys Kober (NASA/Catholic University of America)",
+      "license": "NASA media usage guidelines"
+    }
   },
   {
     "id": "V93",
