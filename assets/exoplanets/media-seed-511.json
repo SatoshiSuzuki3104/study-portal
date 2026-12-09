@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "issue": 511,
+  "reviewDate": "2026-12-10",
+  "status": "research-only",
+  "notes": [
+    "Exact NASA archive planet-name matching only; do not apply images to siblings.",
+    "unverified means no individual image confirmed in this research batch, not proof of absence.",
+    "No runtime fetch until integration and CSP review; retain existing radius comparison.",
+    "14 Her c imaging must not be attached to 14 Her b."
+  ],
+  "records": [
+    {
+      "planet": "11 Com b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/11-comae-berenices-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "11 UMi b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/11-ursae-minoris-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "14 And b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/14-andromedae-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "14 Her b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/14-herculis-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "16 Cyg B b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/16-cygni-b-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "17 Sco b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/17-scorpii-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "18 Del b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/18-delphini-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    },
+    {
+      "planet": "1RXS J160929.1-210524 b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/1rxs-j1609291-210524-b/",
+      "media": {
+        "kind": "direct-infrared",
+        "status": "source-image-and-commons-license-reviewed",
+        "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/First_Directly_Imaged_Planet_Confirmed_Around_Sun-Like_Star_%28gemini1008b%29.jpg",
+        "sourceUrl": "https://noirlab.edu/public/images/gemini1008b",
+        "licenseEvidenceUrl": "https://commons.wikimedia.org/wiki/File:First_Directly_Imaged_Planet_Confirmed_Around_Sun-Like_Star_(gemini1008b).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Gemini Observatory/AURA/David Lafrenière (University of Montreal), Ray Jayawardhana (University of Toronto), and Marten van Kerkwijk (University of Toronto)",
+        "paperUrl": "https://doi.org/10.1088/0004-637x/719/1/497",
+        "wavelengthMicrometers": [
+          3.05,
+          3.8
+        ],
+        "width": 1366,
+        "height": 680,
+        "captionJa": "ジェミニ近赤外線撮像。円で示された点状の光が惑星の位置。表面の写真ではない。",
+        "originalProviderPageVerified": false,
+        "localCopy": false
+      },
+      "imageStatus": "source-reviewed"
+    },
+    {
+      "planet": "24 Boo b",
+      "catalogUrl": "https://science.nasa.gov/exoplanet-catalog/24-bootis-b/",
+      "media": null,
+      "imageStatus": "unverified"
+    }
+  ]
+}
