@@ -1590,7 +1590,14 @@
     "category": "神奈川県横須賀市",
     "body": "海洋科学技術研究の本拠地。海洋観測を支える研究施設について公式資料から学びます。一般の施設見学可否は公式案内を確認してください。",
     "url": "https://www.jamstec.go.jp/j/about/access/yokosuka.html",
-    "credit": "海洋研究開発機構"
+    "credit": "海洋研究開発機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology(JAMSTEC)_(Yokosuka,_Japan).JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG/330px-Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG",
+      "credit": "ootahara / Wikimedia Commons（縮小画像）",
+      "license": "CC0 1.0"
+    },
+    "summary": "海洋科学技術研究の本拠地。海洋観測を支える研究施設について公式資料から学びます。一般の施設見学可否は公式案内を確認してください。 写真は2012年5月の施設一般公開時のJAMSTEC横須賀本部建物。"
   },
   {
     "id": "T37",
@@ -1598,7 +1605,14 @@
     "category": "神奈川県横浜市",
     "body": "スーパーコンピュータの地球シミュレータを利用した研究拠点。数値計算から地球環境や内部の動きを調べる技術に注目します。",
     "url": "https://www.jamstec.go.jp/j/about/access/yokohama.html",
-    "credit": "海洋研究開発機構"
+    "credit": "海洋研究開発機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Earth_Simulator_3_PB111946.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Earth_Simulator_3_PB111946.jpg/330px-Earth_Simulator_3_PB111946.jpg",
+      "credit": "Kestrel / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "スーパーコンピュータの地球シミュレータを利用した研究拠点。数値計算から地球環境や内部の動きを調べる技術に注目します。 写真は2017年11月11日に横浜研究所の一般公開で撮影された第3世代地球シミュレータの計算ノードラック。現行機の写真ではありません。"
   },
   {
     "id": "T38",
@@ -1645,7 +1659,14 @@
     "category": "長野県木曽郡",
     "body": "大正期に運用を開始した水力発電所。運転中の発電所でありながら重要文化財に指定された産業遺産として、歴史と技術を学びます。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yomikaki_power_station.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yomikaki_power_station.jpg/330px-Yomikaki_power_station.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "大正期に運用を開始した水力発電所。運転中の発電所でありながら重要文化財に指定された産業遺産として、歴史と技術を学びます。 写真は2007年12月13日撮影の読書発電所の建物と水圧管路。"
   },
   {
     "id": "T43",
@@ -3227,7 +3248,14 @@
     "category": "愛媛県",
     "body": "流域の貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Shingu-2267-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Shingu-2267-r1.jpg/330px-Shingu-2267-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "流域の貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は愛媛県の新宮ダムの下流側から見た堤体とゲート設備。"
   },
   {
     "id": "T95",
