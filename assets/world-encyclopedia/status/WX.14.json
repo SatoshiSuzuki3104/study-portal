@@ -1,8 +1,0 @@
-{
-  "contract_version": 1,
-  "metric_id": "WX.14",
-  "title_ja": "気圧前日差",
-  "unit": "hPa",
-  "revision": 3,
-  "status": "作成済み"
-}

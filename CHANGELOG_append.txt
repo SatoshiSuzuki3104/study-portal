@@ -1,9 +1,0 @@
-## NEXUS JMA live530 — 観測地点識別修正候補
-- `world_backend/jma_temperature_live.py` のみ置換。既存の画面、DB、ワークフロー、他の収集処理は変更しない。
-- CSV第1列のアメダス観測所番号62078を主キーに変更。国際地点番号47772（空欄許容）、都道府県、正規化した地点名で整合性を確認。
-- 全角・半角カッコ、カナ、アスタリスクの表記差を許容。重複、別地点、矛盾は拒否。
-- ログにアダプタ版、実際の地点識別列、取得値と観測対象時刻を出力。失敗時は候補の先頭4列を表示。
-- 6件のローカル単体テストと構文検査に合格。テストは人工CSV。気象庁CSVへの実通信は名前解決不可のため未検証。本番DB保存未検証。
-- 適用: `world_backend/jma_temperature_live.py` を同じ位置に上書きしてコミット。必要ならこの記録を既存CHANGELOG.mdの末尾へ追記（上書きしない）。Actions > NEXUS live JMA observations > Run workflow > mode=probe, days=8。成功後、WORLD_ENABLED_SOURCES の既存値に jma_osaka_temp_live が含まれることを確認し、mode=collect, days=8 を実行。
-- 公式CSV仕様: https://www.data.jma.go.jp/stats/data/mdrr/docs/csv_dl_format_mxtem.html
-- 試験実行: python test_jma_temperature_live.py <リポジトリルート>
