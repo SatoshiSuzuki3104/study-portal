@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T26: [
+        'https://commons.wikimedia.org/wiki/File:Takayama-1405-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Takayama-1405-r1.jpg/330px-Takayama-1405-r1.jpg',
+        'Public Domain',
+      ],
+      T31: [
+        'https://commons.wikimedia.org/wiki/File:Hitokura-1511-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Hitokura-1511-r1.jpg/330px-Hitokura-1511-r1.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T33: [
+        'https://commons.wikimedia.org/wiki/File:Amagase_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Amagase_Dam.jpg/330px-Amagase_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T87: [
+        'https://commons.wikimedia.org/wiki/File:Tokuyama_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Tokuyama_Dam.jpg/250px-Tokuyama_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T91: [
+        'https://commons.wikimedia.org/wiki/File:Sameura_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Sameura_Dam.jpg/330px-Sameura_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
       T06: [
         'https://commons.wikimedia.org/wiki/File:%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg/330px-%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
