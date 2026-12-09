@@ -3336,93 +3336,16 @@ const figures525 = {
     };
   }
   function hourly525(c) {
-    const p = c.r?.payload,
-      e = p?.extra || {},
-      v = e.hourly_values;
-    body.append(E('h3', '選択系列の時別気温（JST）'));
-    if (
-      !Array.isArray(v) ||
-      v.length !== 24 ||
-      e.hourly_start_jst !== c.r.local_date + 'T00:00' ||
-      e.variable !== 'temperature_2m' ||
-      p.canonical_unit !== '℃' ||
-      !v.every((x) => x === null || Number.isFinite(x))
-    ) {
-      body.append(
-        E('p', '時別配列が未取得、または時刻・単位の照合不可。平均値から時別値を復元しません。'),
-      );
-      return;
-    }
-    const a = v.filter(Number.isFinite);
-    body.append(
-      E('small', '有効 ' + a.length + ' / 24時刻。選択レコードの値のみ。欠測時刻は—、補間なし。'),
-    );
-    if (a.length) {
-      let ns = 'http://www.w3.org/2000/svg',
-        svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', '0 0 600 200');
-      svg.setAttribute('class', 'world523-chart');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', '選択日の時別気温グラフ');
-      const put = (tag, attrs, t) => {
-        let n = document.createElementNS(ns, tag);
-        for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
-        if (t != null) n.textContent = t;
-        svg.append(n);
-        return n;
-      };
-      let lo = Math.min(...a),
-        hi = Math.max(...a),
-        span = hi - lo || 1,
-        xx = (i) => 50 + i * 23,
-        yy = (x) => 150 - ((x - lo) / span) * 110;
-      for (let j = 0; j <= 4; j++) {
-        let x = lo + (span * j) / 4;
-        put('line', {
-          x1: 50,
-          y1: yy(x),
-          x2: 579,
-          y2: yy(x),
-          stroke: 'currentColor',
-          opacity: '.14',
-        });
-        put(
-          'text',
-          { x: 44, y: yy(x) + 4, 'text-anchor': 'end', 'font-size': '11', fill: 'currentColor' },
-          fmt(x),
-        );
-      }
-      for (let i = 0; i < 24; i++) {
-        if (!Number.isFinite(v[i])) continue;
-        if (i > 0 && Number.isFinite(v[i - 1]))
-          put('line', {
-            x1: xx(i - 1),
-            y1: yy(v[i - 1]),
-            x2: xx(i),
-            y2: yy(v[i]),
-            stroke: '#239786',
-            'stroke-width': 2,
-          });
-        put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
-      }
-      for (let i of [0, 6, 12, 18, 23])
-        put(
-          'text',
-          { x: xx(i), y: 175, 'text-anchor': 'middle', 'font-size': '11', fill: 'currentColor' },
-          i + '時',
-        );
-      body.append(svg);
-    }
-    table(
-      body,
-      v.map((x, i) => [
-        String(i).padStart(2, '0') + ':00',
-        Number.isFinite(x) ? fmt(x) + ' ℃' : '—',
-      ]),
-    );
-    body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
+    const target = E('div');
+    body.append(target);
+    import(new URL('count-detail.mjs?v=2', BASE).href)
+      .then(({ hourly525: render }) => {
+        if (target.isConnected) render(c, { body: target, E, table, fmt });
+      })
+      .catch(() => {
+        if (target.isConnected) target.textContent = '時別気温を表示できませんでした。';
+      });
   }
-
   function isCountMetric(metric) {
     return (
       metric?.unit === '件' ||
@@ -3437,7 +3360,7 @@ const figures525 = {
     }
     const loading = E('p', '件数詳細を読み込み中…');
     body.append(loading);
-    import(new URL('count-detail.mjs?v=1', BASE).href)
+    import(new URL('count-detail.mjs?v=2', BASE).href)
       .then(({ countDetail: render }) => {
         countDetailModule = render;
         if (loading.isConnected) draw(c);
