@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs, indicatorPeriodLabel })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs, indicatorPeriodLabel, indicatorScopeNote })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -597,6 +597,34 @@ test('indicator card period labels distinguish annual, monthly and daily records
   assert.match(label('year', { ...annual, period_label: '2025-12-31' }), /不正/);
   assert.match(label('month', { ...monthly, period_label: '2025-13' }), /不正/);
   assert.equal(label(undefined, annual), '対象期間：2025（年次）');
+});
+
+test('scope notes distinguish model extrema, sounding heights and volcano snapshots', () => {
+  const note = indicator.indicatorScopeNote;
+  assert.match(note({ id: 'UP.25' }), /気塊・モデル・積分条件/);
+  assert.match(note({ id: 'UP.26' }), /絶対値の日最大/);
+  for (const id of ['UP.28', 'UP.29']) assert.match(note({ id }), /AGL/);
+  assert.equal(note({ id: 'WX.01' }), '');
+  assert.match(note({ id: 'EQ.14' }), /未取得/);
+  const r = {
+    metric_id: 'EQ.14',
+    source_id: 'jma_volcano_level509',
+    data_type: 'DERIVED',
+    payload: {
+      canonical_unit: 'レベル',
+      value_numeric: 3,
+      extra: {
+        volcano_id: '506',
+        status_as_of: '2026-12-07T16:00:00+09:00',
+        not_historical_backfill: true,
+      },
+    },
+  };
+  const ctx = { id: 'EQ.14', r };
+  assert.match(note(ctx), /取得時点記録/);
+  assert.match(note(ctx), /現時点の警報は原典/);
+  r.payload.extra.status_as_of = 'invalid';
+  assert.match(note(ctx), /未確認/);
 });
 
 test('all 700 indicator cards dispatch without a generic fallback', () => {

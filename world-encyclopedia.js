@@ -6348,6 +6348,35 @@ const figures525 = {
     return '対象期間：' + label + (actual === 'year' ? '（年次）' : '（月次）');
   }
 
+  function indicatorScopeNote(c) {
+    const r = c.r;
+    const extra = r?.payload?.extra;
+    if (c.id === 'UP.25')
+      return 'モデルCAPEの日最大系列と個別気塊の計算値を区別。気塊・モデル・積分条件は未照合。';
+    if (c.id === 'UP.26')
+      return 'モデルCINの絶対値の日最大系列。CAPEと同時刻・同一気塊とは限らない。';
+    if (c.id === 'UP.28' || c.id === 'UP.29')
+      return 'IGRA観測由来系列は地表基準（AGL）の個別ゾンデ解析。モデル系列と混同しない。';
+    if (c.id !== 'EQ.14') return '';
+    if (!r) return '桜島の公式発表記録は未取得。';
+    const level = r.payload?.value_numeric;
+    const valid =
+      r.metric_id === c.id &&
+      r.source_id === 'jma_volcano_level509' &&
+      r.data_type === 'DERIVED' &&
+      r.payload?.canonical_unit === 'レベル' &&
+      Number.isInteger(level) &&
+      level >= 1 &&
+      level <= 5 &&
+      extra?.volcano_id === '506' &&
+      extra?.not_historical_backfill === true &&
+      typeof extra?.status_as_of === 'string' &&
+      Number.isFinite(Date.parse(extra.status_as_of));
+    return valid
+      ? '桜島の取得時点記録：' + extra.status_as_of + '（現時点の警報は原典を確認）'
+      : '桜島の公式発表由来・取得時点を未確認。現在の警報として扱わない。';
+  }
+
   function renderOfficialIndicator(c) {
     const panel = E('section', null, 'official-hero');
     const theme = {
@@ -6418,6 +6447,8 @@ const figures525 = {
     }
     summary.append(number, E('div', status, 'official-state'));
     panel.append(summary);
+    const scopeNote = indicatorScopeNote(c);
+    if (scopeNote) panel.append(E('p', scopeNote, 'official-meta'));
     if (zones.length) {
       panel.dataset.displayType = 'band_scale';
       const scale = E('div', null, 'official-zones');
