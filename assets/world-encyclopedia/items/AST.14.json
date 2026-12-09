@@ -545,13 +545,13 @@
             "path": "figures/AST.14/concept.svg",
             "alt": "夕方の高度境界",
             "caption": "時刻・高度の概念図、縮尺なし。",
-            "source": "U K"
+            "source": "U"
           },
           "calculation": {
             "path": "figures/AST.14/calculation.svg",
             "alt": "赤緯による天文薄明終了時刻",
             "caption": "仮想条件であり実日付の暦ではない。",
-            "source": "U K"
+            "source": "U"
           },
           "details": {
             "path": "figures/AST.14/details.svg",

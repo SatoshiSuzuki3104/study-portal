@@ -611,7 +611,7 @@
             "path": "figures/AST.16/calculation.svg",
             "alt": "平均周期による照明率の仮想曲線",
             "caption": "平均周期を仮定した模式計算。",
-            "source": "M V P"
+            "source": "M P"
           },
           "details": {
             "path": "figures/AST.16/details.svg",
