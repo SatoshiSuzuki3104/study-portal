@@ -1,0 +1,25 @@
+name: EXP-beta dedicated browser verification
+on:
+  push:
+    branches: ['feature/exp-beta-world-foundation-20261209']
+    paths:
+      - 'frontend/expansion/world/**'
+      - 'tests/browser/test_exp_beta_runtime.py'
+      - '.github/workflows/exp-beta-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/browser/requirements.txt -r tests/requirements-style.txt
+      - run: |
+          ruff format tests/browser/test_exp_beta_runtime.py
+          git diff -- tests/browser/test_exp_beta_runtime.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser/test_exp_beta_runtime.py

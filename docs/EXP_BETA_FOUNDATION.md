@@ -63,3 +63,6 @@ Three independent logical foundations only, one draft PR to minimize CI churn. C
 
 ## Eleventh batch: consistent personal snapshot
 - Read the existing saved account envelope once per explicit timeline request for both diary and qualification completion. Prior implementation called getState twice. This reduces personal-state callback count from 2 to 1 (50%) for the default path and prevents mixing two snapshots. No cross-request memoization; authorization checks remain before/after reads and async operations. Storage failure is unavailable, not zero. 15 direct synthetic assertions. This is a call-count result, not elapsed-time or whole-app performance measurement; legacy Discovery auth context still reads persisted state independently.
+
+## Twelfth batch: dedicated real-browser regression
+- Independent Playwright Chromium fixture uses actual shared anchor IDs and existing CSS/head styles, real EXP-beta ES modules, synthetic account and no live backend. Covers four themes × four viewport widths, explicit read, scope/date invalidation, pending writes, disposal and no external network. This is not full production markup or a physical device test. Dedicated branch-only workflow with read-only permissions. Actual CI results must be checked before declaring pass. Main invocation and shared CI inclusion still require integration coordinator approval.
