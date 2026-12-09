@@ -8045,10 +8045,9 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       tabbar.append(bt);
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
-    if (c.countDetailTab != null)
-      header.before(
-        button('このツールに表示', () => tabbar.children[c.countDetailTab].click()),
-      );
+    if (c.countDetailTab != null) {
+      header.before(button('このツールに表示', () => tabbar.children[c.countDetailTab].click()));
+    }
     showHeader(c);
     let intro = E('div');
     tabbar.before(intro);
