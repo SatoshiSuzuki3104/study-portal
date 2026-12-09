@@ -1,0 +1,1110 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "GHG",
+  "items": {
+    "GHG.03": {
+      "metric_id": "GHG.03",
+      "title_ja": "全球一酸化二窒素（N₂O） 月平均濃度",
+      "title_en": "Global monthly mean atmospheric nitrous oxide mole fraction",
+      "unit": "ppb",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "一酸化二窒素（亜酸化窒素）はN₂Oで表される窒素酸化物であり、大気中で温室効果に寄与する。微生物による窒素循環や人間の活動が発生源に関係し、主な大気中の除去は成層圏にある。濃度と増加量、排出質量は別々に定義される。",
+        "scope": "窒素循環・大気化学・期間統計",
+        "difference": "NOAAの海洋表面観測網に基づく月平均。日次値ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "亜酸化窒素",
+          "url": "https://ja.wikipedia.org/wiki/亜酸化窒素"
+        },
+        "en": {
+          "title": "Nitrous oxide",
+          "url": "https://en.wikipedia.org/wiki/Nitrous_oxide"
+        },
+        "attribution": "独自説明。日英ページ存在・目次確認、本文照合未完了。"
+      },
+      "article": {
+        "version": 1,
+        "title": "全球一酸化二窒素（N₂O） 月平均濃度 — 窒素循環・硝化脱窒・観測統計",
+        "lead": "NOAAの期間統計と微生物反応・成層圏化学・下水処理計装を横断して理解する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "N₂Oは窒素原子2個と酸素原子1個からなる長寿命温室効果ガスである。分子量は約44.013g/molでCO₂と近いが、化学的挙動も放射吸収も異なる。窒素肥料を投入すると植物吸収だけでなく土壌の微生物反応、溶脱、大気放出へ窒素が分配される。したがって農業・水処理・気候を横断する指標となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "観測値は乾燥空気中のN₂Oの背景モル分率である。2026年8月の340.02ppbは0.34002ppmに相当する。対象月の統計値であって、当該月に排出されたN₂Oの質量ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "乾燥空気基準のモル分率は質量分率ではない。湿潤基準を乾燥基準へ換算するには水蒸気の物質量割合を考慮する。例えば水蒸気2%で湿潤基準333.2ppbなら乾燥基準340ppbとなる。計測条件を揃えずに異なる測器の値を引き算すると見かけの変動が生まれる。"
+                },
+                {
+                  "type": "text",
+                  "text": "NOAA n2o_mm_gl.txtのaverage列を読み取る。month・DERIVED、単位ppb、取得ルートgml_n2o_monthly515。trend、average_unc、trend_uncと混同しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "x=10^9n_{N_2O}/n_{dry}",
+                  "note": "乾燥モル分率ppb。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測地点の値と全球推定値は同一ではない。海洋表面付近の背景大気を対象にした統計には、局所排出源直近の高濃度や風向の影響をそのまま反映することはできない。データの期間を明記し、比較対象の統計処理を揃える。"
+                },
+                {
+                  "type": "text",
+                  "text": "2025年8月338.87ppbと2026年8月340.02ppbの差は1.15ppb。2026年8月のtrendは340.17ppbであり月平均とは異なる。2026年11月19日生成版。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "N₂O（亜酸化窒素）とNO（一酸化窒素）、NO₂（二酸化窒素）は別の化学種である。通常の大気汚染指標NOxは主にNOとNO₂を指す。窒素酸化物という名前の類似だけで寿命や排出基準を共用してはいけない。N₂Oの濃度と硝酸態窒素の水中濃度も物理量が異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "340ppbは0.340ppmで、百分率は0.000034%。ppmとppbの換算で1000倍の誤りが起こりやすい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GHG.01/05のCO₂とGHG.02/06のCH₄、GHG.03/07のN₂Oはそれぞれ濃度と変化量を別々に扱う。乾燥モル分率の単位を揃えても温室効果の比は計算できない。放射効率、寿命、背景濃度、評価期間を考える必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ月のCO₂濃度が420ppmという仮想値なら420000ppbである。ただしこの比を放射強制力の比としない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "好気的な硝化ではアンモニウムが亜硝酸を経て硝酸へ酸化される。脱窒では硝酸・亜硝酸が還元され、NOとN₂Oを経てN₂になる経路がある。亜硝酸蓄積、酸素不足、電子供与体不足、pHなどにより中間生成物のN₂Oが残る場合がある。全窒素除去が進んでもN₂O排出が必ず減るとは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "肥料由来のN₂Oは土壌の酸素状態や降水に依存する。全球平均の短期変動から特定農地の放出量を推定することはできない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "NH_4^++2O_2\\rightarrow NO_3^-+2H^++H_2O",
+                  "note": "完全硝化の簡略量論。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "完全硝化の簡略反応はNH₄⁺＋2O₂→NO₃⁻＋2H⁺＋H₂Oとなる。窒素1g当たり酸素需要は理論上64/14≒4.57gで、酸性化も起こる。実設備では菌体合成、有機物酸化、酸素移動効率などの影響があるため、理論値をそのままブロワ選定に使わない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想流入アンモニア窒素100kg-N/日なら完全硝化理論酸素量は約457kg-O₂/日。実際の曝気量には酸素移動効率と他の酸素需要が関係する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_{O_2}/m_N=64/14",
+                  "note": "完全硝化の理論酸素需要。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAでは地点ごとの時系列平滑化後に緯度方向の分布を推定して全球平均を構成する。標準ガス、試料採取、分析装置、校正尺度、観測地点の分布は長期比較の前提である。公開系列を取得するプログラムは測器そのものではない。施設での排出測定には排ガス流量とガス濃度の同時測定、湿度・温度・圧力の整合、時間積分が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "採取時刻と全球推定の中心時刻を区別する。原典のdecimal年は月を代表する時刻であり、日次測定時刻に変換するための列ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測網の選び方と測定値の誤差は別の寄与をもつ。NOAAは地点再標本化と測定値の摂動に基づき報告不確かさを評価する。追加試料による初期推定の偏りはこの数値だけで表せないことがある。不確かさ未算定の負符号は観測濃度の負値でもゼロでもない。"
+                },
+                {
+                  "type": "text",
+                  "text": "2025年8月のaverage_uncは0.02ppb、2026年8月は−9.99で未算定。後者にゼロ誤差を割り当ててはならない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma=\\sqrt{\\sigma_{net}^2+\\sigma_{anal}^2}",
+                  "note": "NOAA報告不確かさの合成。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "N₂Oは主として成層圏で紫外線による光分解や励起酸素原子O(¹D)との反応で失われる。後者にはNOを生じる経路があり、成層圏オゾン化学とつながる。IPCC AR6第5章の平均大気寿命評価は116±9年である。これは個々の分子に一律の期限があるという意味ではない。一定寿命の近似モデルなら濃度摂動は指数関数的に減衰する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の340ppb、乾燥空気圧101325Pa、298.15Kでは理想気体近似で約0.612mg/m³となる。圧力や温度が変われば質量濃度も変わる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho=x10^{-9}p_dM/(RT)",
+                  "note": "Mはkg/mol、結果kg/m³。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象年月または対象年、期間種別、原典の列名、単位、版、取得時刻を確認する。月末・年末の検索キーはその日一日の観測ではない。原典の更新日を試料採取日とみなさず、期間終了と公表の遅れを分けて保存する。"
+                },
+                {
+                  "type": "text",
+                  "text": "月の開始を月初、終了を翌月初（排他的）とする。月末の日付ラベルを月内に複製しない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較には同じ月の濃度差、季節除去した長期傾向、年増加量など目的別の手法がある。濃度が上昇しているときでも上昇速度が鈍る場合がある。逆に排出削減が行われても、総排出が除去を超える間は濃度が上昇し得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "2025年1月338.44ppb、12月339.65ppbの差は1.21ppbだが、NOAAの2025年年増加量1.23ppbとは定義が異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "数値比較では単位を維持して差分と百分率を区別する。報告不確かさが相関する可能性を無視した差の誤差伝播は近似にすぎない。原典の年次公表値を月平均の単純差から再構成したと主張しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "2024年8月337.63ppbから2025年8月338.87ppbへの差は1.24ppb。2025年から2026年は1.15ppbであり、同月比較では上昇幅が0.09ppb小さい。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大気を単一の均一箱と近似すれば貯留量Bと総発生量Eの収支はdB/dt=E−B/τと表せる。実際には輸送や高度分布、成層圏の化学反応があり、観測された地表モル分率から正確な全球貯留量を一意に得られない。排出源の内訳には活動量、逆解析、同位体など追加情報が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "海洋表面の代表性と全大気の代表性は異なる。全大気質量から得られる概算は観測網の厳密な貯留量ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "dB/dt=E-B/\\tau",
+                  "note": "均一箱近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測マスターのソフトウェア値域は物理的な絶対限界ではない。原典ヘッダー・単位・有限性・対象期間・欠測符号を区別し、月次値や年次値を日次へ複製しない。取得失敗をゼロや前回値で埋めると変動解析が歪む。原典改訂の追跡と再取得履歴の保存が望ましい。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードの月平均検査範囲は100～1000ppb。観測値の適否と装置の検知範囲は別に定義する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "農地の窒素管理では施肥の時期と量、土壌水分、植物の吸収、排水を合わせて検討する。下水処理では流入窒素負荷、硝化槽と脱窒槽の運転、汚泥齢などが排出に関係する。処理水の放流水質と温室効果ガス排出は別の指標である。"
+                },
+                {
+                  "type": "text",
+                  "text": "世界的な長期傾向は自治体の温室効果ガス対策の背景資料となるが、自治体の排出量台帳の代用にはならない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "施設でガスフラックスを評価するなら、採取位置、気相流量、分析計の校正、応答遅れ、欠測、測定の代表性を検討する。水中のNH₄-N、NO₂-N、NO₃-N、DO、pH、温度と排ガス濃度を時刻で対応させ、原因仮説を絞る。水中の溶存N₂Oも系外への移動経路になり得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の施設排気で乾燥基準N₂O濃度を測っても、流量がなければ質量排出量が計算できない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "下水処理のDO計、アンモニア計、ブロワ用インバータ、PLC、監視制御システムには計測・電力・水質の関係がある。曝気を絞ると電力は減るが硝化不足や亜硝酸蓄積が起こり得る。運転条件変更は処理責任者と協議し、放流水質・設備保護・ガス測定を含む複数目的で評価する。ここで示す値は設計仕様や制御設定値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "曝気電力は電力量計で測り、ガス排出は別の計測系で評価する。計器更新では校正証明、測定レンジ、出力信号、時刻同期、保守性を仕様書で確認する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では大気組成と放射、技術士では窒素収支と環境負荷、電験では計装・電動機の運転とエネルギー管理に接続できる。電力節減だけで気候負荷の削減を断定せず、温室効果ガスと電力由来排出を同じ算定境界と評価期間で比較する。"
+                },
+                {
+                  "type": "text",
+                  "text": "電験の誘導電動機・インバータ、環境分野の反応速度・物質収支、気象の放射収支を接続する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの月平均、トレンド、年増加量、報告不確かさを別々に読んでから、仮想条件で質量換算と簡略収支を計算する。施設の運転データで相関が見られても原因確定には対照条件や負荷変動の確認が必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "340ppbをmg/m³へ換算する場合、圧力・温度・モル質量を明示する。仮想計算の結果はNOAAの公表質量濃度ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "N₂OとNO₂は同じか",
+                  "answer": "異なる化学種。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "硝化の主な窒素変換は",
+                  "answer": "アンモニウムから亜硝酸・硝酸への酸化。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "脱窒の最終生成物は",
+                  "answer": "完全な脱窒ではN₂。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "N₂Oは脱窒の中間生成物になり得るか",
+                  "answer": "なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "主要な大気除去領域は",
+                  "answer": "成層圏。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "N₂Oから生じるNOは何に関係するか",
+                  "answer": "成層圏オゾン化学。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "完全硝化の理論酸素需要は窒素1g当たり何gか",
+                  "answer": "約4.57g-O₂。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "NOAAの全球統計は施設のガス検知値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1ppmは何ppbか",
+                  "answer": "1000ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水中NO₃-Nと大気N₂Oモル分率は同一か",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "報告不確かさの未算定符号は誤差ゼロか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥基準と湿潤基準を区別するか",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月次・年次値を日次に複製するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "曝気量削減だけで環境負荷低減を断定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設排出量にはガス濃度以外に何が必要か",
+                  "answer": "流量、時間、条件補正等。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "寿命116年は全分子が同時に消失する時間か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典は改訂され得るか",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想計算を観測記録として保存するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "指標IDは",
+                  "answer": "GHG.03。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得列は",
+                  "answer": "average。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2026年8月の月平均は",
+                  "answer": "340.02ppb（2026年11月版）。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2025年8月からの差は",
+                  "answer": "1.15ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2026年8月のtrendは",
+                  "answer": "340.17ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "340ppbは何ppmか",
+                  "answer": "0.340ppm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "340ppbの仮想質量濃度は298.15K・101325Paで何mg/m³か",
+                  "answer": "約0.612mg/m³。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/GHG.03/definition.svg",
+            "alt": "濃度・増加量・排出の区別",
+            "caption": "自作模式図・仮想条件を含む。",
+            "source": "自作図"
+          },
+          "series": {
+            "path": "figures/GHG.03/series.svg",
+            "alt": "NOAA公表N₂O系列",
+            "caption": "NOAA GML 2026-11版の公表値を自作図に整理。",
+            "source": "Lan, Thoning & Dlugokencky; NOAA GML; DOI 10.15138/P8XG-AA10"
+          },
+          "physics": {
+            "path": "figures/GHG.03/physics.svg",
+            "alt": "窒素循環",
+            "caption": "自作模式図・仮想条件を含む。",
+            "source": "自作図"
+          },
+          "pipeline": {
+            "path": "figures/GHG.03/pipeline.svg",
+            "alt": "データ生成",
+            "caption": "自作模式図・仮想条件を含む。",
+            "source": "自作図"
+          },
+          "aggregate": {
+            "path": "figures/GHG.03/aggregate.svg",
+            "alt": "仮想計算",
+            "caption": "自作模式図・仮想条件を含む。",
+            "source": "自作図"
+          },
+          "comparison": {
+            "path": "figures/GHG.03/comparison.svg",
+            "alt": "下水処理",
+            "caption": "自作模式図・仮想条件を含む。",
+            "source": "自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/8a664009a916f2b59d7b65915a4813f33baaa276/world500_catalog.json",
+          "section": "344番・固定カタログ照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/8a664009a916f2b59d7b65915a4813f33baaa276/world_backend/extra515.py",
+          "section": "取得定義・ルート・列名・期間・値域の本文照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA GML",
+          "title": "Global N2O monthly means",
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/n2o/n2o_mm_gl.txt",
+          "section": "2026-11-19生成ヘッダー・公表値照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA GML",
+          "title": "Trends in N2O",
+          "url": "https://gml.noaa.gov/ccgg/trends_n2o/",
+          "section": "観測網・年境界・改訂・報告不確かさ本文照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOI",
+          "organization": "Lan, Thoning & Dlugokencky",
+          "title": "Trends in globally-averaged CH4, N2O, and SF6",
+          "url": "https://doi.org/10.15138/P8XG-AA10",
+          "section": "NOAA公式ページの2026-11版引用情報確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "IPCC",
+          "title": "IPCC AR6 WGI Chapter 5",
+          "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-5/",
+          "section": "窒素循環・成層圏除去・寿命：検索抜粋確認、全文未確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "BUDGET",
+          "organization": "US EPA",
+          "title": "Nitrous Oxide Emissions",
+          "url": "https://www.epa.gov/ghgemissions/nitrous-oxide-emissions",
+          "section": "下水処理・硝化脱窒の発生源：検索抜粋確認",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "温室効果・成層圏化学"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "曝気・電動機・計装"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "窒素循環・水処理・物質収支"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "GHG.07",
+          "relation": "期間統計・温室効果ガスの比較"
+        },
+        {
+          "id": "GHG.01",
+          "relation": "期間統計・温室効果ガスの比較"
+        },
+        {
+          "id": "GHG.02",
+          "relation": "期間統計・温室効果ガスの比較"
+        },
+        {
+          "id": "GHG.08",
+          "relation": "期間統計・温室効果ガスの比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "NOAA公表average、month、DERIVED、終了済期間。日次値ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "全球一酸化二窒素（N₂O） 月平均濃度です。",
+            "NOAA n2o_mm_gl.txtのaverage列を読み取る。month・DERIVED、単位ppb、取得ルートgml_n2o_monthly515。trend、average_unc、trend_uncと混同しない。",
+            "施設排出量や日次値ではありません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "NOAA n2o_mm_gl.txtのaverage列を読み取る。month・DERIVED、単位ppb、取得ルートgml_n2o_monthly515。trend、average_unc、trend_uncと混同しない。",
+            "2025年8月338.87ppbと2026年8月340.02ppbの差は1.15ppb。2026年8月のtrendは340.17ppbであり月平均とは異なる。2026年11月19日生成版。",
+            "仮想流入アンモニア窒素100kg-N/日なら完全硝化理論酸素量は約457kg-O₂/日。実際の曝気量には酸素移動効率と他の酸素需要が関係する。",
+            "仮想の340ppb、乾燥空気圧101325Pa、298.15Kでは理想気体近似で約0.612mg/m³となる。圧力や温度が変われば質量濃度も変わる。",
+            "曝気電力は電力量計で測り、ガス排出は別の計測系で評価する。計器更新では校正証明、測定レンジ、出力信号、時刻同期、保守性を仕様書で確認する。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "硝化",
+          "脱窒",
+          "成層圏"
+        ],
+        "definition": [
+          "月平均",
+          "モル分率"
+        ],
+        "contrast": [
+          "排出量",
+          "日次"
+        ],
+        "practice": [
+          "自治体電気職",
+          "曝気",
+          "計装"
+        ],
+        "critical": [
+          "不確かさ",
+          "改訂"
+        ]
+      }
+    }
+  }
+}
