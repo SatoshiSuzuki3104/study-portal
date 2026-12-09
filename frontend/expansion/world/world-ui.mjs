@@ -157,7 +157,13 @@ function renderResult(root, featureId, result) {
       for (const item of items.slice(0, 100)) {
         root.append(element(root, 'p', item.id + ' / 対象日: ' + item.date));
         root.append(element(root, 'p', '公表: ' + (item.publishedAt ?? '未確認')));
-        root.append(element(root, 'p', '取得: ' + item.acquiredAt));
+        root.append(
+          element(
+            root,
+            'p',
+            item.timePrecision === 'date' ? '完了日: ' + item.date + '（時刻未記録）' : '取得: ' + item.acquiredAt,
+          ),
+        );
         root.append(element(root, 'p', '改訂: ' + (item.revisedAt ?? '記録なし')));
       }
       if (items.length > 100) root.append(element(root, 'p', '先頭100件を表示'));

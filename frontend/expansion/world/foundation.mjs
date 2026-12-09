@@ -219,7 +219,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
     !validTimestamp(asOf) ||
     typeof scope !== 'string' ||
     !scope ||
-    scope === 'guest' ||
+    ['guest', 'public'].includes(scope) ||
     scope !== currentScope ||
     !Array.isArray(records)
   ) {
@@ -228,6 +228,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
   const sections = { diary: [], learning: [], observation: [], news: [] };
   const seen = new Set();
   for (const record of records) {
+    const dateOnly = record?.kind === 'learning' && record.timePrecision === 'date';
     if (
       !record ||
       record.scope !== scope ||
@@ -238,8 +239,10 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
       (record.kind === 'learning' && record.confirmed !== true) ||
       typeof record.id !== 'string' ||
       !record.id ||
-      !validTimestamp(record.acquiredAt) ||
-      Date.parse(record.acquiredAt) > Date.parse(asOf)
+      (dateOnly
+        ? record.acquiredAt !== null ||
+          date > new Date(Date.parse(asOf) + 9 * 3600000).toISOString().slice(0, 10)
+        : !validTimestamp(record.acquiredAt) || Date.parse(record.acquiredAt) > Date.parse(asOf))
     ) {
       continue;
     }
@@ -263,6 +266,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
       date,
       publishedAt: record.publishedAt ?? null,
       acquiredAt: record.acquiredAt,
+      ...(dateOnly ? { timePrecision: 'date' } : {}),
       revisedAt: record.revisedAt ?? null,
       publishedLater: record.publishedAt ? jstDay(record.publishedAt) > date : null,
       revisedLater: record.revisedAt ? jstDay(record.revisedAt) > date : null,

@@ -49,6 +49,44 @@ function readDiaryReferences(state, { scope, date, asOf }) {
   };
 }
 
+function readLearningReferences(state, { scope, date, asOf }) {
+  const unavailable = { state: 'unavailable', records: [] };
+  const learning = state?.v15?.learning;
+  if (
+    !learning ||
+    typeof learning !== 'object' ||
+    Array.isArray(learning) ||
+    typeof scope !== 'string' ||
+    !scope ||
+    ['guest', 'public'].includes(scope) ||
+    !validDay(date) ||
+    !Number.isFinite(Date.parse(asOf))
+  ) {
+    return unavailable;
+  }
+  const today = new Date(Date.parse(asOf) + 9 * 3600000).toISOString().slice(0, 10);
+  if (date > today) return unavailable;
+  const records = [];
+  for (const [id, row] of Object.entries(learning)) {
+    if (!row || row.completed !== true) continue;
+    // An undated completion cannot be assigned to any historical day.
+    if (!validDay(row.completedDate)) return unavailable;
+    if (row.completedDate !== date) continue;
+    if (!id || records.length >= 2500) return unavailable;
+    records.push({
+      id,
+      scope,
+      date,
+      kind: 'learning',
+      saved: true,
+      confirmed: true,
+      timePrecision: 'date',
+      acquiredAt: null,
+    });
+  }
+  return { state: 'complete', records };
+}
+
 function createTimelineReader({ getContext, getState, readers = {} }) {
   const kinds = ['diary', 'learning', 'observation', 'news'];
   return async (query) => {
@@ -75,7 +113,11 @@ function createTimelineReader({ getContext, getState, readers = {} }) {
       if (!active()) return stale;
       try {
         const part =
-          kind === 'diary' ? readDiaryReferences(getState(), query) : await readers[kind]?.(query);
+          kind === 'diary'
+            ? readDiaryReferences(getState(), query)
+            : kind === 'learning' && typeof readers.learning !== 'function'
+              ? readLearningReferences(getState(), query)
+              : await readers[kind]?.(query);
         if (!active()) return stale;
         const valid =
           part?.state === 'complete' &&
@@ -153,4 +195,4 @@ function attachWorldExpansion({ document, getContext, controller, openAnalysis, 
   };
 }
 
-export { readDiaryReferences, createTimelineReader, attachWorldExpansion };
+export { readDiaryReferences, readLearningReferences, createTimelineReader, attachWorldExpansion };
