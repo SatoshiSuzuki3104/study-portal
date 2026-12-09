@@ -10,6 +10,7 @@ import { exportCheckpoint, importCheckpoint } from './engineering-checkpoint.mjs
 import { normalizeMeasurement, readBrowserStorage } from './system-monitor.mjs';
 import { projectStorageAudit } from './monitor-storage-audit.mjs';
 import { capacityDisplay } from './capacity-display.mjs';
+import { readDeviceStats } from './device-stats.mjs';
 
 const CASE_IDS = ['w:ojt-trouble-03', 'w:ojt-trouble-04', 'w:ojt-trouble-11', 'w:ojt-trouble-01'];
 
@@ -319,6 +320,24 @@ function mountSystemMonitor(root, getContext) {
       measure.disabled = false;
     });
     root.append(measure, status);
+    if (context.deviceStatsAllowed === true) {
+      const deviceStatus = element(root, 'p', '端末保存状態：未計測');
+      deviceStatus.setAttribute('role', 'status');
+      const deviceButton = button(root, '端末保存状態を確認する', () => {
+        if (disposed || token !== generation) return;
+        const live = trustedContext(getContext);
+        if (!live || live.scope !== scope) {
+          render();
+          return;
+        }
+        const stats = readDeviceStats(live);
+        deviceStatus.textContent =
+          stats.status === 'estimated'
+            ? '端末全体の概算：' + stats.managedBytes + ' bytes、保存待ち：' + stats.pending + '件'
+            : '端末保存状態：利用不可または取得失敗';
+      });
+      root.append(deviceButton, deviceStatus);
+    }
   }
   render();
   return {
