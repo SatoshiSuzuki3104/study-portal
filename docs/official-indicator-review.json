@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 70,
-  "individual_review_pending": 630,
+  "official_reference_added": 117,
+  "individual_review_pending": 583,
   "metrics": [
     {
       "id": "WX.01",
@@ -26,8 +26,11 @@
       "name": "平均気温",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/normal/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.04",
@@ -42,16 +45,22 @@
       "name": "最高気温平年差",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/normal/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.06",
       "name": "最低気温平年差",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/normal/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.07",
@@ -154,8 +163,11 @@
       "name": "降水量",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/normal/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.20",
@@ -178,24 +190,33 @@
       "name": "降雪量",
       "category": "WX",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/normal/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.23",
       "name": "積雪深",
       "category": "WX",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/normal/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.24",
       "name": "日照時間",
       "category": "WX",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kori.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.25",
@@ -210,8 +231,11 @@
       "name": "直達日射",
       "category": "WX",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kori.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.27",
@@ -234,40 +258,55 @@
       "name": "全雲量",
       "category": "WX",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.30",
       "name": "低層雲量",
       "category": "WX",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.31",
       "name": "中層雲量",
       "category": "WX",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.32",
       "name": "上層雲量",
       "category": "WX",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.33",
       "name": "視程",
       "category": "WX",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kori.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.34",
@@ -690,48 +729,66 @@
       "name": "日の出時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.02",
       "name": "日の入り時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.03",
       "name": "太陽南中時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.04",
       "name": "太陽南中高度",
       "category": "AST",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.05",
       "name": "日の出方位",
       "category": "AST",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.06",
       "name": "日の入り方位",
       "category": "AST",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.07",
@@ -754,56 +811,77 @@
       "name": "市民薄明開始",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.10",
       "name": "市民薄明終了",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.11",
       "name": "航海薄明開始",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.12",
       "name": "航海薄明終了",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.13",
       "name": "天文薄明開始",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.14",
       "name": "天文薄明終了",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.15",
       "name": "月齢",
       "category": "AST",
       "unit": "日",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/moon.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.16",
@@ -818,48 +896,66 @@
       "name": "月の出時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.18",
       "name": "月の入り時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.19",
       "name": "月南中時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.20",
       "name": "月南中高度",
       "category": "AST",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.21",
       "name": "月出方位",
       "category": "AST",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.22",
       "name": "月入方位",
       "category": "AST",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.23",
@@ -882,24 +978,33 @@
       "name": "次の朔時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/moon.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.26",
       "name": "次の望時刻",
       "category": "AST",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/faq/moon.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.27",
       "name": "二十四節気",
       "category": "AST",
       "unit": "節気",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.28",
@@ -1154,16 +1259,22 @@
       "name": "O₃",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.10",
       "name": "光化学オキシダント",
       "category": "AIR",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.11",
@@ -1194,8 +1305,11 @@
       "name": "AQI（基準名必須）",
       "category": "AIR",
       "unit": "US AQI",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.airnow.gov/aqi/aqi-basics/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.15",
@@ -2034,40 +2148,55 @@
       "name": "桜開花",
       "category": "BIO",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma-net.go.jp/mito/seibutsu/seibutsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.02",
       "name": "桜満開",
       "category": "BIO",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma-net.go.jp/mito/seibutsu/seibutsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.03",
       "name": "イチョウ黄葉",
       "category": "BIO",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma-net.go.jp/mito/seibutsu/seibutsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.04",
       "name": "カエデ紅葉",
       "category": "BIO",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma-net.go.jp/mito/seibutsu/seibutsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.05",
       "name": "落葉状況",
       "category": "BIO",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma-net.go.jp/mito/seibutsu/seibutsu.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "BIO.06",
@@ -2522,8 +2651,11 @@
       "name": "O₃ 日最大（時別モデル値）",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.22",
@@ -4258,8 +4390,11 @@
       "name": "視程 日最低",
       "category": "WX",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kori.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.58",
@@ -4282,8 +4417,11 @@
       "name": "全雲量10%以下の時刻数",
       "category": "WX",
       "unit": "h",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.61",
@@ -4458,8 +4596,11 @@
       "name": "オゾン 日内最大8時間平均",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/hourei/04/000105.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.07",
