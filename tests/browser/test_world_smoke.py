@@ -1524,11 +1524,14 @@ def main():
                 # Expose the actual private renderer only in this isolated fixture.
                 # The generated production bundle on disk remains unchanged.
                 export_anchor = "  return {\n    makeCards,\n"
-                instance_anchor = "  function chart() {\n    return observationDashboard.render();\n  }"
+                instance_anchor = (
+                    "  function chart() {\n    return observationDashboard.render();\n  }"
+                )
                 assert content.count(export_anchor) == content.count(instance_anchor) == 1
                 content = content.replace(export_anchor, "  return {\n    draw,\n    makeCards,\n")
                 content = content.replace(
-                    instance_anchor, "  window.__fixturePlotAudit = observationDashboard;\n" + instance_anchor
+                    instance_anchor,
+                    "  window.__fixturePlotAudit = observationDashboard;\n" + instance_anchor,
                 )
             page.add_script_tag(content=content)
         assert not errors, f"World initialization exceptions: {errors}"
