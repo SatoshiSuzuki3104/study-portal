@@ -1,0 +1,2 @@
+# Revision 1
+base 792eed2cba5ca476e25bb534f43c8bd6c78789ae。対象ID・名称・単位・既存パス・関連PR照合。GMO KLine仕様、extra510.pyの開始時刻・確定足処理、ネットワーク資料、日英Wiki・IPAを確認。{"id":"FIN.21","chars":5360,"wiki":277,"fig":6,"math":9,"quiz":25,"refs":9,"ok":true}。仮想数値のみ。実通信・実際の日界・公開保存権利は未確認。全主張独立校閲、正式validator、個別端末、CI、正式マージ・公開は未実施。
