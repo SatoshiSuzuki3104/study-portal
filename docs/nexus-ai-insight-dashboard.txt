@@ -209,16 +209,14 @@ const outputAssert = (ok, reason) => {
   if (!ok) throw new Error(reason);
 };
 function outputContractReason(error) {
-  return error instanceof Error && outputReasons.includes(error.message)
-    ? error.message
-    : 'unknown_output_error';
+  if (error instanceof Error && outputReasons.includes(error.message)) return error.message;
+  return 'unknown_output_error';
 }
 function validateOutput(raw, input, profile) {
-  outputAssert(raw && Object.keys(raw).length === 1 && Array.isArray(raw.sections), 'output_shape');
-  outputAssert(
-    raw.sections.length >= 1 && raw.sections.length <= profile.maxSections,
-    'section_count',
-  );
+  const validShape = raw && Object.keys(raw).length === 1 && Array.isArray(raw.sections);
+  outputAssert(validShape, 'output_shape');
+  const validCount = raw.sections.length >= 1 && raw.sections.length <= profile.maxSections;
+  outputAssert(validCount, 'section_count');
   const ids = new Set(input.series.map((s) => s.id));
   const kinds = new Set();
   const allowedEmphasis = [
@@ -250,7 +248,8 @@ function validateOutput(raw, input, profile) {
     outputAssert(Array.isArray(s.emphasis) && s.emphasis.length <= 3, 'emphasis_count');
     const ranges = [];
     for (const e of s.emphasis) {
-      outputAssert(e && Object.keys(e).length === 2 && str(e.phrase, 24, true), 'emphasis_shape');
+      const validEmphasis = e && Object.keys(e).length === 2 && str(e.phrase, 24, true);
+      outputAssert(validEmphasis, 'emphasis_shape');
       outputAssert(allowedEmphasis.includes(e.kind), 'emphasis_kind');
       const at = s.text.indexOf(e.phrase);
       outputAssert(
