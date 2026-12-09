@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
 CATALOG = (ROOT / "nexus-discovery-catalog.json").read_text(encoding="utf-8")
 LAB = (ROOT / "nexus-discovery-lab.mjs").read_text(encoding="utf-8")
+PLANETS = (ROOT / "assets/exoplanets/nasa-20261209.json").read_text(encoding="utf-8")
 CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
@@ -34,6 +35,8 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
             )
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=21":
             route.fulfill(content_type="application/json", body=CATALOG)
+        elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
+            route.fulfill(content_type="application/json", body=PLANETS)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
         elif unquote(url) in {unquote(value) for value in successful_photo_urls}:
@@ -151,20 +154,28 @@ def run(browser, width):
         if name == "絶景一覧":
             assert panel.get_by_role("button", name="観測画像を表示").count() == 100
         assert len(requests) == 2, requests
-    # Synthetic mass-import verifies pagination and local-only behavior.
+    # Verified bundled archive and synthetic mass-import exercise pagination.
     panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+    panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
     assert panel.locator("article").count() == 24
-    assert len(requests) == 2, requests
+    assert len(requests) == 3, requests
+    assert panel.get_by_role("heading", name="11 Com b", exact=True).count() == 1
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
     search.fill("")
-    payload = [{"pl_name": f"Fixture {i:04d} b", "hostname": f"Fixture {i:04d}"} for i in range(6476)]
+    payload = [
+        {"pl_name": f"Fixture {i:04d} b", "hostname": f"Fixture {i:04d}"} for i in range(6476)
+    ]
     file_input = panel.locator("input[type=file]")
     file_input.set_input_files(
-        {"name": "fixture.json", "mimeType": "application/json", "buffer": json.dumps(payload).encode()}
+        {
+            "name": "fixture.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(payload).encode(),
+        }
     )
-    panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+    panel.get_by_text("端末から読み込んだデータ", exact=False).wait_for()
     assert panel.locator("article").count() == 24
     panel.get_by_role("button", name="次のページ", exact=True).click()
     assert panel.get_by_role("heading", name="Fixture 0024 b", exact=True).count() == 1
@@ -177,7 +188,7 @@ def run(browser, width):
     )
     panel.get_by_text("JSONを読み込めませんでした。", exact=False).wait_for()
     assert panel.locator("article").count() == 24
-    assert len(requests) == 2, requests
+    assert len(requests) == 3, requests
     # All three catalogs use the same attributed photo renderer.
     items = json.loads(CATALOG)
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
@@ -257,7 +268,7 @@ def run(browser, width):
         panel.get_by_role("button", name="閉じる").click()
         panel.wait_for(state="detached")
         assert page.locator(".nx-discovery-room").count() == 0
-    assert len(requests) == 3, requests
+    assert len(requests) == 4, requests
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
     assert len(keys) == 3, keys
     print(
@@ -313,7 +324,7 @@ def run(browser, width):
     eso.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert eso.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
-    assert len(requests) == 9, requests
+    assert len(requests) == 10, requests
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()

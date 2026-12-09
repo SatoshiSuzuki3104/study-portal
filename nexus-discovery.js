@@ -1536,7 +1536,58 @@
   const planetCountURL =
     'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=' +
     encodeURIComponent('select count(pl_name) as planet_count from pscomppars');
+  const snapshotPath = './assets/exoplanets/nasa-20261209.json';
+  const snapshotHash = '534bccefc8d7b1eff4df9497ae64df155af55585619a0ed86b08c4c0582fa9a9';
+  let snapshotPending;
+  let snapshotRows;
+  let snapshotFailed = false;
   let planetRows = planetSeed;
+  function loadPlanetSnapshot() {
+    if (snapshotRows) return Promise.resolve(snapshotRows);
+    if (!snapshotPending) {
+      snapshotPending = (async () => {
+        const response = await fetch(snapshotPath, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('snapshot unavailable');
+        const packet = await response.json();
+        const columns = [
+          'pl_name',
+          'hostname',
+          'disc_year',
+          'discoverymethod',
+          'pl_rade',
+          'pl_orbper',
+          'sy_dist',
+          'pl_bmasse',
+          'pl_bmassprov',
+          'pl_eqt',
+        ];
+        if (
+          packet.count !== 6476 ||
+          packet.sha256 !== snapshotHash ||
+          JSON.stringify(packet.columns) !== JSON.stringify(columns) ||
+          !Array.isArray(packet.rows) ||
+          packet.rows.length !== packet.count ||
+          packet.rows.some((row) => !Array.isArray(row) || row.length !== columns.length)
+        )
+          throw new Error('invalid snapshot');
+        const raw = packet.rows.map((row) =>
+          Object.fromEntries(columns.map((key, i) => [key, row[i]])),
+        );
+        const bytes = new TextEncoder().encode(JSON.stringify(raw) + '\\n');
+        const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
+        const hex = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
+          '',
+        );
+        if (hex !== snapshotHash) throw new Error('snapshot checksum mismatch');
+        snapshotRows = normalizePlanets(raw);
+        return snapshotRows;
+      })().catch((error) => {
+        snapshotPending = null;
+        throw error;
+      });
+    }
+    return snapshotPending;
+  }
   let planetStatus = '初期収録（暫定値・原典で要確認）';
   let planetSearch = '';
   let planetPage = 0;
@@ -1577,6 +1628,23 @@
     return link;
   }
   function renderPlanets(list) {
+    if (planetRows === planetSeed && snapshotRows) {
+      planetRows = snapshotRows;
+      planetStatus = 'NASA公式収録・2026/12/10 JST・SHA-256検証済み';
+    } else if (planetRows === planetSeed && !snapshotFailed) {
+      const active = dialog;
+      loadPlanetSnapshot()
+        .then(() => {
+          if (dialog === active && tab === 'planets' && scopeMatches() && planetRows === planetSeed)
+            render();
+        })
+        .catch(() => {
+          if (dialog !== active || !scopeMatches() || planetRows !== planetSeed) return;
+          snapshotFailed = true;
+          planetStatus = '公式収録を読み込めません。暫定54件を表示しています。';
+          if (tab === 'planets') render();
+        });
+    }
     const summary = node('p', 'nx-discovery-sub');
     summary.setAttribute('role', 'status');
     content.append(
@@ -1645,6 +1713,14 @@
       }
     });
     controls.append(search, refresh, prev, next);
+    if (snapshotFailed && planetRows === planetSeed) {
+      controls.append(
+        action('公式収録を再読み込み', () => {
+          snapshotFailed = false;
+          render();
+        }),
+      );
+    }
     const importLabel = node('label', '', '公式JSONを取り込む（端末内・未保存）');
     const file = node('input');
     file.type = 'file';
@@ -1817,6 +1893,7 @@
     comparisonDay = '';
     labView = 'room';
     planetRows = planetSeed;
+    snapshotFailed = false;
     planetSearch = '';
     planetPage = 0;
     planetStatus = '初期収録（暫定値・原典で要確認）';
