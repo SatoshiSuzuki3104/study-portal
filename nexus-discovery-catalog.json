@@ -2756,72 +2756,129 @@
     "title": "浦山ダム",
     "category": "埼玉県",
     "body": "ダムの水位管理と下流への放流を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/urayama.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "堤高156 m、堤頂長372 mの重力式コンクリートダム。2013年撮影の堤体写真で、谷を閉じるコンクリート構造を観察できます。"
   },
   {
     "id": "T74",
     "title": "長柄ダム",
     "category": "千葉県",
     "body": "用水供給を支える貯水池を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/nagara.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nagara_Dam_(Chiba_Pref.).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Nagara_Dam_(Chiba_Pref.).jpg/330px-Nagara_Dam_(Chiba_Pref.).jpg",
+      "credit": "河川一等兵（明度調整：Archiroid21） / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "堤高52 m、堤頂長250 mのゾーン型アースダム。盛土の広い法面がコンクリートダムと異なります。"
   },
   {
     "id": "T75",
     "title": "東金ダム",
     "category": "千葉県",
     "body": "地域への水供給と貯水量管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/tougane.html",
+    "credit": "水資源機構",
+    "summary": "堤高28.3 m、堤頂長248 mのゾーン型アースダム。房総導水路の一部で、総貯水容量230万m³。公式の個別資料にはダムカード写真があります。"
   },
   {
     "id": "T76",
     "title": "滝沢ダム",
     "category": "埼玉県",
     "body": "山間部の貯水施設と河川管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/tone_ara/takizawa.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Takizawa_Dam_01.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Takizawa_Dam_01.jpg/330px-Takizawa_Dam_01.jpg",
+      "credit": "Σ64 / Wikimedia Commons",
+      "license": "CC BY 3.0"
+    },
+    "summary": "埼玉県秩父市の滝沢ダム。2015年7月25日の写真で、重力式コンクリートダムの下流側の堤体形状を観察できます。"
   },
   {
     "id": "T77",
     "title": "牧尾ダム",
     "category": "長野県",
     "body": "愛知用水の水源と貯水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/makio.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Makio_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Makio_Dam.jpg/330px-Makio_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "長野県の牧尾ダム。2006年撮影の写真で、ロックフィル堤体と右側の洪水吐を観察できます。"
   },
   {
     "id": "T78",
     "title": "東郷調整池（愛知池）",
     "category": "愛知県",
     "body": "用水の需要と供給の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/tougou.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Aichi-ike.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Aichi-ike.jpg/330px-Aichi-ike.jpg",
+      "credit": "KAMUI / Wikimedia Commons",
+      "license": "CC BY-SA 2.5"
+    },
+    "summary": "愛知用水の人工湖である愛知池。2008年4月15日に東郷町から撮影した貯水池の風景です。"
   },
   {
     "id": "T79",
     "title": "岩屋ダム",
     "category": "岐阜県",
     "body": "木曽川水系の水資源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/iwaya.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Iwaya_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Iwaya_Dam.jpg/330px-Iwaya_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "岐阜県下呂市の岩屋ダム。2006年撮影の写真で、岩石を積み上げた堤体と周囲の地形を観察できます。"
   },
   {
     "id": "T80",
     "title": "阿木川ダム",
     "category": "岐阜県",
     "body": "流域の貯水と放流を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/agigawa.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Agigawa_ko-and-agigawa_damu.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Agigawa_ko-and-agigawa_damu.jpg",
+      "credit": "TaitaFkm / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "2008年7月21日撮影の阿木川ダムと阿木川湖。貯水池越しにロックフィル堤体と取水・放流設備周辺を観察できます。"
   },
   {
     "id": "T81",
     "title": "中里ダム",
     "category": "三重県",
     "body": "用水の貯留と供給を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
-    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/area/kiso_toyo/nakazato.html",
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nakazato_Dam_and_Yoro_Mountains.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Nakazato_Dam_and_Yoro_Mountains.jpg/330px-Nakazato_Dam_and_Yoro_Mountains.jpg",
+      "credit": "kazu2011 / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "2008年12月15日撮影。鈴鹿山脈から中里ダムと養老山地を望む写真で、貯水池と周辺地形の関係を観察できます。"
   },
   {
     "id": "T82",
