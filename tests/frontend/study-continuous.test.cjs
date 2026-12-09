@@ -12,16 +12,28 @@ const nextQuestion = vm.runInNewContext(source + '\ndirect414NextQuestion', {
 });
 
 test('continuous study selects the immediately following unanswered question', () => {
-  assert.equal(nextQuestion(1, 5, () => false), 2);
+  assert.equal(
+    nextQuestion(1, 5, () => false),
+    2,
+  );
 });
 
 test('continuous study skips questions with existing answers', () => {
-  assert.equal(nextQuestion(1, 6, (q) => [2, 3, 5].includes(q)), 4);
+  assert.equal(
+    nextQuestion(1, 6, (q) => [2, 3, 5].includes(q)),
+    4,
+  );
 });
 
 test('continuous study never wraps to earlier questions', () => {
-  assert.equal(nextQuestion(3, 5, (q) => q >= 4), null);
-  assert.equal(nextQuestion(5, 5, () => false), null);
+  assert.equal(
+    nextQuestion(3, 5, (q) => q >= 4),
+    null,
+  );
+  assert.equal(
+    nextQuestion(5, 5, () => false),
+    null,
+  );
 });
 
 test('continuous study rejects invalid question ranges', () => {
@@ -33,7 +45,10 @@ test('continuous study rejects invalid question ranges', () => {
     [1, 0],
     ['1', 5],
   ]) {
-    assert.equal(nextQuestion(current, count, () => false), null);
+    assert.equal(
+      nextQuestion(current, count, () => false),
+      null,
+    );
   }
 });
 
@@ -283,9 +298,26 @@ function focusFixture(initial = null, brokenStorage = false, canRecord = () => t
   });
   const reviewSelections = [];
   let batchRequests = 0;
-  install(doc, storage, canRecord, (kind) => reviewSelections.push(kind), () => batchRequests++);
+  install(
+    doc,
+    storage,
+    canRecord,
+    (kind) => reviewSelections.push(kind),
+    () => batchRequests++,
+  );
   const [toggle, shortcuts] = ids.get('direct414FocusControls').children;
-  return { doc, storage, ids, classes, stored, install, toggle, shortcuts, reviewSelections, batchCount: () => batchRequests };
+  return {
+    doc,
+    storage,
+    ids,
+    classes,
+    stored,
+    install,
+    toggle,
+    shortcuts,
+    reviewSelections,
+    batchCount: () => batchRequests,
+  };
 }
 
 test('focus mode defaults off and is reversible without changing underlying panels', () => {
@@ -299,7 +331,10 @@ test('focus mode defaults off and is reversible without changing underlying pane
   f.toggle.click();
   assert.equal(f.classes.size, 0);
   assert.equal(f.shortcuts.hidden, true);
-  assert.deepEqual(f.stored.map((entry) => entry[1]), ['on', 'off']);
+  assert.deepEqual(
+    f.stored.map((entry) => entry[1]),
+    ['on', 'off'],
+  );
 });
 
 test('focus mode restores preference and delegates shortcuts to existing controls', () => {
@@ -373,16 +408,37 @@ const reviewQuestion = vm.runInNewContext(source + '\ndirect414ReviewQuestion', 
 });
 
 test('review navigation selects the next matching question and wraps once', () => {
-  assert.equal(reviewQuestion(2, 5, (q) => q === 4), 4);
-  assert.equal(reviewQuestion(5, 5, (q) => q === 1), 1);
+  assert.equal(
+    reviewQuestion(2, 5, (q) => q === 4),
+    4,
+  );
+  assert.equal(
+    reviewQuestion(5, 5, (q) => q === 1),
+    1,
+  );
 });
 
 test('review navigation never selects the current question or an invalid range', () => {
-  assert.equal(reviewQuestion(2, 5, (q) => q === 2), null);
-  assert.equal(reviewQuestion(1, 1, () => true), null);
-  assert.equal(reviewQuestion(0, 5, () => true), null);
-  assert.equal(reviewQuestion(1, 201, () => true), null);
-  assert.equal(reviewQuestion(1, 2.5, () => true), null);
+  assert.equal(
+    reviewQuestion(2, 5, (q) => q === 2),
+    null,
+  );
+  assert.equal(
+    reviewQuestion(1, 1, () => true),
+    null,
+  );
+  assert.equal(
+    reviewQuestion(0, 5, () => true),
+    null,
+  );
+  assert.equal(
+    reviewQuestion(1, 201, () => true),
+    null,
+  );
+  assert.equal(
+    reviewQuestion(1, 2.5, () => true),
+    null,
+  );
 });
 
 test('review navigation inspects each other question at most once', () => {
@@ -425,7 +481,13 @@ test('batch requests skip existing explanations and never wrap', () => {
 });
 
 test('batch requests reject unknown and out-of-range counts', () => {
-  for (const [current, count] of [[1, 0], [0, 5], [2, 1], [1, 201], [1, 2.5]]) {
+  for (const [current, count] of [
+    [1, 0],
+    [0, 5],
+    [2, 1],
+    [1, 201],
+    [1, 2.5],
+  ]) {
     assert.equal(JSON.stringify(batchQuestions(current, count, () => false)), '[]');
   }
 });

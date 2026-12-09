@@ -707,9 +707,7 @@ function direct414InstallFocus(
     const next = direct414ReviewQuestion(state.sel.q, visibleQuestionCount(), (q) => {
       const key = recordKey(q);
       if (!answerEntries(key).length) return false;
-      return kind === 'review'
-        ? getrec(q).status === 'review'
-        : questionViewStats(key).zero > 0;
+      return kind === 'review' ? getrec(q).status === 'review' : questionViewStats(key).zero > 0;
     });
     if (next === null) {
       toast('この科目・年度に他の対象問題はありません。');
@@ -741,7 +739,13 @@ function direct414InstallFocus(
     copyGenreText(gen() + instruction);
     openUrl(state.chat[qual().id] || 'https://chatgpt.com/');
   }
-  direct414InstallFocus(document, focusStorage, canStudyRecord, selectStudyReview, requestStudyBatch);
+  direct414InstallFocus(
+    document,
+    focusStorage,
+    canStudyRecord,
+    selectStudyReview,
+    requestStudyBatch,
+  );
   const supported =
     (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) &&
     typeof BroadcastChannel === 'function';
@@ -875,13 +879,14 @@ function direct414InstallFocus(
             !window.portalHasDraft?.() &&
             answerEntries(follow.key).some((e) => sp47Conversation(e.url) === follow.url)
           ) {
-            const next = direct414NextQuestion(follow.current, sub().count, (q) =>
-              answerEntries(follow.scope + '|' + q).length > 0,
+            const next = direct414NextQuestion(
+              follow.current,
+              sub().count,
+              (q) => answerEntries(follow.scope + '|' + q).length > 0,
             );
             if (next !== null) {
               sp40Move({ mode: 'qual', id: follow.scope + '|' + next });
-              const notice =
-                '次の未解説問題を選択しました。AI解説を依頼するだけで続けられます。';
+              const notice = '次の未解説問題を選択しました。AI解説を依頼するだけで続けられます。';
               message += '｜' + notice;
               if (continuousStatus) {
                 continuousStatus.textContent = notice;
