@@ -57,3 +57,23 @@ test('results cannot mutate the route registry', () => {
 test('mount rejects an absent host', () => {
   assert.equal(mountResearchRoutes(null), null);
 });
+
+test('all guided steps use the current NEXUS module labels', () => {
+  const labels = {
+    world: '世界観測',
+    worldStats: '世界解析',
+    paper: '学術探究',
+    qual: '技術学習',
+    practice: '技術実務',
+    text: '文献学習',
+    diary: '人生記録',
+  };
+  const visited = new Set();
+  for (const query of ['豪雨', '停電', 'PM2.5', '宇宙天気']) {
+    for (const step of findResearchRoutes(query)[0].steps) {
+      assert.equal(step.title, labels[step.mode]);
+      visited.add(step.mode);
+    }
+  }
+  assert.equal(visited.size, Object.keys(labels).length);
+});
