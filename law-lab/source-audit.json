@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "artifactId": 16276866133,
+  "archiveSha256": "9cf5b22c2b1ea1bdc6a09e89e0d24f092e8fb946abfe124f69c76a3b54a11724",
+  "verifiedLawCount": 5,
+  "verifiedArticleElements": 1337,
+  "verifiedProjectionEntries": 1591,
+  "mainArticleElements": 901,
+  "lawCounts": [
+    {
+      "lawId": "339AC0000000170",
+      "mainArticles": 390,
+      "articleElements": 616,
+      "projectionEntries": 616
+    },
+    {
+      "lawId": "340CO0000000206",
+      "mainArticles": 47,
+      "articleElements": 61,
+      "projectionEntries": 61
+    },
+    {
+      "lawId": "407M50000400077",
+      "mainArticles": 375,
+      "articleElements": 531,
+      "projectionEntries": 759
+    },
+    {
+      "lawId": "409M50000400052",
+      "mainArticles": 80,
+      "articleElements": 87,
+      "projectionEntries": 87
+    },
+    {
+      "lawId": "340M50000400054",
+      "mainArticles": 9,
+      "articleElements": 42,
+      "projectionEntries": 68
+    }
+  ],
+  "published": [
+    {
+      "lawId": "339AC0000000170",
+      "numbers": [
+        "1",
+        "39",
+        "40"
+      ]
+    }
+  ],
+  "editorialReview": "pending"
+}

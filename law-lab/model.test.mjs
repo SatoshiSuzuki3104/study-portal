@@ -42,13 +42,28 @@ test('draft catalog cannot be confused with verified originals', () => {
 });
 
 test('all draft lessons have the required educational fields', () => {
-  const fields = ['title', 'summary', 'purpose', 'engineering', 'example', 'trap', 'question', 'answer'];
+  const fields = [
+    'title',
+    'summary',
+    'purpose',
+    'engineering',
+    'example',
+    'trap',
+    'question',
+    'answer',
+  ];
   for (const article of articles)
-    for (const field of fields) assert.ok(typeof article[field] === 'string' && article[field].trim());
+    for (const field of fields)
+      assert.ok(typeof article[field] === 'string' && article[field].trim());
 });
 test('source evidence does not imply editorial verification', () => {
   const evidence = JSON.parse(readFileSync(new URL('./source-evidence.json', import.meta.url)));
   assert.equal(evidence.results.length, 5);
-  assert.equal(evidence.results.reduce((sum, result) => sum + result.articleCount, 0), 1337);
-  assert.ok(evidence.results.every((result) => result.status === 'provider-response-not-editor-reviewed'));
+  assert.equal(
+    evidence.results.reduce((sum, result) => sum + result.articleCount, 0),
+    1337,
+  );
+  assert.ok(
+    evidence.results.every((result) => result.status === 'provider-response-not-editor-reviewed'),
+  );
 });

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "status": "provider-response-not-editor-reviewed",
+  "lawId": "339AC0000000170",
+  "revisionId": "339AC0000000170_20261202_508AC0000000068",
+  "enforcementDate": "2026-12-02",
+  "fetchedAt": "2026-12-09T11:22:01.085838+00:00",
+  "rawSha256": "497f26cb05b9e5dea2588d2898acd3d6d7e49bbd8fae4ba348e10fc6cfdd27b9",
+  "articleCount": 616,
+  "mainArticleCount": 390,
+  "publicationStatus": "partial",
+  "publishedArticleCount": 3,
+  "sourceRunId": 48290602919,
+  "mainArticles": {
+    "1": "2b8903631a76dafb143de39b92080280f892dcf4b9413070b056fc9e81cce9b7.json",
+    "39": "e9209d24cae63629697b848c9ba90a0a2a0ac0f6d03ee4121008118f2cb3baaf.json",
+    "40": "74511e7e8ca9390dcb7620d60ebd2f457fb41b0ce96e6d58371c91cfa2fc5f61.json"
+  },
+  "entries": [
+    {
+      "path": "Law[1]/LawBody[1]/MainProvision[1]/Chapter[1]/Article[1]",
+      "tag": "Article",
+      "number": "1",
+      "scope": "main-or-appendix",
+      "title": "第一条",
+      "deleted": false,
+      "sha256": "5ced48696a6e1caee109ba8e20dd88c068c6661635511bb5f94205e9bf0c52ff"
+    },
+    {
+      "path": "Law[1]/LawBody[1]/MainProvision[1]/Chapter[4]/Section[2]/Subsection[1]/Article[1]",
+      "tag": "Article",
+      "number": "39",
+      "scope": "main-or-appendix",
+      "title": "第三十九条",
+      "deleted": false,
+      "sha256": "e4ab171d45133e92ea4eceac4c0b23723d2bc11acba03bf1be83c9a22df274c6"
+    },
+    {
+      "path": "Law[1]/LawBody[1]/MainProvision[1]/Chapter[4]/Section[2]/Subsection[1]/Article[2]",
+      "tag": "Article",
+      "number": "40",
+      "scope": "main-or-appendix",
+      "title": "第四十条",
+      "deleted": false,
+      "sha256": "b4b752c402b9dd57f8a6d0c78f58051200912d4e9d0ea68a9e0172a4240b3f4e"
+    }
+  ]
+}
