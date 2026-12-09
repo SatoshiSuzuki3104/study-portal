@@ -1,4 +1,10 @@
-import { articleKey, articleLabel, validState, searchArticles, learningProgress } from './model.mjs';
+import {
+  articleKey,
+  articleLabel,
+  validState,
+  searchArticles,
+  learningProgress,
+} from './model.mjs';
 import { loadOriginal } from './original.mjs';
 
 const storageKey = 'nexus.law-lab.v1.progress';

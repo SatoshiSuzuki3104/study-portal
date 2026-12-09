@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { articleKey, articleLabel, validState, searchArticles, learningProgress } from './model.mjs';
+import {
+  articleKey,
+  articleLabel,
+  validState,
+  searchArticles,
+  learningProgress,
+} from './model.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('./articles.json', import.meta.url)));
 const { lawId, articles } = catalog;
