@@ -4,20 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
-function extract(src) {
-  const start = src.indexOf('  function measurementLineage(c) {');
-  const end = src.indexOf('  function renderMeasurementLineage(c) {', start);
-  assert.ok(start >= 0 && end > start);
-  return src.slice(start, end);
-}
-const source = extract(read('frontend/encyclopedia/encyclopedia.template.js'));
-const explain = vm.runInNewContext(source + '\nmeasurementLineage');
+const source = read('assets/world-encyclopedia/measurement-lineage.mjs');
+const explain = vm.runInNewContext(source.replace(/export function /g, 'function ') + '\nmeasurementLineage');
 const row = (id, source_id, data_type, extra = {}) => ({
   id,
   r: { source_id, data_type, payload: { extra } },
 });
-test('bundle and maintained explanation agree', () => {
-  assert.equal(extract(read('world-encyclopedia.js')), source);
+test('bundle and maintained entrypoint load the same separate module on demand', () => {
+  for (const file of ['frontend/encyclopedia/encyclopedia.template.js', 'world-encyclopedia.js']) {
+    const entrypoint = read(file);
+    assert.ok(entrypoint.includes("import(new URL('measurement-lineage.mjs', BASE))"));
+    assert.ok(!entrypoint.includes('function measurementLineage(c)'));
+  }
 });
 test('river observations and paired differences are distinct', () => {
   assert.equal(explain(row('RIV.01', 'mlit_hirakata_gauge_probe', 'OBS')).status, '河川実測系列');
@@ -40,4 +38,13 @@ test('missing and unknown sources never invent a particular instrument', () => {
 test('derived ocean and sounding series retain their input provenance', () => {
   assert.equal(explain(row('SEA.16', 'jma_kii_sst', 'DERIVED')).status, '解析由来派生');
   assert.equal(explain(row('UP.28', 'noaa_igra_derived', 'DERIVED')).status, '高層観測由来派生');
+});
+
+test('new source families distinguish observations, forecast models and derived values', () => {
+  assert.match(explain(row('AIR.07', 'osaka_air_all_obs', 'OBS')).equipment, /蛍光/);
+  assert.equal(explain(row('AIR.07', 'om_air', 'FCST')).status, '大気組成モデル予報');
+  assert.match(explain(row('AIR.23', 'om_air514', 'FCST')).process, /分母0/);
+  assert.match(explain(row('EQ.03', 'jma_quake509', 'DERIVED')).process, /重複なく/);
+  assert.match(explain(row('SW.11', 'noaa_plasma', 'OBS')).process, /P＝/);
+  assert.match(explain(row('SW.16', 'goes_proton', 'DERIVED')).process, /S1–S5/);
 });
