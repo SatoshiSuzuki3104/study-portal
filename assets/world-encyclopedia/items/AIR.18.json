@@ -9,7 +9,7 @@
       "title_en": "Daily maximum hourly model nitrogen dioxide concentration",
       "unit": "μg/m³",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "二酸化窒素は窒素原子一つと酸素原子二つからなる化合物で、化学式はNO₂である。燃焼に伴い放出される窒素酸化物の一つであり、大気中では一酸化窒素やオゾンとの反応、太陽光による光分解などに関係する。二酸化窒素は大気汚染の評価対象であり、光化学反応や硝酸塩粒子の生成にも関与する。濃度は質量濃度や体積混合比などで表され、これらを換算するには気体の温度と圧力を考慮する。環境評価では濃度の平均期間や測定方法が重要であり、モデルの時別濃度の最大値は観測による日平均と区別する。",
@@ -191,6 +191,10 @@
                   "type": "math",
                   "latex": "C(0.06\\ ppm)\\simeq112.8",
                   "note": "同じ仮想温度圧力、μg/m³。"
+                },
+                {
+                  "type": "text",
+                  "text": "理想気体換算において圧力が101.325kPaから90kPaへ低下し温度が一定であれば、同じ混合比に対する質量濃度は90/101.325倍になる。モル質量と絶対温度、圧力をそろえることが必要であり、異なる標準状態の排ガス測定と環境大気を無条件に比較しない。"
                 }
               ],
               "refs": [
@@ -217,7 +221,8 @@
               "refs": [
                 "API",
                 "CODE",
-                "METHOD"
+                "METHOD",
+                "CAMS"
               ]
             },
             {
@@ -354,6 +359,10 @@
                 {
                   "type": "text",
                   "text": "広域モデルの格子には道路沿道、屋内、地表の微地形や局所排出源の濃度差が十分表現されない場合がある。モデルの濃度と個別の現場の濃度を同一視せず、観測場所とモデルの空間解像度を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "NO₂を含む大気の化学反応を解析するCAMSでは化学種の濃度変化を物理・化学モデルで扱う。観測情報を利用した初期条件と将来の予測値は別であり、モデル出力が測定所の直接観測に変わるわけではない。発生源の特定には排出量、風、他の化学種等が必要である。"
                 }
               ],
               "refs": [
@@ -396,7 +405,8 @@
               ],
               "refs": [
                 "SCI",
-                "METHOD"
+                "METHOD",
+                "EPA"
               ]
             },
             {
@@ -436,7 +446,8 @@
               ],
               "refs": [
                 "CAT",
-                "CODE"
+                "CODE",
+                "EPA"
               ]
             },
             {
@@ -696,6 +707,22 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world_backend/extra514.py",
           "section": "ROUTES、parse、day_values、rec、run",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAMS",
+          "organization": "ECMWF",
+          "title": "CAMS global atmospheric composition forecasts",
+          "url": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-atmospheric-composition-forecasts-1",
+          "section": "大気組成の物理・化学予報",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Guide to Air Cleaners in the Home",
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home",
+          "section": "粒子とガスのろ過の違い",
+          "checked_at": "2026-12-09"
         }
       ],
       "qualifications": [
@@ -881,6 +908,10 @@
                 {
                   "index": 4,
                   "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
                 }
               ]
             },

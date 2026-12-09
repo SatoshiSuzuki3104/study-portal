@@ -9,7 +9,7 @@
       "title_en": "Daily maximum hourly model PM2.5 concentration",
       "unit": "μg/m³",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "大気中に浮遊する固体粒子や液滴を粒子状物質という。PM2.5は空気動力学径2.5μm付近で分粒装置の捕集特性が定義される微小な粒子の質量濃度を扱う。燃焼や粉じんなどから直接排出される粒子だけでなく、大気中の化学反応で生成する粒子も存在する。粒径や化学組成によって大気中の輸送や沈着、人体への影響は異なる。測定では粒径の選別と空気量当たりの粒子質量を評価する。濃度の短時間の最大値と長期間の平均値は異なる情報であり、健康影響や環境基準を調べるときには平均期間にも注意する。",
@@ -186,6 +186,15 @@
                   "type": "math",
                   "latex": "m=30\\times100=3000",
                   "note": "仮想完全捕集、μg。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の室内容積200m³、外気流量100m³/h、外気濃度30μg/m³、外気フィルタ効率80%、内部発生・沈着なしの完全混合室を考える。定常室内濃度は6μg/m³となり、空気交換率は0.5h⁻¹である。初期濃度20μg/m³なら2時間後は6+14exp(−1)≒11.15μg/m³となる。現実の建物には再循環や漏気などがあるため、外気日最大から直接計算した実測値ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C(t)=C_{ss}+(C_0-C_{ss})e^{-Qt/V}",
+                  "note": "完全混合、定常流入、室内発生・沈着なし。Q=100m³/h、V=200m³、tはh。仮想2時間後11.15μg/m³。"
                 }
               ],
               "refs": [
@@ -212,7 +221,8 @@
               "refs": [
                 "API",
                 "CODE",
-                "METHOD"
+                "METHOD",
+                "CAMS"
               ]
             },
             {
@@ -391,7 +401,8 @@
               ],
               "refs": [
                 "SCI",
-                "METHOD"
+                "METHOD",
+                "EPA"
               ]
             },
             {
@@ -427,11 +438,16 @@
                 {
                   "type": "text",
                   "text": "自治体の施設管理では設備台帳と点検記録、環境計測の時刻を照合する。計測器の故障、電源や通信の異常、環境の実際の変化は別の事象である。所管部署と現地調査の条件を共有し、根拠を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "フィルタ更新後の差圧と風量を測定し、送風機の運転点が変化したかを確認する。捕集性能を高めても風量が不足すれば設計換気量を維持できない場合がある。実際の製品の粒径別捕集効率、許容差圧、定格風量はメーカー資料と現地測定で照合する。"
                 }
               ],
               "refs": [
                 "CAT",
-                "CODE"
+                "CODE",
+                "EPA"
               ]
             },
             {
@@ -691,6 +707,22 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world_backend/extra514.py",
           "section": "ROUTES、parse、day_values、rec、run",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAMS",
+          "organization": "ECMWF",
+          "title": "CAMS global atmospheric composition forecasts",
+          "url": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-atmospheric-composition-forecasts-1",
+          "section": "大気組成の物理・化学予報",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Guide to Air Cleaners in the Home",
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home",
+          "section": "粒子とガスのろ過の違い",
+          "checked_at": "2026-12-09"
         }
       ],
       "qualifications": [
@@ -872,6 +904,14 @@
                 {
                   "index": 3,
                   "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
                 }
               ]
             },
@@ -955,6 +995,10 @@
                 },
                 {
                   "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
                   "type": "text"
                 }
               ]

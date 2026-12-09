@@ -3,6 +3,6 @@
   "metric_id": "AIR.16",
   "title_ja": "PM2.5 日最大（時別モデル値）",
   "unit": "μg/m³",
-  "revision": 1,
+  "revision": 2,
   "status": "作成中"
 }

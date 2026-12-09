@@ -9,7 +9,7 @@
       "title_en": "Daily maximum hourly model PM10 concentration",
       "unit": "μg/m³",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "粒子状物質は空気中に存在する固体や液滴の集合であり、粒径に応じた区分で測定される。PM10は空気動力学径10μm付近を50%選別点とする粒径区分に対応する。微小粒子のほか、土壌や道路から巻き上げられる粉じん、海塩などの比較的大きな粒子も含まれ得る。日本の浮遊粒子状物質SPMは粒径選別の条件がPM10とは異なるため、同じ単位の濃度でも同一指標ではない。粒子の移動や除去には風、沈降、降水などが関係する。濃度を比較するときは粒径の定義と測定方法、時間集約の違いを確認する必要がある。",
@@ -191,6 +191,10 @@
                   "type": "math",
                   "latex": "v_s(10)/v_s(2.5)=16",
                   "note": "同一密度、同一粘度の仮想条件。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の10μm球について計算した沈降速度0.00302m/sと空気密度1.2kg/m³、粘度1.8×10⁻⁵Pa・sから粒子レイノルズ数は約0.0020となる。これは低レイノルズ数という仮定の検算である。1m沈降する時間は静止空気なら約331秒だが、実際の大気中で同じ時間に除去されることを示さない。"
                 }
               ],
               "refs": [
@@ -217,7 +221,8 @@
               "refs": [
                 "API",
                 "CODE",
-                "METHOD"
+                "METHOD",
+                "CAMS"
               ]
             },
             {
@@ -354,6 +359,15 @@
                 {
                   "type": "text",
                   "text": "広域モデルの格子には道路沿道、屋内、地表の微地形や局所排出源の濃度差が十分表現されない場合がある。モデルの濃度と個別の現場の濃度を同一視せず、観測場所とモデルの空間解像度を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の一様な粒子濃度50μg/m³と沈降速度0.00302m/sの積は0.151μg/(m²・s)となる。これは単純な重力沈降流束であり、地表への実際の乾性沈着には乱流や地表の捕集条件も関係する。濃度と面積当たりの沈着量を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_s=Cv_s",
+                  "note": "理想重力沈降流束、Cはμg/m³、v_sはm/s。仮想0.151μg/(m²・s)。"
                 }
               ],
               "refs": [
@@ -396,7 +410,8 @@
               ],
               "refs": [
                 "SCI",
-                "METHOD"
+                "METHOD",
+                "EPA"
               ]
             },
             {
@@ -436,7 +451,8 @@
               ],
               "refs": [
                 "CAT",
-                "CODE"
+                "CODE",
+                "EPA"
               ]
             },
             {
@@ -696,6 +712,22 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world_backend/extra514.py",
           "section": "ROUTES、parse、day_values、rec、run",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAMS",
+          "organization": "ECMWF",
+          "title": "CAMS global atmospheric composition forecasts",
+          "url": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-atmospheric-composition-forecasts-1",
+          "section": "大気組成の物理・化学予報",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Guide to Air Cleaners in the Home",
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home",
+          "section": "粒子とガスのろ過の違い",
+          "checked_at": "2026-12-09"
         }
       ],
       "qualifications": [
@@ -881,6 +913,10 @@
                 {
                   "index": 4,
                   "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
                 }
               ]
             },
