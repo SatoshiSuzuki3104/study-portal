@@ -354,6 +354,43 @@ function renderRiverStudy(box, study, { E, section, safeLink }) {
   group.append(figure);
   for (const [title, body] of study.topics) section(group, title, body, true);
   for (const [label, url] of study.links) group.append(safeLink(url, label));
+  const media = [
+    {
+      label: '観測局内の実物写真（米国ユタ州 Ogden River 支流、枚方ではない）',
+      caption: 'データロガー・圧力変換器・GOES衛星通信装置の設備例。出典：USGS（Public Domain、2021年公開）。',
+      page: 'https://www.usgs.gov/media/images/modern-equipment-currently-use-streamgage-ogden-river',
+      url: 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/medium/public/thumbnails/image/equipment.08182014%20%281%29.jpg?itok=tMuDmYM0',
+    },
+    {
+      label: '河川観測所の設備構成図（米国の気泡式の例）',
+      caption: '局舎、気泡式計測系、取水管、衛星アンテナの関係。作図：Althea Archer / USGS（Public Domain、2026年公開）。',
+      page: 'https://www.usgs.gov/media/images/diagram-a-typical-streamgage-installation-equipment',
+      url: 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/medium/public/thumbnails/image/streamgage.jpg?itok=L0IamVZU',
+    },
+  ];
+  for (const item of media) {
+    const panel = E('figure');
+    const load = E('button', '画像を読み込む：' + item.label);
+    load.type = 'button';
+    panel.append(load, E('figcaption', item.caption), safeLink(item.page, '画像の原典・利用条件'));
+    load.addEventListener('click', () => {
+      if (load.disabled) return;
+      load.disabled = true;
+      const photo = E('img');
+      photo.alt = item.label;
+      photo.referrerPolicy = 'no-referrer';
+      photo.style.width = '100%';
+      photo.style.maxWidth = '440px';
+      photo.addEventListener('error', () => {
+        photo.remove();
+        load.disabled = false;
+        load.textContent = '画像取得失敗：再試行（または原典リンクを開く）';
+      });
+      panel.append(photo);
+      photo.src = item.url;
+    });
+    group.append(panel);
+  }
   box.append(group);
 }
 
