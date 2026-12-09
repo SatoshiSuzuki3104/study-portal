@@ -25,7 +25,7 @@ export function originalLines(tree) {
     .filter((line) => line.trim());
 }
 
-export async function loadOriginal(lawId, number, request = fetch) {
+export async function loadManifest(lawId, request = fetch) {
   if (!LAW_ID.test(lawId)) throw new Error('invalid law ID');
   const directory = './original/' + lawId + '/';
   const manifestResponse = await request(directory + 'manifest.json');
@@ -39,6 +39,14 @@ export async function loadOriginal(lawId, number, request = fetch) {
     manifest.status !== 'provider-response-not-editor-reviewed'
   )
     throw new Error('invalid manifest');
+  return manifest;
+}
+
+export async function loadOriginal(lawId, number, request = fetch, existingManifest = null) {
+  if (!LAW_ID.test(lawId)) throw new Error('invalid law ID');
+  const directory = './original/' + lawId + '/';
+  const manifest = existingManifest ?? (await loadManifest(lawId, request));
+  if (manifest.lawId !== lawId) throw new Error('manifest identity mismatch');
   const filename = manifest.mainArticles?.[number];
   if (!FILE_NAME.test(filename ?? '')) throw new Error('article not available');
   const response = await request(directory + filename);

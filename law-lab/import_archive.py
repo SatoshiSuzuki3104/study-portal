@@ -68,7 +68,7 @@ def prepare(archive, expected_sha256):
             if expected_main != manifest["mainArticles"]:
                 raise ValueError("main article index mismatch")
             prefix = f"{law_id}/projection/"
-            present = {name[len(prefix):] for name in names if name.startswith(prefix)}
+            present = {name[len(prefix) :] for name in names if name.startswith(prefix)}
             if present != {*entry_by_file, "manifest.json"}:
                 raise ValueError("projection coverage mismatch")
             for filename, entry in entry_by_file.items():

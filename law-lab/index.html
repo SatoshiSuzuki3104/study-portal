@@ -6,11 +6,23 @@
     <title>LAW LAB | NEXUS</title>
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.mjs"></script>
+    <script type="module" src="source-browser.mjs"></script>
   </head>
   <body>
     <header><a href="../index.html">← NEXUS</a><h1>LAW LAB</h1><p>電験二種・電気法規逐条解説 / 初期試作</p></header>
     <main>
       <p class="notice">初稿教材です。原文・改正履歴・試験との対応は未照合です。実務判断には公式法令を確認してください。</p>
+      <details id="source-browser">
+        <summary>法令原典ブラウザー（教材とは別）</summary>
+        <label for="source-law">法令</label>
+        <select id="source-law"></select>
+        <p id="source-state" role="status"></p>
+        <label for="source-article">収録済み本則条文</label>
+        <select id="source-article" disabled></select>
+        <button id="source-open" type="button" disabled>原典表示</button>
+        <div id="source-content" aria-live="polite"></div>
+        <p><a id="source-official" target="_blank" rel="noopener noreferrer">公式法令を参照</a></p>
+      </details>
       <section aria-label="法令検索">
         <h2>電気事業法</h2>
         <label for="query">条番号・キーワード</label>
