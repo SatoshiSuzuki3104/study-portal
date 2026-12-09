@@ -18702,7 +18702,7 @@
     "implementation_state": "adapter_unverified",
     "source_id": "wb_soc515",
     "source_url": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
-    "license": "個別利用条件未確認・保存停止",
+    "license": "WDI個別CC BY 4.0表示確認・追加条項・帰属表示",
     "routes": [
       {
         "source_id": "wb_soc515",
@@ -18740,8 +18740,8 @@
     "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
     "required_fields": "期間・変数・値・地域・原典単位定義",
     "validation": "合成試験・本番未検証",
-    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。 利用条件確認までprobeのみ。",
-    "evidence": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
+    "blocker": "5.1.5期間統計コードあり。実通信確認済み・保存再検証待ち。日次値ではない。 WDI個別CC BY 4.0表示確認・帰属必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP / https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SH.DYN.MORT / https://data.worldbank.org/summary-terms-of-use / https://data.unicef.org/open-data/",
     "last_success": null,
     "next_retry": null,
     "connected": false,

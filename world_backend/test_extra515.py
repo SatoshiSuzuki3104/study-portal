@@ -157,10 +157,17 @@ class Periods(unittest.TestCase):
         self.assertEqual(r["record_id"], q["record_id"])
         self.assertEqual(r["local_date"], "2025-12-31")
 
+    def test_reviewed_child_mortality_route(self):
+        route = e.ROUTES["wb_soc515"]["SOC.21"]
+        self.assertTrue(route["allowed"])
+        self.assertEqual(route["variable"], "SH.DYN.MORT")
+        self.assertEqual(route["period"], "year")
+        self.assertIn("UN IGME", route["attr"])
+
     def test_holds(self):
         self.assertEqual(
             {m for rs in e.ROUTES.values() for m, r in rs.items() if not r["allowed"]},
-            {"SOC.21", "PWR.21"},
+            {"PWR.21"},
         )
 
     def test_wb_partial(self):
