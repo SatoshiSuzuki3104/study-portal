@@ -66,7 +66,9 @@ def main(argv=None):
             print(f"\n== {label} ==", flush=True)
             result = subprocess.run(command, cwd=ROOT, check=False)
             if result.returncode:
-                print(f"FAIL: {label} (exit {result.returncode}); fix before push.", file=sys.stderr)
+                print(
+                    f"FAIL: {label} (exit {result.returncode}); fix before push.", file=sys.stderr
+                )
                 failures.append(label)
                 if args.fail_fast:
                     return result.returncode if result.returncode > 0 else 128 - result.returncode

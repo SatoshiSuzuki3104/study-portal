@@ -25,3 +25,19 @@ test('grouped bars stay within the plot and never overlap on adjacent dates', ()
     }
   }
 });
+
+test('dense bar guidance preserves the original geometry and applies only below the threshold', () => {
+  assert.equal(dashboard.chartBarNeedsDetail(2), false);
+  assert.equal(dashboard.chartBarNeedsDetail(1.99), true);
+  assert.equal(dashboard.chartBarNeedsDetail(dashboard.chartBarWidth(643, 30, 2)), false);
+  assert.equal(dashboard.chartBarNeedsDetail(dashboard.chartBarWidth(643, 3650, 12)), true);
+  for (const width of [503, 643]) {
+    for (const days of [7, 30, 90, 180, 365, 730, 3650]) {
+      for (const count of [1, 2, 3, 4, 5, 6, 7, 12]) {
+        const bar = dashboard.chartBarWidth(width, days, count);
+        assert.equal(dashboard.chartBarNeedsDetail(bar), bar < 2);
+        assert.ok(bar * count < (width - bar * count) / days);
+      }
+    }
+  }
+});
