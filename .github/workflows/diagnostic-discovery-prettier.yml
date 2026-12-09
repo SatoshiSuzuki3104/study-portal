@@ -1,0 +1,24 @@
+name: Discovery isolated Prettier diff
+on:
+  push:
+    branches: [diagnostic/discovery-prettier-exact-20261209]
+permissions:
+  contents: read
+jobs:
+  diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact format patch and semantic check
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --debug-check nexus-discovery.js
+          node node_modules/prettier/bin/prettier.cjs --write nexus-discovery.js
+          node node_modules/prettier/bin/prettier.cjs --check nexus-discovery.js
+          git diff -- nexus-discovery.js
