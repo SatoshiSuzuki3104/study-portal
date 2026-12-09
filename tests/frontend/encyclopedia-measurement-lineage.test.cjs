@@ -78,6 +78,9 @@ test('river rendering displays the diagram and general content with no row', () 
       text,
       style: {},
       children: [],
+      addEventListener(event, callback) {
+        this[event] = callback;
+      },
       append(...children) {
         this.children.push(...children);
       },
@@ -92,5 +95,13 @@ test('river rendering displays the diagram and general content with no row', () 
     assert.ok(nodes.some((n) => n.text === '水位観測の一般原理（保存データ不要）'));
     assert.ok(nodes.some((n) => n.tag === 'img' && n.src.startsWith('data:image/svg+xml')));
     assert.ok(nodes.some((n) => n.text === '自治体電気職の点検'));
+    assert.equal(nodes.filter((n) => n.tag === 'img').length, 1);
+    const controls = nodes.filter((n) => n.tag === 'button');
+    assert.equal(controls.length, 2);
+    controls[0].click();
+    const photos = flatten(nodes[0]).filter((n) => n.tag === 'img');
+    assert.equal(photos.length, 2);
+    assert.match(photos[1].src, /^https:/);
+    assert.match(photos[1].alt, /枚方ではない/);
   }
 });
