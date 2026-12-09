@@ -1319,20 +1319,38 @@
       const phases=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,5*Math.PI/4,3*Math.PI/2,7*Math.PI/4];
       s=many(8,i=>{
         const x=38+(i%4)*81,y=55+Math.floor(i/4)*71,r=17;
-        const phase=phases[i],side=i<=4?1:-1;
-        const lit=Math.cos(phase), rx=Math.abs(lit)*r;
+        const phase=phases[i],waxing=i<=4;
+        const lit=-Math.cos(phase),rx=Math.abs(lit)*r;
+        const outerSweep=waxing?1:0;
+        const innerSweep=lit>0?outerSweep:1-outerSweep;
         const shape=i===0?'':i===4?circ(x,y,r,'#e9dfc6','none'):
-          '<path d="M'+x+' '+(y-r)+'A'+r+' '+r+' 0 0 '+(side>0?1:0)+' '+x+' '+(y+r)+'A'+n(rx||.001)+' '+r+' 0 0 '+((lit>0)===(side>0)?0:1)+' '+x+' '+(y-r)+'Z" fill="#e9dfc6" stroke="none"/>';
+          '<path d="M'+x+' '+(y-r)+'A'+r+' '+r+' 0 0 '+outerSweep+' '+x+' '+(y+r)+'A'+n(rx||.001)+' '+r+' 0 0 '+innerSweep+' '+x+' '+(y-r)+'Z" fill="#e9dfc6" stroke="none"/>';
         return circ(x,y,r,'#172c40',D)+shape+label(x-18,y+28,['NEW','WAX CRES','FIRST Q','WAX GIB','FULL','WAN GIB','LAST Q','WAN CRES'][i]);
       })+pulse(path('M18 22H302',G,1,'stroke-dasharray="3 8"'))+label(20,15,'ILLUMINATION / 8 PHASES');
       break;
     }
     case 43: {
       const colors=['#d66b65','#eab477','#e5db8d','#8ad2ae','#8ab9ec','#ac93da'];
-      s=many(7,i=>path('M25 '+(75+i*3)+'H115',G,.7,'opacity=".55"'))
-        +circ(145,86,46,'#19384d',B,'stroke-width="1.2"')
-        +colors.map((color,i)=>path('M30 '+(64+i*1.1)+'L111 '+(55+i*1.1)+'L180 '+(69+i*2.1)+'L133 '+(120-i*2)+'L73 '+(146-i*5),color,1.25)).join('')
-        +flow('M25 65H110',G)
+      const center=[145,86],radius=46;
+      const dot=(u,v)=>u[0]*v[0]+u[1]*v[1];
+      const add=(u,v,k)=>[u[0]+k*v[0],u[1]+k*v[1]];
+      const normal=p=>[(p[0]-center[0])/radius,(p[1]-center[1])/radius];
+      const refract=(v,N,ratio)=>{
+        const q=-dot(v,N);
+        return add(v.map(x=>x*ratio),N,ratio*q-Math.sqrt(1-ratio*ratio*(1-q*q)));
+      };
+      const rays=colors.map((color,i)=>{
+        const y=54+i*.55,entry=[center[0]-Math.sqrt(radius*radius-(y-center[1])**2),y];
+        const index=1.331+i*.0025;
+        const inside=refract([1,0],normal(entry),1/index);
+        const hit=add(entry,inside,-2*radius*dot(normal(entry),inside));
+        const reflected=add(inside,normal(hit),-2*dot(inside,normal(hit)));
+        const exit=add(hit,reflected,-2*radius*dot(normal(hit),reflected));
+        const outward=refract(reflected,normal(exit).map(x=>-x),index);
+        const finish=add(exit,outward,44);
+        return path([[30,y],entry,hit,exit,finish].map((p,j)=>(j?'L':'M')+n(p[0])+' '+n(p[1])).join(''),color,1.05);
+      }).join('');
+      s=circ(145,86,46,'#19384d',B,'stroke-width="1.2"')+rays+flow('M25 51H109',G)
         +many(6,i=>path('M216 '+(132+i*3)+'A'+(72-i*5)+' '+(72-i*5)+' 0 0 1 '+(299-i*3)+' '+(52+i*3),colors[i],2,'opacity=".8"'))
         +label(22,24,'SUNLIGHT')+label(110,33,'WATER DROP')+label(214,24,'PRIMARY BOW');
       break;
