@@ -1277,9 +1277,12 @@ def main():
         first.locator("svg.world500-interactive-plot").evaluate(
             "(node) => { node.dataset.pickerTest = 'preserved'; }"
         )
+        page.get_by_label("グラフ検索").fill("WX.07")
+        assert choice.is_visible()
         choice.check()
         assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 1
         choice.uncheck()
+        page.get_by_label("グラフ検索").fill("")
         assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
         assert (
             first.locator("svg.world500-interactive-plot").get_attribute("data-picker-test")
