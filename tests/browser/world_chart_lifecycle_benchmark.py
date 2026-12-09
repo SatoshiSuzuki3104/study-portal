@@ -156,9 +156,8 @@ def benchmark(browser, markup, width, rounds, variant):
                     delete root.dataset.cursorDate;
                 }""")
             closed = snapshot(page, cdp, settled_gc)
-            if release_on_exit:
-                assert closed["chartDescendants"] == 0
-                assert closed["chartSvg"] == 0
+            assert closed["chartDescendants"] == 0, "Production exit retained chart DOM"
+            assert closed["chartSvg"] == 0
             if index >= 2:
                 samples.append({"readyMs": elapsed, "opened": opened, "closed": closed})
         assert not errors, errors

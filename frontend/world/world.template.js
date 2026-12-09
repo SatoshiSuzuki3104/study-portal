@@ -952,7 +952,7 @@
       ),
       nav = $('world527DateNav');
     if (holder && nav) holder.append(nav);
-    if (next !== 'stats') observationDashboard.cancel();
+    if (next !== 'stats') observationDashboard.leave();
     if (next === 'log') load();
     else if (next === 'stats') chart();
     else renderDiaryWorld(new Map());
