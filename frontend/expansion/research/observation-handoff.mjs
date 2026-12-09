@@ -52,7 +52,13 @@ export function buildObservationResearchDraft(selection, catalog) {
   return question.length <= 500 && context.length <= 2000 ? { question, context } : null;
 }
 
-export function createObservationResearchHandoff({ catalog, getSession, openResearch, document, confirmReplace }) {
+export function createObservationResearchHandoff({
+  catalog,
+  getSession,
+  openResearch,
+  document,
+  confirmReplace,
+}) {
   if (
     typeof getSession !== 'function' ||
     typeof openResearch !== 'function' ||
