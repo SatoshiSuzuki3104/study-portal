@@ -10,8 +10,25 @@ TARGET = ROOT / "world-encyclopedia.js"
 HEADER = "/* GENERATED: edit frontend/encyclopedia sources; run python scripts/build_encyclopedia.py --write. */\n"
 
 
+# Keep explanatory comments in maintained sources; omit only these exact comment
+# lines from the network entrypoint. Structural test anchors remain untouched.
+SOURCE_ONLY_COMMENTS = {
+    "/* NEXUS World Observation Encyclopedia 5.2.8. No external API for fixed text. */",
+    "/* Existing compatibility content. Preserved verbatim from the old entrypoint. */",
+    "/* Existing embedded fallback figures. Preserved verbatim. */",
+    "/* Encyclopedia content contract: no network, storage, or DOM dependencies. */",
+    "/* Static content retrieval, revision precedence, and verified offline cache. */",
+    "/* Editorial keyword annotations for registered articles. No authored HTML. */",
+    "// Only literal matches are emphasized; an unregistered entry gets no invented facts.",
+    "/* Structured editorial articles: all content is inserted as text, never HTML. */",
+    "// Structured display values transcribed from the existing reference register.",
+    "// These diagrams do not certify applicability of the selected observation.",
+    "/* existing data comparison remains authoritative */",
+}
+
+
 def build():
-    return compose(
+    result = compose(
         SRC,
         "encyclopedia.template.js",
         HEADER,
@@ -22,6 +39,9 @@ def build():
             ("/* @NEXUS_ENC_EDITORIAL@ */", "editorial-emphasis.js"),
             ("/* @NEXUS_ENC_FIGURES@ */", "legacy-figures.js"),
         ),
+    )
+    return "".join(
+        line for line in result.splitlines(keepends=True) if line.strip() not in SOURCE_ONLY_COMMENTS
     )
 
 
