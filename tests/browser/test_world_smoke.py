@@ -2387,6 +2387,15 @@ def main():
         assert page.get_by_label("比較系列B", exact=True).is_visible()
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
+        b_options = page.get_by_label("比較系列B", exact=True).locator("option")
+        assert b_options.filter(has_text="同一系列").first.is_disabled()
+        assert b_options.filter(has_text="比較可能").count() >= 1
+        lag = page.get_by_label("時間差（Bの日付－Aの日付）", exact=True)
+        lag.select_option("30")
+        assert page.locator(".world500-analysis-warning").is_visible()
+        assert page.get_by_label("比較系列B", exact=True).is_disabled()
+        lag.select_option("0")
+        assert page.locator(".world500-analysis-warning").count() == 0
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
@@ -2442,6 +2451,21 @@ def main():
             assert spacing["count"] == 6 and spacing["separated"], (width, spacing)
             assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
         page.set_viewport_size({"width": 1200, "height": 900})
+        picker = page.locator(".world500-chart-picker")
+        picker.get_by_role("button", name="表示候補を全解除", exact=True).click()
+        for label, kind in (
+            ("単一グラフのみチェック", "single"),
+            ("複合グラフのみチェック", "multi"),
+            ("すべての項目をチェック", "all"),
+        ):
+            toggle = picker.get_by_role("button", name=label, exact=True)
+            assert toggle.is_enabled()
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "true"
+            assert picker.locator("input[data-chart-choice]:checked").count() > 0
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false"
+            assert picker.locator("input[data-chart-choice]:checked").count() == 0
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
         check_catalog_event_ledgers(page)
