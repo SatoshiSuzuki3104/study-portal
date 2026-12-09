@@ -129,6 +129,20 @@
 .world523-dialog.world526-dark-ink .world526-ink-number{color:#f9ce82}
 .world523-dialog.world526-dark-ink .world526-ink-advanced{color:#d6b4ff}
 
+.world523-dialog .world526-marker{background:linear-gradient(transparent 58%,#f4d65a8c 58%,#f4d65a8c 94%,transparent 94%);color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:1px}
+.world523-dialog .world526-marker.world526-ink-critical{color:#a51d25}
+.world523-dialog .world526-marker.world526-ink-principle{color:#1558a6}
+.world523-dialog.world526-dark-ink .world526-marker{background:linear-gradient(transparent 58%,#d5ab354f 58%,#d5ab354f 94%,transparent 94%)}
+.world523-dialog.world526-dark-ink .world526-marker.world526-ink-critical{color:#ff9da3}
+.world523-dialog.world526-dark-ink .world526-marker.world526-ink-principle{color:#95c7ff}
+.world523-dialog .world526-ink-number{font-variant-numeric:tabular-nums}
+.world523-dialog .world526-ink-contrast{text-decoration-thickness:2px;text-decoration-color:#758f9c;text-underline-offset:4px;text-decoration-skip-ink:auto}
+.world523-dialog.world526-dark-ink .world526-ink-contrast{text-decoration-color:#aecbd8}
+.world523-dialog .world526-legend{font-size:.8rem;margin:6px 0 14px;color:inherit}
+.world523-dialog .world526-legend summary{cursor:pointer;width:fit-content}
+.world523-dialog .world526-legend div{display:flex;flex-wrap:wrap;gap:6px 14px;padding:7px 0}
+@media(forced-colors:active){.world523-dialog .world526-marker{background:transparent;text-decoration:underline double}}
+
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
 `;
     document.head.append(style);
@@ -1345,6 +1359,25 @@
       dialog.classList.toggle('world526-dark-ink', r * 0.2126 + g * 0.7152 + b * 0.0722 < 128);
     }
     applyEditorial526(body, c.entry);
+    if (body.querySelector('.world526-emphasis')) {
+      const legend = E('details', null, 'world526-legend');
+      legend.append(E('summary', '色・マーカーの見方'));
+      const guide = E('div');
+      for (const [role, label] of [
+        ['critical', '注意・誤解'],
+        ['principle', '科学原理'],
+        ['practice', '実務'],
+        ['number', '重要数値'],
+        ['advanced', '発展知識'],
+        ['contrast', '比較・条件'],
+        ['definition world526-marker', '最重要事項'],
+      ]) {
+        guide.append(E('span', label, 'world526-emphasis world526-ink-' + role));
+      }
+      legend.append(guide);
+      const article = body.querySelector('.world526-article');
+      (article || body).prepend(legend);
+    }
   }
   function drawContent526(c) {
     if (context !== c) return;
