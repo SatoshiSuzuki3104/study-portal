@@ -763,19 +763,18 @@
   }
   function addPhoto(article, art, item) {
     const photo = item.photo;
-    // Only individually reviewed ESA assets; no arbitrary remote URLs.
-    const imagePattern =
-      /^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/;
-    const sourcePattern = /^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/;
+    // Restrict image fetches to a matching official source and asset identifier.
+    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
+    const match = photo && typeof photo.source === 'string' && photo.source.match(sourcePattern);
     if (
-      !photo ||
-      !imagePattern.test(photo.url) ||
-      !sourcePattern.test(photo.source) ||
+      !match ||
+      photo.url !== `https://cdn.${match[1]}.org/archives/images/screen/${match[2]}.jpg` ||
       photo.license !== 'CC BY 4.0' ||
       typeof photo.credit !== 'string' ||
       !photo.credit
     )
       return;
+    const provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
@@ -815,7 +814,7 @@
       );
       image.src = photo.url;
     });
-    const summarySource = node('a', '', '原典の解説（ESA/Webb）');
+    const summarySource = node('a', '', '原典の解説（' + provider + '）');
     summarySource.href = photo.source;
     summarySource.target = '_blank';
     summarySource.rel = 'noopener noreferrer';
@@ -957,7 +956,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=12', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=13', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

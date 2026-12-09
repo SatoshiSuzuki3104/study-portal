@@ -729,7 +729,14 @@
     "category": "宇宙",
     "body": "Webbの近赤外線画像で木星の大気の明暗を観察します。可視光とは異なる波長の情報を色に割り当てています。",
     "url": "https://science.nasa.gov/asset/webb/jupiter-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/jupiter-auroras1.jpg",
+      "source": "https://esawebb.org/images/jupiter-auroras1/",
+      "credit": "NASA, ESA, Jupiter ERS Team; image processing by Judy Schmidt",
+      "license": "CC BY 4.0"
+    },
+    "summary": "3種類の近赤外線フィルターで木星を観測し、波長を可視色に変換した合成画像。両極のオーロラや高層のもや、下層の雲を区別できます。大赤斑が白いのは太陽光を強く反射するためです。"
   },
   {
     "id": "V27",
@@ -1529,7 +1536,14 @@
     "category": "宇宙",
     "body": "WebbとHubbleの画像で、銀河団の重力レンズによって背景銀河の像が複数現れる例を観察します。",
     "url": "https://science.nasa.gov/asset/webb/question-mark-galaxy-hubble-and-webb-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/questionmark3.jpg",
+      "source": "https://esawebb.org/images/questionmark3/",
+      "credit": "NASA, ESA, CSA, STScI, V. Estrada-Carpenter (Saint Mary’s University)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "銀河団MACS-J0417.5-1154の重力レンズによって、背景銀河が複数の像となり疑問符状に見えます。Hubbleの紫外線とWebbの赤外線を比較すると塵に隠れた星形成領域を調べられます。"
   },
   {
     "id": "V63",
@@ -1822,7 +1836,14 @@
     "category": "宇宙",
     "body": "Hubble観測。可視光と赤外線を使った観測で星の密集した領域を比べます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1913a.jpg",
+      "source": "https://esahubble.org/images/potw1913a/",
+      "credit": "ESA/Hubble & NASA, G. Piotto et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5万5千光年先、直径約175光年の球状星団。約15万個の星が重力で結び付き、中心に質量が集中しています。約130億年前に形成された古い星団です。"
   },
   {
     "id": "V67",
@@ -1830,7 +1851,14 @@
     "category": "宇宙",
     "body": "Hubble観測。多数の恒星が密集する星団。星の色と明るさの違いに注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1914a.jpg",
+      "source": "https://esahubble.org/images/potw1914a/",
+      "credit": "ESA/Hubble & NASA, G. Piotto et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3万4千光年先の球状星団。青色は必ずしも若い年齢を意味しません。近接する恒星から物質を受け取って質量が増え、青く見える青色はぐれ星が観測されています。"
   },
   {
     "id": "V68",
@@ -1838,7 +1866,14 @@
     "category": "宇宙",
     "body": "Hubble観測。さそり座のアンタレスに近い方向に見える星団。中心部の星の分布を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1236a.jpg",
+      "source": "https://esahubble.org/images/potw1236a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約7千光年先にある数十万個の星の密集領域。中心付近には中間質量ブラックホールが存在する可能性が指摘されていますが、画像そのものは存在を確定するものではありません。"
   },
   {
     "id": "V69",
@@ -1846,7 +1881,14 @@
     "category": "宇宙",
     "body": "Hubble観測。古い恒星の集団。星団の色と恒星進化の関係を学ぶ入口です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1416a.jpg",
+      "source": "https://esahubble.org/images/potw1416a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万4500光年先にある約130億歳の球状星団。古い星が大半を占める一方、若く見える青色はぐれ星が存在し、恒星同士の衝突や物質移動がその形成に関わると考えられています。"
   },
   {
     "id": "V70",
@@ -1870,7 +1912,14 @@
     "category": "宇宙",
     "body": "Hubble観測。銀河系中心に比較的近い星団。恒星の密集度を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic1205a.jpg",
+      "source": "https://esahubble.org/images/heic1205a/",
+      "credit": "NASA & ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万5千光年先の球状星団を中心部まで個々の星に分解して撮影。赤い星と青い星の色の違いから、恒星の表面温度の違いを読み取れます。"
   },
   {
     "id": "V73",
@@ -1878,7 +1927,14 @@
     "category": "宇宙",
     "body": "Hubble観測。可視光と赤外線で捉えた密集した中心領域を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1225a.jpg",
+      "source": "https://esahubble.org/images/potw1225a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1万5千光年先、直径約80光年の球状星団。可視光と近赤外線の合成画像は直径約13光年の明るい中心部を捉え、肉眼では見えない恒星を分解して示しています。"
   },
   {
     "id": "V74",
@@ -1894,7 +1950,14 @@
     "category": "宇宙",
     "body": "Hubble観測。低質量星の減少と銀河系の重力の影響を考える題材です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1113a.jpg",
+      "source": "https://esahubble.org/images/potw1113a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万3千光年先の球状星団。低質量星が予想より少なく、銀河中心付近を通過する際に恒星を失った可能性があります。密集した星々の進化を考える観測例です。"
   },
   {
     "id": "V76",
@@ -1902,7 +1965,14 @@
     "category": "宇宙",
     "body": "Hubble観測。恒星が高密度で集まる球状星団。外側と中心の密度差に注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1011a.jpg",
+      "source": "https://esahubble.org/images/potw1011a/",
+      "credit": "ESA/Hubble and NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万5千光年先、直径約145光年の球状星団。可視光と近赤外線の三つのフィルターで中心部を撮影し、数十万個の恒星が集まる領域を詳細に観察できます。"
   },
   {
     "id": "V77",
@@ -1934,7 +2004,14 @@
     "category": "宇宙",
     "body": "Hubble観測。星間物質の暗い筋で分かれて見える星雲。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo0417a.jpg",
+      "source": "https://esahubble.org/images/opo0417a/",
+      "credit": "NASA, ESA, and The Hubble Heritage Team (AURA/STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "発光するガスを横切る三本の暗い塵の帯が特徴の星形成領域。塵が背後の光を遮ることで、星雲内部の物質分布が浮かび上がります。"
   },
   {
     "id": "V81",
@@ -1958,7 +2035,14 @@
     "category": "宇宙",
     "body": "Hubble観測。恒星が晩年に放出したガスが二つの葉状に見える惑星状星雲です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo0306a.jpg",
+      "source": "https://esahubble.org/images/opo0306a/",
+      "credit": "NASA/ESA and the Hubble Heritage Team (STScI/AURA)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1200光年以上離れた惑星状星雲。晩年の恒星から放出された外層のガスが発光し、拡大画像ではガスの塊が筋を引くような構造が見えます。"
   },
   {
     "id": "V84",
@@ -1966,7 +2050,14 @@
     "category": "宇宙",
     "body": "Hubble観測。高速自転する中性子星を含む星団。恒星の終末と星団の関係を考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1910a.jpg",
+      "source": "https://esahubble.org/images/potw1910a/",
+      "credit": "ESA/Hubble & NASA, J. E. Grindlay et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1万8千光年先の球状星団。地上から双眼鏡で見ると淡い雲のように見えますが、宇宙望遠鏡の高い分解能では密集した恒星を一つずつ見分けられます。"
   },
   {
     "id": "V85",
@@ -1974,7 +2065,14 @@
     "category": "宇宙",
     "body": "Hubble観測。青色はぐれ星の研究対象。星同士の相互作用が恒星進化に与える影響を考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0918a.jpg",
+      "source": "https://esahubble.org/images/heic0918a/",
+      "credit": "NASA/ ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2万8千光年先の約130億歳の球状星団。恒星の衝突と連星間の物質移動という二つの経路で形成された青色はぐれ星が、Hubbleの観測データから識別されています。"
   },
   {
     "id": "V86",
@@ -1982,7 +2080,14 @@
     "category": "宇宙",
     "body": "Hubble観測。多数の撮影画像を組み合わせた観測で近傍の巨大銀河を調べます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic2501a.jpg",
+      "source": "https://esahubble.org/images/heic2501a/",
+      "credit": "NASA, ESA, B. Williams (University of Washington)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2025年公開のアンドロメダ銀河のパノラマ。多数の画像をつないだモザイクで、約2億個の恒星を識別し、銀河の構造や形成史を調べる資料となっています。"
   },
   {
     "id": "V87",
@@ -1998,7 +2103,14 @@
     "category": "宇宙",
     "body": "Hubble観測。局所銀河群の渦巻銀河。天の川銀河との形態比較に役立ちます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic1901a.jpg",
+      "source": "https://esahubble.org/images/heic1901a/",
+      "credit": "NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約300万光年先の銀河を54方向の観測から合成した巨大モザイク。中心部と内側の渦巻腕に数百万の恒星、多数の星団と明るい星雲が見えます。"
   },
   {
     "id": "V89",
@@ -2070,7 +2182,14 @@
     "category": "宇宙",
     "body": "Hubble観測。渦巻腕に沿う星形成領域と伴銀河との相互作用に注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0506a.jpg",
+      "source": "https://esahubble.org/images/heic0506a/",
+      "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2500万光年先の渦巻銀河と伴銀河NGC 5195。腕の内側の暗いガス・塵、発光する星形成領域、青い若い星団の並びから、ガスの圧縮と星の誕生を考えられます。"
   },
   {
     "id": "V98",
@@ -2078,7 +2197,14 @@
     "category": "宇宙",
     "body": "Hubble観測。銀河系の遠方にある球状星団の一例。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1140a.jpg",
+      "source": "https://esahubble.org/images/potw1140a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6万光年先の球状星団。古い星の集団でありながら青色はぐれ星が多く、恒星同士の接近や相互作用が恒星進化に与える影響を調べる題材です。"
   },
   {
     "id": "V99",
@@ -2086,7 +2212,14 @@
     "category": "宇宙",
     "body": "Hubble観測。天の川銀河の伴銀河と関連する球状星団。銀河の形成史を考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1145a.jpg",
+      "source": "https://esahubble.org/images/potw1145a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約9万光年先、いて座矮小銀河に属する球状星団。1994年に天の川銀河外の星団と判明し、矮小銀河が天の川銀河の重力で取り込まれていく過程を考える資料です。"
   },
   {
     "id": "V100",
@@ -2094,7 +2227,14 @@
     "category": "宇宙",
     "body": "Hubble観測。細かく途切れた渦巻腕を持つ銀河。明瞭な二本腕を持つ銀河と比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1536a.jpg",
+      "source": "https://esahubble.org/images/potw1536a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2700万光年先、M51銀河群に属するひまわり銀河。細かく巻いた渦巻腕には形成されたばかりの青白い巨星が分布し、腕が明るく見えます。"
   },
   {
     "id": "T66",
