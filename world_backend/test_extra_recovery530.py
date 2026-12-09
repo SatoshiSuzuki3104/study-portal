@@ -21,15 +21,13 @@ class RecoveryTests(unittest.TestCase):
             recovery.resolve_mode("520", "invalid", {})
 
     def test_recovery_routes_and_workflow_matrix_agree(self):
-        workflow = (
-            Path(__file__).resolve().parents[1] / ".github/workflows/world530-recovery.yml"
-        ).read_text()
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/world530-recovery.yml").read_text()
         entries = re.findall(r"\{family: '(\d+)', source: ([a-z0-9_]+)\}", workflow)
-        expected = {
-            (family, source)
-            for family, sources in recovery.TARGETS.items()
-            for source in sources
-        }
+        expected = set()
+        for family, sources in recovery.TARGETS.items():
+            for source in sources:
+                expected.add((family, source))
         self.assertEqual(set(entries), expected)
         self.assertEqual(len(entries), len(expected))
         for family, sources in recovery.TARGETS.items():
