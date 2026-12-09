@@ -2914,16 +2914,16 @@ header.nexus-command-center {
   line-height: 1.5;
 }
 .world-series-badge.world-series-obs {
-  background: #e6f0ff;
-  color: #164b9b;
+  background: #e1f3e9;
+  color: #246347;
 }
 .world-series-badge.world-series-fcst {
   background: #f0e8ff;
   color: #6931a3;
 }
 .world503-line .world-series-value.world-series-obs {
-  color: #164b9b;
-  color: light-dark(#164b9b, #91bbff);
+  color: var(--txt);
+  color: light-dark(#246347, #89dfb1);
 }
 .world503-line .world-series-value.world-series-fcst {
   color: #6931a3;
