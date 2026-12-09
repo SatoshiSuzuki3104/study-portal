@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P72: [
+        'https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Norwegian_Fjord.jpg/330px-Norwegian_Fjord.jpg',
+        'CC BY-SA 2.5',
+      ],
+      P75: [
+        'https://commons.wikimedia.org/wiki/File:Auriga_Nunataks_from_TO.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Auriga_Nunataks_from_TO.jpg/330px-Auriga_Nunataks_from_TO.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P76: [
+        'https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Ar%C3%AAte,_Garden_Wall_(32238845140).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg/330px-Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg',
+        'Public Domain',
+      ],
+      P81: [
+        'https://commons.wikimedia.org/wiki/File:Seacaving.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Seacaving.jpg/330px-Seacaving.jpg',
+        'CC BY-SA 2.5',
+      ],
+      P85: [
+        'https://commons.wikimedia.org/wiki/File:The_sand_spit,_Ringabella,_at_high_tide_-_geograph.org.uk_-_6301131.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg/330px-The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg',
+        'CC BY-SA 2.0',
+      ],
       P67: [
         'https://commons.wikimedia.org/wiki/File:Kettle_Lake_GLSP.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kettle_Lake_GLSP.jpg/330px-Kettle_Lake_GLSP.jpg',
