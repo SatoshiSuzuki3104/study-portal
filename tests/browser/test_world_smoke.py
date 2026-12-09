@@ -1604,6 +1604,7 @@ def main():
         layout.select_option("one")
         assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
+        first.scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
             ?.textContent.includes('固定軸')"""
