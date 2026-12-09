@@ -538,6 +538,74 @@ function direct414NextQuestion(current, count, hasAnswer) {
   }
   return null;
 }
+/* Presentation only: never change the learning records or existing visibility flags. */
+function direct414InstallFocus(doc, storage) {
+  const hint = doc.getElementById('quickStudyHint');
+  if (!hint || !doc.head || !doc.documentElement?.classList) return;
+  if (doc.getElementById('direct414FocusControls')) return;
+  const root = doc.documentElement;
+  const preference = 'sp414.focusQualification';
+  const className = 'sp414-qualification-focus';
+  const hiddenSections = [
+    'recommendPanel',
+    'dailyActivityPanel',
+    'sp32Review',
+    'v15Dashboard',
+    'sp32Knowledge',
+    'sp32Heat',
+    'dailyActivityHistoryPanel',
+  ];
+  const style = doc.createElement('style');
+  style.textContent =
+    hiddenSections.map((id) => '.' + className + ' #' + id).join(',') + '{display:none!important}';
+  doc.head.append(style);
+  const controls = doc.createElement('div');
+  controls.id = 'direct414FocusControls';
+  controls.className = 'row';
+  const toggle = doc.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'small';
+  controls.append(toggle);
+  const shortcuts = doc.createElement('span');
+  shortcuts.className = 'row';
+  controls.append(shortcuts);
+  function addShortcut(label, id, scrollOnly = false) {
+    if (!doc.getElementById(id)) return;
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'small';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      const target = doc.getElementById(id);
+      if (scrollOnly) target?.scrollIntoView({ block: 'start' });
+      else target?.click();
+    });
+    shortcuts.append(button);
+  }
+  addShortcut('過去問を開く ↗', 'openQuestion');
+  addShortcut('学習記録へ ↓', 'studyRecord', true);
+  let enabled = false;
+  try {
+    enabled = storage?.getItem(preference) === 'on';
+  } catch (_) {}
+  function apply() {
+    root.classList.toggle(className, enabled);
+    toggle.textContent = enabled ? '集中学習：ON（全機能を表示）' : '集中学習：OFF';
+    toggle.setAttribute('aria-pressed', String(enabled));
+    shortcuts.hidden = !enabled;
+    // Inline display prevents a shared .row rule overriding the hidden attribute.
+    shortcuts.style.display = enabled ? '' : 'none';
+  }
+  toggle.addEventListener('click', () => {
+    enabled = !enabled;
+    apply();
+    try {
+      storage?.setItem(preference, enabled ? 'on' : 'off');
+    } catch (_) {}
+  });
+  hint.before(controls);
+  apply();
+}
 /* Direct handoff: only the existing Portal tab writes through the normal importer. */
 (() => {
   'use strict';
@@ -551,6 +619,11 @@ function direct414NextQuestion(current, count, hasAnswer) {
   }
   const link = document.getElementById('direct414Bookmark');
   if (!link) return;
+  let focusStorage;
+  try {
+    focusStorage = window.localStorage;
+  } catch (_) {}
+  direct414InstallFocus(document, focusStorage);
   const supported =
     (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) &&
     typeof BroadcastChannel === 'function';
