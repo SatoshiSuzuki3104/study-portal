@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/collect-exoplanets.mjs --self-test
+      - name: Targeted formatting diagnostics
+        run: |
+          npm ci --ignore-scripts
+          npx --no-install prettier --write nexus-discovery.js scripts/collect-exoplanets.mjs
+          git diff -- nexus-discovery.js scripts/collect-exoplanets.mjs
+          git diff --exit-code -- nexus-discovery.js scripts/collect-exoplanets.mjs
       - run: node scripts/collect-exoplanets.mjs
       - uses: actions/upload-artifact@v4
         with:

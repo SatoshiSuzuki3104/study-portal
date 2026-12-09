@@ -164,9 +164,10 @@ def run(browser, width):
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
     earthlike = panel.locator("article").filter(
-        has=panel.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
+        has=page.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
     )
     diagram = earthlike.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較")
+    diagram.wait_for(state="visible")
     assert diagram.count() == 1
     radii = diagram.locator("circle").evaluate_all("(els) => els.map(e => +e.getAttribute('r'))")
     assert abs(radii[1] / radii[0] - 0.92) < 1e-10

@@ -125,8 +125,7 @@ if (process.argv.includes('--self-test')) {
     count: rows.length,
     sha256: createHash('sha256').update(json).digest('hex'),
     reference: 'https://exoplanetarchive.ipac.caltech.edu/docs/API_TD_columns.html',
-    caveat:
-      'Composite parameters can originate from different publications; null means no value supplied.',
+    caveat: 'Composite parameters can originate from different publications; null means no value supplied.',
   };
   await mkdir('exoplanet-export', { recursive: true });
   await writeFile('exoplanet-export/nasa-confirmed-planets.json', json);

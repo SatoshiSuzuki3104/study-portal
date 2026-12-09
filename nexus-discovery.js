@@ -1684,11 +1684,7 @@
       [1, 208, '#e4bc81', p.pl_rade.toPrecision(3) + ' R⊕'],
     ]) {
       shape('circle', { cx, cy: 57, r: radii[i], fill });
-      shape(
-        'text',
-        { x: cx, y: 116, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12 },
-        label,
-      );
+      shape('text', { x: cx, y: 116, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12 }, label);
     }
     art.append(svg, node('span', 'nx-discovery-art-label', '半径比較模式図・外観非再現'));
     return art;
@@ -1707,9 +1703,7 @@
     const density = (5.514 * m) / r ** 3;
     const gravity = m / r ** 2;
     const escape = 11.186 * Math.sqrt(m / r);
-    return [density, gravity, escape].every(Number.isFinite)
-      ? { density, gravity, escape }
-      : null;
+    return [density, gravity, escape].every(Number.isFinite) ? { density, gravity, escape } : null;
   }
   function physicsDetails(p) {
     const details = node('details');
@@ -2012,9 +2006,7 @@
           );
         }
         const band = radiusBands.find(([id]) => id === radiusBand(p));
-        article.append(
-          node('small', '', band ? band[1] + '（大きさ区分）' : '半径区分：不明'),
-        );
+        article.append(node('small', '', band ? band[1] + '（大きさ区分）' : '半径区分：不明'));
         if (Number.isFinite(p.sy_dist))
           article.append(node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'));
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
