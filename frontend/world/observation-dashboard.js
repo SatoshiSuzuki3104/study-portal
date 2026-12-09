@@ -2873,6 +2873,150 @@ function createObservationDashboard({
     root.append(controls, plot);
     redraw();
   }
+  // Local scientific AI: no request is made until an individual chart is selected.
+  let insightBusy = false;
+  let insightSession = null;
+  const insightCache = new Map();
+  function appendScientificInsight(root, series, card, start, end) {
+    const box = el('div', '', 'world500-observation-comment');
+    const button = el('button', 'AI考察');
+    const result = el('div');
+    const config = el('div');
+    const model = el('input');
+    const token = el('input');
+    model.placeholder = 'ローカルモデル名';
+    model.setAttribute('aria-label', 'ローカルモデル名');
+    token.type = 'password';
+    token.placeholder = 'セッショントークン';
+    token.setAttribute('aria-label', 'AIセッショントークン');
+    const connect = el('button', '設定して考察');
+    connect.type = button.type = 'button';
+    config.hidden = true;
+    result.setAttribute('aria-live', 'polite');
+    config.append(model, token, connect);
+    box.append(button, config, result);
+    root.append(box);
+    async function run() {
+      if (insightBusy) {
+        result.textContent = '別のAI考察を実行中です。完了後に押してください。';
+        return;
+      }
+      if (!insightSession) {
+        config.hidden = false;
+        result.textContent = 'PCで起動したNEXUS AIのローカルモデルとトークンを入力してください。';
+        return;
+      }
+      if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
+        result.textContent = '分析対象が多いため、期間または表示系列を絞ってください。';
+        return;
+      }
+      const payload = {
+        model: insightSession.model,
+        title: card.title,
+        style: card.style,
+        period: card.period,
+        start,
+        end,
+        series: series.map((item) => ({
+          name: byId.get(item.id)?.name || item.id,
+          unit: item.unit || '',
+          source: sources?.[item.source]?.[0] || item.source || '',
+          kind: JSON.parse(item.key)[3] || '',
+          location: item.locationName || item.location || '',
+          model: item.model || '',
+          snapshot: item.snapshot || '',
+          context: item.context || '',
+          points: [...item.values].sort((a, b) => a[0].localeCompare(b[0])),
+        })),
+      };
+      const key = JSON.stringify(payload);
+      function show(lines) {
+        result.replaceChildren();
+        for (const line of lines) {
+          const p = el('p');
+          const at = line.emphasis ? line.text.indexOf(line.emphasis) : -1;
+          if (at < 0) p.textContent = line.text;
+          else {
+            const role = {
+              hypothesis: 'hypothesis',
+              attention: 'important',
+              verification: 'followup',
+              uncertainty: 'hypothesis',
+            }[line.role];
+            p.append(
+              document.createTextNode(line.text.slice(0, at)),
+              el('strong', line.emphasis, 'world500-comment-' + role),
+              document.createTextNode(line.text.slice(at + line.emphasis.length)),
+            );
+          }
+          result.append(p);
+        }
+        result.append(el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'));
+      }
+      if (insightCache.has(key)) {
+        show(insightCache.get(key));
+        return;
+      }
+      insightBusy = true;
+      button.disabled = true;
+      result.textContent = 'AIが現象を考察しています…';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 125000);
+      try {
+        const response = await fetch('http://127.0.0.1:8765/v1/world-insight', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + insightSession.token,
+            'Content-Type': 'application/json',
+          },
+          body: key,
+          signal: controller.signal,
+          redirect: 'error',
+        });
+        if (response.status === 401) {
+          insightSession = null;
+          config.hidden = false;
+        }
+        if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
+        const data = await response.json();
+        if (
+          data.version !== 'world-insight-1' ||
+          !Array.isArray(data.lines) ||
+          data.lines.length < 1 ||
+          data.lines.length > 5 ||
+          data.lines.some(
+            (line) =>
+              typeof line.text !== 'string' ||
+              typeof line.emphasis !== 'string' ||
+              !['hypothesis', 'attention', 'verification', 'uncertainty'].includes(line.role),
+          )
+        )
+          throw new Error('AI出力形式エラー');
+        insightCache.set(key, data.lines);
+        if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
+        if (root.isConnected) show(data.lines);
+      } catch (error) {
+        if (root.isConnected)
+          result.textContent = 'AI考察を取得できません。ローカルAIの起動・接続を確認してください。';
+      } finally {
+        clearTimeout(timeout);
+        insightBusy = false;
+        button.disabled = false;
+      }
+    }
+    button.onclick = run;
+    connect.onclick = () => {
+      if (!/^[a-f0-9]{64}$/.test(token.value) || !model.value.trim()) {
+        result.textContent = 'モデル名と64桁のセッショントークンを確認してください。';
+        return;
+      }
+      insightSession = { model: model.value.trim(), token: token.value };
+      token.value = '';
+      config.hidden = true;
+      insightCache.clear();
+      run();
+    };
+  }
   function draw(root, series, card, start, end, auto, onZoom, options = {}) {
     const { averageWindow = 0, averages = new Map() } = options;
     if (!series.length) {
@@ -2950,6 +3094,7 @@ function createObservationDashboard({
         root,
         observationComment(series.slice(0, 1), card, start, end, true),
       );
+      appendScientificInsight(root, series.slice(0, 1), card, start, end);
       return;
     }
     const axisKey = JSON.stringify([card.id, series[0].unit]);
@@ -3212,6 +3357,7 @@ function createObservationDashboard({
     appendPressureProfile(root, svg, series);
     attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom);
     appendObservationComment(root, observationComment(series, card, start, end, true));
+    appendScientificInsight(root, series, card, start, end);
     const legend = el('div', '', 'world500-chart-legend');
     series.forEach((s, i) => {
       const item = el('span');
@@ -3364,9 +3510,9 @@ function createObservationDashboard({
   const chartLayoutStorageKey = 'nexus.world.analysis.chartLayout';
   function readChartLayout() {
     try {
-      return localStorage.getItem(chartLayoutStorageKey) === 'two' ? 'two' : 'one';
+      return localStorage.getItem(chartLayoutStorageKey) === 'one' ? 'one' : 'two';
     } catch {
-      return 'one';
+      return 'two';
     }
   }
   let mode = 'all',
