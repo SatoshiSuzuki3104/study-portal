@@ -186,6 +186,8 @@
     $('cloudIdentity').textContent = session
       ? '利用者：' + (session.user.email || session.user.id) + '（端末データはアカウント別に保存）'
       : 'ログインしていません。ローカルモードです。';
+    window.dispatchEvent(new Event('nexus-discovery-context'));
+
   }
   function download(name, obj) {
     let u = URL.createObjectURL(
@@ -250,6 +252,24 @@
     else await window.portalDB.verify('techStudyPortal.v1');
   }
   window.portalStore = store;
+  // Read-only Discovery context: no access/refresh tokens or account state exposed.
+  window.portalDiscoveryContext = () => {
+    const db = window.portalDB;
+    if (!db?.ready || db.fault || transition || blocked || pausedStorage) return null;
+    if (session && (!accountKey || accountKey !== account())) return null;
+    const scope = accountKey || 'guest';
+    let completed = null;
+    if (!db.stats().pending) {
+      const record = accountKey
+        ? db.read(accountKey, null)?.state
+        : db.read('techStudyPortal.v1', null);
+      const learning = record?.v15?.learning;
+      completed = Object.values(plain(learning) ? learning : {}).filter(
+        (item) => item?.completed === true && /^\d{4}-\d{2}-\d{2}$/.test(item.completedDate || ''),
+      ).length;
+    }
+    return { scope, completed };
+  };
   function redraw(s) {
     state = normalize(s);
     answerEdit = null;
