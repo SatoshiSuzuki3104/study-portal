@@ -1,3 +1,16 @@
+const nexusMemoryJstDate = (() => {
+  let formatter;
+  return (date = new Date()) => {
+    formatter ??= new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    return formatter.format(date);
+  };
+})();
+
 /* Shared microphone controller: standard recognition for user-facing controls, explicit consent before any external processing. */
 const nexusVoicePractice = (() => {
   let active = null,
@@ -799,13 +812,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
       return a;
     };
-  const day = () =>
-    new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Tokyo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+  const day = nexusMemoryJstDate;
   const plus = (d, n) => {
     let t = new Date(d + 'T12:00:00Z');
     t.setUTCDate(t.getUTCDate() + n);
@@ -1947,13 +1954,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   if (!pane || document.getElementById('cognitiveLab')) return;
   const KEY = 'nexus.cognitiveLab.v1',
     LEGACY = 'sp410.memory.local.v1';
-  const today = () =>
-    new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Tokyo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+  const today = nexusMemoryJstDate;
   const plus = (d, n) => {
     const t = new Date(d + 'T12:00:00Z');
     t.setUTCDate(t.getUTCDate() + n);
