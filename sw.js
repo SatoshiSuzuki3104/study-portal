@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-5-watercolor-logo-20261209-discovery-21-lazy-memory1-lazy-world1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-5-watercolor-logo-20261209-discovery-22-lazy-memory1-lazy-world1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -7,9 +7,9 @@ const ASSETS = [
   './cloud.js?v=6.0-compact-status-discovery-1',
   './storage.js',
   './nexus-startup-art.js?v=5',
-  './nexus-discovery.js?v=21',
+  './nexus-discovery.js?v=22',
   './nexus-discovery-lab.mjs?v=1',
-  './nexus-discovery-catalog.json?v=15',
+  './nexus-discovery-catalog.json?v=16',
   './paper.js',
   './portal4.js?v=6.0-shared-ui-final',
   './text417.js',

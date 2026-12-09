@@ -889,7 +889,15 @@
     "category": "惑星科学",
     "body": "カッシーニ探査機が逆光で捉えた南極域の噴出物。微粒子が太陽光を散乱する様子を観察します。",
     "url": "https://science.nasa.gov/photojournal/fountains-of-enceladus/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia07/pia07758/PIA07758.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/fountains-of-enceladus/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA07758"
+    },
+    "summary": "2005年11月27日のカッシーニ観測。太陽の逆光でエンケラドス南極域から噴出する微粒子の複数の柱を捉えました。南極の亀裂と地下の液体の水との関係を調べる手掛かりです。"
   },
   {
     "id": "V33",
@@ -897,7 +905,15 @@
     "category": "惑星科学",
     "body": "土星の二つの衛星を同じ画像で比較します。明るい氷の衛星と霞に覆われた衛星の違いが見どころです。",
     "url": "https://science.nasa.gov/photojournal/a-tale-of-two-moons/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia07/pia07787/PIA07787.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/a-tale-of-two-moons/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA07787"
+    },
+    "summary": "2006年2月5日の赤・緑・青の画像を合成。エンケラドスは噴出した氷粒子に覆われて白く、タイタンはメタンなどの光化学反応で生じる黄橙色の霞に覆われています。"
   },
   {
     "id": "V34",
@@ -905,7 +921,15 @@
     "category": "惑星科学",
     "body": "エンケラドスのクレーターや変形した地表、その背後に写る土星の環を観察します。",
     "url": "https://science.nasa.gov/photojournal/looking-over-enceladus/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia12/pia12750/PIA12750.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/looking-over-enceladus/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA12750"
+    },
+    "summary": "2010年11月30日の接近観測。中緯度の比較的新しい地形と北部の古いクレーター地形の境界を撮影し、背景には土星の環が見えます。画像の分解能は約276m/画素です。"
   },
   {
     "id": "V35",
@@ -913,7 +937,15 @@
     "category": "惑星科学",
     "body": "カッシーニが撮影した土星と複数の衛星。大きさや明るさの違いに注目します。画像処理による明るさの調整にも注意します。",
     "url": "https://science.nasa.gov/photojournal/moons-small-to-large/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia12/pia12756/PIA12756.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/moons-small-to-large/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA12756"
+    },
+    "summary": "2011年1月15日の近赤外線観測。直径約5,150kmのタイタン、約504kmのエンケラドス、約81kmのパンドラを同時に撮影。パンドラは見やすくするため明るさを2倍に調整しています。"
   },
   {
     "id": "T26",
@@ -1081,7 +1113,15 @@
     "category": "惑星科学",
     "body": "キュリオシティがゲールクレーターで撮影した日没。火星大気の微粒子による光の散乱を、地球の夕焼けと比べてみます。",
     "url": "https://science.nasa.gov/photojournal/sunset-in-mars-gale-crater/",
-    "credit": "NASA Photojournal"
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia19/pia19400/PIA19400.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/sunset-in-mars-gale-crater/",
+      "credit": "NASA/JPL-Caltech/MSSS/Texas A&M Univ.",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA19400"
+    },
+    "summary": "2015年4月15日、キュリオシティが火星のゲールクレーターで初めて夕日をカラー撮影しました。大気中の細かな塵による散乱で太陽の周囲が青く見えます。"
   },
   {
     "id": "V37",
@@ -1113,7 +1153,15 @@
     "category": "惑星科学",
     "body": "カッシーニ探査機が捉えた北極域の六角形の流れ。幾何学的な形を保つ惑星大気の運動を考えます。",
     "url": "https://science.nasa.gov/photojournal/in-full-view-saturns-streaming-hexagon/",
-    "credit": "NASA Photojournal"
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia17/pia17652/PIA17652.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/in-full-view-saturns-streaming-hexagon/",
+      "credit": "NASA/JPL-Caltech/SSI/Hampton University",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA17652"
+    },
+    "summary": "土星北極の六角形ジェット気流をカッシーニが観測。紫外線から赤外線までの波長を可視色に割り当て、中心の巨大渦や小規模な渦、内外の霞粒子の違いを示した画像です。"
   },
   {
     "id": "V41",

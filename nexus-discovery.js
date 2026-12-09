@@ -781,21 +781,31 @@
       match &&
       photo.url === `https://cdn.${match[1]}.org/archives/images/screen/${match[2]}.jpg` &&
       photo.license === 'CC BY 4.0';
-    if (!nasa && !esa) return;
-    const provider = nasa
-      ? 'NASA Earth Observatory'
-      : match[1] === 'esawebb'
-        ? 'ESA/Webb'
-        : 'ESA/Hubble';
+    const piaSource = /^https:\/\/science\.nasa\.gov\/photojournal\/[a-z0-9-]+\/$/;
+    const piaRoot =
+      'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/';
+    const pia = typeof photo.asset === 'string' && /^PIA[0-9]{5}$/.test(photo.asset);
+    const number = pia ? photo.asset.slice(3) : '';
+    const piaPath = `pia${number.slice(0, 2)}/pia${number}/${photo.asset}.jpg?fit=clip&h=150&w=150`;
+    const planet =
+      pia &&
+      photo.source === item.url &&
+      piaSource.test(photo.source) &&
+      photo.url === piaRoot + piaPath &&
+      photo.license === 'NASA media usage guidelines';
+    if (!nasa && !esa && !planet) return;
+    let provider = 'NASA Photojournal';
+    if (nasa) provider = 'NASA Earth Observatory';
+    else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
     const license = node('a', '', photo.license);
-    license.href = nasa
-      ? 'https://science.nasa.gov/earth/faq/'
-      : 'https://creativecommons.org/licenses/by/4.0/';
+    license.href = 'https://creativecommons.org/licenses/by/4.0/';
+    if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
+    if (planet) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
     const credit = node('span', '', photo.credit + ' ／ ');
@@ -970,7 +980,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=15', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=16', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
