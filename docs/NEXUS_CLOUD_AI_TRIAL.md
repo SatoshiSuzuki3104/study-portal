@@ -19,3 +19,6 @@ Authentication and provider fetches combine the incoming request signal with exi
 
 ## Mandatory quota gate for the trial
 Review and apply `world_backend/nexus_ai_quota.sql` only with explicit production authorization. The service-role key is server-only and must never be exposed to clients. Atomic reservation permits at most 10 provider attempts per UTC day per owner, spaced at least 60 seconds apart by reservation time. This conservative trial setting is not a claim about Google free-tier limits. Failed or cancelled attempts count; no refunds or retries. Missing RPC, missing credentials, or malformed responses fail closed. Verify concurrent reservations, day rollover, denial for anon/authenticated roles, and failure paths in a disposable PostgreSQL environment before applying. Reservation spacing is not proof of upstream execution exclusivity. Billing must independently remain disabled. Existing observation tables are untouched.
+
+## Release hold
+The browser cloud execution gate is disabled in this integration revision. Neither an old nor a new Edge endpoint is contacted from this UI while the gate is false. A separate reviewed release commit is required after billing verification, quota migration authorization, and production endpoint validation. This is a browser release gate, not protection for previously deployed clients or endpoints.

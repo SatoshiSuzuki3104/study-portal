@@ -3014,6 +3014,7 @@ function createObservationDashboard({
     return collectSeries(rows, relatedCard, kind);
   }
   // Cloud scientific AI: no request is made until an individual chart is selected.
+  const cloudInsightReleaseApproved = false;
   let insightBusy = false;
   let insightController = null;
   const insightCache = new Map();
@@ -3028,6 +3029,10 @@ function createObservationDashboard({
     if (card.period === 'day' && !['index', 'convert', 'clock'].includes(card.style))
       insightEvidence.set(box, series);
     async function run() {
+      if (!cloudInsightReleaseApproved) {
+        result.textContent = 'AI考察は準備中です。無料枠・本番安全性の確認後に有効化します。';
+        return;
+      }
       if (insightBusy) {
         result.textContent = '別のAI考察を実行中です。完了後に押してください。';
         return;
