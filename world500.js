@@ -1185,6 +1185,59 @@ function createObservationLoadGate(now = Date.now) {
   }
   return { run };
 }
+
+/* Short-lived, bounded historical snapshots. Never persist credentials or extend timestamps. */
+function createHistoricalOverviewCache(now = Date.now) {
+  const entries = new Map();
+  const ttl = 120000;
+  let scope = null;
+  let epoch = 0;
+  let rows = 0;
+  function clear() {
+    entries.clear();
+    rows = 0;
+    epoch++;
+  }
+  function useConnection(c) {
+    const next = JSON.stringify([c?.root, c?.key]);
+    if (next !== scope) {
+      clear();
+      scope = next;
+    }
+  }
+  function remove(key) {
+    const entry = entries.get(key);
+    if (!entry) return;
+    rows -= entry.value.rows.length;
+    entries.delete(key);
+  }
+  async function read(date, c, preferred, task, historical) {
+    useConnection(c);
+    if (!c || !historical) return task();
+    const key = JSON.stringify([date, [...preferred].sort(([a], [b]) => a.localeCompare(b))]);
+    const started = now();
+    for (const [k, entry] of entries) {
+      if (started < entry.started || started - entry.started >= ttl) remove(k);
+    }
+    const existing = entries.get(key);
+    if (existing) {
+      entries.delete(key);
+      entries.set(key, existing);
+      return { ...existing.value, reused: true };
+    }
+    const generation = epoch;
+    const value = await task();
+    if (generation !== epoch || now() - started >= ttl || value.rows.length > 8000) return value;
+    const current = entries.get(key);
+    if (current && current.started > started) return value;
+    remove(key);
+    entries.set(key, { started, value });
+    rows += value.rows.length;
+    while (entries.size > 8 || rows > 8000) remove(entries.keys().next().value);
+    return value;
+  }
+  return { read, clear, useConnection };
+}
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
   catalog,
@@ -5335,6 +5388,7 @@ function createObservationDashboard({
 }
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
+  const historicalOverviewCache = createHistoricalOverviewCache();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -5378,7 +5432,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   return { picks, counts };
 }
-  async function loadDayOverview(date, c, preferred = new Map()) {
+  function loadDayOverview(date, c, preferred = new Map()) {
+    return historicalOverviewCache.read(
+      date,
+      c,
+      preferred,
+      () => fetchDayOverview(date, c, preferred),
+      date < today(),
+    );
+  }
+  async function fetchDayOverview(date, c, preferred) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
     const [ordinary, meta] = await Promise.all([
       allRows(
@@ -5422,6 +5485,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       counts,
       preferred: new Map(picks.map((r) => [r.metric_id, r.location_id])),
       metadataRows: meta.length,
+      fetchedAt: new Date().toISOString(),
     };
   }
   async function loadOsakaMetric(id, day) {
@@ -10638,11 +10702,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const c = cfg();
     return observationLoadGate.run(
       JSON.stringify([c?.root, c?.key, date]),
-      () => loadFresh(date, c),
+      () => loadFresh(date, c, force === true),
       force === true,
     );
   }
-  async function loadFresh(date, c) {
+  async function loadFresh(date, c, force) {
+    historicalOverviewCache.useConnection(c);
+    if (force) historicalOverviewCache.clear();
     let serial = ++token,
       key = (c?.root || 'unconfigured') + '|overview-v1|' + date,
       t0 = performance.now();
@@ -10698,7 +10764,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       rr = validate(overview.rows, date).filter((r) => !periodicIds.has(r.metric_id));
       current = rr;
       osakaDailyCounts = overview.counts;
-      lastFresh = new Date().toISOString();
+      lastFresh = overview.fetchedAt;
       fromCache = false;
       $('world500Status').textContent =
         date +
@@ -10706,7 +10772,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         rr.length +
         '行・大阪府索引 ' +
         overview.metadataRows +
-        '行（全局詳細は選択時） ｜ 初期取得 ' +
+        '行（全局詳細は選択時） ｜ ' +
+        (overview.reused ? '短時間再利用（前回取得値） ' : '初期取得 ') +
         Math.round(performance.now() - t0) +
         'ms ｜ ' +
         fmt(lastFresh);
