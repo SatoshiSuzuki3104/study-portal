@@ -155,9 +155,7 @@ def run(browser, width):
     items = json.loads(CATALOG)
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
         panel.get_by_role("button", name=name, exact=True).click()
-        expected = [
-            item for item in items if item["id"].startswith(kind) and item.get("photo")
-        ]
+        expected = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
         assert expected
         assert panel.get_by_role("button", name="観測画像を表示").count() == len(expected)
         for item in expected:
@@ -367,9 +365,7 @@ def run(browser, width):
     # Exercise visible-area auto loading for the added facility and phenomenon photos.
     for success in (False, True):
         for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
-            added = [
-                item for item in items if item["id"].startswith(kind) and item.get("photo")
-            ]
+            added = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
             urls = {item["photo"]["url"] for item in added} if success else set()
             page, launch, panel, requests = setup_page(browser, width, urls)
             launch.click()
