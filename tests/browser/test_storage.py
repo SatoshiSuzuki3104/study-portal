@@ -23,14 +23,21 @@ def check_startup_screen(browser):
     html = ROOT / "技術資格 Study Portal Ver.2.6.html"
     origin = "https://startup.nexus.test"
     url = origin + "/startup.html"
+    delay_script = """
+    ;(() => {
+        const init = portalDB.init.bind(portalDB);
+        const gate = new Promise(resolve => {
+            window.releaseStartupTest = resolve;
+        });
+        portalDB.init = () => gate.then(init);
+    })();
+    """
     for theme, width in (("light", 1200), ("dark", 390), ("green", 768), ("sepia", 320)):
-        context = browser.new_context(
-            viewport={"width": width, "height": 844}, service_workers="block"
-        )
+        viewport = {"width": width, "height": 844}
+        context = browser.new_context(viewport=viewport, service_workers="block")
         page = context.new_page()
-        page.add_init_script(
-            f"localStorage.setItem('{KEY}', JSON.stringify({{theme: '{theme}'}}));"
-        )
+        seed = f"localStorage.setItem('{KEY}', JSON.stringify({{theme: '{theme}'}}));"
+        page.add_init_script(seed)
 
         def serve(route):
             address = urlsplit(route.request.url)
@@ -43,19 +50,8 @@ def check_startup_screen(browser):
                 route.abort()
                 return
             if name == "storage.js":
-                route.fulfill(
-                    content_type="application/javascript",
-                    body=SCRIPT
-                    + """
-                    ;(() => {
-                        const init = portalDB.init.bind(portalDB);
-                        const gate = new Promise(resolve => {
-                            window.releaseStartupTest = resolve;
-                        });
-                        portalDB.init = () => gate.then(init);
-                    })();
-                    """,
-                )
+                body = SCRIPT + delay_script
+                route.fulfill(content_type="application/javascript", body=body)
             else:
                 route.fulfill(path=asset)
 
@@ -63,21 +59,23 @@ def check_startup_screen(browser):
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_function("typeof window.releaseStartupTest === 'function'")
         loader = page.locator("#storageStartup")
+        header = page.locator("header")
+        main = page.locator("main")
+        opacity = "(node) => getComputedStyle(node).opacity"
+        layout_opacity = "(node) => getComputedStyle(node.closest('.layout')).opacity"
         assert loader.is_visible(), theme
         assert not page.locator("#startupHelp").is_visible()
         assert loader.evaluate("(node) => getComputedStyle(node).position") == "fixed"
-        assert page.locator("header").evaluate("(node) => getComputedStyle(node).opacity") == "0"
-        assert page.locator("main").evaluate(
-            "(node) => getComputedStyle(node.closest('.layout')).opacity"
-        ) == "0"
+        assert header.evaluate(opacity) == "0"
+        assert main.evaluate(layout_opacity) == "0"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.evaluate("window.releaseStartupTest()")
         loader.wait_for(state="hidden", timeout=60000)
         assert page.evaluate("portalDB.ready && !portalDB.fault"), theme
         assert page.locator("html").get_attribute("data-theme") == theme
         assert page.locator("#themeSelect").input_value() == theme
-        assert page.locator("header").evaluate("(node) => getComputedStyle(node).opacity") == "1"
-        assert page.locator("main").evaluate("(node) => !node.inert")
+        assert header.evaluate(opacity) == "1"
+        assert main.evaluate("(node) => !node.inert")
         assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
         context.close()
 
