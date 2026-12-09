@@ -1,0 +1,29 @@
+name: Handoff formatter diagnostic
+on:
+  push:
+    branches:
+      - diagnostic/observation-handoff-format-20261209
+    paths:
+      - .github/workflows/handoff-format-diagnostic.yml
+permissions:
+  contents: read
+jobs:
+  format-diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Format only the handoff test and print exact diff
+        run: |
+          file=tests/frontend/observation-research-handoff.test.cjs
+          node node_modules/prettier/bin/prettier.cjs --debug-check "$file"
+          node node_modules/prettier/bin/prettier.cjs --write "$file"
+          git diff -- "$file"
+          node --test "$file"
+          node node_modules/prettier/bin/prettier.cjs --check "$file"
