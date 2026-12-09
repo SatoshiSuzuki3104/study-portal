@@ -10990,8 +10990,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (has(['INVALID', 'REJECTED', 'EVIDENCE_CHANGED'])) return ['ERROR', '真正性要再確認', true];
     if (has(['MISSING', 'EVIDENCE_MISSING', 'NOT_AVAILABLE', '欠測']))
       return ['ERROR', '元データ不足・計算不可', true];
-    if (has(['ERROR', 'FETCH_ERROR', 'SOURCE_ERROR']))
-      return ['ERROR', '取得エラー', true];
+    if (has(['ERROR', 'FETCH_ERROR', 'SOURCE_ERROR'])) return ['ERROR', '取得エラー', true];
     if (has(['NOT_APPLICABLE'])) return ['REFERENCE', '該当なし', true];
     if (!Number.isFinite(p.value_numeric) && !String(p.value_text ?? '').trim())
       return ['ERROR', '有効値なし', true];
