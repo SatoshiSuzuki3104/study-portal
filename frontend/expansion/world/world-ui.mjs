@@ -140,6 +140,7 @@ function renderResult(root, featureId, result) {
     root.append(element(root, 'p', result.uncertainty));
     root.append(element(root, 'p', '交絡候補: ' + result.confounders.join('、')));
   } else {
+    if (result.partial) root.append(element(root, 'p', '一部の記録のみ確認できました。'));
     for (const [key, label] of [
       ['diary', '人生記録'],
       ['learning', '確定学習記録'],
@@ -148,6 +149,10 @@ function renderResult(root, featureId, result) {
     ]) {
       const items = result.sections?.[key] ?? [];
       root.append(element(root, 'h4', label));
+      if (result.partial && result.sectionStates?.[key] !== 'complete') {
+        root.append(element(root, 'p', '確認不可・未接続'));
+        continue;
+      }
       root.append(element(root, 'p', items.length ? items.length + '件' : '未記録'));
       for (const item of items.slice(0, 100)) {
         root.append(element(root, 'p', item.id + ' / 対象日: ' + item.date));

@@ -125,7 +125,7 @@ function createExpansionController({
         const snapshot = await readTimeline({ scope: c.scope, date: c.date, asOf: c.asOf });
         if (!current()) return { state: 'stale' };
         if (
-          snapshot?.complete !== true ||
+          !snapshot ||
           !Array.isArray(snapshot.records) ||
           snapshot.records.length > 10000
         ) {
@@ -138,6 +138,25 @@ function createExpansionController({
           records: snapshot.records,
           asOf: c.asOf,
         });
+        if (snapshot.complete !== true) {
+          const kinds = ['diary', 'learning', 'observation', 'news'];
+          const states = snapshot.sectionStates;
+          if (
+            !states ||
+            !kinds.some((kind) => states[kind] === 'complete') ||
+            !kinds.every((kind) => ['complete', 'unavailable'].includes(states[kind])) ||
+            snapshot.records.some((row) => states[row?.kind] !== 'complete')
+          ) {
+            return unavailable('timeline-incomplete');
+          }
+          if (!['ready', 'empty'].includes(result.state)) return result;
+          result = {
+            ...result,
+            state: 'ready',
+            partial: true,
+            sectionStates: Object.fromEntries(kinds.map((kind) => [kind, states[kind]])),
+          };
+        }
       } else {
         const selection = featureId === 'EX02' ? selectAnomaly?.() : selectTheme?.();
         const start = selection?.start;
@@ -187,7 +206,9 @@ function createExpansionController({
         }
       }
       if (!current()) return { state: 'stale' };
-      const summary = homeProjection(featureId, result, c.asOf, homeSummary);
+      const summary = result.partial
+        ? homeSummary(featureId, 'unavailable', null, c.asOf)
+        : homeProjection(featureId, result, c.asOf, homeSummary);
       if (summary) summaries.set(featureId, { context: c, summary });
       return result;
     } catch {
