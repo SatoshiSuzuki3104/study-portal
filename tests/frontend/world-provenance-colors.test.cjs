@@ -63,9 +63,13 @@ test('invalid evidence suppresses the primary card value but a real zero survive
   assert.equal(h.observationQuality(row('OBS', { value_numeric: null }))[2], true);
 });
 test('partial and historical data have explicit textual warnings', () => {
-  assert.equal(h.observationQuality(row('DERIVED', {}, { day_complete: false }))[1], '暫定・集計途中');
+  assert.equal(
+    h.observationQuality(row('DERIVED', {}, { day_complete: false }))[1],
+    '暫定・集計途中',
+  );
   assert.ok(
-    h.observationValueHeading({ ...row('OBS'), local_date: '2026-12-08' })
+    h
+      .observationValueHeading({ ...row('OBS'), local_date: '2026-12-08' })
       .some((badge) => badge.label === '参考値・対象日確認'),
   );
 });
