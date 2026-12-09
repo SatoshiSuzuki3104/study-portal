@@ -1,5 +1,5 @@
-# WX.55 rev2
-- 公式EDITORIAL_SPEC、item.schema、validate.pyの実読。L1の段落数3と必須checked_at欄を修正。L4は全4タブでありJSONキー不要。
-- 20章・25問・4図・7数式、参照整合、revision一致を簡易確認。
-- 外部原典再取得未実施。Wikipedia日付は記録点検日で外部確認日ではない。正式validator、独立校閲、図軸改善、実機、CI、公開は未完。
-- DRAFT.mdは制作履歴。正式packに含めない。
+# WX.55 rev3
+- 気象庁 https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html 、Open-Meteo https://open-meteo.com/en/docs/dwd-api と https://open-meteo.com/en/docs 、日英Wikipedia取得確認。2026-12-09。
+- 4図の軸・単位・仮想値表示を追加。ブラウザ描画未確認。
+- JSON往復、参照ID、章数、問題数、revisionの簡易検査。
+- 正式validator、独立校閲、実通信・保存、正式CI、公開、利用条件詳細、Tetens係数の一次資料照合は未完。DRAFT.mdは正式packに含めない。

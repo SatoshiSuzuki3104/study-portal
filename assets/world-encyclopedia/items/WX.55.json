@@ -9,11 +9,11 @@
       "title_en": "Daily minimum relative humidity (24 hourly model values)",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-09",
       "wikipedia": {
-        "summary": "相対湿度は水蒸気圧と同温度の飽和水蒸気圧との比である。",
-        "scope": "関連ページは今回未取得。確認日はこの記録の点検日であり、外部ページ取得日ではない。",
+        "summary": "湿度は空気中の水蒸気の状態を表す概念で、質量密度、乾燥空気に対する質量比、湿潤空気に対する質量比など複数の表し方がある。相対湿度は同じ温度での飽和状態に対する割合であり、温度の変化によって水蒸気の量を取り除かなくても変化する。露点は水蒸気圧を固定した冷却で飽和に達する温度を表す。建築設備では室内の湿度と冷たい表面の温度を合わせて考える必要がある。日最低値は時系列を圧縮した統計量であり、湿度が低い状態の継続時間は別に評価する。",
+        "scope": "日英Wikipediaの湿度分類を確認。物理定義は気象庁を優先。",
         "difference": "地上2mモデル24時刻の最小値。",
         "ja": {
           "title": "湿度",
@@ -23,7 +23,7 @@
           "title": "Humidity",
           "url": "https://en.wikipedia.org/wiki/Humidity"
         },
-        "attribution": "原ページ未再取得。逐語転載なし。",
+        "attribution": "日英Wikipediaを2026-12-09取得。独自要約、原ページの履歴・ライセンス参照。",
         "checked_at": "2026-12-09"
       },
       "article": {
@@ -53,7 +53,9 @@
               "refs": [
                 "API",
                 "ADAPTER",
-                "CAT"
+                "CAT",
+                "OMDOC",
+                "JMA"
               ],
               "blocks": [
                 {
@@ -124,7 +126,8 @@
               "refs": [
                 "API",
                 "ADAPTER",
-                "CAT"
+                "CAT",
+                "JMA"
               ],
               "blocks": [
                 {
@@ -259,12 +262,14 @@
               "refs": [
                 "API",
                 "ADAPTER",
-                "CAT"
+                "CAT",
+                "JMA",
+                "OMDOC"
               ],
               "blocks": [
                 {
                   "type": "text",
-                  "text": "今回は仮想値を用いた学習例であり、塚本の実測値を取得していない。公開API資料は参照候補で、今回の再取得は未実施。 実測との照合では観測の欠測フラグを確認し、欠測時刻を除いた比較と完全な日極値の比較を区別する。本稿では観測値を作成せず、比較手順だけを提示する。"
+                  "text": "今回は仮想値を用いた学習例であり、塚本の実測値を取得していない。Open-Meteoの公開仕様ではrelative_humidity_2mは地上2mの瞬時値を百分率で表す。気象庁の用語資料では相対湿度と露点温度の定義が確認できる。実測との照合では観測の欠測フラグを確認し、欠測時刻を除いた比較と完全な日極値の比較を区別する。本稿では観測値を作成せず、比較手順だけを提示する。"
                 }
               ]
             },
@@ -549,7 +554,7 @@
           "organization": "Open-Meteo",
           "title": "DWD ICON API",
           "url": "https://open-meteo.com/en/docs/dwd-api",
-          "section": "relative_humidity_2m、参照候補・今回未再取得",
+          "section": "DWD ICONの地上2m相対湿度とモデル系列。公開仕様確認、稼働版未照合。",
           "checked_at": "2026-12-09"
         },
         {
@@ -566,6 +571,22 @@
           "title": "固定観測マスタ",
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
           "section": "固定530、%",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "気温、湿度",
+          "url": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
+          "section": "相対湿度と露点温度の定義",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OMDOC",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "relative_humidity_2m、瞬時値、%、地上2m",
           "checked_at": "2026-12-09"
         }
       ],
