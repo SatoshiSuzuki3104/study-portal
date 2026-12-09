@@ -149,7 +149,7 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
 
 const editorial = vm.runInNewContext(
   read('frontend/encyclopedia/editorial-emphasis.js') +
-    '\n({ selectEditorial526, editorialRules526, editorialTerms526 })',
+    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526 })',
 );
 test('editorial keywords preserve text, prefer longer terms and cap emphasis', () => {
   const input = '晴天で大気が一定なら直達日射が強くなり、熱収支によって気温が上がる。';
@@ -172,4 +172,14 @@ test('editorial keywords preserve text, prefer longer terms and cap emphasis', (
     Object.keys(editorial.editorialRules526({ emphasis: { evil: ['<script>'] } })).length,
     0,
   );
+});
+
+test('marker selects one high-priority term and leaves ordinary terms unmarked', () => {
+  const principle = { role: 'principle' };
+  const definition = { role: 'definition' };
+  const critical = { role: 'critical' };
+  assert.equal(editorial.markerCandidate526([principle, definition, critical], true), critical);
+  assert.equal(editorial.markerCandidate526([principle, definition], false), definition);
+  assert.equal(editorial.markerCandidate526([principle], false), undefined);
+  assert.equal(editorial.markerCandidate526([principle], true), principle);
 });

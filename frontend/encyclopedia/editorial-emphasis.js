@@ -17,8 +17,8 @@ const editorialTerms526 = {
     practice: ['冷房顕熱負荷', '冷房負荷', '設備運転', '浄水場'],
     number: ['40℃以上', '35℃以上', '30℃以上', '25℃以上', '12時', '2.54時間'],
     advanced: ['一次応答', '時定数', '大気境界層', '位相遅れ'],
-    definition: ['気温の最大値'],
-    contrast: ['熱の流入が流出を上回る限り', '正時気温', '実測極値', '日別予報', '再解析'],
+    definition: ['気温の最大値', '温度は上昇する'],
+    contrast: ['熱の流入が流出を上回る限り', '流出を上回る', '正時気温', '実測極値', '日別予報', '再解析'],
   },
   'WX.02': {
     critical: ['凍結', '氷点下'],
@@ -232,6 +232,14 @@ function selectEditorial526(text, rules, maxCount = 4, maxChars = Math.floor(tex
   return found.sort((a, b) => a.start - b.start);
 }
 
+function markerCandidate526(matches, keyBlock) {
+  return (
+    matches.find((match) => match.role === 'critical') ||
+    matches.find((match) => match.role === 'definition') ||
+    (keyBlock ? matches.find((match) => match.role === 'principle') : undefined)
+  );
+}
+
 function applyEditorial526(root, entry) {
   const rules = editorialRules526(entry);
   if (!Object.keys(rules).length) return;
@@ -243,17 +251,25 @@ function applyEditorial526(root, entry) {
     if (node.querySelector('.world526-emphasis')) continue;
     const direct = [...node.childNodes].filter((child) => child.nodeType === 3);
     let remainingCount = 4;
+    let markerUsed = false;
     let remainingChars = Math.floor(direct.reduce((n, child) => n + child.data.length, 0) * 0.3);
     for (const child of direct) {
       const text = child.data;
       const matches = selectEditorial526(text, rules, remainingCount, remainingChars);
       if (!matches.length) continue;
+      const marker = markerUsed
+        ? undefined
+        : markerCandidate526(matches, node.classList.contains('world526-key'));
       const fragment = document.createDocumentFragment();
       let cursor = 0;
       for (const match of matches) {
         fragment.append(document.createTextNode(text.slice(cursor, match.start)));
-        const marked = document.createElement(match.role === 'contrast' ? 'span' : 'strong');
+        const marked = document.createElement(match === marker ? 'mark' : 'strong');
         marked.className = 'world526-emphasis world526-ink-' + match.role;
+        if (match === marker) {
+          marked.classList.add('world526-marker');
+          markerUsed = true;
+        }
         marked.textContent = text.slice(match.start, match.end);
         fragment.append(marked);
         cursor = match.end;
