@@ -2064,6 +2064,298 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
   }
   return { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 };
 }
+  /* Editorial keyword annotations for registered articles. No authored HTML. */
+const editorialTerms526 = {
+  'WX.01': {
+    critical: ['時刻を固定した説明では不十分', '一致するとは限りません', '酷暑日', '猛暑日'],
+    principle: [
+      '直達日射',
+      '地表面熱収支',
+      '熱収支',
+      '太陽高度',
+      '熱の蓄積',
+      '地方太陽時',
+      '顕熱',
+      '潜熱',
+      '日最高気温',
+      '通風筒',
+    ],
+    practice: ['冷房顕熱負荷', '冷房負荷', '設備運転', '浄水場'],
+    number: ['40℃以上', '35℃以上', '30℃以上', '25℃以上', '12時', '2.54時間'],
+    advanced: ['一次応答', '時定数', '大気境界層', '位相遅れ'],
+    definition: ['気温の最大値', '温度は上昇する'],
+    contrast: [
+      '熱の流入が流出を上回る限り',
+      '流出を上回る',
+      '正時気温',
+      '実測極値',
+      '日別予報',
+      '再解析',
+    ],
+  },
+  'WX.02': {
+    critical: ['凍結', '氷点下'],
+    principle: ['放射冷却', '接地逆転', '冷気湖', '長波放射', '熱収支', '最低気温', '地表面温度'],
+    practice: ['凍結対策', '凍結防止', '配管', '保温'],
+    number: ['0℃', '2m'],
+    advanced: ['安定成層', '逆転層'],
+    definition: ['気温の最小値'],
+    contrast: ['実測極値', '別系列', '日界'],
+  },
+  'WX.03': {
+    critical: ['欠測', '判断を保留'],
+    principle: ['時間平均', '算術平均', '熱収支', '標本平均', '日平均気温'],
+    practice: ['冷暖房', '設備運転', '積算'],
+    number: ['24回', '24時間', '0〜23時'],
+    advanced: ['時間積分', '不確かさ'],
+    definition: ['気温の時間平均'],
+    contrast: ['最高・最低', '日界', '予報と再解析', '有効値'],
+  },
+  'WX.04': {
+    critical: ['欠測'],
+    principle: ['時別値', '地上2m気温', '前線通過', '時系列', '熱収支', 'サンプリング'],
+    practice: ['設備運転', '冷房負荷', '運転記録'],
+    number: ['24時刻', '1時間', '0〜23時'],
+    advanced: ['時間分解能', '移流'],
+    definition: ['特定の時刻'],
+    contrast: ['代表数値', '有効サンプル', '日平均', '時刻別値'],
+  },
+  'WX.05': {
+    critical: ['暑熱リスク', '異常を断定'],
+    principle: ['日最高気温', '平年差', '気候統計', '熱収支', '格子', '再解析'],
+    practice: ['設備実務', '冷房', '設計値'],
+    number: ['1991～2020年', '1991〜2020年', '+8℃', '+2℃'],
+    advanced: ['分位点', '標準偏差', 'ERA5'],
+    definition: ['平年値'],
+    contrast: ['同月同日', '同一ERA5格子', '絶対温度', '最大値と平均'],
+  },
+  'WX.06': {
+    critical: ['単日の偏差', '凍結', '証明できない'],
+    principle: ['最低気温', '平年差', '放射冷却', '熱収支', '冷気', '再解析'],
+    practice: ['凍結防止', '設備監視', '設計値'],
+    number: ['1991～2020年', '1991〜2020年', '0℃'],
+    advanced: ['標準偏差', '分位点', 'ERA5'],
+    definition: ['平年値'],
+    contrast: ['絶対値', '同一系列', '同月同日', '正常値ではない'],
+  },
+  'WX.07': {
+    critical: ['欠測'],
+    principle: ['日較差', '熱収支', '放射冷却', '境界層', '日射'],
+    practice: ['設備運転', '冷暖房', '熱負荷'],
+    number: ['24時間', '0℃'],
+    advanced: ['熱容量', '雲量'],
+    definition: ['極値差'],
+    contrast: ['同一地点', '同一日界', '同一系列', '最高気温と最低気温'],
+  },
+  'WX.08': {
+    critical: ['結露', '欠測'],
+    principle: ['相対湿度', '飽和水蒸気圧', '飽和蒸気圧', '水蒸気圧', '露点温度'],
+    practice: ['除湿', '加湿', '空調', '結露対策'],
+    number: ['100%', '100％', '40%', '70%'],
+    advanced: ['クラウジウス', '不確かさ'],
+    definition: ['飽和'],
+    contrast: ['絶対湿度', '気温', '水蒸気量'],
+  },
+  'WX.09': {
+    critical: ['結露'],
+    principle: ['絶対湿度', '水蒸気質量', '水蒸気圧', '気体分子', '相平衡', '露点'],
+    practice: ['水分収支', '除湿', '換気', '空調'],
+    number: ['g/m³', 'kg/m³', '273.15'],
+    advanced: ['理想気体', '不確かさ'],
+    definition: ['質量濃度'],
+    contrast: ['体積当たり', '相対湿度', '質量混合比', '分母'],
+  },
+  'WX.10': {
+    critical: ['結露', '飽和は同義ではない'],
+    principle: ['露点温度', '飽和蒸気圧', '飽和水蒸気圧', '水蒸気圧', '相対湿度'],
+    practice: ['除湿', '断熱', '空調', '結露防止'],
+    number: ['100%', '100％', '0℃'],
+    advanced: ['逆関数', 'クラウジウス', '不確かさ'],
+    definition: ['飽和'],
+    contrast: ['表面温度', '気温と露点', '露点差'],
+  },
+  'WX.11': {
+    critical: ['異常を断定しない', '結露'],
+    principle: ['水蒸気圧', '分圧', '飽和蒸気圧', '飽和水蒸気圧', '潜熱', '露点温度'],
+    practice: ['換気', '除湿', '空調', '水分収支'],
+    number: ['hPa', 'Pa', '100%', '100％'],
+    advanced: ['クラウジウス', '熱力学', '不確かさ'],
+    contrast: ['全圧', '相対湿度', '絶対湿度'],
+  },
+  'WX.14': {
+    critical: ['急変', '欠測'],
+    principle: ['海面更正気圧', '海面気圧', '気圧傾度', '静水圧', '気圧前日差', '日平均'],
+    practice: ['ポンプ場', '水位計', '圧力補正'],
+    number: ['hPa', '24時間', '100Pa'],
+    advanced: ['静力学平衡', '気圧傾向'],
+    contrast: ['前日差', '現地気圧', '同系列'],
+  },
+  'WX.15': {
+    critical: ['突風', '強風', '最大瞬間風速'],
+    principle: ['平均風速', '風速計', '時間平均', '風向', '乱流'],
+    practice: ['風力発電', '風車', '換気口', '点検', '屋上'],
+    number: ['10分間', '47.4', '5.0', 'm/s'],
+    advanced: ['不等式', 'べき乗則', '風速分布'],
+    definition: ['速さの時間平均'],
+    contrast: ['最大風速', '平均区間', 'スカラー平均', 'ベクトル平均'],
+  },
+  'SW.20': {
+    critical: ['測位誤差', '地磁気嵐'],
+    principle: ['電離圏', '自由電子', '電子密度', '電離', '再結合', 'TEC'],
+    practice: ['GNSS', '衛星測位', '電波伝搬'],
+    number: ['TECU', '10¹⁶'],
+    advanced: ['極端紫外線', '熱圏'],
+    definition: ['面積当たりの電子数'],
+    contrast: ['VTEC', 'STEC', '鉛直方向', '斜め経路'],
+  },
+  'AIR.01': {
+    critical: ['呼吸器', '環境基準', '健康影響'],
+    principle: ['微小粒子', '質量濃度', '二次粒子生成', '前駆物質', '移流'],
+    practice: ['大気環境', '換気', '排出対策'],
+    number: ['2.5 µm', 'µg/m³'],
+    advanced: ['CAMS', '空気動力学的'],
+    contrast: ['モデル濃度', '実測値ではない', '固定測定局'],
+  },
+  'SEA.08': {
+    critical: ['高潮', '浸水', '速報値'],
+    principle: ['天文潮位', '引力', '地球の自転', '海洋の応答', '潮汐'],
+    practice: ['検潮所', '沿岸防災', '港湾'],
+    number: ['毎時'],
+    advanced: ['気圧', '海岸構造'],
+    definition: ['海面の高さ'],
+    contrast: ['観測基準面'],
+  },
+  'SEA.09': {
+    critical: ['高潮', '浸水', '速報値'],
+    principle: ['潮位偏差', '天文潮位', '海洋の応答', '気圧', '潮汐'],
+    practice: ['検潮所', '沿岸防災', '港湾'],
+    number: ['毎時'],
+    advanced: ['吸い上げ', '吹き寄せ'],
+    definition: ['海面のずれ'],
+    contrast: ['同じ基準', '実測潮位'],
+  },
+  'FIN.12': {
+    critical: ['政策金利ではない'],
+    principle: ['市場利回り', '期待インフレ', '期間プレミアム', '国債需給'],
+    practice: ['資金調達', '債券価格'],
+    number: ['10年'],
+    advanced: ['コンスタント・マチュリティ', 'DGS10'],
+    contrast: ['売買価格', 'クーポン', '政策金利'],
+  },
+};
+const editorialRoles526 = [
+  'critical',
+  'contrast',
+  'definition',
+  'principle',
+  'number',
+  'practice',
+  'advanced',
+];
+
+function editorialRules526(entry) {
+  const custom = entry?.emphasis;
+  const valid =
+    custom &&
+    typeof custom === 'object' &&
+    !Array.isArray(custom) &&
+    Object.keys(custom).length > 0 &&
+    Object.keys(custom).every(
+      (role) =>
+        editorialRoles526.includes(role) &&
+        Array.isArray(custom[role]) &&
+        custom[role].length <= 40 &&
+        custom[role].every(
+          (term) =>
+            typeof term === 'string' &&
+            term.length >= 2 &&
+            term.length <= 24 &&
+            term === term.trim() &&
+            !/[<>\r\n]/.test(term),
+        ),
+    );
+  return valid ? custom : editorialTerms526[entry?.metric_id] || {};
+}
+
+function selectEditorial526(text, rules, maxCount = 4, maxChars = Math.floor(text.length * 0.3)) {
+  const found = [];
+  const seen = new Set();
+  let used = 0;
+  for (const role of editorialRoles526) {
+    const terms = [...(rules[role] || [])].sort((a, b) => b.length - a.length);
+    for (const term of terms) {
+      if (seen.has(term) || found.length >= maxCount || used + term.length > maxChars) continue;
+      let start = text.indexOf(term);
+      while (start >= 0) {
+        const end = start + term.length;
+        const numberPart =
+          role === 'number' &&
+          ((/[0-9.]/.test(term[0]) && /[0-9.]/.test(text[start - 1] || '')) ||
+            (/[0-9.]/.test(term.at(-1)) && /[0-9.]/.test(text[end] || '')));
+        if (!numberPart && !found.some((item) => start < item.end && end > item.start)) {
+          found.push({ start, end, role });
+          used += term.length;
+          seen.add(term);
+          break;
+        }
+        start = text.indexOf(term, start + 1);
+      }
+    }
+  }
+  return found.sort((a, b) => a.start - b.start);
+}
+
+function markerCandidate526(matches, keyBlock) {
+  return (
+    matches.find((match) => match.role === 'critical') ||
+    matches.find((match) => match.role === 'definition') ||
+    (keyBlock
+      ? matches.find((match) => match.role === 'principle' || match.role === 'contrast')
+      : undefined)
+  );
+}
+
+function applyEditorial526(root, entry) {
+  const rules = editorialRules526(entry);
+  if (!Object.keys(rules).length) return;
+  const nodes = root.querySelectorAll(
+    '.world526-article p:not(.world526-note):not(.world526-kicker), .world526-quiz summary, .world526-editorial',
+  );
+  for (const node of nodes) {
+    if (node.closest('.world526-sim, .world526-equation, .world526-figure')) continue;
+    if (node.querySelector('.world526-emphasis')) continue;
+    const direct = [...node.childNodes].filter((child) => child.nodeType === 3);
+    let remainingCount = 4;
+    let markerUsed = false;
+    let remainingChars = Math.floor(direct.reduce((n, child) => n + child.data.length, 0) * 0.3);
+    for (const child of direct) {
+      const text = child.data;
+      const matches = selectEditorial526(text, rules, remainingCount, remainingChars);
+      if (!matches.length) continue;
+      const marker = markerUsed
+        ? undefined
+        : markerCandidate526(matches, node.classList.contains('world526-key'));
+      const fragment = document.createDocumentFragment();
+      let cursor = 0;
+      for (const match of matches) {
+        fragment.append(document.createTextNode(text.slice(cursor, match.start)));
+        const marked = document.createElement(match === marker ? 'mark' : 'strong');
+        marked.className = 'world526-emphasis world526-ink-' + match.role;
+        if (match === marker) {
+          marked.classList.add('world526-marker');
+          markerUsed = true;
+        }
+        marked.textContent = text.slice(match.start, match.end);
+        fragment.append(marked);
+        cursor = match.end;
+        remainingCount--;
+        remainingChars -= match.end - match.start;
+      }
+      fragment.append(document.createTextNode(text.slice(cursor)));
+      child.replaceWith(fragment);
+    }
+  }
+}
   const validator = createEncyclopediaValidator();
   const { STATUS528, wiki528 } = validator;
   const { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 } =
@@ -2118,14 +2410,14 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
       return E('span', '出典URL未確認');
     }
   }
-  function section(parent, title, value) {
+  function section(parent, title, value, editorial = false) {
     if (value == null || value === '' || (Array.isArray(value) && !value.length)) return;
     parent.append(E('h3', title));
     if (Array.isArray(value)) {
       const ul = E('ul');
-      for (const t of value) ul.append(E('li', t));
+      for (const t of value) ul.append(E('li', t, editorial ? 'world526-editorial' : undefined));
       parent.append(ul);
-    } else parent.append(E('p', value));
+    } else parent.append(E('p', value, editorial ? 'world526-editorial' : undefined));
   }
   function table(parent, rows) {
     let t = E('table');
@@ -2154,6 +2446,33 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
     let style = E('style');
     style.textContent = `.world-depth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}.world523-main .world-depth-card{display:grid;gap:6px;min-height:64px;padding:10px 12px;text-align:left;border:1px solid color-mix(in srgb,var(--depth-color) 35%,transparent);background:color-mix(in srgb,var(--depth-color) 5%,transparent)}.world523-main .world-depth-card[aria-pressed=true]{border:2px solid var(--depth-color);background:color-mix(in srgb,var(--depth-color) 12%,transparent)}.world-depth-card span{font-size:.85em}.world-depth-track{height:4px;border-radius:5px;background:#8883;overflow:hidden}.world-depth-track>span{display:block;height:100%;background:var(--depth-color)}@media(max-width:600px){.world-depth-grid{grid-template-columns:1fr}}.world523-open{font-size:.8rem;margin:3px 0;padding:4px 8px;cursor:pointer}.world523-dialog{box-sizing:border-box;width:min(880px,95vw);max-width:95vw;max-height:92dvh;padding:0;border:1px solid #8887;border-radius:18px;color:var(--text,var(--fg,CanvasText));background:var(--card,Canvas);overflow:auto;overscroll-behavior:contain}.world523-dialog::backdrop{background:#0009}.world523-main{padding:18px 22px;line-height:1.7;overflow-wrap:anywhere;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.world523-main button,.world523-main select,.world523-main input{font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:9px;padding:5px 10px;max-width:100%;cursor:pointer}.world523-main button:hover{background:#8881}.world523-main button:disabled{opacity:.5;cursor:default}.world523-main a{color:inherit;text-decoration:underline}.world523-main h2{font-size:1.2rem;margin:.2em 0}.world523-main h3{font-size:1rem;margin:1em 0 .3em}.world523-main p{white-space:pre-wrap;margin:.35em 0 .8em}.world523-main small{display:block;opacity:.8}.world523-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.world523-head{display:flex;gap:12px;align-items:center}.world523-icon{flex:none;width:64px;height:64px;object-fit:contain;border-radius:12px;background:#64748b22;display:grid;place-items:center;font-weight:bold}.world523-value{font-size:1.65rem;font-weight:700;color:#1c9988}.world523-tabs,.world523-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.world523-tabs button[aria-selected=true],.world523-actions button[aria-pressed=true]{outline:2px solid #8a5ad2;outline-offset:1px;font-weight:bold}.world523-main table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}.world523-main th,.world523-main td{border-bottom:1px solid #8884;padding:8px 4px;text-align:left;vertical-align:top;white-space:normal}.world523-main th{width:42%}.world523-main figure{margin:12px 0}.world523-main figure img{max-width:100%;height:auto}.world523-main math{font-size:1.2em;max-width:100%;overflow-x:auto}.world523-formula{padding:8px;overflow:auto;text-align:center}.world523-main select{max-width:100%;white-space:normal}.world523-main a{overflow-wrap:anywhere}.world523-footer{border-top:1px solid #8885;margin-top:18px;padding-top:8px}.world523-chart{width:100%;height:auto;max-height:230px}.world523-main :focus-visible{outline:2px solid #8a5ad2;outline-offset:2px}@media(max-width:600px){.world523-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.world523-main{padding:12px}.world523-icon{width:48px;height:48px}.world523-tabs button{flex:1 1 40%;font-size:.85rem}}
 .world526-article{font-size:1.04rem;line-height:1.95;max-width:76ch;margin:auto}.world526-article p{margin:.7em 0 1.1em;white-space:pre-wrap}.world526-kicker{font-size:.74rem;font-weight:700;letter-spacing:.10em;color:#178372}.world526-article .world526-title{font-size:1.8rem;line-height:1.45;letter-spacing:.02em;margin:.5em 0}.world526-lead{font-size:1.12em;font-weight:550;border-left:4px solid #178372;padding-left:14px}.world526-toc{background:#64748b0c;border:1px solid #64748b35;padding:14px;border-radius:10px;margin:18px 0}.world526-toc button{display:block;text-align:left;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;white-space:normal}.world526-chapter{padding:20px 0 10px;border-top:1px solid #8884}.world526-chapter h3{font-size:1.3rem;line-height:1.5;margin:.2em 0 .8em;scroll-margin-top:15px}.world526-depth{font-size:.73rem;letter-spacing:.05em;color:#178372;font-weight:700}.world526-equation{overflow-x:auto;max-width:100%;padding:12px 6px;background:#64748b0a;border-radius:8px;line-height:1.6;text-align:center;margin:12px 0 3px}.world526-equation mjx-container{margin:0!important;min-width:max-content}.world526-equation svg{max-width:none}.world526-article mjx-assistive-mml{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}.world526-inline{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}.world526-note{font-size:.88rem;opacity:.86;line-height:1.65;margin:.3em 0 1em!important}.world526-figure{margin:20px 0!important;border:1px solid #8883;padding:8px;border-radius:12px}.world526-figure img{display:block;width:100%;border-radius:8px}.world526-figure figcaption{font-size:.88rem;line-height:1.65;margin-top:7px}.world526-key{background:#17837210;border-left:4px solid #178372;padding:12px 15px;border-radius:3px;margin:12px 0}.world526-quiz{padding:12px;border:1px solid #8885;border-radius:8px;margin:15px 0}.world526-quiz summary{cursor:pointer;font-weight:600}.world526-sim{margin:16px 0;padding:14px;background:#64748b09;border:1px solid #8884;border-radius:12px}.world526-sim h4{margin:0 0 10px;font-size:1rem}.world526-sliders label{display:block;margin:10px 0}.world526-sliders input{display:block;width:100%;padding:0;margin:5px 0;accent-color:#178372}.world526-result strong{font-size:1.15em}.world526-sim svg{display:block;width:100%;height:auto}.world526-barrow{font-size:.86rem;margin:6px 0}.world526-track{height:9px;background:#64748b20;border-radius:4px;overflow:hidden}.world526-track i{display:block;height:100%}.world526-main .world526-article{min-width:0}@media(max-width:600px){.world526-article{font-size:1rem;line-height:1.85}.world526-article .world526-title{font-size:1.45rem}.world526-chapter h3{font-size:1.15rem}.world526-sim{padding:10px}}
+
+.world523-dialog .world526-emphasis{font-weight:700}
+.world523-dialog .world526-ink-critical{color:#a51d25}
+.world523-dialog .world526-ink-principle{color:#1558a6}
+.world523-dialog .world526-ink-practice{color:#176740}
+.world523-dialog .world526-ink-number{color:#855400}
+.world523-dialog .world526-ink-advanced{color:#75429c}
+.world523-dialog .world526-ink-contrast{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.world523-dialog.world526-dark-ink .world526-ink-critical{color:#ff9da3}
+.world523-dialog.world526-dark-ink .world526-ink-principle{color:#95c7ff}
+.world523-dialog.world526-dark-ink .world526-ink-practice{color:#8fe1ad}
+.world523-dialog.world526-dark-ink .world526-ink-number{color:#f9ce82}
+.world523-dialog.world526-dark-ink .world526-ink-advanced{color:#d6b4ff}
+
+.world523-dialog .world526-marker{background:linear-gradient(transparent 58%,#f4d65a8c 58%,#f4d65a8c 94%,transparent 94%);color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:1px}
+.world523-dialog .world526-marker.world526-ink-critical{color:#a51d25}
+.world523-dialog .world526-marker.world526-ink-principle{color:#1558a6}
+.world523-dialog.world526-dark-ink .world526-marker{background:linear-gradient(transparent 58%,#d5ab354f 58%,#d5ab354f 94%,transparent 94%)}
+.world523-dialog.world526-dark-ink .world526-marker.world526-ink-critical{color:#ff9da3}
+.world523-dialog.world526-dark-ink .world526-marker.world526-ink-principle{color:#95c7ff}
+.world523-dialog .world526-ink-number{font-variant-numeric:tabular-nums}
+.world523-dialog .world526-ink-contrast{text-decoration-thickness:2px;text-decoration-color:#758f9c;text-underline-offset:4px;text-decoration-skip-ink:auto}
+.world523-dialog.world526-dark-ink .world526-ink-contrast{text-decoration-color:#aecbd8}
+.world523-dialog .world526-legend{font-size:.8rem;margin:6px 0 14px;color:inherit}
+.world523-dialog .world526-legend summary{cursor:pointer;width:fit-content}
+.world523-dialog .world526-legend div{display:flex;flex-wrap:wrap;gap:6px 14px;padding:7px 0}
+@media(forced-colors:active){.world523-dialog .world526-marker{background:transparent;text-decoration:underline double}}
 
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
 `;
@@ -3208,6 +3527,15 @@ const figures525 = {
       return;
     }
     panel.append(E('p', rule.org + ' ｜ ' + rule.kind + ' ｜ ' + rule.period));
+    const citation = E('p', null, 'world526-note');
+    citation.append(
+      document.createTextNode('出典：'),
+      safeLink(rule.source, rule.org + '・公式原典'),
+    );
+    if (rule.extra)
+      citation.append(document.createTextNode(' ｜ '), safeLink(rule.extra, '追加公式資料'));
+    panel.append(citation);
+    panel.append(E('small', '試験公開版：個別の原典・適用条件の最終監査は継続中です。'));
     const r = c.r;
     const p = r?.payload;
     const v = p?.value_numeric;
@@ -3288,9 +3616,6 @@ const figures525 = {
     panel.append(
       E('small', rule.note + ' 選択系列との参考比較であり、公式の警報・適合判定ではありません。'),
     );
-    panel.append(safeLink(rule.source, rule.org + '・公式原典'));
-    if (rule.extra)
-      panel.append(document.createTextNode(' ｜ '), safeLink(rule.extra, '追加公式資料'));
     c.depthSelector.append(panel);
   }
 
@@ -3475,6 +3800,36 @@ const figures525 = {
 
   function draw(c) {
     if (context !== c) return;
+    drawContent526(c);
+    if (!c.entry) return;
+    const rgb = getComputedStyle(dialog).backgroundColor.match(/\d+(?:\.\d+)?/g);
+    if (rgb && rgb.length >= 3) {
+      const [r, g, b] = rgb.map(Number);
+      dialog.classList.toggle('world526-dark-ink', r * 0.2126 + g * 0.7152 + b * 0.0722 < 128);
+    }
+    applyEditorial526(body, c.entry);
+    if (body.querySelector('.world526-emphasis')) {
+      const legend = E('details', null, 'world526-legend');
+      legend.append(E('summary', '色・マーカーの見方'));
+      const guide = E('div');
+      for (const [role, label] of [
+        ['critical', '注意・誤解'],
+        ['principle', '科学原理'],
+        ['practice', '実務'],
+        ['number', '重要数値'],
+        ['advanced', '発展知識'],
+        ['contrast', '比較・条件'],
+        ['definition world526-marker', '最重要事項'],
+      ]) {
+        guide.append(E('span', label, 'world526-emphasis world526-ink-' + role));
+      }
+      legend.append(guide);
+      const article = body.querySelector('.world526-article');
+      (article || body).prepend(legend);
+    }
+  }
+  function drawContent526(c) {
+    if (context !== c) return;
     body.replaceChildren();
     if (c.depthSelector) {
       renderDepthSelector(c);
@@ -3532,7 +3887,7 @@ const figures525 = {
         ['低下時の意味', e.low_meaning],
         ['身近な具体例', e.example],
       ])
-        section(body, k, v);
+        section(body, k, v, true);
       related(body, c);
     } else if (c.tab === 1) {
       for (let [k, v] of [
@@ -3543,7 +3898,7 @@ const figures525 = {
         ['測定・計算上の注意', e.cautions],
         ['関連分野', e.disciplines],
       ])
-        section(body, k, v);
+        section(body, k, v, true);
       if (e.formulas?.length) {
         body.append(E('h3', '数式・記号'));
         for (let f of e.formulas) formula(body, f);
@@ -3555,7 +3910,7 @@ const figures525 = {
         ['自治体技術職との関連', e.municipal_relevance],
         ['電気設備との関連', e.electrical_relevance],
       ])
-        section(body, k, v);
+        section(body, k, v, true);
       body.append(E('h3', '関連資格（学習上の目安）'));
       let qs = c.b.qualifications();
       for (let q of e.qualifications || []) {
