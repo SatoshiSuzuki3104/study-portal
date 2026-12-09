@@ -426,7 +426,14 @@
     "category": "宇宙",
     "body": "Webbの近・中赤外線合成画像。銀河同士の衝突に由来する環と、星形成の分布を見比べます。",
     "url": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2211a.jpg",
+      "source": "https://esawebb.org/images/weic2211a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約4億年前の高速衝突で形成された車輪銀河。中心から広がる二つの環の間に、炭化水素に富む塵の筋と星形成領域が見えます。近・中赤外線を合成した観測です。"
   },
   {
     "id": "V17",
@@ -434,7 +441,14 @@
     "category": "宇宙",
     "body": "近赤外線で観測したNGC 3132。恒星の晩年に放出された物質がつくる複雑な構造に注目します。",
     "url": "https://science.nasa.gov/asset/webb/southern-ring-nebula-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2207b.jpg",
+      "source": "https://esawebb.org/images/weic2207b/",
+      "credit": "NASA, ESA, CSA, STScI, and the Webb ERO Production Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "NGC 3132では、中心付近の暗い方の恒星が数千年にわたりガスと塵を放出し、少なくとも8層の構造を形成しました。明るい伴星の光が物質の隙間を通る様子も観測されています。"
   },
   {
     "id": "V18",
@@ -442,7 +456,14 @@
     "category": "宇宙",
     "body": "Webbの近赤外線観測で、巨大惑星の淡い環を捉えます。可視光での見え方との違いが見どころです。",
     "url": "https://science.nasa.gov/asset/webb/uranus-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2332a.jpg",
+      "source": "https://esawebb.org/images/weic2332a/",
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "近赤外線観測で天王星の北極冠と、惑星に最も近い淡いゼータ環を確認できます。2023年公開の画像では9個の衛星も写り、複数の露光を組み合わせて天体の動きを補正しています。"
   },
   {
     "id": "V19",
@@ -450,7 +471,14 @@
     "category": "宇宙",
     "body": "近赤外線カメラで撮影した海王星系。惑星の本体と細い環の明暗を見比べます。",
     "url": "https://science.nasa.gov/asset/webb/neptune-nircam/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2214a.jpg",
+      "source": "https://esawebb.org/images/weic2214a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2022年7月12日の近赤外線観測で海王星の環を鮮明に捉えました。南半球の明るい斑点は高層のメタン氷雲で、赤道の細い明線は大気循環の兆候である可能性があります。"
   },
   {
     "id": "V20",
@@ -458,7 +486,14 @@
     "category": "宇宙",
     "body": "超新星残骸を近・中赤外線で観測した画像。爆発後に残されたガスや塵の構造をたどります。",
     "url": "https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2417a.jpg",
+      "source": "https://esawebb.org/images/weic2417a/",
+      "credit": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "近・中赤外線観測によって、超新星残骸全体の温かい塵の放射を初めて地図化しました。塵はかご状に分布し、中心のパルサーがつくる磁場に沿った放射も見られます。"
   },
   {
     "id": "V21",
@@ -466,7 +501,14 @@
     "category": "宇宙",
     "body": "Webbの近赤外線画像で、馬頭星雲の縁の細かな形状を観察します。",
     "url": "https://science.nasa.gov/asset/webb/horsehead-nebula-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2411a.jpg",
+      "source": "https://esawebb.org/images/weic2411a/",
+      "credit": "ESA/Webb, NASA, CSA, K. Misselt (University of Arizona) and A. Abergel (IAS/University Paris-Saclay, CNRS)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1,300光年先の馬頭星雲の縁を近赤外線で詳細に観測。近傍の高温星の紫外線がガスの化学反応や加熱に影響する領域で、放射と星間物質の相互作用を研究できます。"
   },
   {
     "id": "V22",
