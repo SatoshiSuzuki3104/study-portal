@@ -6,7 +6,7 @@ import { EDITORIAL_LAW, EDITORIAL_LESSONS, editorialFor } from './editorial-data
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const catalog = read('./articles-technical-standard.json');
 
-test('fifty-two illustrated drafts preserve exact original identity', () => {
+test('sixty-two illustrated drafts preserve exact original identity', () => {
   assert.deepEqual(Object.keys(EDITORIAL_LESSONS).sort(), [
     '1',
     '10',
@@ -47,16 +47,26 @@ test('fifty-two illustrated drafts preserve exact original identity', () => {
     '40',
     '41',
     '42',
+    '43',
     '44',
     '45',
+    '46',
     '47',
+    '48',
     '49',
     '5',
+    '50',
+    '51',
     '52',
+    '53',
     '54',
     '55',
+    '56',
+    '57',
     '58',
+    '59',
     '6',
+    '60',
     '7',
     '8',
     '9',
@@ -92,7 +102,7 @@ test('article 58 threshold labels match the teaching catalog', () => {
   assert.match(EDITORIAL_LESSONS['22'].diagram.caption, /仮定/);
 });
 
-test('fourteen curve datasets are finite, ordered and independently reproduce the formulas', () => {
+test('seventeen curve datasets are finite, ordered and independently reproduce the formulas', () => {
   const formulas = {
     5: (x) => 0.1 / x,
     6: (x) => 1000 / x,
@@ -108,6 +118,9 @@ test('fourteen curve datasets are finite, ordered and independently reproduce th
     '27_2': (x) => 20 / x,
     32: (x) => 0.6125 * x * x,
     45: (x) => x * x,
+    43: (x) => x / 50,
+    51: (x) => 0.30625 * x * x,
+    60: (x) => x,
   };
   for (const [number, formula] of Object.entries(formulas)) {
     const { diagram } = EDITORIAL_LESSONS[number];
@@ -134,4 +147,20 @@ test('restriction diagrams distinguish exceptions and applicability', () => {
   assert.equal(EDITORIAL_LESSONS['39'].diagram.items[2][1], '道路を除く');
   assert.equal(EDITORIAL_LESSONS['40'].diagram.items[1][0], '本文の除外');
   assert.equal(EDITORIAL_LESSONS['40'].diagram.items[2][0], 'ただし書');
+});
+
+test('every existing technical standard lesson has an illustrated draft', () => {
+  assert.equal(catalog.articles.length, 62);
+  assert.deepEqual(
+    Object.keys(EDITORIAL_LESSONS).sort(),
+    catalog.articles.map((article) => article.number).sort(),
+  );
+});
+
+test('monitoring and wiring diagrams preserve clause-specific distinctions', () => {
+  assert.equal(EDITORIAL_LESSONS['48'].diagram.items[1][2], '3 m以上');
+  assert.equal(EDITORIAL_LESSONS['48'].diagram.items[2][2], '水平3 m以上');
+  assert.equal(EDITORIAL_LESSONS['53'].diagram.items[0][1], '帰線：第1項');
+  assert.equal(EDITORIAL_LESSONS['53'].diagram.items[2][2], '排流線：第1項');
+  assert.equal(EDITORIAL_LESSONS['57'].diagram.items[2][2], '使用禁止');
 });
