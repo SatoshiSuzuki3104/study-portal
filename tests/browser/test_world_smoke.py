@@ -1011,6 +1011,7 @@ def check_analysis_category_audit(page):
     for category in categories:
         root.get_by_label("分野", exact=True).select_option(category)
         assert root.get_by_role("heading", name=groups[category], exact=True).count() == 1
+        root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
         cards = root.locator(".world500-chart-card")
         assert cards.count() > 0, category
         details = cards.evaluate_all("""nodes => nodes.map(node => ({
@@ -1270,6 +1271,20 @@ def main():
         assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
+        choice = page.locator('#world500Chart [data-chart-choice="WX.07"]')
+        assert not choice.is_checked()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        first.locator("svg.world500-interactive-plot").evaluate(
+            "(node) => { node.dataset.pickerTest = 'preserved'; }"
+        )
+        choice.check()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 1
+        choice.uncheck()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        assert (
+            first.locator("svg.world500-interactive-plot").get_attribute("data-picker-test")
+            == "preserved"
+        )
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
@@ -1330,6 +1345,7 @@ def main():
         first.get_by_role("button", name="元の幅に戻す").click()
         assert first.get_attribute("data-expanded") == "false"
         layout = page.get_by_label("グラフ配置", exact=True)
+        layout.select_option("one")
         assert layout.input_value() == "one"
         page.set_viewport_size({"width": 1800, "height": 900})
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
