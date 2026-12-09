@@ -1238,5 +1238,365 @@
     "body": "海岸近くから沖へ向かう強い流れ。波の分布や海岸地形と関係し、水難事故につながるため実地で追わず安全資料で学びます。",
     "url": "https://oceanservice.noaa.gov/facts/ripcurrent.html",
     "credit": "NOAA"
+  },
+  {
+    "id": "V51",
+    "title": "渦巻銀河NGC 628",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。正面に近い向きの銀河で、渦巻腕に沿う星と塵の分布を比較できます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-628/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V52",
+    "title": "棒渦巻銀河NGC 1365",
+    "category": "宇宙",
+    "body": "近赤外線・中赤外線などを用いたWebbとHubbleの観測比較。中心の棒状構造と渦巻腕の配置を見ます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1365/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V53",
+    "title": "NGC 7496の泡状構造",
+    "category": "宇宙",
+    "body": "Webbの中赤外線画像。渦巻腕の空洞や殻状の構造から若い星と周囲の物質の関係を考えます。",
+    "url": "https://science.nasa.gov/asset/webb/ngc-7496-miri-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V54",
+    "title": "渦巻銀河NGC 1672",
+    "category": "宇宙",
+    "body": "WebbとHubbleの観測を比較し、銀河中心と腕に沿った発光領域を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1672/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V55",
+    "title": "NGC 1433の塵の網",
+    "category": "宇宙",
+    "body": "WebbのMIRIで観測した棒渦巻銀河。中赤外線で現れる塵の構造に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/ngc-1433-miri-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V56",
+    "title": "NGC 1512の棒と腕",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。中心の棒状構造から伸びる腕と星間物質の分布を見ます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1512/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V57",
+    "title": "渦巻銀河NGC 1566",
+    "category": "宇宙",
+    "body": "WebbとHubbleの異なる波長の画像を見比べ、渦巻構造と星間物質の見え方を学びます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1566/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V58",
+    "title": "NGC 1300の巨大な棒状構造",
+    "category": "宇宙",
+    "body": "WebbとHubbleの画像で、銀河中心を横切る棒と渦巻腕のつながりを観察します。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1300/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V59",
+    "title": "NGC 3351の円環状構造",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。中心周辺と外側の腕の形状を見比べ、星形成と銀河構造を考えます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-3351/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V60",
+    "title": "IC 5332の繊細な渦巻腕",
+    "category": "宇宙",
+    "body": "WebbとHubbleの観測画像。星と塵の異なる見え方を比較します。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ic-5332/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V61",
+    "title": "渦巻銀河NGC 1385",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像で、銀河内の明るい領域と暗い筋の分布を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1385/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V62",
+    "title": "宇宙のクエスチョンマーク",
+    "category": "宇宙",
+    "body": "WebbとHubbleの画像で、銀河団の重力レンズによって背景銀河の像が複数現れる例を観察します。",
+    "url": "https://science.nasa.gov/asset/webb/question-mark-galaxy-hubble-and-webb-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V63",
+    "title": "小マゼラン雲の星団NGC 346",
+    "category": "宇宙",
+    "body": "Webbの近赤外線画像。若い星を含む星団と周囲のガスや塵の複雑な分布を見ます。",
+    "url": "https://science.nasa.gov/asset/webb/ngc-346-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V64",
+    "title": "ソンブレロ銀河",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。銀河を取り巻く塵の環の細かな構造が見どころです。",
+    "url": "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V65",
+    "title": "ペンギンと卵の銀河Arp 142",
+    "category": "宇宙",
+    "body": "WebbとHubbleの比較画像。相互作用する二つの銀河の形が重力によって変化する様子を観察します。",
+    "url": "https://science.nasa.gov/asset/webb/interacting-galaxies-arp-142-hubble-and-webb-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "T51",
+    "title": "建築研究所・防耐火実験棟",
+    "category": "茨城県つくば市",
+    "body": "建築材料や部材の火災時の性能を調べる施設。発熱や発煙の測定と防火設計の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/01.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T52",
+    "title": "建築研究所・屋外火災実験場",
+    "category": "茨城県つくば市",
+    "body": "屋内で扱いにくい実物大の火災などを研究する実験場。火災安全の評価に必要な観測技術を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/04.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T53",
+    "title": "建築研究所・屋外施工実験場",
+    "category": "茨城県つくば市",
+    "body": "実際の建設現場に近い条件で施工技術を検証する施設。実大試験と施工品質の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/06.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T54",
+    "title": "建築研究所・実大構造物実験棟",
+    "category": "茨城県つくば市",
+    "body": "反力床や反力壁を利用して建築構造物の耐震性能を調べます。実物大での載荷試験が見どころです。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/08.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T55",
+    "title": "建築研究所・風雨実験棟",
+    "category": "茨城県つくば市",
+    "body": "風と雨が建築物に与える影響を調べる研究施設。外装や雨水対策の性能評価を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T56",
+    "title": "建築研究所・建築基礎・地盤実験棟",
+    "category": "茨城県つくば市",
+    "body": "建築物を支える基礎と地盤に関する実験施設。上部構造と地盤の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T57",
+    "title": "建築研究所・建築環境実験棟",
+    "category": "茨城県つくば市",
+    "body": "室内環境と建築の性能を検討する研究施設。快適性と省エネルギーの両立を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T58",
+    "title": "建築研究所・設備実験棟",
+    "category": "茨城県つくば市",
+    "body": "空調・衛生・電気設備の性能評価に関する研究施設。設備の測定と検査方法を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/15.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T59",
+    "title": "建築研究所・建築音響実験棟",
+    "category": "茨城県つくば市",
+    "body": "建築の音環境に関する研究施設。遮音や室内音響の性能を評価する考え方に注目します。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
+    "credit": "建築研究所・施設一覧"
+  },
+  {
+    "id": "T60",
+    "title": "建築研究所・建築材料実験棟",
+    "category": "茨城県つくば市",
+    "body": "各種建築材料を分析し性質を研究する施設。電子顕微鏡などを使う材料評価と設計の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/19.html",
+    "credit": "建築研究所"
+  },
+  {
+    "id": "T61",
+    "title": "土木研究所・水理実験施設",
+    "category": "茨城県つくば市",
+    "body": "複数のポンプを用いてダム模型や開水路の実験を行う施設。流量と水位の関係を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
+    "credit": "土木研究所・実験施設一覧"
+  },
+  {
+    "id": "T62",
+    "title": "土木研究所・流速計検定施設",
+    "category": "茨城県つくば市",
+    "body": "水路上の台車で流速計を移動させて検定する施設。河川観測の計測精度を支える仕組みです。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
+    "credit": "土木研究所・実験施設一覧"
+  },
+  {
+    "id": "T63",
+    "title": "土木研究所・舗装走行実験場",
+    "category": "茨城県つくば市",
+    "body": "試験路を車両が繰り返し走行する実験施設。舗装の耐久性と交通荷重の関係を考えます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
+    "credit": "土木研究所・実験施設一覧"
+  },
+  {
+    "id": "T64",
+    "title": "土木研究所・建設DX実験フィールド",
+    "category": "茨城県つくば市",
+    "body": "建設機械を用いて遠隔操作や自律施工などを検証する実験場。建設現場の自動化を学びます。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/team/advanced/facilities.html",
+    "credit": "土木研究所"
+  },
+  {
+    "id": "T65",
+    "title": "土木研究所・水中環境実験施設",
+    "category": "茨城県つくば市",
+    "body": "水槽を利用して水中で動く機器や施工方法を研究します。水中作業の計測と機械技術に注目します。 一般見学の可否は公式案内を確認してください。",
+    "url": "https://www.pwri.go.jp/team/advanced/facilities.html",
+    "credit": "土木研究所"
+  },
+  {
+    "id": "P56",
+    "title": "藤原の効果",
+    "category": "気象",
+    "body": "近づいた二つの低気圧性渦が互いの運動に影響を与える現象。台風の進路を考える手がかりですが、必ず合体するわけではありません。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P57",
+    "title": "ヒートバースト",
+    "category": "気象",
+    "body": "衰弱する雷雨に伴い乾いた空気が下降して断熱圧縮で昇温する現象。地上で急な高温や突風が発生することがあります。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P58",
+    "title": "ハブーブ",
+    "category": "気象",
+    "body": "雷雨からの冷気外出流などで砂塵が持ち上がり、壁のように進む現象。視程が急低下するため安全な屋内で避難します。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P59",
+    "title": "スコールライン",
+    "category": "気象",
+    "body": "雷雨が帯状に連なる組織化した対流。強風や雷、激しい降水を伴うため安全な場所で情報を確認します。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P60",
+    "title": "火山雷",
+    "category": "火山・電気",
+    "body": "噴煙中の火山灰などの粒子の衝突による帯電などで放電が起きる現象。危険な噴火現象のため遠隔資料で学びます。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P61",
+    "title": "雪まくり",
+    "category": "雪氷",
+    "body": "適度に湿った雪が風や斜面で巻き取られ、円筒状になることがあります。気温と雪質、風の組合せが見どころです。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P62",
+    "title": "ヘアアイス",
+    "category": "雪氷・生物",
+    "body": "腐朽した木の表面に毛髪のような細い氷が形成される現象。菌類が細い氷の形状の維持に関係します。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P63",
+    "title": "ペニテンテ",
+    "category": "雪氷",
+    "body": "高地など乾燥した環境で雪氷の昇華が不均一に進み、尖った雪氷の列が形成されることがあります。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P64",
+    "title": "光輪（グローリー）",
+    "category": "大気光学",
+    "body": "観察者から見て光源と反対側にある雲粒などによる光の後方散乱で色の輪が見える現象です。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P65",
+    "title": "薄明光線",
+    "category": "大気光学",
+    "body": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。",
+    "url": "https://www.weather.gov/owlie/weird-weather",
+    "credit": "米国国立気象局"
+  },
+  {
+    "id": "P66",
+    "title": "モレーンの形成",
+    "category": "氷河地形",
+    "body": "氷河が運んだ岩石や土砂が縁や末端などに堆積し、尾根状の地形をつくります。かつての氷河の広がりを読み解く手がかりです。",
+    "url": "https://www.nps.gov/articles/lateralmedialmoraines.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P67",
+    "title": "ケトル湖",
+    "category": "氷河地形",
+    "body": "堆積物に取り残された氷塊が融けてくぼ地ができ、水がたまると湖になります。",
+    "url": "https://www.nps.gov/articles/kettles.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P68",
+    "title": "ドラムリン",
+    "category": "氷河地形",
+    "body": "氷河の流れに沿って形成された細長い堆積物の丘。形や分布から過去の氷河の流れを考えます。",
+    "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局・氷河地形解説"
+  },
+  {
+    "id": "P69",
+    "title": "エスカー",
+    "category": "氷河地形",
+    "body": "氷河の下などを流れる融解水が運んだ砂礫が、氷河の消失後に細長い尾根として残ることがあります。",
+    "url": "https://www.nps.gov/articles/outwashplainsandeskers.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P70",
+    "title": "氷河粉による乳白色の水",
+    "category": "氷河・水文",
+    "body": "氷河が岩石を磨砕して生じた微粒子が水に混ざり、湖や河川の色を変えることがあります。",
+    "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
+    "credit": "米国国立公園局・氷河地形解説"
   }
 ]

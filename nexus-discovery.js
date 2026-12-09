@@ -30,7 +30,7 @@
     return list[index];
   }
   function validCatalog(value) {
-    if (!Array.isArray(value) || value.length < 3 || value.length > 500) return false;
+    if (!Array.isArray(value) || value.length < 3 || value.length > 930) return false;
     const ids = new Set();
     for (const item of value) {
       if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return false;
@@ -786,7 +786,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=4', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=5', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
