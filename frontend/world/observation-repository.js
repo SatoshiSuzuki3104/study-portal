@@ -153,3 +153,201 @@ function createObservationLoadGate(now = Date.now) {
   }
   return { run };
 }
+
+/* Short-lived, bounded historical snapshots. Never persist credentials or extend timestamps. */
+function createHistoricalOverviewCache(now = Date.now) {
+  const entries = new Map();
+  const ttl = 120000;
+  const retention = 30 * 60 * 1000;
+  let scope = null;
+  let epoch = 0;
+  let rows = 0;
+  function clear() {
+    entries.clear();
+    rows = 0;
+    epoch++;
+  }
+  function useConnection(c) {
+    const next = JSON.stringify([c?.root, c?.key]);
+    if (next !== scope) {
+      clear();
+      scope = next;
+    }
+  }
+  function remove(key) {
+    const entry = entries.get(key);
+    if (!entry) return;
+    rows -= entry.value.rows.length;
+    entries.delete(key);
+  }
+  async function read(date, c, preferred, task, historical) {
+    useConnection(c);
+    if (!c || !historical) return task();
+    const key = JSON.stringify([date, [...preferred].sort(([a], [b]) => a.localeCompare(b))]);
+    const started = now();
+    for (const [k, entry] of entries) {
+      if (started < entry.started || started - entry.started >= retention) remove(k);
+    }
+    const existing = entries.get(key);
+    if (existing && started - existing.started < ttl) {
+      entries.delete(key);
+      entries.set(key, existing);
+      return { ...existing.value, reused: true };
+    }
+    const generation = epoch;
+    const value = await task(existing?.value);
+    if (generation !== epoch || now() - started >= ttl || value.rows.length > 8000) return value;
+    const current = entries.get(key);
+    if (current && current.started > started) return value;
+    remove(key);
+    entries.set(key, { started, value });
+    rows += value.rows.length;
+    while (entries.size > 8 || rows > 8000) remove(entries.keys().next().value);
+    return value;
+  }
+  return { read, clear, useConnection };
+}
+
+/* Compare complete revision manifests; never treat a failed scan as an empty result. */
+async function fetchHistoricalDelta(previous, readIndex, readChanged, full) {
+  function index(rows) {
+    const result = new Map();
+    for (const row of rows) {
+      if (
+        typeof row.record_id !== 'string' ||
+        !row.record_id ||
+        !Number.isInteger(row.revision) ||
+        row.revision < 1 ||
+        typeof row.fetched_at !== 'string' ||
+        !row.fetched_at ||
+        result.has(row.record_id)
+      )
+        throw Error('Invalid observation revision manifest');
+      result.set(row.record_id, row);
+    }
+    return result;
+  }
+  function same(a, b) {
+    return a && b && a.revision === b.revision && a.fetched_at === b.fetched_at;
+  }
+  try {
+    const old = index(previous);
+    const manifest = index(await readIndex());
+    const changed = [...manifest.keys()].filter((id) => !same(old.get(id), manifest.get(id)));
+    if (changed.length > manifest.size / 2) throw Error('Full refresh more appropriate');
+    const updates = index(changed.length ? await readChanged(changed) : []);
+    if (
+      updates.size !== changed.length ||
+      changed.some((id) => !same(updates.get(id), manifest.get(id)))
+    )
+      throw Error('Changed observations do not match manifest');
+    const confirmed = index(await readIndex());
+    if (
+      confirmed.size !== manifest.size ||
+      [...manifest].some(([id, row]) => !same(row, confirmed.get(id)))
+    )
+      throw Error('Observation manifest changed during refresh');
+    return [...manifest.keys()].map((id) => updates.get(id) || old.get(id));
+  } catch (_) {
+    // A complete ordinary read is the existing recovery path; its errors propagate.
+    return full();
+  }
+}
+
+/* A generation owns one optional request. Reset never accepts an old completion. */
+function createObservationDemand() {
+  let active = null;
+  function reset() {
+    active = null;
+  }
+  function run(key, task) {
+    if (active?.key === key) return active.promise;
+    const entry = { key, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task(() => active === entry) : false))
+      .then((ok) => {
+        if (active !== entry) return false;
+        if (ok !== true) active = null;
+        return ok === true;
+      })
+      .catch(() => {
+        if (active === entry) active = null;
+        return false;
+      });
+    return entry.promise;
+  }
+  return { run, reset };
+}
+
+/* Completed historical graph queries can satisfy a narrower encyclopedia history query. */
+function createSharedObservationHistory(now = Date.now) {
+  let scope = null;
+  let epoch = 0;
+  let entries = [];
+  function clear() {
+    epoch++;
+    entries = [];
+  }
+  function use(c) {
+    const key = JSON.stringify([c?.root, c?.key]);
+    if (key !== scope) {
+      clear();
+      scope = key;
+    }
+    return epoch;
+  }
+  function prune() {
+    const time = now();
+    entries = entries.filter((e) => time >= e.at && time - e.at < 60000);
+  }
+  function remember(ticket, q, rows) {
+    if (ticket !== epoch || !rows.length || rows.length >= 5000) return;
+    const ids = new Set();
+    for (const r of rows) {
+      if (
+        !r ||
+        typeof r.record_id !== 'string' ||
+        !r.record_id ||
+        ids.has(r.record_id) ||
+        !q.metrics.includes(r.metric_id) ||
+        !q.locations.includes(r.location_id) ||
+        (q.kind !== 'AUTO' && r.data_type !== q.kind) ||
+        typeof r.source_id !== 'string' ||
+        typeof r.local_date !== 'string' ||
+        r.local_date < q.start ||
+        r.local_date > q.end ||
+        !r.payload
+      )
+        return;
+      ids.add(r.record_id);
+    }
+    prune();
+    entries.unshift({ q, rows, at: now() });
+    while (entries.length > 4 || entries.reduce((n, e) => n + e.rows.length, 0) > 8000)
+      entries.pop();
+  }
+  function find(c, q) {
+    use(c);
+    prune();
+    const entry = entries.find(
+      (e) =>
+        e.q.start <= q.start &&
+        e.q.end >= q.end &&
+        e.q.metrics.includes(q.metric) &&
+        e.q.locations.includes(q.location) &&
+        (e.q.kind === 'AUTO' || e.q.kind === q.kind),
+    );
+    if (!entry) return null;
+    return entry.rows.filter(
+      (r) =>
+        r.metric_id === q.metric &&
+        r.location_id === q.location &&
+        r.source_id === q.source &&
+        r.data_type === q.kind &&
+        r.local_date >= q.start &&
+        r.local_date <= q.end,
+    );
+  }
+  return { use, clear, remember, find };
+}

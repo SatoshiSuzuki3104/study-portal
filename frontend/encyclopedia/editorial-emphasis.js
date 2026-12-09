@@ -249,8 +249,35 @@ function markerCandidate526(matches, keyBlock) {
   );
 }
 
-function applyEditorial526(root, entry) {
-  const rules = editorialRules526(entry);
+function wikipediaEditorialRules526(entry) {
+  const base = editorialRules526(entry);
+  const result = {};
+  for (const role of editorialRoles526) result[role] = [...(base[role] || [])];
+  if (entry?.metric_id === 'WX.01') {
+    result.definition.unshift('指定された一日の最大値', '大気の熱的な状態');
+    result.principle.unshift('地表との熱交換', '日射', '日較差');
+    result.contrast.unshift('地面そのものの温度とは区別する', '出典・地点・データ種別');
+    result.critical.unshift('人体の熱負荷までは分からない', '取得成功を保証しない');
+    result.number.unshift('地上2m');
+  }
+  // Only literal matches are emphasized; an unregistered entry gets no invented facts.
+  if (typeof entry?.title_ja === 'string' && entry.title_ja.length >= 2)
+    result.definition.push(entry.title_ja);
+  result.critical.push('取得成功を保証しない', '実測ではない', '断定できない', '区別する');
+  result.contrast.push('出典・地点・データ種別', '保存レコード', '日界', '予報・再解析');
+  return result;
+}
+
+function wikipediaParagraphs526(text) {
+  const sentences = String(text || '').match(/[^。]*。|[^。]+$/g) || [];
+  const paragraphs = [];
+  for (let i = 0; i < sentences.length; i += 2) {
+    paragraphs.push(sentences.slice(i, i + 2).join(''));
+  }
+  return paragraphs;
+}
+
+function applyEditorial526(root, entry, rules = editorialRules526(entry)) {
   if (!Object.keys(rules).length) return;
   const nodes = root.querySelectorAll(
     '.world526-article p:not(.world526-note):not(.world526-kicker), .world526-quiz summary, .world526-editorial',
@@ -392,6 +419,8 @@ function studyTools526(root, entry) {
   status.setAttribute('role', 'status');
   density.onchange = () => {
     root.dataset.editorialDensity = density.value;
+    const wiki = root.closest('.world523-dialog')?.querySelector('.world528-wiki');
+    if (wiki) wiki.dataset.editorialDensity = density.value;
     try {
       localStorage.setItem(prefKey, density.value);
     } catch {
