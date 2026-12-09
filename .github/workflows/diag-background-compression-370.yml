@@ -1,0 +1,79 @@
+name: Background compression diagnostic #370
+on:
+  push:
+    branches: [diag/background-compression-370]
+    paths: ['.github/workflows/diag-background-compression-370.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure exact candidate sizes without modifying application files
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const {gzipSync, brotliCompressSync} = require('node:zlib');
+          const assert = require('node:assert/strict');
+          const src = fs.readFileSync('frontend/encyclopedia/encyclopedia.template.js', 'utf8');
+          const bundle = fs.readFileSync('world-encyclopedia.js', 'utf8');
+          const start = src.indexOf('  // Lossless SVG tag dictionary.');
+          const end = src.indexOf('  function renderOfficialIndicator(c)', start);
+          const block = src.slice(start, end);
+          const rows = block.split('const rowData = ')[1].split(String.fromCharCode(96))[1].split('\n');
+          const tags = block.split('const tagData = ')[1].split(String.fromCharCode(96))[1].split('\n');
+          const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+          const decode = x => x.replace(/~([0-9A-Za-z_-])|\^([0-9A-Za-z_-])([0-9A-Za-z_-])/g, (_, q, a, b) => tags[q ? alphabet.indexOf(q) : alphabet.indexOf(a)*64+alphabet.indexOf(b)]);
+          const asMap = rs => new Map(rs.map(row => {const [id, packed] = row.split('|'); return [id, decode(packed)];}));
+          const old = asMap(rows);
+          const ids = ['PWR.19','PWR.20','SOC.39','TRD.04','LAB.10','SOC.21'];
+          const pwr = ["~F~H~BJPY</text>", "~F~BJPY</text>", "^1dJPY</text>"];
+          const tb = ["<rect x='642' y='110' width='100' height='26' rx='13' fill='#c2d4d2'/>", "<rect x='642' y='110' width='100' height='26' rx='13' fill='#c2d4d2'/><rect x='670' y='151' width='100' height='26' rx='13' fill='#b5cac9'/>"];
+          const trd = ["~_^10~wEXPORT</text>~xIMPORT</text>^1dEXPORT / IMPORT</text>", "^1dEXPORT / IMPORT</text>~_^10"];
+          const sizes = (x, y) => [Buffer.byteLength(x), gzipSync(x).length, brotliCompressSync(x).length, gzipSync(y).length, brotliCompressSync(y).length];
+          const limits = [148010,26225,20554,159337,119484];
+          const valid = v => v.every((n,i)=>n<=limits[i]);
+          const candidates = [];
+          for (const coin of pwr) for (const rod of tb) for (const ratio of trd) {
+            const edit = {
+              'PWR.19': "~1~0^17"+coin+"</g></svg>",
+              'PWR.20': "~1~0~d~X"+coin+"</g></svg>",
+              'SOC.39': "~1~0"+rod+"^1dTB</text></g></svg>",
+              'TRD.04': "~1~0"+ratio+"</g></svg>",
+              'LAB.10': "~1~0^4a~3~2</g>^1dVULNERABLE</text></g></svg>",
+              'SOC.21': "~1~0^1-~3~2</g>^1dUNDER 5</text></g></svg>"
+            };
+            const next = rows.map(row=>{const id=row.split('|')[0];return edit[id]?id+'|'+edit[id]:row;});
+            const map=asMap(next);
+            assert.equal(map.size,700);
+            assert.equal(new Set(map.values()).size,700);
+            for(const [id,svg] of old) if(!ids.includes(id)) assert.equal(map.get(id),svg);
+            for(const id of ['PWR.19','PWR.20']) assert.match(map.get(id), /JPY/);
+            assert.match(map.get('SOC.39'), /rx='13'/);
+            assert.doesNotMatch(map.get('SOC.39'), /<circle/);
+            assert.match(map.get('TRD.04'), /EXPORT \/ IMPORT/);
+            assert.match(map.get('LAB.10'), /VULNERABLE/);
+            assert.match(map.get('SOC.21'), /UNDER 5/);
+            const updated = block.replace(rows.join('\n'),next.join('\n'));
+            const generated = bundle.replace(block,updated);
+            assert.notEqual(generated,bundle);
+            const g=[Buffer.byteLength(updated),gzipSync(updated).length,gzipSync(generated).length];
+            candidates.push({edit,updated,generated,g});
+          }
+          candidates.sort((a,b)=>a.g[1]+a.g[2]-b.g[1]-b.g[2]);
+          let best=null;
+          for(const c of candidates){
+            const v=sizes(c.updated,c.generated);
+            console.log('CANDIDATE '+JSON.stringify({sizes:v,valid:valid(v),edit:c.edit}));
+            if(valid(v) && (!best || v[2]+v[4]<best.sizes[2]+best.sizes[4])) best={sizes:v,edit:c.edit};
+          }
+          console.log('BEST '+JSON.stringify(best));
+          assert.ok(best,'No measured candidate fits unchanged budgets');
+          NODE
