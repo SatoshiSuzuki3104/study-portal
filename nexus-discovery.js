@@ -806,13 +806,18 @@
       photo.url === 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
       photo.license === 'Public Domain';
     const hubbleImages = {
+      V95: ['https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/', 'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg'],
       V79: ['https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/', 'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp'],
       V92: ['https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/', 'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg'],
     };
     const hubbleEntry = Object.hasOwn(hubbleImages, item.id) ? hubbleImages[item.id] : null;
     const hubble = hubbleEntry && photo.source === hubbleEntry[0] &&
       photo.url === hubbleEntry[1] && photo.license === 'NASA media usage guidelines';
-    if (!nasa && !esa && !planet && !eso && !usgs && !hubble) return;
+    const junoNC = item.id === 'V14' && photo.source === item.url &&
+      photo.source === 'https://science.nasa.gov/photojournal/clouds-up-close/' &&
+      photo.url === 'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
+      photo.license === 'CC NC SA (version unspecified)';
+    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC) return;
     let provider = 'NASA Photojournal';
     if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
@@ -827,7 +832,7 @@
     const license = node('a', '', photo.license);
     license.href = 'https://creativecommons.org/licenses/by/4.0/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
-    if (usgs) license.href = photo.source;
+    if (usgs || junoNC) license.href = photo.source;
     if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
