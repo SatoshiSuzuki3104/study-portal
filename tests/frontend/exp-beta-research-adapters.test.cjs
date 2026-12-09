@@ -72,22 +72,40 @@ function checks(api, foundation, catalog, analyze, assert) {
   assert.equal(run([...rows, rows[0]]), null);
   assert.equal(run(rows, { ...spec, reviewed: false }), null);
   const blocked = { ...spec, sourceId: 'wb_test' };
-  assert.equal(run(rows.map((row) => ({ ...row, ...blocked })), blocked), null);
+  assert.equal(
+    run(
+      rows.map((row) => ({ ...row, ...blocked })),
+      blocked,
+    ),
+    null,
+  );
   const invalid = api.createDiscoveryRange(() => ({ total: 0 }), foundation.seriesGate);
   assert.equal(invalid(rows, spec, start, end, asOf), null);
   const themes = api.researchThemes(catalog);
   assert.equal(themes.length, 6);
   assert.ok(themes.every((theme) => theme.state === 'unreviewed'));
-  assert.ok(themes.every((theme) => theme.metrics.every((id) => catalog.metrics.some((m) => m.id === id))));
+  assert.ok(
+    themes.every((theme) => theme.metrics.every((id) => catalog.metrics.some((m) => m.id === id))),
+  );
   const theme = themes[0];
   const left = { ...spec, unit: theme.units[0] };
   const right = { ...left, metricId: theme.metrics[1], unit: theme.units[1] };
   assert.equal(api.themeAvailability(theme, left, right).state, 'ready');
-  assert.equal(api.themeAvailability(theme, left, { ...right, locationId: 'other' }).state, 'unavailable');
+  assert.equal(
+    api.themeAvailability(theme, left, { ...right, locationId: 'other' }).state,
+    'unavailable',
+  );
   assert.equal(api.themeAvailability(theme, left, { ...right, type: 'FCST' }).state, 'unavailable');
-  assert.equal(api.themeAvailability(theme, left, { ...right, reviewed: false }).state, 'unavailable');
-  const summary = (feature, result) => api.homeProjection(feature, result, asOf, foundation.homeSummary);
-  assert.equal(summary('EX02', { state: 'ready', short: { state: 'ready', candidate: true } }).count, 1);
+  assert.equal(
+    api.themeAvailability(theme, left, { ...right, reviewed: false }).state,
+    'unavailable',
+  );
+  const summary = (feature, result) =>
+    api.homeProjection(feature, result, asOf, foundation.homeSummary);
+  assert.equal(
+    summary('EX02', { state: 'ready', short: { state: 'ready', candidate: true } }).count,
+    1,
+  );
   assert.equal(summary('EX02', { state: 'ready', short: { state: 'unavailable' } }).count, null);
   assert.equal(summary('EX06', { state: 'ready', r: 0.8 }).count, 1);
   const sections = { diary: [{ id: 'private' }], learning: [], observation: [], news: [] };
