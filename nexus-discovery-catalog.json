@@ -2390,7 +2390,14 @@
     "category": "雪氷",
     "body": "適度に湿った雪が風や斜面で巻き取られ、円筒状になることがあります。気温と雪質、風の組合せが見どころです。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Snow_Roller.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Snow_Roller.jpg/330px-Snow_Roller.jpg",
+      "credit": "Perduejn / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "適度に湿った雪が風や斜面で巻き取られ、円筒状になることがあります。気温と雪質、風の組合せが見どころです。 写真は2017年2月10日、米国コロラド州ロッキーマウンテン国立公園で撮影された雪まくり。雪の巻き跡も見られます。"
   },
   {
     "id": "P62",
@@ -2413,7 +2420,14 @@
     "category": "雪氷",
     "body": "高地など乾燥した環境で雪氷の昇華が不均一に進み、尖った雪氷の列が形成されることがあります。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Penitentes_Agua_Negra.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Penitentes_Agua_Negra.JPG/330px-Penitentes_Agua_Negra.JPG",
+      "credit": "Vrac / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "高地など乾燥した環境で雪氷の昇華が不均一に進み、尖った雪氷の列が形成されることがあります。 写真は2012年7月6日、アルゼンチンのアグア・ネグラ峠で撮影されたペニテンテ。"
   },
   {
     "id": "P64",
@@ -2421,7 +2435,14 @@
     "category": "大気光学",
     "body": "観察者から見て光源と反対側にある雲粒などによる光の後方散乱で色の輪が見える現象です。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Gloria_around_plane_shadow.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Gloria_around_plane_shadow.jpg/330px-Gloria_around_plane_shadow.jpg",
+      "credit": "Sudika / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "観察者から見て光源と反対側にある雲粒などによる光の後方散乱で色の輪が見える現象です。 写真は2008年12月27日、ベルガモからブダペストへの飛行中に撮影された航空機の影を囲む光輪。"
   },
   {
     "id": "P65",
@@ -2429,7 +2450,14 @@
     "category": "大気光学",
     "body": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cloud_and_crepuscular_rays.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Cloud_and_crepuscular_rays.jpg/250px-Cloud_and_crepuscular_rays.jpg",
+      "credit": "Abdul Shafeek Alayan / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。 写真は2019年3月24日に撮影された雲間から伸びる薄明光線。"
   },
   {
     "id": "P66",
