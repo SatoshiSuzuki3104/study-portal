@@ -11021,7 +11021,8 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (quality) labels.push(provenanceBadge(quality[0], quality[1]));
     if (row.payload.extra?.period_label || (currentDate && row.local_date < currentDate))
       labels.push(provenanceBadge('REFERENCE', '参考値・対象日確認'));
-    if (quality?.[2]) return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
+    if (quality?.[2])
+      return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
     if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
       if (!quality && (kind === 'OBS' || kind === 'FCST'))
         return [...labels, seriesValue(kind, displayValue(row))];
