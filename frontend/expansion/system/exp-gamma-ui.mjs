@@ -10,12 +10,7 @@ import { exportCheckpoint, importCheckpoint } from './engineering-checkpoint.mjs
 import { normalizeMeasurement, readBrowserStorage } from './system-monitor.mjs';
 import { projectStorageAudit } from './monitor-storage-audit.mjs';
 
-const CASE_IDS = [
-  'w:ojt-trouble-03',
-  'w:ojt-trouble-04',
-  'w:ojt-trouble-11',
-  'w:ojt-trouble-01',
-];
+const CASE_IDS = ['w:ojt-trouble-03', 'w:ojt-trouble-04', 'w:ojt-trouble-11', 'w:ojt-trouble-01'];
 
 function element(root, tag, text) {
   const node = root.ownerDocument.createElement(tag);
@@ -98,9 +93,11 @@ function mountEngineeringLab(root, getContext) {
     if (!attempt) {
       for (const [id, row] of visible) {
         root.append(
-          button(root, row.name, () => act((live) => {
-            attempt = startAttempt(id, scope, live.rows);
-          })),
+          button(root, row.name, () =>
+            act((live) => {
+              attempt = startAttempt(id, scope, live.rows);
+            }),
+          ),
         );
       }
     } else {
@@ -113,16 +110,22 @@ function mountEngineeringLab(root, getContext) {
         );
         for (const choice of stage.choices) {
           root.append(
-            button(root, choice.text, () => act(() => {
-              attempt = answerStage(attempt, scope, choice.id);
-            })),
+            button(root, choice.text, () =>
+              act(() => {
+                attempt = answerStage(attempt, scope, choice.id);
+              }),
+            ),
           );
         }
       } else {
         const result = evaluateAttempt(attempt, scope);
         root.append(
           element(root, 'h4', result.passed ? '判断評価：合格' : '判断評価：要振り返り'),
-          element(root, 'p', result.criticalSafetyError ? '重大な安全判断の誤り' : '安全項目確認済み'),
+          element(
+            root,
+            'p',
+            result.criticalSafetyError ? '重大な安全判断の誤り' : '安全項目確認済み',
+          ),
           element(root, 'p', '確認事項：' + result.report.observed),
           element(root, 'p', '原因候補：' + result.report.hypothesis),
           element(root, 'p', '報告・対応：' + result.report.nextAction),
@@ -130,9 +133,11 @@ function mountEngineeringLab(root, getContext) {
         );
         if (!attempt.completed) {
           root.append(
-            button(root, '振り返りを完了する', () => act(() => {
-              attempt = finishAttempt(attempt, scope, true);
-            })),
+            button(root, '振り返りを完了する', () =>
+              act(() => {
+                attempt = finishAttempt(attempt, scope, true);
+              }),
+            ),
           );
         } else {
           root.append(element(root, 'p', '演習内の完了。既存学習台帳には未反映。'));
@@ -164,18 +169,22 @@ function mountEngineeringLab(root, getContext) {
       );
     }
     root.append(
-      button(root, '記録を復元する', () => act((live) => {
-        attempt = importCheckpoint(field.value, scope, live.rows, attempt, true);
-      })),
+      button(root, '記録を復元する', () =>
+        act((live) => {
+          attempt = importCheckpoint(field.value, scope, live.rows, attempt, true);
+        }),
+      ),
     );
     if (attempt) {
       const discard = element(root, 'details');
       discard.append(
         element(root, 'summary', '現在の演習を破棄する'),
         element(root, 'p', '出力していない途中記録は失われます。'),
-        button(root, '破棄して案件一覧へ', () => act(() => {
-          attempt = null;
-        })),
+        button(root, '破棄して案件一覧へ', () =>
+          act(() => {
+            attempt = null;
+          }),
+        ),
       );
       root.append(discard);
     }
@@ -255,11 +264,13 @@ function mountSystemMonitor(root, getContext) {
       item(label, '未接続');
     }
     if (context.auditReport) {
-      const audit = projectStorageAudit(context.auditReport, context, context.now, context.maxAgeMs);
-      item(
-        '観測テーブル物理容量',
-        audit.after ? measurementText(audit.after) : '利用不可',
+      const audit = projectStorageAudit(
+        context.auditReport,
+        context,
+        context.now,
+        context.maxAgeMs,
       );
+      item('観測テーブル物理容量', audit.after ? measurementText(audit.after) : '利用不可');
     }
     root.append(list);
     const status = element(root, 'p', 'ブラウザ容量：未計測');
@@ -273,12 +284,7 @@ function mountSystemMonitor(root, getContext) {
       }
       measure.disabled = true;
       status.textContent = '計測中';
-      const result = await readBrowserStorage(
-        live.storage,
-        live.scope,
-        live.now,
-        live.maxAgeMs,
-      );
+      const result = await readBrowserStorage(live.storage, live.scope, live.now, live.maxAgeMs);
       if (disposed || token !== generation) return;
       const current = trustedContext(getContext);
       if (!current || current.scope !== live.scope) {
@@ -286,8 +292,10 @@ function mountSystemMonitor(root, getContext) {
         return;
       }
       status.textContent =
-        'ブラウザ使用量：' + measurementText(result.usage) +
-        ' ／ 上限：' + measurementText(result.quota);
+        'ブラウザ使用量：' +
+        measurementText(result.usage) +
+        ' ／ 上限：' +
+        measurementText(result.quota);
       measure.disabled = false;
     });
     root.append(measure, status);

@@ -92,7 +92,10 @@ test('EX09 DOM mount reads storage only on demand and drops late results', async
   resolve({ usage: 123, quota: 1000 });
   await pending;
   assert.ok(find(root, (node) => node.textContent === 'ブラウザ容量：未計測'));
-  assert.equal(find(root, (node) => node.textContent.includes('123 bytes')), undefined);
+  assert.equal(
+    find(root, (node) => node.textContent.includes('123 bytes')),
+    undefined,
+  );
   mount.dispose();
   assert.equal(root.children.length, 0);
 });
