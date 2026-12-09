@@ -89,9 +89,22 @@ jobs:
           python --version
       - name: Install Python test dependencies
         run: python -m pip install -r tests/browser/requirements.txt
+      - name: Restore exact Chromium binary cache
+        id: chromium_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: nexus-quality-chromium-ubuntu24-${{ runner.arch }}-${{ hashFiles('tests/browser/requirements.txt', 'tests/requirements-core.txt') }}
       - name: Install Chromium and system dependencies
         id: chromium_setup
-        run: python -m playwright install --with-deps chromium
+        env:
+          BROWSER_CACHE_HIT: ${{ steps.chromium_cache.outputs.cache-hit }}
+        run: |
+          start=$(date +%s)
+          python -m playwright install --with-deps chromium
+          elapsed=$(( $(date +%s) - start ))
+          printf 'Chromium setup: cache_hit=%s elapsed_seconds=%s\n' "$BROWSER_CACHE_HIT" "$elapsed"
+          printf 'Chromium setup: cache_hit=%s elapsed_seconds=%s\n' "$BROWSER_CACHE_HIT" "$elapsed" >> "$GITHUB_STEP_SUMMARY"
       - name: World view smoke test (no live DB)
         env:
           NEXUS_ANALYSIS_AUDIT_DIR: /tmp/nexus-analysis-audit
