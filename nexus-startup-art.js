@@ -999,6 +999,88 @@
     "共鳴周波数は磁場の大きさと核種の磁気回転比に依存します。"
   ]
 ]);
+  extraThemes.push(...[
+  [
+    "AST",
+    "渦巻銀河",
+    "SPIRAL GALAXY",
+    "c6baf5",
+    "渦巻銀河には恒星・ガス・塵などが含まれ、渦巻腕は星形成領域と関係する場合があります。",
+    "図の回転は銀河の構造を示す演出で、実際の恒星の運動や回転速度を再現するものではありません。"
+  ],
+  [
+    "AST SW",
+    "彗星の尾",
+    "COMET TAILS",
+    "a8d8f7",
+    "彗星のイオン尾は主に太陽風の影響で反太陽方向へ伸びます。",
+    "塵の尾は太陽放射圧や粒子の軌道運動の影響を受け、一般に湾曲します。"
+  ],
+  [
+    "AST",
+    "月の満ち欠け",
+    "LUNAR PHASES",
+    "e4d9bc",
+    "月の満ち欠けは太陽に照らされた半球の見える割合の変化によります。",
+    "図は北半球での代表的な見え方を模式化したもので、地球の影による月食とは別です。"
+  ],
+  [
+    "WX SCI",
+    "虹の光学",
+    "RAINBOW OPTICS",
+    "c9e1f3",
+    "主虹は水滴への入射・一回の内部反射・出射によって生じます。",
+    "水の屈折率は波長によって異なり、主虹では赤が外側、紫が内側に見えます。"
+  ],
+  [
+    "WX",
+    "雪の結晶",
+    "HEXAGONAL ICE",
+    "a8e6ff",
+    "通常の氷Ihの結晶構造は六方晶系です。",
+    "雪結晶の成長形状は温度や過飽和度などに依存し、必ず樹枝状になるわけではありません。"
+  ],
+  [
+    "BIO",
+    "DNAの二重らせん",
+    "DNA DOUBLE HELIX",
+    "91e1c6",
+    "DNAの二本の鎖は互いに逆平行で、相補的な塩基対によって結び付いています。",
+    "図は二重らせんの模式図で、特定の塩基配列や原子配置を表していません。"
+  ],
+  [
+    "SCI",
+    "熱対流",
+    "THERMAL CONVECTION",
+    "efbc98",
+    "加熱による密度差は重力場で浮力を生じ、条件によって対流を引き起こします。",
+    "対流の発生には温度差、流体物性、層の厚さなどが関係します。"
+  ],
+  [
+    "EQ",
+    "プレートの沈み込み",
+    "SUBDUCTION ZONE",
+    "d9b89e",
+    "海洋プレートは条件によって他のプレートの下へ沈み込みます。",
+    "沈み込み帯では地震や火山活動が生じ得ますが、図は特定の地域の断面ではありません。"
+  ],
+  [
+    "PWR WAT",
+    "水力タービン",
+    "HYDRAULIC TURBINE",
+    "7dd8ec",
+    "水車は水の持つエネルギーを回転軸の機械エネルギーに変換します。",
+    "水力発電の出力は流量、有効落差、効率に依存し、図は概念的なランナー断面です。"
+  ],
+  [
+    "SCI",
+    "定在波",
+    "STANDING WAVES",
+    "c4baff",
+    "同じ周波数と振幅の逆向きの波が重なると定在波を形成できます。",
+    "両端固定弦の固有振動では節の位置は変化せず、腹の振幅が大きくなります。"
+  ]
+]);
   function extraScene(k,id){
  const n=x=>Number(x.toFixed(2));
  const many=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join('');
@@ -1209,6 +1291,114 @@
       +label(168,27,'B0')+label(213,57,'M')+label(24,18,'LARMOR PRECESSION')
       +label(227,129,'RF SIGNAL');
       break;
+
+    case 40: {
+      const arms = many(3, arm => many(62, i => {
+        const r = 7 + i * .91, t = arm * 2 * Math.PI / 3 + i * .075;
+        const x = 160 + r * Math.cos(t) + 2.5 * Math.sin(i * 2.4);
+        const y = 86 + .65 * r * Math.sin(t) + 1.8 * Math.cos(i * 1.9);
+        return circ(x,y,.45+(i%4)*.24,i%7===0?G:i%3===0?P:B,'none','opacity=".76"');
+      }));
+      s=many(37,i=>circ(19+(i*73)%282,24+(i*47)%124,.4+(i%3)*.18,B,'none','opacity=".36"'))
+        +circ(160,86,15,'#4a3b59','none','opacity=".65"')
+        +circ(160,86,7,G,'none')+pulse(arms)
+        +label(24,21,'SPIRAL GALAXY / FACE-ON SCHEMATIC')+label(23,153,'STAR FORMATION / SPIRAL STRUCTURE');
+      break;
+    }
+    case 41: {
+      s=many(44,i=>circ(17+(i*83)%286,22+(i*37)%128,.4+(i%4)*.16,B,'none','opacity=".45"'))
+        +circ(28,86,16,G,'none')+label(18,116,'SUN')
+        +many(8,i=>path('M137 '+(83+i*.9)+'Q200 '+(80+i*2)+' 298 '+(57+i*7),B,.7,'opacity=".42"'))
+        +many(7,i=>path('M137 '+(85+i*1.3)+'Q195 '+(92+i*4)+' 276 '+(117+i*4),G,.8,'opacity=".36"'))
+        +flow('M145 86Q206 82 296 83',B)+circ(137,86,8,'#698da8','none','opacity=".6"')
+        +circ(137,86,3,'#f4ead8','none')+label(218,49,'ION TAIL')
+        +label(210,148,'DUST TAIL')+label(94,67,'NUCLEUS');
+      break;
+    }
+    case 42: {
+      const phases=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,5*Math.PI/4,3*Math.PI/2,7*Math.PI/4];
+      s=many(8,i=>{
+        const x=38+(i%4)*81,y=55+Math.floor(i/4)*71,r=17;
+        const phase=phases[i],side=i<=4?1:-1;
+        const lit=Math.cos(phase), rx=Math.abs(lit)*r;
+        const shape=i===0?'':i===4?circ(x,y,r,'#e9dfc6','none'):
+          '<path d="M'+x+' '+(y-r)+'A'+r+' '+r+' 0 0 '+(side>0?1:0)+' '+x+' '+(y+r)+'A'+n(rx||.001)+' '+r+' 0 0 '+((lit>0)===(side>0)?0:1)+' '+x+' '+(y-r)+'Z" fill="#e9dfc6" stroke="none"/>';
+        return circ(x,y,r,'#172c40',D)+shape+label(x-18,y+28,['NEW','WAX CRES','FIRST Q','WAX GIB','FULL','WAN GIB','LAST Q','WAN CRES'][i]);
+      })+pulse(path('M18 22H302',G,1,'stroke-dasharray="3 8"'))+label(20,15,'ILLUMINATION / 8 PHASES');
+      break;
+    }
+    case 43: {
+      const colors=['#d66b65','#eab477','#e5db8d','#8ad2ae','#8ab9ec','#ac93da'];
+      s=many(7,i=>path('M25 '+(75+i*3)+'H115',G,.7,'opacity=".55"'))
+        +circ(145,86,46,'#19384d',B,'stroke-width="1.2"')
+        +colors.map((color,i)=>path('M30 '+(64+i*1.1)+'L111 '+(55+i*1.1)+'L180 '+(69+i*2.1)+'L133 '+(120-i*2)+'L73 '+(146-i*5),color,1.25)).join('')
+        +flow('M25 65H110',G)
+        +many(6,i=>path('M216 '+(132+i*3)+'A'+(72-i*5)+' '+(72-i*5)+' 0 0 1 '+(299-i*3)+' '+(52+i*3),colors[i],2,'opacity=".8"'))
+        +label(22,24,'SUNLIGHT')+label(110,33,'WATER DROP')+label(214,24,'PRIMARY BOW');
+      break;
+    }
+    case 44: {
+      const arms=many(6,i=>{
+        const angle=i*Math.PI/3,x=160,y=86,dx=Math.cos(angle),dy=Math.sin(angle);
+        const branch=many(4,j=>{
+          const r=15+j*11,b=8+j*2;
+          const ax=x+r*dx,ay=y+r*dy;
+          return path('M'+n(ax)+' '+n(ay)+'L'+n(ax+b*Math.cos(angle+Math.PI/3))+' '+n(ay+b*Math.sin(angle+Math.PI/3))+'M'+n(ax)+' '+n(ay)+'L'+n(ax+b*Math.cos(angle-Math.PI/3))+' '+n(ay+b*Math.sin(angle-Math.PI/3)),B,1.2);
+        });
+        return path('M160 86L'+n(x+59*dx)+' '+n(y+59*dy),C,1.8)+branch;
+      });
+      s=circ(160,86,64,'none',D,'stroke-dasharray="2 6"')+pulse(arms)+circ(160,86,4,B,'none')
+        +label(24,20,'SIXFOLD SYMMETRY')+label(24,155,'DENDRITIC GROWTH / CONCEPT');
+      break;
+    }
+    case 45: {
+      const strand=(phase)=>curve(t=>86+37*Math.sin(6*Math.PI*t+phase),35,250,100);
+      s=many(25,i=>{const t=i/24,x=35+250*t,v=37*Math.sin(6*Math.PI*t);return path('M'+n(x)+' '+n(86+v)+'V'+n(86-v),i%2?G:P,.8,'opacity=".65"');})
+        +path(strand(0),C,2.3)+path(strand(Math.PI),B,2.3)
+        +flow(strand(0),G)+label(24,22,'ANTIPARALLEL STRANDS')+label(24,153,'BASE PAIRING / SCHEMATIC');
+      break;
+    }
+    case 46: {
+      s=rect(24,39,272,96,'#193344',D)+rect(24,130,272,5,'#c86d59',R)+rect(24,39,272,5,'#517baf',B)
+        +many(3,i=>{
+          const x=70+i*90;
+          const d='M'+x+' 119C'+(x-40)+' 115 '+(x-40)+' 57 '+x+' 51S'+(x+40)+' 115 '+x+' 119Z';
+          return path(d,i%2?B:C,1)+flow(d,i%2?B:G);
+        })+label(25,28,'COOL BOUNDARY')+label(25,153,'HEATED BOUNDARY / BUOYANCY');
+      break;
+    }
+    case 47: {
+      s='<path d="M18 61H115L150 81 297 81V149H18Z" fill="#243c48" stroke="none"/>'
+        +'<path d="M18 65H116L218 145H191L107 88H18Z" fill="#55758a" stroke="#91b2ca"/>'
+        +'<path d="M120 63L150 70 177 64 195 53 207 34 220 53 240 61 298 61V84L146 85Z" fill="#5e665a" stroke="#a7b29c"/>'
+        +path('M18 56H115',C,1.2)+flow('M27 76H108L202 145',B)
+        +many(6,i=>circ(125+i*14,86+i*9,2.2,R,'none','opacity=".8"'))
+        +path('M206 125Q199 94 209 60',G,1.4,'stroke-dasharray="3 4"')
+        +label(20,42,'OCEANIC PLATE')+label(222,28,'VOLCANIC ARC')+label(21,153,'SUBDUCTION / SCHEMATIC');
+      break;
+    }
+    case 48: {
+      const blades=many(10,i=>{
+        const t=i*Math.PI/5,x=160+31*Math.cos(t),y=86+31*Math.sin(t);
+        const d='M160 86Q'+n(160+12*Math.cos(t+.8))+' '+n(86+12*Math.sin(t+.8))+' '+n(x)+' '+n(y);
+        return path(d,B,4,'stroke-linecap="round"');
+      });
+      s=path('M21 63H114Q140 63 140 37H204V63H298M21 109H114Q140 109 140 135H204V109H298',D,1.4)
+        +circ(160,86,43,'#193a4e',C)+group(blades,'nx-ob-turbine')+circ(160,86,8,G,'none')
+        +flow('M22 86H115',C)+flow('M204 86H297',C)
+        +label(24,48,'WATER IN')+label(244,48,'OUTLET')+label(114,153,'RUNNER / CROSS SECTION');
+      break;
+    }
+    case 49: {
+      const wave=phase=>curve(t=>86+37*Math.sin(3*Math.PI*t)*phase,25,270,100);
+      s=path('M25 44V128 M295 44V128 M25 86H295',D,1.3)
+        +path(wave(1),B,.8,'stroke-dasharray="3 4" opacity=".6"')
+        +path(wave(-1),B,.8,'stroke-dasharray="3 4" opacity=".6"')
+        +group(path(wave(1),C,2),'nx-ob-standing')
+        +many(4,i=>circ(25+i*90,86,2.6,G,'none'))
+        +label(24,21,'FIXED ENDS / THIRD HARMONIC')+label(24,153,'NODES STAY FIXED');
+      break;
+    }
  default:throw new RangeError('Unknown extra scene');
  }
  return `<defs><clipPath id="${id}-extra"><rect x="10" y="8" width="300" height="156" rx="5"/></clipPath></defs><g clip-path="url(#${id}-extra)">${s}</g>`;
@@ -1450,6 +1640,10 @@
 @keyframes nx-ob-meteor-streak{0%,58%,100%{opacity:0;transform:translate(0,0)}61%{opacity:.9;transform:translate(0,0)}70%{opacity:0;transform:translate(var(--nx-meteor-x),var(--nx-meteor-y))}}
 @keyframes nx-ob-remnant{from{transform:scale(.98);opacity:.82}to{transform:scale(1.04);opacity:1}}
 @media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-turbine{transform-origin:160px 86px;animation:nx-ob-turbine 9s linear infinite}
+@keyframes nx-ob-turbine{to{transform:rotate(360deg)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-standing{transform-origin:160px 86px;animation:nx-ob-standing 4s ease-in-out infinite}
+@keyframes nx-ob-standing{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}
 @media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:110px}}
 
 `;
