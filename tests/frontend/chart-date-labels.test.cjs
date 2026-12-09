@@ -8,7 +8,8 @@ const source = fs.readFileSync(
   path.join(__dirname, '../../frontend/world/observation-dashboard.js'),
   'utf8',
 );
-const shift = (date, days) => new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
+const shift = (date, days) =>
+  new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
 const dashboard = vm.runInNewContext(
   source + '\ncreateObservationDashboard({catalog: [], groups: {}, shift})',
   { shift },
@@ -31,7 +32,7 @@ test('axis date labels adapt to the span without losing endpoint dates', () => {
   }
 });
 
-test('year changes are labelled for daily and monthly axes, and multi-year labels are unique', () => {
+test('year changes are labelled and multi-year labels remain unique', () => {
   const daily = dashboard.chartDateLabels('2024-12-30', '2025-01-03');
   assert.equal(daily[0].secondary, '2024');
   assert.ok(daily.some((tick) => tick.secondary === '2025'));

@@ -2104,6 +2104,11 @@ function createObservationDashboard({
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
     #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
+    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #2563eb; border-radius:9px; background:linear-gradient(135deg,#2563eb,#3b64cb); color:#fff; font-size:13px; font-weight:650; cursor:pointer; }
+    .world500-ai-button:hover:not(:disabled) { background:#1d4ed8; }
+    .world500-ai-button:focus-visible { outline:2px solid #60a5fa; outline-offset:3px; }
+    .world500-ai-button:disabled { opacity:.6; cursor:wait; }
+    .world500-ai-button-icon { font-size:16px; line-height:1; }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
@@ -3096,9 +3101,17 @@ function createObservationDashboard({
   let insightBusy = false;
   let insightController = null;
   const insightCache = new Map();
+  function createAiButton(label) {
+    const button = el('button', '', 'world500-ai-button');
+    const icon = el('span', '✦', 'world500-ai-button-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    button.type = 'button';
+    button.append(icon, document.createTextNode(label));
+    return button;
+  }
   function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
     const box = el('div', '', 'world500-scientific-insight');
-    const button = el('button', 'AI考察');
+    const button = createAiButton('AI考察');
     const result = el('div');
     button.type = 'button';
     result.setAttribute('aria-live', 'polite');
@@ -3129,6 +3142,10 @@ function createObservationDashboard({
         session.expires <= Date.now()
       ) {
         result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
+        return;
+      }
+      if (series.some((item) => item.valueType === 'text')) {
+        result.textContent = '現在のAI試験は数値データのみ対応しています。';
         return;
       }
       if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
@@ -3332,7 +3349,7 @@ function createObservationDashboard({
       !collectEvents([row], { metrics: [metric] }, row.data_type).length
     )
       return;
-    const button = el('button', 'AI横断考察');
+    const button = createAiButton('AI横断考察');
     button.type = 'button';
     button.onclick = () => {
       const card = {
