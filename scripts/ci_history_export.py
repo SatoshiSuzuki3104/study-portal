@@ -195,10 +195,18 @@ def capture_pr_snapshot(start, end, originals, evidence, get=api):
                 prs[number] = {"number": number, "history_complete": False, "runs": []}
     jobs_by_run = {item["run"]["id"]: item["job_pages"] for item in evidence}
     unlinked = []
+    link_diagnostics = []
     for run in originals:
         links = run.get("pull_requests") or []
         if len(links) != 1 or links[0].get("base", {}).get("ref") != "main":
             unlinked.append(run["id"])
+            if not links:
+                reason = "missing_pr_links"
+            elif len(links) != 1:
+                reason = "multiple_pr_links"
+            else:
+                reason = "non_main_or_missing_base"
+            link_diagnostics.append({"run_id": run["id"], "reason": reason})
             continue
         number = links[0]["number"]
         if number not in prs:
@@ -231,6 +239,8 @@ def capture_pr_snapshot(start, end, originals, evidence, get=api):
         "cohort_complete": False,
         "completeness_reason": "REST observations do not prove all historical runs are retained",
         "unlinked_run_ids": sorted(unlinked),
+        "unlinked_diagnostics": sorted(link_diagnostics, key=lambda item: item["run_id"]),
+        "unlinked_reason_counts": dict(sorted(Counter(item["reason"] for item in link_diagnostics).items())),
         "prs": sorted(prs.values(), key=lambda pr: pr["number"]),
         "pr_pages": pages,
     }
