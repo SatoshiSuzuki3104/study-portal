@@ -1,0 +1,83 @@
+name: Startup browser visual audit
+on:
+  push:
+    branches:
+      - audit/startup-browser-v6-20261209
+    paths:
+      - .github/workflows/startup-browser-once.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Verify all scenes and motion in Chromium
+        run: |
+          mkdir -p /tmp/nx-review
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          src=Path('nexus-startup-art.js').read_text()
+          html=Path('技術資格 Study Portal Ver.2.6.html').read_text()
+          startup_css='\n'.join(line for line in html.splitlines() if line.startswith(('#storageStartup','#startupHelp','html:has(#storageStartup','@keyframes nexus-startup-spin','@media(prefers-reduced-motion:reduce){#storageStartup')))
+          assert '#storageStartup:not([hidden])' in startup_css
+          fixture='<html lang="ja"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;font-family:system-ui}'+startup_css+'</style></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-title">NEXUS</div><p class="nexus-startup-message">起動しています</p></div></div><div class="nexus-command-controls"></div></body></html>'
+          key='nexus.startup.gallery.v1'
+          result=[]
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width,height in [(390,844),(768,1024),(1280,800),(844,390)]:
+                  for motion in ['no-preference','reduce']:
+                      page=browser.new_page(viewport={'width':width,'height':height},reduced_motion=motion)
+                      errors=[]
+                      remote=[]
+                      page.on('pageerror',lambda e:errors.append(str(e)))
+                      page.on('request',lambda req:remote.append(req.url) if req.url.startswith(('http://','https://')) and not req.url.startswith('http://nexus.test/') else None)
+                      page.route('http://nexus.test/',lambda route:route.fulfill(status=200,content_type='text/html',body=fixture))
+                      page.goto('http://nexus.test/')
+                      page.evaluate("""key => {localStorage.setItem(key,JSON.stringify({history:[{theme:0,fact:0,time:0}],discovered:Array.from({length:20},(_,i)=>i)}));Math.random=()=>0.1}""",key)
+                      page.add_script_tag(content=src)
+                      assert page.locator('#storageStartup .nx-launch-art svg').count()==1
+                      assert page.locator('#storageStartup .nx-art-fact').is_visible()
+                      page.evaluate("document.getElementById('storageStartup').hidden=true")
+                      page.locator('#nx-launch-gallery-button').click()
+                      initial=page.evaluate("key=>localStorage.getItem(key)",key)
+                      for i in range(20):
+                          page.locator('[data-collection] button').nth(i).click()
+                          art=page.locator('#nx-launch-gallery .nx-launch-art')
+                          assert art.get_attribute('data-theme')==str(i+1),(width,motion,i)
+                          svg=art.locator('svg')
+                          assert svg.is_visible()
+                          stats=svg.evaluate("""svg=>{const r=svg.getBoundingClientRect();const panel=document.querySelector('#nx-launch-gallery').getBoundingClientRect();const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);const refs=[...svg.querySelectorAll('*')].flatMap(e=>[...e.attributes].flatMap(a=>[...a.value.matchAll(/url\\(#([^)]+)\\)/g)].map(m=>m[1])));return {w:r.width,h:r.height,inside:r.left>=panel.left-1&&r.right<=panel.right+1,unique:new Set(ids).size===ids.length,refs:refs.every(id=>document.getElementById(id)),animations:[...svg.querySelectorAll('*')].filter(e=>getComputedStyle(e).animationName!=='none').length}}""")
+                          assert stats['w']>0 and stats['h']>0 and stats['inside'] and stats['unique'] and stats['refs'],(width,motion,i,stats)
+                          if motion=='reduce':assert stats['animations']==0,(width,motion,i,stats)
+                          if width==1280 and motion=='no-preference':
+                              svg.screenshot(path=f'/tmp/nx-review/scene-{i+1:02}.png',animations='disabled')
+                          result.append({'width':width,'height':height,'motion':motion,'theme':i+1,**stats})
+                      assert initial==page.evaluate("key=>localStorage.getItem(key)",key)
+                      page.locator('[data-close]').click()
+                      assert page.locator('#nx-launch-gallery .nx-launch-art').count()==0
+                      assert not errors,errors
+                      assert not remote,remote
+                      page.close()
+              browser.close()
+          Path('/tmp/nx-review/results.json').write_text(json.dumps(result,indent=2))
+          print('NX_BROWSER_CASES',len(result))
+          print('NX_REDUCED_CASES',sum(x['motion']=='reduce' for x in result))
+          print('NX_ANIMATED_CASES',sum(x['animations']>0 for x in result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-browser-review
+          path: /tmp/nx-review
+          retention-days: 3
