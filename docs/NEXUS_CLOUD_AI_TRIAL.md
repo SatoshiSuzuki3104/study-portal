@@ -1,0 +1,12 @@
+# Cloud AI trial (world graph only)
+
+This branch adds an owner-authenticated Supabase Edge Function, not a deployed service. It calls Gemini 3.1 Flash-Lite using the shared prompt contract. Only numeric public observation series are supported in the first trial. No billing changes, DB migration, automatic fallback, or production requests are made by this commit.
+
+1. Create a dedicated Google AI Studio API key in a project with billing disabled. Confirm the chosen model has a free tier for the account and region; review data use terms. Never send private answers or personal information. Do not share the key in chat or commit it.
+2. In Supabase Edge Function Secrets set NEXUS_GEMINI_API_KEY, NEXUS_AI_OWNER_ID (the authenticated owner's user UUID), and NEXUS_AI_FREE_ONLY_CONFIRMED=1 only after verifying billing is disabled. Supabase URL and anon key are platform-provided. This flag is an operator attestation, not a billing status API. Provider quotas are enforced by Google; there is no distributed application rate limiter yet. Keep the pilot private and do not enable billing.
+3. From a checked-out branch with authorized Supabase CLI, deploy with supabase functions deploy nexus-ai-insight --project-ref YOUR_PROJECT_REF. Confirm JWT verification and owner gate. No deployment credentials are stored in this repository. Review bundling of the shared JSON import before production.
+4. After integration and Pages deployment, sign in and open a numeric world graph. Press AI考察. Check provider/model/prompt label and source IDs. Verify real model response, iPhone/iPad, PC off, anonymous/wrong owner denial, invalid input, quota failure, and no key in browser traffic. Existing local grading remains unchanged.
+
+Official: https://aistudio.google.com/apikey ; https://ai.google.dev/gemini-api/docs/pricing ; https://supabase.com/docs/guides/functions/deploy ; https://supabase.com/docs/guides/functions/secrets .
+
+Rollback: revert this commit on integration branch, remove or disable the Edge Function, revoke the dedicated API key. No observation data or storage schema changed.

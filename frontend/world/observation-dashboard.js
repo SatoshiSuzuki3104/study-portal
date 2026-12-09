@@ -2004,6 +2004,10 @@ function createObservationDashboard({
     .world500-comment-important { color: var(--comment-important); font-weight: 750; }
     .world500-comment-hypothesis { color: var(--comment-hypothesis); }
     .world500-comment-followup { color: var(--comment-followup); }
+    .world500-comment-key-number { background: #fde047; color: #222; }
+    .world500-comment-cross-domain { color: #a78bfa; }
+    :root:is([data-theme='light'],[data-theme='green'],[data-theme='sepia']) .world500-comment-cross-domain { color: #6d28d9; }
+    .world500-comment-underline { text-decoration: underline; }
     #world500Chart .world500-theme { container-type:inline-size; }
     #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
     @container (min-width:900px) {
@@ -2990,28 +2994,16 @@ function createObservationDashboard({
     if (token !== generation) return [];
     return collectSeries(rows, relatedCard, kind);
   }
-  // Local scientific AI: no request is made until an individual chart is selected.
+  // Cloud scientific AI: no request is made until an individual chart is selected.
   let insightBusy = false;
-  let insightSession = null;
   const insightCache = new Map();
   function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
     const box = el('div', '', 'world500-scientific-insight');
     const button = el('button', 'AI考察');
     const result = el('div');
-    const config = el('div');
-    const model = el('input');
-    const token = el('input');
-    model.placeholder = 'ローカルモデル名';
-    model.setAttribute('aria-label', 'ローカルモデル名');
-    token.type = 'password';
-    token.placeholder = 'セッショントークン';
-    token.setAttribute('aria-label', 'AIセッショントークン');
-    const connect = el('button', '設定して考察');
-    connect.type = button.type = 'button';
-    config.hidden = true;
+    button.type = 'button';
     result.setAttribute('aria-live', 'polite');
-    config.append(model, token, connect);
-    box.append(button, config, result);
+    box.append(button, result);
     root.append(box);
     if (card.period === 'day' && !['index', 'convert', 'clock'].includes(card.style))
       insightEvidence.set(box, series);
@@ -3020,9 +3012,16 @@ function createObservationDashboard({
         result.textContent = '別のAI考察を実行中です。完了後に押してください。';
         return;
       }
-      if (!insightSession) {
-        config.hidden = false;
-        result.textContent = 'PCで起動したNEXUS AIのローカルモデルとトークンを入力してください。';
+      const connection = cfg();
+      let session;
+      try {
+        session = JSON.parse(localStorage.getItem('techStudyPortal.v2.session') || 'null');
+      } catch {
+        session = null;
+      }
+      if (!connection || !session?.access || session.project?.replace(/\/$/, '') !== connection.root ||
+          session.expires <= Date.now()) {
+        result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
         return;
       }
       if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
@@ -3037,7 +3036,6 @@ function createObservationDashboard({
       const requestGeneration = generation;
       insightBusy = true;
       button.disabled = true;
-      connect.disabled = true;
       result.textContent = '関連データを照合しています…';
       let lookupFailed = false;
       try {
@@ -3055,14 +3053,12 @@ function createObservationDashboard({
       } finally {
         insightBusy = false;
         button.disabled = false;
-        connect.disabled = false;
       }
       if (!box.isConnected || requestGeneration !== generation) return;
       const related = ['index', 'convert', 'clock', 'event'].includes(card.style)
         ? []
         : selectInsightRelated(series, candidates, card, start, end);
       const payload = {
-        model: insightSession.model,
         title: card.title,
         style: card.style,
         period: card.period,
@@ -3083,31 +3079,30 @@ function createObservationDashboard({
         })),
       };
       const key = JSON.stringify(payload);
+      const cacheKey = JSON.stringify([connection.root, session.user?.id, key]);
       if (new TextEncoder().encode(key).length > 32768) {
         result.textContent = '分析データ量が多いため、期間または系列を絞ってください。';
         return;
       }
-      function show(lines) {
+      function show(data) {
         result.replaceChildren();
-        for (const line of lines) {
+        const labels = { conclusion: '結論', fact: '事実', hypothesis: '仮説', impact: '影響', verification: '追加確認', uncertainty: '不確実性' };
+        const styles = { important: 'important', hypothesis: 'hypothesis', key_number: 'key-number', verification: 'followup', cross_domain: 'cross-domain', underline: 'underline' };
+        for (const section of data.sections) {
           const p = el('p');
-          const at = line.emphasis ? line.text.indexOf(line.emphasis) : -1;
-          if (at < 0) p.textContent = line.text;
-          else {
-            const role = {
-              hypothesis: 'hypothesis',
-              attention: 'important',
-              verification: 'followup',
-              uncertainty: 'hypothesis',
-            }[line.role];
-            p.append(
-              document.createTextNode(line.text.slice(0, at)),
-              el('strong', line.emphasis, 'world500-comment-' + role),
-              document.createTextNode(line.text.slice(at + line.emphasis.length)),
-            );
+          p.append(el('strong', labels[section.kind] + '：'));
+          const spans = section.emphasis.map((item) => ({ ...item, at: section.text.indexOf(item.phrase) })).sort((a, b) => a.at - b.at);
+          let cursor = 0;
+          for (const span of spans) {
+            if (span.at < cursor || !styles[span.kind]) continue;
+            p.append(document.createTextNode(section.text.slice(cursor, span.at)), el('strong', span.phrase, 'world500-comment-' + styles[span.kind]));
+            cursor = span.at + span.phrase.length;
           }
+          p.append(document.createTextNode(section.text.slice(cursor)));
+          if (section.evidenceIds.length) p.append(el('small', ' [' + section.evidenceIds.join(', ') + ']', 'muted'));
           result.append(p);
         }
+        result.append(el('small', '使用AI：' + data.provider + ' ｜ モデル：' + data.model + ' ｜ ' + data.promptVersion, 'muted'));
         const scope = related.length
           ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
           : '照合系列なし（単独データからの仮説）';
@@ -3122,72 +3117,54 @@ function createObservationDashboard({
           );
         result.append(evidence);
       }
-      if (insightCache.has(key)) {
-        show(insightCache.get(key));
+      if (insightCache.has(cacheKey)) {
+        show(insightCache.get(cacheKey));
         return;
       }
       insightBusy = true;
       button.disabled = true;
-      connect.disabled = true;
       result.textContent = 'AIが現象を考察しています…';
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 125000);
       try {
-        const response = await fetch('http://127.0.0.1:8765/v1/world-insight', {
+        const response = await fetch(connection.root + '/functions/v1/nexus-ai-insight', {
           method: 'POST',
           headers: {
-            Authorization: 'Bearer ' + insightSession.token,
+            apikey: connection.key,
+            Authorization: 'Bearer ' + session.access,
             'Content-Type': 'application/json',
           },
           body: key,
           signal: controller.signal,
           redirect: 'error',
         });
-        if (response.status === 401) {
-          insightSession = null;
-          config.hidden = false;
+        if (response.status === 429) {
+          if (box.isConnected) result.textContent = 'AI無料枠または利用上限に達しました。自動課金は行いません。';
+          return;
         }
         if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
         const data = await response.json();
-        if (
-          data.version !== 'world-insight-1' ||
-          !Array.isArray(data.lines) ||
-          data.lines.length < 1 ||
-          data.lines.length > 5 ||
-          data.lines.some(
-            (line) =>
-              typeof line.text !== 'string' ||
-              typeof line.emphasis !== 'string' ||
-              !['hypothesis', 'attention', 'verification', 'uncertainty'].includes(line.role),
-          )
-        )
+        if (!Array.isArray(data.sections) || !data.sections.length || data.sections.length > 5 ||
+            typeof data.provider !== 'string' || typeof data.model !== 'string' || typeof data.promptVersion !== 'string' ||
+            data.sections.some((s) => !['conclusion', 'fact', 'hypothesis', 'impact', 'verification', 'uncertainty'].includes(s.kind) ||
+              typeof s.text !== 'string' || !Array.isArray(s.evidenceIds) || !Array.isArray(s.emphasis) ||
+              s.emphasis.some((e) => typeof e.phrase !== 'string' || !e.phrase || !s.text.includes(e.phrase)))) {
           throw new Error('AI出力形式エラー');
-        insightCache.set(key, data.lines);
+        }
+        if (requestGeneration !== generation || !box.isConnected) return;
+        insightCache.set(cacheKey, data);
         if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
-        if (box.isConnected) show(data.lines);
+        show(data);
       } catch (error) {
         if (box.isConnected)
-          result.textContent = 'AI考察を取得できません。ローカルAIの起動・接続を確認してください。';
+          result.textContent = 'クラウドAIを取得できません。ログイン・無料枠・サーバー設定を確認してください。';
       } finally {
         clearTimeout(timeout);
         insightBusy = false;
         button.disabled = false;
-        connect.disabled = false;
       }
     }
     button.onclick = run;
-    connect.onclick = () => {
-      if (insightBusy) return;
-      if (!/^[a-f0-9]{64}$/.test(token.value) || !model.value.trim()) {
-        result.textContent = 'モデル名と64桁のセッショントークンを確認してください。';
-        return;
-      }
-      insightSession = { model: model.value.trim(), token: token.value };
-      token.value = '';
-      config.hidden = true;
-      insightCache.clear();
-      run();
-    };
     if (startImmediately) run();
   }
   function appendCardInsight(root, row, date) {

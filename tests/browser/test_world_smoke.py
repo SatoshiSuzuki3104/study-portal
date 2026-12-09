@@ -1330,10 +1330,8 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         insight = first.locator(".world500-scientific-insight")
         assert insight.count() == 1
-        assert not insight.get_by_label("ローカルモデル名").is_visible()
         insight.get_by_role("button", name="AI考察", exact=True).click()
-        assert insight.get_by_label("ローカルモデル名").is_visible()
-        assert insight.get_by_label("AIセッショントークン").get_attribute("type") == "password"
+        assert "ログイン" in insight.inner_text()
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         controls = first.locator(".world500-card-controls")
