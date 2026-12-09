@@ -1120,6 +1120,31 @@ function createObservationRepository() {
   }
   return { cfg, req, allRows, cacheGet, cachePut };
 }
+
+/* Share automatic observation loads without changing their observation timestamps. */
+function createObservationLoadGate(now = Date.now) {
+  const ttl = 5 * 60 * 1000;
+  let active = null;
+  function run(key, task, force = false) {
+    if (active?.key === key) {
+      if (active.pending) return active.promise;
+      if (!force && active.success && now() - active.started < ttl) return active.promise;
+    }
+    const entry = { key, started: now(), pending: true, success: false, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task() : false))
+      .then((success) => {
+        entry.success = success === true;
+        return success;
+      })
+      .finally(() => {
+        entry.pending = false;
+      });
+    return entry.promise;
+  }
+  return { run };
+}
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
   catalog,
@@ -5259,6 +5284,7 @@ function createObservationDashboard({
   };
 }
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
+  const observationLoadGate = createObservationLoadGate();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -10556,11 +10582,18 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     $('world500Export').disabled = !current.length;
     renderDiaryWorld(grouped);
   }
-  async function load() {
-    let date = $('world500Date').value;
-    if (!validDate(date)) return;
+  function load(force = false) {
+    const date = $('world500Date').value;
+    if (!validDate(date)) return Promise.resolve(false);
+    const c = cfg();
+    return observationLoadGate.run(
+      JSON.stringify([c?.root, c?.key, date]),
+      () => loadFresh(date, c),
+      force === true,
+    );
+  }
+  async function loadFresh(date, c) {
     let serial = ++token,
-      c = cfg(),
       key = (c?.root || 'unconfigured') + '|overview-v1|' + date,
       t0 = performance.now();
     current = [];
@@ -10716,6 +10749,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           osakaCounts: [...osakaDailyCounts],
         });
         render();
+        return logs !== null && jobRows !== null;
       })();
       const refsTask = (async () => {
         let refRows = [],
@@ -10923,7 +10957,23 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         indexComparisons();
         render();
       })();
-      await Promise.allSettled([samplingTask, upperGapTask, comparisonTask, logsTask, refsTask]);
+      const settled = await Promise.allSettled([
+        samplingTask,
+        upperGapTask,
+        comparisonTask,
+        logsTask,
+        refsTask,
+      ]);
+      return (
+        serial === token &&
+        settled.every((result) => result.status === 'fulfilled') &&
+        settled[3].value === true &&
+        [...comparisonState.values()].every((state) => state === 'ok') &&
+        marineSamplingFailed.size === 0 &&
+        upperGapFailed.size === 0 &&
+        referenceStatus === '' &&
+        periodStatus === ''
+      );
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';
@@ -11219,7 +11269,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     ['world500Tomorrow', 1, true],
   ])
     $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
-  $('world500Refresh').onclick = load;
+  $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
   $('world500Search').oninput = render;
   $('world500Filter').onchange = render;
