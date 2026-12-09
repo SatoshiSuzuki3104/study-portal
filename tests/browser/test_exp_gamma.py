@@ -1,5 +1,6 @@
 """Real Chromium/WebKit DOM regression of independent EXP-gamma modules."""
 
+import json
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -27,9 +28,8 @@ def serve_fixture(route):
     if parsed.path.startswith(PREFIX) and "/" not in name and name.endswith(".mjs"):
         source = MODULE_ROOT / name
         if source.is_file():
-            route.fulfill(
-                content_type="text/javascript", body=source.read_text(encoding="utf-8")
-            )
+            body = source.read_text(encoding="utf-8")
+            route.fulfill(content_type="text/javascript", body=body)
             return
     route.abort()
 
@@ -65,10 +65,8 @@ def check_browser(browser):
         page.get_by_role("button", name=answer).click()
         page.get_by_role("button", name="記録を出力する").click()
         assert page.locator("textarea").input_value()
-        assert page.evaluate(
-            "JSON.parse(document.querySelector('textarea').value)"
-            ".record.answers.length === 1"
-        )
+        checkpoint = page.locator("textarea").input_value()
+        assert json.loads(checkpoint)["record"]["answers"] == ["safe"]
         assert page.evaluate("openFeature('EX09')")
         page.get_by_role("button", name="ブラウザ容量を計測する").click()
         page.get_by_text("ブラウザ使用量：", exact=False).wait_for()
