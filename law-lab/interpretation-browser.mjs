@@ -4,6 +4,7 @@ import {
   validateInterpretationIndex,
   forStandard,
   forInterpretation,
+  interpretationSourceUrl,
 } from './interpretation-model.mjs';
 
 const node = (tag, value) => {
@@ -44,8 +45,13 @@ export function createInterpretationBrowser(openStandard) {
       node('p', '学習用要点（初稿）：' + entry.studyNote),
       node('p', '公式解釈の全文収録・独立校閲は未完了です。'),
     );
-    const source = node('a', '経産省公式PDFを開く（条番号で検索）');
-    source.href = index.source;
+    const source = node(
+      'a',
+      entry.pdfPage
+        ? '経産省公式PDFを開く（PDF ' + entry.pdfPage + 'ページ）'
+        : '経産省公式PDFを開く（条番号で検索）',
+    );
+    source.href = interpretationSourceUrl(index, entry);
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
     content.append(source, node('h4', '対応する電技省令'));

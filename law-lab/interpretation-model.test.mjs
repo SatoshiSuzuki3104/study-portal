@@ -6,14 +6,15 @@ import {
   validateInterpretationIndex,
   forStandard,
   forInterpretation,
+  interpretationSourceUrl,
 } from './interpretation-model.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const index = validateInterpretationIndex(read('./interpretation-links.json'));
 
 test('official source version and partial status are explicit', () => {
-  assert.equal(index.entries.length, 11);
-  assert.equal(index.entries.flatMap((entry) => entry.relations).length, 14);
+  assert.equal(index.entries.length, 25);
+  assert.equal(index.entries.flatMap((entry) => entry.relations).length, 40);
   assert.equal(index.status, 'partial-source-referenced-draft');
   assert.match(index.interpretationRevision, /2025-11-20/);
 });
@@ -34,7 +35,7 @@ test('all links resolve to stored standard lessons and original revision', () =>
 test('one standard can point to multiple interpretations', () => {
   assert.deepEqual(
     forStandard(index, STANDARD_LAW, '5').map((entry) => entry.number),
-    ['13', '14', '15'],
+    ['13', '14', '15', '26'],
   );
 });
 test('one interpretation can point to multiple standards', () => {
@@ -51,5 +52,18 @@ test('unmapped and other law IDs never invent a match', () => {
 test('duplicate interpretation rejected', () => {
   assert.throws(() =>
     validateInterpretationIndex({ ...index, entries: [index.entries[0], index.entries[0]] }),
+  );
+});
+
+test('verified PDF pages generate direct links with fallback for earlier entries', () => {
+  assert.equal(
+    interpretationSourceUrl(index, forInterpretation(index, '18')),
+    index.source + '#page=33',
+  );
+  assert.equal(interpretationSourceUrl(index, forInterpretation(index, '13')), index.source);
+});
+test('invalid PDF page is rejected', () => {
+  assert.throws(() =>
+    validateInterpretationIndex({ ...index, entries: [{ ...index.entries[0], pdfPage: 0 }] }),
   );
 });

@@ -56,6 +56,222 @@
       "studyNote": "接地工事の種類、抵抗値、接地線・接地極の施設条件を確認する。"
     },
     {
+      "number": "18",
+      "title": "工作物の金属体を利用した接地工事",
+      "pdfPage": 33,
+      "relations": [
+        {
+          "standardNumber": "11",
+          "scope": "第11条"
+        }
+      ],
+      "studyNote": "建物の鉄骨等を共用接地極に使う場合、等電位ボンディングと接触電圧の条件を確認する。単純な接地抵抗値だけでは適否を判定できない。"
+    },
+    {
+      "number": "19",
+      "title": "保安上又は機能上必要な場合における電路の接地",
+      "pdfPage": 34,
+      "relations": [
+        {
+          "standardNumber": "10",
+          "scope": "第10条"
+        },
+        {
+          "standardNumber": "11",
+          "scope": "第11条"
+        }
+      ],
+      "studyNote": "中性点接地による保護装置の動作確保、異常電圧抑制と、接地線・接地極の安全要件を区別する。"
+    },
+    {
+      "number": "20",
+      "title": "電気機械器具の熱的強度",
+      "pdfPage": 35,
+      "relations": [
+        {
+          "standardNumber": "8",
+          "scope": "第8条"
+        }
+      ],
+      "studyNote": "対象機器の通常使用時の熱的強度を承認規格に基づいて確認する。"
+    },
+    {
+      "number": "21",
+      "title": "高圧の機械器具の施設",
+      "pdfPage": 35,
+      "relations": [
+        {
+          "standardNumber": "9",
+          "scope": "第9条第1項"
+        }
+      ],
+      "studyNote": "屋内の立入制限、囲い、地上高、箱への収納等の施設方法と適用除外を比較する。"
+    },
+    {
+      "number": "22",
+      "title": "特別高圧の機械器具の施設",
+      "pdfPage": 35,
+      "relations": [
+        {
+          "standardNumber": "9",
+          "scope": "第9条第1項"
+        }
+      ],
+      "studyNote": "囲いと充電部の距離、電圧区分ごとの表、変圧器の施設場所制限を確認する。"
+    },
+    {
+      "number": "23",
+      "title": "アークを生じる器具の施設",
+      "pdfPage": 36,
+      "relations": [
+        {
+          "standardNumber": "9",
+          "scope": "第9条第2項"
+        }
+      ],
+      "studyNote": "耐火性隔離と可燃物からの離隔の選択肢を区別し、電圧区分と例外条件を確認する。"
+    },
+    {
+      "number": "24",
+      "title": "高圧又は特別高圧と低圧との混触による危険防止施設",
+      "pdfPage": 36,
+      "relations": [
+        {
+          "standardNumber": "12",
+          "scope": "第12条第1項"
+        },
+        {
+          "standardNumber": "10",
+          "scope": "第10条（第1項第1号の関連省令）"
+        },
+        {
+          "standardNumber": "11",
+          "scope": "第11条（第1項第2・3号、第3項の関連省令）"
+        },
+        {
+          "standardNumber": "6",
+          "scope": "第6条（第3項の関連省令）"
+        }
+      ],
+      "studyNote": "B種接地の位置、接地抵抗の条件、変圧器の例外、遠隔・共同接地の条件を確認する。"
+    },
+    {
+      "number": "25",
+      "title": "特別高圧と高圧との混触等による危険防止施設",
+      "pdfPage": 38,
+      "relations": [
+        {
+          "standardNumber": "12",
+          "scope": "第12条第2項"
+        },
+        {
+          "standardNumber": "10",
+          "scope": "第10条（第1・2項の関連省令）"
+        },
+        {
+          "standardNumber": "11",
+          "scope": "第11条（第2項の関連省令）"
+        }
+      ],
+      "studyNote": "放電装置の施設位置、動作電圧の条件、避雷器による例外及びA種接地を確認する。"
+    },
+    {
+      "number": "26",
+      "title": "特別高圧配電用変圧器の施設",
+      "pdfPage": 38,
+      "relations": [
+        {
+          "standardNumber": "9",
+          "scope": "第9条第1項"
+        },
+        {
+          "standardNumber": "5",
+          "scope": "第5条第1項（第2号の関連省令）"
+        },
+        {
+          "standardNumber": "14",
+          "scope": "第14条（第3号の関連省令）"
+        },
+        {
+          "standardNumber": "12",
+          "scope": "第12条第2項（第4号ロの関連省令）"
+        }
+      ],
+      "studyNote": "施設場所、一次・二次電圧、電線種別、開閉・保護装置、ネットワーク方式の条件を区別する。"
+    },
+    {
+      "number": "27",
+      "title": "特別高圧を直接低圧に変成する変圧器の施設",
+      "pdfPage": 38,
+      "relations": [
+        {
+          "standardNumber": "13",
+          "scope": "第13条"
+        }
+      ],
+      "studyNote": "原則禁止に対する列挙例外を、設置場所、混触防止板、自動遮断等に分けて学ぶ。"
+    },
+    {
+      "number": "28",
+      "title": "計器用変成器の2次側電路の接地",
+      "pdfPage": 38,
+      "relations": [
+        {
+          "standardNumber": "10",
+          "scope": "第10条"
+        },
+        {
+          "standardNumber": "11",
+          "scope": "第11条"
+        },
+        {
+          "standardNumber": "12",
+          "scope": "第12条第1項"
+        }
+      ],
+      "studyNote": "高圧用と特別高圧用で二次側接地の種類が異なる点を確認する。"
+    },
+    {
+      "number": "29",
+      "title": "機械器具の金属製外箱等の接地",
+      "pdfPage": 38,
+      "relations": [
+        {
+          "standardNumber": "10",
+          "scope": "第10条"
+        },
+        {
+          "standardNumber": "11",
+          "scope": "第11条"
+        }
+      ],
+      "studyNote": "使用電圧別の接地種別と、乾燥場所・二重絶縁等の限定的な例外を区別する。"
+    },
+    {
+      "number": "30",
+      "title": "高周波利用設備の障害の防止",
+      "pdfPage": 39,
+      "relations": [
+        {
+          "standardNumber": "17",
+          "scope": "第17条"
+        }
+      ],
+      "studyNote": "測定装置、測定時間、複数回測定の最大値の平均という評価条件を確認する。"
+    },
+    {
+      "number": "31",
+      "title": "変圧器等からの電磁誘導作用による人の健康影響の防止",
+      "pdfPage": 40,
+      "relations": [
+        {
+          "standardNumber": "27_2",
+          "scope": "第27条の2"
+        }
+      ],
+      "studyNote": "商用周波数磁束密度の基準と、均一・不均一な磁界に応じた測定位置・平均方法を区別する。"
+    },
+    {
       "number": "35",
       "title": "過電流遮断器の施設の例外",
       "relations": [

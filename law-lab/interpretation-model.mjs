@@ -13,6 +13,8 @@ export function validateInterpretationIndex(data) {
     if (!/^\d+(?:_\d+)*$/.test(entry.number) || seen.has(entry.number))
       throw new Error('duplicate or invalid interpretation number');
     seen.add(entry.number);
+    if (entry.pdfPage !== undefined && (!Number.isSafeInteger(entry.pdfPage) || entry.pdfPage < 1))
+      throw new Error('invalid PDF page');
     const targets = new Set();
     if (!Array.isArray(entry.relations) || !entry.relations.length)
       throw new Error('missing relations');
@@ -38,4 +40,8 @@ export function forStandard(data, lawId, number) {
 
 export function forInterpretation(data, number) {
   return data.entries.find((entry) => entry.number === number) ?? null;
+}
+
+export function interpretationSourceUrl(data, entry) {
+  return data.source + (entry.pdfPage ? '#page=' + entry.pdfPage : '');
 }
