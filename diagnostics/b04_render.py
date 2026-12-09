@@ -12,6 +12,7 @@ prefix="/study-portal/"
 errors=[]
 outside=[]
 results=[]
+math_failures=[]
 def route(q):
     path=urllib.parse.unquote(urllib.parse.urlparse(q.request.url).path).removeprefix(prefix)
     if path=="test.html":
@@ -44,8 +45,18 @@ with sync_playwright() as p:
         eq=article.locator(".world526-equation")
         assert eq.count()==counts["math"],("math count",eq.count(),counts)
         if counts["math"]:
-            page.wait_for_function("""n=>document.querySelectorAll('article.world526-article .world526-equation mjx-container svg').length===n""",arg=counts["math"],timeout=20000)
-            assert eq.locator('[data-mml-node="merror"]').count()==0
+            try:
+                page.wait_for_function("""n=>{const xs=[...document.querySelectorAll('article.world526-article .world526-equation')];return xs.length===n&&xs.every(x=>x.querySelector('mjx-container svg')||x.querySelector('details code')||x.textContent.includes('安全性'))}""",arg=counts["math"],timeout=20000)
+            except Exception as ex:
+                print("MATH WAIT ERROR", i, stage, str(ex), flush=True)
+            actual=eq.evaluate_all("""xs=>xs.map(x=>({svg:!!x.querySelector('mjx-container svg'),error:!!x.querySelector('[data-mml-node="merror"]'),text:x.textContent,latex:x.querySelector('details code')?.textContent||null}))""")
+            bad=[{"index":idx,"expected":b["latex"],"observed":v} for idx,(b,v) in enumerate(zip([b for b in blocks if b["type"]=="math"],actual)) if not v["svg"] or v["error"]]
+            if bad:
+                math_failures.append({"id":i,"stage":stage,"bad":bad})
+                print("MATH FAILURE",json.dumps(math_failures[-1],ensure_ascii=False),flush=True)
+                for x in bad:
+                    detail=page.evaluate("""async latex=>{try{const node=await MathJax.tex2svgPromise(latex,{display:true});return {error:node.querySelector('[data-mml-node="merror"]')?.outerHTML||null,svg:!!node.querySelector('svg')}}catch(e){return {error:String(e)}}}""",x["expected"])
+                    print("DIRECT MATH",json.dumps({"id":i,"stage":stage,"latex":x["expected"],"detail":detail},ensure_ascii=False),flush=True)
         figures=article.locator("figure")
         assert figures.count()==counts["figure"],("figure count",figures.count(),counts)
         for f in figures.all():
@@ -61,12 +72,15 @@ with sync_playwright() as p:
         return counts
     for i in ids:
         e=entries[i]
+        stage='L1'
         page.evaluate('id=>WorldEncyclopedia.open(bridge,id,"2026-12-10")',i)
         d.locator("article.world526-article").wait_for(timeout=15000)
         assert d.locator('[data-level="L1"]').get_attribute("aria-pressed")=="true"
         verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L1"]["figures"]))
+        stage='L2'
         d.locator('[data-level="L2"]').click()
         verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L2"]["figures"]))
+        stage='L3'
         d.locator('[data-level="L3"]').click()
         blocks=[e["article"]["sections"][r["tab"]][r["index"]]["blocks"][b["index"]] for r in e["learning_depth"]["L3"]["chapters"] for b in r["blocks"]]
         counts=verify_blocks(blocks)
@@ -75,13 +89,15 @@ with sync_playwright() as p:
         assert d.get_by_role("tab").count()==4
         totals={"math":0,"figure":0,"quiz":0}
         for tab,label in zip(["basic","theory","evaluation","practice"],["基本解説","原理・数式","数値の評価","実務・資格"]):
+            stage="L4/"+tab
             d.get_by_role("tab",name=label).click()
             assert d.locator("article.world526-article .world526-chapter").count()==5
             observed=verify_blocks([b for c in e["article"]["sections"][tab] for b in c["blocks"]])
             for k,v in observed.items(): totals[k]+=v
         results.append({"id":i,"revision":e["revision"],"depths":4,"tabs":4,"math":totals["math"],"figures":totals["figure"],"quizzes":totals["quiz"]})
-        print("ITEM PASS",json.dumps(results[-1],ensure_ascii=False),flush=True)
+        print("ITEM PASS" if not any(x["id"]==i for x in math_failures) else "ITEM MATH FAILURE",json.dumps(results[-1],ensure_ascii=False),flush=True)
         d.get_by_role("button",name="閉じる").click()
+    assert not math_failures,math_failures
     assert not errors,errors
     assert not outside,outside
     browser.close()
