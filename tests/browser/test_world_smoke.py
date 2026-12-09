@@ -1573,19 +1573,13 @@ def main():
         date_labels = first.locator(".world500-axis-date").all_text_contents()
         assert date_labels and all(len(label) == 5 and label[2] == "/" for label in date_labels)
         assert first.locator(".world500-axis-year").first.text_content() == "2024"
-        assert (
-            first.locator(".world500-axis-year").first.evaluate(
+        for selector in (".world500-axis-year", ".world500-axis-unit"):
+            font_size = first.locator(selector).first.evaluate(
                 "(node) => parseFloat(getComputedStyle(node).fontSize)"
             )
-            == 14
-        )
-        assert (
-            first.locator(".world500-axis-unit").evaluate(
-                "(node) => parseFloat(getComputedStyle(node).fontSize)"
-            )
-            == 14
-        )
-        bar_plot = page.locator('#world500Chart [data-chart-id="WX.05"] svg.world500-interactive-plot')
+            assert font_size == 14
+        bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
+        bar_plot = bar_card.locator("svg.world500-interactive-plot")
         bar_plot.scroll_into_view_if_needed()
         assert bar_plot.evaluate("""svg => {
             const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];

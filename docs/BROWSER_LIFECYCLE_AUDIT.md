@@ -14,3 +14,7 @@ Chromium CDPの Memory.getDOMCounters と Runtime.getHeapUsage を使う独立�
 
 専用CIは関連パスの変更または手動実行で起動し、JSON成果物を保存する。#239の既存規則に合わせ、同一PR/同一イベントの古い実行だけを取り消す。
 共通品質CIや他担当者のワークフローは変更しない。ロールバックは対象PRのrevert。
+
+追加監査: `python tests/browser/audit_world_lifecycle.py --lazy --cycles 128 --output lifecycle-lazy.json`
+
+既存288遷移に加え、遅延ローダー経由の1,152遷移を独立したページで計測する。初期非表示状態では本体要求0件、初回起動後は2ファイルのみを要求し、繰り返し遷移時の再要求がないことを検査する。測定時間も記録する。隔離fixtureであり実機・実データ・長時間連続放置を保証しない。
