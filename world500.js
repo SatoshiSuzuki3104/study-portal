@@ -5792,6 +5792,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         const missingNames = [];
         const shownMetrics = [];
         const shownAvailable = new Set();
+        const shownStored = new Set();
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
@@ -5814,13 +5815,28 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           if (code === 'WX') rs = observationFirst(rs);
           rs = astronomyRows(m.id, rs, astronomySelection);
           const referenceRows = !rs.length && code === 'SEA' ? marineReferenceRows(m.id) : [];
+          const has = !!rs.length;
+          const selectedDate = currentDate || $('world500Date').value;
+          let fallbackRows = [];
+          if (!has && !period) {
+            const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
+            const selectedPast = astronomyRows(m.id, past, astronomySelection);
+            fallbackRows = riverReferenceIds.has(m.id)
+              ? riverReferenceRows(m.id, selectedDate, selectedPast)
+              : latestPastReference(selectedPast, m.id, selectedDate);
+            if (sparseEqIds.has(m.id)) {
+              fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
+            }
+            if (Object.hasOwn(upperGapSources, m.id)) {
+              fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
+            }
+          }
           const stored = !!(
-            rs.length ||
-            referenceRows.length ||
-            (code === 'RIV' && riverReferenceRows(m.id, currentDate).length)
+            has ||
+            fallbackRows.length ||
+            (referenceRows.length && (marineSamplingIds.has(m.id) || marinePeakIds.has(m.id)))
           );
-          let has = !!rs.length,
-            sharp = rs.some((r) =>
+          const sharp = rs.some((r) =>
               compareDates(r).some(
                 ([_, date]) =>
                   changeResult(r, comparisonIndex.get(JSON.stringify([date, comparisonKey(r)])))
@@ -5836,6 +5852,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             continue;
           count++;
           shownMetrics.push(m);
+          if (stored) shownStored.add(m.id);
           if (has) {
             have++;
             shownAvailable.add(m.id);
@@ -5861,21 +5878,6 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                         : missingStatus(m)),
             ),
           );
-          const selectedDate = currentDate || $('world500Date').value;
-          let fallbackRows = [];
-          if (!has && !period) {
-            const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
-            const selectedPast = astronomyRows(m.id, past, astronomySelection);
-            fallbackRows = riverReferenceIds.has(m.id)
-              ? riverReferenceRows(m.id, selectedDate, selectedPast)
-              : latestPastReference(selectedPast, m.id, selectedDate);
-            if (sparseEqIds.has(m.id)) {
-              fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
-            }
-            if (Object.hasOwn(upperGapSources, m.id)) {
-              fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
-            }
-          }
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, selectedDate);
           } else if (
@@ -6036,8 +6038,16 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           grid.append(item);
         }
         if (count) {
-          const countLabel = name + ' ｜ ' + have + ' / ' + count;
-          let summary = countLabel + ' 選択日・期間統計の保存値あり';
+          let summary =
+            name +
+            ' ｜ ' +
+            shownStored.size +
+            ' / ' +
+            count +
+            ' 保存値あり（直近含む） ｜ 選択日・期間統計 ' +
+            have +
+            ' / ' +
+            count;
           if (code === 'SEA') {
             const coverage = marineSavedCoverage(shownMetrics, shownAvailable);
             summary +=

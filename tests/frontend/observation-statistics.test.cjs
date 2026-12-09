@@ -190,3 +190,19 @@ test('latest saved reference does not substitute incomplete observations or miss
     complete,
   ]);
 });
+
+test('climate group counts four saved past references without claiming selected-day values', () => {
+  const metrics = [1, 2, 3, 4].map((i) => ({ id: `CLM.0${i}`, supported: true }));
+  const rows = metrics.map((m, i) =>
+    record(i - 2, {}, { metric_id: m.id, local_date: '2026-12-05' }),
+  );
+  const refs = new Set(
+    metrics.filter((m) => stats.latestPastReference(rows, m.id, '2026-12-09').length).map((m) => m.id),
+  );
+  assert.deepEqual(stats.savedCoverage(metrics, new Set(), refs, refs), {
+    selected: 0,
+    available: 4,
+    unchecked: 0,
+    total: 4,
+  });
+});
