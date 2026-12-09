@@ -1111,16 +1111,9 @@
     let periodicCount = new Set(periodReference.map((r) => r.metric_id)).size,
       fullCount = WORLD500_CATALOG.length,
       supported = WORLD500_CATALOG.filter((m) => m.supported).length;
+    const auditSummary = el('summary');
     panel.append(
-      el(
-        'summary',
-        '全' +
-          fullCount +
-          '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
-          (grouped.size + periodicCount) +
-          ' / ' +
-          fullCount,
-      ),
+      auditSummary,
       el('p', '大阪府全局は詳細で取得。一覧の急変判定は代表局・既存系列のみ。'),
       el(
         'p',
@@ -1211,8 +1204,15 @@
       if (!priorByMetric.has(r.metric_id)) priorByMetric.set(r.metric_id, []);
       priorByMetric.get(r.metric_id).push(r);
     }
+    const recentByMetric = new Map();
+    for (const r of recentReference) {
+      if (!recentByMetric.has(r.metric_id)) recentByMetric.set(r.metric_id, []);
+      recentByMetric.get(r.metric_id).push(r);
+    }
     function draw() {
       groups.replaceChildren();
+      const allStored = new Set();
+      const allSelected = new Set();
       let q = input.value.trim().toLowerCase(),
         f = filter.value;
       for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
@@ -1231,7 +1231,6 @@
         const shownAvailable = new Set();
         const shownStored = new Set();
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
-          if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
             rs = period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || [];
           if (period) {
@@ -1256,7 +1255,10 @@
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
           if (!has && !period) {
-            const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
+            const past = [
+              ...(priorByMetric.get(m.id) || []),
+              ...(recentByMetric.get(m.id) || []),
+            ];
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
@@ -1273,6 +1275,9 @@
             fallbackRows.length ||
             (referenceRows.length && (marineSamplingIds.has(m.id) || marinePeakIds.has(m.id)))
           );
+          if (stored) allStored.add(m.id);
+          if (has) allSelected.add(m.id);
+          if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           const sharp = rs.some((r) =>
             compareDates(r).some(
               ([_, date]) =>
@@ -1548,6 +1553,17 @@
           groups.append(group);
         }
       }
+      auditSummary.textContent =
+        '全' +
+        fullCount +
+        '項目 点検・増減比較 ｜ 保存値あり（直近含む） ' +
+        allStored.size +
+        ' / ' +
+        fullCount +
+        ' ｜ 選択日・期間統計 ' +
+        allSelected.size +
+        ' / ' +
+        fullCount;
       if (!groups.childNodes.length) groups.append(el('p', '条件に該当する項目なし'));
     }
     input.oninput = () => {

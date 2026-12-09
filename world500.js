@@ -1068,13 +1068,16 @@ function createObservationRepository() {
       return null;
     }
   }
-  async function req(table, params, c) {
+  async function req(table, params, c, signal) {
     if (!c) throw Error('既存Supabaseの接続設定が必要です');
     let h = { apikey: c.key, Accept: 'application/json' };
     if (c.key.split('.').length === 3) h.Authorization = 'Bearer ' + c.key;
-    let ctl = new AbortController(),
-      timer = setTimeout(() => ctl.abort(), 12000);
+    if (signal?.aborted) throw signal.reason;
+    const ctl = new AbortController();
+    const abort = () => ctl.abort();
+    const timer = setTimeout(abort, 12000);
     try {
+      signal?.addEventListener('abort', abort, { once: true });
       let r = await fetch(c.root + '/rest/v1/' + table + '?' + new URLSearchParams(params), {
         headers: h,
         signal: ctl.signal,
@@ -1082,9 +1085,11 @@ function createObservationRepository() {
       });
       if (!r.ok) throw Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
       let j = await r.json();
+      if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
       return j;
     } finally {
+      signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
     }
   }
@@ -2597,7 +2602,8 @@ function createObservationDashboard({
   let pending = 0,
     queue = [],
     generation = 0,
-    observer = null;
+    observer = null,
+    generationController = null;
   function limited(task, token) {
     return new Promise((resolve, reject) => {
       queue.push({ task, token, resolve, reject });
@@ -2612,8 +2618,13 @@ function createObservationDashboard({
         continue;
       }
       pending++;
+      generationController ||= new AbortController();
+      const signal = generationController.signal;
       Promise.resolve()
-        .then(job.task)
+        .then(() => {
+          if (signal.aborted) throw signal.reason;
+          return job.task(signal);
+        })
         .then(job.resolve, job.reject)
         .finally(() => {
           pending--;
@@ -2651,8 +2662,8 @@ function createObservationDashboard({
     const p = params(card, kind, start, end);
     // Metadata only, bounded sample. Explicitly label sampling and offer manual exact-ID selection.
     return cached(
-      JSON.stringify(['locations', c.root, p]),
-      () =>
+      JSON.stringify(['locations', c.root, c.key, p]),
+      (signal) =>
         req(
           'world500_records',
           {
@@ -2662,6 +2673,7 @@ function createObservationDashboard({
             limit: 200,
           },
           c,
+          signal,
         ),
       token,
       force,
@@ -2673,8 +2685,8 @@ function createObservationDashboard({
       : 'eq.' + location;
     const p = { ...params(card, kind, start, end), location_id: locationFilter };
     return cached(
-      JSON.stringify(['records', c.root, p]),
-      async () => {
+      JSON.stringify(['records', c.root, c.key, p]),
+      async (signal) => {
         const result = [];
         for (let offset = 0; offset < 6000; offset += 500) {
           if (token !== generation) throw Error('cancelled');
@@ -2689,6 +2701,7 @@ function createObservationDashboard({
               offset,
             },
             c,
+            signal,
           );
           result.push(...rows);
           if (rows.length < 500) return result;
@@ -4579,6 +4592,8 @@ function createObservationDashboard({
     favoritesOnly = false;
   function cancel() {
     generation++;
+    generationController?.abort();
+    generationController = null;
     if (observer) {
       observer.disconnect();
       observer = null;
@@ -5735,16 +5750,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     let periodicCount = new Set(periodReference.map((r) => r.metric_id)).size,
       fullCount = WORLD500_CATALOG.length,
       supported = WORLD500_CATALOG.filter((m) => m.supported).length;
+    const auditSummary = el('summary');
     panel.append(
-      el(
-        'summary',
-        '全' +
-          fullCount +
-          '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
-          (grouped.size + periodicCount) +
-          ' / ' +
-          fullCount,
-      ),
+      auditSummary,
       el('p', '大阪府全局は詳細で取得。一覧の急変判定は代表局・既存系列のみ。'),
       el(
         'p',
@@ -5835,8 +5843,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       if (!priorByMetric.has(r.metric_id)) priorByMetric.set(r.metric_id, []);
       priorByMetric.get(r.metric_id).push(r);
     }
+    const recentByMetric = new Map();
+    for (const r of recentReference) {
+      if (!recentByMetric.has(r.metric_id)) recentByMetric.set(r.metric_id, []);
+      recentByMetric.get(r.metric_id).push(r);
+    }
     function draw() {
       groups.replaceChildren();
+      const allStored = new Set();
+      const allSelected = new Set();
       let q = input.value.trim().toLowerCase(),
         f = filter.value;
       for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
@@ -5855,7 +5870,6 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         const shownAvailable = new Set();
         const shownStored = new Set();
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
-          if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           let period = periodicIds.has(m.id),
             rs = period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || [];
           if (period) {
@@ -5880,7 +5894,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
           if (!has && !period) {
-            const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
+            const past = [
+              ...(priorByMetric.get(m.id) || []),
+              ...(recentByMetric.get(m.id) || []),
+            ];
             const selectedPast = astronomyRows(m.id, past, astronomySelection);
             fallbackRows = riverReferenceIds.has(m.id)
               ? riverReferenceRows(m.id, selectedDate, selectedPast)
@@ -5897,6 +5914,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             fallbackRows.length ||
             (referenceRows.length && (marineSamplingIds.has(m.id) || marinePeakIds.has(m.id)))
           );
+          if (stored) allStored.add(m.id);
+          if (has) allSelected.add(m.id);
+          if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
           const sharp = rs.some((r) =>
             compareDates(r).some(
               ([_, date]) =>
@@ -6172,6 +6192,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           groups.append(group);
         }
       }
+      auditSummary.textContent =
+        '全' +
+        fullCount +
+        '項目 点検・増減比較 ｜ 保存値あり（直近含む） ' +
+        allStored.size +
+        ' / ' +
+        fullCount +
+        ' ｜ 選択日・期間統計 ' +
+        allSelected.size +
+        ' / ' +
+        fullCount;
       if (!groups.childNodes.length) groups.append(el('p', '条件に該当する項目なし'));
     }
     input.oninput = () => {

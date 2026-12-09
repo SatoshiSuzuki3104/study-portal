@@ -176,3 +176,55 @@ test('public day cache keeps at most 30 newest entries and reuses its connection
   assert.equal(database.keyScans, 45);
   assert.equal(database.payloadScans, 0);
 });
+
+test('owner abort stops repository fetch and preserves independent requests', async () => {
+  const signals = [];
+  const { repo, active } = fixture((url, options) => {
+    signals.push(options.signal);
+    return new Promise((resolve, reject) => {
+      options.signal.addEventListener('abort', () => reject(options.signal.reason), {
+        once: true,
+      });
+    });
+  });
+  const owner = new AbortController();
+  const other = new AbortController();
+  const a = repo.req('rows', {}, repo.cfg(), owner.signal);
+  const b = repo.req('rows', {}, repo.cfg(), owner.signal);
+  const c = repo.req('rows', {}, repo.cfg(), other.signal);
+  const results = Promise.allSettled([a, b, c]);
+  owner.abort();
+  await assert.rejects(a, { name: 'AbortError' });
+  await assert.rejects(b, { name: 'AbortError' });
+  assert.equal(signals[0].aborted, true);
+  assert.equal(signals[1].aborted, true);
+  assert.equal(signals[2].aborted, false);
+  assert.equal(active.size, 1);
+  await assert.rejects(repo.req('rows', {}, repo.cfg(), owner.signal), { name: 'AbortError' });
+  assert.equal(signals.length, 3);
+  other.abort();
+  await results;
+  assert.equal(active.size, 0);
+});
+
+test('owner abort reaches response body and clears repository timeout', async () => {
+  const bodyStarted = Promise.withResolvers();
+  const owner = new AbortController();
+  const { repo, active } = fixture(async (url, options) => ({
+    ok: true,
+    json: () => {
+      bodyStarted.resolve();
+      return new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(options.signal.reason), {
+          once: true,
+        });
+      });
+    },
+  }));
+  const work = repo.req('rows', {}, repo.cfg(), owner.signal);
+  const early = work.then(() => assert.fail('Body unexpectedly completed'));
+  await Promise.race([bodyStarted.promise, early]);
+  owner.abort();
+  await assert.rejects(work, { name: 'AbortError' });
+  assert.equal(active.size, 0);
+});
