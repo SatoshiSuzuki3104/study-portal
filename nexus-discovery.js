@@ -761,6 +761,11 @@
     art.append(svg, node('span', 'nx-discovery-art-label', '模式図・イメージ'));
     return art;
   }
+  const photoObservers = new Set();
+  function clearPhotoObservers() {
+    for (const observer of photoObservers) observer.disconnect();
+    photoObservers.clear();
+  }
   function addPhoto(article, art, item) {
     const photo = item.photo;
     // Allow only official image providers, with separate reuse terms.
@@ -803,19 +808,35 @@
       item.id === 'V47' &&
       photo.source === 'https://www.usgs.gov/media/images/grand-prismatic-spring-0' &&
       photo.source === item.url &&
-      photo.url === 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
+      photo.url ===
+        'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
       photo.license === 'Public Domain';
     const hubbleImages = {
-      V95: ['https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/', 'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg'],
-      V79: ['https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/', 'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp'],
-      V92: ['https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/', 'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg'],
+      V95: [
+        'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/',
+        'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg',
+      ],
+      V79: [
+        'https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/',
+        'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp',
+      ],
+      V92: [
+        'https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/',
+        'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg',
+      ],
     };
     const hubbleEntry = Object.hasOwn(hubbleImages, item.id) ? hubbleImages[item.id] : null;
-    const hubble = hubbleEntry && photo.source === hubbleEntry[0] &&
-      photo.url === hubbleEntry[1] && photo.license === 'NASA media usage guidelines';
-    const junoNC = item.id === 'V14' && photo.source === item.url &&
+    const hubble =
+      hubbleEntry &&
+      photo.source === hubbleEntry[0] &&
+      photo.url === hubbleEntry[1] &&
+      photo.license === 'NASA media usage guidelines';
+    const junoNC =
+      item.id === 'V14' &&
+      photo.source === item.url &&
       photo.source === 'https://science.nasa.gov/photojournal/clouds-up-close/' &&
-      photo.url === 'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
+      photo.url ===
+        'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
       photo.license === 'CC NC SA (version unspecified)';
     if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC) return;
     let provider = 'NASA Photojournal';
@@ -839,8 +860,13 @@
     const credit = node('span', '', photo.credit + ' ／ ');
     const separator = node('span', '', ' ／ ');
     caption.append(credit, source, separator, license);
-    const show = action('実際の観測画像を表示（外部通信）', () => {
-      show.disabled = true;
+    const show = action('画像取得失敗・再試行', loadPhoto);
+    show.hidden = true;
+    let loading = false;
+    function loadPhoto() {
+      if (loading || !art.isConnected) return;
+      loading = true;
+      show.hidden = true;
       const image = node('img', 'nx-discovery-photo');
       image.alt = item.title + ' の公式観測画像';
       image.referrerPolicy = 'no-referrer';
@@ -858,14 +884,32 @@
       image.addEventListener(
         'error',
         () => {
+          loading = false;
           if (!art.isConnected) return;
-          show.disabled = false;
           show.textContent = '画像取得失敗・再試行';
+          show.hidden = false;
         },
         { once: true },
       );
       image.src = photo.url;
-    });
+    }
+    // Observe only visible artwork; do not download the entire catalog on entry.
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          photoObservers.delete(observer);
+          loadPhoto();
+        },
+        { root: dialog },
+      );
+      observer.observe(art);
+      photoObservers.add(observer);
+    } else {
+      show.hidden = false;
+      show.textContent = '観測画像を表示';
+    }
     const summarySource = node('a', '', '原典の解説（' + provider + '）');
     summarySource.href = photo.source;
     summarySource.target = '_blank';
@@ -937,6 +981,7 @@
   }
   function render() {
     if (!dialog) return;
+    clearPhotoObservers();
     nav.replaceChildren();
     const options = [
       ['today', '今日の3つ'],
@@ -991,6 +1036,7 @@
     updateNotice();
   }
   function close() {
+    clearPhotoObservers();
     const current = dialog;
     dialog = null;
     comparison = null;
