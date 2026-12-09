@@ -84,21 +84,44 @@
   let comparison = null;
   let comparisonStatus = '';
   let comparisonDay = '';
-  function completedStudyCount() {
+  let activeScope = null;
+  const memoryStates = new Map();
+  function currentContext() {
     try {
-      const db = doc.defaultView.portalDB;
-      if (!db?.ready || db.fault || db.stats().pending !== 0) return null;
-      const saved = db.read('techStudyPortal.v1', null);
-      const entries = saved?.v15?.learning;
-      if (!entries || typeof entries !== 'object' || Array.isArray(entries)) return 0;
-      return Object.values(entries).filter(
-        (r) => r?.completed === true && /^\d{4}-\d{2}-\d{2}$/.test(r.completedDate || ''),
-      ).length;
+      const context = doc.defaultView.portalDiscoveryContext?.();
+      return context && typeof context.scope === 'string' && context.scope.length > 0
+        ? context
+        : null;
     } catch (_) {
       return null;
     }
   }
+  function completedStudyCount() {
+    const context = currentContext();
+    return context?.scope === activeScope && Number.isInteger(context.completed)
+      ? context.completed
+      : null;
+  }
+  function storageKey(scope) {
+    return scope === 'guest' ? key : key + '.account.' + encodeURIComponent(scope);
+  }
+  function scopeMatches() {
+    return activeScope !== null && currentContext()?.scope === activeScope;
+  }
+  function loadState(scope) {
+    const ids = new Set(catalog.map((item) => item.id));
+    activeScope = scope;
+    persistent = true;
+    try {
+      const raw = doc.defaultView.localStorage.getItem(storageKey(scope));
+      state = cleanState(raw === null ? memoryStates.get(scope) : JSON.parse(raw), ids);
+    } catch (_) {
+      persistent = false;
+      state = cleanState(memoryStates.get(scope), ids);
+    }
+  }
   function unlockEquipment() {
+    if (!scopeMatches()) return;
     const stats = {
       saved: state.saved.length,
       seen: state.seen.length,
@@ -285,17 +308,18 @@
   }
   async function importObservations(files) {
     const activeDialog = dialog;
+    const scope = activeScope;
     try {
       if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
         throw Error('CSVを1〜31件、合計8MB以内で選択してください');
       const selectedDay = comparisonDay;
       const texts = await Promise.all(files.map((f) => f.text()));
-      if (dialog !== activeDialog || !dialog || selectedDay !== comparisonDay) return;
+      if (dialog !== activeDialog || !dialog || selectedDay !== comparisonDay || scope !== activeScope || !scopeMatches()) return;
       comparison = analyzeExports(texts, selectedDay);
       comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
       unlockEquipment();
     } catch (e) {
-      if (dialog !== activeDialog || !dialog) return;
+      if (dialog !== activeDialog || !dialog || scope !== activeScope || !scopeMatches()) return;
       comparison = null;
       comparisonStatus = e.message || 'CSV読取失敗';
     }
@@ -478,12 +502,21 @@
   function action(label, fn) {
     const el = node('button', '', label);
     el.type = 'button';
-    el.addEventListener('click', fn);
+    el.addEventListener('click', () => {
+      if (!scopeMatches()) {
+        if (dialog?.open) dialog.close();
+        return;
+      }
+      fn();
+    });
     return el;
   }
   function persist() {
+    if (!scopeMatches()) return;
+    memoryStates.clear();
+    memoryStates.set(activeScope, cleanState(state, new Set(catalog.map((item) => item.id))));
     try {
-      doc.defaultView.localStorage.setItem(key, JSON.stringify(state));
+      doc.defaultView.localStorage.setItem(storageKey(activeScope), JSON.stringify(state));
     } catch (_) {
       persistent = false;
     }
@@ -613,6 +646,8 @@
     comparison = null;
     comparisonStatus = '';
     comparisonDay = '';
+    activeScope = null;
+    state = { saved: [], seen: [], unlocked: [] };
     if (current) current.remove();
     if (style) style.remove();
     style = null;
@@ -629,13 +664,6 @@
         const value = await response.json();
         if (!validCatalog(value)) throw new Error('invalid catalog');
         catalog = value;
-        const ids = new Set(value.map((item) => item.id));
-        try {
-          state = cleanState(JSON.parse(doc.defaultView.localStorage.getItem(key) || '{}'), ids);
-        } catch (_) {
-          persistent = false;
-          state = cleanState(state, ids);
-        }
       })();
     }
     try {
@@ -646,6 +674,11 @@
   }
   async function open() {
     if (dialog || button.disabled) return;
+    const context = currentContext();
+    if (!context) {
+      button.textContent = '日々の発見（保存準備後に再試行）';
+      return;
+    }
     button.disabled = true;
     button.textContent = '発見を準備中…';
     try {
@@ -657,6 +690,8 @@
     }
     button.disabled = false;
     button.textContent = '日々の発見';
+    if (currentContext()?.scope !== context.scope) return;
+    loadState(context.scope);
     style = node('style');
     style.textContent = `
 #nx-discovery{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-height:calc(100% - 20px);padding:clamp(12px,3vw,28px);border:1px solid #416672;border-radius:18px;background:#10232c;color:#eef7f7;color-scheme:dark;overflow:auto;overscroll-behavior:contain;text-align:left}
@@ -720,5 +755,8 @@
       button.textContent = '日々の発見（対応ブラウザで開く）';
     }
   }
+  doc.defaultView.addEventListener('nexus-discovery-context', () => {
+    if (dialog?.open && !scopeMatches()) dialog.close();
+  });
   button.addEventListener('click', open);
 })(document);
