@@ -200,6 +200,14 @@ function validateOutput(raw, input, profile) {
   );
   const ids = new Set(input.series.map((s) => s.id));
   const kinds = new Set();
+  const allowedEmphasis = [
+    'important',
+    'hypothesis',
+    'key_number',
+    'verification',
+    'cross_domain',
+    'underline',
+  ];
   let length = 0;
   let last = -1;
   for (const s of raw.sections) {
@@ -225,14 +233,8 @@ function validateOutput(raw, input, profile) {
     assert(Array.isArray(s.emphasis) && s.emphasis.length <= 3);
     const ranges = [];
     for (const e of s.emphasis) {
-      assert(
-        e &&
-          Object.keys(e).length === 2 &&
-          str(e.phrase, 24, true) &&
-          ['important', 'hypothesis', 'key_number', 'verification', 'cross_domain', 'underline'].includes(
-            e.kind,
-          ),
-      );
+      assert(e && Object.keys(e).length === 2 && str(e.phrase, 24, true));
+      assert(allowedEmphasis.includes(e.kind));
       const at = s.text.indexOf(e.phrase);
       assert(
         at >= 0 &&

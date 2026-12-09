@@ -4313,13 +4313,8 @@ function createObservationDashboard({
             p.append(el('small', ' [' + section.evidenceIds.join(', ') + ']', 'muted'));
           result.append(p);
         }
-        result.append(
-          el(
-            'small',
-            '使用AI：' + data.provider + ' ｜ モデル：' + data.model + ' ｜ ' + data.promptVersion,
-            'muted',
-          ),
-        );
+        const providerLabel = '使用AI：' + data.provider + ' ｜ モデル：' + data.model;
+        result.append(el('small', providerLabel + ' ｜ ' + data.promptVersion, 'muted'));
         const scope = related.length
           ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
           : '照合系列なし（単独データからの仮説）';
@@ -4362,6 +4357,14 @@ function createObservationDashboard({
         }
         if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
         const data = await response.json();
+        const allowedKinds = [
+          'conclusion',
+          'fact',
+          'hypothesis',
+          'impact',
+          'verification',
+          'uncertainty',
+        ];
         if (
           !Array.isArray(data.sections) ||
           !data.sections.length ||
@@ -4371,9 +4374,7 @@ function createObservationDashboard({
           typeof data.promptVersion !== 'string' ||
           data.sections.some(
             (s) =>
-              !['conclusion', 'fact', 'hypothesis', 'impact', 'verification', 'uncertainty'].includes(
-                s.kind,
-              ) ||
+              !allowedKinds.includes(s.kind) ||
               typeof s.text !== 'string' ||
               !Array.isArray(s.evidenceIds) ||
               !Array.isArray(s.emphasis) ||
