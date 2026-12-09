@@ -2583,11 +2583,12 @@ function createObservationDashboard({
           return { reason: '定数系列', n };
         }
         const fit = pairRegression(pairs);
-        return fit ? { fit, pairs, n } : { reason: '数値計算条件を満たさない', n };
+        return fit ? { fit, n } : { reason: '数値計算条件を満たさない', n };
       }
       function updateCandidates() {
         const a = list[Number(ai)];
         results = list.map((b) => assess(a, b));
+        selectB.querySelector('[data-empty-candidate]')?.remove();
         let valid = 0;
         for (const [i, option] of Array.from(selectB.options).entries()) {
           const result = results[i];
@@ -2599,14 +2600,22 @@ function createObservationDashboard({
               ? '【比較可能・n=' + result.n + '】'
               : '【' + result.reason + (result.n === undefined ? '' : '・n=' + result.n) + '】');
         }
-        if (!results[Number(bi)]?.fit) {
+        if (bi === '' || !results[Number(bi)]?.fit) {
           const index = results.findIndex((result) => result.fit);
           bi = index < 0 ? '' : String(index);
         }
+        if (!valid) {
+          const placeholder = new Option('比較可能な系列なし', '');
+          placeholder.dataset.emptyCandidate = 'true';
+          selectB.prepend(placeholder);
+        }
         selectB.value = bi;
-        selectB.disabled = valid === 0;
         availability.textContent =
-          '現在のA系列・時間差で比較可能：' + valid + ' / ' + (list.length - 1) + '系列（Aを除く）';
+          '現在のA系列・時間差で比較可能：' +
+          valid +
+          ' / ' +
+          (list.length - 1) +
+          '系列（Aを除く）';
         calculate();
       }
       function calculate() {
@@ -2614,15 +2623,25 @@ function createObservationDashboard({
         const result = bi === '' ? null : results[Number(bi)];
         output.classList.toggle('world500-analysis-warning', !result?.fit);
         if (!result?.fit) {
-          output.textContent = '算出不可：比較可能なB系列がありません。A系列・時間差を変更してください。';
+          const reasons = [...new Set(results.map((item) => item.reason))].filter(
+            (reason) => reason && reason !== '同一系列',
+          );
+          output.textContent =
+            '算出不可：' + reasons.join('・') + '。A系列・時間差を変更してください。';
           return;
         }
         const a = list[Number(ai)];
         const b = list[Number(bi)];
-        const { pairs, fit } = result;
+        const { fit } = result;
+        const pairs = pairedDays(a.values, b.values, Number(lag));
         const kindA = JSON.parse(a.key)[3];
         output.textContent =
-          'r = ' + fit.r.toFixed(3) + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA +
+          'r = ' +
+          fit.r.toFixed(3) +
+          ' ｜ n = ' +
+          pairs.length +
+          ' ｜ ' +
+          kindA +
           ' ｜ 相関は因果関係を示しません。';
         const sign = fit.slope < 0 ? ' − ' : ' + ';
         const coefficient = fmtNumber(Math.abs(fit.slope));
@@ -5606,14 +5625,18 @@ function createObservationDashboard({
       return slots.filter(
         (slot) =>
           matches(slot) &&
-          (choice === 'all' || (choice === 'single' ? slot.card.metrics.length === 1 : slot.card.metrics.length > 1)),
+          (choice === 'all' ||
+            (choice === 'single' ? slot.card.metrics.length === 1 : slot.card.metrics.length > 1)),
       );
     }
     function syncToggleButtons() {
       for (const [choice, button] of toggleButtons) {
         const targets = toggleTargets(choice);
         button.disabled = targets.length === 0;
-        button.setAttribute('aria-pressed', String(targets.length > 0 && targets.every((slot) => slot.checkbox.checked)));
+        button.setAttribute(
+          'aria-pressed',
+          String(targets.length > 0 && targets.every((slot) => slot.checkbox.checked)),
+        );
       }
     }
     function updateStatus() {

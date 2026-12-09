@@ -2393,7 +2393,7 @@ def main():
         lag = page.get_by_label("時間差（Bの日付－Aの日付）", exact=True)
         lag.select_option("30")
         assert page.locator(".world500-analysis-warning").is_visible()
-        assert page.get_by_label("比較系列B", exact=True).is_disabled()
+        assert page.get_by_label("比較系列B", exact=True).input_value() == ""
         lag.select_option("0")
         assert page.locator(".world500-analysis-warning").count() == 0
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
@@ -2453,10 +2453,10 @@ def main():
         page.set_viewport_size({"width": 1200, "height": 900})
         picker = page.locator(".world500-chart-picker")
         picker.get_by_role("button", name="表示候補を全解除", exact=True).click()
-        for label, kind in (
-            ("単一グラフのみチェック", "single"),
-            ("複合グラフのみチェック", "multi"),
-            ("すべての項目をチェック", "all"),
+        for label in (
+            "単一グラフのみチェック",
+            "複合グラフのみチェック",
+            "すべての項目をチェック",
         ):
             toggle = picker.get_by_role("button", name=label, exact=True)
             assert toggle.is_enabled()
