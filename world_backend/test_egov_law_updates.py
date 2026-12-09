@@ -2,8 +2,9 @@
 
 import datetime as dt
 import unittest
+from unittest.mock import patch
 
-from egov_law_updates import parse
+from egov_law_updates import collect_days, parse
 from nexus_core import JST
 
 DAY = dt.date(2026, 12, 7)
@@ -51,6 +52,43 @@ class EgovLawUpdateTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 parse(raw, DAY, NOW)
+
+    @patch("egov_law_updates.fetch")
+    def test_probe_never_writes_and_preserves_observation_dates(self, fetch):
+        fetch.return_value = fixture()
+        rows = collect_days([DAY], NOW, "probe")
+        self.assertEqual(rows[0]["local_date"], "2026-12-07")
+        fetch.assert_called_once_with(DAY)
+
+    @patch.dict("os.environ", {"WORLD_EGOV_ENABLED": "false"})
+    @patch("egov_law_updates.fetch")
+    def test_collect_requires_explicit_enable(self, fetch):
+        with self.assertRaises(ValueError):
+            collect_days([DAY], NOW, "collect")
+        fetch.assert_not_called()
+
+    @patch.dict("os.environ", {"WORLD_EGOV_ENABLED": "true"})
+    @patch("collect.db_request")
+    @patch("nexus_readback.ingest_verified")
+    @patch("egov_law_updates.fetch")
+    def test_collect_verifies_readback_and_logs(self, fetch, ingest, log):
+        fetch.return_value = fixture()
+        ingest.return_value = (1, 1)
+        rows = collect_days([DAY], NOW, "collect")
+        ingest.assert_called_once_with(rows)
+        self.assertEqual(log.call_args.args[1]["p_run"]["accepted"], 1)
+        self.assertEqual(log.call_args.args[1]["p_run"]["status"], "success")
+
+    @patch.dict("os.environ", {"WORLD_EGOV_ENABLED": "true"})
+    @patch("collect.db_request")
+    @patch("nexus_readback.ingest_verified")
+    @patch("egov_law_updates.fetch")
+    def test_readback_failure_is_not_success(self, fetch, ingest, log):
+        fetch.return_value = fixture()
+        ingest.side_effect = ValueError("mismatch")
+        with self.assertRaises(ValueError):
+            collect_days([DAY], NOW, "collect")
+        self.assertEqual(log.call_args.args[1]["p_run"]["status"], "failed")
 
 
 if __name__ == "__main__":
