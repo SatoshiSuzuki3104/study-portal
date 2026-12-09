@@ -1,0 +1,63 @@
+name: B-02 PR 482 isolated contract validation
+on:
+  push:
+    branches: ['validation/b02-pr482-855c426']
+permissions:
+  contents: read
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '855c4260d5ead640dd1a2fe4ae6fc522a55fd6f4'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validator dependencies
+        run: python -m pip install 'jsonschema==4.23.0' 'Pillow==11.1.0'
+      - name: Verify exact refs and create isolated item pack
+        run: |
+          test "$(git -C base rev-parse HEAD)" = 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          test "$(git -C candidate rev-parse HEAD)" = '855c4260d5ead640dd1a2fe4ae6fc522a55fd6f4'
+          python - <<'PY'
+          import pathlib, shutil, subprocess, zipfile
+          from pathlib import Path
+          base, candidate, pack = map(Path, ('base','candidate','pack'))
+          prefix = Path('assets/world-encyclopedia')
+          ids = [f'PWR.{i}' for i in range(21,26)]
+          paths = []
+          for mid in ids:
+              paths += [prefix/'items'/f'{mid}.json', prefix/'status'/f'{mid}.json']
+              for folder in ('figures','notes'):
+                  root = candidate/prefix/folder/mid
+                  paths += [f.relative_to(candidate) for f in root.rglob('*') if f.is_file()]
+          assert len(paths) == len(set(paths)) == 34, len(paths)
+          for p in sorted(paths):
+              source = candidate/p
+              assert source.is_file() and not source.is_symlink() and not (base/p).exists(), str(p)
+              dest = pack/p
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(source,dest)
+              expected = subprocess.check_output(['git','-C','candidate','rev-parse',f'HEAD:{p.as_posix()}'],text=True).strip()
+              actual = subprocess.check_output(['git','hash-object',str(dest)],text=True).strip()
+              assert actual == expected, str(p)
+          with zipfile.ZipFile('b02-pack.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for p in sorted(paths):
+                  z.write(pack/p,p.as_posix())
+          with zipfile.ZipFile('b02-pack.zip') as z:
+              assert z.testzip() is None
+              assert set(z.namelist()) == {p.as_posix() for p in paths}
+              z.extractall('verified-pack')
+          print('Verified exact PR blobs, 34 paths, no same-path files in base, ZIP CRC PASS.')
+          PY
+      - name: Run unchanged formal Python validator
+        run: python base/world_backend/encyclopedia_contract/validate.py --repo base --pack verified-pack
