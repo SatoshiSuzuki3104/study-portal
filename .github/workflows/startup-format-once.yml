@@ -1,0 +1,45 @@
+name: Startup 100-scene format normalization
+on:
+  push:
+    branches:
+      - audit/startup-100-format-20261209
+    paths:
+      - .github/workflows/startup-format-once.yml
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm ci --ignore-scripts
+          node node_modules/prettier/bin/prettier.cjs --debug-check nexus-startup-art.js scripts/check-startup-scenes.cjs
+          node node_modules/prettier/bin/prettier.cjs --write nexus-startup-art.js scripts/check-startup-scenes.cjs
+          node node_modules/prettier/bin/prettier.cjs --check nexus-startup-art.js scripts/check-startup-scenes.cjs
+          node --check nexus-startup-art.js
+          node scripts/check-startup-scenes.cjs
+      - name: Export exact formatted source
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs');
+          for (const [tag,path] of [['ART','nexus-startup-art.js'],['TEST','scripts/check-startup-scenes.cjs']]) {
+            const s=fs.readFileSync(path,'utf8');
+            const i=tag==='ART'?s.indexOf('  const storageKey = '):s.length;
+            if(i<0)throw Error('missing boundary');
+            console.log('NX_'+tag+'_BEGIN');
+            console.log(s.slice(0,i));
+            console.log('NX_'+tag+'_END');
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-startup-source
+          path: |
+            nexus-startup-art.js
+            scripts/check-startup-scenes.cjs
+          retention-days: 3
