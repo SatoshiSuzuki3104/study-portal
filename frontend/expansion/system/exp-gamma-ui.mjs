@@ -9,6 +9,7 @@ import {
 import { exportCheckpoint, importCheckpoint } from './engineering-checkpoint.mjs';
 import { normalizeMeasurement, readBrowserStorage } from './system-monitor.mjs';
 import { projectStorageAudit } from './monitor-storage-audit.mjs';
+import { capacityDisplay } from './capacity-display.mjs';
 
 const CASE_IDS = ['w:ojt-trouble-03', 'w:ojt-trouble-04', 'w:ojt-trouble-11', 'w:ojt-trouble-01'];
 
@@ -271,6 +272,13 @@ function mountSystemMonitor(root, getContext) {
         context.maxAgeMs,
       );
       item('観測テーブル物理容量', audit.after ? measurementText(audit.after) : '利用不可');
+    }
+    const forecast = capacityDisplay(context);
+    item('容量増加予測', forecast.text);
+    if (forecast.status === 'estimated') {
+      item('予測の標本数', String(forecast.sampleCount));
+      item('増加速度', String(forecast.bytesPerDay) + ' bytes/日');
+      item('予測基準時点', forecast.asOf);
     }
     root.append(list);
     const status = element(root, 'p', 'ブラウザ容量：未計測');
