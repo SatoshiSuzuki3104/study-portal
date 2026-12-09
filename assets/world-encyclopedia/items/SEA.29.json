@@ -1,0 +1,767 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.29": {
+      "metric_id": "SEA.29",
+      "title_ja": "Niño 1+2 海面水温 月平均",
+      "title_en": "Niño 1+2 monthly mean sea surface temperature",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "エルニーニョ・南方振動は熱帯太平洋で海洋と大気の状態が相互作用する気候変動である。海面水温の分布、貿易風、気圧、降水などが変動し、その影響は熱帯域の外にも及ぶ。東部と西部の海洋状態の差や赤道付近の海洋力学が、現象の発達と衰退を理解する上で重要になる。海面水温の監視には複数の領域と統計指標があり、現象の定義は観測機関と集計方法によって異なる。海面水温の単独の値から世界各地の天候を決定できるわけではない。",
+        "scope": "ENSO上位概念。日英記事にアクセス確認。詳細な本文照合は残る。",
+        "difference": "本指標はNiño 1+2の絶対水温の月平均で、ENSO公式判定とは異なる。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "エルニーニョ・南方振動",
+          "url": "https://ja.wikipedia.org/wiki/エルニーニョ・南方振動"
+        },
+        "en": {
+          "title": "El Niño–Southern Oscillation",
+          "url": "https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation"
+        },
+        "attribution": "Wikipedia contributors。逐語引用・図版転用なし。独立説明。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Niño 1+2 海面水温 月平均",
+        "lead": "Niño 1+2は南米に近い東部太平洋の海域です。 月平均SSTは海面付近の温度の期間統計です。 湧昇や季節性が重要で、絶対水温と平年差を区別します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 東端の海を測る理由",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "南米西岸に近いNiño 1+2は、東部赤道太平洋の海面水温を代表する小さな海域である。太平洋全域の平均ではなく、沿岸の冷水と暖水の交替がどのように生じるかを学ぶ窓となる。海面の温度が変わると海洋から大気へ移動する熱や水蒸気、海洋生物の生息環境が変わり得る。海面水温だけで漁獲や沿岸降水量を確定できない。観測される海洋状態と、その状態が人間活動へ及ぼす影響を別の段階で評価する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "region"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "CPC"
+              ]
+            },
+            {
+              "title": "B02 海域・期間・単位",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "正式領域は赤道から南緯10度、西経90度から80度である。月平均海面水温はこの領域の海洋表面付近を表す解析値の期間統計で、単位は摂氏度。地上気温、海底水温、海洋全層の平均とは異なる。陸地が含まれる格子では海陸マスクに従う必要があり、陸上気温で補わない。月という期間で集約するため、短時間の極端な高温や低温、局所的な沿岸の細い湧昇帯が平均によって見えにくくなる。"
+                },
+                {
+                  "type": "key",
+                  "text": "月平均水温は月平年差でも日次観測でもない。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CPC",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 冷水帯と暖水",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "貿易風による西向きの表層輸送と東部の湧昇は、平常時の東西水温差に関わる。南米沿岸では風と地球自転の影響で沿岸から離れる表層輸送が生じることがあり、下層の水が補う。水温躍層が浅く、下層の水が冷たいときは湧昇による冷却が大きくなり得る。赤道付近の湧昇と沿岸湧昇はともに鉛直輸送だが、その水平力学や境界条件は同一ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "upwelling"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B04 季節と長期変化",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ領域でも太陽放射、風、雲、海流、水温躍層の状態が季節ごとに変わる。異なる月の水温差をそのままENSOの強さと解釈しない。1982年の1月と8月の公表値には差があるが、季節周期と年々変動が混在する。夏冬という呼び名も南北半球で逆転するため、年月と領域を明示する。経年変化を調べる場合には測定製品の版変更や基準期間の影響も別途確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "CPC"
+              ]
+            },
+            {
+              "title": "B05 関連学問の地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海洋力学では流速と温度移流、熱力学では熱収支、気象学では対流と風、測地・リモートセンシングでは格子と観測誤差、統計学では面積加重平均を学ぶ。SSTは海面付近の状態量であり、深い層の熱含有量を測るには水温鉛直分布が必要である。大気との結合を評価するには地上風、降水、気圧、外向き長波放射なども併読する。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "PHYS",
+                "ENSO"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 混合層の熱収支",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "混合層を厚さhの均一な水柱と近似し、海面からの正味熱流束Qを正とする。水平移流・鉛直混合・躍層変動を無視すれば、水柱の蓄熱が水温変化を決める。実際には風によって混合層厚さも変わり、冷水の取り込みが生じるため、この式だけで観測時系列を再現することはできない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho c_p h\\frac{dT}{dt}=Q_{\\rm net}",
+                  "note": "ρ kg/m³、cp J/(kg K)、h m、Q W/m²。一定厚さ・移流なし。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "ENSO"
+              ]
+            },
+            {
+              "title": "T02 面積平均の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "等緯度経度格子では緯度によって面積が異なる。領域の平均を求める際には各海洋格子の代表面積を重みとし、利用可能な格子を選ぶ。球面の微小面積は緯度の余弦に比例する。格子平均の数値例はCPCの公式集約アルゴリズムを独立に再現したものではない。陸域を除く方法や有効セルの重みが製品によって異なることに注意する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline{T}=\\frac{\\sum_i A_iT_i}{\\sum_i A_i}",
+                  "note": "A_i m²、T_i ℃。対象海洋格子。等緯度経度格子ではA_iは概ねcosφ_iに比例。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "OI"
+              ]
+            },
+            {
+              "title": "T03 衛星と現場観測の融合",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "衛星の赤外放射観測は広域を覆うが、雲がある場合に海面を直接見通せないことがある。船舶・ブイなどは現場の観測を供給するが分布は均一ではない。OISSTは観測プラットフォームごとの偏りを補正し、観測を格子状に統合する解析製品である。日次製品は0.25度格子を持つが、月次指数を得る処理や欠測の扱いを日次製品の説明だけから断定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "OI",
+                "CPC"
+              ]
+            },
+            {
+              "title": "T04 観測代表性と誤差",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海面の薄い表皮と水中のセンサーでは測定する深さが異なる。風や日射の条件により表層の温度勾配が生じるため、異種観測の偏り補正は重要である。格子の内側に鋭い海流前線があれば平均値は個々の地点に一致しない。複数格子の誤差が空間相関を持つとき、格子数の平方根で誤差が必ず小さくなるとは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\operatorname{Var}(\\overline{T})=\\sum_i\\sum_j w_iw_j\\operatorname{Cov}(T_i,T_j)",
+                  "note": "正規化重みw、誤差の共分散を用いる一般式。"
+                }
+              ],
+              "refs": [
+                "OI"
+              ]
+            },
+            {
+              "title": "T05 仮想熱量計算",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度1025 kg/m³、比熱4000 J/(kg K)、厚さ20 mの混合層が一様に1 K上昇すると仮定する。単位面積の蓄熱増加は8.2×10⁷ J/m²となる。正味熱流束が100 W/m²で一定なら約9.5日が必要となる。海水温の上昇に必要な熱量は混合層の厚さに比例するので、同じSST偏差でも貯熱量が同じとは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta H_A=\\rho c_ph\\Delta T=8.2\\times10^7\\ \\mathrm{J/m^2}",
+                  "note": "仮想条件。実際のNiño海域の熱収支ではない。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データ列を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典のヘッダーはYR MONに続いて各Niño海域のSSTとANOMが交互に並ぶ。SEA.29は最初のSST列を対象とする。NEXUSの現行取得処理では月が終了した行を対象にし、重複期間や列数を検査する。系列種別はANALYSIS。原典の取得日時と対象月を分けて記録する。原典にない月を自動的にゼロとみなさない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 比較の基準",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 1+2の絶対水温とNiño 4の絶対水温の差は空間的な気候状態を示すが、異常の強さを直接示さない。別海域の面積や経度範囲が重なる場合もあり、四つの指標を単純平均して全球値を作ることはできない。前年同月比較と同じ平年値に対する偏差比較を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T_{\\rm space}=T_{4}-T_{1+2}",
+                  "note": "同一月の2領域の絶対水温差。℃またはKの差。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA"
+              ]
+            },
+            {
+              "title": "E03 公表データの具体例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1982年1月のNiño 1+2は24.28℃、1982年8月は21.71℃であり、差は−2.57℃である。しかし平年差は1月−0.24℃、8月+0.85℃となっている。8月の方が絶対水温は低いが、その月の通常の水温に対しては高いという実例である。年月を固定した教材例であり、現在の海況を示さない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "example"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "E04 限界と異常",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "小さな海域の平均には沿岸付近の変動が比較的反映されやすいが、一地点の海岸水温や海洋災害の予報を代替できるわけではない。沿岸波、局地風、降水、河川水の流入などによって実海域の状態は変化する。極端な海面水温が現れた場合、原典の版、周囲の格子、観測点、解析誤差を確認し、単純な数値しきい値で誤りと判定しない。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "E05 判断手順",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "領域・月・絶対水温・解析製品・単位を先に確定する。同じ原典系列で年月別の比較を行い、季節性と長期変化を区別する。次に他のNiño海域、平年差、貯熱量や風場を検討する。取得コードの存在は本番通信や保存の実証ではない。原典データが更新される可能性があるため、再現性には版と取得時刻を残す。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "CPC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 漁業と気候リスク",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "沿岸湧昇は冷水だけでなく栄養塩輸送にも関わる。水温変化が漁業や海洋生態系へ影響する可能性を理解するには、酸素、栄養塩、海流、種ごとの生息条件を考える。SSTの一指標と漁獲量に相関があっても、操業規制、漁獲努力量、資源量の変化を除かずに因果関係を決めることはできない。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "ENSO"
+              ]
+            },
+            {
+              "title": "P02 仮想施設の気候情報利用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の冷房電力や水需要は地域の実際の気温や湿度、施設稼働、人口などに依存する。ENSO情報は季節予測を理解する背景情報として使い、南米沖の海面温度を大阪の設計外気条件へ変換しない。季節予報、負荷履歴、複数の気象シナリオを用い、設備のピーク容量と年間消費量を別々に検討する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "CPC"
+              ]
+            },
+            {
+              "title": "P03 電気職の設備管理",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "受変電設備や空調設備を評価する際、気候変動への備えとして長期傾向を検討することは有益だが、実際の盤内温度や負荷電流を測定することが優先される。海面水温指数は施設台帳の設計条件とは区別し、異常気象の背景を理解する補助資料として出典を記録する。高温・豪雨への対策は地域の公的ハザード情報と現場調査に基づく。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P04 国家資格との接続",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の海洋・大気相互作用、技術士の環境・データ評価、電気設備の熱設計に関連する。個別過去問は未照合なので登録しない。熱容量の次元、水平・鉛直移流、面積平均、解析値の代表性を他の観測指標にも応用する。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "OI"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "Niño 1+2の範囲は？",
+                  "answer": "0–10°S、90–80°W。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SSTは地上気温か。",
+                  "answer": "違う。海面付近の水温。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8月が1月より冷たいなら平年差も負か。",
+                  "answer": "季節の平年値に依存する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "OISSTは単一ブイの実測か。",
+                  "answer": "違う。複数観測を統合した解析。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水温1℃上昇は1K上昇と同じか。",
+                  "answer": "温度差として同じ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "陸地格子を気温で埋めてよいか。",
+                  "answer": "海洋指標の定義を壊すため不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "深層まで同温とみなせるか。",
+                  "answer": "不可。鉛直構造がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "絶対水温だけでENSOを判定できるか。",
+                  "answer": "不可。公式指数・期間・定義が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "混合層が2倍厚いと同じ温度変化の熱量は？",
+                  "answer": "他条件一定なら2倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測は0℃か。",
+                  "answer": "違う。未取得や未公表を区別。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA",
+                "OI"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "region": {
+            "path": "figures/SEA.29/region.svg",
+            "alt": "Niño 1+2の範囲",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "upwelling": {
+            "path": "figures/SEA.29/upwelling.svg",
+            "alt": "東部湧昇",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "pipeline": {
+            "path": "figures/SEA.29/pipeline.svg",
+            "alt": "観測と解析",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "example": {
+            "path": "figures/SEA.29/example.svg",
+            "alt": "1982年のCPC公表値",
+            "caption": "NOAA CPC sstoi.indicesの過去値を自作図に整理。",
+            "source": "NOAA CPC sstoi.indices"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world500_catalog.json",
+          "section": "ID、名称、単位、期間",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
+          "section": "月次10列、SST/ANOM、ANALYSIS",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CPC",
+          "organization": "NOAA CPC",
+          "title": "Current Monthly Atmospheric and Sea Surface Temperatures Index Values",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+          "section": "月次OISST v2.1、1991–2020、4海域の定義",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA CPC",
+          "title": "sstoi.indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+          "section": "公開テキストのヘッダー、1982–1983年の例",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OI",
+          "organization": "NOAA NCEI",
+          "title": "Optimum Interpolation Sea Surface Temperature",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "section": "衛星・船舶・ブイ、偏り補正、補間、Huang et al. DOI 10.1175/JCLI-D-20-0166.1",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA",
+          "title": "Effects of ENSO in the Pacific",
+          "url": "https://www.noaa.gov/jetstream/tropical/enso/enso-patterns",
+          "section": "貿易風、湧昇、水温躍層",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ENSO",
+          "organization": "NOAA PMEL",
+          "title": "ENSO as an Integrating Concept in Earth Science",
+          "url": "https://www.pmel.noaa.gov/pubs/outstand/mcph2969/mcph2969.shtml",
+          "section": "Bjerknes feedback、赤道波。検索抜粋確認",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONI",
+          "organization": "NOAA CPC",
+          "title": "CPC adopts Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/announcement.php",
+          "section": "2026年2月の公式運用変更",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "エルニーニョ/ラニーニャ現象 FAQ",
+          "url": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html",
+          "section": "監視海域・基準値・5か月平均と6か月継続条件。検索抜粋確認",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "大気海洋相互作用・ENSO"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境・データ評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.30",
+          "relation": "絶対水温と平年差の比較"
+        },
+        {
+          "id": "SEA.31",
+          "relation": "東部の異なる領域を比較"
+        },
+        {
+          "id": "SEA.35",
+          "relation": "中央東部海域を比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一NOAA CPC月次OISST v2.1・海域・版・単位。ANALYSIS、終了月。1991–2020基準。日次値やRONIに代用しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Niño 1+2は南米に近い東部太平洋の海域です。",
+            "月平均SSTは海面付近の温度の期間統計です。",
+            "湧昇や季節性が重要で、絶対水温と平年差を区別します。"
+          ],
+          "figures": [
+            "region"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 海域・期間・単位"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "Niño 1+2は南米に近い東部太平洋の海域です。",
+            "月平均SSTは海面付近の温度の期間統計です。",
+            "湧昇や季節性が重要で、絶対水温と平年差を区別します。",
+            "衛星の赤外放射観測は広域を覆うが、雲がある場合に海面を直接見通せないことがある。船舶・ブイなどは現場の観測を供給するが分布は均一ではない。OISSTは観測プラットフォームごとの偏りを補正し、観測を格子状に統合する解析製品である。日次製品は0.25度格子を持つが、月次指数を得る処理や欠測の扱いを日次製品の説明だけから断定しない。",
+            "1982年1月のNiño 1+2は24.28℃、1982年8月は21.71℃であり、差は−2.57℃である。しかし平年差は1月−0.24℃、8月+0.85℃となっている。8月の方が絶対水温は低いが、その月の通常の水温に対しては高いという実例である。年月を固定した教材例であり、現在の海況を示さない。"
+          ],
+          "figures": [
+            "region",
+            "upwelling",
+            "example"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 海域・期間・単位"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 衛星と現場観測の融合"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 公表データの具体例"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA",
+            "OI",
+            "PHYS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 海域・期間・単位",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 混合層の熱収支",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 面積平均の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 衛星と現場観測の融合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 公表データの具体例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 仮想施設の気候情報利用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "月平均水温は月平年差でも日次観測でもない",
+          "欠測"
+        ],
+        "principle": [
+          "混合層",
+          "湧昇",
+          "水温躍層"
+        ],
+        "definition": [
+          "海面水温"
+        ],
+        "contrast": [
+          "絶対水温",
+          "平年差"
+        ]
+      }
+    }
+  }
+}

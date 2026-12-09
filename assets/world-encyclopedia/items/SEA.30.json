@@ -1,0 +1,776 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.30": {
+      "metric_id": "SEA.30",
+      "title_ja": "Niño 1+2 海面水温 月平年差",
+      "title_en": "Niño 1+2 monthly sea surface temperature anomaly",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "エルニーニョ・南方振動は熱帯太平洋で海洋と大気の状態が相互作用する気候変動である。海面水温の分布、貿易風、気圧、降水などが変動し、その影響は熱帯域の外にも及ぶ。東部と西部の海洋状態の差や赤道付近の海洋力学が、現象の発達と衰退を理解する上で重要になる。海面水温の監視には複数の領域と統計指標があり、現象の定義は観測機関と集計方法によって異なる。海面水温の単独の値から世界各地の天候を決定できるわけではない。",
+        "scope": "ENSO上位概念。日英記事にアクセス確認。詳細な本文照合は残る。",
+        "difference": "本指標はNiño 1+2の固定平年期間に対する単月偏差で、ENSO公式判定とは異なる。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "エルニーニョ・南方振動",
+          "url": "https://ja.wikipedia.org/wiki/エルニーニョ・南方振動"
+        },
+        "en": {
+          "title": "El Niño–Southern Oscillation",
+          "url": "https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation"
+        },
+        "attribution": "Wikipedia contributors。逐語引用・図版転用なし。独立説明。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Niño 1+2 海面水温 月平年差",
+        "lead": "月平年差は同じ暦月の基準水温からの差です。 Niño 1+2では1991～2020年の基準を用いるCPC月次系列を取得します。 正偏差は絶対的な高温ではなく、単月偏差は公式ENSO判定そのものではありません。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 季節を除いて異常を見る",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 1+2海域では水温に季節周期があり、絶対水温の月間差だけでは平年からのずれを比較しにくい。月平年差は同じ暦月の基準水温を引いた量で、通常の季節状態からどちら向きにどれだけ離れているかを表す。海域の絶対水温が低くても正偏差となり得る。偏差を使う目的は海面水温そのものを消去することではなく、比較の基準を明示することである。"
+                },
+                {
+                  "type": "figure",
+                  "id": "region"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA"
+              ]
+            },
+            {
+              "title": "B02 公式定義と期間",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象はNiño 1+2の月次OISST v2.1平年差であり、CPCは1991–2020を基準期間として示している。領域は赤道から南緯10度、西経90度から80度。単位は℃の温度差。NEXUSは原典の最初のANOM列を読み、独自の平年差で上書きしない。年や月の異なる値の比較では同じ基準期間・海域・製品を用いる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T'_{y,m}=T_{y,m}-C_m",
+                  "note": "C_mは同一暦月・領域の平年値℃。T'は温度差℃。"
+                },
+                {
+                  "type": "key",
+                  "text": "正偏差は絶対的な高温の意味ではない。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 平年差の視覚化",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1982年1月は24.28℃でも平年差は−0.24℃、8月は21.71℃でも+0.85℃である。丸め値から逆算した平年値はそれぞれ24.52℃と20.86℃である。月ごとに比較基準が違うため、絶対水温の高低と平年差の符号が逆転する。グラフでは平年差のゼロ線が基準値との一致を表し、海水が0℃である意味ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "example"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "CPC"
+              ]
+            },
+            {
+              "title": "B04 基準期間と改訂",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "基準期間を変更すると、同じ観測値から算出する偏差も変化する。固定平年値の指数は特定期間を基準とした比較に適する一方、長期的な平均状態の変化の影響を受ける。気象庁はENSO監視に前年までの30年基準を用い、NOAAも公式監視にRONIを採用している。これらを固定基準のNiño 1+2月偏差と同一視しない。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "JMA",
+                "RONI"
+              ]
+            },
+            {
+              "title": "B05 知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "偏差の符号や持続性から海洋状態の変動を学ぶ際には、季節調整、移動平均、気候トレンド、正のフィードバック、海洋波動を接続する。海域の偏差は大気と海洋の複雑な状態の一つの投影である。沿岸寄りの変動と太平洋中央部の変動が一致しない事例も考え、領域を越えた海面水温、風、海面高度、躍層深度を併読する。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "ENSO"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 平年値の統計",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定した30年間の同じ月の水温を単純平均する概念式を考える。月別に計算することで年周期を考慮する。実際の製品は品質管理や格子処理を経るため、丸められた公開指数を再平均した結果が公式平年値と完全一致する保証はない。欠測の扱い、集計期間、改訂版が結果に影響する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_m=\\frac{1}{N}\\sum_{y=1991}^{2020}T_{y,m}",
+                  "note": "N=30は欠測なしの場合の概念例。CPCアルゴリズムの再実装ではない。"
+                }
+              ],
+              "refs": [
+                "CPC"
+              ]
+            },
+            {
+              "title": "T02 Bjerknesフィードバック",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "東部の暖水偏差が東西の水温差を縮め、貿易風の弱化につながる場合、東部の冷水供給が弱まり暖偏差がさらに増すことがある。これが大気海洋結合の正のフィードバックの一例である。ただし海洋の遅れた応答、熱量の再配分、外部の風擾乱も働くので単純な指数増加は続かない。Niño 1+2の偏差だけから結合の強さを定量決定できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "feedback"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "ENSO"
+              ]
+            },
+            {
+              "title": "T03 海洋波と水温躍層",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "赤道域では風応力の変化が海洋波を通して遠方へ伝わる。海洋内部の温度境界が深くなると、湧昇水の温度が変わり、海面水温偏差へ影響し得る。単純な換算重力二層モデルでは内部重力波速度を見積もれる。赤道ケルビン波とロスビー波には異なる伝播特性があり、海岸での反射や風の時空間分布も重要である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "c=\\sqrt{g'h}",
+                  "note": "1.5層浅水系近似。g' m/s²、h m、c m/s。観測速度の断定ではない。"
+                }
+              ],
+              "refs": [
+                "ENSO",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T04 偏差の不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測月の解析値と平年値の両方に不確かさがあり、その差にも誤差が伝播する。同じ観測製品から求めた値には系統的な誤差が共通に含まれることがある。差を取ってもすべての誤差が相殺されるわけではない。偏差の桁数は測定の絶対精度を意味しない。原典に個別の不確かさ列がない場合は、任意の数値を付け加えない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "u_{T'}^2=u_T^2+u_C^2-2\\operatorname{Cov}(T,C)",
+                  "note": "同じ単位℃の差の分散。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "DATA"
+              ]
+            },
+            {
+              "title": "T05 仮想比較計算",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ月の絶対水温が25.0℃で、旧平年値が24.0℃、新平年値が24.5℃と仮定する。旧偏差は+1.0℃、新偏差は+0.5℃となるが、観測値そのものは変わらない。基準変更前後の偏差を無調整で連結すると、時系列の不連続を実際の海洋変化と見誤り得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T'_{\\rm new}-T'_{\\rm old}=C_{\\rm old}-C_{\\rm new}",
+                  "note": "同一Tを仮定。温度差℃。"
+                }
+              ],
+              "refs": [
+                "CPC"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 原典取得列",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SEA.30はsstoi.indicesのNiño 1+2直後のANOM列であり、NEXUSではANALYSISとして扱う。取得処理は月が終了していること、列数と期間の一意性などを確認する。月次値の欠測や未公表をゼロ偏差へ補完しない。系列の更新日時と対象月を別々に記録する。平年期間の表記はCPCの月次系列の説明に従う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 ENSO判定の混同防止",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年2月からNOAA CPCは相対海洋ニーニョ指数RONIを公式監視・予測に採用している。従来のONIはNiño 3.4の3か月平均偏差で、RONIは熱帯海洋全体の変動を考慮する。気象庁はNiño 3相当海域における前年までの30年基準との差を5か月平均し、±0.5℃以上または以下の条件が6か月以上続くことを用いる。Niño 1+2単月偏差にこの判定を直接適用しない。"
+                },
+                {
+                  "type": "key",
+                  "text": "単月のNiño 1+2偏差は公式ENSO判定指数ではない。"
+                }
+              ],
+              "refs": [
+                "RONI",
+                "JMA",
+                "CPC"
+              ]
+            },
+            {
+              "title": "E03 歴史的な変動例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典の1982年6月から12月には、Niño 1+2の平年差が−0.29、+0.24、+0.85、+1.33、+1.80、+2.78、+2.89℃と推移した。これは固定された過去期間の例である。沿岸側の暖偏差が拡大した過程を確認できるが、原因の定量評価には風や躍層深度、他海域の指数を併用する必要がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "history"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "E04 相関と因果",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "偏差と降水などの変数の相関を求める場合、季節周期、長期トレンド、自己相関、時間遅れを検討する。偏差の系列は独立な月が並ぶとは限らない。単純な相関係数だけで因果関係や予測精度を確定しない。比較対象の地域、期間、ラグを事前に定め、多数の相関から都合のよい結果だけを取り出さない。"
+                }
+              ],
+              "refs": [
+                "ENSO",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "E05 判断チェック",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海域、対象月、基準期間、製品、偏差列、単位、データの版と公開状況を照合する。正負は基準値に対する符号である。現在の状態を判定する際は最新の公式監視情報も確認し、過去の教材例を速報値として扱わない。NEXUSの原典解析コードが存在していても実通信・保存の検証とは区別する。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 沿岸リスクの科学的背景",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "沿岸の暖偏差は水産資源の分布、海洋生態系、局地的な降雨条件の変動を考える手掛かりになるが、具体的な被害規模を決める指標ではない。降水には大気の安定度、水蒸気供給、風の収束、地形などが関わる。災害評価では地域の警報、観測、予測、地形、土地利用を確認する。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "ENSO"
+              ]
+            },
+            {
+              "title": "P02 季節予測と施設運用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の施設運用ではENSOを季節的な気象変動の背景として参照し、実際の気温や降雨の地域予測を別途利用する。たとえば冷房の予備費を検討するなら、複数の外気温シナリオ、運転時間、負荷率、電力契約単価を用いて試算する。遠方の海域の月偏差を施設の負荷増加率へ直接変換しない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "RONI"
+              ]
+            },
+            {
+              "title": "P03 公共施設リスク評価",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎、学校、上下水道施設の維持管理計画では、暑熱や強雨、渇水、停電への対応を個別に整理する。海洋指数が変化したという理由だけで設備の耐力や能力を判定できない。季節予報の不確かさを明記し、短期警報や現場計測に基づく運用手順を整備する。リスク情報の更新日と対象期間を記録して古い予測との混同を防ぐ。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P04 資格・次の学習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では大気海洋相互作用、気候変動、海面水温偏差が関連する。技術士では不確実性を伴う環境データの評価と計画が関連する。過去問番号は未照合なので登録しない。次の学習ではNiño 3、4、3.4を比較して、同じ月でも暖偏差の分布が異なることを検討する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "ENSO"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "平年差+1℃は水温1℃か。",
+                  "answer": "違う。基準より1℃高い。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準期間は？",
+                  "answer": "CPC月次OISSTは1991–2020。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準値を高くすると偏差は？",
+                  "answer": "同じSSTなら小さくなる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単月+0.5℃で気象庁のENSO判定か。",
+                  "answer": "違う。領域・基準・5か月平均・継続条件がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2026年2月のCPC公式監視変更は？",
+                  "answer": "RONIを採用。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "偏差のゼロは水温ゼロか。",
+                  "answer": "基準値と一致する意味。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二つの海域の偏差は必ず一致か。",
+                  "answer": "海域ごとに変動が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正のフィードバックは無限に続くか。",
+                  "answer": "遅れた応答や負の過程がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月偏差と設備負荷は比例か。",
+                  "answer": "地域気象や運用条件が別途必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を偏差0にできるか。",
+                  "answer": "不可。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "JMA",
+                "RONI",
+                "DATA"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "region": {
+            "path": "figures/SEA.30/region.svg",
+            "alt": "Niño 1+2の範囲",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "feedback": {
+            "path": "figures/SEA.30/feedback.svg",
+            "alt": "正のフィードバック",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "example": {
+            "path": "figures/SEA.30/example.svg",
+            "alt": "1982年のCPC公表値",
+            "caption": "NOAA CPC sstoi.indicesの過去値を自作図に整理。",
+            "source": "NOAA CPC sstoi.indices"
+          },
+          "history": {
+            "path": "figures/SEA.30/history.svg",
+            "alt": "1982年の月偏差推移",
+            "caption": "NOAA CPC sstoi.indicesの過去値を自作図に整理。",
+            "source": "NOAA CPC sstoi.indices"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world500_catalog.json",
+          "section": "ID、名称、単位、期間",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
+          "section": "月次10列、SST/ANOM、ANALYSIS",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CPC",
+          "organization": "NOAA CPC",
+          "title": "Current Monthly Atmospheric and Sea Surface Temperatures Index Values",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+          "section": "月次OISST v2.1、1991–2020、4海域の定義",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA CPC",
+          "title": "sstoi.indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+          "section": "公開テキストのヘッダー、1982–1983年の例",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OI",
+          "organization": "NOAA NCEI",
+          "title": "Optimum Interpolation Sea Surface Temperature",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "section": "衛星・船舶・ブイ、偏り補正、補間、Huang et al. DOI 10.1175/JCLI-D-20-0166.1",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA",
+          "title": "Effects of ENSO in the Pacific",
+          "url": "https://www.noaa.gov/jetstream/tropical/enso/enso-patterns",
+          "section": "貿易風、湧昇、水温躍層",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ENSO",
+          "organization": "NOAA PMEL",
+          "title": "ENSO as an Integrating Concept in Earth Science",
+          "url": "https://www.pmel.noaa.gov/pubs/outstand/mcph2969/mcph2969.shtml",
+          "section": "Bjerknes feedback、赤道波。検索抜粋確認",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONI",
+          "organization": "NOAA CPC",
+          "title": "CPC adopts Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/announcement.php",
+          "section": "2026年2月の公式運用変更",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "エルニーニョ/ラニーニャ現象 FAQ",
+          "url": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html",
+          "section": "監視海域・基準値・5か月平均と6か月継続条件。検索抜粋確認",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "大気海洋相互作用・ENSO"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境・データ評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.29",
+          "relation": "絶対水温と平年差の比較"
+        },
+        {
+          "id": "SEA.32",
+          "relation": "東部の異なる領域を比較"
+        },
+        {
+          "id": "SEA.36",
+          "relation": "中央東部海域を比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一NOAA CPC月次OISST v2.1・海域・版・単位。ANALYSIS、終了月。1991–2020基準。日次値やRONIに代用しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "月平年差は同じ暦月の基準水温からの差です。",
+            "Niño 1+2では1991～2020年の基準を用いるCPC月次系列を取得します。",
+            "正偏差は絶対的な高温ではなく、単月偏差は公式ENSO判定そのものではありません。"
+          ],
+          "figures": [
+            "region"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 公式定義と期間"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "月平年差は同じ暦月の基準水温からの差です。",
+            "Niño 1+2では1991～2020年の基準を用いるCPC月次系列を取得します。",
+            "正偏差は絶対的な高温ではなく、単月偏差は公式ENSO判定そのものではありません。",
+            "赤道域では風応力の変化が海洋波を通して遠方へ伝わる。海洋内部の温度境界が深くなると、湧昇水の温度が変わり、海面水温偏差へ影響し得る。単純な換算重力二層モデルでは内部重力波速度を見積もれる。赤道ケルビン波とロスビー波には異なる伝播特性があり、海岸での反射や風の時空間分布も重要である。",
+            "原典の1982年6月から12月には、Niño 1+2の平年差が−0.29、+0.24、+0.85、+1.33、+1.80、+2.78、+2.89℃と推移した。これは固定された過去期間の例である。沿岸側の暖偏差が拡大した過程を確認できるが、原因の定量評価には風や躍層深度、他海域の指数を併用する必要がある。"
+          ],
+          "figures": [
+            "region",
+            "feedback",
+            "example"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 公式定義と期間"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 海洋波と水温躍層"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 歴史的な変動例"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA",
+            "OI",
+            "PHYS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 公式定義と期間",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 平年値の統計",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 Bjerknesフィードバック",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 海洋波と水温躍層",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 歴史的な変動例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 季節予測と施設運用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "単月のNiño 1+2偏差",
+          "欠測"
+        ],
+        "principle": [
+          "Bjerknesフィードバック",
+          "水温躍層"
+        ],
+        "definition": [
+          "平年差"
+        ],
+        "contrast": [
+          "絶対水温"
+        ]
+      }
+    }
+  }
+}
