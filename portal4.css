@@ -2781,14 +2781,24 @@ header.nexus-command-center {
 }
 @media (max-width: 680px) {
   header.nexus-command-center {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
     min-height: 0;
     padding-block: 8px;
   }
   .nexus-command-center .sp41brand {
     min-width: 0;
     gap: 6px;
+  }
+  .nexus-command-center .sp41brand h1 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow-wrap: normal;
+  }
+  .nexus-command-center .sp41brand h1 .tag {
+    white-space: nowrap;
   }
   .nexus-command-center .sp41brand img {
     width: 32px;
@@ -2798,8 +2808,21 @@ header.nexus-command-center {
     display: none;
   }
   .nexus-command-center > .nexus-command-controls {
-    justify-content: flex-end;
-    flex-wrap: nowrap;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nexus-command-center > .nexus-command-controls > * {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .nexus-command-center > .nexus-command-controls .theme-control {
+    min-width: 0;
+  }
+  .nexus-command-center > .nexus-command-controls #themeSelect {
+    min-width: 0;
+    max-width: 100%;
   }
   .nexus-command-center #studyModes {
     gap: 4px;
