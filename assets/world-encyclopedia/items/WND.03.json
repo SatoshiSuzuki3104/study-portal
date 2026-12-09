@@ -9,7 +9,7 @@
       "title_en": "Daily mean wind speed at 180 m above ground",
       "unit": "m/s",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "風速は風の速度の大きさを表す量であり、気象観測や工学では測定高さと平均時間が重要となる。地表面付近では地面との摩擦や地表の状態、温度成層によって風の鉛直分布が変化する。風速を測定するには回転式や超音波式の風速計などが利用される。高い位置の風況は風力発電や大気境界層の理解に関係するが、単一高度の値から他の高さの風速を必ず求められるわけではない。風速の大きさを平均した値と、風向を含む速度ベクトルを平均した値は異なる場合がある。時間平均と瞬間の極値も区別する必要がある。",
@@ -202,7 +202,8 @@
                 "DOE",
                 "SAM",
                 "TURB",
-                "HANDBOOK"
+                "HANDBOOK",
+                "SPEC"
               ]
             },
             {
@@ -253,13 +254,23 @@
                   "type": "math",
                   "latex": "|\\Delta\\mathbf V|/60=\\sqrt{8^2+8^2}/60\\simeq0.189",
                   "note": "仮想s⁻¹。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象学的な風向φを北から時計回りに測る風の吹いてくる方向とすれば、東向き成分u=−V sinφ、北向き成分v=−V cosφとなる。例えば北風8m/sならu=0、v=−8m/sである。風向と運動方向を逆に解釈すると鉛直方向の風の回転や輸送方向の説明を誤る。角度の度とラジアンを計算時に区別する。今回の指標は風向そのものを出力しないので、こうした解析には別の風向系列が必要となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "u=-V\\sin\\phi,\\quad v=-V\\cos\\phi",
+                  "note": "気象学的風向、北基準・時計回り。"
                 }
               ],
               "refs": [
                 "DOE",
                 "SAM",
                 "TURB",
-                "HANDBOOK"
+                "HANDBOOK",
+                "SPEC"
               ]
             },
             {
@@ -377,6 +388,10 @@
                 {
                   "type": "text",
                   "text": "仮想の温位290K、温位勾配0.01K/m、水平風シアの大きさ0.04s⁻¹、重力加速度9.81m/s²なら乾燥大気の勾配Richardson数は約0.211となる。これは局所勾配の理想的な指標である。値だけで乱流の有無を断定せず、湿潤条件や非定常な流れ、鉛直分解能も考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "低層ジェットの極大高度を推定するには対象高度の上下に十分な観測点があることが望ましい。三高度の標本だけでは極大の正確な位置を特定できないことがある。気温成層や風向の変化も調べ、固定地上高のモデル値であるという制約を明示する。高層における実測の補間誤差も独立に評価する。"
                 }
               ],
               "refs": [
@@ -747,6 +762,14 @@
           "url": "https://www.energy.gov/cmei/systems/windexchange/large-community-wind-handbook",
           "section": "風況測定、分布、発電量の不確かさ",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SPEC",
+          "organization": "Atmospheric Chemistry and Physics",
+          "title": "Evaluation of methods to determine the surface mixing layer height of the atmospheric boundary layer in the central Arctic during polar night and transition to polar day in cloudless and cloudy conditions",
+          "url": "https://acp.copernicus.org/articles/23/15473/2023/acp-23-15473-2023.html",
+          "section": "乾燥温位と水平風成分による勾配Richardson数",
+          "checked_at": "2026-12-09"
         }
       ],
       "qualifications": [
@@ -972,6 +995,14 @@
                 },
                 {
                   "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
                   "type": "math"
                 }
               ]

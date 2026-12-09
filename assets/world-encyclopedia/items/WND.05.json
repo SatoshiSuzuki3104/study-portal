@@ -9,7 +9,7 @@
       "title_en": "Daily mean theoretical wind power density at 120 m above ground, standard density",
       "unit": "W/m²",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "風力は風の持つ運動エネルギーを利用する技術に関係する。一定の空気密度のもとで、風が受風面に垂直に流れる場合、単位時間に通過する質量は風速に比例し、単位質量当たりの運動エネルギーは風速の二乗に比例する。このため単位面積を通過する理論的なパワーは風速の三乗に比例する。風車は風の持つ全エネルギーを取り出せるわけではなく、空力特性や発電機、制御装置の条件によって出力が変わる。変動する風速の理論風力密度を求めるときは、風速の平均と三乗の平均の違いに注意する。",
@@ -213,7 +213,8 @@
                 "SAM",
                 "TURB",
                 "HANDBOOK",
-                "LOSS"
+                "LOSS",
+                "SPEC"
               ]
             },
             {
@@ -264,6 +265,15 @@
                   "type": "math",
                   "latex": "E[P_e]=\\int_0^\\infty P_e(v)f(v)\\,dv",
                   "note": "期待電気出力。"
+                },
+                {
+                  "type": "text",
+                  "text": "Weibull分布の累積分布は1−exp[−(v/c)^k]で表される。仮想のk=2、c=8m/sなら風速が10m/sを超える確率はexp[−(10/8)²]≒0.210となる。この超過確率は連続分布の仮想例であり、風車が停止する確率や実際の塚本の強風頻度ではない。定格出力の到達頻度を見積もるには対象機種のパワーカーブと代表性のある長期風況を使う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Pr(V>v)=e^{-(v/c)^k}",
+                  "note": "仮想Weibull分布の超過確率、v≥0。"
                 }
               ],
               "refs": [
@@ -271,7 +281,8 @@
                 "SAM",
                 "TURB",
                 "HANDBOOK",
-                "LOSS"
+                "LOSS",
+                "SPEC"
               ]
             },
             {
@@ -366,8 +377,8 @@
                 },
                 {
                   "type": "math",
-                  "latex": "E[P_e]=\\int_0^\\infty P_e(v)f(v)\\,dv",
-                  "note": "仮想パワーカーブと確率密度。"
+                  "latex": "E=12\\times20+12\\times100=1440",
+                  "note": "仮想の日発電量kWh。"
                 }
               ],
               "refs": [
@@ -393,6 +404,10 @@
                 {
                   "type": "text",
                   "text": "期待電気出力は風速確率密度と風車固有のパワーカーブの積を積分して求めることができる。理論風力密度の期待値では被積分関数が風速の三乗となるが、電気出力の場合は定格制御や停止によって異なる関数になる。設備の利用可能率や出力抑制を扱う際には条件と適用範囲を明記する。"
+                },
+                {
+                  "type": "text",
+                  "text": "形状母数の推定に使った期間と評価に使う期間を分けると、分布の適合性を独立に検討できる。高風速側の標本の少なさが三次モーメントの推定に与える影響にも注意する。"
                 }
               ],
               "refs": [
@@ -768,6 +783,14 @@
           "url": "https://www.energy.gov/cmei/systems/windexchange/large-community-wind-handbook",
           "section": "風況測定、分布、発電量の不確かさ",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SPEC",
+          "organization": "Springer / Energy Informatics",
+          "title": "Influence of Weibull parameters on the estimation of wind energy potential",
+          "url": "https://link.springer.com/article/10.1186/s40807-023-00075-y",
+          "section": "Weibull分布と風力資源評価",
+          "checked_at": "2026-12-09"
         }
       ],
       "qualifications": [
@@ -997,6 +1020,14 @@
                 },
                 {
                   "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
                   "type": "math"
                 }
               ]

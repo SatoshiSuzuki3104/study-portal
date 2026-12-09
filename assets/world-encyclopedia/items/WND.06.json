@@ -9,7 +9,7 @@
       "title_en": "Daily mean theoretical wind power density at 180 m above ground, standard density",
       "unit": "W/m²",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "風力は風の持つ運動エネルギーを利用する技術に関係する。一定の空気密度のもとで、風が受風面に垂直に流れる場合、単位時間に通過する質量は風速に比例し、単位質量当たりの運動エネルギーは風速の二乗に比例する。このため単位面積を通過する理論的なパワーは風速の三乗に比例する。風車は風の持つ全エネルギーを取り出せるわけではなく、空力特性や発電機、制御装置の条件によって出力が変わる。変動する風速の理論風力密度を求めるときは、風速の平均と三乗の平均の違いに注意する。",
@@ -165,7 +165,7 @@
                 {
                   "type": "math",
                   "latex": "P_{wind}=\\int_A\\frac12\\rho v^3\\,dA",
-                  "note": "面に垂直な流れ、理想積分。"
+                  "note": "面に垂直な一方向流、理想積分。"
                 },
                 {
                   "type": "math",
@@ -213,7 +213,8 @@
                 "SAM",
                 "TURB",
                 "HANDBOOK",
-                "LOSS"
+                "LOSS",
+                "SPEC"
               ]
             },
             {
@@ -264,6 +265,15 @@
                   "type": "math",
                   "latex": "dA=2\\sqrt{R^2-y^2}\\,dy",
                   "note": "円形ロータの水平微小帯。"
+                },
+                {
+                  "type": "text",
+                  "text": "風車に入射する風の方向がロータ面法線と一致しないときには、面を通過する質量流量と速度ベクトルの関係を確認する。単純な流れの運動エネルギー流束は密度、速さの二乗、法線方向速度の積の半分となる。実際のヨーずれによる電気出力の低下を一律の余弦三乗則で表すことはできず、空力・制御の条件を別途検討する。現行の固定密度指標は風向を入力に使わず、風に垂直な面の理論値を求める。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P=\\int_A\\tfrac12\\rho |\\mathbf v|^2(\\mathbf v\\cdot\\mathbf n)\\,dA",
+                  "note": "法線方向に流入する理想運動エネルギー流束。"
                 }
               ],
               "refs": [
@@ -271,7 +281,8 @@
                 "SAM",
                 "TURB",
                 "HANDBOOK",
-                "LOSS"
+                "LOSS",
+                "SPEC"
               ]
             },
             {
@@ -393,6 +404,10 @@
                 {
                   "type": "text",
                   "text": "仮想の後流で一様な風速が8m/sから7m/sに変化すれば固定密度の理論流束比は(7/8)³≒0.670となる。実風車の出力比が同じとは限らない。後流の広がり、乱流、配置、風向、パワーカーブが関係する。指定高度のモデル予報から発電所全体の後流損失率を確定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の二つのロータ半径を比較する場合、同じ一様風で半径が2倍なら掃引面積と理論流入パワーは4倍になる。ただし機器の定格出力や構造条件、回転速度、翼の設計は同一とは限らない。ロータ面積の倍率をそのまま発電量の倍率とすることは避ける。"
                 }
               ],
               "refs": [
@@ -768,6 +783,14 @@
           "url": "https://www.energy.gov/cmei/systems/windexchange/large-community-wind-handbook",
           "section": "風況測定、分布、発電量の不確かさ",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SPEC",
+          "organization": "US DOE",
+          "title": "How Do Wind Turbines Survive Severe Weather and Storms?",
+          "url": "https://www.energy.gov/cmei/wind/articles/how-do-wind-turbines-survive-severe-weather-and-storms",
+          "section": "パワーカーブ・定格領域・強風時停止",
+          "checked_at": "2026-12-09"
         }
       ],
       "qualifications": [
@@ -997,6 +1020,14 @@
                 },
                 {
                   "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
                   "type": "math"
                 }
               ]
