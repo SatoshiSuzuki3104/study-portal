@@ -2781,7 +2781,7 @@ header.nexus-command-center {
 }
 @media (max-width: 680px) {
   header.nexus-command-center {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     min-height: 0;
     padding-block: 8px;
@@ -2797,9 +2797,32 @@ header.nexus-command-center {
   .nexus-command-center .nexus-command-label {
     display: none;
   }
+  .nexus-command-center .sp41brand h1 {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .nexus-command-center .sp41brand .tag {
+    display: inline-block;
+    white-space: nowrap;
+  }
   .nexus-command-center > .nexus-command-controls {
-    justify-content: flex-end;
-    flex-wrap: nowrap;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .nexus-command-center .nexus-command-controls > button,
+  .nexus-command-center .theme-control,
+  .nexus-command-center .theme-control > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  #cloudPanel .cloud-top > .row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  #cloudPanel .cloud-top > .row > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .nexus-command-center #studyModes {
     gap: 4px;
