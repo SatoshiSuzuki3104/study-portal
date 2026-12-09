@@ -443,7 +443,10 @@ test('share and ratio diagrams distinguish bounded quantities from unrestricted 
   assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 100 }, 100), true);
   assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 101 }, 100), false);
   assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: NaN }, 100), false);
-  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 0, partial: true }, 100), false);
+  assert.equal(
+    indicator.indicatorBoundedValue({ unitMatch: true, value: 0, partial: true }, 100),
+    false,
+  );
   assert.equal(indicator.indicatorGasRefs['GHG.04'][2], 12);
   assert.equal(indicator.indicatorBaseRefs['TRD.04'][0], '2015年');
   assert.equal(indicator.indicatorDurationRefs['WX.40'][1], 24);
