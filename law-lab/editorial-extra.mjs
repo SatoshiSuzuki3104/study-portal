@@ -169,7 +169,7 @@ export const EXTRA_EDITORIAL_LESSONS = {
         [30, 551.25],
         [40, 980],
       ],
-      caption: '一定空気密度での動圧の計算点を結んだ図。法定設計風圧荷重そのものではない。',
+      caption: '空気密度1.225 kg/m³を仮定した算例。法定設計風圧荷重そのものではない。',
       xLabel: '風速 (m/s)',
       yLabel: '動圧 (Pa)',
     },
