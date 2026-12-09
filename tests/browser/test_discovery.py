@@ -448,6 +448,12 @@ def run(browser, width):
                     credit = card.locator(".nx-discovery-photo-credit")
                     assert credit.is_visible()
                     assert item["photo"]["credit"] in credit.inner_text()
+                    if item["id"] == "P35":
+                        license_link = credit.get_by_role("link", name="CC BY 2.0", exact=True)
+                        assert (
+                            license_link.get_attribute("href")
+                            == "https://creativecommons.org/licenses/by/2.0/"
+                        )
                     assert card.locator(".nx-discovery-art svg").count() == 0
                 else:
                     card.get_by_role("button", name="画像取得失敗・再試行").wait_for(

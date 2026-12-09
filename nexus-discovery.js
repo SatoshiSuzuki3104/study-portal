@@ -779,7 +779,7 @@
       P35: [
         'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
-        'Public Domain',
+        'CC BY 2.0',
       ],
       P04: [
         'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
@@ -1238,6 +1238,8 @@
     if (supplemental && photo.license === 'CC0 1.0')
       license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 2.0')
+      license.href = 'https://creativecommons.org/licenses/by/2.0/';
     if (supplemental && photo.license === 'CC BY 2.5')
       license.href = 'https://creativecommons.org/licenses/by/2.5/';
     if (supplemental && photo.license === 'CC BY 3.0')
