@@ -28,7 +28,7 @@ function seriesGate(rows, spec, start, end, asOf) {
     start,
     end,
     n,
-    missingRate: Number.isFinite(span) && span > 0 ? 1 - n / span : null,
+    missingRate: reason === 'missing-days' ? 1 - n / span : null,
   });
   const keys = ['metricId', 'sourceId', 'locationId', 'unit', 'dayBoundary', 'aggregation', 'origin'];
   if (
@@ -71,13 +71,19 @@ function seriesGate(rows, spec, start, end, asOf) {
       Date.parse(row.acquiredAt) > Date.parse(asOf) ||
       (row.revisedAt != null &&
         (!validTimestamp(row.revisedAt) ||
-          Date.parse(row.revisedAt) > Date.parse(asOf) ||
+          Date.parse(row.revisedAt) > Date.parse(row.acquiredAt) ||
           Date.parse(row.revisedAt) < Date.parse(row.publishedAt)))
     ) {
       return unavailable('unverified-or-unavailable-record', values.size);
     }
     // The adapter must supply the verified local-date/day-boundary correspondence.
-    if (row.windowVerified !== true) return unavailable('unverified-window', values.size);
+    if (row.windowVerified !== true || !['JST', 'UTC'].includes(spec.dayBoundary)) {
+      return unavailable('unverified-window', values.size);
+    }
+    const offset = spec.dayBoundary === 'JST' ? '+09:00' : 'Z';
+    if (Date.parse(row.validFrom) !== Date.parse(row.date + 'T00:00:00' + offset)) {
+      return unavailable('window-date-mismatch', values.size);
+    }
     values.set(row.date, row.value);
   }
   if (values.size !== span) return unavailable('missing-days', values.size);
@@ -143,12 +149,15 @@ function anomalyFoundation({ rows, spec, start, end, asOf, engines, normal = nul
       origin: normal.origin,
     };
   }
+  if (![report.short, report.trend, report.normal].some((item) => item.state === 'ready')) {
+    report.state = 'unavailable';
+  }
   return report;
 }
 
 function crossScienceFoundation({ left, right, start, end, asOf, engines, confounders }) {
-  const a = seriesGate(left.rows, left.spec, start, end, asOf);
-  const b = seriesGate(right.rows, right.spec, start, end, asOf);
+  const a = seriesGate(left?.rows, left?.spec, start, end, asOf);
+  const b = seriesGate(right?.rows, right?.spec, start, end, asOf);
   if (
     a.state !== 'ready' ||
     b.state !== 'ready' ||
@@ -162,7 +171,20 @@ function crossScienceFoundation({ left, right, start, end, asOf, engines, confou
     return { state: 'unavailable', start, end, reason: 'comparison-gate' };
   }
   const pairs = engines.pairedDays(a.values, b.values, 0);
-  if (!Array.isArray(pairs) || pairs.length !== a.n) {
+  if (
+    !Array.isArray(pairs) ||
+    pairs.length !== a.n ||
+    new Set(pairs.map((pair) => pair?.dateA)).size !== a.n ||
+    !pairs.every(
+      (pair) =>
+        pair &&
+        pair.dateA === pair.dateB &&
+        a.values.has(pair.dateA) &&
+        b.values.has(pair.dateB) &&
+        pair.x === a.values.get(pair.dateA) &&
+        pair.y === b.values.get(pair.dateB),
+    )
+  ) {
     return { state: 'unavailable', start, end, reason: 'alignment' };
   }
   const result = engines.pairRegression(pairs);
@@ -196,6 +218,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
     return { state: 'unavailable' };
   }
   const sections = { diary: [], learning: [], observation: [], news: [] };
+  const seen = new Set();
   for (const record of records) {
     if (
       !record ||
@@ -218,13 +241,16 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
         Date.parse(record.publishedAt) > Date.parse(record.acquiredAt) ||
         (record.revisedAt != null &&
           (!validTimestamp(record.revisedAt) ||
-            Date.parse(record.revisedAt) > Date.parse(asOf) ||
+            Date.parse(record.revisedAt) > Date.parse(record.acquiredAt) ||
             Date.parse(record.revisedAt) < Date.parse(record.publishedAt))))
     ) {
       continue;
     }
     const jstDay = (stamp) =>
       new Date(Date.parse(stamp) + 9 * 3600000).toISOString().slice(0, 10);
+    const key = JSON.stringify([record.kind, record.id]);
+    if (seen.has(key)) return { state: 'unavailable', reason: 'duplicate-reference' };
+    seen.add(key);
     sections[record.kind].push({
       id: record.id,
       date,
@@ -251,4 +277,38 @@ function homeSummary(featureId, state, count, asOf) {
   return { featureId, state, count: state === 'ready' ? count : null, asOf };
 }
 
-export { validDay, seriesGate, anomalyFoundation, crossScienceFoundation, timeMachineFoundation, homeSummary };
+// A scope change or later request invalidates a pending read, even if the date returns to its old value.
+function createSnapshotGuard(readScope, readDate) {
+  let generation = 0;
+  function invalidate() {
+    generation++;
+  }
+  async function load(readRecords, asOf) {
+    const request = ++generation;
+    const scope = readScope();
+    const date = readDate();
+    const isCurrent = () =>
+      request === generation && scope === readScope() && date === readDate();
+    if (typeof scope !== 'string' || !scope || scope === 'guest' || !validDay(date)) {
+      return { state: 'unavailable' };
+    }
+    try {
+      const records = await readRecords({ scope, date });
+      if (!isCurrent()) return { state: 'stale' };
+      return timeMachineFoundation({ date, scope, currentScope: readScope(), records, asOf });
+    } catch {
+      return { state: isCurrent() ? 'error' : 'stale' };
+    }
+  }
+  return { load, invalidate };
+}
+
+export {
+  validDay,
+  seriesGate,
+  anomalyFoundation,
+  crossScienceFoundation,
+  timeMachineFoundation,
+  homeSummary,
+  createSnapshotGuard,
+};

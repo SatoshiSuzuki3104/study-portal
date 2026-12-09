@@ -15,3 +15,8 @@ homeSummary provides featureId, state, count (null when unavailable), asOf. Inte
 
 ## Integration / validation
 Three independent logical foundations only, one draft PR to minimize CI churn. Coordinator connects lazy-loaded UI: 06 below date, 07 below charts and AI, 05 above diary. Preserve 8 modules, DISCOVERY, 700 metrics, catalog, PWA, diary mic. No common file edits yet. Existing quality gate discovers tests/frontend/*.test.cjs. Synthetic cases only; real DB, browser, performance, formatter and official CI not verified at authoring. Review adapter contracts, actual data mappings, date races, four themes, mobile/WebKit, regression and latest main before release. Rollback before merge: leave draft closed if rejected; after merge revert focused commit via reviewed PR. No production migration.
+
+## Second batch
+- Existing dashboard source is executed directly in the Node VM test: descriptive slope +1/day, inverse correlation -1, constant-series rejection, invalid pair alignment. Fixtures are synthetic, not observations.
+- Strict JST/UTC midnight correspondence, revision no later than acquisition, unknown missingness represented as null on invalid input, duplicate saved references rejected. Snapshot guard invalidates prior date/account reads; UI must call invalidate on changes, and recheck scope/date immediately before render. No production adapters or UI changes.
+- Initial CI: 3/4 jobs successful; Prettier flagged the two new JS files. Formatting repaired by hand; pinned formatter still needs latest CI confirmation.
