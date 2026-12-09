@@ -1,0 +1,851 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "LAB",
+  "items": {
+    "LAB.03": {
+      "metric_id": "LAB.03",
+      "title_ja": "日本 男性労働力率（15歳以上・ILO推計）（年次）",
+      "title_en": "Labor force participation rate, male (% of male population ages 15+) (modeled ILO estimate), Japan",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "労働力人口は就業者と失業者を合わせた人口概念であり、参加率は対象年齢人口で規格化した比率である。女性労働力率と全労働力に占める女性の構成比は異なる。無償の家事や育児、短時間の仕事、求職活動の有無はそれぞれ別の統計概念に関係する。就業していないことと社会に貢献していないことは同義ではない。男女や年齢による差を分析するときは、人口構成、仕事の定義、調査方法を確認する必要がある。",
+        "scope": "日英Wikipediaの労働力人口・Workforceの上位概念を参照。",
+        "difference": "WDI指標は15歳以上女性人口を対象とするILO年次推計。公式定義を優先する。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "労働力人口",
+          "url": "https://ja.wikipedia.org/wiki/労働力人口"
+        },
+        "en": {
+          "title": "Workforce",
+          "url": "https://en.wikipedia.org/wiki/Workforce"
+        },
+        "attribution": "Wikipedia各記事の執筆者。直接引用・図の転用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 男性労働力率（15歳以上・ILO推計）（年次）",
+        "lead": "男性の労働市場参加を人口構成・引退・技能供給の観点から読む。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01｜率と絶対人数",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "男性労働力率は男性人口のうち労働市場に参加する割合である。率の上昇と技術者数の増加は同じではない。人口1000人で参加率75%なら750人、人口900人で80%なら720人となり、参加率は上昇しても人数は減る。技能人材の供給見通しには人口の規模と職種の構成を別途確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男性人口900人、参加率80%の労働力は。",
+                  "answer": "720人。"
+                }
+              ]
+            },
+            {
+              "title": "B02｜公式定義",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "世界銀行のSL.TLF.CACT.MA.ZSは15歳以上男性人口を分母とし、男性就業者と男性失業者の合計を分子とするILOモデル年次推計である。年齢の上限はない。男性の就業率、全労働力に占める男性の構成比、15〜64歳限定の系列とは異なる。比較の前には国、性別、年齢、期間、推計版を合わせる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_m=100\\frac{E_m+U_m}{N_m}",
+                  "note": "男性就業者Em、失業者Um、15歳以上男性人口Nm。単位%。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "65歳以上の男性は対象外か。",
+                  "answer": "いいえ。15歳以上。"
+                }
+              ]
+            },
+            {
+              "title": "B03｜三分類の構造",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想男性人口1000人のうち就業者720人、失業者30人、労働力外250人とすると、参加率75%、就業率72%、失業率4%となる。失業率の分母は750人であり1000人ではない。就業と求職の分類は調査期間に基づくため、学生や退職者という生活上の属性で一律に決まらない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "partition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "失業率は。",
+                  "answer": "30/750×100=4%。"
+                }
+              ]
+            },
+            {
+              "title": "B04｜引退と求職停止",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "key",
+                  "text": "退職後に別の仕事を探していて統計上の失業者の条件を満たす場合は労働力に含まれ得る。仕事を探すことをやめると労働力外に分類され得る。したがって失業率が低下しても就業者数が増えたとは限らない。集計率を個人の意欲や能力の尺度にしてはならない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "退職者は全員労働力外か。",
+                  "answer": "いいえ。就業・求職状態による。"
+                }
+              ]
+            },
+            {
+              "title": "B05｜関連統計の地図",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "LAB.01は男女全体、LAB.02は女性の参加率であり、LAB.03との比較には各人口の規模が必要となる。LAB.08の全体就業率やSOC.22の全体失業率と男性率を直接等置できない。産業別就業者割合LAB.05〜07は就業者を分母とし、職種別人材数を直接示さない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男性参加率は男性の全就業者構成比か。",
+                  "answer": "違う。男性人口が分母。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01｜人口勘定",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ男性人口について就業者Em、失業者Um、労働力外Omが重複なく全体を覆うなら人口Nmは三つの和になる。別年の人数を混ぜた恒等式には意味がない。公表値の独立丸めによる微小な差は、分類の誤りと区別する。労働力が0なら失業率の計算は定義できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "N_m=E_m+U_m+O_m",
+                  "note": "Omは労働力外人口。同じ母集団。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Nm=1200、Om=300の参加率は。",
+                  "answer": "75%。"
+                }
+              ]
+            },
+            {
+              "title": "T02｜率の代数関係",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "男性参加率と男性失業率から男性就業率を計算できるのは、同じ年齢範囲と推計系列の人数に基づく場合である。失業率を参加率から単純に引く方法は分母が違うので誤り。参加率80%、失業率5%なら就業率76%となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_m=p_m(1-u_m/100)",
+                  "note": "率は%。同一母集団・期間。"
+                },
+                {
+                  "type": "figure",
+                  "id": "rates"
+                },
+                {
+                  "type": "quiz",
+                  "question": "80%から5%を引けば就業率75%か。",
+                  "answer": "違う。80×0.95=76%。"
+                }
+              ]
+            },
+            {
+              "title": "T03｜データ生成",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "国内労働力調査などの資料をILOが国際比較向けの推計系列に整理し、世界銀行WDIが提供する。NEXUSのextra518.pyは該当コードを日本全国の年次DERIVEDとして取り込む。国内公表値とモデル推計値は同一であるとは限らない。原典の取得とDB保存の実証は別工程である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日々センサーで測る値か。",
+                  "answer": "違う。年次統計推計。"
+                }
+              ]
+            },
+            {
+              "title": "T04｜不確実性",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "標本調査の比率には標本誤差と非標本誤差があり、モデル推計にはモデル前提による差もある。表示が小数3桁でも、その桁まで真値が保証されるわけではない。特に年齢別の比較では標本規模や調査設計を確認し、小集団の推計を全国値と同等の精度とみなさない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示桁数は精度の保証か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "T05｜年齢構成",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想二群の男性参加率を90%と40%に固定する。人口比が80対20から60対40に変化すると、全体の率は80%から70%へ低下する。どちらの群でも行動変化がなくても集計率は変わる。引退年齢の変化を検討するなら、年齢階級別の率と人口比を別々に確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_m=\\sum_i w_i p_{mi}",
+                  "note": "男性年齢群の人口ウェイトの和は1。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二群90%、40%、人口半々の率は。",
+                  "answer": "65%。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01｜時系列を読む",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年次統計の対象年は公表日時やNEXUSの保存時刻とは異なる。現行の年末キーは単日の観測ではない。暦年平均と会計年度平均や月次速報を混ぜる場合は期間の違いを明示する。長期比較には同じ定義と更新版が必要で、改訂前の古い表を無条件に接続しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年末キーは12月31日の実測か。",
+                  "answer": "いいえ。対象年を表す。"
+                }
+              ]
+            },
+            {
+              "title": "E02｜男女差と全体率",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "AGE",
+                "COMP"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性60%、男性75%なら女性対男性比80%、女性から男性を引いた差は−15ポイントである。人口ウェイトが男性40%、女性60%なら全体は66%となる。単純平均67.5%ではない。男女差の縮小は男性率の低下でも起こるので二系列の実数値を併記する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=w_mp_m+w_fp_f",
+                  "note": "男女の人口ウェイト合計1の仮想例。"
+                },
+                {
+                  "type": "figure",
+                  "id": "composition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男性40%、女性60%の人口比で上記の全体率は。",
+                  "answer": "66%。"
+                }
+              ]
+            },
+            {
+              "title": "E03｜仮想比較例",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "男性人口1000人で年Aは就業者720人、失業者30人、年Bは就業者720人、失業者10人とする。参加率75%から73%、失業率4%から約1.37%へ下がる。就業率72%は不変である。求職停止で労働力が縮小する可能性を示す仮想例で、実際の日本の統計ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "u_m=100\\frac{U_m}{E_m+U_m}",
+                  "note": "労働力を分母とする失業率。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "quiz",
+                  "question": "就業者は何人増えたか。",
+                  "answer": "0人。"
+                }
+              ]
+            },
+            {
+              "title": "E04｜欠測と改訂",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "REV"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典nullと0%は区別する。モデル推計の年次値が未取得なら別年の数値や女性率で補完しない。国内調査では改訂があり、ILOの推計版更新と国内表更新が同じとは限らない。原典コード、対象年、取得日、版を記録し、同一版で再現できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0%に置換するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E05｜因果と労働投入",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "男性参加率の変化には教育期間、年齢構成、雇用機会、健康、引退時期などが関連し得る。集計率だけから原因や政策効果を決定しない。就業者の平均労働時間が変われば参加率が同じでも総人時は変わり得る。人員と工数、統計相関と因果効果を区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "参加率不変なら総労働時間も不変か。",
+                  "answer": "保証されない。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01｜技術人材への応用",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電気・通信設備の保全要員不足を検討する場合、全国男性率だけでは職種・資格・勤務地別の人材不足を把握できない。技能継承を検討するには年齢構成、退職見込み、資格保有状況、教育計画を調べる。男性率を採用可否や個人の技能の判断に用いることはできない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男性参加率から電気主任技術者数が分かるか。",
+                  "answer": "分からない。職種・資格別資料が必要。"
+                }
+              ]
+            },
+            {
+              "title": "P02｜保全委託のケース",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "非常用発電機や受変電設備の点検委託では、作業量、必要資格、停止許容時間、緊急対応体制を整理する。二人が各六時間作業すれば12人時となるが、その人時は全国参加率から計算できない。供給状況を判断するには地域の入札参加状況や施工会社の体制などの情報が必要である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二人が各六時間作業する工数は。",
+                  "answer": "12人時。"
+                }
+              ]
+            },
+            {
+              "title": "P03｜自治体の技能継承",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎や浄水場の運用では、熟練職員の技能を手順書、訓練、交代勤務で継承することが重要である。全国の男性参加率は社会的背景資料の一つにすぎず、市の職員年齢構成や設備故障リスクの代替ではない。設備固有の情報と個人の業務遂行能力を別に評価する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全国男性参加率は市職員充足率か。",
+                  "answer": "違う。地域と対象が異なる。"
+                }
+              ]
+            },
+            {
+              "title": "P04｜技術士との接続",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "技術士の人的資源管理に関連する統計リテラシーとして、分母、対象年、推計精度、比較の条件を説明する力を養う。労働統計は設計基準や法定人数の根拠ではない。実務では作業条件と必要技能を別に確認する。具体的な過去問番号は未照合なので記載しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "資格試験の出題を保証するか。",
+                  "answer": "保証しない。関連学習テーマ。"
+                }
+              ]
+            },
+            {
+              "title": "P05｜総合演習",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "率の差と比、人数と割合、年齢構成を区別して計算する。数値は全て仮想であり公的な日本の統計ではない。人口が変わると同じ参加率でも労働力の絶対数は変わる。比較は同じ対象年・地域・年齢・推計版を前提とする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "人口2000、参加率70%の労働力人口は。",
+                  "answer": "1400人。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "労働力1400人、失業70人の失業率は。",
+                  "answer": "5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "人口2000、就業1330の就業率は。",
+                  "answer": "66.5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "参加率70%、失業率5%の就業率は。",
+                  "answer": "66.5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男性率75%、女性率60%の差（男性−女性）は。",
+                  "answer": "15ポイント。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男性人口が減っても参加率一定なら労働力人口は。",
+                  "answer": "減少する。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/LAB.03/definition.svg",
+            "alt": "男性参加率の分母",
+            "caption": "男性人口1000（15歳以上）。男性労働力750。参加率75%。説明用模式図。実測ではない。",
+            "source": "自作／定義・仮想条件"
+          },
+          "partition": {
+            "path": "figures/LAB.03/partition.svg",
+            "alt": "人口分類（仮想）",
+            "caption": "就業720人。失業30人。労働力外250人。説明用模式図。実測ではない。",
+            "source": "自作／定義・仮想条件"
+          },
+          "rates": {
+            "path": "figures/LAB.03/rates.svg",
+            "alt": "率の関係（仮想）",
+            "caption": "参加率80%。失業率5%。就業率76%。説明用模式図。実測ではない。",
+            "source": "自作／定義・仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/LAB.03/pipeline.svg",
+            "alt": "推計経路",
+            "caption": "国内統計調査。ILOモデル → WDI。NEXUS 年次DERIVED。説明用模式図。実測ではない。",
+            "source": "自作／定義・仮想条件"
+          },
+          "composition": {
+            "path": "figures/LAB.03/composition.svg",
+            "alt": "人口構成効果（仮想）",
+            "caption": "群別率90%・40%。人口比80:20 → 60:40。全体80% → 70%。説明用模式図。実測ではない。",
+            "source": "自作／定義・仮想条件"
+          },
+          "comparison": {
+            "path": "figures/LAB.03/comparison.svg",
+            "alt": "求職停止の例（仮想）",
+            "caption": "就業720人で不変。失業30人 → 10人。参加率75% → 73%。説明用模式図。実測ではない。",
+            "source": "自作／定義・仮想条件"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "WDI",
+          "organization": "世界銀行",
+          "title": "SL.TLF.CACT.MA.ZS 公式メタデータ",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.CACT.MA.ZS",
+          "section": "定義・対象年齢・単位・ILOモデル",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ILO",
+          "organization": "ILO",
+          "title": "Labour Force Statistics",
+          "url": "https://ilostat.ilo.org/databases/lfs/description/",
+          "section": "労働力・失業・NEETの定義と限界",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "LFS",
+          "organization": "総務省統計局",
+          "title": "労働力調査かんたんガイド",
+          "url": "https://www.stat.go.jp/data/roudou/kantan/gaiyo.html",
+          "section": "国内調査の概要",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "REV",
+          "organization": "総務省統計局",
+          "title": "労働力調査 主な結果",
+          "url": "https://www.stat.go.jp/data/roudou/2.htm",
+          "section": "改訂に関する注意",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "AGE",
+          "organization": "総務省統計局",
+          "title": "世界の統計2026",
+          "url": "https://www.stat.go.jp/data/sekai/0116.htm",
+          "section": "男女・年齢階級別統計",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "COMP",
+          "organization": "世界銀行",
+          "title": "女性対男性参加率比",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.CACT.FM.ZS",
+          "section": "比較指標",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe2",
+          "name": "技術士・第二次",
+          "stars": 2,
+          "theme": "人的資源と統計の適用範囲。過去問未照合。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "LAB.01",
+          "relation": "全体参加率"
+        },
+        {
+          "id": "LAB.02",
+          "relation": "女性参加率"
+        },
+        {
+          "id": "LAB.04",
+          "relation": "年齢・性別が異なる労働指標"
+        },
+        {
+          "id": "SOC.22",
+          "relation": "全体失業率"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一の日本全国・ILOモデル年次系列で比較する。年齢、性別、分母、対象年、推計版、欠測を確認。日次観測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "世界銀行のSL.TLF.CACT.MA.ZSは15歳以上男性人口を分母とし、男性就業者と男性失業者の合計を分子とするILOモデル年次推計である。年齢の上限はない。男性の就業率、全労働力に占める男性の構成比、15〜64歳限定の系列とは異なる。比較の前には国、性別、年齢、期間、推計版を合わせる。",
+            "仮想男性人口1000人のうち就業者720人、失業者30人、労働力外250人とすると、参加率75%、就業率72%、失業率4%となる。失業率の分母は750人であり1000人ではない。就業と求職の分類は調査期間に基づくため、学生や退職者という生活上の属性で一律に決まらない。",
+            "年次統計の対象年は公表日時やNEXUSの保存時刻とは異なる。現行の年末キーは単日の観測ではない。暦年平均と会計年度平均や月次速報を混ぜる場合は期間の違いを明示する。長期比較には同じ定義と更新版が必要で、改訂前の古い表を無条件に接続しない。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02｜公式定義"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "ILO"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "退職後に別の仕事を探していて統計上の失業者の条件を満たす場合は労働力に含まれ得る。仕事を探すことをやめると労働力外に分類され得る。したがって失業率が低下しても就業者数が増えたとは限らない。集計率を個人の意欲や能力の尺度にしてはならない。",
+            "男性参加率と男性失業率から男性就業率を計算できるのは、同じ年齢範囲と推計系列の人数に基づく場合である。失業率を参加率から単純に引く方法は分母が違うので誤り。参加率80%、失業率5%なら就業率76%となる。",
+            "女性60%、男性75%なら女性対男性比80%、女性から男性を引いた差は−15ポイントである。人口ウェイトが男性40%、女性60%なら全体は66%となる。単純平均67.5%ではない。男女差の縮小は男性率の低下でも起こるので二系列の実数値を併記する。"
+          ],
+          "figures": [
+            "definition",
+            "rates",
+            "composition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04｜引退と求職停止"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02｜率の代数関係"
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02｜男女差と全体率"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "ILO",
+            "COMP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02｜公式定義",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02｜率の代数関係",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05｜年齢構成",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02｜男女差と全体率",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03｜仮想比較例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03｜自治体の技能継承",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "日次観測ではない"
+        ],
+        "principle": [
+          "労働力人口"
+        ],
+        "definition": [
+          "男性労働力率"
+        ],
+        "practice": [
+          "技能育成"
+        ],
+        "contrast": [
+          "対象年",
+          "労働力外"
+        ]
+      }
+    }
+  }
+}
