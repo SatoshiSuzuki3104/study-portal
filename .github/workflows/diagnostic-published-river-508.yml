@@ -1,0 +1,52 @@
+name: Verify published river study 508
+on:
+  push:
+    branches: ['diagnostics/published-river-study-508']
+    paths: ['.github/workflows/diagnostic-published-river-508.yml']
+permissions:
+  contents: read
+jobs:
+  published-river:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare public module with merged source, read only
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+          path = "assets/world-encyclopedia/measurement-lineage.mjs"
+          expected = Path(path).read_bytes()
+          report = {"public_static_get_only": True}
+          try:
+              req = urllib.request.Request("https://satoshisuzuki3104.github.io/study-portal/" + path, headers={"Cache-Control": "no-cache"})
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  body = response.read(1000000)
+                  report["http_status"] = response.status
+              report.update({"sha256_expected": hashlib.sha256(expected).hexdigest(),
+                             "sha256_public": hashlib.sha256(body).hexdigest(),
+                             "byte_identical": body == expected,
+                             "markers": all(m in body.decode("utf-8") for m in [
+                                 "generalMeasurementStudy", "水位観測の一般原理（保存データ不要）",
+                                 "自治体電気職の点検", "画像を読み込む"])})
+          except Exception as exc:
+              report["error"] = type(exc).__name__
+          report["pass"] = report.get("http_status") == 200 and report.get("byte_identical") is True and report.get("markers") is True
+          (Path(os.environ["RUNNER_TEMP"]) / "nexus-river-public.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(report, ensure_ascii=False))
+          if not report["pass"]:
+              raise SystemExit("Public deployment not yet verified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-river-public
+          path: ${{ runner.temp }}/nexus-river-public.json
+          retention-days: 7
+          if-no-files-found: error
