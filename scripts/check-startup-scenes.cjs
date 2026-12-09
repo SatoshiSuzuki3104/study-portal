@@ -54,7 +54,10 @@ function verify(source) {
     check(Number.isInteger(selected) && selected >= 0 && selected < rows.length, 'Invalid draw');
     counts[selected] += 1;
   }
-  check(counts.every((count) => count > 0), 'Unreachable theme');
+  check(
+    counts.every((count) => count > 0),
+    'Unreachable theme',
+  );
   const rare = rareIds.reduce((sum, id) => sum + counts[id], 0);
   check(rare === 6000, 'Rare total must be 6%');
   rareIds.forEach((id, index) => {
