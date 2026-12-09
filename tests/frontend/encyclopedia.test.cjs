@@ -149,7 +149,7 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
 
 const editorial = vm.runInNewContext(
   read('frontend/encyclopedia/editorial-emphasis.js') +
-    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526, studyExcerpt526, validPersonalNote526 })',
+    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526, studyExcerpt526, validPersonalNote526, wikipediaEditorialRules526, wikipediaParagraphs526 })',
 );
 test('editorial keywords preserve text, prefer longer terms and cap emphasis', () => {
   const input = '晴天で大気が一定なら直達日射が強くなり、熱収支によって気温が上がる。';
@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -253,4 +253,202 @@ test('official indicator uses selected record and distinguishes provisional obse
   assert.equal(indicator.indicatorRecord(ctx, rule).numeric, false);
   ctx.r = null;
   assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+});
+
+test('reference comparison values retain their distinct periods and units', () => {
+  const pm = indicator.indicatorComparisons['AIR.01'];
+  assert.equal(pm.unit, 'μg/m³');
+  assert.equal(pm.rows[0][1], 35);
+  assert.equal(pm.rows[3][1], 5);
+  assert.equal(indicator.indicatorComparisons['AIR.09'].unit, 'ppm');
+  assert.equal(indicator.indicatorComparisons['FIN.28'].policy, true);
+});
+test('anomaly marker is centered at zero, bounded, and absent for missing values', () => {
+  assert.equal(indicator.indicatorDeviationPosition(0).position, 50);
+  assert.equal(indicator.indicatorDeviationPosition(-2).position, 0);
+  assert.equal(indicator.indicatorDeviationPosition(2).position, 100);
+  assert.equal(indicator.indicatorDeviationPosition(null), null);
+  assert.equal(indicator.indicatorDeviationPosition(NaN), null);
+});
+
+test('Wikipedia introduction preserves the stored wording and uses shared annotation rules', () => {
+  const w = item.wikipedia;
+  for (const value of [w.summary, w.difference]) {
+    assert.equal(editorial.wikipediaParagraphs526(value).join(''), value);
+    assert.ok(editorial.wikipediaParagraphs526(value).length >= 2);
+  }
+  const rules = editorial.wikipediaEditorialRules526(item);
+  const paragraphs = editorial.wikipediaParagraphs526(w.summary);
+  assert.ok(
+    paragraphs.some((p) =>
+      editorial.selectEditorial526(p, rules).some((match) => match.role === 'definition'),
+    ),
+  );
+  assert.ok(
+    editorial
+      .wikipediaParagraphs526(w.difference)
+      .some((p) =>
+        editorial.selectEditorial526(p, rules).some((match) => match.role === 'critical'),
+      ),
+  );
+});
+
+test('expanded reference diagrams use explicit reference units and numeric thresholds', () => {
+  const comparisons = indicator.indicatorComparisons;
+  assert.equal(Object.keys(comparisons).length, 48);
+  assert.equal(comparisons['AIR.03'].unit, 'mg/m³');
+  assert.equal(comparisons['AIR.03'].rows[1][1], 0.2);
+  assert.equal(comparisons['AIR.18'].unit, 'ppm');
+  assert.equal(comparisons['SW.15'].unit, 'Kp');
+  assert.equal(comparisons['SW.18'].rows[4][1], 100000);
+  assert.equal(comparisons['SW.17'].unit, 'μW/m²');
+  assert.equal(comparisons['SW.17'].rows[4][1], 2000);
+  assert.equal(comparisons['WX.29'].rows[3][1], 90);
+  assert.ok(officialTemplate.includes("panel.dataset.displayType = 'personal_observation'"));
+});
+
+test('new reference diagrams preserve distinct units and signed series', () => {
+  const comparisons = indicator.indicatorComparisons;
+  assert.equal(comparisons['WX.15'].rows[3][1], 30);
+  assert.equal(comparisons['WX.57'].rows[2][1], 1000);
+  assert.equal(comparisons['RIV.13'].rows[1][1], 7.5);
+  assert.equal(comparisons['AST.14'].unit, '°');
+  assert.equal(comparisons['AST.14'].rows[0][1], 18);
+  assert.equal(comparisons['WX.44'].unit, '℃');
+  assert.equal(comparisons['WX.45'].rows[0][1], 24);
+  assert.equal(indicator.indicatorSignedIds.length, 31);
+  assert.equal(indicator.indicatorAngleIds.length, 6);
+  const ids = [
+    ...Object.keys(comparisons),
+    ...indicator.indicatorSignedIds,
+    ...indicator.indicatorAngleIds,
+  ];
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('layer diagrams represent actual height and depth, not fabricated evaluation bands', () => {
+  const layers = indicator.indicatorLayerRefs;
+  assert.equal(Object.keys(layers).length, 27);
+  assert.equal(layers['SOIL.09'][1], 27);
+  assert.equal(layers['SOIL.09'][2], 81);
+  assert.equal(layers['WND.09'][1], 180);
+  assert.equal(layers['EQ.20'][1], 70);
+  assert.equal(indicator.indicatorReferencePosition('wind', 180), 0);
+  assert.equal(indicator.indicatorReferencePosition('soil', 81), 1);
+  assert.equal(indicator.indicatorReferencePosition('quake', 70), 0.1);
+  assert.equal(indicator.indicatorReferencePosition('soil', -1), null);
+  assert.equal(indicator.indicatorPowerIds.length, 3);
+  assert.equal(indicator.indicatorFractionIds.length, 2);
+  const ids = [
+    ...Object.keys(indicator.indicatorComparisons),
+    ...indicator.indicatorSignedIds,
+    ...indicator.indicatorAngleIds,
+    ...Object.keys(layers),
+    ...indicator.indicatorPowerIds,
+    ...indicator.indicatorFractionIds,
+  ];
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('maturity diagrams distinguish nominal and real fixed maturities', () => {
+  const maturity = indicator.indicatorMaturityRefs;
+  assert.equal(Object.keys(maturity).length, 18);
+  assert.equal(maturity['FIN.51'][1], 1);
+  assert.equal(maturity['FIN.12'][1], 120);
+  assert.equal(maturity['FIN.62'][1], 360);
+  assert.equal(maturity['FIN.65'][0], 'real');
+  assert.equal(maturity['FIN.65'][1], 120);
+  for (const id of Object.keys(maturity)) assert.ok(indicator.officialIndicatorRules[id]);
+  assert.ok(indicator.indicatorSignedIds.includes('AST.08'));
+  assert.ok(indicator.indicatorSignedIds.includes('RIV.07'));
+  assert.ok(indicator.indicatorSignedIds.includes('FIN.23'));
+});
+
+test('cross-rate diagrams retain currency direction and magnitude filter definitions', () => {
+  const rates = indicator.indicatorCrossRates;
+  const filters = indicator.indicatorMagnitudeFilters;
+  assert.equal(Object.keys(rates).length, 26);
+  assert.equal(rates['FIN.71'], 'AUD');
+  assert.equal(rates['FIN.96'], 'ILS');
+  for (const [id, code] of Object.entries(rates)) {
+    assert.equal(indicator.officialIndicatorRules[id].unit, '円/' + code);
+  }
+  assert.equal(indicator.indicatorConversion(2.5, 100), 250);
+  assert.equal(indicator.indicatorConversion(0, 100), null);
+  assert.equal(indicator.indicatorConversion(NaN, 1), null);
+  assert.equal(indicator.indicatorConversion(1, -1), null);
+  assert.equal(Object.keys(filters).length, 32);
+  assert.equal(filters['EQ.01'], 4.5);
+  assert.equal(filters['EQ.18'], 7);
+  for (const id of Object.keys(filters)) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('pressure diagrams distinguish pressure surfaces from height and pressure layers', () => {
+  const refs = indicator.indicatorPressureRefs;
+  assert.equal(Object.keys(refs).length, 52);
+  assert.equal(refs['UP.01'][0], 925);
+  assert.equal(refs['UP.23'][0], 1000);
+  assert.equal(refs['UP.23'][1], 500);
+  assert.equal(refs['UP.31'][0], 850);
+  assert.equal(refs['UP.31'][1], 500);
+  assert.equal(indicator.indicatorPressurePosition(300), 20);
+  assert.equal(indicator.indicatorPressurePosition(1000), 230);
+  assert.equal(indicator.indicatorPressurePosition(0), null);
+  assert.equal(indicator.indicatorPressurePosition(NaN), null);
+  const all = [
+    ...Object.keys(indicator.indicatorComparisons),
+    ...indicator.indicatorSignedIds,
+    ...indicator.indicatorAngleIds,
+    ...Object.keys(indicator.indicatorLayerRefs),
+    ...indicator.indicatorPowerIds,
+    ...indicator.indicatorFractionIds,
+    ...Object.keys(indicator.indicatorMaturityRefs),
+    ...Object.keys(indicator.indicatorCrossRates),
+    ...Object.keys(indicator.indicatorMagnitudeFilters),
+    ...Object.keys(refs),
+  ];
+  assert.equal(new Set(all).size, all.length);
+  for (const id of all) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('marine and river diagrams preserve selected definition types', () => {
+  assert.equal(Object.keys(indicator.indicatorWaveRefs).length, 13);
+  assert.equal(indicator.indicatorWaveRefs['SEA.13'], 'height');
+  assert.equal(indicator.indicatorWaveRefs['SEA.14'], 'period');
+  assert.equal(Object.keys(indicator.indicatorTideRefs).length, 7);
+  assert.equal(indicator.indicatorTideRefs['SEA.07'], 'predicted');
+  assert.equal(indicator.indicatorTideRefs['SEA.08'], 'observed');
+  assert.equal(Object.keys(indicator.indicatorQuantileRefs).length, 8);
+  assert.equal(indicator.indicatorQuantileRefs['RIV.17'], 'median');
+  assert.equal(indicator.indicatorQuantileRefs['RIV.18'], 'iqr');
+  assert.equal(indicator.indicatorMagnitudeFilters['EQ.25'], 3);
+  assert.equal(indicator.indicatorMagnitudeFilters['EQ.49'], 4.5);
+  for (const refs of [
+    indicator.indicatorWaveRefs,
+    indicator.indicatorTideRefs,
+    indicator.indicatorQuantileRefs,
+  ]) {
+    for (const id of Object.keys(refs)) assert.ok(indicator.officialIndicatorRules[id]);
+  }
+});
+
+test('share and ratio diagrams distinguish bounded quantities from unrestricted ratios', () => {
+  assert.equal(Object.keys(indicator.indicatorShareRefs).length, 36);
+  assert.equal(Object.keys(indicator.indicatorRatioRefs).length, 14);
+  assert.equal(indicator.indicatorShareRefs['LAB.04'][1], '15～24歳労働力人口');
+  assert.equal(indicator.indicatorRatioRefs['EDU.01'][2], '%');
+  assert.equal(indicator.indicatorShareRefs['EDU.01'], undefined);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 100 }, 100), true);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 101 }, 100), false);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: NaN }, 100), false);
+  assert.equal(
+    indicator.indicatorBoundedValue({ unitMatch: true, value: 0, partial: true }, 100),
+    false,
+  );
+  assert.equal(indicator.indicatorGasRefs['GHG.04'][2], 12);
+  assert.equal(indicator.indicatorBaseRefs['TRD.04'][0], '2015年');
+  assert.equal(indicator.indicatorDurationRefs['WX.40'][1], 24);
+  assert.equal(indicator.indicatorSolarRefs['SOL.02'], 'tilted');
 });
