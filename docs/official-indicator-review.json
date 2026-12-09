@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 499,
-  "individual_review_pending": 201,
+  "official_reference_added": 529,
+  "individual_review_pending": 171,
   "metrics": [
     {
       "id": "WX.01",
@@ -1584,72 +1584,99 @@
       "name": "平均波周期",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.12",
       "name": "波向",
       "category": "SEA",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.13",
       "name": "うねり波高",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.14",
       "name": "うねり周期",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.15",
       "name": "海面水温",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/data/db/climate/knowledge/glb/glb_sst.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.16",
       "name": "海水温平年差",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/data/db/climate/knowledge/glb/glb_sst.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.17",
       "name": "塩分",
       "category": "SEA",
       "unit": "無次元",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/vessel_obs/description/obs_expr.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.18",
       "name": "海流速度",
       "category": "SEA",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.19",
       "name": "海流方向",
       "category": "SEA",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.20",
@@ -1672,56 +1699,77 @@
       "name": "風浪波高 日平均",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.23",
       "name": "風浪波高 日最大",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.24",
       "name": "風浪平均周期 日平均",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.25",
       "name": "全波平均周期 日最大",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.26",
       "name": "風浪ピーク周期 日平均",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.27",
       "name": "うねりピーク周期 日平均",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.28",
       "name": "うねり波高 日最大",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.01",
@@ -6432,56 +6480,77 @@
       "name": "大阪湾モデル 海面水温 日最低",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/data/db/climate/knowledge/glb/glb_sst.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.38",
       "name": "大阪湾モデル 海面水温 日最高",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/data/db/climate/knowledge/glb/glb_sst.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.39",
       "name": "大阪湾モデル 海流速度 日最大",
       "category": "SEA",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.40",
       "name": "大阪湾モデル 海流東向き成分 日平均",
       "category": "SEA",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.41",
       "name": "大阪湾モデル 海流北向き成分 日平均",
       "category": "SEA",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.42",
       "name": "大阪湾モデル 風浪波向 円平均",
       "category": "SEA",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.43",
       "name": "大阪湾モデル うねり波向 円平均",
       "category": "SEA",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.44",
@@ -6536,56 +6605,77 @@
       "name": "紀伊水道沖モデル 全波平均周期 日平均",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.51",
       "name": "紀伊水道沖モデル 波向 円平均",
       "category": "SEA",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.52",
       "name": "紀伊水道沖モデル うねり波高 日平均",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.53",
       "name": "紀伊水道沖モデル うねり周期 日平均",
       "category": "SEA",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/nami.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.54",
       "name": "紀伊水道沖モデル 海面水温 日平均",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/data/db/climate/knowledge/glb/glb_sst.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.55",
       "name": "紀伊水道沖モデル 海流速度 日平均",
       "category": "SEA",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.56",
       "name": "紀伊水道沖モデル 海流方向 速度加重円平均",
       "category": "SEA",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=SuiKai",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "related_official_definition_or_provider_metadata_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.26",
