@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'nexus-discovery.js'
+      - 'nexus-discovery-lab.mjs'
       - 'nexus-discovery-catalog.json'
       - 'cloud.js'
       - 'tests/browser/test_discovery.py'
