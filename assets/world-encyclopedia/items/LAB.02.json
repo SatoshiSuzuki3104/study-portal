@@ -1,0 +1,868 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "LAB",
+  "items": {
+    "LAB.02": {
+      "metric_id": "LAB.02",
+      "title_ja": "日本 女性労働力率（15歳以上・ILO推計）（年次）",
+      "title_en": "Labor force participation rate, female (% of female population ages 15+) (modeled ILO estimate), Japan",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "労働力人口は就業者と失業者を合わせた人口概念であり、参加率は対象年齢人口で規格化した比率である。女性労働力率と全労働力に占める女性の構成比は異なる。無償の家事や育児、短時間の仕事、求職活動の有無はそれぞれ別の統計概念に関係する。就業していないことと社会に貢献していないことは同義ではない。男女や年齢による差を分析するときは、人口構成、仕事の定義、調査方法を確認する必要がある。",
+        "scope": "日英Wikipediaの労働力人口・Workforceの上位概念を参照。",
+        "difference": "WDI指標は15歳以上女性人口を対象とするILO年次推計。公式定義を優先する。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "労働力人口",
+          "url": "https://ja.wikipedia.org/wiki/労働力人口"
+        },
+        "en": {
+          "title": "Workforce",
+          "url": "https://en.wikipedia.org/wiki/Workforce"
+        },
+        "attribution": "Wikipedia各記事の執筆者。直接引用・図の転用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 女性労働力率（15歳以上・ILO推計）（年次）",
+        "lead": "女性人口を分母にした労働市場参加を年齢構成や就業の質から読み解く。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01｜女性人口のうち何人が参加するか",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性参加率が高い地域でも、全労働力に占める女性の割合が高いとは限らない。女性人口の規模が小さければ参加率が高くても女性労働力人口は小さい場合がある。女性管理職比率や賃金格差とも分母が違うため、分析目的に応じて指標を選ぶ。参加率は女性人口が労働市場にどの程度参加しているかを示す入口である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性参加率60%は全就業者の60%が女性という意味か。",
+                  "answer": "違う。分母は15歳以上女性人口。"
+                }
+              ]
+            },
+            {
+              "title": "B02｜定義と対象年齢",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WDIのSL.TLF.CACT.FE.ZSは15歳以上女性人口に占める女性労働力人口の割合で、ILOモデル推計を用いる。女性就業者と女性失業者を合計した人数が分子である。15〜64歳の女性人口だけを分母とする別系列とは区別する。65歳以上の女性も含むため、年齢構成の変化が全体の率に影響し得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_f=100\\frac{E_f+U_f}{N_f}",
+                  "note": "Ef女性就業者、Uf女性失業者、Nf15歳以上女性人口。率は%。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "65歳以上の女性を除くか。",
+                  "answer": "除かない。15歳以上が対象。"
+                }
+              ]
+            },
+            {
+              "title": "B03｜人口三分類",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想女性人口1000人に就業者550人、失業者30人、労働力外420人がいるとする。労働力人口580人、参加率58%、就業率55%、失業率約5.17%となる。三つの率は分子・分母が異なる。家庭内の役割や生活属性だけで区分は決まらず、調査期間中の就業・求職の状態を確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "partition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例の女性失業率は。",
+                  "answer": "30÷580×100≒5.17%。"
+                }
+              ]
+            },
+            {
+              "title": "B04｜無償活動と雇用",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "key",
+                  "text": "家事・育児・介護などの無償活動は社会的価値を持つが、雇用の統計概念と無条件に一致しない。家族事業での働き方には別途分類要件がある。労働力外人口を意欲のない人と決めつけない。ILOは女性の就業の把握において、活動内容が適切に報告されず過小把握される可能性にも注意を促している。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "無償家事を行う人は社会的に無活動か。",
+                  "answer": "そう評価できない。統計は雇用への参加を測る。"
+                }
+              ]
+            },
+            {
+              "title": "B05｜関連指標",
+              "depth": "入門",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "LAB.01は男女全体、LAB.03は男性の参加率である。両性の率から全体を求めるにはそれぞれの対象人口が必要である。LAB.08は全体就業率、SOC.22は全体失業率であり、女性だけの率ではない。産業別就業者割合LAB.05〜07を分析する場合も、女性だけのクロス集計があるかを確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全体参加率は男女率の単純平均か。",
+                  "answer": "人口が等しい等の条件がなければ違う。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01｜女性人口勘定",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性人口Nf、就業者Ef、失業者Uf、労働力外Ofの三分類が同じ対象期間で重複なく全体を覆う場合、NfはEf、Uf、Ofの合計になる。異なる年齢範囲の資料や別時点の資料を加算してはならない。独立に丸められた公表値では恒等式が厳密に成立しない場合もある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "N_f=E_f+U_f+O_f",
+                  "note": "同一対象・期間の人数。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Nf=2000、Of=800なら参加率は。",
+                  "answer": "60%。"
+                }
+              ]
+            },
+            {
+              "title": "T02｜男女差と比",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "RATIO"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性参加率60%、男性参加率75%なら、女性率から男性率を引いた差は−15ポイント、女性対男性比は80%である。差と比は尺度が異なる。男性率が0の場合は比が定義できない。差が縮小しても女性率が上がったとは限らず、男性率が低下するだけでも差は縮小し得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D=p_f-p_m,\\quad R=100\\frac{p_f}{p_m}",
+                  "note": "Dはポイント差、Rは女性対男性比（%）。pmは正。"
+                },
+                {
+                  "type": "figure",
+                  "id": "rates"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性60%、男性75%の女性対男性比は。",
+                  "answer": "80%。"
+                }
+              ]
+            },
+            {
+              "title": "T03｜統計生成経路",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "総務省の労働力調査では男女別・年齢別の就業状態を標本から把握する。ILOモデル推計は各国の資料を活用して国際比較に供する推計系列を形成し、世界銀行が指標を提供する。NEXUSのextra518.pyは日本の該当WDI変数を年次DERIVEDとして取り込む経路であり、個人を独自に調査する仕組みではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "quiz",
+                  "question": "国内公表率とWDIは常に同じか。",
+                  "answer": "いいえ。推計版、定義、改訂差を確認する。"
+                }
+              ]
+            },
+            {
+              "title": "T04｜測定の偏り",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "調査回答者が就業状態をどう認識するか、質問の仕方や活動分類がどう設計されるかによって就業の把握に差が生じ得る。観察された男女差が測定上の偏りか実際の参加の差かを区別する必要がある。特定の年・国での偏りの大きさは検証資料なしに定量化できない。表示桁数と精度は別である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "小数3桁なら誤差は0.001%以下か。",
+                  "answer": "保証されない。"
+                }
+              ]
+            },
+            {
+              "title": "T05｜人口構成と標準化",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "AGE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年齢層別の女性参加率と女性人口ウェイトの積を足すと集計率を得る。仮に二群の率を80%、40%と固定し人口構成を70対30から50対50に変更すると、68%から60%へ低下する。群別行動が一定でも全体は変化する。共通標準人口で比較する方法は別の分析値であり、公式系列を置き換えない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_f=\\sum_i w_{fi}p_{fi}",
+                  "note": "各女性年齢群の人口ウェイトの和は1。"
+                },
+                {
+                  "type": "figure",
+                  "id": "composition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二群80%、40%、人口半々なら。",
+                  "answer": "60%。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01｜対象年と時刻",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "まず国名、性別、年齢範囲、モデル推計の区別、対象年を確認する。現行収集コードの年末キーは年次の検索用であって12月31日の単日実測値ではない。月次国内速報と年次WDI値を同一期間とみなさない。対象年、公表時点、取得時点は別であり、改訂後に過去の値が変わることもある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年末キーは単日値か。",
+                  "answer": "違う。年次統計の対象年を示す。"
+                }
+              ]
+            },
+            {
+              "title": "E02｜女性構成比との違い",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "SHARE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性労働力Lf、男性労働力Lmとすると全労働力の女性構成比はLf/(Lf+Lm)である。女性人口1000人、女性労働力600人、男性労働力750人なら女性参加率60%だが女性構成比約44.44%となる。率を読む際は分母を明示することが、別指標との誤認を防ぐ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S_f=100\\frac{L_f}{L_f+L_m}",
+                  "note": "全労働力の女性構成比（%）。分母は正。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性労働力600、男性750の女性構成比は。",
+                  "answer": "約44.44%。"
+                }
+              ]
+            },
+            {
+              "title": "E03｜仮想時系列比較",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性人口1000人で年Aの就業者550、失業者30、年Bの就業者570、失業者10とする。参加率は両年58%で不変だが就業率55%から57%、失業率約5.17%から1.72%へ変化する。これは仮想例であって日本の実測値ではない。就業の質や労働時間はこの人数だけでは分からない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "u_f=100\\frac{U_f}{E_f+U_f}",
+                  "note": "女性労働力を分母にした失業率（%）。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年Bの失業率は。",
+                  "answer": "10÷580×100≒1.72%。"
+                }
+              ]
+            },
+            {
+              "title": "E04｜欠測と改訂",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "REVISIONS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典nullと参加率0%を区別する。女性の欠測を男性値や全体値で代用せず、人口情報なしに逆算しない。国内労働力調査ではベンチマーク人口更新に伴う改定がある。古い年報と更新済みの系列の混在を避け、取得日と版を記録する。WDI実値の本番取得・保存の確認は別の検証工程とする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性値の欠測を全体値で埋めるか。",
+                  "answer": "不可。異なる母集団である。"
+                }
+              ]
+            },
+            {
+              "title": "E05｜因果関係と就業の質",
+              "depth": "発展",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "女性参加率の変動には人口構成、教育、雇用機会、ケアの分担や制度などが関連し得る。相関だけで因果を確定できない。短時間と長時間勤務を人数では同じ一人と数えるため、率だけから労働時間・所得・雇用形態の質を判断できない。集計値から個々人の状況を推断する生態学的誤謬を避ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "参加率上昇は賃金格差縮小を保証するか。",
+                  "answer": "保証しない。別指標である。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01｜科学技術人材政策",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "技術職の人材供給の検討では女性全体参加率を背景として参照できる。一方、電気・通信工学専攻者数、職種別就業者数、資格保有者数、継続就業の状況は別の母集団である。職種別応募・採用・定着などの資料を確認して施策を検討し、全国率から必要な技術者人数を直接算定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全国女性参加率から女性電気技術者数を算出できるか。",
+                  "answer": "できない。職種別資料が必要。"
+                }
+              ]
+            },
+            {
+              "title": "P02｜公共工事のケース",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎LAN改修で夜間施工が必要なら、施工体制、勤務可能時間、設備停止の制約を具体的に確認する。全国の男女参加率を個人の勤務可能性に置き換えてはならない。必要資格、技能、安全管理、交代要員、連絡経路を共通基準で検討し、工事量と工期を決める。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "男女率から個人の夜間勤務可否を決められるか。",
+                  "answer": "決められない。個別の条件を確認する。"
+                }
+              ]
+            },
+            {
+              "title": "P03｜自治体電気職への接続",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "学校、庁舎、浄水場などの施設管理には設備管理能力と継続的な技能育成が必要である。人材確保の背景には年齢・職種・地域別の公開集計を利用し、個人情報を不要に収集しない。勤務環境や教育機会の改善策を検討する場合も、参加率と職場定着率を区別して評価指標を定める。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全国女性参加率は市の女性技術職比率か。",
+                  "answer": "違う。地域、職種、分母が異なる。"
+                }
+              ]
+            },
+            {
+              "title": "P04｜技術士・統計リテラシー",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "技術士の人的資源管理や社会的課題分析では公的統計の定義と適用範囲を説明する能力が役立つ。参加率を設計・調達条件に直接変換することは避け、工数、必要技能、委託供給状況などの証拠を別に収集する。具体的な過去問や法定採用基準との対応は未確認である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "本指標が技術士試験に必ず出題されるか。",
+                  "answer": "保証しない。関連テーマとして扱う。"
+                }
+              ]
+            },
+            {
+              "title": "P05｜総合確認問題",
+              "depth": "標準",
+              "refs": [
+                "WDI",
+                "ILO",
+                "LFS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "率の計算では女性人口か全労働力かを先に明示する。性別と年齢別の交差分類、人数単位、対象期間を確認してから計算する。以下は全て仮想数値であって公表値ではない。推計率の変動だけで施策の成否を決めず、雇用条件や就業率と合わせて解釈する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性人口1200、女性労働力720なら参加率は。",
+                  "answer": "60%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性労働力720、失業36なら失業率は。",
+                  "answer": "5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性就業者684、女性人口1200の就業率は。",
+                  "answer": "57%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性率60%、男性率75%の差は。",
+                  "answer": "女性−男性で−15ポイント。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性率60%、男性率75%、人口比1:1なら全体は。",
+                  "answer": "67.5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "女性労働力720、男性労働力780の女性構成比は。",
+                  "answer": "48%。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/LAB.02/definition.svg",
+            "alt": "女性労働力率の分母",
+            "caption": "15歳以上女性人口 Nf。女性就業者 Ef ＋ 女性失業者 Uf。参加率 100 × (Ef + Uf) / Nf。自作模式図、実測ではない。",
+            "source": "自作／定義と仮想例"
+          },
+          "partition": {
+            "path": "figures/LAB.02/partition.svg",
+            "alt": "女性人口の三分類（仮想）",
+            "caption": "就業者 550。失業者 30。労働力外 420。自作模式図、実測ではない。",
+            "source": "自作／定義と仮想例"
+          },
+          "rates": {
+            "path": "figures/LAB.02/rates.svg",
+            "alt": "男女の率：差と比（仮想）",
+            "caption": "女性 60% / 男性 75%。差 −15ポイント。女性対男性比 80%。自作模式図、実測ではない。",
+            "source": "自作／定義と仮想例"
+          },
+          "pipeline": {
+            "path": "figures/LAB.02/pipeline.svg",
+            "alt": "統計生成経路",
+            "caption": "国内調査 → ILOモデル推計。世界銀行 WDI：SL.TLF.CACT.FE.ZS。NEXUS 年次 DERIVED。自作模式図、実測ではない。",
+            "source": "自作／定義と仮想例"
+          },
+          "composition": {
+            "path": "figures/LAB.02/composition.svg",
+            "alt": "人口構成効果（仮想）",
+            "caption": "群別参加率 80%・40%。人口比70:30 → 50:50。全体 68% → 60%。自作模式図、実測ではない。",
+            "source": "自作／定義と仮想例"
+          },
+          "comparison": {
+            "path": "figures/LAB.02/comparison.svg",
+            "alt": "参加率は同じ（仮想）",
+            "caption": "年A E550 / U30 / O420。年B E570 / U10 / O420。参加率58% → 58%、就業率55% → 57%。自作模式図、実測ではない。",
+            "source": "自作／定義と仮想例"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "WDI",
+          "organization": "世界銀行",
+          "title": "女性労働力率 SL.TLF.CACT.FE.ZS",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.CACT.FE.ZS",
+          "section": "公式定義",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ILO",
+          "organization": "ILO",
+          "title": "Labour Force Statistics",
+          "url": "https://ilostat.ilo.org/databases/lfs/description/",
+          "section": "男女・年齢別分類と測定限界",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "LFPR",
+          "organization": "ILO",
+          "title": "Labour force participation rate",
+          "url": "https://ilostat.ilo.org/data/snapshots/labour-force-participation-rate/",
+          "section": "参加率",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "LFS",
+          "organization": "総務省統計局",
+          "title": "労働力調査かんたんガイド",
+          "url": "https://www.stat.go.jp/data/roudou/kantan/gaiyo.html",
+          "section": "国内調査",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "SHARE",
+          "organization": "世界銀行",
+          "title": "Female labor force as % of total",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.TOTL.FE.ZS",
+          "section": "女性構成比",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RATIO",
+          "organization": "世界銀行",
+          "title": "Ratio of female to male labor force participation rate",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.CACT.FM.ZS",
+          "section": "男女参加率比",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "AGE",
+          "organization": "総務省統計局",
+          "title": "世界の統計2026 労働",
+          "url": "https://www.stat.go.jp/data/sekai/0116.htm",
+          "section": "年齢階級別",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "REVISIONS",
+          "organization": "総務省統計局",
+          "title": "労働力調査 結果表の利用に関する参考資料",
+          "url": "https://www.stat.go.jp/data/roudou/definit.html",
+          "section": "改定",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe2",
+          "name": "技術士・第二次",
+          "stars": 2,
+          "theme": "人的資源と統計の適用範囲。過去問未照合。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "LAB.01",
+          "relation": "男女全体の参加率"
+        },
+        {
+          "id": "LAB.03",
+          "relation": "男性参加率"
+        },
+        {
+          "id": "LAB.08",
+          "relation": "全体就業率"
+        },
+        {
+          "id": "SOC.22",
+          "relation": "全体失業率"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "日本全国、15歳以上女性人口、ILOモデル年次推計の同じ系列を比較。欠測、年齢構成、対象期間、改定に注意。日次観測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "女性労働力率は15歳以上女性人口に占める女性就業者と失業者の割合。",
+            "全労働力の女性構成比とは分母が違う。",
+            "ILOモデルの年次推計であり日次観測ではない。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02｜定義と対象年齢"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "ILO"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "女性参加率は女性人口を分母とする。",
+            "男女参加率差と女性対男性比を区別する。",
+            "年齢構成が変わるだけでも集計率は変化する。"
+          ],
+          "figures": [
+            "definition",
+            "rates",
+            "composition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03｜人口三分類"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02｜男女差と比"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05｜人口構成と標準化"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "ILO",
+            "RATIO"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02｜定義と対象年齢",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02｜男女差と比",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05｜人口構成と標準化",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02｜女性構成比との違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03｜仮想時系列比較",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03｜自治体電気職への接続",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "日次観測ではない",
+          "生態学的誤謬"
+        ],
+        "principle": [
+          "人口ウェイト",
+          "標準人口"
+        ],
+        "definition": [
+          "女性労働力人口",
+          "女性労働力率"
+        ],
+        "practice": [
+          "人材確保",
+          "技能育成"
+        ],
+        "contrast": [
+          "女性人口",
+          "女性構成比"
+        ]
+      }
+    }
+  }
+}
