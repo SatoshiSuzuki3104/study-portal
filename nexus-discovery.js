@@ -771,6 +771,16 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T29: [
+        'https://commons.wikimedia.org/wiki/File:Nunome-1580-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nunome-1580-r1.jpg/330px-Nunome-1580-r1.jpg',
+        'Public Domain',
+      ],
+      T34: [
+        'https://commons.wikimedia.org/wiki/File:Otaki_Dam.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Otaki_Dam.JPG/330px-Otaki_Dam.JPG',
+        'CC BY-SA 3.0',
+      ],
       T26: [
         'https://commons.wikimedia.org/wiki/File:Takayama-1405-r1.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Takayama-1405-r1.jpg/330px-Takayama-1405-r1.jpg',
