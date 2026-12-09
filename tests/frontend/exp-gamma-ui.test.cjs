@@ -130,8 +130,8 @@ test('EX10 stale home controls cannot navigate after a scope or date change', as
 });
 
 test('EXP gamma host disposes previous mounts and denies a changed account', async () => {
-  const { createExpansionHost } =
-    await import('../../frontend/expansion/system/exp-gamma-host.mjs');
+  const module = await import('../../frontend/expansion/system/exp-gamma-host.mjs');
+  const { createExpansionHost } = module;
   const home = rootFixture();
   const monitor = rootFixture();
   const routes = [];
