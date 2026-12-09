@@ -3433,7 +3433,7 @@ function createObservationDashboard({
       #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
       #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
       #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
-      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:26px; }
+      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:16px; }
     }
     #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
     #world500Chart .world500-scientific-insight input, #world500Chart .world500-scientific-insight button { box-sizing:border-box; min-width:0; max-width:100%; }
@@ -3465,8 +3465,9 @@ function createObservationDashboard({
     #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
     #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
     #world500Chart .world500-hover-tooltip span { display:block; }
-    #world500Chart .world500-axis-label { font-size:18px; font-weight:500; }
-    @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:22px; } }
+    #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
+    #world500Chart .world500-axis-year { font-size:12px; opacity:.72; }
+    @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
@@ -4870,29 +4871,50 @@ function createObservationDashboard({
           'text-anchor': 'end',
           fill: 'currentColor',
           class: 'world500-axis-label',
-          'font-size': 18,
+          'font-size': 14,
         },
         card.style === 'clock' ? clockTickLabel(v) : axisTickLabel(v, tickStep),
       );
     }
-    for (let i = 0; i <= 4; i++) {
-      const d = shift(start, Math.round((days * i) / 4));
+    const dateSpan = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const dateTicks = [
+      ...new Set(Array.from({ length: 5 }, (_, i) => shift(start, Math.round((dateSpan * i) / 4)))),
+    ];
+    let previousYear = '';
+    for (const [index, date] of dateTicks.entries()) {
+      const anchor = index === 0 ? 'start' : index === dateTicks.length - 1 ? 'end' : 'middle';
+      const year = date.slice(0, 4);
+      const label = date.slice(5).replace('-', '/');
       put(
         'text',
         {
-          x: x(d),
+          x: x(date),
           y: 272,
-          'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
+          'text-anchor': anchor,
           fill: 'currentColor',
-          class: 'world500-axis-label',
-          'font-size': 18,
+          class: 'world500-axis-label world500-axis-date',
+          'font-size': 14,
         },
-        d,
+        label,
       );
+      if (year !== previousYear) {
+        put(
+          'text',
+          {
+            x: x(date),
+            y: 289,
+            'text-anchor': anchor,
+            fill: 'currentColor',
+            class: 'world500-axis-year',
+          },
+          year,
+        );
+        previousYear = year;
+      }
     }
     put(
       'text',
-      { x: 4, y: 16, fill: 'currentColor', 'font-size': 16 },
+      { x: 4, y: 16, fill: 'currentColor', 'font-size': 12 },
       series[0].unit || '単位なし',
     );
     const barW = Math.max(

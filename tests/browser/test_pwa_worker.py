@@ -113,9 +113,7 @@ def check_asset_payload_traffic(browser, validators=False):
                     offline = phase == "offline"
                     body = bodies[path]
                     etag = '"' + hashlib.sha256(body).hexdigest() + '"' if validators else None
-                    unchanged = (
-                        not offline and etag and self.headers.get("If-None-Match") == etag
-                    )
+                    unchanged = not offline and etag and self.headers.get("If-None-Match") == etag
                     if unchanged:
                         not_modified[(phase, path)] += 1
                     elif not offline:
@@ -177,7 +175,7 @@ def check_asset_payload_traffic(browser, validators=False):
             for asset, wanted in expected.items():
                 actual = page.evaluate(
                     """async path => {
-                        const response = await fetch('./' + path);
+                        const response = await fetch('./' + path, {mode: 'no-cors'});
                         if (!response.ok) throw Error('HTTP ' + response.status);
                         const data = await response.arrayBuffer();
                         const digest = await crypto.subtle.digest('SHA-256', data);

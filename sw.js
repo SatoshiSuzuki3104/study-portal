@@ -130,15 +130,16 @@ function assetValidator(request, saved, appAsset) {
   if (
     !appAsset ||
     !REVALIDATABLE.has(appAsset.split('?')[0]) ||
+    saved?.status !== 200 ||
+    saved.redirected ||
+    saved.url !== request.url ||
+    !request.headers ||
     request.mode === 'navigate' ||
     request.cache === 'reload' ||
     request.cache === 'no-store' ||
     [...request.headers.keys()].some(
       (name) => name.startsWith('if-') || name === 'range' || name === 'authorization',
-    ) ||
-    saved?.status !== 200 ||
-    saved.redirected ||
-    saved.url !== request.url
+    )
   )
     return null;
   const vary = saved.headers.get('vary');
@@ -208,6 +209,7 @@ self.addEventListener('fetch', (event) => {
           headers.set('If-None-Match', validator);
           network = await fetch(event.request, {
             headers,
+            mode: 'same-origin',
             cache: 'no-store',
             signal: controller.signal,
           });
