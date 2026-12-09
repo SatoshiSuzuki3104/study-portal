@@ -60,6 +60,18 @@
     ['microscope', '顕微鏡', '✧', '学習完了を30問記録', (x) => x.completed >= 30],
     ['map', '技術探訪地図', '◇', '訪ねたい施設を1件保存', (x) => x.saved >= 1],
     ['monitor', '観測モニター', '▣', '観測CSVから比較可能な変動を確認', (x) => x.compared],
+    ['oscilloscope', 'オシロスコープ', '∿', '学習完了50問', (x) => x.completed >= 50],
+    ['transformer', '変圧器模型', '▧', '学習完了75問', (x) => x.completed >= 75],
+    ['circuit', '回路実験ボード', '▥', '学習完了100問', (x) => x.completed >= 100],
+    ['rainGauge', '雨量計模型', '☂', '現象を7件発見', (x) => x.seen >= 7],
+    ['weatherShelter', '百葉箱模型', '▤', '現象を10件発見', (x) => x.seen >= 10],
+    ['spectroscope', '分光器模型', '✧', '現象を15件発見', (x) => x.seen >= 15],
+    ['radioDish', '電波望遠鏡模型', '◉', '現象を20件発見', (x) => x.seen >= 20],
+    ['bridgeModel', '橋梁模型', '⌒', '施設を3件保存', (x) => x.saved >= 3],
+    ['waterTank', '水理実験水槽', '≈', '施設を5件保存', (x) => x.saved >= 5],
+    ['seismograph', '地震計模型', '∿', '学習完了150問', (x) => x.completed >= 150],
+    ['rockCase', '岩石標本棚', '◇', '施設を8件保存', (x) => x.saved >= 8],
+    ['serverRack', '計算機ラック', '▣', '学習完了200問', (x) => x.completed >= 200],
   ];
   function cleanState(value, ids) {
     const clean = (list, type) =>
@@ -371,10 +383,51 @@
       '<g transform="translate(311 166)"><path d="M-10 0L-7 15L7 15L10 0Z" fill="#956e51"/><path d="M0 0Q-22 -9 -12 -23Q0 -16 0 0M0 0Q17 -22 13 -31Q-2 -29 0 0M0 0Q23 -8 20 -17Q3 -19 0 0" fill="#649b82"/></g></svg>';
     return room;
   }
+  let labView = 'room';
+  // Separate exhibition shelf keeps the original room uncluttered.
+  function labShelf(owned) {
+    const layers = {
+      oscilloscope: '<rect x="8" y="10" width="48" height="35" rx="4" fill="#607f84"/><rect x="12" y="14" width="30" height="25" rx="2" fill="#183b41"/><path d="M14 27Q18 12 22 27T30 27T38 27" fill="none" stroke="#a8e4b3" stroke-width="2"/><circle cx="49" cy="20" r="3" fill="#d8d4b2"/><circle cx="49" cy="31" r="3" fill="#d8d4b2"/>',
+      transformer: '<rect x="15" y="9" width="34" height="34" rx="4" fill="none" stroke="#87959a" stroke-width="8"/><path d="M12 14H24M12 19H24M12 24H24M12 29H24M12 34H24M40 14H52M40 19H52M40 24H52M40 29H52M40 34H52" stroke="#c28c58" stroke-width="4"/>',
+      circuit: '<rect x="7" y="10" width="50" height="35" rx="3" fill="#598b72"/><path d="M12 17H26V34H48M12 39H20V25H43V15H51" fill="none" stroke="#d9ca84" stroke-width="2"/><rect x="27" y="20" width="12" height="14" fill="#223b40"/><g fill="#d9ca84"><circle cx="12" cy="17" r="3"/><circle cx="48" cy="34" r="3"/><circle cx="51" cy="15" r="3"/></g>',
+      rainGauge: '<path d="M12 12H52L42 24H22Z" fill="#9cb6b8"/><rect x="23" y="24" width="18" height="21" rx="3" fill="#648997"/><path d="M27 28H34M27 33H34M27 38H34" stroke="#d8e6e4" stroke-width="2"/>',
+      weatherShelter: '<path d="M8 17L32 7L56 17Z" fill="#b2c8c8"/><rect x="13" y="17" width="38" height="24" fill="#dce5df"/><path d="M16 22H48M16 27H48M16 32H48M16 37H48M18 41V49M46 41V49" stroke="#799491" stroke-width="2"/>',
+      spectroscope: '<path d="M25 10L42 41H9Z" fill="#779eae" stroke="#c7dedc"/><path d="M3 23L25 23" stroke="#e8e5d5" stroke-width="3"/><path d="M32 23L60 10M33 25L60 20M34 27L60 30M35 29L60 40" stroke-width="2" stroke="#d8a875"/><path d="M33 25L60 20" stroke="#9bd2b6"/><path d="M34 27L60 30" stroke="#91aed8"/>',
+      radioDish: '<path d="M13 9Q16 39 47 32L13 9Z" fill="#a4b9c1"/><path d="M17 13L40 26M32 30L43 11M32 30V44M18 48H46" fill="none" stroke="#65858f" stroke-width="3"/><circle cx="43" cy="11" r="3" fill="#e1c98d"/>',
+      bridgeModel: '<path d="M6 39H58M10 39Q32 6 54 39M14 39V46M50 39V46" fill="none" stroke="#a9b8bd" stroke-width="4"/><path d="M18 27V39M25 19V39M32 16V39M39 19V39M46 27V39" stroke="#d6bd91" stroke-width="2"/>',
+      waterTank: '<rect x="8" y="12" width="48" height="35" rx="3" fill="#547b89" stroke="#b6ced0"/><path d="M10 26Q18 20 26 26T42 26T54 26V45H10Z" fill="#8fc7ce"/><path d="M32 18V46M12 35H30" stroke="#d4e2de" stroke-width="2"/>',
+      seismograph: '<rect x="8" y="13" width="48" height="32" rx="4" fill="#6e888e"/><rect x="13" y="18" width="38" height="21" fill="#e1dbbf"/><path d="M14 29H23L26 19L29 37L32 22L35 33L38 29H50" fill="none" stroke="#526b70" stroke-width="2"/>',
+      rockCase: '<rect x="7" y="10" width="50" height="38" rx="3" fill="#6d594a"/><path d="M9 29H55M32 12V46" stroke="#ad9477" stroke-width="2"/><path d="M14 24L20 15L27 23L24 26H15Z" fill="#b5a89b"/><path d="M37 24L43 15L51 18L49 26H38Z" fill="#94bba9"/><path d="M14 43L19 33L27 36L25 45Z" fill="#bba378"/><path d="M38 34L48 33L51 41L44 45L37 42Z" fill="#9c91ae"/>',
+      serverRack: '<rect x="15" y="6" width="34" height="43" rx="3" fill="#435e68" stroke="#9fb7ba"/><path d="M19 15H45M19 25H45M19 35H45M19 45H45" stroke="#213940" stroke-width="3"/><g fill="#9ed9b7"><circle cx="42" cy="11" r="2"/><circle cx="42" cy="21" r="2"/><circle cx="42" cy="31" r="2"/><circle cx="42" cy="41" r="2"/></g>',
+    };
+    const selected = new Set(owned);
+    const shelf = node('div', 'nx-discovery-room');
+    const slots = Object.keys(layers).map((id, i) => {
+      const x = 12 + (i % 4) * 84;
+      const y = 12 + Math.floor(i / 4) * 70;
+      const frame = '<rect width="76" height="62" rx="6" fill="#1b3540" stroke="#55777a"/>';
+      const device = selected.has(id)
+        ? '<g data-equipment="' + id + '" transform="translate(6 4)">' + layers[id] + '</g>'
+        : '<path d="M29 29H47" stroke="#526b72" stroke-width="2"/>';
+      return '<g transform="translate(' + x + ' ' + y + ')">' + frame + device + '</g>';
+    }).join('');
+    shelf.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 232" role="img" aria-label="獲得した専門設備の展示棚">' + slots + '</svg>';
+    return shelf;
+  }
   function renderLab(list) {
     unlockEquipment();
     const count = completedStudyCount();
-    content.append(labRoom(state.unlocked));
+    const rooms = node('div', 'nx-discovery-lab-nav');
+    for (const [id, label] of [['room', '基本研究室'], ['shelf', '専門設備展示室']]) {
+      const control = action(label, () => {
+        labView = id;
+        render();
+        content.querySelector('.nx-discovery-lab-nav button[aria-pressed="true"]')?.focus();
+      });
+      control.setAttribute('aria-pressed', String(labView === id));
+      rooms.append(control);
+    }
+    content.append(rooms, labView === 'room' ? labRoom(state.unlocked) : labShelf(state.unlocked));
     content.append(
       node(
         'p',
@@ -391,7 +444,8 @@
           : '保存済み資格学習完了：' + count + '問。',
       ),
     );
-    for (const [id, title, icon, condition] of equipment) {
+    const visibleEquipment = labView === 'room' ? equipment.slice(0, 8) : equipment.slice(8);
+    for (const [id, title, icon, condition] of visibleEquipment) {
       const owned = state.unlocked.includes(id);
       const item = node('article', 'nx-discovery-card');
       const art = node('div', 'nx-discovery-art', owned ? icon : '·');
@@ -653,6 +707,7 @@
     comparison = null;
     comparisonStatus = '';
     comparisonDay = '';
+    labView = 'room';
     activeScope = null;
     state = { saved: [], seen: [], unlocked: [] };
     if (current) current.remove();
