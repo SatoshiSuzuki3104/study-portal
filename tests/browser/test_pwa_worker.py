@@ -57,7 +57,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
         pass
 
 
-def check_asset_payload_traffic(browser):
+def check_asset_payload_traffic(browser, validators=False):
     """Measure real tracked asset bodies on a local no-store origin, not wire bytes."""
     entry = re.search(r"^const ENTRY = '([^']+)';$", WORKER, re.M).group(1)
     declaration = re.search(r"^const ASSETS = \[(.*?)\];$", WORKER, re.M | re.S).group(1)
@@ -96,11 +96,13 @@ def check_asset_payload_traffic(browser):
     lock = Lock()
     requests = Counter()
     payload = Counter()
+    not_modified = Counter()
     phase = "install"
 
     class PayloadHandler(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802 - HTTP server dispatch contract
             path = unquote(urlsplit(self.path).path)
+            etag = None
             if path == PREFIX + "fixture.html":
                 body, mime = b"<!doctype html><title>Payload fixture</title>", "text/html"
             elif path == PREFIX + "sw.js":
@@ -109,20 +111,35 @@ def check_asset_payload_traffic(browser):
                 with lock:
                     requests[(phase, path)] += 1
                     offline = phase == "offline"
-                    if not offline:
-                        payload[(phase, path)] += len(bodies[path])
+                    body = bodies[path]
+                    etag = '"' + hashlib.sha256(body).hexdigest() + '"' if validators else None
+                    unchanged = (
+                        not offline and etag and self.headers.get("If-None-Match") == etag
+                    )
+                    if unchanged:
+                        not_modified[(phase, path)] += 1
+                    elif not offline:
+                        payload[(phase, path)] += len(body)
+                if unchanged:
+                    self.send_response(304)
+                    self.send_header("ETag", etag)
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    return
                 if offline:
                     self.send_response(503)
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
-                body, mime = bodies[path], "application/octet-stream"
+                mime = "application/octet-stream"
             else:
                 self.send_error(404)
                 return
             self.send_response(200)
             self.send_header("Content-Type", mime)
             self.send_header("Cache-Control", "no-store")
+            if etag:
+                self.send_header("ETag", etag)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -175,18 +192,31 @@ def check_asset_payload_traffic(browser):
         with lock:
             phase = "online_repeat"
         verify_targets()
+        if validators:
+            with lock:
+                phase = "changed"
+                asset = targets[3]
+                path = PREFIX + asset.split("?")[0]
+                bodies[path] += b"\n/* fixture update */"
+                expected[asset] = [
+                    len(bodies[path]),
+                    hashlib.sha256(bodies[path]).hexdigest(),
+                ]
+            verify_targets()
         with lock:
             phase = "offline"
         verify_targets()
         with lock:
             report = {
                 "scope": "local no-store origin; uncompressed successful asset response bodies",
+                "validators": validators,
                 "phases": {
                     name: {
                         "requests": sum(n for (p, _), n in requests.items() if p == name),
                         "body_bytes": sum(n for (p, _), n in payload.items() if p == name),
+                        "not_modified": sum(n for (p, _), n in not_modified.items() if p == name),
                     }
-                    for name in ("install", "online_first", "online_repeat", "offline")
+                    for name in ("install", "online_first", "online_repeat", "changed", "offline")
                 },
                 "assets": {
                     asset: {
@@ -202,8 +232,18 @@ def check_asset_payload_traffic(browser):
                 },
                 "offline_hash_matches": len(expected),
             }
-        assert report["phases"]["install"]["body_bytes"] == sum(map(len, bodies.values()))
+        assert report["phases"]["install"]["requests"] == len(urls)
         assert report["phases"]["offline"]["body_bytes"] == 0
+        if validators:
+            assert report["phases"]["online_repeat"]["body_bytes"] == 0, report
+            assert report["phases"]["online_repeat"]["not_modified"] == len(targets), report
+            assert report["phases"]["changed"]["body_bytes"] == expected[targets[3]][0], report
+            assert report["phases"]["changed"]["not_modified"] == len(targets) - 1, report
+        else:
+            assert report["phases"]["install"]["body_bytes"] == sum(map(len, bodies.values()))
+            assert report["phases"]["online_repeat"]["body_bytes"] == sum(
+                wanted[0] for wanted in expected.values()
+            )
         print("PWA_PAYLOAD_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     finally:
         page.close()
@@ -280,6 +320,7 @@ def main():
             assert page.title() == "NEXUS fixture"
             assert "Ver.2.6.html" in page.url
             check_asset_payload_traffic(browser)
+            check_asset_payload_traffic(browser, validators=True)
             browser.close()
     finally:
         server.shutdown()
