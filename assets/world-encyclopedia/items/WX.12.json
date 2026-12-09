@@ -1,0 +1,936 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.12": {
+      "metric_id": "WX.12",
+      "title_ja": "現地気圧",
+      "title_en": "Station pressure",
+      "unit": "hPa",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "気圧は大気が物体の表面に及ぼす圧力であり、空気分子の運動と大気の重さを考えることで理解できる。地球の大気では一般に高度が上がるほど気圧が下がる。大気圧は気象学だけでなく、航空、気体の密度の計算、流体設備の理解にも関わる。観測点で得られる圧力と、海面という共通基準に換算した圧力を区別することが重要である。圧力の単位はPaであり、気象観測ではその100倍にあたるhPaがよく用いられる。",
+        "scope": "日英ともに上位概念の気圧・大気圧の記事。現地気圧の個別観測仕様は気象庁資料を参照。",
+        "difference": "Wikipediaの一般概念とNEXUSの観測系列は別。観測所・測器高さ・時刻・集計方法を原典で確認する。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "気圧",
+          "url": "https://ja.wikipedia.org/wiki/%E6%B0%97%E5%9C%A7"
+        },
+        "en": {
+          "title": "Atmospheric pressure",
+          "url": "https://en.wikipedia.org/wiki/Atmospheric_pressure"
+        },
+        "attribution": "Wikipedia日英版を参照し独自に記述。原文・図版の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "現地気圧を理解する",
+        "lead": "観測点の圧力から大気の鉛直構造と工学計測を学ぶ。海面更正気圧との違いを軸に、定義、原理、実測例、実務をつなぐ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 気圧はなぜ場所によって違うのか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大阪の街中と山頂では、同じ時刻に同じ気象系の影響を受けていても、気圧計の値は異なる。山頂の上に存在する空気の量が少ないためである。現地気圧を読むときは、まず測器の高さと観測の時刻を意識する。気圧が低いという事実だけでは、低気圧が接近したとも、天候が悪化するとも判断できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "column"
+                },
+                {
+                  "type": "quiz",
+                  "question": "山頂の気圧が平地より低ければ必ず低気圧か。",
+                  "answer": "いいえ。標高の影響を除いて比較する必要がある。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "NOAA"
+              ]
+            },
+            {
+              "title": "B02 現地気圧の定義と単位",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現地気圧は観測所の気圧計の位置における大気の圧力を表す。圧力とは面に垂直に作用する力を面積で割った量である。単位はhPaで、1 hPaは100 Pa、1 Paは1 N/m²である。気象の気圧は通常、真空を基準にした絶対圧力であり、室内外の差圧を測る計器の指示とは定義が異なる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=F/A",
+                  "note": "p：圧力[Pa]、F：面に垂直な力[N]、A：面積[m²]。"
+                },
+                {
+                  "type": "key",
+                  "text": "現地気圧と海面更正気圧は別の量である。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "NOAA"
+              ]
+            },
+            {
+              "title": "B03 高さ・気圧・空気柱を図で理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "静止に近い空気柱を考えると、その下面の圧力が上面より大きいことで、空気の重さを支える。上に行くほど圧力は下がる。実際の空気には風や鉛直加速度もあるが、大規模な大気の鉛直方向については静水圧近似が重要な出発点となる。低層の数十m程度の高さ差でも、高精度の比較では無視できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "profile"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "JMAFAQ"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解と単位の変遷",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "標準大気の海面気圧1013.25 hPaは計算の参照値であって、観測日の平年値や危険判定の境界ではない。気象庁は1992年に気圧単位をmbからhPaに変更したが、数値換算は1対1である。圧力計の表示にkPaやPaが用いられる工学分野では、桁の取り違えに注意する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1010 hPaをkPaで表すと。",
+                  "answer": "101 kPa。hPaからkPaへは10で割る。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "NOAA"
+              ]
+            },
+            {
+              "title": "B05 知識地図：気圧の関連分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現地気圧から、気体の密度、海面気圧、気圧高度、気象観測、換気設備の流体力学へ知識をつなげられる。観測の比較ではWX.13海面更正気圧、WX.14気圧前日差といった関連指標の系列を確かめる。現地気圧と海面更正気圧の差は、高さと気温に依存するため、一定の補正量を全国に適用してはいけない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "chain"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "JMAOBS"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 静水圧平衡と気体の状態方程式",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平な断面積A、厚さdzの微小な空気層に対し、下面と上面の圧力による力の差が重力とつり合うと仮定する。空気層の質量は密度と体積の積であり、圧力勾配は密度と重力加速度に比例する。高度zを上向き正とすると負号が付く。乾燥空気を理想気体として扱えば、密度は絶対温度と圧力で求められる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{dp}{dz}=-\\rho g",
+                  "note": "p[Pa]、z[m]、ρ[kg/m³]、g[m/s²]。静水圧近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=\\rho R_dT",
+                  "note": "乾燥空気の比気体定数 Rd≈287 J/(kg·K)、T[K]。湿潤空気では仮温度を用いる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "column"
+                }
+              ],
+              "refs": [
+                "NOAA"
+              ]
+            },
+            {
+              "title": "T02 気圧の高度依存を導く",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度と重力加速度が一定という理想化のもとで静水圧式と状態方程式を組み合わせる。圧力の対数を高度で積分すると指数関数が得られる。気温が変化する実際の大気には、そのまま全高度に適用できない。等温モデルのスケールハイトは圧力が初期値の1/eに低下する高さであり、大気の厚さそのものではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{dp}{p}=-\\frac{g}{R_dT}dz",
+                  "note": "pは絶対圧力、Tは一定という仮定。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p(z)=p_0\\exp\\left(-\\frac{gz}{R_dT}\\right)",
+                  "note": "p0は基準高度での圧力。等温・乾燥・静水圧近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=\\frac{R_dT}{g}",
+                  "note": "H[m]。T=288 K、g=9.81 m/s²なら約8.43 km。"
+                },
+                {
+                  "type": "figure",
+                  "id": "profile"
+                }
+              ],
+              "refs": [
+                "NOAA"
+              ]
+            },
+            {
+              "title": "T03 気圧計の原理とデータの旅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象庁の地上気象観測では電気式気圧計を観測室内に設置する。一般的な電気式圧力センサでは圧力による変形や共振特性の変化を電気信号として読み取り、校正係数を使って圧力へ変換する。センサ方式は製品で異なり、特定の観測所の機種や出力信号を断定するには個別仕様の確認が必要である。観測室の圧力を正しく反映する通気条件も重要となる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "sensor"
+                },
+                {
+                  "type": "text",
+                  "text": "測器出力、信号処理、品質管理、観測値配信、取得処理、保存という経路では、それぞれ別種の異常が起こる。教材の原理確認だけで実際の収集・保存が正常とは判断しない。"
+                }
+              ],
+              "refs": [
+                "JMAOBS",
+                "JMASENSOR"
+              ]
+            },
+            {
+              "title": "T04 誤差・高さ・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "計器の校正ずれ、温度依存、長期ドリフト、設置高さの差、風の影響、建物内外の圧力差は測定に影響し得る。分解能0.1 hPaの装置であっても、その最小表示桁が測定精度を保証するわけではない。近地表の密度を1.2 kg/m³と仮定すれば、1 mの高さ差は約0.118 hPaに相当する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta p\\simeq-\\rho g\\Delta z",
+                  "note": "小さい高度差・密度一定。Δz=1 mのとき約−11.8 Pa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示分解能が0.1 hPaなら誤差も必ず0.1 hPa以下か。",
+                  "answer": "いいえ。校正、環境、ドリフトなどの不確かさを別に評価する。"
+                }
+              ],
+              "refs": [
+                "JMASENSOR",
+                "JMAOBS"
+              ]
+            },
+            {
+              "title": "T05 高度補正と密度の計算例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に同じ空気柱の海面気圧が1013.25 hPa、気温288 Kで、観測点が基準面より100 m高いとする。等温近似から現地気圧を求めると約1001.3 hPaとなる。差は約12 hPaである。逆に高所の現地気圧から海面値を推定する場合には、観測点と基準面の間の平均温度などを仮定する必要があり、気象庁の正式な更正処理をこの例で置き換えることはできない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1013.25\\exp\\left(-\\frac{9.81\\times100}{287\\times288}\\right)\\simeq1001.3",
+                  "note": "仮想例、単位hPa。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho=\\frac{100000}{287\\times293.15}\\simeq1.19",
+                  "note": "乾燥空気、1000 hPa・20℃での仮想密度[kg/m³]。"
+                }
+              ],
+              "refs": [
+                "NOAA",
+                "JMAFAQ"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "まず観測点、観測日・時刻、測器の高さ、単位、実測かモデルかを確かめる。次に瞬時値、時別値、日平均のどれかを確認する。日平均の値と現在時刻の値をそのまま比較すれば、集計の違いが見かけ上の変化として混じる。現在のNEXUSマスターはjma_obsを候補としているが、実際の保存行と原典列の対応は取得担当の監査を参照する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "chain"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "JMADATA"
+              ]
+            },
+            {
+              "title": "E02 比較する際の基準",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現地気圧の高低は、同じ場所、同じ測器高さ、同じ集計間隔・観測系列の範囲で比較するのが基本である。地点を横断する気象解析には海面気圧など別の比較基準が必要になる。現地気圧だけに全国一律の危険階級を設ける根拠は本教材では確認していない。標準大気、観測地点の平年値、予報の比較基準を区別する。"
+                },
+                {
+                  "type": "key",
+                  "text": "1013.25 hPaを境に危険と安全を分類しない。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "NOAA"
+              ]
+            },
+            {
+              "title": "E03 大阪の実測値から読み取る",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象庁の大阪の日別表（2025年1月）では、1日の現地平均1010.0 hPa、海面平均1020.2 hPa、3日の現地平均1008.7 hPa、海面平均1018.9 hPaが掲載されている。1日から3日の現地平均の差は−1.3 hPaで、同一観測所の日平均同士の比較である。1日の二つの気圧の差は10.2 hPaだが、この差から測器高さを正確に逆算できるとは限らない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "osaka"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1日の日平均現地気圧と海面平均気圧の差はいくらか。",
+                  "answer": "海面−現地=10.2 hPa。測器の誤差を意味しない。"
+                }
+              ],
+              "refs": [
+                "JMADATA"
+              ]
+            },
+            {
+              "title": "E04 欠測・予報・限界",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "欠測や品質に問題がある値を0 hPaで補うと、平均値や変動幅が大きく歪む。数値が空欄の場合は原典の記号、期間、取得状態を確認する。気圧のモデル格子値は標高や地形の表現が観測地点と異なり得るため、観測との差をそのまま計器の誤差とみなせない。高所では海面更正の精度にも限界がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測した日は0 hPaを平均に加えるべきか。",
+                  "answer": "いいえ。欠測として扱い、集計条件を記録する。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "JMADATA"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ地点の経時変化を見るときも、移設・測器の変更・期間の欠測を確認する。気象の変化を判断するには、周辺の気圧分布、気圧傾向、風向風速、湿度、雨などを合わせて見る。気圧単独で安全性、人体への影響、設備の異常を確定しない。異なる観測値に食い違いがあれば、まず値の定義と時刻を原典で照合する。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "JMAOBS"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業：気象・航空・流体設備",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気圧は天気図や気象予測、航空機の高度計規正、空気密度を用いた工学計算と関連する。航空用の規正値は目的に応じて定義されるため、気象観測の現地気圧をそのまま航空機への設定値として使わない。換気や燃焼の評価では圧力だけでなく温度、湿度、設備の仕様と運転条件を確認する。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "JMASENSOR"
+              ]
+            },
+            {
+              "title": "P02 設備ケース：換気量と空気密度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ体積流量でも空気密度が違えば質量流量は異なる。仮に乾燥空気の体積流量が1.0 m³/s、温度20℃、現地気圧1000 hPaなら、密度は約1.19 kg/m³で、質量流量は約1.19 kg/sとなる。ファン選定ではこの値だけで風量を決めず、圧力損失、設置条件、メーカーの性能曲線と基準密度を参照する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot m=\\rho Q",
+                  "note": "質量流量[kg/s]、密度[kg/m³]、体積流量[m³/s]。"
+                },
+                {
+                  "type": "figure",
+                  "id": "vent"
+                }
+              ],
+              "refs": [
+                "NOAA"
+              ]
+            },
+            {
+              "title": "P03 公共施設の電気職：計測・設計・維持管理",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "学校・庁舎・浄水場の換気設備を点検する際は、気象の絶対圧と、フィルタ前後や室内外の差圧を区別する。差圧センサの測定レンジ、取出口の位置、チューブの閉塞、信号のスケーリング、校正の記録を確認する。仕様書や積算では対象設備の圧力範囲・許容誤差・入出力・施工環境・保守条件を明確にする。気象観測の値は外気条件の参考にできるが、設備固有の測定を代替しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "vent"
+                }
+              ],
+              "refs": [
+                "JMAOBS",
+                "JMASENSOR"
+              ]
+            },
+            {
+              "title": "P04 関連資格への接続",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では静水圧平衡、状態方程式、気圧と高度、地上観測の理解に直接つながる。一級建築士の環境・設備では空気密度、圧力差と換気を関連づけて考える。以下の確認問題は本教材の独自問題であり、実際の資格試験の過去問とは区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "絶対圧と差圧が同じPa単位なら同じ量か。",
+                  "answer": "いいえ。差圧は二地点の圧力差であり、絶対圧とは基準が異なる。"
+                }
+              ],
+              "refs": [
+                "JMAOBS",
+                "NOAA"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題とひっかけ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "現地気圧950 hPaは全国共通の危険基準か。",
+                  "answer": "いいえ。標高、系列、目的によって評価が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧が10 hPa低下した。Paでは何Paか。",
+                  "answer": "1000 Pa低下。1 hPa=100 Pa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "一定密度1.2 kg/m³、g=9.81 m/s²で高度10 m上昇すると圧力変化は。",
+                  "answer": "−117.72 Pa、約−1.18 hPa。小高度差の近似。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地気圧1000 hPaと海面気圧1010 hPaをそのまま平均してよいか。",
+                  "answer": "いいえ。定義の異なる系列を混合してしまう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 hPaの気圧差と1 Paの差圧は同じか。",
+                  "answer": "いいえ。前者は100 Paの差である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "大阪の2025年1月1日の日平均現地気圧を今日の観測値として表示できるか。",
+                  "answer": "いいえ。過去の実測例であり現在値ではない。"
+                }
+              ],
+              "refs": [
+                "JMAFAQ",
+                "NOAA",
+                "JMADATA"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "column": {
+            "path": "figures/WX.12/column.svg",
+            "alt": "空気柱の重さと鉛直圧力差",
+            "caption": "自作模式図。静水圧平衡、矢印の長さは定量値ではない。",
+            "source": "NOAA"
+          },
+          "profile": {
+            "path": "figures/WX.12/profile.svg",
+            "alt": "等温大気の圧力の高度依存",
+            "caption": "自作計算図。T=288 K、g=9.81、Rd=287、p0=1013.25 hPa。実測ではない。",
+            "source": "NOAA"
+          },
+          "chain": {
+            "path": "figures/WX.12/chain.svg",
+            "alt": "現地気圧から海面更正気圧への経路",
+            "caption": "自作模式図。気象庁の正式計算アルゴリズムを示すものではない。",
+            "source": "JMAFAQ"
+          },
+          "sensor": {
+            "path": "figures/WX.12/sensor.svg",
+            "alt": "気圧センサの信号処理",
+            "caption": "自作概念図。特定機器の回路図ではない。",
+            "source": "JMAOBS・JMASENSOR"
+          },
+          "osaka": {
+            "path": "figures/WX.12/osaka.svg",
+            "alt": "大阪の2025年1月1日と3日の現地平均・海面平均",
+            "caption": "気象庁公開表の4数値から自作。日平均、hPa。棒の基点は1000 hPaである。",
+            "source": "JMADATA"
+          },
+          "vent": {
+            "path": "figures/WX.12/vent.svg",
+            "alt": "換気設備の絶対圧と差圧",
+            "caption": "自作模式図。差圧測定の概念であり施工図ではない。",
+            "source": "本文の質量流量式"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "JMAFAQ",
+          "organization": "気象庁",
+          "title": "湿度・気圧・日照時間について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq5.html",
+          "section": "現地気圧と海面気圧・標高・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMAOBS",
+          "organization": "気象庁",
+          "title": "地上気象観測",
+          "url": "https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html",
+          "section": "地上観測種目・電気式気圧計・観測室",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMASENSOR",
+          "organization": "気象庁",
+          "title": "気圧計",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kouku/2_kannsoku/22_amos/index2.html",
+          "section": "気圧計の設置と航空気象",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMADATA",
+          "organization": "気象庁",
+          "title": "大阪 2025年1月 日ごとの値",
+          "url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?block_no=47772&day=&month=01&prec_no=62&view=a2s&year=2025",
+          "section": "現地平均・海面平均の列、1日・3日の値",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "NOAA",
+          "organization": "NOAA",
+          "title": "Air Pressure",
+          "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure",
+          "section": "圧力・高度依存・海面気圧",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "一般・専門：静水圧平衡、状態方程式、地上気象観測"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 3,
+          "theme": "環境・設備：空気密度、換気、差圧"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.13",
+          "relation": "海面へ更正した値との違い"
+        },
+        {
+          "id": "WX.14",
+          "relation": "気圧の日変化。系列の定義を確認して比較する"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "同一観測地点・同一測器高度・同一系列・同一集計期間の比較のみ科学的に妥当。NEXUSの保存列・時刻・品質の対応は未確認のため追加自動比較を保留。欠測を0としない。"
+      },
+      "emphasis": {
+        "critical": [
+          "欠測として扱い",
+          "全国一律の危険階級",
+          "測定精度を保証するわけではない"
+        ],
+        "principle": [
+          "静水圧平衡",
+          "状態方程式",
+          "電気式気圧計"
+        ],
+        "practice": [
+          "換気設備",
+          "差圧センサ",
+          "質量流量"
+        ],
+        "number": [
+          "1013.25 hPa",
+          "100 Pa",
+          "10.2 hPa"
+        ],
+        "advanced": [
+          "スケールハイト",
+          "仮温度"
+        ],
+        "definition": [
+          "現地気圧",
+          "絶対圧力"
+        ],
+        "contrast": [
+          "同じ地点",
+          "同じ集計間隔"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "現地気圧は気圧計の位置における大気の圧力。1 hPaは100 Paである。",
+            "高度が上がるほど上方の空気の量が少なくなり、一般に気圧は低下する。",
+            "海面更正気圧は共通基準面への換算値。異なる標高の現地気圧をそのまま比較しない。"
+          ],
+          "figures": [
+            "column"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 現地気圧の定義と単位"
+            }
+          ],
+          "refs": [
+            "JMAFAQ",
+            "NOAA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "現地気圧は観測所の気圧計が置かれた高さの圧力で、海面に換算した値とは異なる。気象の気圧は絶対圧力として扱い、室内外の差圧とは区別する。",
+            "静水圧平衡では上向きの圧力勾配力が重力を支える。高度が上がると気圧は減る。近地表では数mの設置高さの違いも高精度の計測で影響する。",
+            "気象庁は電気式気圧計を観測室に設置する。信号変換、校正、設置環境による誤差に注意する。",
+            "大阪の2025年1月1日の現地平均は1010.0 hPa、海面平均は1020.2 hPaである。この差を計器の誤差と考えない。",
+            "設備管理ではフィルタの差圧や換気量を測る目的と、気象の絶対圧力を知る目的を区別する。"
+          ],
+          "figures": [
+            "profile",
+            "sensor",
+            "osaka"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 静水圧平衡と気体の状態方程式"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 気圧計の原理とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 大阪の実測値から読み取る"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設の電気職：計測・設計・維持管理"
+            }
+          ],
+          "refs": [
+            "JMAFAQ",
+            "JMAOBS",
+            "JMADATA",
+            "NOAA"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 現地気圧の定義と単位",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 静水圧平衡と気体の状態方程式",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 気圧の高度依存を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 気圧計の原理とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差・高さ・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 高度補正と密度の計算例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 大阪の実測値から読み取る",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測・予報・限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 設備ケース：換気量と空気密度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設の電気職：計測・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題とひっかけ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
