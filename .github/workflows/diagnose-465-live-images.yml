@@ -1,0 +1,77 @@
+name: Discovery external image availability diagnostic
+on:
+  push:
+    branches:
+      - diagnostics/465-live-images-20261209
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5466b42c2785c4f66968029dcf9e39e91fe6bb22
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read-only probe of newly registered external images
+        run: |
+          python - <<'PY'
+          import collections, json, pathlib, time
+          from urllib.parse import urlsplit
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError
+          allowed = {"thumb.wikimedia.org", "upload.wikimedia.org", "www.fws.gov",
+                     "assets.science.nasa.gov", "cdn.esawebb.org"}
+          def valid(url):
+              u = urlsplit(url)
+              return u.scheme == "https" and u.hostname in allowed and not u.username and not u.password and u.port in (None, 443)
+          class RestrictedRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not valid(newurl):
+                      raise ValueError("redirect outside image host allowlist")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+          def signature(data):
+              return (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n")
+                      or data.startswith((b"GIF87a", b"GIF89a"))
+                      or (data[:4] == b"RIFF" and data[8:12] == b"WEBP"))
+          catalog = json.loads(pathlib.Path("nexus-discovery-catalog.json").read_text())
+          rows = [x for x in catalog if x["id"][0] in "TP" and x.get("photo", {}).get("url")]
+          assert len(rows) == 23 and len({x["id"] for x in rows}) == 23
+          opener = build_opener(RestrictedRedirect())
+          seen, blocked, counts = {}, set(), collections.Counter()
+          for row in rows:
+              photo = row["photo"]
+              assert all(photo.get(k) for k in ("url", "source", "credit", "license"))
+              url = photo["url"]
+              assert valid(url)
+              host = urlsplit(url).hostname
+              if url in seen:
+                  result = dict(seen[url], reused=True)
+              elif host in blocked:
+                  result = {"state": "SKIPPED_RATE_LIMIT"}
+              else:
+                  try:
+                      time.sleep(1)
+                      req = Request(url, headers={"User-Agent": "NEXUS-Discovery-Image-Audit/1.0 (+https://github.com/SatoshiSuzuki3104/study-portal)", "Accept": "image/*"})
+                      with opener.open(req, timeout=10) as response:
+                          data = response.read(8 * 1024 * 1024 + 1)
+                          mime = response.headers.get_content_type()
+                          ok = response.status == 200 and mime.startswith("image/") and signature(data) and len(data) <= 8 * 1024 * 1024
+                          result = {"state": "HTTP_IMAGE_OK" if ok else "INVALID_OR_OVERSIZE", "status": response.status, "mime": mime, "bytes": len(data)}
+                  except HTTPError as exc:
+                      result = {"state": "HTTP_ERROR", "status": exc.code}
+                      if exc.code in (429, 503):
+                          blocked.add(host)
+                  except Exception as exc:
+                      result = {"state": "UNVERIFIED", "error": type(exc).__name__}
+                  seen[url] = result
+              counts[result["state"]] += 1
+              print(json.dumps({"id": row["id"], "host": host, **result}), flush=True)
+          print("PROBE_COUNTS", json.dumps(dict(counts)), flush=True)
+          print("Unique URLs requested:", len(seen), flush=True)
+          print("HTTP response and signature only; not image identity, legal review, full decode or production browser display.")
+          PY
