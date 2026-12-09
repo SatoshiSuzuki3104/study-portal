@@ -30,6 +30,24 @@
   const { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 } =
     createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator);
 
+  function editorialLegend526() {
+    const legend = E('details', null, 'world526-legend');
+    legend.append(E('summary', '色・マーカーの見方'));
+    const guide = E('div');
+    for (const [role, label] of [
+      ['critical', '注意・誤解'],
+      ['principle', '科学原理'],
+      ['practice', '実務'],
+      ['number', '重要数値'],
+      ['advanced', '発展知識'],
+      ['contrast', '比較・条件'],
+      ['definition world526-marker', '最重要事項'],
+    ]) {
+      guide.append(E('span', label, 'world526-emphasis world526-ink-' + role));
+    }
+    legend.append(guide);
+    return legend;
+  }
   function wikipedia528(c) {
     let w = c.entry?.wikipedia;
     const d = E('details', null, 'world528-wiki');
@@ -39,7 +57,23 @@
     };
     d.append(E('summary', 'Wikipediaによる導入'));
     if (wiki528(w)) {
-      d.append(E('p', w.summary), E('small', w.scope), E('p', w.difference));
+      try {
+        d.dataset.editorialDensity =
+          localStorage.getItem('nexus.encyclopedia.editorialDensity.v1') || 'normal';
+      } catch {
+        d.dataset.editorialDensity = 'normal';
+      }
+      const summary = E('section', null, 'world528-wiki-intro');
+      summary.append(E('h4', '基本概念'));
+      for (const paragraph of wikipediaParagraphs526(w.summary))
+        summary.append(E('p', paragraph, 'world526-editorial world526-key'));
+      const difference = E('section', null, 'world528-wiki-difference');
+      difference.append(E('h4', '世界観測データとの違い'), E('small', w.scope));
+      for (const paragraph of wikipediaParagraphs526(w.difference))
+        difference.append(E('p', paragraph, 'world526-editorial world526-key'));
+      d.append(summary, difference);
+      applyEditorial526(d, c.entry, wikipediaEditorialRules526(c.entry));
+      if (d.querySelector('.world526-emphasis')) d.insertBefore(editorialLegend526(), summary);
       let links = E('p');
       for (const [k, l] of [
         ['ja', '日本語'],
@@ -171,6 +205,7 @@
 `;
     style.textContent += `.world523-main .official-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;border:1px solid #92a7bd66;border-radius:16px;padding:clamp(12px,2.5vw,22px);margin:12px 0 20px;background:radial-gradient(ellipse at 88% 4%,var(--indicator-glow,#79b6e9) 0%,transparent 58%),linear-gradient(145deg,#f7fbff,#eef4fa);color:#142b45;overflow-wrap:anywhere}.official-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 90px 28px at 91% 14%,#fff9 0 65%,transparent 70%),radial-gradient(ellipse 60px 20px at 78% 9%,#fff8 0 65%,transparent 70%);pointer-events:none}.official-hero a{color:#175b9b;text-decoration:underline}.official-hero h3{margin:0 0 8px;font-size:clamp(16px,2.4vw,22px);color:inherit}.official-hero .official-meta{font-size:12px;color:#41576d;line-height:1.55;margin:5px 0}.official-hero .official-value-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#ffffffbb;border:1px solid #9eb6cc55;border-radius:12px;padding:12px;margin:12px 0}.official-hero .official-big{font-size:clamp(24px,5vw,39px);font-weight:800;line-height:1.15;color:#124e89;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.official-hero .official-state{border-radius:8px;background:#e4edf5;padding:7px 10px;font-weight:700;font-size:14px;flex:1;min-width:min(100%,160px)}.official-hero .official-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));gap:5px;align-items:stretch;margin:12px 0}.official-hero .official-zone{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:96px;padding:9px 6px;border:1px solid var(--zone);border-radius:10px;color:#172b42;background:color-mix(in srgb,var(--zone) 19%,#fff);text-align:center;justify-content:center}.official-hero .official-zone[aria-current=true]{outline:3px solid var(--zone);outline-offset:-2px;background:color-mix(in srgb,var(--zone) 34%,#fff)}.official-hero .official-zone strong{font-size:13px;line-height:1.45}.official-hero .official-zone small{color:#34495e;font-size:11px;line-height:1.4}.official-hero .official-pointer{display:block;background:#124e89;color:white;border-radius:6px;padding:4px 3px;font-size:11px;font-weight:800;line-height:1.4}.official-hero .official-track{position:relative;height:7px;border-radius:5px;background:var(--zone);margin:5px 3px}.official-hero .official-dot{position:absolute;top:50%;width:13px;height:13px;border:2px solid #124e89;border-radius:50%;background:white;transform:translate(-50%,-50%)}.official-hero .official-reference{border-left:4px solid #4779b7;background:#ffffffbb;border-radius:8px;padding:12px;margin:10px 0;font-size:14px;line-height:1.65}.official-hero .official-flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.official-hero .official-flow>span{flex:1;min-width:min(100%,105px);border:1px solid #9eb6cc;padding:8px;border-radius:8px;background:#ffffffbb;text-align:center;font-size:12px;font-weight:700}.world526-dark-ink .official-hero,.official-hero.dark-preview{background:radial-gradient(ellipse at 90% 4%,#24476b,transparent 65%),#152638;color:#e6eef8}.world526-dark-ink .official-hero .official-meta{color:#c6d8ec}.world526-dark-ink .official-hero a{color:#a8d7ff}.world526-dark-ink .official-hero .official-value-row,.world526-dark-ink .official-hero .official-reference,.world526-dark-ink .official-hero .official-flow>span{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-big{color:#c6e4ff}.world526-dark-ink .official-hero .official-state{background:#30465d;color:#e6eef8}@media(max-width:480px){.official-hero .official-zones{grid-template-columns:repeat(2,minmax(0,1fr))}.official-hero .official-zone{min-height:90px}}`;
     style.textContent += `.official-hero .official-compare{display:grid;gap:12px;background:#ffffffb0;border-radius:12px;padding:12px;margin:10px 0}.official-hero .official-compare-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;font-size:13px}.official-hero .official-compare-row b{white-space:nowrap;color:#145b8f}.official-hero .official-compare-track{grid-column:1/-1;height:13px;border-radius:8px;background:#c8d8e7;overflow:hidden}.official-hero .official-compare-track span{display:block;height:100%;background:linear-gradient(90deg,#83b9dd,#2779b0);border-radius:8px}.official-hero .official-deviation{padding:12px;border-radius:12px;background:#ffffffb0;margin:10px 0}.official-hero .official-deviation-labels{display:flex;justify-content:space-between;font-size:12px;gap:4px}.official-hero .official-deviation-track{position:relative;height:20px;border-radius:8px;background:linear-gradient(90deg,#77b4e7,#e9f3fa 49%,#53667b 50%,#fff0dc 51%,#e69b66);margin:10px 0}.official-hero .official-deviation-value{display:block;text-align:center;margin:8px 0;color:#145b8f}.world526-dark-ink .official-hero .official-compare,.world526-dark-ink .official-hero .official-deviation{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-compare-row b,.world526-dark-ink .official-hero .official-deviation-value{color:#c6e4ff}`;
+    style.textContent += `.world523-dialog .world528-wiki-intro,.world523-dialog .world528-wiki-difference{border-radius:10px;border:1px solid #859bb833;padding:10px 12px;margin:9px 0;line-height:1.85}.world523-dialog .world528-wiki-intro{border-left:4px solid #3988b7;background:#3988b70a}.world523-dialog .world528-wiki-difference{border-left:4px solid #b78a35;background:#b78a350a}.world523-dialog .world528-wiki h4{margin:0 0 7px;font-size:14px}.world523-dialog .world528-wiki p.world526-editorial{margin:8px 0;overflow-wrap:anywhere}`;
     document.head.append(style);
     dialog = E('dialog', null, 'world523-dialog');
     dialog.setAttribute('aria-labelledby', 'world523-title');
@@ -1752,23 +1787,8 @@
     }
     applyEditorial526(body, c.entry);
     if (body.querySelector('.world526-emphasis')) {
-      const legend = E('details', null, 'world526-legend');
-      legend.append(E('summary', '色・マーカーの見方'));
-      const guide = E('div');
-      for (const [role, label] of [
-        ['critical', '注意・誤解'],
-        ['principle', '科学原理'],
-        ['practice', '実務'],
-        ['number', '重要数値'],
-        ['advanced', '発展知識'],
-        ['contrast', '比較・条件'],
-        ['definition world526-marker', '最重要事項'],
-      ]) {
-        guide.append(E('span', label, 'world526-emphasis world526-ink-' + role));
-      }
-      legend.append(guide);
       const article = body.querySelector('.world526-article');
-      (article || body).prepend(legend);
+      (article || body).prepend(editorialLegend526());
     }
     studyTools526(body, c.entry);
   }

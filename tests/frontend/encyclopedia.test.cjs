@@ -149,7 +149,7 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
 
 const editorial = vm.runInNewContext(
   read('frontend/encyclopedia/editorial-emphasis.js') +
-    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526, studyExcerpt526, validPersonalNote526 })',
+    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526, studyExcerpt526, validPersonalNote526, wikipediaEditorialRules526, wikipediaParagraphs526 })',
 );
 test('editorial keywords preserve text, prefer longer terms and cap emphasis', () => {
   const input = '晴天で大気が一定なら直達日射が強くなり、熱収支によって気温が上がる。';
@@ -269,4 +269,24 @@ test('anomaly marker is centered at zero, bounded, and absent for missing values
   assert.equal(indicator.indicatorDeviationPosition(2).position, 100);
   assert.equal(indicator.indicatorDeviationPosition(null), null);
   assert.equal(indicator.indicatorDeviationPosition(NaN), null);
+});
+
+test('Wikipedia introduction preserves the stored wording and uses shared annotation rules', () => {
+  const w = item.wikipedia;
+  for (const value of [w.summary, w.difference]) {
+    assert.equal(editorial.wikipediaParagraphs526(value).join(''), value);
+    assert.ok(editorial.wikipediaParagraphs526(value).length >= 2);
+  }
+  const rules = editorial.wikipediaEditorialRules526(item);
+  const paragraphs = editorial.wikipediaParagraphs526(w.summary);
+  assert.ok(
+    paragraphs.some((p) =>
+      editorial.selectEditorial526(p, rules).some((match) => match.role === 'definition'),
+    ),
+  );
+  assert.ok(
+    editorial.wikipediaParagraphs526(w.difference).some((p) =>
+      editorial.selectEditorial526(p, rules).some((match) => match.role === 'critical'),
+    ),
+  );
 });
