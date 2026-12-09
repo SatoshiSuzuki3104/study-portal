@@ -6,12 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const script = path.resolve(__dirname, '../../scripts/compare_storage_snapshots.cjs');
-const names = [
-  'world500_records',
-  'world500_revisions',
-  'world500_runs',
-  'world502_backfill_jobs',
-];
+const names = ['world500_records', 'world500_revisions', 'world500_runs', 'world502_backfill_jobs'];
 
 function fixture(measuredAt, scale) {
   return names.map((name) => ({
