@@ -72,6 +72,70 @@ def check_command_center(browser, document):
     page.close()
 
 
+def check_encyclopedia_study_tools(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("https://fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
+    page.goto("https://fixture.test/")
+    page.set_content("""<section id="study"><article class="world526-article">
+        <section class="world526-chapter"><h3>基本</h3>
+        <p>日射と熱収支によって気温が上がる条件を確認します。</p>
+        </section><section class="world526-chapter"><h3>応用</h3>
+        <p class="world526-key">熱収支の定義を確認しましょう。</p>
+        </section></article></section>""")
+    script = ROOT / "frontend/encyclopedia/editorial-emphasis.js"
+    page.add_script_tag(content=script.read_text(encoding="utf-8"))
+    page.evaluate("""() => {
+        const root = document.querySelector('#study');
+        const entry = {
+            metric_id: 'WX.01', title_ja: '最高気温',
+            definition: '熱収支によって変化する気温の最大値',
+            emphasis: { principle: ['熱収支'], definition: ['気温が上がる'] }
+        };
+        applyEditorial526(root, entry);
+        studyTools526(root, entry);
+    }""")
+    mode = page.locator(".world526-study-controls select").first
+    density = page.locator(".world526-study-controls select").last
+    density.select_option("strong")
+    assert page.locator("#study").get_attribute("data-editorial-density") == "strong"
+    mode.select_option("review")
+    assert page.locator(".world526-review-panel").is_visible()
+    page.get_by_role("button", name="次の章", exact=True).click()
+    assert mode.input_value() == "read"
+    assert page.get_by_label("章を選択").input_value() == "1"
+    page.get_by_role("button", name="前の章", exact=True).click()
+    assert page.get_by_label("章を選択").input_value() == "0"
+    mode.select_option("recall")
+    word = page.locator(".world526-recall-word").first
+    assert word.inner_text() == "••••"
+    word.click()
+    assert word.get_attribute("aria-expanded") == "true"
+    mode.select_option("terms")
+    page.locator(".world526-term-word").first.click()
+    assert page.locator(".world526-term-panel").is_visible()
+    mode.select_option("read")
+    assert page.locator(".world526-recall-word").count() == 0
+    page.locator(".world526-personal-notes summary").click()
+    page.evaluate("""() => {
+        const p = document.querySelector('.world526-article p');
+        const range = document.createRange();
+        range.setStart(p.firstChild, 0);
+        range.setEnd(p.firstChild, 2);
+        const selection = document.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        [...document.querySelectorAll('button')]
+          .find(b => b.textContent === '選択を取得').click();
+    }""")
+    page.locator(".world526-personal-notes textarea").fill("復習")
+    page.get_by_role("button", name="付箋を保存").click()
+    assert page.locator(".world526-personal-mark").count() > 0
+    assert "復習" in page.locator(".world526-note-item").inner_text()
+    page.get_by_role("button", name="削除", exact=True).click()
+    assert page.locator(".world526-personal-mark").count() == 0
+    page.close()
+
+
 def check_module_scroll(browser):
     page = browser.new_page(viewport={"width": 390, "height": 600})
     page.set_content('<main style="height: 3000px"></main>')
@@ -1011,6 +1075,7 @@ def check_analysis_category_audit(page):
     for category in categories:
         root.get_by_label("分野", exact=True).select_option(category)
         assert root.get_by_role("heading", name=groups[category], exact=True).count() == 1
+        root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
         cards = root.locator(".world500-chart-card")
         assert cards.count() > 0, category
         details = cards.evaluate_all("""nodes => nodes.map(node => ({
@@ -1052,6 +1117,76 @@ def check_analysis_category_audit(page):
     print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
 
 
+def check_observation_cache_migration(browser):
+    page = browser.new_page()
+    page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
+    page.goto("https://cache-fixture.test/")
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/observation-repository.js").read_text(encoding="utf-8")
+    )
+    result = page.evaluate("""async () => {
+        const name = 'study-portal-world500-cache';
+        const old = await new Promise((resolve, reject) => {
+            const r = indexedDB.open(name, 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('days', {keyPath: 'key'});
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        await new Promise((resolve, reject) => {
+            const tx = old.transaction('days', 'readwrite');
+            tx.objectStore('days').put({
+                key: 'legacy', cachedAt: '2026-01-01T00:00:00.000Z', records: [123]
+            });
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        old.close();
+        const repo = createObservationRepository();
+        const legacy = await repo.cacheGet('legacy');
+        let payloadScans = 0;
+        const original = IDBObjectStore.prototype.getAll;
+        IDBObjectStore.prototype.getAll = function(...args) {
+            payloadScans++;
+            return original.apply(this, args);
+        };
+        for (let i = 0; i < 31; i++) {
+            await repo.cachePut({
+                key: 'day-' + i,
+                cachedAt: new Date(Date.UTC(2026, 0, i + 2)).toISOString(),
+                records: [i]
+            });
+        }
+        IDBObjectStore.prototype.getAll = original;
+        const db = await new Promise((resolve, reject) => {
+            const r = indexedDB.open(name, 2);
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        const count = await new Promise((resolve, reject) => {
+            const r = db.transaction('days').objectStore('days').count();
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        db.close();
+        return {
+            legacyPreserved: legacy?.records?.[0] === 123,
+            count,
+            oldestPruned: (await repo.cacheGet('legacy')) === undefined &&
+                (await repo.cacheGet('day-0')) === undefined,
+            newestPreserved: (await repo.cacheGet('day-30'))?.records?.[0] === 30,
+            payloadScans
+        };
+    }""")
+    assert result == {
+        "legacyPreserved": True,
+        "count": 30,
+        "oldestPruned": True,
+        "newestPreserved": True,
+        "payloadScans": 0,
+    }
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -1059,6 +1194,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_observation_cache_migration(browser)
         check_command_center(browser, document)
         check_module_scroll(browser)
         check_shared_ui(browser, document)
@@ -1089,7 +1225,7 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -1176,10 +1312,51 @@ def main():
             }"""
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
+        check_encyclopedia_study_tools(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
         check_source_log_freshness(browser)
         check_source_run_history(browser)
+        # Exercise optional long-period reads on the actual generated world UI.
+        # All requests are synthetic, including the explicit period query.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__periodRequests=0;
+            window.__periodReject=true;
+            window.fetch=async url=>{
+                const p=new URL(url).searchParams;
+                if(p.get('local_date')?.startsWith('gte.') &&
+                    p.get('and')==='(local_date.lte.2024-03-01)' &&
+                    p.get('source_id')?.startsWith('in.(')){
+                    window.__periodRequests++;
+                    if(window.__periodReject) return {ok:false,status:503};
+                }
+                return {ok:true,json:async()=>[]};
+            };
+        }""")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('初期取得')"
+        )
+        assert page.evaluate("window.__periodRequests") == 0
+        assert "未読込" in page.locator("#world500Metrics").inner_text()
+        button = page.locator("#world500Metrics [data-period-load]").first
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.getElementById('world500Metrics').textContent.includes('期間統計の読み込み失敗')"
+        )
+        assert page.evaluate("window.__periodRequests") == 1
+        page.evaluate("window.__periodReject=false")
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.querySelectorAll('#world500Metrics [data-period-load]').length===0"
+        )
+        assert page.evaluate("window.__periodRequests") == 2
+        page.evaluate("window.__mockConfig=null")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
@@ -1207,6 +1384,7 @@ def main():
             };
         }""")
         enter("stats")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1220,6 +1398,37 @@ def main():
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
+        insight = first.locator(".world500-scientific-insight")
+        assert insight.count() == 1
+        page.evaluate("""() => {
+            const previous = window.fetch;
+            window.__aiReleaseRequests = 0;
+            window.fetch = (url, ...args) => {
+                if (String(url).includes('/functions/v1/nexus-ai-insight')) {
+                    window.__aiReleaseRequests++;
+                    throw new Error('Disabled AI must not contact Edge');
+                }
+                return previous(url, ...args);
+            };
+        }""")
+        insight.get_by_role("button", name="AI考察", exact=True).click()
+        assert "AI考察は準備中" in insight.inner_text()
+        assert page.evaluate("window.__aiReleaseRequests") == 0
+        # A valid-looking session must not bypass the release gate.
+        page.evaluate("""() => {
+            window.__mockAiSession = JSON.stringify({
+                access: 'fixture-only', expires: Date.now() + 60000,
+                project: 'https://fixture.supabase.co', user: {id: 'fixture'}
+            });
+        }""")
+        try:
+            insight.get_by_role("button", name="AI考察", exact=True).click()
+            assert "AI考察は準備中" in insight.inner_text()
+            assert page.evaluate("window.__aiReleaseRequests") == 0
+        finally:
+            page.evaluate("""() => {
+                delete window.__mockAiSession;
+            }""")
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
         controls = first.locator(".world500-card-controls")
@@ -1298,6 +1507,25 @@ def main():
         assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
+        choice = page.locator('#world500Chart [data-chart-choice="WX.07"]')
+        assert not choice.is_checked()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        first.locator("svg.world500-interactive-plot").evaluate(
+            "(node) => { node.dataset.pickerTest = 'preserved'; }"
+        )
+        search = page.get_by_label("グラフ検索")
+        assert search.is_visible(), "Chart picker hidden by production stylesheet"
+        search.fill("WX.07")
+        assert choice.is_visible()
+        choice.check()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 1
+        choice.uncheck()
+        page.get_by_label("グラフ検索").fill("")
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        assert (
+            first.locator("svg.world500-interactive-plot").get_attribute("data-picker-test")
+            == "preserved"
+        )
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
@@ -1308,6 +1536,7 @@ def main():
         assert unfavorite.get_attribute("aria-pressed") == "true"
         target = page.get_by_label("表示対象", exact=True)
         target.select_option("favorites")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1349,6 +1578,7 @@ def main():
         assert zoom_start.input_value() > zoom_start.get_attribute("min")
         first.get_by_role("button", name="全期間に戻す").click()
         target.select_option("all")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -1358,7 +1588,8 @@ def main():
         first.get_by_role("button", name="元の幅に戻す").click()
         assert first.get_attribute("data-expanded") == "false"
         layout = page.get_by_label("グラフ配置", exact=True)
-        assert layout.input_value() == "one"
+        assert layout.input_value() == "two"
+        layout.select_option("one")
         page.set_viewport_size({"width": 1800, "height": 900})
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
         columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
@@ -1401,6 +1632,7 @@ def main():
         layout.select_option("one")
         assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
+        first.scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
             ?.textContent.includes('固定軸')"""

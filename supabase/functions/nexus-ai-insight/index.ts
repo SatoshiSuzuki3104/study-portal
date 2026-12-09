@@ -1,0 +1,74 @@
+import contract from '../../../nexus-ai/cloud-prompt-contract.v1.json' with { type: 'json' };
+import { validateInput, validateOutput, makeGeminiBody } from './contract.mjs';
+
+const ORIGIN = 'https://satoshisuzuki3104.github.io';
+const MODEL = 'gemini-3.1-flash-lite';
+const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
+const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+Deno.serve(async (req) => {
+  if (req.headers.get('origin') !== ORIGIN) return reply(403, { error: 'origin_denied' });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return reply(405, { error: 'method_denied' });
+  const key = Deno.env.get('NEXUS_GEMINI_API_KEY');
+  const owner = Deno.env.get('NEXUS_AI_OWNER_ID');
+  const url = Deno.env.get('SUPABASE_URL');
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!key || !owner || !url || !anon || !serviceRole || Deno.env.get('NEXUS_AI_FREE_ONLY_CONFIRMED') !== '1') return reply(503, { error: 'not_configured' });
+  const auth = req.headers.get('authorization');
+  if (!auth?.startsWith('Bearer ')) return reply(401, { error: 'login_required' });
+  try {
+    const user = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.any([req.signal, AbortSignal.timeout(8000)]), redirect: 'error' });
+    if (!user.ok || (await user.json()).id !== owner) return reply(403, { error: 'owner_only' });
+    if (!req.headers.get('content-type')?.startsWith('application/json')) return reply(415, { error: 'invalid_type' });
+    const reader = req.body?.getReader();
+    if (!reader) return reply(400, { error: 'invalid_input' });
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 32768) { await reader.cancel(); return reply(413, { error: 'too_large' }); }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+    let input;
+    try { input = validateInput(JSON.parse(new TextDecoder().decode(bytes))); }
+    catch { return reply(400, { error: 'invalid_input' }); }
+    if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
+    // Reserve before sending; failed or cancelled attempts are not refunded.
+    const quota = await fetch(url + '/rest/v1/rpc/nexus_ai_reserve_attempt', {
+      method: 'POST',
+      headers: { apikey: serviceRole, Authorization: 'Bearer ' + serviceRole, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_owner: owner }),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(5000)]),
+      redirect: 'error',
+    });
+    if (!quota.ok) return reply(503, { error: 'quota_unavailable' });
+    const reserved = await quota.json();
+    if (reserved !== true) return reply(reserved === false ? 429 : 503, { error: reserved === false ? 'application_quota_exhausted' : 'quota_unavailable' });
+    if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
+    // No paid fallback; the dedicated Google project must have billing disabled.
+    const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(makeGeminiBody(contract, input)),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(35000)]),
+      redirect: 'error',
+    });
+    if (upstream.status === 429) return reply(429, { error: 'free_quota_exhausted' });
+    if (!upstream.ok) return reply(502, { error: 'provider_failed' });
+    const data = await upstream.json();
+    const candidate = data.candidates?.[0];
+    if (candidate?.finishReason !== 'STOP') return reply(502, { error: 'incomplete_response' });
+    const raw = candidate.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('');
+    const sections = validateOutput(JSON.parse(raw), input, contract.profiles.world_insight);
+    return reply(200, { sections, provider: 'Google Gemini', model: typeof data.modelVersion === 'string' ? data.modelVersion : MODEL + ' (設定モデル)', promptVersion: contract.version });
+  } catch {
+    if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
+    return reply(502, { error: 'ai_unavailable' });
+  }
+});
