@@ -25,6 +25,7 @@ export function sourceCoverage(manifest, available) {
   return {
     available,
     expected: known ? expected : null,
-    complete: known && expected === available && manifest.publicationStatus === 'complete-projection',
+    complete:
+      known && expected === available && manifest.publicationStatus === 'complete-projection',
   };
 }
