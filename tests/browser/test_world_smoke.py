@@ -138,6 +138,75 @@ def check_encyclopedia_study_tools(browser):
     page.close()
 
 
+def check_encyclopedia_click_affordance(browser):
+    """Use the real styles with a representative static/interactive indicator fixture."""
+    source = (ROOT / "frontend/encyclopedia/encyclopedia.template.js").read_text(encoding="utf-8")
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content("""<div class="world523-dialog">
+        <main class="world523-main">
+          <section class="official-hero">
+            <div class="official-value-row"><div>16.3 °C</div>
+              <div class="official-state">参考分類：該当なし</div>
+            </div>
+            <div class="official-zones" role="list">
+              <div class="official-zone" role="listitem" style="--zone:#528ec8">
+                <strong>真冬日</strong><small>0℃未満</small>
+                <div class="official-track"></div>
+              </div>
+              <div class="official-zone" role="listitem" aria-current="true" style="--zone:#4a9a78">
+                <span class="official-pointer">▼ 暫定値 16.3 ℃</span>
+                <strong>該当なし</strong><small>0～25℃未満</small>
+              </div>
+            </div>
+          </section>
+          <div class="world-depth-grid" role="group">
+            <button class="world-depth-card" aria-pressed="false"
+              style="--depth-color:#4282bd">3分で理解</button>
+            <button class="world-depth-card" aria-pressed="true"
+              style="--depth-color:#4a9a78">30秒で理解　✓ 選択中</button>
+            <button class="world-depth-card" disabled
+              style="--depth-color:#b6456b">準備中</button>
+          </div>
+        </main></div>""")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for token in (
+        "style.textContent = `.world-depth-grid",
+        "style.textContent += `.world523-main .official-hero",
+    ):
+        start = source.index("`", source.index(token)) + 1
+        page.add_style_tag(content=source[start : source.index("`;", start)])
+    status = page.locator(".official-state")
+    zones = page.locator(".official-zone")
+    available = page.get_by_role("button", name="3分で理解")
+    disabled = page.get_by_role("button", name="準備中")
+    for width in (1200, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator(".world523-dialog").evaluate(
+                "(node, dark) => node.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            assert status.evaluate("(node) => getComputedStyle(node).cursor") == "default"
+            assert "表示専用" in status.evaluate(
+                "(node) => getComputedStyle(node, '::before').content"
+            )
+            assert zones.evaluate_all(
+                "(nodes) => nodes.every(n => getComputedStyle(n).cursor === 'default')"
+            )
+            assert page.get_by_role("listitem").count() == 2
+            assert page.locator(".official-hero button").count() == 0
+            assert available.evaluate("(node) => getComputedStyle(node).cursor") == "pointer"
+            assert "選択する" in available.evaluate(
+                "(node) => getComputedStyle(node, '::after').content"
+            )
+            assert disabled.is_disabled()
+            assert disabled.evaluate("(node) => getComputedStyle(node).cursor") == "not-allowed"
+            available.focus()
+            assert available.evaluate("(node) => getComputedStyle(node).outlineStyle") != "none"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    page.close()
+
+
 def check_indicator_backgrounds(browser):
     """Exercise the generated background decoder and actual pseudo-element CSS."""
     script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
@@ -222,6 +291,38 @@ def check_indicator_backgrounds(browser):
             )
             assert result["count"] == 700
             measurements.append({"width": width, "dark": dark, **result})
+    # Exercise the actual optional gallery script without external network.
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    page.evaluate("""() => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'world523-dialog';
+        dialog.setAttribute('open', '');
+        dialog.append(document.querySelector('main'));
+        document.body.append(dialog);
+    }""")
+    page.add_script_tag(content=gallery)
+    toggle = page.get_by_role("button", name="背景のみ表示")
+    panel = page.locator(".official-hero")
+    for width in (1200, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator("body").evaluate(
+                "(body, dark) => body.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "true"
+            assert panel.get_attribute("role") == "img"
+            assert not panel.locator("h3").is_visible()
+            assert panel.evaluate("""panel => {
+                const style = getComputedStyle(panel, '::before');
+                return style.opacity === '1' && style.backgroundSize === 'contain'
+                    && panel.scrollWidth <= panel.clientWidth + 1;
+            }""")
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false"
+            assert panel.locator("h3").is_visible()
+            assert panel.get_attribute("role") is None
     assert not errors, errors
     assert not [url for url in requests if not url.startswith("data:")], requests
     print("Background browser checks:", json.dumps(measurements))
@@ -752,9 +853,9 @@ def check_metric_kind_selection(browser):
         document.body.append(iconHeader524('WX.02', el('strong', '最低気温')));
     }""")
     assert not page.locator(".world524-icon-slot").last.is_visible()
-    assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
+    assert "実測・観測・予報値" in page.locator(".world-metric-kind").inner_text()
     selector.select_option("OBS")
-    assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
+    assert "（実測・観測）" == page.locator(".world-metric-kind").inner_text()
     assert "12 ℃" in page.locator("#metric").inner_text()
     assert "15 ℃" not in page.locator("#metric").inner_text()
     assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
@@ -2006,6 +2107,7 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_encyclopedia_study_tools(browser)
+        check_encyclopedia_click_affordance(browser)
         check_indicator_backgrounds(browser)
         check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
