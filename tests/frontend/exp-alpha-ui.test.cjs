@@ -33,6 +33,7 @@ class FixtureNode {
 function fixture() {
   const document = {
     createElement: (tag) => new FixtureNode(tag, document),
+    createElementNS: (ns, tag) => new FixtureNode(tag, document),
   };
   const root = document.createElement('div');
   const item = { kind: 'paper', id: 'p', title: '気温研究' };
@@ -68,7 +69,9 @@ test('EX01 UI renders search and evidence and delegates navigation', async () =>
   const result = root.find((node) => node.textContent === '論文｜気温研究');
   result.events.click();
   root.find((node) => node.textContent === '関連知識').events.click();
-  assert.ok(root.find((node) => node.textContent.includes('共通キーワード 気温')));
+  const evidence = '共通キーワード 気温';
+  assert.ok(root.find((node) => node.textContent.includes(evidence)));
+  assert.ok(root.find((node) => node.tag === 'svg'));
   assert.deepEqual(visits, [['paper', 'p']]);
   invalidate();
   panel.refresh();

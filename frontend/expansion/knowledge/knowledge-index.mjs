@@ -1,14 +1,10 @@
 // EXP-α EX01: metadata-only, session-scoped index; no IO.
 export function createKnowledgeIndex(scope) {
   if (typeof scope !== 'string' || !scope) throw new Error('scope required');
-  const kinds = new Set([
-    'qualification',
-    'engineering',
-    'paper',
-    'book',
-    'encyclopedia',
-    'observation',
-  ]);
+  const kinds = new Set();
+  for (const kind of ['qualification', 'engineering', 'paper', 'book']) kinds.add(kind);
+  kinds.add('encyclopedia');
+  kinds.add('observation');
   const rows = new Map();
   function norm(value) {
     return String(value ?? '').normalize('NFKC').toLowerCase().trim();

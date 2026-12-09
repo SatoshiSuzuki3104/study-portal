@@ -1,3 +1,5 @@
+import { createRelationshipGraph } from './relationship-graph.mjs';
+
 const KIND_LABELS = {
   qualification: '資格問題',
   engineering: '実務教材',
@@ -83,6 +85,9 @@ export function mountKnowledgeMap(root, bridge) {
     try {
       const edges = bridge.related(item.kind, item.id, 12);
       relations.append(createElement(root, 'h4', item.title + ' の関連知識'));
+      if (edges.length && typeof root.ownerDocument.createElementNS === 'function') {
+        relations.append(createRelationshipGraph(root.ownerDocument, item, edges));
+      }
       for (const edge of edges) {
         const row = createElement(root, 'p');
         const label = KIND_LABELS[edge.target.kind] + '｜' + edge.target.title;
