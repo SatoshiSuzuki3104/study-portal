@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 147,
-  "individual_review_pending": 553,
+  "official_reference_added": 169,
+  "individual_review_pending": 531,
   "metrics": [
     {
       "id": "WX.01",
@@ -37,8 +37,11 @@
       "name": "気温（時別）",
       "category": "WX",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.05",
@@ -155,8 +158,11 @@
       "name": "卓越風向",
       "category": "WX",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kaze.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.19",
@@ -223,8 +229,11 @@
       "name": "全天日射量",
       "category": "WX",
       "unit": "MJ/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kousou/obs_third_div/rad/rad_sol.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.26",
@@ -242,8 +251,11 @@
       "name": "散乱日射",
       "category": "WX",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/env/radiation/term_rad.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.28",
@@ -442,40 +454,55 @@
       "name": "925hPa気温",
       "category": "UP",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.02",
       "name": "850hPa気温",
       "category": "UP",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.03",
       "name": "700hPa気温",
       "category": "UP",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.04",
       "name": "500hPa気温",
       "category": "UP",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.05",
       "name": "300hPa気温",
       "category": "UP",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.06",
@@ -498,104 +525,143 @@
       "name": "850hPa湿度",
       "category": "UP",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.09",
       "name": "700hPa湿度",
       "category": "UP",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.10",
       "name": "500hPa湿度",
       "category": "UP",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.11",
       "name": "850hPa高度",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.12",
       "name": "700hPa高度",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.13",
       "name": "500hPa高度",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.14",
       "name": "300hPa高度",
       "category": "UP",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.15",
       "name": "850hPa風速",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.16",
       "name": "850hPa風向",
       "category": "UP",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.17",
       "name": "700hPa風速",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.18",
       "name": "500hPa風速",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.19",
       "name": "300hPa風速",
       "category": "UP",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.20",
       "name": "300hPa風向",
       "category": "UP",
       "unit": "°",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/stats/data/mdrr/man/data_u.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.21",

@@ -16,13 +16,16 @@ function createObservationRepository() {
       return null;
     }
   }
-  async function req(table, params, c) {
+  async function req(table, params, c, signal) {
     if (!c) throw Error('既存Supabaseの接続設定が必要です');
     let h = { apikey: c.key, Accept: 'application/json' };
     if (c.key.split('.').length === 3) h.Authorization = 'Bearer ' + c.key;
-    let ctl = new AbortController(),
-      timer = setTimeout(() => ctl.abort(), 12000);
+    if (signal?.aborted) throw signal.reason;
+    const ctl = new AbortController();
+    const abort = () => ctl.abort();
+    const timer = setTimeout(abort, 12000);
     try {
+      signal?.addEventListener('abort', abort, { once: true });
       let r = await fetch(c.root + '/rest/v1/' + table + '?' + new URLSearchParams(params), {
         headers: h,
         signal: ctl.signal,
@@ -30,9 +33,11 @@ function createObservationRepository() {
       });
       if (!r.ok) throw Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
       let j = await r.json();
+      if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
       return j;
     } finally {
+      signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
     }
   }
