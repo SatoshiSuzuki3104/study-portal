@@ -3,6 +3,6 @@
   "metric_id": "SOL.06",
   "title_ja": "南向き30°傾斜面日射 1時間平均最大",
   "unit": "W/m²",
-  "revision": 1,
+  "revision": 2,
   "status": "作成中"
 }
