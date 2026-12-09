@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -364,4 +364,23 @@ test('maturity diagrams distinguish nominal and real fixed maturities', () => {
   assert.ok(indicator.indicatorSignedIds.includes('AST.08'));
   assert.ok(indicator.indicatorSignedIds.includes('RIV.07'));
   assert.ok(indicator.indicatorSignedIds.includes('FIN.23'));
+});
+
+test('cross-rate diagrams retain currency direction and magnitude filter definitions', () => {
+  const rates = indicator.indicatorCrossRates;
+  const filters = indicator.indicatorMagnitudeFilters;
+  assert.equal(Object.keys(rates).length, 26);
+  assert.equal(rates['FIN.71'], 'AUD');
+  assert.equal(rates['FIN.96'], 'ILS');
+  for (const [id, code] of Object.entries(rates)) {
+    assert.equal(indicator.officialIndicatorRules[id].unit, '円/' + code);
+  }
+  assert.equal(indicator.indicatorConversion(2.5, 100), 250);
+  assert.equal(indicator.indicatorConversion(0, 100), null);
+  assert.equal(indicator.indicatorConversion(NaN, 1), null);
+  assert.equal(indicator.indicatorConversion(1, -1), null);
+  assert.equal(Object.keys(filters).length, 7);
+  assert.equal(filters['EQ.01'], 4.5);
+  assert.equal(filters['EQ.18'], 7);
+  for (const id of Object.keys(filters)) assert.ok(indicator.officialIndicatorRules[id]);
 });

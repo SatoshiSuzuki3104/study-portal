@@ -4590,6 +4590,96 @@ const figures525 = {
     const note = '満期の位置図。利回りの大小や投資成果を示すものではありません。';
     panel.append(E('small', note, 'official-meta'));
   }
+  const indicatorCrossRates = {
+    'FIN.71': 'AUD',
+    'FIN.72': 'CAD',
+    'FIN.73': 'CHF',
+    'FIN.74': 'CNY',
+    'FIN.75': 'HKD',
+    'FIN.76': 'SGD',
+    'FIN.77': 'KRW',
+    'FIN.78': 'INR',
+    'FIN.79': 'IDR',
+    'FIN.80': 'MYR',
+    'FIN.81': 'THB',
+    'FIN.82': 'PHP',
+    'FIN.83': 'NZD',
+    'FIN.84': 'SEK',
+    'FIN.85': 'NOK',
+    'FIN.86': 'DKK',
+    'FIN.87': 'PLN',
+    'FIN.88': 'CZK',
+    'FIN.89': 'HUF',
+    'FIN.90': 'RON',
+    'FIN.91': 'ISK',
+    'FIN.92': 'MXN',
+    'FIN.93': 'BRL',
+    'FIN.94': 'ZAR',
+    'FIN.95': 'TRY',
+    'FIN.96': 'ILS',
+  };
+  const indicatorMagnitudeFilters = {
+    'EQ.01': 4.5,
+    'EQ.02': 3,
+    'EQ.16': 5,
+    'EQ.17': 6,
+    'EQ.18': 7,
+    'EQ.23': 4,
+    'EQ.24': 5,
+  };
+  function indicatorConversion(value, amount) {
+    if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(amount) || amount < 0)
+      return null;
+    const result = value * amount;
+    return Number.isFinite(result) ? result : null;
+  }
+  function renderIndicatorCrossRate(panel, rec, currency) {
+    panel.dataset.displayType = 'cross_rate_reference';
+    const flow = E('div', null, 'official-flow');
+    flow.append(
+      E('span', 'JPY/EUR'),
+      E('span', '÷ ' + currency + '/EUR'),
+      E('span', '= JPY/' + currency),
+    );
+    panel.append(flow);
+    const graph = E('div', null, 'official-compare');
+    const valid = rec.unitMatch && !rec.partial;
+    for (const amount of [1, 10, 100]) {
+      const row = E('div', null, 'official-compare-row');
+      const value = valid ? indicatorConversion(rec.value, amount) : null;
+      row.append(
+        E('strong', amount + ' ' + currency),
+        E('b', value === null ? '未確認' : fmt(value) + ' 円'),
+      );
+      const track = E('div', null, 'official-compare-track');
+      if (value !== null) {
+        const fill = E('span');
+        fill.style.width = amount + '%';
+        track.append(fill);
+      }
+      row.append(track);
+      graph.append(row);
+    }
+    panel.append(graph);
+    const note = '同一原典日の参考換算。取引価格・手数料・実際の受取額ではありません。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorMagnitudeFilter(panel, threshold) {
+    panel.dataset.displayType = 'magnitude_filter';
+    const graph = E('div', null, 'official-deviation');
+    graph.append(E('strong', '抽出対象：M ' + threshold + ' 以上'));
+    const labels = E('div', null, 'official-deviation-labels');
+    labels.append(E('span', 'M 0'), E('span', 'M ' + threshold), E('span', 'M 8'));
+    const track = E('div', null, 'official-compare-track');
+    const fill = E('span');
+    fill.style.marginLeft = (threshold / 8) * 100 + '%';
+    fill.style.width = ((8 - threshold) / 8) * 100 + '%';
+    track.append(fill);
+    graph.append(labels, track);
+    panel.append(graph);
+    const note = '抽出条件の模式図。0～8は図示範囲であり、地震規模の限界ではありません。';
+    panel.append(E('small', note, 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -4788,6 +4878,10 @@ const figures525 = {
       renderIndicatorFraction(panel, c, rec);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorMaturityRefs, c.id)) {
       renderIndicatorMaturity(panel, indicatorMaturityRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorCrossRates, c.id)) {
+      renderIndicatorCrossRate(panel, rec, indicatorCrossRates[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorMagnitudeFilters, c.id)) {
+      renderIndicatorMagnitudeFilter(panel, indicatorMagnitudeFilters[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');
