@@ -579,6 +579,7 @@ function direct414NextQuestion(current, count, hasAnswer) {
   const nextKey = 'sp414.continuousQualification';
   const hint = document.getElementById('quickStudyHint');
   let continuous = null;
+  let continuousStatus = null;
   if (hint) {
     const label = document.createElement('label');
     label.style.cssText = 'display:block;margin:8px 0;font-size:0.9em';
@@ -594,6 +595,11 @@ function direct414NextQuestion(current, count, hasAnswer) {
     });
     label.append(continuous, ' 新規解説の保存後、同じ科目・年度の次の未解説問題へ');
     hint.before(label);
+    continuousStatus = document.createElement('div');
+    continuousStatus.setAttribute('role', 'status');
+    continuousStatus.className = 'muted';
+    continuousStatus.hidden = true;
+    label.after(continuousStatus);
   }
   const channel = new BroadcastChannel(CHANNEL),
     tab = id(),
@@ -639,6 +645,10 @@ function direct414NextQuestion(current, count, hasAnswer) {
       const p = sp40Packet(d.packet);
       if (!['qual', 'text'].includes(p.kind) || !p.url)
         throw Error('資格またはテキストの分類コードと会話URLが必要です。');
+      if (continuousStatus) {
+        continuousStatus.hidden = true;
+        continuousStatus.textContent = '';
+      }
       let follow = null;
       if (p.kind === 'text') text417Plan(p);
       else {
@@ -679,9 +689,19 @@ function direct414NextQuestion(current, count, hasAnswer) {
             );
             if (next !== null) {
               sp40Move({ mode: 'qual', id: follow.scope + '|' + next });
-              message += '｜次の未解説問題を選択しました';
+              const notice = '次の未解説問題を選択しました。AI解説を依頼するだけで続けられます。';
+              message += '｜' + notice;
+              if (continuousStatus) {
+                continuousStatus.textContent = notice;
+                continuousStatus.hidden = false;
+              }
             } else {
-              message += '｜同じ科目・年度に後続の未解説問題はありません';
+              const notice = '同じ科目・年度に後続の未解説問題はありません';
+              message += '｜' + notice;
+              if (continuousStatus) {
+                continuousStatus.textContent = notice;
+                continuousStatus.hidden = false;
+              }
             }
           }
         } catch (_) {
