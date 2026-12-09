@@ -1,0 +1,1030 @@
+{
+  "version": "5.2.4",
+  "category": "FIN",
+  "items": {
+    "FIN.16": {
+      "metric_id": "FIN.16",
+      "title_ja": "天然ガス",
+      "title_en": "Henry Hub natural gas spot price",
+      "unit": "USD/MMBtu",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "天然ガスはメタンを主成分とする燃料で、熱供給や発電などに使われる。Henry Hub現物価格は米国のガス取引拠点での熱量あたりの米ドル価格で、日本の都市ガス料金やLNGの輸入価格とは異なる。 エネルギー資源は生産、輸送、貯蔵、加工を経て利用される。価格には取引地点、品質、時期、契約条件が反映される。燃料の比較では物理単位と熱量基準を揃え、設備効率や運転条件を確認する必要がある。価格の高低は設備性能や安全性の直接の測定値ではない。市場と需要家の間にある供給設備や加工工程の違いを理解することも重要である。",
+        "scope": "天然ガス／Natural gas",
+        "difference": "FIN.16はDHHNGSPの現物日次価格。資源一般・国内料金・NEXUS保存値とは別。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "天然ガス",
+          "url": "https://ja.wikipedia.org/wiki/天然ガス"
+        },
+        "en": {
+          "title": "Natural gas",
+          "url": "https://en.wikipedia.org/wiki/Natural_gas"
+        },
+        "attribution": "日英Wikipediaの概念を参考にした独自要約。逐語引用・図版転載なし。著者・版・ライセンスはリンク先。"
+      },
+      "article": {
+        "version": 1,
+        "title": "天然ガスの価格・熱量と公共施設",
+        "lead": "天然ガスはメタンを主成分とする燃料で、熱供給や発電などに使われる。Henry Hub現物価格は米国のガス取引拠点での熱量あたりの米ドル価格で、日本の都市ガス料金やLNGの輸入価格とは異なる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の給湯や熱源設備、ガスタービンの発電を理解するには、燃料の体積、含有するエネルギー、有効出力を分ける必要がある。Henry Hub価格は米国の天然ガス市場の指標である。熱量価格による燃料の比較は有用だが、日本の施設の契約料金は供給条件、熱量、基本料金、使用量等を含む。価格変動から設備効率の変化を直接求めることはできない。"
+                }
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "refs": [
+                "FRED",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FIN.16はEIAを出所とするFRED DHHNGSP、Henry Hubの天然ガス現物価格である。日次・非季節調整、USD/MMBtu。MMBtuは100万Btuの熱量であって体積ではない。ガスの組成、温度、圧力によって体積と熱量の関係は変わる。立方メートル当たりの価格に換算するには追加の発熱量情報が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "units"
+                }
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "入門",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "燃料入力のエネルギーが有効な出力と排熱等に分かれる収支を考える。1 MMBtuは約1.055 GJ、約293.07 kWhの熱量である。仮想発電効率50%なら約146.54 kWhの電力となる。残りは排熱など別の形で、エネルギーが消失したという意味ではない。効率の定義に用いる発熱量基準を揃えて計算する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の500 MMBtuを2、4、6 USD/MMBtuで比較する図の横軸は価格、縦軸は円換算費である。三点は時系列でなく条件比較。縦軸は原料相当費であり、設備効率が変われば必要数量も変わる。数量と価格を独立変数として感度を考察する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "market"
+                },
+                {
+                  "type": "figure",
+                  "id": "physical"
+                }
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "入門",
+              "refs": [
+                "FRED",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "天然ガスを液化するとLNGとして輸送・貯蔵できる。液化設備、輸送、再ガス化等が必要なため、米国内のパイプライン取引価格を日本のLNG着価格と同じにしない。地域間の価格には需給や契約条件も反映される。天然ガスの先物と現物、都市ガスの従量料金と基本料金も別の対象である。"
+                }
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "入門",
+              "refs": [
+                "CAT",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FIN.14やFIN.15は原油の体積価格で、FIN.16との比較には原油の発熱量を調べて熱量単位を揃える必要がある。FIN.07はドル価格の円換算に関わる。PWR.24は国内天然ガス火力発電割合、RES.03は天然ガスレントの対GDP比である。日次価格とは分母、対象期間が違うため日付だけで単純に結合しない。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "発展",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "メタンの完全燃焼ではCH4と2O2からCO2と2H2Oが生成される。化学エネルギーは燃焼で熱として取り出され、ボイラーやタービンで利用される。実際の天然ガスには他の成分が含まれることがあり発熱量が異なる。燃焼の安全性、排ガスの性状、設備仕様、供給条件は価格や理想反応だけで評価できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "メタンの燃焼式の係数は原子数を保存するために定まる。左辺の炭素1、水素4、酸素4は右辺の二酸化炭素1分子と水2分子に含まれる原子数と一致する。これは理想的な完全燃焼の化学量論であり、実際の空気量、窒素、燃焼状態、熱損失は別に扱う。反応式の原子数が合うだけで設備の燃焼効率が分かるわけではない。"
+                }
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1 kWhは3.6 MJであり1 MMBtuを約1,055.06 MJと換算すれば約293.07 kWhの熱量になる。発電効率ηを掛けて電力量を求める。4 USD/MMBtu、η=0.5なら燃料費は約0.0273 USD/kWhの電力になる。発熱量と効率の基準が一致し、設備費等を除く仮想条件での計算である。"
+                },
+                {
+                  "type": "text",
+                  "text": "熱量の単位換算と体積から熱量への変換は異なる。仮にガスの体積発熱量を40 MJ/m³と置くと、100 m³は4,000 MJ、約1,111.11 kWhの熱量となる。この40 MJ/m³は仮想値で、実際の供給ガスの標準熱量ではない。体積測定条件と発熱量の基準が異なれば同じ式に代入できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\ {\\rm MMBtu}\\simeq1055.06\\ {\\rm MJ}\\simeq293.07\\ {\\rm kWh_{th}}",
+                  "note": "単位換算。電力出力ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=QpS",
+                  "note": "C：円、Q：MMBtu、p：USD/MMBtu、S：円/USD。数量・為替を明示。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E_{\\rm el}=293.071 Q\\eta",
+                  "note": "Q：MMBtu、η：発電効率、Eel：kWh、熱量基準一致。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "発展",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "extra507.pyのfred_gasはDHHNGSPをFIN.16へ対応させる。CSVの観測日と価格列を検査し空欄や欠測記号を除外する。Henry Hubの市場価格は公共施設のガス流量計の観測値ではない。原典観測日、公表日、取得時刻、保存時刻を区別する。コードの存在だけで本番取得や保存の成功を証明できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "route"
+                }
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高位発熱量HHVと低位発熱量LHVは水蒸気の凝縮熱を含むかどうかが異なる。発電効率を算出する際に熱量基準が異なれば効率の表示数値も異なる。体積価格から熱量価格へ換算するときは組成、測定条件、発熱量定義を揃える。市場価格の変動、測定誤差、モデル仮定の不確かさを一つにまとめない。"
+                },
+                {
+                  "type": "text",
+                  "text": "数量Q MMBtu、単価p USD/MMBtu、為替S 円/USDの積は円となる。数量一定で価格5%増、為替5%減なら費用比1.05×0.95=0.9975で0.25%減る。変化率の単純加算とは異なる。契約単価の固定期間が異なれば同時変動の仮定も成立しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{C_1}{C_0}=\\frac{p_1}{p_0}\\frac{S_1}{S_0}",
+                  "note": "Q固定、基準費用>0。"
+                }
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想4 USD/MMBtu、150円/USDでは600円/MMBtu。効率50%なら約4.09円/kWh、40%なら約5.12円/kWhの電力燃料費となる。効率の低い設備では同じ電力量を得るための燃料入力が多くなる。設備費、保守費、送配電費、国内燃料調達の付帯費などは含めていない。実際の電気料金とは同じではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "有効熱100 GJを得る仮想条件で効率0.8から0.9へ改善すると、入力125 GJから111.11 GJへ約11.11%減る。効率の10pt増加と燃料量の相対削減率は等しくない。他の運転条件が変わらないモデルであり実測改善効果ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "原油75 USD/bblの熱量を5.7 MMBtu/bblと仮定すれば約13.16 USD/MMBtuとなる。天然ガス4 USD/MMBtuと原料熱量費に差が出ても、設備効率、輸送、保管、運転条件は違う。原油をガス設備へ直接使えるという意味ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "c_{\\rm el}=\\frac{pS}{293.071\\eta}",
+                  "note": "円/kWh、η>0、燃料費のみ。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Henry Hub、現物、日次、USD/MMBtuを最初に確認する。原典観測日、非公表日、欠測処理を検査する。施設の供給ガス料金と比較するには熱量基準、請求単位、従量料金、基本料金、契約条件を確認する。異なる市場の価格差だけで取得の誤りと判定しない。原典と保存値の照合は別の監査で行う。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "FRED"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱量単位を揃えれば異なる燃料の原料費を参考比較できるが、輸送設備、燃焼設備、効率、貯蔵条件、排出、安全性は異なる。熱量価格の安い燃料が施設全体の費用を必ず最小にするという結論は出ない。価格の正常帯や安全値は熱力学から設定できない。比較の目的に応じて設備条件と費用範囲を揃える。"
+                },
+                {
+                  "type": "text",
+                  "text": "電力原価の比較では燃料費だけを比較した結果と全費用を比較した結果を区別する。例えば同じ発電効率と燃料価格を前提としても設備保守費、補機電力、稼働率は異なり得る。燃料費の図の単位が円/kWhであっても、需要家の請求単価や全発電原価と同じ範囲でないことを明記する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E_{\\rm in}=E_{\\rm useful}/\\eta",
+                  "note": "熱量単位一致、η>0。"
+                }
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "標準",
+              "refs": [
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "EIAの天然ガス価格解説では需給、気象、貯蔵等の価格要因を扱う。寒波の暖房需要を研究する場合にも、気象の地域と時刻、市場の地域と観測日を揃え、供給や貯蔵量の変化も調べる。本教材の2、4、6 USD/MMBtuは仮想値であり、公表時系列ではない。実際の値は原典リンクで確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "FRED系列ページにはデータ共有条件に関する注意表示がある。今回は名称、単位、頻度、出所を確認し、原典値や元グラフは転載しない。権利条件確認後に実測値を用いる学習例を追加する。仮想値を観測日と結び付けて公表値に見せない。"
+                }
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "EIA"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "米国のガス導管市場と国際LNG市場には輸送、液化、再ガス化、契約による地域差がある。低温で価格上昇が生じ得るとしても、それだけで個別の価格上昇の原因は確定しない。設備停止、供給余力、地域差、貯蔵量、他の燃料価格も調べる必要がある。相関の強さを物理的な因果法則とみなさない。"
+                }
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "評価の順序は単位、熱量基準、地域、観測時点、現物と先物、契約料金、効率定義である。体積価格なら温度・圧力と発熱量の条件を調べて熱量価格に換算する。非公表を0で補うと平均価格を過小評価する可能性がある。仮想入力と観測データを別に表示し、原典の転載条件も確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "熱量単位が一致していても供給地点と時点が異なれば同じ価格ではない。市場値、原典の公表、DB保存、画面表示の一致は独立に検証する。機器の故障やガスの安全判断は設備の実測データと適用基準で行う。市場の値で設備状態を代替しない。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "天然ガスは発電や熱源設備で利用されるが供給にはガス導管やLNG設備等が必要である。燃料選択では価格のほか設備適合性、供給信頼性、効率、排出、安全性を考慮する。価格上昇は装置自体の熱効率の低下ではない。費用分析と熱性能の測定を分け、運転の継続性は実際の設備条件から評価する。"
+                },
+                {
+                  "type": "text",
+                  "text": "燃料の供給が一定でも需要家の熱需要が変動する場合、設備の稼働計画を検討する必要がある。例えば時間ごとの需要を合計して日量を算出しても、ピーク時の必要設備容量が分かるとは限らない。燃料価格の日次値、熱需要の時間別値、設備容量の単位を区別して、適用する集計間隔を選ぶ。"
+                }
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "refs": [
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "500 MMBtu、4 USD/MMBtu、150円/USDを仮定すると30万円となる。2、6 USD/MMBtuなら15万円、45万円である。発電効率50%なら500 MMBtuから約73,268 kWhの電力量を得る仮想収支になる。実際の施設のガス使用量、発電量、料金実績のいずれでもない。数量と効率を固定した費用感度を示している。"
+                },
+                {
+                  "type": "text",
+                  "text": "有効熱100 GJを得る仮想例で4 USD/MMBtu、150円/USDとする。効率80%なら125 GJ÷約1.055056 GJ/MMBtuで約118.48 MMBtu、燃料相当費約71,086円。90%なら約105.31 MMBtu、約63,188円。丸めを含む理論値で国内の契約料金ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta C=QS\\Delta p",
+                  "note": "数量・為替固定。4→6で150,000円増。"
+                },
+                {
+                  "type": "figure",
+                  "id": "cost"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "標準",
+              "refs": [
+                "EIA",
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎のボイラーや下水処理施設の熱利用では有効熱、燃料入力、効率、運転時間を測定・記録する。有効熱100 GJを効率80%で得るなら入力125 GJ、90%なら約111.11 GJとなる。実際の燃焼設備の効率は負荷、計測条件で変わる。性能試験や運転データを確認し、燃料価格低下を設備改善の証拠にしない。"
+                },
+                {
+                  "type": "text",
+                  "text": "熱効率と電気効率は対象出力が異なる。コージェネレーションでは有効熱と電力を同じエネルギー単位に換算して合計利用率を考えられる。ただし熱の温度水準、需要の時間変動、補機電力、放熱等を確認する必要があり、単純な効率合計だけで経済性を判定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "有効熱量を運転時間から推定する場合、仮に平均熱出力100 kWで8時間運転すると800 kWh、2,880 MJの有効熱となる。効率80%なら入力は3,600 MJである。平均出力と定格出力を区別し、停止時間や負荷変動のある設備では実際の時間積分または計測値で確認する。"
+                }
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "refs": [
+                "ECCJ"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギー管理士の電気分野は電力量、発電効率、エネルギー単位換算、燃料費の理解に関係する。熱分野の熱力学、燃焼、熱収支も学問上の接点である。登録は現行資格マスターの区分に従う。市場価格の暗記でなく熱量と効率の計算を学ぶ。相場が直接出題された事実は確認していない。"
+                },
+                {
+                  "type": "text",
+                  "text": "有効電力を一定に保つ仮想条件で発電効率が0.5から0.55へ上昇すると必要燃料熱量比は0.5/0.55で約0.9091。効率が5ポイント上がっても削減率は約9.09%である。燃料価格の変化を除いて設備の性能差を理解する理論計算に利用できる。"
+                }
+              ]
+            },
+            {
+              "title": "P05 25問で知識を自分のものに",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下は独自制作の25問である。MMBtuと電力量、熱量基準、効率、現物市場、LNGや都市ガス料金の違いを確認する。例題は仮想条件と物理単位の演習であり設備仕様や実測値とは区別する。入力と出力の単位を検算し、価格と熱量と出力のどれを比較したかを確認する。実際の資格過去問ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現物系列IDは？",
+                  "answer": "DHHNGSP。先物と区別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格地点は？",
+                  "answer": "Henry Hub。世界平均ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は？",
+                  "answer": "USD/MMBtu。熱量価格。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "頻度は？",
+                  "answer": "日次・非季節調整。全約定の連続観測ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現物と先物は同じか。",
+                  "answer": "違う。時点・受渡条件が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 MMBtuは何kWhの熱量か。",
+                  "answer": "約293.07 kWh。電力出力とは別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "効率50%の1 MMBtuからの電力出力は？",
+                  "answer": "146.54 kWh。効率を掛ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "HHVとLHV基準の効率は直接比較できるか。",
+                  "answer": "基準を揃える。凝縮熱の扱いが異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "非公表を0にするか。",
+                  "answer": "しない。欠測と数値0は別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測日と取得日は同じか。",
+                  "answer": "同一とは限らない。公表・保存も別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "500 MMBtu×4 USD/MMBtuは？",
+                  "answer": "2,000 USD。単位約分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "150円/USDの円換算額は？",
+                  "answer": "300,000円。ドル額に為替を掛ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "4→6の仮想費用差は？",
+                  "answer": "150,000円。数量・為替固定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格+5%、為替−5%の費用比は？",
+                  "answer": "0.9975倍。積で計算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "4 USD/MMBtu、150円/USD、効率50%の電力燃料費は？",
+                  "answer": "約4.09円/kWh。燃料費のみ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Henry Hubは日本LNG着価格か。",
+                  "answer": "違う。地域、契約、物流等が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同日比較で欠測を前回値で補うか。",
+                  "answer": "補わない。同日ペアが崩れる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日次価格と年次割合は同じ頻度か。",
+                  "answer": "違う。分母と集計期間を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格上昇は必ず供給減か。",
+                  "answer": "いいえ。需要等の別要因がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原料相当費は実際の納入費か。",
+                  "answer": "違う。製品、契約、範囲が別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "有効熱100 GJ、効率80%の入力は？",
+                  "answer": "125 GJ。効率で割る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格だけで設備の安全を評価できるか。",
+                  "answer": "できない。設備仕様・適用条件を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想値は公表値か。",
+                  "answer": "違う。計算条件として設定した。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公開されていれば転載許可済みか。",
+                  "answer": "いいえ。利用条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得コードの存在で保存成功が証明できるか。",
+                  "answer": "できない。実通信、保存、読戻しを検証。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "market": {
+            "path": "figures/FIN.16/market.svg",
+            "alt": "米国ガス市場と需要家",
+            "caption": "概念図。実際の経路・契約ではない。",
+            "source": "自作／EIA・BENCH"
+          },
+          "units": {
+            "path": "figures/FIN.16/units.svg",
+            "alt": "1 MMBtuは約1,055.06 MJ、293.07 kWh熱量",
+            "caption": "物理単位の換算。価格、効率、製品収率は別。",
+            "source": "自作／UNITS"
+          },
+          "route": {
+            "path": "figures/FIN.16/route.svg",
+            "alt": "EIA→FRED DHHNGSP→NEXUS FIN.16",
+            "caption": "取得設計。実通信・保存成功を示さない。",
+            "source": "自作／FRED・CODE"
+          },
+          "cost": {
+            "path": "figures/FIN.16/cost.svg",
+            "alt": "500 MMBtu、2、4、6で150,000、300,000、450,000円",
+            "caption": "仮想数量、150円/USD、税等除外、縦軸0起点。",
+            "source": "自作／P02"
+          },
+          "physical": {
+            "path": "figures/FIN.16/physical.svg",
+            "alt": "1 MMBtu、効率50%、電力146.54 kWh",
+            "caption": "仮想効率。熱量基準を揃える。",
+            "source": "自作／T02"
+          },
+          "compare": {
+            "path": "figures/FIN.16/compare.svg",
+            "alt": "効率40%と50%で5.12と4.09円/kWh",
+            "caption": "4 USD/MMBtu、150円/USD、燃料費のみ。",
+            "source": "自作／T05"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "FRED",
+          "organization": "Federal Reserve Bank of St. Louis / EIA",
+          "title": "Henry Hub natural gas spot price",
+          "url": "https://fred.stlouisfed.org/series/DHHNGSP",
+          "section": "日次・非季節調整・単位・出所",
+          "checked_at": "2026-12-09",
+          "supports": "B02/T03/E01"
+        },
+        {
+          "id": "EIA",
+          "organization": "U.S. EIA",
+          "title": "Natural gas explained",
+          "url": "https://www.eia.gov/energyexplained/natural-gas/",
+          "section": "燃料の物質と利用",
+          "checked_at": "2026-12-09",
+          "supports": "B01/T01/P01"
+        },
+        {
+          "id": "BENCH",
+          "organization": "U.S. EIA",
+          "title": "Natural gas prices",
+          "url": "https://www.eia.gov/energyexplained/natural-gas/prices.php",
+          "section": "市場・価格形成",
+          "checked_at": "2026-12-09",
+          "supports": "B05/E02/E03/E04"
+        },
+        {
+          "id": "UNITS",
+          "organization": "U.S. EIA",
+          "title": "Energy conversion factors",
+          "url": "https://www.eia.gov/totalenergy/conversion/factors/",
+          "section": "バレル・米ガロン・Btu・kWh",
+          "checked_at": "2026-12-09",
+          "supports": "T02/T04/T05"
+        },
+        {
+          "id": "CALC",
+          "organization": "U.S. EIA",
+          "title": "Energy conversion calculators",
+          "url": "https://www.eia.gov/energyexplained/units-and-calculators/energy-conversion-calculators.php",
+          "section": "発熱量と換算",
+          "checked_at": "2026-12-09",
+          "supports": "T05"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "world500_catalog.json",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world500_catalog.json",
+          "section": "FIN.16正式定義",
+          "checked_at": "2026-12-09",
+          "supports": "B02"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra507.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world_backend/extra507.py",
+          "section": "fred_gas・parse_fred",
+          "checked_at": "2026-12-09",
+          "supports": "T03"
+        },
+        {
+          "id": "ECCJ",
+          "organization": "省エネルギーセンター",
+          "title": "エネルギー管理士試験制度の概要",
+          "url": "https://www.eccj.or.jp/mgr1/test_guide/chap_01.html",
+          "section": "熱・電気分野",
+          "checked_at": "2026-12-09",
+          "supports": "P04"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "エネルギー単位、発電効率、燃料費の周辺学習。相場の直接出題は未確認。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.14",
+          "relation": "地点・単位を揃えた価格比較"
+        },
+        {
+          "id": "FIN.15",
+          "relation": "地点・単位を揃えた価格比較"
+        },
+        {
+          "id": "FIN.07",
+          "relation": "ドル価格の円換算"
+        },
+        {
+          "id": "PWR.24",
+          "relation": "年次統計との関連分析。頻度・分母が異なる。"
+        },
+        {
+          "id": "PWR.31",
+          "relation": "年次統計との関連分析。頻度・分母が異なる。"
+        },
+        {
+          "id": "RES.03",
+          "relation": "年次統計との関連分析。頻度・分母が異なる。"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一DHHNGSP、USD/MMBtu、観測日定義の系列を比較。非公表を補間しない。現物、先物、異なる地域、国内納入価格を混ぜない。"
+      },
+      "related_questions": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "FIN.16はEIAを出所とするFRED DHHNGSP、Henry Hubの天然ガス現物価格である。日次・非季節調整、USD/MMBtu。MMBtuは100万Btuの熱量であって体積ではない。ガスの組成、温度、圧力によって体積と熱量の関係は変わる。立方メートル当たりの価格に換算するには追加の発熱量情報が必要になる。",
+            "天然ガスはメタンを主成分とする燃料で、熱供給や発電などに使われる。Henry Hub現物価格は米国のガス取引拠点での熱量あたりの米ドル価格で、日本の都市ガス料金やLNGの輸入価格とは異なる。",
+            "現物と先物、国内料金、欠測を区別する。"
+          ],
+          "figures": [
+            "market"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "FRED",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "FIN.16はEIAを出所とするFRED DHHNGSP、Henry Hubの天然ガス現物価格である。日次・非季節調整、USD/MMBtu。MMBtuは100万Btuの熱量であって体積ではない。ガスの組成、温度、圧力によって体積と熱量の関係は変わる。立方メートル当たりの価格に換算するには追加の発熱量情報が必要になる。",
+            "メタンの完全燃焼ではCH4と2O2からCO2と2H2Oが生成される。化学エネルギーは燃焼で熱として取り出され、ボイラーやタービンで利用される。実際の天然ガスには他の成分が含まれることがあり発熱量が異なる。燃焼の安全性、排ガスの性状、設備仕様、供給条件は価格や理想反応だけで評価できない。",
+            "extra507.pyのfred_gasはDHHNGSPをFIN.16へ対応させる。CSVの観測日と価格列を検査し空欄や欠測記号を除外する。Henry Hubの市場価格は公共施設のガス流量計の観測値ではない。原典観測日、公表日、取得時刻、保存時刻を区別する。コードの存在だけで本番取得や保存の成功を証明できない。",
+            "仮想4 USD/MMBtu、150円/USDでは600円/MMBtu。効率50%なら約4.09円/kWh、40%なら約5.12円/kWhの電力燃料費となる。効率の低い設備では同じ電力量を得るための燃料入力が多くなる。設備費、保守費、送配電費、国内燃料調達の付帯費などは含めていない。実際の電気料金とは同じではない。",
+            "500 MMBtu、4 USD/MMBtu、150円/USDを仮定すると30万円となる。2、6 USD/MMBtuなら15万円、45万円である。発電効率50%なら500 MMBtuから約73,268 kWhの電力量を得る仮想収支になる。実際の施設のガス使用量、発電量、料金実績のいずれでもない。数量と効率を固定した費用感度を示している。"
+          ],
+          "figures": [
+            "units",
+            "route",
+            "cost"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "FRED",
+            "EIA",
+            "UNITS",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "definition": [
+          "USD/MMBtu"
+        ],
+        "principle": [
+          "発電効率",
+          "発熱量"
+        ],
+        "critical": [
+          "欠測",
+          "現物価格"
+        ],
+        "contrast": [
+          "観測日"
+        ],
+        "practice": [
+          "燃料費",
+          "設備"
+        ],
+        "number": [
+          "1 MMBtu"
+        ]
+      }
+    }
+  },
+  "contract_version": 1
+}

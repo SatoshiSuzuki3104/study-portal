@@ -1,0 +1,1014 @@
+{
+  "version": "5.2.4",
+  "category": "FIN",
+  "items": {
+    "FIN.15": {
+      "metric_id": "FIN.15",
+      "title_ja": "ブレント原油",
+      "title_en": "Brent crude oil spot price",
+      "unit": "USD/bbl",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "ブレントは北海の原油取引に由来する国際的な原油価格指標である。海上輸送を伴う市場の状況を知る手掛かりとなるが、現物価格、先物、輸入統計、国内の指定燃料の納入価格を区別する必要がある。 エネルギー資源は生産、輸送、貯蔵、加工を経て利用される。価格には取引地点、品質、時期、契約条件が反映される。燃料の比較では物理単位と熱量基準を揃え、設備効率や運転条件を確認する必要がある。価格の高低は設備性能や安全性の直接の測定値ではない。市場と需要家の間にある供給設備や加工工程の違いを理解することも重要である。",
+        "scope": "ブレント原油／Brent Crude",
+        "difference": "FIN.15はDCOILBRENTEUの現物日次価格。資源一般・国内料金・NEXUS保存値とは別。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "ブレント原油",
+          "url": "https://ja.wikipedia.org/wiki/ブレント原油"
+        },
+        "en": {
+          "title": "Brent Crude",
+          "url": "https://en.wikipedia.org/wiki/Brent_Crude"
+        },
+        "attribution": "日英Wikipediaの概念を参考にした独自要約。逐語引用・図版転載なし。著者・版・ライセンスはリンク先。"
+      },
+      "article": {
+        "version": 1,
+        "title": "ブレント原油の価格・熱量と公共施設",
+        "lead": "ブレントは北海の原油取引に由来する国際的な原油価格指標である。海上輸送を伴う市場の状況を知る手掛かりとなるが、現物価格、先物、輸入統計、国内の指定燃料の納入価格を区別する必要がある。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "廃棄物処理施設の補助燃料の費用を検討するとき、国際原油市場は外部環境を理解するための資料となる。ブレントは海上輸送を伴う原油市場の代表的な価格指標である。原料費、国際物流、精製、国内製品配送、契約の層を分ければ、どの段階に価格変動の要因が存在するか考察できる。設備の運転に必要な燃料は指定された製品であり、原油価格だけから購入費を計算しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "市場の分析と施設の実測量を結び付ける場合には相場を外部説明変数として扱う段階と、設備の計測データを扱う段階を分ける。原料価格は燃料消費量や熱効率の測定値ではない。相関が高くても購入費を予測するには契約単価と参照期間の検証が必要になる。"
+                }
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "refs": [
+                "FRED",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FIN.15はEIAを出所とするFREDのDCOILBRENTEU、欧州ブレント原油現物価格である。日次・非季節調整、USD/bbl。一バレルは42米ガロン、約158.987 Lの体積である。ICEの先物、日本のCIF輸入単価、石油製品の卸価格とは異なる。同じブレントという呼称でも、参照する価格評価、時点、対象取引の条件を確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "units"
+                }
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "入門",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原油の産出地、積出設備、海上輸送、製油所、製品配送という流れを考える。価格指標が参照する原油市場と国内需要家の購入条件は異なる。各段階には輸送、在庫、品質調整、加工等の条件がある。運賃が変化すれば着地費用に影響し得るが、指標間の価格差全体が運賃であるとは限らない。図は特定船舶や実際の取引経路ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "1 bblを42米ガロンとする換算は体積の換算である。密度0.85 kg/Lを仮定すれば120 bblは約19,078 L、約16.22 tとなる。実測油質ではない。国際取引で質量と体積を比較する場合には密度の測定温度等を確認する。熱量を体積だけで確定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "market"
+                },
+                {
+                  "type": "figure",
+                  "id": "physical"
+                }
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "入門",
+              "refs": [
+                "FRED",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "名称は北海の油田に由来するが、現行の国際価格指標を単一油田の生産費とみなしてはならない。評価対象の構成は時期により変わり得る。長期の研究では定義変更の時期や算出方法を確認する。先物は限月と受渡し条件を持つため、現物系列との差を直ちに誤差と判定しない。価格と資源産出量も異なる量である。"
+                }
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "入門",
+              "refs": [
+                "CAT",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FIN.14 WTIとのスプレッドは同じUSD/bblで表せるが、地域や油質の異なる市場価格差である。FIN.07は円換算に必要な通貨比率である。FIN.16天然ガスとの比較には熱量単位の統一が必要になる。TRD.08は燃料輸入割合、PWR.31は化石燃料消費割合でいずれも年次統計である。日次価格と年次比率を日付だけで結合しない。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "発展",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原油の契約で基準価格に品質や輸送条件などによる差額を加減する場合がある。油質、硫黄分、製油所の需要、供給状況などが価格差に関係する。ブレントの価格が発熱量だけに比例する科学法則は存在しない。価格上昇と供給障害の関連を検討する際には他の需給要因と情報の時点も確認し、仮説と事実を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮に精製工程である製品が原油投入体積の30%に相当するという単純モデルを置けば、100 bblの投入に対して30 bbl相当の製品を考えることができる。ただし実際の製油所では複数製品、体積変化、密度差、工程のエネルギー消費がある。体積収率30%は仮想の係数であり、ブレントの品質や製油所の能力を示す実データではない。"
+                }
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想契約価格p=B+Dを考える。Bは参照価格、Dは調整額で両者ともUSD/bbl。B=85、D=−2なら83 USD/bblである。実際の契約差額ではなく価格構造を説明する例である。外貨価格に数量Q bblと為替S 円/USDを掛ければ円に換算できる。運賃や保険等を別項に加える場合には各項を同じ通貨と数量基準に変換する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=B+D",
+                  "note": "p,B,D：USD/bbl。仮想契約。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=QpS",
+                  "note": "C：円、Q：bbl、p：USD/bbl、S：円/USD。数量・為替を明示。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\ {\\rm bbl}=42\\ {\\rm USgal}\\simeq158.987\\ {\\rm L}",
+                  "note": "体積換算。質量・熱量は別条件。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "発展",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "extra507.pyのfred_brentはDCOILBRENTEUのCSVをFIN.15へ対応させる。観測日と系列列、重複日、空欄等を検査する。原典の観測日、公表日、取得時刻、保存時刻は区別する。市場の一日の価格は原油流量や全取引を連続測定した値ではない。コードの存在だけでは実際の通信、保存、読戻し、画面の一致は証明できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "route"
+                }
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に価格B=85、D=−2に対して条件の幅を±0.05、±0.10 USD/bblと置くなら、最悪の組合せによる合計幅は±0.15 USD/bblである。統計的な標準不確かさとは異なる。調整額が参照価格と相関する場合、両者を独立変動と仮定できない。計算結果の表示桁を増やしただけで測定の正確さが向上したと考えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "価格差の誤差の考え方として、二つの市場評価にそれぞれ独立とは限らない入力条件がある。例えば共通の為替で両価格を円に変換する場合、同じ為替誤差が両方に影響する。二つの円換算値の差を求めた後に為替の変化を重ねて二重計上しないよう、円換算前のスプレッドと為替を独立に記録して計算を再現できるようにする。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{C_1}{C_0}=\\frac{p_1}{p_0}\\frac{S_1}{S_0}",
+                  "note": "Q固定、基準費用>0。"
+                }
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ブレント85、WTI75 USD/bblと仮定すると差は10 USD/bbl、WTIを基準とした相対差は約13.33%である。引き算を逆にすると符号が反転する。150円/USDで差は1,500円/bblに相当する。この数値を運賃や日本への着地価格差に置き換える根拠はない。異なる市場の差は系列の定義を保ったまま記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "ブレントが85、90、WTIが75、80 USD/bblの仮想二日間なら同日差は10、10で平均10となる。WTIの二日目が欠測ならブレント単独平均87.5とWTI単独平均75の差12.5を同日差平均と呼べない。標本集合の違いが結果に影響する具体例である。"
+                },
+                {
+                  "type": "text",
+                  "text": "原油1 bblの熱量を5.8 MMBtuと仮定すると85 USD/bblは約14.66 USD/MMBtuに相当する。熱量価格の比較だけで輸送、設備、効率、製品収率が揃ったことにはならない。発熱量を測定した実績でもないため、比較結果には仮定を併記する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta p=p_{\\rm Brent}-p_{\\rm WTI}",
+                  "note": "同日・同じUSD/bbl。運賃ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典ID、Europe、現物、日次、USD/bblを確認し、比較に使うWTIの観測日を揃える。市場の非公表日が異なるときは同日ペアのある日だけを選ぶ。一方の値を前回値で埋めて同日差を作らない。公開の遅れ、原典の訂正、通信失敗は異なる状態として扱う。日付の一致は評価時刻の完全な一致を意味しない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "FRED"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "価格比較の基準は油種、地点、受渡し条件、通貨、観測日である。基準日100の指数は相対変化を比較する手法であり、100は適正水準ではない。ブレントとWTIの日次差を平均するなら両系列が揃う同じ標本集合が必要になる。単独平均の差と同日差の平均は標本の条件が違えば一致しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "指数化を具体的に考える。仮に基準価格85から100に変化したとき指数は約117.65となる。WTIの基準値が75であるなら同じ100 USD/bblに達しても指数は約133.33となる。価格の絶対差と基準日からの相対変化の順位は異なる場合がある。どの質問に答えるための尺度かを決めてから表示する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline{B-W}=\\overline{B}-\\overline{W}",
+                  "note": "同一標本集合の場合のみ。"
+                }
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "標準",
+              "refs": [
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "EIAの原油ベンチマーク解説は油質、輸送費、地域や世界の需給が指標との価格差に関係するという考え方を説明している。市場の仕組みの具体例として利用する。本教材の70、85、100 USD/bblは費用感度の仮想三点であり、公表時系列の値ではない。実際の原典値の確認はリンク先で行う。"
+                },
+                {
+                  "type": "text",
+                  "text": "FREDの系列ページに共有条件確認の注意表示がある。本教材は原典の名称・単位・頻度・出所を確認したが、数値や元グラフは転載していない。実際の観測値を使う演習は権利確認後に追加する。仮想ケースに特定の日付を付けて実測例と誤認させない。"
+                }
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "EIA"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "価格差の変動だけから特定の海上輸送障害の影響を一意に決められない。油種の組合せ、契約時点、精製需要、価格評価方法も変化し得る。日本の原油輸入単価には実際の購入油種や契約条件が反映される。日次ブレントの単純平均と一致する保証はない。独立資料を検討せず市場変化を単一事件の結果と断定しない。"
+                }
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分析記録には参照系列、対象日、価格地点、単位、差の向き、欠測処理、為替時点を残す。契約式を検討するときは実際の契約原文と対象製品を確認する。価格差の原因は仮説として記録し、独立した物流・需給資料で裏付ける。公表データの共有条件も確認し、転載許可が未確定なら数値や元図の複製を保留する。"
+                },
+                {
+                  "type": "text",
+                  "text": "数量一定で価格5%上昇、為替5%低下の仮想条件なら円換算額の比は1.05×0.95=0.9975で0.25%減る。変化率を加えるだけの一次近似とは異なる。取引価格の確定時点が異なる場合には同時変動の仮定も成立しない。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "焼却施設の助燃設備では指定された燃料製品の安定供給が重要である。国際指標は費用変動の背景を説明する補助資料であり、助燃条件を決定する操作指令ではない。燃料の品質、設備適合性、保守、貯蔵、調達継続性を考慮する。製品価格が原油指標に連動する程度や時間差は契約ごとに異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "調達の説明では価格のほか供給の途絶リスクを扱う。単一の見積価格だけでは必要なときに指定燃料が納入されるか分からない。保管可能量、運転実績、供給契約、代替品が設備仕様を満たすかを調査する。市場の価格指標からこれらの技術・契約条件を推定せず、施設資料に基づく判断を別工程で行う。"
+                }
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "refs": [
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "120 bbl相当、為替150円/USD、価格70、85、100 USD/bblを仮定すると126、153、180万円である。基準85に仮想調整額−2 USD/bblを適用すると149.4万円、差は−36,000円になる。これは原料相当費の理論計算であり、実際の輸入額、運賃、石油製品調達額ではない。数量と為替を固定した条件で比較した。"
+                },
+                {
+                  "type": "text",
+                  "text": "基準価格と調整額が外貨建てなら両者とも為替変動の影響を受ける。数量120 bbl、B=85、D=−2、為替150から155円/USDとすれば149.4万円から154.38万円へ増加する。円換算額の為替感度は83×120=9,960 USD。仮想契約が外貨連動であることを前提とした結果である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta C=QS\\Delta p",
+                  "note": "数量・為替固定。85→100で270,000円増。"
+                },
+                {
+                  "type": "figure",
+                  "id": "cost"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "標準",
+              "refs": [
+                "EIA",
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "施設の仮想助燃費を計算する。起動1回につき40 L、年80回なら年間3,200 L。指定燃料の仮想納入単価が20円/L上がれば年64,000円増える。原油のUSD/bblを直接掛けず、指定製品のL当たり価格で計算する。実際の運転回数、設備仕様、起動停止条件、燃料消費量を別途確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "起動回数を年80回から100回へ増やす仮想モデルでは年間使用量は3,200 Lから4,000 Lへ増える。単価160円/Lを固定すれば年費用差は128,000円である。単価上昇と運転回数増加を同時に考える場合は両者を掛け合わせて計算する。運転回数の変化は処理計画の違いに由来し、原油価格の変化によって必ず決まるわけではない。"
+                }
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "refs": [
+                "ECCJ"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギー管理士の電気分野はエネルギー単位、効率、燃料費の理解と接点がある。熱分野の燃焼、熱収支も関連するが資格マスターの登録区分を無断で変更しない。価格指標だけでは熱効率、安全性、保全条件は評価できない。相場が資格試験の直接の出題対象である事実は確認していない。"
+                },
+                {
+                  "type": "text",
+                  "text": "工学経済では原料相当額と他の費用を加えるとき、項の単位と範囲を揃える。助燃設備の費用分析は契約単価、燃料消費量、運転計画、維持管理費を区分する。安全条件と必要設備容量を満たした案の間で比較し、安価であることを理由に必要な対策を省略しない。"
+                }
+              ]
+            },
+            {
+              "title": "P05 25問で知識を自分のものに",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下は独自制作の25問である。価格差、契約調整額、体積価格、通貨、観測日、製品購入価格の違いを扱う。仮想価格と観測値を分け、単位を検算する。実際の資格過去問ではなく、金融商品の取引や特定の契約を推奨する問題でもない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現物系列IDは？",
+                  "answer": "DCOILBRENTEU。先物と区別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格地点は？",
+                  "answer": "欧州。世界平均ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は？",
+                  "answer": "USD/bbl。体積価格。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "頻度は？",
+                  "answer": "日次・非季節調整。全約定の連続観測ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現物と先物は同じか。",
+                  "answer": "違う。時点・受渡条件が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 bblは何米ガロンか。",
+                  "answer": "42米ガロン。英ガロンではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 bblは約何Lか。",
+                  "answer": "158.987 L。米ガロン換算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "85＋調整−2 USD/bblは？",
+                  "answer": "83 USD/bbl。仮想契約。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "非公表を0にするか。",
+                  "answer": "しない。欠測と数値0は別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測日と取得日は同じか。",
+                  "answer": "同一とは限らない。公表・保存も別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "120 bbl×85 USD/bblは？",
+                  "answer": "10,200 USD。単位約分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "150円/USDの円換算額は？",
+                  "answer": "1,530,000円。ドル額に為替を掛ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "85→100の仮想費用差は？",
+                  "answer": "270,000円。数量・為替固定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格+5%、為替−5%の費用比は？",
+                  "answer": "0.9975倍。積で計算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Brent85、WTI75の差は？",
+                  "answer": "10 USD/bbl。運賃と断定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ブレントとWTIの差は運賃か。",
+                  "answer": "違う。地域、契約、物流等が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同日比較で欠測を前回値で補うか。",
+                  "answer": "補わない。同日ペアが崩れる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日次価格と年次割合は同じ頻度か。",
+                  "answer": "違う。分母と集計期間を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格上昇は必ず供給減か。",
+                  "answer": "いいえ。需要等の別要因がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原料相当費は実際の納入費か。",
+                  "answer": "違う。製品、契約、範囲が別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "40 L×80回の年間使用量は？",
+                  "answer": "3,200 L。回数を掛ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格だけで設備の安全を評価できるか。",
+                  "answer": "できない。設備仕様・適用条件を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想値は公表値か。",
+                  "answer": "違う。計算条件として設定した。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公開されていれば転載許可済みか。",
+                  "answer": "いいえ。利用条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得コードの存在で保存成功が証明できるか。",
+                  "answer": "できない。実通信、保存、読戻しを検証。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "market": {
+            "path": "figures/FIN.15/market.svg",
+            "alt": "原油積出、海上輸送、製油所、施設",
+            "caption": "概念図。実際の経路・契約ではない。",
+            "source": "自作／EIA・BENCH"
+          },
+          "units": {
+            "path": "figures/FIN.15/units.svg",
+            "alt": "1 bblは42米ガロン、約158.987 L",
+            "caption": "物理単位の換算。価格、効率、製品収率は別。",
+            "source": "自作／UNITS"
+          },
+          "route": {
+            "path": "figures/FIN.15/route.svg",
+            "alt": "EIA→FRED DCOILBRENTEU→NEXUS FIN.15",
+            "caption": "取得設計。実通信・保存成功を示さない。",
+            "source": "自作／FRED・CODE"
+          },
+          "cost": {
+            "path": "figures/FIN.15/cost.svg",
+            "alt": "120 bbl、70、85、100で1,260,000、1,530,000、1,800,000円",
+            "caption": "仮想数量、150円/USD、税等除外、縦軸0起点。",
+            "source": "自作／P02"
+          },
+          "physical": {
+            "path": "figures/FIN.15/physical.svg",
+            "alt": "85と75の差10 USD/bbl",
+            "caption": "仮想同日比較。差は運賃ではない。縦軸0起点。",
+            "source": "自作／T05"
+          },
+          "compare": {
+            "path": "figures/FIN.15/compare.svg",
+            "alt": "85 USD/bblに−2を加えて83 USD/bbl",
+            "caption": "契約構造の仮想例。実際の調整額ではない。",
+            "source": "自作／T02"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "FRED",
+          "organization": "Federal Reserve Bank of St. Louis / EIA",
+          "title": "Brent crude oil spot price",
+          "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+          "section": "日次・非季節調整・単位・出所",
+          "checked_at": "2026-12-09",
+          "supports": "B02/T03/E01"
+        },
+        {
+          "id": "EIA",
+          "organization": "U.S. EIA",
+          "title": "Oil and petroleum products explained",
+          "url": "https://www.eia.gov/energyexplained/oil-and-petroleum-products/",
+          "section": "燃料の物質と利用",
+          "checked_at": "2026-12-09",
+          "supports": "B01/T01/P01"
+        },
+        {
+          "id": "BENCH",
+          "organization": "U.S. EIA",
+          "title": "Benchmarks play an important role in pricing crude oil",
+          "url": "https://www.eia.gov/todayinenergy/detail.php?id=18571",
+          "section": "市場・価格形成",
+          "checked_at": "2026-12-09",
+          "supports": "B05/E02/E03/E04"
+        },
+        {
+          "id": "UNITS",
+          "organization": "U.S. EIA",
+          "title": "Energy conversion factors",
+          "url": "https://www.eia.gov/totalenergy/conversion/factors/",
+          "section": "バレル・米ガロン・Btu・kWh",
+          "checked_at": "2026-12-09",
+          "supports": "T02/T04/T05"
+        },
+        {
+          "id": "CALC",
+          "organization": "U.S. EIA",
+          "title": "Energy conversion calculators",
+          "url": "https://www.eia.gov/energyexplained/units-and-calculators/energy-conversion-calculators.php",
+          "section": "発熱量と換算",
+          "checked_at": "2026-12-09",
+          "supports": "T05"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "world500_catalog.json",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world500_catalog.json",
+          "section": "FIN.15正式定義",
+          "checked_at": "2026-12-09",
+          "supports": "B02"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra507.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world_backend/extra507.py",
+          "section": "fred_brent・parse_fred",
+          "checked_at": "2026-12-09",
+          "supports": "T03"
+        },
+        {
+          "id": "ECCJ",
+          "organization": "省エネルギーセンター",
+          "title": "エネルギー管理士試験制度の概要",
+          "url": "https://www.eccj.or.jp/mgr1/test_guide/chap_01.html",
+          "section": "熱・電気分野",
+          "checked_at": "2026-12-09",
+          "supports": "P04"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "エネルギー単位、発電効率、燃料費の周辺学習。相場の直接出題は未確認。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.14",
+          "relation": "地点・単位を揃えた価格比較"
+        },
+        {
+          "id": "FIN.16",
+          "relation": "地点・単位を揃えた価格比較"
+        },
+        {
+          "id": "FIN.07",
+          "relation": "ドル価格の円換算"
+        },
+        {
+          "id": "PWR.31",
+          "relation": "年次統計との関連分析。頻度・分母が異なる。"
+        },
+        {
+          "id": "TRD.08",
+          "relation": "年次統計との関連分析。頻度・分母が異なる。"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一DCOILBRENTEU、USD/bbl、観測日定義の系列を比較。非公表を補間しない。現物、先物、異なる地域、国内納入価格を混ぜない。"
+      },
+      "related_questions": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "FIN.15はEIAを出所とするFREDのDCOILBRENTEU、欧州ブレント原油現物価格である。日次・非季節調整、USD/bbl。一バレルは42米ガロン、約158.987 Lの体積である。ICEの先物、日本のCIF輸入単価、石油製品の卸価格とは異なる。同じブレントという呼称でも、参照する価格評価、時点、対象取引の条件を確認する。",
+            "ブレントは北海の原油取引に由来する国際的な原油価格指標である。海上輸送を伴う市場の状況を知る手掛かりとなるが、現物価格、先物、輸入統計、国内の指定燃料の納入価格を区別する必要がある。",
+            "現物と先物、国内料金、欠測を区別する。"
+          ],
+          "figures": [
+            "market"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "FRED",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "FIN.15はEIAを出所とするFREDのDCOILBRENTEU、欧州ブレント原油現物価格である。日次・非季節調整、USD/bbl。一バレルは42米ガロン、約158.987 Lの体積である。ICEの先物、日本のCIF輸入単価、石油製品の卸価格とは異なる。同じブレントという呼称でも、参照する価格評価、時点、対象取引の条件を確認する。",
+            "原油の契約で基準価格に品質や輸送条件などによる差額を加減する場合がある。油質、硫黄分、製油所の需要、供給状況などが価格差に関係する。ブレントの価格が発熱量だけに比例する科学法則は存在しない。価格上昇と供給障害の関連を検討する際には他の需給要因と情報の時点も確認し、仮説と事実を区別する。",
+            "extra507.pyのfred_brentはDCOILBRENTEUのCSVをFIN.15へ対応させる。観測日と系列列、重複日、空欄等を検査する。原典の観測日、公表日、取得時刻、保存時刻は区別する。市場の一日の価格は原油流量や全取引を連続測定した値ではない。コードの存在だけでは実際の通信、保存、読戻し、画面の一致は証明できない。",
+            "ブレント85、WTI75 USD/bblと仮定すると差は10 USD/bbl、WTIを基準とした相対差は約13.33%である。引き算を逆にすると符号が反転する。150円/USDで差は1,500円/bblに相当する。この数値を運賃や日本への着地価格差に置き換える根拠はない。異なる市場の差は系列の定義を保ったまま記録する。",
+            "120 bbl相当、為替150円/USD、価格70、85、100 USD/bblを仮定すると126、153、180万円である。基準85に仮想調整額−2 USD/bblを適用すると149.4万円、差は−36,000円になる。これは原料相当費の理論計算であり、実際の輸入額、運賃、石油製品調達額ではない。数量と為替を固定した条件で比較した。"
+          ],
+          "figures": [
+            "units",
+            "route",
+            "cost"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "FRED",
+            "EIA",
+            "UNITS",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "definition": [
+          "USD/bbl"
+        ],
+        "principle": [
+          "原油",
+          "価格差"
+        ],
+        "critical": [
+          "欠測",
+          "現物価格"
+        ],
+        "contrast": [
+          "観測日"
+        ],
+        "practice": [
+          "燃料費",
+          "設備"
+        ],
+        "number": [
+          "42米ガロン"
+        ]
+      }
+    }
+  },
+  "contract_version": 1
+}
