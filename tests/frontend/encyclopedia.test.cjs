@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -316,7 +316,7 @@ test('new reference diagrams preserve distinct units and signed series', () => {
   assert.equal(comparisons['AST.14'].rows[0][1], 18);
   assert.equal(comparisons['WX.44'].unit, '℃');
   assert.equal(comparisons['WX.45'].rows[0][1], 24);
-  assert.equal(indicator.indicatorSignedIds.length, 31);
+  assert.equal(indicator.indicatorSignedIds.length, 46);
   assert.equal(indicator.indicatorAngleIds.length, 6);
   const ids = [
     ...Object.keys(comparisons),
@@ -435,8 +435,8 @@ test('marine and river diagrams preserve selected definition types', () => {
 });
 
 test('share and ratio diagrams distinguish bounded quantities from unrestricted ratios', () => {
-  assert.equal(Object.keys(indicator.indicatorShareRefs).length, 36);
-  assert.equal(Object.keys(indicator.indicatorRatioRefs).length, 14);
+  assert.equal(Object.keys(indicator.indicatorShareRefs).length, 56);
+  assert.equal(Object.keys(indicator.indicatorRatioRefs).length, 72);
   assert.equal(indicator.indicatorShareRefs['LAB.04'][1], '15～24歳労働力人口');
   assert.equal(indicator.indicatorRatioRefs['EDU.01'][2], '%');
   assert.equal(indicator.indicatorShareRefs['EDU.01'], undefined);
@@ -451,4 +451,23 @@ test('share and ratio diagrams distinguish bounded quantities from unrestricted 
   assert.equal(indicator.indicatorBaseRefs['TRD.04'][0], '2015年');
   assert.equal(indicator.indicatorDurationRefs['WX.40'][1], 24);
   assert.equal(indicator.indicatorSolarRefs['SOL.02'], 'tilted');
+});
+
+test('direction and grid power diagrams preserve units and distinct definitions', () => {
+  assert.equal(Object.keys(indicator.indicatorDirectionRefs).length, 7);
+  assert.equal(Object.keys(indicator.indicatorGridPowerRefs).length, 13);
+  assert.deepEqual(Array.from(indicator.indicatorGridPowerRefs['PWR.03']), ['日電力量', 'MWh']);
+  assert.equal(indicator.indicatorGridPowerRefs['PWR.15'][1], 'MW');
+  assert.equal(indicator.indicatorRatioRefs['ICT.01'][0], '携帯電話契約数 × 100');
+  assert.equal(indicator.indicatorRatioRefs['FIN.38'][2], '%');
+  assert.equal(indicator.indicatorShareRefs['FIN.38'], undefined);
+  const ids = [
+    ...Object.keys(indicator.indicatorDirectionRefs),
+    ...Object.keys(indicator.indicatorGridPowerRefs),
+    ...Object.keys(indicator.indicatorShareRefs),
+    ...Object.keys(indicator.indicatorRatioRefs),
+    ...indicator.indicatorSignedIds,
+  ];
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
 });

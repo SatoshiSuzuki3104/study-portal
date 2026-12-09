@@ -1603,6 +1603,21 @@
   };
   const indicatorAnomalyIds = ['WX.05', 'WX.06', 'SEA.32'];
   const indicatorSignedIds = [
+    'FIN.27',
+    'FIN.29',
+    'FIN.43',
+    'SOC.27',
+    'SOC.30',
+    'URB.02',
+    'CLM.01',
+    'CLM.02',
+    'CLM.03',
+    'CLM.04',
+    'SW.10',
+    'SW.29',
+    'SW.30',
+    'SW.31',
+    'SW.14',
     'WX.14',
     'RIV.02',
     'FIN.68',
@@ -2222,6 +2237,26 @@
     panel.append(E('small', note, 'official-meta'));
   }
   const indicatorShareRefs = {
+    'WAT.01': ['基礎的飲料水サービス利用人口', '全人口'],
+    'WAT.02': ['安全に管理された飲料水サービス利用人口', '全人口'],
+    'WAT.03': ['基礎的衛生設備利用人口', '全人口'],
+    'WAT.04': ['安全に管理された衛生設備利用人口', '全人口'],
+    'WAT.05': ['農業用淡水取水量', '総淡水取水量'],
+    'WAT.06': ['生活用淡水取水量', '総淡水取水量'],
+    'WAT.07': ['工業用淡水取水量', '総淡水取水量'],
+    'SOC.17': ['65歳以上人口', '全人口'],
+    'SOC.20': ['都市人口', '全人口'],
+    'SOC.22': ['失業者', '労働力人口'],
+    'SOC.26': ['インターネット利用者', '全人口'],
+    'SOC.33': ['0～14歳人口', '全人口'],
+    'SOC.36': ['DPT接種済み対象児', '12～23か月児'],
+    'SOC.37': ['麻疹ワクチン接種済み対象児', '12～23か月児'],
+    'SOC.38': ['家計自己負担医療支出', '経常医療支出'],
+    'SOC.43': ['国内一般政府医療支出', '経常医療支出'],
+    'SOC.45': ['現在たばこを使用する成人', '対象成人'],
+    'URB.03': ['最大都市人口', '全都市人口'],
+    'URB.04': ['標高5m未満の陸地面積', '総陸地面積'],
+    'IND.05': ['ハイテク製品輸出額', '製造品輸出額'],
     'PWR.21': ['再エネ最終消費', '最終エネルギー消費'],
     'PWR.22': ['電力利用可能人口', '全人口'],
     'PWR.23': ['石炭発電量', '総発電量'],
@@ -2260,6 +2295,64 @@
     'WX.32': ['対象高度層の雲量', '対象領域'],
   };
   const indicatorRatioRefs = {
+    'WAT.08': ['淡水取水量', '環境流量を除いた利用可能淡水資源', '%'],
+    'WAT.12': ['淡水取水量', '国内再生可能淡水資源', '%'],
+    'WAT.09': ['実質GDP（2015年米ドル）', '総淡水取水量', '2015 USD/m³'],
+    'WAT.10': ['国内再生可能淡水資源量', '人口', 'm³/人'],
+    'FIN.26': ['名目GDP（米ドル）', '人口', 'USD/人'],
+    'FIN.30': ['総固定資本形成', 'GDP', '%'],
+    'FIN.31': ['国内総貯蓄', 'GDP', '%'],
+    'FIN.32': ['財・サービス輸出額', 'GDP', '%'],
+    'FIN.33': ['財・サービス輸入額', 'GDP', '%'],
+    'FIN.34': ['経常収支', 'GDP', '%'],
+    'FIN.35': ['直接投資純流入額', 'GDP', '%'],
+    'FIN.36': ['研究開発支出', 'GDP', '%'],
+    'FIN.38': ['中央政府債務残高', 'GDP', '%'],
+    'FIN.40': ['家計・対家計民間非営利団体最終消費支出', 'GDP', '%'],
+    'FIN.42': ['GNI（アトラス方式）', '人口', 'USD/人'],
+    'FIN.44': ['一般政府最終消費支出', 'GDP', '%'],
+    'FIN.45': ['民間部門向け国内信用', 'GDP', '%'],
+    'FIN.46': ['国内上場企業時価総額', 'GDP', '%'],
+    'FIN.47': ['税収', 'GDP', '%'],
+    'FIN.48': ['贈与を除く歳入', 'GDP', '%'],
+    'FIN.49': ['財・サービス輸出額－輸入額', 'GDP', '%'],
+    'FIN.50': ['直接投資純流出額', 'GDP', '%'],
+    'IND.01': ['製造業付加価値', 'GDP', '%'],
+    'IND.02': ['工業（建設含む）付加価値', 'GDP', '%'],
+    'IND.03': ['サービス業付加価値', 'GDP', '%'],
+    'IND.04': ['農林水産業付加価値', 'GDP', '%'],
+    'SOC.25': ['経常医療支出', 'GDP', '%'],
+    'SOC.31': ['65歳以上人口', '15～64歳人口', '%'],
+    'SOC.32': ['0～14歳人口', '15～64歳人口', '%'],
+    'SOC.42': ['経常医療支出（米ドル）', '人口', 'USD/人'],
+    'RES.01': ['天然資源総レント', 'GDP', '%'],
+    'RES.02': ['石油レント', 'GDP', '%'],
+    'RES.03': ['天然ガスレント', 'GDP', '%'],
+    'RES.04': ['石炭レント', 'GDP', '%'],
+    'RES.05': ['鉱物レント', 'GDP', '%'],
+    'RES.06': ['森林レント', 'GDP', '%'],
+    'RES.07': ['天然資源減耗額', 'GNI', '%'],
+    'RES.08': ['エネルギー資源減耗額', 'GNI', '%'],
+    'RES.09': ['森林純減耗額', 'GNI', '%'],
+    'RES.10': ['調整後純貯蓄（粒子状物質排出被害含む）', 'GNI', '%'],
+    'URB.01': ['人口', '陸地面積', '人/km²'],
+    'PWR.28': ['送配電損失量', '電力出力量', '%'],
+    'PWR.32': ['純エネルギー輸入量', 'エネルギー使用量', '%'],
+    'SOL.04': ['散乱日射量', '全天日射量', '%'],
+    'AIR.23': ['PM2.5質量濃度', 'PM10質量濃度', '%'],
+    'SOC.23': ['医師数 × 1,000', '人口', '人/千人'],
+    'SOC.24': ['病床数 × 1,000', '人口', '床/千人'],
+    'SOC.28': ['出生数 × 1,000', '年央人口', '人/千人'],
+    'SOC.29': ['死亡数 × 1,000', '年央人口', '人/千人'],
+    'SOC.41': ['看護師・助産師数 × 1,000', '人口', '人/千人'],
+    'SOC.35': ['乳児死亡の確率 × 1,000', '1（確率の全体）', '人/千出生'],
+    'SOC.40': ['妊産婦死亡数 × 100,000', '出生数', '人/10万出生'],
+    'ICT.01': ['携帯電話契約数 × 100', '人口', '契約/百人'],
+    'ICT.02': ['固定電話契約数 × 100', '人口', '契約/百人'],
+    'ICT.03': ['固定ブロードバンド契約数 × 100', '人口', '契約/百人'],
+    'ICT.04': ['安全なインターネットサーバー数 × 1,000,000', '人口', '台/百万人'],
+    'SCI.01': ['研究者数（FTE） × 1,000,000', '人口', '人/百万人'],
+    'SCI.02': ['研究開発技術者数 × 1,000,000', '人口', '人/百万人'],
     'EDU.01': ['初等教育全就学者', '公式初等就学年齢人口', '%'],
     'EDU.02': ['中等教育全就学者', '公式中等就学年齢人口', '%'],
     'EDU.03': ['高等教育全就学者', '公式高等就学年齢人口', '%'],
@@ -2415,6 +2508,77 @@
     panel.append(E('strong', labels[kind]));
     const note = '入射面・放射成分の模式図。日射量と日射照度は区別します。';
     panel.append(E('small', note, 'official-meta'));
+  }
+  const indicatorDirectionRefs = {
+    'WX.18': '風向（吹いてくる方向）',
+    'SEA.12': '波向（原典の方位規約を確認）',
+    'SEA.42': '風浪波向（円平均）',
+    'SEA.43': 'うねり波向（円平均）',
+    'SEA.51': '波向（円平均）',
+    'SEA.19': '海流方向（流れる方向）',
+    'SEA.56': '海流方向（速度加重円平均）',
+  };
+  const indicatorGridPowerRefs = {
+    'PWR.01': ['需要電力', 'MW'],
+    'PWR.02': ['日最大需要', 'MW'],
+    'PWR.03': ['日電力量', 'MWh'],
+    'PWR.04': ['需要予測', 'MW'],
+    'PWR.05': ['供給力', 'MW'],
+    'PWR.08': ['太陽光発電出力', 'MW'],
+    'PWR.09': ['風力発電出力', 'MW'],
+    'PWR.10': ['一般水力発電出力', 'MW'],
+    'PWR.11': ['火力発電出力', 'MW'],
+    'PWR.12': ['原子力発電出力', 'MW'],
+    'PWR.13': ['バイオマス発電出力', 'MW'],
+    'PWR.14': ['揚水発電出力', 'MW'],
+    'PWR.15': ['揚水動力（消費側）', 'MW'],
+  };
+  function renderIndicatorDirection(panel, label) {
+    panel.dataset.displayType = 'direction_reference';
+    const add = indicatorConceptSvg(panel, label + '・方位の模式図');
+    add('circle', { cx: 140, cy: 75, r: 48, fill: 'none', stroke: 'currentColor' });
+    add('path', { d: 'M 140 27 V 123 M 92 75 H 188', stroke: 'currentColor' });
+    for (const [x, y, name] of [
+      [140, 18, '北 0°'],
+      [220, 79, '東 90°'],
+      [140, 145, '南 180°'],
+      [53, 79, '西 270°'],
+    ]) {
+      add('text', { x, y, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 11 }, name);
+    }
+    panel.append(E('strong', label));
+    panel.append(
+      E(
+        'small',
+        '方位の参照図。0°と360°は同方向。原典の向き・座標・集計規約が未監査のため現在方向は描画しない。',
+        'official-meta',
+      ),
+    );
+  }
+  function renderIndicatorGridPower(panel, definition) {
+    panel.dataset.displayType = 'grid_power_reference';
+    const [label, unit] = definition;
+    const add = indicatorConceptSvg(panel, label + '・電力時間関係の模式図');
+    add('path', { d: 'M 30 15 V 125 H 255', fill: 'none', stroke: 'currentColor' });
+    if (unit === 'MWh') {
+      add('path', {
+        d: 'M 30 125 V 95 L 90 65 L 150 82 L 210 40 L 250 65 V 125 Z',
+        fill: '#638ebb',
+        opacity: 0.35,
+      });
+    }
+    add('path', {
+      d: 'M 30 95 L 90 65 L 150 82 L 210 40 L 250 65',
+      fill: 'none',
+      stroke: '#638ebb',
+      'stroke-width': 3,
+    });
+    add('text', { x: 4, y: 12, fill: 'currentColor', 'font-size': 10 }, 'MW');
+    add('text', { x: 230, y: 142, fill: 'currentColor', 'font-size': 10 }, '時間');
+    panel.append(E('strong', label + '（' + unit + '）'));
+    const note =
+      unit === 'MWh' ? '電力量は電力の時間積分（面積）。' : '電力は単位時間当たりのエネルギー。';
+    panel.append(E('small', note + ' 曲線は説明用で実測・予測の値ではない。', 'official-meta'));
   }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
@@ -2638,6 +2802,10 @@
       renderIndicatorDuration(panel, rec, indicatorDurationRefs[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorSolarRefs, c.id)) {
       renderIndicatorSolar(panel, indicatorSolarRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorDirectionRefs, c.id)) {
+      renderIndicatorDirection(panel, indicatorDirectionRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorGridPowerRefs, c.id)) {
+      renderIndicatorGridPower(panel, indicatorGridPowerRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');
