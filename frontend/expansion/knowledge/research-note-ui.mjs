@@ -63,6 +63,7 @@ export function mountResearchNote(root, repository, options) {
   const backup = node('textarea');
   backup.rows = 4;
   function changed() {
+    if (busy || disposed) return;
     dirty = true;
     pending = null;
   }
@@ -75,12 +76,17 @@ export function mountResearchNote(root, repository, options) {
   }
   state.addEventListener('change', changed);
   editor.append(labeled('研究状態', state), refs);
+  function setBusy(value) {
+    busy = value;
+    for (const element of inputs.values()) element.disabled = value;
+    state.disabled = value;
+  }
   function clear() {
     generation++;
     selected = null;
     pending = null;
     dirty = false;
-    busy = false;
+    setBusy(false);
     list.replaceChildren();
     refs.replaceChildren();
     referenceResults.replaceChildren();
@@ -99,7 +105,7 @@ export function mountResearchNote(root, repository, options) {
     return false;
   }
   function canLeave() {
-    return !busy && (!dirty || confirm('未保存の変更を破棄しますか？'));
+    return valid() && !busy && (!dirty || confirm('未保存の変更を破棄しますか？'));
   }
   function renderReferences() {
     refs.replaceChildren(node('h4', '関連資料'));
@@ -201,9 +207,7 @@ export function mountResearchNote(root, repository, options) {
         now: now(),
       };
     }
-    busy = true;
-    for (const element of inputs.values()) element.disabled = true;
-    state.disabled = true;
+    setBusy(true);
     try {
       const saved = await repository.save(input, pending);
       if (!valid() || token !== generation) return;
@@ -214,9 +218,7 @@ export function mountResearchNote(root, repository, options) {
     } catch {
       if (valid() && token === generation) status.textContent = '保存失敗。入力を保持しています。';
     } finally {
-      busy = false;
-      for (const element of inputs.values()) element.disabled = false;
-      state.disabled = false;
+      if (token === generation && !disposed) setBusy(false);
     }
     if (valid() && token === generation) await refresh();
   }
@@ -233,8 +235,8 @@ export function mountResearchNote(root, repository, options) {
   async function restore() {
     if (!valid() || busy || dirty) return;
     if (!confirm('同一アカウントの研究ノートを追加復元しますか？')) return;
-    const token = generation;
-    busy = true;
+    const token = ++generation;
+    setBusy(true);
     try {
       const result = await repository.restore(JSON.parse(backup.value));
       if (!valid() || token !== generation) return;
@@ -242,7 +244,7 @@ export function mountResearchNote(root, repository, options) {
     } catch {
       if (valid() && token === generation) status.textContent = '復元失敗。上書きしません。';
     } finally {
-      busy = false;
+      if (token === generation && !disposed) setBusy(false);
     }
     if (valid() && token === generation) await refresh();
   }

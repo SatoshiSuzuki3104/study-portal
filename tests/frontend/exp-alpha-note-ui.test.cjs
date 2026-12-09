@@ -41,6 +41,7 @@ async function fixture() {
   let active = 'synthetic';
   let fail = false;
   let seq = 0;
+  let restoreWait = null;
   const repository = {
     list: async () => stored,
     save: async (input, meta) => {
@@ -50,7 +51,10 @@ async function fixture() {
       return saved;
     },
     exportBackup: async () => ({ notes: stored }),
-    restore: async () => ({ added: 0 }),
+    restore: async () => {
+      if (restoreWait) await restoreWait;
+      return { added: 0 };
+    },
   };
   const panel = mountResearchNote(root, repository, {
     scope: 'synthetic',
@@ -72,6 +76,7 @@ async function fixture() {
     stored: () => stored,
     fail: () => (fail = true),
     switchAccount: () => (active = 'other'),
+    deferRestore: (promise) => (restoreWait = promise),
   };
 }
 
@@ -124,4 +129,33 @@ test('EX03 note reference selection preserves identity and rejects duplicate or 
   f.click('関連解除');
   await f.click('保存');
   assert.deepEqual(f.stored()[0].references, []);
+});
+
+test('EX03 restore locks the editor and blocks normal departure until resolved', async () => {
+  const f = await fixture();
+  f.click('新規研究');
+  let finish;
+  f.deferRestore(new Promise((resolve) => (finish = resolve)));
+  f.field('バックアップ JSON').value = '{}';
+  const operation = f.click('追加復元');
+  assert.equal(f.field('研究テーマ').disabled, true);
+  assert.equal(f.panel.canLeave(), false);
+  finish();
+  await operation;
+  assert.equal(f.field('研究テーマ').disabled, false);
+  assert.equal(f.panel.canLeave(), true);
+});
+
+test('EX03 pending restore cannot expose stale state after account transition', async () => {
+  const f = await fixture();
+  f.click('新規研究');
+  let finish;
+  f.deferRestore(new Promise((resolve) => (finish = resolve)));
+  f.field('バックアップ JSON').value = '{}';
+  const operation = f.click('追加復元');
+  f.switchAccount();
+  f.panel.dispose();
+  finish();
+  await operation;
+  assert.equal(f.root.children.length, 0);
 });
