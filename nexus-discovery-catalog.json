@@ -638,5 +638,245 @@
     "body": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。",
     "url": "https://oceanservice.noaa.gov/facts/old-sow.html",
     "credit": "NOAA"
+  },
+  {
+    "id": "V26",
+    "title": "木星の赤外線世界",
+    "category": "宇宙",
+    "body": "Webbの近赤外線画像で木星の大気の明暗を観察します。可視光とは異なる波長の情報を色に割り当てています。",
+    "url": "https://science.nasa.gov/asset/webb/jupiter-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V27",
+    "title": "木星の極域オーロラ",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測で木星のオーロラを調べます。地球以外の惑星にも極域の発光現象があることを実感できます。",
+    "url": "https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V28",
+    "title": "ステファンの五つ子銀河",
+    "category": "宇宙",
+    "body": "近赤外線と中赤外線の合成観測で銀河群を見渡します。星と塵では異なる波長での見え方が異なります。",
+    "url": "https://science.nasa.gov/asset/webb/stephans-quintet-nircam-and-miri-composite-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V29",
+    "title": "カシオペヤ座Aの超新星残骸",
+    "category": "宇宙",
+    "body": "中赤外線観測による超新星残骸の画像。恒星の爆発後に広がる物質の構造に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/cassiopeia-a-miri-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V30",
+    "title": "環状星雲の細かな構造",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測で環状星雲の細部を見ます。恒星の進化に伴う物質放出を考える題材です。",
+    "url": "https://science.nasa.gov/asset/webb/ring-nebula-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V31",
+    "title": "タランチュラ星雲の若い星",
+    "category": "宇宙",
+    "body": "近赤外線観測によって塵の向こうに隠れていた若い星が見えてきます。星形成領域の広がりに注目します。",
+    "url": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V32",
+    "title": "エンケラドスの氷の噴出",
+    "category": "惑星科学",
+    "body": "カッシーニ探査機が逆光で捉えた南極域の噴出物。微粒子が太陽光を散乱する様子を観察します。",
+    "url": "https://science.nasa.gov/photojournal/fountains-of-enceladus/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V33",
+    "title": "タイタンとエンケラドスの対比",
+    "category": "惑星科学",
+    "body": "土星の二つの衛星を同じ画像で比較します。明るい氷の衛星と霞に覆われた衛星の違いが見どころです。",
+    "url": "https://science.nasa.gov/photojournal/a-tale-of-two-moons/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V34",
+    "title": "氷の衛星と土星の環",
+    "category": "惑星科学",
+    "body": "エンケラドスのクレーターや変形した地表、その背後に写る土星の環を観察します。",
+    "url": "https://science.nasa.gov/photojournal/looking-over-enceladus/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V35",
+    "title": "土星と大小の衛星たち",
+    "category": "惑星科学",
+    "body": "カッシーニが撮影した土星と複数の衛星。大きさや明るさの違いに注目します。画像処理による明るさの調整にも注意します。",
+    "url": "https://science.nasa.gov/photojournal/moons-small-to-large/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "T26",
+    "title": "高山ダム",
+    "category": "京都府南山城村",
+    "body": "アーチ式と重力式の性質を併せ持つ形式のダム。水圧を堤体から地盤に伝える仕組みを考えます。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T27",
+    "title": "青蓮寺ダム",
+    "category": "三重県名張市",
+    "body": "アーチ式コンクリートダム。湾曲した堤体の形と水圧を支える構造の関係に注目します。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T28",
+    "title": "室生ダム",
+    "category": "奈良県宇陀市",
+    "body": "重力式コンクリートダム。堤体の自重で水圧に抵抗するという土木技術を学ぶ題材です。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T29",
+    "title": "布目ダム",
+    "category": "奈良県奈良市",
+    "body": "重力式コンクリートダム。木津川水系の複数のダムを比較し、貯水と河川管理の関係を調べます。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T30",
+    "title": "比奈知ダム",
+    "category": "三重県名張市",
+    "body": "重力式コンクリートダム。流域全体の水管理と個々のダムの役割を調べる入口になります。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
+    "credit": "水資源機構・木津川ダム総合管理所"
+  },
+  {
+    "id": "T31",
+    "title": "一庫ダム",
+    "category": "兵庫県川西市",
+    "body": "猪名川水系のダム。洪水時の貯留と放流の調整、警報設備など防災運用に注目します。",
+    "url": "https://www.water.go.jp/kansai/hitokura/gaiyou/index.html",
+    "credit": "水資源機構"
+  },
+  {
+    "id": "T32",
+    "title": "川上ダム",
+    "category": "三重県伊賀市",
+    "body": "洪水の一部を貯留し下流への流量を抑える施設。洪水調節用容量と河川流量確保の両立を学びます。",
+    "url": "https://www.water.go.jp/kansai/kizugawa/kawakami/outline/index.htm",
+    "credit": "水資源機構"
+  },
+  {
+    "id": "T33",
+    "title": "天ヶ瀬ダム",
+    "category": "京都府宇治市",
+    "body": "宇治川の洪水調節と用水供給、発電に関係する多目的ダム。水管理とエネルギーの関係が見どころです。",
+    "url": "https://www.kkr.mlit.go.jp/river/dam/amagase.html",
+    "credit": "国土交通省近畿地方整備局"
+  },
+  {
+    "id": "T34",
+    "title": "大滝ダム",
+    "category": "奈良県川上村",
+    "body": "紀の川水系の多目的ダム。洪水対策、用水供給、水力発電という複数の役割を考えます。",
+    "url": "https://www.kkr.mlit.go.jp/river/dam/ootaki.html",
+    "credit": "国土交通省近畿地方整備局"
+  },
+  {
+    "id": "T35",
+    "title": "猿谷ダム",
+    "category": "奈良県五條市",
+    "body": "十津川上流のダム。大滝ダムと同じ統合管理事務所の管理対象であり、複数施設の運用体制に注目します。",
+    "url": "https://www.kkr.mlit.go.jp/kinokawa/",
+    "credit": "国土交通省紀の川ダム統合管理事務所"
+  },
+  {
+    "id": "P31",
+    "title": "海上の水上竜巻",
+    "category": "気象・海洋",
+    "body": "海面と接する回転する空気の柱。雷雨に伴う場合などがあり、危険なため接近せず観測資料で調べます。",
+    "url": "https://www.weather.gov/mfl/waterspouts",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P32",
+    "title": "海面に広がる泡",
+    "category": "海洋",
+    "body": "有機物を含む海水が波などでかき混ぜられると泡が生じることがあります。界面の物理化学を考える題材です。",
+    "url": "https://oceanservice.noaa.gov/facts/seafoam.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P33",
+    "title": "突発的な巨大波",
+    "category": "海洋",
+    "body": "周囲の波に比べて極端に大きな波が現れる現象。波の重なりや海流などが関係し得ます。航海上の危険性を資料で学びます。",
+    "url": "https://www.whoi.edu/ocean-learning-hub/ocean-facts/what-is-a-rogue-wave/",
+    "credit": "ウッズホール海洋研究所"
+  },
+  {
+    "id": "P34",
+    "title": "海底の熱水噴出孔",
+    "category": "海洋・地球科学",
+    "body": "海底の割れ目を通った海水が加熱され、鉱物を含む熱水として噴出します。海底地質と化学のつながりを考えます。",
+    "url": "https://www.pmel.noaa.gov/eoi/nemo/explorer/concepts/hydrothermal.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P35",
+    "title": "氷河から分離した氷山",
+    "category": "地球科学",
+    "body": "氷河や棚氷から分離した氷が水上に浮かびます。平らな形と不規則な形の違いなどから氷の生成過程を考えます。",
+    "url": "https://oceanservice.noaa.gov/facts/iceberg.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P36",
+    "title": "湖や湾の副振動",
+    "category": "海洋・水文",
+    "body": "閉じた水域や半閉鎖水域で水位が周期的に振動する現象。風や気圧などの外力と水域の形状が関係します。",
+    "url": "https://oceanservice.noaa.gov/facts/seiche.html?lv=true",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P37",
+    "title": "気象津波",
+    "category": "気象・海洋",
+    "body": "急な気圧や風の変化などに伴って津波に似た進行波が生じます。地震による津波とは発生原因が異なります。",
+    "url": "https://oceanservice.noaa.gov/facts/meteotsunami.html?pubDate=20250731",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P38",
+    "title": "サンゴの白化",
+    "category": "海洋生物",
+    "body": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。",
+    "url": "https://oceanservice.noaa.gov/facts/coral_bleach.html?os=__",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P39",
+    "title": "円盤状の海氷",
+    "category": "雪氷",
+    "body": "波立つ海で氷の粒が集まり、円盤状の氷になることがあります。パンケーキアイスと呼ばれる形態です。",
+    "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
+    "credit": "米国雪氷データセンター"
+  },
+  {
+    "id": "P40",
+    "title": "海氷に咲く霜の花",
+    "category": "雪氷",
+    "body": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。",
+    "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
+    "credit": "米国雪氷データセンター"
   }
 ]
