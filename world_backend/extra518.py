@@ -125,7 +125,7 @@ ROWS = [
         0.0,
         100.0,
         "ILO Modelled Estimates",
-        False,
+        True,
     ),
     (
         "labor",
@@ -401,7 +401,7 @@ ROWS = [
         0.0,
         10000000000.0,
         "FAO",
-        False,
+        True,
     ),
     (
         "agriculture",
@@ -620,6 +620,17 @@ def record(s, m, y, v, now, digest, url):
         "license_url": TERMS,
         "license_status": "WDI CC BY 4.0 表示確認" if r["allowed"] else "probe only",
     }
+    if m in ("LAB.03", "AGR.12"):
+        extra["license_reviewed_on"] = "2026-12-09"
+        extra["license_indicator_url"] = (
+            "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/"
+            + r["variable"]
+        )
+        extra["license_provider_url"] = (
+            "https://www.ilo.org/rights-and-permissions"
+            if m == "LAB.03"
+            else "https://www.fao.org/contact-us/terms/db-terms-of-use/en/"
+        )
     out = c.record(
         s,
         m,
@@ -641,6 +652,12 @@ def record(s, m, y, v, now, digest, url):
         docs_url=r["doc"],
         attribution="The World Bank: World Development Indicators: " + r["attr"],
     )
+    if m == "AGR.12":
+        out["attribution"] += (
+            "; FAO. 2026. FishStat: Aquaculture production. "
+            "Accessed via WDI on " + now.strftime("%d %B %Y")
+            + ". https://www.fao.org/fishery/en/collection/aquaculture Licence: CC-BY-4.0."
+        )
     return out
 
 

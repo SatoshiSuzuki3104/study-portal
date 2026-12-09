@@ -22482,7 +22482,7 @@
     "implementation_state": "adapter_unverified",
     "source_id": "wb_labor518",
     "source_url": "https://data.worldbank.org/indicator/SL.TLF.CACT.MA.ZS",
-    "license": "個別条件未確認（probeのみ・保存制限あり）",
+    "license": "WDI個別CC BY 4.0・原提供機関の規約確認・追加条項・帰属必須",
     "routes": [
       {
         "source_id": "wb_labor518",
@@ -22520,8 +22520,8 @@
     "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
     "required_fields": "対象年・変数・国・原典単位・値の範囲",
     "validation": "ローカル合成試験・本番未検証",
-    "blocker": "5.1.8年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり（個別利用条件確認までprobeのみ）。",
-    "evidence": "https://data.worldbank.org/indicator/SL.TLF.CACT.MA.ZS / https://data.worldbank.org/summary-terms-of-use / ILO Modelled Estimates",
+    "blocker": "5.1.8年次統計。2026-12-09原典取得確認。個別CC BY 4.0・原提供機関の追加条件・帰属を確認。保存・読戻し・画面検証は未完了。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/SL.TLF.CACT.MA.ZS / https://data.worldbank.org/summary-terms-of-use / ILO Modelled Estimates / https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.TLF.CACT.MA.ZS / https://www.ilo.org/rights-and-permissions",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -23886,7 +23886,7 @@
     "implementation_state": "adapter_unverified",
     "source_id": "wb_agriculture518",
     "source_url": "https://data.worldbank.org/indicator/ER.FSH.AQUA.MT",
-    "license": "個別条件未確認（probeのみ・保存制限あり）",
+    "license": "WDI個別CC BY 4.0・原提供機関の規約確認・追加条項・帰属必須",
     "routes": [
       {
         "source_id": "wb_agriculture518",
@@ -23924,8 +23924,8 @@
     "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
     "required_fields": "対象年・変数・国・原典単位・値の範囲",
     "validation": "ローカル合成試験・本番未検証",
-    "blocker": "5.1.8年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり（個別利用条件確認までprobeのみ）。",
-    "evidence": "https://data.worldbank.org/indicator/ER.FSH.AQUA.MT / https://data.worldbank.org/summary-terms-of-use / FAO",
+    "blocker": "5.1.8年次統計。2026-12-09原典取得確認。個別CC BY 4.0・原提供機関の追加条件・帰属を確認。保存・読戻し・画面検証は未完了。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/ER.FSH.AQUA.MT / https://data.worldbank.org/summary-terms-of-use / FAO / https://databank.worldbank.org/metadataglossary/world-development-indicators/series/ER.FSH.AQUA.MT / https://www.fao.org/contact-us/terms/db-terms-of-use/en/",
     "last_success": null,
     "next_retry": null,
     "connected": false,
