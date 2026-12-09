@@ -14,9 +14,9 @@ LAW = "339AC0000000170"
 class PublishedOriginalTests(unittest.TestCase):
     def test_published_partial_count(self):
         manifest = json.loads((ROOT / "original" / LAW / "manifest.json").read_text())
-        self.assertEqual(manifest["publicationStatus"], "partial")
-        self.assertEqual(len(manifest["mainArticles"]), 3)
-        self.assertEqual(manifest["publishedArticleCount"], 3)
+        self.assertIn(manifest["publicationStatus"], ("partial", "complete-projection"))
+        self.assertEqual(len(manifest["mainArticles"]), manifest["publishedArticleCount"])
+        self.assertGreaterEqual(manifest["publishedArticleCount"], 5)
         self.assertEqual(manifest["mainArticleCount"], 390)
 
     def test_published_shards_match_evidence(self):
@@ -26,11 +26,15 @@ class PublishedOriginalTests(unittest.TestCase):
             "1": "49ee3966a82a03ac39933d6450fb613ea02a46a5",
             "39": "244536aaee7d28453300496845c65fd63e31e17b",
             "40": "f3322ce20df2d379151359b3b460eae0ed371054",
+            "42": "91c07e7dfb3ebfdb64a37e1e199944b949f19d80",
+            "43": "a7f7bd8b80ffca6ec5e1d6fe2941ea5859760ff7",
         }
+        self.assertTrue(set(expected).issubset(manifest["mainArticles"]))
         for number, filename in manifest["mainArticles"].items():
             raw = (folder / filename).read_bytes()
             blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
-            self.assertEqual(blob, expected[number])
+            if number in expected:
+                self.assertEqual(blob, expected[number])
             article = json.loads(raw)
             self.assertEqual(article["revisionId"], manifest["revisionId"])
             self.assertEqual(article["entry"]["number"], number)

@@ -9,12 +9,14 @@
   "articleCount": 616,
   "mainArticleCount": 390,
   "publicationStatus": "partial",
-  "publishedArticleCount": 3,
+  "publishedArticleCount": 5,
   "sourceRunId": 48290602919,
   "mainArticles": {
     "1": "2b8903631a76dafb143de39b92080280f892dcf4b9413070b056fc9e81cce9b7.json",
     "39": "e9209d24cae63629697b848c9ba90a0a2a0ac0f6d03ee4121008118f2cb3baaf.json",
-    "40": "74511e7e8ca9390dcb7620d60ebd2f457fb41b0ce96e6d58371c91cfa2fc5f61.json"
+    "40": "74511e7e8ca9390dcb7620d60ebd2f457fb41b0ce96e6d58371c91cfa2fc5f61.json",
+    "42": "29bd510cf57aaf3a36d0316f60202f44cbbcaa31af1723db56f65e9bd1dae515.json",
+    "43": "169e6c98c3df3c273ab5255acd6dd7509eda70cdc184880d36bd516766002c73.json"
   },
   "entries": [
     {
@@ -43,6 +45,24 @@
       "title": "第四十条",
       "deleted": false,
       "sha256": "b4b752c402b9dd57f8a6d0c78f58051200912d4e9d0ea68a9e0172a4240b3f4e"
+    },
+    {
+      "path": "Law[1]/LawBody[1]/MainProvision[1]/Chapter[4]/Section[2]/Subsection[2]/Article[1]",
+      "tag": "Article",
+      "number": "42",
+      "scope": "main-or-appendix",
+      "title": "第四十二条",
+      "deleted": false,
+      "sha256": "0cc7b85a321b08d64cb852e948269f93fd166b46c2a8fdfdffc2d5eb401350b5"
+    },
+    {
+      "path": "Law[1]/LawBody[1]/MainProvision[1]/Chapter[4]/Section[2]/Subsection[2]/Article[2]",
+      "tag": "Article",
+      "number": "43",
+      "scope": "main-or-appendix",
+      "title": "第四十三条",
+      "deleted": false,
+      "sha256": "f822699e2b868763192579f7952c3764974c28aae9303b067725113b37eb9d80"
     }
   ]
 }
