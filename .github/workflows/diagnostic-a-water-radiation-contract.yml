@@ -1,0 +1,50 @@
+name: Isolated A water and radiation contracts
+on:
+  push:
+    branches: [diagnostics/encyclopedia-a-water-radiation-contract-20261209]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - batch: water
+            ref: '9b1c74aa1659ab6e75ea3d86c597800682d4ab4f'
+            ids: 'WX.20 WX.22 WX.23 WX.24 WX.25'
+          - batch: radiation
+            ref: 'dc4dcc2679576f68105963f51ddb6161e72c1b85'
+            ids: 'WX.27 WX.28 WX.29 WX.30 WX.31'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '6cc0aebf4a1294052001921f830e762e93df68db'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - name: Validate using current official contract
+        shell: bash
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/a-pack/assets/world-encyclopedia"
+          mkdir -p "$p/items" "$p/status" "$p/figures" "$p/notes"
+          for id in $IDS; do
+            cp "candidate/assets/world-encyclopedia/items/$id.json" "$p/items/"
+            cp "candidate/assets/world-encyclopedia/status/$id.json" "$p/status/"
+            cp -r "candidate/assets/world-encyclopedia/figures/$id" "$p/figures/"
+            cp -r "candidate/assets/world-encyclopedia/notes/$id" "$p/notes/"
+          done
+          python baseline/world_backend/encyclopedia_contract/validate.py --repo baseline --pack "$RUNNER_TEMP/a-pack"
