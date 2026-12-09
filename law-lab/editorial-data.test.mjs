@@ -171,7 +171,7 @@ test('monitoring and wiring diagrams preserve clause-specific distinctions', () 
   assert.equal(EDITORIAL_LESSONS['57'].diagram.items[2][2], '使用禁止');
 });
 
-test('eight electric act lessons bind to their own law and original identity', () => {
+test('eighteen electric act lessons bind to their own law and original identity', () => {
   const act = read('./articles.json');
   const manifest = read('./original/' + ELECTRIC_ACT_LAW + '/manifest.json');
   assert.deepEqual(Object.keys(ELECTRIC_ACT_LESSONS), [
@@ -183,6 +183,16 @@ test('eight electric act lessons bind to their own law and original identity', (
     '42',
     '43',
     '44',
+    '45',
+    '46',
+    '47',
+    '48',
+    '49',
+    '50',
+    '51',
+    '52',
+    '53',
+    '54',
   ]);
   for (const [number, entry] of Object.entries(ELECTRIC_ACT_LESSONS)) {
     const article = act.articles.find((lesson) => lesson.number === number);
@@ -211,6 +221,14 @@ test('identical article numbers resolve to separate law-specific lessons', () =>
   assert.equal(editorialFor(EDITORIAL_LAW, act), null);
   assert.equal(
     Object.keys(ELECTRIC_ACT_LESSONS).length + Object.keys(EDITORIAL_LESSONS).length,
-    70,
+    80,
   );
+});
+
+test('electric act procedures distinguish timing, actors and conditions', () => {
+  assert.equal(ELECTRIC_ACT_LESSONS['46'].diagram.items[0][0], '使用開始前');
+  assert.equal(ELECTRIC_ACT_LESSONS['48'].diagram.items[1][0], '原則30日');
+  assert.equal(ELECTRIC_ACT_LESSONS['53'].diagram.items[1][2], '使用開始後');
+  assert.equal(ELECTRIC_ACT_LESSONS['51'].diagram.items[0][1], '設置者');
+  assert.equal(ELECTRIC_ACT_LESSONS['54'].diagram.items[2][1], '主務大臣');
 });

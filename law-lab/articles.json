@@ -209,12 +209,13 @@
         "44"
       ],
       "paragraphNotes": [
-        "第1項：試験の対象知識・技能と実施主体。",
-        "第2項：指定試験機関への試験事務の実施。",
-        "第3項：科目、手続等の実施細目は省令。"
+        "第1項：免状の種類別の保安に必要な知識及び技能を対象とする試験を経済産業大臣が行う。",
+        "第2項：指定試験機関に試験事務を行わせることができる。",
+        "第3項：科目、受験手続等の実施細目は経済産業省令。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "e243bfd183a40fab7b6bf0ca967fb21cc4d4131363b122afbfc63c2b120c8912"
     },
     {
       "number": "46",
@@ -231,11 +232,12 @@
         "53"
       ],
       "paragraphNotes": [
-        "第1項：使用開始前の届出と省令による例外。",
-        "第2項：届出事項変更、区分変更その他の事由が生じたときの届出。"
+        "第1項：使用開始前に所定書類を添え届出。省令による例外あり。",
+        "第2項：届出事項変更、区分変更又は省令所定の事由が生じた場合に遅滞なく届出。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "89c909c715affbb198cb65ad0226aeadeefb14a248e4749ebcbea49a5dd0c7e2"
     },
     {
       "number": "47",
@@ -252,7 +254,15 @@
         "51"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "7623b96843035899ba32a7af0640285a170a809382ca8e5a7a1892768c261eac",
+      "paragraphNotes": [
+        "第1項：重要な指定工事の計画認可。災害等のやむを得ない一時的工事は例外。",
+        "第2項：認可計画の変更も原則認可。省令所定の軽微な変更は例外。",
+        "第3項：技術基準、対象に応じた供給及び環境影響評価の各要件に適合すれば認可。",
+        "第4項：第1項ただし書の場合は工事開始後遅滞なく届出。",
+        "第5項：軽微な変更後遅滞なく届出。ただし省令所定の例外あり。"
+      ]
     },
     {
       "number": "48",
@@ -269,7 +279,15 @@
         "51"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "cf973ecc2b150f890fa62c0484e8061ab33ce6a5df333497f4ea940726f6f4de",
+      "paragraphNotes": [
+        "第1項：省令所定の工事の計画及び軽微でない変更を届出。",
+        "第2項：受理日から30日経過後でなければ着工不可。",
+        "第3項：認可要件等及び対象水力設備の有効利用要件を満たせば期間短縮可能。",
+        "第4項：不適合時に所定期間内の変更・廃止命令が可能。",
+        "第5項：相当の理由があれば期間延長可能。期間と理由を遅滞なく通知。"
+      ]
     },
     {
       "number": "49",
@@ -288,11 +306,12 @@
         "51"
       ],
       "paragraphNotes": [
-        "第1項：対象工事、主務大臣の検査、合格後使用の原則。",
-        "第2項：計画との一致と技術基準への適合に関する両要件。"
+        "第1項：認可・届出に係る指定重要設備は主務大臣の検査に合格後使用する原則。省令による例外あり。",
+        "第2項：工事計画に従った施工と技術基準に適合しないものでないことの両要件。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "94206f95b02e7b8a6559014b058d5fe07d17e5dbd09ff7c896df66cf00a77eee"
     },
     {
       "number": "50",
@@ -308,11 +327,12 @@
         "49"
       ],
       "paragraphNotes": [
-        "第1項：主務大臣による仮合格の条件と指定事項。",
-        "第2項：指定期間・方法の範囲で使用可能。"
+        "第1項：第49条の検査を行った場合でやむを得ない必要があれば期間・方法を定め仮合格とできる。",
+        "第2項：指定期間内かつ指定方法での使用を認める。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "8b3c5474a12909694bc94d2666fc1f440a4d5d2048b0f21387273da07b4f0452"
     },
     {
       "number": "51",
@@ -329,7 +349,17 @@
         "48"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "278e020498a4a85dd79366ad9321a6530448bd89196825c4b9e076c9336f4b14",
+      "paragraphNotes": [
+        "第1項：指定設備の使用開始前の自主検査、記録、保存。第49条対象等は除外。",
+        "第2項：届出工事計画との一致及び技術基準への適合を確認。",
+        "第3項：省令所定時期に登録者又は主務大臣による体制審査。",
+        "第4項：組織、検査方法、工程管理等を審査。",
+        "第5項：登録者は審査結果を遅滞なく経済産業大臣に通知。",
+        "第6項：主務大臣が審査結果に基づき総合評定。",
+        "第7項：審査・評定結果を受審者へ通知。"
+      ]
     },
     {
       "number": "52",
@@ -347,11 +377,12 @@
         "54"
       ],
       "paragraphNotes": [
-        "第1項：対象機器・耐圧部分・使用開始前の検査、記録、保存。",
-        "第2項：溶接の技術基準適合確認。"
+        "第1項：指定機器の耐圧部分の溶接（輸入品を含む）について使用開始前に自主検査、記録、保存。省令による例外あり。",
+        "第2項：溶接が技術基準に適合することを確認。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "f9e03170f7238621a6bd9c0bbf319e06bd78fee417e8e15d7766b71cf5172a08"
     },
     {
       "number": "53",
@@ -370,11 +401,12 @@
         "48"
       ],
       "paragraphNotes": [
-        "本文：使用開始後、遅滞なく届け出る原則。",
-        "ただし書：列挙された認可・届出に係る設備その他の例外。"
+        "本文：自家用電気工作物の設置者は使用開始後遅滞なく主務大臣へ届出。",
+        "ただし書：列挙された認可・届出に係る設備を使用する場合及び省令所定の場合は例外。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "486cb9fea22b4a4c3e997365cbf393a15d268103b53866b1a531aad05e973a65"
     },
     {
       "number": "54",
@@ -392,11 +424,13 @@
         "55"
       ],
       "paragraphNotes": [
-        "本文：特定重要電気工作物の設置者に対する定期検査。",
-        "ただし書：省令に定める例外。"
+        "本文：特定重要電気工作物の設置者は省令所定の時期ごとに主務大臣の定期検査を受ける。",
+        "定義：指定ボイラー等の耐圧部分を有するもの及び省令所定の発電用原子炉・附属設備。",
+        "ただし書：省令所定の場合は例外。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "9fbc85346d67d2d32e886fc61e91ca0692c701bb2917e359b59c371e2598c7be"
     },
     {
       "number": "55",
