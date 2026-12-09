@@ -23,10 +23,11 @@ concurrency:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 jobs:
   audit-regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,11 +47,11 @@ jobs:
           PY
       - name: Verify CI history live export and readback
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('scripts/ci_history_export.py') != ''
-        timeout-minutes: 4
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python scripts/ci_history_export.py --days 1 --output-dir "$RUNNER_TEMP/ci-history"
+          python scripts/ci_history_export.py --days 1 --prs --output-dir "$RUNNER_TEMP/ci-history"
           python - <<'PY'
           import json
           import os
@@ -70,6 +71,30 @@ jobs:
           assert report["daily"] == daily_trend(originals)
           assert report["true_first_pass_pr_percent"] is None
           assert (root / "daily.html").is_file()
+          from ci_quality_report import report as pr_report
+          evidence = json.loads((root / "job_evidence.json").read_text())
+          unavailable = json.loads((root / "job_evidence_unavailable.json").read_text())
+          snapshot = json.loads((root / "pr_snapshot.json").read_text())
+          assert evidence, "No attempt-one evidence"
+          verified = 0
+          for item in evidence:
+              run = item["run"]
+              job_pages = item["job_pages"]
+              if not job_pages:
+                  continue
+              jobs = [job for page in job_pages for job in page["jobs"]]
+              assert {page["total_count"] for page in job_pages} == {len(jobs)}
+              assert len({job["id"] for job in jobs}) == len(jobs)
+              assert all(job["run_id"] == run["id"] and job["run_attempt"] == 1 for job in jobs)
+              verified += len(jobs)
+          assert verified > 0, "No verified live jobs"
+          assert len({pr["number"] for pr in snapshot["prs"]}) == len(snapshot["prs"])
+          assert snapshot["cohort_complete"] is False
+          assert pr_report(snapshot)["first_pass_rate"] is None
+          print("Verified live jobs:", verified)
+          print("Unavailable job evidence:", len(unavailable))
+          print("Observed PR cohort:", len(snapshot["prs"]))
+          print("Unlinked runs:", len(snapshot["unlinked_run_ids"]))
           print("Live run readback:", len(ids))
           print("List coverage verified:", report["list_coverage_verified"])
           print("Unavailable initial attempts:", report["unavailable_original_attempts"])
