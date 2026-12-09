@@ -181,7 +181,13 @@
       ? d + ' ／ 履歴の件数は未確定です。同期が完了するまで0件を消失と判断しないでください。'
       : d;
     $('resetStudy').disabled =
-      pending || busy || transition || blocked || pausedStorage || !!conflict || !window.portalDB.ready;
+      pending ||
+      busy ||
+      transition ||
+      blocked ||
+      pausedStorage ||
+      !!conflict ||
+      !window.portalDB.ready;
     $('syncTime').textContent = meta?.syncedAt
       ? '最終同期：' + new Date(meta.syncedAt).toLocaleString('ja-JP')
       : '最終同期：未実施';
@@ -314,7 +320,10 @@
     if (initial.sel.id === 'gasC') initial.sel = { ...initial.sel, id: 'gasK' };
     redraw(initial);
     window.portalRecommendStart?.(true);
-    label('同期待ち', prior ? '端末記録を読み込みました。' : '端末キャッシュがありません。クラウド記録を確認します。');
+    label(
+      '同期待ち',
+      prior ? '端末記録を読み込みました。' : '端末キャッシュがありません。クラウド記録を確認します。',
+    );
   }
   function dirty() {
     return (
