@@ -220,10 +220,17 @@ test('versioned app requests share a declared cache key without changing network
   assert.equal(requests.length, 3);
   assert.equal(requests[2], scope + 'world500.js?v=6.2');
   assert.equal(w.stores.get(w.config.CACHE).size, initial);
-  assert.equal(
-    await (await w.store(w.config.CACHE).match(scope + 'world500.js')).text(),
-    'fresh app',
+  const declared = w.config.ASSETS.filter((entry) =>
+    new URL(entry, scope).pathname.endsWith('/world500.js'),
   );
+  assert.equal(declared.length, 1);
+  const cache = w.store(w.config.CACHE);
+  const cacheKey = new URL(declared[0], scope);
+  assert.equal(await (await cache.match(cacheKey)).text(), 'fresh app');
+  for (const version of ['6.0', '6.1', '6.2']) {
+    const url = scope + 'world500.js?v=' + version;
+    if (url !== cacheKey.href) assert.equal(await cache.match(url), undefined);
+  }
 });
 
 test('encyclopedia resources keep distinct revision cache keys', async () => {
