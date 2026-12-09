@@ -175,7 +175,6 @@ def benchmark(browser, markup, width, rounds, variant):
         page.close()
 
 
-
 def measure_picker(browser, markup, width):
     """Compare initial composite selection with all cards; no real network."""
     page = browser.new_page(viewport={"width": width, "height": 900})
