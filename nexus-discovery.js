@@ -771,6 +771,26 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T48: [
+        'https://commons.wikimedia.org/wiki/File:The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg/330px-The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg',
+        'CC0 1.0',
+      ],
+      T86: [
+        'https://commons.wikimedia.org/wiki/File:%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg/250px-%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T24: [
+        'https://commons.wikimedia.org/wiki/File:Subaru_mk_summit_light.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/7/74/Subaru_mk_summit_light.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T17: [
+        'https://commons.wikimedia.org/wiki/File:UchinouraSpaceCenterFromHoshigaoka.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/UchinouraSpaceCenterFromHoshigaoka.JPG/330px-UchinouraSpaceCenterFromHoshigaoka.JPG',
+        'CC BY 3.0',
+      ],
       T69: [
         'https://commons.wikimedia.org/wiki/File:Shimokubo_Dam.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Shimokubo_Dam.jpg/250px-Shimokubo_Dam.jpg',
