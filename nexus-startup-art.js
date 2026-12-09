@@ -655,12 +655,226 @@
       () => scienceScene(19, 'nxscene' + ++sceneSerial),
     ],
   ];
-  // Rare outcomes occupy exactly 6% of the unit interval. All 15 normal themes share 94%.
-  const roll = random();
-  const rareCutoffs = [0.03, 0.045, 0.053, 0.058, 0.06];
-  const rareIndex = rareCutoffs.findIndex((limit) => roll < limit);
-  const index =
-    rareIndex < 0 ? Math.min(14, Math.floor(((roll - 0.06) / 0.94) * 15)) : 15 + rareIndex;
+  // Append IDs 20–39; historic IDs 0–19 remain fixed.
+  const extraThemes = [
+  [
+    "SCI",
+    "黒体放射",
+    "BLACKBODY SPECTRUM",
+    "ffbd82",
+    "高温の黒体ほど分光放射のピーク波長は短くなります。",
+    "図はプランク分布の相対形状であり、測定値ではありません。"
+  ],
+  [
+    "SCI",
+    "光の干渉",
+    "DOUBLE-SLIT INTERFERENCE",
+    "9fd8ff",
+    "二つのコヒーレントな光波は光路差によって強め合いと弱め合いを生じます。",
+    "明暗の間隔は波長、スリット間隔、観測距離に依存します。"
+  ],
+  [
+    "SCI",
+    "偏光",
+    "LINEAR POLARIZATION",
+    "a5e5e5",
+    "直線偏光では電場が一定方向に振動します。",
+    "理想偏光子を通過する直線偏光の強度はマリュスの法則に従います。"
+  ],
+  [
+    "SCI",
+    "磁力線",
+    "MAGNETIC DIPOLE",
+    "8ad8ff",
+    "磁力線は磁場の方向を示し、孤立した始点・終点を持ちません。",
+    "描画する線の本数自体は測定値ではありません。"
+  ],
+  [
+    "PWR",
+    "変圧器",
+    "TRANSFORMER INDUCTION",
+    "e8c780",
+    "共通磁束の変化によって二次巻線に起電力が生じます。",
+    "理想変圧器の電圧比は巻数比に等しく、実機では損失が生じます。"
+  ],
+  [
+    "SCI",
+    "フーリエ合成",
+    "FOURIER SYNTHESIS",
+    "c7b8ff",
+    "周期波形は基本周波数とその整数倍の成分に分解できます。",
+    "方形波の有限項近似では不連続点付近にギブズ現象が現れます。"
+  ],
+  [
+    "SCI",
+    "カルマン渦列",
+    "VORTEX SHEDDING",
+    "79e0d3",
+    "条件によって円柱後方から交互に渦が放出されます。",
+    "渦放出周波数は流速や代表長さなどに依存します。"
+  ],
+  [
+    "UP CLM",
+    "ロスビー波",
+    "ROSSBY WAVES",
+    "b4ceff",
+    "ロスビー波は惑星の回転に伴う渦度の緯度変化と関係します。",
+    "蛇行する流れの概念図であり、実際の気圧配置ではありません。"
+  ],
+  [
+    "WX",
+    "台風の鉛直構造",
+    "TROPICAL CYCLONE",
+    "a8e5ff",
+    "発達した熱帯低気圧の眼壁では強い上昇流が生じます。",
+    "低層流入・眼壁上昇・上層流出の模式断面です。"
+  ],
+  [
+    "SEA",
+    "海洋深層循環",
+    "OVERTURNING CIRCULATION",
+    "75d9e0",
+    "海水の密度は温度と塩分などに依存し、海洋循環と関係します。",
+    "深層循環には風や混合も関与し、固定された一本の流路ではありません。"
+  ],
+  [
+    "EQ",
+    "P波・S波",
+    "P AND S WAVES",
+    "f3b68c",
+    "P波は縦波、S波は横波です。",
+    "一般に固体中ではP波が先に伝わり、液体はせん断S波を伝えません。"
+  ],
+  [
+    "SCI ICT",
+    "衛星測位",
+    "SATELLITE NAVIGATION",
+    "91d4f0",
+    "衛星測位では信号の伝播時間などから疑似距離を求めます。",
+    "一般的な三次元位置と受信機時計のずれの推定には少なくとも四衛星が必要です。"
+  ],
+  [
+    "SCI ICT",
+    "電波伝搬",
+    "RADIO PROPAGATION",
+    "8edce9",
+    "電波は媒質の境界で反射や屈折を生じることがあります。",
+    "複数経路の波は位相差によって受信強度を変化させます。"
+  ],
+  [
+    "SCI",
+    "回折格子と分光",
+    "DIFFRACTION SPECTROSCOPY",
+    "e0b8ff",
+    "回折格子では波長によって回折角が異なります。",
+    "分光器は光の波長別情報を取得する装置です。"
+  ],
+  [
+    "PWR",
+    "三相交流",
+    "ROTATING MAGNETIC FIELD",
+    "9ee4bc",
+    "対称三相交流の各相は120度ずつ位相が異なります。",
+    "適切に配置された三相巻線では合成磁界が回転します。"
+  ],
+  [
+    "RARE",
+    "重力レンズ",
+    "GRAVITATIONAL LENS",
+    "dfc3ff",
+    "質量による時空の曲がりは背景天体の光の経路に影響します。",
+    "ほぼ一直線に並ぶ場合、像がリング状に見えることがあります。"
+  ],
+  [
+    "RARE",
+    "土星の環",
+    "SATURN RING SYSTEM",
+    "f4d19a",
+    "土星の環は主に氷粒子などからなる多数の粒子の集まりです。",
+    "環は固い一枚板ではありません。"
+  ],
+  [
+    "RARE",
+    "パルサー",
+    "PULSAR BEACON",
+    "b5d5ff",
+    "パルサーは回転する中性子星からの放射が周期的に観測される天体です。",
+    "放射ビームが観測者の方向を通過するとパルスとして見えます。"
+  ],
+  [
+    "RARE",
+    "太陽フレア",
+    "SOLAR RECONNECTION",
+    "ffb27f",
+    "磁気再結合では磁場の結びつきが変わり、磁気エネルギーが変換されます。",
+    "太陽フレアには磁気エネルギーの急速な解放が関与します。"
+  ],
+  [
+    "RARE",
+    "時空の曲率",
+    "SPACETIME CURVATURE",
+    "b6e4ff",
+    "一般相対論では質量やエネルギーと時空の曲率が関係します。",
+    "曲面は空間の曲がりを説明する比喩で、四次元時空そのものではありません。"
+  ]
+];
+  function extraScene(k,id){
+ const n=x=>Number(x.toFixed(2));
+ const many=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join('');
+ const C='#8ce3df',B='#9cc9ff',G='#edc487',P='#d0b8f4',R='#fa9c8d',D='#35586f';
+ const path=(d,s=C,w=1.2,a='')=>`<path d="${d}" stroke="${s}" stroke-width="${w}" fill="none" ${a}/>`;
+ const circ=(x,y,r,f='none',s=C,a='')=>`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${f}" stroke="${s}" ${a}/>`;
+ const ell=(x,y,rx,ry,s,a='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${s}" ${a}/>`;
+ const rect=(x,y,w,h,f,s=D)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}"/>`;
+ const label=(x,y,t)=>`<text x="${x}" y="${y}" fill="#c4d8e3" font-size="7" stroke="none" letter-spacing=".4">${t}</text>`;
+ const group=(s,c)=>`<g class="${c}">${s}</g>`;
+ const dash='stroke-dasharray="5 8"';
+ const flow=(d,s=C)=>group(path(d,s,1.6,dash),'nx-ob-flow');
+ const pulse=s=>group(s,'nx-ob-pulse');
+ const curve=(f,x=28,w=264,q=80)=>many(q+1,i=>`${i?'L':'M'}${n(x+w*i/q)} ${n(f(i/q))}`);
+ const grid=path('M20 145H300 M20 25V145',D,.7)+many(7,i=>path(`M${40+i*40} 26V145`,D,.4))+many(4,i=>path(`M20 ${40+i*30}H300`,D,.4));
+ const sine=(phase,y,a,cycles,x=28,w=264)=>curve(t=>y+a*Math.sin(2*Math.PI*cycles*t+phase),x,w);
+ const gauss=x=>Math.exp(-x*x);
+ let s='';
+ switch(k){
+ case 0:{
+ const vals=[1,1.25,1.5].map(T=>Array.from({length:81},(_,i)=>{const x=.25+3*i/80;return 1/(x**5*Math.expm1(4/(x*T)));}));
+ const max=Math.max(...vals.flat());
+ s=grid+vals.map((v,i)=>path(curve(t=>140-108*v[Math.round(t*80)]/max),[R,G,B][i],1.8)).join('')+label(25,19,'PLANCK SPECTRUM / RELATIVE')+label(244,158,'WAVELENGTH')+pulse(circ(54,38,3,B,'none'));break;}
+ case 1:s=path('M90 24V64M90 76V96M90 108V148',D,3)+many(7,i=>{const r=12+i*20;return path(`M90 ${70-r}A${r} ${r} 0 0 1 90 ${70+r}M90 ${102-r}A${r} ${r} 0 0 1 90 ${102+r}`,i%2?B:C,.7,'opacity=".65"');})+many(9,i=>path(`M280 ${38+i*12}h17`,i%2?D:G,i%2?1:5))+flow('M25 86H80',G)+label(65,18,'TWO SLITS')+label(250,18,'FRINGES');break;
+ case 2:s=path('M20 86H300',D,.9,dash)+path(sine(0,86,24,3,25,117),C,1.6)+path(sine(1,86,13,3,25,117),B,.9)+ell(160,86,17,54,G,'stroke-width="2"')+many(7,i=>path(`M${151+i*3} 48V124`,G,.6))+path(sine(0,86,16,3,181,112),C,1.8)+flow('M183 86H295')+label(134,22,'POLARIZER');break;
+ case 3:s=rect(140,66,20,40,'#a85b69',R)+rect(160,66,20,40,'#41678d',B)+label(146,89,'N')+label(166,89,'S')+many(6,i=>{const y=18+i*8;return path(`M140 80C${45-i*3} ${y} ${275+i*3} ${y} 180 80M140 92C${45-i*3} ${172-y} ${275+i*3} ${172-y} 180 92`,C,.85);})+flow('M140 80C40 5 280 5 180 80',G)+label(23,155,'DIPOLE FIELD / SCHEMATIC');break;
+ case 4:s=`<rect x="107" y="37" width="106" height="98" rx="8" fill="none" stroke="${D}" stroke-width="12"/>`+many(8,i=>ell(107,57+i*8,24,5,G))+many(5,i=>ell(213,66+i*10,24,5,B))+path('M83 57H44V42M83 113H44V130M237 66H277V42M237 106H277V130',C,1.8)+flow('M111 41H209V131H111Z')+label(25,24,'PRIMARY')+label(245,24,'SECONDARY')+label(141,86,'FLUX');break;
+ case 5:s=grid+path(sine(0,53,12,2),B,.9)+path(sine(0,84,9,6),P,.9)+pulse(path(curve(t=>119+13*(Math.sin(4*Math.PI*t)+Math.sin(12*Math.PI*t)/3+Math.sin(20*Math.PI*t)/5+Math.sin(28*Math.PI*t)/7)),C,2))+label(26,20,'FUNDAMENTAL + ODD HARMONICS')+label(260,112,'SUM');break;
+ case 6:s=many(7,i=>path(`M20 ${36+i*17}Q64 ${36+i*17} 83 ${i<3?36+i*12:55+i*13}T295 ${36+i*17}`,D,.8))+circ(82,86,20,'#234456',B)+many(6,i=>{const x=125+i*28,y=86+(i%2?18:-18),v=i%2?1:-1;return path(`M${x-12} ${y}a12 12 0 1 ${v===1?1:0} 12 ${12*v}a6 6 0 1 ${v===1?1:0} 6 ${-6*v}`,i%2?G:C,1.5);})+flow('M20 86H52',B)+label(22,19,'FLOW')+label(120,153,'ALTERNATING VORTICES');break;
+ case 7:s=grid+many(5,i=>path(sine(i*.2,46+i*19,14,2),i===2?G:B,i===2?2:.8))+flow(sine(.4,84,14,2))+label(24,20,'PLANETARY WAVE / JET');break;
+ case 8:s=path('M25 142H295',B,1.2)+many(5,i=>path(`M${40+i*7} 142Q${105+i*3} 132 ${126+i*2} 64Q${140+i*2} 25 24 30M${280-i*7} 142Q${215-i*3} 132 ${194-i*2} 64Q${180-i*2} 25 296 30`,C,.8))+path('M147 136V53M173 136V53',G,1.4)+flow('M124 130Q133 104 139 64Q144 33 57 30M196 130Q187 104 181 64Q176 33 263 30',G)+label(146,106,'EYE')+label(22,156,'INFLOW')+label(236,20,'OUTFLOW');break;
+ case 9:s=rect(22,35,276,111,'#16374f')+rect(22,35,276,31,'#3b6974')+path('M28 65H292 M28 104H292',D,.8)+path('M42 52H250Q283 52 283 100V118Q283 135 248 135H62Q37 135 37 100V76',B,2)+path('M42 52H250Q283 52 283 100',G,2)+flow('M42 52H250Q283 52 283 100V118Q283 135 248 135H62Q37 135 37 100V76')+label(29,21,'WARM SURFACE')+label(40,158,'COLD DEEP WATER');break;
+ case 10:s=grid+many(23,i=>circ(28+i*11.5+3*Math.sin(i*.85),59,2.1,G,'none'))+path(sine(0,116,16,3),C,1.8)+flow('M28 59H292 M28 116H292',B)+label(28,23,'P / COMPRESSION')+label(28,91,'S / SHEAR');break;
+ case 11:s=circ(160,95,46,'#193d56',B)+ell(160,95,22,46,D)+ell(160,95,46,17,D)+many(4,i=>{const x=[50,112,220,276][i],y=[48,23,23,48][i];return rect(x-7,y-4,14,8,'#325f82',B)+path(`M${x-16} ${y}H${x+16}`,G,2)+path(`M${x} ${y+5}L160 91`,C,.8,dash);})+pulse(circ(160,91,4,G,'none'))+label(28,155,'4 SIGNALS / CLOCK OFFSET');break;
+ case 12:s=path('M20 140H300',D,2)+path('M30 40L160 140L288 40',G,1.8)+path('M30 40H288',C,1.2,dash)+path('M30 40V120M288 40V120',B,1.8)+many(4,i=>path(`M${30+i*5} ${40-i*5}Q${55+i*8} ${51-i*4} ${30+i*5} ${64+i*5}`,B,.7))+flow('M30 40L160 140L288 40',G)+label(25,22,'TX')+label(270,22,'RX')+label(128,157,'REFLECTION');break;
+ case 13:s=path('M22 86H130',C,2)+many(10,i=>path(`M${130+i*3} 46V126`,D,1.2))+many(7,i=>path(`M160 86L290 ${42+i*15}`,[P,B,'#65d5ed','#7cdb98','#edd774',G,R][i],2))+flow('M23 86H128',G)+label(115,26,'GRATING')+label(241,155,'SPECTRUM');break;
+ case 14:s=grid+many(3,i=>path(sine(i*2*Math.PI/3,82,30,2,24,170),[R,G,C][i],1.5))+circ(245,86,41,'#18394a',B)+many(3,i=>{const a=i*2*Math.PI/3;return path(`M245 86L${n(245+37*Math.cos(a))} ${n(86+37*Math.sin(a))}`,[R,G,C][i],1.3);})+pulse(path('M245 86L271 60L260 62M271 60L270 71',C,2))+label(218,142,'FIELD VECTOR');break;
+ case 15:s=many(24,i=>circ(20+(i*71)%280,25+(i*43)%122,.7+(i%3)*.3,B,'none'))+circ(160,86,59,'none',P,'stroke-width="8" opacity=".12"')+circ(160,86,53,'none',B,'stroke-width="2" stroke-dasharray="92 15 64 18"')+circ(160,86,16,'#1b334c',G)+pulse(circ(160,86,53,'none',C,'stroke-width="3"'))+label(105,155,'EINSTEIN RING / ALIGNMENT');break;
+ case 16:s=ell(160,86,102,28,G,'transform="rotate(-19 160 86)" stroke-width="9" opacity=".4"')+ell(160,86,88,24,G,'transform="rotate(-19 160 86)" stroke-width="2"')+circ(160,86,39,'#977e59',G)+many(6,i=>path(`M${126+i%2*2} ${67+i*7}Q160 ${60+i*7} ${194-i%2*2} ${67+i*7}`,G,.7))+path('M63 121Q160 98 257 51',G,4,'opacity=".75"')+pulse(circ(245,51,2,C,'none'))+label(27,155,'ICE PARTICLES / RING PLANE');break;
+ case 17:s=circ(160,86,24,'#25496d',B)+circ(160,86,13,'#7295c9',B)+ell(160,86,53,16,B,'transform="rotate(-25 160 86)"')+path('M148 68L95 17L156 65Z M172 104L225 155L164 107Z',C,1)+flow('M148 68L95 17 M172 104L225 155',P)+path('M240 86h12l3-12 4 24 4-12h22',G,1.4)+label(24,154,'ROTATION / BEAM');break;
+ case 18:s=path('M35 140Q78 38 121 140M105 140Q160 -15 215 140M199 140Q242 38 285 140',G,2)+path('M25 145H295',R,5)+many(7,i=>path(`M${123+i*12} ${45+Math.abs(i-3)*7}Q160 86 ${197-i*12} ${125-Math.abs(i-3)*7}`,i%2?B:C,.8))+pulse(circ(160,86,8,R,'none'))+label(168,81,'RECONNECTION');break;
+ case 19:s=many(11,i=>{const x=20+i*28;return path(many(41,j=>{const t=j/40;return `${j?'L':'M'}${n(x+18*(x-160)/140*gauss((t-.5)*4))} ${n(28+112*t+25*gauss((x-160)/56)*gauss((t-.5)*5))}`;}),D,.6);})+many(9,i=>path(curve(t=>32+i*14+25*gauss((t-.5)*5)*gauss((i-4)/2)),B,.8))+circ(160,90,17,'#285275',C)+flow(curve(t=>58+50*gauss((t-.5)*4)),G)+label(27,20,'CURVATURE / ANALOGY');break;
+ default:throw new RangeError('Unknown extra scene');
+ }
+ return `<defs><clipPath id="${id}-extra"><rect x="10" y="8" width="300" height="156" rx="5"/></clipPath></defs><g clip-path="url(#${id}-extra)">${s}</g>`;
+}
+  function selectTheme(roll){
+ const ids=[15,16,17,18,19,35,36,37,38,39],weights=[250,120,70,40,20,40,25,15,12,8];
+ let edge=0;
+ for(let i=0;i<weights.length;i++){edge+=weights[i];if(roll<edge/10000)return ids[i];}
+ const n=Math.min(29,Math.floor((roll-.06)/.94*30));return n<15?n:n+5;
+}
+  extraThemes.forEach(([codes, title, english, color], i) => {
+    rows.push([codes, title, english, color, () => extraScene(i, 'nxscene' + ++sceneSerial)]);
+  });
+  const rareIds = [15, 16, 17, 18, 19, 35, 36, 37, 38, 39];
+  const index = selectTheme(random());
   const facts = [
     [
       '相対湿度は、その気温での飽和水蒸気圧に対する水蒸気圧の割合です。',
@@ -758,13 +972,17 @@
 [["AST.29","惑星可視情報","国立天文台の暦計算では惑星の出入りや高度・方位を調べられます。観測機材の向きや夜間観測の予定を考えるための関連指標で、超新星の発生を示す指標ではありません。","国立天文台・暦計算室","https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/koyomix.cgi","https://eco.mtk.nao.ac.jp/koyomi/"],["AST.18","月の入り時刻","月の入り時刻は月明かりを避けたい天体撮影の計画に役立ちます。国立天文台の地点別計算を使い、暗い時間帯を選ぶ参考にできます。超新星の検出そのものとは別です。","国立天文台・暦計算室","https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/koyomix.cgi","https://pypi.org/project/astronomy-engine/2.1.19/"],["AST.19","月南中時刻","月の南中時刻は月が南中する時間帯を把握する情報です。天体撮影では観測対象と月の位置関係を考え、背景光の影響を減らす計画に活用できます。","国立天文台・暦計算室","https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/koyomix.cgi","https://pypi.org/project/astronomy-engine/2.1.19/"],["AST.20","月南中高度","月の南中高度を調べると月が夜空のどの高さに達するかを知る参考になります。暗い天体の観測計画では月の位相・方位も確認します。","国立天文台・暦計算室","https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/koyomix.cgi","https://pypi.org/project/astronomy-engine/2.1.19/"],["AST.23","地球月距離","暦象年表には太陽・月・惑星の位置などの情報があります。地球と月の距離は月の見かけの大きさを評価する関連指標で、望遠鏡観測の計画に活用できます。","国立天文台・暦象年表","https://eco.mtk.nao.ac.jp/koyomi/cande/","https://pypi.org/project/astronomy-engine/2.1.19/"],["WX.30","低層雲量","低層雲は地上からの天体観測を遮ることがあります。観測所の標高と低層雲の予測を重ねると観測条件を考えられますが、雲頂高度も必要です。","Open-Meteo・気象モデル変数","https://open-meteo.com/en/docs","https://www.data.jma.go.jp/developer/index.html"],["WX.31","中層雲量","中層雲の分布は天体望遠鏡の観測計画に関わります。晴れ間を選ぶための気象データで、超新星を検出するデータ自体ではありません。","Open-Meteo・気象モデル変数","https://open-meteo.com/en/docs","https://www.data.jma.go.jp/developer/index.html"],["WX.32","上層雲量","薄い上層雲は肉眼で星が見えても測光精度を下げる場合があります。上層雲量は天体の明るさを精密に比較する観測の準備に役立ちます。","Open-Meteo・気象モデル変数","https://open-meteo.com/en/docs","https://www.data.jma.go.jp/developer/index.html"],["WX.08","相対湿度","天体望遠鏡では湿度の上昇に伴う光学面の結露が問題になります。現地湿度と機材表面温度、露点を監視することで、観測継続の条件を考えられます。","気象庁・気象観測","https://www.jma.go.jp/jma/kishou/know/","https://www.data.jma.go.jp/developer/index.html"],["WX.61","弱風時刻数（0.5m/s未満）","弱風時刻数は穏やかな地上条件の持続を捉える独自指標です。望遠鏡架台の風による振動を考える入口ですが、上空の気流による像の揺らぎとは別です。","Open-Meteo・気象モデル変数","https://open-meteo.com/en/docs","https://open-meteo.com/en/docs/dwd-api"]],
 [["WAT.01","日本 基礎的飲料水サービス利用人口割合（年次）","国連SDG6は全ての人の安全な飲料水へのアクセスを目指します。基礎的飲料水サービス利用率は供給の普及を比較する材料で、安全に管理されたサービスの指標とは区別します。","国連・SDG6 水と衛生","https://sdgs.un.org/goals/goal6","https://data.worldbank.org/indicator/SH.H2O.BASW.ZS"],["WAT.04","日本 安全に管理された衛生設備サービス利用人口割合（年次）","SDG6では衛生設備と排せつ物の安全な管理も重視します。安全に管理された衛生設備の利用率を比較することで、下水処理や衛生サービスの課題を検討できます。","国連・SDG6 水と衛生","https://sdgs.un.org/goals/goal6","https://data.worldbank.org/indicator/SH.STA.SMSS.ZS"],["PWR.34","日本 再エネ発電電力量割合（水力を含む・全国）（年次）","第7次エネルギー基本計画では2040年度のエネルギー需給を展望しています。再エネ発電電力量割合は電源構成の変化を考える資料で、導入目標と実績の定義をそろえて比較します。","資源エネルギー庁・第7次エネルギー基本計画","https://www.enecho.meti.go.jp/category/others/basic_plan/","https://data.worldbank.org/indicator/EG.ELC.RNEW.ZS"],["GHG.03","全球一酸化二窒素（N₂O） 月平均濃度","NOAA地球監視研究所は一酸化二窒素の全球濃度の推移を公開します。農業の窒素肥料利用などと温室効果ガス対策の関係を考える材料です。濃度と排出量を混同しません。","NOAA地球監視研究所・一酸化二窒素","https://gml.noaa.gov/ccgg/trends_n2o/","https://gml.noaa.gov/ccgg/trends/gl_data.html"],["RES.10","日本 調整純貯蓄の対GNI比（粒子状物質被害含む）（年次）","世界銀行の調整純貯蓄は資源枯渇や環境損害などを考慮する経済指標です。GDP以外の尺度から将来世代に残す資産を検討する材料になります。","世界銀行・World Development Indicators","https://datatopics.worldbank.org/world-development-indicators/","https://data.worldbank.org/indicator/NY.ADJ.SVNG.GN.ZS"],["WAT.09","日本 淡水取水量当たり実質GDP（2015年米ドル）（年次）","淡水取水量当たりGDPは水を利用して生み出す経済活動を比較する資料です。SDG6の水利用効率を考える際には産業構成や価格基準の違いも重要です。","国連・SDG6 水と衛生","https://sdgs.un.org/goals/goal6","https://data.worldbank.org/indicator/ER.GDP.FWTL.M3.KD"],["PWR.28","日本 送配電損失率（発電電力量比）（年次）","送配電損失率は発電した電力が需要家に届くまでの損失を考える資料です。送電電圧や設備の効率向上を理解する入口で、個別変圧器の効率とは区別します。","世界銀行・世界開発指標","https://datatopics.worldbank.org/world-development-indicators/","https://data.worldbank.org/indicator/EG.ELC.LOSS.ZS"],["GHG.06","全球メタン（CH₄） 年増加量","全球メタン年増加量は大気中メタン濃度の変化を追う指標です。廃棄物処理、農業、燃料供給の対策を考える背景資料で、個々の排出量を直接示しません。","指標台帳・原典候補","https://gml.noaa.gov/ccgg/trends/gl_data.html","https://gml.noaa.gov/ccgg/trends/gl_data.html"],["PWR.30","日本 一次エネルギー原単位（2021年PPP GDP）（年次）","一次エネルギー原単位は経済活動に対してどれだけエネルギーを使うかを比較する指標です。省エネの進展を考える際、産業構造や購買力平価の基準も確認します。","資源エネルギー庁・第7次エネルギー基本計画","https://www.enecho.meti.go.jp/about/special/johoteikyo/energykihonkeikaku2025_02.html","https://data.worldbank.org/indicator/EG.EGY.PRIM.PP.KD"],["CLM.03","北大西洋振動 NAO 日指数","北大西洋振動指数は北大西洋周辺の大気循環を特徴づけます。地域別の気温や降水との関係を分析することで、遠隔地の気候のつながりを学べます。","指標台帳・原典候補","https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/nao_body.html","https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/nao_body.html"]]
 ]`);
+  extraThemes.forEach((theme) => {
+    facts.push([theme[4], theme[5]]);
+    appliedFacts.push([]);
+  });
   const factCount = appliedFacts[index].length;
   const selected = {
     theme: index,
-    fact: 2 + Math.min(factCount - 1, Math.floor(random() * factCount)),
+    fact: factCount ? 2 + Math.min(factCount - 1, Math.floor(random() * factCount)) : Math.min(1, Math.floor(random() * 2)),
     time: Date.now(),
   };
-  const probabilities = ['3%', '1.5%', '0.8%', '0.5%', '0.2%'];
+  const probabilities = ['2.5%', '1.2%', '0.7%', '0.4%', '0.2%', '0.4%', '0.25%', '0.15%', '0.12%', '0.08%'];
   const storageKey = 'nexus.startup.gallery.v1';
   const validTheme = (value) => Number.isInteger(value) && value >= 0 && value < rows.length;
   const validEntry = (entry) =>
@@ -885,7 +1103,9 @@
   function makeArt(entry) {
     const index = entry.theme;
     const [codes, title, english, color, draw] = rows[index];
-    const isRare = index >= 15;
+    const rarePosition = rareIds.indexOf(index);
+    const isRare = rarePosition !== -1;
+    const normalNumber = index < 15 ? index + 1 : index - 4;
     const note = entry.fact >= 2 ? appliedFacts[index][entry.fact - 2] : null;
     const escape = (value) =>
       String(value)
@@ -895,13 +1115,13 @@
         .replaceAll('"', '&quot;');
     const factMarkup = note
       ? `<span class="nx-art-fact-metric">現行関連指標：${escape(note[0])} ${escape(note[1])}</span><span>${escape(note[2])}</span><span class="nx-art-fact-source">参考：<a href="${escape(note[4])}" target="_blank" rel="noopener noreferrer">${escape(note[3])}</a> ／ <a href="${escape(note[5])}" target="_blank" rel="noopener noreferrer">台帳の取得元候補</a></span><span class="nx-art-fact-status">現行台帳の取得対応指標（本番取得・保存の確認とは別）</span>`
-      : `<span class="nx-art-fact-status">旧履歴の豆知識</span>${escape(facts[index][entry.fact])}`;
+      : `<span class="nx-art-fact-status">${index >= 20 ? '科学概念メモ（模式図）' : '旧履歴の豆知識'}</span>${escape(facts[index][entry.fact])}`;
     const art = doc.createElement('div');
     art.className = 'nx-launch-art';
     art.dataset.theme = String(index + 1);
     art.dataset.categories = codes;
     art.style.setProperty('--nx-color', '#' + color);
-    art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare ? 'nx-rare' : ''}">${isRare ? 'SPECIAL ' + probabilities[index - 15] : String(index + 1).padStart(2, '0') + ' / 15'}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8, (i) => line(20 + i * 40, 10, 20 + i * 40, 162, 'opacity=".07"'))}${seq(4, (i) => line(12, 25 + i * 40, 308, 25 + i * 40, 'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact"><span class="nx-art-fact-label">SCIENCE NOTE / 科学の豆知識</span>${factMarkup}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
+    art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare ? 'nx-rare' : ''}">${isRare ? 'SPECIAL ' + probabilities[rarePosition] : String(normalNumber).padStart(2, '0') + ' / 30'}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8, (i) => line(20 + i * 40, 10, 20 + i * 40, 162, 'opacity=".07"'))}${seq(4, (i) => line(12, 25 + i * 40, 308, 25 + i * 40, 'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact"><span class="nx-art-fact-label">SCIENCE NOTE / 科学の豆知識</span>${factMarkup}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
     return art;
   }
 
@@ -962,7 +1182,7 @@
             const entry = history.find((value) => value.theme === theme);
             if (entry) showEntry(entry);
             else {
-              panel.replaceChildren(makeArt({ theme, fact: 2 }));
+              panel.replaceChildren(makeArt({ theme, fact: theme >= 20 ? 0 : 2 }));
               detail.textContent = '発見済み・日時は履歴範囲外';
             }
           });
