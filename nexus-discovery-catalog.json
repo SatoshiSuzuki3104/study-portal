@@ -550,7 +550,14 @@
     "category": "気象",
     "body": "山岳などで生じる大気の波に伴いレンズ状の雲が現れます。風と地形の関係を示します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/swirling-skies-and-melting-icebergs-154040/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Lenticular.cloud.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Lenticular.cloud.jpg/250px-Lenticular.cloud.jpg",
+      "credit": "Vicky van Dal (Babach) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "山岳などで生じる大気の波に伴いレンズ状の雲が現れます。風と地形の関係を示します。 写真は2008年10月1日、ギリシャ・クレタ島のプシロリティス山上空のレンズ雲。"
   },
   {
     "id": "P13",
@@ -916,7 +923,14 @@
     "category": "大気光学",
     "body": "低い太陽の光が大気中の氷晶で反射し、縦方向の光の筋に見えることがあります。太陽を直視しないでください。",
     "url": "https://www.weather.gov/arx/why_halos_sundogs_pillars?os=win",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:SunPillar-Osaka-20080706.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/SunPillar-Osaka-20080706.jpg",
+      "credit": "inoue-hiro / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "低い太陽の光が大気中の氷晶で反射し、縦方向の光の筋に見えることがあります。太陽を直視しないでください。 写真は2008年7月6日、大阪市から六甲山方面を撮影した日没直後の太陽柱。"
   },
   {
     "id": "P22",
@@ -932,7 +946,14 @@
     "category": "気象",
     "body": "雲の底から袋状の突起が垂れ下がって見えます。積乱雲に伴うことがありますが、形だけで激しい気象の発生を断定できません。",
     "url": "https://www.weather.gov/iln/skywarn_guide",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Mammatus_clouds.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mammatus_clouds.jpg/330px-Mammatus_clouds.jpg",
+      "credit": "Sue's photos / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "雲の底から袋状の突起が垂れ下がって見えます。積乱雲に伴うことがありますが、形だけで激しい気象の発生を断定できません。 写真は2009年7月26日、カナダ・ケロウナ上空の乳房雲。"
   },
   {
     "id": "P24",
@@ -940,7 +961,14 @@
     "category": "気象",
     "body": "雲から落ちる降水粒子が地面に届く前に消え、筋状に見えます。雲の下の乾燥した空気の状態を考えられます。",
     "url": "https://www.weather.gov/ddc/glossary",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cb_virga_1.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Cb_virga_1.JPG",
+      "credit": "Janne Naukkarinen / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "雲から落ちる降水粒子が地面に届く前に消え、筋状に見えます。雲の下の乾燥した空気の状態を考えられます。 写真は2009年5月12日公開の積乱雲に伴う尾流雲。地上に達する前に蒸発する降水の筋が見られます。"
   },
   {
     "id": "P25",
