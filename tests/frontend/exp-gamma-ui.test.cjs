@@ -201,3 +201,44 @@ test('EX09 drops late results after context mutation', async () => {
   assert.equal(leaked, undefined);
   mount.dispose();
 });
+
+test('EX04 optional save controls require approval and restore progress', async () => {
+  const ui = await import('../../frontend/expansion/system/exp-gamma-ui.mjs');
+  const root = rootFixture();
+  let stored = { status: 'empty' };
+  let reads = 0;
+  let writes = 0;
+  const context = {
+    authorized: true,
+    scope: 'owner-a',
+    rows: [['w:ojt-trouble-03', { name: '非常用発電機の始動失敗' }]],
+    checkpointRepository: {
+      async read() {
+        reads++;
+        return stored;
+      },
+      async commit(proposal) {
+        writes++;
+        stored = { status: 'stored', revision: proposal.revision, record: proposal.record };
+        return stored;
+      },
+    },
+  };
+  const mount = ui.mountEngineeringLab(root, () => context);
+  const resume = '保存記録から再開：非常用発電機の始動失敗';
+  assert.equal(find(root, (node) => node.textContent === resume), undefined);
+  context.checkpointPersistenceAllowed = true;
+  mount.refresh();
+  assert.equal(reads, 0);
+  click(root, '非常用発電機の始動失敗');
+  click(root, '立入・操作を制限し、責任者に連絡して影響を確認する。');
+  await click(root, '演習記録を保存する');
+  assert.equal(writes, 1);
+  assert.ok(find(root, (node) => node.textContent === '確認済み保存版：1'));
+  mount.dispose();
+  const next = ui.mountEngineeringLab(root, () => context);
+  await click(root, resume);
+  assert.ok(find(root, (node) => node.textContent === '判断 2/3：技術'));
+  assert.equal(writes, 1);
+  next.dispose();
+});

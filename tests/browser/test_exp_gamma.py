@@ -174,6 +174,8 @@ def check_checkpoint_bridge(page):
             return portalDB.read(key).checkpoint;
           }
         };
+        context.checkpointPersistenceAllowed = true;
+        context.checkpointRepository = repo;
         const bridge = createCheckpointBridge(() => context, repo);
         const initial = lab.startAttempt(id, context.scope, context.rows);
         const first = await bridge.save(initial, 0, true);
@@ -196,6 +198,20 @@ def check_checkpoint_bridge(page):
         "conflict": "conflict",
         "preserved": True,
     }
+    assert page.evaluate("openFeature('EX04')")
+    resume = "保存記録から再開：非常用発電機の始動失敗"
+    page.get_by_role("button", name=resume).click()
+    page.get_by_role("heading", name="判断 2/3：技術").wait_for()
+    technical = "原因未確定として追加資料と点検結果を権限者に求める。"
+    page.get_by_role("button", name=technical).click()
+    page.get_by_role("button", name="演習記録を保存する").click()
+    page.get_by_text("保存を照合しました。").wait_for()
+    assert page.get_by_text("確認済み保存版：3").is_visible()
+    assert page.evaluate("openFeature('EX04')")
+    page.get_by_role("button", name=resume).click()
+    page.get_by_role("heading", name="判断 3/3：報告").wait_for()
+    page.evaluate("context.checkpointPersistenceAllowed = false; host.refresh()")
+    assert page.get_by_role("button", name="演習記録を保存する").count() == 0
 
 
 def main():

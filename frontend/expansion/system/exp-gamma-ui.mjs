@@ -11,6 +11,7 @@ import { normalizeMeasurement, readBrowserStorage } from './system-monitor.mjs';
 import { projectStorageAudit } from './monitor-storage-audit.mjs';
 import { capacityDisplay } from './capacity-display.mjs';
 import { readDeviceStats } from './device-stats.mjs';
+import { createCheckpointBridge } from './checkpoint-bridge.mjs';
 
 const CASE_IDS = ['w:ojt-trouble-03', 'w:ojt-trouble-04', 'w:ojt-trouble-11', 'w:ojt-trouble-01'];
 
@@ -44,12 +45,21 @@ function mountEngineeringLab(root, getContext) {
   let message = '';
   let disposed = false;
   let generation = 0;
+  let persistence = null;
+  let revision = 0;
+  function resetPersistence() {
+    persistence?.bridge.invalidate();
+    persistence = null;
+    revision = 0;
+  }
+
   function render(focus = false) {
     if (disposed) return;
     const token = ++generation;
     const context = trustedContext(getContext);
     root.replaceChildren();
     if (!context || !Array.isArray(context.rows)) {
+      resetPersistence();
       attempt = null;
       scope = null;
       message = '';
@@ -57,9 +67,25 @@ function mountEngineeringLab(root, getContext) {
       return;
     }
     if (scope !== context.scope) {
+      resetPersistence();
       attempt = null;
       message = '';
       scope = context.scope;
+    }
+    const repository =
+      context.checkpointPersistenceAllowed === true ? context.checkpointRepository : null;
+    if (persistence && persistence.repository !== repository) resetPersistence();
+    if (!persistence && repository) {
+      const owner = scope;
+      const read = () => {
+        const live = trustedContext(getContext);
+        return live?.scope === owner &&
+          live.checkpointPersistenceAllowed === true &&
+          live.checkpointRepository === repository
+          ? live
+          : null;
+      };
+      persistence = { repository, bridge: createCheckpointBridge(read, repository), busy: false };
     }
     const heading = element(root, 'h3', '実務判断訓練（架空案件）');
     heading.tabIndex = -1;
@@ -76,10 +102,11 @@ function mountEngineeringLab(root, getContext) {
     });
     if (attempt && !visible.some(([id]) => id === attempt.id)) {
       attempt = null;
+      revision = 0;
       message = '教材が利用できなくなりました。';
     }
     const act = (operation) => {
-      if (disposed || token !== generation) return;
+      if (disposed || token !== generation || persistence?.busy) return;
       const live = trustedContext(getContext);
       if (!live || live.scope !== scope || !Array.isArray(live.rows)) {
         render(true);
@@ -94,15 +121,69 @@ function mountEngineeringLab(root, getContext) {
       }
       render(true);
     };
+    const persist = async (kind, id) => {
+      const session = persistence;
+      if (disposed || token !== generation || !session || session.busy) return;
+      const owner = scope;
+      const original = attempt;
+      const live = trustedContext(getContext);
+      if (
+        live?.scope !== owner ||
+        live.checkpointPersistenceAllowed !== true ||
+        live.checkpointRepository !== session.repository
+      ) {
+        render(true);
+        return;
+      }
+      session.busy = true;
+      feedback.textContent = '保存記録を確認中';
+      const result =
+        kind === 'load'
+          ? await session.bridge.load(id, true)
+          : await session.bridge.save(original, revision, true);
+      session.busy = false;
+      if (disposed || persistence !== session) return;
+      const fresh = trustedContext(getContext);
+      if (
+        fresh?.scope !== owner ||
+        fresh.checkpointPersistenceAllowed !== true ||
+        fresh.checkpointRepository !== session.repository
+      ) {
+        render(true);
+        return;
+      }
+      if (token !== generation || attempt !== original) {
+        revision = 0;
+        message = '操作結果未反映。保存状態を再確認してください。';
+        render(true);
+        return;
+      }
+      if (result.status === 'stored') {
+        attempt = result.record;
+        revision = result.revision;
+        message = kind === 'load' ? '保存記録を再開しました。' : '保存を照合しました。';
+      } else if (result.status === 'unchanged') {
+        message = '保存済みの内容と一致しています。';
+      } else if (result.status === 'empty') {
+        message = '保存記録はありません。新規演習を選択してください。';
+      } else {
+        message = '保存・再開を確認できません。出力してから保存記録を再確認してください。';
+      }
+      render(true);
+    };
     if (!attempt) {
       for (const [id, row] of visible) {
         root.append(
           button(root, row.name, () =>
             act((live) => {
               attempt = startAttempt(id, scope, live.rows);
+              revision = 0;
             }),
           ),
         );
+        if (persistence) {
+          root.append(button(root, '保存記録から再開：' + row.name, () => persist('load', id)));
+        }
       }
     } else {
       const stage = nextStage(attempt, scope);
@@ -148,6 +229,10 @@ function mountEngineeringLab(root, getContext) {
         }
       }
     }
+    if (attempt && persistence) {
+      root.append(button(root, '演習記録を保存する', () => persist('save', attempt.id)));
+      root.append(element(root, 'p', '確認済み保存版：' + revision));
+    }
     const label = element(root, 'label', '途中記録（JSON・明示操作のみ）');
     const field = element(root, 'textarea');
     field.rows = 3;
@@ -158,7 +243,7 @@ function mountEngineeringLab(root, getContext) {
     if (attempt) {
       root.append(
         button(root, '記録を出力する', () => {
-          if (disposed || token !== generation) return;
+          if (disposed || token !== generation || persistence?.busy) return;
           const live = trustedContext(getContext);
           if (!live || live.scope !== scope) {
             render(true);
@@ -187,12 +272,13 @@ function mountEngineeringLab(root, getContext) {
         button(root, '破棄して案件一覧へ', () =>
           act(() => {
             attempt = null;
+            revision = 0;
           }),
         ),
       );
       root.append(discard);
     }
-    const feedback = element(root, 'p', message);
+    const feedback = element(root, 'p', persistence?.busy ? '保存記録を確認中' : message);
     feedback.setAttribute('role', 'status');
     root.append(feedback);
     if (focus) heading.focus();
@@ -202,6 +288,7 @@ function mountEngineeringLab(root, getContext) {
     refresh: () => render(),
     dispose: () => {
       disposed = true;
+      resetPersistence();
       attempt = null;
       scope = null;
       message = '';

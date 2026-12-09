@@ -55,3 +55,17 @@ first save, progress update, reload, revision rejection and preservation
 of an unrelated field. This fixture is not the production repository.
 The actual shared account-state adapter and UI buttons remain pending
 coordinator approval. No new production storage or API.
+
+## Optional independent UI controls
+
+A trusted host can explicitly supply checkpointPersistenceAllowed=true and
+checkpointRepository. Only then the independent EX04 mount exposes explicit
+save and resume controls. The bridge is mount-owned; no automatic read or
+write on rendering. Revision zero is used for new attempts; saved records
+must be resumed first to update their known revision. The UI does not
+overwrite an active attempt on resume, hides controls on permission loss,
+and ignores stale results on navigation. JSON export remains available
+when idle. A conflict or uncertain acknowledgement requires a fresh read,
+not automatic retry or deletion. This is not a production authorization
+mechanism: the approved repository must enforce authority and atomicity.
+The isolated browser fixture tests these controls with real portalDB.
