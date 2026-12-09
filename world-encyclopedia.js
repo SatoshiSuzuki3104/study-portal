@@ -2083,8 +2083,15 @@ const editorialTerms526 = {
     practice: ['冷房顕熱負荷', '冷房負荷', '設備運転', '浄水場'],
     number: ['40℃以上', '35℃以上', '30℃以上', '25℃以上', '12時', '2.54時間'],
     advanced: ['一次応答', '時定数', '大気境界層', '位相遅れ'],
-    definition: ['気温の最大値'],
-    contrast: ['熱の流入が流出を上回る限り', '正時気温', '実測極値', '日別予報', '再解析'],
+    definition: ['気温の最大値', '温度は上昇する'],
+    contrast: [
+      '熱の流入が流出を上回る限り',
+      '流出を上回る',
+      '正時気温',
+      '実測極値',
+      '日別予報',
+      '再解析',
+    ],
   },
   'WX.02': {
     critical: ['凍結', '氷点下'],
@@ -2298,6 +2305,16 @@ function selectEditorial526(text, rules, maxCount = 4, maxChars = Math.floor(tex
   return found.sort((a, b) => a.start - b.start);
 }
 
+function markerCandidate526(matches, keyBlock) {
+  return (
+    matches.find((match) => match.role === 'critical') ||
+    matches.find((match) => match.role === 'definition') ||
+    (keyBlock
+      ? matches.find((match) => match.role === 'principle' || match.role === 'contrast')
+      : undefined)
+  );
+}
+
 function applyEditorial526(root, entry) {
   const rules = editorialRules526(entry);
   if (!Object.keys(rules).length) return;
@@ -2309,17 +2326,25 @@ function applyEditorial526(root, entry) {
     if (node.querySelector('.world526-emphasis')) continue;
     const direct = [...node.childNodes].filter((child) => child.nodeType === 3);
     let remainingCount = 4;
+    let markerUsed = false;
     let remainingChars = Math.floor(direct.reduce((n, child) => n + child.data.length, 0) * 0.3);
     for (const child of direct) {
       const text = child.data;
       const matches = selectEditorial526(text, rules, remainingCount, remainingChars);
       if (!matches.length) continue;
+      const marker = markerUsed
+        ? undefined
+        : markerCandidate526(matches, node.classList.contains('world526-key'));
       const fragment = document.createDocumentFragment();
       let cursor = 0;
       for (const match of matches) {
         fragment.append(document.createTextNode(text.slice(cursor, match.start)));
-        const marked = document.createElement(match.role === 'contrast' ? 'span' : 'strong');
+        const marked = document.createElement(match === marker ? 'mark' : 'strong');
         marked.className = 'world526-emphasis world526-ink-' + match.role;
+        if (match === marker) {
+          marked.classList.add('world526-marker');
+          markerUsed = true;
+        }
         marked.textContent = text.slice(match.start, match.end);
         fragment.append(marked);
         cursor = match.end;
@@ -2434,6 +2459,20 @@ function applyEditorial526(root, entry) {
 .world523-dialog.world526-dark-ink .world526-ink-practice{color:#8fe1ad}
 .world523-dialog.world526-dark-ink .world526-ink-number{color:#f9ce82}
 .world523-dialog.world526-dark-ink .world526-ink-advanced{color:#d6b4ff}
+
+.world523-dialog .world526-marker{background:linear-gradient(transparent 58%,#f4d65a8c 58%,#f4d65a8c 94%,transparent 94%);color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:1px}
+.world523-dialog .world526-marker.world526-ink-critical{color:#a51d25}
+.world523-dialog .world526-marker.world526-ink-principle{color:#1558a6}
+.world523-dialog.world526-dark-ink .world526-marker{background:linear-gradient(transparent 58%,#d5ab354f 58%,#d5ab354f 94%,transparent 94%)}
+.world523-dialog.world526-dark-ink .world526-marker.world526-ink-critical{color:#ff9da3}
+.world523-dialog.world526-dark-ink .world526-marker.world526-ink-principle{color:#95c7ff}
+.world523-dialog .world526-ink-number{font-variant-numeric:tabular-nums}
+.world523-dialog .world526-ink-contrast{text-decoration-thickness:2px;text-decoration-color:#758f9c;text-underline-offset:4px;text-decoration-skip-ink:auto}
+.world523-dialog.world526-dark-ink .world526-ink-contrast{text-decoration-color:#aecbd8}
+.world523-dialog .world526-legend{font-size:.8rem;margin:6px 0 14px;color:inherit}
+.world523-dialog .world526-legend summary{cursor:pointer;width:fit-content}
+.world523-dialog .world526-legend div{display:flex;flex-wrap:wrap;gap:6px 14px;padding:7px 0}
+@media(forced-colors:active){.world523-dialog .world526-marker{background:transparent;text-decoration:underline double}}
 
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
 `;
@@ -3659,6 +3698,25 @@ const figures525 = {
       dialog.classList.toggle('world526-dark-ink', r * 0.2126 + g * 0.7152 + b * 0.0722 < 128);
     }
     applyEditorial526(body, c.entry);
+    if (body.querySelector('.world526-emphasis')) {
+      const legend = E('details', null, 'world526-legend');
+      legend.append(E('summary', '色・マーカーの見方'));
+      const guide = E('div');
+      for (const [role, label] of [
+        ['critical', '注意・誤解'],
+        ['principle', '科学原理'],
+        ['practice', '実務'],
+        ['number', '重要数値'],
+        ['advanced', '発展知識'],
+        ['contrast', '比較・条件'],
+        ['definition world526-marker', '最重要事項'],
+      ]) {
+        guide.append(E('span', label, 'world526-emphasis world526-ink-' + role));
+      }
+      legend.append(guide);
+      const article = body.querySelector('.world526-article');
+      (article || body).prepend(legend);
+    }
   }
   function drawContent526(c) {
     if (context !== c) return;
