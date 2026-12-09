@@ -72,6 +72,36 @@
     ['seismograph', '地震計模型', '∿', '学習完了150問', (x) => x.completed >= 150],
     ['rockCase', '岩石標本棚', '◇', '施設を8件保存', (x) => x.saved >= 8],
     ['serverRack', '計算機ラック', '▣', '学習完了200問', (x) => x.completed >= 200],
+    ['motor', '電動機模型', '◇', '学習完了250問', (x) => x.completed >= 250],
+    ['generator', '発電機模型', '◇', '学習完了300問', (x) => x.completed >= 300],
+    ['solarPanel', '太陽電池パネル', '◇', '学習完了350問', (x) => x.completed >= 350],
+    ['windTurbine', '風力発電機模型', '◇', '学習完了400問', (x) => x.completed >= 400],
+    ['batteryCell', '蓄電池模型', '◇', '学習完了450問', (x) => x.completed >= 450],
+    ['switchgear', '受配電盤模型', '◇', '学習完了500問', (x) => x.completed >= 500],
+    ['relay', '保護継電器模型', '◇', '学習完了550問', (x) => x.completed >= 550],
+    ['inverter', 'インバータ模型', '◇', '学習完了600問', (x) => x.completed >= 600],
+    ['powerMeter', '電力量計模型', '◇', '学習完了650問', (x) => x.completed >= 650],
+    ['fuelCell', '燃料電池模型', '◇', '学習完了700問', (x) => x.completed >= 700],
+    ['barometer', '気圧計模型', '◇', '学習完了750問', (x) => x.completed >= 750],
+    ['anemometer', '風速計模型', '◇', '学習完了800問', (x) => x.completed >= 800],
+    ['radiosonde', 'ラジオゾンデ模型', '◇', '学習完了850問', (x) => x.completed >= 850],
+    ['weatherRadar', '気象レーダー模型', '◇', '学習完了900問', (x) => x.completed >= 900],
+    ['satelliteModel', '人工衛星模型', '◇', '学習完了950問', (x) => x.completed >= 950],
+    ['magnetometer', '磁力計模型', '◇', '学習完了1000問', (x) => x.completed >= 1000],
+    ['lunarGlobe', '月球儀', '◇', '学習完了1050問', (x) => x.completed >= 1050],
+    ['oceanBuoy', '海洋観測ブイ模型', '◇', '学習完了1100問', (x) => x.completed >= 1100],
+    ['tideGauge', '潮位計模型', '◇', '学習完了1150問', (x) => x.completed >= 1150],
+    ['solarSystem', '太陽系模型', '◇', '学習完了1200問', (x) => x.completed >= 1200],
+    ['damModel', 'ダム模型', '◇', '施設を9件保存', (x) => x.saved >= 9],
+    ['pumpModel', '遠心ポンプ模型', '◇', '施設を10件保存', (x) => x.saved >= 10],
+    ['filterModel', 'ろ過装置模型', '◇', '施設を11件保存', (x) => x.saved >= 11],
+    ['treatmentTank', '沈殿池模型', '◇', '施設を12件保存', (x) => x.saved >= 12],
+    ['tunnelModel', 'トンネル断面模型', '◇', '施設を13件保存', (x) => x.saved >= 13],
+    ['buildingFrame', '建築構造模型', '◇', '施設を14件保存', (x) => x.saved >= 14],
+    ['craneModel', 'クレーン模型', '◇', '施設を15件保存', (x) => x.saved >= 15],
+    ['centrifuge', '遠心分離機模型', '◇', '学習完了1250問', (x) => x.completed >= 1250],
+    ['tensileTester', '材料引張試験機模型', '◇', '学習完了1300問', (x) => x.completed >= 1300],
+    ['robotArm', '産業用ロボット模型', '◇', '学習完了1350問', (x) => x.completed >= 1350],
   ];
   function cleanState(value, ids) {
     const clean = (list, type) =>
@@ -384,8 +414,55 @@
     return room;
   }
   let labView = 'room';
-  // Separate exhibition shelf keeps the original room uncluttered.
-  function labShelf(owned) {
+  const specialistRooms = {
+    energy: {
+      title: '電気・エネルギー',
+      layers: {
+        motor: '<rect x="10" y="15" width="38" height="27" rx="7" fill="#688f95"/><path d="M14 19H44M14 25H44M14 31H44M14 37H44" stroke="#a8c3bd" stroke-width="2"/><path d="M48 28H60M20 42V48H44" stroke="#b9c7c7" stroke-width="5"/>',
+        generator: '<circle cx="29" cy="27" r="20" fill="#68878c"/><circle cx="29" cy="27" r="12" fill="#c4a871"/><path d="M18 27Q23 14 29 27T40 27" stroke="#29494d" stroke-width="2" fill="none"/><path d="M49 27H60" stroke="#becbd0" stroke-width="5"/>',
+        solarPanel: '<path d="M13 9H52L60 37H5Z" fill="#527ca0" stroke="#b1c5d3"/><path d="M9 23H56M25 9L22 37M39 9L43 37" stroke="#99c0d5"/><path d="M32 37V48M16 48H48" stroke="#aabdb9" stroke-width="3"/>',
+        windTurbine: '<path d="M30 25L27 48H37L34 25Z" fill="#a6bec0"/><path d="M32 23L30 3L36 8L34 21L54 32L47 35L34 26L14 39L13 32L29 24Z" fill="#d1ded9"/><circle cx="32" cy="24" r="4" fill="#688e96"/>',
+        batteryCell: '<rect x="11" y="13" width="42" height="33" rx="4" fill="#688f75"/><path d="M21 13V8H28V13M37 13V8H44V13" stroke="#c9b88e" stroke-width="4"/><path d="M35 17L24 31H32L28 42L42 26H34Z" fill="#dce9b4"/>',
+        switchgear: '<rect x="13" y="6" width="38" height="44" rx="2" fill="#a5b5b3"/><path d="M32 7V49" stroke="#4d696d"/><rect x="18" y="12" width="9" height="9" fill="#345760"/><rect x="37" y="12" width="9" height="9" fill="#345760"/><path d="M19 30H26M38 30H45" stroke="#c99762" stroke-width="3"/>',
+        relay: '<rect x="12" y="8" width="40" height="42" rx="3" fill="#607b85"/><rect x="18" y="14" width="28" height="14" fill="#183d40"/><path d="M21 22H28L31 17L35 25L39 22H43" fill="none" stroke="#a1d5b3"/><circle cx="22" cy="37" r="4" fill="#ddb77a"/><circle cx="42" cy="37" r="4" fill="#a2d0a8"/>',
+        inverter: '<rect x="8" y="10" width="48" height="38" rx="4" fill="#67848e"/><path d="M13 18H26M13 23H26M13 28H26M13 33H26M13 38H26" stroke="#a7bec0" stroke-width="2"/><rect x="31" y="16" width="20" height="18" fill="#294b54"/><path d="M33 25Q37 18 41 25T49 25" stroke="#a6dfb2" fill="none"/>',
+        powerMeter: '<rect x="14" y="7" width="36" height="43" rx="5" fill="#a9b8bb"/><rect x="19" y="13" width="26" height="13" fill="#38565b"/><path d="M22 19H42" stroke="#b5dfa8" stroke-width="2" stroke-dasharray="3 2"/><circle cx="32" cy="36" r="6" fill="#e0bd86"/>',
+        fuelCell: '<g fill="#a0b9b7" stroke="#516c73"><rect x="12" y="11" width="8" height="34"/><rect x="21" y="11" width="8" height="34"/><rect x="30" y="11" width="8" height="34"/><rect x="39" y="11" width="8" height="34"/></g><path d="M6 18H12M47 38H58" stroke="#d1af78" stroke-width="4"/>',
+      },
+    },
+    earthSky: {
+      title: '地球・宇宙観測',
+      layers: {
+        barometer: '<circle cx="32" cy="27" r="21" fill="#b89b73"/><circle cx="32" cy="27" r="16" fill="#e4e2cc"/><path d="M32 12V16M18 27H22M42 27H46M32 39V42M32 27L40 17" stroke="#4c6570" stroke-width="2"/><circle cx="32" cy="27" r="3" fill="#4c6570"/>',
+        anemometer: '<path d="M32 24V49M17 49H47M32 20L11 10M32 20L53 10M32 20V37" stroke="#b6c9c9" stroke-width="3"/><path d="M5 6Q19 3 19 13H5ZM46 5Q60 4 60 14H46ZM25 33Q39 32 39 42H25Z" fill="#83b8b7"/>',
+        radiosonde: '<ellipse cx="32" cy="15" rx="16" ry="13" fill="#d8d7b6"/><path d="M32 28V37" stroke="#a7c1c0" stroke-width="2"/><rect x="23" y="37" width="18" height="12" rx="2" fill="#738e9a"/><path d="M40 37L48 30" stroke="#d4c99d"/>',
+        weatherRadar: '<rect x="21" y="30" width="22" height="19" fill="#8cabae"/><path d="M12 30A20 20 0 0 1 52 30Z" fill="#d3e2dd"/><path d="M32 10V30M17 22H47" stroke="#87a5ae"/>',
+        satelliteModel: '<rect x="23" y="17" width="18" height="23" rx="3" fill="#c4ab76"/><path d="M23 28H5M41 28H59" stroke="#b6c9ca" stroke-width="3"/><rect x="2" y="18" width="18" height="20" fill="#5279a0"/><rect x="44" y="18" width="18" height="20" fill="#5279a0"/><path d="M11 18V38M53 18V38" stroke="#9dc6d5"/>',
+        magnetometer: '<circle cx="32" cy="27" r="22" fill="#486a74"/><circle cx="32" cy="27" r="17" fill="#d7ddce"/><path d="M20 39L28 23L44 15L36 31Z" fill="#b96f63"/><path d="M20 39L36 31L28 23Z" fill="#6286a1"/><circle cx="32" cy="27" r="2" fill="#d8c18a"/>',
+        lunarGlobe: '<circle cx="32" cy="23" r="20" fill="#c3c8c3"/><g fill="#8f9fa1"><circle cx="24" cy="15" r="6"/><circle cx="41" cy="28" r="8"/><circle cx="21" cy="34" r="3"/></g><path d="M32 43V48M19 49H45" stroke="#a99073" stroke-width="3"/>',
+        oceanBuoy: '<path d="M9 32Q18 42 27 32T45 32T61 32V49H9Z" fill="#5e93a6"/><ellipse cx="32" cy="33" rx="17" ry="6" fill="#e1ad60"/><path d="M32 7V31M20 16H44L32 7Z" fill="none" stroke="#d5dbcc" stroke-width="3"/><circle cx="32" cy="7" r="3" fill="#b7ddb1"/>',
+        tideGauge: '<path d="M5 32Q15 28 25 32T45 32T62 32V50H5Z" fill="#6eacbc"/><rect x="25" y="7" width="14" height="42" fill="#c5d2c9"/><path d="M27 13H36M27 19H34M27 25H36M27 31H34M27 37H36M27 43H34" stroke="#456772" stroke-width="2"/>',
+        solarSystem: '<g fill="none" stroke="#708d95"><ellipse cx="32" cy="27" rx="12" ry="9"/><ellipse cx="32" cy="27" rx="21" ry="16"/><ellipse cx="32" cy="27" rx="29" ry="23"/></g><circle cx="32" cy="27" r="7" fill="#e3b66c"/><circle cx="44" cy="27" r="3" fill="#92bca7"/><circle cx="17" cy="16" r="4" fill="#c68c78"/><circle cx="56" cy="38" r="5" fill="#a7b7d0"/>',
+      },
+    },
+    engineering: {
+      title: '社会基盤・実験技術',
+      layers: {
+        damModel: '<path d="M6 17H24V46H6Z" fill="#7cbbca"/><path d="M24 10H42L55 46H24Z" fill="#a8b7b6"/><path d="M30 15H39M30 23H42M30 31H45" stroke="#6d8589" stroke-width="2"/><path d="M45 43Q52 39 60 43" stroke="#8fc8d0" stroke-width="4" fill="none"/>',
+        pumpModel: '<circle cx="29" cy="30" r="18" fill="#7da7a5"/><circle cx="29" cy="30" r="11" fill="#315661"/><path d="M29 20V40M19 30H39M22 23L36 37M22 37L36 23" stroke="#b9c9ba" stroke-width="2"/><path d="M29 12V4H54M47 30H61" stroke="#91aeb3" stroke-width="6" fill="none"/>',
+        filterModel: '<rect x="17" y="7" width="30" height="43" rx="5" fill="#91b8bd" stroke="#c9dbd6"/><path d="M19 16H45V25H19Z" fill="#8ac3cb"/><path d="M19 25H45V33H19Z" fill="#d8c197"/><path d="M19 33H45V40H19Z" fill="#8c7c65"/><path d="M19 40H45V47H19Z" fill="#a4bfc3"/>',
+        treatmentTank: '<ellipse cx="32" cy="33" rx="27" ry="15" fill="#8ca4a6"/><ellipse cx="32" cy="30" rx="23" ry="11" fill="#88bdc6"/><path d="M32 19V41M9 30H55" stroke="#c4d1c9" stroke-width="3"/><circle cx="32" cy="30" r="4" fill="#617e85"/>',
+        tunnelModel: '<path d="M7 49V27A25 25 0 0 1 57 27V49Z" fill="#9caeac"/><path d="M17 49V28A15 15 0 0 1 47 28V49Z" fill="#2d4850"/><path d="M20 45H44M32 31V36M32 40V45" stroke="#bcb99b" stroke-width="2"/>',
+        buildingFrame: '<path d="M10 49V9H54V49M10 23H54M10 36H54M32 9V49M10 9L32 23L54 9M10 23L32 36L54 23" fill="none" stroke="#a7b9b6" stroke-width="3"/>',
+        craneModel: '<path d="M19 49V8H58M19 8L51 20H19M19 8L5 20H19M19 20L29 33L19 45" stroke="#d0ab6d" stroke-width="3" fill="none"/><path d="M49 10V35Q49 42 55 38" stroke="#b6c5c4" stroke-width="2" fill="none"/>',
+        centrifuge: '<rect x="9" y="20" width="46" height="29" rx="5" fill="#91a8ab"/><ellipse cx="32" cy="20" rx="22" ry="13" fill="#c5d5ce"/><ellipse cx="32" cy="20" rx="15" ry="8" fill="#52737e"/><path d="M23 14L41 26M23 26L41 14" stroke="#b2d5d0" stroke-width="3"/>',
+        tensileTester: '<path d="M13 48V7H51V48M9 48H55M14 13H50" stroke="#b0c3c0" stroke-width="4" fill="none"/><path d="M32 13V22M32 34V45" stroke="#a5b8ba" stroke-width="4"/><path d="M28 22H36L34 26V30L36 34H28L30 30V26Z" fill="#d4b480"/>',
+        robotArm: '<rect x="10" y="43" width="30" height="7" rx="2" fill="#66838b"/><path d="M24 43L20 25L36 10L51 25" stroke="#dbb376" stroke-width="8" stroke-linejoin="round" fill="none"/><g fill="#839fa4"><circle cx="20" cy="25" r="5"/><circle cx="36" cy="10" r="5"/></g><path d="M51 25V36M46 36V42M56 36V42M46 36H56" stroke="#b6c8c5" stroke-width="3" fill="none"/>',
+      },
+    },
+  };
+  // Separate exhibition shelves keep each SVG bounded to 12 slots.
+  function labShelf(owned, roomId = 'shelf') {
     const layers = {
       oscilloscope:
         '<rect x="8" y="10" width="48" height="35" rx="4" fill="#607f84"/><rect x="12" y="14" width="30" height="25" rx="2" fill="#183b41"/><path d="M14 27Q18 12 22 27T30 27T38 27" fill="none" stroke="#a8e4b3" stroke-width="2"/><circle cx="49" cy="20" r="3" fill="#d8d4b2"/><circle cx="49" cy="31" r="3" fill="#d8d4b2"/>',
@@ -412,15 +489,16 @@
       serverRack:
         '<rect x="15" y="6" width="34" height="43" rx="3" fill="#435e68" stroke="#9fb7ba"/><path d="M19 15H45M19 25H45M19 35H45M19 45H45" stroke="#213940" stroke-width="3"/><g fill="#9ed9b7"><circle cx="42" cy="11" r="2"/><circle cx="42" cy="21" r="2"/><circle cx="42" cy="31" r="2"/><circle cx="42" cy="41" r="2"/></g>',
     };
+    const activeLayers = Object.hasOwn(specialistRooms, roomId) ? specialistRooms[roomId].layers : layers;
     const selected = new Set(owned);
     const shelf = node('div', 'nx-discovery-room');
-    const slots = Object.keys(layers)
+    const slots = Object.keys(activeLayers)
       .map((id, i) => {
         const x = 12 + (i % 4) * 84;
         const y = 12 + Math.floor(i / 4) * 70;
         const frame = '<rect width="76" height="62" rx="6" fill="#1b3540" stroke="#55777a"/>';
         const device = selected.has(id)
-          ? '<g data-equipment="' + id + '" transform="translate(6 4)">' + layers[id] + '</g>'
+          ? '<g data-equipment="' + id + '" transform="translate(6 4)">' + activeLayers[id] + '</g>'
           : '<path d="M29 29H47" stroke="#526b72" stroke-width="2"/>';
         return '<g transform="translate(' + x + ' ' + y + ')">' + frame + device + '</g>';
       })
@@ -438,6 +516,7 @@
     for (const [id, label] of [
       ['room', '基本研究室'],
       ['shelf', '専門設備展示室'],
+      ...Object.entries(specialistRooms).map(([id, room]) => [id, room.title]),
     ]) {
       const control = action(label, () => {
         labView = id;
@@ -447,7 +526,7 @@
       control.setAttribute('aria-pressed', String(labView === id));
       rooms.append(control);
     }
-    content.append(rooms, labView === 'room' ? labRoom(state.unlocked) : labShelf(state.unlocked));
+    content.append(rooms, labView === 'room' ? labRoom(state.unlocked) : labShelf(state.unlocked, labView));
     content.append(
       node(
         'p',
@@ -464,7 +543,7 @@
           : '保存済み資格学習完了：' + count + '問。',
       ),
     );
-    const visibleEquipment = labView === 'room' ? equipment.slice(0, 8) : equipment.slice(8);
+    const visibleEquipment = labView === 'room' ? equipment.slice(0, 8) : labView === 'shelf' ? equipment.slice(8, 20) : equipment.filter(([id]) => Object.hasOwn(specialistRooms[labView].layers, id));
     for (const [id, title, icon, condition] of visibleEquipment) {
       const owned = state.unlocked.includes(id);
       const item = node('article', 'nx-discovery-card');
