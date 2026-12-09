@@ -181,11 +181,7 @@ test('duplicate or missing readback cannot advance the question', async () => {
 });
 
 test('disabled preference or disabled existing auto navigation cannot advance', async () => {
-  for (const options of [
-    { enabled: false },
-    { autoMove: false },
-    { disableDuringSave: true },
-  ]) {
+  for (const options of [{ enabled: false }, { autoMove: false }, { disableDuringSave: true }]) {
     assert.deepEqual((await receiveRegistration(options)).moves, []);
   }
 });
@@ -285,9 +281,10 @@ function focusFixture(initial = null, brokenStorage = false, canRecord = () => t
     location: { href: 'https://example.com/portal/index.html' },
     document: { getElementById: () => null },
   });
-  install(doc, storage, canRecord);
+  const reviewSelections = [];
+  install(doc, storage, canRecord, (kind) => reviewSelections.push(kind));
   const [toggle, shortcuts] = ids.get('direct414FocusControls').children;
-  return { doc, storage, ids, classes, stored, install, toggle, shortcuts };
+  return { doc, storage, ids, classes, stored, install, toggle, shortcuts, reviewSelections };
 }
 
 test('focus mode defaults off and is reversible without changing underlying panels', () => {
@@ -366,4 +363,46 @@ test('disabled or missing original record controls cannot be bypassed', () => {
   f.shortcuts.children[2].click();
   f.shortcuts.children[3].click();
   assert.equal(f.ids.get('review').clicks, 0);
+});
+
+const reviewQuestion = vm.runInNewContext(source + '\ndirect414ReviewQuestion', {
+  URL,
+  location: { href: 'https://example.com/portal/index.html' },
+  document: { getElementById: () => null },
+});
+
+test('review navigation selects the next matching question and wraps once', () => {
+  assert.equal(reviewQuestion(2, 5, (q) => q === 4), 4);
+  assert.equal(reviewQuestion(5, 5, (q) => q === 1), 1);
+});
+
+test('review navigation never selects the current question or an invalid range', () => {
+  assert.equal(reviewQuestion(2, 5, (q) => q === 2), null);
+  assert.equal(reviewQuestion(1, 1, () => true), null);
+  assert.equal(reviewQuestion(0, 5, () => true), null);
+  assert.equal(reviewQuestion(1, 201, () => true), null);
+  assert.equal(reviewQuestion(1, 2.5, () => true), null);
+});
+
+test('review navigation inspects each other question at most once', () => {
+  const checked = [];
+  assert.equal(
+    reviewQuestion(3, 5, (q) => {
+      checked.push(q);
+      return false;
+    }),
+    null,
+  );
+  assert.deepEqual(checked, [4, 5, 1, 2]);
+});
+
+test('focus review shortcuts distinguish unread from review and obey the save guard', () => {
+  const f = focusFixture('on');
+  f.shortcuts.children[4].click();
+  f.shortcuts.children[5].click();
+  assert.deepEqual(f.reviewSelections, ['unseen', 'review']);
+  const blocked = focusFixture('on', false, () => false);
+  blocked.shortcuts.children[4].click();
+  blocked.shortcuts.children[5].click();
+  assert.deepEqual(blocked.reviewSelections, []);
 });
