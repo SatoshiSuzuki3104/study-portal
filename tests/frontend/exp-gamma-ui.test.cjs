@@ -92,10 +92,8 @@ test('EX09 DOM mount reads storage only on demand and drops late results', async
   resolve({ usage: 123, quota: 1000 });
   await pending;
   assert.ok(find(root, (node) => node.textContent === 'ブラウザ容量：未計測'));
-  assert.equal(
-    find(root, (node) => node.textContent.includes('123 bytes')),
-    undefined,
-  );
+  const leaked = find(root, (node) => node.textContent.includes('123 bytes'));
+  assert.equal(leaked, undefined);
   mount.dispose();
   assert.equal(root.children.length, 0);
 });
@@ -173,7 +171,7 @@ test('EX04 ignores detached stage controls after rerender', async () => {
   mount.dispose();
 });
 
-test('EX09 discards late storage results even when the context object is mutated', async () => {
+test('EX09 drops late results after context mutation', async () => {
   const ui = await import('../../frontend/expansion/system/exp-gamma-ui.mjs');
   const root = rootFixture();
   let resolve;
@@ -196,9 +194,7 @@ test('EX09 discards late storage results even when the context object is mutated
   resolve({ usage: 123, quota: 1000 });
   await pending;
   assert.ok(find(root, (node) => node.textContent === 'ブラウザ容量：未計測'));
-  assert.equal(
-    find(root, (node) => node.textContent.includes('123 bytes')),
-    undefined,
-  );
+  const leaked = find(root, (node) => node.textContent.includes('123 bytes'));
+  assert.equal(leaked, undefined);
   mount.dispose();
 });
