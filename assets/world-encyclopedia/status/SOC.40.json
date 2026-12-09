@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOC.40",
+  "title_ja": "日本 妊産婦死亡比（出生10万当たり・モデル推計）（年次）",
+  "unit": "人/10万出生",
+  "revision": 1,
+  "status": "作成中"
+}
