@@ -3224,3 +3224,82 @@ button.world500-ai-button:focus-visible {
   outline: 2px solid #b77716;
   outline-offset: 3px;
 }
+
+/* Encyclopedia: distinguish passive scientific classifications from real controls. */
+.world523-dialog .world523-main .official-hero .official-state {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-inline-start: 2px solid currentColor;
+  border-radius: 0;
+  padding: 4px 10px;
+  box-shadow: none;
+  font-weight: 500;
+  cursor: default;
+}
+.world523-dialog .world523-main .official-hero .official-state::before {
+  content: '参考情報（表示専用）';
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  margin-bottom: 3px;
+}
+.world523-dialog .official-zones::before {
+  content: '区分図・表示専用（操作不要）';
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 500;
+}
+.world523-dialog .world523-main .official-hero .official-zone {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-block-end: 2px solid var(--zone);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+}
+.world523-dialog .world523-main .official-hero .official-zone[aria-current='true'] {
+  outline: none;
+  background: color-mix(in srgb, var(--zone) 16%, transparent);
+  border-block-end-width: 4px;
+}
+.world523-dialog .world523-main .official-zone small {
+  color: inherit;
+}
+.world523-dialog .world523-main .official-zone .official-pointer {
+  background: transparent;
+  color: inherit;
+  border-radius: 0;
+  padding: 3px;
+}
+.world523-dialog .world523-main .official-zone .official-track {
+  cursor: default;
+}
+.world523-dialog .world523-main button.world-depth-card:not(:disabled) {
+  cursor: pointer;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px #0002;
+}
+.world523-dialog .world523-main button.world-depth-card:not(:disabled):hover {
+  border-color: var(--depth-color);
+  background: color-mix(in srgb, var(--depth-color) 18%, transparent);
+}
+.world523-dialog .world523-main button.world-depth-card:not(:disabled):active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.world523-dialog .world523-main button.world-depth-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.world523-dialog .world523-main button.world-depth-card[aria-pressed='false']:not(:disabled)::after {
+  content: '選択する →';
+  font-size: 12px;
+  font-weight: 650;
+  text-align: end;
+}
+.world523-dialog .world523-main button.world-depth-card:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+}
