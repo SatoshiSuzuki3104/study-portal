@@ -314,7 +314,14 @@
         throw Error('CSVを1〜31件、合計8MB以内で選択してください');
       const selectedDay = comparisonDay;
       const texts = await Promise.all(files.map((f) => f.text()));
-      if (dialog !== activeDialog || !dialog || selectedDay !== comparisonDay || scope !== activeScope || !scopeMatches()) return;
+      if (
+        dialog !== activeDialog ||
+        !dialog ||
+        selectedDay !== comparisonDay ||
+        scope !== activeScope ||
+        !scopeMatches()
+      )
+        return;
       comparison = analyzeExports(texts, selectedDay);
       comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
       unlockEquipment();
