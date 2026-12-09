@@ -1,0 +1,67 @@
+/* Standalone startup gallery data regression audit; run with Node.js. */
+const fs = require('node:fs');
+const path = require('node:path');
+
+function verify(source) {
+  const check = (ok, message) => {
+    if (!ok) throw new Error(message);
+  };
+  const end = source.indexOf('  const storageKey = ');
+  check(end > 0, 'Missing startup data boundary');
+  const doc = {
+    getElementById: () => ({
+      querySelector: (selector) => (selector === '.nx-launch-art' ? null : {}),
+    }),
+  };
+  const read = new Function(
+    'document',
+    source.slice(0, end).replace('(function startupArt', 'return (function startupArt') +
+      '\nreturn {rows,facts,appliedFacts,selectTheme,rareIds,probabilities};\n})(document,()=>0.5);',
+  );
+  const data = read(doc);
+  const { rows, facts, appliedFacts, selectTheme, rareIds, probabilities } = data;
+  check(rows.length >= 80, 'Startup collection regressed below 80');
+  check(rows.length === facts.length && rows.length === appliedFacts.length, 'Metadata count');
+  check(new Set(rareIds).size === rareIds.length, 'Duplicate rare IDs');
+  check(rareIds.length === probabilities.length, 'Rare probability labels');
+  const ids = new Set();
+  const titles = new Set();
+  const staticScenes = [];
+  let references = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    check(!titles.has(row[1]), 'Duplicate theme title: ' + row[1]);
+    titles.add(row[1]);
+    check(facts[i].length === 2, 'Concept notes missing: ' + i);
+    const svg = row[4]();
+    check(!/\b(?:NaN|Infinity|undefined)\b/.test(svg), 'Invalid numeric output: ' + i);
+    check(!/<(?:script|image|foreignObject)\b/i.test(svg), 'Unexpected SVG resource: ' + i);
+    const localIds = [...svg.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+    for (const id of localIds) {
+      check(!ids.has(id), 'Duplicate SVG ID: ' + id);
+      ids.add(id);
+    }
+    for (const match of svg.matchAll(/url\(#([^)]+)\)/g)) {
+      check(localIds.includes(match[1]), 'Unresolved local reference: ' + match[1]);
+      references += 1;
+    }
+    if (!/class="nx-ob-/.test(svg)) staticScenes.push(i);
+    if (i >= 70) check(/class="nx-ob-/.test(svg), 'New scene has no motion class: ' + i);
+  }
+  const counts = Array(rows.length).fill(0);
+  for (let i = 0; i < 100000; i += 1) {
+    const selected = selectTheme((i + 0.5) / 100000);
+    check(Number.isInteger(selected) && selected >= 0 && selected < rows.length, 'Invalid draw');
+    counts[selected] += 1;
+  }
+  check(counts.every((count) => count > 0), 'Unreachable theme');
+  const rare = rareIds.reduce((sum, id) => sum + counts[id], 0);
+  check(rare === 6000, 'Rare total must be 6%');
+  rareIds.forEach((id, index) => {
+    check(counts[id] === Math.round(parseFloat(probabilities[index]) * 1000), 'Rare rate mismatch');
+  });
+  return { themes: rows.length, ids: ids.size, references, draws: 100000, rare, staticScenes };
+}
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'nexus-startup-art.js'), 'utf8');
+console.log(JSON.stringify(verify(source), null, 2));
