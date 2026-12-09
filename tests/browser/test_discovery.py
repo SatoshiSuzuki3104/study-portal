@@ -17,7 +17,7 @@ END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
 
 
-def setup_page(browser, width, successful_photo_urls):
+def setup_page(browser, width, successful_photo_urls, automatic=True):
     # A fresh browser context isolates WebKit decoded-image memory caches.
     page = browser.new_page(viewport={"width": width, "height": 850})
     requests = []
@@ -84,6 +84,8 @@ def setup_page(browser, width, successful_photo_urls):
         install();
     })();"""
     )
+    if not automatic:
+        page.evaluate("window.IntersectionObserver = undefined")
     page.add_script_tag(content=SCRIPT)
     launch = page.locator("#nx-discovery-open")
     panel = page.locator("#nx-discovery")
@@ -92,7 +94,10 @@ def setup_page(browser, width, successful_photo_urls):
 
 def run(browser, width):
     page, launch, panel, requests = setup_page(
-        browser, width, {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"}
+        browser,
+        width,
+        {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"},
+        automatic=False,
     )
     assert requests == ["https://fixture.test/"]
     launch.click()
@@ -110,9 +115,7 @@ def run(browser, width):
         assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         if name == "絶景一覧":
-            assert (
-                panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 100
-            )
+            assert panel.get_by_role("button", name="観測画像を表示").count() == 100
         assert len(requests) == 2, requests
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
@@ -202,33 +205,33 @@ def run(browser, width):
     assert first.get_by_text("原典の要約", exact=True).count() == 1
     assert first.locator("details").count() == 1
     assert first.locator(".nx-discovery-art svg").count() == 1
-    first.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    first.get_by_role("button", name="観測画像を表示").click()
     first.locator(".nx-discovery-photo").wait_for(state="visible")
     assert first.locator(".nx-discovery-photo-credit").is_visible()
-    second.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    second.get_by_role("button", name="観測画像を表示").click()
     second.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert second.locator(".nx-discovery-art svg").count() == 1
     hubble = cards.nth(65)
     assert hubble.get_by_text("原典の解説（ESA/Hubble）", exact=True).count() == 1
-    hubble.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    hubble.get_by_role("button", name="観測画像を表示").click()
     hubble.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert hubble.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == "https://cdn.esahubble.org/archives/images/screen/potw1913a.jpg"
     nasa = cards.nth(5)
     assert nasa.get_by_text("原典の解説（NASA Earth Observatory）", exact=True).count() == 1
-    nasa.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    nasa.get_by_role("button", name="観測画像を表示").click()
     nasa.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert nasa.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == next(x["photo"]["url"] for x in json.loads(CATALOG) if x["id"] == "V06")
     planet = cards.nth(31)
     assert planet.get_by_text("原典の解説（NASA Photojournal）", exact=True).count() == 1
-    planet.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    planet.get_by_role("button", name="観測画像を表示").click()
     planet.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert planet.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == next(x["photo"]["url"] for x in json.loads(CATALOG) if x["id"] == "V32")
     eso = cards.nth(69)
     assert eso.get_by_text("原典の解説（ESO）", exact=True).count() == 1
-    eso.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    eso.get_by_role("button", name="観測画像を表示").click()
     eso.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert eso.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
@@ -242,9 +245,9 @@ def run(browser, width):
     vistas = [x for x in json.loads(CATALOG) if x["id"].startswith("V")]
     assert len(vistas) == 100
     assert len({x["id"] for x in vistas}) == 100
-    required_photo_fields = ("url", "source", "credit", "license")
     assert all(
-        x.get("summary") and all(x.get("photo", {}).get(k) for k in required_photo_fields)
+        x.get("summary")
+        and all(x.get("photo", {}).get(k) for k in ("url", "source", "credit", "license"))
         for x in vistas
     )
     page, launch, panel, requests = setup_page(browser, width, set())
@@ -252,15 +255,16 @@ def run(browser, width):
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     cards = panel.locator("article")
     assert cards.count() == 100
-    assert len(requests) == 2, requests
+    assert len(requests) < 102, requests
+    assert vistas[-1]["photo"]["url"] not in requests
+    assert panel.get_by_role("button", name="観測画像を表示").count() == 0
     for index, item in enumerate(vistas):
         card = cards.nth(index)
-        before = len(requests)
-        card.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+        card.locator(".nx-discovery-art").scroll_into_view_if_needed()
         card.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
         assert card.locator(".nx-discovery-art svg").count() == 1
         assert not card.locator(".nx-discovery-photo-credit").is_visible()
-        assert requests[before:] == [item["photo"]["url"]], item["id"]
+        assert item["photo"]["url"] in requests, item["id"]
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
@@ -273,24 +277,26 @@ def run(browser, width):
     launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     assert panel.locator("article").count() == 100
-    assert len(requests) == 2, requests
+    assert len(requests) < 102, requests
+    assert vistas[-1]["photo"]["url"] not in requests
     for index, item in enumerate(vistas):
         card = panel.locator("article").nth(index)
         assert card.locator("h3").inner_text() == item["title"]
-        before = len(requests)
-        card.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+        card.locator(".nx-discovery-art").scroll_into_view_if_needed()
         card.locator(".nx-discovery-photo").wait_for(state="visible")
         credit = card.locator(".nx-discovery-photo-credit")
         assert credit.is_visible()
         assert item["photo"]["credit"] in credit.inner_text()
-        source = credit.get_by_role("link", name="画像原典・クレジット").get_attribute("href")
-        assert source == item["photo"]["source"]
+        assert (
+            credit.get_by_role("link", name="画像原典・クレジット").get_attribute("href")
+            == item["photo"]["source"]
+        )
         license = credit.get_by_role("link", name=item["photo"]["license"], exact=True)
         assert license.count() == 1
         if item["id"] in ("V14", "V47"):
             assert license.get_attribute("href") == item["photo"]["source"]
         assert card.locator(".nx-discovery-art svg").count() == 0
-        assert requests[before:] == [item["photo"]["url"]], item["id"]
+        assert item["photo"]["url"] in requests, item["id"]
     print(
         json.dumps(
             {
