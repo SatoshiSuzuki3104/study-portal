@@ -58,6 +58,9 @@ async function fixture() {
     newId: () => 'id-' + ++seq,
     now: () => '2026-12-09T00:00:00Z',
     confirm: () => true,
+    findReferences: () => [
+      { kind: 'paper', id: 'p', scope: 'synthetic', title: '電力研究', revision: 'v1' },
+    ],
   });
   const click = (label) => root.find((n) => n.textContent === label).events.click();
   const field = (label) => root.find((n) => n.textContent === label).children[0];
@@ -101,4 +104,24 @@ test('EX03 note UI preserves draft on save failure and clears on account switch'
   assert.equal(f.field('研究テーマ').value, '');
   f.panel.dispose();
   assert.equal(f.root.children.length, 0);
+});
+
+test('EX03 note reference selection preserves identity and rejects duplicate or foreign scope', async () => {
+  const f = await fixture();
+  f.click('新規研究');
+  f.field('研究テーマ').value = '研究';
+  f.field('関連資料検索').value = '電力';
+  f.click('資料検索');
+  f.click('追加：電力研究');
+  f.click('追加：電力研究');
+  const foreign = { kind: 'paper', id: 'secret', scope: 'other' };
+  assert.equal(f.panel.addReference(foreign), false);
+  await f.click('保存');
+  const refs = f.stored()[0].references;
+  assert.equal(refs.length, 1);
+  assert.equal(refs[0].id, 'p');
+  assert.equal(refs[0].revision, 'v1');
+  f.click('関連解除');
+  await f.click('保存');
+  assert.deepEqual(f.stored()[0].references, []);
 });

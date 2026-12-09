@@ -1,3 +1,5 @@
+import { prepareNote } from './research-note.mjs';
+
 const FIELDS = {
   theme: '研究テーマ',
   question: '疑問',
@@ -43,6 +45,9 @@ export function mountResearchNote(root, repository, options) {
   const list = node('div');
   const editor = node('div');
   const refs = node('div');
+  const referenceQuery = node('input');
+  referenceQuery.type = 'search';
+  const referenceResults = node('div');
   const search = node('input');
   search.type = 'search';
   const state = node('select');
@@ -78,6 +83,8 @@ export function mountResearchNote(root, repository, options) {
     busy = false;
     list.replaceChildren();
     refs.replaceChildren();
+    referenceResults.replaceChildren();
+    referenceQuery.value = '';
     for (const input of inputs.values()) input.value = '';
     state.value = 'investigating';
     backup.value = '';
@@ -94,6 +101,65 @@ export function mountResearchNote(root, repository, options) {
   function canLeave() {
     return !busy && (!dirty || confirm('未保存の変更を破棄しますか？'));
   }
+  function renderReferences() {
+    refs.replaceChildren(node('h4', '関連資料'));
+    for (const ref of selected?.references ?? []) {
+      const row = node('div');
+      const label = ref.title ?? ref.id;
+      row.append(node('span', ref.kind + '｜' + label));
+      row.append(
+        button('関連解除', () => {
+          if (!valid() || !selected || busy) return;
+          if (!confirm('この研究ノートから関連資料を解除しますか？')) return;
+          const references = selected.references.filter((item) => item !== ref);
+          selected = { ...selected, references };
+          changed();
+          renderReferences();
+        }),
+      );
+      refs.append(row);
+    }
+  }
+  function addReference(ref) {
+    if (!valid() || !selected || busy) return false;
+    try {
+      const references = selected.references ?? [];
+      const duplicate = references.some(
+        (item) => item.kind === ref.kind && item.id === ref.id && item.scope === ref.scope,
+      );
+      if (duplicate) {
+        status.textContent = '登録済みの関連資料です。';
+        return false;
+      }
+      const validated = prepareNote(
+        { ...selected, theme: 'reference-validation', references: [...references, ref] },
+        scope,
+      );
+      selected = { ...selected, references: validated.references };
+      changed();
+      renderReferences();
+      status.textContent = '関連資料を追加しました。保存してください。';
+      return true;
+    } catch {
+      status.textContent = '関連資料を追加できません。';
+      return false;
+    }
+  }
+  function searchReferences() {
+    if (!valid() || !selected || busy) return;
+    referenceResults.replaceChildren();
+    try {
+      if (!referenceQuery.value.trim()) return;
+      const found = options.findReferences(referenceQuery.value);
+      for (const ref of found.slice(0, 20)) {
+        const label = ref.title ?? ref.id;
+        referenceResults.append(button('追加：' + label, () => addReference(ref)));
+      }
+      if (!found.length) referenceResults.append(node('p', '関連資料なし'));
+    } catch {
+      status.textContent = '資料検索に失敗しました。';
+    }
+  }
   function open(row) {
     if (!valid() || !canLeave()) return;
     selected = row;
@@ -101,11 +167,9 @@ export function mountResearchNote(root, repository, options) {
     dirty = false;
     for (const [key, input] of inputs) input.value = row[key] ?? '';
     state.value = row.status ?? 'investigating';
-    refs.replaceChildren(node('h4', '関連資料'));
-    for (const ref of row.references ?? []) {
-      const label = ref.title ?? ref.id;
-      refs.append(node('p', ref.kind + '｜' + label));
-    }
+    renderReferences();
+    referenceResults.replaceChildren();
+    referenceQuery.value = '';
     editor.hidden = false;
   }
   async function refresh() {
@@ -182,6 +246,10 @@ export function mountResearchNote(root, repository, options) {
     }
     if (valid() && token === generation) await refresh();
   }
+  if (typeof options.findReferences === 'function') {
+    editor.append(labeled('関連資料検索', referenceQuery));
+    editor.append(button('資料検索', searchReferences), referenceResults);
+  }
   editor.append(button('保存', save));
   root.replaceChildren(
     node('h3', '研究ノート'),
@@ -200,6 +268,7 @@ export function mountResearchNote(root, repository, options) {
     refresh,
     clear,
     canLeave,
+    addReference,
     dispose() {
       disposed = true;
       clear();
