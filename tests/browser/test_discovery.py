@@ -34,7 +34,10 @@ def run(browser, width):
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
         elif url == "https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg":
-            route.fulfill(content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="blue"/></svg>')
+            route.fulfill(
+                content_type="image/svg+xml",
+                body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="blue"/></svg>',
+            )
         else:
             route.abort()
 

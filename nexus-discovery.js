@@ -34,8 +34,11 @@
     for (const item of value) {
       if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return false;
       if (ids.has(item.id)) return false;
-      if (item.summary !== undefined &&
-          (typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 500)) return false;
+      if (
+        item.summary !== undefined &&
+        (typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 500)
+      )
+        return false;
       ids.add(item.id);
       if (
         !['title', 'category', 'body', 'credit', 'url'].every(
@@ -671,11 +674,13 @@
       for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
       svg.append(element);
     }
-    const path = (d, fill, stroke = 'none') => shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
+    const path = (d, fill, stroke = 'none') =>
+      shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
     const circle = (cx, cy, r, fill) => shape('circle', { cx, cy, r, fill });
     const rect = (x, y, width, height, fill) => shape('rect', { x, y, width, height, rx: 3, fill });
     const sky = () => {
-      for (let i = 0; i < 26; i++) circle((i * 73 + 11) % 320, (i * 41 + 9) % 150, i % 5 === 0 ? 2 : 1, '#d4ebfa');
+      for (let i = 0; i < 26; i++)
+        circle((i * 73 + 11) % 320, (i * 41 + 9) % 150, i % 5 === 0 ? 2 : 1, '#d4ebfa');
     };
     if (/ダム|堰|水路|浄水|配水|下水|調整池|疏水|水力|頭首工/.test(subject)) {
       path('M0 100 L70 34 130 98 206 28 320 104 V160 H0Z', '#446c68');
@@ -697,18 +702,37 @@
     } else if (/銀河|星団|星雲|宇宙|天文|恒星/.test(subject)) {
       sky();
       if (/銀河|星団/.test(subject)) {
-        shape('ellipse', { cx: 160, cy: 80, rx: 105, ry: 38, fill: '#7d699e', transform: 'rotate(-22 160 80)' });
-        shape('ellipse', { cx: 160, cy: 80, rx: 77, ry: 23, fill: '#d5a27d', transform: 'rotate(-22 160 80)' });
+        shape('ellipse', {
+          cx: 160,
+          cy: 80,
+          rx: 105,
+          ry: 38,
+          fill: '#7d699e',
+          transform: 'rotate(-22 160 80)',
+        });
+        shape('ellipse', {
+          cx: 160,
+          cy: 80,
+          rx: 77,
+          ry: 23,
+          fill: '#d5a27d',
+          transform: 'rotate(-22 160 80)',
+        });
         path('M61 103 C91 29 251 29 248 76 S112 139 112 84 S214 56 194 87', 'none', '#dbe9f7');
         circle(160, 80, 13, '#fff0b8');
       } else {
-        path('M0 160 L0 105 Q43 80 75 98 L111 49 134 91 175 35 203 102 244 55 320 95 V160Z', '#87668d');
+        path(
+          'M0 160 L0 105 Q43 80 75 98 L111 49 134 91 175 35 203 102 244 55 320 95 V160Z',
+          '#87668d',
+        );
         path('M0 160 V125 L71 110 110 66 137 115 176 56 207 120 248 84 320 117 V160Z', '#bf8e73');
       }
     } else if (/火山|溶岩|噴火|地熱|間欠泉|噴気/.test(subject)) {
       path('M0 160 L110 70 144 55 169 62 205 88 320 160Z', '#765e61');
       path('M144 55 L153 97 180 110 193 160 H144 L166 119 140 85Z', '#f59b60');
-      circle(155, 41, 14, '#8c8997'); circle(174, 22, 19, '#8c8997'); circle(143, 17, 11, '#9a97a4');
+      circle(155, 41, 14, '#8c8997');
+      circle(174, 22, 19, '#8c8997');
+      circle(143, 17, 11, '#9a97a4');
     } else if (/雪|氷|フィヨルド|カール|モレーン|ヌナタク|ドラムリン|エスカー/.test(subject)) {
       path('M0 120 L70 19 132 102 219 13 320 128 V160 H0Z', '#8eafc4');
       path('M34 68 L70 19 104 68 76 53 63 66Z M180 65 L219 13 260 67 221 53 205 67Z', '#e7f5fa');
@@ -721,7 +745,9 @@
       path('M160 22 C208 25 221 62 193 81 C169 97 126 77 144 49 C155 33 182 35 185 52', 'none', '#9cdae1');
     } else if (/気象|大気|雲|霧|雷|光|風|オーロラ/.test(subject)) {
       circle(249, 38, 22, '#f7d9a1');
-      circle(107, 68, 25, '#c8d9e4'); circle(145, 52, 32, '#c8d9e4'); circle(182, 71, 22, '#c8d9e4');
+      circle(107, 68, 25, '#c8d9e4');
+      circle(145, 52, 32, '#c8d9e4');
+      circle(182, 71, 22, '#c8d9e4');
       rect(75, 69, 130, 24, '#c8d9e4');
       path('M27 112 Q100 90 160 112 T293 112 M50 132 Q110 118 190 132 T295 132', 'none', '#a8d8dc');
     } else {
@@ -735,9 +761,15 @@
   function addPhoto(article, art, item) {
     const photo = item.photo;
     // Only individually reviewed ESA assets; no arbitrary remote URLs.
-    if (!photo || !/^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/.test(photo.url) ||
-        !/^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/.test(photo.source) ||
-        photo.license !== 'CC BY 4.0' || typeof photo.credit !== 'string' || !photo.credit) return;
+    if (
+      !photo ||
+      !/^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/.test(photo.url) ||
+      !/^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/.test(photo.source) ||
+      photo.license !== 'CC BY 4.0' ||
+      typeof photo.credit !== 'string' ||
+      !photo.credit
+    )
+      return;
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
@@ -754,17 +786,25 @@
       image.alt = item.title + ' の公式観測画像';
       image.referrerPolicy = 'no-referrer';
       image.decoding = 'async';
-      image.addEventListener('load', () => {
-        if (!art.isConnected) return;
-        art.replaceChildren(image);
-        caption.hidden = false;
-        show.remove();
-      }, { once: true });
-      image.addEventListener('error', () => {
-        if (!art.isConnected) return;
-        show.disabled = false;
-        show.textContent = '画像取得失敗・再試行';
-      }, { once: true });
+      image.addEventListener(
+        'load',
+        () => {
+          if (!art.isConnected) return;
+          art.replaceChildren(image);
+          caption.hidden = false;
+          show.remove();
+        },
+        { once: true },
+      );
+      image.addEventListener(
+        'error',
+        () => {
+          if (!art.isConnected) return;
+          show.disabled = false;
+          show.textContent = '画像取得失敗・再試行';
+        },
+        { once: true },
+      );
       image.src = photo.url;
     });
     const summarySource = node('a', '', '原典の解説（ESA/Webb）');
