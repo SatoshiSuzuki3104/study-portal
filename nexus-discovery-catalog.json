@@ -277,7 +277,14 @@
     "category": "大阪府大阪市",
     "body": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。",
     "url": "https://www.city.osaka.lg.jp/suido/page/0000640542.html",
-    "credit": "大阪市"
+    "credit": "大阪市",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg/330px-%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg",
+      "credit": "iloverjoa / Wikimedia Commons",
+      "license": "CC BY 3.0"
+    },
+    "summary": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。 写真は2012年撮影の柴島浄水場通用門。浄水設備内部ではありません。"
   },
   {
     "id": "T07",
@@ -316,7 +323,14 @@
     "category": "東京都三鷹市",
     "body": "天文学の研究と観測機器を知る場。公開施設を公式案内で確認できます。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mitaka/visit.html",
-    "credit": "国立天文台"
+    "credit": "国立天文台",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg/330px-The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg",
+      "credit": "Saigen Jiro / Wikimedia Commons",
+      "license": "CC0 1.0"
+    },
+    "summary": "天文学の研究と観測機器を知る場。公開施設を公式案内で確認できます。 写真は国立天文台三鷹キャンパスの第一赤道儀室（2022年撮影）。"
   },
   {
     "id": "T11",
@@ -339,7 +353,14 @@
     "category": "茨城県つくば市",
     "body": "日本の宇宙開発の研究・試験・運用拠点。施設案内で技術を知ることができます。",
     "url": "https://www.jaxa.jp/about/centers/tksc/",
-    "credit": "JAXA"
+    "credit": "JAXA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tsukuba_Space_Center_01.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Tsukuba_Space_Center_01.jpg/330px-Tsukuba_Space_Center_01.jpg",
+      "credit": "Σ64 / Wikimedia Commons",
+      "license": "CC BY 4.0"
+    },
+    "summary": "日本の宇宙開発の研究・試験・運用拠点。施設案内で技術を知ることができます。 写真は筑波宇宙センターのH-IIロケット展示（2019年撮影）。"
   },
   {
     "id": "T13",
@@ -355,7 +376,14 @@
     "category": "長野県佐久市",
     "body": "大型アンテナによる深宇宙探査通信を学べます。見学時期は公式案内を確認。",
     "url": "https://www.isas.jaxa.jp/about/facilities/usuda.html",
-    "credit": "JAXA"
+    "credit": "JAXA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg/330px-The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg",
+      "credit": "Sota-k / Wikimedia Commons",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "大型アンテナによる深宇宙探査通信を学べます。見学時期は公式案内を確認。 写真は臼田宇宙空間観測所の口径64 mアンテナ（2007年撮影）。"
   },
   {
     "id": "T15",
@@ -363,7 +391,14 @@
     "category": "兵庫県",
     "body": "強い放射光を使って物質の微細構造を調べる研究施設。加速器・電源・真空技術が関係します。",
     "url": "https://new.spring8.or.jp/",
-    "credit": "大型放射光施設"
+    "credit": "大型放射光施設",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:SPring-8.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/SPring-8.JPG",
+      "credit": "Koji101 / Wikimedia Commons",
+      "license": "CC BY 3.0"
+    },
+    "summary": "強い放射光を使って物質の微細構造を調べる研究施設。加速器・電源・真空技術が関係します。 写真はSPring-8の航空写真（2010年撮影）。"
   },
   {
     "id": "P01",
@@ -1520,7 +1555,14 @@
     "category": "京都府京都市",
     "body": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Keage_Power_Station_-_IMG_5702.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Keage_Power_Station_-_IMG_5702.JPG/330px-Keage_Power_Station_-_IMG_5702.JPG",
+      "credit": "Daderot / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。 写真は京都の蹴上発電所建物（2010年撮影）。"
   },
   {
     "id": "T44",
