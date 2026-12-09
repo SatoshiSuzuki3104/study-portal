@@ -3009,3 +3009,102 @@ header.nexus-command-center {
     width: 100%;
   }
 }
+
+/* Mobile activity controls and practice cards: keep the viewport as the width boundary. */
+@media (max-width: 680px) {
+  #dailyActivityHistoryPanel,
+  #dailyActivityHistoryPanel > .details,
+  #activityChart,
+  #practicePane,
+  #practicePane > .card,
+  #ojt408Stages,
+  #workList {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #dailyActivityHistoryPanel > .details > .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+  }
+  #dailyActivityHistoryPanel > .details > .row > h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #dailyActivityHistoryPanel > .details > .row > label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  #dailyActivityHistoryPanel > .details > .row > :is(button, input),
+  #dailyActivityHistoryPanel > .details > .row > label > select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+  #activityChart .g40legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    padding: 0;
+  }
+  #activityChart .g40legend label {
+    display: grid;
+    grid-template-columns: 20px 12px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    line-height: 1.4;
+  }
+  #activityChart .g40legend input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+  }
+  #activityChart .g40legend .g40swatch {
+    width: 12px;
+  }
+  #activityChart .g40legend label span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #ojt408Stages,
+  #workList {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  #ojt408Stages > .ojt408stage,
+  #workList > .g40workitem {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    word-break: normal;
+  }
+  #ojt408Stages > .ojt408stage > *,
+  #workList > .g40workitem > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  body.practice-mode .layout,
+  body.practice-mode main {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #practicePane :is(.g40tablewrap, pre) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
