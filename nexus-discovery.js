@@ -2310,73 +2310,79 @@
   // Independent photo-backed nature pilot; no account state or storage writes.
   const natureItems = [
     {
-      "id": "M001",
-      "kind": "mountains",
-      "name": "富士山",
-      "reading": "ふじさん",
-      "region": "山梨県・静岡県",
-      "stats": "標高 3,776 m（剣ヶ峯）",
-      "summary": "日本最高峰。山頂から山麓へ広がる火山地形と、周囲の湖沼から見た山容を観察できる。",
-      "study": "標高・気温の鉛直変化、火山地形、降水と地下水涵養を関連付けて学ぶ。",
-      "source": "https://maps.gsi.go.jp/3d/mountain/mountain.html",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg",
-      "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Lake_Kawaguchi_s2.jpg",
-      "author": "Alpsdake",
-      "license": "4.0",
-      "date": "2018-03-13",
-      "caption": "河口湖から望む富士山"
+      id: 'M001',
+      kind: 'mountains',
+      name: '富士山',
+      reading: 'ふじさん',
+      region: '山梨県・静岡県',
+      stats: '標高 3,776 m（剣ヶ峯）',
+      summary: '日本最高峰。山頂から山麓へ広がる火山地形と、周囲の湖沼から見た山容を観察できる。',
+      study: '標高・気温の鉛直変化、火山地形、降水と地下水涵養を関連付けて学ぶ。',
+      source: 'https://maps.gsi.go.jp/3d/mountain/mountain.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Lake_Kawaguchi_s2.jpg',
+      author: 'Alpsdake',
+      license: '4.0',
+      date: '2018-03-13',
+      caption: '河口湖から望む富士山',
     },
     {
-      "id": "M002",
-      "kind": "mountains",
-      "name": "槍ヶ岳",
-      "reading": "やりがたけ",
-      "region": "北アルプス",
-      "stats": "標高 3,180 m",
-      "summary": "飛騨山脈南部の鋭い岩峰。雪の残る槍沢からの山容を写真で確認できる。",
-      "study": "高山の積雪・風・地形と、登山時の気象変化を学ぶ。",
-      "source": "https://maps.gsi.go.jp/3d/mountain/mountain.html",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Mount_Yari_from_Yarisawa.jpg/330px-Mount_Yari_from_Yarisawa.jpg",
-      "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Yari_from_Yarisawa.jpg",
-      "author": "Alpsdake",
-      "license": "3.0",
-      "date": "1995-05-05",
-      "caption": "槍沢上部から望む槍ヶ岳"
+      id: 'M002',
+      kind: 'mountains',
+      name: '槍ヶ岳',
+      reading: 'やりがたけ',
+      region: '北アルプス',
+      stats: '標高 3,180 m',
+      summary: '飛騨山脈南部の鋭い岩峰。雪の残る槍沢からの山容を写真で確認できる。',
+      study: '高山の積雪・風・地形と、登山時の気象変化を学ぶ。',
+      source: 'https://maps.gsi.go.jp/3d/mountain/mountain.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Mount_Yari_from_Yarisawa.jpg/330px-Mount_Yari_from_Yarisawa.jpg',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:Mount_Yari_from_Yarisawa.jpg',
+      author: 'Alpsdake',
+      license: '3.0',
+      date: '1995-05-05',
+      caption: '槍沢上部から望む槍ヶ岳',
     },
     {
-      "id": "R001",
-      "kind": "rivers",
-      "name": "淀川",
-      "reading": "よどがわ",
-      "region": "近畿地方・淀川水系",
-      "stats": "幹川流路延長 75.1 km｜流域面積 8,240 km²",
-      "summary": "琵琶湖から瀬田川・宇治川を経て桂川・木津川と合流し、大阪湾へ注ぐ。",
-      "study": "水位観測、洪水時の流量、堰・水門の遠隔監視、上水道の取水を学ぶ。",
-      "source": "https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0616_yodogawa/0616_yodogawa_00.html",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/%E6%B7%80%E5%B7%9D%E6%B2%B3%E5%B7%9D%E5%85%AC%E5%9C%92%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E5%AF%BE%E5%B2%B8.jpg/330px-%E6%B7%80%E5%B7%9D%E6%B2%B3%E5%B7%9D%E5%85%AC%E5%9C%92%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E5%AF%BE%E5%B2%B8.jpg",
-      "photoSource": "https://commons.wikimedia.org/wiki/File:淀川河川公園から見た対岸.jpg",
-      "author": "jz5",
-      "license": "4.0",
-      "date": "2025-01-12",
-      "caption": "淀川河川公園から見た対岸"
+      id: 'R001',
+      kind: 'rivers',
+      name: '淀川',
+      reading: 'よどがわ',
+      region: '近畿地方・淀川水系',
+      stats: '幹川流路延長 75.1 km｜流域面積 8,240 km²',
+      summary: '琵琶湖から瀬田川・宇治川を経て桂川・木津川と合流し、大阪湾へ注ぐ。',
+      study: '水位観測、洪水時の流量、堰・水門の遠隔監視、上水道の取水を学ぶ。',
+      source:
+        'https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0616_yodogawa/0616_yodogawa_00.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/%E6%B7%80%E5%B7%9D%E6%B2%B3%E5%B7%9D%E5%85%AC%E5%9C%92%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E5%AF%BE%E5%B2%B8.jpg/330px-%E6%B7%80%E5%B7%9D%E6%B2%B3%E5%B7%9D%E5%85%AC%E5%9C%92%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E5%AF%BE%E5%B2%B8.jpg',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:淀川河川公園から見た対岸.jpg',
+      author: 'jz5',
+      license: '4.0',
+      date: '2025-01-12',
+      caption: '淀川河川公園から見た対岸',
     },
     {
-      "id": "R002",
-      "kind": "rivers",
-      "name": "信濃川",
-      "reading": "しなのがわ",
-      "region": "長野県・新潟県など｜信濃川水系",
-      "stats": "幹川流路延長 367 km｜流域面積 11,900 km²",
-      "summary": "長野県では千曲川と呼ばれ、新潟県で信濃川となり日本海へ注ぐ。日本で最も長い河川。",
-      "study": "流域面積と流量の違い、分水路、洪水対策と発電設備を学ぶ。",
-      "source": "https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0405_shinano/0405_shinano_00.html",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Shinano_river.JPG/330px-Shinano_river.JPG",
-      "photoSource": "https://commons.wikimedia.org/wiki/File:Shinano_river.JPG",
-      "author": "Sengoku40",
-      "license": "3.0",
-      "date": "2012-03-27",
-      "caption": "信濃川河口付近"
-    }
+      id: 'R002',
+      kind: 'rivers',
+      name: '信濃川',
+      reading: 'しなのがわ',
+      region: '長野県・新潟県など｜信濃川水系',
+      stats: '幹川流路延長 367 km｜流域面積 11,900 km²',
+      summary: '長野県では千曲川と呼ばれ、新潟県で信濃川となり日本海へ注ぐ。日本で最も長い河川。',
+      study: '流域面積と流量の違い、分水路、洪水対策と発電設備を学ぶ。',
+      source:
+        'https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0405_shinano/0405_shinano_00.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Shinano_river.JPG/330px-Shinano_river.JPG',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:Shinano_river.JPG',
+      author: 'Sengoku40',
+      license: '3.0',
+      date: '2012-03-27',
+      caption: '信濃川河口付近',
+    },
   ];
   function natureLink(label, href) {
     const link = node('a', '', label);
@@ -2389,7 +2395,11 @@
     const items = natureItems.filter((item) => item.kind === kind);
     const target = kind === 'mountains' ? 100 : 109;
     content.append(
-      node('p', 'nx-discovery-sub', '先行収録 ' + items.length + ' / ' + target + '件｜実写真・原典付き'),
+      node(
+        'p',
+        'nx-discovery-sub',
+        '先行収録 ' + items.length + ' / ' + target + '件｜実写真・原典付き',
+      ),
     );
     for (const item of items) {
       const article = node('article', 'nx-discovery-card');
@@ -2400,20 +2410,29 @@
         img.alt = item.caption;
         img.referrerPolicy = 'no-referrer';
         img.decoding = 'async';
-        img.addEventListener('error', () => {
-          art.replaceChildren(show);
-          show.textContent = '取得できませんでした・再試行';
-        }, { once: true });
+        img.loading = 'lazy';
+        img.addEventListener(
+          'error',
+          () => {
+            art.replaceChildren(show);
+            show.textContent = '取得できませんでした・再試行';
+          },
+          { once: true },
+        );
         art.replaceChildren(img);
         img.src = item.image;
       });
       art.append(show);
+      show.click();
       article.append(
         art,
         node('small', '', item.caption + '｜撮影 ' + item.date),
         node('small', '', '撮影者: ' + item.author + '｜縮小画像'),
         natureLink('写真原典', item.photoSource),
-        natureLink('CC BY-SA ' + item.license, 'https://creativecommons.org/licenses/by-sa/' + item.license + '/'),
+        natureLink(
+          'CC BY-SA ' + item.license,
+          'https://creativecommons.org/licenses/by-sa/' + item.license + '/',
+        ),
         node('small', 'nx-discovery-category', kind === 'mountains' ? '日本百名山' : '一級水系・代表本川'),
         node('h3', '', item.name),
         node('small', '', item.reading + '｜' + item.region),
