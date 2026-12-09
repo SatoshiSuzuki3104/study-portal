@@ -555,8 +555,24 @@ function direct414ReviewQuestion(current, count, matches) {
   }
   return null;
 }
+/* Batch requests use only known, unanswered questions and never wrap. */
+function direct414BatchQuestions(current, count, hasAnswer) {
+  if (!Number.isInteger(current) || !Number.isInteger(count)) return [];
+  if (current < 1 || current > count || count > 200) return [];
+  const result = [];
+  for (let q = current; q <= count && result.length < 3; q++) {
+    if (!hasAnswer(q)) result.push(q);
+  }
+  return result;
+}
 /* Presentation only: never change the learning records or existing visibility flags. */
-function direct414InstallFocus(doc, storage, canRecord = () => false, selectReview = null) {
+function direct414InstallFocus(
+  doc,
+  storage,
+  canRecord = () => false,
+  selectReview = null,
+  requestBatch = null,
+) {
   const hint = doc.getElementById('quickStudyHint');
   if (!hint || !doc.head || !doc.documentElement?.classList) return;
   if (doc.getElementById('direct414FocusControls')) return;
@@ -619,6 +635,16 @@ function direct414InstallFocus(doc, storage, canRecord = () => false, selectRevi
       });
       shortcuts.append(button);
     }
+  }
+  if (requestBatch) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'small';
+    button.textContent = '未解説を最大3問まとめて依頼 ↗';
+    button.addEventListener('click', () => {
+      if (enabled && canRecord()) requestBatch();
+    });
+    shortcuts.append(button);
   }
   let enabled = false;
   try {
@@ -692,7 +718,30 @@ function direct414InstallFocus(doc, storage, canRecord = () => false, selectRevi
     state.sel.q = next;
     render();
   }
-  direct414InstallFocus(document, focusStorage, canStudyRecord, selectStudyReview);
+  function requestStudyBatch() {
+    if (studySourceMode() === 'attachment') {
+      toast('添付優先の科目は通常の依頼から全対象の画像・PDFを添付してください。');
+      return;
+    }
+    const questions = direct414BatchQuestions(state.sel.q, sub().count, (q) =>
+      Boolean(answerEntries(recordKey(q)).length),
+    );
+    if (!questions.length) {
+      toast('この科目・年度に後続の未解説問題がないか、問数が未確認です。');
+      return;
+    }
+    const labels = questions.map((q) => '問' + printedQuestion(q)).join('、');
+    if (!window.confirm(target() + '\n依頼対象：' + labels + '\nまとめて依頼しますか？')) return;
+    const instruction =
+      '\n\n【一括依頼の補足】公開資料で照合する対象は ' +
+      labels +
+      '。添付がある場合は従来の全添付・全問照合規則を優先する。' +
+      '事前照合ゲートを緩和せず、解説できた問題のみ分類登録コードのrowsに含める。' +
+      '各問を独立して解説し、回答上限で未解説の問題は登録しない。';
+    copyGenreText(gen() + instruction);
+    openUrl(state.chat[qual().id] || 'https://chatgpt.com/');
+  }
+  direct414InstallFocus(document, focusStorage, canStudyRecord, selectStudyReview, requestStudyBatch);
   const supported =
     (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) &&
     typeof BroadcastChannel === 'function';
