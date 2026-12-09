@@ -4302,8 +4302,8 @@
     if (c.id === 'FIN.97') panel.dataset.background = 'fin97';
     if (c.id === 'FIN.98') panel.dataset.background = 'fin98';
     if (c.id === 'FIN.99') panel.dataset.background = 'fin99';
-    if (c.id === 'FIN1.00') panel.dataset.background = 'fin100';
-    if (c.id === 'FIN1.01') panel.dataset.background = 'fin101';
+    if (c.id === 'FIN.100') panel.dataset.background = 'fin100';
+    if (c.id === 'FIN.101') panel.dataset.background = 'fin101';
     if (c.id === 'SOC.01') panel.dataset.background = 'soc01';
     if (c.id === 'SOC.02') panel.dataset.background = 'soc02';
     if (c.id === 'SOC.03') panel.dataset.background = 'soc03';
