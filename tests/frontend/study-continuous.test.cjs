@@ -282,9 +282,10 @@ function focusFixture(initial = null, brokenStorage = false, canRecord = () => t
     document: { getElementById: () => null },
   });
   const reviewSelections = [];
-  install(doc, storage, canRecord, (kind) => reviewSelections.push(kind));
+  let batchRequests = 0;
+  install(doc, storage, canRecord, (kind) => reviewSelections.push(kind), () => batchRequests++);
   const [toggle, shortcuts] = ids.get('direct414FocusControls').children;
-  return { doc, storage, ids, classes, stored, install, toggle, shortcuts, reviewSelections };
+  return { doc, storage, ids, classes, stored, install, toggle, shortcuts, reviewSelections, batchCount: () => batchRequests };
 }
 
 test('focus mode defaults off and is reversible without changing underlying panels', () => {
@@ -405,4 +406,38 @@ test('focus review shortcuts distinguish unread from review and obey the save gu
   blocked.shortcuts.children[4].click();
   blocked.shortcuts.children[5].click();
   assert.deepEqual(blocked.reviewSelections, []);
+});
+
+const batchQuestions = vm.runInNewContext(source + '\ndirect414BatchQuestions', {
+  URL,
+  location: { href: 'https://example.com/portal/index.html' },
+  document: { getElementById: () => null },
+});
+
+test('batch requests select up to three unanswered questions, including current', () => {
+  assert.equal(JSON.stringify(batchQuestions(2, 9, (q) => q === 3)), '[2,4,5]');
+  assert.equal(JSON.stringify(batchQuestions(8, 9, () => false)), '[8,9]');
+});
+
+test('batch requests skip existing explanations and never wrap', () => {
+  assert.equal(JSON.stringify(batchQuestions(4, 5, () => true)), '[]');
+  assert.equal(JSON.stringify(batchQuestions(5, 5, () => false)), '[5]');
+});
+
+test('batch requests reject unknown and out-of-range counts', () => {
+  for (const [current, count] of [[1, 0], [0, 5], [2, 1], [1, 201], [1, 2.5]]) {
+    assert.equal(JSON.stringify(batchQuestions(current, count, () => false)), '[]');
+  }
+});
+
+test('batch shortcut requires enabled focus and a passing save guard', () => {
+  const enabled = focusFixture('on');
+  enabled.shortcuts.children[6].click();
+  assert.equal(enabled.batchCount(), 1);
+  const blocked = focusFixture('on', false, () => false);
+  blocked.shortcuts.children[6].click();
+  assert.equal(blocked.batchCount(), 0);
+  const hidden = focusFixture();
+  hidden.shortcuts.children[6].click();
+  assert.equal(hidden.batchCount(), 0);
 });
