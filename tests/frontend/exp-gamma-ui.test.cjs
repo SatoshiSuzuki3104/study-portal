@@ -99,7 +99,8 @@ test('EX09 DOM mount reads storage only on demand and drops late results', async
 });
 
 test('EX10 stale home controls cannot navigate after a scope or date change', async () => {
-  const { mountNexusToday } = await import('../../frontend/expansion/system/nexus-today.mjs');
+  const ui = await import('../../frontend/expansion/system/nexus-today.mjs');
+  const { mountNexusToday } = ui;
   const root = rootFixture();
   const routes = [];
   const context = {
@@ -110,7 +111,9 @@ test('EX10 stale home controls cannot navigate after a scope or date change', as
     searchAvailable: true,
     summaries: [],
   };
-  const mount = mountNexusToday(root, () => context, (id) => routes.push(id));
+  const readContext = () => context;
+  const navigate = (id) => routes.push(id);
+  const mount = mountNexusToday(root, readContext, navigate);
   click(root, '共通横断検索');
   assert.deepEqual(routes, ['EX01']);
   const old = find(root, (node) => node.tag === 'button');
