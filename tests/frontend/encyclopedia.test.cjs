@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -470,4 +470,20 @@ test('direction and grid power diagrams preserve units and distinct definitions'
   ];
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('scientific reference diagrams preserve definitions without fabricating measurements', () => {
+  assert.equal(Object.keys(indicator.indicatorScienceRefs).length, 51);
+  assert.equal(indicator.indicatorScienceRefs['WX.51'], 'rain3');
+  assert.equal(indicator.indicatorScienceRefs['WX.52'], 'rain6');
+  assert.equal(indicator.indicatorScienceRefs['AST.25'], 'newMoon');
+  assert.equal(indicator.indicatorScienceRefs['AST.26'], 'fullMoon');
+  assert.equal(indicator.indicatorScienceRefs['SW.05'], 'flareMplus');
+  assert.equal(indicator.indicatorScienceRefs['GLB.05'], 'gridMean');
+  for (const [id, kind] of Object.entries(indicator.indicatorScienceRefs)) {
+    assert.ok(indicator.officialIndicatorRules[id]);
+    assert.equal(indicator.indicatorScienceDefinitions[kind].length, 3);
+    assert.equal(indicator.indicatorShareRefs[id], undefined);
+    assert.equal(indicator.indicatorRatioRefs[id], undefined);
+  }
 });

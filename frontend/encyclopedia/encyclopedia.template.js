@@ -2580,6 +2580,396 @@
       unit === 'MWh' ? '電力量は電力の時間積分（面積）。' : '電力は単位時間当たりのエネルギー。';
     panel.append(E('small', note + ' 曲線は説明用で実測・予測の値ではない。', 'official-meta'));
   }
+  const indicatorScienceRefs = {
+    'WX.10': 'dew',
+    'WX.48': 'dew',
+    'WX.36': 'vpd',
+    'WX.37': 'vpd',
+    'WX.41': 'wet',
+    'WX.42': 'wet',
+    'WX.07': 'range',
+    'WX.12': 'station',
+    'WX.13': 'seaPressure',
+    'WX.58': 'seaPressure',
+    'WX.59': 'seaPressure',
+    'WX.51': 'rain3',
+    'WX.52': 'rain6',
+    'WX.24': 'sunshine',
+    'AIR.28': 'uv',
+    'AST.01': 'sunHorizon',
+    'AST.02': 'sunHorizon',
+    'AST.17': 'moonHorizon',
+    'AST.18': 'moonHorizon',
+    'AST.03': 'transit',
+    'AST.19': 'transit',
+    'AST.25': 'newMoon',
+    'AST.26': 'fullMoon',
+    'AST.27': 'season',
+    'AST.23': 'moonDistance',
+    'AST.24': 'sunDistance',
+    'SEA.44': 'seaLow',
+    'SEA.45': 'seaHigh',
+    'SEA.46': 'seaRange',
+    'SEA.47': 'inversePressure',
+    'SEA.48': 'steepness',
+    'RIV.03': 'flow',
+    'RIV.10': 'flow',
+    'RIV.08': 'storage',
+    'RIV.09': 'storageRate',
+    'RIV.06': 'lakeLevel',
+    'SW.05': 'flareMplus',
+    'SW.35': 'flareC',
+    'SW.36': 'flareM',
+    'SW.37': 'flareX',
+    'SW.11': 'dynamic',
+    'SW.26': 'dynamic',
+    'SW.20': 'tec',
+    'GLB.01': 'stationMax',
+    'GLB.02': 'stationMin',
+    'GLB.03': 'gridMax',
+    'GLB.04': 'gridMin',
+    'GLB.05': 'gridMean',
+    'GLB.06': 'pointMax',
+    'GLB.07': 'pointMin',
+    'GLB.08': 'pointMean',
+  };
+  const indicatorScienceDefinitions = {
+    dew: [
+      '露点：冷却して飽和に達する温度',
+      '気温と露点が一致する飽和状態',
+      '実際の冷却過程・日集計値の一致は未監査。',
+    ],
+    vpd: [
+      '飽和水蒸気圧',
+      '実際の水蒸気圧',
+      'VPD = 飽和水蒸気圧 − 実際の水蒸気圧（kPa）',
+    ],
+    wet: [
+      '乾球温度',
+      '湿球温度',
+      '蒸発冷却による温度差。WBGTとは異なる。',
+    ],
+    range: [
+      '日最高気温',
+      '日最低気温',
+      '日較差 = 最高 − 最低（同じ地点・日界）',
+    ],
+    station: [
+      '観測地点の高度',
+      '現地気圧',
+      '測定地点の気圧。海面への更正値ではない。',
+    ],
+    seaPressure: [
+      '観測地点の高度',
+      '海面更正気圧',
+      '海面高度への換算。更正方法・標高・気温を確認。',
+    ],
+    rain3: [
+      '3時間の積算窓',
+      '窓ごとの積算量の最大',
+      '固定窓か移動窓か、日界・欠測を確認。',
+    ],
+    rain6: [
+      '6時間の積算窓',
+      '窓ごとの積算量の最大',
+      '固定窓か移動窓か、日界・欠測を確認。',
+    ],
+    sunshine: [
+      '直達日射強度 120 W/m²以上',
+      '該当する時間の合計',
+      '日照時間は可照時間や全天日射量と異なる。',
+    ],
+    uv: [
+      'UV指数 6以上',
+      '該当する観測・モデル時刻数',
+      '連続曝露時間とは限らない。',
+    ],
+    sunHorizon: [
+      '太陽上辺',
+      '視地平線・水平線',
+      '地平大気差・標高・観測地点・時刻系を確認。',
+    ],
+    moonHorizon: [
+      '月の中心',
+      '視地平線・水平線',
+      '月出入の暦定義。太陽上辺の定義とは異なる。',
+    ],
+    transit: [
+      '天体中心',
+      '観測地点の子午線',
+      '時計の正午と必ずしも一致しない。',
+    ],
+    newMoon: [
+      '朔：視黄経差 0°',
+      '太陽と月は同じ黄経方向',
+      '黄経差の模式図。食の発生を意味しない。',
+    ],
+    fullMoon: [
+      '望：視黄経差 180°',
+      '太陽と月は反対の黄経方向',
+      '黄経差の模式図。食の発生を意味しない。',
+    ],
+    season: [
+      '太陽視黄経を15°ずつ区分',
+      '春分0°・夏至90°・秋分180°・冬至270°',
+      '年別時刻は該当年の暦で確認。',
+    ],
+    moonDistance: [
+      '地球と月',
+      '距離（km）',
+      '地心・観測者基準、光行時間補正を区別。',
+    ],
+    sunDistance: [
+      '地球と太陽',
+      '距離（AU）',
+      '模式図は実際の距離・大きさの比ではない。',
+    ],
+    seaLow: [
+      '海面高度の日最低値',
+      '全球平均海面基準',
+      'モデル値。潮位表・観測基準面と区別。',
+    ],
+    seaHigh: [
+      '海面高度の日最高値',
+      '全球平均海面基準',
+      'モデル値。潮位表・観測基準面と区別。',
+    ],
+    seaRange: [
+      '海面高度の日最高値',
+      '海面高度の日最低値',
+      '日較差 = 同一系列の最高 − 最低。',
+    ],
+    inversePressure: [
+      '気圧上昇・低下',
+      '逆気圧効果による海面変化',
+      '全海面高度の変化と区別。平衡状態の模式図。',
+    ],
+    steepness: [
+      '波高 H',
+      '波長 L',
+      '波形勾配 H/L。深海近似と周期の条件を確認。',
+    ],
+    flow: [
+      '河川・放流断面',
+      '断面を通過する水量 / 時間',
+      'Q = 断面積 × 断面平均流速（m³/s）',
+    ],
+    storage: [
+      'ダム貯水量 V',
+      '水面下の体積（m³）',
+      '水位からの体積換算はダム固有。',
+    ],
+    storageRate: [
+      'ダム貯水量',
+      '対象期の基準貯水容量',
+      '貯水率 = 貯水量 ÷ 基準容量 × 100。分母は要確認。',
+    ],
+    lakeLevel: [
+      '湖の水面',
+      '基準面からの高さ（m）',
+      '6時の水位。貯水量とは異なる。',
+    ],
+    flareMplus: [
+      'M級以上',
+      'ピーク ≥ 10⁻⁵ W/m²',
+      '件数の集計対象。放射照度の値・危険度とは別。',
+    ],
+    flareC: [
+      'C級',
+      '10⁻⁶ ≤ ピーク < 10⁻⁵ W/m²',
+      '件数の集計対象。GOES軟X線0.1–0.8 nm。',
+    ],
+    flareM: [
+      'M級',
+      '10⁻⁵ ≤ ピーク < 10⁻⁴ W/m²',
+      '件数の集計対象。GOES軟X線0.1–0.8 nm。',
+    ],
+    flareX: [
+      'X級',
+      'ピーク ≥ 10⁻⁴ W/m²',
+      '件数の集計対象。GOES軟X線0.1–0.8 nm。',
+    ],
+    dynamic: [
+      '質量密度 ρ',
+      '流速 v',
+      '太陽風動圧 P = ρv²。陽子のみか全質量かを確認。',
+    ],
+    tec: [
+      '電波経路',
+      '経路上の電子密度の積分',
+      '1 TECU = 10¹⁶ 電子/m²。鉛直・斜めTECを区別。',
+    ],
+    stationMax: [
+      '利用可能な観測所',
+      '日最高値の最大',
+      '観測網の極値であって地球の真の極値とは限らない。',
+    ],
+    stationMin: [
+      '利用可能な観測所',
+      '日最低値の最小',
+      '観測網の極値であって地球の真の極値とは限らない。',
+    ],
+    gridMax: [
+      'モデル・解析格子',
+      '日最高値の最大',
+      '格子解像度・日界・欠測条件を確認。',
+    ],
+    gridMin: [
+      'モデル・解析格子',
+      '日最低値の最小',
+      '格子解像度・日界・欠測条件を確認。',
+    ],
+    gridMean: [
+      'モデル・解析格子',
+      '面積加重平均',
+      '単純な格子平均とは区別。面積重みと日界を確認。',
+    ],
+    pointMax: [
+      '指定地点の日内値',
+      '日最高気温',
+      '観測所・日界・測定条件を確認。',
+    ],
+    pointMin: [
+      '指定地点の日内値',
+      '日最低気温',
+      '観測所・日界・測定条件を確認。',
+    ],
+    pointMean: [
+      '指定地点の日内値',
+      '日平均気温',
+      '平均の定義・時間間隔・日界を確認。',
+    ],
+  };
+  function renderIndicatorScience(panel, kind) {
+    panel.dataset.displayType = 'science_reference';
+    const [first, second, note] = indicatorScienceDefinitions[kind];
+    const add = indicatorConceptSvg(panel, first + '・' + second + 'の模式図');
+    const blue = '#638ebb';
+    const gold = '#d9a343';
+    const line = (d, color = 'currentColor') =>
+      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
+    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
+    const label = (x, y, value) =>
+      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
+    if (['dew', 'vpd', 'wet', 'range', 'seaRange'].includes(kind)) {
+      line('M 45 120 H 235');
+      line('M 75 105 V 80 H 205 V 105', blue);
+      dot(75, 105, 5, blue);
+      dot(205, 105, 5, gold);
+      label(140, 69, '差・比較');
+      if (kind === 'dew') label(140, 35, '冷却 → 飽和');
+      if (kind === 'vpd') label(140, 35, '水蒸気圧の差');
+      if (kind === 'wet') label(140, 35, '蒸発冷却');
+    } else if (['station', 'seaPressure', 'seaLow', 'seaHigh', 'lakeLevel'].includes(kind)) {
+      line('M 20 122 H 260', blue);
+      line('M 20 110 L 85 65 L 150 110 L 260 110');
+      const level = kind === 'seaLow' ? 105 : kind === 'seaHigh' ? 50 : 70;
+      line('M 185 122 V ' + level, gold);
+      line('M 165 ' + level + ' H 205', gold);
+      label(230, 138, '基準面');
+      if (kind === 'station' || kind === 'seaPressure') label(80, 53, '観測点');
+    } else if (['rain3', 'rain6', 'sunshine', 'uv'].includes(kind)) {
+      const hours = kind === 'rain3' ? 3 : kind === 'rain6' ? 6 : 4;
+      for (let i = 0; i < 12; i += 1) {
+        const selected = i >= 3 && i < 3 + hours;
+        add('rect', { x: 20 + i * 20, y: 65, width: 17, height: 35, fill: selected ? blue : '#a7afb8' });
+      }
+      label(140, 45, kind === 'rain3' ? '3時間窓' : kind === 'rain6' ? '6時間窓' : '条件該当枠');
+      label(140, 127, '時系列の模式図（実際の時刻数ではない）');
+    } else if (['sunHorizon', 'moonHorizon', 'transit'].includes(kind)) {
+      line('M 20 110 H 260', blue);
+      line('M 35 110 Q 140 -15 245 110');
+      line('M 140 35 V 125', gold);
+      if (kind === 'transit') dot(140, 48, 12, gold);
+      else dot(55, kind === 'sunHorizon' ? 122 : 110, 12, gold);
+      label(140, 140, kind === 'transit' ? '子午線' : '視地平線');
+    } else if (['newMoon', 'fullMoon', 'moonDistance', 'sunDistance'].includes(kind)) {
+      dot(140, 75, 15, blue);
+      label(140, 105, '地球');
+      const isFull = kind === 'fullMoon';
+      if (kind !== 'moonDistance') {
+        dot(35, 75, 22, gold);
+        label(35, 115, '太陽');
+      }
+      if (kind !== 'sunDistance') {
+        const moonX = isFull || kind === 'moonDistance' ? 230 : 88;
+        dot(moonX, 75, 9, '#9ca3af');
+        label(moonX, 115, '月');
+      }
+      line(kind === 'moonDistance' ? 'M 158 75 H 218' : 'M 60 75 H 122', blue);
+    } else if (kind === 'season') {
+      add('circle', { cx: 140, cy: 75, r: 50, fill: 'none', stroke: 'currentColor' });
+      for (let i = 0; i < 24; i += 1) {
+        const theta = (i * Math.PI) / 12;
+        dot(140 + 50 * Math.cos(theta), 75 - 50 * Math.sin(theta), i % 6 === 0 ? 4 : 2, gold);
+      }
+      label(220, 79, '0°');
+      label(140, 15, '90°');
+      label(60, 79, '180°');
+      label(140, 143, '270°');
+    } else if (kind === 'steepness') {
+      line('M 20 75 Q 50 20 80 75 T 140 75 T 200 75 T 260 75', blue);
+      line('M 50 48 H 170 M 50 43 V 53 M 170 43 V 53', gold);
+      label(110, 39, 'L');
+      line('M 260 48 V 102', gold);
+      label(267, 78, 'H');
+    } else if (kind === 'inversePressure') {
+      line('M 20 90 H 260', blue);
+      line('M 20 70 Q 75 65 140 95 T 260 70', blue);
+      line('M 140 20 V 60 L 135 53 M 140 60 L 145 53', gold);
+      label(140, 15, '気圧');
+    } else if (['flow', 'storage', 'storageRate'].includes(kind)) {
+      add('path', { d: 'M 25 65 H 170 V 120 H 25 Z', fill: blue, opacity: 0.25 });
+      line('M 25 65 H 170 V 120 H 25');
+      line('M 25 120 H 255');
+      if (kind === 'flow') {
+        line('M 55 85 H 225 L 215 78 M 225 85 L 215 92', blue);
+        label(140, 50, '流れ・断面');
+      } else {
+        line('M 170 35 V 120', gold);
+        label(95, 95, '貯水体積');
+      }
+    } else if (kind.startsWith('flare')) {
+      const classes = ['C', 'M', 'X'];
+      for (const [i, name] of classes.entries()) {
+        const selected = kind === 'flareMplus' ? i >= 1 : kind === 'flare' + name;
+        add('rect', { x: 30 + i * 73, y: 63, width: 70, height: 32, fill: selected ? gold : '#a7afb8' });
+        label(65 + i * 73, 83, name);
+      }
+      label(30, 113, '10⁻⁶');
+      label(103, 113, '10⁻⁵');
+      label(176, 113, '10⁻⁴');
+      label(140, 140, 'ピーク放射照度 W/m²（対数区分）');
+    } else if (kind === 'dynamic' || kind === 'tec') {
+      for (let i = 0; i < 8; i += 1) {
+        dot(35 + (i % 4) * 60, 45 + Math.floor(i / 4) * 45, 4, blue);
+      }
+      line('M 20 72 H 260 L 250 65 M 260 72 L 250 79', gold);
+      label(140, 130, kind === 'tec' ? '電子密度の経路積分' : '粒子密度と流速');
+    } else if (kind.startsWith('grid') || kind.startsWith('station')) {
+      for (let i = 0; i < 12; i += 1) {
+        const x = 48 + (i % 4) * 60;
+        const y = 42 + Math.floor(i / 4) * 34;
+        const chosen = kind.endsWith('Max') ? i === 5 : kind.endsWith('Min') ? i === 9 : true;
+        if (kind.startsWith('grid')) {
+          add('rect', { x: x - 21, y: y - 12, width: 42, height: 24, fill: chosen ? blue : '#a7afb8', opacity: 0.8 });
+        } else {
+          dot(x, y, chosen ? 8 : 4, chosen ? gold : blue);
+        }
+      }
+      label(140, 145, kind.endsWith('Mean') ? '面積加重' : '選択集合の極値');
+    } else {
+      line('M 20 120 H 260 M 20 15 V 120');
+      line('M 20 95 L 80 45 L 140 65 L 200 105 L 260 80', blue);
+      if (kind.endsWith('Max')) dot(80, 45, 5, gold);
+      else if (kind.endsWith('Min')) dot(200, 105, 5, gold);
+      else line('M 20 76 H 260', gold);
+      label(140, 140, '同一地点の時間系列（模式）');
+    }
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', first), E('span', second));
+    panel.append(flow, E('small', note + ' 図は説明用で、実測・予測値ではない。', 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -2806,6 +3196,8 @@
       renderIndicatorDirection(panel, indicatorDirectionRefs[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorGridPowerRefs, c.id)) {
       renderIndicatorGridPower(panel, indicatorGridPowerRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorScienceRefs, c.id)) {
+      renderIndicatorScience(panel, indicatorScienceRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');
