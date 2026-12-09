@@ -94,7 +94,10 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
 
 def run(browser, width):
     page, launch, panel, requests = setup_page(
-        browser, width, {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"}, automatic=False
+        browser,
+        width,
+        {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"},
+        automatic=False,
     )
     assert requests == ["https://fixture.test/"]
     launch.click()
@@ -242,8 +245,11 @@ def run(browser, width):
     vistas = [x for x in json.loads(CATALOG) if x["id"].startswith("V")]
     assert len(vistas) == 100
     assert len({x["id"] for x in vistas}) == 100
-    assert all(x.get("summary") and all(x.get("photo", {}).get(k)
-               for k in ("url", "source", "credit", "license")) for x in vistas)
+    assert all(
+        x.get("summary")
+        and all(x.get("photo", {}).get(k) for k in ("url", "source", "credit", "license"))
+        for x in vistas
+    )
     page, launch, panel, requests = setup_page(browser, width, set())
     launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
@@ -276,8 +282,7 @@ def run(browser, width):
     for index, item in enumerate(vistas):
         card = panel.locator("article").nth(index)
         assert card.locator("h3").inner_text() == item["title"]
-        before = len(requests)
-        card.get_by_role("button", name="観測画像を表示").click()
+        card.locator(".nx-discovery-art").scroll_into_view_if_needed()
         card.locator(".nx-discovery-photo").wait_for(state="visible")
         credit = card.locator(".nx-discovery-photo-credit")
         assert credit.is_visible()
@@ -289,8 +294,16 @@ def run(browser, width):
             assert license.get_attribute("href") == item["photo"]["source"]
         assert card.locator(".nx-discovery-art svg").count() == 0
         assert item["photo"]["url"] in requests, item["id"]
-    print(json.dumps({"viewport": width, "vista_success_cases": len(vistas),
-                      "vista_failure_cases": len(vistas), "mode": "mocked_network"}))
+    print(
+        json.dumps(
+            {
+                "viewport": width,
+                "vista_success_cases": len(vistas),
+                "vista_failure_cases": len(vistas),
+                "mode": "mocked_network",
+            }
+        )
+    )
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
