@@ -2322,6 +2322,32 @@ def main():
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
+        # Top-level filters and adjacent analysis sections must remain separated.
+        for width in (320, 390, 768, 1161, 1800):
+            page.set_viewport_size({"width": width, "height": 900})
+            spacing = page.locator("#world500Chart").evaluate("""root => {
+                const fields = [...root.querySelectorAll(':scope > div > .world500-select-field')];
+                const controls = fields.map(field => field.getBoundingClientRect());
+                const separated = controls.every((a, i) => controls.slice(i + 1).every(b =>
+                    a.right <= b.left + 1 || b.right <= a.left + 1 ||
+                    a.bottom <= b.top + 1 || b.bottom <= a.top + 1));
+                const detail = root.querySelector(':scope > details');
+                const workspace = root.querySelector('.world500-analysis-workspace');
+                return {
+                    count: fields.length,
+                    separated,
+                    gap: workspace.getBoundingClientRect().top -
+                        detail.getBoundingClientRect().bottom,
+                    labelsFit: fields.every(field => {
+                        const label = field.querySelector('span').getBoundingClientRect();
+                        const select = field.querySelector('select').getBoundingClientRect();
+                        return label.right <= select.left + 1 || label.bottom <= select.top + 1;
+                    })
+                };
+            }""")
+            assert spacing["count"] == 6 and spacing["separated"], (width, spacing)
+            assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
+        page.set_viewport_size({"width": 1200, "height": 900})
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
         check_catalog_event_ledgers(page)
