@@ -162,7 +162,7 @@ function renderResult(root, featureId, result) {
   }
 }
 
-function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis }) {
+function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, saveNote }) {
   const titles = {
     EX02: '注目すべき変化',
     EX06: '異分野横断研究',
@@ -174,8 +174,11 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis }
   function context() {
     try {
       const value = getContext();
-      return value?.authorized === true && value.scope && value.scope !== 'guest'
-        ? value
+      return value?.authorized === true &&
+        typeof value.scope === 'string' &&
+        value.scope &&
+        !['guest', 'public'].includes(value.scope)
+        ? { scope: value.scope, date: value.date, generation: value.generation, authorized: true }
         : null;
     } catch {
       return null;
@@ -217,13 +220,33 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis }
         if (!current()) return;
         output.replaceChildren();
         renderResult(output, featureId, result);
-        if (featureId === 'EX02' && result?.state === 'ready' && openAnalysis) {
+        if (featureId === 'EX02' && result?.state === 'ready' && typeof openAnalysis === 'function') {
           const button = element(root, 'button', '世界解析で詳細を見る');
           button.type = 'button';
           button.addEventListener('click', () => {
             if (current()) openAnalysis(before, result);
           });
           output.append(button);
+        }
+        if (featureId === 'EX06' && result?.state === 'ready' && typeof saveNote === 'function') {
+          const button = element(root, 'button', '研究ノートへ保存');
+          button.type = 'button';
+          const status = element(root, 'p');
+          button.addEventListener('click', async () => {
+            if (!current() || button.disabled) return;
+            button.disabled = true;
+            try {
+              const saved = await saveNote(before, result);
+              if (current()) {
+                status.textContent = saved?.state === 'ready' ? '保存済み' : '保存できませんでした';
+              }
+            } catch {
+              if (current()) status.textContent = '保存できませんでした';
+            } finally {
+              if (current()) button.disabled = false;
+            }
+          });
+          output.append(button, status);
         }
       } catch {
         if (!current()) return;

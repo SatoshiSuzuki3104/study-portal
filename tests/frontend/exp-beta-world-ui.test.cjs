@@ -88,3 +88,85 @@ test('EXP-beta research bridge with synthetic repository', async () => {
   const api = await import('../../frontend/expansion/world/world-ui.mjs');
   await verifyBridge(api, assert);
 });
+
+function syntheticRoot() {
+  const document = {
+    createElement(tag) {
+      return {
+        tag,
+        ownerDocument: document,
+        children: [],
+        events: {},
+        textContent: '',
+        append(...nodes) {
+          this.children.push(...nodes);
+        },
+        replaceChildren(...nodes) {
+          this.children = nodes;
+        },
+        setAttribute() {},
+        addEventListener(name, callback) {
+          this.events[name] = callback;
+        },
+      };
+    },
+  };
+  return document.createElement('div');
+}
+
+async function verifyPanels(api, assert) {
+  const { result, context } = makeFixture();
+  let active = { ...context };
+  let reads = 0;
+  let saves = 0;
+  const root = syntheticRoot();
+  const mount = api.mountWorldExpansion(root, 'EX06', {
+    getContext: () => active,
+    load: async () => {
+      reads++;
+      return result;
+    },
+    saveNote: async () => {
+      saves++;
+      return { state: 'ready' };
+    },
+  });
+  assert.equal(reads, 0);
+  const details = root.children[0];
+  assert.equal(details.tag, 'details');
+  await details.children[1].events.click();
+  assert.equal(reads, 1);
+  const output = details.children[2];
+  assert.ok(output.children.some((node) => node.textContent.includes('Pearson')));
+  const save = output.children.find((node) => node.tag === 'button');
+  assert.equal(saves, 0);
+  await save.events.click();
+  assert.equal(saves, 1);
+  assert.equal(output.children.at(-1).textContent, '保存済み');
+  active.scope = 'other';
+  await save.events.click();
+  assert.equal(saves, 1);
+  mount.refresh();
+  assert.equal(root.children[0].children[2].children.length, 0);
+  mount.dispose();
+  assert.equal(root.children.length, 0);
+  const delayed = syntheticRoot();
+  let resolve;
+  const waiting = api.mountWorldExpansion(delayed, 'EX02', {
+    getContext: () => active,
+    load: () => new Promise((done) => (resolve = done)),
+  });
+  const old = delayed.children[0];
+  const pending = old.children[1].events.click();
+  active.date = '2026-01-02';
+  waiting.refresh();
+  resolve({ state: 'ready' });
+  await pending;
+  assert.equal(delayed.children[0].children[2].children.length, 0);
+  waiting.dispose();
+}
+
+test('EXP-beta optional DOM panels and explicit save', async () => {
+  const api = await import('../../frontend/expansion/world/world-ui.mjs');
+  await verifyPanels(api, assert);
+});
