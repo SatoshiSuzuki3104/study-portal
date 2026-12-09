@@ -3414,6 +3414,12 @@ function createObservationDashboard({
     queue = [];
     pump();
   }
+  function leave() {
+    cancel();
+    const root = $('world500Chart');
+    root.replaceChildren();
+    delete root.dataset.cursorDate;
+  }
   function refresh() {
     sharedHistory?.clear();
     onRefresh();
@@ -4164,6 +4170,7 @@ function createObservationDashboard({
     canStack,
     render,
     cancel,
+    leave,
     refresh,
   };
 }
