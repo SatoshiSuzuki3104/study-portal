@@ -4015,6 +4015,88 @@ const figures525 = {
   // Structured display values transcribed from the existing reference register.
   // These diagrams do not certify applicability of the selected observation.
   const indicatorComparisons = {
+    'WX.15': {
+      unit: 'm/s',
+      rows: [
+        ['やや強い風', 10],
+        ['強い風', 15],
+        ['非常に強い風', 20],
+        ['猛烈な風', 30],
+      ],
+    },
+    'WX.16': {
+      unit: 'm/s',
+      rows: [
+        ['やや強い風', 10],
+        ['強い風', 15],
+        ['非常に強い風', 20],
+        ['猛烈な風', 30],
+      ],
+    },
+    'WX.33': {
+      unit: 'm',
+      rows: [
+        ['陸上濃霧の目安', 100],
+        ['海上濃霧の目安', 500],
+        ['霧の視程境界（未満）', 1000],
+      ],
+    },
+    'WX.57': {
+      unit: 'm',
+      rows: [
+        ['陸上濃霧の目安', 100],
+        ['海上濃霧の目安', 500],
+        ['霧の視程境界（未満）', 1000],
+      ],
+    },
+    'WX.28': {
+      unit: 'UV指数',
+      rows: [
+        ['紫外線対策の目安', 3],
+        ['強い対策の目安', 8],
+      ],
+    },
+    'AIR.26': {
+      unit: 'UV指数',
+      rows: [
+        ['紫外線対策の目安', 3],
+        ['強い対策の目安', 8],
+      ],
+    },
+    'AIR.14': {
+      unit: 'AQI',
+      rows: [
+        ['良好・上限', 50],
+        ['中程度・上限', 100],
+        ['敏感群に不健康・上限', 150],
+        ['不健康・上限', 200],
+        ['非常に不健康・上限', 300],
+      ],
+    },
+    'RIV.13': {
+      unit: 'pH',
+      rows: [
+        ['農業用利水点・下限', 6],
+        ['農業用利水点・上限', 7.5],
+      ],
+    },
+    'RIV.15': {
+      unit: 'm',
+      rows: [
+        ['氾濫注意水位', 4.5],
+        ['避難判断水位', 5.4],
+        ['氾濫危険水位', 5.5],
+      ],
+    },
+    'WX.44': { unit: '℃', rows: [['NEXUS暖房度日・基準気温', 18]] },
+    'WX.45': { unit: '℃', rows: [['NEXUS冷房度日・基準気温', 24]] },
+    'AST.09': { unit: '°', rows: [['常用薄明・太陽伏角', 6]] },
+    'AST.10': { unit: '°', rows: [['常用薄明・太陽伏角', 6]] },
+    'AST.11': { unit: '°', rows: [['航海薄明・太陽伏角', 12]] },
+    'AST.12': { unit: '°', rows: [['航海薄明・太陽伏角', 12]] },
+    'AST.13': { unit: '°', rows: [['天文薄明・太陽伏角', 18]] },
+    'AST.14': { unit: '°', rows: [['天文薄明・太陽伏角', 18]] },
+    'AST.15': { unit: '日', rows: [['朔望月の平均（概数）', 29.5]] },
     'AIR.03': {
       unit: 'mg/m³',
       rows: [
@@ -4240,6 +4322,79 @@ const figures525 = {
     'SOC.34': { unit: '人/千出生', rows: [['2030年目標（以下）', 12]], policy: true },
   };
   const indicatorAnomalyIds = ['WX.05', 'WX.06', 'SEA.32'];
+  const indicatorSignedIds = [
+    'WX.14',
+    'RIV.02',
+    'FIN.68',
+    'FIN.69',
+    'FIN.70',
+    'FIN.97',
+    'FIN.98',
+    'FIN.99',
+    'FIN.100',
+    'FIN.101',
+  ];
+  const indicatorAngleIds = ['AST.04', 'AST.20', 'AST.05', 'AST.06', 'AST.21', 'AST.22'];
+  function renderIndicatorAngle(panel, c) {
+    panel.dataset.displayType = 'angular_reference';
+    const altitude = ['AST.04', 'AST.20'].includes(c.id);
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 180');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '180');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', altitude ? '高度の基準図' : '方位の基準図');
+    const add = (tag, attrs, label) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
+      if (label) el.textContent = label;
+      svg.append(el);
+    };
+    const line = (x1, y1, x2, y2) =>
+      add('line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 1.5 });
+    const label = (x, y, value) =>
+      add(
+        'text',
+        { x, y, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 12 },
+        value,
+      );
+    if (altitude) {
+      add('path', {
+        d: 'M 70 145 A 100 100 0 0 1 170 45',
+        fill: 'none',
+        stroke: '#638ebb',
+        'stroke-width': 3,
+      });
+      line(170, 45, 170, 145);
+      line(70, 145, 220, 145);
+      label(170, 32, '天頂 90°');
+      label(65, 163, '水平 0°');
+    } else {
+      add('circle', {
+        cx: 140,
+        cy: 90,
+        r: 56,
+        fill: 'none',
+        stroke: '#638ebb',
+        'stroke-width': 3,
+      });
+      line(140, 34, 140, 146);
+      line(84, 90, 196, 90);
+      label(140, 22, '北 0°');
+      label(225, 94, '東 90°');
+      label(140, 166, '南 180°');
+      label(52, 94, '西 270°');
+    }
+    panel.append(svg);
+    panel.append(
+      E(
+        'small',
+        '角度の定義図。観測地点・時刻・角度規約の照合前は現在位置を表示しません。',
+        'official-meta',
+      ),
+    );
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -4278,11 +4433,16 @@ const figures525 = {
     }
   }
   function renderIndicatorAnomaly(panel, c, rec, rule) {
-    panel.dataset.displayType = 'anomaly';
+    const signed = indicatorSignedIds.includes(c.id);
+    panel.dataset.displayType = signed ? 'signed_difference' : 'anomaly';
     const position = rec.unitMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
     const diagram = E('div', null, 'official-deviation');
     const labels = E('div', null, 'official-deviation-labels');
-    labels.append(E('span', '負の偏差'), E('strong', '基準 0'), E('span', '正の偏差'));
+    labels.append(
+      E('span', signed ? '負の差' : '負の偏差'),
+      E('strong', '基準 0'),
+      E('span', signed ? '正の差' : '正の偏差'),
+    );
     diagram.append(labels);
     const track = E('div', null, 'official-deviation-track');
     if (position) {
@@ -4303,7 +4463,9 @@ const figures525 = {
     panel.append(
       E(
         'small',
-        '選択系列の符号と偏差量を表示。公式平年値との基準期間・地点の一致は未監査。',
+        signed
+          ? '選択系列の差の符号を表示。比較対象・期間・算出条件の一致は未監査。'
+          : '選択系列の符号と偏差量を表示。公式平年値との基準期間・地点の一致は未監査。',
         'official-meta',
       ),
     );
@@ -4419,8 +4581,10 @@ const figures525 = {
       );
     } else if (rule && indicatorComparisons[c.id]) {
       renderIndicatorComparison(panel, c, rec, indicatorComparisons[c.id]);
-    } else if (rule && indicatorAnomalyIds.includes(c.id)) {
+    } else if (rule && (indicatorAnomalyIds.includes(c.id) || indicatorSignedIds.includes(c.id))) {
       renderIndicatorAnomaly(panel, c, rec, rule);
+    } else if (rule && indicatorAngleIds.includes(c.id)) {
+      renderIndicatorAngle(panel, c);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');

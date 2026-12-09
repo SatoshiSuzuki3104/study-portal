@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -295,7 +295,7 @@ test('Wikipedia introduction preserves the stored wording and uses shared annota
 
 test('expanded reference diagrams use explicit reference units and numeric thresholds', () => {
   const comparisons = indicator.indicatorComparisons;
-  assert.equal(Object.keys(comparisons).length, 30);
+  assert.equal(Object.keys(comparisons).length, 48);
   assert.equal(comparisons['AIR.03'].unit, 'mg/m³');
   assert.equal(comparisons['AIR.03'].rows[1][1], 0.2);
   assert.equal(comparisons['AIR.18'].unit, 'ppm');
@@ -305,4 +305,24 @@ test('expanded reference diagrams use explicit reference units and numeric thres
   assert.equal(comparisons['SW.17'].rows[4][1], 2000);
   assert.equal(comparisons['WX.29'].rows[3][1], 90);
   assert.ok(officialTemplate.includes("panel.dataset.displayType = 'personal_observation'"));
+});
+
+test('new reference diagrams preserve distinct units and signed series', () => {
+  const comparisons = indicator.indicatorComparisons;
+  assert.equal(comparisons['WX.15'].rows[3][1], 30);
+  assert.equal(comparisons['WX.57'].rows[2][1], 1000);
+  assert.equal(comparisons['RIV.13'].rows[1][1], 7.5);
+  assert.equal(comparisons['AST.14'].unit, '°');
+  assert.equal(comparisons['AST.14'].rows[0][1], 18);
+  assert.equal(comparisons['WX.44'].unit, '℃');
+  assert.equal(comparisons['WX.45'].rows[0][1], 24);
+  assert.equal(indicator.indicatorSignedIds.length, 10);
+  assert.equal(indicator.indicatorAngleIds.length, 6);
+  const ids = [
+    ...Object.keys(comparisons),
+    ...indicator.indicatorSignedIds,
+    ...indicator.indicatorAngleIds,
+  ];
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
 });
