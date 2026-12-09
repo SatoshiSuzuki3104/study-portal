@@ -151,6 +151,33 @@ def run(browser, width):
         if name == "絶景一覧":
             assert panel.get_by_role("button", name="観測画像を表示").count() == 100
         assert len(requests) == 2, requests
+    # Synthetic mass-import verifies pagination and local-only behavior.
+    panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+    assert panel.locator("article").count() == 24
+    assert len(requests) == 2, requests
+    search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
+    search.fill("TRAPPIST-1")
+    assert panel.locator("article").count() == 7
+    search.fill("")
+    payload = [{"pl_name": f"Fixture {i:04d} b", "hostname": f"Fixture {i:04d}"} for i in range(6476)]
+    file_input = panel.locator("input[type=file]")
+    file_input.set_input_files(
+        {"name": "fixture.json", "mimeType": "application/json", "buffer": json.dumps(payload).encode()}
+    )
+    panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+    assert panel.locator("article").count() == 24
+    panel.get_by_role("button", name="次のページ", exact=True).click()
+    assert panel.get_by_role("heading", name="Fixture 0024 b", exact=True).count() == 1
+    search.fill("Fixture 6475")
+    assert panel.locator("article").count() == 1
+    assert panel.get_by_role("heading", name="Fixture 6475 b", exact=True).count() == 1
+    search.fill("")
+    file_input.set_input_files(
+        {"name": "invalid.json", "mimeType": "application/json", "buffer": b'[{"pl_name":"Earth"}]'}
+    )
+    panel.get_by_text("JSONを読み込めませんでした。", exact=False).wait_for()
+    assert panel.locator("article").count() == 24
+    assert len(requests) == 2, requests
     # All three catalogs use the same attributed photo renderer.
     items = json.loads(CATALOG)
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
