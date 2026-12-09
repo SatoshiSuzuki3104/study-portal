@@ -796,9 +796,21 @@ ${schema}`;
 const PAPER_RESEARCH_LENSES = [
   ['compare', '文献比較', '複数の研究の結論、対象、方法、結果、矛盾点、限界を比較する。'],
   ['theory', '原理・数式', '物理機構、式の導出、単位、仮定、境界条件、適用限界を整理する。'],
-  ['engineering', '技術・実務', '技術報告、特許、規格、事故事例から設計・運用上の示唆を抽出する。'],
-  ['observation', '観測データの検証', 'データ定義、期間、標本、欠測、交絡、競合仮説、検証方法を整理する。'],
-  ['history', '研究史・最前線', '重要な基礎研究、転換点、最新研究、反証と未解決問題を時系列で整理する。'],
+  [
+    'engineering',
+    '技術・実務',
+    '技術報告、特許、規格、事故事例から設計・運用上の示唆を抽出する。',
+  ],
+  [
+    'observation',
+    '観測データの検証',
+    'データ定義、期間、標本、欠測、交絡、競合仮説、検証方法を整理する。',
+  ],
+  [
+    'history',
+    '研究史・最前線',
+    '重要な基礎研究、転換点、最新研究、反証と未解決問題を時系列で整理する。',
+  ],
 ];
 function paperResearchLabPrompt(question, context, lens, level, date) {
   const selected = PAPER_RESEARCH_LENSES.find((entry) => entry[0] === lens);
@@ -916,7 +928,7 @@ function paperResearchParseNote(raw) {
   if (typeof raw !== 'string' || raw.length > 64000) throw Error('入力は64,000文字以内にしてください。');
   let data;
   try {
-    data = JSON.parse(raw.trim().replace(/^\`\`\`(?:json)?\s*\n/i, '').replace(/\n\`\`\`\s*$/, ''));
+    data = JSON.parse(raw.trim().replace(/^```(?:json)?\s*\n/i, '').replace(/\n```\s*$/, ''));
   } catch (_) {
     throw Error('有効な研究ノートJSONを入力してください。');
   }
@@ -1077,7 +1089,8 @@ function paperRenderResearchNotes(panel) {
   };
   input.oninput = invalidate;
   clear.onclick = () => {
-    if (input.value.trim() && !window.confirm('未保存の研究ノート入力を消去しますか？')) return;
+    if (input.value.trim() && !window.confirm('未保存の研究ノート入力を消去しますか？'))
+      return;
     input.value = '';
     invalidate();
   };
@@ -1109,7 +1122,10 @@ function paperRenderResearchNotes(panel) {
         detail.append(
           item('summary', source.type + ' ｜ ' + source.title),
           item('p', '確認範囲（申告）：' + source.scope),
-          item('p', '発行主体・公開日：' + (source.publisher || '不明') + ' ｜ ' + (source.date || '不明')),
+          item(
+            'p',
+            '発行主体・公開日：' + (source.publisher || '不明') + ' ｜ ' + (source.date || '不明'),
+          ),
           item('p', '原典URL：' + (source.url || '未記載')),
           item('p', '主張：' + (source.claim || '未記載')),
           item('p', '限界：' + (source.limitations || '未記載')),
@@ -1127,9 +1143,7 @@ function paperRenderResearchNotes(panel) {
   };
   save.onclick = () => {
     if (!current) return;
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(current)], { type: 'application/json' }),
-    );
+    const url = URL.createObjectURL(new Blob([JSON.stringify(current)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'nexus-research-' + todayJST() + '.json';
@@ -1173,7 +1187,10 @@ function paperRenderResearchNotes(panel) {
       const remove = item('button', '削除');
       remove.type = 'button';
       remove.onclick = async () => {
-        if (busy || !window.confirm('この研究ノートを削除しますか？ 必要なら先にJSON書出してください。'))
+        if (
+          busy ||
+          !window.confirm('この研究ノートを削除しますか？ 必要なら先にJSON書出してください。')
+        )
           return;
         busy = true;
         try {
