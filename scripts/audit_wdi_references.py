@@ -20,7 +20,8 @@ def fetch(row):
             raw = response.read(2_000_000)
         payload = json.loads(raw)
         item = next(
-            x for x in payload[1]
+            x
+            for x in payload[1]
             if x.get("id") == row["code"] and str(x.get("source", {}).get("id")) == "2"
         )
         if not item.get("name") or not item.get("sourceNote"):
