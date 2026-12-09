@@ -2118,7 +2118,14 @@
     "category": "宇宙",
     "body": "Hubble観測。若い星からの紫外線で周囲のガスが電離する星形成領域です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic1808a.jpg",
+      "source": "https://esahubble.org/images/heic1808a/",
+      "credit": "NASA, ESA, STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約4,000光年先の星形成領域。2018年2月12〜18日にWFC3で観測した画像は、星雲全体のうち約4光年幅の領域を写しています。星雲全体は幅約55光年、高さ約20光年です。"
   },
   {
     "id": "V72",
@@ -2194,7 +2201,14 @@
     "category": "宇宙",
     "body": "Hubble観測。多数の恒星で構成される星団。分解された個々の星を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo9012a.jpg",
+      "source": "https://esahubble.org/images/opo9012a/",
+      "credit": "NASA/ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "1990年公開の比較画像。左はチリの地上4m望遠鏡（分解能1.5秒角）、右はHubbleの微光天体カメラ（恒星像の直径0.08秒角）。密集する星を分離して観測する能力の違いを示します。"
   },
   {
     "id": "V78",
@@ -2202,7 +2216,14 @@
     "category": "宇宙",
     "body": "Hubble観測。明るいガスと暗い塵が共存する星形成領域。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0305a.jpg",
+      "source": "https://esahubble.org/images/heic0305a/",
+      "credit": "European Space Agency, NASA, and J. Hester (Arizona State University)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5,500光年先の星形成領域。若い大質量星の紫外線が冷たい水素ガスを加熱し、波状の構造を作ります。画像の色は硫黄・水素・酸素の放射を区別するために割り当てられています。"
   },
   {
     "id": "V79",
@@ -2233,7 +2254,14 @@
     "category": "宇宙",
     "body": "Hubble観測。いて座方向の球状星団。高密度の恒星集団を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1514a.jpg",
+      "source": "https://esahubble.org/images/potw1514a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1万光年先、直径約70光年の球状星団の中心部。密集する恒星を分解した画像です。手前のガスと塵による減光もあり、恒星の分布や進化を調べる際にはその影響を考慮する必要があります。"
   },
   {
     "id": "V82",
@@ -2309,7 +2337,14 @@
     "category": "宇宙",
     "body": "Hubble観測。アンドロメダ銀河の伴銀河。大きな銀河と小さな銀河の構造を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo9209a.jpg",
+      "source": "https://esahubble.org/images/opo9209a/",
+      "credit": "Tod R. Lauer/NASA/ESA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "1991年8月17日の緑色光による観測。中心へ向かって明るさが増す様子が、恒星の強い集中を示します。原典の理論モデルは約300万太陽質量の中心ブラックホールと整合するとしています。"
   },
   {
     "id": "V88",
@@ -2340,7 +2375,14 @@
     "category": "宇宙",
     "body": "Hubble観測。若い星が生まれるガスと塵の領域。星形成の観測例です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/heic0601a.jpg",
+      "source": "https://esahubble.org/images/heic0601a/",
+      "credit": "NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2004〜2005年のHubble画像520枚と地上観測を合成したモザイク。3,000個以上の恒星が写り、中心のトラペジウムの紫外線が星雲に空洞を形成しています。"
   },
   {
     "id": "V91",
@@ -2348,7 +2390,14 @@
     "category": "宇宙",
     "body": "Hubble観測。オリオン大星雲に隣接する電離ガス領域。周辺の暗い塵との境界を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1109a.jpg",
+      "source": "https://esahubble.org/images/potw1109a/",
+      "credit": "ESA/Hubble & NASA",
+      "license": "CC BY 4.0"
+    },
+    "summary": "オリオン大星雲M42と暗い塵の帯で隔てられた星形成領域。ACSの555nmと814nmの観測を合成し、若い高温星や塵に覆われたさらに若い星の周囲の構造を示しています。"
   },
   {
     "id": "V92",
@@ -2364,7 +2413,14 @@
     "category": "宇宙",
     "body": "Hubble観測。明るい若い星と周囲の星間物質の関係に注目します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/opo0420a.jpg",
+      "source": "https://esahubble.org/images/opo0420a/",
+      "credit": "NASA, ESA and AURA/Caltech",
+      "license": "CC BY 4.0"
+    },
+    "summary": "DSSの地上観測写真にHubbleの精密誘導センサーの観測範囲を重ねた図。2004年の発表では、このセンサーによる測定でプレアデス星団までの距離を約440光年と求めています。"
   },
   {
     "id": "V94",
@@ -2388,7 +2444,14 @@
     "category": "宇宙",
     "body": "Hubble観測。多数の球状星団を持つ銀河。渦巻銀河との形態の違いを考えます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.esahubble.org/archives/images/screen/potw1911a.jpg",
+      "source": "https://esahubble.org/images/potw1911a/",
+      "credit": "ESA/Hubble & NASA, J. Blakenslee, P Cote et al.",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約5,600万光年先の楕円銀河。約6,000個の球状星団を持ち、中心には太陽質量の5億倍を超えるブラックホールがあるとされています。この赤外線画像には中心からのX線は写っていません。"
   },
   {
     "id": "V97",
