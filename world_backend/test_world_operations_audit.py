@@ -125,9 +125,7 @@ class TestOperationsAudit(unittest.TestCase):
                 result = inspect_source("a", NOW, fetch)["diagnostics"]
                 self.assertEqual(result["state"], expected)
                 self.assertEqual(result["hours_since_attempt"], 1)
-                self.assertEqual(
-                    result["publication_deadline_status"], "not_verified"
-                )
+                self.assertEqual(result["publication_deadline_status"], "not_verified")
 
     def test_diagnostic_signals_do_not_copy_raw_message(self):
         def fetch(source, accepted_only):
@@ -136,22 +134,16 @@ class TestOperationsAudit(unittest.TestCase):
             return [
                 {
                     **row(source, 5, "partial", 0),
-                    "error": (
-                        "CPC CDAS dates not yet available: SECRET_FIXTURE; "
-                        "license hold; not saved"
-                    ),
+                    "error": "CPC CDAS dates not yet available: SECRET_FIXTURE; license hold; not saved",
                 }
             ]
 
         result = inspect_source("a", NOW, fetch)
         self.assertEqual(
-            result["diagnostics"]["signals"],
-            ["provider_dates_unavailable", "license_hold"],
+            result["diagnostics"]["signals"], ["provider_dates_unavailable", "license_hold"]
         )
         self.assertNotIn("SECRET_FIXTURE", str(result))
-        self.assertEqual(
-            result["diagnostics"]["publication_deadline_status"], "not_verified"
-        )
+        self.assertEqual(result["diagnostics"]["publication_deadline_status"], "not_verified")
 
     def test_unknown_log_message_and_transport_are_not_publication_proof(self):
         for message, expected in (
