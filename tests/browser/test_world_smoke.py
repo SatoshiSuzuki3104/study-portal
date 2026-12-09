@@ -199,10 +199,19 @@ def check_indicator_backgrounds(browser):
                         if (!style.backgroundImage.includes('data:image/svg+xml,')
                             || !style.backgroundImage.includes(encodeURIComponent(background.svg))
                             || style.backgroundRepeat !== 'no-repeat'
-                            || style.backgroundSize !== '100% auto'
+                            || !['100%', '100% auto'].includes(style.backgroundSize)
                             || Number(style.opacity) !== (dark ? 0.22 : 1)
                             || panel.scrollWidth > panel.clientWidth + 1) {
-                            throw new Error('Background CSS mismatch: ' + id);
+                            throw new Error('Background CSS mismatch: ' + id + ' ' + JSON.stringify({
+                                imageMatches: style.backgroundImage.includes(
+                                    encodeURIComponent(background.svg)),
+                                repeat: style.backgroundRepeat,
+                                size: style.backgroundSize,
+                                opacity: style.opacity,
+                                scrollWidth: panel.scrollWidth,
+                                clientWidth: panel.clientWidth,
+                                dark,
+                            }));
                         }
                     }
                     return {count: ids.length, elapsedMs: performance.now() - start};
