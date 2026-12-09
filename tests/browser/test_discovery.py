@@ -53,7 +53,8 @@ def run(browser, width):
         };
     }""")
     # Exercise the actual read-only bridge, with synthetic authentication state.
-    page.add_script_tag(content="""(() => {
+    page.add_script_tag(
+        content="""(() => {
         const plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
         const account = () => fixture.account;
         const blocked = false, pausedStorage = false;
@@ -61,7 +62,9 @@ def run(browser, width):
             const session = fixture.account ? {} : null;
             const accountKey = fixture.account;
             const transition = fixture.transition;
-            """ + BRIDGE + """
+            """
+        + BRIDGE
+        + """
         };
         window.switchFixture = (account, transition = false) => {
             fixture.account = account;
@@ -70,7 +73,8 @@ def run(browser, width):
             window.dispatchEvent(new Event('nexus-discovery-context'));
         };
         install();
-    })();""")
+    })();"""
+    )
     page.add_script_tag(content=SCRIPT)
     launch = page.locator("#nx-discovery-open")
     panel = page.locator("#nx-discovery")
@@ -122,11 +126,19 @@ def run(browser, width):
     assert len(requests) == 2, requests
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
     assert len(keys) == 3, keys
-    print(json.dumps({
-        "viewport": width, "cycles": 20, "median_ui_ms": round(statistics.median(durations), 2),
-        "residual_rooms": 0, "catalog_requests": 1, "external_requests": 0,
-        "scope_isolation": "passed",
-    }))
+    print(
+        json.dumps(
+            {
+                "viewport": width,
+                "cycles": 20,
+                "median_ui_ms": round(statistics.median(durations), 2),
+                "residual_rooms": 0,
+                "catalog_requests": 1,
+                "external_requests": 0,
+                "scope_isolation": "passed",
+            }
+        )
+    )
     page.close()
 
 
