@@ -1767,10 +1767,14 @@ body.practice-mode main {
     gap: 10px;
   }
   .ojt408stages {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .ojt408stage {
     min-height: 0;
+    padding: 10px;
+    gap: 5px;
+    overflow-wrap: anywhere;
   }
   .ojt408overview {
     padding: 12px;
@@ -2781,14 +2785,25 @@ header.nexus-command-center {
 }
 @media (max-width: 680px) {
   header.nexus-command-center {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
     min-height: 0;
     padding-block: 8px;
   }
   .nexus-command-center .sp41brand {
     min-width: 0;
     gap: 6px;
+  }
+  .nexus-command-center .sp41brand h1 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow-wrap: normal;
+  }
+  .nexus-command-center .sp41brand .tag {
+    display: inline-block;
+    white-space: nowrap;
   }
   .nexus-command-center .sp41brand img {
     width: 32px;
@@ -2798,8 +2813,34 @@ header.nexus-command-center {
     display: none;
   }
   .nexus-command-center > .nexus-command-controls {
-    justify-content: flex-end;
-    flex-wrap: nowrap;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nexus-command-center > .nexus-command-controls > * {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .nexus-command-center .nexus-command-controls > button,
+  .nexus-command-center .theme-control > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .nexus-command-center > .nexus-command-controls .theme-control {
+    min-width: 0;
+  }
+  .nexus-command-center > .nexus-command-controls #themeSelect {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #cloudPanel .cloud-top > .row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  #cloudPanel .cloud-top > .row > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .nexus-command-center #studyModes {
     gap: 4px;
@@ -2897,6 +2938,75 @@ header.nexus-command-center {
     min-height: 44px;
     max-width: 100%;
     white-space: normal;
+  }
+}
+
+/* World analysis: separate controls and sections without changing chart geometry. */
+#world500Chart > div:has(> .world500-select-field) {
+  align-items: center;
+  padding-block: 4px;
+}
+#world500Chart > div:has(> .world500-select-field) > .world500-select-field,
+#world500Chart > details > div > .world500-select-field,
+#world500Chart .world500-chart-picker > .world500-select-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+#world500Chart > div > .world500-select-field > select,
+#world500Chart > details > div > .world500-select-field > select,
+#world500Chart .world500-chart-picker > .world500-select-field > select {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#world500Chart > small {
+  display: block;
+  margin-block: 8px;
+  line-height: 1.6;
+}
+#world500Chart > p {
+  margin-block: 8px 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#world500Chart > details {
+  margin-block: 12px 18px;
+  padding-block: 8px;
+}
+#world500Chart > details[open] > summary {
+  margin-bottom: 10px;
+}
+#world500Chart > details > div > .world500-select-field {
+  margin-block: 10px;
+}
+#world500Chart .world500-chart-picker > h3,
+#world500Chart .world500-analysis-workspace > div > h3,
+#world500Chart .world500-theme > h3 {
+  margin: 0 0 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#world500Chart .world500-chart-picker > p {
+  margin-block: 8px;
+}
+#world500Chart .world500-chart-picker > .world500-select-field {
+  margin-block: 10px;
+}
+@media (max-width: 560px) {
+  #world500Chart > div:has(> .world500-select-field) > .world500-select-field,
+  #world500Chart > details > div > .world500-select-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+  #world500Chart > div > .world500-select-field > select,
+  #world500Chart > details > div > .world500-select-field > select {
+    width: 100%;
   }
 }
 
