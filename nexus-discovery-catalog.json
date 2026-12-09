@@ -624,7 +624,14 @@
     "category": "地形",
     "body": "モーリタニアの台地と砂丘を宇宙から観察します。地形が風と砂の運搬を変える様子が見どころです。",
     "url": "https://science.nasa.gov/earth/earth-observatory/black-mesas-and-sand-dunes-in-mauritania-151705/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/151000/151705/iss069e009197_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/black-mesas-and-sand-dunes-in-mauritania-151705/",
+      "credit": "ISS Crew Earth Observations Facility and Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年5月3日のISS撮影。モーリタニアの平原より300〜400m高い砂岩の台地が風を弱め、風上斜面に砂を堆積させます。風下では渦によって砂が運び去られるため、堆積の分布が異なります。"
   },
   {
     "id": "T16",
@@ -1114,7 +1121,14 @@
     "category": "地球観測",
     "body": "河口の分流と島々がつくる細かな模様。河川が運ぶ堆積物と北極圏の水環境を衛星画像から考えます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/lena-river-delta-2704/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/2000/2704/landsat_art_lena_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lena-river-delta-2704/",
+      "credit": "USGS EROS Data Center Satellite Systems Branch",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2000年7月27日のLandsat 7/ETM+観測。全長約4,400kmのレナ川が北極海へ流れ込むデルタを、短波赤外・赤外・赤の波長で合成しています。湿地はシベリアの野生生物の繁殖地です。"
   },
   {
     "id": "V42",
@@ -1122,7 +1136,14 @@
     "category": "地球観測",
     "body": "複数年の衛星画像を見比べ、海に向かって伸びるデルタの形を観察します。観測機器の違いによる見え方の変化にも注意します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/mississippi-river-delta-8103/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/8000/8103/missdelta_etm_2001288_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/mississippi-river-delta-8103/",
+      "credit": "NASA image created by Jesse Allen, using data provided by the University of Maryland’s Global Land Cover Facility",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2001年10月15日のLandsat 7画像。原典の1976年画像と比較すると河口部の堆積による陸地形成や海岸線の後退が見られます。ただしセンサーの違いも画像の色や細部に影響します。"
   },
   {
     "id": "V43",
@@ -1130,7 +1151,14 @@
     "category": "地球観測",
     "body": "アフリカの湿地へ流れ込む季節的な洪水を衛星画像で見ます。水の供給に伴う湿地の広がりが見どころです。",
     "url": "https://science.nasa.gov/earth/earth-observatory/okavango-delta-84078/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84078/ISS040-E-008209_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/okavango-delta-84078/",
+      "credit": "ISS Crew Earth Observations Facility and Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年6月6日のISS撮影。太陽光の鏡面反射がカラハリ砂漠の内陸デルタの水域を際立たせます。アンゴラ高地からの洪水が約150kmの湿地を潤し、流入水の約2%だけがデルタ外へ流出します。"
   },
   {
     "id": "V44",
@@ -1138,7 +1166,14 @@
     "category": "地球観測",
     "body": "ファグラダルスフィヤル付近の噴火を捉えたLandsatの資料。夜間にも識別される高温の溶岩に注目します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/landsat-views-a-nighttime-eruption-148085/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/148000/148085/iceland_oli_2021081_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/landsat-views-a-nighttime-eruption-148085/",
+      "credit": "NASA Earth Observatory image by Joshua Stevens, using Landsat data from the U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2021年3月22日のLandsat 8夜間観測。アイスランドの噴火で流れる高温の溶岩を短波赤外・近赤外のバンドで可視化しました。溶岩の熱放射を利用して夜間にも火山活動を観察できます。"
   },
   {
     "id": "V45",
@@ -1146,7 +1181,14 @@
     "category": "地球観測",
     "body": "マウント・マイケルの山頂を調べた衛星観測。遠隔地の火山活動を熱の情報から研究する事例です。",
     "url": "https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/145000/145328/lavalakeswir_oli_201831_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/",
+      "credit": "NASA Earth Observatory images by Lauren Dauphin, using Landsat data from the U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2018年1月31日のLandsat観測。南サンドイッチ諸島のマイケル山で、約30年分の複数衛星の熱異常を調べ、幅約110mの持続的な溶岩湖の存在を確認しました。"
   },
   {
     "id": "V46",
@@ -1154,7 +1196,14 @@
     "category": "地形",
     "body": "モーリタニアに広がる巨大な同心円状地形。宇宙から識別できる岩石の模様を観察し、侵食と地質構造について考えます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/the-eye-of-sahara-150060/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/150000/150060/iss063e043607_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/the-eye-of-sahara-150060/",
+      "credit": "ISS Crew Earth Observations Facility and Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2020年7月10日のISS撮影。直径約40kmのリシャット構造は、隕石衝突跡ではなく隆起した地質ドームです。岩石の侵食速度の違いが同心円状の尾根を生み出しました。"
   },
   {
     "id": "V47",
@@ -1170,7 +1219,14 @@
     "category": "地球観測",
     "body": "タンザニアの塩湖の色と形を衛星画像で観察します。水位や塩類に富む環境が湖の景観に与える影響を考えます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/lake-natron-tanzania-5465/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5465/natron_ast_2003067_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/lake-natron-tanzania-5465/",
+      "credit": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "タンザニアのナトロン湖は地溝帯の火山灰などに由来する強アルカリ性の塩湖です。降雨量や流入する温水によって水質と温度が変化し、フラミンゴの重要な繁殖地となっています。"
   },
   {
     "id": "V49",
@@ -1178,7 +1234,14 @@
     "category": "海洋観測",
     "body": "MISRによる自然色画像でオーストラリア沿岸のサンゴ礁を観察します。浅海と外洋の色の違いに注目します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/australias-great-barrier-reef-1337/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/1000/1337/PIA03401_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/australias-great-barrier-reef-1337/",
+      "credit": "NASA/GSFC/LaRC/JPL, MISR Team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "オーストラリアのクイーンズランド州沿岸を宇宙から観察した画像。沖合のサンゴ礁や島々が海岸線に沿って分布し、陸域にはサトウキビ栽培などの土地利用が見えます。"
   },
   {
     "id": "V50",
