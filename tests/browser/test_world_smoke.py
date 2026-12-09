@@ -1558,6 +1558,7 @@ def main():
             const rows=[];
             for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]],['WX.05',[3,-2,4]],['WX.06',[-3,2,-4]]]){
                 for(let i=0;i<3;i++){
+                    if(metric_id==='WX.03' && i===1) continue;
                     const local_date=['2024-02-28','2024-02-29','2024-03-01'][i];
                     const source_id='om_archive',location_id='tsukamoto-grid:fixture',data_type='ANALYSIS';
                     rows.push({record_id:metric_id+local_date,metric_id,local_date,source_id,location_id,data_type,revision:1,payload:{metric_id,local_date,source_id,location_id,data_type,canonical_unit:'℃',value_numeric:values[i],fetched_at:'2024-03-02T00:00:00Z',location:{name:'模擬塚本'},extra:{}}});
@@ -1631,6 +1632,12 @@ def main():
         readout = first.locator(".world500-chart-readout")
         assert "2024-03-01" in readout.inner_text()
         assert "30 ℃" in readout.inner_text()
+        assert plot.evaluate("""svg => {
+            const paths = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
+            const segments = paths.map(path => (path.getAttribute('d').match(/M/g) || []).length);
+            return segments.includes(2) && segments.filter(count => count === 1).length >= 2 &&
+                paths.every(path => !/NaN|Infinity/.test(path.getAttribute('d')));
+        }"""), "Missing day must split the line rather than interpolate it"
         plot.focus()
         page.keyboard.press("ArrowLeft")
         assert "2024-02-29" in readout.inner_text()
@@ -1674,6 +1681,18 @@ def main():
         bar_plot = bar_card.locator("svg.world500-interactive-plot")
         bar_plot.scroll_into_view_if_needed()
         assert bar_card.locator(".world500-bar-density-note").count() == 0
+        assert bar_plot.evaluate("""svg => {
+            const baselines = svg.querySelectorAll('[data-zero-baseline]');
+            if (baselines.length !== 1) return false;
+            const baseline = Number(baselines[0].getAttribute('y1'));
+            const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];
+            const positive = bars.filter(bar => Number(bar.getAttribute('y')) < baseline - 1e-6);
+            const negative = bars.filter(bar => Math.abs(Number(bar.getAttribute('y')) -
+                baseline) < 1e-6 && Number(bar.getAttribute('height')) > 0);
+            return positive.length === 3 && negative.length === 3 && positive.every(bar =>
+                Math.abs(Number(bar.getAttribute('y')) + Number(bar.getAttribute('height')) -
+                    baseline) < 1e-6);
+        }"""), "Signed bars must extend from the zero baseline in the correct direction"
         assert bar_plot.evaluate("""svg => {
             const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];
             const dates = [...svg.querySelectorAll('.world500-axis-date')];
