@@ -1,0 +1,1026 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "BIO",
+  "items": {
+    "BIO.08": {
+      "metric_id": "BIO.08",
+      "title_ja": "積算気温",
+      "title_en": "Cumulative daily mean temperature",
+      "unit": "℃・日",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "生物季節学では生物の発育や季節現象を温度履歴と関連付けて理解するため、温度を時間について積算する方法が用いられる。代表的な度日の指標には基準温度を超えた部分を積算するものがあり、作物や昆虫の発育の推定などに利用される。ただし積算期間、基準温度、日平均温度の算出方法によって値は変わる。温度の積算は物体の熱エネルギーそのものを測定したものではない。用途によって指標の定義が異なるため、何を足し合わせた値なのかを確認する必要がある。",
+        "scope": "関連概念：Growing degree-day（度日）",
+        "difference": "NEXUS BIO.08は年初からERA5日平均気温を負値も含めて代数的に加算する独自定義。GDDの基準温度超過積算ではない。",
+        "checked_at": "2026-12-09",
+        "ja": null,
+        "en": {
+          "title": "Growing degree-day",
+          "url": "https://en.wikipedia.org/wiki/Growing_degree-day"
+        },
+        "attribution": "英語版Wikipediaの関連概念を参照し独自執筆。逐語引用なし。日本語版の対応記事は未確認。"
+      },
+      "article": {
+        "version": 1,
+        "title": "積算気温 — 温度履歴の数理と実務",
+        "lead": "符号付き温度積算、日平均、再解析と設備応用を学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日々の気温は上下するが、一定期間の温度の履歴を一つの指標として集約すると、異なる年の季節進行の違いを考えることができる。積算気温は毎日の気温が時間的にどのように蓄積するかを表す。たとえば同じ日付でも、それ以前の気温が全く異なる年は積算値が異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "単に最高気温の記録を比較するのではなく、長期間の温度を扱う点が特徴である。ただし単一の積算値から毎日の気温の変化を復元することはできない。原系列を保持した上で利用することが重要である。"
+                }
+              ],
+              "refs": [
+                "GDD",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "BIO.08は1月1日から対象日までのERA5の日平均気温の代数和を扱う。単位は℃・日であり、日平均気温が負のときにも負の寄与を加える。日平均が0℃ならその日の寄与は0℃・日となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "この定義はNEXUSの計算仕様である。一般的な農業の積算温度は用途ごとに開始日や閾値が異なるため、すべてがこの式に一致するわけではない。温度の基準をケルビンに変えると代数和は日数に応じて変化するので、℃の定義を保持する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想6日の日平均気温を−2、4、10、14、18、−1℃とする。日ごとの寄与は同じ数値の℃・日となり、累積曲線は−2、2、12、26、44、43℃・日と変化する。最初と最後の負の温度によって曲線は減少する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均気温を縦軸にした図と積算値を縦軸にした図は単位が異なる。前者の各日の高さは℃、後者の高さは℃・日である。積算値43という数字だけから最高気温や日々の温度を推定することはできない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "daily"
+                },
+                {
+                  "type": "figure",
+                  "id": "cumulative"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "積算気温という語を使っていても、負値を除く方式や特定温度を超える日の温度を足す方式などがある。BIO.08は全ての有効な日平均気温を符号付きで加える。負の気温が発育を負の方向に進めるという生物学的な主張ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "温度と熱量の混同にも注意する。温度を積算した値は℃・日であり、熱量はJなどの単位で表す。熱量に変換するには対象の熱容量や熱伝達、境界条件などの物理モデルが別途必要である。"
+                }
+              ],
+              "refs": [
+                "GDD",
+                "NARO"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "BIO.09は日平均気温が10℃を超える分のみを積算する指標であり、BIO.08とは計算関数が異なる。BIO.01・02の桜の開花や満開、BIO.03・04の黄葉紅葉などと温度履歴を比較することは可能だが、一定の積算値がそれらの公式発生日を与えるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "温度積算は数値積分、時系列分析、農業気象学、熱工学と関連する。生物現象には日長や休眠、土壌水分なども影響し得る。温度積算が有用な説明変数かどうかは対象現象とデータから検証する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "GDD"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時間とともに変化する気温T(t)を時間積分すると、温度と時間の積の次元を持つ値になる。日平均気温が一日の時間平均であるとすれば、日平均に一日の長さを掛けて足すことは時間積分を日単位で集約する操作に対応する。"
+                },
+                {
+                  "type": "text",
+                  "text": "ただし提供元が日平均を算出する手続きが異なれば同じ積算値になるとは限らない。最高最低の中点は一日の時間平均と一般に一致しない。例えば朝夕の気温変化が非対称なら、同じ最高と最低でも平均は異なり得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=\\int T(t)\\,dt",
+                  "note": "Tは℃、時間は日。温度の積算であり熱量ではない。"
+                }
+              ],
+              "refs": [
+                "GDD",
+                "API"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日付dの積算値A(d)をA(d−1)とその日の日平均気温の和として計算する。年初前の初期値は0とする。日刻みを1日とすれば、A(d)−A(d−1)の数値は日平均気温に一致する。ただし前日と当日が同じ年の連続した有効な記録であることが条件である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想条件で5日間の平均気温が毎日8℃なら40℃・日となる。平均気温を求める逆計算は積算値を有効日数で割る。実際の暦年の日数には閏年の違いがあるため、比較の際は対象期間を明示する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "operation"
+                },
+                {
+                  "type": "math",
+                  "latex": "A_n=\\sum_{i=1}^n T_i\\Delta t",
+                  "note": "T_iは℃、Δt=1日、Aは℃・日。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A_n-A_{n-1}=T_n\\Delta t",
+                  "note": "同一年連続日。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar T=A_n/(n\\Delta t)",
+                  "note": "完全なn日間の平均℃。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "GDD"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ERA5はECMWFが過去の観測資料を数値予報モデルとデータ同化によって組み合わせた再解析であり、塚本の気温計を直接読み取った値ではない。Open-MeteoのHistorical Weather APIから地上2mの日平均気温を取得し、対象地点に対応する格子の系列を用いる。提供されるERA5の格子間隔は0.25度であり、建物の敷地や個々の植栽の微気候を解像するものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra510.pyはモデルにera5、タイムゾーンにAsia/Tokyoを指定する。返却された日付列、℃の単位、UTCオフセット32400秒、地点座標、日平均と最高最低の整合を検査する。観測値の種別はDERIVEDであり、再解析を入力とする計算値である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "ERA",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "入力となる日平均気温には再解析のモデル化や観測網の制約、格子と現地の標高・土地利用の違いが影響する。各日の誤差には相関があり得るため、年初から積算するときに独立な誤差を仮定して過小評価しない。例えば毎日0.5℃の系統的な偏りが30日続けば、単純な温度積算の差は15℃・日になり得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均値は日中と夜間の温度の違いを集約したものなので、同じ日平均でも一日の温度変動は異なる。生物応答が非線形なら時間別に計算した結果と日平均で計算した結果は一致しないことがある。"
+                }
+              ],
+              "refs": [
+                "ERA",
+                "API"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想6日分の累積値43℃・日を6日で割ると平均7.1667℃である。途中までの44℃・日から最後の日に43℃・日へ減少しても計算異常ではない。年初からの符号付きの和では負の温度がそのまま減少分になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ6日間の有効積算温度は12℃・日である。日平均10℃の寄与はBIO.08では10℃・日、BIO.09では0である。二つの指標を比較するときには同じ温度系列を使ったか確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta H=H_n-H_{n-1}",
+                  "note": "日別寄与は符号付き。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "画面の日付を選んだら、対象年、積算開始日、格子座標、入力モデル、日界、欠測の有無を確認する。年初からの期間が揃っていることを先に確認し、表示された数字だけで他の年や他の観測地点との比較を開始しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行コードでは年初の1月1日から連続した日付がない場合、途中で日付が飛んだ場合、日平均気温が欠測した場合はcompleteを偽にして、その年の以後の積算値を出力しない。欠測日を0℃として足し合わせる方式ではない。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この指標には全国一律の法的な正常・異常の判定区分は設定されていない。年初から同一暦日までの積算値を複数年で比較する方法は考えられるが、基準期間や日数を定めた独自集計であり、気象庁の観測所平年値と同じではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "閏年の2月29日を含む比較では、一日多く加算されることがある。暦日を揃えるのか、経過日数を揃えるのかは分析目的によって選択し、比較条件を記録する。日数の違いだけで生じる積算差を気候の変化に帰属させない。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "GDD"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "本教材では塚本周辺のERA5実データを直接取得した時系列は確認できていないため、6日間の仮想温度だけを計算例として使う。実測値、実際の再解析値、本番DBの保存値を仮想値と混ぜない。出典は取得仕様の確認に用いており、図に示す温度の観測根拠ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の二年間で、同じ30日間の平均気温が7℃と9℃なら積算値は210と270℃・日になる。差60℃・日は平均差2℃と30日の積に対応する。この関係は同じ日数の符号付き積算で成立する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "API"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "異なる開始日や期間の積算値を単純に比較してはならない。温度が比較的高い期間でも期間が短ければ積算値が小さい可能性がある。また平均気温が同じでも寒暖の変動が異なれば生物への影響が同じとは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "長期の気候変動を調べるには温度積算だけでなく日平均の分布、極端な高低温、降水、観測方法の変化なども確認する。原因の推定は単純な相関だけでは十分でない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "threshold"
+                }
+              ],
+              "refs": [
+                "GDD",
+                "NARO"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分析を再現するためには入力日付、値、単位、格子、モデル、時刻基準、取得日時、積算開始日を保存し、手元で短い期間の計算を再現する。年初に積算値が新しい年の系列へ切り替わることも確認する。年の途中で異なるモデルのデータを混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較グラフを読む際は対象日と前年の対応、閏日の扱い、欠測、改訂の有無を確かめる。説明変数として使う場合は予測対象の時期より後の気温を誤って使わず、学習と検証を年単位で分離する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "ERA"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "農業では作物の生育や収穫時期と温度履歴を関連付けるために積算温度が使われることがある。利用時には対象品種や生育段階、開始日の定義を確認する。年初からの単純な温度和をすべての作物に当てはめることはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "都市環境や施設管理では季節の気象条件を要約する補助指標として参照できる。設備負荷の分析には日平均だけでなく運転時間、室内外温度差、湿度、日射なども必要となる。"
+                }
+              ],
+              "refs": [
+                "GDD",
+                "NARO"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の建物において熱損失係数UAが0.5kW/Kで、室内外の温度差が5Kの状態を10時間維持したとすると、定常熱損失は2.5kW、熱量は25kWhとなる。この計算は温度差と係数を使うものであり、BIO.08をそのまま熱量に変換した値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "実際には換気、日射、内部発熱、蓄熱、空調機器効率が関係する。消費電力量は熱損失量と等しいとは限らず、機器のCOPや運転制御も確認する。仮想の建物の計算を現地設備の設計根拠としない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=UA\\Delta T\\,t",
+                  "note": "定常の仮想熱伝達。UAはkW/K、温度差K、tはh。QはkWh。"
+                }
+              ],
+              "refs": [
+                "GDD"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職では学校や庁舎の空調、電気使用量、季節ごとの施設運転を評価する機会がある。気象の積算指標は年度ごとの条件の違いを考える参考になるが、設備別電力量や運転時間、設定温度、施設用途が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば空調設備の更新効果を評価する場合は、更新前後の運転条件を比較し、外気条件の差も説明する。施設全体の温度積算だけで機器の劣化や更新効果を決定せず、現場の測定・台帳と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "GDD"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の学習において、地上気温、日平均、時系列データ、再解析と観測の違いを考えるための補助題材となる。特定の過去問への出題を確認したわけではない。設備分野では熱負荷と気象条件の関係、データの積算、単位の次元を考える例にもなる。"
+                },
+                {
+                  "type": "text",
+                  "text": "度日とエネルギーを区別し、電気設備の容量や運転電力量を温度積算値だけで決めない。必要な設備の仕様と測定データに基づいて検討する。資格の関連度は学習の補助を意味し、法的な資格要件を表さない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独自確認問題では負の寄与、日数、温度単位、再解析と実測、欠測、年初の初期値、熱量との区別を確認する。式を覚えるだけでなく何が積算されているかを理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "発展課題として、同じ日数を持つ二年の仮想気温系列を作り、単純積算と有効積算を比較する。日平均を変えず分布だけ変えた場合に、どの指標が変化するかを確かめる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "開始日は",
+                  "answer": "1月1日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力は",
+                  "answer": "ERA5の日平均気温。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測種別は",
+                  "answer": "DERIVED。再解析入力の計算値。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "Asia/Tokyo（JST）。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均−2℃の寄与は",
+                  "answer": "−2℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均4℃の寄与は",
+                  "answer": "4℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均10℃の寄与は",
+                  "answer": "10℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均14℃の寄与は",
+                  "answer": "14℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均18℃の寄与は",
+                  "answer": "18℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想6日間の合計は",
+                  "answer": "43℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最後の日に累積は減るか",
+                  "answer": "−1℃・日減る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測は0℃として加えるか",
+                  "answer": "加えない。年内の以後の出力を停止。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年が変わると",
+                  "answer": "新しい年の積算を開始。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ERA5は現地温度計の直接値か",
+                  "answer": "違う。再解析格子データ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最高最低の中点は必ず日平均か",
+                  "answer": "違う。計算法による。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ開始日が必要か",
+                  "answer": "比較条件として重要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "閏日の扱いは",
+                  "answer": "比較目的に応じ明記する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準10℃は全生物共通の発育零点か",
+                  "answer": "違う。NEXUSの固定計算条件。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "℃・日はJか",
+                  "answer": "違う。熱量への変換には物理条件が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8℃と12℃の二日合計は",
+                  "answer": "20℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想図は本番DB実値か",
+                  "answer": "違う。説明用。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "冷房度日と同じか",
+                  "answer": "違う。目的と基準温度が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "積算値だけで設備容量を決めるか",
+                  "answer": "決めない。機器仕様や負荷を別途評価。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "特定作物の到達量をこの指標で保証するか",
+                  "answer": "保証しない。対象別に校正・検証する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "GDD"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "daily": {
+            "path": "figures/BIO.08/daily.svg",
+            "alt": "仮想の日平均気温",
+            "caption": "6日間の−2、4、10、14、18、−1℃。",
+            "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
+          },
+          "cumulative": {
+            "path": "figures/BIO.08/cumulative.svg",
+            "alt": "累積の推移",
+            "caption": "−2、2、12、26、44、43℃・日。",
+            "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
+          },
+          "operation": {
+            "path": "figures/BIO.08/operation.svg",
+            "alt": "日別寄与の計算",
+            "caption": "日平均気温の符号付き加算。",
+            "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
+          },
+          "pipeline": {
+            "path": "figures/BIO.08/pipeline.svg",
+            "alt": "データ処理",
+            "caption": "ERA5→API→日付・単位検査→年初から積算。",
+            "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
+          },
+          "comparison": {
+            "path": "figures/BIO.08/comparison.svg",
+            "alt": "二つの積算法の比較",
+            "caption": "同一仮想系列でBIO.08=43、BIO.09=12℃・日。",
+            "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
+          },
+          "threshold": {
+            "path": "figures/BIO.08/threshold.svg",
+            "alt": "温度と日別寄与",
+            "caption": "負の気温も符号付きで寄与。",
+            "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "Historical Weather API",
+          "url": "https://open-meteo.com/en/docs/historical-weather-api",
+          "section": "ERA5、日平均気温、日界",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ERA",
+          "organization": "ECMWF",
+          "title": "ERA5 hourly data on single levels",
+          "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
+          "section": "再解析とデータ同化",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "GDD",
+          "organization": "University of Florida IFAS Extension",
+          "title": "Degree-Days: Growing, Heating, and Cooling",
+          "url": "https://ask.ifas.ufl.edu/publication/AE428",
+          "section": "基準温度、度日、冷暖房度日",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "NARO",
+          "organization": "農研機構",
+          "title": "発生消長データと気象データを用いて機械学習により害虫の発生時期を予測する手法",
+          "url": "https://www.naro.go.jp/project/results/5th_laboratory/nipp/2024/nipp24_s13.html",
+          "section": "予測零点と発育零点の区別",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world500_catalog.json",
+          "section": "BIO.08/09",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra510.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world_backend/extra510.py",
+          "section": "climate_rows、daily、climate",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "気候統計・地上観測の補助学習。個別出題の根拠ではない。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "BIO.09",
+          "relation": "同一温度系列の別の積算法"
+        },
+        {
+          "id": "BIO.01",
+          "relation": "桜開花と温度履歴"
+        },
+        {
+          "id": "BIO.02",
+          "relation": "桜満開と温度履歴"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一年・同一格子・同一開始日・同一モデル・同一基準・欠測のない系列で比較。公式の正常異常区分なし。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "年初から日平均気温を負値も含めて足します。",
+            "入力はERA5再解析。単位は℃・日です。",
+            "熱量や特定生物の発育量そのものではありません。"
+          ],
+          "figures": [
+            "cumulative"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "CODE",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "負の気温の日には累積値が減ることがあります。",
+            "JSTの日平均温度を用い、毎年1月1日から積算します。",
+            "欠測があればその年の以後の積算出力を行いません。",
+            "仮想6日間の積算例は43℃・日です。",
+            "施設の電力や発育段階を求めるには別途モデルと測定が必要です。"
+          ],
+          "figures": [
+            "daily",
+            "cumulative",
+            "comparison"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "CODE",
+            "API",
+            "GDD"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "日平均気温",
+          "ERA5"
+        ],
+        "definition": [
+          "代数和"
+        ],
+        "contrast": [
+          "℃・日",
+          "欠測"
+        ],
+        "practice": [
+          "自治体電気職"
+        ],
+        "critical": [
+          "熱量",
+          "発育零点"
+        ]
+      }
+    }
+  }
+}
