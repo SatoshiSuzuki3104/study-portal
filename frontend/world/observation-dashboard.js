@@ -3581,7 +3581,8 @@ function createObservationDashboard({
       audit.unclassified.length;
     appendCrossAnalysis(root);
     const workspace = el('div', '', 'world500-analysis-workspace');
-    const picker = el('aside', '', 'world500-chart-picker');
+    const picker = el('section', '', 'world500-chart-picker');
+    picker.setAttribute('aria-label', 'グラフ一覧');
     const layout = el('div');
     workspace.append(picker, layout);
     root.append(workspace);
