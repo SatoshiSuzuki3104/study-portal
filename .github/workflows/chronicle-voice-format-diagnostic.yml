@@ -1,0 +1,18 @@
+name: CHRONICLE voice formatting diagnostic
+on:
+  push:
+    branches: [qa/chronicle-voice-format-diff]
+permissions:
+  contents: read
+jobs:
+  format-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: |
+          node node_modules/prettier/bin/prettier.cjs --write diary418.js
+          git diff -- diary418.js
