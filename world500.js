@@ -3995,6 +3995,86 @@ function createObservationDashboard({
     root.append(controls, plot);
     redraw();
   }
+  // Only already-loaded, compatible series may support a chart hypothesis.
+  const insightEvidence = new WeakMap();
+  const insightRelated = {
+    WX: 'UP.02 UP.16 UP.15 WX.13 WX.18 WX.15 WX.29 WX.25 WX.19 WX.08 WX.03',
+    UP: 'WX.13 WX.18 WX.19 WX.29 UP.02 UP.16 UP.15 UP.13 UP.21 UP.30 UP.25',
+    AIR: 'WX.15 WX.18 WX.19 WX.25 WX.08 AIR.01 AIR.02 AIR.04 AIR.09 AIR.12',
+    PWR: 'PWR.01 PWR.05 PWR.07 PWR.08 PWR.09 PWR.11 PWR.17 PWR.19',
+    RIV: 'RIV.01 RIV.02 RIV.03 RIV.04 RIV.05 RIV.08 RIV.10',
+    SEA: 'SEA.10 SEA.11 SEA.12 SEA.13 SEA.15 SEA.18 SEA.19 SEA.47 WX.13 WX.15',
+  };
+  function selectInsightRelated(primary, candidates, card, start, end) {
+    if (!primary.length || card.period !== 'day') return [];
+    const ids = new Set(primary.map((item) => item.id));
+    const order = (insightRelated[card.category || primary[0].id.split('.')[0]] || '').split(' ');
+    const dates = [...primary[0].values.keys()]
+      .filter(
+        (date) =>
+          date >= start &&
+          date <= end &&
+          primary.every((item) => Number.isFinite(item.values.get(date))),
+      )
+      .sort();
+    if (dates.length < 2) return [];
+    const latest = dates.at(-1);
+    const compatible = (a, b) => {
+      try {
+        const x = JSON.parse(a.key);
+        const y = JSON.parse(b.key);
+        if (
+          !x[2] ||
+          x[2] !== y[2] ||
+          x[3] !== y[3] ||
+          x[7] !== y[7] ||
+          x[8] !== y[8] ||
+          x[12] !== y[12] ||
+          x[17] !== y[17] ||
+          x[18] !== y[18] ||
+          x[29] !== y[29] ||
+          JSON.stringify(x[30]) !== JSON.stringify(y[30])
+        )
+          return false;
+        // An unknown time basis is not evidence of temporal equivalence.
+        if (!(x[17] && x[18]) && !x[30]) return false;
+        if (x[3] === 'FCST') {
+          const snapshot = JSON.parse(x[31] || '[]');
+          if ((!snapshot[0] && !snapshot[1]) || x[31] !== y[31]) return false;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const output = [];
+    let points = primary.reduce((n, item) => n + item.values.size, 0);
+    for (const id of order) {
+      if (ids.has(id) || output.length >= 6 || primary.length + output.length >= 12) continue;
+      const choices = candidates.filter(
+        (item) =>
+          item.id === id &&
+          !item.rawValues &&
+          primary.every((base) => compatible(base, item)) &&
+          Number.isFinite(item.values.get(latest)),
+      );
+      // Ambiguous alternative providers are not selected silently.
+      const unique = new Map(choices.map((item) => [item.key, item]));
+      if (unique.size !== 1) continue;
+      const item = unique.values().next().value;
+      const values = new Map(
+        dates.filter((date) => Number.isFinite(item.values.get(date))).map((date) => [
+          date,
+          item.values.get(date),
+        ]),
+      );
+      if (values.size < 2 || points + values.size > 300) continue;
+      output.push({ ...item, values });
+      ids.add(id);
+      points += values.size;
+    }
+    return output;
+  }
   // Local scientific AI: no request is made until an individual chart is selected.
   let insightBusy = false;
   let insightSession = null;
@@ -4018,6 +4098,8 @@ function createObservationDashboard({
     config.append(model, token, connect);
     box.append(button, config, result);
     root.append(box);
+    if (card.period === 'day' && !['index', 'convert', 'clock'].includes(card.style))
+      insightEvidence.set(box, series);
     async function run() {
       if (insightBusy) {
         result.textContent = '別のAI考察を実行中です。完了後に押してください。';
@@ -4033,6 +4115,12 @@ function createObservationDashboard({
         result.textContent = '分析対象が多いため、期間または表示系列を絞ってください。';
         return;
       }
+      const candidates = [];
+      const dashboard = box.closest('#world500Chart');
+      for (const node of dashboard?.querySelectorAll('.world500-scientific-insight') || []) {
+        if (node !== box) candidates.push(...(insightEvidence.get(node) || []));
+      }
+      const related = selectInsightRelated(series, candidates, card, start, end);
       const payload = {
         model: insightSession.model,
         title: card.title,
@@ -4040,7 +4128,8 @@ function createObservationDashboard({
         period: card.period,
         start,
         end,
-        series: series.map((item) => ({
+        series: [...series, ...related].map((item, index) => ({
+          role: index < series.length ? 'primary' : 'related',
           name: byId.get(item.id)?.name || item.id,
           unit: item.unit || '',
           source: sources?.[item.source]?.[0] || item.source || '',
@@ -4078,9 +4167,13 @@ function createObservationDashboard({
           }
           result.append(p);
         }
-        result.append(
-          el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'),
-        );
+        const scope = related.length
+          ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
+          : '照合系列なし（単独グラフからの仮説）';
+        const evidence = el('details');
+        evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
+        evidence.append(el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'));
+        result.append(evidence);
       }
       if (insightCache.has(key)) {
         show(insightCache.get(key));
@@ -5394,6 +5487,7 @@ function createObservationDashboard({
     parseSeriesPreferences,
     parseFavorites,
     sliceSeriesRange,
+    selectInsightRelated,
     identity,
     summary,
     correlation,

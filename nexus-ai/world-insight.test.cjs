@@ -91,3 +91,9 @@ test('reject impossible dates and unknown observation provenance', () => {
   badKind.series[0].kind = 'UNKNOWN';
   assert.throws(() => validateInsightRequest(badKind, model));
 });
+
+test('related data cannot replace the primary chart', () => {
+  const input = sample();
+  input.series[0].role = 'related';
+  assert.throws(() => validateInsightRequest(input, model));
+});
