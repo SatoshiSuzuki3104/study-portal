@@ -21,11 +21,7 @@ function createExpansionHost(getContext, navigate) {
   function contextFor(featureId) {
     try {
       const context = getContext(featureId);
-      if (
-        context?.authorized !== true ||
-        typeof context.scope !== 'string' ||
-        !context.scope
-      ) {
+      if (context?.authorized !== true || typeof context.scope !== 'string' || !context.scope) {
         return null;
       }
       return context;

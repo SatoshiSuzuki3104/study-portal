@@ -11,7 +11,12 @@ function projectHome(context) {
   const unavailable = (featureId, title) => ({ featureId, title, state: 'unavailable' });
   return FEATURES.map(([featureId, title]) => {
     const fallback = unavailable(featureId, title);
-    if (context?.authorized !== true || typeof context.scope !== 'string' || !context.scope || !Array.isArray(context.summaries)) {
+    if (
+      context?.authorized !== true ||
+      typeof context.scope !== 'string' ||
+      !context.scope ||
+      !Array.isArray(context.summaries)
+    ) {
       return fallback;
     }
     const rows = context.summaries.filter((row) => row?.featureId === featureId);
