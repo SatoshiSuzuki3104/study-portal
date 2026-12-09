@@ -8,7 +8,23 @@ const catalog = read('./articles-technical-standard.json');
 
 test('seventeen illustrated drafts preserve exact original identity', () => {
   assert.deepEqual(Object.keys(EDITORIAL_LESSONS).sort(), [
-    '10', '11', '12', '13', '14', '15', '2', '22', '27', '27_2', '32', '45', '49', '5', '58', '7', '8',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15',
+    '2',
+    '22',
+    '27',
+    '27_2',
+    '32',
+    '45',
+    '49',
+    '5',
+    '58',
+    '7',
+    '8',
   ]);
   for (const [number, entry] of Object.entries(EDITORIAL_LESSONS)) {
     const article = catalog.articles.find((lesson) => lesson.number === number);

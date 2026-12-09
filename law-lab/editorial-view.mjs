@@ -62,7 +62,11 @@ function diagramFigure(diagram) {
       const y = maxY * fraction;
       svg.append(
         svgNode('path', { d: 'M46 ' + yPosition(y) + 'H336', class: 'law-grid' }),
-        svgNode('text', { x: 25, y: yPosition(y) + 3, class: 'law-svg-small' }, Number(y.toPrecision(3))),
+        svgNode(
+          'text',
+          { x: 25, y: yPosition(y) + 3, class: 'law-svg-small' },
+          Number(y.toPrecision(3)),
+        ),
       );
     }
     svg.append(svgNode('path', { d: 'M46 31V145H336', class: 'law-axis' }));
