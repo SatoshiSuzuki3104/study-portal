@@ -315,7 +315,14 @@
     "category": "富山県",
     "body": "ダム水路式の水力発電所。水の位置エネルギーを電気に変える設備を学びます。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/list.html",
-    "credit": "関西電力"
+    "credit": "関西電力",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kurobe_Dam_intake.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Kurobe_Dam_intake.jpg/330px-Kurobe_Dam_intake.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "ダム水路式の水力発電所。水の位置エネルギーを電気に変える設備を学びます。 写真は2007年6月27日撮影の黒部ダムにある黒部川第四発電所の取水口。地下発電機室ではありません。"
   },
   {
     "id": "T10",
@@ -1623,7 +1630,14 @@
     "category": "兵庫県朝来市",
     "body": "異なる水系に設けた上下の貯水池を水路で結ぶ純揚水式発電所。電力を水の位置エネルギーとして蓄える仕組みに注目します。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Okutataragi_power_station_substation.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Okutataragi_power_station_substation.jpg/330px-Okutataragi_power_station_substation.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "異なる水系に設けた上下の貯水池を水路で結ぶ純揚水式発電所。電力を水の位置エネルギーとして蓄える仕組みに注目します。 写真は2011年7月16日撮影の奥多々良木発電所の屋外変電設備。"
   },
   {
     "id": "T42",
@@ -2863,7 +2877,14 @@
     "category": "埼玉県・群馬県",
     "body": "河川から用水路へ水を取り入れる仕組みを学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Water_diversion_facility_of_Tone_weir.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Water_diversion_facility_of_Tone_weir.jpg/330px-Water_diversion_facility_of_Tone_weir.jpg",
+      "credit": "0x8100 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "河川から用水路へ水を取り入れる仕組みを学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2020年12月29日撮影の利根大堰の沈砂池・分水施設の空撮。"
   },
   {
     "id": "T68",
@@ -2894,7 +2915,14 @@
     "category": "千葉県・茨城県",
     "body": "河口付近の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tone_River_Estuary_Weir_05.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tone_River_Estuary_Weir_05.jpg/330px-Tone_River_Estuary_Weir_05.jpg",
+      "credit": "Σ64 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "河口付近の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2016年10月16日撮影の利根川河口堰。"
   },
   {
     "id": "T71",
@@ -3085,7 +3113,14 @@
     "category": "三重県",
     "body": "河口の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nagaragawa_Mouth_of_River_Floodgate-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Nagaragawa_Mouth_of_River_Floodgate-1.jpg/330px-Nagaragawa_Mouth_of_River_Floodgate-1.jpg",
+      "credit": "M. Kawai (Masabb at Japanese Wikipedia) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "河口の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2007年8月18日撮影の長良川河口堰のゲート設備。"
   },
   {
     "id": "T86",
