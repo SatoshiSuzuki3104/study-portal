@@ -292,3 +292,17 @@ test('Wikipedia introduction preserves the stored wording and uses shared annota
       ),
   );
 });
+
+test('expanded reference diagrams use explicit reference units and numeric thresholds', () => {
+  const comparisons = indicator.indicatorComparisons;
+  assert.equal(Object.keys(comparisons).length, 30);
+  assert.equal(comparisons['AIR.03'].unit, 'mg/m³');
+  assert.equal(comparisons['AIR.03'].rows[1][1], 0.2);
+  assert.equal(comparisons['AIR.18'].unit, 'ppm');
+  assert.equal(comparisons['SW.15'].unit, 'Kp');
+  assert.equal(comparisons['SW.18'].rows[4][1], 100000);
+  assert.equal(comparisons['SW.17'].unit, 'μW/m²');
+  assert.equal(comparisons['SW.17'].rows[4][1], 2000);
+  assert.equal(comparisons['WX.29'].rows[3][1], 90);
+  assert.ok(officialTemplate.includes("panel.dataset.displayType = 'personal_observation'"));
+});

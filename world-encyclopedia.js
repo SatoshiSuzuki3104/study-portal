@@ -4015,6 +4015,144 @@ const figures525 = {
   // Structured display values transcribed from the existing reference register.
   // These diagrams do not certify applicability of the selected observation.
   const indicatorComparisons = {
+    'AIR.03': {
+      unit: 'mg/m³',
+      rows: [
+        ['日平均・上限', 0.1],
+        ['1時間値・上限', 0.2],
+      ],
+    },
+    'AIR.04': {
+      unit: 'ppm',
+      rows: [
+        ['日平均・ゾーン下端', 0.04],
+        ['日平均・ゾーン上端', 0.06],
+      ],
+    },
+    'AIR.18': {
+      unit: 'ppm',
+      rows: [
+        ['日平均・ゾーン下端', 0.04],
+        ['日平均・ゾーン上端', 0.06],
+      ],
+    },
+    'AIR.07': {
+      unit: 'ppm',
+      rows: [
+        ['日平均・上限', 0.04],
+        ['1時間値・上限', 0.1],
+      ],
+    },
+    'AIR.19': {
+      unit: 'ppm',
+      rows: [
+        ['日平均・上限', 0.04],
+        ['1時間値・上限', 0.1],
+      ],
+    },
+    'AIR.08': {
+      unit: 'ppm',
+      rows: [
+        ['日平均・上限', 10],
+        ['8時間平均・上限', 20],
+      ],
+    },
+    'AIR.20': {
+      unit: 'ppm',
+      rows: [
+        ['日平均・上限', 10],
+        ['8時間平均・上限', 20],
+      ],
+    },
+    'SW.12': {
+      unit: 'Kp',
+      rows: [
+        ['G1', 5],
+        ['G2', 6],
+        ['G3', 7],
+        ['G4（9-を含む）', 8],
+        ['G5', 9],
+      ],
+    },
+    'SW.13': {
+      unit: 'Kp',
+      rows: [
+        ['G1', 5],
+        ['G2', 6],
+        ['G3', 7],
+        ['G4（9-を含む）', 8],
+        ['G5', 9],
+      ],
+    },
+    'SW.15': {
+      unit: 'Kp',
+      rows: [
+        ['G1', 5],
+        ['G2', 6],
+        ['G3', 7],
+        ['G4（9-を含む）', 8],
+        ['G5', 9],
+      ],
+    },
+    'SW.16': {
+      unit: 'pfu',
+      rows: [
+        ['S1', 10],
+        ['S2', 100],
+        ['S3', 1000],
+        ['S4', 10000],
+        ['S5', 100000],
+      ],
+    },
+    'SW.18': {
+      unit: 'pfu',
+      rows: [
+        ['S1', 10],
+        ['S2', 100],
+        ['S3', 1000],
+        ['S4', 10000],
+        ['S5', 100000],
+      ],
+    },
+    'SW.03': {
+      unit: 'μW/m²',
+      rows: [
+        ['R1（M1）', 10],
+        ['R2（M5）', 50],
+        ['R3（X1）', 100],
+        ['R4（X10）', 1000],
+        ['R5（X20）', 2000],
+      ],
+    },
+    'SW.04': {
+      unit: 'μW/m²',
+      rows: [
+        ['R1（M1）', 10],
+        ['R2（M5）', 50],
+        ['R3（X1）', 100],
+        ['R4（X10）', 1000],
+        ['R5（X20）', 2000],
+      ],
+    },
+    'SW.17': {
+      unit: 'μW/m²',
+      rows: [
+        ['R1（M1）', 10],
+        ['R2（M5）', 50],
+        ['R3（X1）', 100],
+        ['R4（X10）', 1000],
+        ['R5（X20）', 2000],
+      ],
+    },
+    'WX.29': {
+      unit: '%',
+      rows: [
+        ['快晴・上限', 10],
+        ['晴れ・下限', 20],
+        ['晴れ・上限', 80],
+        ['曇り・下限', 90],
+      ],
+    },
     'AIR.01': {
       unit: 'μg/m³',
       rows: [
@@ -4220,7 +4358,8 @@ const figures525 = {
           'official-meta',
         ),
       );
-    let status = '原典未照合：評価保留';
+    const isPersonalMemo = c.id === 'BIO.15';
+    let status = isPersonalMemo ? '個人観察記録：公式統計ではない' : '原典未照合：評価保留';
     if (rule) {
       status = '公式基準・定義の参照';
       if (index >= 0) status = '参考分類：' + zones[index].name;
@@ -4282,6 +4421,15 @@ const figures525 = {
       renderIndicatorComparison(panel, c, rec, indicatorComparisons[c.id]);
     } else if (rule && indicatorAnomalyIds.includes(c.id)) {
       renderIndicatorAnomaly(panel, c, rec, rule);
+    } else if (isPersonalMemo) {
+      panel.dataset.displayType = 'personal_observation';
+      const flow = E('div', null, 'official-flow');
+      flow.append(
+        E('span', '① 観察日時'),
+        E('span', '② 場所・観察対象'),
+        E('span', '③ 観察内容・記録者'),
+      );
+      panel.append(flow);
     } else {
       panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
       const flow = E('div', null, 'official-flow');
@@ -4292,7 +4440,15 @@ const figures525 = {
       );
       panel.append(flow);
     }
-    if (!rule) {
+    if (isPersonalMemo) {
+      panel.append(
+        E(
+          'p',
+          '原典は本人の観察記録。未記録は欠測であり、公式統計・数値評価の対象外。',
+          'official-reference',
+        ),
+      );
+    } else if (!rule) {
       panel.append(
         E(
           'p',
