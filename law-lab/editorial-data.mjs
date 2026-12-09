@@ -3,11 +3,13 @@ export const EDITORIAL_LAW = '409M50000400052';
 import { EXTRA_EDITORIAL_LESSONS } from './editorial-extra.mjs';
 import { RAIL_AND_SAFETY_LESSONS } from './editorial-rail-safety.mjs';
 import { LINE_AND_PRESSURE_LESSONS } from './editorial-line-pressure.mjs';
+import { DEFINITIONS_AND_RESTRICTIONS_LESSONS } from './editorial-definitions-restrictions.mjs';
 
 export const EDITORIAL_LESSONS = {
   ...EXTRA_EDITORIAL_LESSONS,
   ...RAIL_AND_SAFETY_LESSONS,
   ...LINE_AND_PRESSURE_LESSONS,
+  ...DEFINITIONS_AND_RESTRICTIONS_LESSONS,
   10: {
     openingQuestion: '異常時に金属外箱の電位が上がるのはなぜか。',
     discovery: '接地等は、異常時の危険電位と高電圧侵入による被害を抑える保安措置である。',

@@ -6,8 +6,9 @@ import { EDITORIAL_LAW, EDITORIAL_LESSONS, editorialFor } from './editorial-data
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const catalog = read('./articles-technical-standard.json');
 
-test('forty-two illustrated drafts preserve exact original identity', () => {
+test('fifty-two illustrated drafts preserve exact original identity', () => {
   assert.deepEqual(Object.keys(EDITORIAL_LESSONS).sort(), [
+    '1',
     '10',
     '11',
     '12',
@@ -26,16 +27,25 @@ test('forty-two illustrated drafts preserve exact original identity', () => {
     '23',
     '24',
     '25',
+    '26',
     '27',
     '27_2',
     '28',
     '29',
+    '3',
     '30',
     '31',
     '32',
     '33',
     '34',
+    '35',
     '36',
+    '37',
+    '38',
+    '39',
+    '4',
+    '40',
+    '41',
     '42',
     '44',
     '45',
@@ -112,4 +122,16 @@ test('fourteen curve datasets are finite, ordered and independently reproduce th
     }
     assert.match(diagram.caption, /仮定|モデル|近似|算例/);
   }
+});
+
+test('restriction diagrams distinguish exceptions and applicability', () => {
+  assert.deepEqual(
+    EDITORIAL_LESSONS['37'].diagram.items.map((item) => item[0]),
+    ['原則', '例外条件1', '例外条件2'],
+  );
+  assert.match(EDITORIAL_LESSONS['37'].diagram.caption, /論理整理/);
+  assert.equal(EDITORIAL_LESSONS['39'].diagram.items[1][1], '道路を含む');
+  assert.equal(EDITORIAL_LESSONS['39'].diagram.items[2][1], '道路を除く');
+  assert.equal(EDITORIAL_LESSONS['40'].diagram.items[1][0], '本文の除外');
+  assert.equal(EDITORIAL_LESSONS['40'].diagram.items[2][0], 'ただし書');
 });
