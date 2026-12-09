@@ -3255,6 +3255,744 @@
     flow.append(E('span', name), E('span', detail));
     panel.append(flow, E('small', '定義・集計の模式図。実測・予測値ではない。', 'official-meta'));
   }
+  const indicatorFinalRefs = {
+    'EQ.14': [
+      'alert',
+      '噴火警戒レベル',
+      '1・2・3・4・5',
+      '火山ごとの公式発表。レベルを観測値から推定しない。',
+    ],
+    'AIR.11': [
+      'sample',
+      '非メタン炭化水素',
+      '6時→9時',
+      '3時間平均の指針。ppmCと他の濃度単位を区別。',
+    ],
+    'SEA.20': [
+      'waterTest',
+      '溶存酸素 DO',
+      '水中の酸素濃度 mg/L',
+      '水域類型・測定層により基準が異なる。',
+    ],
+    'SOC.47': [
+      'target',
+      '非感染性疾患の早期死亡',
+      '基準年→2030年',
+      '3分の1削減目標。対象年齢・死因・基準年を確認。',
+    ],
+    'BIO.01': [
+      'tree',
+      '開花',
+      '5～6輪の開花',
+      '標本木の初該当日。',
+    ],
+    'BIO.02': [
+      'tree',
+      '満開',
+      '約80%以上の花が開花',
+      '標本木の初該当日。',
+    ],
+    'BIO.03': [
+      'tree',
+      '黄葉',
+      '葉の大部分が黄色',
+      '標本木の観測日。',
+    ],
+    'BIO.04': [
+      'tree',
+      '紅葉',
+      '葉の大部分が紅色',
+      '標本木の観測日。',
+    ],
+    'BIO.05': [
+      'tree',
+      '落葉',
+      '約80%の葉が落葉',
+      '標本木の観測日。',
+    ],
+    'SOC.16': [
+      'people',
+      '人口',
+      '年央人口',
+      '対象地域の居住者の推計。',
+    ],
+    'SOC.18': [
+      'life',
+      '合計特殊出生率',
+      '年齢別出生率の合計',
+      '当該年の出生率が継続する仮定の指標。',
+    ],
+    'SOC.19': [
+      'life',
+      '平均寿命',
+      '出生時→生涯',
+      '当該年の年齢別死亡率を仮定する生命表指標。',
+    ],
+    'AGR.13': [
+      'field',
+      '穀物収穫面積',
+      'ha',
+      '収穫面積と耕地面積は異なる。',
+    ],
+    'IND.06': [
+      'travel',
+      '航空旅客数',
+      '輸送した旅客数',
+      '路線距離との積ではない。',
+    ],
+    'SCI.03': [
+      'document',
+      '居住者特許出願',
+      '出願件数',
+      '登録件数とは異なる。',
+    ],
+    'SCI.04': [
+      'document',
+      '非居住者特許出願',
+      '出願件数',
+      '登録件数とは異なる。',
+    ],
+    'SCI.05': [
+      'document',
+      '居住者意匠出願',
+      '意匠数',
+      '出願書類数と意匠数は異なり得る。',
+    ],
+    'SCI.06': [
+      'document',
+      '非居住者意匠出願',
+      '意匠数',
+      '出願書類数と意匠数は異なり得る。',
+    ],
+    'SCI.07': [
+      'document',
+      '科学技術論文',
+      '対象誌の掲載記事数',
+      '収録範囲・年を確認。',
+    ],
+    'AGR.10': [
+      'field',
+      '穀物生産量',
+      '収穫重量 t',
+      '面積・単収とは別の量。',
+    ],
+    'AGR.11': [
+      'fish',
+      '漁獲生産',
+      '捕獲による生産量 t',
+      '養殖生産とは区別。',
+    ],
+    'AGR.12': [
+      'fish',
+      '養殖生産',
+      '養殖による生産量 t',
+      '漁獲生産とは区別。',
+    ],
+    'FIN.37': [
+      'economy',
+      '名目GDP',
+      '国内の付加価値',
+      '当年価格・米ドル。実質GDPではない。',
+    ],
+    'FIN.39': [
+      'economy',
+      '外貨準備等',
+      '金を含む準備資産',
+      '残高と期間中の増減を区別。',
+    ],
+    'FIN.41': [
+      'economy',
+      'GNI',
+      'GDP＋海外との純第一次所得',
+      '当年価格・米ドル。',
+    ],
+    'TRD.01': [
+      'trade',
+      '商品輸出',
+      '国内→海外',
+      'サービス輸出を含むとは限らない。',
+    ],
+    'TRD.02': [
+      'trade',
+      '商品輸入',
+      '海外→国内',
+      'サービス輸入を含むとは限らない。',
+    ],
+    'IND.12': [
+      'travel',
+      '航空便出発数',
+      '登録航空会社の出発回数',
+      '旅客人数ではない。',
+    ],
+    'ENV.07': [
+      'species',
+      '絶滅危惧鳥類',
+      '対象種数',
+      '個体数と区別。',
+    ],
+    'ENV.08': [
+      'species',
+      '絶滅危惧哺乳類',
+      '対象種数',
+      '個体数と区別。',
+    ],
+    'ENV.09': [
+      'species',
+      '絶滅危惧魚類',
+      '対象種数',
+      '個体数と区別。',
+    ],
+    'EDU.05': [
+      'people',
+      '初等教育教員数',
+      '教員人数',
+      '児童数・教員当たり児童数とは異なる。',
+    ],
+    'PWR.19': [
+      'market',
+      'JEPX関西エリア価格',
+      '関西エリアの約定価格',
+      '対象コマ・単位・日集計方法を確認。',
+    ],
+    'PWR.20': [
+      'market',
+      'JEPXシステム価格',
+      'システムプライス',
+      'エリア価格と区別。',
+    ],
+    'WX.34': [
+      'comfort',
+      '体感温度',
+      '気温・湿度・風・日射',
+      'モデルの推定値。実測気温と異なる。',
+    ],
+    'WX.53': [
+      'comfort',
+      '体感温度 日最低',
+      '日内の推定値の最低',
+      '集計期間・モデル式を確認。',
+    ],
+    'WX.54': [
+      'comfort',
+      '体感温度 日最高',
+      '日内の推定値の最高',
+      '集計期間・モデル式を確認。',
+    ],
+    'WX.35': [
+      'weather',
+      'WMO天気コード',
+      '天気分類',
+      '順序尺度や危険度として扱わない。',
+    ],
+    'FIN.01': [
+      'index',
+      '日経平均',
+      '選定225銘柄の株価平均型指数',
+      '算出方法・除数を確認。',
+    ],
+    'FIN.22': [
+      'indexChange',
+      '日経平均前営業日比',
+      '当日と前営業日の差',
+      'ポイント差と変化率を区別。',
+    ],
+    'FIN.02': [
+      'index',
+      'TOPIX',
+      '市場ベンチマーク',
+      '対象銘柄・算出法を確認。',
+    ],
+    'FIN.03': [
+      'index',
+      '東証グロース250指数',
+      '対象銘柄の指数',
+      '基準時点・算出法を確認。',
+    ],
+    'FIN.13': [
+      'index',
+      'VIX',
+      '予想変動性の指数',
+      '方向の予測・実現変動率とは異なる。',
+    ],
+    'AIR.05': [
+      'particle',
+      '一酸化窒素 NO',
+      'NOの濃度',
+      'NO₂・NOxと区別。',
+    ],
+    'AIR.27': [
+      'particle',
+      'ダストモデル濃度',
+      '日最大の質量濃度',
+      '粒径・高度・モデルを確認。',
+    ],
+    'EQ.11': [
+      'alert',
+      '津波情報',
+      '警報・注意報・観測情報',
+      '発表区分と実測値を区別。公式情報を優先。',
+    ],
+    'EQ.12': [
+      'alert',
+      '噴火情報',
+      '火山観測報など',
+      '公式発表の内容と時刻を確認。',
+    ],
+    'EQ.13': [
+      'volcano',
+      '火山性地震数',
+      '対象火山の観測事象数',
+      '件数のみで噴火を予測しない。',
+    ],
+    'EQ.15': [
+      'rotation',
+      '地球自転 LOD',
+      '一日の長さ・基準との差',
+      'ms表示の参照値・符号を確認。',
+    ],
+    'AST.29': [
+      'sky',
+      '惑星可視情報',
+      '観測地点・時刻・地平線',
+      '明るさ・離角・天候などにも依存。',
+    ],
+    'SW.38': [
+      'flareArea',
+      '光学フレア S級',
+      'Hα重要度の面積区分',
+      'X線C/M/X級とは別。',
+    ],
+    'SW.39': [
+      'flareArea',
+      '光学フレア 1級',
+      'Hα重要度の面積区分',
+      'X線C/M/X級とは別。',
+    ],
+    'SW.40': [
+      'flareArea',
+      '光学フレア 2級',
+      'Hα重要度の面積区分',
+      'X線C/M/X級とは別。',
+    ],
+    'SW.41': [
+      'flareArea',
+      '光学フレア 3級',
+      'Hα重要度の面積区分',
+      'X線C/M/X級とは別。',
+    ],
+    'SOC.01': [
+      'sentinel',
+      'インフルエンザ',
+      '週単位の定点報告',
+      '全数把握ではない。',
+    ],
+    'SOC.02': [
+      'sentinel',
+      '新型コロナ',
+      '週単位の定点報告',
+      '全数把握ではない。',
+    ],
+    'SOC.03': [
+      'sentinel',
+      '感染性胃腸炎',
+      '週単位の定点報告',
+      '全数把握ではない。',
+    ],
+    'SOC.04': [
+      'event',
+      '熱中症救急搬送',
+      '搬送人員',
+      '発症者全体の人数ではない。',
+    ],
+    'SOC.05': [
+      'event',
+      '食中毒発表',
+      '事件・患者の統計',
+      '件数と患者数を区別。',
+    ],
+    'SOC.06': [
+      'event',
+      '交通事故公表',
+      '死傷を伴う道路交通事故',
+      '公表条件と事象重複を確認。',
+    ],
+    'SOC.07': [
+      'event',
+      '火災公表',
+      '火災の公表統計',
+      '件数と被害規模は別。',
+    ],
+    'FIN.04': [
+      'index',
+      'NYダウ',
+      '代表的30銘柄の株価加重指数',
+      '時価総額加重指数とは別。',
+    ],
+    'FIN.05': [
+      'index',
+      'NASDAQ総合',
+      'NASDAQ上場株式の総合指数',
+      '対象銘柄と算出法を確認。',
+    ],
+    'FIN.06': [
+      'index',
+      'S&P500',
+      '米国大型株の代表指数',
+      '対象銘柄と算出法を確認。',
+    ],
+    'AST.30': [
+      'sky',
+      '流星群活動予定',
+      '活動期間・極大時期',
+      '観測地・月明かり・天候を確認。',
+    ],
+    'AIR.06': [
+      'particle',
+      '窒素酸化物 NOx',
+      'NO・NO₂などの対象成分',
+      '原典の合算方法・単位を確認。',
+    ],
+    'AIR.12': [
+      'particle',
+      '黄砂濃度',
+      '地表付近の解析・予測濃度',
+      'ライダー消散係数とは別。',
+    ],
+    'AIR.15': [
+      'radiation',
+      '空間放射線量率',
+      '測定器・時間当たりの線量',
+      '測定高さ・単位・平均条件を確認。',
+    ],
+    'RIV.12': [
+      'waterTest',
+      '濁度',
+      '水中粒子による光学的濁り',
+      '測定法と単位を確認。',
+    ],
+    'RIV.14': [
+      'conductivity',
+      '電気伝導率',
+      '電極間の電気伝導',
+      '温度補償・セル定数・単位を確認。',
+    ],
+    'FIN.17': [
+      'metal',
+      '金価格',
+      '国際ベンチマーク',
+      '通貨・重量単位・現物/先物を確認。',
+    ],
+    'FIN.18': [
+      'metal',
+      '銀価格',
+      '国際ベンチマーク',
+      '通貨・重量単位・現物/先物を確認。',
+    ],
+    'FIN.19': [
+      'metal',
+      '銅価格',
+      '金属価格ベンチマーク',
+      '現金価格・先物・重量単位を確認。',
+    ],
+    'FIN.24': [
+      'calendar',
+      '経済指標発表予定',
+      '予定日時',
+      '実際の発表・対象期間と区別。',
+    ],
+    'FIN.25': [
+      'calendar',
+      '経済指標発表値',
+      '発表日時・対象期間',
+      '改定値・速報値を区別。',
+    ],
+    'BIO.06': [
+      'pollen',
+      'スギ花粉',
+      '対象樹種の花粉',
+      '捕集法・単位・地点を確認。',
+    ],
+    'BIO.07': [
+      'pollen',
+      'ヒノキ花粉',
+      '対象樹種の花粉',
+      '捕集法・単位・地点を確認。',
+    ],
+    'BIO.10': [
+      'frost',
+      '霜観測',
+      '表面の氷晶',
+      '気温が氷点下であることと区別。',
+    ],
+    'BIO.11': [
+      'species',
+      'セミ初鳴',
+      '対象種の初鳴日',
+      '観測地・継続観測の有無を確認。',
+    ],
+    'BIO.12': [
+      'species',
+      '渡り鳥観察',
+      '対象種・観察日時',
+      '調査努力量・観察条件を確認。',
+    ],
+    'BIO.13': [
+      'species',
+      '野鳥種数',
+      '確認された異なる種の数',
+      '個体数と区別。',
+    ],
+    'BIO.14': [
+      'species',
+      '昆虫観察',
+      '対象種・観察日時',
+      '調査範囲・同定を確認。',
+    ],
+    'SOC.08': [
+      'network',
+      '停電情報',
+      '配電設備・供給先',
+      '公表範囲と復旧・更新を確認。',
+    ],
+    'SOC.09': [
+      'network',
+      '断水情報',
+      '配水設備・供給先',
+      '計画断水と突発断水を区別。',
+    ],
+    'SOC.10': [
+      'network',
+      '鉄道運行障害',
+      '路線・運行情報',
+      '対象事業者と公表条件を確認。',
+    ],
+    'SOC.12': [
+      'document',
+      '大阪市行政発表',
+      '公表資料件数',
+      '更新と新規発表を区別。',
+    ],
+    'SOC.13': [
+      'document',
+      '吹田市行政発表',
+      '公表資料件数',
+      '更新と新規発表を区別。',
+    ],
+    'SOC.15': [
+      'calendar',
+      '法令公布・施行',
+      '公布日→施行日',
+      '同日とは限らない。個別法令を確認。',
+    ],
+    'AST.28': [
+      'calendar',
+      '七十二候',
+      '伝統暦の季節区分',
+      '実際の生物季節観測とは別。',
+    ],
+    'FIN.20': [
+      'market',
+      'ビットコイン円',
+      'BTC/JPYの取引所価格',
+      '現物・CFD・時刻・取引所を確認。',
+    ],
+    'FIN.21': [
+      'market',
+      'イーサリアム円',
+      'ETH/JPYの取引所価格',
+      '現物・CFD・時刻・取引所を確認。',
+    ],
+    'BIO.08': [
+      'degreeDays',
+      '積算気温',
+      '対象日の日平均気温の積算',
+      '起算日・負温度の扱いを確認。',
+    ],
+    'BIO.09': [
+      'degreeDays',
+      '有効積算温度',
+      '発育零点を差し引く積算',
+      '種・発育段階・上限・積算規約を確認。',
+    ],
+    'SOC.11': [
+      'travel',
+      '航空運航障害',
+      '対象便の遅延・欠航等',
+      '航空会社の情報・時刻を確認。',
+    ],
+    'SOC.14': [
+      'document',
+      '科学技術ニュース',
+      '対象媒体の記事',
+      '研究成果全体の件数ではない。',
+    ],
+    'BIO.15': [
+      'memo',
+      '季節観察メモ',
+      '日時・場所・対象・内容・記録者',
+      '本人の一次記録。未記録は欠測。公式統計ではない。',
+    ],
+  };
+  function renderIndicatorFinal(panel, definition) {
+    const [kind, name, subject, note] = definition;
+    panel.dataset.displayType = kind === 'memo' ? 'personal_observation' : 'specific_reference';
+    const add = indicatorConceptSvg(panel, name + 'の定義模式図');
+    const blue = '#638ebb';
+    const gold = '#d9a343';
+    const green = '#659d75';
+    const line = (d, color = 'currentColor') =>
+      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
+    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
+    const label = (x, y, value) =>
+      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
+    const rect = (x, y, width, height, fill) =>
+      add('rect', { x, y, width, height, fill, opacity: 0.7 });
+    const arrow = (x, y) =>
+      line('M ' + x + ' ' + y + ' h 40 l -7 -6 m 7 6 l -7 6', blue);
+    if (kind === 'tree' || kind === 'pollen' || kind === 'field') {
+      line('M 140 125 V 40 M 140 85 L 75 50 M 140 80 L 205 45', green);
+      const fall = name === '落葉';
+      const bloom = name === '開花' || name === '満開';
+      const color = name === '紅葉' ? '#c97862' : name === '黄葉' ? gold : bloom ? '#d59ab4' : green;
+      for (let i = 0; i < 10; i += 1) {
+        const x = 70 + (i % 5) * 35;
+        const y = fall ? 118 - (i % 2) * 12 : 40 + Math.floor(i / 5) * 25;
+        dot(x, y, 8, color);
+      }
+      if (kind === 'pollen') {
+        for (let i = 0; i < 7; i += 1) dot(35 + i * 35, 110, 2, gold);
+      }
+      label(140, 144, '対象植物・観察条件');
+    } else if (kind === 'fish' || kind === 'species') {
+      for (let i = 0; i < 3; i += 1) {
+        const x = 45 + i * 95;
+        add('ellipse', { cx: x, cy: 70, rx: 22, ry: 12, fill: blue });
+        line('M ' + (x + 20) + ' 70 l 13 -11 v 22 z', blue);
+      }
+      label(140, 115, kind === 'fish' ? '生産対象・重量' : '種と個体数を区別');
+    } else if (kind === 'people' || kind === 'sentinel' || kind === 'life') {
+      for (let i = 0; i < 5; i += 1) {
+        const x = 40 + i * 50;
+        dot(x, 48, 7, blue);
+        line('M ' + x + ' 56 v 28 m -10 -18 h 20 m -10 18 l -8 15 m 8 -15 l 8 15');
+      }
+      if (kind === 'sentinel') {
+        line('M 15 20 H 115 V 108 H 15 Z', gold);
+        label(140, 132, '対象定点・週集計');
+      } else {
+        label(140, 132, kind === 'life' ? '年齢別率に基づく推計' : '対象集団');
+      }
+    } else if (kind === 'alert' || kind === 'event' || kind === 'document' || kind === 'memo') {
+      for (let i = 0; i < 3; i += 1) {
+        const x = 25 + i * 90;
+        line('M ' + x + ' 28 h 50 v 80 h -50 z');
+        line('M ' + (x + 8) + ' 48 h 34 m -34 13 h 34 m -34 13 h 25', blue);
+      }
+      if (name === '噴火警戒レベル') {
+        label(140, 126, '1 → 2 → 3 → 4 → 5（公式発表）');
+      } else if (kind === 'memo') {
+        label(140, 126, '日時・場所 → 観察対象 → 記録');
+      } else {
+        label(140, 126, '対象資料・事象・公表条件');
+      }
+    } else if (kind === 'sample' || kind === 'calendar') {
+      line('M 25 70 H 255');
+      for (let i = 0; i < 4; i += 1) dot(35 + i * 70, 70, 5, blue);
+      if (kind === 'sample') {
+        line('M 35 47 H 245', gold);
+        label(35, 99, '6時');
+        label(245, 99, '9時');
+        label(140, 36, '3時間平均');
+      } else {
+        label(35, 99, '対象期間');
+        label(245, 99, '公表・予定等');
+        label(140, 36, '時刻の定義を区別');
+      }
+    } else if (kind === 'waterTest' || kind === 'conductivity' || kind === 'particle') {
+      line('M 55 30 V 120 H 225 V 30');
+      if (kind !== 'particle') rect(56, 65, 168, 54, blue);
+      for (let i = 0; i < 8; i += 1) {
+        dot(75 + (i % 4) * 42, 76 + Math.floor(i / 4) * 24, 3, gold);
+      }
+      if (kind === 'conductivity') {
+        line('M 95 20 V 95 M 185 20 V 95', green);
+        line('M 95 20 H 185', green);
+      }
+      label(140, 141, '測定対象・単位');
+    } else if (kind === 'target') {
+      rect(35, 28, 65, 90, blue);
+      rect(180, 58, 65, 60, green);
+      label(67, 21, '基準');
+      label(212, 50, '目標');
+      label(140, 140, '3分の1削減の模式比（実績値ではない）');
+    } else if (kind === 'economy' || kind === 'trade' || kind === 'market' || kind === 'metal') {
+      rect(25, 42, 95, 58, blue);
+      rect(165, 42, 90, 58, gold);
+      if (name === '商品輸入') line('M 160 72 H 125 l 7 -6 m -7 6 l 7 6', blue);
+      else arrow(122, 72);
+      label(72, 76, kind === 'trade' ? '国内' : '対象');
+      label(210, 76, kind === 'trade' ? '海外' : '金額');
+      label(140, 128, '対象範囲・価格単位');
+    } else if (kind === 'index' || kind === 'indexChange') {
+      line('M 28 20 V 120 H 255');
+      line('M 28 95 L 80 65 L 130 84 L 185 43 L 255 56', blue);
+      if (kind === 'indexChange') {
+        dot(185, 43, 5, gold);
+        dot(255, 56, 5, gold);
+        line('M 185 43 H 265 V 56', gold);
+      }
+      label(140, 140, '指数の模式系列（実際の値ではない）');
+    } else if (kind === 'comfort' || kind === 'weather') {
+      dot(55, 38, 16, gold);
+      add('ellipse', { cx: 145, cy: 62, rx: 45, ry: 20, fill: '#a7afb8' });
+      line('M 30 96 H 105 M 30 108 H 85', blue);
+      line('M 195 85 v 30 m 15 -30 v 30 m 15 -30 v 30', blue);
+      label(140, 140, kind === 'comfort' ? '気象要素による体感推定' : '天気の分類例');
+    } else if (kind === 'volcano') {
+      line('M 25 120 L 115 35 L 165 35 L 255 120');
+      line('M 140 110 V 50', gold);
+      dot(140, 110, 6, blue);
+      label(140, 140, '観測事象の集計');
+    } else if (kind === 'rotation' || kind === 'sky' || kind === 'flareArea') {
+      dot(140, 67, 48, kind === 'flareArea' ? gold : blue);
+      if (kind === 'flareArea') {
+        dot(155, 75, 9, '#c67559');
+        label(140, 137, 'Hαの発光領域（面積の模式図）');
+      } else if (kind === 'rotation') {
+        line('M 65 67 Q 140 20 215 67 Q 140 115 65 67', gold);
+        label(140, 137, '自転周期と基準');
+      } else {
+        line('M 20 115 H 260');
+        dot(222, 28, 5, gold);
+        label(140, 137, '観測地点・時刻・地平線');
+      }
+    } else if (kind === 'radiation') {
+      dot(55, 70, 12, gold);
+      rect(205, 48, 48, 45, blue);
+      for (let i = 0; i < 3; i += 1) arrow(85 + i * 39, 70);
+      label(140, 128, '線量率測定の模式図');
+    } else if (kind === 'frost') {
+      line('M 20 112 H 260', blue);
+      for (let i = 0; i < 5; i += 1) {
+        const x = 45 + i * 45;
+        line('M ' + x + ' 105 v -25 m -12 6 l 24 13 m -24 0 l 24 -13', blue);
+      }
+      label(140, 140, '表面の氷晶');
+    } else if (kind === 'degreeDays') {
+      line('M 20 25 V 120 H 260');
+      line('M 20 95 H 260', gold);
+      for (let i = 0; i < 6; i += 1) rect(28 + i * 38, 58 - (i % 3) * 10, 25, 37 + (i % 3) * 10, blue);
+      label(140, 140, '日ごとの積算対象（基準は要確認）');
+    } else if (kind === 'travel' || kind === 'network') {
+      line('M 30 70 H 250 M 140 70 V 112', blue);
+      for (const x of [30, 140, 250]) dot(x, 70, 9, gold);
+      dot(140, 112, 7, blue);
+      label(140, 40, kind === 'travel' ? '対象便・輸送区間' : '供給・運行の対象範囲');
+    }
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', name), E('span', subject));
+    panel.append(flow, E('small', note + ' 図は説明用で実測値ではない。', 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -3485,15 +4223,11 @@
       renderIndicatorScience(panel, indicatorScienceRefs[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorProcessRefs, c.id)) {
       renderIndicatorProcess(panel, indicatorProcessRefs[c.id]);
+    } else if (Object.prototype.hasOwnProperty.call(indicatorFinalRefs, c.id) && (rule || isPersonalMemo)) {
+      renderIndicatorFinal(panel, indicatorFinalRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
-      const flow = E('div', null, 'official-flow');
-      flow.append(
-        E('span', '① 観察日時'),
-        E('span', '② 場所・観察対象'),
-        E('span', '③ 観察内容・記録者'),
-      );
-      panel.append(flow);
+      panel.append(E('span', '観察記録の定義を確認中'));
     } else {
       panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
       const flow = E('div', null, 'official-flow');

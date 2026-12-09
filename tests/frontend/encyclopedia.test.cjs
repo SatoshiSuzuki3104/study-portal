@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -504,4 +504,53 @@ test('process diagrams distinguish physical, statistical and financial definitio
     assert.equal(indicator.indicatorShareRefs[id], undefined);
     assert.equal(indicator.indicatorRatioRefs[id], undefined);
   }
+});
+
+test('final diagrams cover all registered definitions and keep personal observations separate', () => {
+  const refs = indicator.indicatorFinalRefs;
+  assert.equal(Object.keys(refs).length, 96);
+  assert.equal(refs['BIO.15'][0], 'memo');
+  assert.equal(indicator.officialIndicatorRules['BIO.15'], undefined);
+  assert.equal(refs['EQ.14'][0], 'alert');
+  assert.equal(refs['SW.38'][0], 'flareArea');
+  for (const [id, definition] of Object.entries(refs)) {
+    assert.equal(definition.length, 4);
+    assert.ok(id === 'BIO.15' || indicator.officialIndicatorRules[id]);
+    assert.equal(indicator.indicatorProcessRefs[id], undefined);
+    assert.equal(indicator.indicatorScienceRefs[id], undefined);
+  }
+  const all = new Set([
+    ...Object.keys(indicator.officialIndicatorRules).filter((id) =>
+      indicator.indicatorZoneData(indicator.officialIndicatorRules[id]).length,
+    ),
+    ...Object.keys(indicator.indicatorComparisons),
+    ...indicator.indicatorSignedIds,
+    'WX.05',
+    'WX.06',
+    'SEA.32',
+    ...indicator.indicatorAngleIds,
+    ...Object.keys(indicator.indicatorLayerRefs),
+    ...indicator.indicatorPowerIds,
+    ...indicator.indicatorFractionIds,
+    ...Object.keys(indicator.indicatorMaturityRefs),
+    ...Object.keys(indicator.indicatorCrossRates),
+    ...Object.keys(indicator.indicatorMagnitudeFilters),
+    ...Object.keys(indicator.indicatorPressureRefs),
+    ...Object.keys(indicator.indicatorWaveRefs),
+    ...Object.keys(indicator.indicatorTideRefs),
+    ...Object.keys(indicator.indicatorQuantileRefs),
+    ...Object.keys(indicator.indicatorShareRefs),
+    ...Object.keys(indicator.indicatorRatioRefs),
+    ...Object.keys(indicator.indicatorBaseRefs),
+    ...Object.keys(indicator.indicatorGasRefs),
+    ...Object.keys(indicator.indicatorDurationRefs),
+    ...Object.keys(indicator.indicatorSolarRefs),
+    ...Object.keys(indicator.indicatorDirectionRefs),
+    ...Object.keys(indicator.indicatorGridPowerRefs),
+    ...Object.keys(indicator.indicatorScienceRefs),
+    ...Object.keys(indicator.indicatorProcessRefs),
+    ...Object.keys(refs),
+  ]);
+  assert.equal(all.size, 700);
+  for (const id of Object.keys(indicator.officialIndicatorRules)) assert.ok(all.has(id));
 });
