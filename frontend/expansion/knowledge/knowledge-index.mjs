@@ -39,7 +39,8 @@ export function createKnowledgeIndex(scope) {
       tags,
     };
     const searchable = norm([item.title, ...tags].join(' '));
-    rows.set(key(item.kind, item.id), { item, searchable });
+    const identity = key(item.kind, item.id);
+    rows.set(identity, { item, searchable, identity, normalizedTitle: norm(item.title) });
     return true;
   }
   function remove(kind, id) {
@@ -49,7 +50,8 @@ export function createKnowledgeIndex(scope) {
     return { ...item, tags: [...item.tags] };
   }
   function search(query, { kind = null, offset = 0, limit = 30 } = {}) {
-    const terms = norm(query).split(/\s+/u).filter(Boolean);
+    const normalizedQuery = norm(query);
+    const terms = normalizedQuery.split(/\s+/u).filter(Boolean);
     if (terms.length === 0) return { total: 0, items: [] };
     const start = Number.isSafeInteger(offset) ? Math.max(0, offset) : 0;
     const requested = Number.isSafeInteger(limit) ? limit : 30;
@@ -59,12 +61,11 @@ export function createKnowledgeIndex(scope) {
       return terms.every((t) => searchable.includes(t));
     }
     const matches = [...rows.values()].filter(matchesQuery);
-    const titleMatch = ({ item }) => Number(norm(item.title).includes(norm(query)));
-    const itemKey = ({ item }) => key(item.kind, item.id);
+    const titleMatch = ({ normalizedTitle }) => Number(normalizedTitle.includes(normalizedQuery));
     function compareMatches(a, b) {
       const rank = titleMatch(b) - titleMatch(a);
       const title = a.item.title.localeCompare(b.item.title, 'ja');
-      return rank || title || itemKey(a).localeCompare(itemKey(b));
+      return rank || title || a.identity.localeCompare(b.identity);
     }
     matches.sort(compareMatches);
     return {
