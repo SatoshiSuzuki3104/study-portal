@@ -47,8 +47,15 @@ def test(page,mid,entry,errors):
         expect(art.locator('figure')).to_have_count(len(figs),timeout=12000)
         imgs=art.locator('figure img')
         expect(imgs).to_have_count(len(figs),timeout=12000)
-        imgs.evaluate_all("(imgs)=>imgs.forEach(i=>i.loading='eager')")
-        page.wait_for_function("(n)=>{const a=document.querySelector('.world526-article');const i=a?[...a.querySelectorAll('figure img')]:[];return i.length===n&&i.every(x=>x.complete&&x.naturalWidth>0)}",arg=len(figs),timeout=12000)
+        for idx, fid in enumerate(figs):
+            image=imgs.nth(idx)
+            expected=entry['article']['figures'][fid]['path']
+            actual=image.get_attribute('src')
+            assert actual and urllib.parse.unquote(urllib.parse.urlparse(actual).path).endswith('/'+expected), (fid,actual,expected)
+            image.evaluate("(im)=>{im.loading='eager';im.scrollIntoView({block:'center'});}")
+            state=image.evaluate("""async im=>{const result=await Promise.race([im.decode().then(()=>({ok:true}),e=>({ok:false,error:String(e)})),new Promise(resolve=>setTimeout(()=>resolve({ok:false,error:'decode timeout'}),8000))]);return {...result,src:im.src,currentSrc:im.currentSrc,complete:im.complete,width:im.naturalWidth,height:im.naturalHeight,connected:im.isConnected}}""")
+            print('IMAGE DECODE',mid,fid,state,flush=True)
+            assert state['ok'] and state['connected'] and state['width']>0 and state['height']>0, state
         quizzes=[b for b in blocks if b['type']=='quiz']
         expect(art.locator('.world526-quiz')).to_have_count(len(quizzes))
         for i,b in enumerate(quizzes):
@@ -63,6 +70,7 @@ def test(page,mid,entry,errors):
     for level in ['L1','L2','L3']:
         btn=d.locator(f'[data-level="{level}"]')
         expect(btn).to_be_enabled(timeout=12000)
+        print('STAGE',mid,level,flush=True)
         btn.click()
         expect(btn).to_have_attribute('aria-pressed','true')
         data=entry['learning_depth'][level]
@@ -74,6 +82,7 @@ def test(page,mid,entry,errors):
     d.locator('[data-level="L4"]').click()
     expect(d.get_by_role('tab')).to_have_count(4)
     for tab,key in zip(tabs,keys):
+        print('STAGE',mid,key,flush=True)
         d.get_by_role('tab',name=tab,exact=True).click()
         art=d.locator('.world526-article')
         expect(art.locator('.world526-chapter')).to_have_count(len(entry['article']['sections'][key]))
@@ -88,6 +97,8 @@ with sync_playwright() as p:
             page=browser.new_page(viewport={'width':width,'height':height})
             errors=[]
             page.on('pageerror',lambda e: errors.append(str(e)))
+            page.on('response',lambda response: print('IMAGE HTTP',response.status,response.url,flush=True) if '/figures/PWR.' in response.url else None)
+            page.on('requestfailed',lambda request: print('IMAGE REQUEST FAILED',request.url,request.failure,flush=True) if '/figures/PWR.' in request.url else None)
             def route(q):
                 u=urllib.parse.urlparse(q.request.url)
                 if u.netloc!='mock.nexus.test':
@@ -110,6 +121,8 @@ with sync_playwright() as p:
             except Exception as e:
                 failures.append((width,height,mid,str(e)))
                 print('FAIL',width,height,mid,str(e),flush=True)
+                print('DIAGNOSTIC DOM',page.locator('.world523-dialog .world526-article figure').evaluate_all("nodes=>nodes.map(f=>({text:f.innerText,imgs:[...f.querySelectorAll('img')].map(i=>({src:i.src,complete:i.complete,width:i.naturalWidth}))}))"),flush=True)
+                raise
             finally:
                 page.close()
     browser.close()
