@@ -2084,7 +2084,14 @@ const editorialTerms526 = {
     number: ['40℃以上', '35℃以上', '30℃以上', '25℃以上', '12時', '2.54時間'],
     advanced: ['一次応答', '時定数', '大気境界層', '位相遅れ'],
     definition: ['気温の最大値', '温度は上昇する'],
-    contrast: ['熱の流入が流出を上回る限り', '流出を上回る', '正時気温', '実測極値', '日別予報', '再解析'],
+    contrast: [
+      '熱の流入が流出を上回る限り',
+      '流出を上回る',
+      '正時気温',
+      '実測極値',
+      '日別予報',
+      '再解析',
+    ],
   },
   'WX.02': {
     critical: ['凍結', '氷点下'],
@@ -2302,7 +2309,9 @@ function markerCandidate526(matches, keyBlock) {
   return (
     matches.find((match) => match.role === 'critical') ||
     matches.find((match) => match.role === 'definition') ||
-    (keyBlock ? matches.find((match) => match.role === 'principle') : undefined)
+    (keyBlock
+      ? matches.find((match) => match.role === 'principle' || match.role === 'contrast')
+      : undefined)
   );
 }
 

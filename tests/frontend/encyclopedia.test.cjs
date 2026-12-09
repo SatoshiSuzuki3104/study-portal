@@ -182,4 +182,6 @@ test('marker selects one high-priority term and leaves ordinary terms unmarked',
   assert.equal(editorial.markerCandidate526([principle, definition], false), definition);
   assert.equal(editorial.markerCandidate526([principle], false), undefined);
   assert.equal(editorial.markerCandidate526([principle], true), principle);
+  const contrast = { role: 'contrast' };
+  assert.equal(editorial.markerCandidate526([contrast], true), contrast);
 });
