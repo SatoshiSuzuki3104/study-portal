@@ -35,6 +35,10 @@ test('rendering does not depend on selected series or saved row', () => {
       tag,
       text,
       children: [],
+      style: {},
+      addEventListener(event, callback) {
+        this[event] = callback;
+      },
       append(...children) {
         this.children.push(...children);
       },
@@ -48,6 +52,12 @@ test('rendering does not depend on selected series or saved row', () => {
     assert.equal(nodes.filter((n) => n.tag === 'li').length, 4);
     assert.ok(nodes.some((n) => n.text === '仮想数値例'));
     assert.ok(nodes.some((n) => n.text === '自治体電気職の点検'));
-    assert.equal(nodes.filter((n) => n.tag === 'a').length, 1);
+    assert.equal(nodes.filter((n) => n.tag === 'img').length, 1);
+    const buttons = nodes.filter((n) => n.tag === 'button');
+    assert.equal(buttons.length, study.weatherInstrumentStudy(id).key === 'pressure' ? 2 : 1);
+    buttons.forEach((button) => button.click());
+    const images = flat(nodes[0]).filter((n) => n.tag === 'img');
+    assert.equal(images.length, 1 + buttons.length);
+    assert.ok(images.slice(1).every((n) => /^https:\/\//.test(n.src)));
   }
 });
