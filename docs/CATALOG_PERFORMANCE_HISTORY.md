@@ -32,3 +32,21 @@ idempotent; conflicting batches roll back. The reader verifies checksums and key
 This is a local SQLite trial, not a deployed store. Checksums detect corruption,
 not deliberate changes by a writer who can also replace checksums. Raw benchmark
 artifacts and GitHub provenance still need independent verification and backup.
+
+## Paired CI evidence
+
+The existing catalog benchmark workflow now measures the PR base revision and the
+actual checked-out candidate on the same runner, using the candidate's identical
+benchmark script and browser requirements for both. Manual runs require a full
+reference SHA. Candidate SHA can be a PR merge-test commit, not the branch head.
+The gate requires zero unrelated DOM mutations and retains timing as a warning.
+A failing gate remains a failing job; raw evidence and a valid failure record
+are still uploaded where possible.
+
+The first artifact contains both raw reports, exact checked-out SHAs, protocol
+hash, gate result, and SHA-256 checksums. Its real upload artifact ID is then
+recorded in a separate per-run SQLite archive and JSON summary; the archive
+checks idempotency and checksum-verified reading. Artifact names include the run
+attempt and retention is seven days. This does not aggregate across runs,
+provide durable long-term storage, or independently attest GitHub provenance.
+The measurements are isolated fixtures, not production performance.
