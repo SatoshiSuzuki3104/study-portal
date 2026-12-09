@@ -69,14 +69,21 @@ export function createObservationResearchHandoff({
   }
   return function handoff(selection) {
     const initial = getSession();
-    if (!initial?.authorized || !initial.scope || initial.epoch == null) return 'unavailable';
+    const scope = initial?.scope;
+    const epoch = initial?.epoch;
+    if (
+      initial?.authorized !== true ||
+      typeof scope !== 'string' ||
+      !scope.trim() ||
+      ['guest', 'public'].includes(scope) ||
+      !Number.isSafeInteger(epoch) ||
+      epoch < 0
+    ) {
+      return 'unavailable';
+    }
     const active = () => {
       const current = getSession();
-      return (
-        current?.authorized === true &&
-        current.scope === initial.scope &&
-        current.epoch === initial.epoch
-      );
+      return current?.authorized === true && current.scope === scope && current.epoch === epoch;
     };
     const draft = buildObservationResearchDraft(selection, catalog);
     if (!draft) return 'unsupported';
@@ -107,10 +114,17 @@ export function createObservationResearchHandoff({
   };
 }
 
+const mountedActions = new WeakSet();
+
 export function mountObservationResearchAction(root, { readSelection, handoff }) {
-  if (!root?.ownerDocument || typeof readSelection !== 'function' || typeof handoff !== 'function') {
+  if (
+    !root?.ownerDocument ||
+    typeof readSelection !== 'function' ||
+    typeof handoff !== 'function'
+  ) {
     throw new Error('research action host required');
   }
+  if (mountedActions.has(root)) throw new Error('duplicate research action');
   const doc = root.ownerDocument;
   const button = doc.createElement('button');
   const status = doc.createElement('span');
@@ -123,7 +137,9 @@ export function mountObservationResearchAction(root, { readSelection, handoff })
     cancelled: '入力済みの探究内容を保持しました。',
     unavailable: '探究画面または認証状態を確認してください。',
   };
+  let disposed = false;
   const click = () => {
+    if (disposed || !root.isConnected) return;
     try {
       status.textContent = messages[handoff(readSelection())] ?? messages.unavailable;
     } catch {
@@ -132,7 +148,11 @@ export function mountObservationResearchAction(root, { readSelection, handoff })
   };
   button.addEventListener('click', click);
   root.append(button, status);
+  mountedActions.add(root);
   return () => {
+    if (disposed) return;
+    disposed = true;
+    mountedActions.delete(root);
     button.removeEventListener('click', click);
     button.remove();
     status.remove();

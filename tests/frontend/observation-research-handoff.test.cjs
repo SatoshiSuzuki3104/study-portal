@@ -19,9 +19,11 @@ test('observation research handoff: validation and explicit draft transfer', asy
   };
   function runHandoffCase(mode) {
     let session = { authorized: true, scope: 'test', epoch: 1 };
+    if (mode === 'guest') session.scope = 'guest';
+    if (mode === 'badEpoch') session.epoch = '1';
     let dispatched = 0;
     const question = {
-      value: mode === 'replace' || mode === 'cancel' ? 'old' : '',
+      value: ['replace', 'cancel', 'confirmStale'].includes(mode) ? 'old' : '',
       dispatchEvent() {
         dispatched++;
       },
@@ -39,10 +41,14 @@ test('observation research handoff: validation and explicit draft transfer', asy
       getSession: () => session,
       openResearch: () => {
         if (mode === 'stale') session = { ...session, epoch: 2 };
+        if (mode === 'mutate') session.epoch = 2;
         return true;
       },
       document,
-      confirmReplace: () => mode === 'replace',
+      confirmReplace: () => {
+        if (mode === 'confirmStale') session.scope = 'other';
+        return mode === 'replace' || mode === 'confirmStale';
+      },
     });
     const result = handoff(sample);
     return { result, question: question.value, context: context.value, dispatched };
@@ -63,11 +69,79 @@ test('observation research handoff: validation and explicit draft transfer', asy
   assert.equal(withRow({ source: 'a\nb' }), null);
   assert.equal(withRow({ source: '' }), null);
   const ready = runHandoffCase('valid');
-  assert.ok(ready.result === 'ready' && ready.dispatched === 1 && ready.context.includes('jma_obs'));
+  assert.equal(ready.result, 'ready');
+  assert.equal(ready.dispatched, 1);
+  assert.ok(ready.context.includes('jma_obs'));
   const stale = runHandoffCase('stale');
-  assert.ok(stale.result === 'unavailable' && !stale.question && !stale.context && !stale.dispatched);
+  assert.equal(stale.result, 'unavailable');
+  assert.ok(!stale.question && !stale.context && !stale.dispatched);
   const cancelled = runHandoffCase('cancel');
   assert.ok(cancelled.result === 'cancelled' && cancelled.question === 'old' && !cancelled.context);
   assert.equal(runHandoffCase('replace').result, 'ready');
   assert.equal(runHandoffCase('missing').result, 'unavailable');
+  const mutated = runHandoffCase('mutate');
+  assert.equal(mutated.result, 'unavailable');
+  assert.ok(!mutated.question && !mutated.context && !mutated.dispatched);
+  const confirmStale = runHandoffCase('confirmStale');
+  assert.equal(confirmStale.result, 'unavailable');
+  assert.equal(confirmStale.question, 'old');
+  assert.ok(!confirmStale.context && !confirmStale.dispatched);
+  assert.equal(runHandoffCase('guest').result, 'unavailable');
+  assert.equal(runHandoffCase('badEpoch').result, 'unavailable');
+});
+
+test('research action is explicit, unique and disposable', async () => {
+  const { mountObservationResearchAction } = await import(
+    '../../frontend/expansion/research/observation-handoff.mjs'
+  );
+  let clicks = 0;
+  let listener;
+  let removed = 0;
+  const doc = {
+    createElement() {
+      return {
+        setAttribute() {},
+        addEventListener(type, callback) {
+          listener = callback;
+        },
+        removeEventListener() {
+          listener = null;
+        },
+        remove() {
+          removed++;
+        },
+      };
+    },
+  };
+  const root = {
+    ownerDocument: doc,
+    isConnected: true,
+    append() {},
+  };
+  const options = {
+    readSelection: () => 'selection',
+    handoff: (selection) => {
+      assert.equal(selection, 'selection');
+      clicks++;
+      return 'ready';
+    },
+  };
+  const dispose = mountObservationResearchAction(root, options);
+  assert.equal(clicks, 0);
+  assert.throws(() => mountObservationResearchAction(root, options), /duplicate/);
+  listener();
+  assert.equal(clicks, 1);
+  root.isConnected = false;
+  listener();
+  assert.equal(clicks, 1);
+  const staleClick = listener;
+  dispose();
+  dispose();
+  assert.equal(removed, 2);
+  assert.equal(listener, null);
+  staleClick();
+  assert.equal(clicks, 1);
+  root.isConnected = true;
+  mountObservationResearchAction(root, options)();
+  assert.equal(removed, 4);
 });
