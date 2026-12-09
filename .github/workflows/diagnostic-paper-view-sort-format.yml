@@ -1,0 +1,29 @@
+name: Paper view sort isolated format
+on:
+  push:
+    branches: [diagnostic/paper-view-sort-prettier-20261209]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Exact pinned Prettier output and regression
+        run: |
+          node node_modules/prettier/bin/prettier.cjs --version
+          node node_modules/prettier/bin/prettier.cjs --write tests/frontend/paper-view-sort.test.cjs
+          git diff -- tests/frontend/paper-view-sort.test.cjs
+          echo FORMAT_RESULT_BEGIN
+          base64 -w0 tests/frontend/paper-view-sort.test.cjs
+          echo
+          echo FORMAT_RESULT_END
+          node node_modules/prettier/bin/prettier.cjs --check tests/frontend/paper-view-sort.test.cjs
+          node --test tests/frontend/paper-view-sort.test.cjs
