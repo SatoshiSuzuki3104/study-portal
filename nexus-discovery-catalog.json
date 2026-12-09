@@ -96,7 +96,13 @@
     "body": "地上の雲よりはるかに高い中間圏の氷の雲を観察します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
     "credit": "NASA Earth Observatory",
-    "summary": "2007年6月11日のAIM衛星観測による北極域の氷雲分布。高度約80 kmの氷粒子が日没後も太陽光を散乱します。白色は粒子密度が高い領域、黒色は欠測域を示す観測可視化です。"
+    "summary": "2007年6月11日のAIM衛星観測による北極域の氷雲分布。高度約80 kmの氷粒子が日没後も太陽光を散乱します。白色は粒子密度が高い領域、黒色は欠測域を示す観測可視化です。",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/8000/8366/npnoctilucent_aim_2007162_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
+      "credit": "Cloud Imaging and Particle Size Experiment data processing team, University of Colorado Laboratory for Atmospheric and Space Physics",
+      "license": "NASA Earth Science reuse policy"
+    }
   },
   {
     "id": "V08",
