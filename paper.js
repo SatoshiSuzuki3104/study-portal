@@ -499,6 +499,172 @@ function paperShowPrompt(t) {
   $('paperPromptBox').open = true;
   copyGenreText(t);
 }
+
+const PAPER_DAILY_TOPICS = [
+  [
+    ['気象学', '大気の川', 'atmospheric rivers extreme precipitation', '水蒸気輸送は集中豪雨をどう引き起こすのか？'],
+    ['気候科学', '雲の放射フィードバック', 'cloud radiative feedback', '雲は温暖化を強めるのか弱めるのか？'],
+    ['海洋科学', '海洋熱波', 'marine heatwaves ocean circulation', '海洋の異常高温は生態系と気象にどう影響するのか？'],
+    ['地球科学', '地震前後の地殻変動', 'geodetic crustal deformation earthquake', '衛星測位で地下の断層運動を推定できるのか？'],
+  ],
+  [
+    ['電気電子工学', '系統形成インバータ', 'grid-forming inverter stability', '再生可能エネルギー主体の系統を安定させられるのか？'],
+    ['エネルギー工学', '長時間エネルギー貯蔵', 'long duration energy storage', '数日間の電力不足をどう補うのか？'],
+    ['半導体工学', '窒化ガリウムパワー素子', 'GaN power device reliability', '電力変換の損失と故障をどこまで抑えられるのか？'],
+    ['制御工学', '電力系統の仮想慣性', 'synthetic inertia frequency control', '回転機が少ない系統の周波数をどう保つのか？'],
+  ],
+  [
+    ['材料科学', 'ペロブスカイト太陽電池', 'perovskite solar cell stability', '高効率と耐久性は両立できるのか？'],
+    ['金属工学', '高エントロピー合金', 'high entropy alloy fatigue', '多元素合金で疲労や腐食を抑えられるのか？'],
+    ['化学', '固体電解質界面', 'solid electrolyte interface ion transport', '固体電池の界面が性能を左右するのはなぜか？'],
+    ['材料科学', '自己修復材料', 'self healing materials durability', '損傷を自ら修復する材料を実用化できるのか？'],
+  ],
+  [
+    ['天文学', '系外惑星の大気分光', 'exoplanet atmospheric spectroscopy', '遠い惑星の大気から何が分かるのか？'],
+    ['宇宙物理学', '重力波と中性子星', 'gravitational waves neutron star equation of state', '重力波から超高密度物質を調べられるのか？'],
+    ['惑星科学', '氷衛星の地下海', 'icy moon subsurface ocean', '地表の観測から地下の海を推定できるのか？'],
+    ['天文学', '銀河の形成と進化', 'early galaxy formation spectroscopy', '初期宇宙の銀河はどのように成長したのか？'],
+  ],
+  [
+    ['水処理工学', 'PFAS分解技術', 'PFAS destruction water treatment', '難分解性物質をどう分解・除去するのか？'],
+    ['環境工学', '下水からの資源回収', 'wastewater nutrient recovery', '下水からリンや窒素を再利用できるのか？'],
+    ['水処理工学', '膜ファウリング', 'membrane fouling wastewater treatment', 'ろ過膜の目詰まりをどう予測・抑制するのか？'],
+    ['環境工学', 'マイクロプラスチック測定', 'microplastics detection spectroscopy', '微小な粒子の量や材質をどの程度正確に測れるのか？'],
+  ],
+  [
+    ['脳科学', '脳の予測符号化', 'predictive coding neuroscience', '脳は予測と感覚のずれをどう利用するのか？'],
+    ['生命科学', '空間トランスクリプトミクス', 'spatial transcriptomics tissue', '組織内の遺伝子発現を位置とともに調べられるのか？'],
+    ['老化科学', '細胞老化の指標', 'cellular senescence biomarkers', '細胞の老化をどう測定するのか？'],
+    ['微生物学', '微生物群集の相互作用', 'microbial community interactions', '異なる微生物はどのように共存するのか？'],
+  ],
+  [
+    ['人工知能', '物理情報ニューラルネットワーク', 'physics informed neural networks validation', '物理法則を組み込むと未知の現象を予測できるのか？'],
+    ['情報科学', '科学機械学習の不確実性', 'scientific machine learning uncertainty quantification', 'AIの科学的予測をどこまで信頼できるのか？'],
+    ['ロボット工学', 'ソフトロボット', 'soft robotics sensing control', '柔らかい機械をどう精密に制御するのか？'],
+    ['通信工学', '非地上系ネットワーク', 'non terrestrial networks satellite communication', '衛星と地上通信をどう統合するのか？'],
+  ],
+  [
+    ['建築学', '建物の免震・制振', 'seismic isolation structural resilience', '地震時の建物の揺れをどこまで低減できるのか？'],
+    ['土木工学', '橋梁の構造ヘルスモニタリング', 'bridge structural health monitoring', '振動から橋の劣化を検出できるのか？'],
+    ['都市工学', '都市のヒートアイランド', 'urban heat island mitigation', '都市設計は暑熱リスクをどう変えるのか？'],
+    ['機械工学', '回転機械の異常診断', 'rotating machinery fault diagnosis vibration', '振動や音から故障の兆候を見つけられるのか？'],
+  ],
+  [
+    ['数学', '最適輸送理論', 'optimal transport scientific applications', '分布間の違いをどう数学的に測るのか？'],
+    ['統計学', '因果推論と観測データ', 'causal inference observational data', '相関と因果をどう区別するのか？'],
+    ['物理学', '非平衡熱力学', 'nonequilibrium thermodynamics fluctuation', '平衡から外れた系の変化をどう記述するのか？'],
+    ['量子力学', '量子誤り訂正', 'quantum error correction logical qubits', 'ノイズのある量子計算をどう安定させるのか？'],
+  ],
+  [
+    ['経済学', '電力市場の価格形成', 'electricity market price formation renewables', '再エネ導入は価格変動をどう変えるのか？'],
+    ['教育学', '間隔反復学習', 'spaced practice retention learning', '復習の間隔は記憶保持をどう変えるのか？'],
+    ['考古学', '古環境の復元', 'archaeology palaeoenvironment reconstruction', '遺跡の試料から過去の環境をどう復元するのか？'],
+    ['社会学', '技術導入と社会的受容', 'technology adoption social acceptance', '新技術が社会に普及する条件は何か？'],
+  ],
+];
+const PAPER_DAILY_DEPTHS = [
+  ['入門', 3, '直感的な原理、身近な例、研究の面白さを図解。難しい式は必須ではない。'],
+  ['大学基礎', 5, '前提知識、専門用語、基本式と単位、研究の背景と具体的な結果。'],
+  ['専門技術者', 5, '主要な数式、仮定、実験装置、測定・解析手法、従来技術との比較、実務応用。'],
+  ['大学院・研究者', 8, '理論の導出、モデルの仮定と境界条件、研究間比較、測定誤差、再現性、反証。'],
+  ['研究最前線', 10, '最新研究の対立仮説、未解決問題、系統的比較、再現性、研究計画と検証方法。提案と既存知見を区別。'],
+];
+function paperDailyTopics(date, offset = 0) {
+  const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
+  return PAPER_DAILY_TOPICS.map((group, index) => group[(day + index + offset) % group.length]);
+}
+function paperDailyPrompt(topic, level, date) {
+  const [field, keyword, english, question] = topic;
+  const [label, count, instruction] = PAPER_DAILY_DEPTHS[level - 1];
+  const schema = paperSchema('discover', '新規探索')
+    .replace(/"field":(?:"(?:[^"\\]|\\.)*")/, '"field":' + JSON.stringify(field))
+    .replace('"exploration":"探索方式"', '"exploration":"今日の研究テーマ"');
+  return `【論文探究・今日の研究テーマ】基準日（日本時間）：${date}。分野：${field}。キーワード：${keyword}（${english}）。研究上の問い：${question}
+探究レベル Lv.${level}（${label}）。候補は最大${count}件。直近12か月の公開論文を優先し、足りなければ36か月、さらに重要な基礎論文へ拡張して理由を示す。件数合わせは禁止。発表日・オンライン公開日・改訂日を区別し、査読済みとプレプリントを分ける。実検索できなければその旨を明示し、未確認の登録コードを出さない。
+${paperVerify}
+01 原題・日本語題 02 著者・掲載誌・発表年 03 DOI・原典・全文URL 04 超わかりやすい概要 05 面白さ 06 分かったこと 07 重要キーワード 08 関連分野 09 前提知識 10 難易度 11 応用 12 従来研究との差 13 新しい知識 14 次の研究 15 学習優先度 16 出典と確認範囲。
+探究深度：${instruction} 図解・比較表・太字を活用し、重要箇所を🔴最重要・訂正、🔵誤り、🟡混同注意、🟢正しい知識、🟣横断・発展で識別。原図と独自模式図を区別し転載条件を守る。自治体電気職との関連が強い場合のみ実務への応用と★1～5。論文難易度と選択した探究深度は別。検索日と確認できた根拠を末尾に示す。
+${schema}`;
+}
+function paperRenderDaily() {
+  const date = todayJST();
+  let panel = $('paperDailyResearch');
+  if (panel?.dataset.date === date) return;
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'paperDailyResearch';
+    panel.className = 'card';
+    $('paperField').closest('.card').before(panel);
+  }
+  panel.dataset.date = date;
+  panel.replaceChildren();
+  const heading = document.createElement('h2');
+  heading.textContent = '今日の研究テーマ';
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = '毎日10分野から提案。候補は検索用キーワードであり、最新論文の確認はChatGPTで行います。';
+  const controls = document.createElement('div');
+  controls.className = 'row';
+  const label = document.createElement('label');
+  label.textContent = '探究レベル ';
+  const depth = document.createElement('select');
+  depth.id = 'paperDailyDepth';
+  for (const [index, entry] of PAPER_DAILY_DEPTHS.entries()) {
+    depth.add(new Option('Lv.' + (index + 1) + ' ' + entry[0], String(index + 1)));
+  }
+  depth.value = '3';
+  label.append(depth);
+  const refresh = document.createElement('button');
+  refresh.type = 'button';
+  refresh.textContent = '別のテーマ';
+  const detail = document.createElement('p');
+  detail.className = 'muted';
+  detail.setAttribute('role', 'status');
+  const grid = document.createElement('div');
+  grid.className = 'paper-grid';
+  let offset = 0;
+  const draw = () => {
+    const entry = PAPER_DAILY_DEPTHS[Number(depth.value) - 1];
+    detail.textContent = date + ' ｜ 最大' + entry[1] + '件 ｜ ' + entry[2];
+    grid.replaceChildren();
+    for (const topic of paperDailyTopics(date, offset)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'paper-item';
+      const field = document.createElement('span');
+      field.className = 'paper-meta';
+      field.textContent = topic[0];
+      const title = document.createElement('strong');
+      title.className = 'paper-title';
+      title.textContent = topic[1] + ' ↗';
+      const question = document.createElement('span');
+      question.className = 'paper-meta';
+      question.textContent = topic[3];
+      button.append(field, title, question);
+      button.onclick = () => {
+        const prompt = paperDailyPrompt(topic, Number(depth.value), date);
+        // Keep the full prompt locally available even if the external URL prefill is unsupported.
+        paperShowPrompt(prompt);
+        const url = new URL('https://chatgpt.com/');
+        url.searchParams.set('q', prompt);
+        window.open(url.href, '_blank', 'noopener,noreferrer');
+      };
+      grid.append(button);
+    }
+  };
+  depth.onchange = draw;
+  refresh.onclick = () => {
+    offset += 1;
+    draw();
+  };
+  controls.append(label, refresh);
+  const fallback = document.createElement('p');
+  fallback.className = 'muted';
+  fallback.textContent = 'ChatGPTに入力されない場合は、コピーされたプロンプトを貼り付けてください。生成したプロンプト欄から再コピーできます。';
+  panel.append(heading, note, controls, detail, grid, fallback);
+  draw();
+}
+
 function paperExplore(mode) {
   let n = $('paperCount').value;
   paperShowPrompt(
@@ -1405,6 +1571,7 @@ $('paperDay').onchange = paperRenderProgress;
 $('paperHeatYear').onchange = paperRenderProgress;
 function paperRender() {
   paperFieldOptions();
+  paperRenderDaily();
   let type = $('paperType'),
     old = type.value,
     types = [
