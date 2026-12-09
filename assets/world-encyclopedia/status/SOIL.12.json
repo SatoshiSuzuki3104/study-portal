@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOIL.12",
+  "title_ja": "土壌水分 0–27cm 層平均",
+  "unit": "m³/m³",
+  "revision": 1,
+  "status": "作成中"
+}
