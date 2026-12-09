@@ -197,7 +197,9 @@ test('climate group counts four saved past references without claiming selected-
     record(i - 2, {}, { metric_id: m.id, local_date: '2026-12-05' }),
   );
   const refs = new Set(
-    metrics.filter((m) => stats.latestPastReference(rows, m.id, '2026-12-09').length).map((m) => m.id),
+    metrics
+      .filter((m) => stats.latestPastReference(rows, m.id, '2026-12-09').length)
+      .map((m) => m.id),
   );
   assert.deepEqual(stats.savedCoverage(metrics, new Set(), refs, refs), {
     selected: 0,

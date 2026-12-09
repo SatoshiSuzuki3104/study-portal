@@ -5837,12 +5837,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             (referenceRows.length && (marineSamplingIds.has(m.id) || marinePeakIds.has(m.id)))
           );
           const sharp = rs.some((r) =>
-              compareDates(r).some(
-                ([_, date]) =>
-                  changeResult(r, comparisonIndex.get(JSON.stringify([date, comparisonKey(r)])))
-                    .sharp,
-              ),
-            );
+            compareDates(r).some(
+              ([_, date]) =>
+                changeResult(r, comparisonIndex.get(JSON.stringify([date, comparisonKey(r)])))
+                  .sharp,
+            ),
+          );
           if (
             (f === 'missing' && stored) ||
             (f === 'available' && !stored) ||
