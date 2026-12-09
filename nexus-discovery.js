@@ -137,7 +137,13 @@
     ['networkSwitch', 'ネットワークスイッチ模型', '◇', '学習完了460問', (x) => x.completed >= 460],
     ['fiberLink', '光ファイバー模型', '◇', '学習完了480問', (x) => x.completed >= 480],
     ['antennaArray', 'アンテナアレイ模型', '◇', '学習完了520問', (x) => x.completed >= 520],
-    ['spectrumAnalyzer', 'スペクトラムアナライザ模型', '◇', '学習完了560問', (x) => x.completed >= 560],
+    [
+      'spectrumAnalyzer',
+      'スペクトラムアナライザ模型',
+      '◇',
+      '学習完了560問',
+      (x) => x.completed >= 560,
+    ],
     ['gpuBoard', 'GPU基板模型', '◇', '学習完了580問', (x) => x.completed >= 580],
     ['storageArray', 'ストレージ装置模型', '◇', '学習完了620問', (x) => x.completed >= 620],
     ['sensorNode', 'IoTセンサーノード模型', '◇', '学習完了640問', (x) => x.completed >= 640],
@@ -448,17 +454,19 @@
       const loading = node('p', '', '研究室を読み込んでいます…');
       loading.setAttribute('role', 'status');
       content.append(loading);
-      loadLaboratory().then(() => {
-        if (dialog === activeDialog && tab === 'lab' && scopeMatches()) {
-          render();
-          nav.querySelector('[data-active="true"]')?.focus();
-        }
-      }).catch(() => {
-        if (dialog === activeDialog && tab === 'lab' && scopeMatches()) {
-          loading.textContent = '研究室を読み込めませんでした。';
-          loading.after(action('再試行', render));
-        }
-      });
+      loadLaboratory()
+        .then(() => {
+          if (dialog === activeDialog && tab === 'lab' && scopeMatches()) {
+            render();
+            nav.querySelector('[data-active="true"]')?.focus();
+          }
+        })
+        .catch(() => {
+          if (dialog === activeDialog && tab === 'lab' && scopeMatches()) {
+            loading.textContent = '研究室を読み込めませんでした。';
+            loading.after(action('再試行', render));
+          }
+        });
       return;
     }
     const { labRoom, labShelf, specialistRooms } = labModule;
@@ -479,7 +487,8 @@
       rooms.append(control);
     }
     const scene = node('div', 'nx-discovery-room');
-    scene.innerHTML = labView === 'room' ? labRoom(state.unlocked) : labShelf(state.unlocked, labView);
+    scene.innerHTML =
+      labView === 'room' ? labRoom(state.unlocked) : labShelf(state.unlocked, labView);
     content.append(rooms, scene);
     content.append(
       node(
