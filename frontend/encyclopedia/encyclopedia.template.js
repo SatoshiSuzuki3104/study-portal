@@ -1623,6 +1623,17 @@
     'PWR.16',
     'PWR.17',
     'WX.46',
+    'GHG.05',
+    'GHG.06',
+    'GHG.07',
+    'GHG.08',
+    'SEA.31',
+    'SEA.29',
+    'SEA.30',
+    'SEA.33',
+    'SEA.34',
+    'SEA.35',
+    'SEA.36',
   ];
   const indicatorAngleIds = ['AST.04', 'AST.20', 'AST.05', 'AST.06', 'AST.21', 'AST.22'];
   function renderIndicatorAngle(panel, c) {
@@ -2210,6 +2221,201 @@
     const note = '順位の模式図。流量軸ではなく、予報の確率・実測値・信頼区間でもない。';
     panel.append(E('small', note, 'official-meta'));
   }
+  const indicatorShareRefs = {
+    'PWR.21': ['再エネ最終消費', '最終エネルギー消費'],
+    'PWR.22': ['電力利用可能人口', '全人口'],
+    'PWR.23': ['石炭発電量', '総発電量'],
+    'PWR.24': ['天然ガス発電量', '総発電量'],
+    'PWR.25': ['原子力発電量', '総発電量'],
+    'PWR.26': ['水力発電量', '総発電量'],
+    'PWR.27': ['水力を除く再エネ発電量', '総発電量'],
+    'PWR.31': ['化石燃料エネルギー消費', '総エネルギー消費'],
+    'PWR.33': ['クリーン調理燃料・技術利用人口', '全人口'],
+    'PWR.34': ['再エネ発電量', '総発電量'],
+    'AGR.01': ['森林面積', '陸地面積'],
+    'AGR.02': ['農用地面積', '陸地面積'],
+    'AGR.03': ['耕地面積', '陸地面積'],
+    'AGR.05': ['灌漑農地面積', '農用地面積'],
+    'AGR.14': ['永年作物栽培地面積', '陸地面積'],
+    'ENV.02': ['陸域保護区面積', '総陸地面積'],
+    'ENV.03': ['海洋保護区面積', '領海面積'],
+    'ENV.10': ['旧指針超過曝露人口', '全人口'],
+    'LAB.01': ['労働力人口', '15歳以上人口'],
+    'LAB.02': ['女性労働力人口', '15歳以上女性人口'],
+    'LAB.03': ['男性労働力人口', '15歳以上男性人口'],
+    'LAB.04': ['15～24歳失業者', '15～24歳労働力人口'],
+    'LAB.05': ['農業就業者', '全就業者'],
+    'LAB.06': ['工業就業者', '全就業者'],
+    'LAB.07': ['サービス業就業者', '全就業者'],
+    'LAB.08': ['15歳以上就業者', '15歳以上人口'],
+    'LAB.10': ['脆弱な就業形態の就業者', '全就業者'],
+    'TRD.05': ['食料輸出額', '商品輸出額'],
+    'TRD.06': ['食料輸入額', '商品輸入額'],
+    'TRD.07': ['燃料輸出額', '商品輸出額'],
+    'TRD.08': ['燃料輸入額', '商品輸入額'],
+    'TRD.09': ['工業製品輸出額', '商品輸出額'],
+    'WX.21': ['1mm以上の降水が生じる確率', '確率の全体'],
+    'WX.30': ['対象高度層の雲量', '対象領域'],
+    'WX.31': ['対象高度層の雲量', '対象領域'],
+    'WX.32': ['対象高度層の雲量', '対象領域'],
+  };
+  const indicatorRatioRefs = {
+    'EDU.01': ['初等教育全就学者', '公式初等就学年齢人口', '%'],
+    'EDU.02': ['中等教育全就学者', '公式中等就学年齢人口', '%'],
+    'EDU.03': ['高等教育全就学者', '公式高等就学年齢人口', '%'],
+    'EDU.04': ['政府教育支出', 'GDP', '%'],
+    'PWR.29': ['電力消費量', '人口', 'kWh/人'],
+    'PWR.30': ['一次エネルギー消費', '2021年PPP GDP', 'MJ/2021 PPP USD'],
+    'PWR.35': ['エネルギー消費（石油換算）', '人口', 'kg石油換算/人'],
+    'AGR.04': ['穀物収穫量', '穀物収穫面積', 'kg/ha'],
+    'AGR.06': ['肥料消費量', '耕地面積', 'kg/ha'],
+    'AGR.15': ['肥料消費量', '肥料生産量', '%'],
+    'EDU.06': ['初等教育児童数', '初等教育教員数', '人/教員'],
+    'LAB.09': ['GDP（2021年PPP）', '就業者数', '2021国際ドル/人'],
+    'ENV.04': ['CO₂排出量（LULUCF除外）', '人口', 't CO₂e/人'],
+    'TRD.03': ['サービス貿易額', 'GDP', '%'],
+  };
+  const indicatorBaseRefs = {
+    'AGR.07': ['2014～2016年', 100],
+    'AGR.08': ['2014～2016年', 100],
+    'AGR.09': ['2014～2016年', 100],
+    'TRD.04': ['2015年', 100],
+  };
+  const indicatorGasRefs = {
+    'GHG.01': ['CO₂', 'ppm', 6],
+    'GHG.02': ['CH₄', 'ppb', 9],
+    'GHG.03': ['N₂O', 'ppb', 9],
+    'GHG.04': ['SF₆', 'ppt', 12],
+  };
+  const indicatorDurationRefs = {
+    'WX.40': ['降水量 0.1mm以上', 24],
+    'WX.43': ['気温 0℃未満', 24],
+    'WX.47': ['相対湿度 90%以上', 24],
+    'WX.60': ['全雲量 10%以下', 24],
+    'WX.61': ['風速 0.5m/s未満', 24],
+  };
+  const indicatorSolarRefs = {
+    'SOL.01': 'normal',
+    'SOL.02': 'tilted',
+    'SOL.03': 'top',
+    'SOL.05': 'horizontal',
+    'SOL.06': 'tilted',
+    'WX.25': 'horizontal',
+    'WX.26': 'normal',
+    'WX.27': 'diffuse',
+  };
+  function indicatorBoundedValue(rec, max) {
+    return (
+      rec.unitMatch &&
+      !rec.partial &&
+      Number.isFinite(rec.value) &&
+      rec.value >= 0 &&
+      rec.value <= max
+    );
+  }
+  function renderIndicatorShare(panel, rec, definition) {
+    panel.dataset.displayType = 'share_reference';
+    const [part, total] = definition;
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', part), E('span', '÷ ' + total), E('span', '× 100'));
+    panel.append(flow);
+    const valid = indicatorBoundedValue(rec, 100);
+    const track = E('div', null, 'official-compare-track');
+    if (valid) {
+      const fill = E('span');
+      fill.style.width = rec.value + '%';
+      track.append(fill);
+    }
+    const labels = E('div', null, 'official-deviation-labels');
+    labels.append(E('span', '0%'), E('span', '50%'), E('span', '100%'));
+    panel.append(track, labels);
+    const note = valid
+      ? '選択値の割合表示。原典の対象範囲・分母の一致は未監査。'
+      : '単位・品質・範囲を確認できないため値の位置表示なし。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorRatio(panel, definition) {
+    panel.dataset.displayType = 'ratio_reference';
+    const [numerator, denominator, unit] = definition;
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', numerator), E('span', '÷ ' + denominator));
+    if (unit === '%') flow.append(E('span', '× 100'));
+    panel.append(flow, E('strong', '単位：' + unit));
+    const note = '算出構造の図。分母ゼロ・対象期間・単位換算を確認。上限100%とは限りません。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorBase(panel, definition) {
+    panel.dataset.displayType = 'index_reference';
+    const [period, base] = definition;
+    const flow = E('div', null, 'official-flow');
+    flow.append(
+      E('span', '基準期間：' + period),
+      E('span', '基準指数：' + base),
+      E('span', '選択期間の指数'),
+    );
+    panel.append(flow);
+    const note = '基準100の定義図。実額・実数量や増減率と同一ではありません。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorGas(panel, definition) {
+    panel.dataset.displayType = 'concentration_reference';
+    const [gas, unit, exponent] = definition;
+    const flow = E('div', null, 'official-flow');
+    flow.append(
+      E('span', gas + 'の混合比'),
+      E('span', '1 ' + unit),
+      E('span', '1 / 10^' + exponent),
+    );
+    panel.append(flow);
+    const note = 'モル分率の単位の関係。質量濃度や排出量とは異なります。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorDuration(panel, rec, definition) {
+    panel.dataset.displayType = 'duration_reference';
+    const [condition, max] = definition;
+    panel.append(E('strong', '抽出条件：' + condition));
+    const labels = E('div', null, 'official-deviation-labels');
+    labels.append(E('span', '0 h'), E('span', '12 h'), E('span', '24 h'));
+    const track = E('div', null, 'official-compare-track');
+    if (indicatorBoundedValue(rec, max)) {
+      const fill = E('span');
+      fill.style.width = (rec.value / max) * 100 + '%';
+      track.append(fill);
+    }
+    panel.append(track, labels);
+    const note = '対象時刻数の参照尺度。実際の連続継続時間とは区別します。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorSolar(panel, kind) {
+    panel.dataset.displayType = 'solar_geometry';
+    const labels = {
+      normal: '直達法線方向',
+      tilted: '南向き30°傾斜面',
+      top: '大気上端水平面',
+      horizontal: '地表水平面',
+      diffuse: '散乱日射',
+    };
+    const add = indicatorConceptSvg(panel, labels[kind]);
+    add('circle', { cx: 45, cy: 25, r: 12, fill: '#d9a343' });
+    const surface = kind === 'tilted' ? 'M 100 125 L 220 55' : 'M 85 125 H 245';
+    add('path', { d: surface, fill: 'none', stroke: 'currentColor', 'stroke-width': 3 });
+    if (kind === 'top') {
+      add('path', { d: 'M 85 135 H 245', stroke: '#638ebb', 'stroke-dasharray': '4 4' });
+    }
+    if (kind === 'normal') {
+      add('path', { d: 'M 120 110 L 165 50', stroke: '#638ebb', 'stroke-width': 4 });
+    }
+    const rays =
+      kind === 'diffuse'
+        ? ['M 45 45 L 105 75 L 130 125', 'M 65 50 L 190 125']
+        : ['M 55 38 L 150 109.25', 'M 75 32 L 170 103.25'];
+    for (const d of rays) {
+      add('path', { d, fill: 'none', stroke: '#d9a343', 'stroke-width': 2 });
+    }
+    panel.append(E('strong', labels[kind]));
+    const note = '入射面・放射成分の模式図。日射量と日射照度は区別します。';
+    panel.append(E('small', note, 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -2420,6 +2626,18 @@
       renderIndicatorTide(panel, indicatorTideRefs[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorQuantileRefs, c.id)) {
       renderIndicatorQuantile(panel, indicatorQuantileRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorShareRefs, c.id)) {
+      renderIndicatorShare(panel, rec, indicatorShareRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorRatioRefs, c.id)) {
+      renderIndicatorRatio(panel, indicatorRatioRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorBaseRefs, c.id)) {
+      renderIndicatorBase(panel, indicatorBaseRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorGasRefs, c.id)) {
+      renderIndicatorGas(panel, indicatorGasRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorDurationRefs, c.id)) {
+      renderIndicatorDuration(panel, rec, indicatorDurationRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorSolarRefs, c.id)) {
+      renderIndicatorSolar(panel, indicatorSolarRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');

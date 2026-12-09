@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -316,7 +316,7 @@ test('new reference diagrams preserve distinct units and signed series', () => {
   assert.equal(comparisons['AST.14'].rows[0][1], 18);
   assert.equal(comparisons['WX.44'].unit, '℃');
   assert.equal(comparisons['WX.45'].rows[0][1], 24);
-  assert.equal(indicator.indicatorSignedIds.length, 20);
+  assert.equal(indicator.indicatorSignedIds.length, 31);
   assert.equal(indicator.indicatorAngleIds.length, 6);
   const ids = [
     ...Object.keys(comparisons),
@@ -432,4 +432,20 @@ test('marine and river diagrams preserve selected definition types', () => {
   ]) {
     for (const id of Object.keys(refs)) assert.ok(indicator.officialIndicatorRules[id]);
   }
+});
+
+test('share and ratio diagrams distinguish bounded quantities from unrestricted ratios', () => {
+  assert.equal(Object.keys(indicator.indicatorShareRefs).length, 36);
+  assert.equal(Object.keys(indicator.indicatorRatioRefs).length, 14);
+  assert.equal(indicator.indicatorShareRefs['LAB.04'][1], '15～24歳労働力人口');
+  assert.equal(indicator.indicatorRatioRefs['EDU.01'][2], '%');
+  assert.equal(indicator.indicatorShareRefs['EDU.01'], undefined);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 100 }, 100), true);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 101 }, 100), false);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: NaN }, 100), false);
+  assert.equal(indicator.indicatorBoundedValue({ unitMatch: true, value: 0, partial: true }, 100), false);
+  assert.equal(indicator.indicatorGasRefs['GHG.04'][2], 12);
+  assert.equal(indicator.indicatorBaseRefs['TRD.04'][0], '2015年');
+  assert.equal(indicator.indicatorDurationRefs['WX.40'][1], 24);
+  assert.equal(indicator.indicatorSolarRefs['SOL.02'], 'tilted');
 });
