@@ -1,4 +1,5 @@
 """Read-only World Bank WDI source metadata audit. Not an applicability verdict."""
+
 import concurrent.futures
 import hashlib
 import json
@@ -7,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs" / "wdi-reference-candidates.json"
+
 
 def fetch(row):
     result = dict(row)
@@ -35,6 +37,7 @@ def fetch(row):
         result.update(fetch_status="metadata_unconfirmed", error=str(exc)[:200])
     return result
 
+
 def main():
     rows = json.loads(MANIFEST.read_text(encoding="utf-8"))["candidates"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -43,11 +46,17 @@ def main():
         json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     for result in results:
-        print(result["id"], result["code"], result["fetch_status"], result.get("official_title", result.get("error", "")))
+        print(
+            result["id"],
+            result["code"],
+            result["fetch_status"],
+            result.get("official_title", result.get("error", "")),
+        )
     received = sum(x["fetch_status"] == "metadata_received" for x in results)
     print(f"METADATA_RECEIVED {received}/{len(results)}; applicability not evaluated")
     if received != len(results):
         raise SystemExit(1)
+
 
 if __name__ == "__main__":
     main()
