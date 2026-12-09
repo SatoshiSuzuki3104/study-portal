@@ -793,10 +793,17 @@
       piaSource.test(photo.source) &&
       photo.url === piaRoot + piaPath &&
       photo.license === 'NASA media usage guidelines';
-    if (!nasa && !esa && !planet) return;
+    const esoSource = /^https:\/\/www\.eso\.org\/public\/images\/([a-z0-9-]+)\/$/;
+    const esoMatch = typeof photo.source === 'string' && photo.source.match(esoSource);
+    const eso =
+      esoMatch &&
+      photo.url === `https://cdn.eso.org/images/screen/${esoMatch[1]}.jpg` &&
+      photo.license === 'CC BY 4.0';
+    if (!nasa && !esa && !planet && !eso) return;
     let provider = 'NASA Photojournal';
     if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
+    else if (eso) provider = 'ESO';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
@@ -980,7 +987,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=18', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=19', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

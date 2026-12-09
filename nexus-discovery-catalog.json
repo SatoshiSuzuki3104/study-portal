@@ -2110,7 +2110,14 @@
     "category": "宇宙",
     "body": "Hubble観測。メシエ天体の中で最も南に位置する天体。星の広がりを観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/eso1406a.jpg",
+      "source": "https://www.eso.org/public/images/eso1406a/",
+      "credit": "ESO",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約800光年先の散開星団NGC 6475。チリのラ・シヤ天文台のMPG/ESO 2.2m望遠鏡で可視光と近赤外線を観測した画像です。さそり座の尾の方向にあり、肉眼でも見える明るい星団です。"
   },
   {
     "id": "V71",
@@ -2163,7 +2170,14 @@
     "category": "宇宙",
     "body": "Hubble観測。明るい星の配列が特徴的な散開星団。球状星団とは異なる構造を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/eso1430a.jpg",
+      "source": "https://www.eso.org/public/images/eso1430a/",
+      "credit": "ESO",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,000光年先の散開星団をラ・シヤ天文台の広視野カメラで撮影。中心の青い星は若く高温の星団の恒星で、周囲の赤みを帯びた星はより古く低温の背景星です。"
   },
   {
     "id": "V75",
@@ -2269,7 +2283,14 @@
     "category": "宇宙",
     "body": "Hubble観測。塵による遮蔽が少ない方向に銀河系の星が多数見える領域です。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/potw2237a.jpg",
+      "source": "https://www.eso.org/public/images/potw2237a/",
+      "credit": "ESO/VPHAS+ team. Acknowledgement: Cambridge Astronomical Survey Unit",
+      "license": "CC BY 4.0"
+    },
+    "summary": "M24の一部にある暗黒星雲Barnard 92と93を、ESOのVLT Survey Telescopeで観測。背景の恒星の光を遮る塵の分布を比較でき、銀河面の星と星間物質を調べる資料です。"
   },
   {
     "id": "V83",
@@ -2367,7 +2388,14 @@
     "category": "宇宙",
     "body": "Hubble観測。ふたご座方向にある星団。恒星の色と分布を観察します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/b10.jpg",
+      "source": "https://www.eso.org/public/images/b10/",
+      "credit": "ESO/S. Brunier",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約3,000光年先の散開星団M35の写真。近くに見えるNGC 2158はより密集し、古い恒星を含む別の散開星団です。見かけの密度だけで星団の分類を決められないことが分かります。"
   },
   {
     "id": "V90",
@@ -2428,7 +2456,14 @@
     "category": "宇宙",
     "body": "Hubble観測。視線方向に星団と惑星状星雲が重なる観測例。見かけの位置と物理的な関係を区別します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "credit": "NASA・Hubbleメシエカタログ（一覧）",
+    "photo": {
+      "url": "https://cdn.eso.org/images/screen/eso1441c.jpg",
+      "source": "https://www.eso.org/public/images/eso1441c/",
+      "credit": "ESO/Digitized Sky Survey 2. Acknowledgement: Davide De Martin",
+      "license": "CC BY 4.0"
+    },
+    "summary": "Digitized Sky Survey 2の画像を合成した広視野資料。中央のM47と左端付近のM46は同じ方向に見えますが、M46の方が遠く、多数の星を含みます。見かけの位置と距離を区別して観察できます。"
   },
   {
     "id": "V95",

@@ -29,7 +29,7 @@ def run(browser, width):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=18":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=19":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
@@ -102,7 +102,7 @@ def run(browser, width):
         assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         if name == "絶景一覧":
-            assert panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 89
+            assert panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 94
         assert len(requests) == 2, requests
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
@@ -216,7 +216,13 @@ def run(browser, width):
     planet.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert planet.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == next(x["photo"]["url"] for x in json.loads(CATALOG) if x["id"] == "V32")
-    assert len(requests) == 8, requests
+    eso = cards.nth(69)
+    assert eso.get_by_text("原典の解説（ESO）", exact=True).count() == 1
+    eso.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    eso.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert eso.locator(".nx-discovery-art svg").count() == 1
+    assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
+    assert len(requests) == 9, requests
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
