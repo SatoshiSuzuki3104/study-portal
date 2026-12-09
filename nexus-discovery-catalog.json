@@ -526,7 +526,14 @@
     "category": "天文",
     "body": "地球が彗星などの残した粒子の流れを通過すると流星が増えます。",
     "url": "https://science.nasa.gov/solar-system/meteors-meteorites/meteor-showers/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg",
+      "credit": "NASA/Joel Kowsky（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "地球が彗星などの残した粒子の流れを通過すると流星が増えます。 2015年8月13日、米国バージニア州アーリントンからワシントンDCの上空を撮影したペルセウス座流星群の流星1個。露光10秒。"
   },
   {
     "id": "P10",
@@ -655,7 +662,14 @@
     "category": "惑星科学",
     "body": "木星の雲の渦を探査機で観測します。地球と異なる大気の流れを考える資料です。",
     "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Great_red_spot_juno_20170712.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Great_red_spot_juno_20170712.jpg/330px-Great_red_spot_juno_20170712.jpg",
+      "credit": "NASA / SwRI / MSSS / Gerald Eichstädt / Seán Doran（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "木星の雲の渦を探査機で観測します。地球と異なる大気の流れを考える資料です。 2017年7月11日のJuno探査機による木星大赤斑の処理画像。"
   },
   {
     "id": "P20",
@@ -1391,7 +1405,14 @@
     "category": "海洋生物",
     "body": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。",
     "url": "https://oceanservice.noaa.gov/facts/coral_bleach.html?os=__",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:CoralBleaching.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/CoralBleaching.jpg",
+      "credit": "NOAA（個人撮影者は原典に記載なし）",
+      "license": "Public Domain"
+    },
+    "summary": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。 白化していないサンゴと白化したサンゴを比較したNOAA由来の写真。"
   },
   {
     "id": "P39",
