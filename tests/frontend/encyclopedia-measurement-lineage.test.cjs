@@ -8,9 +8,9 @@ const source = read('assets/world-encyclopedia/measurement-lineage.mjs');
 const explain = vm.runInNewContext(
   source.replace(/export function /g, 'function ') + '\nmeasurementLineage',
 );
-const row = (id, source_id, data_type, extra = {}) => ({
+const row = (id, sourceId, dataType, extra = {}) => ({
   id,
-  r: { source_id, data_type, payload: { extra } },
+  r: { source_id: sourceId, data_type: dataType, payload: { extra } },
 });
 test('bundle and maintained entrypoint load the same separate module on demand', () => {
   for (const file of ['frontend/encyclopedia/encyclopedia.template.js', 'world-encyclopedia.js']) {
