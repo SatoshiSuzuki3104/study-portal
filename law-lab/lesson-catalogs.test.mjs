@@ -13,7 +13,7 @@ const request = async (path) => ({
 
 test('both catalogs are separately loadable', async () => {
   assert.equal((await loadLessonCatalog(act, request)).articles.length, 31);
-  assert.equal((await loadLessonCatalog(standard, request)).articles.length, 38);
+  assert.equal((await loadLessonCatalog(standard, request)).articles.length, 50);
 });
 test('same article number in different laws has distinct learning key', () => {
   assert.notEqual(articleKey(act, '1'), articleKey(standard, '1'));
