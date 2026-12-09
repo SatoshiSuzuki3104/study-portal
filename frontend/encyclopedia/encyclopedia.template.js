@@ -1431,7 +1431,9 @@
       const dot = E('span', null, 'official-dot');
       dot.style.left = position.position + '%';
       track.append(dot);
-      diagram.append(E('strong', '選択値：' + rec.value + ' ' + rule.unit, 'official-deviation-value'));
+      diagram.append(
+        E('strong', '選択値：' + rec.value + ' ' + rule.unit, 'official-deviation-value'),
+      );
     }
     diagram.append(track);
     if (position) {
