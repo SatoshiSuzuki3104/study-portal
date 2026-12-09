@@ -4071,10 +4071,9 @@ function createObservationDashboard({
       if (unique.size !== 1) continue;
       const item = unique.values().next().value;
       const values = new Map(
-        dates.filter((date) => Number.isFinite(item.values.get(date))).map((date) => [
-          date,
-          item.values.get(date),
-        ]),
+        dates
+          .filter((date) => Number.isFinite(item.values.get(date)))
+          .map((date) => [date, item.values.get(date)]),
       );
       if (values.size < 2 || points + values.size > 300) continue;
       output.push({ ...item, values });
@@ -4090,11 +4089,7 @@ function createObservationDashboard({
     const location = primary[0].location;
     const kind = JSON.parse(primary[0].key)[3];
     if (!location || !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(kind)) return [];
-    if (
-      primary.some(
-        (item) => item.location !== location || JSON.parse(item.key)[3] !== kind,
-      )
-    )
+    if (primary.some((item) => item.location !== location || JSON.parse(item.key)[3] !== kind))
       return [];
     const known = new Set([...primary, ...loaded].map((item) => item.id));
     const metrics = insightRelatedIds(primary, card)
@@ -4140,8 +4135,7 @@ function createObservationDashboard({
       }
       if (!insightSession) {
         config.hidden = false;
-        result.textContent =
-          'PCで起動したNEXUS AIのローカルモデルとトークンを入力してください。';
+        result.textContent = 'PCで起動したNEXUS AIのローカルモデルとトークンを入力してください。';
         return;
       }
       if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
@@ -4161,7 +4155,12 @@ function createObservationDashboard({
       let lookupFailed = false;
       try {
         const fetched = await fetchInsightRelated(
-          series, candidates, card, start, end, requestGeneration,
+          series,
+          candidates,
+          card,
+          start,
+          end,
+          requestGeneration,
         );
         candidates.push(...fetched);
       } catch {
@@ -4226,8 +4225,13 @@ function createObservationDashboard({
           : '照合系列なし（単独グラフからの仮説）';
         const evidence = el('details');
         evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
-        evidence.append(el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'));
-        if (lookupFailed) evidence.append(el('small', '関連データの追加取得に失敗。確認済みの系列のみ使用。', 'muted'));
+        evidence.append(
+          el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'),
+        );
+        if (lookupFailed)
+          evidence.append(
+            el('small', '関連データの追加取得に失敗。確認済みの系列のみ使用。', 'muted'),
+          );
         result.append(evidence);
       }
       if (insightCache.has(key)) {
@@ -4275,8 +4279,7 @@ function createObservationDashboard({
         if (box.isConnected) show(data.lines);
       } catch (error) {
         if (box.isConnected)
-          result.textContent =
-            'AI考察を取得できません。ローカルAIの起動・接続を確認してください。';
+          result.textContent = 'AI考察を取得できません。ローカルAIの起動・接続を確認してください。';
       } finally {
         clearTimeout(timeout);
         insightBusy = false;

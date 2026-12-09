@@ -833,10 +833,12 @@ test('clock auto axis resolves minute-level changes and respects the day boundar
   }
 });
 
-
 test('insight selects only aligned related metrics and excludes incompatible or ambiguous data', () => {
   const make = (id, kind = 'OBS', location = 'l', timezone = 'Asia/Tokyo') => {
-    const record = row(id, 1, '2026-01-01', { date_basis: 'local', aggregation_timezone: timezone });
+    const record = row(id, 1, '2026-01-01', {
+      date_basis: 'local',
+      aggregation_timezone: timezone,
+    });
     record.data_type = kind;
     record.location_id = location;
     return {

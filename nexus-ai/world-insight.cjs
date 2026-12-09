@@ -14,7 +14,10 @@ const SCHEMA = {
         properties: {
           text: { type: 'string' },
           emphasis: { type: 'string' },
-          role: { type: 'string', enum: ['hypothesis', 'attention', 'verification', 'uncertainty'] },
+          role: {
+            type: 'string',
+            enum: ['hypothesis', 'attention', 'verification', 'uncertainty'],
+          },
         },
         required: ['text', 'emphasis', 'role'],
         additionalProperties: false,

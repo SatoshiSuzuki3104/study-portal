@@ -2,7 +2,10 @@
 
 // Numeric forecast verification only. A score is not proof of a causal hypothesis.
 function timestamp(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value))
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)
+  )
     return NaN;
   const time = Date.parse(value);
   if (!Number.isFinite(time)) return NaN;

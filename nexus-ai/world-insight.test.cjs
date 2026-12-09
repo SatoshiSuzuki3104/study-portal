@@ -61,9 +61,7 @@ test('reject missing, duplicate, nonfinite and out-of-range points', () => {
 });
 
 test('accept a short hypothesis and exact emphasis', () => {
-  const lines = [
-    { text: '寒気流入の可能性がある。', emphasis: '寒気流入', role: 'hypothesis' },
-  ];
+  const lines = [{ text: '寒気流入の可能性がある。', emphasis: '寒気流入', role: 'hypothesis' }];
   assert.deepEqual(validateInsightResult({ lines }), { lines });
 });
 

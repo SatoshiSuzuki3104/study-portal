@@ -63,7 +63,10 @@ test('reject retrospective forecasts and observations not yet complete', () => {
   const [f, o] = fixture();
   assert.equal(verifyForecast({ ...f, issuedAt: f.targetStart }, o).reason, 'invalid_chronology');
   assert.equal(verifyForecast(f, { ...o, availableAt: o.targetStart }).reason, 'invalid_chronology');
-  assert.equal(verifyForecast({ ...f, issuedAt: '2026-11-31T12:00:00Z' }, o).reason, 'invalid_chronology');
+  assert.equal(
+    verifyForecast({ ...f, issuedAt: '2026-11-31T12:00:00Z' }, o).reason,
+    'invalid_chronology',
+  );
 });
 
 test('missing evidence stays unverified, but zero is a valid measured value', () => {
