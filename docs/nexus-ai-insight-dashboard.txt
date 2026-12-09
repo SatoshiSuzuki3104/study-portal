@@ -286,7 +286,8 @@ Deno.serve(async (req) => {
   const owner = Deno.env.get('NEXUS_AI_OWNER_ID');
   const url = Deno.env.get('SUPABASE_URL');
   const anon = Deno.env.get('SUPABASE_ANON_KEY');
-  if (!key || !owner || !url || !anon || Deno.env.get('NEXUS_AI_FREE_ONLY_CONFIRMED') !== '1') return reply(503, { error: 'not_configured' });
+  const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!key || !owner || !url || !anon || !serviceRole || Deno.env.get('NEXUS_AI_FREE_ONLY_CONFIRMED') !== '1') return reply(503, { error: 'not_configured' });
   const auth = req.headers.get('authorization');
   if (!auth?.startsWith('Bearer ')) return reply(401, { error: 'login_required' });
   try {
@@ -310,6 +311,18 @@ Deno.serve(async (req) => {
     let input;
     try { input = validateInput(JSON.parse(new TextDecoder().decode(bytes))); }
     catch { return reply(400, { error: 'invalid_input' }); }
+    if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
+    // Reserve before sending; failed or cancelled attempts are not refunded.
+    const quota = await fetch(url + '/rest/v1/rpc/nexus_ai_reserve_attempt', {
+      method: 'POST',
+      headers: { apikey: serviceRole, Authorization: 'Bearer ' + serviceRole, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_owner: owner }),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(5000)]),
+      redirect: 'error',
+    });
+    if (!quota.ok) return reply(503, { error: 'quota_unavailable' });
+    const reserved = await quota.json();
+    if (reserved !== true) return reply(reserved === false ? 429 : 503, { error: reserved === false ? 'application_quota_exhausted' : 'quota_unavailable' });
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
     // No paid fallback; the dedicated Google project must have billing disabled.
     const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
