@@ -150,9 +150,10 @@ function createExpansionController({
             ...result,
             state: 'ready',
             partial: true,
-            learningCoverage: snapshot.learningCoverage === 'current-qualification-completions'
-              ? 'current-qualification-completions'
-              : null,
+            learningCoverage:
+              snapshot.learningCoverage === 'current-qualification-completions'
+                ? 'current-qualification-completions'
+                : null,
             sectionStates: Object.fromEntries(kinds.map((kind) => [kind, states[kind]])),
           };
         }

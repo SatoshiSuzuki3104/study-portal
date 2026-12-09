@@ -33,8 +33,14 @@ function verifyLearning(api, foundation, assert) {
   assert.equal(run([{ ...read.records[0], acquiredAt: query.asOf }]).state, 'empty');
   assert.equal(run([{ ...read.records[0], timePrecision: undefined }]).state, 'empty');
   assert.equal(api.readLearningReferences({}, query).state, 'unavailable');
-  assert.equal(api.readLearningReferences(state, { ...query, scope: 'guest' }).state, 'unavailable');
-  assert.equal(api.readLearningReferences(state, { ...query, date: '2026-01-04' }).state, 'unavailable');
+  assert.equal(
+    api.readLearningReferences(state, { ...query, scope: 'guest' }).state,
+    'unavailable',
+  );
+  assert.equal(
+    api.readLearningReferences(state, { ...query, date: '2026-01-04' }).state,
+    'unavailable',
+  );
   state.v15.learning.unknown = { completed: true };
   assert.equal(api.readLearningReferences(state, query).state, 'unavailable');
   delete state.v15.learning.unknown;

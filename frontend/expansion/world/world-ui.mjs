@@ -164,7 +164,9 @@ function renderResult(root, featureId, result) {
           element(
             root,
             'p',
-            item.timePrecision === 'date' ? '完了日: ' + item.date + '（時刻未記録）' : '取得: ' + item.acquiredAt,
+            item.timePrecision === 'date'
+              ? '完了日: ' + item.date + '（時刻未記録）'
+              : '取得: ' + item.acquiredAt,
           ),
         );
         root.append(element(root, 'p', '改訂: ' + (item.revisedAt ?? '記録なし')));
