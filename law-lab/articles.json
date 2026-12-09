@@ -21,8 +21,12 @@
         "39"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified",
-      "referenceArticleSha256": "5ced48696a6e1caee109ba8e20dd88c068c6661635511bb5f94205e9bf0c52ff"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "5ced48696a6e1caee109ba8e20dd88c068c6661635511bb5f94205e9bf0c52ff",
+      "paragraphNotes": [
+        "本文：電気事業の適正・合理的運営により使用者利益を保護し、健全な発達を図る。",
+        "本文：電気工作物の工事・維持・運用の規制により公共の安全と環境の保全を図る。"
+      ]
     },
     {
       "number": "38",
@@ -40,8 +44,14 @@
         "43"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified",
-      "referenceArticleSha256": "cecc571354fb315fa71f4b4575ede8178368b03d9d2ffeecd9c8fd0ef00a47d0"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "cecc571354fb315fa71f4b4575ede8178368b03d9d2ffeecd9c8fd0ef00a47d0",
+      "paragraphNotes": [
+        "第1項：一般用電気工作物の構内設置、構外との接続条件、小規模発電設備の出力条件及びただし書による除外。詳細は省令参照。",
+        "第2項：事業用電気工作物は一般用以外の電気工作物。",
+        "第3項：小規模事業用電気工作物は事業用のうち列挙条件に該当する構内設備。ただし第1項ただし書の対象を除く。",
+        "第4項：自家用電気工作物は一般用及び列挙事業の用に供する電気工作物以外。第5号の発電事業には省令による限定がある。"
+      ]
     },
     {
       "number": "39",
@@ -59,7 +69,12 @@
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
       "referenceArticleSha256": "e4ab171d45133e92ea4eceac4c0b23723d2bc11acba03bf1be83c9a22df274c6",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "source-referenced-draft",
+      "paragraphNotes": [
+        "第1項：事業用電気工作物の設置者による主務省令の技術基準への適合維持義務。",
+        "第2項第1・2号：人体危害・物件損傷及び他設備等への電気的・磁気的障害の防止。",
+        "第2項第3・4号：設備損壊による一般送配電事業者等の供給への著しい支障の防止。第4号は当該設備が一般送配電事業又は配電事業用の場合。"
+      ]
     },
     {
       "number": "40",
@@ -76,8 +91,11 @@
         "42"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified",
-      "referenceArticleSha256": "b4b752c402b9dd57f8a6d0c78f58051200912d4e9d0ea68a9e0172a4240b3f4e"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "b4b752c402b9dd57f8a6d0c78f58051200912d4e9d0ea68a9e0172a4240b3f4e",
+      "paragraphNotes": [
+        "本文：不適合を認めた主務大臣は設置者に修理・改造・移転・使用の一時停止を命じ、又は使用を制限できる。"
+      ]
     },
     {
       "number": "41",
@@ -94,9 +112,9 @@
         "40"
       ],
       "paragraphNotes": [
-        "第1項：措置または費用負担の協議。政令による例外に注意。",
-        "第2項：協議不能・不成立の場合の準用規定。",
-        "第3項：裁定前の関係大臣との協議。"
+        "第1項：他者の設備等の設置に起因する不適合への措置又は費用負担方法を当事者間の協議で定める。政令による対象除外・費用負担の例外あり。",
+        "第2項：協議不能・不成立時に第25条の指定部分及び第33条を準用し、指定箇所の大臣名を読み替える。",
+        "第3項：裁定前に政令に従い関係大臣と協議する。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
       "reviewStatus": "source-referenced-draft",
@@ -118,7 +136,13 @@
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
       "referenceArticleSha256": "0cc7b85a321b08d64cb852e948269f93fd166b46c2a8fdfdffc2d5eb401350b5",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "source-referenced-draft",
+      "paragraphNotes": [
+        "第1項：小規模事業用を除く対象の設置者は保安を一体的に確保する組織ごとに保安規程を定め、原則使用開始前に届出。第51条第1項又は第52条第1項の自主検査を伴う場合は工事開始前。",
+        "第2項：変更事項を遅滞なく届出。",
+        "第3項：必要と認める場合の主務大臣による変更命令。",
+        "第4項：設置者及び従業者の遵守義務。"
+      ]
     },
     {
       "number": "43",
@@ -136,7 +160,14 @@
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
       "referenceArticleSha256": "f822699e2b868763192579f7952c3764974c28aae9303b067725113b37eb9d80",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "source-referenced-draft",
+      "paragraphNotes": [
+        "第1項：対象の設置者は主務省令に従い、原則免状交付を受けた者から主任技術者を選任。",
+        "第2項：自家用（小規模事業用を除く）の設置者は主務大臣の許可により免状未交付者を選任可能。",
+        "第3項：選任・解任を遅滞なく届出。第2項の許可による選任の届出は除外。",
+        "第4項：主任技術者は保安監督の職務を誠実に行う。",
+        "第5項：工事・維持・運用に従事する者は主任技術者の保安上の指示に従う。"
+      ]
     },
     {
       "number": "44",
@@ -153,8 +184,15 @@
         "43"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified",
-      "referenceArticleSha256": "320e11884f95fc5bafb853e6dfefeb1ea7a0cc431413cbc1fc5efb35c5fc0aa4"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "320e11884f95fc5bafb853e6dfefeb1ea7a0cc431413cbc1fc5efb35c5fc0aa4",
+      "paragraphNotes": [
+        "第1項：電気3種類、ダム水路2種類、ボイラー・タービン2種類の免状。",
+        "第2項：省令所定の学歴又は資格及び実務経験、又は電気の3種類について試験合格による免状交付。",
+        "第3項：返納命令から1年未経過、又は法令違反で罰金以上の刑を受け執行終了等から2年未経過の場合、交付を行わないことができる。",
+        "第4項：法令違反時の返納命令。",
+        "第5項：監督範囲及び免状交付手続は経済産業省令で定める。"
+      ]
     },
     {
       "number": "45",

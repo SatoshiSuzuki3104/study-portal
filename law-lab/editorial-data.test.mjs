@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ELECTRIC_ACT_LAW, EDITORIAL_LAW, EDITORIAL_LESSONS, editorialFor } from './editorial-data.mjs';
+import {
+  ELECTRIC_ACT_LAW,
+  EDITORIAL_LAW,
+  EDITORIAL_LESSONS,
+  editorialFor,
+} from './editorial-data.mjs';
 import { ELECTRIC_ACT_LESSONS } from './editorial-electric-act.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -169,7 +174,16 @@ test('monitoring and wiring diagrams preserve clause-specific distinctions', () 
 test('eight electric act lessons bind to their own law and original identity', () => {
   const act = read('./articles.json');
   const manifest = read('./original/' + ELECTRIC_ACT_LAW + '/manifest.json');
-  assert.deepEqual(Object.keys(ELECTRIC_ACT_LESSONS), ['1', '38', '39', '40', '41', '42', '43', '44']);
+  assert.deepEqual(Object.keys(ELECTRIC_ACT_LESSONS), [
+    '1',
+    '38',
+    '39',
+    '40',
+    '41',
+    '42',
+    '43',
+    '44',
+  ]);
   for (const [number, entry] of Object.entries(ELECTRIC_ACT_LESSONS)) {
     const article = act.articles.find((lesson) => lesson.number === number);
     const original = manifest.entries.find(
@@ -180,7 +194,10 @@ test('eight electric act lessons bind to their own law and original identity', (
     assert.equal(entry.referenceArticleSha256, original.sha256);
     assert.equal(editorialFor(ELECTRIC_ACT_LAW, article), entry);
     assert.equal(editorialFor(EDITORIAL_LAW, article), null);
-    assert.equal(editorialFor(ELECTRIC_ACT_LAW, { ...article, referenceArticleSha256: 'changed' }), null);
+    assert.equal(
+      editorialFor(ELECTRIC_ACT_LAW, { ...article, referenceArticleSha256: 'changed' }),
+      null,
+    );
     assert.ok(entry.openingQuestion && entry.discovery && entry.narrative && entry.principle);
     assert.ok(entry.diagram.caption && entry.diagram.items.length === 3);
   }
@@ -192,5 +209,8 @@ test('identical article numbers resolve to separate law-specific lessons', () =>
   assert.equal(editorialFor(EDITORIAL_LAW, standard), EDITORIAL_LESSONS['39']);
   assert.equal(editorialFor(ELECTRIC_ACT_LAW, standard), null);
   assert.equal(editorialFor(EDITORIAL_LAW, act), null);
-  assert.equal(Object.keys(ELECTRIC_ACT_LESSONS).length + Object.keys(EDITORIAL_LESSONS).length, 70);
+  assert.equal(
+    Object.keys(ELECTRIC_ACT_LESSONS).length + Object.keys(EDITORIAL_LESSONS).length,
+    70,
+  );
 });
