@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P41: [
+        'https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg',
+        'Public Domain',
+      ],
+      P45: [
+        'https://commons.wikimedia.org/wiki/File:Columnar_basalt_King_George_Island.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Columnar_basalt_King_George_Island.JPG/330px-Columnar_basalt_King_George_Island.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P47: [
+        'https://commons.wikimedia.org/wiki/File:Pillow_lava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Pillow_lava.jpg/330px-Pillow_lava.jpg',
+        'CC BY 4.0',
+      ],
+      P48: [
+        'https://commons.wikimedia.org/wiki/File:PahoehoeLava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/PahoehoeLava.jpg/250px-PahoehoeLava.jpg',
+        'Public Domain',
+      ],
+      P39: [
+        'https://commons.wikimedia.org/wiki/File:Pancake_ice.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Pancake_ice.jpg/330px-Pancake_ice.jpg',
+        'CC BY-SA 4.0',
+      ],
       P25: [
         'https://commons.wikimedia.org/wiki/File:Roll-cloud.JPG',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Roll-cloud.JPG/330px-Roll-cloud.JPG',
