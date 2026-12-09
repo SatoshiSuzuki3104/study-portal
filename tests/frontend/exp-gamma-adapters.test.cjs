@@ -29,15 +29,9 @@ test('EX04 explicit checkpoint: roundtrip, conflict, invalid and foreign account
 });
 
 test('EX09 projects genuine CLI output from synthetic SQL fixtures without billing inference', async () => {
-  const { projectStorageAudit } = await import(
-    '../../frontend/expansion/system/monitor-storage-audit.mjs'
-  );
-  const names = [
-    'world500_records',
-    'world500_revisions',
-    'world500_runs',
-    'world502_backfill_jobs',
-  ];
+  const { projectStorageAudit } =
+    await import('../../frontend/expansion/system/monitor-storage-audit.mjs');
+  const names = ['world500_records', 'world500_revisions', 'world500_runs', 'world502_backfill_jobs'];
   const fixture = (measuredAt, scale) =>
     names.map((name) => ({
       measured_at: measuredAt,
