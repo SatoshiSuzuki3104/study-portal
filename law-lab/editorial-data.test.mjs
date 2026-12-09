@@ -6,14 +6,16 @@ import { EDITORIAL_LAW, EDITORIAL_LESSONS, editorialFor } from './editorial-data
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const catalog = read('./articles-technical-standard.json');
 
-test('seven illustrated drafts preserve exact original identity', () => {
-  assert.deepEqual(Object.keys(EDITORIAL_LESSONS), ['10', '11', '14', '15', '22', '49', '58']);
+test('seventeen illustrated drafts preserve exact original identity', () => {
+  assert.deepEqual(Object.keys(EDITORIAL_LESSONS).sort(), [
+    '10', '11', '12', '13', '14', '15', '2', '22', '27', '27_2', '32', '45', '49', '5', '58', '7', '8',
+  ]);
   for (const [number, entry] of Object.entries(EDITORIAL_LESSONS)) {
     const article = catalog.articles.find((lesson) => lesson.number === number);
     assert.equal(editorialFor(EDITORIAL_LAW, article), entry);
     assert.ok(entry.openingQuestion && entry.discovery && entry.narrative && entry.principle);
     assert.ok(entry.diagram.caption);
-    assert.equal(entry.diagram.items.length, 3);
+    assert.ok(entry.diagram.items.length >= 3);
     assert.ok(entry.keywords.every((word) => word.length));
   }
 });
@@ -22,7 +24,7 @@ test('same number in another law and revised originals never use stale editorial
   assert.equal(editorialFor('339AC0000000170', article), null);
   assert.equal(editorialFor(EDITORIAL_LAW, { ...article, referenceRevision: 'new' }), null);
   assert.equal(editorialFor(EDITORIAL_LAW, { ...article, referenceArticleSha256: 'new' }), null);
-  assert.equal(editorialFor(EDITORIAL_LAW, { ...article, number: '12' }), null);
+  assert.equal(editorialFor(EDITORIAL_LAW, { ...article, number: '999' }), null);
 });
 test('illustrative Joule heating is normalized and not a statutory limit', () => {
   assert.deepEqual(
@@ -37,4 +39,28 @@ test('article 58 threshold labels match the teaching catalog', () => {
     ['0.1 MΩ以上', '0.2 MΩ以上', '0.4 MΩ以上'],
   );
   assert.match(EDITORIAL_LESSONS['22'].diagram.caption, /仮定/);
+});
+
+test('six curve datasets are finite, ordered and independently reproduce the formulas', () => {
+  const formulas = {
+    5: (x) => 0.1 / x,
+    7: (x) => 10 * x,
+    8: (x) => x,
+    '27_2': (x) => 20 / x,
+    32: (x) => 0.6125 * x * x,
+    45: (x) => x * x,
+  };
+  for (const [number, formula] of Object.entries(formulas)) {
+    const { diagram } = EDITORIAL_LESSONS[number];
+    assert.equal(diagram.type, 'curve');
+    assert.ok(diagram.xLabel && diagram.yLabel);
+    let previous = -1;
+    for (const [x, y] of diagram.items) {
+      assert.ok(Number.isFinite(x) && Number.isFinite(y));
+      assert.ok(x > previous && y >= 0);
+      assert.ok(Math.abs(y - formula(x)) < 1e-8);
+      previous = x;
+    }
+    assert.match(diagram.caption, /仮定|モデル|近似|算例/);
+  }
 });

@@ -169,3 +169,15 @@ a {
     --law-ink: #d5e8ef;
   }
 }
+
+.law-grid {
+  stroke: var(--law-border);
+  stroke-width: 0.7;
+  fill: none;
+}
+.law-curve {
+  stroke: var(--law-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  fill: none;
+}

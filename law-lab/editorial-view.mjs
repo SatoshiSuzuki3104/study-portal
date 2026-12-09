@@ -52,7 +52,30 @@ function diagramFigure(diagram) {
     role: 'img',
     'aria-label': diagram.title + '。' + diagram.items.map((item) => item.join('、')).join('。'),
   });
-  if (diagram.type === 'bar') {
+  if (diagram.type === 'curve') {
+    const maxX = Math.max(...diagram.items.map(([x]) => x));
+    const maxY = Math.max(...diagram.items.map(([, y]) => y));
+    const xPosition = (x) => 46 + (x / maxX) * 290;
+    const yPosition = (y) => 145 - (y / maxY) * 114;
+    svg.append(svgNode('text', { x: 92, y: 13, class: 'law-svg-small' }, diagram.yLabel));
+    for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+      const y = maxY * fraction;
+      svg.append(
+        svgNode('path', { d: 'M46 ' + yPosition(y) + 'H336', class: 'law-grid' }),
+        svgNode('text', { x: 25, y: yPosition(y) + 3, class: 'law-svg-small' }, Number(y.toPrecision(3))),
+      );
+    }
+    svg.append(svgNode('path', { d: 'M46 31V145H336', class: 'law-axis' }));
+    const points = diagram.items.map(([x, y]) => xPosition(x) + ',' + yPosition(y)).join(' ');
+    svg.append(svgNode('polyline', { points, class: 'law-curve' }));
+    for (const [x, y] of diagram.items) {
+      svg.append(
+        svgNode('circle', { cx: xPosition(x), cy: yPosition(y), r: 3.5, class: 'law-bar' }),
+        svgNode('text', { x: xPosition(x), y: 162, class: 'law-svg-small' }, String(x)),
+      );
+    }
+    svg.append(svgNode('text', { x: 190, y: 182, class: 'law-svg-small' }, diagram.xLabel));
+  } else if (diagram.type === 'bar') {
     svg.append(svgNode('path', { d: 'M35 18V153H344', class: 'law-axis' }));
     for (const [index, item] of diagram.items.entries()) {
       const [label, value] = item;
