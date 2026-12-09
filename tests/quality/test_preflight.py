@@ -30,7 +30,28 @@ class PreflightTests(unittest.TestCase):
 
     def invoke(self, failures=(), args=("--fail-fast",), snapshots=(True, True)):
         calls = []
-        expected = [command for _, command in preflight.checks()]
+        # Independent contract: never derive expected commands from the implementation.
+        expected = [
+            [sys.executable, "scripts/code_quality.py", "--check"],
+            [sys.executable, "scripts/build_world.py"],
+            [sys.executable, "scripts/build_encyclopedia.py"],
+            [sys.executable, "scripts/build_study.py"],
+            [sys.executable, "scripts/sync_catalog.py"],
+            [sys.executable, "scripts/check_config_aliases.py"],
+            ["node", "--test", "tests/frontend/example.test.cjs"],
+            [sys.executable, "scripts/collector_inventory.py"],
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "world_backend",
+                "-p",
+                "test_collector_runner.py",
+                "-v",
+            ],
+        ]
 
         def run(command, *, cwd, check):
             self.assertEqual(cwd, self.root)
@@ -88,6 +109,23 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(calls, expected)
         self.assertIn("Working tree changed", errors)
         self.assertNotIn("Preflight passed", output)
+
+    def test_frontend_selection_is_sorted_and_excludes_non_tests(self):
+        frontend = self.root / "tests/frontend"
+        (frontend / "aaa.test.cjs").touch()
+        (frontend / "zzz.test.cjs").touch()
+        (frontend / "helper.cjs").touch()
+        commands = dict(preflight.checks())
+        self.assertEqual(
+            commands["Frontend unit tests"],
+            [
+                "node",
+                "--test",
+                "tests/frontend/aaa.test.cjs",
+                "tests/frontend/example.test.cjs",
+                "tests/frontend/zzz.test.cjs",
+            ],
+        )
 
     def test_missing_frontend_tests_rejected(self):
         (self.root / "tests/frontend/example.test.cjs").unlink()

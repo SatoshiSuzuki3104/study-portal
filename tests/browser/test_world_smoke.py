@@ -1214,7 +1214,7 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-9"
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10"
     )
 
     def serve_script(route):
@@ -1282,10 +1282,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=5") == 1
+    assert scripts.count("world-loader.js?v=6") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=5") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=5").has_attr("defer")
+    assert scripts.index("world-loader.js?v=6") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=6").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -1601,6 +1601,37 @@ def main():
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
         assert "30 ℃" in readout.inner_text()
+        original_viewport = page.viewport_size
+        try:
+            for width in (390, 768, 1200):
+                page.set_viewport_size({"width": width, "height": 900})
+                unit_audit = plot.evaluate("""svg => {
+                    const unit = svg.querySelector('.world500-axis-unit');
+                    const tick = [...svg.querySelectorAll(
+                        '.world500-axis-label:not(.world500-axis-date)'
+                    )].at(-1);
+                    const units = [...new Set(WORLD500_CATALOG.map(m => m.unit || '単位なし'))];
+                    const previous = unit.textContent;
+                    const failures = [];
+                    try {
+                        const top = tick.getBBox();
+                        for (const text of units) {
+                            unit.textContent = text;
+                            const box = unit.getBBox();
+                            if (box.x < -0.5 || box.y < -0.5 ||
+                                box.x + box.width > 740.5 ||
+                                box.y + box.height > top.y - 1)
+                                failures.push(text);
+                        }
+                    } finally {
+                        unit.textContent = previous;
+                    }
+                    return {count: units.length, failures};
+                }""")
+                assert unit_audit["count"] >= 140
+                assert not unit_audit["failures"], (width, unit_audit)
+        finally:
+            page.set_viewport_size(original_viewport)
         assert comment.locator("strong.world500-comment-important").count() == 1
         assert comment.locator("span.world500-comment-hypothesis").count() == 2
         assert comment.locator("span.world500-comment-followup").count() == 2
