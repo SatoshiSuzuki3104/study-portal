@@ -151,7 +151,9 @@ function createExpansionController({
             state: 'ready',
             partial: true,
             observationCoverage:
-              snapshot.observationCoverage === 'representative-cache' ? 'representative-cache' : null,
+              snapshot.observationCoverage === 'representative-cache'
+                ? 'representative-cache'
+                : null,
             learningCoverage:
               snapshot.learningCoverage === 'current-qualification-completions'
                 ? 'current-qualification-completions'
