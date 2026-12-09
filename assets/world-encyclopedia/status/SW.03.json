@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.03",
+  "title_ja": "太陽X線フラックス",
+  "unit": "W/m²",
+  "revision": 1,
+  "status": "作成中"
+}
