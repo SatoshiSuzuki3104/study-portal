@@ -124,11 +124,7 @@ function createExpansionController({
         if (typeof readTimeline !== 'function') return unavailable('timeline-adapter-required');
         const snapshot = await readTimeline({ scope: c.scope, date: c.date, asOf: c.asOf });
         if (!current()) return { state: 'stale' };
-        if (
-          !snapshot ||
-          !Array.isArray(snapshot.records) ||
-          snapshot.records.length > 10000
-        ) {
+        if (!snapshot || !Array.isArray(snapshot.records) || snapshot.records.length > 10000) {
           return unavailable('timeline-incomplete');
         }
         result = timeMachineFoundation({
