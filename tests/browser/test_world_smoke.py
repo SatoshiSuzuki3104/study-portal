@@ -78,9 +78,11 @@ def check_encyclopedia_study_tools(browser):
     page.goto("https://fixture.test/")
     page.set_content(
         '<section id="study"><article class="world526-article">'
+        '<section class="world526-chapter"><h3>基本</h3>'
         '<p>日射と熱収支によって気温が上がる条件を確認します。</p>'
+        '</section><section class="world526-chapter"><h3>応用</h3>'
         '<p class="world526-key">熱収支の定義を確認しましょう。</p>'
-        "</article></section>"
+        "</section></article></section>"
     )
     script = ROOT / "frontend/encyclopedia/editorial-emphasis.js"
     page.add_script_tag(content=script.read_text(encoding="utf-8"))
@@ -100,6 +102,11 @@ def check_encyclopedia_study_tools(browser):
     assert page.locator("#study").get_attribute("data-editorial-density") == "strong"
     mode.select_option("review")
     assert page.locator(".world526-review-panel").is_visible()
+    page.get_by_role("button", name="次の章", exact=True).click()
+    assert mode.input_value() == "read"
+    assert page.get_by_label("章を選択").input_value() == "1"
+    page.get_by_role("button", name="前の章", exact=True).click()
+    assert page.get_by_label("章を選択").input_value() == "0"
     mode.select_option("recall")
     word = page.locator(".world526-recall-word").first
     assert word.inner_text() == "••••"
