@@ -1,0 +1,27 @@
+name: Discovery format preview
+on:
+  push:
+    branches:
+      - ui/nexus-discovery-happiness
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Generate formatted source
+        run: |
+          npx prettier --debug-check nexus-discovery.js nexus-discovery-lab.mjs
+          npx prettier --write nexus-discovery.js nexus-discovery-lab.mjs
+          npx prettier --check nexus-discovery.js nexus-discovery-lab.mjs
+          npx eslint nexus-discovery.js
+          for file in nexus-discovery.js nexus-discovery-lab.mjs; do
+            echo "START:$file"
+            cat "$file"
+            echo "END:$file"
+          done
