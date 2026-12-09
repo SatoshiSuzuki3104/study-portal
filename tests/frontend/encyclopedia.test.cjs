@@ -149,7 +149,7 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
 
 const editorial = vm.runInNewContext(
   read('frontend/encyclopedia/editorial-emphasis.js') +
-    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526 })',
+    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526, studyExcerpt526, validPersonalNote526 })',
 );
 test('editorial keywords preserve text, prefer longer terms and cap emphasis', () => {
   const input = '晴天で大気が一定なら直達日射が強くなり、熱収支によって気温が上がる。';
@@ -184,4 +184,16 @@ test('marker selects one high-priority term and leaves ordinary terms unmarked',
   assert.equal(editorial.markerCandidate526([principle], true), principle);
   const contrast = { role: 'contrast' };
   assert.equal(editorial.markerCandidate526([contrast], true), contrast);
+});
+
+test('personal notes require an exact original text anchor', () => {
+  const note = { paragraph: '日射と熱収支', quote: '熱収支', start: 3, memo: '復習' };
+  assert.ok(editorial.validPersonalNote526(note));
+  assert.equal(editorial.validPersonalNote526({ ...note, start: 2 }), false);
+  assert.equal(editorial.validPersonalNote526({ ...note, memo: 'x'.repeat(501) }), false);
+});
+test('term excerpts come only from registered text', () => {
+  const entry = { title_ja: '露点温度', definition: '登録済みの定義文' };
+  assert.equal(editorial.studyExcerpt526(entry, '露点温度').text, entry.definition);
+  assert.equal(editorial.studyExcerpt526(entry, '未登録語'), null);
 });
