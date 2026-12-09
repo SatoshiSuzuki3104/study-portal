@@ -5,6 +5,7 @@ import re
 import statistics
 import time
 from pathlib import Path
+from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
 
@@ -35,7 +36,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
-        elif url in successful_photo_urls:
+        elif unquote(url) in {unquote(value) for value in successful_photo_urls}:
             route.fulfill(
                 content_type="image/svg+xml",
                 body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="blue"/></svg>',
@@ -154,14 +155,21 @@ def run(browser, width):
     items = json.loads(CATALOG)
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
         panel.get_by_role("button", name=name, exact=True).click()
-        expected = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
+        expected = [
+            item for item in items if item["id"].startswith(kind) and item.get("photo")
+        ]
         assert expected
         assert panel.get_by_role("button", name="観測画像を表示").count() == len(expected)
         for item in expected:
-            card = panel.locator("article").filter(has=panel.get_by_role("heading", name=item["title"], exact=True))
+            card = panel.locator("article").filter(
+                has=panel.get_by_role("heading", name=item["title"], exact=True)
+            )
             assert card.locator("details").count() == 1
             assert card.locator(".nx-discovery-photo-credit a").count() == 2
-            assert card.locator(".nx-discovery-photo-credit a").first.get_attribute("href") == item["photo"]["source"]
+            assert (
+                card.locator(".nx-discovery-photo-credit a").first.get_attribute("href")
+                == item["photo"]["source"]
+            )
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
     panel.get_by_role("button", name="発見として記録").click()
@@ -355,6 +363,37 @@ def run(browser, width):
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
+
+    # Exercise visible-area auto loading for the added facility and phenomenon photos.
+    for success in (False, True):
+        for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
+            added = [
+                item for item in items if item["id"].startswith(kind) and item.get("photo")
+            ]
+            urls = {item["photo"]["url"] for item in added} if success else set()
+            page, launch, panel, requests = setup_page(browser, width, urls)
+            launch.click()
+            panel.get_by_role("button", name=name, exact=True).click()
+            for item in added:
+                card = panel.locator("article").filter(
+                    has=panel.get_by_role("heading", name=item["title"], exact=True)
+                )
+                card.locator(".nx-discovery-art").scroll_into_view_if_needed()
+                if success:
+                    card.locator(".nx-discovery-photo").wait_for(state="visible")
+                    credit = card.locator(".nx-discovery-photo-credit")
+                    assert credit.is_visible()
+                    assert item["photo"]["credit"] in credit.inner_text()
+                    assert card.locator(".nx-discovery-art svg").count() == 0
+                else:
+                    card.get_by_role("button", name="画像取得失敗・再試行").wait_for(
+                        state="visible"
+                    )
+                    assert card.locator(".nx-discovery-art svg").count() == 1
+                assert unquote(item["photo"]["url"]) in {unquote(url) for url in requests}
+            panel.get_by_role("button", name="閉じる").click()
+            panel.wait_for(state="detached")
+            page.close()
 
 
 if __name__ == "__main__":
