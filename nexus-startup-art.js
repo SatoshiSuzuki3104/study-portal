@@ -533,7 +533,8 @@
 ]`);
   const selected = {
     theme: index,
-    fact: 2 + Math.min(appliedFacts[index].length - 1, Math.floor(random() * appliedFacts[index].length)),
+    fact:
+      2 + Math.min(appliedFacts[index].length - 1, Math.floor(random() * appliedFacts[index].length)),
     time: Date.now(),
   };
   const probabilities = ['3%', '1.5%', '0.8%', '0.5%', '0.2%'];
