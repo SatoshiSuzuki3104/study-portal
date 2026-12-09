@@ -92,6 +92,12 @@ def run(browser, width):
     panel.get_by_role("button", name="専門設備展示室").click()
     assert panel.locator("article").count() == 12
     assert panel.locator("svg [data-equipment]").count() == 0
+    for name in ("電気・エネルギー", "地球・宇宙観測", "社会基盤・実験技術"):
+        panel.get_by_role("button", name=name, exact=True).click()
+        assert panel.locator("article").count() == 10
+        assert panel.locator("svg [data-equipment]").count() == 0
+        assert panel.locator(".nx-discovery-room svg").count() == 1
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     panel.get_by_role("button", name="基本研究室").click()
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
