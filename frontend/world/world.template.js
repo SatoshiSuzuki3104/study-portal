@@ -751,6 +751,8 @@
   /* @NEXUS_REPOSITORY@ */
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
+  const observationLoadGate = createObservationLoadGate();
+  const historicalOverviewCache = createHistoricalOverviewCache();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -758,15 +760,50 @@
   let osakaDailyCounts = new Map();
   const osakaDetailCache = new Map();
   /* @NEXUS_OSAKA_REPRESENTATIVES@ */
-  async function loadDayOverview(date, c, preferred = new Map()) {
+  function loadDayOverview(date, c, preferred = new Map()) {
+    return historicalOverviewCache.read(
+      date,
+      c,
+      preferred,
+      (previous) => fetchDayOverview(date, c, preferred, previous),
+      date < today(),
+    );
+  }
+  async function fetchDayOverview(date, c, preferred, previous) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
+    const ordinaryParams = { ...params, source_id: 'neq.' + osakaLazySource };
+    const full = () => allRows('world500_records', { ...ordinaryParams, select: '*' }, c, 10000);
+    const prior = previous?.rows.filter((r) => r.source_id !== osakaLazySource);
+    const ordinaryTask =
+      prior && prior.length >= 50
+        ? fetchHistoricalDelta(
+            prior,
+            () =>
+              allRows(
+                'world500_records',
+                { ...ordinaryParams, select: 'record_id,revision,fetched_at' },
+                c,
+                10000,
+              ),
+            async (ids) => {
+              const changed = [];
+              for (let i = 0; i < ids.length; i += 25) {
+                changed.push(
+                  ...(await allRows(
+                    'world500_records',
+                    { ...ordinaryParams, select: '*', record_id: rowIn(ids.slice(i, i + 25)) },
+                    c,
+                    500,
+                  )),
+                );
+              }
+              return changed;
+            },
+            full,
+          )
+        : full();
     const [ordinary, meta] = await Promise.all([
-      allRows(
-        'world500_records',
-        { ...params, select: '*', source_id: 'neq.' + osakaLazySource },
-        c,
-        10000,
-      ),
+      ordinaryTask,
       allRows(
         'world500_records',
         {
@@ -802,6 +839,7 @@
       counts,
       preferred: new Map(picks.map((r) => [r.metric_id, r.location_id])),
       metadataRows: meta.length,
+      fetchedAt: new Date().toISOString(),
     };
   }
   async function loadOsakaMetric(id, day) {
@@ -6012,11 +6050,20 @@
     $('world500Export').disabled = !current.length;
     renderDiaryWorld(grouped);
   }
-  async function load() {
-    let date = $('world500Date').value;
-    if (!validDate(date)) return;
+  function load(force = false) {
+    const date = $('world500Date').value;
+    if (!validDate(date)) return Promise.resolve(false);
+    const c = cfg();
+    return observationLoadGate.run(
+      JSON.stringify([c?.root, c?.key, date]),
+      () => loadFresh(date, c, force === true),
+      force === true,
+    );
+  }
+  async function loadFresh(date, c, force) {
+    historicalOverviewCache.useConnection(c);
+    if (force) historicalOverviewCache.clear();
     let serial = ++token,
-      c = cfg(),
       key = (c?.root || 'unconfigured') + '|overview-v1|' + date,
       t0 = performance.now();
     current = [];
@@ -6071,7 +6118,7 @@
       rr = validate(overview.rows, date).filter((r) => !periodicIds.has(r.metric_id));
       current = rr;
       osakaDailyCounts = overview.counts;
-      lastFresh = new Date().toISOString();
+      lastFresh = overview.fetchedAt;
       fromCache = false;
       $('world500Status').textContent =
         date +
@@ -6079,7 +6126,8 @@
         rr.length +
         '行・大阪府索引 ' +
         overview.metadataRows +
-        '行（全局詳細は選択時） ｜ 初期取得 ' +
+        '行（全局詳細は選択時） ｜ ' +
+        (overview.reused ? '短時間再利用（前回取得値） ' : '初期取得 ') +
         Math.round(performance.now() - t0) +
         'ms ｜ ' +
         fmt(lastFresh);
@@ -6172,6 +6220,7 @@
           osakaCounts: [...osakaDailyCounts],
         });
         render();
+        return logs !== null && jobRows !== null;
       })();
       const refsTask = (async () => {
         let refRows = [],
@@ -6379,7 +6428,23 @@
         indexComparisons();
         render();
       })();
-      await Promise.allSettled([samplingTask, upperGapTask, comparisonTask, logsTask, refsTask]);
+      const settled = await Promise.allSettled([
+        samplingTask,
+        upperGapTask,
+        comparisonTask,
+        logsTask,
+        refsTask,
+      ]);
+      return (
+        serial === token &&
+        settled.every((result) => result.status === 'fulfilled') &&
+        settled[3].value === true &&
+        [...comparisonState.values()].every((state) => state === 'ok') &&
+        marineSamplingFailed.size === 0 &&
+        upperGapFailed.size === 0 &&
+        referenceStatus === '' &&
+        periodStatus === ''
+      );
     } catch (err) {
       if (serial !== token) return;
       referenceStatus = '過去日の参考値はオンラインで再読み込みしてください。';
@@ -6675,7 +6740,7 @@
     ['world500Tomorrow', 1, true],
   ])
     $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
-  $('world500Refresh').onclick = load;
+  $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
   $('world500Search').oninput = render;
   $('world500Filter').onchange = render;
