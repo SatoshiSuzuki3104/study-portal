@@ -1,0 +1,1258 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AGR",
+  "items": {
+    "AGR.06": {
+      "metric_id": "AGR.06",
+      "title_ja": "日本 耕地面積当たり肥料消費（年次）",
+      "title_en": "Japan: Fertilizer consumption (kilograms per hectare of arable land), annual",
+      "unit": "kg/ha",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "肥料は植物の栄養供給を目的として用いる資材であり、窒素、リン、カリウムなどの主要養分や微量元素を含むものがある。原料や製造方法、供給する成分、溶解性、肥効の持続期間などにより種類が異なる。植物の生育は養分の供給だけでなく、土壌、水、光、温度などにも依存する。肥料を過剰に使用すると資源の浪費や水質への負荷につながる場合があるため、作物の需要と土壌の状態を調べることが重要になる。国際統計の肥料消費は、一般的な肥料の概念より限定された集計範囲を持つ。",
+        "scope": "日英Wikipediaの肥料記事の目次・ページ取得を確認。全文未照合、説明はWDI・FAO等を根拠とする独自記述。",
+        "difference": "一般的な肥料の範囲と異なり、WDIは対象養分量をarable landで除し、伝統的な堆肥等を除外する。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "肥料",
+          "url": "https://ja.wikipedia.org/wiki/%E8%82%A5%E6%96%99"
+        },
+        "en": {
+          "title": "Fertilizer",
+          "url": "https://en.wikipedia.org/wiki/Fertilizer"
+        },
+        "attribution": "Wikipedia contributors。原文・図の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 耕地面積当たり肥料消費（年次）",
+        "lead": "肥料の統計、農業化学、窒素循環、富栄養化と上下水道設備を横断する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 肥料消費原単位の意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "肥料は作物が生育するための養分を供給する資材である。国の肥料消費を耕地面積で割ると、農業の規模が異なる国や年を比較する一つの入口になる。ただし面積当たり養分量が高いことは、それだけで過剰施肥や高い生産性を示さない。作物の種類、栽培回数、土壌の養分蓄積、肥料の利用効率、気候が異なるためである。施肥量の適否は圃場別の土壌診断や作物需要と照合する。全国統計から個別農地の施肥処方を決定しない。"
+                },
+                {
+                  "type": "key",
+                  "text": "肥料の製品重量と養分重量を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "boundary"
+                }
+              ],
+              "refs": [
+                "WDI",
+                "UMN"
+              ]
+            },
+            {
+              "title": "B02 WDIの定義と供給側推計",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AG.CON.FERT.ZSは耕地（arable land）1ha当たりの肥料養分の消費をkgで示す年次指標である。窒素質、りん酸質、加里質の肥料を対象とし、伝統的な動植物由来の堆肥等は含まないとWDIは説明する。分子は生産と輸入から輸出を差し引く供給側の算定であり、化合物の工業用途や在庫変化などによって実際の圃場への投入と異なり得る。分母はAGR.03のarable landの範囲であり、農用地全体や穀物収穫面積ではない。暦年の公表値でも原資料の期間が異なる場合がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F=1000M/A",
+                  "note": "M：統計対象養分量t、A：arable land ha（正）、F：kg/ha。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M_{app}=M_{prod}+M_{imp}-M_{exp}",
+                  "note": "同一養分基準・期間・質量単位。WDIメタデータの供給側算定。"
+                }
+              ],
+              "refs": [
+                "WDI"
+              ]
+            },
+            {
+              "title": "B03 N・P・Kと植物生理",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "窒素はアミノ酸や核酸などの構成に関係し、リンは核酸やATP等のリン酸化合物、カリウムは浸透調整や酵素機能等に関係する。根は養分をイオンなどの形で取り込む。例えば硝酸イオンとアンモニウムイオンは窒素の供給形態であるが、吸収や土壌内の移動の性質は異なる。三要素以外の必須元素や水、光が不足している場合、一種類の養分を増やしても生育が改善しないことがある。葉色だけで養分不足を確定せず、病害、根の障害、気象や土壌分析と合わせる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "npk"
+                }
+              ],
+              "refs": [
+                "UMN"
+              ]
+            },
+            {
+              "title": "B04 成分表示の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FAOの肥料統計では窒素をN、リンをP2O5換算、カリウムをK2O換算で表す。例えば仮想の表示10-10-10の100kg製品ではN10kg、P2O5換算10kg、K2O換算10kgである。元素PとKの質量に直すとそれぞれ約4.36kg、8.30kgになる。酸化物換算表示は製品にその酸化物そのものが存在するという意味ではない。統計の養分合計30kgと元素N・P・Kの質量合計約22.66kgは別の基準であり、集計中に混ぜない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_P=m_{P_2O_5}\\frac{2M_P}{2M_P+5M_O}\\approx0.4364m_{P_2O_5}",
+                  "note": "原子量P=30.974、O=15.999を用いた質量換算。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_K=m_{K_2O}\\frac{2M_K}{2M_K+M_O}\\approx0.8302m_{K_2O}",
+                  "note": "原子量K=39.0983を用いた換算。"
+                },
+                {
+                  "type": "figure",
+                  "id": "label"
+                }
+              ],
+              "refs": [
+                "FAO23",
+                "UMN"
+              ]
+            },
+            {
+              "title": "B05 他指標との横断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AGR.03耕地割合は土地の広がり、AGR.04穀物単収は収穫面積当たり生産量、AGR.15肥料消費量の国内肥料生産量比は供給構造を表す。肥料消費量と穀物単収の比を計算しても、投入した肥料が穀物だけに用いられたとは限らないため、直ちに農業の養分利用効率とは言えない。窒素循環はGHG.03やGHG.07の全球N2O濃度系列とも関連するが、国内肥料原単位から全球大気濃度を直接計算しない。異なる地理範囲、時間、物理量を分けて研究する。"
+                }
+              ],
+              "refs": [
+                "WDI",
+                "FAO23"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 土壌の養分保持と移動",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "土壌の粘土鉱物や有機物は電荷を持ち、陽イオンを保持・交換する性質がある。アンモニウムやカリウムは陽イオンであり、硝酸イオンは陰イオンであるため、一般的な土壌中での保持と移動の性質は異なる。硝酸イオンは降雨や灌漑による浸透水とともに移動しやすい。リン酸は鉄・アルミニウム・カルシウムなどとの相互作用やpHによって可給性が変わる。土壌中の総元素量は植物が直ちに吸収できる量ではない。分析法、採取深さ、時期をそろえて比較する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "soil"
+                }
+              ],
+              "refs": [
+                "UMN"
+              ]
+            },
+            {
+              "title": "T02 窒素循環と化学量論",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "有機態窒素の無機化によってアンモニウムが生じ、好気条件で微生物がアンモニウムを亜硝酸、さらに硝酸へ酸化する。脱窒は一般に酸素が乏しい条件で硝酸や亜硝酸から窒素ガスへ還元が進む過程であり、中間生成物としてN2Oが生じることがある。硝化は窒素の化学形態を変えるだけで、それ自体では窒素を系外へ取り除かない。完全硝化の化学量論では窒素1molに酸素2molを必要とし、水素イオン2molを生成する。細胞合成を無視した理論値と実処理の消費量を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{NH_4^++1.5O_2\\rightarrow NO_2^-+2H^++H_2O}",
+                  "note": "原子数・電荷が保存される硝化の第1段階。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{NO_2^-+0.5O_2\\rightarrow NO_3^-}",
+                  "note": "硝化の第2段階。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{NH_4^++2O_2\\rightarrow NO_3^-+2H^++H_2O}",
+                  "note": "細胞合成を無視した総括式。"
+                },
+                {
+                  "type": "math",
+                  "latex": "a_{O_2}=64/14\\approx4.57",
+                  "note": "kgO2/kgN。NH4-Nの窒素質量基準。"
+                },
+                {
+                  "type": "math",
+                  "latex": "a_{alk}=100/14\\approx7.14",
+                  "note": "kgCaCO3換算/kgN。1mol Nにつき2当量の酸生成、1当量50g CaCO3換算。"
+                },
+                {
+                  "type": "figure",
+                  "id": "cycle"
+                }
+              ],
+              "refs": [
+                "EPA"
+              ]
+            },
+            {
+              "title": "T03 圃場の養分収支と効率",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "圃場全体を系の境界とすると、肥料、堆肥、沈着、生物固定などを投入とし、収穫物搬出、溶脱、流出、ガス放出等を系外への出力とする。植物への吸収は境界内の移動なので、収穫搬出と二重計上しない。仮想年間窒素投入150kgN/ha、収穫搬出90、溶脱20、気体損失10なら蓄積等の残差は30kgN/haとなる。収穫搬出を投入で除した指標は60%だが、測定漏れや土壌蓄積の変動を含むため、残差全てを汚染量と解釈しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta S=I-H-L-G",
+                  "note": "各項kgN/ha/年。I：投入、H：搬出、L：水系損失、G：気体損失。他項なしの仮定。"
+                },
+                {
+                  "type": "math",
+                  "latex": "NUE=100H/I",
+                  "note": "投入I>0、搬出比の一例。利用効率には別定義もある。"
+                }
+              ],
+              "refs": []
+            },
+            {
+              "title": "T04 富栄養化と溶存酸素",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水域への窒素やリンの過剰供給は藻類等の増殖を促す場合がある。藻類の呼吸と死骸の分解に伴って酸素が消費され、成層や水の交換不足によって酸素供給が限られると貧酸素が生じ得る。日中の光合成により表層酸素が増えることもあり、単一時刻の測定だけでは水域の状態を代表しない。流入源には農地以外に生活排水、都市雨水、産業等がある。肥料消費の全国値だけで特定河川の汚染原因を確定せず、流域と時刻を一致させた負荷量を比較する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "eutro"
+                },
+                {
+                  "type": "math",
+                  "latex": "L=QC/1000",
+                  "note": "Q：m³/日、C：mg/L、L：kg/日。濃度が代表値の場合。"
+                }
+              ],
+              "refs": [
+                "EUT"
+              ]
+            },
+            {
+              "title": "T05 アンモニア生産とエネルギー",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "窒素質肥料の工業原料となるアンモニアは窒素と水素の反応で得られる。水素製造、原料ガス精製、圧縮、反応、分離などでエネルギーを要し、燃料由来と原料由来のエネルギーを区別する必要がある。IEAの2021年ロードマップの比較では世界平均の正味エネルギー原単位は約41GJ/t、天然ガスベースの最良利用可能技術の比較値は28GJ/tである。現時点の日本工場の実績を示すものではない。41GJ/tは約11389kWh/tのエネルギーに相当するが、その全量が電力であるとは言えない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{N_2+3H_2\\rightleftharpoons2NH_3}",
+                  "note": "化学反応の総括式。製造条件・設備仕様は対象外。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_{kWh}=1000e_{GJ}/3.6",
+                  "note": "GJ/tからkWh相当/tへの単位換算。"
+                },
+                {
+                  "type": "figure",
+                  "id": "energy"
+                }
+              ],
+              "refs": [
+                "IEA"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 NEXUS年次系列の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行extra515.pyは日本コードJPN、AG.CON.FERT.ZS、kg/ha、年次、DERIVEDを使う。応答構造、国、指標、重複年、終了期間、数値範囲0～100000を確認し、年末を検索キーとする。この範囲は取り込み用の条件であり、安全な施肥上限ではない。年末の日付は実際の施肥作業日ではなく年次期間の終端である。欠測や取得失敗をゼロとして登録しない。統計改訂があるため同年値でも取得版と日付を区別する。今回日本のWDI実数値はAPIから取得できなかった。"
+                },
+                {
+                  "type": "key",
+                  "text": "年次のkg/haは個別農地の施肥推奨値ではない。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "WDI"
+              ]
+            },
+            {
+              "title": "E02 分母と分子の変動を分解",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に耕地1000ha、対象養分100tなら原単位100kg/haである。翌年に養分消費90t、耕地800haとなると112.5kg/haへ増加する。消費総量が10%減っても原単位は12.5%上昇した。したがって原単位の上昇を消費総量の増加と解釈しない。また供給側統計と実際の施肥量の差を判断するには製品・養分の区分、輸入、在庫、用途等の補助資料が必要になる。同じ国でも品目構成が変われば必要な養分の組合せが変化する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_1/F_0=(M_1/M_0)/(A_1/A_0)",
+                  "note": "すべて正。同じ対象養分・土地分類・期間基準。"
+                }
+              ],
+              "refs": [
+                "WDI"
+              ]
+            },
+            {
+              "title": "E03 世界公表値と丸め",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FAOが2026年7月30日に公表した分析では、2024年の世界の無機肥料養分利用量は197百万tで、内訳はN115、リン酸換算44、加里換算38百万tとされる。世界のcropland当たり利用量は122kg/ha、2015年は118kg/haである。croplandはarable landと同義と仮定してはならない。これらは世界集計であり、日本のWDI値として保存しない。内訳が丸められているため比率は概算で、発表資料の版が変われば値が改訂され得る。2024年世界利用量197百万tと生産216百万tの差を全て廃棄と解釈しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "world"
+                },
+                {
+                  "type": "math",
+                  "latex": "s_N=100\\times115/197\\approx58.4",
+                  "note": "2024年世界利用量の窒素構成比%、公表丸め値で計算。"
+                }
+              ],
+              "refs": [
+                "FAO24",
+                "FAO23"
+              ]
+            },
+            {
+              "title": "E04 流域負荷量と計測の限界",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "河川の流量が多い時は濃度が低くても負荷量が増加する場合がある。仮想流量10000m³/日で硝酸態窒素2mgN/Lなら20kgN/日、流量が20000m³/日で濃度1.5mgN/Lなら30kgN/日になる。濃度の低下と負荷量の低下は同義ではない。採水時刻が洪水ピークを含まない場合、単純平均濃度と総流量の積では偏りが生じ得る。流量加重濃度を使い、定量下限未満、欠測、分析法の変更を区別する。硝酸イオン質量と硝酸態窒素質量も換算しなければ比較できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_{NO_3^-}/m_N\\approx62/14",
+                  "note": "硝酸イオン質量/窒素質量の換算。硝酸態窒素の単位を確認。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_{fw}=\\frac{\\sum Q_i C_i\\Delta t_i}{\\sum Q_i\\Delta t_i}",
+                  "note": "同一単位・期間、総流量正。流量加重濃度。"
+                }
+              ],
+              "refs": [
+                "EUT"
+              ]
+            },
+            {
+              "title": "E05 国内資源循環と指標設計",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "農林水産省の令和7年度白書では、肥料使用量のリンベースにおける国内資源割合を2021年の25%から2030年に40%へ高める目標が記されている。15ポイントの増加を目指す政策目標であり、2030年の実測達成値ではない。下水汚泥や堆肥由来の資源活用は重要だが、伝統的な堆肥を除くWDI肥料消費系列と範囲が異なる。価格統計、原料輸入量、資源循環率を併用する場合、肥料年度（7月から翌6月等）と暦年の区別を確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "policy"
+                }
+              ],
+              "refs": [
+                "MAFF",
+                "PRICE",
+                "WDI"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 下水処理の硝化酸素需要",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の処理場で流量5000m³/日、硝化されるアンモニア態窒素濃度差20mgN/Lと仮定すると、硝化量は100kgN/日となる。完全硝化だけの理論酸素需要は457kgO2/日、アルカリ度消費量は714kgCaCO3換算/日である。濃度差の全量が硝化したと仮定した例であり、実際の窒素除去には同化、汚泥搬出、脱窒等が含まれる。曝気装置の能力を決めるには有機物酸化の酸素需要、内生呼吸、酸素移動効率、処理水質、負荷変動を追加する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "L_N=Q\\Delta C_N/1000",
+                  "note": "Q：m³/日、濃度差mgN/L。全量硝化の仮定でkgN/日。"
+                },
+                {
+                  "type": "math",
+                  "latex": "O=4.57L_N,\\quad Alk=7.14L_N",
+                  "note": "kgO2/日、kgCaCO3換算/日。化学量論近似。"
+                }
+              ],
+              "refs": [
+                "EPA"
+              ]
+            },
+            {
+              "title": "P02 送風機の電力量試算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に実運転条件の酸素供給原単位が1.5kgO2/kWhであるとすると、上記の硝化分457kgO2/日を供給する電力量は約305kWh/日である。一定24時間に平均化すれば約12.7kWになるが、この値は送風機の定格電力ではない。酸素移動原単位は標準水と実汚水で異なり、散気装置の汚れ、水温、水深、酸素濃度、送風圧によって変化する。既設設備の電力計、流量、DO、水質を同時に記録し、運転点と負荷の変動を調べる。仮想原単位を実施設の性能値として採用しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=O/\\eta_{O_2}",
+                  "note": "O：kgO2/日、η：kgO2/kWh（正）、E：kWh/日。硝化分のみの仮想試算。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aeration"
+                }
+              ],
+              "refs": [
+                "EPA"
+              ]
+            },
+            {
+              "title": "P03 浄水・下水・資源回収",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浄水では原水の窒素化合物や藻類に関する水質情報を把握し、施設固有の処理工程と基準に従う。下水では硝化と脱窒を区別し、リン除去や回収には生物処理や化学的な分離などの方法がある。リン資源の回収を検討するときは量だけでなく回収物の品質、有害成分、用途、法令、保管・搬出の条件を評価する。下水汚泥を無条件に農地に施用できるわけではない。農業担当部局と施設管理者が連携し、回収設備の維持管理費や電力量を含めて比較する。具体的な適用基準は現行法令・施設仕様を確認する。"
+                }
+              ],
+              "refs": [
+                "MAFF",
+                "EPA"
+              ]
+            },
+            {
+              "title": "P04 設備台帳・資格横断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "設備現況調査では送風機、電動機、制御盤、散気装置、水質計、流量計の製造年、能力、故障履歴、運転条件を調べる。DO制御の設定変更は実施設の管理手順と水質条件の検証を前提とし、教材の試算で変更しない。電力削減と処理性能は同時に評価する。エネルギー管理士では電動力とエネルギー原単位、公害防止管理者・水質では窒素・リン・水質、技術士では資源循環と水処理、電験二種では電動機応用に関連する。正式資格マスタの名称を使い、過去問との対応は原文を照合するまで登録しない。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "MAFF"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下は独自作成の確認問題である。肥料製品と養分、元素と酸化物換算、濃度と負荷量、理論酸素量と電力量の境界を説明できることを目標とする。公表値と仮想値を分け、現地の施肥・水処理設備の運転指示には使用しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "肥料消費原単位の分母は？",
+                  "answer": "arable landの面積ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "肥料製品重量を分子にするか？",
+                  "answer": "対象養分重量。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "伝統的堆肥はWDIに含まれるか？",
+                  "answer": "定義では除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100tの養分、1000haなら？",
+                  "answer": "100kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100kgの10-10-10製品のNは？",
+                  "answer": "10kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "P2O5換算10kgの元素Pは？",
+                  "answer": "約4.36kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "K2O換算10kgの元素Kは？",
+                  "answer": "約8.30kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "N-P2O5-K2Oの合計と元素合計は同じか？",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "硝化は窒素を系外除去するか？",
+                  "answer": "形態変換であり単独では除去しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "完全硝化1kgN当たり酸素量は？",
+                  "answer": "約4.57kgO2。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "完全硝化1kgN当たりアルカリ度消費は？",
+                  "answer": "約7.14kgCaCO3換算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "投入150、搬出90、溶脱20、ガス10の残差は？",
+                  "answer": "30kgN/ha/年。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "搬出90、投入150の搬出比は？",
+                  "answer": "60%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "藻類増殖で常にDOが増えるか？",
+                  "answer": "いいえ。呼吸・分解・成層も関係。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流量10000m³/日、濃度2mgN/Lの負荷は？",
+                  "answer": "20kgN/日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流量20000m³/日、濃度1.5mgN/Lなら？",
+                  "answer": "30kgN/日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "硝酸イオン質量と窒素質量の比は？",
+                  "answer": "約62/14。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "41GJ/tをkWh相当/tにすると？",
+                  "answer": "約11389kWh相当/t。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上記は全て電力か？",
+                  "answer": "違う。エネルギーの単位換算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "WDIの年末は実施肥日か？",
+                  "answer": "違う。年次期間終端。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "農水省2030年40%は達成実績か？",
+                  "answer": "政策目標。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "5000m³/日、濃度差20mgN/Lの窒素量は？",
+                  "answer": "100kgN/日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100kgN/日の完全硝化酸素量は？",
+                  "answer": "457kgO2/日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "酸素供給1.5kgO2/kWhの場合の仮想電力量は？",
+                  "answer": "約305kWh/日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この平均電力を送風機定格に直接採用できるか？",
+                  "answer": "不可。他の酸素需要、移動効率、負荷変動等を確認。"
+                }
+              ],
+              "refs": [
+                "WDI",
+                "FAO24",
+                "EPA",
+                "IEA",
+                "MAFF"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "boundary": {
+            "path": "figures/AGR.06/boundary.svg",
+            "alt": "肥料消費原単位",
+            "caption": "仮想養分100t・耕地1000ha→100kg/ha。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "npk": {
+            "path": "figures/AGR.06/npk.svg",
+            "alt": "三大養分と植物",
+            "caption": "模式図。単独養分で成長を保証しない。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "label": {
+            "path": "figures/AGR.06/label.svg",
+            "alt": "N-P-K表示と元素換算",
+            "caption": "仮想100kg製品10-10-10、P・Kは元素換算。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "soil": {
+            "path": "figures/AGR.06/soil.svg",
+            "alt": "土壌中の養分移動",
+            "caption": "模式図。硝酸は水移動に伴い溶脱しやすい。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "cycle": {
+            "path": "figures/AGR.06/cycle.svg",
+            "alt": "硝化と脱窒",
+            "caption": "概念図。反応の経路を簡略化。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "eutro": {
+            "path": "figures/AGR.06/eutro.svg",
+            "alt": "富栄養化と貧酸素",
+            "caption": "模式図。栄養塩過剰・増殖・呼吸分解を区別。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "energy": {
+            "path": "figures/AGR.06/energy.svg",
+            "alt": "アンモニア製造エネルギー",
+            "caption": "IEA 2021年報告の比較値、現在の実測ではない。",
+            "source": "IEA 2021（IEA）から独自作図"
+          },
+          "world": {
+            "path": "figures/AGR.06/world.svg",
+            "alt": "2024年世界無機肥料利用量",
+            "caption": "FAO 2026-07-30公表。N・P₂O₅・K₂O換算、百万t。",
+            "source": "FAO公表値（FAO24）から独自作図"
+          },
+          "policy": {
+            "path": "figures/AGR.06/policy.svg",
+            "alt": "リンベースの国内資源割合",
+            "caption": "農水省白書。2021年25%と2030年40%目標。",
+            "source": "農水省白書（MAFF）から独自作図"
+          },
+          "aeration": {
+            "path": "figures/AGR.06/aeration.svg",
+            "alt": "硝化と曝気設備の計算境界",
+            "caption": "仮想100kgN/日、理論457kgO₂/日。実機定格ではない。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "WDI",
+          "organization": "World Bank / FAO",
+          "title": "Fertilizer consumption (kilograms per hectare of arable land)",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/AG.CON.FERT.ZS",
+          "section": "定義、供給量算定、暦年、耕地分母",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "FAO24",
+          "organization": "FAO",
+          "title": "Inorganic fertilizers. 2015–2024",
+          "url": "https://www.fao.org/statistics/highlights-archive/highlights-detail/inorganic-fertilizers.-2015-2024/",
+          "section": "2026-07-30公表、2024年世界利用量",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "FAO23",
+          "organization": "FAO",
+          "title": "Inorganic fertilizers. 2002–2023",
+          "url": "https://www.fao.org/statistics/highlights-archive/highlights-detail/inorganic-fertilizers-2002-2023/",
+          "section": "N・P2O5・K2Oの表示基準",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "UMN",
+          "organization": "University of Minnesota Extension",
+          "title": "Quick guide to fertilizing plants",
+          "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/quick-guide-to-fertilizing-plants",
+          "section": "養分吸収、N-P-K保証成分",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Nutrient Control Design Manual, August 2010",
+          "url": "https://www.epa.gov/sites/default/files/2019-08/documents/nutrient_control_design_manual.pdf",
+          "section": "4.4–4.5（本文抽出確認、ページ画像取得失敗）",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "EUT",
+          "organization": "US EPA",
+          "title": "Basic Information on Nutrient Pollution",
+          "url": "https://www.epa.gov/nutrientpollution/basic-information-nutrient-pollution",
+          "section": "富栄養化、藻類、酸素、水質",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "IEA",
+          "organization": "IEA",
+          "title": "Ammonia Technology Roadmap: Executive Summary",
+          "url": "https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary",
+          "section": "2021年報告のエネルギー原単位、BAT比較",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "MAFF",
+          "organization": "農林水産省",
+          "title": "令和7年度食料・農業・農村白書 農業生産資材の供給",
+          "url": "https://www.maff.go.jp/j/wpaper/w_maff/r7/r7_h/trend/part1/chap2/c2_3_00.html",
+          "section": "国内リン資源利用目標、輸入依存",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PRICE",
+          "organization": "農林水産省",
+          "title": "肥料の価格情報",
+          "url": "https://www.maff.go.jp/j/seisan/sien/sizai/s_hiryo/fertilizer_price.html",
+          "section": "原料輸入量・価格・更新日（検索結果確認）",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/d8410562f566c2ee65cf2fe991c69b355b6d1721/world_backend/extra515.py",
+          "section": "年次取得契約・値域・期間終端",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "polW",
+          "name": "公害防止管理者・水質",
+          "stars": 5,
+          "theme": "窒素・リン、水質負荷"
+        },
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 5,
+          "theme": "曝気送風、電力原単位"
+        },
+        {
+          "id": "pe2",
+          "name": "技術士・第二次",
+          "stars": 4,
+          "theme": "上下水道・環境・資源循環"
+        },
+        {
+          "id": "den2",
+          "name": "電験二種・二次",
+          "stars": 4,
+          "theme": "電動機・送風設備"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 4,
+          "theme": "物質収支と化学量論"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AGR.03",
+          "relation": "耕地面積の分母"
+        },
+        {
+          "id": "AGR.04",
+          "relation": "穀物単収との相違"
+        },
+        {
+          "id": "AGR.15",
+          "relation": "肥料の供給構造"
+        },
+        {
+          "id": "GHG.03",
+          "relation": "全球N2O月平均濃度"
+        },
+        {
+          "id": "GHG.07",
+          "relation": "全球N2O年増加量"
+        },
+        {
+          "id": "SEA.20",
+          "relation": "溶存酸素と水域環境"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JPN・AG.CON.FERT.ZS・年次・kg/ha・同一版・養分基準と分母で比較。欠測、改訂、用途差を分離する。世界cropland値や国内政策目標を代入しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "耕地1ha当たりの肥料養分量を示す年次指標。製品重量ではない。",
+            "N・P2O5・K2Oの換算基準と元素重量を区別する。",
+            "全国値は個別農地の施肥量や河川の汚染量を直接決める指標ではない。"
+          ],
+          "figures": [
+            "boundary"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 肥料消費原単位の意味"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 WDIの定義と供給側推計"
+            }
+          ],
+          "refs": [
+            "WDI"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "耕地1ha当たりの肥料養分量を示す年次指標。製品重量ではない。",
+            "N・P2O5・K2Oの換算基準と元素重量を区別する。",
+            "全国値は個別農地の施肥量や河川の汚染量を直接決める指標ではない。",
+            "窒素の硝化では酸素とアルカリ度を消費する。",
+            "窒素・リンの過剰流入は水域の富栄養化や貧酸素に関係する。",
+            "濃度と流量から負荷量を計算し、下水処理では酸素供給効率も評価する。"
+          ],
+          "figures": [
+            "label",
+            "cycle",
+            "aeration"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 成分表示の読み方"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 窒素循環と化学量論"
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 富栄養化と溶存酸素"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 送風機の電力量試算"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "FAO23",
+            "EPA",
+            "EUT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 肥料消費原単位の意味",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 WDIの定義と供給側推計",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 N・P・Kと植物生理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 成分表示の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 4,
+              "title": "B05 他指標との横断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 土壌の養分保持と移動",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 窒素循環と化学量論",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 圃場の養分収支と効率",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 富栄養化と溶存酸素",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 アンモニア生産とエネルギー",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 NEXUS年次系列の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 分母と分子の変動を分解",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 世界公表値と丸め",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 流域負荷量と計測の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 4,
+              "title": "E05 国内資源循環と指標設計",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 下水処理の硝化酸素需要",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 送風機の電力量試算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 浄水・下水・資源回収",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 3,
+              "title": "P04 設備台帳・資格横断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "欠測や取得失敗",
+          "化学形態を変える",
+          "製品重量と養分重量"
+        ],
+        "principle": [
+          "硝化",
+          "脱窒",
+          "酸素移動効率"
+        ],
+        "definition": [
+          "養分量",
+          "arable land"
+        ],
+        "contrast": [
+          "濃度と負荷量"
+        ],
+        "practice": [
+          "送風機",
+          "設備現況調査"
+        ],
+        "advanced": [
+          "化学量論",
+          "流量加重濃度"
+        ]
+      }
+    }
+  }
+}
