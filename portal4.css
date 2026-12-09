@@ -2966,58 +2966,52 @@ header.nexus-command-center {
     font-size: 12px;
     white-space: nowrap;
   }
-  @media (max-width: 350px) {
-    #world527DateNav .world500-date {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+}
+@media (max-width: 350px) {
+  #world527DateNav .world500-date {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 /* Explicit AI actions share the same gold palette; data-change colors are untouched. */
-:is(
-  #quickStudy,
-  #quickNext,
-  #chat,
-  #paperOpen,
-  #text500CreateOpen,
-  #text417Open,
-  #diary418Open,
-  #memOpen,
-  #workOpen,
-  button.world500-ai-button
-) {
+#quickStudy,
+#quickNext,
+#chat,
+#paperOpen,
+#text500CreateOpen,
+#text417Open,
+#diary418Open,
+#memOpen,
+#workOpen,
+button.world500-ai-button {
   background: #f4c46b;
   color: #362400;
   border-color: #a86b13;
   font-weight: 650;
 }
-:is(
-  #quickStudy,
-  #quickNext,
-  #chat,
-  #paperOpen,
-  #text500CreateOpen,
-  #text417Open,
-  #diary418Open,
-  #memOpen,
-  #workOpen,
-  button.world500-ai-button
-):hover:not(:disabled) {
+#quickStudy:hover:not(:disabled),
+#quickNext:hover:not(:disabled),
+#chat:hover:not(:disabled),
+#paperOpen:hover:not(:disabled),
+#text500CreateOpen:hover:not(:disabled),
+#text417Open:hover:not(:disabled),
+#diary418Open:hover:not(:disabled),
+#memOpen:hover:not(:disabled),
+#workOpen:hover:not(:disabled),
+button.world500-ai-button:hover:not(:disabled) {
   background: #ffda92;
   color: #362400;
 }
-:is(
-  #quickStudy,
-  #quickNext,
-  #chat,
-  #paperOpen,
-  #text500CreateOpen,
-  #text417Open,
-  #diary418Open,
-  #memOpen,
-  #workOpen,
-  button.world500-ai-button
-):focus-visible {
+#quickStudy:focus-visible,
+#quickNext:focus-visible,
+#chat:focus-visible,
+#paperOpen:focus-visible,
+#text500CreateOpen:focus-visible,
+#text417Open:focus-visible,
+#diary418Open:focus-visible,
+#memOpen:focus-visible,
+#workOpen:focus-visible,
+button.world500-ai-button:focus-visible {
   outline: 2px solid #b77716;
   outline-offset: 3px;
 }
