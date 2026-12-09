@@ -15,7 +15,9 @@ function verifyAdapter(api, foundation, catalog, assert) {
     catalog.metrics.filter((item) => !item.supported).length,
   );
   assert.equal(ledger.filter((item) => item.state === 'ready').length, 0);
-  assert.throws(() => api.buildApplicability({ metrics: [catalog.metrics[0], catalog.metrics[0]] }));
+  assert.throws(() =>
+    api.buildApplicability({ metrics: [catalog.metrics[0], catalog.metrics[0]] }),
+  );
   const spec = {
     metricId: 'WX.01',
     sourceId: 'synthetic',

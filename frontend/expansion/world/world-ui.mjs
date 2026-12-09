@@ -1,0 +1,242 @@
+function researchNoteInput({ result, scope, id, theme, references, analysisVersion }) {
+  if (
+    result?.state !== 'ready' ||
+    result.interpretation !== 'association-not-causation' ||
+    !Number.isFinite(result.r) ||
+    Math.abs(result.r) > 1 ||
+    !Number.isInteger(result.n) ||
+    result.n < 10 ||
+    typeof scope !== 'string' ||
+    !scope ||
+    ['guest', 'public'].includes(scope) ||
+    typeof id !== 'string' ||
+    !id.trim() ||
+    typeof theme !== 'string' ||
+    !theme.trim() ||
+    typeof analysisVersion !== 'string' ||
+    !analysisVersion.trim() ||
+    !Array.isArray(references) ||
+    references.length !== 2
+  ) {
+    throw Error('invalid research result');
+  }
+  const refs = references.map((ref) => {
+    if (
+      !ref ||
+      ref.kind !== 'observation' ||
+      !['public', scope].includes(ref.scope) ||
+      typeof ref.id !== 'string' ||
+      !ref.id ||
+      !['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin'].every(
+        (key) => typeof ref[key] === 'string' && ref[key].trim(),
+      ) ||
+      ref.start !== result.start ||
+      ref.end !== result.end ||
+      ref.dataType !== 'OBS' ||
+      ref.quality !== 'verified' ||
+      ref.missingRate !== 0
+    ) {
+      throw Error('invalid observation reference');
+    }
+    return { ...ref };
+  });
+  if (
+    refs[0].metricId === refs[1].metricId ||
+    refs[0].location !== refs[1].location ||
+    refs[0].timeBasis !== refs[1].timeBasis ||
+    !Array.isArray(result.units) ||
+    refs.some((ref, i) => ref.unit !== result.units[i])
+  ) {
+    throw Error('incompatible references');
+  }
+  return {
+    id,
+    scope,
+    theme,
+    question: '観測系列間にどのような関連があるか',
+    hypothesis: '探索的研究候補。因果関係は未検証。',
+    conditions: result.start + ' ～ ' + result.end + ' / n=' + result.n,
+    result: 'Pearson r=' + result.r + '（相関は因果を示さない）',
+    uncertainty: result.uncertainty + ' / 交絡候補: ' + result.confounders.join('、'),
+    analysisVersion,
+    references: refs,
+  };
+}
+
+async function saveResearchResult({ context, getContext, result, request, repository }) {
+  const active = () => {
+    const now = getContext();
+    return (
+      now?.authorized === true &&
+      now.scope === context.scope &&
+      now.date === context.date &&
+      now.generation === context.generation
+    );
+  };
+  try {
+    if (
+      context?.authorized !== true ||
+      !active() ||
+      typeof repository?.save !== 'function' ||
+      typeof request?.operationId !== 'string' ||
+      !request.operationId ||
+      !Number.isSafeInteger(request.expectedRevision) ||
+      request.expectedRevision < 0
+    ) {
+      return { state: 'unavailable' };
+    }
+    const note = researchNoteInput({ ...request, result, scope: context.scope });
+    const saved = await repository.save(note, {
+      operationId: request.operationId,
+      expectedRevision: request.expectedRevision,
+      now: request.now,
+    });
+    if (!active()) return { state: 'stale' };
+    if (
+      saved?.id !== note.id ||
+      saved.scope !== context.scope ||
+      !Number.isSafeInteger(saved.revision) ||
+      saved.revision < 1
+    ) {
+      return { state: 'error' };
+    }
+    return { state: 'ready', id: saved.id, revision: saved.revision };
+  } catch {
+    return { state: 'error' };
+  }
+}
+
+function element(root, tag, value) {
+  const node = root.ownerDocument.createElement(tag);
+  if (value !== undefined) node.textContent = String(value);
+  return node;
+}
+
+function renderResult(root, featureId, result) {
+  if (result?.state !== 'ready') {
+    root.append(element(root, 'p', result?.state === 'empty' ? '未記録' : '判定・利用不可'));
+    return;
+  }
+  if (featureId === 'EX02') {
+    root.append(element(root, 'p', '探索的候補。災害警報ではありません。'));
+    root.append(element(root, 'p', result.start + ' ～ ' + result.end + ' / n=' + result.n));
+    root.append(element(root, 'p', '欠測率: ' + result.missingRate * 100 + '%'));
+    const short = result.short;
+    if (short?.state === 'ready') {
+      const label = short.candidate ? '過去範囲外候補' : '過去範囲内';
+      root.append(element(root, 'p', label + ' / 比較標本数: ' + short.baselineN));
+    }
+    if (result.trend?.state === 'ready') {
+      root.append(element(root, 'p', '傾き: ' + result.trend.slope + ' ' + result.trend.unit));
+    }
+    if (result.normal?.state === 'ready') {
+      root.append(element(root, 'p', '公式平年差: ' + result.normal.difference));
+      root.append(
+        element(root, 'p', result.normal.periodStart + ' ～ ' + result.normal.periodEnd),
+      );
+    }
+  } else if (featureId === 'EX06') {
+    root.append(element(root, 'p', '相関は因果関係を示しません。'));
+    root.append(element(root, 'p', result.start + ' ～ ' + result.end + ' / n=' + result.n));
+    root.append(element(root, 'p', 'Pearson r=' + result.r));
+    root.append(element(root, 'p', result.uncertainty));
+    root.append(element(root, 'p', '交絡候補: ' + result.confounders.join('、')));
+  } else {
+    for (const [key, label] of [
+      ['diary', '人生記録'],
+      ['learning', '確定学習記録'],
+      ['observation', '世界観測'],
+      ['news', '保存済みニュース'],
+    ]) {
+      const items = result.sections?.[key] ?? [];
+      root.append(element(root, 'h4', label));
+      root.append(element(root, 'p', items.length ? items.length + '件' : '未記録'));
+      for (const item of items.slice(0, 100)) {
+        root.append(element(root, 'p', item.id + ' / 対象日: ' + item.date));
+        root.append(element(root, 'p', '公表: ' + (item.publishedAt ?? '未確認')));
+        root.append(element(root, 'p', '取得: ' + item.acquiredAt));
+        root.append(element(root, 'p', '改訂: ' + (item.revisedAt ?? '記録なし')));
+      }
+      if (items.length > 100) root.append(element(root, 'p', '先頭100件を表示'));
+    }
+  }
+}
+
+function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis }) {
+  const titles = {
+    EX02: '注目すべき変化',
+    EX06: '異分野横断研究',
+    EX05: '過去の今日',
+  };
+  if (!Object.hasOwn(titles, featureId)) throw Error('unknown feature');
+  let generation = 0;
+  let disposed = false;
+  function context() {
+    try {
+      const value = getContext();
+      return value?.authorized === true && value.scope && value.scope !== 'guest'
+        ? value
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  function refresh() {
+    generation++;
+    root.replaceChildren();
+    if (disposed) return;
+    const details = element(root, 'details');
+    details.append(element(root, 'summary', titles[featureId]));
+    const action = element(root, 'button', '保存済みデータを確認');
+    action.type = 'button';
+    const output = element(root, 'div');
+    output.setAttribute('aria-live', 'polite');
+    details.append(action, output);
+    root.append(details);
+    action.addEventListener('click', async () => {
+      const before = context();
+      const ticket = ++generation;
+      output.replaceChildren();
+      if (!before || typeof load !== 'function') {
+        output.append(element(root, 'p', '未接続・利用不可'));
+        return;
+      }
+      output.append(element(root, 'p', '確認中'));
+      const current = () => {
+        const now = context();
+        return (
+          !disposed &&
+          ticket === generation &&
+          now?.scope === before.scope &&
+          now?.date === before.date &&
+          now?.generation === before.generation
+        );
+      };
+      try {
+        const result = await load(before, featureId);
+        if (!current()) return;
+        output.replaceChildren();
+        renderResult(output, featureId, result);
+        if (featureId === 'EX02' && result?.state === 'ready' && openAnalysis) {
+          const button = element(root, 'button', '世界解析で詳細を見る');
+          button.type = 'button';
+          button.addEventListener('click', () => {
+            if (current()) openAnalysis(before, result);
+          });
+          output.append(button);
+        }
+      } catch {
+        if (!current()) return;
+        output.replaceChildren(element(root, 'p', '読込失敗'));
+      }
+    });
+  }
+  function dispose() {
+    disposed = true;
+    refresh();
+  }
+  refresh();
+  return { refresh, dispose };
+}
+
+export { researchNoteInput, saveResearchResult, mountWorldExpansion };
