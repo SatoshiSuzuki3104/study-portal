@@ -672,7 +672,7 @@
       () => scienceScene(19, 'nxscene' + ++sceneSerial),
     ],
   ];
-  // Append IDs 20–99; parent IDs 0–74 remain fixed. Unreleased child IDs remapped.
+  // Append IDs 20–104; unified IDs 0–99 remain fixed. Unreleased child IDs remapped.
   const extraThemes = [
   [
     "SCI",
@@ -1303,8 +1303,8 @@
     "向流熱交換器",
     "COUNTERFLOW HEAT EXCHANGER",
     "f0b99a",
-    "熱交換器は流体間の温度差によって熱を移動させる装置です。",
-    "向流式では高温側と低温側の流れが互いに反対方向です。図は温度分布の概念図です。"
+    "向流式熱交換器では高温流体と低温流体が逆方向へ流れ、温度差により壁を介して熱が移動します。",
+    "熱は高温側から低温側へ移動します。温度分布は流量や熱容量などに依存し、図は流れと熱移動の模式図です。"
   ],
   [
     "PWR",
@@ -1321,6 +1321,48 @@
     "c5b9f0",
     "周波数がわずかに異なる二つの正弦波を重ねると振幅が周期的に変化します。",
     "うなりの周波数は二つの周波数の差の絶対値です。"
+  ]
+]);
+  extraThemes.push(...[
+  [
+    "SCI WAT",
+    "ベンチュリ効果",
+    "VENTURI FLOW",
+    "90d9e6",
+    "定常で非圧縮の流れでは、流路断面が狭い場所ほど平均流速が大きくなります。",
+    "水平な理想流れでは流速の増加に伴い静圧が低下します。実際の管路には損失があります。"
+  ],
+  [
+    "SCI WAT",
+    "毛細管現象",
+    "CAPILLARY RISE",
+    "91dfce",
+    "ぬれやすい細管では表面張力により液面が上昇します。",
+    "円管の静的な上昇高さは、接触角などが一定なら管半径に反比例します。"
+  ],
+  [
+    "SCI PWR",
+    "ゼーベック効果",
+    "SEEBECK EFFECT",
+    "e2c3a2",
+    "異なる導体や半導体を組み合わせ、接合部に温度差を設けると熱起電力が生じます。",
+    "熱起電力の大きさは材料のゼーベック係数の差と温度差に関係します。"
+  ],
+  [
+    "SCI IND",
+    "オイラー座屈",
+    "EULER BUCKLING",
+    "a9c9ec",
+    "細長い柱は軸方向圧縮力によって横方向に不安定になることがあります。",
+    "理想的な両端ピン支持柱の弾性座屈荷重はπ²EI/L²です。図は変形を誇張しています。"
+  ],
+  [
+    "SCI",
+    "蛍光発光",
+    "FLUORESCENCE",
+    "d7b9f8",
+    "蛍光では物質が光を吸収して励起され、光を放出して低いエネルギー状態に移ります。",
+    "多くの蛍光では緩和により放出光の波長が励起光より長くなります。"
   ]
 ]);
   function extraScene(k,id){
@@ -1916,14 +1958,14 @@
         +flow('M53 38V144',C)+label(60,27,'FREE SURFACE')
         +label(208,151,'P = RHO G H')+label(23,160,'PRESSURE INCREASES WITH DEPTH');
       break;
-    case 77:
-      s=rect(25,36,270,38,'#533e43',R)+rect(25,98,270,38,'#294f67',B)
-        +flow('M40 55H280',R)+flow('M280 117H40',C)
-        +path('M280 55l-8 -5m8 5l-8 5 M40 117l8 -5m-8 5l8 5',G,1.3)
-        +many(8,i=>path('M'+(48+i*31)+' 74v24l-3 -6m3 6l3 -6',G,.9))
-        +label(28,27,'HOT IN')+label(248,27,'HOT OUT')
-        +label(25,151,'COLD OUT')+label(249,151,'COLD IN');
+    case 77: {
+      s=rect(26,49,268,74,'#203a4c',D)+path('M26 86H294',B,1.4)
+        +many(4,i=>{const x=45+i*65;return path('M'+x+' 64h38l-7 -5m7 5l-7 5',R,1.7)+path('M'+(x+38)+' 108h-38l7 -5m-7 5l7 5',C,1.7)+path('M'+(x+19)+' 72V100l-4 -7m4 7 4 -7',G,1.1);})
+        +flow('M28 60H292',R)+flow('M292 112H28',C)
+        +label(25,31,'HOT IN')+label(247,31,'HOT OUT')
+        +label(25,140,'COLD OUT')+label(244,140,'COLD IN');
       break;
+    }
     case 78:
       s=grid+path('M28 58V31H54V58H80V31H106V58H132V31H158V58H184V31H210V58H236V31H262V58H288',B,1.6)
         +path(curve(t=>109-4*Math.sin(10*Math.PI*t)),G,1.8)
@@ -1939,6 +1981,54 @@
         +pulse(path('M28 95V150 M292 95V150',G,.8))
         +label(24,20,'TWO NEARBY FREQUENCIES')+label(236,93,'BEATS');
       break;
+    case 80: {
+      const top='M20 50H90Q115 50 135 72H185Q205 50 230 50H300';
+      const bottom='M20 122H90Q115 122 135 100H185Q205 122 230 122H300';
+      s=path(top,B,2)+path(bottom,B,2)
+        +many(5,i=>{const y=60+i*13,ny=78+i*4;const d='M24 '+y+'H90Q115 '+y+' 135 '+ny+'H185Q205 '+y+' 230 '+y+'H296';return path(d,D,.8)+flow(d,C);})
+        +path('M65 50V24H80V50 M160 72V44H175V72',G,.9)
+        +label(24,17,'LARGER SECTION')+label(144,35,'LOWER P')
+        +label(24,150,'CONTINUITY / HORIZONTAL IDEAL FLOW');
+      break;
+    }
+    case 81: {
+      s=rect(26,110,267,31,'#27596e',B)+path('M26 110H293',C,1.2)
+        +many(3,i=>{const x=62+i*83,w=[10,18,30][i],h=[67,37,22][i],y=110-h;
+          return rect(x,y,w,140-y,'#235065',D)+path('M'+x+' 27V141 M'+(x+w)+' 27V141',B,1.6)
+            +path('M'+x+' '+y+'Q'+(x+w/2)+' '+(y+8)+' '+(x+w)+' '+y,C,1.4)
+            +flow('M'+(x+w/2)+' 127V'+(y+8),G);})
+        +label(23,17,'WETTING LIQUID / CAPILLARY RISE')
+        +label(24,155,'NARROWER TUBE / GREATER RISE');
+      break;
+    }
+    case 82: {
+      s=path('M160 36L100 112',R,3)+path('M160 36L220 112',B,3)
+        +circ(160,36,5,G,'none')+circ(100,112,4,B,'none')+circ(220,112,4,B,'none')
+        +path('M100 112V137H146 M220 112V137H174',G,1.2)
+        +circ(160,137,14,'#213b50',G)+label(157,140,'V')
+        +pulse(circ(160,137,19,'none',C,'opacity=".55"'))
+        +label(115,23,'HOT JUNCTION')+label(63,124,'COLD')+label(226,124,'COLD')
+        +label(111,75,'A')+label(204,75,'B')+label(22,153,'THERMOCOUPLE / VOLTAGE');
+      break;
+    }
+    case 83: {
+      const deflected='M160 38Q233 86 160 134';
+      s=path('M160 38V134',D,1.2,dash)+path('M160 38l-11 -13h22Z M160 134l-11 13h22Z',B,1.2)
+        +group(path(deflected,C,3),'nx-ob-buckle')+path('M160 8V22m0 0-4-6m4 6 4-6M160 164V150m0 0-4 6m4-6 4 6',G,1.6)
+        +label(176,21,'P')+label(176,159,'P')+label(24,20,'PINNED COLUMN')
+        +label(195,89,'LATERAL DEFLECTION');
+      break;
+    }
+    case 84: {
+      s=path('M36 129H126 M36 43H126 M194 129H284 M194 60H284',B,1.4)
+        +path('M81 124V48l-5 8m5-8 5 8',P,1.8)
+        +flow('M81 124V48',P)+path('M126 43L194 60',D,.9,dash)
+        +path('M239 65V124l-5 -8m5 8 5 -8',G,1.6)+flow('M239 65V124',G)
+        +label(22,22,'ABSORPTION')+label(211,22,'EMISSION')+label(131,38,'RELAXATION')
+        +label(29,145,'GROUND STATE')+label(198,145,'GROUND STATE')
+        +label(36,74,'EXCITATION')+label(245,91,'LIGHT');
+      break;
+    }
  default:throw new RangeError('Unknown extra scene');
  }
  return `<defs><clipPath id="${id}-extra"><rect x="10" y="8" width="300" height="156" rx="5"/></clipPath></defs><g clip-path="url(#${id}-extra)">${s}</g>`;
@@ -2179,6 +2269,14 @@
 @keyframes nx-ob-orbit{from{stroke-dashoffset:var(--nx-orbit-phase)}to{stroke-dashoffset:calc(var(--nx-orbit-phase) - 100px)}}
 @keyframes nx-ob-meteor-streak{0%,58%,100%{opacity:0;transform:translate(0,0)}61%{opacity:.9;transform:translate(0,0)}70%{opacity:0;transform:translate(var(--nx-meteor-x),var(--nx-meteor-y))}}
 @keyframes nx-ob-remnant{from{transform:scale(.98);opacity:.82}to{transform:scale(1.04);opacity:1}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-turbine{transform-origin:160px 86px;animation:nx-ob-turbine 9s linear infinite}
+@keyframes nx-ob-turbine{to{transform:rotate(360deg)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-standing{transform-origin:160px 86px;animation:nx-ob-standing 4s ease-in-out infinite}
+@keyframes nx-ob-standing{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-transit{animation:nx-ob-transit 10s ease-in-out infinite alternate}
+@keyframes nx-ob-transit{from{transform:translateX(-22px)}to{transform:translateX(94px)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-buckle{transform-origin:160px 86px;animation:nx-ob-buckle 5s ease-in-out infinite alternate}
+@keyframes nx-ob-buckle{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
 @media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:110px}}
 
