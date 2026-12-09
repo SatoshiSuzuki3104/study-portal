@@ -39,7 +39,9 @@ def fixture():
 def check_analysis(page):
     sources = {
         "dashboard": (ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8"),
-        "repository": (ROOT / "frontend/world/observation-repository.js").read_text(encoding="utf-8"),
+        "repository": (ROOT / "frontend/world/observation-repository.js").read_text(
+            encoding="utf-8"
+        ),
         "discovery": (ROOT / "nexus-discovery.js").read_text(encoding="utf-8"),
         "catalog": json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8")),
     }
@@ -139,7 +141,9 @@ def check_analysis(page):
     assert cross.get_by_text("Pearson r=", exact=False).count() == 0
     page.evaluate("analysisFixture.dispose()")
     assert page.locator("section[id^=exp-beta-]").count() == 0
-    print("PASS: actual DISCOVERY/dashboard/cache analysis, explicit callbacks, detached button denial")
+    print(
+        "PASS: actual DISCOVERY/dashboard/cache analysis, explicit callbacks, detached button denial"
+    )
 
 
 def check_browser(browser):
