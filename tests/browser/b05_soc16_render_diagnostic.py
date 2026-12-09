@@ -47,29 +47,31 @@ def run(engine, name):
     assert page.locator('.world-depth-card:not([disabled])').count()==4
     assert page.locator('.world528-wiki').inner_text().find(item["wikipedia"]["summary"][:12])>=0
     def verify_assets():
-        article=page.locator('.world526-article')
+        article=page.locator('article.world526-article')
         imgs=article.locator('.world526-figure img')
         figs=article.locator('.world526-figure').count()
         assert imgs.count()==figs
         imgs.evaluate_all("(nodes)=>nodes.forEach(n=>n.loading='eager')")
         if figs:
-            page.wait_for_function("Array.from(document.querySelectorAll('.world526-article .world526-figure img')).every(n=>n.complete&&n.naturalWidth>0)",timeout=20000)
+            page.wait_for_function("Array.from(document.querySelectorAll('article.world526-article .world526-figure img')).every(n=>n.complete&&n.naturalWidth>0)",timeout=20000)
             assert imgs.count()==figs
         maths=article.locator('.world526-equation').count()
         if maths:
-            page.wait_for_function("Array.from(document.querySelectorAll('.world526-article .world526-equation')).every(n=>n.querySelector('mjx-container svg'))",timeout=30000)
+            page.wait_for_function("Array.from(document.querySelectorAll('article.world526-article .world526-equation')).every(n=>n.querySelector('mjx-container svg'))",timeout=30000)
             assert not article.locator('[data-mml-node=merror]').count()
         return figs, maths
     depth=[]
     for level in ["L1","L2","L3","L4"]:
         page.locator(f'.world-depth-card[data-level={level}]').click()
         assert page.locator(f'.world-depth-card[data-level={level}]').get_attribute("aria-pressed")=="true"
-        assert page.locator('.world526-article').is_visible()
+        assert page.locator('article.world526-article').count()==1
+        assert page.locator('article.world526-article').is_visible()
         depth.append([level,*verify_assets()])
+        print('DEPTH_OK',name,level,flush=True)
     total=[0,0,0,0]
     for i, tab in enumerate(["basic","theory","evaluation","practice"]):
         page.locator(f'#world523-tab-{i}').click()
-        a=page.locator('.world526-article')
+        a=page.locator('article.world526-article')
         chapters=item["article"]["sections"][tab]
         assert a.locator('.world526-chapter').count()==len(chapters)
         for j,c in enumerate(chapters):
@@ -84,6 +86,7 @@ def run(engine, name):
             quizzes.first.locator('summary').click()
             assert quizzes.first.locator('p').is_visible()
         total=[total[0]+len(chapters),total[1]+figs,total[2]+maths,total[3]+quizzes.count()]
+        print('TAB_OK',name,tab,flush=True)
     widths=[]
     for width in [320,390,768,1200]:
         page.set_viewport_size({"width":width,"height":844})
