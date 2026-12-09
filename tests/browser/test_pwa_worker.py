@@ -80,7 +80,9 @@ def check_asset_payload_traffic(browser, validators=False):
     assert len(bodies) == len(urls)
     # Test the exact catalog URL requested by the current Discovery module.
     discovery = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
-    catalog_urls = re.findall(r"fetch\(\s*[\'\"](\./nexus-discovery-catalog\.json\?v=\d+)[\'\"]", discovery)
+    catalog_urls = re.findall(
+        r"""fetch\(\s*['"](\./nexus-discovery-catalog\.json\?v=\d+)['"]""", discovery
+    )
     assert len(catalog_urls) == 1, catalog_urls
     assert catalog_urls[0] in urls, (catalog_urls, urls)
     targets = (
