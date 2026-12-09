@@ -17,10 +17,10 @@ END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
 
 
-def run(browser, width):
+def setup_page(browser, width, successful_photo_urls):
+    # A fresh browser context isolates WebKit decoded-image memory caches.
     page = browser.new_page(viewport={"width": width, "height": 850})
     requests = []
-    successful_photo_urls = {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"}
 
     def route_request(route):
         url = route.request.url
@@ -87,6 +87,13 @@ def run(browser, width):
     page.add_script_tag(content=SCRIPT)
     launch = page.locator("#nx-discovery-open")
     panel = page.locator("#nx-discovery")
+    return page, launch, panel, requests
+
+
+def run(browser, width):
+    page, launch, panel, requests = setup_page(
+        browser, width, {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"}
+    )
     assert requests == ["https://fixture.test/"]
     launch.click()
     panel.wait_for(state="visible")
@@ -224,17 +231,23 @@ def run(browser, width):
     assert eso.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
     assert len(requests) == 9, requests
-    # Exercise every registered image URL with isolated network failure.
-    # The original schematic must survive and only an explicit click may fetch.
-    successful_photo_urls.clear()
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    page.close()
+
+    # Start a fresh context for each outcome instead of changing responses
+    # for previously decoded images in the same page (WebKit memory cache).
     vistas = [x for x in json.loads(CATALOG) if x["id"].startswith("V")]
     assert len(vistas) == 100
     assert len({x["id"] for x in vistas}) == 100
     assert all(x.get("summary") and all(x.get("photo", {}).get(k)
                for k in ("url", "source", "credit", "license")) for x in vistas)
-    panel.get_by_role("button", name="今日の3つ", exact=True).click()
+    page, launch, panel, requests = setup_page(browser, width, set())
+    launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     cards = panel.locator("article")
+    assert cards.count() == 100
+    assert len(requests) == 2, requests
     for index, item in enumerate(vistas):
         card = cards.nth(index)
         before = len(requests)
@@ -243,12 +256,19 @@ def run(browser, width):
         assert card.locator(".nx-discovery-art svg").count() == 1
         assert not card.locator(".nx-discovery-photo-credit").is_visible()
         assert requests[before:] == [item["photo"]["url"]], item["id"]
-    # Independently exercise successful loading and visible attribution for all 100.
-    successful_photo_urls.update(item["photo"]["url"] for item in vistas)
-    before_render = len(requests)
-    panel.get_by_role("button", name="今日の3つ", exact=True).click()
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    page.close()
+    print(json.dumps({"viewport": width, "vista_failure_cases": len(vistas)}), flush=True)
+
+    # Independently exercise successful loading and attribution in a fresh context.
+    page, launch, panel, requests = setup_page(
+        browser, width, {item["photo"]["url"] for item in vistas}
+    )
+    launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
-    assert len(requests) == before_render, requests[before_render:]
+    assert panel.locator("article").count() == 100
+    assert len(requests) == 2, requests
     for index, item in enumerate(vistas):
         card = panel.locator("article").nth(index)
         assert card.locator("h3").inner_text() == item["title"]
