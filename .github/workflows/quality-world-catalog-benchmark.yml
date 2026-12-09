@@ -1,0 +1,140 @@
+name: World catalog performance benchmark
+on:
+  pull_request:
+    paths:
+      - 'frontend/world/**'
+      - 'world500*.js'
+      - '技術資格 Study Portal Ver.2.6.html'
+      - 'tests/browser/world_catalog_benchmark.py'
+      - 'tests/browser/requirements.txt'
+      - 'scripts/catalog_performance_*.py'
+      - '.github/workflows/quality-world-catalog-benchmark.yml'
+  workflow_dispatch:
+    inputs:
+      baseline_sha:
+        description: Full commit SHA of the reference revision
+        required: true
+        default: '6191cc74c9744a9ebc62a471b8b380a99bab5f8f'
+permissions:
+  contents: read
+concurrency:
+  group: world-catalog-benchmark-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  catalog-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      REFERENCE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate reference revision
+        run: |
+          python -c 'import os, re; assert re.fullmatch("[0-9a-f]{40}", os.environ["REFERENCE_SHA"])'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REFERENCE_SHA }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Measure reference with identical measurement code
+        run: |
+          test "$(git -C baseline rev-parse HEAD)" = "$REFERENCE_SHA"
+          cp tests/browser/world_catalog_benchmark.py baseline/tests/browser/world_catalog_benchmark.py
+          python baseline/tests/browser/world_catalog_benchmark.py --output world-catalog-baseline.json
+      - name: Measure candidate
+        run: python tests/browser/world_catalog_benchmark.py
+      - name: Record measurement provenance
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import subprocess
+
+          protocol = hashlib.sha256(
+              Path("tests/browser/world_catalog_benchmark.py").read_bytes()
+              + b"\0"
+              + Path("tests/browser/requirements.txt").read_bytes()
+          ).hexdigest()
+          metadata = {
+              "runId": int(os.environ["GITHUB_RUN_ID"]),
+              "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "baselineSha": subprocess.check_output(
+                  ["git", "-C", "baseline", "rev-parse", "HEAD"], text=True
+              ).strip(),
+              "candidateSha": subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"], text=True
+              ).strip(),
+              "protocol": "catalog-paired-v1:" + protocol,
+              "measuredAt": datetime.now(timezone.utc).isoformat(),
+          }
+          Path("catalog-run.json").write_text(json.dumps(metadata, indent=2) + "\n")
+          PY
+      - name: Enforce zero unrelated DOM mutations
+        id: gate
+        run: |
+          python scripts/catalog_performance_gate.py world-catalog-baseline.json world-catalog-benchmark.json --require-zero > catalog-gate.json
+      - name: Checksum raw evidence
+        if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
+        run: sha256sum world-catalog-baseline.json world-catalog-benchmark.json catalog-run.json catalog-gate.json > catalog-checksums.sha256
+      - uses: actions/upload-artifact@v4
+        id: evidence
+        if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
+        with:
+          name: world-catalog-benchmark-${{ github.run_attempt }}
+          path: |
+            world-catalog-baseline.json
+            world-catalog-benchmark.json
+            catalog-run.json
+            catalog-gate.json
+            catalog-checksums.sha256
+          retention-days: 7
+          if-no-files-found: error
+      - name: Archive verified run record locally
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        env:
+          EVIDENCE_ID: ${{ steps.evidence.outputs.artifact-id }}
+        run: |
+          sha256sum --check catalog-checksums.sha256
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from scripts.catalog_performance_archive import append_records, read_records
+          from scripts.catalog_performance_history import summarize
+
+          record = json.loads(Path("catalog-run.json").read_text())
+          record["artifactId"] = int(os.environ["EVIDENCE_ID"])
+          record["gate"] = json.loads(Path("catalog-gate.json").read_text())
+          database = Path("catalog-history.sqlite3")
+          assert append_records(database, [record]) == 1
+          assert append_records(database, [record]) == 0
+          records = read_records(database)
+          assert len(records) == 1
+          Path("catalog-history.json").write_text(
+              json.dumps(records, indent=2, allow_nan=False) + "\n"
+          )
+          Path("catalog-history-summary.json").write_text(
+              json.dumps(summarize(records), indent=2, allow_nan=False) + "\n"
+          )
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' && hashFiles('catalog-history-summary.json') != '' }}
+        with:
+          name: world-catalog-history-${{ github.run_attempt }}
+          path: |
+            catalog-history.sqlite3
+            catalog-history.json
+            catalog-history-summary.json
+          retention-days: 7
+          if-no-files-found: error
