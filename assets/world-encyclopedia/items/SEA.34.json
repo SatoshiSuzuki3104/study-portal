@@ -1,0 +1,919 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.34": {
+      "metric_id": "SEA.34",
+      "title_ja": "Niño 4 海面水温 月平年差",
+      "title_en": "Niño 4 monthly sea surface temperature anomaly",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "エルニーニョ・南方振動は熱帯太平洋で海洋と大気の状態が相互作用する気候変動である。海面水温の分布、貿易風、気圧、降水などが変動し、その影響は熱帯域の外にも及ぶ。東部と西部の海洋状態の差や赤道付近の海洋力学が、現象の発達と衰退を理解する上で重要になる。海面水温の監視には複数の領域と統計指標があり、現象の定義は観測機関と集計方法によって異なる。海面水温の単独の値から世界各地の天候を決定できるわけではない。",
+        "scope": "ENSO上位概念。日英記事の目次を確認。本文詳細・独立校閲未完。",
+        "difference": "CPC Niño 4の固定基準単月偏差で、公式ENSO監視指数とは異なる。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "エルニーニョ・南方振動",
+          "url": "https://ja.wikipedia.org/wiki/エルニーニョ・南方振動"
+        },
+        "en": {
+          "title": "El Niño–Southern Oscillation",
+          "url": "https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation"
+        },
+        "attribution": "Wikipedia contributors。逐語引用・図版転用なし。独立説明。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Niño 4 海面水温 月平年差",
+        "lead": "ENSOの海面水温変化は全海域で同じ形に現れるわけではない。中央付近で暖偏差が目立つ場合と東端まで暖偏差が大きく広がる場合を比較するため、Niño 4の月平年差は有用である。ただし海域平均の一つの数値から、中央太平洋型や東部太平洋型の現象を機械的に分類することはできない。温度偏差の空間分布、継続期間、大気応答、使用する分類法を合わせて調べる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 中央太平洋の偏差を調べる意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ENSOの海面水温変化は全海域で同じ形に現れるわけではない。中央付近で暖偏差が目立つ場合と東端まで暖偏差が大きく広がる場合を比較するため、Niño 4の月平年差は有用である。ただし海域平均の一つの数値から、中央太平洋型や東部太平洋型の現象を機械的に分類することはできない。温度偏差の空間分布、継続期間、大気応答、使用する分類法を合わせて調べる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "region"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B02 月平年差の定義",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SEA.34はNiño 4領域のOISST v2.1月平年差である。CPC月次系列は1991～2020年を基準とし、緯度5°S～5°N、経度160°E～150°Wを対象とする。偏差の単位は℃の温度差であり、絶対温度やパーセント、無次元の標準化偏差ではない。現行取得コードは原典のNINO4直後のANOM列を採用する。海域、月、製品、基準期間を変更した値は別系列として扱う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "a_4(y,m)=T_4(y,m)-C_4(m)",
+                  "note": "T4、C4は同一海域の月水温・同暦月の平年水温℃。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CPC",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 絶対水温と偏差の逆転",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1982年6月のNiño 4は29.46℃で+0.62℃、12月は28.81℃で+0.36℃である。1983年4月には28.49℃で−0.02℃となる。絶対水温が高くてもその月の通常の状態と比較して暖かいとは限らない。公開値から逆算した平年値はそれぞれ28.84、28.45、28.51℃であり、内部の未丸め値と厳密には一致しない可能性がある。海洋からの熱交換を考えるときは絶対温度、気候的な異常を考えるときは偏差を用いる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "baseline"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "B04 ENSOの空間的多様性",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央太平洋型と東部太平洋型という考え方は暖偏差の分布の違いを整理するために使われる。研究によって定義や分類指標が異なるため、Niño 4偏差がNiño 3偏差を上回ったら必ず特定の型であるという公式基準は設定しない。二つの海域は基準水温も異なる。現象は連続的な分布をとり、複数の特徴を併せ持つ場合も考えられる。分類を行うなら論文や運用機関の定義と対象製品を明記する。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "STUDY"
+              ]
+            },
+            {
+              "title": "B05 関連指標をつなぐ",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 4月偏差を読む際はNiño 3、Niño 3.4、Niño 1+2の系列に加え、東西風や気圧、外向き長波放射、降水、海洋貯熱量などが参考になる。CPCは別途中央太平洋のOLR指数も公表している。OLRとSSTは物理量も領域も違うので、同一の値として扱わない。気候指標の関連性を考えるときは集計期間とデータ源を記録し、異なる量の相関が因果の証明ではないことを理解する。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "STUDY"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 暖水域と対流の結合",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱帯では温暖で湿潤な下層大気が深い対流を支える一方、上空の温度分布や力学的な収束などの条件も重要となる。対流による潜熱加熱の分布が変われば大気の風や気圧場も変化し得る。大気の風応力が海洋表層輸送や混合を変え、海面水温に再び影響する。Bjerknesフィードバックの概念は結合を理解する助けになるが、Niño 4単独の偏差から結合の強度や大気の加熱量を算出することはできない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "coupling"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T02 OLRの放射的な意味",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外向き長波放射OLRは大気上端から宇宙へ出る長波放射フラックスである。黒体の単純モデルでは放射は絶対温度の4乗に比例する。高く冷たい雲頂が広がる場合、同じ海面温度でも外向き長波放射が小さくなり得る。実際は水蒸気、雲量、放射特性、大気温度分布も関わるため、OLRの減少量をそのまま雨量に変換できない。海面水温を黒体温度として代入した値も実際のOLRではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F=\\sigma T_e^4",
+                  "note": "黒体の理想化。F W/m²、σ W/(m² K⁴)、Te K。実OLRの直接計算式ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "黒体の仮想例で放射温度を280Kと260Kとすれば、放射フラックスの比は(260/280)⁴で約0.743となる。冷たい放射面は他条件が同じなら放射量が少ないことを示す。大気上端の実際のOLRには雲のない領域や大気中の吸収・放射が含まれるため、この比を観測された雲量や降水量に変換してはならない。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "STUDY"
+              ]
+            },
+            {
+              "title": "T03 偏差の標準化",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ+0.5℃の偏差でも、平常時の変動幅の異なる海域では統計的な位置付けが違う。基準期間の各暦月の標準偏差を使えば、無次元の標準化偏差を求められる。ただし標準偏差が0の場合は定義できず、標本数や欠測、長期傾向の扱いも必要である。CPCのANOMは℃であり、独自の標準化値ではない。標準化した値を用いる場合は独立した分析結果として保持する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "z_{4,m}=a_{4,m}/s_{4,m}",
+                  "note": "sは同暦月の基準標準偏差℃、s>0。z無次元。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮にある暦月の標準偏差がNiño 4で0.4℃、Niño 3で0.8℃だったとする。両方が+0.8℃の偏差なら標準化値はそれぞれ2と1となる。これは仮想標本の変動尺度による比較であり実海域の標準偏差を示す数字ではない。変動の分布が正規分布であるとも仮定していないため、標準化値から発生確率を即断しない。"
+                }
+              ],
+              "refs": [
+                "CPC"
+              ]
+            },
+            {
+              "title": "T04 二海域偏差差の誤差",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 4とNiño 3の偏差の差は空間分布の一側面を示すが、両方の解析値に誤差が含まれる。共通した製品を使うため誤差が相関している可能性がある。差の不確かさを評価するには各偏差の分散と共分散が必要となる。原典表に個別の標準不確かさがない場合は、存在しない誤差棒を作らない。独自の推定を行う際は観測・解析・基準値の誤差をどのように含めたか説明する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\operatorname{Var}(a_4-a_3)=\\operatorname{Var}(a_4)+\\operatorname{Var}(a_3)-2\\operatorname{Cov}(a_4,a_3)",
+                  "note": "同じ単位℃の偏差差の分散。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "DATA"
+              ]
+            },
+            {
+              "title": "T05 熱帯全体を参照する相対化",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "暖水域における異常と熱帯海洋全体の平均的な温度変動を区別するため、相対偏差を考える方法がある。例えば仮にNiño 4の偏差が+0.8℃、熱帯平均偏差が+0.3℃なら単純な差は+0.5℃となる。しかしこれをNOAAのRONIとは呼ばない。公式RONIはNiño 3.4を対象とし、ERSSTv6を用いる季節相対指数であり、公式の集約や調整手順がある。ここでは相対化の考え方のみを仮想例で示す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "a_{4,rel}^{*}=a_4-a_{trop}=0.8-0.3=0.5",
+                  "note": "仮想的な単純偏差差℃。公式RONIではない。"
+                }
+              ],
+              "refs": [
+                "RONI",
+                "RONIDATA"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データの取得定義",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SEA.34はsstoi.indicesの0始まり7番目のANOM列である。取得処理は月の終了、ヘッダー、列数、期間の重複、予約欠測値などを確認する。コードの値域はデータ品質管理のためでありENSOの科学的判定基準ではない。欠測を0℃に置き換えると平年並みの状態を捏造することになる。原典取得日時、対象月、版、保存結果を別々に記録し、解析系列を将来の予報値で埋めない。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "DATA"
+              ]
+            },
+            {
+              "title": "E02 公式監視指数の区別",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA CPCは2026年2月からRONIを公式監視と予測に採用している。これはNiño 3.4の季節相対指数であり、Niño 4の単月非相対偏差ではない。気象庁の監視速報はNiño 3相当領域の監視指数の5か月移動平均と持続条件を用いる。したがってSEA.34に他機関の閾値を直接適用し、公式現象を判定してはいけない。公式の区分は対象の指標と期間、機関を一致させて参照する。"
+                }
+              ],
+              "refs": [
+                "RONI",
+                "RONIDATA",
+                "JMA"
+              ]
+            },
+            {
+              "title": "E03 1982～1983年の領域比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1982年12月にはNiño 4が+0.36℃、Niño 3が+2.80℃で、その差は−2.44℃となる。1983年7月にはNiño 4が−0.32℃、Niño 3が+0.68℃、Niño 1+2が+3.85℃である。西側の海域と東側の海域が同じ時期に同じ符号や強さを示さないことが分かる。1982～83年の固定学習例として扱い、現在のENSO状態や将来予報を示すものではない。空間分布の全体像は格子場も確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "history"
+                },
+                {
+                  "type": "text",
+                  "text": "1983年6月から10月にNiño 4の偏差は−0.06℃から−1.02℃へ0.96℃低下した。一方、Niño 1+2は+4.03℃から+1.11℃へ2.92℃低下した。両者とも低下した期間でも、偏差の符号と変化幅が異なる。符号だけでなく開始値、終了値、時間間隔を記録し、各海域の絶対温度の差と混同しないことが重要である。"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "E04 移動平均とイベント判定",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1983年8月、9月、10月のNiño 4偏差は−0.49、−0.62、−1.02℃であり、中心9月の単純な3か月平均は−0.71℃となる。平滑化により単月の変動が抑えられる一方、中心月の結果に翌月のデータが含まれる。公表される前の値を使った予測検証は情報の先取りになる。独自の3か月平均であるためNOAAのRONIや気象庁の監視指数と同一名称にしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M_3=(-0.49-0.62-1.02)/3=-0.71",
+                  "note": "℃。1983年9月中心のNiño 4独自平均。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "RONIDATA",
+                "JMA"
+              ]
+            },
+            {
+              "title": "E05 相関解析の注意",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SST偏差と中央太平洋のOLRなどの関連を調べるとき、領域と対象期間を指定し、原典の欠測を処理した上で同じ月を対応させる。月時系列は自己相関を持つため独立標本を前提とする検定は過信につながり得る。複数のラグから最大相関だけを選ぶと偶然の関係を強調するおそれがある。分析条件を事前に定め、物理的な因果仮説は風、降水、気圧場やモデル実験と照らし合わせて検討する。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "STUDY"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 気候リスクと地域情報",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央太平洋の対流場の変動は広域の大気循環へ影響し得るが、日本国内の降水や気温が常に一定方向に変化するとは限らない。季節、地域、他の海域の状態が関わる。自治体施設では季節予報を中長期の運用計画の参考にし、日々の運転や災害対応には気象警報、地域の予測、現場観測を用いる。海面水温の偏差を電力需要や河川水位へ直接変換する係数を根拠なく設定しない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "P02 仮想リスクシナリオ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "施設の除湿や換気費用について、別途行った地域気象予測と負荷計算から三つの仮想費用90、110、160万円を与え、確率を0.2、0.5、0.3とする。期待費用は121万円であるが、高費用側のシナリオでは39万円の不足が起こり得る。確率はNiño 4偏差から求めたものではない。期待値だけで予算を決定せず、重要施設の停止リスクや調達契約、予備費も検討する。仮定と実測の区別を記録する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "0.2\\times90+0.5\\times110+0.3\\times160=121",
+                  "note": "万円。仮想確率と費用。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P03 公共施設の予測検証",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "施設の年間運転計画では当初の気象予報、更新予報、実測温湿度、実際の設備負荷と費用を分けて保存する。季節予報が外れた場合にも、気象予測の誤差、負荷モデルの誤差、運用変更を区別する。海洋指数を背景の説明変数として検討するなら、過去の公表時点を守り、将来値の混入を防ぐ。運転制御の安全条件には施設の保安規程や計装の直接観測を使い、気候指数を自動起動の閾値にしない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気候データの解析では公表版が更新された場合に以前の予測と検証結果を黙って置換しない。予測時点で利用できた原典を保存し、再計算するなら版と処理方法を記録する。公共施設の予算説明では、予測の変化による追加費用と、機器の効率低下や稼働時間の変更による追加費用を分けて説明する。原因が判明していない差を特定の気候要因へ帰属させない。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P04 資格と関連学習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の学習では対流、長波放射、気候変動、ENSO監視を接続する。技術士の基礎科目では標準化、共分散、時系列分析、リスク評価を応用できる。電気設備の実務にもデータ取得周期、センサーの代表性、予測と実績の区別という共通点がある。過去問の問題番号は実際に確認していないので登録しない。次にNiño 3.4を学び、固定基準の月平年差と公式の季節相対指数を区別する。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "RONIDATA"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "Niño 4偏差は絶対温度か。",
+                  "answer": "違う。同暦月基準との差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準期間は？",
+                  "answer": "1991～2020。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1982年6月の偏差は？",
+                  "answer": "+0.62℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1983年4月の偏差は？",
+                  "answer": "−0.02℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単一海域でENSO型を確定できるか。",
+                  "answer": "不可。定義と分布が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "OLRの単位は？",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "冷たい雲頂でOLRはどうなり得るか。",
+                  "answer": "減少し得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "OLRから雨量を直接求めるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "標準化偏差の単位は？",
+                  "answer": "無次元。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想偏差0.8、標準偏差0.4のzは？",
+                  "answer": "2。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "差の誤差は常に独立か。",
+                  "answer": "違う。共分散を考慮。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "相対化仮想0.8−0.3は？",
+                  "answer": "0.5℃。RONIではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RONIの対象海域は？",
+                  "answer": "Niño 3.4。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CPCの公式運用変更は？",
+                  "answer": "2026年2月。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SEA.34の0始まり列番号は？",
+                  "answer": "7。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1982年12月のNiño 4−3偏差差は？",
+                  "answer": "−2.44℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1983年9月中心独自3か月平均は？",
+                  "answer": "−0.71℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "中心平均で予報検証するときの注意は？",
+                  "answer": "未公表の将来側の値を使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想費用期待値は？",
+                  "answer": "121万円。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測偏差を0で埋めるか。",
+                  "answer": "不可。平年並みと異なる。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA",
+                "CODE",
+                "PHYS",
+                "JMA"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "region": {
+            "path": "figures/SEA.34/region.svg",
+            "alt": "Niño 4領域の経度図",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "baseline": {
+            "path": "figures/SEA.34/baseline.svg",
+            "alt": "過去の絶対水温と基準値",
+            "caption": "NOAA CPC原典の固定過去例を自作図に整理。",
+            "source": "NOAA CPC sstoi.indices"
+          },
+          "coupling": {
+            "path": "figures/SEA.34/coupling.svg",
+            "alt": "大気海洋の結合",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "history": {
+            "path": "figures/SEA.34/history.svg",
+            "alt": "1982～83年Niño 4・3比較",
+            "caption": "NOAA CPC原典の固定過去例を自作図に整理。",
+            "source": "NOAA CPC sstoi.indices"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "700観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/56fd2e8d637c499078209a6088664f0febb6d2ab/world500_catalog.json",
+          "section": "正式ID・名称・単位",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/56fd2e8d637c499078209a6088664f0febb6d2ab/world_backend/extra515.py",
+          "section": "月次列・期間・値域・系列",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CPC",
+          "organization": "NOAA CPC",
+          "title": "Monthly Atmospheric & SST Indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+          "section": "OISST v2.1月次、1991–2020、4海域、OLR、相対系列",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA CPC",
+          "title": "sstoi.indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+          "section": "原典ヘッダー・1982～1983年24行",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OI",
+          "organization": "NOAA NCEI",
+          "title": "Optimum Interpolation Sea Surface Temperature",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "section": "衛星・船舶・ブイ・Argo、補間、偏り補正",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA",
+          "title": "Effects of ENSO in the Pacific",
+          "url": "https://www.noaa.gov/jetstream/tropical/enso/enso-patterns",
+          "section": "平常時の貿易風・東西温度分布・湧昇。数式は一般物理の近似例",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "エルニーニョ監視速報の図表の見方",
+          "url": "https://www.data.jma.go.jp/cpd/elnino/mikata/mikata3.html",
+          "section": "監視指数・5か月移動平均・持続条件",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONI",
+          "organization": "NOAA CPC",
+          "title": "CPC adopts Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/announcement.php",
+          "section": "2026年2月運用変更告知",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONIDATA",
+          "organization": "NOAA CPC",
+          "title": "Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/",
+          "section": "公式系列の検索抜粋、ERSSTv6・3か月・熱帯相対化",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "STUDY",
+          "organization": "Journal of Climate",
+          "title": "Weakening of Equatorial Zonal Wind Stress during the Mature Phase of ENSO Tied to the Meridional Structure of the Pacific Warm Pool",
+          "url": "https://journals.ametsoc.org/view/journals/clim/38/15/JCLI-D-24-0537.1.xml",
+          "section": "検索抜粋のみ、中央太平洋対流・風応力。全文アクセス失敗。定量係数は採用しない",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "大気海洋相互作用・ENSO"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境・データ評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.33",
+          "relation": "同海域の水温と偏差の区別"
+        },
+        {
+          "id": "SEA.32",
+          "relation": "東部太平洋との比較"
+        },
+        {
+          "id": "SEA.36",
+          "relation": "重複する中央東部海域との比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一CPC OISST v2.1のNiño 4 ANOM列、月次ANALYSIS、1991–2020基準。対象終了月と版・欠測を区別。RONIで代用しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Niño 4の月平年差は中央・西部赤道太平洋の基準からのずれです。",
+            "固定1991～2020年基準の単月偏差で、公式RONIとは異なります。",
+            "空間分布と大気の応答を合わせてENSOを考えます。"
+          ],
+          "figures": [
+            "region"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 月平年差の定義"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "Niño 4の月平年差は中央・西部赤道太平洋の基準からのずれです。",
+            "固定1991～2020年基準の単月偏差で、公式RONIとは異なります。",
+            "空間分布と大気の応答を合わせてENSOを考えます。",
+            "熱帯では温暖で湿潤な下層大気が深い対流を支える一方、上空の温度分布や力学的な収束などの条件も重要となる。対流による潜熱加熱の分布が変われば大気の風や気圧場も変化し得る。大気の風応力が海洋表層輸送や混合を変え、海面水温に再び影響する。Bjerknesフィードバックの概念は結合を理解する助けになるが、Niño 4単独の偏差から結合の強度や大気の加熱量を算出することはできない。",
+            "1982年12月にはNiño 4が+0.36℃、Niño 3が+2.80℃で、その差は−2.44℃となる。1983年7月にはNiño 4が−0.32℃、Niño 3が+0.68℃、Niño 1+2が+3.85℃である。西側の海域と東側の海域が同じ時期に同じ符号や強さを示さないことが分かる。1982～83年の固定学習例として扱い、現在のENSO状態や将来予報を示すものではない。空間分布の全体像は格子場も確認する。"
+          ],
+          "figures": [
+            "region",
+            "baseline",
+            "history"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 月平年差の定義"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 暖水域と対流の結合"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 1982～1983年の領域比較"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA",
+            "PHYS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 月平年差の定義",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 暖水域と対流の結合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 OLRの放射的な意味",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 偏差の標準化",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 熱帯全体を参照する相対化",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 1982～1983年の領域比較",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 仮想リスクシナリオ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "標準化偏差",
+          "共分散",
+          "潜熱加熱",
+          "自己相関"
+        ],
+        "definition": [
+          "月平年差"
+        ],
+        "critical": [
+          "欠測",
+          "公式RONIとは呼ばない"
+        ],
+        "contrast": [
+          "絶対水温",
+          "基準期間"
+        ]
+      }
+    }
+  }
+}
