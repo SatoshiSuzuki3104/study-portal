@@ -1400,21 +1400,29 @@ def main():
         assert comment.evaluate("(node) => node.tagName") == "DIV"
         insight = first.locator(".world500-scientific-insight")
         assert insight.count() == 1
+        ai_button = insight.get_by_role("button", name="AI考察", exact=True)
+        assert ai_button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(255, 255, 255)"
         page.evaluate("""() => {
             const previous = window.fetch;
             window.__aiReleaseRequests = 0;
-            window.fetch = (url, ...args) => {
+            window.__aiPayload = null;
+            window.fetch = async (url, ...args) => {
                 if (String(url).includes('/functions/v1/nexus-ai-insight')) {
                     window.__aiReleaseRequests++;
-                    throw new Error('Disabled AI must not contact Edge');
+                    window.__aiPayload = JSON.parse(args[0].body);
+                    return {ok:true,status:200,json:async()=>({
+                        provider:'Fixture AI',model:'fixture-model',promptVersion:'fixture-version',
+                        sections:[{kind:'conclusion',text:'模擬考察。',evidenceIds:['S1'],
+                            emphasis:[{phrase:'模擬考察',kind:'important'}]}]
+                    })};
                 }
                 return previous(url, ...args);
             };
         }""")
-        insight.get_by_role("button", name="AI考察", exact=True).click()
-        assert "AI考察は準備中" in insight.inner_text()
+        ai_button.click()
+        assert "クラウド同期にログイン" in insight.inner_text()
         assert page.evaluate("window.__aiReleaseRequests") == 0
-        # A valid-looking session must not bypass the release gate.
         page.evaluate("""() => {
             window.__mockAiSession = JSON.stringify({
                 access: 'fixture-only', expires: Date.now() + 60000,
@@ -1422,9 +1430,13 @@ def main():
             });
         }""")
         try:
-            insight.get_by_role("button", name="AI考察", exact=True).click()
-            assert "AI考察は準備中" in insight.inner_text()
-            assert page.evaluate("window.__aiReleaseRequests") == 0
+            ai_button.click()
+            insight.get_by_text("模擬考察", exact=True).wait_for()
+            assert "Fixture AI" in insight.inner_text()
+            assert "fixture-model" in insight.inner_text()
+            assert insight.locator(".world500-comment-important").count() == 1
+            assert page.evaluate("window.__aiReleaseRequests") == 1
+            assert page.evaluate("window.__aiPayload.series.some(s => s.role === 'primary')")
         finally:
             page.evaluate("""() => {
                 delete window.__mockAiSession;
@@ -1471,7 +1483,10 @@ def main():
         axis_font = first.locator(".world500-axis-label").first.evaluate(
             "(node) => parseFloat(getComputedStyle(node).fontSize)"
         )
-        assert axis_font >= 18
+        assert 12 <= axis_font <= 16
+        date_labels = first.locator('.world500-axis-date').all_text_contents()
+        assert date_labels and all(len(label) == 5 and label[2] == '/' for label in date_labels)
+        assert first.locator('.world500-axis-year').first.inner_text() == '2024'
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
