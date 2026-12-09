@@ -2853,6 +2853,7 @@ function studyTools526(root, entry) {
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
 `;
     style.textContent += `.world523-main .official-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;border:1px solid #92a7bd66;border-radius:16px;padding:clamp(12px,2.5vw,22px);margin:12px 0 20px;background:radial-gradient(ellipse at 88% 4%,var(--indicator-glow,#79b6e9) 0%,transparent 58%),linear-gradient(145deg,#f7fbff,#eef4fa);color:#142b45;overflow-wrap:anywhere}.official-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 90px 28px at 91% 14%,#fff9 0 65%,transparent 70%),radial-gradient(ellipse 60px 20px at 78% 9%,#fff8 0 65%,transparent 70%);pointer-events:none}.official-hero a{color:#175b9b;text-decoration:underline}.official-hero h3{margin:0 0 8px;font-size:clamp(16px,2.4vw,22px);color:inherit}.official-hero .official-meta{font-size:12px;color:#41576d;line-height:1.55;margin:5px 0}.official-hero .official-value-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#ffffffbb;border:1px solid #9eb6cc55;border-radius:12px;padding:12px;margin:12px 0}.official-hero .official-big{font-size:clamp(24px,5vw,39px);font-weight:800;line-height:1.15;color:#124e89;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.official-hero .official-state{border-radius:8px;background:#e4edf5;padding:7px 10px;font-weight:700;font-size:14px;flex:1;min-width:min(100%,160px)}.official-hero .official-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));gap:5px;align-items:stretch;margin:12px 0}.official-hero .official-zone{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:96px;padding:9px 6px;border:1px solid var(--zone);border-radius:10px;color:#172b42;background:color-mix(in srgb,var(--zone) 19%,#fff);text-align:center;justify-content:center}.official-hero .official-zone[aria-current=true]{outline:3px solid var(--zone);outline-offset:-2px;background:color-mix(in srgb,var(--zone) 34%,#fff)}.official-hero .official-zone strong{font-size:13px;line-height:1.45}.official-hero .official-zone small{color:#34495e;font-size:11px;line-height:1.4}.official-hero .official-pointer{display:block;background:#124e89;color:white;border-radius:6px;padding:4px 3px;font-size:11px;font-weight:800;line-height:1.4}.official-hero .official-track{position:relative;height:7px;border-radius:5px;background:var(--zone);margin:5px 3px}.official-hero .official-dot{position:absolute;top:50%;width:13px;height:13px;border:2px solid #124e89;border-radius:50%;background:white;transform:translate(-50%,-50%)}.official-hero .official-reference{border-left:4px solid #4779b7;background:#ffffffbb;border-radius:8px;padding:12px;margin:10px 0;font-size:14px;line-height:1.65}.official-hero .official-flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.official-hero .official-flow>span{flex:1;min-width:min(100%,105px);border:1px solid #9eb6cc;padding:8px;border-radius:8px;background:#ffffffbb;text-align:center;font-size:12px;font-weight:700}.world526-dark-ink .official-hero,.official-hero.dark-preview{background:radial-gradient(ellipse at 90% 4%,#24476b,transparent 65%),#152638;color:#e6eef8}.world526-dark-ink .official-hero .official-meta{color:#c6d8ec}.world526-dark-ink .official-hero a{color:#a8d7ff}.world526-dark-ink .official-hero .official-value-row,.world526-dark-ink .official-hero .official-reference,.world526-dark-ink .official-hero .official-flow>span{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-big{color:#c6e4ff}.world526-dark-ink .official-hero .official-state{background:#30465d;color:#e6eef8}@media(max-width:480px){.official-hero .official-zones{grid-template-columns:repeat(2,minmax(0,1fr))}.official-hero .official-zone{min-height:90px}}`;
+    style.textContent += `.official-hero .official-compare{display:grid;gap:12px;background:#ffffffb0;border-radius:12px;padding:12px;margin:10px 0}.official-hero .official-compare-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;font-size:13px}.official-hero .official-compare-row b{white-space:nowrap;color:#145b8f}.official-hero .official-compare-track{grid-column:1/-1;height:13px;border-radius:8px;background:#c8d8e7;overflow:hidden}.official-hero .official-compare-track span{display:block;height:100%;background:linear-gradient(90deg,#83b9dd,#2779b0);border-radius:8px}.official-hero .official-deviation{padding:12px;border-radius:12px;background:#ffffffb0;margin:10px 0}.official-hero .official-deviation-labels{display:flex;justify-content:space-between;font-size:12px;gap:4px}.official-hero .official-deviation-track{position:relative;height:20px;border-radius:8px;background:linear-gradient(90deg,#77b4e7,#e9f3fa 49%,#53667b 50%,#fff0dc 51%,#e69b66);margin:10px 0}.official-hero .official-deviation-value{display:block;text-align:center;margin:8px 0;color:#145b8f}.world526-dark-ink .official-hero .official-compare,.world526-dark-ink .official-hero .official-deviation{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-compare-row b,.world526-dark-ink .official-hero .official-deviation-value{color:#c6e4ff}`;
     document.head.append(style);
     dialog = E('dialog', null, 'world523-dialog');
     dialog.setAttribute('aria-labelledby', 'world523-title');
@@ -3947,6 +3948,166 @@ const figures525 = {
       value: numeric ? p.value_numeric : null,
     };
   }
+  // Structured display values transcribed from the existing reference register.
+  // These diagrams do not certify applicability of the selected observation.
+  const indicatorComparisons = {
+    'AIR.01': {
+      unit: 'μg/m³',
+      rows: [
+        ['日本・日平均', 35],
+        ['日本・年平均', 15],
+        ['WHO・24時間平均', 15],
+        ['WHO・年平均', 5],
+      ],
+    },
+    'AIR.16': {
+      unit: 'μg/m³',
+      rows: [
+        ['日本・日平均', 35],
+        ['日本・年平均', 15],
+        ['WHO・24時間平均', 15],
+        ['WHO・年平均', 5],
+      ],
+    },
+    'AIR.02': {
+      unit: 'μg/m³',
+      rows: [
+        ['WHO・24時間平均', 45],
+        ['WHO・年平均', 15],
+      ],
+    },
+    'AIR.17': {
+      unit: 'μg/m³',
+      rows: [
+        ['WHO・24時間平均', 45],
+        ['WHO・年平均', 15],
+      ],
+    },
+    'AIR.09': {
+      unit: 'ppm',
+      rows: [
+        ['8時間値', 0.07],
+        ['日最高8時間値の年平均', 0.04],
+      ],
+    },
+    'AIR.10': {
+      unit: 'ppm',
+      rows: [
+        ['8時間値', 0.07],
+        ['日最高8時間値の年平均', 0.04],
+      ],
+    },
+    'AIR.21': {
+      unit: 'ppm',
+      rows: [
+        ['8時間値', 0.07],
+        ['日最高8時間値の年平均', 0.04],
+      ],
+    },
+    'AIR.29': {
+      unit: 'ppm',
+      rows: [
+        ['8時間値', 0.07],
+        ['日最高8時間値の年平均', 0.04],
+      ],
+    },
+    'RIV.01': {
+      unit: 'm',
+      rows: [
+        ['氾濫注意水位', 4.5],
+        ['避難判断水位', 5.4],
+        ['氾濫危険水位', 5.5],
+      ],
+    },
+    'PWR.07': {
+      unit: '%',
+      rows: [
+        ['広域予備率・警報の数値条件（未満）', 3],
+        ['広域予備率・前日注意報の数値条件（未満）', 5],
+      ],
+    },
+    'ENV.01': {
+      unit: 'μg/m³',
+      rows: [
+        ['WHO・24時間平均', 15],
+        ['WHO・年平均', 5],
+      ],
+    },
+    'FIN.28': { unit: '%', rows: [['日銀・物価安定の目標', 2]], policy: true },
+    'SOC.21': { unit: '件/出生千人', rows: [['2030年目標（以下）', 25]], policy: true },
+    'SOC.34': { unit: '人/千出生', rows: [['2030年目標（以下）', 12]], policy: true },
+  };
+  const indicatorAnomalyIds = ['WX.05', 'WX.06', 'SEA.32'];
+  function indicatorDeviationPosition(value) {
+    if (!Number.isFinite(value)) return null;
+    const span = Math.max(1, Math.abs(value));
+    return { span, position: 50 + (value / span) * 50 };
+  }
+  function renderIndicatorComparison(panel, c, rec, definition) {
+    panel.dataset.displayType = definition.policy ? 'policy_target' : 'threshold_comparison';
+    const graph = E('div', null, 'official-compare');
+    const largest = Math.max(...definition.rows.map((row) => row[1]));
+    for (const [label, value] of definition.rows) {
+      const row = E('div', null, 'official-compare-row');
+      row.append(E('strong', label), E('b', value + ' ' + definition.unit));
+      const track = E('div', null, 'official-compare-track');
+      const fill = E('span');
+      fill.style.width = (value / largest) * 100 + '%';
+      track.append(fill);
+      row.append(track);
+      graph.append(row);
+    }
+    panel.append(graph);
+    panel.append(
+      E(
+        'p',
+        '基準値の比較図。選択値との適用条件は未監査のため、現在値のマーカー・適合判定は保留。',
+        'official-meta',
+      ),
+    );
+    if (definition.policy && rec.numeric && rec.unitMatch && !rec.partial) {
+      const pair = E('div', null, 'official-flow');
+      pair.append(
+        E('span', '選択値：' + rec.value + ' ' + definition.unit),
+        E('span', '政策目標：' + definition.rows[0][1] + ' ' + definition.unit),
+      );
+      panel.append(pair);
+      panel.append(E('small', '参考並列表示。政策達成率ではありません。', 'official-meta'));
+    }
+  }
+  function renderIndicatorAnomaly(panel, c, rec, rule) {
+    panel.dataset.displayType = 'anomaly';
+    const position =
+      rec.unitMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
+    const diagram = E('div', null, 'official-deviation');
+    const labels = E('div', null, 'official-deviation-labels');
+    labels.append(E('span', '負の偏差'), E('strong', '基準 0'), E('span', '正の偏差'));
+    diagram.append(labels);
+    const track = E('div', null, 'official-deviation-track');
+    if (position) {
+      const dot = E('span', null, 'official-dot');
+      dot.style.left = position.position + '%';
+      track.append(dot);
+      diagram.append(
+        E('strong', '選択値：' + rec.value + ' ' + rule.unit, 'official-deviation-value'),
+      );
+    }
+    diagram.append(track);
+    if (position) {
+      const ticks = E('div', null, 'official-deviation-labels');
+      ticks.append(E('span', '−' + position.span), E('span', '0'), E('span', '+' + position.span));
+      diagram.append(ticks);
+    }
+    panel.append(diagram);
+    panel.append(
+      E(
+        'small',
+        '選択系列の符号と偏差量を表示。公式平年値との基準期間・地点の一致は未監査。',
+        'official-meta',
+      ),
+    );
+  }
+
   function renderOfficialIndicator(c) {
     const panel = E('section', null, 'official-hero');
     const theme = {
@@ -4054,6 +4215,10 @@ const figures525 = {
           'official-meta',
         ),
       );
+    } else if (rule && indicatorComparisons[c.id]) {
+      renderIndicatorComparison(panel, c, rec, indicatorComparisons[c.id]);
+    } else if (rule && indicatorAnomalyIds.includes(c.id)) {
+      renderIndicatorAnomaly(panel, c, rec, rule);
     } else {
       panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
       const flow = E('div', null, 'official-flow');

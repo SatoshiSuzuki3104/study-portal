@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -253,4 +253,20 @@ test('official indicator uses selected record and distinguishes provisional obse
   assert.equal(indicator.indicatorRecord(ctx, rule).numeric, false);
   ctx.r = null;
   assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+});
+
+test('reference comparison values retain their distinct periods and units', () => {
+  const pm = indicator.indicatorComparisons['AIR.01'];
+  assert.equal(pm.unit, 'μg/m³');
+  assert.equal(pm.rows[0][1], 35);
+  assert.equal(pm.rows[3][1], 5);
+  assert.equal(indicator.indicatorComparisons['AIR.09'].unit, 'ppm');
+  assert.equal(indicator.indicatorComparisons['FIN.28'].policy, true);
+});
+test('anomaly marker is centered at zero, bounded, and absent for missing values', () => {
+  assert.equal(indicator.indicatorDeviationPosition(0).position, 50);
+  assert.equal(indicator.indicatorDeviationPosition(-2).position, 0);
+  assert.equal(indicator.indicatorDeviationPosition(2).position, 100);
+  assert.equal(indicator.indicatorDeviationPosition(null), null);
+  assert.equal(indicator.indicatorDeviationPosition(NaN), null);
 });
