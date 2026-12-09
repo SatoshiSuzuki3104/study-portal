@@ -215,7 +215,7 @@ ROWS = [
         0.0,
         100000.0,
         "UNCTAD",
-        False,
+        True,
     ),
     (
         "trade",
@@ -676,6 +676,13 @@ def record(s, m, y, v, now, digest, url):
         "license_url": TERMS,
         "license_status": "WDI CC BY 4.0 表示確認" if r["allowed"] else "probe only",
     }
+    if m == "TRD.04":
+        extra["license_reviewed_on"] = "2026-12-09"
+        extra["license_indicator_url"] = (
+            "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/"
+            + r["variable"]
+        )
+        extra["license_provider_url"] = "https://unctadstat.unctad.org/EN/About.html"
     out = c.record(
         s,
         m,
@@ -697,6 +704,8 @@ def record(s, m, y, v, now, digest, url):
         docs_url=r["doc"],
         attribution="The World Bank: World Development Indicators: " + r["attr"],
     )
+    if m == "TRD.04":
+        out["attribution"] += "; United Nations Trade and Development Data Hub (UNCTADstat)"
     return out
 
 

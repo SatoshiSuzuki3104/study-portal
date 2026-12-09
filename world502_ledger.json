@@ -25722,7 +25722,7 @@
     "implementation_state": "adapter_unverified",
     "source_id": "wb_trade519",
     "source_url": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD",
-    "license": "保存保留・利用条件未確認",
+    "license": "WDI個別CC BY 4.0・UNCTAD再配布条件確認・帰属必須",
     "routes": [
       {
         "source_id": "wb_trade519",
@@ -25760,8 +25760,8 @@
     "backfill_policy": "対象年終了日で保存・当日値へ転記しない",
     "required_fields": "対象年・変数・国・原典単位・値の範囲",
     "validation": "ローカル合成試験・本番未検証",
-    "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
-    "evidence": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD / https://data.worldbank.org/summary-terms-of-use / UNCTAD",
+    "blocker": "5.1.9年次統計。2026-12-09原典取得確認。個別CC BY 4.0・UNCTAD再配布条件・帰属を確認。保存・読戻し・画面検証は未完了。日次値ではない。",
+    "evidence": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD / https://data.worldbank.org/summary-terms-of-use / UNCTAD / https://databank.worldbank.org/metadataglossary/world-development-indicators/series/TT.PRI.MRCH.XD.WD / https://unctadstat.unctad.org/EN/About.html",
     "last_success": null,
     "next_retry": null,
     "connected": false,

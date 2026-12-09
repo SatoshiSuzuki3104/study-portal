@@ -5579,7 +5579,7 @@
       "supported": true,
       "unit": "指数",
       "stage": "adapter_unverified",
-      "blocker": "5.1.9年次統計コードあり。実通信・保存未検証。日次値ではない。 保存制限あり：個別利用条件・第三者条件確認までprobeのみ。",
+      "blocker": "5.1.9年次統計。2026-12-09原典取得確認。個別CC BY 4.0・UNCTAD再配布条件・帰属を確認。保存・読戻し・画面検証は未完了。日次値ではない。",
       "candidate_source": "wb_trade519",
       "candidate_url": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD",
       "period_type": "year"
