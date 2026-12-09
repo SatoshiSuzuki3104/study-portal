@@ -257,6 +257,8 @@ window.paperResetInputs = () => {
   paperSelected = '';
   paperCardIndex = 0;
   paperCardShown = false;
+  // Clear transient research notes when the existing account/input reset runs.
+  $('paperResearchLab')?.remove();
   for (let id of [
     'paperPacket',
     'paperUrl',
@@ -816,7 +818,7 @@ ${JSON.stringify({ question: question.trim(), context: context.trim() })}
 7. 研究ノート用に、問い、確認済み知見、未解決事項、次に検証すること、出典をまとめる。
 検索不能・実在未確認ならその旨を明記し、架空の資料やDOIを出さない。著作権に従い原文の過剰な転載を避ける。
 既存論文登録形式には実在・原典確認済みの学術論文だけを含め、特許・白書・事故報告等は論文と偽って登録しない。該当論文がなければ登録コードを出さない。
-${paperSchema('discover', '新規探索').replace('"exploration":"探索方式"', '"exploration":"科学探究ラボ"')}`;
+${paperSchema('discover', '新規探索').replace('"exploration":"探索方式"', '"exploration":"科学探究ラボ"')}\n${paperResearchNoteSpec()}`;
 }
 function paperRenderResearchLab() {
   if ($('paperResearchLab')) return;
@@ -893,7 +895,208 @@ function paperRenderResearchLab() {
   };
   actions.append(generate);
   panel.append(heading, note, questionLabel, contextLabel, controls, actions, status);
+  paperRenderResearchNotes(panel);
   anchor.before(panel);
+}
+
+const PAPER_RESEARCH_SOURCE_TYPES = [
+  '査読論文',
+  'プレプリント',
+  '学術レビュー',
+  '技術報告書',
+  '特許公報',
+  '白書・統計資料',
+  '法令・技術基準',
+  '事故調査報告書',
+  'その他',
+];
+const PAPER_RESEARCH_SCOPES = ['全文', '抄録', '書誌情報', '部分閲覧', '未確認'];
+function paperResearchParseNote(raw) {
+  if (typeof raw !== 'string' || raw.length > 64000) throw Error('入力は64,000文字以内にしてください。');
+  let data;
+  try {
+    data = JSON.parse(raw.trim().replace(/^\`\`\`(?:json)?\s*\n/i, '').replace(/\n\`\`\`\s*$/, ''));
+  } catch (_) {
+    throw Error('有効な研究ノートJSONを入力してください。');
+  }
+  const str = (v, max, label, required = false) => {
+    if (typeof v !== 'string' || v.length > max || (required && !v.trim()))
+      throw Error(label + 'の形式・文字数を確認してください。');
+    return v.trim();
+  };
+  const list = (v, label) => {
+    if (!Array.isArray(v) || v.length > 12) throw Error(label + 'は最大12項目です。');
+    return v.map((x) => str(x, 1000, label, true));
+  };
+  if (!data || data.version !== 1 || !Array.isArray(data.sources) || data.sources.length > 10)
+    throw Error('研究ノートv1形式、資料10件以内を確認してください。');
+  const sources = data.sources.map((x) => {
+    if (!x || !PAPER_RESEARCH_SOURCE_TYPES.includes(x.type) || !PAPER_RESEARCH_SCOPES.includes(x.scope))
+      throw Error('資料の種類・確認範囲が不正です。');
+    const url = str(x.url, 2000, '原典URL');
+    if (url && !paperUrl(url)) throw Error('原典URLは有効なHTTP(S) URLにしてください。');
+    return {
+      type: x.type,
+      title: str(x.title, 500, '原題', true),
+      publisher: str(x.publisher, 300, '発行主体'),
+      date: str(x.date, 80, '公開日'),
+      url,
+      scope: x.scope,
+      claim: str(x.claim, 1200, '資料の主張'),
+      limitations: str(x.limitations, 1200, '限界'),
+    };
+  });
+  return {
+    version: 1,
+    question: str(data.question, 500, '研究上の問い', true),
+    context: str(data.context, 2000, '背景'),
+    findings: list(data.findings, '確認されたとする知見'),
+    unknowns: list(data.unknowns, '未解決事項'),
+    nextSteps: list(data.nextSteps, '次の検証'),
+    sources,
+  };
+}
+function paperResearchNoteSpec() {
+  return (
+    '\n別のJSONコードブロックに研究ノートv1を出力する。既存論文登録コードとは混ぜない。' +
+    '次の形式を使用し、資料最大10件、各リスト最大12件。未知は空欄、資料が確認できなければsourcesは空配列。' +
+    '確認範囲は ' +
+    PAPER_RESEARCH_SCOPES.join('／') +
+    '、資料の種類は ' +
+    PAPER_RESEARCH_SOURCE_TYPES.join('／') +
+    ' のいずれか。原文転載ではなく自分の言葉で要約し、事実と仮説の区別を記す。\n' +
+    JSON.stringify({
+      version: 1,
+      question: '研究上の問い',
+      context: '',
+      findings: [],
+      unknowns: [],
+      nextSteps: [],
+      sources: [
+        {
+          type: '技術報告書',
+          title: '確認した原題',
+          publisher: '',
+          date: '',
+          url: '',
+          scope: '未確認',
+          claim: '',
+          limitations: '',
+        },
+      ],
+    })
+  );
+}
+function paperRenderResearchNotes(panel) {
+  const box = document.createElement('details');
+  box.id = 'paperResearchNotes';
+  const title = document.createElement('summary');
+  title.textContent = '研究ノート・根拠資料（JSON取込／書出）';
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent =
+    '研究結果のJSONを貼り付け、内容を確認してファイル保存します。資料の確認範囲は入力者の申告であり、この画面では原典照合しません。クラウド同期・自動保存・学習完了認定は行いません。';
+  const label = document.createElement('label');
+  label.textContent = '研究ノートJSON ';
+  const input = document.createElement('textarea');
+  input.id = 'paperResearchNoteInput';
+  input.rows = 5;
+  input.maxLength = 64000;
+  input.placeholder = 'ChatGPTが出力した研究ノートv1のJSONを貼り付け';
+  label.append(input);
+  const status = document.createElement('p');
+  status.className = 'muted';
+  status.setAttribute('role', 'status');
+  const preview = document.createElement('div');
+  const actions = document.createElement('div');
+  actions.className = 'row';
+  const verify = document.createElement('button');
+  verify.type = 'button';
+  verify.textContent = '形式検査・内容確認';
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.textContent = 'JSONファイルに保存';
+  save.disabled = true;
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.textContent = '入力を消去';
+  let current = null;
+  const invalidate = () => {
+    current = null;
+    save.disabled = true;
+    preview.replaceChildren();
+    status.textContent = '未検査';
+  };
+  input.oninput = invalidate;
+  clear.onclick = () => {
+    if (input.value.trim() && !window.confirm('未保存の研究ノート入力を消去しますか？')) return;
+    input.value = '';
+    invalidate();
+  };
+  const item = (tag, text) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  };
+  verify.onclick = () => {
+    invalidate();
+    try {
+      current = paperResearchParseNote(input.value);
+      preview.append(item('h3', current.question));
+      if (current.context) preview.append(item('p', current.context));
+      for (const [heading, entries] of [
+        ['知見（入力者申告）', current.findings],
+        ['未解決事項', current.unknowns],
+        ['次の検証', current.nextSteps],
+      ]) {
+        preview.append(item('h4', heading));
+        if (!entries.length) preview.append(item('p', '記載なし'));
+        const list = document.createElement('ul');
+        for (const entry of entries) list.append(item('li', entry));
+        if (entries.length) preview.append(list);
+      }
+      preview.append(item('h4', '根拠資料（' + current.sources.length + '件）'));
+      for (const source of current.sources) {
+        const detail = document.createElement('details');
+        detail.append(
+          item('summary', source.type + ' ｜ ' + source.title),
+          item('p', '確認範囲（申告）：' + source.scope),
+          item('p', '発行主体・公開日：' + (source.publisher || '不明') + ' ｜ ' + (source.date || '不明')),
+          item('p', '原典URL：' + (source.url || '未記載')),
+          item('p', '主張：' + (source.claim || '未記載')),
+          item('p', '限界：' + (source.limitations || '未記載')),
+        );
+        preview.append(detail);
+      }
+      save.disabled = false;
+      status.textContent = '形式検査合格。原典・内容の正確性は未検証です。';
+    } catch (error) {
+      current = null;
+      save.disabled = true;
+      preview.replaceChildren();
+      status.textContent = error.message;
+    }
+  };
+  save.onclick = () => {
+    if (!current) return;
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'nexus-research-' + todayJST() + '.json';
+    document.body.append(link);
+    try {
+      link.click();
+      status.textContent = '書き出しを要求しました。保存先でファイルを確認してください。';
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  };
+  actions.append(verify, save, clear);
+  box.append(title, note, label, actions, status, preview);
+  panel.append(box);
 }
 
 function paperResearchChartContext(panel) {
