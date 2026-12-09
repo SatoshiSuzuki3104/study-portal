@@ -9,7 +9,7 @@
       "title_en": "Daily maximum hourly model carbon monoxide concentration",
       "unit": "μg/m³",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "一酸化炭素は炭素と酸素からなる化合物で、化学式はCOである。無色で臭いによる検知が困難な気体であり、炭素を含む燃料の燃焼に伴って生じることがある。体内で血液の酸素運搬に影響を与えるため、燃焼設備の換気と適切な検知が重要になる。二酸化炭素CO₂とは化学的にも人体への作用も異なる。濃度の測定には赤外線吸収を利用する方式などがある。広域の大気濃度、室内濃度、燃焼設備の排ガス濃度は測定条件が違い、時間平均と短時間の最大値も区別して評価する。",
@@ -359,6 +359,10 @@
                 {
                   "type": "text",
                   "text": "8時間平均を計算する場合には8時間区間の起点・終点、日境界、欠測処理を確認する。日内の8標本を単純に組み合わせる教育用例と、公定測定の1時間値を使う公式評価は区別する。日最大モデル値から年間の環境基準達成率や屋内の曝露を求めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば公定の8時間値に対する10ppmという日平均の基準を誤って適用しない。評価期間によって異なる基準値が設けられている。"
                 }
               ],
               "refs": [
@@ -671,7 +675,7 @@
         {
           "id": "SCI",
           "organization": "US EPA",
-          "title": "燃焼工学・非分散赤外分析・時間平均",
+          "title": "Basic Information about Carbon Monoxide (CO) Outdoor Air Pollution",
           "url": "https://www.epa.gov/co-pollution/basic-information-about-carbon-monoxide-co-outdoor-air-pollution",
           "section": "対象物質・科学概念",
           "checked_at": "2026-12-09"

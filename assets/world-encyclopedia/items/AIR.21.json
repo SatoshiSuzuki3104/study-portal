@@ -9,7 +9,7 @@
       "title_en": "Daily maximum hourly model ozone concentration",
       "unit": "μg/m³",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "オゾンは酸素原子三つからなる分子で、化学式はO₃である。成層圏では太陽紫外線の吸収に関係し、地表付近では大気汚染の評価対象となる。対流圏のオゾンは窒素酸化物と揮発性有機化合物などが関わる光化学反応や大気の輸送によって変化する。濃度は質量濃度や混合比で表されるが、地表付近の濃度と大気柱全体のオゾン量は異なる。時間別の濃度は日射や気象条件の影響を受ける。健康や植物に関係する環境評価では対象物質、測定方法、平均期間を確認する必要がある。",
@@ -692,7 +692,7 @@
         {
           "id": "SCI",
           "organization": "US EPA",
-          "title": "対流圏オゾン・光化学・2026年環境基準改定",
+          "title": "Ground-level Ozone Basics",
           "url": "https://www.epa.gov/ground-level-ozone-pollution/ground-level-ozone-basics",
           "section": "対象物質・科学概念",
           "checked_at": "2026-12-09"

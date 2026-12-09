@@ -9,7 +9,7 @@
       "title_en": "Ratio of daily mean PM2.5 to PM10 mass concentrations",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "大気中の粒子状物質は固体や液滴の集合であり、粒径による区分を用いて質量濃度を評価する。PM2.5はより小さな粒子の区分、PM10はより広い粒径範囲の区分である。両者の質量濃度の比は粒子の質量分布に関する情報を与えるが、粒子の個数や化学組成を直接示すものではない。小さい粒子は燃焼や大気化学反応などに関係し、比較的大きな粒子には土壌や海塩なども含まれる。濃度比を比較する際は同じ測定時刻、粒径選別特性、平均期間が必要であり、分母がゼロの場合には比を定義できない。",
@@ -66,7 +66,7 @@
                 {
                   "type": "math",
                   "latex": "R=100\\frac{\\overline C_{2.5}}{\\overline C_{10}}=100\\frac{\\sum_i C_{2.5,i}}{\\sum_i C_{10,i}}",
-                  "note": "24時刻完全・分母正・分子合計以下。% 。"
+                  "note": "24時刻完全・分母正・分子合計が分母合計以下。% 。"
                 }
               ],
               "refs": [
@@ -360,6 +360,10 @@
                 {
                   "type": "text",
                   "text": "仮想の二日でPM2.5がともに20μg/m³、PM10が25と50μg/m³なら比は80%と40%である。細粒子の濃度が同じでも分母の変化で比が変わることが分かる。PM10の増加をすべて特定の粒子発生源に帰属することもできないため、粒子組成や同時刻の気象資料を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば日平均PM10がゼロでPM2.5もゼロの場合、両濃度は有効なゼロであっても比は未定義である。比を0%と表示しない。"
                 }
               ],
               "refs": [
@@ -677,7 +681,7 @@
         {
           "id": "SCI",
           "organization": "US EPA",
-          "title": "粒径別質量比・加重平均・比の不確かさ",
+          "title": "What is Particle Pollution?",
           "url": "https://www.epa.gov/pmcourse/what-particle-pollution",
           "section": "対象物質・科学概念",
           "checked_at": "2026-12-09"
@@ -773,7 +777,7 @@
       ],
       "evaluation_rules": {
         "scalar": true,
-        "description": "全48入力有効、分母合計正、分子合計以下。日平均濃度比。公定基準の直接判定ではない。"
+        "description": "全48入力有効、PM10合計が正、PM2.5合計がPM10合計以下。日平均濃度比。公定基準の直接判定ではない。"
       },
       "learning_depth": {
         "version": 1,

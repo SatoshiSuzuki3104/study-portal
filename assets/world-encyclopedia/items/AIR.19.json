@@ -9,7 +9,7 @@
       "title_en": "Daily maximum hourly model sulfur dioxide concentration",
       "unit": "μg/m³",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "二酸化硫黄は硫黄原子一つと酸素原子二つからなる化合物であり、化学式はSO₂である。硫黄分を含む燃料の燃焼や火山活動などに伴って大気に放出される。大気中では酸化によって硫酸や硫酸塩粒子の形成に関係し、酸性沈着の原因の一つとなる。ガス状の二酸化硫黄と粒子状の硫酸塩は異なる物質であり、測定対象を明確にする必要がある。濃度は質量濃度や混合比などで表され、その換算には温度と圧力が関係する。地域の大気環境を評価する際は時間平均や測定方法を確認する。",
@@ -667,7 +667,7 @@
         {
           "id": "SCI",
           "organization": "US EPA",
-          "title": "硫黄酸化物・酸性沈着・紫外線蛍光",
+          "title": "Sulfur Dioxide Basics",
           "url": "https://www.epa.gov/so2-pollution/sulfur-dioxide-basics",
           "section": "対象物質・科学概念",
           "checked_at": "2026-12-09"
