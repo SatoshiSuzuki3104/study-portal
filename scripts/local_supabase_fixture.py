@@ -204,12 +204,16 @@ def smoke_account(config):
         return {"synthetic": True, "study_count": value}
 
     def commit(token, expected, value):
-        return api.request(rpc, anon, token=token, body={"p_expected": expected, "p_payload": value})
+        return api.request(
+            rpc, anon, token=token, body={"p_expected": expected, "p_payload": value}
+        )
 
     require(api.request(query, anon, token=first_token) == [], "First account not empty")
     require(api.request(query, anon, token=second_token) == [], "Second account not empty")
     api.request(query, anon, expected=(401, 403))
-    api.request(rpc, anon, body={"p_expected": 0, "p_payload": payload(1)}, expected=(401, 403, 404))
+    api.request(
+        rpc, anon, body={"p_expected": 0, "p_payload": payload(1)}, expected=(401, 403, 404)
+    )
     first = commit(first_token, 0, payload(1))
     require(first.get("ok") is True and first.get("revision") == 1, "Initial CAS failed")
     conflict = commit(first_token, 0, payload(9))
@@ -251,7 +255,8 @@ def smoke_account(config):
     )
     rows = api.request(history, anon, token=first_token)
     require(
-        rows == [
+        rows
+        == [
             {"user_id": first_id, "revision": revision, "payload": payload(revision)}
             for revision in range(3, 13)
         ],
@@ -368,9 +373,10 @@ def main():
     if args.workdir is None or os.environ.get("NEXUS_DISPOSABLE_LOCAL_DB") != "1":
         parser.error("Explicit disposable local DB opt-in and workdir are required")
     workdir = args.workdir.resolve()
-    if not (workdir / "supabase" / "config.toml").is_file() or not (
-        workdir / ".nexus-disposable-fixture"
-    ).is_file():
+    if (
+        not (workdir / "supabase" / "config.toml").is_file()
+        or not (workdir / ".nexus-disposable-fixture").is_file()
+    ):
         parser.error("Expected a freshly initialized local Supabase workdir with fixture marker")
     result = subprocess.run(
         ["supabase", "status", "-o", "env"],

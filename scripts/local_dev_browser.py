@@ -182,7 +182,9 @@ def live_app(workdir, executable):
                 page.locator("#cloudLogin").click()
                 expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=60000)
                 assert "POST" in auth_posts, "Real browser password login not observed"
-                assert "/rest/v1/rpc/study_portal_commit" in api_requests, "Browser save not observed"
+                assert "/rest/v1/rpc/study_portal_commit" in api_requests, (
+                    "Browser save not observed"
+                )
                 session = api.request(
                     "/auth/v1/token?grant_type=password",
                     anon,
@@ -193,7 +195,9 @@ def live_app(workdir, executable):
                     anon,
                     token=session["access_token"],
                 )
-                assert rows == [{"user_id": user["id"], "revision": 1}], "Browser DB readback mismatch"
+                assert rows == [{"user_id": user["id"], "revision": 1}], (
+                    "Browser DB readback mismatch"
+                )
                 assert not external, "External browser network attempt escaped CSP"
                 print(
                     json.dumps(

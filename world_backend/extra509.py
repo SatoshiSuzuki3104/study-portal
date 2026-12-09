@@ -189,15 +189,23 @@ def parse_event(raw):
     prefs = obs.findall("Pref")
     known = bool(prefs)
     near = any(text(p, "Name") in KINKI and text(p, "MaxInt") in RANK for p in prefs)
+    origin_dt = stamp(origin)
+    prefectures = [
+        {"name": text(p, "Name"), "maximum_intensity": text(p, "MaxInt")}
+        for p in prefs
+        if text(p, "Name") and text(p, "MaxInt") in RANK
+    ]
     return (
         eid,
         issue,
         {
-            "day": stamp(origin).astimezone(c.JST).date(),
+            "day": origin_dt.astimezone(c.JST).date(),
+            "origin_time": c.iso(origin_dt),
             "maxi": maxi,
             "mag": mag,
             "near": near,
             "known": known,
+            "prefectures": prefectures,
         },
     )
 
@@ -224,6 +232,17 @@ def earthquake(raws, now, days, digest, earliest_issue=None):
         cov = {"published_events": len(events), "complete_time_window": False}
         x = {
             "event_ids": [eid for eid, _ in events],
+            "event_details": [
+                {
+                    "event_id": eid,
+                    "origin_time": v["origin_time"],
+                    "magnitude": v["mag"],
+                    "maximum_intensity": v["maxi"],
+                    "near_kinki": v["near"],
+                    "prefectures": v["prefectures"],
+                }
+                for eid, v in sorted(events, key=lambda item: item[0])
+            ],
             "feed_scope": "VXSE53 public retained feed only; not exhaustive",
         }
 
