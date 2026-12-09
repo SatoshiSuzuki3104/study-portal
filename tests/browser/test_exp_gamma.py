@@ -1,6 +1,7 @@
 """Real Chromium/WebKit DOM regression of independent EXP-gamma modules."""
 
 import json
+import math
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -131,6 +132,7 @@ def check_browser(browser):
         assert page.evaluate("routes.at(-1) === 'EX08'")
         assert page.locator("h4").count() == 5
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    measure_warm_mounts(page)
     check_checkpoint_bridge(page)
     page.evaluate("context.deviceStatsAllowed = false")
     assert page.evaluate("openFeature('EX09')")
@@ -141,6 +143,46 @@ def check_browser(browser):
     assert not page.evaluate("openFeature('EX10')")
     assert not errors, errors
     page.close()
+
+
+def measure_warm_mounts(page):
+    # A warm isolated mount, not production startup or end-to-end navigation.
+    page.set_viewport_size({"width": 390, "height": 844})
+    results = page.evaluate(
+        """() => {
+        const root = document.querySelector('#fixture');
+        const features = ['EX04', 'EX09', 'EX10'];
+        const results = {};
+        for (const id of features) {
+          const samples = [];
+          for (let i = 0; i < 45; i++) {
+            host.close();
+            const start = performance.now();
+            if (!openFeature(id)) throw Error('Mount rejected');
+            // Include synchronous style/layout, not a paint or frame deadline.
+            root.getBoundingClientRect();
+            const elapsed = performance.now() - start;
+            if (i >= 5) samples.push(elapsed);
+          }
+          results[id] = samples;
+        }
+        host.close();
+        return results;
+        }"""
+    )
+    summary = {}
+    for feature, samples in results.items():
+        assert len(samples) == 40
+        assert all(math.isfinite(value) and value >= 0 for value in samples)
+        ordered = sorted(samples)
+        summary[feature] = {
+            "n": len(ordered),
+            "p50_ms": ordered[math.ceil(len(ordered) * 0.5) - 1],
+            "p95_ms": ordered[math.ceil(len(ordered) * 0.95) - 1],
+            "max_ms": ordered[-1],
+        }
+    assert set(summary) == {"EX04", "EX09", "EX10"}
+    print("EXP_GAMMA_WARM_MOUNT " + json.dumps(summary, sort_keys=True))
 
 
 def check_checkpoint_bridge(page):
