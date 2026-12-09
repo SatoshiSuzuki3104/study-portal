@@ -109,6 +109,7 @@ function createTimelineReader({ getContext, getState, readers = {} }) {
     if (before?.authorized !== true || !active()) return stale;
     const qualificationOnly = typeof readers.learning !== 'function';
     const sectionStates = {};
+    let observationCoverage = null;
     const records = [];
     for (const kind of kinds) {
       if (!active()) return stale;
@@ -128,14 +129,21 @@ function createTimelineReader({ getContext, getState, readers = {} }) {
             (row) => row?.kind === kind && row.scope === scope && row.date === date,
           );
         sectionStates[kind] = valid ? 'complete' : 'unavailable';
-        if (valid) records.push(...part.records);
+        if (valid) {
+          records.push(...part.records);
+          if (kind === 'observation') observationCoverage = part.coverage ?? null;
+        }
       } catch {
         sectionStates[kind] = 'unavailable';
       }
     }
     if (!active()) return stale;
     return {
-      complete: !qualificationOnly && kinds.every((kind) => sectionStates[kind] === 'complete'),
+      complete:
+        !qualificationOnly &&
+        observationCoverage !== 'representative-cache' &&
+        kinds.every((kind) => sectionStates[kind] === 'complete'),
+      observationCoverage,
       learningCoverage: qualificationOnly ? 'current-qualification-completions' : 'host-reader',
       sectionStates,
       records,

@@ -152,13 +152,20 @@ function renderResult(root, featureId, result) {
       if (key === 'learning' && result.learningCoverage === 'current-qualification-completions') {
         root.append(element(root, 'p', '資格の現在の完了状態のみ。他分野・取消済み履歴は未確認。'));
       }
+      if (key === 'observation' && result.observationCoverage === 'representative-cache') {
+        root.append(element(root, 'p', '代表局キャッシュのみ。全局・全指標の記録ではありません。'));
+      }
       if (result.partial && result.sectionStates?.[key] !== 'complete') {
         root.append(element(root, 'p', '確認不可・未接続'));
         continue;
       }
       root.append(element(root, 'p', items.length ? items.length + '件' : '未記録'));
       for (const item of items.slice(0, 100)) {
-        root.append(element(root, 'p', item.id + ' / 対象日: ' + item.date));
+        root.append(element(root, 'p', (item.metricId ?? item.id) + ' / 対象日: ' + item.date));
+        if (item.publicationUnknown) {
+          const status = item.observationStatus === 'OBS_PROVISIONAL' ? '観測速報' : '保存上の観測';
+          root.append(element(root, 'p', status + '・公表時刻未確認・科学的品質未承認'));
+        }
         root.append(element(root, 'p', '公表: ' + (item.publishedAt ?? '未確認')));
         root.append(
           element(
@@ -169,7 +176,7 @@ function renderResult(root, featureId, result) {
               : '取得: ' + item.acquiredAt,
           ),
         );
-        root.append(element(root, 'p', '改訂: ' + (item.revisedAt ?? '記録なし')));
+        root.append(element(root, 'p', '改訂: ' + (item.revisedAt ?? '未確認')));
       }
       if (items.length > 100) root.append(element(root, 'p', '先頭100件を表示'));
     }

@@ -229,6 +229,14 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
   const seen = new Set();
   for (const record of records) {
     const dateOnly = record?.kind === 'learning' && record.timePrecision === 'date';
+    const unknownPublication =
+      record?.kind === 'observation' &&
+      record.publicationUnknown === true &&
+      record.publishedAt === null &&
+      record.revisedAt === null &&
+      ['OBSERVED', 'OBS_PROVISIONAL'].includes(record.observationStatus) &&
+      typeof record.metricId === 'string' &&
+      !!record.metricId;
     if (
       !record ||
       record.scope !== scope ||
@@ -248,6 +256,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
     }
     if (
       (record.kind === 'observation' || record.kind === 'news') &&
+      !unknownPublication &&
       (!validTimestamp(record.publishedAt) ||
         Date.parse(record.publishedAt) > Date.parse(record.acquiredAt) ||
         (record.revisedAt != null &&
@@ -267,6 +276,13 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
       publishedAt: record.publishedAt ?? null,
       acquiredAt: record.acquiredAt,
       ...(dateOnly ? { timePrecision: 'date' } : {}),
+      ...(unknownPublication
+        ? {
+            publicationUnknown: true,
+            observationStatus: record.observationStatus,
+            metricId: record.metricId,
+          }
+        : {}),
       revisedAt: record.revisedAt ?? null,
       publishedLater: record.publishedAt ? jstDay(record.publishedAt) > date : null,
       revisedLater: record.revisedAt ? jstDay(record.revisedAt) > date : null,
@@ -315,6 +331,7 @@ function createSnapshotGuard(readScope, readDate) {
 
 export {
   validDay,
+  validTimestamp,
   seriesGate,
   anomalyFoundation,
   crossScienceFoundation,
