@@ -10,3 +10,6 @@ This branch adds an owner-authenticated Supabase Edge Function, not a deployed s
 Official: https://aistudio.google.com/apikey ; https://ai.google.dev/gemini-api/docs/pricing ; https://supabase.com/docs/guides/functions/deploy ; https://supabase.com/docs/guides/functions/secrets .
 
 Rollback: revert this commit on integration branch, remove or disable the Edge Function, revoke the dedicated API key. No observation data or storage schema changed.
+
+## Browser-only pilot deployment
+After integration approval and passing CI, use Edge Functions > Deploy a new function > Via Editor. Select a blank/Hello World template, name the function `nexus-ai-insight`, and replace index.ts with the complete contents of `docs/nexus-ai-insight-dashboard.txt`. This is a generated snapshot; regenerate from the source contract and function after updates. Keep JWT verification enabled and the server owner gate; never insert secrets in the editor. Deploy, then verify with the signed-in NEXUS UI. No deployment was performed by this commit.

@@ -3019,8 +3019,12 @@ function createObservationDashboard({
       } catch {
         session = null;
       }
-      if (!connection || !session?.access || session.project?.replace(/\/$/, '') !== connection.root ||
-          session.expires <= Date.now()) {
+      if (
+        !connection ||
+        !session?.access ||
+        session.project?.replace(/\/$/, '') !== connection.root ||
+        session.expires <= Date.now()
+      ) {
         result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
         return;
       }
@@ -3086,23 +3090,49 @@ function createObservationDashboard({
       }
       function show(data) {
         result.replaceChildren();
-        const labels = { conclusion: '結論', fact: '事実', hypothesis: '仮説', impact: '影響', verification: '追加確認', uncertainty: '不確実性' };
-        const styles = { important: 'important', hypothesis: 'hypothesis', key_number: 'key-number', verification: 'followup', cross_domain: 'cross-domain', underline: 'underline' };
+        const labels = {
+          conclusion: '結論',
+          fact: '事実',
+          hypothesis: '仮説',
+          impact: '影響',
+          verification: '追加確認',
+          uncertainty: '不確実性',
+        };
+        const styles = {
+          important: 'important',
+          hypothesis: 'hypothesis',
+          key_number: 'key-number',
+          verification: 'followup',
+          cross_domain: 'cross-domain',
+          underline: 'underline',
+        };
         for (const section of data.sections) {
           const p = el('p');
           p.append(el('strong', labels[section.kind] + '：'));
-          const spans = section.emphasis.map((item) => ({ ...item, at: section.text.indexOf(item.phrase) })).sort((a, b) => a.at - b.at);
+          const spans = section.emphasis
+            .map((item) => ({ ...item, at: section.text.indexOf(item.phrase) }))
+            .sort((a, b) => a.at - b.at);
           let cursor = 0;
           for (const span of spans) {
             if (span.at < cursor || !styles[span.kind]) continue;
-            p.append(document.createTextNode(section.text.slice(cursor, span.at)), el('strong', span.phrase, 'world500-comment-' + styles[span.kind]));
+            p.append(
+              document.createTextNode(section.text.slice(cursor, span.at)),
+              el('strong', span.phrase, 'world500-comment-' + styles[span.kind]),
+            );
             cursor = span.at + span.phrase.length;
           }
           p.append(document.createTextNode(section.text.slice(cursor)));
-          if (section.evidenceIds.length) p.append(el('small', ' [' + section.evidenceIds.join(', ') + ']', 'muted'));
+          if (section.evidenceIds.length)
+            p.append(el('small', ' [' + section.evidenceIds.join(', ') + ']', 'muted'));
           result.append(p);
         }
-        result.append(el('small', '使用AI：' + data.provider + ' ｜ モデル：' + data.model + ' ｜ ' + data.promptVersion, 'muted'));
+        result.append(
+          el(
+            'small',
+            '使用AI：' + data.provider + ' ｜ モデル：' + data.model + ' ｜ ' + data.promptVersion,
+            'muted',
+          ),
+        );
         const scope = related.length
           ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
           : '照合系列なし（単独データからの仮説）';
@@ -3139,16 +3169,32 @@ function createObservationDashboard({
           redirect: 'error',
         });
         if (response.status === 429) {
-          if (box.isConnected) result.textContent = 'AI無料枠または利用上限に達しました。自動課金は行いません。';
+          if (box.isConnected)
+            result.textContent = 'AI無料枠または利用上限に達しました。自動課金は行いません。';
           return;
         }
         if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
         const data = await response.json();
-        if (!Array.isArray(data.sections) || !data.sections.length || data.sections.length > 5 ||
-            typeof data.provider !== 'string' || typeof data.model !== 'string' || typeof data.promptVersion !== 'string' ||
-            data.sections.some((s) => !['conclusion', 'fact', 'hypothesis', 'impact', 'verification', 'uncertainty'].includes(s.kind) ||
-              typeof s.text !== 'string' || !Array.isArray(s.evidenceIds) || !Array.isArray(s.emphasis) ||
-              s.emphasis.some((e) => typeof e.phrase !== 'string' || !e.phrase || !s.text.includes(e.phrase)))) {
+        if (
+          !Array.isArray(data.sections) ||
+          !data.sections.length ||
+          data.sections.length > 5 ||
+          typeof data.provider !== 'string' ||
+          typeof data.model !== 'string' ||
+          typeof data.promptVersion !== 'string' ||
+          data.sections.some(
+            (s) =>
+              !['conclusion', 'fact', 'hypothesis', 'impact', 'verification', 'uncertainty'].includes(
+                s.kind,
+              ) ||
+              typeof s.text !== 'string' ||
+              !Array.isArray(s.evidenceIds) ||
+              !Array.isArray(s.emphasis) ||
+              s.emphasis.some(
+                (e) => typeof e.phrase !== 'string' || !e.phrase || !s.text.includes(e.phrase),
+              ),
+          )
+        ) {
           throw new Error('AI出力形式エラー');
         }
         if (requestGeneration !== generation || !box.isConnected) return;
@@ -3157,7 +3203,8 @@ function createObservationDashboard({
         show(data);
       } catch (error) {
         if (box.isConnected)
-          result.textContent = 'クラウドAIを取得できません。ログイン・無料枠・サーバー設定を確認してください。';
+          result.textContent =
+            'クラウドAIを取得できません。ログイン・無料枠・サーバー設定を確認してください。';
       } finally {
         clearTimeout(timeout);
         insightBusy = false;
