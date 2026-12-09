@@ -37,8 +37,11 @@ with sync_playwright() as p:
             page.evaluate('id=>WorldEncyclopedia.open(bridge,id,"2026-12-09")',mid)
             article=d.locator(".world526-article")
             article.wait_for(timeout=20000)
-            def verify(expected,heading):
-                article.get_by_role("heading",name=heading,exact=True).wait_for(timeout=15000)
+            def verify(expected,heading,kicker=False):
+                if kicker:
+                    article.locator('.world526-kicker').filter(has_text=heading).wait_for(timeout=15000)
+                else:
+                    article.get_by_role('heading',name=heading,exact=True).wait_for(timeout=15000)
                 assert article.locator("figure").count()==expected[0],(mid,width,heading,"figures")
                 if expected[1] is not None:
                     assert article.locator(".world526-equation").count()==expected[1],(mid,width,heading,"equations")
@@ -62,12 +65,15 @@ with sync_playwright() as p:
                 else:
                     expected=[len(depth["figures"]),None,None]
                 verify(expected,label+" ｜ "+e["title_ja"])
+                print(f"PASS DEPTH {mid} {width} {lv}",flush=True)
             d.locator('[data-level="L4"]').click()
             assert d.get_by_role("tab").count()==4
             for key,label in [("basic","基本解説"),("theory","原理・数式"),("evaluation","数値の評価"),("practice","実務・資格")]:
                 d.get_by_role("tab",name=label).click()
                 expected=blocks_counts([b for s in e["article"]["sections"][key] for b in s["blocks"]])
-                verify(expected,e["article"]["title"] if key=="basic" else e["title_ja"]+" ｜ "+label)
+                verify(expected,e["article"]["title"] if key=="basic" else e["title_ja"]+" ｜ "+label,kicker=key!="basic")
+                assert article.locator(".world526-chapter h3").all_text_contents()==[s["title"] for s in e["article"]["sections"][key]],(mid,width,key,"chapter headings")
+                print(f"PASS TAB {mid} {width} {key}",flush=True)
                 if expected[2]:
                     q=article.locator(".world526-quiz").first
                     q.locator("summary").click()
