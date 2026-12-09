@@ -94,6 +94,19 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def observation_table_row(record):
+    columns = (
+        "record_id",
+        "metric_id",
+        "local_date",
+        "source_id",
+        "data_type",
+        "location_id",
+        "fetched_at",
+    )
+    return {**{column: record[column] for column in columns}, "payload": record}
+
+
 def smoke(config):
     api = LocalApi(config["API_URL"])
     anon, service = config["ANON_KEY"], config["SERVICE_ROLE_KEY"]
@@ -122,7 +135,15 @@ def smoke(config):
     require(len(rows) == 1 and rows[0]["revision"] == 1, "Initial readback failed")
     require(rows[0]["payload"] == record, "Synthetic payload changed")
     api.request(rpc, anon, body={"p_rows": [record]}, expected=(401, 403, 404))
-    api.request("/rest/v1/world500_records", anon, body=record, expected=(401, 403))
+    # The ingest RPC takes a raw payload, but a direct table insert must use
+    # actual column names. Otherwise PostgREST rejects the shape before RLS.
+    forbidden = {**record, "record_id": record_id + "-forbidden"}
+    direct_row = observation_table_row(forbidden)
+    api.request("/rest/v1/world500_records", anon, body=direct_row, expected=(401, 403))
+    forbidden_endpoint = (
+        "/rest/v1/world500_records?select=record_id&record_id=eq." + forbidden["record_id"]
+    )
+    require(api.request(forbidden_endpoint, anon) == [], "Unauthorized record was stored")
     newer = {**record, "fetched_at": "2000-01-02T00:00:00Z", "value": 2}
     require(api.request(rpc, service, body={"p_rows": [newer]}) == 1, "Revision ingest failed")
     require(api.request(rpc, service, body={"p_rows": [record]}) == 0, "Stale ingest changed DB")
@@ -149,6 +170,19 @@ def smoke(config):
 
 
 class GuardTests(unittest.TestCase):
+    def test_direct_insert_uses_real_columns(self):
+        record = dict.fromkeys(
+            (
+                "record_id", "metric_id", "local_date", "source_id", "data_type", "location_id",
+                "fetched_at",
+            ),
+            "fixture",
+        )
+        record.update(synthetic=True, value=1)
+        direct = observation_table_row(record)
+        self.assertEqual(set(direct), set(record) - {"synthetic", "value"} | {"payload"})
+        self.assertEqual(direct["payload"], record)
+
     def test_loopback(self):
         self.assertEqual(local_origin("http://localhost:54321/"), "http://127.0.0.1:54321")
 
