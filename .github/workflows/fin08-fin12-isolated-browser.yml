@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -21,7 +22,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '17338f35284b55f5b6c0f5be83ee1b293288ac96'
+          git merge-base --is-ancestor '17338f35284b55f5b6c0f5be83ee1b293288ac96' HEAD
+          test "$(git diff --name-only '17338f35284b55f5b6c0f5be83ee1b293288ac96' HEAD | sort)" = "$(printf '%s\n' .github/audits/fin08-fin12-browser.py .github/workflows/fin08-fin12-isolated-browser.yml | sort)"
           python .github/audits/fin08-fin12-browser.py
         env:
           PYTHONUNBUFFERED: '1'
