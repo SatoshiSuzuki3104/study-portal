@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T69: [
+        'https://commons.wikimedia.org/wiki/File:Shimokubo_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Shimokubo_Dam.jpg/250px-Shimokubo_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T72: [
+        'https://commons.wikimedia.org/wiki/File:Naramata-623-r1-2.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Naramata-623-r1-2.jpg/330px-Naramata-623-r1-2.jpg',
+        'Public Domain',
+      ],
+      T88: [
+        'https://commons.wikimedia.org/wiki/File:Ure_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Ure_Dam.jpg/330px-Ure_Dam.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T92: [
+        'https://commons.wikimedia.org/wiki/File:Ikeda_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Ikeda_Dam.jpg/330px-Ikeda_Dam.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T99: [
+        'https://commons.wikimedia.org/wiki/File:Terauchi-2430-r1.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terauchi-2430-r1.JPG/330px-Terauchi-2430-r1.JPG',
+        'Public Domain',
+      ],
       T50: [
         'https://commons.wikimedia.org/wiki/File:Lake_biwa_Canal_Museum.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lake_biwa_Canal_Museum.jpg/330px-Lake_biwa_Canal_Museum.jpg',
