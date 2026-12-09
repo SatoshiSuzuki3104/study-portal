@@ -64,7 +64,8 @@ const nav = {
 };
 
 function normalizeTopic(value) {
-  return typeof value === 'string' ? value.normalize('NFKC').trim().toLowerCase().slice(0, 120) : '';
+  if (typeof value !== 'string') return '';
+  return value.normalize('NFKC').trim().toLowerCase().slice(0, 120);
 }
 
 function findResearchRoutes(query) {
@@ -84,7 +85,8 @@ function findResearchRoutes(query) {
 function openResearchStep(mode, root) {
   if (!Object.hasOwn(nav, mode) || !root || typeof root.getElementById !== 'function') return false;
   const button = root.getElementById(nav[mode][1]);
-  if (!button || button.disabled || button.hidden || button.closest?.('[inert], [hidden]')) return false;
+  if (!button || button.disabled || button.hidden) return false;
+  if (button.closest?.('[inert], [hidden]')) return false;
   if (typeof button.click !== 'function') return false;
   button.click();
   return true;
