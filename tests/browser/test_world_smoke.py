@@ -1484,9 +1484,9 @@ def main():
             "(node) => parseFloat(getComputedStyle(node).fontSize)"
         )
         assert 12 <= axis_font <= 16
-        date_labels = first.locator('.world500-axis-date').all_text_contents()
-        assert date_labels and all(len(label) == 5 and label[2] == '/' for label in date_labels)
-        assert first.locator('.world500-axis-year').first.inner_text() == '2024'
+        date_labels = first.locator(".world500-axis-date").all_text_contents()
+        assert date_labels and all(len(label) == 5 and label[2] == "/" for label in date_labels)
+        assert first.locator(".world500-axis-year").first.text_content() == "2024"
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
