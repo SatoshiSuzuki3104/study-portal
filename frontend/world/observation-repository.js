@@ -253,3 +253,29 @@ async function fetchHistoricalDelta(previous, readIndex, readChanged, full) {
     return full();
   }
 }
+
+/* A generation owns one optional request. Reset never accepts an old completion. */
+function createObservationDemand() {
+  let active = null;
+  function reset() {
+    active = null;
+  }
+  function run(key, task) {
+    if (active?.key === key) return active.promise;
+    const entry = { key, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task(() => active === entry) : false))
+      .then((ok) => {
+        if (active !== entry) return false;
+        if (ok !== true) active = null;
+        return ok === true;
+      })
+      .catch(() => {
+        if (active === entry) active = null;
+        return false;
+      });
+    return entry.promise;
+  }
+  return { run, reset };
+}
