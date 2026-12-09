@@ -1,0 +1,1077 @@
+{
+  "version": "5.2.4",
+  "category": "FIN",
+  "items": {
+    "FIN.10": {
+      "metric_id": "FIN.10",
+      "title_ja": "ポンド円",
+      "title_en": "GBP/JPY cross reference rate",
+      "unit": "円/GBP",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "為替レートは異なる通貨の交換比率であり、ポンド円はGBP一単位を円で示す比率として理解できる。二つの通貨を第三通貨に対する比から換算する方法もある。 通貨市場では貿易、資本移動、政策や物価への期待などが価格形成に関係する。市場取引の約定価格、金融機関の顧客向け価格、中央銀行の参照レートにはそれぞれ異なる目的があり、時点や方向によって数値も異なる。購買力や経済規模の比較は単純な二通貨間の名目為替だけではできない。",
+        "scope": "上位概念：為替レート／Exchange rate",
+        "difference": "FIN.10はECB公表の円/GBP系列（同日クロス換算）。個別市場の約定やNEXUS保存値とは別。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "為替レート",
+          "url": "https://ja.wikipedia.org/wiki/為替レート"
+        },
+        "en": {
+          "title": "Exchange rate",
+          "url": "https://en.wikipedia.org/wiki/Exchange_rate"
+        },
+        "attribution": "日英Wikipediaの概念を参考にした独自要約。逐語引用・図版転載なし。著者・版・ライセンスはリンク先。"
+      },
+      "article": {
+        "version": 1,
+        "title": "ポンド円と英国製漏水調査装置の調達",
+        "lead": "英国製漏水調査装置の見積を円換算する場合、英国と欧州を同じ通貨圏と考えると誤る。請求がGBP建てなら円/GBPを使用し、国内の据付・校正・予備品費と区分する。製造元の国籍ではなく実際の契約通貨を確認する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "refs": [
+                "ECB",
+                "MLIT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "英国製漏水調査装置の見積を円換算する場合、英国と欧州を同じ通貨圏と考えると誤る。請求がGBP建てなら円/GBPを使用し、国内の据付・校正・予備品費と区分する。製造元の国籍ではなく実際の契約通貨を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "為替を観測する目的は、異なる通貨を比較する共通の計算条件を得ることにある。物理的な長さや温度と違い、相場は取引参加者の評価と市場条件に依存する。ポンド円が動いたときに、対象製品の性能が変わったわけではない。外貨費、為替、国内費を切り分ければ、経済的な変化と技術的な変化を混同せずに説明できる。"
+                }
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "refs": [
+                "ECB",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ECBのJPY/EURをGBP/EURで割る。円/GBPは一ポンドに対応する円の数で、上昇は対ポンドで円安。元のGBP欄はGBP/EURでありポンド円そのものではない。第三通貨によるクロスレートで、実際の取引約定価格とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "基準通貨をGBP、表示通貨を円とした場合、逆方向の単位はGBP/円である。仮に200 円/GBPなら1 GBPは200 円、1 円は約0.005 GBPに相当する。数値が近い二つのレートであっても単位が違えば同じ意味にはならない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                }
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "入門",
+              "refs": [
+                "ECB"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "横軸を円/GBP、縦軸を円の総費用に取る。外貨建て金額8,000 GBP、固定費400,000 円という仮想条件で、三点の相場190、200、210に対応する費用は1920000、2000000、2080000 円になる。傾きの単位はGBP、切片は固定費である。傾きが正であることは為替の予測ではなく、外貨価格一定という条件の下での感度を表す。"
+                },
+                {
+                  "type": "text",
+                  "text": "図の点を結ぶ直線は理論式を表示したものである。時系列の観測値を補間したグラフではない。縦軸を拡大すると変化が大きく見えるため、軸の数字と差の絶対値を確認する。費用が為替以外にも変動すれば直線の傾きや切片が変わる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "cost"
+                }
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "入門",
+              "refs": [
+                "ECB",
+                "BOJ"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定相場と変動相場では、交換条件が形成される制度が異なる。変動相場でも当局による政策や介入があり得る。通貨制度の変遷を調べる際には同じ地域名でも使用通貨や対象期間が変わり得るため、系列を接続する条件を確かめる。"
+                },
+                {
+                  "type": "text",
+                  "text": "欧州に所在する企業であってもEUR以外の通貨で契約する場合がある。地理的な分類と貨幣単位の分類を区別する。例えば英国のポンドはユーロとは異なり、旧通貨系列を接続する場合も換算条件を確認する。"
+                }
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "入門",
+              "refs": [
+                "CAT",
+                "BIS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "円/EURをA、GBP/EURをGとするとS=A/Gである。A=170、G=0.85なら200円/GBP。Aが一定でGが0.80に低下すると212.5円/GBPになる。掛け算では円とポンドが残るため単位の約分が成立しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "他分野との関連では、時系列統計の共通入力、分数の誤差伝播、情報工学の日付キー、設備の工学経済を学べる。異なる金利や物価の指標との相関を調べるときも、観測時点、系列の更新周期、通貨の共通因子を確認する。相関が強いことは特定の金融政策が相場を動かしたことの証明ではない。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "発展",
+              "refs": [
+                "BOJ",
+                "BIS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外国為替の形成には財・サービスの決済、投資、資金調達、金融政策への期待などが関係する。金利差が拡大しても、市場が予想していた変更か否か、リスク認識や資本移動がどう変わるかによって反応は異なる。単一の金利差から将来相場を一意に計算する法則は存在しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "名目の交換比率と物価調整後の購買力を分けて考える。BISの実効為替は多通貨の重み付け指数であり、実質実効為替は物価も調整する。二通貨相場だけで国全体の輸出競争力や生活水準を評価するのは不十分である。基準年100という指数の規格化は適正相場の閾値ではない。"
+                }
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "発展",
+              "refs": [
+                "ECB"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外貨建て額をQ GBP、交換比率をS 円/GBPと置く。換算額VはQとSの積で、単位を掛けてGBPを約分すると円が残る。逆方向はVをSで割り、Sが正であれば元の外貨額に戻る。例えば8000 GBPとS=200ならV=1600000 円。手数料、税、売買価格差を無視した理論上の換算である。"
+                },
+                {
+                  "type": "text",
+                  "text": "円/EURをA、GBP/EURをGとするとS=A/Gである。A=170、G=0.85なら200円/GBP。Aが一定でGが0.80に低下すると212.5円/GBPになる。掛け算では円とポンドが残るため単位の約分が成立しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V=QS",
+                  "note": "V：円、Q：GBP、S：円/GBP。S>0、手数料なし。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=V/S",
+                  "note": "単位を約分した逆換算。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S=\\frac{A}{G}",
+                  "note": "A：円/EUR、G：GBP/EUR。同一公表日、G>0。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "発展",
+              "refs": [
+                "ECB",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ECBはユーロを共通の分母にした参照レートを公表する。通常は欧州時間14時10分頃の協議を基礎とし16時頃に公表する情報提供用の系列であり、TARGET休業日には通常の公表がない。参照値を個別銀行の顧客向け取引条件として利用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "NEXUSのextra506.pyではECB履歴XMLから公表日別の通貨値を検査し、JPY欄をGBP欄で割る。provider_dateとraw_eur_ratesの確認により入力の由来を追跡する設計である。公表対象日、取得時刻、DB保存時刻は別の概念。OBSの記録種別は市場約定の連続観測ではない。コードの存在は本番実通信の成功を証明しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "route"
+                }
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "refs": [
+                "IT08"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "8日値の表示が四捨五入ならA=174.245〜174.255、G=0.834895〜0.834905の範囲。商の下限は分子最小・分母最大、上限は逆の組合せ。市場価格の信頼区間ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "一般に丸めの影響を議論する場合、入力値の表示桁と丸め方式をまず仮定し、その条件から取り得る出力範囲を計算する。元の市場情報の測定誤差、取引時点の違い、手数料などは含まれない。クロスレートの入力同士には共通通貨が含まれるため、統計的に独立な誤差と無条件に仮定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{174.245}{0.834905}\\leq S\\leq \\frac{174.255}{0.834895}",
+                  "note": "丸め仮定のみの範囲 208.700391〜208.714868 円/GBP。"
+                },
+                {
+                  "type": "figure",
+                  "id": "rounding"
+                }
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "refs": [
+                "ECB"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮にAとGが同時に1%増加すればA/Gは不変となる。分子と分母の相対変化が等しい場合には共通通貨に対する変動が打ち消される。Aが1%低下しGが2%低下する場合は0.99/0.98倍になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "相場200→210の仮想変化率は5.0000%。逆数相場の変化率は-4.7619%で絶対値は一致しない。通常の増減率は変化前の値を分母にする。対数差を用いる場合、逆数の対数差は符号を反転するだけで求まり、連続する公表日の対数差を足すと全期間の対数差になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "r=100(S_1/S_0-1)",
+                  "note": "r：%、S0>0、同一系列。"
+                },
+                {
+                  "type": "math",
+                  "latex": "g=\\ln(S_1/S_0)",
+                  "note": "g：無次元、正の同一系列。逆数の対数差は−g。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "refs": [
+                "ECB",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最初にIDと単位、通貨の向きを確認する。次に公表対象日、提供元、値が存在するか、入力が有限かつ正かを検査する。前回公表日との差を計算する場合は休日を飛び越すことがある。原典公表値と別系列の取引値を比較するなら公表時刻、売買方向、取引条件を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "特にポンド円では二つの入力の公表日が一致するかを点検する。非公表日を0で埋めると、比の計算や平均が破壊される。未公表、取得失敗、保存失敗の原因を区別し、値の有無のみから原因を推定しない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "refs": [
+                "BOJ",
+                "BIS",
+                "ECB"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "参照値に対して本教材独自の正常帯や危険帯は設けない。時系列の比較なら同一提供元・同じ定義の過去値、調達判断なら契約・見積の条件が比較基準になる。日銀の東京市場の時点別相場とECB参照値では対象時刻や作成方法が異なる。差があるだけでは異常や裁定機会の証明にはならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "基準日を100とする指数を作ると異なる通貨の変化を無次元で比較できる。ただし基準日は明示し、異なる起点の指数を無条件に比較しない。BISの実効為替とは計算目的が異なる。単純な二通貨相場の指数を公的な実効為替として表示しない。"
+                }
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "標準",
+              "refs": [
+                "IT07",
+                "IT08"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月7日JPY174.31、GBP0.83670、8日JPY174.25、GBP0.83490。換算値は約208.3303→208.7076円/GBP。JPY欄低下にもかかわらずGBP欄の相対低下が大きいため商は増加した。"
+                },
+                {
+                  "type": "text",
+                  "text": "7日を基準にした相対変化は0.18110%、差は0.377284 円/GBPである。公表された参照レートを同日クロス換算した結果を比較した過去例であり、NEXUSの保存値ではない。原典の表示桁を超えた計算精度は保証されない。二点のグラフから日中の最高値・最低値・変動原因を復元できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta S=S_8-S_7",
+                  "note": "0.377284 円/GBP。公表過去例。"
+                },
+                {
+                  "type": "figure",
+                  "id": "history"
+                }
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "標準",
+              "refs": [
+                "ECB",
+                "BOJ"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "欠測の理由は一つではない。提供元の休業、公開遅延、接続不良、処理失敗などの区別が必要である。前回値を表示上の参考として示す場合にも当日の新規公表と混同しない。大きな変化があるという理由だけで正しい原典値を削除しない。入力通貨、時点、原表の訂正の有無を検査する。"
+                },
+                {
+                  "type": "text",
+                  "text": "因果の評価では、同じ日の金融ニュースを見ただけでは不十分である。公表時刻より前に市場がどのような期待を持っていたか、他の市場要因や共通通貨の動きがどうだったかを考える。少数標本から長期的傾向を断定しない。"
+                }
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "ECB",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値の評価では①単位②入力系列③公表日④正値⑤欠測⑥丸め⑦取引条件を確認する。計算式が正しいことと入力が正しいことは別である。数式の単位が揃うことは必要条件だが、それだけでは実測データの正確性を保証しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備費を比較する際は、GBP建て価格と円の固定費を明示し、調達時点・見積有効期間・性能・附帯費用を揃える。違う規格の機器を価格だけで比較せず、用途と維持管理条件も検討する。取得・保存・表示の一貫性は独立監査が必要である。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "refs": [
+                "MLIT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "国際調達では本体価格だけでなく保守用部品、ライセンス、輸送、校正、保証等の条件が影響する。請求通貨が違う費用は一つずつ換算してから合計する。既に固定された円建て契約の支払額が相場だけで自動変動するとは限らない。発注者と供給者のどちらが為替リスクを負うかは契約条件によって異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "機器の調達原価と運用費を区分することで、設備更新と維持管理の費用計画が明確になる。燃料価格や電気料金にも為替が関係する場合があるが、料金制度、燃料構成、契約、時間差があるため為替だけで料金を算出することはできない。"
+                }
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "refs": [
+                "MLIT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の8,000 GBPの漏水調査装置と国内費40万円。190、200、210円/GBPで総額192、200、208万円。200円で外貨費は80%、相場1%上昇で総額0.8%増。予算200万円で国内費40万円を確保するなら210円で機器費上限は約7,619 GBP。"
+                },
+                {
+                  "type": "text",
+                  "text": "この仮想ケースの総額C=QS+Dでは、QとDが一定であるとき相場の変化1%に対し総額は0.8000%変わる。相場が200から210に動く場合の絶対増分は80000 円である。外貨費用の増加率を工事費全体の増加率として報告する誤りを避ける。これは実際の価格や自治体の積算基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=QS+D",
+                  "note": "C,D：円、Q：GBP、S：円/GBP。Q,D一定。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta C=Q\\Delta S",
+                  "note": "Q,D一定なら厳密。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{\\Delta C}{C_0}=\\frac{QS_0}{C_0}\\frac{\\Delta S}{S_0}",
+                  "note": "C0>0、両辺無次元。"
+                },
+                {
+                  "type": "figure",
+                  "id": "share"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "標準",
+              "refs": [
+                "MLIT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の英国製漏水調査装置の調達を想定する際は、機器仕様、保守部品の供給、校正費用、契約通貨、見積有効期間を台帳に記録する。国土交通省の公共建築工事積算資料を参照できるが、自治体が採用する規程と契約条件を個別に確認する。円換算の感度分析が予算の自動増額や契約変更を認める根拠になるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "長期の設備更新計画では、各年に発生する費用と通貨、為替シナリオを別欄に持たせる。複数年の費用を比較する場合は通貨換算の後で時点を揃える割引計算も必要である。将来相場を仮定した費用は確定額ではない。部品の納期や予備品の確保、運転停止の影響は費用以外の技術的な評価軸になる。"
+                }
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "refs": [
+                "PE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "技術士第一次の基礎的な数理、設計・計画、経営工学の周辺学習として通貨の単位解析、比率、感度を扱う。直接の外国為替問題が資格試験に出題されたという事実は未確認なので登録しない。関連度は学習上の結び付きであり、出題確率ではない。施工管理の実務にも見積条件の整理は関係するが、資格の関連登録は必要な範囲に限定する。"
+                },
+                {
+                  "type": "text",
+                  "text": "さらに統計学では比率や対数変化の比較、情報工学では日付・単位をキーにしたデータ結合、工学経済では費用と時点の比較を学ぶことができる。現場で得た数値に単位や対象期間を付ける習慣は為替以外の計測にも共通する。"
+                }
+              ]
+            },
+            {
+              "title": "P05 25問で知識を自分のものに",
+              "depth": "標準",
+              "refs": [
+                "ECB",
+                "IT07",
+                "IT08"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下の25問は本教材独自制作であり、実際の資格過去問ではない。仮想条件と公表値を区別し、通貨単位、変化率の分母、時刻、外貨費比率のどこを誤ったか確認する。計算結果は金融商品の売買判断や実際の契約額を示すものではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正式単位は？",
+                  "answer": "円/GBP。通貨の向きを反転しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上昇は何を意味するか。",
+                  "answer": "対GBPで円安。一単位に必要な円が増加する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "200の逆数は？",
+                  "answer": "0.005 GBP/円。逆数を取る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8000 GBPを200で換算すると？",
+                  "answer": "1600000 円。単位を約分する積。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典の参照値は取引約定価格か。",
+                  "answer": "違う。情報提供用で取引条件を含まない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得日は公表日と必ず一致するか。",
+                  "answer": "いいえ。時差・取得遅延がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "非公表を0で埋めるか。",
+                  "answer": "しない。正のレートという条件を破る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "前回値は当日の新規公表か。",
+                  "answer": "違う。補完値と原典を分ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "別時点の相場との差は必ずバグか。",
+                  "answer": "違う。時点と価格定義の確認が先。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "190→200の変化率は？",
+                  "answer": "5.2632%。分母は変化前。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "逆数の変化率は通常の符号反転でよいか。",
+                  "answer": "いいえ。比の逆数で計算する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対数差の逆数は？",
+                  "answer": "符号反転。対数の恒等式による。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "170円/EUR÷0.85 GBP/EURは？",
+                  "answer": "200円/GBP。EURを約分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ原表から作る系列は独立測定か。",
+                  "answer": "いいえ。共通入力がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "BIS実効為替は二通貨レートか。",
+                  "answer": "違う。多通貨の重み付け指数。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "丸め幅は市場価格の信頼区間か。",
+                  "answer": "違う。表示丸め以外を含まない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "7日から8日への差は？",
+                  "answer": "0.377284 円/GBP。8日−7日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二点から日中最高値は分かるか。",
+                  "answer": "分からない。点間は未観測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "相関から因果を断定できるか。",
+                  "answer": "できない。共通因子と時刻を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想基準総費用は？",
+                  "answer": "2000000 円。外貨費と固定費の合計。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準から高い相場へ変化した費用差は？",
+                  "answer": "80000 円。Q,D固定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "外貨費上昇率は総費用と同じか。",
+                  "answer": "必ずしも同じでない。外貨費比率が影響する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "円建て契約額は必ず円安連動か。",
+                  "answer": "違う。契約条項を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "国の積算資料は自治体に一律適用か。",
+                  "answer": "いいえ。適用規程を個別確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得コードだけで保存の成功を証明できるか。",
+                  "answer": "できない。取得・保存・読戻しが別の証拠。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/FIN.10/definition.svg",
+            "alt": "1 GBPを200 円に換算する仮想例",
+            "caption": "仮想値・手数料なし。実際の約定価格ではない。",
+            "source": "自作模式図／B02"
+          },
+          "cost": {
+            "path": "figures/FIN.10/cost.svg",
+            "alt": "相場190、200、210で総額1920000、2000000、2080000円",
+            "caption": "外貨費8000 GBP、固定費400000 円、仮想条件。縦軸拡大。",
+            "source": "自作計算図／P02"
+          },
+          "route": {
+            "path": "figures/FIN.10/route.svg",
+            "alt": "ECB同日 JPY/EURから同日 GBP/EURからJPY ÷ GBP → 円/GBPから対象日と入力値を保持",
+            "caption": "公表表から対象系列を構成する模式図。保存成功の証明ではない。",
+            "source": "自作／ECB・CODE"
+          },
+          "history": {
+            "path": "figures/FIN.10/history.svg",
+            "alt": "2026年12月7日208.3303、8日208.7076 円/GBP",
+            "caption": "同日の原表からクロス計算。縦軸拡大、点間補間なし。",
+            "source": "自作公表値図／IT07・IT08"
+          },
+          "rounding": {
+            "path": "figures/FIN.10/rounding.svg",
+            "alt": "丸め仮定のみの範囲208.700391〜208.714868",
+            "caption": "四捨五入を仮定した理論上の幅。市場価格の信頼区間ではない。",
+            "source": "自作計算図／IT08・T04"
+          },
+          "share": {
+            "path": "figures/FIN.10/share.svg",
+            "alt": "外貨費80.00%、固定費20.00%",
+            "caption": "仮想モデル、外貨価格と国内固定費一定。",
+            "source": "自作計算図／P02"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "ECB",
+          "organization": "European Central Bank",
+          "title": "Euro foreign exchange reference rates",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+          "section": "EUR基準、公表条件",
+          "checked_at": "2026-12-09",
+          "supports": "定義・公表・取得条件"
+        },
+        {
+          "id": "IT07",
+          "organization": "Banca d'Italia",
+          "title": "Euro foreign exchange reference rates as of 7 Dec 2026",
+          "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261207/?com.dotmarketing.htmlpage.language=1",
+          "section": "JPY 174.31 / USD 1.0865 / GBP 0.83670",
+          "checked_at": "2026-12-09",
+          "supports": "E03"
+        },
+        {
+          "id": "IT08",
+          "organization": "Banca d'Italia",
+          "title": "Euro foreign exchange reference rates as of 8 Dec 2026",
+          "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261208/?com.dotmarketing.htmlpage.language=1",
+          "section": "JPY 174.25 / USD 1.0846 / GBP 0.83490",
+          "checked_at": "2026-12-09",
+          "supports": "T04、E03"
+        },
+        {
+          "id": "BOJ",
+          "organization": "日本銀行",
+          "title": "外国為替市況の解説",
+          "url": "https://www.boj.or.jp/statistics/outline/exp/exrateyen.htm",
+          "section": "時点別相場・市場指標",
+          "checked_at": "2026-12-09",
+          "supports": "比較条件"
+        },
+        {
+          "id": "BIS",
+          "organization": "BIS",
+          "title": "Effective exchange rates",
+          "url": "https://data.bis.org/topics/EER",
+          "section": "実効為替",
+          "checked_at": "2026-12-09",
+          "supports": "B05、E02"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "world500_catalog.json",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world500_catalog.json",
+          "section": "FIN.10正式定義",
+          "checked_at": "2026-12-09",
+          "supports": "B02"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra506.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world_backend/extra506.py",
+          "section": "ecb_fx",
+          "checked_at": "2026-12-09",
+          "supports": "T03"
+        },
+        {
+          "id": "MLIT",
+          "organization": "国土交通省",
+          "title": "公共建築工事積算基準等関連資料",
+          "url": "https://www.mlit.go.jp/gobuild/shiryou_sekisan_unnyou.htm",
+          "section": "積算資料",
+          "checked_at": "2026-12-09",
+          "supports": "P03の参照先"
+        },
+        {
+          "id": "PE",
+          "organization": "日本技術士会",
+          "title": "技術士第一次試験の科目",
+          "url": "https://www.engineer.or.jp/c_topics/000/000289.html",
+          "section": "基礎・専門",
+          "checked_at": "2026-12-09",
+          "supports": "P04"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "数理、単位解析、経済性の周辺知識。出題未確認。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.07",
+          "relation": "同日EUR基準の通貨間換算。"
+        },
+        {
+          "id": "FIN.08",
+          "relation": "同日EUR基準の通貨間換算。"
+        },
+        {
+          "id": "FIN.09",
+          "relation": "同日EUR基準の通貨間換算。"
+        },
+        {
+          "id": "FIN.11",
+          "relation": "金利と為替の関連を比較。因果は別途検証。"
+        },
+        {
+          "id": "FIN.12",
+          "relation": "金利と為替の関連を比較。因果は別途検証。"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一ECB系列、同じ通貨方向、対象日、正の円/GBP。休業日・欠測は補間しない。約定値や予報とは混合しない。"
+      },
+      "related_questions": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "ECBのJPY/EURをGBP/EURで割る。円/GBPは一ポンドに対応する円の数で、上昇は対ポンドで円安。元のGBP欄はGBP/EURでありポンド円そのものではない。第三通貨によるクロスレートで、実際の取引約定価格とは異なる。",
+            "参照レートは情報提供用。対象日と取得日、非公表と0を区別する。",
+            "仮想例で8000 GBPを200 円/GBPで換算すると1600000 円。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "ECB",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "ECBのJPY/EURをGBP/EURで割る。円/GBPは一ポンドに対応する円の数で、上昇は対ポンドで円安。元のGBP欄はGBP/EURでありポンド円そのものではない。第三通貨によるクロスレートで、実際の取引約定価格とは異なる。",
+            "円/EURをA、GBP/EURをGとするとS=A/Gである。A=170、G=0.85なら200円/GBP。Aが一定でGが0.80に低下すると212.5円/GBPになる。掛け算では円とポンドが残るため単位の約分が成立しない。",
+            "8日値の表示が四捨五入ならA=174.245〜174.255、G=0.834895〜0.834905の範囲。商の下限は分子最小・分母最大、上限は逆の組合せ。市場価格の信頼区間ではない。",
+            "2026年12月7日JPY174.31、GBP0.83670、8日JPY174.25、GBP0.83490。換算値は約208.3303→208.7076円/GBP。JPY欄低下にもかかわらずGBP欄の相対低下が大きいため商は増加した。",
+            "仮想の8,000 GBPの漏水調査装置と国内費40万円。190、200、210円/GBPで総額192、200、208万円。200円で外貨費は80%、相場1%上昇で総額0.8%増。予算200万円で国内費40万円を確保するなら210円で機器費上限は約7,619 GBP。"
+          ],
+          "figures": [
+            "definition",
+            "route",
+            "history"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "ECB",
+            "CAT",
+            "IT07",
+            "IT08"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "definition": [
+          "円/GBP"
+        ],
+        "principle": [
+          "交換比率",
+          "対数差"
+        ],
+        "critical": [
+          "欠測",
+          "非公表"
+        ],
+        "contrast": [
+          "公表対象日"
+        ],
+        "practice": [
+          "固定費",
+          "見積有効期間"
+        ],
+        "number": [
+          "8,000 GBP"
+        ]
+      }
+    }
+  },
+  "contract_version": 1
+}
