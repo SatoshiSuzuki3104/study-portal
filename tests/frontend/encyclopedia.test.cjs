@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -322,6 +322,31 @@ test('new reference diagrams preserve distinct units and signed series', () => {
     ...Object.keys(comparisons),
     ...indicator.indicatorSignedIds,
     ...indicator.indicatorAngleIds,
+  ];
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('layer diagrams represent actual height and depth, not fabricated evaluation bands', () => {
+  const layers = indicator.indicatorLayerRefs;
+  assert.equal(Object.keys(layers).length, 27);
+  assert.equal(layers['SOIL.09'][1], 27);
+  assert.equal(layers['SOIL.09'][2], 81);
+  assert.equal(layers['WND.09'][1], 180);
+  assert.equal(layers['EQ.20'][1], 70);
+  assert.equal(indicator.indicatorReferencePosition('wind', 180), 0);
+  assert.equal(indicator.indicatorReferencePosition('soil', 81), 1);
+  assert.equal(indicator.indicatorReferencePosition('quake', 70), 0.1);
+  assert.equal(indicator.indicatorReferencePosition('soil', -1), null);
+  assert.equal(indicator.indicatorPowerIds.length, 3);
+  assert.equal(indicator.indicatorFractionIds.length, 2);
+  const ids = [
+    ...Object.keys(indicator.indicatorComparisons),
+    ...indicator.indicatorSignedIds,
+    ...indicator.indicatorAngleIds,
+    ...Object.keys(layers),
+    ...indicator.indicatorPowerIds,
+    ...indicator.indicatorFractionIds,
   ];
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);

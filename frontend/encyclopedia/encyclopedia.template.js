@@ -1675,6 +1675,177 @@
       ),
     );
   }
+  const indicatorLayerRefs = {
+    'SOIL.01': ['soil', 0, 0],
+    'SOIL.10': ['soil', 0, 0],
+    'SOIL.11': ['soil', 0, 0],
+    'SOIL.02': ['soil', 6, 6],
+    'SOIL.15': ['soil', 6, 6],
+    'SOIL.03': ['soil', 18, 18],
+    'SOIL.16': ['soil', 18, 18],
+    'SOIL.04': ['soil', 54, 54],
+    'SOIL.17': ['soil', 54, 54],
+    'SOIL.05': ['soil', 0, 1],
+    'SOIL.14': ['soil', 0, 1],
+    'SOIL.06': ['soil', 1, 3],
+    'SOIL.07': ['soil', 3, 9],
+    'SOIL.08': ['soil', 9, 27],
+    'SOIL.09': ['soil', 27, 81],
+    'SOIL.18': ['soil', 27, 81],
+    'SOIL.12': ['soil', 0, 27],
+    'SOIL.13': ['soil', 0, 81],
+    'WND.01': ['wind', 80, 80],
+    'WND.07': ['wind', 80, 80],
+    'WND.02': ['wind', 120, 120],
+    'WND.08': ['wind', 120, 120],
+    'WND.03': ['wind', 180, 180],
+    'WND.09': ['wind', 180, 180],
+    'EQ.19': ['quake', 0, 70],
+    'EQ.20': ['quake', 70, 300],
+    'EQ.21': ['quake', 300, 700],
+  };
+  const indicatorPowerIds = ['WND.04', 'WND.05', 'WND.06'];
+  const indicatorFractionIds = ['AST.16', 'AST.07'];
+  function indicatorReferencePosition(kind, value) {
+    const max = kind === 'wind' ? 180 : kind === 'quake' ? 700 : 81;
+    if (!Number.isFinite(value) || value < 0 || value > max) return null;
+    return kind === 'wind' ? 1 - value / max : value / max;
+  }
+  function renderIndicatorLayer(panel, definition) {
+    panel.dataset.displayType = 'layer_reference';
+    const [kind, lo, hi] = definition;
+    const unit = kind === 'wind' ? 'm' : kind === 'quake' ? 'km' : 'cm';
+    const title =
+      kind === 'wind' ? '地上高' : kind === 'quake' ? '震源深さの分類' : '地表からの深さ';
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 220');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '220');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', title + ' ' + lo + '–' + hi + ' ' + unit);
+    const add = (tag, attrs, label) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      if (label) node.textContent = label;
+      svg.append(node);
+    };
+    const y = (v) => 20 + indicatorReferencePosition(kind, v) * 180;
+    const ground = kind === 'wind' ? 200 : 20;
+    add('rect', {
+      x: 75,
+      y: 20,
+      width: 105,
+      height: 180,
+      fill: kind === 'wind' ? '#83b9dd' : '#b7926b',
+      opacity: 0.18,
+    });
+    add('line', {
+      x1: 55,
+      x2: 200,
+      y1: ground,
+      y2: ground,
+      stroke: 'currentColor',
+      'stroke-width': 2,
+    });
+    const ticks =
+      kind === 'wind' ? [0, 80, 120, 180] : kind === 'quake' ? [0, 70, 300, 700] : [0, 27, 54, 81];
+    for (const tick of ticks) {
+      add('line', {
+        x1: 70,
+        x2: 180,
+        y1: y(tick),
+        y2: y(tick),
+        stroke: 'currentColor',
+        opacity: 0.3,
+      });
+      add(
+        'text',
+        { x: 65, y: y(tick) + 4, fill: 'currentColor', 'text-anchor': 'end', 'font-size': 11 },
+        tick + ' ' + unit,
+      );
+    }
+    const top = Math.min(y(lo), y(hi));
+    if (lo === hi) {
+      add('line', { x1: 75, x2: 180, y1: top, y2: top, stroke: '#2876a9', 'stroke-width': 4 });
+    } else {
+      add('rect', {
+        x: 75,
+        y: top,
+        width: 105,
+        height: Math.abs(y(hi) - y(lo)),
+        fill: '#2876a9',
+        opacity: 0.65,
+      });
+    }
+    const range =
+      kind === 'quake'
+        ? lo === 300
+          ? '300以上'
+          : lo + '以上 ' + hi + '未満'
+        : lo === hi
+          ? lo
+          : lo + '–' + hi;
+    panel.append(E('strong', title + '：' + range + ' ' + unit), svg);
+    panel.append(
+      E(
+        'small',
+        '観測・モデルの対象位置を示す定義図。現在値の適否を示すものではありません。',
+        'official-meta',
+      ),
+    );
+  }
+  function renderIndicatorPower(panel) {
+    panel.dataset.displayType = 'physical_relation';
+    const graph = E('div', null, 'official-compare');
+    for (const speed of [1, 2, 3]) {
+      const factor = speed ** 3;
+      const row = E('div', null, 'official-compare-row');
+      row.append(E('strong', '風速 ' + speed + '倍'), E('b', '風力密度 ' + factor + '倍'));
+      const track = E('div', null, 'official-compare-track');
+      const fill = E('span');
+      fill.style.width = (factor / 27) * 100 + '%';
+      track.append(fill);
+      row.append(track);
+      graph.append(row);
+    }
+    panel.append(
+      graph,
+      E('p', 'P/A = ½ρv³（密度一定の理論値。実発電量ではない）', 'official-reference'),
+    );
+  }
+  function renderIndicatorFraction(panel, c, rec) {
+    panel.dataset.displayType = 'bounded_quantity';
+    const moon = c.id === 'AST.16';
+    const max = moon ? 100 : 86400;
+    const unit = moon ? '%' : 's';
+    const graph = E('div', null, 'official-deviation');
+    const labels = E('div', null, 'official-deviation-labels');
+    labels.append(
+      E('span', '0 ' + unit),
+      E('span', max / 2 + ' ' + unit),
+      E('span', max + ' ' + unit),
+    );
+    const track = E('div', null, 'official-compare-track');
+    const valid = rec.unitMatch && !rec.partial && rec.value >= 0 && rec.value <= max;
+    if (valid) {
+      const fill = E('span');
+      fill.style.width = (rec.value / max) * 100 + '%';
+      track.append(fill);
+    }
+    graph.append(labels, track);
+    panel.append(graph);
+    panel.append(
+      E(
+        'small',
+        moon
+          ? '照明率0～100%。月の満ち欠けの方向は判定しない。'
+          : '昼間の長さ0～86400秒。実際の日照時間とは別。',
+        'official-meta',
+      ),
+    );
+    if (!valid) panel.append(E('small', '選択値未確認：マーカーなし', 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -1865,6 +2036,12 @@
       renderIndicatorAnomaly(panel, c, rec, rule);
     } else if (rule && indicatorAngleIds.includes(c.id)) {
       renderIndicatorAngle(panel, c);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorLayerRefs, c.id)) {
+      renderIndicatorLayer(panel, indicatorLayerRefs[c.id]);
+    } else if (rule && indicatorPowerIds.includes(c.id)) {
+      renderIndicatorPower(panel);
+    } else if (rule && indicatorFractionIds.includes(c.id)) {
+      renderIndicatorFraction(panel, c, rec);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');
