@@ -799,11 +799,18 @@
       esoMatch &&
       photo.url === `https://cdn.eso.org/images/screen/${esoMatch[1]}.jpg` &&
       photo.license === 'CC BY 4.0';
-    if (!nasa && !esa && !planet && !eso) return;
+    const usgs =
+      item.id === 'V47' &&
+      photo.source === 'https://www.usgs.gov/media/images/grand-prismatic-spring-0' &&
+      photo.source === item.url &&
+      photo.url === 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
+      photo.license === 'Public Domain';
+    if (!nasa && !esa && !planet && !eso && !usgs) return;
     let provider = 'NASA Photojournal';
     if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     else if (eso) provider = 'ESO';
+    else if (usgs) provider = 'USGS';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
@@ -812,6 +819,7 @@
     const license = node('a', '', photo.license);
     license.href = 'https://creativecommons.org/licenses/by/4.0/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
+    if (usgs) license.href = photo.source;
     if (planet) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
