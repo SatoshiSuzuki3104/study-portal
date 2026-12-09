@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P67: [
+        'https://commons.wikimedia.org/wiki/File:Kettle_Lake_GLSP.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kettle_Lake_GLSP.jpg/330px-Kettle_Lake_GLSP.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P68: [
+        'https://commons.wikimedia.org/wiki/File:Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/37/Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P69: [
+        'https://commons.wikimedia.org/wiki/File:HarjuOsEsker.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/HarjuOsEsker.jpg/330px-HarjuOsEsker.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P73: [
+        'https://commons.wikimedia.org/wiki/File:Hanging_valley_-_geograph.org.uk_-_2701802.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hanging_valley_-_geograph.org.uk_-_2701802.jpg/330px-Hanging_valley_-_geograph.org.uk_-_2701802.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P74: [
+        'https://commons.wikimedia.org/wiki/File:Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg/330px-Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
+        'CC BY 4.0',
+      ],
       P35: [
         'https://commons.wikimedia.org/wiki/File:Iceberg_near_sanderson_hope_2007-07-24_1.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Iceberg_near_sanderson_hope_2007-07-24_1.jpg/330px-Iceberg_near_sanderson_hope_2007-07-24_1.jpg',
