@@ -1573,7 +1573,7 @@
         const raw = packet.rows.map((row) =>
           Object.fromEntries(columns.map((key, i) => [key, row[i]])),
         );
-        const bytes = new TextEncoder().encode(JSON.stringify(raw) + '\\n');
+        const bytes = new TextEncoder().encode(JSON.stringify(raw) + '\n');
         const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
         const hex = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
           '',
