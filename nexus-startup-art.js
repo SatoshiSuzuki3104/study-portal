@@ -577,7 +577,19 @@
 @keyframes nx-art-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @keyframes nx-art-meteor{0%,100%{transform:translate(12px,-12px);opacity:.15}45%{opacity:1}85%{transform:translate(-15px,15px);opacity:.1}}
 @media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
-@media(max-height:480px){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art svg{max-height:92px}:is(#storageStartup,#nx-launch-gallery) .nx-launch-art{margin-bottom:6px;padding:5px 10px}}
+@media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:92px}#nx-launch-gallery .nx-launch-art{margin-bottom:6px;padding:5px 10px}}
+#storageStartup .nx-launch-art{width:100%;max-width:none;flex:0 0 auto;margin:0 auto clamp(10px,2vh,24px);padding:clamp(10px,2.5vmin,30px) 0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+#storageStartup .nx-launch-art .nx-art-top{font-size:clamp(12px,2vmin,20px);letter-spacing:.14em;width:100%;box-sizing:border-box;text-align:left}
+#storageStartup .nx-launch-art svg{width:100%;height:clamp(150px,44vh,680px);height:clamp(150px,44dvh,680px);max-height:none;margin:0 auto}
+#storageStartup .nx-launch-art .nx-art-title{font-size:clamp(20px,4vmin,40px);line-height:1.25;overflow-wrap:anywhere;color:#fff}
+#storageStartup .nx-launch-art .nx-art-en{font-size:clamp(11px,1.8vmin,18px);margin:5px 0 0;letter-spacing:.13em}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-art-fact{box-sizing:border-box;border:1px solid #8ccebd70;border-radius:12px;background:#0b252c9c;text-align:left;color:#fff;padding:12px;line-height:1.6}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art .nx-art-fact-label{display:block;color:#c5f4de;font-size:.85em;font-weight:700;letter-spacing:.12em;margin-bottom:5px}
+#storageStartup .nx-launch-art .nx-art-fact{width:min(100%,1000px);margin:clamp(10px,2vh,22px) auto 0;font-size:clamp(16px,2.6vmin,24px);padding:clamp(12px,2.5vmin,24px)}
+#storageStartup .nx-launch-art .nx-art-note{font-size:clamp(10px,1.5vmin,14px);margin-top:8px}
+@media(max-width:600px){#storageStartup .nx-launch-art svg{height:auto;max-height:42dvh}#storageStartup .nx-launch-art .nx-art-top{letter-spacing:.05em}#storageStartup .nx-launch-art .nx-art-fact{font-size:16px}}
+@media(max-height:650px) and (min-width:601px){#storageStartup .nx-launch-art{padding:5px 0;margin-bottom:8px}#storageStartup .nx-launch-art svg{height:30vh;height:30dvh;max-height:none}#storageStartup .nx-launch-art .nx-art-fact{margin-top:8px;padding:8px 12px;font-size:16px}#storageStartup .nx-launch-art .nx-art-title{font-size:22px}}
+@media(max-height:430px){#storageStartup .nx-launch-art svg{height:110px;max-height:110px}#storageStartup .nx-launch-art .nx-art-title{font-size:18px}#storageStartup .nx-launch-art .nx-art-fact{font-size:14px;padding:8px}}
 `;
   function makeArt(entry) {
     const index = entry.theme;
@@ -588,7 +600,7 @@
     art.dataset.theme = String(index + 1);
     art.dataset.categories = codes;
     art.style.setProperty('--nx-color', '#' + color);
-    art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare ? 'nx-rare' : ''}">${isRare ? 'SPECIAL ' + probabilities[index - 15] : String(index + 1).padStart(2, '0') + ' / 15'}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8, (i) => line(20 + i * 40, 10, 20 + i * 40, 162, 'opacity=".07"'))}${seq(4, (i) => line(12, 25 + i * 40, 308, 25 + i * 40, 'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact">${facts[index][entry.fact]}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
+    art.innerHTML = `<div class="nx-art-top"><span>NEXUS / OBSERVATORY</span><span class="${isRare ? 'nx-rare' : ''}">${isRare ? 'SPECIAL ' + probabilities[index - 15] : String(index + 1).padStart(2, '0') + ' / 15'}</span></div><svg viewBox="0 0 320 172" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${seq(8, (i) => line(20 + i * 40, 10, 20 + i * 40, 162, 'opacity=".07"'))}${seq(4, (i) => line(12, 25 + i * 40, 308, 25 + i * 40, 'opacity=".07"'))}${draw()}</svg><div class="nx-art-title">${title}</div><div class="nx-art-en" lang="en">${english}</div><div class="nx-art-fact"><span class="nx-art-fact-label">SCIENCE NOTE / 科学の豆知識</span>${facts[index][entry.fact]}</div><div class="nx-art-note">科学観測のイメージ演出・実測値ではありません</div>`;
     return art;
   }
 
