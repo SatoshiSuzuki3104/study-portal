@@ -41,6 +41,9 @@ export function createKnowledgeIndex(scope) {
   function remove(kind, id) {
     return rows.delete(key(kind, id));
   }
+  function copyItem(item) {
+    return { ...item, tags: [...item.tags] };
+  }
   function search(query, { kind = null, offset = 0, limit = 30 } = {}) {
     const terms = norm(query).split(/\s+/u).filter(Boolean);
     if (terms.length === 0) return { total: 0, items: [] };
@@ -60,7 +63,7 @@ export function createKnowledgeIndex(scope) {
     );
     return {
       total: matches.length,
-      items: matches.slice(start, start + size).map(({ item }) => ({ ...item, tags: [...item.tags] })),
+      items: matches.slice(start, start + size).map(({ item }) => copyItem(item)),
     };
   }
   function related(kind, id, limit = 12) {
@@ -69,6 +72,8 @@ export function createKnowledgeIndex(scope) {
     const tags = new Set(source.tags);
     const size = Number.isSafeInteger(limit) ? Math.max(1, Math.min(20, limit)) : 12;
     const targetKey = (edge) => key(edge.target.kind, edge.target.id);
+    const compareEdges = (a, b) =>
+      b.evidence.length - a.evidence.length || targetKey(a).localeCompare(targetKey(b));
     return [...rows.values()]
       .filter(({ item }) => key(item.kind, item.id) !== key(kind, id))
       .map(({ item }) => ({
@@ -78,10 +83,7 @@ export function createKnowledgeIndex(scope) {
         evidence: item.tags.filter((t) => tags.has(t)),
       }))
       .filter((edge) => edge.evidence.length)
-      .sort(
-        (a, b) =>
-          b.evidence.length - a.evidence.length || targetKey(a).localeCompare(targetKey(b)),
-      )
+      .sort(compareEdges)
       .slice(0, size);
   }
   return { upsert, remove, search, related, clear: () => rows.clear(), size: () => rows.size };
