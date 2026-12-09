@@ -1,0 +1,27 @@
+name: B01 SF6 isolated browser audit
+on:
+  push:
+    branches: ['diagnostics/b01-atmos-sf6-browser-20261210']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Pinned real item browser audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '4c36941577b1320286fa70f969f9cb6dd690d0d0'
+          python .github/audits/b01-sf6-browser.py
+        env:
+          PYTHONUNBUFFERED: '1'
