@@ -583,6 +583,7 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
   );
   const renderer = vm.runInNewContext(source + '\nrenderOfficialIndicator', {
     E: node,
+    fmt: (value) => String(value),
     safeLink: (url, label) => node('a', label),
     document: {
       createElementNS: (ns, tag) => node(tag),
