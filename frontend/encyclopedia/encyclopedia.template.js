@@ -146,6 +146,9 @@
 .world523-dialog .world526-study-tools{border-block:1px solid #8884;margin:8px 0 16px;padding:10px 0}
 .world523-dialog .world526-study-controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .world523-dialog .world526-study-controls label{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.world523-dialog .world526-chapter-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.world523-dialog .world526-chapter-nav:empty{display:none}
+.world523-dialog .world526-chapter-nav select{min-width:0;max-width:100%;flex:1 1 220px}
 .world523-dialog .world526-study-hidden{display:none!important}
 .world523-dialog .world526-review-panel[hidden],.world523-dialog .world526-personal-notes[hidden]{display:none}
 .world523-dialog .world526-review-quote{border-left:3px solid #178372;padding-left:12px}

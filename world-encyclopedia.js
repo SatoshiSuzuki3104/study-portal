@@ -2671,8 +2671,41 @@ function studyTools526(root, entry) {
       }
     }
   }
+  const chapters = [...root.querySelectorAll('.world526-chapter > h3')];
+  const navigator = make('div', null, 'world526-chapter-nav');
+  if (chapters.length) {
+    const select = make('select');
+    select.setAttribute('aria-label', '章を選択');
+    chapters.forEach((heading, index) => {
+      const option = make(
+        'option',
+        index + 1 + ' / ' + chapters.length + ' ｜ ' + heading.textContent,
+      );
+      option.value = String(index);
+      select.append(option);
+    });
+    const jump = (index) => {
+      if (!chapters[index]) return;
+      if (mode.value === 'review') {
+        mode.value = 'read';
+        setMode();
+      }
+      select.value = String(index);
+      chapters[index].tabIndex = -1;
+      chapters[index].focus({ preventScroll: true });
+      chapters[index].scrollIntoView({ block: 'start' });
+      previous.disabled = index === 0;
+      next.disabled = index === chapters.length - 1;
+    };
+    const previous = btn('前の章', () => jump(Number(select.value) - 1));
+    const next = btn('次の章', () => jump(Number(select.value) + 1));
+    previous.disabled = true;
+    next.disabled = chapters.length === 1;
+    select.onchange = () => jump(Number(select.value));
+    navigator.append(select, previous, next);
+  }
   mode.onchange = setMode;
-  bar.append(controls, status, notes, review);
+  bar.append(controls, navigator, status, notes, review);
   root.prepend(bar);
 }
   const validator = createEncyclopediaValidator();
@@ -2796,6 +2829,9 @@ function studyTools526(root, entry) {
 .world523-dialog .world526-study-tools{border-block:1px solid #8884;margin:8px 0 16px;padding:10px 0}
 .world523-dialog .world526-study-controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .world523-dialog .world526-study-controls label{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.world523-dialog .world526-chapter-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.world523-dialog .world526-chapter-nav:empty{display:none}
+.world523-dialog .world526-chapter-nav select{min-width:0;max-width:100%;flex:1 1 220px}
 .world523-dialog .world526-study-hidden{display:none!important}
 .world523-dialog .world526-review-panel[hidden],.world523-dialog .world526-personal-notes[hidden]{display:none}
 .world523-dialog .world526-review-quote{border-left:3px solid #178372;padding-left:12px}

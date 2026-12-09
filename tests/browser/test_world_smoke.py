@@ -82,11 +82,8 @@ def check_encyclopedia_study_tools(browser):
         '<p class="world526-key">熱収支の定義を確認しましょう。</p>'
         "</article></section>"
     )
-    page.add_script_tag(
-        content=(ROOT / "frontend/encyclopedia/editorial-emphasis.js").read_text(
-            encoding="utf-8"
-        )
-    )
+    script = ROOT / "frontend/encyclopedia/editorial-emphasis.js"
+    page.add_script_tag(content=script.read_text(encoding="utf-8"))
     page.evaluate("""() => {
         const root = document.querySelector('#study');
         const entry = {

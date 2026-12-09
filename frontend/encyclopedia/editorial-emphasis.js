@@ -605,7 +605,40 @@ function studyTools526(root, entry) {
       }
     }
   }
+  const chapters = [...root.querySelectorAll('.world526-chapter > h3')];
+  const navigator = make('div', null, 'world526-chapter-nav');
+  if (chapters.length) {
+    const select = make('select');
+    select.setAttribute('aria-label', '章を選択');
+    chapters.forEach((heading, index) => {
+      const option = make(
+        'option',
+        index + 1 + ' / ' + chapters.length + ' ｜ ' + heading.textContent,
+      );
+      option.value = String(index);
+      select.append(option);
+    });
+    const jump = (index) => {
+      if (!chapters[index]) return;
+      if (mode.value === 'review') {
+        mode.value = 'read';
+        setMode();
+      }
+      select.value = String(index);
+      chapters[index].tabIndex = -1;
+      chapters[index].focus({ preventScroll: true });
+      chapters[index].scrollIntoView({ block: 'start' });
+      previous.disabled = index === 0;
+      next.disabled = index === chapters.length - 1;
+    };
+    const previous = btn('前の章', () => jump(Number(select.value) - 1));
+    const next = btn('次の章', () => jump(Number(select.value) + 1));
+    previous.disabled = true;
+    next.disabled = chapters.length === 1;
+    select.onchange = () => jump(Number(select.value));
+    navigator.append(select, previous, next);
+  }
   mode.onchange = setMode;
-  bar.append(controls, status, notes, review);
+  bar.append(controls, navigator, status, notes, review);
   root.prepend(bar);
 }
