@@ -81,6 +81,7 @@ function normalizePaperStudy(x) {
     events: sp32Map(o.events),
     aliases: sp32Map(o.aliases),
     reviews: sp32Map(o.reviews),
+    researchNotes: sp32Map(o.researchNotes),
   };
 }
 function paperData() {
@@ -987,6 +988,53 @@ function paperResearchNoteSpec() {
     })
   );
 }
+function paperResearchLibraryRows(map) {
+  return Object.entries(map)
+    .filter(([id, row]) => paperValidKey(id) && row && typeof row.savedAt === 'string')
+    .map(([id, row]) => {
+      try {
+        return [id, { savedAt: row.savedAt, note: paperResearchParseNote(JSON.stringify(row.note)) }];
+      } catch (_) {
+        return null;
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => b[1].savedAt.localeCompare(a[1].savedAt) || a[0].localeCompare(b[0]));
+}
+function paperResearchLibraryCheck(map, note) {
+  const candidate = JSON.stringify(note);
+  const rows = paperResearchLibraryRows(map);
+  if (rows.some(([, row]) => JSON.stringify(row.note) === candidate))
+    throw Error('同じ内容の研究ノートが登録済みです。');
+  if (Object.keys(map).length >= 20) throw Error('保存上限20件です。書き出して整理してください。');
+  if (JSON.stringify(map).length + candidate.length + 200 > 256000)
+    throw Error('研究ノート容量上限に達しました。書き出して整理してください。');
+}
+function paperResearchLibraryScope() {
+  return window.portalDiscoveryContext?.()?.scope || null;
+}
+async function paperResearchLibraryPersist(scope, mutate) {
+  if (!scope || paperResearchLibraryScope() !== scope) throw Error('保存先を確認できません。');
+  const data = paperData();
+  const previous = data.researchNotes;
+  const next = { ...previous };
+  mutate(next);
+  data.researchNotes = next;
+  // The existing account-aware persistence and cloud conflict handling own all writes.
+  persist();
+  if (!storageOK) {
+    data.researchNotes = previous;
+    throw Error('保存要求に失敗しました。JSON書出を利用してください。');
+  }
+  await window.portalDB.flush();
+  if (paperResearchLibraryScope() !== scope)
+    throw Error('保存後にアカウント状態が変化しました。再表示して確認してください。');
+}
+function paperResearchRefreshLibrary() {
+  const box = $('paperResearchNotes');
+  if (box?.open) box.dispatchEvent(new Event('paper-research-refresh'));
+}
+
 function paperRenderResearchNotes(panel) {
   const box = document.createElement('details');
   box.id = 'paperResearchNotes';
@@ -995,7 +1043,7 @@ function paperRenderResearchNotes(panel) {
   const note = document.createElement('p');
   note.className = 'muted';
   note.textContent =
-    '研究結果のJSONを貼り付け、内容を確認してファイル保存します。資料の確認範囲は入力者の申告であり、この画面では原典照合しません。クラウド同期・自動保存・学習完了認定は行いません。';
+    '研究結果のJSONを貼り付け、内容を確認してファイル保存します。資料の確認範囲は入力者の申告であり、この画面では原典照合しません。ライブラリ保存は明示操作のみで、既存の保存先・同期設定を使用します。学習完了認定は行いません。';
   const label = document.createElement('label');
   label.textContent = '研究ノートJSON ';
   const input = document.createElement('textarea');
@@ -1094,8 +1142,85 @@ function paperRenderResearchNotes(panel) {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   };
-  actions.append(verify, save, clear);
-  box.append(title, note, label, actions, status, preview);
+  const keep = document.createElement('button');
+  keep.type = 'button';
+  keep.textContent = '研究ライブラリに保存';
+  const library = document.createElement('div');
+  const libraryStatus = item('p', '');
+  libraryStatus.setAttribute('role', 'status');
+  let busy = false;
+  const refreshLibrary = () => {
+    library.replaceChildren(item('h3', '保存済み研究ノート'));
+    const scope = paperResearchLibraryScope();
+    if (!scope) {
+      library.append(item('p', '保存先の準備中・同期競合中は利用できません。'));
+      return;
+    }
+    const rows = paperResearchLibraryRows(paperData().researchNotes);
+    library.append(item('p', rows.length + '件（上限20件）｜現在の保存先のみ'));
+    for (const [id, row] of rows) {
+      const line = document.createElement('div');
+      line.className = 'row';
+      const load = item('button', '読込：' + row.note.question);
+      load.type = 'button';
+      load.onclick = () => {
+        if (paperResearchLibraryScope() !== scope) return;
+        if (input.value.trim() && !window.confirm('現在の入力を保存済みノートに置き換えますか？'))
+          return;
+        input.value = JSON.stringify(row.note);
+        verify.click();
+      };
+      const remove = item('button', '削除');
+      remove.type = 'button';
+      remove.onclick = async () => {
+        if (busy || !window.confirm('この研究ノートを削除しますか？ 必要なら先にJSON書出してください。'))
+          return;
+        busy = true;
+        try {
+          await paperResearchLibraryPersist(scope, (map) => {
+            delete map[id];
+          });
+          libraryStatus.textContent = '端末保存処理完了。クラウド反映は同期状態をご確認ください。';
+        } catch (error) {
+          libraryStatus.textContent = error.message;
+        } finally {
+          busy = false;
+          if (box.isConnected) refreshLibrary();
+        }
+      };
+      line.append(load, remove, item('small', row.savedAt.slice(0, 10)));
+      library.append(line);
+    }
+  };
+  keep.onclick = async () => {
+    if (busy || !current) {
+      libraryStatus.textContent = '先に形式検査を実行してください。';
+      return;
+    }
+    const scope = paperResearchLibraryScope();
+    const candidate = current;
+    busy = true;
+    try {
+      await paperResearchLibraryPersist(scope, (map) => {
+        paperResearchLibraryCheck(map, candidate);
+        const id = 'research:' + paperId();
+        if (Object.hasOwn(map, id)) throw Error('保存IDの衝突。再試行してください。');
+        map[id] = { savedAt: new Date().toISOString(), note: candidate };
+      });
+      libraryStatus.textContent = '端末保存処理完了。クラウド反映は同期状態をご確認ください。';
+    } catch (error) {
+      libraryStatus.textContent = error.message;
+    } finally {
+      busy = false;
+      if (box.isConnected) refreshLibrary();
+    }
+  };
+  box.addEventListener('toggle', () => {
+    if (box.open) refreshLibrary();
+  });
+  box.addEventListener('paper-research-refresh', refreshLibrary);
+  actions.append(verify, save, keep, clear);
+  box.append(title, note, label, actions, status, preview, libraryStatus, library);
   panel.append(box);
 }
 
@@ -2167,6 +2292,7 @@ $('paperHeatYear').onchange = paperRenderProgress;
 function paperRender() {
   paperFieldOptions();
   paperRenderResearchLab();
+  paperResearchRefreshLibrary();
   paperRenderDaily();
   let type = $('paperType'),
     old = type.value,
