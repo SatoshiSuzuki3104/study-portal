@@ -1779,7 +1779,7 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10"
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-11"
     )
 
     def serve_script(route):
@@ -1847,10 +1847,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=6") == 1
+    assert scripts.count("world-loader.js?v=7") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=6") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=6").has_attr("defer")
+    assert scripts.index("world-loader.js?v=7") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=7").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2393,6 +2393,15 @@ def main():
         assert page.get_by_label("比較系列B", exact=True).is_visible()
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
+        b_options = page.get_by_label("比較系列B", exact=True).locator("option")
+        assert b_options.filter(has_text="同一系列").first.is_disabled()
+        assert b_options.filter(has_text="比較可能").count() >= 1
+        lag = page.get_by_label("時間差（Bの日付－Aの日付）", exact=True)
+        lag.select_option("30")
+        assert page.locator(".world500-analysis-warning").is_visible()
+        assert page.get_by_label("比較系列B", exact=True).input_value() == ""
+        lag.select_option("0")
+        assert page.locator(".world500-analysis-warning").count() == 0
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         page.set_viewport_size({"width": 390, "height": 844})
         assert grid.evaluate(columns) == 1
@@ -2448,6 +2457,21 @@ def main():
             assert spacing["count"] == 6 and spacing["separated"], (width, spacing)
             assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
         page.set_viewport_size({"width": 1200, "height": 900})
+        picker = page.locator(".world500-chart-picker")
+        picker.get_by_role("button", name="表示候補を全解除", exact=True).click()
+        for label in (
+            "単一グラフのみチェック",
+            "複合グラフのみチェック",
+            "すべての項目をチェック",
+        ):
+            toggle = picker.get_by_role("button", name=label, exact=True)
+            assert toggle.is_enabled()
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "true"
+            assert picker.locator("input[data-chart-choice]:checked").count() > 0
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false"
+            assert picker.locator("input[data-chart-choice]:checked").count() == 0
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
         check_catalog_event_ledgers(page)
