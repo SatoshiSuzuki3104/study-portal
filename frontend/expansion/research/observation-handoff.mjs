@@ -1,0 +1,134 @@
+// Read-only, explicit observation-to-research draft handoff. No network or storage.
+
+function validDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function cleanText(value, limit) {
+  if (typeof value !== 'string' || /[\u0000-\u001f\u007f]/.test(value)) return null;
+  const trimmed = value.trim();
+  return trimmed && trimmed.length <= limit ? trimmed : null;
+}
+
+export function buildObservationResearchDraft(selection, catalog) {
+  if (!selection || !(catalog instanceof Map)) return null;
+  const { series, start, end, period, style } = selection;
+  if (!validDay(start) || !validDay(end) || start > end) return null;
+  if (!['day', 'month', 'year', 'hour'].includes(period)) return null;
+  if (!Array.isArray(series) || !series.length || series.length > 4) return null;
+  // Transformed, text and event charts need a separate evidence contract.
+  if (['index', 'convert', 'clock', 'event', 'rose'].includes(style)) return null;
+  const rows = [];
+  const seen = new Set();
+  for (const item of series) {
+    if (!item || item.valueType === 'text') return null;
+    const metric = catalog.get(item.id);
+    const id = cleanText(item.id, 40);
+    const name = cleanText(metric?.name, 120);
+    const source = cleanText(item.source, 100);
+    const unit = cleanText(item.unit, 40);
+    const location = cleanText(item.location, 100);
+    const kind = item.kind;
+    if (!id || !name || !source || !unit || !location || metric?.supported !== true) return null;
+    if (!['OBS', 'FCST', 'ANALYSIS', 'DERIVED', 'CALC'].includes(kind)) return null;
+    const snapshot = kind === 'FCST' ? cleanText(item.snapshot, 100) : null;
+    if (kind === 'FCST' && !snapshot) return null;
+    const key = JSON.stringify([id, source, unit, location, kind, snapshot]);
+    if (seen.has(key)) return null;
+    seen.add(key);
+    rows.push({ id, name, source, unit, location, kind, ...(snapshot ? { snapshot } : {}) });
+  }
+  const names = [...new Set(rows.map((row) => row.name))];
+  const question = `${names.join('・')}の変動を説明する原理、関連研究、検証方法は何か？`;
+  const context = JSON.stringify({
+    note: 'グラフの表示条件のみ。数値・因果関係・品質・原典の真正性は未照合。',
+    start,
+    end,
+    period,
+    series: rows,
+  });
+  return question.length <= 500 && context.length <= 2000 ? { question, context } : null;
+}
+
+export function createObservationResearchHandoff({ catalog, getSession, openResearch, document, confirmReplace }) {
+  if (
+    typeof getSession !== 'function' ||
+    typeof openResearch !== 'function' ||
+    !document ||
+    typeof confirmReplace !== 'function'
+  ) {
+    throw new Error('research handoff host required');
+  }
+  return function handoff(selection) {
+    const initial = getSession();
+    if (!initial?.authorized || !initial.scope || initial.epoch == null) return 'unavailable';
+    const active = () => {
+      const current = getSession();
+      return (
+        current?.authorized === true &&
+        current.scope === initial.scope &&
+        current.epoch === initial.epoch
+      );
+    };
+    const draft = buildObservationResearchDraft(selection, catalog);
+    if (!draft) return 'unsupported';
+    if (!active() || openResearch() !== true || !active()) return 'unavailable';
+    const question = document.getElementById('paperResearchQuestion');
+    const context = document.getElementById('paperResearchContext');
+    const EventClass = document.defaultView?.Event;
+    if (!question || !context || typeof EventClass !== 'function') return 'unavailable';
+    if (
+      (question.value.trim() || context.value.trim()) &&
+      (question.value !== draft.question || context.value !== draft.context) &&
+      !confirmReplace()
+    ) {
+      return 'cancelled';
+    }
+    if (!active()) return 'unavailable';
+    if (
+      document.getElementById('paperResearchQuestion') !== question ||
+      document.getElementById('paperResearchContext') !== context
+    ) {
+      return 'unavailable';
+    }
+    question.value = draft.question;
+    context.value = draft.context;
+    question.dispatchEvent(new EventClass('input', { bubbles: true }));
+    question.focus();
+    return 'ready';
+  };
+}
+
+export function mountObservationResearchAction(root, { readSelection, handoff }) {
+  if (!root?.ownerDocument || typeof readSelection !== 'function' || typeof handoff !== 'function') {
+    throw new Error('research action host required');
+  }
+  const doc = root.ownerDocument;
+  const button = doc.createElement('button');
+  const status = doc.createElement('span');
+  button.type = 'button';
+  button.textContent = 'このグラフから文献探究';
+  status.setAttribute('role', 'status');
+  const messages = {
+    ready: '探究の下書きを入力しました。内容を確認してから生成してください。',
+    unsupported: 'この表示条件は引き継げません。数値系列を1〜4件選んでください。',
+    cancelled: '入力済みの探究内容を保持しました。',
+    unavailable: '探究画面または認証状態を確認してください。',
+  };
+  const click = () => {
+    try {
+      status.textContent = messages[handoff(readSelection())] ?? messages.unavailable;
+    } catch {
+      status.textContent = messages.unavailable;
+    }
+  };
+  button.addEventListener('click', click);
+  root.append(button, status);
+  return () => {
+    button.removeEventListener('click', click);
+    button.remove();
+    status.remove();
+  };
+}
