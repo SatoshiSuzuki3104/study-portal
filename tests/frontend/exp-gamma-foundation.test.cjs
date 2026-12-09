@@ -58,7 +58,10 @@ test('EX09 synthetic audit points: provenance, zero, stale, scope and quota', as
   const limit = sample(500, points[2].measuredAt);
   const forecast = (p, l = limit) => monitor.capacityForecast(p, l, 'fixture', now, age);
   assert.equal(monitor.normalizeMeasurement(null, 'fixture', now, age).status, 'unmeasured');
-  assert.equal(monitor.normalizeMeasurement(sample(0, limit.measuredAt), 'fixture', now, age).value, 0);
+  assert.equal(
+    monitor.normalizeMeasurement(sample(0, limit.measuredAt), 'fixture', now, age).value,
+    0,
+  );
   assert.equal(monitor.normalizeMeasurement(points[0], 'other', now, age).status, 'unavailable');
   assert.equal(monitor.normalizeMeasurement(points[0], 'fixture', now, 1).status, 'stale');
   assert.equal(forecast(points).daysRemaining, 6);
@@ -75,7 +78,11 @@ test('EX09 synthetic audit points: provenance, zero, stale, scope and quota', as
   assert.equal(storage.usage.status, 'estimated');
   assert.equal(storage.usage.value, 0);
   const denied = await monitor.readBrowserStorage(
-    { estimate: async () => { throw new Error('denied'); } },
+    {
+      estimate: async () => {
+        throw new Error('denied');
+      },
+    },
     'fixture',
     now,
     age,

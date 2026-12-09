@@ -90,8 +90,10 @@ function capacityForecast(samples, limit, scope, now, maxAgeMs) {
   const elapsedDays = (timestamp(last.measuredAt) - timestamp(first.measuredAt)) / 86400000;
   if (elapsedDays < 1) return unavailable('insufficient-duration');
   const bytesPerDay = (last.value - first.value) / elapsedDays;
-  const daysRemaining = last.value >= cap.value ? 0 : bytesPerDay > 0 ? (cap.value - last.value) / bytesPerDay : null;
-  if (daysRemaining !== null && !Number.isFinite(daysRemaining)) return unavailable('invalid-projection');
+  const daysRemaining =
+    last.value >= cap.value ? 0 : bytesPerDay > 0 ? (cap.value - last.value) / bytesPerDay : null;
+  if (daysRemaining !== null && !Number.isFinite(daysRemaining))
+    return unavailable('invalid-projection');
   return {
     status: 'estimated',
     bytesPerDay,
@@ -109,7 +111,10 @@ function capacityForecast(samples, limit, scope, now, maxAgeMs) {
 
 async function readBrowserStorage(storage, scope, now, maxAgeMs) {
   if (typeof scope !== 'string' || !scope || !storage || typeof storage.estimate !== 'function') {
-    return { usage: { status: 'unavailable', value: null }, quota: { status: 'unavailable', value: null } };
+    return {
+      usage: { status: 'unavailable', value: null },
+      quota: { status: 'unavailable', value: null },
+    };
   }
   try {
     const result = await storage.estimate();
