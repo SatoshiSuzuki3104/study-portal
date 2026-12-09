@@ -581,26 +581,22 @@ test('final diagrams cover all registered definitions and keep personal observat
   assert.deepEqual([...all].sort(), catalogIds.sort());
 });
 
-test('indicator card period labels distinguish annual and monthly records from daily dates', () => {
+test('indicator card period labels distinguish annual, monthly and daily records', () => {
   const label = (period, extra) =>
     indicator.indicatorPeriodLabel({
       m: { period_type: period },
       r: { local_date: '2025-12-31', payload: { extra } },
     });
+  const annual = { period_type: 'year', period_label: '2025' };
+  const monthly = { period_type: 'month', period_label: '2025-12' };
   assert.equal(label(undefined, {}), '対象日：2025-12-31');
-  assert.equal(label('year', { period_type: 'year', period_label: '2025' }), '対象期間：2025（年次）');
-  assert.equal(
-    label('month', { period_type: 'month', period_label: '2025-12' }),
-    '対象期間：2025-12（月次）',
-  );
+  assert.equal(label('year', annual), '対象期間：2025（年次）');
+  assert.equal(label('month', monthly), '対象期間：2025-12（月次）');
   assert.match(label('year', {}), /対象期間：未確認/);
-  assert.match(label('year', { period_type: 'month', period_label: '2025-12' }), /不一致/);
-  assert.match(label('year', { period_type: 'year', period_label: '2025-12-31' }), /不正/);
-  assert.match(label('month', { period_type: 'month', period_label: '2025-13' }), /不正/);
-  assert.equal(
-    label(undefined, { period_type: 'year', period_label: '2025' }),
-    '対象期間：2025（年次）',
-  );
+  assert.match(label('year', monthly), /不一致/);
+  assert.match(label('year', { ...annual, period_label: '2025-12-31' }), /不正/);
+  assert.match(label('month', { ...monthly, period_label: '2025-13' }), /不正/);
+  assert.equal(label(undefined, annual), '対象期間：2025（年次）');
 });
 
 test('all 700 indicator cards dispatch without a generic fallback', () => {
