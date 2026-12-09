@@ -8,6 +8,8 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
+from check_encyclopedia_cache_update import check_encyclopedia_cache_update
+
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
@@ -1502,6 +1504,7 @@ def main():
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_encyclopedia_study_tools(browser)
         check_indicator_backgrounds(browser)
+        check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
         check_source_log_freshness(browser)
