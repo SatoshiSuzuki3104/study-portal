@@ -95,7 +95,8 @@
     "category": "大気",
     "body": "地上の雲よりはるかに高い中間圏の氷の雲を観察します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "summary": "2007年6月11日のAIM衛星観測による北極域の氷雲分布。高度約80 kmの氷粒子が日没後も太陽光を散乱します。白色は粒子密度が高い領域、黒色は欠測域を示す観測可視化です。"
   },
   {
     "id": "V08",
@@ -193,7 +194,8 @@
     "category": "宇宙",
     "body": "Juno探査機の近接観測で巨大惑星の雲の細かな模様を見られます。",
     "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
-    "credit": "NASA公式画像ページ"
+    "credit": "NASA/JPL-Caltech/SwRI/MSSS・Björn Jónsson（CC NC SA）",
+    "summary": "2019年11月3日、Junoが雲頂から約5,200 kmの高度で取得した北緯約38度の画像。渦状の雲と小規模な対流性の嵐が見えます。色強調処理を施した画像であり、原典で鑑賞します。"
   },
   {
     "id": "V15",
@@ -1290,8 +1292,9 @@
     "title": "グランド・プリズマティック温泉",
     "category": "地熱・生命",
     "body": "イエローストーンの色鮮やかな温泉を上空から見た資料。地熱環境に生きる微生物と水の色に注目します。画像は第三者の権利表示があるため公式ページで鑑賞します。",
-    "url": "https://science.nasa.gov/earth/earth-observatory/grand-prismatic-spring-yellowstone-4523/",
-    "credit": "NASA Earth Observatory掲載・DigitalGlobe著作権表示あり"
+    "url": "https://www.usgs.gov/media/images/grand-prismatic-spring-0",
+    "credit": "USGS（Public Domain）",
+    "summary": "米国最大の温泉を展望歩道から撮影した別資料。中心の青色と周辺の橙色の対比から、地熱水と微生物の生息環境を考察できます。既存紹介の衛星画像とは異なる地上写真です。"
   },
   {
     "id": "V48",
@@ -2244,8 +2247,9 @@
     "title": "M19 球状星団",
     "category": "宇宙",
     "body": "Hubble観測。へびつかい座方向にある星団。投影された輪郭を見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
-    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-19/",
+    "credit": "NASA・ESA・Hubble",
+    "summary": "約28,500光年先の球状星団。紫外・可視・近赤外の観測を組み合わせ、恒星集団の形成を研究しています。銀河中心の潮汐力が星団の細長い形状に関与する可能性があります。"
   },
   {
     "id": "V80",
@@ -2432,8 +2436,9 @@
     "title": "M44 プレセペ星団",
     "category": "宇宙",
     "body": "Hubble観測。比較的広がった散開星団。星団の見かけの密度を比較します。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
-    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-44/",
+    "credit": "NASA・ESA・Hubble",
+    "summary": "約600光年先の散開星団で、約1,000個の恒星からなります。Hubbleの画像は星団全体ではなく周辺の狭い視野を捉え、背景銀河も写しています。"
   },
   {
     "id": "V93",
@@ -2470,8 +2475,9 @@
     "title": "M48 散開星団",
     "category": "宇宙",
     "body": "Hubble観測。うみへび座方向にある星団。星の分布と色の違いを見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
-    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/",
-    "credit": "NASA・Hubbleメシエカタログ（一覧）"
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/",
+    "credit": "NASA・ESA・Hubble",
+    "summary": "約2,500光年先の散開星団NGC 2548。Hubbleの画像は星団の一部で、広視野カメラWFC3の較正に使われた観測です。星団全体と部分画像の違いに注意します。"
   },
   {
     "id": "V96",
