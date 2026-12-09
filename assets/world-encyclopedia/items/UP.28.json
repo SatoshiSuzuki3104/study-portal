@@ -1,0 +1,1033 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.28": {
+      "metric_id": "UP.28",
+      "title_ja": "LFC",
+      "title_en": "Level of free convection",
+      "unit": "m",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "自由対流高度（LFC）は、持ち上げられた空気塊が周囲より軽くなり、正の浮力によって自由に上昇できる条件に達する高さを指す。熱力学図では空気塊の上昇経路と環境の温度分布の交点に関係する。持ち上げ凝結高度は飽和に達する高さであり、自由対流高度とは異なる。凝結後も負の浮力が残る場合がある。初期空気塊、上昇経路、環境の温湿度によって計算結果が異なり、複数交点や自由対流高度が存在しない場合もある。観測由来の計算量と実際の対流発生の観測は区別する。",
+        "scope": "関連概念の独自要約。日英リンクと原文対応は再確認が必要。",
+        "difference": "固定76番 UP.28 LFC m。upper_air_gap_probe.pyはIGRAのLFCHGT（1始まり104〜109列、Python 103:109）を読み、−99999を欠測として除く。upper_air_gap_records.pyはUP.28、DERIVED、親OBS、AGL、観測局、名目時刻を照合する。 本番保存・公開未確認。自動評価保留。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "自由対流高度",
+          "url": "https://ja.wikipedia.org/wiki/%E8%87%AA%E7%94%B1%E5%AF%BE%E6%B5%81%E9%AB%98%E5%BA%A6"
+        },
+        "en": {
+          "title": "Level of free convection",
+          "url": "https://en.wikipedia.org/wiki/Level_of_free_convection"
+        },
+        "attribution": "独自要約、転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "LFC：自由対流開始と持ち上げ機構",
+        "lead": "持ち上げられた空気塊が正の浮力で自由に上昇できる条件に達する高さ",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自由対流高度は持ち上げられた空気塊が正の浮力で自由に上昇できる条件に達する高さである。飽和しても周囲より重い空気塊は外部から持ち上げられなければ自由に上昇できない場合がある。 雲や対流の発達を理解する際には飽和の熱力学と浮力による力学の双方を調べる必要がある。観測の温湿度プロファイルから求める診断量と、実際の雲の発生や発達を測った値は異なる。雷雨の時刻と場所をこの高さだけから確定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義は。",
+                  "answer": "持ち上げられた空気塊が正の浮力で自由に上昇できる条件に達する高さ"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "マスターのUP.28はLFC、単位m、NOAA IGRAの地表上高さAGLである。地表の標高と基準面が整合する場合、海面上高度はAGLに地表標高を加えて近似できる。例えば標高100mの観測局で1500m AGLなら海面上の高さは1600mとなる。仮想例である。公式データ仕様のLFCPRESSは対応する圧力、LFCHGTは高さであり、Paの値をmとして保存しない。地表上高さと気圧座標の両方が熱力学図で利用される。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "IGRAの高さ基準は。",
+                  "answer": "AGL。"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "模式図では高度を縦軸、空気塊と環境の仮温度差を横軸にとる。負から正へ変化するゼロ交点がLFCに関係する。上方に正浮力層が続く一例である。 この図は実際の大気の連続した鉛直プロファイルではなく、一つの理解しやすい仮定を描いたものに過ぎない。複数の交点がある場合はどの交点を使うかという診断規約が必要になる。気温と仮温度の軸の区別、符号、空気塊経路を確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮温度差の交点の向きは。",
+                  "answer": "負から正"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "持ち上げ凝結高度LCL、自由対流高度LFC、平衡高度ELを同じものとして扱わない。LCLは飽和の条件、LFCは正の浮力による自由対流開始の条件、ELは正浮力層を上昇した後の中立浮力の条件に関係する。LCLが存在してもLFCが存在しない場合があり、LFCがあることは実際にそこまで持ち上げられたという証拠ではない。 雲高計や衛星で雲の境界を観測した資料は別に確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "LCLとLFCは同じか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "空気塊の初期気温・露点・圧力、乾燥断熱過程、飽和後の湿潤過程、仮温度、CAPE・CINが関連する。CAPEはLFCからELまでの正浮力の積分に、CINはそれ以前の負浮力に関係する。同じLFCやELの値でも浮力加速度の高度分布が異なれば積分値は異なる。例えば仮想的にLFC1500mとEL9500mの間の平均浮力を0.02m/s²とすると160J/kg、0.2m/s²なら1600J/kgになる。高さをエネルギーへ直接置換できない。エネルギーの次元を確認すると、浮力加速度m/s²を距離mで積分した量はm²/s²、すなわちJ/kgである。一方で交点高度の単位はmである。仮想的な一定浮力0.05m/s²が2000mの層に存在する場合の仕事は100J/kgとなる。浮力が高さとともに変化する実際のプロファイルでは各区間の値を積分する。単独の高さをエネルギーとして代入したり、J/kgを施設の電力Wに置換したりしない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "高さのみでCAPEが決まるか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "凝結物荷重等を省略し、同一圧力で空気塊と環境を比較する近似ではB≈g(Tvp−Tve)/Tveである。環境仮温度300K、空気塊の仮温度301Kと仮定すればBは約0.03269m/s²となる。差が−1Kなら負の浮力となる。実際の運動には圧力摂動や混合、凝結物の荷重も関係する。負浮力に抗する上昇には外部の持ち上げや初期運動等が関係する。 近似の適用条件を明示する。空気塊の熱力学的な経路を計算する場合、初期圧力、温度、露点を設定し、乾燥断熱上昇によって温度と圧力を変化させ、飽和に達した後は採用する湿潤過程に従う。環境の温度と水蒸気量、空気塊の温度と水蒸気量から仮温度を算出し、同じ圧力で比較する。空気塊の選択を変えると同じ観測プロファイルでも交点が移動し得る。初期条件、仮温度の補正、凝結物や混合の仮定を明示しなければ、異なる診断結果の原因を検討できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B\\approx g(T_{v,p}-T_{v,e})/T_{v,e}",
+                  "note": "仮温度浮力近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T_v=T_{v,p}-T_{v,e}",
+                  "note": "温度差K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮温度差が正の場合の浮力は。",
+                  "answer": "近似条件下で正。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二端点の仮温度差ΔTvを高度に対して線形と仮定すればゼロ交点を補間できる。両端がゼロを挟み、仮温度差が異なることが必要である。両端の差が等しければ分母がゼロとなり、両方ゼロの場合はこの単純近似で一意の交点を定められない。温度差K、距離mを整合させ、範囲外への外挿を観測交点と呼ばない。この式は教育用の近似であり、IGRAの診断アルゴリズム全体を再現したものではない。複数の正浮力領域を持つ仮想プロファイルでは、負から正、正から負への交点が交互に現れる場合がある。交点の順序を確認し、どの自由対流高度と平衡高度を組み合わせるかは原典の診断規約を用いる。正浮力部分と負浮力部分の積分を混同せず、図の線が交わるだけで実際の空気塊がその交点に達したとみなさない。観測範囲が足りない場合は範囲外の交点を観測したと主張しない。計算不能と物理的な中立点の存在は別である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "z_*=z_1-\\Delta T_1(z_2-z_1)/(\\Delta T_2-\\Delta T_1)",
+                  "note": "ゼロを挟む二端点の線形近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "z_*=1000+1000/2=1500\\,\\mathrm m",
+                  "note": "仮想AGL例。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "差の分母がゼロなら補間式を使えるか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA IGRAは品質管理されたラジオゾンデ観測を集約し、その一部のプロファイルに由来する診断量を提供する。LFCHGTはセンサで直接測定する高さではなく、観測入力から計算された値である。気球は風に流されるため、全観測点が放球地点の真上の同じ鉛直線上に位置するとは限らない。観測局、名目時刻、観測範囲、初期空気塊の選択、計算規約を確認し、数値予報モデルで算出された高さとは別の系列で保存する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "直接測定値か。",
+                  "answer": "観測由来診断量。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "初期状態、温湿度の観測間隔、仮温度補正、飽和後の過程、複数交点の選択は診断値に影響する。1000mの間で仮温度差が−0.1Kから+0.1Kになる場合と−1Kから+1Kになる場合は直線近似で同じ中点を持つが、温度誤差への感度が異なる。粗い鉛直間隔が薄い負浮力層を捉えない場合もある。 表示桁を精度の証拠にしない。観測由来の診断量を検証するには同一観測の元プロファイルを用いて、採用した初期状態・計算方式・交点選択・品質処理を記録した上で再計算する。単に値が近いだけでは同じ方法で計算したことを保証しない。モデル予報の診断値と照合する場合には初期時刻と有効時刻を区別し、観測点と格子の空間代表性の差も検討する。保存された値の検証はこの計算の再現性とは別の試験として扱う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示桁は精度の保証か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の高度1000mで仮温度差-1K、2000mで1Kとする。この区間の直線補間でゼロ交点は1500mとなる。上側に正浮力が続くと仮定する。別の仮想例で2000mに−0.2K、3000mに+0.8Kなら2200m。 いずれも地表上高さの仮想計算であり、実際のNOAA公表値や本番保存値ではない。入力の仮定と結果を記録する。線形補間の追加の仮想例として、1000mの高度差で両端の仮温度差が−0.2Kと+0.8Kであれば、下端から200mの位置にゼロ交点がある。符号を逆にして+0.2Kと−0.8Kとすれば同じ位置で正から負への交点となる。交点高さだけでは符号がどちらに変化したかは分からないため、前後の浮力と空気塊経路を保存する必要がある。値の大小を比較する際にこのような診断の条件を同じにする。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{CAPE}=\\int_{z_{LFC}}^{z_{EL}}\\max(B,0)\\,dz",
+                  "note": "選択規約を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "z_{MSL}\\approx z_{AGL}+z_s",
+                  "note": "高さの基準が整合する条件。"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例の高さは。",
+                  "answer": "1500m。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "upper_air_gap_probe.pyはIGRAのLFCHGT（1始まり104〜109列、Python 103:109）を読み、−99999を欠測として除く。upper_air_gap_records.pyはUP.28、DERIVED、親OBS、AGL、観測局、名目時刻を照合する。 NOAAの固定長ヘッダーでLFCPRESSは98〜103列、LFCHGTは104〜109列である。時刻99は欠測として扱う。0〜35000mというコード上の入力範囲は気象危険度の定義ではない。実装の存在から本番で正常に通信・保存・表示したことを証明できない。実際のレコードの元データ、ハッシュ、観測局、名目時刻、取得時刻、品質を独立に照合する必要がある。固定長データの検証では、先頭の観測局識別子、年・月・日・時、後続の気圧面データ数、列位置、単位、欠測を照合する。列位置をずらして読み取れば数値形式が正常でも別の物理量を保存することがあり得る。名目時刻と実際の放球時刻の差も別の情報である。日本時間で表示する場合には元のUTC時刻から同じ瞬間を表す時刻へ変換し、日付をまたぐケースを検査する。観測局が異なる標本を同じ局の時系列に結合しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公式高さ変数は。",
+                  "answer": "LFCHGT"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じLFCを比較する際は空気塊の初期条件、地表上・海面上の基準、観測地点、時刻、計算方式を揃える。異なる標高の地点のAGLを地表標高を考慮せず海面上の等値線へ描かない。LFCとELの差を用いる場合は同じ空気塊の同一時刻の診断量が条件になる。別の観測日のELから今日のLFCを引いて対流層の実際の厚さとしない。この高さを全国共通の雷雨危険度や設備の運用閾値に直接換算しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "異なる観測時刻を混ぜて比較するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "今回の原典照合ではNOAA公式のデータ形式を取得した。観測局別圧縮ファイルから特定時刻のLFCHGTを新たに抽出していないため、実測由来数値を提示しない。本文中の1500m、2200mは補間を理解する仮想例である。次の観測例の追加では公式局ID、名目時刻、AGL、欠測規約、元観測と診断量の区別を照合する。時刻不明の行や未取得の値を観測と主張しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "特定時刻の実測由来値を今回取得したか。",
+                  "answer": "未取得。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じLFC1500mでもそれ以前の負浮力が強い場合と弱い場合の必要仕事は異なる。高さのみをCINのJ/kgに換算できない。地表から自由対流できなくても、上空起源の別の空気塊が持ち上げられ対流する場合がある。LFCだけで実際の雷雨発生を排除しない。 現象と診断量の有効性を分ける。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "LFCが存在すれば必ず対流するか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "IGRAの−99999は欠測であり0mへ置換しない。0m自体が許容範囲に入っていても欠測の代用として使わない。LFCが存在しない場合、観測範囲や入力が不足して診断できない場合を、地表から自由対流が開始する場合と混同しない。 欠測理由、原典の状態、診断の成否を区別する。未確認の標本を使って自動評価を確定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−99999は0mか。",
+                  "answer": "欠測。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流の研究ではLFCとLCL、CAPE、CIN、風の鉛直シア、鉛直速度、温湿度分布などを組み合わせる。前線、地形、収束、地表加熱を調べて実際の持ち上げ機構を検討する。 これらは気象環境の資料であり地上設備の故障を直接測定したものではない。相関関係を因果関係の証明とみなさず、追加の観測を使用する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "高さから雷雨を確定するか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共学校の屋外電気工事で雷雨への備えを検討する。 これは仮想の実務事例でありLFCを気象背景として参照する。実際の作業や機器の安全条件には公式予報、落雷情報、現地雨風、設計図書、機器仕様、所定の運用手順が必要になる。診断量だけで避雷設備の定格や作業中止の条件を作らない。設備の記録と気象資料の対象時刻を対応させる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例で設備の閾値を設定するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職がLFCを中央監視や台帳へ取り込む際にはNOAA IGRA、観測局、名目時刻、LFCHGT、地表上AGL、DERIVED、親OBS、元の品質を保持する。モデル予報や現地設備センサの測定値と分けて表示する。気象資料の通信断と設備自体の異常を別の状態として管理し、元のデータと取得時刻、処理の版を後から追跡できるようにする。機器制御への採用は正式な仕様や所管部署の判断に基づく。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "元の観測局・名目時刻を保存するか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の一般知識では乾燥・湿潤断熱過程、仮温度、浮力、CAPEとCINを学ぶ。専門・実技ではエマグラムや高層観測プロファイルから空気塊の経路を考える。飽和に達する条件と自由対流に達する条件の違い、負の浮力に抗する機構を説明できるようにする。 確認問題は独自制作で特定年度の過去問と個別照合していない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "確認問題は過去問か。",
+                  "answer": "独自制作。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "IG",
+                "F",
+                "L",
+                "E",
+                "C",
+                "I"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最終確認では自由対流高度の定義、地表上高さ、空気塊の選択、仮温度差と交点の関係を説明する。公式固定長データの変数と単位、欠測規約を確認する。LCLとLFCは異なり、自由対流高度が計算できても実際の対流開始が保証されるわけではない。 仮想計算と実測由来診断、モデル予報を区別する。現場の判断には正式手順と現地観測を使い、情報不足時は結論を保留する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "高さの単位は。",
+                  "answer": "m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "圧力列は。",
+                  "answer": "LFCPRESS"
+                },
+                {
+                  "type": "quiz",
+                  "question": "複数交点の選択規約は必要か。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "OBSとDERIVEDは同一か。",
+                  "answer": "区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測上端を無条件に交点とするか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "判断条件が足りない場合は。",
+                  "answer": "保留する。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.28/definition.svg",
+            "alt": "LFC：負から正の交点",
+            "caption": "仮想の仮温度差。",
+            "source": "IG F L E C I"
+          },
+          "concept": {
+            "path": "figures/UP.28/concept.svg",
+            "alt": "LCL・LFC・ELの関係",
+            "caption": "理想化した一例。",
+            "source": "IG F L E C I"
+          },
+          "inputs": {
+            "path": "figures/UP.28/inputs.svg",
+            "alt": "観測と診断量",
+            "caption": "観測入力と診断結果を区別。",
+            "source": "IG F L E C I"
+          },
+          "calculation": {
+            "path": "figures/UP.28/calculation.svg",
+            "alt": "仮想計算例",
+            "caption": "独自の補間計算。",
+            "source": "IG F L E C I"
+          },
+          "details": {
+            "path": "figures/UP.28/details.svg",
+            "alt": "IGRAの固定長ヘッダー",
+            "caption": "公式仕様の列対応。",
+            "source": "IG F L E C I"
+          },
+          "limits": {
+            "path": "figures/UP.28/limits.svg",
+            "alt": "LFCと持ち上げ",
+            "caption": "理想化した運動。",
+            "source": "IG F L E C I"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "IG",
+          "organization": "NOAA NCEI",
+          "title": "Integrated Global Radiosonde Archive",
+          "url": "https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive",
+          "section": "観測・診断量",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "F",
+          "organization": "NOAA NCEI",
+          "title": "IGRA v2.2 derived sounding parameters format",
+          "url": "https://www.ncei.noaa.gov/pub/data/igra/derived/igra2-derived-format.txt",
+          "section": "LFCHGT・LNBHGT、欠測",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "L",
+          "organization": "AMS",
+          "title": "Level of free convection",
+          "url": "https://glossary.ametsoc.org/wiki/level-of-free-convection/",
+          "section": "自由対流高度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "E",
+          "organization": "AMS",
+          "title": "Level of neutral buoyancy",
+          "url": "https://glossary.ametsoc.org/wiki/level-of-neutral-buoyancy/",
+          "section": "中立浮力高度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "C",
+          "organization": "AMS",
+          "title": "Convective available potential energy",
+          "url": "https://glossary.ametsoc.org/wiki/convective-available-potential-energy/",
+          "section": "正浮力積分",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "I",
+          "organization": "AMS",
+          "title": "Convective inhibition",
+          "url": "https://glossary.ametsoc.org/wiki/convective-inhibition/",
+          "section": "負浮力と対流抑制",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "一般・専門：自由対流開始と持ち上げ機構"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.27",
+          "relation": "空気塊の熱力学経路に関連する指標"
+        },
+        {
+          "id": "UP.25",
+          "relation": "空気塊の熱力学経路に関連する指標"
+        },
+        {
+          "id": "UP.26",
+          "relation": "空気塊の熱力学経路に関連する指標"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定76番 UP.28 LFC m。upper_air_gap_probe.pyはIGRAのLFCHGT（1始まり104〜109列、Python 103:109）を読み、−99999を欠測として除く。upper_air_gap_records.pyはUP.28、DERIVED、親OBS、AGL、観測局、名目時刻を照合する。 本番保存・公開未確認。自動評価保留。"
+      },
+      "emphasis": {
+        "principle": [
+          "仮温度差"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "直接測定"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "LFCは持ち上げられた空気塊が正の浮力で自由に上昇できる条件に達する高さ。",
+            "IGRAでは地表上AGLの高さ。",
+            "実測雲頂や対流の直接観測とは異なる。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "IG",
+            "F",
+            "L"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "持ち上げられた空気塊が正の浮力で自由に上昇できる条件に達する高さ",
+            "持ち上げ凝結高度LCL、自由対流高度LFC、平衡高度ELを同じものとして扱わない。LCLは飽和の条件、LFCは正の浮力による自由対流開始の条件、ELは正浮力層を上昇した後の中立浮力の条件に関係する。LCLが存在してもLFCが存在しない場合があり、LFCがあることは実際にそこまで持ち上げられたという証拠ではない。 雲高計や衛星で雲の境界を観測した資料は別に確認する。",
+            "二端点の仮温度差ΔTvを高度に対して線形と仮定すればゼロ交点を補間できる。両端がゼロを挟み、仮温度差が異なることが必要である。両端の差が等しければ分母がゼロとなり、両方ゼロの場合はこの単純近似で一意の交点を定められない。温度差K、距離mを整合させ、範囲外への外挿を観測交点と呼ばない。この式は教育用の近似であり、IGRAの診断アルゴリズム全体を再現したものではない。複数の正浮力領域を持つ仮想プロファイルでは、負から正、正から負への交点が交互に現れる場合がある。交点の順序を確認し、どの自由対流高度と平衡高度を組み合わせるかは原典の診断規約を用いる。正浮力部分と負浮力部分の積分を混同せず、図の線が交",
+            "同じLFC1500mでもそれ以前の負浮力が強い場合と弱い場合の必要仕事は異なる。高さのみをCINのJ/kgに換算できない。地表から自由対流できなくても、上空起源の別の空気塊が持ち上げられ対流する場合がある。LFCだけで実際の雷雨発生を排除しない。 現象と診断量の有効性を分ける。",
+            "現場の判断には現地測定と正式手順を使う。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "details"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "IG",
+            "F",
+            "L",
+            "E",
+            "C",
+            "I"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
