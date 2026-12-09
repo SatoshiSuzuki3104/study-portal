@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 39,
-  "individual_review_pending": 661,
+  "official_reference_added": 70,
+  "individual_review_pending": 630,
   "metrics": [
     {
       "id": "WX.01",
@@ -123,7 +123,7 @@
       "category": "WX",
       "unit": "m/s",
       "status": "official_reference_added",
-      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kazehyo.html"
     },
     {
       "id": "WX.16",
@@ -131,7 +131,7 @@
       "category": "WX",
       "unit": "m/s",
       "status": "official_reference_added",
-      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kazehyo.html"
     },
     {
       "id": "WX.17",
@@ -139,7 +139,7 @@
       "category": "WX",
       "unit": "m/s",
       "status": "official_reference_added",
-      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kazehyo.html"
     },
     {
       "id": "WX.18",
@@ -1362,8 +1362,8 @@
       "name": "海水中溶存酸素",
       "category": "SEA",
       "unit": "mg/L",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/wt2-2.html"
     },
     {
       "id": "SEA.21",
@@ -1434,16 +1434,16 @@
       "name": "淀川水位（枚方）",
       "category": "RIV",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html"
     },
     {
       "id": "RIV.02",
       "name": "淀川水位前日差（枚方・0時）",
       "category": "RIV",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html"
     },
     {
       "id": "RIV.03",
@@ -1530,8 +1530,8 @@
       "name": "淀川pH（枚方大橋）",
       "category": "RIV",
       "unit": "pH",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.env.go.jp/kijun/wt2-1-1.html"
     },
     {
       "id": "RIV.14",
@@ -1546,8 +1546,8 @@
       "name": "淀川水位基準区分（枚方）",
       "category": "RIV",
       "unit": "区分",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html"
     },
     {
       "id": "EQ.01",
@@ -1714,16 +1714,16 @@
       "name": "電力使用率",
       "category": "PWR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.enecho.meti.go.jp/category/electricity_and_gas/electricity_measures/2024jyukyu/index.html"
     },
     {
       "id": "PWR.07",
       "name": "予備率",
       "category": "PWR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.enecho.meti.go.jp/category/electricity_and_gas/electricity_measures/2024jyukyu/index.html"
     },
     {
       "id": "PWR.08",
@@ -2786,64 +2786,64 @@
       "name": "Niño 1+2 海面水温 月平均",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.30",
       "name": "Niño 1+2 海面水温 月平年差",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.31",
       "name": "Niño 3 海面水温 月平均",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.32",
       "name": "Niño 3 海面水温 月平年差",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.33",
       "name": "Niño 4 海面水温 月平均",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.34",
       "name": "Niño 4 海面水温 月平年差",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.35",
       "name": "Niño 3.4 海面水温 月平均",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SEA.36",
       "name": "Niño 3.4 海面水温 月平年差",
       "category": "SEA",
       "unit": "℃",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/cpd/data/elnino/learning/faq/faq2.html"
     },
     {
       "id": "SOC.16",
@@ -2890,8 +2890,8 @@
       "name": "日本 5歳未満死亡率（年次）",
       "category": "SOC",
       "unit": "件/出生千人",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal3"
     },
     {
       "id": "FIN.26",
@@ -2970,40 +2970,40 @@
       "name": "日本 最終エネルギー消費の再エネ割合（年次）",
       "category": "PWR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal7"
     },
     {
       "id": "WAT.01",
       "name": "日本 基礎的飲料水サービス利用人口割合（年次）",
       "category": "WAT",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal6"
     },
     {
       "id": "WAT.02",
       "name": "日本 安全に管理された飲料水サービス利用人口割合（年次）",
       "category": "WAT",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal6"
     },
     {
       "id": "WAT.03",
       "name": "日本 基礎的衛生設備サービス利用人口割合（年次）",
       "category": "WAT",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal6"
     },
     {
       "id": "WAT.04",
       "name": "日本 安全に管理された衛生設備サービス利用人口割合（年次）",
       "category": "WAT",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal6"
     },
     {
       "id": "WAT.05",
@@ -3034,8 +3034,8 @@
       "name": "日本 水ストレス（利用可能淡水資源に対する取水）（年次）",
       "category": "WAT",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/sustainable-development-goals-data-portal/data/indicators/642-water-stress/"
     },
     {
       "id": "WAT.09",
@@ -3058,8 +3058,8 @@
       "name": "日本 電力アクセス人口割合（年次）",
       "category": "PWR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal7"
     },
     {
       "id": "PWR.23",
@@ -3146,8 +3146,8 @@
       "name": "日本 クリーンな調理用燃料・技術へのアクセス人口割合（年次）",
       "category": "PWR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal7"
     },
     {
       "id": "FIN.27",
@@ -3162,8 +3162,8 @@
       "name": "日本 消費者物価上昇率（年次）",
       "category": "FIN",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.boj.or.jp/mopo/outline/target.htm"
     },
     {
       "id": "FIN.29",
@@ -3690,16 +3690,16 @@
       "name": "日本 新生児死亡率（出生千人当たり）（年次）",
       "category": "SOC",
       "unit": "人/千出生",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal3"
     },
     {
       "id": "SOC.35",
       "name": "日本 乳児死亡率（出生千人当たり）（年次）",
       "category": "SOC",
       "unit": "人/千出生",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal3"
     },
     {
       "id": "SOC.36",
@@ -4042,8 +4042,8 @@
       "name": "日本 妊産婦死亡比（出生10万当たり・モデル推計）（年次）",
       "category": "SOC",
       "unit": "人/10万出生",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal3"
     },
     {
       "id": "SOC.41",
@@ -4098,8 +4098,8 @@
       "name": "日本 30～70歳の主要4非感染性疾患による死亡確率（年次）",
       "category": "SOC",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://sdgs.un.org/goals/goal3"
     },
     {
       "id": "ENV.07",
@@ -4138,8 +4138,8 @@
       "name": "日本 国内淡水資源に対する年間淡水取水割合（年次）",
       "category": "WAT",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.fao.org/sustainable-development-goals-data-portal/data/indicators/642-water-stress/"
     },
     {
       "id": "URB.04",
@@ -4299,7 +4299,7 @@
       "category": "WX",
       "unit": "m/s",
       "status": "official_reference_added",
-      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq2.html"
+      "source": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kazehyo.html"
     },
     {
       "id": "UP.46",
@@ -5578,8 +5578,8 @@
       "name": "北極振動 AO 日指数",
       "category": "CLM",
       "unit": "指数",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/ao.shtml"
     },
     {
       "id": "CLM.02",
