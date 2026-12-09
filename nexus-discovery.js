@@ -771,6 +771,36 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      T06: [
+        'https://commons.wikimedia.org/wiki/File:%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg/330px-%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
+        'CC BY 3.0',
+      ],
+      T10: [
+        'https://commons.wikimedia.org/wiki/File:The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg/330px-The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg',
+        'CC0 1.0',
+      ],
+      T12: [
+        'https://commons.wikimedia.org/wiki/File:Tsukuba_Space_Center_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Tsukuba_Space_Center_01.jpg/330px-Tsukuba_Space_Center_01.jpg',
+        'CC BY 4.0',
+      ],
+      T14: [
+        'https://commons.wikimedia.org/wiki/File:The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg/330px-The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg',
+        'CC BY-SA 2.0',
+      ],
+      T15: [
+        'https://commons.wikimedia.org/wiki/File:SPring-8.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/5/51/SPring-8.JPG',
+        'CC BY 3.0',
+      ],
+      T43: [
+        'https://commons.wikimedia.org/wiki/File:Keage_Power_Station_-_IMG_5702.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Keage_Power_Station_-_IMG_5702.JPG/330px-Keage_Power_Station_-_IMG_5702.JPG',
+        'Public Domain',
+      ],
       T73: [
         'https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg',
@@ -947,6 +977,8 @@
       license.href = 'https://creativecommons.org/licenses/by/3.0/';
     if (supplemental && photo.license === 'CC BY-SA 3.0')
       license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 2.0')
+      license.href = 'https://creativecommons.org/licenses/by-sa/2.0/';
     if (supplemental && photo.license === 'CC BY-SA 2.5')
       license.href = 'https://creativecommons.org/licenses/by-sa/2.5/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
