@@ -29,10 +29,12 @@ def run(browser, width):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=7":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=8":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
+        elif url == "https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg":
+            route.fulfill(content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="blue"/></svg>')
         else:
             route.abort()
 
@@ -178,6 +180,24 @@ def run(browser, width):
             }
         )
     )
+    # Explicit image requests only, with synthetic response and failure (no live external fetch).
+    launch.click()
+    panel.get_by_role("button", name="絶景一覧", exact=True).click()
+    cards = panel.locator("article")
+    first = cards.nth(0)
+    second = cards.nth(1)
+    assert first.get_by_text("原典の要約", exact=True).count() == 1
+    assert first.locator("details").count() == 1
+    assert first.locator(".nx-discovery-art svg").count() == 1
+    first.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    first.locator(".nx-discovery-photo").wait_for(state="visible")
+    assert first.locator(".nx-discovery-photo-credit").is_visible()
+    second.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+    second.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+    assert second.locator(".nx-discovery-art svg").count() == 1
+    assert len(requests) == 5, requests
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
     page.close()
 
 

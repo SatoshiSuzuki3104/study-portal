@@ -34,6 +34,8 @@
     for (const item of value) {
       if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return false;
       if (ids.has(item.id)) return false;
+      if (item.summary !== undefined &&
+          (typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 500)) return false;
       ids.add(item.id);
       if (
         !['title', 'category', 'body', 'credit', 'url'].every(
@@ -765,8 +767,12 @@
       }, { once: true });
       image.src = photo.url;
     });
+    const summarySource = node('a', '', '原典の解説（ESA/Webb）');
+    summarySource.href = photo.source;
+    summarySource.target = '_blank';
+    summarySource.rel = 'noopener noreferrer';
     caption.hidden = true;
-    article.append(show, caption);
+    article.append(summarySource, show, caption);
   }
   function card(item) {
     const type = item.id[0];
@@ -777,9 +783,14 @@
       art,
       node('small', 'nx-discovery-category', item.category),
       node('h3', '', item.title),
-      node('small', 'nx-discovery-summary-label', 'この記事の要点'),
-      node('p', 'nx-discovery-summary', item.body),
+      node('small', 'nx-discovery-summary-label', item.summary ? '原典の要約' : '紹介・見どころ'),
+      node('p', 'nx-discovery-summary', item.summary || item.body),
     );
+    if (item.summary) {
+      const details = node('details');
+      details.append(node('summary', '', '従来の紹介文'), node('p', '', item.body));
+      article.append(details);
+    }
     addPhoto(article, art, item);
     const link = node('a', '', type === 'V' ? '公式の観測画像・解説を見る' : '公式資料を見る');
     link.href = item.url;
@@ -898,7 +909,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=7', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=8', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

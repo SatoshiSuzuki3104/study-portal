@@ -11,7 +11,8 @@
       "source": "https://esawebb.org/images/weic2205a/",
       "credit": "NASA, ESA, CSA, and STScI",
       "license": "CC BY 4.0"
-    }
+    },
+    "summary": "約7,600光年離れたNGC 3324を近赤外線で観測。若い大質量星の紫外線と恒星風がガスの壁を削り、内部の新たな星やジェットが見えるようになりました。"
   },
   {
     "id": "V02",
@@ -25,7 +26,8 @@
       "source": "https://esawebb.org/images/weic2216b/",
       "credit": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).",
       "license": "CC BY 4.0"
-    }
+    },
+    "summary": "約6,500光年先のわし星雲では、ガスと塵が重力で集まり新しい星が生まれています。近赤外線画像は、原始星や若い星から放出されたジェットを捉えています。"
   },
   {
     "id": "V03",
@@ -39,7 +41,8 @@
       "source": "https://esawebb.org/images/weic2218a/",
       "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI)",
       "license": "CC BY 4.0"
-    }
+    },
+    "summary": "中間赤外線では星より塵の分布が目立ちます。冷たい高密度の塵や、まだ塵に覆われた若い星を調べることで、星形成の過程を解明する手がかりが得られます。"
   },
   {
     "id": "V04",
