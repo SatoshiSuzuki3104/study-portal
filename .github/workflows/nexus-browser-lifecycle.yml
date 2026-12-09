@@ -7,6 +7,7 @@ on:
       - 'world500*.js'
       - '技術資格 Study Portal Ver.2.6.html'
       - 'tests/browser/audit_world_lifecycle.py'
+      - 'world-loader.js'
       - 'tests/browser/requirements.txt'
       - '.github/workflows/nexus-browser-lifecycle.yml'
   push:
@@ -16,6 +17,7 @@ on:
       - 'world500*.js'
       - '技術資格 Study Portal Ver.2.6.html'
       - 'tests/browser/audit_world_lifecycle.py'
+      - 'world-loader.js'
       - 'tests/browser/requirements.txt'
       - '.github/workflows/nexus-browser-lifecycle.yml'
   workflow_dispatch:
@@ -39,9 +41,11 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Isolated world lifecycle counters
         run: python tests/browser/audit_world_lifecycle.py --output "$RUNNER_TEMP/world-lifecycle.json"
+      - name: Extended lazy-loading lifecycle counters
+        run: python tests/browser/audit_world_lifecycle.py --lazy --cycles 128 --output "$RUNNER_TEMP/world-lifecycle-lazy.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nexus-world-lifecycle
-          path: ${{ runner.temp }}/world-lifecycle.json
+          path: ${{ runner.temp }}/world-lifecycle*.json
           retention-days: 7
