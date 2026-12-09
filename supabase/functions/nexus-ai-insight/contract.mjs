@@ -146,7 +146,10 @@ export function validateOutput(raw, input, profile) {
     }
   }
   outputAssert(length <= profile.maxTotalTextChars, 'total_text_length');
-  outputAssert(profile.required.every((kind) => kinds.has(kind)), 'required_section');
+  outputAssert(
+    profile.required.every((kind) => kinds.has(kind)),
+    'required_section',
+  );
   return raw.sections;
 }
 export function makeGeminiBody(contract, input) {
