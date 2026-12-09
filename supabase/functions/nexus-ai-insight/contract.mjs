@@ -74,13 +74,37 @@ export function validateInput(body) {
     series,
   };
 }
+const outputReasons = [
+  'output_shape',
+  'section_count',
+  'section_shape',
+  'section_order',
+  'section_text',
+  'evidence_ids',
+  'fact_evidence',
+  'emphasis_count',
+  'emphasis_shape',
+  'emphasis_kind',
+  'emphasis_phrase',
+  'total_text_length',
+  'required_section',
+];
+const outputAssert = (ok, reason) => {
+  if (!ok) throw new Error(reason);
+};
+export function outputContractReason(error) {
+  return error instanceof Error && outputReasons.includes(error.message)
+    ? error.message
+    : 'unknown_output_error';
+}
 export function validateOutput(raw, input, profile) {
-  assert(
-    raw &&
-      Object.keys(raw).length === 1 &&
-      Array.isArray(raw.sections) &&
-      raw.sections.length >= 1 &&
-      raw.sections.length <= profile.maxSections,
+  outputAssert(
+    raw && Object.keys(raw).length === 1 && Array.isArray(raw.sections),
+    'output_shape',
+  );
+  outputAssert(
+    raw.sections.length >= 1 && raw.sections.length <= profile.maxSections,
+    'section_count',
   );
   const ids = new Set(input.series.map((s) => s.id));
   const kinds = new Set();
@@ -95,44 +119,52 @@ export function validateOutput(raw, input, profile) {
   let length = 0;
   let last = -1;
   for (const s of raw.sections) {
+    outputAssert(s && Object.keys(s).length === 4, 'section_shape');
     const order = profile.order.indexOf(s.kind);
-    assert(
-      s &&
-        Object.keys(s).length === 4 &&
-        order > last &&
-        !kinds.has(s.kind) &&
-        str(s.text, 240, true) &&
-        !/[<>\r\n]/.test(s.text),
-    );
+    outputAssert(order > last && !kinds.has(s.kind), 'section_order');
+    outputAssert(str(s.text, 240, true) && !/[<>\r\n]/.test(s.text), 'section_text');
     last = order;
     kinds.add(s.kind);
     length += s.text.length;
-    assert(
+    outputAssert(
       Array.isArray(s.evidenceIds) &&
         s.evidenceIds.length <= 12 &&
         new Set(s.evidenceIds).size === s.evidenceIds.length &&
         s.evidenceIds.every((id) => ids.has(id)),
+      'evidence_ids',
     );
-    if (s.kind === 'fact') assert(s.evidenceIds.length > 0);
-    assert(Array.isArray(s.emphasis) && s.emphasis.length <= 3);
+    if (s.kind === 'fact') outputAssert(s.evidenceIds.length > 0, 'fact_evidence');
+    outputAssert(Array.isArray(s.emphasis) && s.emphasis.length <= 3, 'emphasis_count');
     const ranges = [];
     for (const e of s.emphasis) {
-      assert(e && Object.keys(e).length === 2 && str(e.phrase, 24, true));
-      assert(allowedEmphasis.includes(e.kind));
+      outputAssert(e && Object.keys(e).length === 2 && str(e.phrase, 24, true), 'emphasis_shape');
+      outputAssert(allowedEmphasis.includes(e.kind), 'emphasis_kind');
       const at = s.text.indexOf(e.phrase);
-      assert(
+      outputAssert(
         at >= 0 &&
           at === s.text.lastIndexOf(e.phrase) &&
           ranges.every(([a, b]) => at + e.phrase.length <= a || at >= b),
+        'emphasis_phrase',
       );
       ranges.push([at, at + e.phrase.length]);
     }
   }
-  assert(length <= profile.maxTotalTextChars && profile.required.every((kind) => kinds.has(kind)));
+  outputAssert(length <= profile.maxTotalTextChars, 'total_text_length');
+  outputAssert(profile.required.every((kind) => kinds.has(kind)), 'required_section');
   return raw.sections;
 }
 export function makeGeminiBody(contract, input) {
   const profile = contract.profiles.world_insight;
+  // Narrow only the world-insight request, not the shared multi-profile contract.
+  const schema = JSON.parse(JSON.stringify(contract.outputSchema));
+  const sections = schema.properties.sections;
+  sections.maxItems = profile.maxSections;
+  const properties = sections.items.properties;
+  properties.kind.enum = profile.order;
+  properties.evidenceIds.items.enum = input.series.map((s) => s.id);
+  properties.text.maxLength = profile.maxTotalTextChars;
+  properties.text.description = '日本語の短文。全section合計240文字以内。';
+  properties.emphasis.description = '任意の装飾。適切な強調語がなければ空配列。';
   return {
     systemInstruction: {
       parts: [
@@ -143,7 +175,12 @@ export function makeGeminiBody(contract, input) {
             profile.instruction +
             '\nsection順序: ' +
             profile.order.join(', ') +
-            '\n必須: conclusion。根拠IDは入力series.idのみ。',
+            '\n必須: conclusion。根拠IDは入力series.idのみ。' +
+            '\n順序を守り、同じkindは1回まで。通常2〜4項目・合計120〜180文字を目安に、' +
+            '必ず合計240文字以内。factには根拠IDを付け、IDは重複させない。' +
+            '\ntextは改行・HTMLなし。emphasisはtext中に一度だけ現れる24文字以内の語句。' +
+            '強調範囲の重複禁止。不確かな装飾は空配列にする。' +
+            '\n合成・架空の試験データは実際の観測と断定しない。',
         },
       ],
     },
@@ -152,7 +189,7 @@ export function makeGeminiBody(contract, input) {
       temperature: 0,
       maxOutputTokens: 2048,
       responseMimeType: 'application/json',
-      responseJsonSchema: contract.outputSchema,
+      responseJsonSchema: schema,
     },
   };
 }

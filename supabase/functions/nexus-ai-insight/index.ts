@@ -1,5 +1,5 @@
 import contract from '../../../nexus-ai/cloud-prompt-contract.v1.json' with { type: 'json' };
-import { validateInput, validateOutput, makeGeminiBody } from './contract.mjs';
+import { validateInput, validateOutput, makeGeminiBody, outputContractReason } from './contract.mjs';
 
 const ORIGIN = 'https://satoshisuzuki3104.github.io';
 const MODEL = 'gemini-3.1-flash-lite';
@@ -77,11 +77,12 @@ Deno.serve(async (req) => {
     stage = 'output_contract';
     const sections = validateOutput(parsed, input, contract.profiles.world_insight);
     return reply(200, { sections, provider: 'Google Gemini', model: typeof data.modelVersion === 'string' ? data.modelVersion : MODEL + ' (設定モデル)', promptVersion: contract.version });
-  } catch {
+  } catch (error) {
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
     // Only fixed stage identifiers are exposed. Never log tokens, input, raw output or exceptions.
     console.warn('nexus_ai_failure_stage', stage);
     if (stage === 'quota_request' || stage === 'quota_response') return reply(503, { error: 'quota_unavailable', stage });
+    if (stage === 'output_contract') return reply(502, { error: 'ai_unavailable', stage, reason: outputContractReason(error) });
     return reply(502, { error: 'ai_unavailable', stage });
   }
 });
