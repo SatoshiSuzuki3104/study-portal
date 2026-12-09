@@ -25,8 +25,9 @@ export function searchArticles(articles, query, filter, states, lawId) {
 }
 export function learningProgress(articles, states, lawId) {
   return {
-    done: articles.filter((article) => validState(states[articleKey(lawId, article.number)]) === 'done')
-      .length,
+    done: articles.filter(
+      (article) => validState(states[articleKey(lawId, article.number)]) === 'done',
+    ).length,
     total: articles.length,
   };
 }

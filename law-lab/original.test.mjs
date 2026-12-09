@@ -27,10 +27,12 @@ const article = {
   entry: { number: '1', tag: 'Article', scope: 'main-or-appendix' },
   tree,
 };
-const request = (m = manifest, a = article) => async (url) => ({
-  ok: true,
-  json: async () => (url.endsWith('manifest.json') ? m : a),
-});
+const request =
+  (m = manifest, a = article) =>
+  async (url) => ({
+    ok: true,
+    json: async () => (url.endsWith('manifest.json') ? m : a),
+  });
 
 test('paragraph and item text stay separate', () => {
   assert.deepEqual(originalLines(tree), ['第一条', '模擬本文', '模擬号', '[図：公式原文参照]']);
@@ -46,10 +48,14 @@ test('only manifest and selected article are loaded', async () => {
   assert.equal(result.revisionId, revisionId);
 });
 test('reject unsafe filename', async () => {
-  await assert.rejects(loadOriginal(lawId, '1', request({ ...manifest, mainArticles: { 1: '../x' } })));
+  await assert.rejects(
+    loadOriginal(lawId, '1', request({ ...manifest, mainArticles: { 1: '../x' } })),
+  );
 });
 test('reject wrong revision', async () => {
-  await assert.rejects(loadOriginal(lawId, '1', request(manifest, { ...article, revisionId: 'wrong' })));
+  await assert.rejects(
+    loadOriginal(lawId, '1', request(manifest, { ...article, revisionId: 'wrong' })),
+  );
 });
 test('reject missing manifest', async () => {
   await assert.rejects(loadOriginal(lawId, '1', async () => ({ ok: false })));

@@ -18,7 +18,11 @@ test('full width article number matches', () => {
   );
 });
 test('search by concept', () => {
-  assert.ok(searchArticles(articles, '保安規程', 'all', {}, lawId).some((article) => article.number === '42'));
+  assert.ok(
+    searchArticles(articles, '保安規程', 'all', {}, lawId).some(
+      (article) => article.number === '42',
+    ),
+  );
 });
 test('state filtering and progress', () => {
   const states = { [articleKey(lawId, '39')]: 'done' };

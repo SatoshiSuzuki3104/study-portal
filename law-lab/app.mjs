@@ -149,7 +149,8 @@ async function start() {
     renderList();
     renderArticle();
   } catch {
-    byId('progress').textContent = '教材を読み込めませんでした。通信状態を確認して再読込してください。';
+    byId('progress').textContent =
+      '教材を読み込めませんでした。通信状態を確認して再読込してください。';
   }
 }
 start();
