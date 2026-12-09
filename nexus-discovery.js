@@ -764,7 +764,8 @@
   function addPhoto(article, art, item) {
     const photo = item.photo;
     // Only individually reviewed ESA assets; no arbitrary remote URLs.
-    const imagePattern = /^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/;
+    const imagePattern =
+      /^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/;
     const sourcePattern = /^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/;
     if (
       !photo ||
