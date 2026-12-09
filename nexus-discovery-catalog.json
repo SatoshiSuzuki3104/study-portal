@@ -2522,7 +2522,14 @@
     "category": "氷河地形",
     "body": "堆積物に取り残された氷塊が融けてくぼ地ができ、水がたまると湖になります。",
     "url": "https://www.nps.gov/articles/kettles.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kettle_Lake_GLSP.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kettle_Lake_GLSP.jpg/330px-Kettle_Lake_GLSP.jpg",
+      "credit": "McGhiever / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "堆積物に取り残された氷塊が融けてくぼ地ができ、水がたまると湖になります。 写真は2014年9月6日、米国ミネソタ州グレーシャル・レイクス州立公園のケトル湖。"
   },
   {
     "id": "P68",
@@ -2530,7 +2537,14 @@
     "category": "氷河地形",
     "body": "氷河の流れに沿って形成された細長い堆積物の丘。形や分布から過去の氷河の流れを考えます。",
     "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局・氷河地形解説"
+    "credit": "米国国立公園局・氷河地形解説",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg",
+      "credit": "Oliver Dixon / Drumlin landscape / Geograph / Wikimedia Commons",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷河の流れに沿って形成された細長い堆積物の丘。形や分布から過去の氷河の流れを考えます。 写真は2009年5月24日、英国スコットランドのケアン・ウォーターの谷に分布するドラムリン群。"
   },
   {
     "id": "P69",
@@ -2538,7 +2552,14 @@
     "category": "氷河地形",
     "body": "氷河の下などを流れる融解水が運んだ砂礫が、氷河の消失後に細長い尾根として残ることがあります。",
     "url": "https://www.nps.gov/articles/outwashplainsandeskers.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:HarjuOsEsker.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/HarjuOsEsker.jpg/330px-HarjuOsEsker.jpg",
+      "credit": "Paavo01 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "氷河の下などを流れる融解水が運んだ砂礫が、氷河の消失後に細長い尾根として残ることがあります。 写真は2020年7月26日、フィンランドの湖水地方で二つの湖の間を隔てる細長いエスカー上の森林。"
   },
   {
     "id": "P70",
@@ -3551,7 +3572,14 @@
     "category": "氷河地形",
     "body": "支流側の氷河谷が本流の谷より高い位置に残る地形。滝が形成されることもあります。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Hanging_valley_-_geograph.org.uk_-_2701802.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hanging_valley_-_geograph.org.uk_-_2701802.jpg/330px-Hanging_valley_-_geograph.org.uk_-_2701802.jpg",
+      "credit": "Richard Webb / Hanging valley / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "支流側の氷河谷が本流の谷より高い位置に残る地形。滝が形成されることもあります。 写真は2011年11月12日、英国スコットランドのキリン付近の懸谷。"
   },
   {
     "id": "P74",
@@ -3559,7 +3587,14 @@
     "category": "氷河地形",
     "body": "山の高所を氷河が削り、椀状のくぼ地をつくる地形。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg/330px-Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg",
+      "credit": "Larry D. Moore / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "山の高所を氷河が削り、椀状のくぼ地をつくる地形。 写真は2024年7月1日、米国コロラド州ロッキーマウンテン国立公園の氷河圏谷。"
   },
   {
     "id": "P75",
