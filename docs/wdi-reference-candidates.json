@@ -1,9 +1,9 @@
 {
   "as_of": "2026-12-09",
-  "scope": "149 catalog-linked WDI codes; candidate links are not validated definitions. Received metadata does not establish saved-series applicability.",
+  "scope": "149 WDI metadata responses received; 13 previously reviewed definitions and 136 official title/code links registered. Detailed definitions, units and saved-series applicability remain separate.",
   "total": 149,
   "definition_reviewed": 13,
-  "metadata_fetch_pending": 136,
+  "metadata_fetch_pending": 0,
   "candidates": [
     {
       "id": "SOC.16",
@@ -12,7 +12,13 @@
       "code": "SP.POP.TOTL",
       "source": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.POP.TOTL?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Population, total",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.17",
@@ -21,7 +27,13 @@
       "code": "SP.POP.65UP.TO.ZS",
       "source": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.POP.65UP.TO.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Population ages 65 and above (% of total population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.18",
@@ -30,7 +42,13 @@
       "code": "SP.DYN.TFRT.IN",
       "source": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.DYN.TFRT.IN?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Fertility rate, total (births per woman)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.19",
@@ -39,7 +57,13 @@
       "code": "SP.DYN.LE00.IN",
       "source": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Life expectancy at birth, total (years)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.20",
@@ -48,7 +72,13 @@
       "code": "SP.URB.TOTL.IN.ZS",
       "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.URB.TOTL.IN.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Urban population (% of total population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.26",
@@ -57,7 +87,13 @@
       "code": "NY.GDP.PCAP.CD",
       "source": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.PCAP.CD?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "GDP per capita (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.22",
@@ -66,7 +102,13 @@
       "code": "SL.UEM.TOTL.ZS",
       "source": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.UEM.TOTL.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.01",
@@ -75,7 +117,13 @@
       "code": "AG.LND.FRST.ZS",
       "source": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.FRST.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Forest area (% of land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.02",
@@ -84,7 +132,13 @@
       "code": "AG.LND.AGRI.ZS",
       "source": "https://data.worldbank.org/indicator/AG.LND.AGRI.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.AGRI.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Agricultural land (% of land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.03",
@@ -93,7 +147,13 @@
       "code": "AG.LND.ARBL.ZS",
       "source": "https://data.worldbank.org/indicator/AG.LND.ARBL.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.ARBL.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Arable land (% of land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.04",
@@ -102,7 +162,13 @@
       "code": "AG.YLD.CREL.KG",
       "source": "https://data.worldbank.org/indicator/AG.YLD.CREL.KG?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.YLD.CREL.KG?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Cereal yield (kg per hectare)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.05",
@@ -111,7 +177,13 @@
       "code": "AG.LND.IRIG.AG.ZS",
       "source": "https://data.worldbank.org/indicator/AG.LND.IRIG.AG.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.IRIG.AG.ZS?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Agricultural irrigated land (% of total agricultural land)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.06",
@@ -120,7 +192,13 @@
       "code": "AG.CON.FERT.ZS",
       "source": "https://data.worldbank.org/indicator/AG.CON.FERT.ZS?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.CON.FERT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fertilizer consumption (kilograms per hectare of arable land)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RIV.16",
@@ -129,7 +207,13 @@
       "code": "ER.H2O.FWTL.K3",
       "source": "https://data.worldbank.org/indicator/ER.H2O.FWTL.K3?locations=JP",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.H2O.FWTL.K3?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Annual freshwater withdrawals, total (billion cubic meters)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "WAT.05",
@@ -138,7 +222,13 @@
       "code": "ER.H2O.FWAG.ZS",
       "source": "https://data.worldbank.org/indicator/ER.H2O.FWAG.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.H2O.FWAG.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Annual freshwater withdrawals, agriculture (% of total freshwater withdrawal)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "WAT.06",
@@ -147,7 +237,13 @@
       "code": "ER.H2O.FWDM.ZS",
       "source": "https://data.worldbank.org/indicator/ER.H2O.FWDM.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.H2O.FWDM.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Annual freshwater withdrawals, domestic (% of total freshwater withdrawal)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "WAT.07",
@@ -156,7 +252,13 @@
       "code": "ER.H2O.FWIN.ZS",
       "source": "https://data.worldbank.org/indicator/ER.H2O.FWIN.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.H2O.FWIN.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Annual freshwater withdrawals, industry (% of total freshwater withdrawal)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "WAT.09",
@@ -165,7 +267,13 @@
       "code": "ER.GDP.FWTL.M3.KD",
       "source": "https://data.worldbank.org/indicator/ER.GDP.FWTL.M3.KD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.GDP.FWTL.M3.KD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Water productivity, total (constant 2015 US$ GDP per cubic meter of total freshwater withdrawal)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "WAT.10",
@@ -174,7 +282,13 @@
       "code": "ER.H2O.INTR.PC",
       "source": "https://data.worldbank.org/indicator/ER.H2O.INTR.PC",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.H2O.INTR.PC?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Renewable internal freshwater resources per capita (cubic meters)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.23",
@@ -183,7 +297,13 @@
       "code": "EG.ELC.COAL.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.COAL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.COAL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electricity production from coal sources (% of total)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.24",
@@ -192,7 +312,13 @@
       "code": "EG.ELC.NGAS.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.NGAS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.NGAS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electricity production from natural gas sources (% of total)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.25",
@@ -201,7 +327,13 @@
       "code": "EG.ELC.NUCL.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.NUCL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.NUCL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electricity production from nuclear sources (% of total)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.26",
@@ -210,7 +342,13 @@
       "code": "EG.ELC.HYRO.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.HYRO.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.HYRO.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electricity production from hydroelectric sources (% of total)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.27",
@@ -219,7 +357,13 @@
       "code": "EG.ELC.RNWX.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.RNWX.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.RNWX.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electricity production from renewable sources, excluding hydroelectric (% of total)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.28",
@@ -228,7 +372,13 @@
       "code": "EG.ELC.LOSS.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.LOSS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.LOSS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electric power transmission and distribution losses (% of output)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.29",
@@ -237,7 +387,13 @@
       "code": "EG.USE.ELEC.KH.PC",
       "source": "https://data.worldbank.org/indicator/EG.USE.ELEC.KH.PC",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.USE.ELEC.KH.PC?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Electric power consumption (kWh per capita)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.30",
@@ -246,7 +402,13 @@
       "code": "EG.EGY.PRIM.PP.KD",
       "source": "https://data.worldbank.org/indicator/EG.EGY.PRIM.PP.KD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.EGY.PRIM.PP.KD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Energy intensity level of primary energy (MJ/$2021 PPP GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.31",
@@ -255,7 +417,13 @@
       "code": "EG.USE.COMM.FO.ZS",
       "source": "https://data.worldbank.org/indicator/EG.USE.COMM.FO.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.USE.COMM.FO.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fossil fuel energy consumption (% of total)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.32",
@@ -264,7 +432,13 @@
       "code": "EG.IMP.CONS.ZS",
       "source": "https://data.worldbank.org/indicator/EG.IMP.CONS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.IMP.CONS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Energy imports, net (% of energy use)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.27",
@@ -273,7 +447,13 @@
       "code": "NY.GDP.MKTP.KD.ZG",
       "source": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD.ZG?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "GDP growth (annual %)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.29",
@@ -282,7 +462,13 @@
       "code": "NY.GDP.DEFL.KD.ZG",
       "source": "https://data.worldbank.org/indicator/NY.GDP.DEFL.KD.ZG",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.DEFL.KD.ZG?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Inflation, GDP deflator (annual %)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.30",
@@ -291,7 +477,13 @@
       "code": "NE.GDI.FTOT.ZS",
       "source": "https://data.worldbank.org/indicator/NE.GDI.FTOT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NE.GDI.FTOT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Gross fixed capital formation (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.31",
@@ -300,7 +492,13 @@
       "code": "NY.GDS.TOTL.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDS.TOTL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDS.TOTL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Gross domestic savings (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.32",
@@ -309,7 +507,13 @@
       "code": "NE.EXP.GNFS.ZS",
       "source": "https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NE.EXP.GNFS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Exports of goods and services (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.33",
@@ -318,7 +522,13 @@
       "code": "NE.IMP.GNFS.ZS",
       "source": "https://data.worldbank.org/indicator/NE.IMP.GNFS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NE.IMP.GNFS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Imports of goods and services (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.34",
@@ -327,7 +537,13 @@
       "code": "BN.CAB.XOKA.GD.ZS",
       "source": "https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/BN.CAB.XOKA.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Current account balance (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.35",
@@ -336,7 +552,13 @@
       "code": "BX.KLT.DINV.WD.GD.ZS",
       "source": "https://data.worldbank.org/indicator/BX.KLT.DINV.WD.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/BX.KLT.DINV.WD.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Foreign direct investment, net inflows (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.01",
@@ -345,7 +567,13 @@
       "code": "NV.IND.MANF.ZS",
       "source": "https://data.worldbank.org/indicator/NV.IND.MANF.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NV.IND.MANF.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Manufacturing, value added (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.02",
@@ -354,7 +582,13 @@
       "code": "NV.IND.TOTL.ZS",
       "source": "https://data.worldbank.org/indicator/NV.IND.TOTL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NV.IND.TOTL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Industry (including construction), value added (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.03",
@@ -363,7 +597,13 @@
       "code": "NV.SRV.TOTL.ZS",
       "source": "https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NV.SRV.TOTL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Services, value added (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.04",
@@ -372,7 +612,13 @@
       "code": "NV.AGR.TOTL.ZS",
       "source": "https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NV.AGR.TOTL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Agriculture, forestry, and fishing, value added (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.05",
@@ -381,7 +627,13 @@
       "code": "TX.VAL.TECH.MF.ZS",
       "source": "https://data.worldbank.org/indicator/TX.VAL.TECH.MF.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TX.VAL.TECH.MF.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "High-technology exports (% of manufactured exports)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.06",
@@ -390,7 +642,13 @@
       "code": "IS.AIR.PSGR",
       "source": "https://data.worldbank.org/indicator/IS.AIR.PSGR",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.AIR.PSGR?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Air transport, passengers carried",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.07",
@@ -399,7 +657,13 @@
       "code": "IS.AIR.GOOD.MT.K1",
       "source": "https://data.worldbank.org/indicator/IS.AIR.GOOD.MT.K1",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.AIR.GOOD.MT.K1?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Air transport, freight (million ton-km)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.08",
@@ -408,7 +672,13 @@
       "code": "IS.SHP.GOOD.TU",
       "source": "https://data.worldbank.org/indicator/IS.SHP.GOOD.TU",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.SHP.GOOD.TU?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Container port traffic (TEU: 20 foot equivalent units)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.02",
@@ -417,7 +687,13 @@
       "code": "ER.LND.PTLD.ZS",
       "source": "https://data.worldbank.org/indicator/ER.LND.PTLD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.LND.PTLD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Terrestrial protected areas (% of total land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.03",
@@ -426,7 +702,13 @@
       "code": "ER.MRN.PTMR.ZS",
       "source": "https://data.worldbank.org/indicator/ER.MRN.PTMR.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.MRN.PTMR.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Marine protected areas (% of territorial waters)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.04",
@@ -435,7 +717,13 @@
       "code": "EN.GHG.CO2.PC.CE.AR5",
       "source": "https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.GHG.CO2.PC.CE.AR5?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Carbon dioxide (CO2) emissions excluding LULUCF per capita (t CO2e/capita)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.05",
@@ -444,7 +732,13 @@
       "code": "EN.GHG.CH4.MT.CE.AR5",
       "source": "https://data.worldbank.org/indicator/EN.GHG.CH4.MT.CE.AR5",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.GHG.CH4.MT.CE.AR5?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Methane (CH4) emissions (total) excluding LULUCF (Mt CO2e)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.06",
@@ -453,7 +747,13 @@
       "code": "EN.GHG.N2O.MT.CE.AR5",
       "source": "https://data.worldbank.org/indicator/EN.GHG.N2O.MT.CE.AR5",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.GHG.N2O.MT.CE.AR5?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Nitrous oxide (N2O) emissions (total) excluding LULUCF (Mt CO2e)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.23",
@@ -462,7 +762,13 @@
       "code": "SH.MED.PHYS.ZS",
       "source": "https://data.worldbank.org/indicator/SH.MED.PHYS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.MED.PHYS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Physicians (per 1,000 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.24",
@@ -471,7 +777,13 @@
       "code": "SH.MED.BEDS.ZS",
       "source": "https://data.worldbank.org/indicator/SH.MED.BEDS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.MED.BEDS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Hospital beds (per 1,000 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.25",
@@ -480,7 +792,13 @@
       "code": "SH.XPD.CHEX.GD.ZS",
       "source": "https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.XPD.CHEX.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Current health expenditure (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.26",
@@ -489,7 +807,13 @@
       "code": "IT.NET.USER.ZS",
       "source": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IT.NET.USER.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Individuals using the Internet (% of population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.27",
@@ -498,7 +822,13 @@
       "code": "SP.POP.GROW",
       "source": "https://data.worldbank.org/indicator/SP.POP.GROW",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.POP.GROW?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Population growth (annual %)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.28",
@@ -507,7 +837,13 @@
       "code": "SP.DYN.CBRT.IN",
       "source": "https://data.worldbank.org/indicator/SP.DYN.CBRT.IN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.DYN.CBRT.IN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Birth rate, crude (per 1,000 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.29",
@@ -516,7 +852,13 @@
       "code": "SP.DYN.CDRT.IN",
       "source": "https://data.worldbank.org/indicator/SP.DYN.CDRT.IN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.DYN.CDRT.IN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Death rate, crude (per 1,000 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.30",
@@ -525,7 +867,13 @@
       "code": "SM.POP.NETM",
       "source": "https://data.worldbank.org/indicator/SM.POP.NETM",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SM.POP.NETM?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Net migration",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.31",
@@ -534,7 +882,13 @@
       "code": "SP.POP.DPND.OL",
       "source": "https://data.worldbank.org/indicator/SP.POP.DPND.OL",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.POP.DPND.OL?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Age dependency ratio, old (% of working-age population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.32",
@@ -543,7 +897,13 @@
       "code": "SP.POP.DPND.YG",
       "source": "https://data.worldbank.org/indicator/SP.POP.DPND.YG",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.POP.DPND.YG?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Age dependency ratio, young (% of working-age population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.33",
@@ -552,7 +912,13 @@
       "code": "SP.POP.0014.TO.ZS",
       "source": "https://data.worldbank.org/indicator/SP.POP.0014.TO.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.POP.0014.TO.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Population ages 0-14 (% of total population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.01",
@@ -561,7 +927,13 @@
       "code": "SL.TLF.CACT.ZS",
       "source": "https://data.worldbank.org/indicator/SL.TLF.CACT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.TLF.CACT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.02",
@@ -570,7 +942,13 @@
       "code": "SL.TLF.CACT.FE.ZS",
       "source": "https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.TLF.CACT.FE.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Labor force participation rate, female (% of female population ages 15+) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.03",
@@ -579,7 +957,13 @@
       "code": "SL.TLF.CACT.MA.ZS",
       "source": "https://data.worldbank.org/indicator/SL.TLF.CACT.MA.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.TLF.CACT.MA.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Labor force participation rate, male (% of male population ages 15+) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.04",
@@ -588,7 +972,13 @@
       "code": "SL.UEM.1524.ZS",
       "source": "https://data.worldbank.org/indicator/SL.UEM.1524.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.UEM.1524.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.05",
@@ -597,7 +987,13 @@
       "code": "SL.AGR.EMPL.ZS",
       "source": "https://data.worldbank.org/indicator/SL.AGR.EMPL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.AGR.EMPL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Employment in agriculture (% of total employment) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.06",
@@ -606,7 +1002,13 @@
       "code": "SL.IND.EMPL.ZS",
       "source": "https://data.worldbank.org/indicator/SL.IND.EMPL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.IND.EMPL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Employment in industry (% of total employment) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.07",
@@ -615,7 +1017,13 @@
       "code": "SL.SRV.EMPL.ZS",
       "source": "https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.SRV.EMPL.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Employment in services (% of total employment) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.08",
@@ -624,7 +1032,13 @@
       "code": "SL.EMP.TOTL.SP.ZS",
       "source": "https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.EMP.TOTL.SP.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Employment to population ratio, 15+, total (%) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "EDU.04",
@@ -633,7 +1047,13 @@
       "code": "SE.XPD.TOTL.GD.ZS",
       "source": "https://data.worldbank.org/indicator/SE.XPD.TOTL.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SE.XPD.TOTL.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Government expenditure on education, total (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SCI.03",
@@ -642,7 +1062,13 @@
       "code": "IP.PAT.RESD",
       "source": "https://data.worldbank.org/indicator/IP.PAT.RESD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IP.PAT.RESD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Patent applications, residents",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SCI.04",
@@ -651,7 +1077,13 @@
       "code": "IP.PAT.NRES",
       "source": "https://data.worldbank.org/indicator/IP.PAT.NRES",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IP.PAT.NRES?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Patent applications, nonresidents",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SCI.05",
@@ -660,7 +1092,13 @@
       "code": "IP.IDS.RSCT",
       "source": "https://data.worldbank.org/indicator/IP.IDS.RSCT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IP.IDS.RSCT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Industrial design applications, resident, by count",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SCI.06",
@@ -669,7 +1107,13 @@
       "code": "IP.IDS.NRCT",
       "source": "https://data.worldbank.org/indicator/IP.IDS.NRCT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IP.IDS.NRCT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Industrial design applications, nonresident, by count",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SCI.07",
@@ -678,7 +1122,13 @@
       "code": "IP.JRN.ARTC.SC",
       "source": "https://data.worldbank.org/indicator/IP.JRN.ARTC.SC",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IP.JRN.ARTC.SC?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Scientific and technical journal articles",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ICT.01",
@@ -687,7 +1137,13 @@
       "code": "IT.CEL.SETS.P2",
       "source": "https://data.worldbank.org/indicator/IT.CEL.SETS.P2",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IT.CEL.SETS.P2?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Mobile cellular subscriptions (per 100 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ICT.02",
@@ -696,7 +1152,13 @@
       "code": "IT.MLT.MAIN.P2",
       "source": "https://data.worldbank.org/indicator/IT.MLT.MAIN.P2",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IT.MLT.MAIN.P2?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fixed telephone subscriptions (per 100 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ICT.03",
@@ -705,7 +1167,13 @@
       "code": "IT.NET.BBND.P2",
       "source": "https://data.worldbank.org/indicator/IT.NET.BBND.P2",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IT.NET.BBND.P2?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fixed broadband subscriptions (per 100 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ICT.04",
@@ -714,7 +1182,13 @@
       "code": "IT.NET.SECR.P6",
       "source": "https://data.worldbank.org/indicator/IT.NET.SECR.P6",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IT.NET.SECR.P6?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Secure Internet servers (per 1 million people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.07",
@@ -723,7 +1197,13 @@
       "code": "AG.PRD.FOOD.XD",
       "source": "https://data.worldbank.org/indicator/AG.PRD.FOOD.XD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.PRD.FOOD.XD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Food production index (2014-2016 = 100)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.08",
@@ -732,7 +1212,13 @@
       "code": "AG.PRD.CROP.XD",
       "source": "https://data.worldbank.org/indicator/AG.PRD.CROP.XD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.PRD.CROP.XD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Crop production index (2014-2016 = 100)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.09",
@@ -741,7 +1227,13 @@
       "code": "AG.PRD.LVSK.XD",
       "source": "https://data.worldbank.org/indicator/AG.PRD.LVSK.XD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.PRD.LVSK.XD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Livestock production index (2014-2016 = 100)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.10",
@@ -750,7 +1242,13 @@
       "code": "AG.PRD.CREL.MT",
       "source": "https://data.worldbank.org/indicator/AG.PRD.CREL.MT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.PRD.CREL.MT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Cereal production (metric tons)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.11",
@@ -759,7 +1257,13 @@
       "code": "ER.FSH.CAPT.MT",
       "source": "https://data.worldbank.org/indicator/ER.FSH.CAPT.MT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.FSH.CAPT.MT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Capture fisheries production (metric tons)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.12",
@@ -768,7 +1272,13 @@
       "code": "ER.FSH.AQUA.MT",
       "source": "https://data.worldbank.org/indicator/ER.FSH.AQUA.MT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.FSH.AQUA.MT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Aquaculture production (metric tons)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.13",
@@ -777,7 +1287,13 @@
       "code": "AG.LND.CREL.HA",
       "source": "https://data.worldbank.org/indicator/AG.LND.CREL.HA",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.CREL.HA?format=json",
-      "status": "definition_reviewed"
+      "status": "definition_reviewed",
+      "official_title": "Land under cereal production (hectares)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.14",
@@ -786,7 +1302,13 @@
       "code": "AG.LND.CROP.ZS",
       "source": "https://data.worldbank.org/indicator/AG.LND.CROP.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.CROP.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Permanent cropland (% of land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "AGR.15",
@@ -795,7 +1317,13 @@
       "code": "AG.CON.FERT.PT.ZS",
       "source": "https://data.worldbank.org/indicator/AG.CON.FERT.PT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.CON.FERT.PT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fertilizer consumption (% of fertilizer production)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.36",
@@ -804,7 +1332,13 @@
       "code": "SH.IMM.IDPT",
       "source": "https://data.worldbank.org/indicator/SH.IMM.IDPT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.IMM.IDPT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Immunization, DPT (% of children ages 12-23 months)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.37",
@@ -813,7 +1347,13 @@
       "code": "SH.IMM.MEAS",
       "source": "https://data.worldbank.org/indicator/SH.IMM.MEAS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.IMM.MEAS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Immunization, measles (% of children ages 12-23 months)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.38",
@@ -822,7 +1362,13 @@
       "code": "SH.XPD.OOPC.CH.ZS",
       "source": "https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.XPD.OOPC.CH.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Out-of-pocket expenditure (% of current health expenditure)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.34",
@@ -831,7 +1377,13 @@
       "code": "EG.ELC.RNEW.ZS",
       "source": "https://data.worldbank.org/indicator/EG.ELC.RNEW.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.ELC.RNEW.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Renewable electricity output (% of total electricity output)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "PWR.35",
@@ -840,7 +1392,13 @@
       "code": "EG.USE.PCAP.KG.OE",
       "source": "https://data.worldbank.org/indicator/EG.USE.PCAP.KG.OE",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EG.USE.PCAP.KG.OE?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Energy use (kg of oil equivalent per capita)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.37",
@@ -849,7 +1407,13 @@
       "code": "NY.GDP.MKTP.CD",
       "source": "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.CD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "GDP (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.38",
@@ -858,7 +1422,13 @@
       "code": "GC.DOD.TOTL.GD.ZS",
       "source": "https://data.worldbank.org/indicator/GC.DOD.TOTL.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/GC.DOD.TOTL.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Central government debt, total (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.39",
@@ -867,7 +1437,13 @@
       "code": "FI.RES.TOTL.CD",
       "source": "https://data.worldbank.org/indicator/FI.RES.TOTL.CD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/FI.RES.TOTL.CD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Total reserves (includes gold, current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.40",
@@ -876,7 +1452,13 @@
       "code": "NE.CON.PRVT.ZS",
       "source": "https://data.worldbank.org/indicator/NE.CON.PRVT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NE.CON.PRVT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Households and NPISHs final consumption expenditure (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.01",
@@ -885,7 +1467,13 @@
       "code": "NY.GDP.TOTL.RT.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDP.TOTL.RT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.TOTL.RT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Total natural resources rents (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.02",
@@ -894,7 +1482,13 @@
       "code": "NY.GDP.PETR.RT.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.PETR.RT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Oil rents (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.03",
@@ -903,7 +1497,13 @@
       "code": "NY.GDP.NGAS.RT.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDP.NGAS.RT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.NGAS.RT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Natural gas rents (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.04",
@@ -912,7 +1512,13 @@
       "code": "NY.GDP.COAL.RT.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDP.COAL.RT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.COAL.RT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Coal rents (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.05",
@@ -921,7 +1527,13 @@
       "code": "NY.GDP.MINR.RT.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDP.MINR.RT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.MINR.RT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Mineral rents (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.06",
@@ -930,7 +1542,13 @@
       "code": "NY.GDP.FRST.RT.ZS",
       "source": "https://data.worldbank.org/indicator/NY.GDP.FRST.RT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.FRST.RT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Forest rents (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.41",
@@ -939,7 +1557,13 @@
       "code": "NY.GNP.MKTP.CD",
       "source": "https://data.worldbank.org/indicator/NY.GNP.MKTP.CD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GNP.MKTP.CD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "GNI (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.42",
@@ -948,7 +1572,13 @@
       "code": "NY.GNP.PCAP.CD",
       "source": "https://data.worldbank.org/indicator/NY.GNP.PCAP.CD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GNP.PCAP.CD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "GNI per capita, Atlas method (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.43",
@@ -957,7 +1587,13 @@
       "code": "NY.GDP.PCAP.KD.ZG",
       "source": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD.ZG",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.GDP.PCAP.KD.ZG?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "GDP per capita growth (annual %)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.44",
@@ -966,7 +1602,13 @@
       "code": "NE.CON.GOVT.ZS",
       "source": "https://data.worldbank.org/indicator/NE.CON.GOVT.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NE.CON.GOVT.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "General government final consumption expenditure (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.45",
@@ -975,7 +1617,13 @@
       "code": "FS.AST.PRVT.GD.ZS",
       "source": "https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/FS.AST.PRVT.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Domestic credit to private sector (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.46",
@@ -984,7 +1632,13 @@
       "code": "CM.MKT.LCAP.GD.ZS",
       "source": "https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/CM.MKT.LCAP.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Market capitalization of listed domestic companies (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.47",
@@ -993,7 +1647,13 @@
       "code": "GC.TAX.TOTL.GD.ZS",
       "source": "https://data.worldbank.org/indicator/GC.TAX.TOTL.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/GC.TAX.TOTL.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Tax revenue (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.48",
@@ -1002,7 +1662,13 @@
       "code": "GC.REV.XGRT.GD.ZS",
       "source": "https://data.worldbank.org/indicator/GC.REV.XGRT.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/GC.REV.XGRT.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Revenue, excluding grants (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.49",
@@ -1011,7 +1677,13 @@
       "code": "NE.RSB.GNFS.ZS",
       "source": "https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NE.RSB.GNFS.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "External balance on goods and services (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "FIN.50",
@@ -1020,7 +1692,13 @@
       "code": "BM.KLT.DINV.WD.GD.ZS",
       "source": "https://data.worldbank.org/indicator/BM.KLT.DINV.WD.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/BM.KLT.DINV.WD.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Foreign direct investment, net outflows (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.01",
@@ -1029,7 +1707,13 @@
       "code": "TX.VAL.MRCH.CD.WT",
       "source": "https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TX.VAL.MRCH.CD.WT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Merchandise exports (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.02",
@@ -1038,7 +1722,13 @@
       "code": "TM.VAL.MRCH.CD.WT",
       "source": "https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TM.VAL.MRCH.CD.WT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Merchandise imports (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.03",
@@ -1047,7 +1737,13 @@
       "code": "BG.GSR.NFSV.GD.ZS",
       "source": "https://data.worldbank.org/indicator/BG.GSR.NFSV.GD.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/BG.GSR.NFSV.GD.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Trade in services (% of GDP)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.04",
@@ -1056,7 +1752,13 @@
       "code": "TT.PRI.MRCH.XD.WD",
       "source": "https://data.worldbank.org/indicator/TT.PRI.MRCH.XD.WD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TT.PRI.MRCH.XD.WD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Net barter terms of trade index (2015 = 100)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.05",
@@ -1065,7 +1767,13 @@
       "code": "TX.VAL.FOOD.ZS.UN",
       "source": "https://data.worldbank.org/indicator/TX.VAL.FOOD.ZS.UN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TX.VAL.FOOD.ZS.UN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Food exports (% of merchandise exports)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.06",
@@ -1074,7 +1782,13 @@
       "code": "TM.VAL.FOOD.ZS.UN",
       "source": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TM.VAL.FOOD.ZS.UN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Food imports (% of merchandise imports)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.07",
@@ -1083,7 +1797,13 @@
       "code": "TX.VAL.FUEL.ZS.UN",
       "source": "https://data.worldbank.org/indicator/TX.VAL.FUEL.ZS.UN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TX.VAL.FUEL.ZS.UN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fuel exports (% of merchandise exports)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.08",
@@ -1092,7 +1812,13 @@
       "code": "TM.VAL.FUEL.ZS.UN",
       "source": "https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TM.VAL.FUEL.ZS.UN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fuel imports (% of merchandise imports)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "TRD.09",
@@ -1101,7 +1827,13 @@
       "code": "TX.VAL.MANF.ZS.UN",
       "source": "https://data.worldbank.org/indicator/TX.VAL.MANF.ZS.UN",
       "metadata_url": "https://api.worldbank.org/v2/indicator/TX.VAL.MANF.ZS.UN?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Manufactures exports (% of merchandise exports)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "URB.01",
@@ -1110,7 +1842,13 @@
       "code": "EN.POP.DNST",
       "source": "https://data.worldbank.org/indicator/EN.POP.DNST",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.POP.DNST?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Population density (people per sq. km of land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "URB.02",
@@ -1119,7 +1857,13 @@
       "code": "SP.URB.GROW",
       "source": "https://data.worldbank.org/indicator/SP.URB.GROW",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SP.URB.GROW?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Urban population growth (annual %)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "URB.03",
@@ -1128,7 +1872,13 @@
       "code": "EN.URB.LCTY.UR.ZS",
       "source": "https://data.worldbank.org/indicator/EN.URB.LCTY.UR.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.URB.LCTY.UR.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Population in the largest city (% of urban population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.09",
@@ -1137,7 +1887,13 @@
       "code": "IS.RRS.TOTL.KM",
       "source": "https://data.worldbank.org/indicator/IS.RRS.TOTL.KM",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.RRS.TOTL.KM?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Rail lines (total route-km)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.10",
@@ -1146,7 +1902,13 @@
       "code": "IS.RRS.PASG.KM",
       "source": "https://data.worldbank.org/indicator/IS.RRS.PASG.KM",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.RRS.PASG.KM?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Railways, passengers carried (million passenger-km)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.11",
@@ -1155,7 +1917,13 @@
       "code": "IS.RRS.GOOD.MT.K6",
       "source": "https://data.worldbank.org/indicator/IS.RRS.GOOD.MT.K6",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.RRS.GOOD.MT.K6?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Railways, goods transported (million ton-km)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "IND.12",
@@ -1164,7 +1932,13 @@
       "code": "IS.AIR.DPRT",
       "source": "https://data.worldbank.org/indicator/IS.AIR.DPRT",
       "metadata_url": "https://api.worldbank.org/v2/indicator/IS.AIR.DPRT?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Air transport, registered carrier departures worldwide",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.39",
@@ -1173,7 +1947,13 @@
       "code": "SH.TBS.INCD",
       "source": "https://data.worldbank.org/indicator/SH.TBS.INCD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.TBS.INCD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Incidence of tuberculosis (per 100,000 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.41",
@@ -1182,7 +1962,13 @@
       "code": "SH.MED.NUMW.P3",
       "source": "https://data.worldbank.org/indicator/SH.MED.NUMW.P3",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.MED.NUMW.P3?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Nurses and midwives (per 1,000 people)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.42",
@@ -1191,7 +1977,13 @@
       "code": "SH.XPD.CHEX.PC.CD",
       "source": "https://data.worldbank.org/indicator/SH.XPD.CHEX.PC.CD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.XPD.CHEX.PC.CD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Current health expenditure per capita (current US$)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.43",
@@ -1200,7 +1992,13 @@
       "code": "SH.XPD.GHED.CH.ZS",
       "source": "https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.XPD.GHED.CH.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Domestic general government health expenditure (% of current health expenditure)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.44",
@@ -1209,7 +2007,13 @@
       "code": "SH.ALC.PCAP.LI",
       "source": "https://data.worldbank.org/indicator/SH.ALC.PCAP.LI",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.ALC.PCAP.LI?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Total alcohol consumption per capita (liters of pure alcohol, projected estimates, 15+ years of age)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.45",
@@ -1218,7 +2022,13 @@
       "code": "SH.PRV.SMOK",
       "source": "https://data.worldbank.org/indicator/SH.PRV.SMOK",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.PRV.SMOK?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Prevalence of current tobacco use (% of adults)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "SOC.46",
@@ -1227,7 +2037,13 @@
       "code": "SH.STA.SUIC.P5",
       "source": "https://data.worldbank.org/indicator/SH.STA.SUIC.P5",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SH.STA.SUIC.P5?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Suicide mortality rate (per 100,000 population)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.07",
@@ -1236,7 +2052,13 @@
       "code": "EN.BIR.THRD.NO",
       "source": "https://data.worldbank.org/indicator/EN.BIR.THRD.NO",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.BIR.THRD.NO?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Bird species, threatened",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.08",
@@ -1245,7 +2067,13 @@
       "code": "EN.MAM.THRD.NO",
       "source": "https://data.worldbank.org/indicator/EN.MAM.THRD.NO",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.MAM.THRD.NO?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Mammal species, threatened",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "ENV.09",
@@ -1254,7 +2082,13 @@
       "code": "EN.FSH.THRD.NO",
       "source": "https://data.worldbank.org/indicator/EN.FSH.THRD.NO",
       "metadata_url": "https://api.worldbank.org/v2/indicator/EN.FSH.THRD.NO?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Fish species, threatened",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "WAT.11",
@@ -1263,7 +2097,13 @@
       "code": "ER.H2O.INTR.K3",
       "source": "https://data.worldbank.org/indicator/ER.H2O.INTR.K3",
       "metadata_url": "https://api.worldbank.org/v2/indicator/ER.H2O.INTR.K3?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Renewable internal freshwater resources, total (billion cubic meters)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "URB.04",
@@ -1272,7 +2112,13 @@
       "code": "AG.LND.EL5M.ZS",
       "source": "https://data.worldbank.org/indicator/AG.LND.EL5M.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/AG.LND.EL5M.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Land area where elevation is below 5 meters (% of total land area)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.07",
@@ -1281,7 +2127,13 @@
       "code": "NY.ADJ.DRES.GN.ZS",
       "source": "https://data.worldbank.org/indicator/NY.ADJ.DRES.GN.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.ADJ.DRES.GN.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Adjusted savings: natural resources depletion (% of GNI)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.08",
@@ -1290,7 +2142,13 @@
       "code": "NY.ADJ.DNGY.GN.ZS",
       "source": "https://data.worldbank.org/indicator/NY.ADJ.DNGY.GN.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.ADJ.DNGY.GN.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Adjusted savings: energy depletion (% of GNI)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.09",
@@ -1299,7 +2157,13 @@
       "code": "NY.ADJ.DFOR.GN.ZS",
       "source": "https://data.worldbank.org/indicator/NY.ADJ.DFOR.GN.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.ADJ.DFOR.GN.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Adjusted savings: net forest depletion (% of GNI)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "RES.10",
@@ -1308,7 +2172,13 @@
       "code": "NY.ADJ.SVNG.GN.ZS",
       "source": "https://data.worldbank.org/indicator/NY.ADJ.SVNG.GN.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/NY.ADJ.SVNG.GN.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Adjusted net savings, including particulate emission damage (% of GNI)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "EDU.05",
@@ -1317,7 +2187,13 @@
       "code": "SE.PRM.TCHR",
       "source": "https://data.worldbank.org/indicator/SE.PRM.TCHR",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SE.PRM.TCHR?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Primary education, teachers",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "EDU.06",
@@ -1326,7 +2202,13 @@
       "code": "SE.PRM.ENRL.TC.ZS",
       "source": "https://data.worldbank.org/indicator/SE.PRM.ENRL.TC.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SE.PRM.ENRL.TC.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Pupil-teacher ratio, primary",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.09",
@@ -1335,7 +2217,13 @@
       "code": "SL.GDP.PCAP.EM.KD",
       "source": "https://data.worldbank.org/indicator/SL.GDP.PCAP.EM.KD",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.GDP.PCAP.EM.KD?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "GDP per person employed (constant 2021 PPP $)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     },
     {
       "id": "LAB.10",
@@ -1344,7 +2232,15 @@
       "code": "SL.EMP.VULN.ZS",
       "source": "https://data.worldbank.org/indicator/SL.EMP.VULN.ZS",
       "metadata_url": "https://api.worldbank.org/v2/indicator/SL.EMP.VULN.ZS?format=json",
-      "status": "metadata_fetch_pending"
+      "status": "metadata_title_registered_definition_detail_pending",
+      "official_title": "Vulnerable employment, total (% of total employment) (modeled ILO estimate)",
+      "metadata_evidence": {
+        "run_id": 48220015288,
+        "job_id": 148017503979,
+        "artifact_id": 16244833860
+      }
     }
-  ]
+  ],
+  "metadata_received": 149,
+  "metadata_title_registered_definition_detail_pending": 136
 }
