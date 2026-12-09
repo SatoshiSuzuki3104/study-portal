@@ -1635,7 +1635,8 @@
           groups.append(group);
         }
       }
-      if (!groups.querySelector('[data-audit-group]')) groups.append(el('p', '条件に該当する項目なし'));
+      if (!groups.querySelector('[data-audit-group]'))
+        groups.append(el('p', '条件に該当する項目なし'));
     }
     input.oninput = () => {
       auditQuery = input.value;
@@ -3168,9 +3169,7 @@
           'small',
           types[r.data_type] + '（別系列）｜ ' + (sources[r.source_id]?.[0] || r.source_id),
         ),
-        ...(r.data_type === 'OBS' || r.data_type === 'FCST'
-          ? [seriesBadge(r.data_type)]
-          : []),
+        ...(r.data_type === 'OBS' || r.data_type === 'FCST' ? [seriesBadge(r.data_type)] : []),
         seriesValue(r.data_type, displayValue(r)),
         el('small', r.payload.location?.name || r.location_id),
         compareStrip(r),
@@ -4887,10 +4886,7 @@
         obsStrip.append(cell);
       }
     const displayObs = el('div', '', 'world503-line');
-    displayObs.append(
-      seriesBadge('OBS'),
-      el('small', '実測速報（主表示）｜出来島小学校・自排局'),
-    );
+    displayObs.append(seriesBadge('OBS'), el('small', '実測速報（主表示）｜出来島小学校・自排局'));
     if (ix.length) {
       const raw = oe.hourly_raw_ppb?.[last];
       displayObs.append(
@@ -4900,7 +4896,10 @@
           '最新1時間値（参考換算）' + (validVal(raw) ? '｜原値 ' + format(raw) + ' ppb' : ''),
         ),
         el('small', '測定終了 ' + jst(day, last + 1)),
-        seriesValue('OBS', (ix.length === 24 ? '日平均 ' : '途中平均 ') + format(meanNow) + ' μg/m³'),
+        seriesValue(
+          'OBS',
+          (ix.length === 24 ? '日平均 ' : '途中平均 ') + format(meanNow) + ' μg/m³',
+        ),
         el(
           'small',
           ix.length + '/24時間の有効実測値' + (ix.length === 24 ? '（速報）' : '（日平均未確定）'),
@@ -5302,7 +5301,9 @@
     return el(
       'strong',
       value,
-      kind === 'OBS' || kind === 'FCST' ? 'world-series-value world-series-' + kind.toLowerCase() : '',
+      kind === 'OBS' || kind === 'FCST'
+        ? 'world-series-value world-series-' + kind.toLowerCase()
+        : '',
     );
   }
 
