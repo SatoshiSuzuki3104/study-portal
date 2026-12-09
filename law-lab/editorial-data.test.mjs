@@ -76,7 +76,7 @@ test('eleven curve datasets are finite, ordered and independently reproduce the 
     6: (x) => 1000 / x,
     16: (x) => (Math.PI * x) / 50,
     19: (x) => x / 50,
-    25: (x) => x * x / 4000,
+    25: (x) => (x * x) / 4000,
     54: (x) => (55.845 * 3600 * x) / (2 * 96485),
     7: (x) => 10 * x,
     8: (x) => x,
