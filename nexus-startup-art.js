@@ -672,7 +672,7 @@
       () => scienceScene(19, 'nxscene' + ++sceneSerial),
     ],
   ];
-  // Append IDs 20–59; historic IDs 0–19 remain fixed.
+  // Append IDs 20–74; historic IDs 0–59 remain fixed.
   const extraThemes = [
   [
     "SCI",
@@ -999,6 +999,128 @@
     "共鳴周波数は磁場の大きさと核種の磁気回転比に依存します。"
   ]
 ]);
+  extraThemes.push(...[
+  [
+    "SCI",
+    "LC振動回路",
+    "LC OSCILLATION",
+    "8ed8e7",
+    "理想LC回路では電場と磁場に蓄えられたエネルギーが周期的に交換されます。",
+    "固有角周波数は1/√(LC)です。抵抗があると振動は減衰します。"
+  ],
+  [
+    "SCI",
+    "RLC回路の減衰",
+    "RLC DAMPING",
+    "c6bdf4",
+    "直列RLC回路の自由応答は抵抗によって不足減衰・臨界減衰・過減衰に分かれます。",
+    "臨界減衰の条件はR=2√(L/C)です。"
+  ],
+  [
+    "SCI",
+    "ホール効果",
+    "HALL EFFECT",
+    "9acdf5",
+    "磁場中を流れる電荷にローレンツ力が働き、電流と磁場に垂直な電圧が生じます。",
+    "単一キャリア近似ではホール電圧の符号からキャリアの符号を推定できます。"
+  ],
+  [
+    "SCI ICT",
+    "アンテナ放射",
+    "DIPOLE RADIATION",
+    "a3e4cf",
+    "理想的な微小電気双極子の遠方放射強度は軸に対する角度の正弦の二乗に比例します。",
+    "放射パターンは三次元形状の断面として示しています。"
+  ],
+  [
+    "SCI",
+    "光の屈折",
+    "SNELL REFRACTION",
+    "b8d4ff",
+    "屈折率の異なる媒質の境界ではスネルの法則が成り立ちます。",
+    "屈折角と入射角は境界面の法線から測ります。"
+  ],
+  [
+    "SCI",
+    "レンズの結像",
+    "THIN LENS IMAGING",
+    "e5c69c",
+    "薄い凸レンズでは物体距離と像距離が焦点距離によって関係づけられます。",
+    "物体が焦点より遠い場合、反対側に倒立実像が生じます。"
+  ],
+  [
+    "SCI",
+    "半導体のバンド構造",
+    "ENERGY BAND GAP",
+    "b7c2ff",
+    "半導体では価電子帯と伝導帯の間に禁制帯があります。",
+    "熱や光などによって電子が伝導帯に励起され、価電子帯に正孔が残る場合があります。"
+  ],
+  [
+    "SCI",
+    "電解質のイオン移動",
+    "ION MIGRATION",
+    "9be0d2",
+    "電解質中ではイオンが電荷を運びます。",
+    "電場中の陽イオンと陰イオンは互いに反対方向へ移動します。"
+  ],
+  [
+    "SCI",
+    "拡散方程式",
+    "DIFFUSION PROFILE",
+    "9ac9f5",
+    "単純な一次元拡散では濃度分布が時間とともに広がります。",
+    "一定拡散係数の無限領域で点源から広がる分布はガウス型になります。"
+  ],
+  [
+    "SCI",
+    "流体の連続の式",
+    "FLOW CONTINUITY",
+    "7fded8",
+    "定常非圧縮流の流量は流路断面積と断面平均流速の積です。",
+    "同じ流量なら狭い断面で平均流速が大きくなります。"
+  ],
+  [
+    "SCI",
+    "層流の速度分布",
+    "POISEUILLE FLOW",
+    "a6d6eb",
+    "円管内の十分発達したニュートン流体の定常層流では軸方向速度は放物線分布になります。",
+    "壁面で速度はゼロ、中心軸で最大です。"
+  ],
+  [
+    "WX",
+    "コリオリ効果",
+    "CORIOLIS DEFLECTION",
+    "9bcaf0",
+    "回転座標系では運動する物体に見かけのコリオリ加速度が現れます。",
+    "北半球の水平運動では進行方向の右側へ偏向する成分があります。"
+  ],
+  [
+    "EQ",
+    "プレートの沈み込み",
+    "PLATE SUBDUCTION",
+    "eeb591",
+    "収束境界では海洋プレートが別のプレートの下に沈み込む場合があります。",
+    "沈み込むプレート周辺では地震や火山活動が生じ得ます。"
+  ],
+  [
+    "SCI",
+    "ばねと単振動",
+    "SIMPLE HARMONIC MOTION",
+    "e3c68e",
+    "理想ばねの復元力は変位に比例し、向きは変位と逆です。",
+    "摩擦のない質点ばね系の固有角周波数は√(k/m)です。"
+  ],
+  [
+    "SCI",
+    "フィードバック制御",
+    "CLOSED LOOP CONTROL",
+    "a2dfb7",
+    "負帰還制御では目標値と出力の差を用いて制御入力を調整します。",
+    "安定性や応答速度はプラントと制御器の動特性に依存します。"
+  ]
+]);
   function extraScene(k,id){
  const n=x=>Number(x.toFixed(2));
  const many=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join('');
@@ -1208,6 +1330,134 @@
       +many(3,i=>path(sine(i*.8,91+i*9,5,2,224,68),P,.9))
       +label(168,27,'B0')+label(213,57,'M')+label(24,18,'LARMOR PRECESSION')
       +label(227,129,'RF SIGNAL');
+      break;
+
+    case 40:
+      s=path('M45 47H126 M153 47H275V131H45V47',C,1.5)
+        +path('M126 31V63 M153 31V63',G,2)
+        +many(5,i=>path('M'+(151+i*18)+' 131a9 14 0 0 1 18 0',B,1.5))
+        +flow('M45 47H124 M155 47H275V131',G)
+        +label(128,23,'C')+label(194,154,'L')
+        +label(24,20,'ELECTRIC / MAGNETIC ENERGY');
+      break;
+    case 41: {
+      const response=(z,t)=>{
+        if(z<1){const w=Math.sqrt(1-z*z);return Math.exp(-z*t)*(Math.cos(w*t)+z/w*Math.sin(w*t));}
+        if(z===1)return Math.exp(-t)*(1+t);
+        const w=Math.sqrt(z*z-1);
+        return Math.exp(-z*t)*(Math.cosh(w*t)+z/w*Math.sinh(w*t));
+      };
+      s=grid+[.18,1,1.8].map((z,i)=>path(curve(t=>85-48*response(z,12*t)),[C,G,B][i],1.6)).join('')
+        +label(23,20,'FREE RESPONSE / DAMPING')
+        +label(243,155,'TIME')+path('M20 85H300',D,.8);
+      break;
+    }
+    case 42:
+      s=path('M68 70L220 45 267 87 115 112Z',B,1.7)
+        +path('M68 70L115 112V126L68 84Z M115 112L267 87V101L115 126Z',D,1)
+        +flow('M89 91L242 65',G)+path('M242 65l-10 -3m10 3l-7 7',G,1.3)
+        +many(5,i=>path('M'+(108+i*28)+' 36v28l-3 -6m3 6l3 -6',C,.9))
+        +label(114,29,'B')+label(251,58,'I')
+        +path('M152 58V37H290V105H221V96',G,1.2)
+        +label(260,31,'VH')+label(23,155,'HALL VOLTAGE');
+      break;
+    case 43: {
+      const polar=many(121,i=>{const a=i*2*Math.PI/120;const rr=64*Math.sin(a)**2;return (i?'L':'M')+n(160+rr*Math.sin(a))+' '+n(86-rr*Math.cos(a));});
+      s=ell(160,86,65,65,D,'stroke-dasharray="3 5"')
+        +path('M160 25V147',G,2)+path(polar+'Z',C,1.7)
+        +pulse(path(polar+'Z',B,.8))
+        +label(172,27,'DIPOLE AXIS')+label(23,155,'NORMALIZED POWER PATTERN');
+      break;
+    }
+    case 44: {
+      const theta1=Math.PI/4,theta2=Math.asin(Math.sin(theta1)/1.5);
+      const x2=160+62*Math.tan(theta2);
+      s=rect(20,25,280,61,'#132f42')+rect(20,86,280,64,'#2e515f')
+        +path('M20 86H300',C,1.3)+path('M160 25V150',B,.8,dash)
+        +path('M98 24L160 86L'+n(x2)+' 148',G,2)
+        +flow('M98 24L160 86L'+n(x2)+' 148',G)
+        +label(24,20,'n1 = 1.0')+label(24,104,'n2 = 1.5')+label(173,73,'NORMAL');
+      break;
+    }
+    case 45:
+      s=path('M20 86H300',D,.8,dash)+ell(160,86,10,54,B,'stroke-width="2"')
+        +path('M60 86V43l-4 7m4 -7l4 7 M260 86V129l-4 -7m4 7l4 -7',G,1.7)
+        +path('M60 43H160L260 129 M60 43L260 129',C,1.4)
+        +circ(110,86,2,B,'none')+circ(210,86,2,B,'none')
+        +flow('M60 43H160L260 129',G)
+        +label(52,32,'OBJECT')+label(235,145,'REAL IMAGE');
+      break;
+    case 46:
+      s=rect(54,27,212,40,'#254b70',B)+rect(54,105,212,40,'#473f5b',P)
+        +many(9,i=>circ(72+i*21,123,3,P,'none'))
+        +circ(160,123,5,'none',G)+pulse(circ(160,47,4,C,'none'))
+        +path('M160 118V53l-4 8m4 -8l4 8',G,1.6)
+        +flow('M160 118V53',G)+label(63,22,'CONDUCTION BAND')
+        +label(171,91,'BAND GAP')+label(62,156,'VALENCE BAND');
+      break;
+    case 47:
+      s=rect(28,30,264,112,'#173b4e')+rect(28,30,9,112,'#b36e79',R)+rect(283,30,9,112,'#537ca6',B)
+        +many(8,i=>{const x=65+(i%4)*55,y=52+Math.floor(i/4)*47;return circ(x,y,8,'#31566b',C)+label(x-2,y+2,'+')+path('M'+(x+10)+' '+y+'h19',G,1,dash);})
+        +many(6,i=>{const x=78+i*31,y=85;return circ(x,y,7,'#534860',P)+label(x-2,y+2,'−')+path('M'+(x-9)+' '+y+'h-16',B,1,dash);})
+        +flow('M45 151H275',G)+label(27,22,'+')+label(283,22,'−')
+        +label(139,162,'E FIELD');
+      break;
+    case 48: {
+      const gaussian=(x,t)=>Math.exp(-x*x/(4*t))/Math.sqrt(t);
+      s=grid+[.18,.5,1.2].map((t,i)=>path(curve(q=>141-43*gaussian(6*q-3,t)),[G,C,B][i],1.7)).join('')
+        +label(24,20,'CONSERVATIVE DIFFUSION')
+        +label(23,155,'EARLY / LATE / WIDER');
+      break;
+    }
+    case 49:
+      s=path('M20 37H83Q128 37 155 65H300 M20 135H83Q128 135 155 107H300',B,1.8)
+        +many(6,i=>{const y=46+i*16;const yy=70+i*6;return flow('M22 '+y+'H82Q128 '+y+' 158 '+yy+'H294',i%2?C:G);})
+        +path('M65 39V133 M244 65V107',D,.8,dash)
+        +label(23,26,'WIDE SECTION')+label(211,56,'NARROW')
+        +label(100,155,'A1 v1 = A2 v2');
+      break;
+    case 50:
+      s=path('M25 35H295 M25 137H295',B,1.5)
+        +many(11,i=>{const y=35+i*10.2;const len=175*(1-((y-86)/51)**2);return path('M45 '+n(y)+'h'+n(len),C,1.3)+(len>5?path('M'+n(45+len)+' '+n(y)+'l-5 -3m5 3l-5 3',G,.8):'');})
+        +path(curve(t=>35+102*t,45,0),D,.6)
+        +path(many(81,i=>{const t=i/80;return (i?'L':'M')+n(45+175*(1-(2*t-1)**2))+' '+n(35+102*t);}),G,1.6)
+        +label(24,22,'FULLY DEVELOPED PIPE FLOW')+label(23,155,'NO SLIP AT WALL');
+      break;
+    case 51:
+      s=grid+path('M160 142V25',D,1,dash)
+        +path('M160 142Q162 80 223 27',C,2)
+        +path('M223 27l-10 4m10 -4l-4 10',C,1.3)
+        +flow('M160 142Q162 80 223 27',G)
+        +path('M160 91H206l-7 -4m7 4l-7 4',G,1.4)
+        +label(24,20,'NORTHERN HEMISPHERE')+label(166,83,'RIGHTWARD')
+        +label(145,156,'NORTHWARD MOTION');
+      break;
+    case 52:
+      s=path('M20 52H152L190 76H300V24H20Z',D,1)
+        +path('M20 52H141L274 146L258 158L123 75H20Z',G,1.6)
+        +path('M153 52L220 52L251 26L266 52H300',C,1.4)
+        +many(6,i=>circ(150+i*22,72+i*12,2.6,R,'none'))
+        +flow('M25 63H135L267 153',B)+path('M103 42H139l-7 -4m7 4l-7 4',G,1.3)
+        +path('M211 67Q235 43 251 29',R,1.6,dash)
+        +label(23,20,'OCEANIC PLATE')+label(219,18,'VOLCANIC ARC')
+        +label(27,157,'SUBDUCTION / SEISMICITY');
+      break;
+    case 53:
+      s=path('M22 55V117 M22 86H48',D,2)
+        +path(many(17,i=>{const x=48+i*7,y=i===0||i===16?86:86+(i%2?12:-12);return (i?'L':'M')+x+' '+y;}),G,1.5)
+        +rect(160,65,45,42,'#41617a',B)+path('M180 53H224m0 0l-7 -4m7 4l-7 4',C,1.3)
+        +path(sine(0,131,12,2,224,72),C,1.4)
+        +label(23,20,'MASS / SPRING')+label(166,94,'m')
+        +label(222,113,'x(t)');
+      break;
+    case 54:
+      s=rect(99,48,62,35,'#254c62',B)+rect(200,48,70,35,'#28574e',C)
+        +circ(60,65,11,'#254052',G)+label(56,68,'Σ')
+        +path('M20 65H49 M71 65H99 M161 65H200 M270 65H296 M286 65V129H60V76',C,1.5)
+        +flow('M286 65V129H60V76',G)
+        +label(23,54,'r')+label(76,54,'e')+label(110,69,'CONTROL')
+        +label(215,69,'PLANT')+label(287,54,'y')
+        +label(47,88,'−')+label(115,146,'NEGATIVE FEEDBACK');
       break;
  default:throw new RangeError('Unknown extra scene');
  }
