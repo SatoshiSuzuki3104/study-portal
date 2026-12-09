@@ -2799,7 +2799,7 @@ function studyTools526(root, entry) {
 .world523-dialog .world526-study-hidden{display:none!important}
 .world523-dialog .world526-review-panel[hidden],.world523-dialog .world526-personal-notes[hidden]{display:none}
 .world523-dialog .world526-review-quote{border-left:3px solid #178372;padding-left:12px}
-.world523-dialog [data-editorial-density=none] .world526-emphasis{color:inherit;font-weight:inherit;text-decoration:none;background:none}
+.world523-dialog [data-editorial-density=none] .world526-emphasis{color:inherit!important;font-weight:inherit;text-decoration:none;background:none!important}
 .world523-dialog [data-editorial-density=light] .world526-emphasis:not(.world526-marker):not(.world526-ink-critical){color:inherit;font-weight:inherit;text-decoration:none;background:none}
 .world523-dialog [data-editorial-density=strong] .world526-emphasis{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .world523-dialog .world526-recall-word{display:inline;color:inherit;background:#d05a5a22;border:1px solid #b64545;padding:0 7px;min-width:2.8em;font-weight:700;border-radius:4px;line-height:1.5}
