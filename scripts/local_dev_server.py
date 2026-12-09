@@ -22,8 +22,24 @@ CSP = (
     f"connect-src 'self' {API_ORIGIN}; worker-src 'none'; frame-src 'none'; "
     "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
-SUFFIXES = {".html", ".js", ".css", ".json", ".webmanifest", ".svg", ".png", ".jpg",
-            ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".csv", ".avif"}
+SUFFIXES = {
+    ".html",
+    ".js",
+    ".css",
+    ".json",
+    ".webmanifest",
+    ".svg",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".ico",
+    ".woff",
+    ".woff2",
+    ".csv",
+    ".avif",
+}
 OLD = """      u.protocol !== 'https:' ||
       !u.hostname.endsWith('.supabase.co') ||
       u.port ||"""
@@ -40,7 +56,7 @@ def patch_cloud(source):
 
 def public_path(name):
     path = PurePosixPath(name)
-    if not path.parts or path.is_absolute() or any(p.startswith('.') for p in path.parts):
+    if not path.parts or path.is_absolute() or any(p.startswith(".") for p in path.parts):
         return False
     if path.name == "sw.js" or path.suffix.lower() not in SUFFIXES:
         return False
@@ -123,8 +139,16 @@ class DevServerTests(unittest.TestCase):
             patch_cloud(source + source)
 
     def test_public_paths(self):
-        for path in (".git/config", "../cloud.js", "scripts/test.js", "sw.js", "assets/.env",
-                     "supabase/config.toml", "assets/../cloud.js", "/index.html"):
+        for path in (
+            ".git/config",
+            "../cloud.js",
+            "scripts/test.js",
+            "sw.js",
+            "assets/.env",
+            "supabase/config.toml",
+            "assets/../cloud.js",
+            "/index.html",
+        ):
             self.assertFalse(public_path(path), path)
         for path in ("index.html", "assets/a/b.webp", "cloud.js", "world500_catalog.json"):
             self.assertTrue(public_path(path), path)

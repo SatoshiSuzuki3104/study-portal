@@ -9,33 +9,54 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from urllib.parse import urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from local_dev_server import API_ORIGIN, APP_HOST, OLD, OLD_ERROR, make_server, tracked_public
 
 
+def wait_for_startup(page, timeout=60):
+    # Playwright wait_for_function uses in-page eval on this version.
+    # Keep CSP strict and poll via CDP evaluation instead.
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if page.evaluate(
+            """() => Boolean(document.querySelector('#storageStartup')?.hidden
+                && window.portalDB?.ready && document.querySelector('#cloudConfig')?.onclick)"""
+        ):
+            return
+        page.wait_for_timeout(100)
+    raise AssertionError("NEXUS storage startup did not complete")
+
+
 def check_policy(page, origin):
     page.goto(origin + "/index.html", wait_until="domcontentloaded")
-    page.evaluate("""() => {
+    page.evaluate(
+        """() => {
         window.testViolations = [];
         addEventListener('securitypolicyviolation', e => {
             window.testViolations.push(e.violatedDirective);
         });
-    }""")
-    blocked = page.evaluate("""async () => {
+    }"""
+    )
+    blocked = page.evaluate(
+        """async () => {
         try { await fetch('https://nexus-fixture.invalid/blocked'); return false; }
         catch (_) { return true; }
-    }""")
+    }"""
+    )
     assert blocked, "External fetch was not rejected"
     page.wait_for_function("window.testViolations.includes('connect-src')")
-    assert page.evaluate("""async () => {
+    assert page.evaluate(
+        """async () => {
         try { await navigator.serviceWorker.register('/sw.js'); return false; }
         catch (_) { return true; }
-    }"""), "Service worker registration unexpectedly allowed"
+    }"""
+    ), "Service worker registration unexpectedly allowed"
     return 2
 
 
@@ -76,8 +97,16 @@ def policy_fixture(executable):
                     assert response.ok and API_ORIGIN in response.text()
                     assert page.request.get(origin + "/sw.js").status == 404
                     assert not external, "A blocked browser request escaped CSP"
-                    print(json.dumps({"mode": "chromium-policy-fixture", "checks": count + 3,
-                                      "external_requests": len(external), "result": "PASS"}))
+                    print(
+                        json.dumps(
+                            {
+                                "mode": "chromium-policy-fixture",
+                                "checks": count + 3,
+                                "external_requests": len(external),
+                                "result": "PASS",
+                            }
+                        )
+                    )
                 finally:
                     browser.close()
             finally:
@@ -92,17 +121,26 @@ def live_app(workdir, executable):
         raise RuntimeError("Explicit disposable DB opt-in required")
     if not (workdir / ".nexus-disposable-fixture").is_file():
         raise RuntimeError("Disposable workdir marker missing")
-    status = subprocess.run(["supabase", "status", "-o", "env"], cwd=workdir,
-                            capture_output=True, text=True, timeout=30, check=True)
+    status = subprocess.run(
+        ["supabase", "status", "-o", "env"],
+        cwd=workdir,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    )
     config = read_status(status.stdout)
     assert config["API_URL"] == API_ORIGIN, "Unexpected local API origin"
     api = LocalApi(API_ORIGIN)
     anon = config["ANON_KEY"]
     email = "nexus-browser-" + secrets.token_hex(6) + "@example.test"
     password = secrets.token_urlsafe(32)
-    user = api.request("/auth/v1/admin/users", config["SERVICE_ROLE_KEY"],
-                       body={"email": email, "password": password, "email_confirm": True},
-                       expected=(200, 201))
+    user = api.request(
+        "/auth/v1/admin/users",
+        config["SERVICE_ROLE_KEY"],
+        body={"email": email, "password": password, "email_confirm": True},
+        expected=(200, 201),
+    )
     with make_server(ROOT.resolve(), tracked_public(ROOT), 0) as server, sync_playwright() as pw:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -131,29 +169,41 @@ def live_app(workdir, executable):
                 context.route("**/*", route_request)
                 page = context.new_page()
                 page.goto(origin + "/", wait_until="domcontentloaded")
-                page.wait_for_function("""() => document.querySelector('#storageStartup')?.hidden
-                    && window.portalDB?.ready && document.querySelector('#cloudConfig')?.onclick""",
-                    timeout=60000)
+                wait_for_startup(page)
                 page.evaluate("document.querySelector('#cloudSettings').open = true")
                 page.locator("#cloudUrl").fill(API_ORIGIN)
                 page.locator("#cloudKey").fill(anon)
                 page.locator("#cloudConfig").click()
-                page.wait_for_function("document.querySelector('#syncBadge').textContent === '接続設定済み'")
+                expect(page.locator("#syncBadge")).to_have_text("接続設定済み")
                 page.locator("#cloudEmail").fill(email)
                 page.locator("#cloudPassword").fill(password)
                 page.locator("#cloudLogin").click()
-                page.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'",
-                                       timeout=60000)
+                expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=60000)
                 assert "POST" in auth_posts, "Real browser password login not observed"
                 assert "/rest/v1/rpc/study_portal_commit" in api_requests, "Browser save not observed"
-                session = api.request("/auth/v1/token?grant_type=password", anon,
-                                      body={"email": email, "password": password})
-                rows = api.request("/rest/v1/study_portal_state?select=user_id,revision", anon,
-                                   token=session["access_token"])
+                session = api.request(
+                    "/auth/v1/token?grant_type=password",
+                    anon,
+                    body={"email": email, "password": password},
+                )
+                rows = api.request(
+                    "/rest/v1/study_portal_state?select=user_id,revision",
+                    anon,
+                    token=session["access_token"],
+                )
                 assert rows == [{"user_id": user["id"], "revision": 1}], "Browser DB readback mismatch"
                 assert not external, "External browser network attempt escaped CSP"
-                print(json.dumps({"mode": "real-nexus-browser-local-db", "browser_api_requests": len(api_requests),
-                                  "external_requests": len(external), "revision": 1, "result": "PASS"}))
+                print(
+                    json.dumps(
+                        {
+                            "mode": "real-nexus-browser-local-db",
+                            "browser_api_requests": len(api_requests),
+                            "external_requests": len(external),
+                            "revision": 1,
+                            "result": "PASS",
+                        }
+                    )
+                )
             finally:
                 browser.close()
         finally:

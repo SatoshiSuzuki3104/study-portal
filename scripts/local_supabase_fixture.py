@@ -204,9 +204,7 @@ def smoke_account(config):
         return {"synthetic": True, "study_count": value}
 
     def commit(token, expected, value):
-        return api.request(
-            rpc, anon, token=token, body={"p_expected": expected, "p_payload": value}
-        )
+        return api.request(rpc, anon, token=token, body={"p_expected": expected, "p_payload": value})
 
     require(api.request(query, anon, token=first_token) == [], "First account not empty")
     require(api.request(query, anon, token=second_token) == [], "Second account not empty")
@@ -278,7 +276,12 @@ class GuardTests(unittest.TestCase):
     def test_direct_insert_uses_real_columns(self):
         record = dict.fromkeys(
             (
-                "record_id", "metric_id", "local_date", "source_id", "data_type", "location_id",
+                "record_id",
+                "metric_id",
+                "local_date",
+                "source_id",
+                "data_type",
+                "location_id",
                 "fetched_at",
             ),
             "fixture",
@@ -293,11 +296,18 @@ class GuardTests(unittest.TestCase):
 
     def test_reject_nonlocal(self):
         bad = [
-            "https://project.supabase.co", "http://192.168.1.1:54321",
-            "http://localhost.evil.test:54321", "http://127.0.0.1:54321@evil.test",
-            "http://user@localhost:54321", "http://127.0.0.1:54321/path",
-            "http://localhost:54321?x=1", "http://localhost:54321#x", "http://localhost",
-            "https://localhost:54321", "http://[::1]:54321", "http://localhost:65536",
+            "https://project.supabase.co",
+            "http://192.168.1.1:54321",
+            "http://localhost.evil.test:54321",
+            "http://127.0.0.1:54321@evil.test",
+            "http://user@localhost:54321",
+            "http://127.0.0.1:54321/path",
+            "http://localhost:54321?x=1",
+            "http://localhost:54321#x",
+            "http://localhost",
+            "https://localhost:54321",
+            "http://[::1]:54321",
+            "http://localhost:65536",
         ]
         for value in bad:
             with self.subTest(value=value), self.assertRaises(ValueError):
