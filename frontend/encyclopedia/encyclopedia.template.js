@@ -5048,6 +5048,16 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
   function draw(c) {
     if (context !== c) return;
     drawContent526(c);
+    const lineage = E('div', '観測機器・生成経路を読み込み中…');
+    body.prepend(lineage);
+    import(new URL('measurement-lineage.mjs', BASE))
+      .then(({ renderMeasurementLineage }) => {
+        if (lineage.isConnected)
+          lineage.replaceWith(renderMeasurementLineage(c, { E, section, safeLink }));
+      })
+      .catch(() => {
+        lineage.textContent = '観測機器・生成経路の個別資料は未取得です。';
+      });
     if (!c.entry) return;
     const rgb = getComputedStyle(dialog).backgroundColor.match(/\d+(?:\.\d+)?/g);
     if (rgb && rgb.length >= 3) {
