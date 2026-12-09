@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check law-lab/app.mjs
-      - run: node --test law-lab/model.test.mjs
+      - run: node --test law-lab/*.test.mjs
       - run: python3 -m unittest discover -s law-lab -p 'test_*.py' -v
   format-diagnostic:
     runs-on: ubuntu-latest
@@ -50,8 +50,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 law-lab/fetch_original.py --law-id 339AC0000000170 --output law-evidence
+      - run: python3 law-lab/export_original.py --evidence law-evidence --output law-projection
       - uses: actions/upload-artifact@v4
         with:
           name: law-lab-egov-evidence
-          path: law-evidence
+          path: |
+            law-evidence
+            law-projection
           retention-days: 7

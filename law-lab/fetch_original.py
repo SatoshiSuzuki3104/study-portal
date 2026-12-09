@@ -30,7 +30,7 @@ def digest(value):
 def source_url(law_id):
     if not LAW_ID.fullmatch(law_id):
         raise ValueError("invalid law ID")
-    return BASE + law_id + "?response_format=json&json_format=full"
+    return BASE + law_id + "?response_format=json&law_full_text_format=json&json_format=full"
 
 
 def walk(node, path=()):

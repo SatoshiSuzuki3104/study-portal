@@ -1,4 +1,5 @@
 import { articleKey, validState, searchArticles, learningProgress } from './model.mjs';
+import { loadOriginal } from './original.mjs';
 
 const storageKey = 'nexus.law-lab.v1.progress';
 const byId = (id) => document.getElementById(id);
@@ -61,7 +62,31 @@ function renderArticle() {
   source.href = catalog.source;
   source.target = '_blank';
   source.rel = 'noopener noreferrer';
-  target.append(source, node('p', '原文は未収録。以下は未照合の編集者初稿です。'));
+  target.append(source);
+  const originalPanel = node('details', '');
+  const originalBody = node('div', '');
+  originalPanel.append(node('summary', '取得済み原典を表示'), originalBody);
+  let attempted = false;
+  originalPanel.addEventListener('toggle', async () => {
+    if (!originalPanel.open || attempted) return;
+    attempted = true;
+    originalBody.textContent = '原典を読み込み中…';
+    try {
+      const original = await loadOriginal(catalog.lawId, article.number);
+      originalBody.replaceChildren(
+        node('p', '版：' + original.revisionId),
+        node('p', '施行日：' + (original.enforcementDate ?? '提供値なし')),
+        node('p', '取得日時：' + original.fetchedAt),
+        node('p', '簡易テキスト表示。図・表・数式の正確な表現は公式原文を参照してください。'),
+      );
+      if (original.deleted) originalBody.append(node('p', '削除条文'));
+      for (const line of original.lines) originalBody.append(node('p', line));
+    } catch {
+      originalBody.textContent = '取得済み原典を確認できません。公式原文リンクを参照してください。';
+      attempted = false;
+    }
+  });
+  target.append(originalPanel, node('p', '以下は未照合の編集者初稿です。'));
   for (const [heading, value] of [
     ['概要', article.summary],
     ['制度の目的', article.purpose],
