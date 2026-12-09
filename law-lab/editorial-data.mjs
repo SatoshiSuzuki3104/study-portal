@@ -1,5 +1,7 @@
 export const EDITORIAL_LAW = '409M50000400052';
+export const ELECTRIC_ACT_LAW = '339AC0000000170';
 
+import { ELECTRIC_ACT_LESSONS } from './editorial-electric-act.mjs';
 import { EXTRA_EDITORIAL_LESSONS } from './editorial-extra.mjs';
 import { RAIL_AND_SAFETY_LESSONS } from './editorial-rail-safety.mjs';
 import { LINE_AND_PRESSURE_LESSONS } from './editorial-line-pressure.mjs';
@@ -162,8 +164,13 @@ export const EDITORIAL_LESSONS = {
 };
 
 export function editorialFor(lawId, article) {
-  if (lawId !== EDITORIAL_LAW) return null;
-  const entry = EDITORIAL_LESSONS[article.number];
+  const lessons =
+    lawId === EDITORIAL_LAW
+      ? EDITORIAL_LESSONS
+      : lawId === ELECTRIC_ACT_LAW
+        ? ELECTRIC_ACT_LESSONS
+        : null;
+  const entry = lessons?.[article.number];
   if (!entry || entry.referenceRevision !== article.referenceRevision) return null;
   if (entry.referenceArticleSha256 !== article.referenceArticleSha256) return null;
   return entry;

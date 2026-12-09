@@ -21,7 +21,8 @@
         "39"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "draft-unverified",
+      "referenceArticleSha256": "5ced48696a6e1caee109ba8e20dd88c068c6661635511bb5f94205e9bf0c52ff"
     },
     {
       "number": "38",
@@ -39,7 +40,8 @@
         "43"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "draft-unverified",
+      "referenceArticleSha256": "cecc571354fb315fa71f4b4575ede8178368b03d9d2ffeecd9c8fd0ef00a47d0"
     },
     {
       "number": "39",
@@ -54,7 +56,10 @@
       "related": [
         "42",
         "43"
-      ]
+      ],
+      "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
+      "referenceArticleSha256": "e4ab171d45133e92ea4eceac4c0b23723d2bc11acba03bf1be83c9a22df274c6",
+      "reviewStatus": "draft-unverified"
     },
     {
       "number": "40",
@@ -71,7 +76,8 @@
         "42"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "draft-unverified",
+      "referenceArticleSha256": "b4b752c402b9dd57f8a6d0c78f58051200912d4e9d0ea68a9e0172a4240b3f4e"
     },
     {
       "number": "41",
@@ -93,7 +99,8 @@
         "第3項：裁定前の関係大臣との協議。"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "source-referenced-draft"
+      "reviewStatus": "source-referenced-draft",
+      "referenceArticleSha256": "27fa278e3b26bc608b649fb9802528baea9ef8f5b0f62cb7bd9223e273100cf2"
     },
     {
       "number": "42",
@@ -108,7 +115,10 @@
       "related": [
         "39",
         "43"
-      ]
+      ],
+      "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
+      "referenceArticleSha256": "0cc7b85a321b08d64cb852e948269f93fd166b46c2a8fdfdffc2d5eb401350b5",
+      "reviewStatus": "draft-unverified"
     },
     {
       "number": "43",
@@ -123,7 +133,10 @@
       "related": [
         "39",
         "42"
-      ]
+      ],
+      "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
+      "referenceArticleSha256": "f822699e2b868763192579f7952c3764974c28aae9303b067725113b37eb9d80",
+      "reviewStatus": "draft-unverified"
     },
     {
       "number": "44",
@@ -140,7 +153,8 @@
         "43"
       ],
       "referenceRevision": "339AC0000000170_20261202_508AC0000000068",
-      "reviewStatus": "draft-unverified"
+      "reviewStatus": "draft-unverified",
+      "referenceArticleSha256": "320e11884f95fc5bafb853e6dfefeb1ea7a0cc431413cbc1fc5efb35c5fc0aa4"
     },
     {
       "number": "45",
