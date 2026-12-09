@@ -86,6 +86,9 @@ function readSavedSeries({ rows, spec, start, end, asOf, verifyRecord, seriesGat
     adapted.push({
       ...spec,
       date: row.local_date,
+      recordId: row.record_id,
+      rawHash: p.raw_hash,
+      sourceQuality: p.quality_flag,
       value: p.value_numeric,
       quality: 'verified',
       status: 'observed',
@@ -111,4 +114,58 @@ function pastTodayDates(date, years, validDay) {
     .filter(validDay);
 }
 
-export { buildApplicability, readSavedSeries, pastTodayDates };
+function seriesSnapshotText(loaded, spec, start, end) {
+  if (loaded?.state !== 'ready' || !Array.isArray(loaded.rows) || !spec) return null;
+  const keys = ['metricId', 'sourceId', 'locationId', 'unit', 'dayBoundary', 'aggregation', 'origin'];
+  if (!keys.every((key) => typeof spec[key] === 'string' && spec[key].trim())) return null;
+  const rows = loaded.rows.filter((row) => row.date >= start && row.date <= end);
+  if (
+    rows.length !== loaded.n ||
+    rows.length < 1 ||
+    rows.length > 366 ||
+    new Set(rows.map((row) => row.date)).size !== rows.length ||
+    new Set(rows.map((row) => row.recordId)).size !== rows.length ||
+    !rows.every(
+      (row) =>
+        typeof row.recordId === 'string' &&
+        row.recordId &&
+        /^[a-f0-9]{64}$/i.test(row.rawHash ?? '') &&
+        Number.isFinite(row.value) &&
+        keys.every((key) => row[key] === spec[key]),
+    )
+  ) {
+    return null;
+  }
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return JSON.stringify([
+    'nexus-series-v1',
+    keys.map((key) => spec[key]),
+    start,
+    end,
+    rows.map((row) => [
+      row.date,
+      row.recordId,
+      row.rawHash.toLowerCase(),
+      row.value,
+      row.validFrom,
+      row.validTo,
+      row.publishedAt,
+      row.acquiredAt,
+      row.revisedAt ?? null,
+      row.sourceQuality ?? null,
+    ]),
+  ]);
+}
+
+async function seriesInputVersion(loaded, spec, start, end) {
+  try {
+    const text = seriesSnapshotText(loaded, spec, start, end);
+    if (!text || !globalThis.crypto?.subtle) return null;
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return 'sha256:' + Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return null;
+  }
+}
+
+export { buildApplicability, readSavedSeries, pastTodayDates, seriesSnapshotText, seriesInputVersion };

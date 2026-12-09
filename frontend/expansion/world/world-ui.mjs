@@ -37,6 +37,8 @@ function researchNoteInput({ result, scope, id, theme, references, analysisVersi
       ref.dataType !== 'OBS' ||
       ref.quality !== 'verified' ||
       ref.missingRate !== 0 ||
+      !/^sha256:[a-f0-9]{64}$/.test(ref.inputVersion ?? '') ||
+      ref.inputVersion !== result.series[index]?.inputVersion ||
       !result.series[index] ||
       !['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin'].every(
         (key) => ref[key] === result.series[index][key],
@@ -262,7 +264,21 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
           });
           output.append(button);
         }
-        if (featureId === 'EX06' && result?.state === 'ready' && typeof saveNote === 'function') {
+        if (
+          featureId === 'EX06' &&
+          result?.state === 'ready' &&
+          typeof saveNote === 'function' &&
+          !result.series?.every((item) => /^sha256:[a-f0-9]{64}$/.test(item.inputVersion ?? ''))
+        ) {
+          output.append(element(root, 'p', '入力データの版を確認できないため保存不可'));
+        }
+        if (
+          featureId === 'EX06' &&
+          result?.state === 'ready' &&
+          typeof saveNote === 'function' &&
+          result.series?.length === 2 &&
+          result.series.every((item) => /^sha256:[a-f0-9]{64}$/.test(item.inputVersion ?? ''))
+        ) {
           const button = element(root, 'button', '研究ノートへ保存');
           button.type = 'button';
           const status = element(root, 'p');

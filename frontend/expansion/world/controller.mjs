@@ -6,7 +6,7 @@ import {
   timeMachineFoundation,
   homeSummary,
 } from './foundation.mjs';
-import { readSavedSeries } from './saved-series.mjs';
+import { readSavedSeries, seriesInputVersion } from './saved-series.mjs';
 import {
   createDiscoveryRange,
   researchThemes,
@@ -207,6 +207,17 @@ function createExpansionController({
             engines,
             confounders: theme.confounders,
           });
+          if (result.state === 'ready') {
+            const versions = await Promise.all([
+              seriesInputVersion(x, left, start, end),
+              seriesInputVersion(y, right, start, end),
+            ]);
+            if (!current()) return { state: 'stale' };
+            result.series = result.series.map((item, index) => ({
+              ...item,
+              inputVersion: versions[index],
+            }));
+          }
         }
       }
       if (!current()) return { state: 'stale' };

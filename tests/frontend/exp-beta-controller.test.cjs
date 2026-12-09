@@ -121,6 +121,8 @@ async function verify(api, catalog, dashboard, analyzeExports, history, assert) 
   const cross = await controller.load(c, 'EX06');
   assert.equal(cross.state, 'ready');
   assert.ok(Math.abs(cross.r + 1) < 1e-12);
+  assert.ok(cross.series.every((item) => /^sha256:[a-f0-9]{64}$/.test(item.inputVersion)));
+  assert.notEqual(cross.series[0].inputVersion, cross.series[1].inputVersion);
   assert.equal(reads, 3);
   assert.equal(controller.summary('EX06').count, 1);
   const timeline = await controller.load(c, 'EX05');
