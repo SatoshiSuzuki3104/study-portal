@@ -1,0 +1,1015 @@
+{
+  "version": "5.2.4",
+  "category": "FIN",
+  "items": {
+    "FIN.14": {
+      "metric_id": "FIN.14",
+      "title_ja": "WTI原油",
+      "title_en": "West Texas Intermediate crude oil spot price",
+      "unit": "USD/bbl",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "WTIは米国の軽質・低硫黄原油を代表する指標である。クッシングは内陸の集積・貯蔵・輸送拠点で、原油価格には油質のほか物流条件が関係する。日本で購入する軽油や重油とは物質の加工段階、取引地点、契約条件が異なる。原油の体積あたりの価格を学ぶことで、エネルギーの物理量と燃料費を分けて考えられる。 原油や天然ガスは生産、輸送、貯蔵、加工を経て利用される。価格には取引地点、品質、時期、契約条件が関係する。燃料を比較するには物理単位と熱量基準を揃え、設備の効率や運転条件を確認する必要がある。市場価格の高低は設備の性能や安全性を直接測る値ではない。",
+        "scope": "ウェスト・テキサス・インターミディエイト／West Texas Intermediate",
+        "difference": "FIN.14はDCOILWTICOのCushing, Oklahomaの現物日次価格。資源一般・国内料金・NEXUS保存値と区別する。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "ウェスト・テキサス・インターミディエイト",
+          "url": "https://ja.wikipedia.org/wiki/ウェスト・テキサス・インターミディエイト"
+        },
+        "en": {
+          "title": "West Texas Intermediate",
+          "url": "https://en.wikipedia.org/wiki/West_Texas_Intermediate"
+        },
+        "attribution": "日英Wikipediaの概念を参考にした独自要約。逐語引用・図版転載なし。著者・版・ライセンスはリンク先。"
+      },
+      "article": {
+        "version": 1,
+        "title": "WTI原油と非常用発電設備の燃料調達",
+        "lead": "WTIは米国の軽質・低硫黄原油を代表する指標である。クッシングは内陸の集積・貯蔵・輸送拠点で、原油価格には油質のほか物流条件が関係する。日本で購入する軽油や重油とは物質の加工段階、取引地点、契約条件が異なる。原油の体積あたりの価格を学ぶことで、エネルギーの物理量と燃料費を分けて考えられる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "非常用発電機の燃料費の変動を理解するとき、国際原油価格と施設に納入される軽油価格を同一視してはいけない。WTIは北米の原油市場の基準であり、製品の購入単価ではない。原油の生産、貯蔵、輸送、精製、製品配送を順に考えると、どの段階で価格に影響する費用が発生し得るかを整理できる。価格から設備の信頼性や燃焼性能を直接判定することはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "価格と物理量を別々の変数に分けると、非常用発電設備の燃料調達の検討でどこまでが観測データで、どこからが工学的な推計かを整理できる。単位の変換は数量の意味を保つ操作であるのに対し、市場での価格形成には物理法則だけで定まらない要因がある。市場価格を説明変数として用いる場合にも、時点、地域、対象燃料、他の経済指標との関係を確認する。"
+                }
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "refs": [
+                "FRED",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FIN.14はEIAを出所とするFREDのDCOILWTICO、クッシングのWTI現物価格である。日次の非季節調整系列で、単位はUSD/bbl。一バレルは42米ガロン、約158.987 Lの体積を表す。NYMEXの先物清算値や国内の軽油価格ではない。同じWTIという名前であっても地点、油質、受渡条件、限月などの違いを検査する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "units"
+                }
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "入門",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "内陸の原油集積拠点では、パイプラインの流入と流出、貯蔵タンクの容量が物流の状態を決める。仮に流入が日量1万bbl、流出が8千bblで他の移動がなければ在庫は日量2千bbl増える。利用可能な空き容量が1万bblなら同じ条件で5日分に相当する。しかし市場価格の変化量を在庫増加量から一意に計算する法則はない。"
+                },
+                {
+                  "type": "text",
+                  "text": "流入と流出の差から在庫変化を求める式は、仮想のタンクにおける物質収支である。実際には複数の入出庫経路、温度による体積差、運転上の予備容量があり、名目容量の全てが利用できるとは限らない。在庫残量の測定と市場価格の測定は別のデータである。"
+                },
+                {
+                  "type": "text",
+                  "text": "図の仮想ケースは100 bblを固定し、60、75、90 USD/bblの3条件を比較する。150円/USDで計算した費用は900,000、1,125,000、1,350,000円である。横軸は仮想シナリオであり観測日ではない。原料相当費の変化は数量と為替に依存し、設備の運転費全体が同じ率で変わるとは限らない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "market"
+                },
+                {
+                  "type": "figure",
+                  "id": "physical"
+                }
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "入門",
+              "refs": [
+                "FRED",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現物価格と先物価格の違いを理解する。先物は将来の一定条件の受渡しなどを定めた契約で、残存期間や決済条件がある。歴史的な原油先物の負価格を、任意の現物系列やすべての原油の価格が負になる証拠として使わない。異常に見える値も原典と対象条件を確認し、正値を前提に機械的に除外しない。"
+                }
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "入門",
+              "refs": [
+                "CAT",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FIN.15のブレント現物との価格差を見れば、同じ原油でも市場の地域、品質、物流が異なることを学べる。FIN.16の天然ガスとは価格の分母が異なるので発熱量を揃える必要がある。FIN.07は円換算に使う通貨比率であり、PWR.31やTRD.08は年次割合の統計である。日次価格と年次統計を日付だけで直接結合しない。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "発展",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原油は多様な炭化水素等からなる混合物で、密度や硫黄分、蒸留特性が精製上の価値に関係する。軽質原油は一般に重質原油と密度が異なる。油質の良否を単独の物性値だけで判定せず、製油所の設備構成や製品需要も考える。原油の熱量は組成と基準によって変わるため、固定された価格と熱量の関係が自然法則として存在するわけではない。"
+                }
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "価格p USD/bblをリットル価格に直すにはpを158.987で割る。質量へ変換する場合は密度ρ kg/Lを体積V Lに掛ける。例えば100 bblの体積は約15,899 L、密度を0.85 kg/Lと仮定すれば質量約13.51 tとなる。これは実際のWTIロットを測定した値ではない。温度による体積変化を含む商取引上の測定条件も確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "数量Q bblに価格p USD/bblを掛けるとUSDとなり、為替S 円/USDを掛けると円が残る。総額C=QpSである。仮想予算B円から同条件で数量を逆算するならB/(pS)を用いる。ただし価格と為替が正である条件に限る。価格がゼロや負になる特殊な市場条件では、この予算式の意味を再検討する必要がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\ {\\rm bbl}=42\\ {\\rm USgal}\\simeq158.987\\ {\\rm L}",
+                  "note": "物理単位の換算。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=QpS",
+                  "note": "C：円、Q：bbl、p：USD/bbl、S：円/USD。仮想数量と為替。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m=\\rho V",
+                  "note": "m：kg、ρ：kg/L、V：L。測定条件をそろえる。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "発展",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "extra507.pyはfred_wtiとDCOILWTICOを対応させ、CSVの観測日と価格列を読み取る。空欄、ドット、NAは除外し、重複日をエラーとする。観測日と公表時刻、日本での取得時刻、DB保存時刻は別である。価格評価は全取引の連続観測ではなく、原典の定義に従った日次系列である。本番保存や画面表示の検証は別の品質工程で行う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "route"
+                }
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原油の体積測定から質量を求める場合、相対的な密度誤差は質量にそのまま影響する。例えば体積一定で密度の仮定が1%変われば質量も1%変わる。価格の丸め、為替の参照時点、発熱量の基準、体積の測定条件を別々に記録する。丸め幅を原油価格全体の信頼区間として扱うことはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "数量を固定して価格が5%上昇、為替が5%低下する仮想条件を考えると、費用比は1.05×0.95=0.9975となる。費用は0.25%低下する。二つの相対変化を単純に足す方法は積の二次項を無視する近似である。実際の契約価格には異なる参照期間や固定条件があるため、当日の市場値を代入した計算と契約額を分ける。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{C_1}{C_0}=\\frac{p_1}{p_0}\\frac{S_1}{S_0}",
+                  "note": "Q一定、基準費用>0。各比無次元。"
+                }
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "refs": [
+                "UNITS",
+                "CALC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想価格75 USD/bblと150円/USDなら11,250円/bbl、約70.76円/Lとなる。この値は原油そのものの相当費であり、軽油への精製費、製品収率、運送費、税、販売価格は含まない。仮に1 bblの発熱量を5.7 MMBtuと置けば約13.16 USD/MMBtu。発熱量は学習条件で、WTI実測の保証値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "体積から熱量を求めるには、単位体積当たりの熱量を掛ける必要がある。原油の5.7 MMBtu/bblという仮想値から製品の熱量を直接推定することはできない。発熱量を1%変えると単位熱量当たり費用は逆数で変化し、価格を固定した場合でも計算結果に差が生じる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_E=\\frac{p}{H}",
+                  "note": "pE：USD/MMBtu、H：MMBtu/bbl、H>0。発熱量は仮定。"
+                },
+                {
+                  "type": "figure",
+                  "id": "heat"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測ID、地点Cushing、日次、現物、USD/bblを確認してからグラフを読む。先物との比較では限月や決済条件を追加で記録する。非公表日に直前の値を埋めて新しい日次値として扱わない。原典の急変、取得失敗、保存失敗の区別を残し、値の大きさのみで異常の原因を断定しない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "FRED"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較相手がブレントの場合は両方の観測日が揃う行を使う。仮にブレント82、WTI75 USD/bblなら差は7 USD/bbl。差が正であっても輸送費が7 USD/bblである証明にはならない。地域の需給、油質、貯蔵、精製能力などが価格差に関係し得る。一律の正常価格帯を教材独自に設定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta p=p_{\\rm Brent}-p_{\\rm WTI}",
+                  "note": "同日USD/bblの差。運賃そのものではない。"
+                }
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "REGION"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "EIAの北米原油ベンチマーク解説は輸送制約と地域別の価格差の関係を扱う。これは当時の市場条件を説明した事例で、現在の全価格差に適用できる因果法則ではない。本教材の60、75、90 USD/bblは仮想入力であり、実際の観測日に割り当てない。市場時系列の数値転載は権利確認まで保留する。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典ページでDCOILWTICOの名称、供給元、単位、頻度を確認した。FREDのページにはデータの共有・著作権について注意表示があるため、特定日の市場価格や原典グラフをこの教材に複製しない。原典値を用いる実測分析は利用条件の確認後に追加する。仮想値には日付を割り当てず、現在の市場状況を表す値ではないと明示する。"
+                }
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "標準",
+              "refs": [
+                "BENCH",
+                "EIA"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原油の価格が上がったからといって軽油の納入単価が同じ率で上がるとは限らない。精製、在庫、製品別需要、税、契約改定時期が介在する。原油1 Lから同じ体積の軽油が得られるという仮定もできない。製品の品質や発電機の燃料指定を無視した燃料転換は価格の議論とは別の問題である。"
+                }
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "CODE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典、日付、地点、油質、受渡条件、価格単位、為替の対象時点を記録する。価格比較の結果は原料相当費として表示し、契約見積と別欄に置く。モデルの入力に仮想密度や発熱量を使った場合は、それを測定値と区別する。公開データであっても再配布条件の確認は省略しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "実際の時系列を解析するときは、比較期間、観測日の共通部分、取得した版、欠測の扱いを記録する。同じ価格単位に直しても地域や契約条件の差がなくなるわけではない。価格差が変化した際には、個別の原因を決め付けず、独立した物流や需給などの資料を確認する。NEXUSの原典照合、保存、読戻し、画面の一致は別々の証跡を必要とする。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "refs": [
+                "EIA",
+                "BENCH"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原油は精製され、多くの石油製品になる。非常用発電設備に必要なのはメーカーの仕様等に適合した指定燃料である。燃料の種類、保管期間、点検、設備負荷、燃料供給の継続性を価格以外の評価軸とする。災害対応では予想運転時間だけでなく実際の負荷条件と運転可能性を検討する。"
+                }
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "refs": [
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に100 bbl、為替150円/USDを固定した場合、60、75、90 USD/bblの原油相当費は90、112.5、135万円である。基準75から90への増加は22.5万円。原油調達の理論上の費用差であり、非常用発電機の軽油購入額を計算したものではない。実際の納入価格は指定製品の見積で確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば価格75 USD/bblを基準に数量100 bbl、為替150円/USDを固定した仮想モデルでは、価格が1 USD/bbl変わると費用は15,000円変わる。数量が半分になれば価格に対する絶対感度も半分になる。実際に同じ数量が必要かは設備の効率、運転時間、負荷条件で決まるため、相場の感度分析と設備のエネルギー計算を別に行う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta C=QS\\Delta p",
+                  "note": "Q,S固定。75→90で225,000円増。"
+                },
+                {
+                  "type": "figure",
+                  "id": "cost"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "標準",
+              "refs": [
+                "EIA",
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の非常用発電機では燃料消費率と必要運転時間から量を見積もれる。仮に燃料消費率0.25 L/kWh、平均出力100 kW、8時間なら200 L。実際の消費率は機種・負荷で異なるためメーカー資料と負荷試験を確認する。必要備蓄量、安全な保管、点検条件は現行の施設基準等に従う。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の軽油単価が150円/L、年間の試験等による使用量800 Lなら年間燃料費は12万円である。単価が10円/L上がれば8千円増となる。この計算はWTIとは別に与えた製品単価による。原油相当費と施設の実際の予算要求を混ぜない。"
+                }
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "refs": [
+                "ECCJ"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギー管理士の電気分野では電力量、燃料のエネルギー、効率と費用の比較に関係する。価格の予測や相場の暗記を資格学習の中心にしない。技術的な安全性、危険物の保管に関する具体的要件は現行規程を別に調べる。ここでの関連度は学習上の接点であり実際の資格問題の出題を示すものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "実務上の課題は、必要な設備容量や運転条件が満たされていることを確認した上で費用を比較することである。発注者は仮想の市場価格を予算の背景資料として使う場合も、実際の見積の通貨、単位、仕様、有効期間を確認する。エネルギー管理士の学習で扱う電力量や効率の知識を活用し、燃料価格の変化を設備性能の変化と混同しない。"
+                }
+              ]
+            },
+            {
+              "title": "P05 25問で知識を自分のものに",
+              "depth": "標準",
+              "refs": [
+                "FRED",
+                "UNITS"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下は本教材独自の確認問題である。現物と先物、体積と質量、燃料費と熱量、物流の制約、仮想価格の区別を確認する。数値例には条件を明示し、どの単位が消去されるかを検算する。実際の資格過去問ではなく、設備設計や投資の決定を直接与えるものでもない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現物系列IDは？",
+                  "answer": "DCOILWTICO。他系列と混同しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格地点は？",
+                  "answer": "Cushing, Oklahoma。世界平均ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格の単位は？",
+                  "answer": "USD/bbl。体積単位。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "頻度は？",
+                  "answer": "日次・非季調。全約定の連続観測ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現物と先物は同じか。",
+                  "answer": "違う。受渡し条件と時点が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 bblは何米ガロンか。",
+                  "answer": "42米ガロン。英ガロンではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 bblは何Lか。",
+                  "answer": "約158.987 L。米ガロンを換算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "バレルから質量へ換算するには？",
+                  "answer": "密度が必要。体積だけでは決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "非公表を0で埋めるか。",
+                  "answer": "しない。欠測と数値0は別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測日は取得日か。",
+                  "answer": "違う。公表・取得・保存も別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100 bbl×75 USD/bblは？",
+                  "answer": "7,500 USD。単位を約分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "150円/USDで円換算は？",
+                  "answer": "1,125,000円。ドル額に為替を掛ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "75→90の仮想費用差は？",
+                  "answer": "225,000円。数量・為替固定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格+5%、為替−5%の費用比は？",
+                  "answer": "0.9975倍。積で計算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "75 USD/bblを仮想5.7 MMBtu/bblで熱量換算すると？",
+                  "answer": "13.158 USD/MMBtu。発熱量は仮定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ブレント−WTI差は運賃か。",
+                  "answer": "いいえ。地域・契約・物流等の違いがある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同日比較で欠測を前回値で補うか。",
+                  "answer": "補わない。同日ペアの条件が崩れる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日次価格と年次割合は同頻度か。",
+                  "answer": "違う。分母と集計期間を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "価格上昇から供給減を断定できるか。",
+                  "answer": "できない。需要等の別要因もある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原料相当費は実際の納入費か。",
+                  "answer": "違う。製品・契約・費用範囲が別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流入1万、流出8千 bbl/日の在庫変化は？",
+                  "answer": "2,000 bbl/日増。収支の差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "安価な原料を直接設備燃料に使えるか。",
+                  "answer": "いいえ。指定燃料と設備安全を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想値は過去の公表値か。",
+                  "answer": "違う。計算条件として設定した。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公開されていれば再配布許可済みか。",
+                  "answer": "いいえ。原典利用条件を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得コードの存在で保存成功を証明できるか。",
+                  "answer": "できない。実通信、保存、読戻しが必要。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "market": {
+            "path": "figures/FIN.14/market.svg",
+            "alt": "原油生産、クッシング：貯蔵・輸送、製油所・製品配送、施設の指定燃料",
+            "caption": "概念図。実際の特定契約や輸送経路ではない。",
+            "source": "自作模式図／EIA・BENCH"
+          },
+          "units": {
+            "path": "figures/FIN.14/units.svg",
+            "alt": "1 bblは42米ガロン、約158.987 L",
+            "caption": "物理単位の換算。製品収率・設備性能・市場価格を保証しない。",
+            "source": "自作計算図／UNITS"
+          },
+          "cost": {
+            "path": "figures/FIN.14/cost.svg",
+            "alt": "60、75、90で900,000、1,125,000、1,350,000円",
+            "caption": "100 bbl、150円/USD、税・運送等除外、縦軸0起点。",
+            "source": "自作計算図／P02"
+          },
+          "route": {
+            "path": "figures/FIN.14/route.svg",
+            "alt": "EIA→FRED DCOILWTICO→NEXUS FIN.14",
+            "caption": "取得設計の模式図。実通信・保存成功の証明ではない。",
+            "source": "自作模式図／FRED・CODE"
+          },
+          "physical": {
+            "path": "figures/FIN.14/physical.svg",
+            "alt": "流入1万bbl/日、流出8千bbl/日、在庫2千bbl/日増",
+            "caption": "仮想物流モデル。価格を直接求める式ではない。",
+            "source": "自作模式図／B03"
+          },
+          "heat": {
+            "path": "figures/FIN.14/heat.svg",
+            "alt": "仮想発熱量5.7 MMBtu/bblで13.158 USD/MMBtu",
+            "caption": "仮想入力。熱量基準・効率・他費用に注意。",
+            "source": "自作計算図／T05"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "FRED",
+          "organization": "Federal Reserve Bank of St. Louis / EIA",
+          "title": "West Texas Intermediate crude oil spot price",
+          "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+          "section": "日次・非季節調整・単位・出所",
+          "checked_at": "2026-12-09",
+          "supports": "B02/T03/E01"
+        },
+        {
+          "id": "EIA",
+          "organization": "U.S. EIA",
+          "title": "Oil and petroleum products explained",
+          "url": "https://www.eia.gov/energyexplained/oil-and-petroleum-products/",
+          "section": "燃料の物質と利用",
+          "checked_at": "2026-12-09",
+          "supports": "B01/T01/P01"
+        },
+        {
+          "id": "BENCH",
+          "organization": "U.S. EIA",
+          "title": "Benchmarks play an important role in pricing crude oil",
+          "url": "https://www.eia.gov/todayinenergy/detail.php?id=18571",
+          "section": "市場・価格形成",
+          "checked_at": "2026-12-09",
+          "supports": "B05/E02/E03/E04"
+        },
+        {
+          "id": "UNITS",
+          "organization": "U.S. EIA",
+          "title": "Energy conversion factors",
+          "url": "https://www.eia.gov/totalenergy/conversion/factors/",
+          "section": "バレル・米ガロン・Btu・kWh",
+          "checked_at": "2026-12-09",
+          "supports": "T02/T04/T05"
+        },
+        {
+          "id": "CALC",
+          "organization": "U.S. EIA",
+          "title": "Energy conversion calculators",
+          "url": "https://www.eia.gov/energyexplained/units-and-calculators/energy-conversion-calculators.php",
+          "section": "発熱量と換算",
+          "checked_at": "2026-12-09",
+          "supports": "T05"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "world500_catalog.json",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world500_catalog.json",
+          "section": "FIN.14正式定義",
+          "checked_at": "2026-12-09",
+          "supports": "B02"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra507.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/792eed2cba5ca476e25bb534f43c8bd6c78789ae/world_backend/extra507.py",
+          "section": "fred_wti・parse_fred",
+          "checked_at": "2026-12-09",
+          "supports": "T03"
+        },
+        {
+          "id": "ECCJ",
+          "organization": "省エネルギーセンター",
+          "title": "エネルギー管理士試験制度の概要",
+          "url": "https://www.eccj.or.jp/mgr1/test_guide/chap_01.html",
+          "section": "熱・電気分野",
+          "checked_at": "2026-12-09",
+          "supports": "P04"
+        },
+        {
+          "id": "REGION",
+          "organization": "U.S. EIA",
+          "title": "North American spot crude oil benchmarks likely diverging due to bottlenecks",
+          "url": "https://www.eia.gov/Todayinenergy/detail.php?id=6790",
+          "section": "物流制約の例",
+          "checked_at": "2026-12-09",
+          "supports": "E03"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "エネルギー単位、発電効率、燃料費の周辺学習。相場の直接出題は未確認。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.15",
+          "relation": "地点・熱量基準を揃えた市場価格比較"
+        },
+        {
+          "id": "FIN.16",
+          "relation": "地点・熱量基準を揃えた市場価格比較"
+        },
+        {
+          "id": "FIN.07",
+          "relation": "ドル価格の円換算"
+        },
+        {
+          "id": "PWR.31",
+          "relation": "年次統計との関連分析。頻度と分母が異なる。"
+        },
+        {
+          "id": "TRD.08",
+          "relation": "年次統計との関連分析。頻度と分母が異なる。"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一DCOILWTICO・観測日定義・USD/bblで比較。非公表は補間しない。先物、異なる地点、国内納入価格を混合しない。負値・急変は原典照合。"
+      },
+      "related_questions": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "FIN.14はEIAを出所とするFREDのDCOILWTICO、クッシングのWTI現物価格である。日次の非季節調整系列で、単位はUSD/bbl。一バレルは42米ガロン、約158.987 Lの体積を表す。NYMEXの先物清算値や国内の軽油価格ではない。同じWTIという名前であっても地点、油質、受渡条件、限月などの違いを検査する。",
+            "WTIは米国の軽質・低硫黄原油を代表する指標である。クッシングは内陸の集積・貯蔵・輸送拠点で、原油価格には油質のほか物流条件が関係する。日本で購入する軽油や重油とは物質の加工段階、取引地点、契約条件が異なる。原油の体積あたりの価格を学ぶことで、エネルギーの物理量と燃料費を分けて考えられる。",
+            "現物価格と先物、国内料金、欠測を区別する。"
+          ],
+          "figures": [
+            "market"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "FRED",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "FIN.14はEIAを出所とするFREDのDCOILWTICO、クッシングのWTI現物価格である。日次の非季節調整系列で、単位はUSD/bbl。一バレルは42米ガロン、約158.987 Lの体積を表す。NYMEXの先物清算値や国内の軽油価格ではない。同じWTIという名前であっても地点、油質、受渡条件、限月などの違いを検査する。",
+            "原油は多様な炭化水素等からなる混合物で、密度や硫黄分、蒸留特性が精製上の価値に関係する。軽質原油は一般に重質原油と密度が異なる。油質の良否を単独の物性値だけで判定せず、製油所の設備構成や製品需要も考える。原油の熱量は組成と基準によって変わるため、固定された価格と熱量の関係が自然法則として存在するわけではない。",
+            "extra507.pyはfred_wtiとDCOILWTICOを対応させ、CSVの観測日と価格列を読み取る。空欄、ドット、NAは除外し、重複日をエラーとする。観測日と公表時刻、日本での取得時刻、DB保存時刻は別である。価格評価は全取引の連続観測ではなく、原典の定義に従った日次系列である。本番保存や画面表示の検証は別の品質工程で行う。",
+            "仮想価格75 USD/bblと150円/USDなら11,250円/bbl、約70.76円/Lとなる。この値は原油そのものの相当費であり、軽油への精製費、製品収率、運送費、税、販売価格は含まない。仮に1 bblの発熱量を5.7 MMBtuと置けば約13.16 USD/MMBtu。発熱量は学習条件で、WTI実測の保証値ではない。",
+            "仮に100 bbl、為替150円/USDを固定した場合、60、75、90 USD/bblの原油相当費は90、112.5、135万円である。基準75から90への増加は22.5万円。原油調達の理論上の費用差であり、非常用発電機の軽油購入額を計算したものではない。実際の納入価格は指定製品の見積で確認する。"
+          ],
+          "figures": [
+            "units",
+            "route",
+            "cost"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "FRED",
+            "EIA",
+            "UNITS",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "definition": [
+          "USD/bbl"
+        ],
+        "principle": [
+          "原油",
+          "密度"
+        ],
+        "critical": [
+          "欠測",
+          "現物価格"
+        ],
+        "contrast": [
+          "観測日"
+        ],
+        "practice": [
+          "燃料費",
+          "設備"
+        ],
+        "number": [
+          "42米ガロン"
+        ],
+        "advanced": [
+          "価格差"
+        ]
+      }
+    }
+  },
+  "contract_version": 1
+}
