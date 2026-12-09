@@ -201,7 +201,13 @@
     "body": "Juno探査機の近接観測で巨大惑星の雲の細かな模様を見られます。",
     "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
     "credit": "NASA/JPL-Caltech/SwRI/MSSS・Björn Jónsson（CC NC SA）",
-    "summary": "2019年11月3日、Junoが雲頂から約5,200 kmの高度で取得した北緯約38度の画像。渦状の雲と小規模な対流性の嵐が見えます。色強調処理を施した画像であり、原典で鑑賞します。"
+    "summary": "2019年11月3日、Junoが雲頂から約5,200 kmの高度で取得した北緯約38度の画像。渦状の雲と小規模な対流性の嵐が見えます。色強調処理を施した画像であり、原典で鑑賞します。",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/clouds-up-close/",
+      "credit": "Image data: NASA/JPL-Caltech/SwRI/MSSS, Image processing by Björn Jónsson, © CC NC SA",
+      "license": "CC NC SA (version unspecified)"
+    }
   },
   {
     "id": "V15",
@@ -2501,7 +2507,13 @@
     "body": "Hubble観測。うみへび座方向にある星団。星の分布と色の違いを見ます。 NASAのメシエカタログから該当天体を選んで鑑賞できます。",
     "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/",
     "credit": "NASA・ESA・Hubble",
-    "summary": "約2,500光年先の散開星団NGC 2548。Hubbleの画像は星団の一部で、広視野カメラWFC3の較正に使われた観測です。星団全体と部分画像の違いに注意します。"
+    "summary": "約2,500光年先の散開星団NGC 2548。Hubbleの画像は星団の一部で、広視野カメラWFC3の較正に使われた観測です。星団全体と部分画像の違いに注意します。",
+    "photo": {
+      "url": "https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg",
+      "source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/",
+      "credit": "NASA, ESA, A. Riess (The Johns Hopkins University): Processing: Gladys Kober (NASA/Catholic University of America)",
+      "license": "NASA media usage guidelines"
+    }
   },
   {
     "id": "V96",
