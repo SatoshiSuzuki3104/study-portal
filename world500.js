@@ -2755,6 +2755,27 @@ function createObservationDashboard({
     const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
     return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
   }
+  function chartAxisTicks(axis, clock = false) {
+    const count = axis.step
+      ? Math.max(1, Math.min(10, Math.round((axis.hi - axis.lo) / axis.step)))
+      : 4;
+    const step = (axis.hi - axis.lo) / count;
+    const hasZero = !clock && axis.lo <= 0 && axis.hi >= 0;
+    return Array.from({ length: count + 1 }, (_, index) => {
+      const raw = axis.lo + step * index;
+      const zero = hasZero && Math.abs(raw) <= Math.abs(step) * 1e-10;
+      const value = zero ? 0 : raw;
+      return {
+        value,
+        zero,
+        label: clock ? clockTickLabel(value) : axisTickLabel(value, step),
+      };
+    });
+  }
+  function chartAxisLeft(ticks) {
+    // Allow for the largest axis font (16 SVG units) without a DOM measurement.
+    return Math.max(72, ...ticks.map((tick) => 14 + tick.label.length * 11));
+  }
   function canStack(series) {
     if (
       series.length < 2 ||
@@ -4890,7 +4911,8 @@ function createObservationDashboard({
       };
       root.append(resetAuto);
     }
-    const x0 = 72,
+    const ticks = chartAxisTicks(b, card.style === 'clock');
+    const x0 = chartAxisLeft(ticks),
       x1 = 715,
       y0 = 24,
       y1 = 250,
@@ -4905,11 +4927,21 @@ function createObservationDashboard({
         (dateRight - dateLeft) *
           Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
       y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
-    const tickCount = b.step ? Math.max(1, Math.min(10, Math.round((b.hi - b.lo) / b.step))) : 4;
-    const tickStep = (b.hi - b.lo) / tickCount;
-    for (let i = 0; i <= tickCount; i++) {
-      const v = b.lo + tickStep * i;
-      put('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: 'currentColor', opacity: 0.14 });
+    const drawGridLine = (value, zero) =>
+      put('line', {
+        x1: x0,
+        x2: x1,
+        y1: y(value),
+        y2: y(value),
+        stroke: 'currentColor',
+        opacity: zero ? 0.48 : 0.14,
+        'stroke-width': zero ? 1.4 : 1,
+        ...(zero ? { 'data-zero-baseline': 'true' } : {}),
+      });
+    if (card.style !== 'clock' && b.lo <= 0 && b.hi >= 0 && !ticks.some((tick) => tick.zero))
+      drawGridLine(0, true);
+    for (const { value: v, label, zero } of ticks) {
+      drawGridLine(v, zero);
       put(
         'text',
         {
@@ -4920,7 +4952,7 @@ function createObservationDashboard({
           class: 'world500-axis-label',
           'font-size': 14,
         },
-        card.style === 'clock' ? clockTickLabel(v) : axisTickLabel(v, tickStep),
+        label,
       );
     }
     const dateTicks = chartDateLabels(start, end);
@@ -6223,6 +6255,8 @@ function createObservationDashboard({
     preferredAstroLocations,
     chartDateAtFraction,
     chartBarWidth,
+    chartAxisTicks,
+    chartAxisLeft,
     chartDateLabels,
     seriesColor,
     parseSeriesPreferences,
