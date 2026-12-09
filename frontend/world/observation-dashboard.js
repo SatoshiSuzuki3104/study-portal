@@ -2081,7 +2081,7 @@ function createObservationDashboard({
     #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
     #world500Chart .world500-hover-tooltip span { display:block; }
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
-    #world500Chart .world500-axis-year { font-size:12px; opacity:.72; }
+    #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
     .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #2563eb; border-radius:9px; background:linear-gradient(135deg,#2563eb,#3b64cb); color:#fff; font-size:13px; font-weight:650; cursor:pointer; }
     .world500-ai-button:hover:not(:disabled) { background:#1d4ed8; }
@@ -2249,12 +2249,32 @@ function createObservationDashboard({
     }
     root.append(box);
   }
+  function chartBarWidth(plotWidth, days, seriesCount) {
+    // One slot per calendar date, including both endpoints. A fixed minimum
+    // width would overlap adjacent groups at long spans or high series counts.
+    return Math.min(18, (plotWidth * 0.8) / (Math.max(1, days) + 1) / Math.max(1, seriesCount));
+  }
   function chartDateAtFraction(fraction, dates) {
     if (!dates.length) return null;
     const bounded = Math.max(0, Math.min(1, fraction));
     return dates[Math.round(bounded * (dates.length - 1))];
   }
-  function attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom) {
+  function attachChartCursor(
+    root,
+    svg,
+    series,
+    card,
+    start,
+    end,
+    x0,
+    x1,
+    y0,
+    y1,
+    x,
+    onZoom,
+    hitLeft = x0,
+    hitRight = x1,
+  ) {
     const calendarDays = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const dates =
       card.period === 'day'
@@ -2373,7 +2393,7 @@ function createObservationDashboard({
         drag.selection.setAttribute('width', Math.abs(px - drag.x));
         return;
       }
-      if (local.x < x0 || local.x > x1 || local.y < y0 || local.y > y1) {
+      if (local.x < hitLeft || local.x > hitRight || local.y < y0 || local.y > y1) {
         tooltip.hidden = true;
         return;
       }
@@ -3485,10 +3505,16 @@ function createObservationDashboard({
       x1 = 715,
       y0 = 24,
       y1 = 250,
-      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)),
+      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const barW = chartBarWidth(x1 - x0, days, series.length);
+    // Keep complete grouped bars inside the plot, including the first and last dates.
+    const barInset = style === 'bar' ? (barW * series.length) / 2 : 0;
+    const dateLeft = x0 + barInset,
+      dateRight = x1 - barInset,
       x = (d) =>
-        x0 +
-        (x1 - x0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
+        dateLeft +
+        (dateRight - dateLeft) *
+          Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
       y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
     const tickCount = b.step ? Math.max(1, Math.min(10, Math.round((b.hi - b.lo) / b.step))) : 4;
     const tickStep = (b.hi - b.lo) / tickCount;
@@ -3498,7 +3524,7 @@ function createObservationDashboard({
       put(
         'text',
         {
-          x: x0 - 5,
+          x: x0 - 10,
           y: y(v) + 4,
           'text-anchor': 'end',
           fill: 'currentColor',
@@ -3546,12 +3572,8 @@ function createObservationDashboard({
     }
     put(
       'text',
-      { x: 4, y: 16, fill: 'currentColor', 'font-size': 12 },
+      { x: 4, y: 16, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
-    );
-    const barW = Math.max(
-      0.5,
-      Math.min(18, ((x1 - x0) / Math.max(1, days) / Math.max(1, series.length)) * 0.8),
     );
     if (style === 'line' && card.period === 'day') {
       const bands = rangeBands(series);
@@ -3690,7 +3712,22 @@ function createObservationDashboard({
       series.filter((item) => isDailyScalar(item, card)),
     );
     appendPressureProfile(root, svg, series);
-    attachChartCursor(root, svg, series, card, start, end, x0, x1, y0, y1, x, onZoom);
+    attachChartCursor(
+      root,
+      svg,
+      series,
+      card,
+      start,
+      end,
+      dateLeft,
+      dateRight,
+      y0,
+      y1,
+      x,
+      onZoom,
+      x0,
+      x1,
+    );
     appendObservationComment(root, observationComment(series, card, start, end, true));
     appendScientificInsight(root, series, card, start, end);
     const legend = el('div', '', 'world500-chart-legend');
@@ -4801,6 +4838,7 @@ function createObservationDashboard({
     formatEventValue,
     preferredAstroLocations,
     chartDateAtFraction,
+    chartBarWidth,
     seriesColor,
     parseSeriesPreferences,
     parseFavorites,
