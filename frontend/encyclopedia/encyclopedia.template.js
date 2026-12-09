@@ -1304,7 +1304,8 @@
       partial,
       observationTypeMatch,
       periodMatch,
-      comparable: unitMatch && periodMatch && observationTypeMatch && (!partial || isProvisionalMax),
+      comparable:
+        unitMatch && periodMatch && observationTypeMatch && (!partial || isProvisionalMax),
       value: numeric ? p.value_numeric : null,
     };
   }
@@ -3591,8 +3592,8 @@
   function renderIndicatorAnomaly(panel, c, rec, rule) {
     const signed = indicatorSignedIds.includes(c.id);
     panel.dataset.displayType = signed ? 'signed_difference' : 'anomaly';
-    const position =
-      rec.unitMatch && rec.periodMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
+    const valid = rec.unitMatch && rec.periodMatch && !rec.partial;
+    const position = valid ? indicatorDeviationPosition(rec.value) : null;
     const diagram = E('div', null, 'official-deviation');
     const labels = E('div', null, 'official-deviation-labels');
     labels.append(
@@ -3741,8 +3742,7 @@
                 : '基準範囲外：位置表示なし';
       if (index >= 0 && rec.partial) status = '暫定値の' + status;
     }
-    if (!rec.periodMatch && c.r)
-      status = '対象期間未確認：数値図の評価・位置表示なし';
+    if (!rec.periodMatch && c.r) status = '対象期間未確認：数値図の評価・位置表示なし';
     summary.append(number, E('div', status, 'official-state'));
     panel.append(summary);
     const scopeNote = indicatorScopeNote(c);
