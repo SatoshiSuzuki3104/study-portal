@@ -9,7 +9,6 @@ SRC = ROOT / "frontend" / "encyclopedia"
 TARGET = ROOT / "world-encyclopedia.js"
 HEADER = "/* GENERATED: edit frontend/encyclopedia sources; run python scripts/build_encyclopedia.py --write. */\n"
 
-
 # Keep explanatory comments in maintained sources; omit only these exact comment
 # lines from the network entrypoint. Structural test anchors remain untouched.
 SOURCE_ONLY_COMMENTS = {
@@ -40,9 +39,8 @@ def build():
             ("/* @NEXUS_ENC_FIGURES@ */", "legacy-figures.js"),
         ),
     )
-    return "".join(
-        line for line in result.splitlines(keepends=True) if line.strip() not in SOURCE_ONLY_COMMENTS
-    )
+    lines = result.splitlines(keepends=True)
+    return "".join(line for line in lines if line.strip() not in SOURCE_ONLY_COMMENTS)
 
 
 def main():
