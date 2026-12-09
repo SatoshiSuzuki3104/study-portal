@@ -465,7 +465,14 @@
     "category": "大気",
     "body": "空気中の微細な氷晶が光を反射して輝きます。低温の環境で見られます。",
     "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
-    "credit": "気象庁"
+    "credit": "気象庁",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png",
+      "credit": "K. Shimada / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "空気中の微細な氷晶が光を反射して輝きます。低温の環境で見られます。 2005年2月7日、茨城県つくば市で撮影した動画の静止画。赤い印は氷晶の位置を示す原典の注記です。"
   },
   {
     "id": "P05",
@@ -945,7 +952,14 @@
     "category": "高層大気",
     "body": "雷雨の上空で起こる短時間の赤い発光。雷放電に伴う電界の変化と高層大気の相互作用が関係します。雷雨には近づかないでください。",
     "url": "https://science.nasa.gov/sun/the-atmosphere-after-dark/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg",
+      "credit": "NASA/Expedition 31 / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "雷雨の上空で起こる短時間の赤い発光。雷放電に伴う電界の変化と高層大気の相互作用が関係します。雷雨には近づかないでください。 2012年4月30日、ISS第31次長期滞在クルーが撮影。画面右寄りの雷光上方に赤い発光が見えます。"
   },
   {
     "id": "P23",

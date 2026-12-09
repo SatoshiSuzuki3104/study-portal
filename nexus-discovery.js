@@ -771,6 +771,16 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P04: [
+        'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
+        'https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png',
+        'CC BY-SA 3.0',
+      ],
+      P22: [
+        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/f/f7/Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'Public Domain',
+      ],
       P41: [
         'https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg',
