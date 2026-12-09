@@ -9,7 +9,7 @@
       "title_en": "Daily maximum sampled wind speed at 500 hPa",
       "unit": "m/s",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "風速は風の速度の大きさを示す量であり、気象学では風向、観測高度、平均時間などとともに記録する。水平風の速度成分から風速を求めることができる。地表近くでは摩擦や地形の影響があり、高層の風と地上の風が一致するとは限らない。指定気圧面の風速はその気圧となる面での値であり、固定高度の風速ではない。風速の時系列から最大値を求めるときは測定間隔や標本の定義が重要である。時刻別モデル値の最大は短時間に現れる突風の極値とは異なる。風向を含む速度ベクトルと風速の大きさも区別する。",
@@ -279,7 +279,8 @@
               "refs": [
                 "SCI",
                 "ADV",
-                "MORE"
+                "MORE",
+                "WAVE"
               ]
             }
           ],
@@ -356,7 +357,7 @@
               "blocks": [
                 {
                   "type": "text",
-                  "text": "ロスビー波の理解には緯度に伴う惑星渦度の変化βが関係する。非発散・順圧・β平面の単純な波では東西波数k、南北波数l、背景東風成分Uを用いた分散関係を考えられる。現実の傾圧大気や山岳、摩擦をすべて表す式ではない。"
+                  "text": "ロスビー波の理解には緯度に伴う惑星渦度の変化βが関係する。非発散・順圧・β平面の単純な波では東西波数k、南北波数l、東向き背景風成分Uを用いた分散関係を考えられる。現実の傾圧大気や山岳、摩擦をすべて表す式ではない。"
                 },
                 {
                   "type": "text",
@@ -371,7 +372,8 @@
               "refs": [
                 "SCI",
                 "ADV",
-                "MORE"
+                "MORE",
+                "WAVE"
               ]
             },
             {
@@ -444,7 +446,8 @@
               "refs": [
                 "SCI",
                 "ADV",
-                "MORE"
+                "MORE",
+                "WAVE"
               ]
             },
             {
@@ -715,6 +718,14 @@
           "title": "Longwaves and Shortwaves",
           "url": "https://prod-01-alb-www-noaa.woc.noaa.gov/jetstream/upper-air-charts/longwaves-and-shortwaves",
           "section": "偏西風の波動（検索結果確認、本文全文未照合）",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "WAVE",
+          "organization": "Weather and Climate Dynamics",
+          "title": "The role of Rossby waves in polar weather and climate",
+          "url": "https://wcd.copernicus.org/articles/4/61/2023/wcd-4-61-2023.html",
+          "section": "順圧β平面の分散関係・位相速度・群速度（検索結果確認、本文全文未照合）",
           "checked_at": "2026-12-09"
         }
       ],
