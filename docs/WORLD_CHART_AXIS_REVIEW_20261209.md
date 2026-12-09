@@ -8,7 +8,7 @@ year label. No new card overflow in report.json. The review uses isolated
 fixtures, not a production device or every indicator. No threshold change.
 
 Follow-up: adapt date label precision to the displayed span while retaining
-exact date coordinates and titles. Short spans retain MM/DD, spans of at least
+exact date coordinates and accessible date labels. Short spans retain MM/DD, spans of at least
 180 days use month labels with year context, and sufficiently long spans with
 unique tick years use year labels. Daily cursor/readout and values are unchanged.
 56 date-span/start-date combinations are checked, including leap day and

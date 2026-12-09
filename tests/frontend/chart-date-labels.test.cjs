@@ -8,8 +8,7 @@ const source = fs.readFileSync(
   path.join(__dirname, '../../frontend/world/observation-dashboard.js'),
   'utf8',
 );
-const shift = (date, days) =>
-  new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
+const shift = (date, days) => new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
 const dashboard = vm.runInNewContext(
   source + '\ncreateObservationDashboard({catalog: [], groups: {}, shift})',
   { shift },

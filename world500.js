@@ -4926,7 +4926,7 @@ function createObservationDashboard({
     const dateTicks = chartDateLabels(start, end);
     for (const [index, { date, label, secondary }] of dateTicks.entries()) {
       const anchor = index === 0 ? 'start' : index === dateTicks.length - 1 ? 'end' : 'middle';
-      const dateLabel = put(
+      put(
         'text',
         {
           x: x(date),
@@ -4934,11 +4934,12 @@ function createObservationDashboard({
           'text-anchor': anchor,
           fill: 'currentColor',
           class: 'world500-axis-label world500-axis-date',
+          'data-axis-date': date,
+          'aria-label': date,
           'font-size': 14,
         },
         label,
       );
-      svgNode(dateLabel, 'title', {}, date);
       if (secondary) {
         put(
           'text',
