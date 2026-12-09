@@ -162,15 +162,15 @@
         c(160, 84, 11, fill(u('sun'))) +
         many(4, (i) => {
           const rx = 33 + i * 29,
-            ry = 13 + i * 12,
-            theta = [0.15, 3.8, 1.1, 3.65][i];
+            ry = 13 + i * 12;
           return (
             e(160, 84, rx, ry, a(ice, 0.38, 0.65)) +
-            c(
-              160 + rx * Math.cos(theta),
-              84 + ry * Math.sin(theta),
-              [2.3, 3, 4.6, 3.2][i],
-              fill([ice, ink, gold, '#a8b5d9'][i]),
+            e(
+              160,
+              84,
+              rx,
+              ry,
+              `class="nx-ob-orbit" pathLength="100" fill="none" stroke="${[ice, ink, gold, '#a8b5d9'][i]}" stroke-width="${[4.6, 6, 8, 5][i]}" stroke-dasharray=".01 99.99" stroke-linecap="round" style="--nx-orbit-period:${[9, 15, 23, 34][i]}s;--nx-orbit-phase:${[2, 34, 16, 64][i]}"`,
             )
           );
         }) +
@@ -205,8 +205,10 @@
         many(21, (i) =>
           c(25 + ((i * 67) % 270), 29 + ((i * 41) % 111), 0.8 + (i % 3) * 0.6, fill(ice, 0.26)),
         ) +
-        l(112, 84, 150, 84, a(ice, 0.8, 2)) +
-        l(170, 84, 208, 84, a(ice, 0.8, 2)) +
+        many(2, (i) => {
+          const y = 81 + i * 6;
+          return l(116, y, 150, y, a(ice, 0.85, 1.25)) + l(170, y, 204, y, a(ice, 0.85, 1.25));
+        }) +
         c(105, 84, 12, fill('#b56c67')) +
         c(160, 84, 10, fill('#647e97')) +
         c(215, 84, 12, fill('#b56c67')) +
@@ -311,16 +313,27 @@
       () =>
         frame('11 / BIOSPHERE', 'LEAF VENATION') +
         p('M73 133C72 49 164 23 247 33C250 102 181 144 73 133Z', fill(u('land'))) +
-        p('M73 133C134 103 194 73 247 33', a(ink, 0.9, 1.3)) +
-        many(7, (i) => {
-          const x = 98 + i * 19,
-            y = 121 - i * 10;
-          return p(
-            `M${x} ${y}Q${x - 7} ${y - 25} ${x - 8} ${y - 40}M${x} ${y}Q${x + 26} ${y + 5} ${x + 42} ${y - 1}`,
-            a(ink, 0.43, 0.65),
-          );
-        }) +
-        g(c(194, 73, 8, a(gold, 0.38)) + c(194, 73, 2, fill(gold)), 'class="nx-ob-pulse"') +
+        `<defs><clipPath id="${id}-leaf">${p('M73 133C72 49 164 23 247 33C250 102 181 144 73 133Z')}</clipPath></defs>` +
+        g(
+          p('M73 133C134 103 194 73 247 33', a(ink, 0.9, 1.3)) +
+            many(7, (i) => {
+              const x = 98 + i * 20,
+                y = 120 - i * 11;
+              return p(
+                `M${x} ${y}Q${x - 3} ${y - 25} ${x + 10} ${y - 47}M${x} ${y}Q${x + 26} ${y + 10} ${x + 47} ${y - 3}`,
+                a(ink, 0.48, 0.65),
+              );
+            }) +
+            g(
+              p(
+                'M73 133C134 103 194 73 247 33',
+                'stroke="#e8d18c" stroke-width="1.1" stroke-dasharray="4 31" fill="none"',
+              ),
+              'class="nx-ob-flow"',
+            ),
+          `clip-path="url(#${id}-leaf)"`,
+        ) +
+        p('M73 133C72 49 164 23 247 33C250 102 181 144 73 133Z', a(ink, 0.46, 0.7)) +
         txt(20, 38, 'TRANSPORT TISSUE'),
       () =>
         frame('12 / BUILT ENVIRONMENT', 'STRUCTURAL GRID') +
@@ -436,23 +449,27 @@
         frame('SPECIAL / METEOR SHOWER', 'RADIANT') +
         starfield(65) +
         many(8, (i) => {
-          const t = (i * 2 * Math.PI) / 8 + 0.25,
+          const t = [0.13, 0.63, 1.92, 2.72, 3.52, 4.46, 5.2, 5.72][i],
             dx = Math.cos(t),
             dy = Math.sin(t),
-            start = 20 + (i % 3) * 7,
-            len = 24 + (i % 4) * 7,
+            start = 24 + ((i * 13) % 34),
+            len = 18 + ((i * 7) % 19),
             x = 160 + start * dx,
             y = 84 + start * dy;
           return g(
-            l(x, y, x + len * dx, y + len * dy, a(ice, 0.13, 0.55)) +
-              g(
-                l(x, y, x + len * dx, y + len * dy, a('#d5edff', 0.88, 1.1)) +
-                  c(x + len * dx, y + len * dy, 0.9, fill('#f1f8ff')),
-                `class="nx-ob-meteor-streak" style="--nx-meteor-delay:${n(i * -0.67)}s;--nx-meteor-x:${n(dx * 12)}px;--nx-meteor-y:${n(dy * 12)}px"`,
-              ),
+            l(x, y, x + len * dx, y + len * dy, a(ice, 0.28, 0.55)) +
+              l(
+                x + len * dx * 0.45,
+                y + len * dy * 0.45,
+                x + len * dx,
+                y + len * dy,
+                a('#d5edff', 0.9, 1.1),
+              ) +
+              c(x + len * dx, y + len * dy, 0.8, fill('#f1f8ff')),
+            `class="nx-ob-meteor-streak" style="--nx-meteor-delay:${n(i * -0.81)}s;--nx-meteor-x:${n(dx * 12)}px;--nx-meteor-y:${n(dy * 12)}px"`,
           );
         }) +
-        c(160, 84, 5, a(gold, 0.48)) +
+        c(160, 84, 2, a(gold, 0.38)) +
         txt(160, 95, 'RADIANT', 'text-anchor="middle"') +
         txt(20, 140, 'APPARENT TRAJECTORIES'),
       () =>
@@ -876,6 +893,8 @@
 :is(#storageStartup,#nx-launch-gallery) .nx-ob-network{animation:nx-ob-flow 11s linear infinite reverse}
 @keyframes nx-ob-aurora{from{transform:translateX(-2px) scaleY(.96);opacity:.75}to{transform:translateX(2px) scaleY(1.04);opacity:1}}
 @keyframes nx-ob-corona{from{opacity:.75}to{opacity:1}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-orbit{stroke-dashoffset:var(--nx-orbit-phase);animation:nx-ob-orbit var(--nx-orbit-period) linear infinite}
+@keyframes nx-ob-orbit{from{stroke-dashoffset:var(--nx-orbit-phase)}to{stroke-dashoffset:calc(var(--nx-orbit-phase) - 100)}}
 @keyframes nx-ob-meteor-streak{0%,58%,100%{opacity:0;transform:translate(0,0)}61%{opacity:.9;transform:translate(0,0)}70%{opacity:0;transform:translate(var(--nx-meteor-x),var(--nx-meteor-y))}}
 @keyframes nx-ob-remnant{from{transform:scale(.98);opacity:.82}to{transform:scale(1.04);opacity:1}}
 @media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
