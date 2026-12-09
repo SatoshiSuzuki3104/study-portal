@@ -20,6 +20,23 @@ export function decideNoteSnapshotMerge({ scope, base, local, remote }) {
   // Deletion is not supported by the note repository. Do not infer deletion
   // from a missing field in a legacy client or incomplete remote snapshot.
   if (before && (!device || !cloud)) return { status: 'conflict', reason: 'missing-field' };
+  function isForward(next) {
+    if (!before) return true;
+    if (equal(next, before)) return true;
+    if (!next || next.version <= before.version) return false;
+    const byId = new Map(next.notes.map((note) => [note.id, note]));
+    for (const old of before.notes) {
+      const note = byId.get(old.id);
+      if (!note || note.revision < old.revision) return false;
+      if (note.revision === old.revision && !equal(note, old)) return false;
+      if (note.revision > old.revision && note.operationId === old.operationId) return false;
+    }
+    return true;
+  }
+
+  if (!isForward(device) || !isForward(cloud)) {
+    return { status: 'conflict', reason: 'invalid-progression' };
+  }
   if (equal(device, cloud)) return { status: 'unchanged', snapshot: device };
   if (equal(device, before)) return { status: 'remote', snapshot: cloud };
   if (equal(cloud, before)) return { status: 'local', snapshot: device };

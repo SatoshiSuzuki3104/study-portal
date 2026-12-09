@@ -55,3 +55,17 @@ test('EX03 merge refuses missing legacy fields and malformed or foreign snapshot
   assert.equal(base.notes[0].theme, '気温');
   assert.equal(local.notes[0].theme, '端末編集');
 });
+
+test('EX03 cloud merge rejects version rollback, note loss and inconsistent revisions', async () => {
+  const { decideNoteSnapshotMerge, scope, base, edit } = await fixture();
+  const changed = edit('端末編集', 'local');
+  const expected = { status: 'conflict', reason: 'invalid-progression' };
+  const decide = (remote) => decideNoteSnapshotMerge({ scope, base, local: base, remote });
+  assert.deepEqual(decide({ ...changed, version: 1 }), expected);
+  assert.deepEqual(decide({ ...changed, notes: [] }), expected);
+  const oldRevision = { ...changed.notes[0], revision: 1 };
+  assert.deepEqual(decide({ ...changed, notes: [oldRevision] }), expected);
+  const reusedOperation = { ...changed.notes[0], operationId: 'base' };
+  assert.deepEqual(decide({ ...changed, notes: [reusedOperation] }), expected);
+  assert.deepEqual(decide(changed), { status: 'remote', snapshot: changed });
+});

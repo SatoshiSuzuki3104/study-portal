@@ -20,14 +20,17 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
   }
   let previous = new Map();
   let reviews = [];
-  function checkScope() {
-    if (activeScope() === scope) return;
+  function invalidate() {
     index.clear();
     previous.clear();
     reviews = [];
+  }
+  function checkScope() {
+    if (activeScope() === scope) return;
+    invalidate();
     throw new Error('account changed');
   }
-  function refresh() {
+  function rebuild() {
     checkScope();
     const date = today();
     const entries = new Map();
@@ -37,7 +40,10 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
       if (typeof item.title !== 'string' || !item.title.trim()) return;
       const key = JSON.stringify([item.kind, item.id]);
       entries.set(key, { ...item, scope });
-      if (review) candidates.push({ ...item, ...review, scope });
+      if (review) {
+        const { available, due, weak, lastCorrect, completed } = review;
+        candidates.push({ ...item, available, due, weak, lastCorrect, completed, scope });
+      }
     }
     const registered = new Map();
     for (const row of study.searchRows?.() ?? []) {
@@ -121,6 +127,14 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
     reviews = candidates;
     const supported = ['qualification', 'paper', ...extra.keys()];
     return { indexed: index.size(), supported };
+  }
+  function refresh() {
+    try {
+      return rebuild();
+    } catch (error) {
+      invalidate();
+      throw error;
+    }
   }
   function search(query, options) {
     checkScope();
