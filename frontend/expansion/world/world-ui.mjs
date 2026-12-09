@@ -191,6 +191,7 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
   };
   if (!Object.hasOwn(titles, featureId)) throw Error('unknown feature');
   let generation = 0;
+  let viewGeneration = 0;
   let disposed = false;
   function context() {
     try {
@@ -207,6 +208,7 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
   }
   function refresh() {
     generation++;
+    const view = ++viewGeneration;
     root.replaceChildren();
     if (disposed) return;
     const details = element(root, 'details');
@@ -218,6 +220,7 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
     details.append(action, output);
     root.append(details);
     action.addEventListener('click', async () => {
+      if (disposed || view !== viewGeneration) return;
       const before = context();
       const ticket = ++generation;
       output.replaceChildren();
