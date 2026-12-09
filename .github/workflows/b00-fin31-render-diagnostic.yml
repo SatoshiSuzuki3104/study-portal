@@ -1,0 +1,28 @@
+name: B00 FIN31 actual asset browser diagnostic
+on:
+  push:
+    branches: ['diagnostics/b00-fin31-render-20261210']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '85181e101b7e6daf70bb53c862e6aef47c5ecf28'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r candidate/tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Test pinned candidate
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "85181e101b7e6daf70bb53c862e6aef47c5ecf28"
+          python diagnostics/b00-fin31-render.py
