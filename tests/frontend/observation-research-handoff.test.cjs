@@ -1,10 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const modulePath = '../../frontend/expansion/research/observation-handoff.mjs';
 
 test('observation research handoff: validation and explicit draft transfer', async () => {
-  const { buildObservationResearchDraft, createObservationResearchHandoff } = await import(
-    '../../frontend/expansion/research/observation-handoff.mjs'
-  );
+  const { buildObservationResearchDraft, createObservationResearchHandoff } = await import(modulePath);
   const catalog = new Map([
     ['WX.01', { name: '最高気温', supported: true }],
     ['WX.02', { name: '最低気温', supported: true }],
@@ -76,7 +75,9 @@ test('observation research handoff: validation and explicit draft transfer', asy
   assert.equal(stale.result, 'unavailable');
   assert.ok(!stale.question && !stale.context && !stale.dispatched);
   const cancelled = runHandoffCase('cancel');
-  assert.ok(cancelled.result === 'cancelled' && cancelled.question === 'old' && !cancelled.context);
+  assert.equal(cancelled.result, 'cancelled');
+  assert.equal(cancelled.question, 'old');
+  assert.equal(cancelled.context, '');
   assert.equal(runHandoffCase('replace').result, 'ready');
   assert.equal(runHandoffCase('missing').result, 'unavailable');
   const mutated = runHandoffCase('mutate');
@@ -91,9 +92,7 @@ test('observation research handoff: validation and explicit draft transfer', asy
 });
 
 test('research action is explicit, unique and disposable', async () => {
-  const { mountObservationResearchAction } = await import(
-    '../../frontend/expansion/research/observation-handoff.mjs'
-  );
+  const { mountObservationResearchAction } = await import(modulePath);
   let clicks = 0;
   let listener;
   let removed = 0;
