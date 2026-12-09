@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P42: [
+        'https://commons.wikimedia.org/wiki/File:YellowstoneMudpit.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/09/YellowstoneMudpit.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P43: [
+        'https://commons.wikimedia.org/wiki/File:Yellowstone_Fumarole.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yellowstone_Fumarole.jpg/330px-Yellowstone_Fumarole.jpg',
+        'Public Domain',
+      ],
+      P46: [
+        'https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg',
+        'Public Domain',
+      ],
+      P49: [
+        'https://commons.wikimedia.org/wiki/File:%E2%80%98A%E2%80%98a_Lava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/%E2%80%98A%E2%80%98a_Lava.jpg/330px-%E2%80%98A%E2%80%98a_Lava.jpg',
+        'Public Domain',
+      ],
+      P52: [
+        'https://commons.wikimedia.org/wiki/File:Mayon_pyroclastic_flow.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Mayon_pyroclastic_flow.jpg/330px-Mayon_pyroclastic_flow.jpg',
+        'Public Domain',
+      ],
       P61: [
         'https://commons.wikimedia.org/wiki/File:Snow_Roller.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Snow_Roller.jpg/330px-Snow_Roller.jpg',
