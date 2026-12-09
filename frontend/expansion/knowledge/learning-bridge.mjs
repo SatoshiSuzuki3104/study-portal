@@ -49,9 +49,8 @@ export function createLearningBridge({ scope, activeScope, study, paper, today }
     }
     for (const [id, row] of paper.rows()) {
       if (!row || row.deleted) continue;
-      const available = Object.values(row.explanations ?? {}).some(
-        (entry) => entry && !entry.deleted,
-      );
+      const explanations = Object.values(row.explanations ?? {});
+      const available = explanations.some((entry) => entry && !entry.deleted);
       const due = available && paper.due(id, row);
       add(
         {

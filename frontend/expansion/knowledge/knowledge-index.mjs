@@ -49,18 +49,19 @@ export function createKnowledgeIndex(scope) {
     if (terms.length === 0) return { total: 0, items: [] };
     const start = Number.isSafeInteger(offset) ? Math.max(0, offset) : 0;
     const size = Number.isSafeInteger(limit) ? Math.max(1, Math.min(100, limit)) : 30;
-    const matches = [...rows.values()].filter(
-      ({ item, searchable }) =>
-        (!kind || item.kind === kind) && terms.every((t) => searchable.includes(t)),
-    );
+    function matchesQuery({ item, searchable }) {
+      if (kind && item.kind !== kind) return false;
+      return terms.every((t) => searchable.includes(t));
+    }
+    const matches = [...rows.values()].filter(matchesQuery);
     const titleMatch = ({ item }) => Number(norm(item.title).includes(norm(query)));
     const itemKey = ({ item }) => key(item.kind, item.id);
-    matches.sort(
-      (a, b) =>
-        titleMatch(b) - titleMatch(a) ||
-        a.item.title.localeCompare(b.item.title, 'ja') ||
-        itemKey(a).localeCompare(itemKey(b)),
-    );
+    function compareMatches(a, b) {
+      const rank = titleMatch(b) - titleMatch(a);
+      const title = a.item.title.localeCompare(b.item.title, 'ja');
+      return rank || title || itemKey(a).localeCompare(itemKey(b));
+    }
+    matches.sort(compareMatches);
     return {
       total: matches.length,
       items: matches.slice(start, start + size).map(({ item }) => copyItem(item)),
@@ -72,8 +73,10 @@ export function createKnowledgeIndex(scope) {
     const tags = new Set(source.tags);
     const size = Number.isSafeInteger(limit) ? Math.max(1, Math.min(20, limit)) : 12;
     const targetKey = (edge) => key(edge.target.kind, edge.target.id);
-    const compareEdges = (a, b) =>
-      b.evidence.length - a.evidence.length || targetKey(a).localeCompare(targetKey(b));
+    function compareEdges(a, b) {
+      const rank = b.evidence.length - a.evidence.length;
+      return rank || targetKey(a).localeCompare(targetKey(b));
+    }
     return [...rows.values()]
       .filter(({ item }) => key(item.kind, item.id) !== key(kind, id))
       .map(({ item }) => ({
