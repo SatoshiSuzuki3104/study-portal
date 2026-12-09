@@ -33,7 +33,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=22":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=23":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
             route.fulfill(content_type="application/json", body=PLANETS)

@@ -771,6 +771,16 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P34: [
+        'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
+        'Public Domain',
+      ],
+      P35: [
+        'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'Public Domain',
+      ],
       P04: [
         'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
         'https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png',
@@ -2403,7 +2413,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=22', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=23', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
