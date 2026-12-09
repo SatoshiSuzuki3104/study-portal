@@ -5911,17 +5911,14 @@ function createObservationDashboard({
               },
             );
             const latest = snapshotChoice === latestMode;
-            list = latest
-              ? latestForecastSeries(list)
-              : list.filter((s) => s.snapshot === snapshotChoice);
+            if (latest) {
+              list = latestForecastSeries(list);
+            } else {
+              list = list.filter((s) => s.snapshot === snapshotChoice);
+            }
             const metricCount = new Set(list.map((s) => s.id)).size;
-            chart.append(
-              el(
-                'p',
-                '抽出後：' + metricCount + '項目・' + list.length + '系列（選択前）',
-                'muted',
-              ),
-            );
+            const countLabel = '抽出後：' + metricCount + '項目・' + list.length + '系列（選択前）';
+            chart.append(el('p', countLabel, 'muted'));
             if (latest) {
               chart.append(
                 el(
