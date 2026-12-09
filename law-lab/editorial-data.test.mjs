@@ -6,7 +6,7 @@ import { EDITORIAL_LAW, EDITORIAL_LESSONS, editorialFor } from './editorial-data
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const catalog = read('./articles-technical-standard.json');
 
-test('thirty illustrated drafts preserve exact original identity', () => {
+test('forty-two illustrated drafts preserve exact original identity', () => {
   assert.deepEqual(Object.keys(EDITORIAL_LESSONS).sort(), [
     '10',
     '11',
@@ -16,15 +16,27 @@ test('thirty illustrated drafts preserve exact original identity', () => {
     '15',
     '15_2',
     '16',
+    '17',
     '18',
     '19',
     '2',
+    '20',
     '21',
     '22',
+    '23',
+    '24',
     '25',
     '27',
     '27_2',
+    '28',
+    '29',
+    '30',
+    '31',
     '32',
+    '33',
+    '34',
+    '36',
+    '42',
     '44',
     '45',
     '47',
@@ -70,11 +82,14 @@ test('article 58 threshold labels match the teaching catalog', () => {
   assert.match(EDITORIAL_LESSONS['22'].diagram.caption, /仮定/);
 });
 
-test('eleven curve datasets are finite, ordered and independently reproduce the formulas', () => {
+test('fourteen curve datasets are finite, ordered and independently reproduce the formulas', () => {
   const formulas = {
     5: (x) => 0.1 / x,
     6: (x) => 1000 / x,
     16: (x) => (Math.PI * x) / 50,
+    17: (x) => 10 * Math.log10(100 / x),
+    33: (x) => x / 600,
+    34: (x) => 50 * x,
     19: (x) => x / 50,
     25: (x) => (x * x) / 4000,
     54: (x) => (55.845 * 3600 * x) / (2 * 96485),
