@@ -1,0 +1,1137 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "GHG",
+  "items": {
+    "GHG.02": {
+      "metric_id": "GHG.02",
+      "title_ja": "全球メタン（CH₄） 月平均濃度",
+      "title_en": "Global monthly mean atmospheric methane mole fraction",
+      "unit": "ppb",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "メタンは炭素一個と水素四個からなる化合物で、化学式はCH₄である。天然ガスの主要成分でもあり、大気中では赤外線の吸収と放射に関係する温室効果ガスである。湿地や農業、廃棄物、化石燃料関連活動などから放出され、大気中のOHとの反応などによって除去される。大気濃度は放出と除去の収支によって変化する。乾燥空気の物質量を基準としたppbの濃度と、一定期間の増加量、排出質量は異なる。大気の背景濃度を推定した全球統計は個々の設備や都市の局所濃度とは区別する。",
+        "scope": "メタン・大気化学・濃度統計",
+        "difference": "NOAAの海洋表面観測網から推定した月平均モル分率。日次値ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "メタン",
+          "url": "https://ja.wikipedia.org/wiki/メタン"
+        },
+        "en": {
+          "title": "Methane",
+          "url": "https://en.wikipedia.org/wiki/Methane"
+        },
+        "attribution": "独自説明。Wikipedia本文未照合。checked_atは登録日。"
+      },
+      "article": {
+        "version": 1,
+        "title": "全球メタン（CH₄） 月平均濃度 — 乾燥モル分率・大気化学・観測網",
+        "lead": "NOAAの期間統計と大気メタンの発生・除去過程を理解する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "メタンはCH₄で表される炭化水素であり、温室効果ガスとして大気の放射収支にも関係する。全球月平均濃度は背景大気を代表する海洋表面付近の観測網から推定された指標で、特定の都市や埋立地、消化ガス設備の局所濃度ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "全球統計は個別地点の観測と異なる。対象地域、統計処理、測定対象、期間を確認してから他の物理量と比較する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAのch4_mm_gl.txtのaverage列を取得する。単位ppbは乾燥空気の物質量に対するメタンの物質量の十億倍である。extra515.pyはmonth・DERIVEDとして公表値を保存する。trend列や不確かさ列ではない。月初から翌月初までを対象期間とする。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得ルートはgml_ch4_monthly515である。原典の期間統計を保存する。月次・年次の値を日次へ複製しない。原典の単位と列名を照合する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "x=10^9n_{CH_4}/n_{dry}",
+                  "note": "乾燥モル分率ppb。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年11月19日生成の原典では2025年7月1927.04ppb、11月1945.47ppbである。同年7月のtrendは1935.94ppb、average_uncは0.73ppbであり、それぞれ異なる統計量である。濃度差18.43ppbをそのまま年増加量と呼ばない。"
+                },
+                {
+                  "type": "text",
+                  "text": "実際の原典の数値と教育用仮想例を区別する。原典値は公開版を明記し、仮想数値は観測記録として保存しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1900ppbは1.9ppm、0.00019%である。ppbは質量濃度ではなく物質量比である。乾燥空気基準であることにも注意する。全球月平均値は局所の可燃性ガス濃度や漏えい検知器の値を代替しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ数値でも基準となる分母や期間が異なると意味が変わる。単位の換算と物理量の定義の違いを別々に扱う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GHG.06はメタンの年増加量、GHG.01はCO₂の月平均濃度、GHG.03はN₂Oの月平均濃度である。物質量比を統一して比較できるが、赤外線吸収帯、寿命、放射効率が異なるため、濃度比から温室効果の比を直接求めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "期間、観測網、校正尺度が異なる資料を比較する際にはメタデータを残す。異なる版のデータを混ぜた差分には注意する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大気中メタンの主要な除去過程は対流圏のOHラジカルとの反応である。初期反応CH₄+OH→CH₃+H₂Oに続く反応系列は大気の酸化化学に関わる。土壌による酸化や成層圏での除去もあり、OHだけが唯一の除去過程ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "保存則の対象境界と符号を明確にする。簡略式の仮定を外れる場合に何が不足するかも説明する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "-d[CH_4]/dt=k[OH][CH_4]",
+                  "note": "OH一定の擬一次反応。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の均一なOH数密度10⁶分子/cm³と反応速度係数6×10⁻¹⁵cm³/(分子·s)なら擬一次反応の時定数は1/(k[OH])≒5.28年となる。係数は説明用に設定した値で、実際の温度依存性や高度分布を含む全球寿命の推定ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想条件の数値は単位換算と理論式の理解のために設定した。原典の観測値や設備の実測値ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\tau=1/(k[OH])",
+                  "note": "時間の単位を揃える。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測網には地点選定、採取時刻、標準ガス、測器の校正、欠測と空間代表性の問題がある。NOAAは観測を全球の海洋表面大気の統計にまとめる。単一地点や単純な地点平均から原典の全球平均を再現できるとは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典を取得するコードの検証と、観測そのものの科学的妥当性の確認は別の工程である。今回の本番通信と保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "text",
+                  "text": "乾燥空気の物質量比に換算するには湿潤空気中の水蒸気モル分率を除く必要がある。仮想の湿潤基準1862ppb、水蒸気モル分率0.02なら乾燥基準1900ppbになる。校正尺度と水蒸気補正が異なる計測器の数値を混在させると、長期傾向に見かけの段差が生じる可能性がある。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA原典の不確かさは観測地点の再標本化と測定値に対する乱数摂動から得られる二成分を二乗和平方根で合成する。各手法で100の全球時系列を作る。不確かさ未算定の負の符号は濃度が負であるという意味ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "不確かさの意味と算出条件を確認する。報告値の桁数や精度を、観測全体の正確さと同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma^2=\\sigma_{network}^2+\\sigma_{analytical}^2",
+                  "note": "NOAAの報告不確かさの合成。"
+                },
+                {
+                  "type": "text",
+                  "text": "IPCC AR6ではメタンの大気中の定常状態寿命を9.1±0.9年、摂動寿命を11.8±1.8年と評価している。前者は大気中の貯留量と除去量の比に関係し、後者は排出摂動が化学系の応答も含めて緩和する時間に関係する。メタン増加によるOHの変化が寿命にも影響するため、同じ値として扱わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想乾燥空気圧101325Pa、298.15K、メタン1900ppbの質量濃度は約1.246mg/m³である。メタンのモル質量16.04g/molを使用する。同じモル分率でも温度と圧力が違えば質量濃度は異なり、標準状態の定義も確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "差分と相対変化率、単位時間当たりの変化を区別する。計算に用いる値と表示丸めも分離する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho_{CH_4}=x10^{-9}p_dM/(RT)",
+                  "note": "kg/m³、Mはkg/mol。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典の2026年2月以降にはaverage_uncが−9.99とされる月が存在する。取得コードは有限かつ非負の不確かさのみを追加情報として保存する。そのため有効な濃度と未算定の不確かさを区別できる。一方、原典改訂に伴う初期値の偏りは報告不確かさだけで表現できない場合がある。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象年月、average列、単位ppb、原典の作成版、取得時刻を先に確認する。日付キーが月末でも日次観測値ではない。期間開始と排他的終了を保持する。最新の月平均は試料の追加や再校正で改訂され得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "期間種別はmonth、期間の開始・終了（終了は排他的）を保持する。終了日を検索キーとし、公表日や測定日と区別する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "湿地、家畜の消化、稲作、廃棄物、化石燃料の採掘・輸送などはメタン発生に関係する。嫌気環境の微生物生成と化石燃料由来の放出は区別する。全球濃度の変化のみではそれぞれの発生源の寄与を確定できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "長期統計の意味を判断するには原典の方法、期間、観測網、改訂履歴を確認する。個別設備の閾値には流用しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2025年7月と11月の原典月平均の差18.43ppbは、時期による大気中濃度の違いを表す。これを4か月の施設排出量や人為排出の増減に置き換えない。季節成分の変化、輸送、化学的消失も関係する。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の前提を確認して、値の大小だけで因果関係を判断しない。追加の観測や活動量が必要となる場合を整理する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の乾燥大気質量5.13×10¹⁸kg、平均モル質量28.97g/molを使えば1ppbは約2.84TgCH₄に相当する。実際には大気全体の代表モル分率が必要であり、海洋表面統計を厳密な三次元全球貯留量とみなせない。TgCH₄とTgCも別である。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気のメタン収支は複数過程の結果である。単一の観測統計から各過程の寄与を一意に逆算できるとは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta B\\simeq 2.84\\Delta x",
+                  "note": "TgCH₄、代表全球モル分率の仮定。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "コードは7列のヘッダー、ppb表記、期間終了、濃度500～5000ppb、欠測符号を検査する。値域はソフトウェア上の品質検査条件である。reported_uncertaintyが未算定でも濃度が有効なら保存対象となる。公表時刻不明を取得時刻で埋めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典URL、取得時刻、原典ハッシュ、対象期間、単位、報告不確かさを区別して記録する。公表時刻不明と欠測は別である。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の下水処理・汚泥消化や廃棄物処理ではメタンが発生し得る。全球の背景濃度は環境科学の参考となるが、施設のガス濃度、漏えい、換気、防爆の評価は現地測定と設計仕様、安全手順で行う。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の環境施策を評価するには対象施設・年度・算定範囲・基準条件を明確にする。全球統計は背景資料として活用する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想メタン標準体積1Nm³を純メタンとし、基準状態0℃・101325Pa、理想気体と仮定すれば質量は約0.716kgとなる。混合ガスの場合はモル分率も必要になる。Nm³の定義は契約や計測仕様で確認し、全球濃度からガス発生量を推定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "電力使用量と排出量は別の量であり排出係数を介して関係付ける。係数の出典、年度、算定対象を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m=pVM/(RT)",
+                  "note": "仮想の純ガス・理想気体。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職ではガス検知器の測定原理、校正、電源・警報・通信の健全性、設置条件を確認する。全球観測データと現場の保護計装を分離し、警報設定を教材の仮想値で変更しない。換気・防爆等の実務は施設の設計条件に従う。"
+                },
+                {
+                  "type": "text",
+                  "text": "現地の計測と設備の独立した保護機能を維持する。環境指標を制御設定に流用する場合には別途設計上の根拠が必要である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の大気化学・温室効果、技術士一次の反応速度・環境、電験二種一次の計測制御に関連する。物質量比、質量濃度、排出質量、濃度増加を区別し、数値の単位と基準状態を明記する。"
+                },
+                {
+                  "type": "text",
+                  "text": "資格との関連付けは学習の道筋であり、法令上の必要資格や出題を保証するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題では月平均とtrendを比較し、同じ月の前年差と前月差を計算する。仮想の温度圧力条件を変えて質量濃度を換算し、OHの数密度と速度係数を変えて時定数を求める。実際の全球寿命への適用限界も整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では計算結果だけでなく、どの情報が不足しているかを説明する。現実の観測を仮想モデルと取り違えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典機関は",
+                  "answer": "NOAA GML。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "指標IDは",
+                  "answer": "GHG.02。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間種別は",
+                  "answer": "month。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典ファイルは",
+                  "answer": "ch4_mm_gl.txt。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得列は",
+                  "answer": "average。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "記録種別は",
+                  "answer": "DERIVED。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日次値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間末の検索キーはその日の実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未終了期間は保存するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モル分率の基準は",
+                  "answer": "乾燥空気。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測値をゼロ補完するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表時刻と取得時刻は同じか",
+                  "answer": "とは限らない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典は改訂され得るか",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測網の値を設備保護設定に直接使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1ppmは何ppbか",
+                  "answer": "1000ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全球濃度のみで施設排出量が決まるか",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典値と仮想例を区別するか",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1900ppbは何ppmか",
+                  "answer": "1.9ppm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "メタン除去の主要な反応相手は",
+                  "answer": "対流圏のOH。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2025年7月の月平均は",
+                  "answer": "1927.04ppb（2026年11月版）。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定常状態寿命と摂動寿命は同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1900ppbと298.15K、101325Paの仮想質量濃度は",
+                  "answer": "約1.246mg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典の負の不確かさ符号は濃度の負値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全球濃度でガス検知器の警報を判定できるか",
+                  "answer": "できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "DOI"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/GHG.02/definition.svg",
+            "alt": "モル分率・期間変化",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "series": {
+            "path": "figures/GHG.02/series.svg",
+            "alt": "NOAA公表系列",
+            "caption": "NOAA GML 2026年11月版公表値を自作図に整理。",
+            "source": "Lan, Thoning & Dlugokencky; NOAA GML; DOI 10.15138/P8XG-AA10"
+          },
+          "physics": {
+            "path": "figures/GHG.02/physics.svg",
+            "alt": "大気化学・収支",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "pipeline": {
+            "path": "figures/GHG.02/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "extra515.py"
+          },
+          "aggregate": {
+            "path": "figures/GHG.02/aggregate.svg",
+            "alt": "理論計算",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "comparison": {
+            "path": "figures/GHG.02/comparison.svg",
+            "alt": "設備との区別",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
+          "section": "342番・担当照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a232ce37241e832cba75199d3a6064c7f9ad0ad2/world_backend/extra515.py",
+          "section": "取得コード本文照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA GML",
+          "title": "Global CH4 monthly means",
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/ch4/ch4_mm_gl.txt",
+          "section": "2026-11-19生成原典ヘッダー・データ確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA GML",
+          "title": "Trends in CH4",
+          "url": "https://gml.noaa.gov/ccgg/trends_ch4/",
+          "section": "年境界・改訂・観測網不確かさ本文確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOI",
+          "organization": "Lan, Thoning & Dlugokencky",
+          "title": "Trends in globally-averaged CH4, N2O, and SF6",
+          "url": "https://doi.org/10.15138/P8XG-AA10",
+          "section": "NOAA公式ページの2026-11版引用情報確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "IPCC",
+          "title": "AR6 WGI Chapter 6: Short-lived Climate Forcers",
+          "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-6/",
+          "section": "OH・摂動寿命：検索抜粋確認、全文未確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "BUDGET",
+          "organization": "IPCC",
+          "title": "AR6 WGI Chapter 5: Global Carbon and Other Biogeochemical Cycles and Feedbacks",
+          "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-5/",
+          "section": "排出・除去・定常状態寿命：検索抜粋確認、全文未確認",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "メタン・大気化学"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "ガス計測・エネルギー"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "反応速度・物質収支"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "GHG.01",
+          "relation": "温室効果ガス濃度・期間変化の比較"
+        },
+        {
+          "id": "GHG.05",
+          "relation": "温室効果ガス濃度・期間変化の比較"
+        },
+        {
+          "id": "GHG.06",
+          "relation": "温室効果ガス濃度・期間変化の比較"
+        },
+        {
+          "id": "GHG.03",
+          "relation": "温室効果ガス濃度・期間変化の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "NOAA公表average、month、DERIVED、終了済期間。日次値ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "全球メタン（CH₄） 月平均濃度です。",
+            "乾燥空気のメタンモル分率の月平均です。",
+            "日次観測や施設の漏えい測定ではありません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "NOAAのch4_mm_gl.txtのaverage列を取得する。単位ppbは乾燥空気の物質量に対するメタンの物質量の十億倍である。extra515.pyはmonth・DERIVEDとして公表値を保存する。trend列や不確かさ列ではない。月初から翌月初までを対象期間とする。",
+            "2026年11月19日生成の原典では2025年7月1927.04ppb、11月1945.47ppbである。同年7月のtrendは1935.94ppb、average_uncは0.73ppbであり、それぞれ異なる統計量である。濃度差18.43ppbをそのまま年増加量と呼ばない。",
+            "1900ppbは1.9ppm、0.00019%である。ppbは質量濃度ではなく物質量比である。乾燥空気基準であることにも注意する。全球月平均値は局所の可燃性ガス濃度や漏えい検知器の値を代替しない。",
+            "仮想の均一なOH数密度10⁶分子/cm³と反応速度係数6×10⁻¹⁵cm³/(分子·s)なら擬一次反応の時定数は1/(k[OH])≒5.28年となる。係数は説明用に設定した値で、実際の温度依存性や高度分布を含む全球寿命の推定ではない。",
+            "原典は改訂され得ます。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "OH",
+          "除去"
+        ],
+        "definition": [
+          "月平均",
+          "モル分率"
+        ],
+        "contrast": [
+          "排出量",
+          "日次"
+        ],
+        "practice": [
+          "自治体電気職",
+          "計測"
+        ],
+        "critical": [
+          "不確かさ",
+          "改訂"
+        ]
+      }
+    }
+  }
+}
