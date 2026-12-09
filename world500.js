@@ -3629,6 +3629,11 @@ function createObservationDashboard({
     }
     root.append(box);
   }
+  function chartBarWidth(plotWidth, days, seriesCount) {
+    // One slot per calendar date, including both endpoints. A fixed minimum
+    // width would overlap adjacent groups at long spans or high series counts.
+    return Math.min(18, (plotWidth * 0.8) / (Math.max(1, days) + 1) / Math.max(1, seriesCount));
+  }
   function chartDateAtFraction(fraction, dates) {
     if (!dates.length) return null;
     const bounded = Math.max(0, Math.min(1, fraction));
@@ -4869,10 +4874,7 @@ function createObservationDashboard({
       y0 = 24,
       y1 = 250,
       days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
-    const barW = Math.max(
-      0.5,
-      Math.min(18, ((x1 - x0) / Math.max(1, days) / Math.max(1, series.length)) * 0.8),
-    );
+    const barW = chartBarWidth(x1 - x0, days, series.length);
     // Keep complete grouped bars inside the plot, including the first and last dates.
     const barInset = style === 'bar' ? (barW * series.length) / 2 : 0;
     const dateLeft = x0 + barInset,
@@ -6204,6 +6206,7 @@ function createObservationDashboard({
     formatEventValue,
     preferredAstroLocations,
     chartDateAtFraction,
+    chartBarWidth,
     seriesColor,
     parseSeriesPreferences,
     parseFavorites,
