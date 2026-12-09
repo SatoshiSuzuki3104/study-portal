@@ -763,19 +763,67 @@
   }
   function addPhoto(article, art, item) {
     const photo = item.photo;
-    // Only individually reviewed ESA assets; no arbitrary remote URLs.
-    const imagePattern =
-      /^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/;
-    const sourcePattern = /^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/;
-    if (
-      !photo ||
-      !imagePattern.test(photo.url) ||
-      !sourcePattern.test(photo.source) ||
-      photo.license !== 'CC BY 4.0' ||
-      typeof photo.credit !== 'string' ||
-      !photo.credit
-    )
-      return;
+    // Allow only official image providers, with separate reuse terms.
+    if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
+    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
+    const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
+    const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
+    const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
+    const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
+    const nasa =
+      photo.source === item.url &&
+      nasaSource.test(photo.source) &&
+      typeof photo.url === 'string' &&
+      photo.url.startsWith(nasaRoot) &&
+      nasaPath.test(photo.url.slice(nasaRoot.length)) &&
+      photo.license === 'NASA Earth Science reuse policy';
+    const esa =
+      match &&
+      photo.url === `https://cdn.${match[1]}.org/archives/images/screen/${match[2]}.jpg` &&
+      photo.license === 'CC BY 4.0';
+    const piaSource = /^https:\/\/science\.nasa\.gov\/photojournal\/[a-z0-9-]+\/$/;
+    const piaRoot =
+      'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/';
+    const pia = typeof photo.asset === 'string' && /^PIA[0-9]{5}$/.test(photo.asset);
+    const number = pia ? photo.asset.slice(3) : '';
+    const piaPath = `pia${number.slice(0, 2)}/pia${number}/${photo.asset}.jpg?fit=clip&h=150&w=150`;
+    const planet =
+      pia &&
+      photo.source === item.url &&
+      piaSource.test(photo.source) &&
+      photo.url === piaRoot + piaPath &&
+      photo.license === 'NASA media usage guidelines';
+    const esoSource = /^https:\/\/www\.eso\.org\/public\/images\/([a-z0-9-]+)\/$/;
+    const esoMatch = typeof photo.source === 'string' && photo.source.match(esoSource);
+    const eso =
+      esoMatch &&
+      photo.url === `https://cdn.eso.org/images/screen/${esoMatch[1]}.jpg` &&
+      photo.license === 'CC BY 4.0';
+    const usgs =
+      item.id === 'V47' &&
+      photo.source === 'https://www.usgs.gov/media/images/grand-prismatic-spring-0' &&
+      photo.source === item.url &&
+      photo.url === 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
+      photo.license === 'Public Domain';
+    const hubbleImages = {
+      V95: ['https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/', 'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg'],
+      V79: ['https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/', 'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp'],
+      V92: ['https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/', 'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg'],
+    };
+    const hubbleEntry = Object.hasOwn(hubbleImages, item.id) ? hubbleImages[item.id] : null;
+    const hubble = hubbleEntry && photo.source === hubbleEntry[0] &&
+      photo.url === hubbleEntry[1] && photo.license === 'NASA media usage guidelines';
+    const junoNC = item.id === 'V14' && photo.source === item.url &&
+      photo.source === 'https://science.nasa.gov/photojournal/clouds-up-close/' &&
+      photo.url === 'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
+      photo.license === 'CC NC SA (version unspecified)';
+    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC) return;
+    let provider = 'NASA Photojournal';
+    if (nasa) provider = 'NASA Earth Observatory';
+    else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
+    else if (eso) provider = 'ESO';
+    else if (usgs) provider = 'USGS';
+    else if (hubble) provider = 'NASA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
@@ -783,6 +831,9 @@
     source.rel = 'noopener noreferrer';
     const license = node('a', '', photo.license);
     license.href = 'https://creativecommons.org/licenses/by/4.0/';
+    if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
+    if (usgs || junoNC) license.href = photo.source;
+    if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
     const credit = node('span', '', photo.credit + ' ／ ');
@@ -815,7 +866,7 @@
       );
       image.src = photo.url;
     });
-    const summarySource = node('a', '', '原典の解説（ESA/Webb）');
+    const summarySource = node('a', '', '原典の解説（' + provider + '）');
     summarySource.href = photo.source;
     summarySource.target = '_blank';
     summarySource.rel = 'noopener noreferrer';
@@ -957,7 +1008,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=8', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=19', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
