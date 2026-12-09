@@ -1,0 +1,38 @@
+name: Isolated five surface weather contracts
+on:
+  push:
+    branches: [diagnostics/encyclopedia-a-surface-contract-20261209]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '2c0bdcb98f2fd92132a6f3a2c99a88d230c345cc'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'a232ce37241e832cba75199d3a6064c7f9ad0ad2'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - name: Validate five drafts using official validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/surface-pack/assets/world-encyclopedia"
+          mkdir -p "$p/items" "$p/status" "$p/figures" "$p/notes"
+          for id in WX.13 WX.16 WX.17 WX.18 WX.19; do
+            cp "candidate/assets/world-encyclopedia/items/$id.json" "$p/items/"
+            cp "candidate/assets/world-encyclopedia/status/$id.json" "$p/status/"
+            cp -r "candidate/assets/world-encyclopedia/figures/$id" "$p/figures/"
+            cp -r "candidate/assets/world-encyclopedia/notes/$id" "$p/notes/"
+          done
+          python baseline/world_backend/encyclopedia_contract/validate.py --repo baseline --pack "$RUNNER_TEMP/surface-pack"
