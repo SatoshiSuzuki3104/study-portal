@@ -2,10 +2,18 @@ import { createKnowledgeIndex } from './knowledge-index.mjs';
 import { selectRecall } from './recall.mjs';
 
 // Read-only projection of the existing qualification and paper contracts.
-export function createLearningBridge({ scope, activeScope, study, paper, today }) {
+export function createLearningBridge({ scope, activeScope, study, paper, today, sources = [] }) {
   if (typeof scope !== 'string' || !scope || scope === 'public')
     throw new Error('private scope required');
   const index = createKnowledgeIndex(scope);
+  const extraKinds = new Set(['engineering', 'book', 'observation', 'encyclopedia']);
+  const extra = new Map();
+  for (const source of sources) {
+    if (!extraKinds.has(source.kind) || extra.has(source.kind)) throw new Error('invalid source');
+    if (typeof source.rows !== 'function' || typeof source.navigate !== 'function')
+      throw new Error('invalid source adapter');
+    extra.set(source.kind, source);
+  }
   let previous = new Map();
   let reviews = [];
   function checkScope() {
@@ -68,6 +76,20 @@ export function createLearningBridge({ scope, activeScope, study, paper, today }
         },
       );
     }
+    for (const [kind, source] of extra) {
+      for (const row of source.rows()) {
+        if (!row || row.deleted) continue;
+        const { review, public: isPublic, ...item } = row;
+        // Personal review state is always scoped to the current account.
+        const record = review?.available === true ? review : null;
+        add({ ...item, kind }, record);
+        if (isPublic === true) {
+          const key = JSON.stringify([kind, row.id]);
+          const entry = entries.get(key);
+          if (entry) entry.scope = 'public';
+        }
+      }
+    }
     checkScope();
     // Preserve unchanged metadata and remove records no longer visible to the host.
     for (const [key, old] of previous)
@@ -76,7 +98,7 @@ export function createLearningBridge({ scope, activeScope, study, paper, today }
       if (JSON.stringify(previous.get(key)) !== JSON.stringify(item)) index.upsert(item);
     previous = entries;
     reviews = candidates;
-    return { indexed: index.size(), supported: ['qualification', 'paper'] };
+    return { indexed: index.size(), supported: ['qualification', 'paper', ...extra.keys()] };
   }
   function search(query, options) {
     checkScope();
@@ -95,6 +117,7 @@ export function createLearningBridge({ scope, activeScope, study, paper, today }
     if (!previous.has(JSON.stringify([kind, id]))) return false;
     if (kind === 'qualification') study.navigate(id);
     else if (kind === 'paper') paper.navigate(id);
+    else if (extra.has(kind)) extra.get(kind).navigate(id);
     else return false;
     return true;
   }
