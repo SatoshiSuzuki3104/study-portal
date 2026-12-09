@@ -1293,10 +1293,10 @@
         f = filter.value;
       const top = new Map();
       if (f === 'top') {
-        const ranked = WORLD500_CATALOG.filter(
-          (m) =>
-            !q || (m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category]).toLowerCase().includes(q),
-        )
+        const ranked = WORLD500_CATALOG.filter((m) => {
+          const label = m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category];
+          return !q || label.toLowerCase().includes(q);
+        })
           .map((m) => ({ id: m.id, score: metricSeverity(auditRows(m)) }))
           .filter((m) => m.score > 0)
           .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
@@ -1635,8 +1635,9 @@
           groups.append(group);
         }
       }
-      if (!groups.querySelector('[data-audit-group]'))
+      if (!groups.querySelector('[data-audit-group]')) {
         groups.append(el('p', '条件に該当する項目なし'));
+      }
     }
     input.oninput = () => {
       auditQuery = input.value;
@@ -4886,9 +4887,11 @@
         obsStrip.append(cell);
       }
     const displayObs = el('div', '', 'world503-line');
-    displayObs.append(seriesBadge('OBS'), el('small', '実測速報（主表示）｜出来島小学校・自排局'));
+    const obsLabel = el('small', '実測速報（主表示）｜出来島小学校・自排局');
+    displayObs.append(seriesBadge('OBS'), obsLabel);
     if (ix.length) {
       const raw = oe.hourly_raw_ppb?.[last];
+      const meanLabel = ix.length === 24 ? '日平均 ' : '途中平均 ';
       displayObs.append(
         seriesValue('OBS', format(vals[last]) + ' μg/m³'),
         el(
@@ -4896,10 +4899,7 @@
           '最新1時間値（参考換算）' + (validVal(raw) ? '｜原値 ' + format(raw) + ' ppb' : ''),
         ),
         el('small', '測定終了 ' + jst(day, last + 1)),
-        seriesValue(
-          'OBS',
-          (ix.length === 24 ? '日平均 ' : '途中平均 ') + format(meanNow) + ' μg/m³',
-        ),
+        seriesValue('OBS', meanLabel + format(meanNow) + ' μg/m³'),
         el(
           'small',
           ix.length + '/24時間の有効実測値' + (ix.length === 24 ? '（速報）' : '（日平均未確定）'),
@@ -4912,13 +4912,8 @@
       fval = seriesValue('FCST', ''),
       fdesc = el('small'),
       fchanges = el('div');
-    fbox.append(
-      seriesBadge('FCST'),
-      el('small', '予報（別系列）｜Open-Meteo / CAMS'),
-      fval,
-      fdesc,
-      fchanges,
-    );
+    const forecastLabel = el('small', '予報（別系列）｜Open-Meteo / CAMS');
+    fbox.append(seriesBadge('FCST'), forecastLabel, fval, fdesc, fchanges);
     panel.append(fbox);
     const details = el('details', '', 'world503-detail');
     details.append(el('summary', '詳細：実測・予報・取得経路・乖離分析'));
@@ -5298,13 +5293,9 @@
   }
 
   function seriesValue(kind, value) {
-    return el(
-      'strong',
-      value,
-      kind === 'OBS' || kind === 'FCST'
-        ? 'world-series-value world-series-' + kind.toLowerCase()
-        : '',
-    );
+    const known = kind === 'OBS' || kind === 'FCST';
+    const className = known ? 'world-series-value world-series-' + kind.toLowerCase() : '';
+    return el('strong', value, className);
   }
 
   function observationValueHeading(row) {
