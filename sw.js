@@ -7,7 +7,7 @@ const ASSETS = [
   './cloud.js?v=6.0-compact-status-discovery-1',
   './storage.js',
   './nexus-startup-art.js?v=13-scenes105-layout433',
-  './nexus-discovery.js?v=25',
+  './nexus-discovery.js?v=26',
   './nexus-discovery-lab.mjs?v=1',
   './nexus-discovery-catalog.json?v=19',
   './paper.js',
