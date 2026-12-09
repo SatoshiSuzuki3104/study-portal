@@ -4002,13 +4002,15 @@ const figures525 = {
       !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
     const unitMatch = Boolean(numeric && rule && p.canonical_unit === rule.unit);
     const partial = Boolean(numeric && c.b.partial(r));
-    const isProvisionalMax =
-      partial && r.data_type === 'OBS' && ['WX.01', 'WX.02', 'WX.20'].includes(c.id);
+    const requiresObservation = ['WX.01', 'WX.02', 'WX.20'].includes(c.id);
+    const observationTypeMatch = !requiresObservation || r?.data_type === 'OBS';
+    const isProvisionalMax = partial && requiresObservation && observationTypeMatch;
     return {
       numeric: Boolean(numeric),
       unitMatch,
       partial,
-      comparable: unitMatch && (!partial || isProvisionalMax),
+      observationTypeMatch,
+      comparable: unitMatch && observationTypeMatch && (!partial || isProvisionalMax),
       value: numeric ? p.value_numeric : null,
     };
   }
@@ -6368,7 +6370,7 @@ const figures525 = {
     const summary = E('div', null, 'official-value-row');
     const number = E('div');
     number.append(
-      E('small', '選択中の観測値', 'official-meta'),
+      E('small', '選択中の記録値', 'official-meta'),
       E('div', c.r ? c.b.value(c.r) : '— 未取得', 'official-big'),
     );
     if (c.r)
@@ -6389,9 +6391,11 @@ const figures525 = {
           ? '値未確認：位置表示なし'
           : !rec.unitMatch
             ? '単位不一致：位置表示なし'
-            : rec.partial
-              ? '暫定・不完全な集計：位置表示なし'
-              : '基準範囲外：位置表示なし';
+            : !rec.observationTypeMatch
+              ? '観測種別不一致・未確認：位置表示なし'
+              : rec.partial
+                ? '暫定・不完全な集計：位置表示なし'
+                : '基準範囲外：位置表示なし';
       if (index >= 0 && rec.partial) status = '暫定値の' + status;
     }
     summary.append(number, E('div', status, 'official-state'));

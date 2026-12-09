@@ -255,6 +255,29 @@ test('official indicator uses selected record and distinguishes provisional obse
   assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
 });
 
+test('observed daily extrema never classify complete non-observation records', () => {
+  for (const id of ['WX.01', 'WX.02', 'WX.20']) {
+    const rule = indicator.officialIndicatorRules[id];
+    const ctx = {
+      id,
+      b: { numeric: () => true, partial: () => false },
+      r: {
+        metric_id: id,
+        data_type: 'OBS',
+        payload: { canonical_unit: rule.unit, value_numeric: 30 },
+      },
+    };
+    assert.equal(indicator.indicatorRecord(ctx, rule).comparable, true, id);
+    for (const type of ['FCST', 'MODEL', 'EST', undefined]) {
+      ctx.r.data_type = type;
+      const rec = indicator.indicatorRecord(ctx, rule);
+      assert.equal(rec.numeric, true, id);
+      assert.equal(rec.observationTypeMatch, false, id);
+      assert.equal(rec.comparable, false, id);
+    }
+  }
+});
+
 test('reference comparison values retain their distinct periods and units', () => {
   const pm = indicator.indicatorComparisons['AIR.01'];
   assert.equal(pm.unit, 'μg/m³');
@@ -553,6 +576,9 @@ test('final diagrams cover all registered definitions and keep personal observat
   ]);
   assert.equal(all.size, 700);
   for (const id of Object.keys(indicator.officialIndicatorRules)) assert.ok(all.has(id));
+  const catalogIds = JSON.parse(read('world500_catalog.json')).metrics.map((metric) => metric.id);
+  assert.equal(catalogIds.length, 700);
+  assert.deepEqual([...all].sort(), catalogIds.sort());
 });
 
 test('all 700 indicator cards dispatch without a generic fallback', () => {
