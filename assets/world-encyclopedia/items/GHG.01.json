@@ -1,0 +1,1120 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "GHG",
+  "items": {
+    "GHG.01": {
+      "metric_id": "GHG.01",
+      "title_ja": "全球二酸化炭素（CO₂） 月平均濃度",
+      "title_en": "Global monthly mean atmospheric CO2 mole fraction",
+      "unit": "ppm",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "二酸化炭素は炭素原子一個と酸素原子二個からなる化合物である。大気中では微量成分として存在し、赤外線の吸収と放射に関わる温室効果ガスでもある。大気中の濃度は人間活動による排出、陸域の光合成と呼吸、海洋との交換などに伴って変化する。気象観測では乾燥空気の物質量に対する二酸化炭素の物質量の比をppmで示すことが多い。濃度そのものと一定期間の増加幅、排出量は別の物理量である。観測網から推定した全球平均と都市や室内の局所測定値も区別する。",
+        "scope": "二酸化炭素・大気濃度・炭素循環",
+        "difference": "NEXUSはNOAA海洋境界層観測網の月平均濃度公表値。日次値ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "二酸化炭素",
+          "url": "https://ja.wikipedia.org/wiki/二酸化炭素"
+        },
+        "en": {
+          "title": "Carbon dioxide in Earth's atmosphere",
+          "url": "https://en.wikipedia.org/wiki/Carbon_dioxide_in_Earth%27s_atmosphere"
+        },
+        "attribution": "独自説明、日英Wikipedia本文未照合。checked_atは登録日。"
+      },
+      "article": {
+        "version": 1,
+        "title": "全球二酸化炭素（CO₂） 月平均濃度 — 乾燥空気モル分率・観測網・季節変動",
+        "lead": "乾燥空気モル分率・観測網・季節変動を、NOAAの公開原典・取得仕様・環境計測実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二酸化炭素の全球月平均濃度は、大気中の炭素の蓄積と季節変動を理解する指標である。NOAAの対象は主に海洋境界層の背景大気を代表する観測網から推定した全球平均であり、全高度・全地点を直接測定した値ではない。都市の局所濃度や室内空気質とは区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "全球統計は個別地点の観測と異なる。対象地域、統計処理、測定対象、期間を確認してから他の物理量と比較する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "乾燥空気の物質量に対するCO₂の物質量の比を百万倍した値がppmである。水蒸気を除いた分母を使う。現行extra515.pyはco2_mm_gl.txtのaverage列を読み、月単位DERIVEDとして原典の公表値を保存する。trend列や平均の不確かさを濃度として取り違えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得ルートはgml_co2_monthly515である。原典の期間統計を保存する。月次・年次の値を日次へ複製しない。原典の単位と列名を照合する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "x_{CO_2}=10^6 n_{CO_2}/n_{dry}",
+                  "note": "乾燥基準ppm。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA原典の1979年1月は月平均336.56ppm、報告不確かさ0.10ppm、季節変動を除いたtrend335.92ppmである（2026年11月19日生成ファイル）。同じ月に異なる統計量がある具体例である。過去値も改訂され得るためファイル版と照合日を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "実際の原典の数値と教育用仮想例を区別する。原典値は公開版を明記し、仮想数値は観測記録として保存しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "濃度は排出量ではない。ppmは物質量比であり質量濃度mg/m³でもない。局所の温度や圧力、水蒸気量を考慮せず質量濃度に変換できない。月平均濃度が前月より下がったことも、人為排出量がゼロになったことを意味しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ数値でも基準となる分母や期間が異なると意味が変わる。単位の換算と物理量の定義の違いを別々に扱う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GHG.05は年増加量、GHG.02・03・04は別の温室効果ガスである。ppm、ppb、pptはそれぞれ10⁻⁶、10⁻⁹、10⁻¹²の物質量比である。異なるガスの数値を単位換算せず比較しない。温室効果の大きさも濃度だけでは決まらない。"
+                },
+                {
+                  "type": "text",
+                  "text": "期間、観測網、校正尺度が異なる資料を比較する際にはメタデータを残す。異なる版のデータを混ぜた差分には注意する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "理想気体近似では乾燥空気の物質量密度はp_d/(RT)である。CO₂のモル質量Mを掛ければ質量濃度を求められる。仮想420ppm、乾燥空気圧101325Pa、298.15Kでは約755mg/m³となる。屋外観測網の月平均から室内濃度を予測した値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "保存則の対象境界と符号を明確にする。簡略式の仮定を外れる場合に何が不足するかも説明する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho_{CO_2}=x_{CO_2}10^{-6}p_dM/(RT)",
+                  "note": "Mはkg/mol、質量濃度kg/m³。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "湿潤空気のモル分率を乾燥基準に換算するには水蒸気モル分率を除いた分母を使う。仮想湿潤基準411.6ppm、水蒸気モル分率0.02なら乾燥基準は420ppmとなる。観測装置の乾燥処理と校正条件を確認し、異なる基準を混在させない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想条件の数値は単位換算と理論式の理解のために設定した。原典の観測値や設備の実測値ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "x_{dry}=x_{wet}/(1-x_{H_2O})",
+                  "note": "水蒸気モル分率は無次元。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの観測では背景大気を代表する地点の採取・測定資料を統計処理する。測器の校正、観測地点の選定、時系列の平滑化、緯度分布を考慮することが重要である。単純な観測地点の算術平均では全球平均の推定方法を再現できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典を取得するコードの検証と、観測そのものの科学的妥当性の確認は別の工程である。今回の本番通信と保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "月平均の報告不確かさは観測網の構成などに依存する。原典のaverage_uncを参考情報として保持するコードであり、機器の単独誤差と同じではない。原典のtrend_uncは別列である。不確かさが空欄や無効でも濃度自体が有効なら保存できる実装である。"
+                },
+                {
+                  "type": "text",
+                  "text": "不確かさの意味と算出条件を確認する。報告値の桁数や精度を、観測全体の正確さと同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_{a-b}^2=\\sigma_a^2+\\sigma_b^2-2\\operatorname{cov}(a,b)",
+                  "note": "差の分散、同じ尺度で評価。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想月平均420ppmと422ppmなら差2ppm、相対差約0.476%である。季節変動が重なるため二か月の差だけから年増加量を算出しない。長期変動を調べるには同じ暦月の比較や季節調整、連続した期間の傾向推定を考える。"
+                },
+                {
+                  "type": "text",
+                  "text": "差分と相対変化率、単位時間当たりの変化を区別する。計算に用いる値と表示丸めも分離する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "C(t)=420+2t+3\\cos(2\\pi t)",
+                  "note": "仮想ppm、tは年。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想時系列C(t)=420+2t+3cos(2πt)ppm（tは年）では、季節成分の振幅3ppmが年増加2ppmを上回る。前月差が負となる月が存在しても、同じ季節で一年離れた二時刻の差は2ppmである。これは実際のNOAAの季節調整手順の再現ではなく、傾向と周期成分の区別を学ぶ数式である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は対象年月、観測範囲、ppmの乾燥基準、averageかtrendか、取得時刻、原典版である。取得コードは月初から翌月初までの期間を記録し、月末を検索キーにする。月末に測った日次値という意味ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "期間種別はmonth、期間の開始・終了（終了は排他的）を保持する。終了日を検索キーとし、公表日や測定日と区別する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "陸上植物の光合成・呼吸と海洋の吸収・放出、人為排出、大気輸送が濃度変動に関係する。北半球の植生の季節性は全球平均にも現れる。季節変動の位相や振幅は観測地点によって異なり、全球平均を大阪の局所的季節変動に代用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "長期統計の意味を判断するには原典の方法、期間、観測網、改訂履歴を確認する。個別設備の閾値には流用しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の背景420ppm、室内1000ppmという同時刻比較では差580ppmとなるが、全球月平均を背景の実測として使ったわけではない。室内の換気量を評価するには在室者の発生量、現地外気濃度、混合状態、時間変化が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の前提を確認して、値の大小だけで因果関係を判断しない。追加の観測や活動量が必要となる場合を整理する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "濃度から炭素貯留量を概算する際に1ppmを約2.12GtCとする換算が用いられる。これは全球大気の代表的なモル分率を仮定した近似であり、海洋境界層の局所値や室内濃度に適用しない。炭素質量GtCとCO₂質量GtCO₂は44/12倍の関係にある。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の炭素収支は複数過程の結果である。単一の観測統計から各過程の寄与を一意に逆算できるとは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta M_C\\simeq 2.12\\Delta C",
+                  "note": "GtC、代表的な全球大気の近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "コードの列名・単位・行長・期間の検査を確認する。月平均の許容範囲200～1000ppmはソフトウェアの入力検査であって自然界の限界ではない。未終了月は保存せず、欠測符号を除外する。公表日時不明のフラグを取得日時と区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典URL、取得時刻、原典ハッシュ、対象期間、単位、報告不確かさを区別して記録する。公表時刻不明と欠測は別である。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の環境政策では全球濃度の変化が気候科学の背景になる。施設ごとの排出量は燃料・電力等の活動量と適切な排出係数から求める。全球濃度の変化だけで一つの施設の省エネルギー効果を検証することはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の環境施策を評価するには対象施設・年度・算定範囲・基準条件を明確にする。全球統計は背景資料として活用する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想電力使用量1000kWh、排出係数0.4kgCO₂/kWhなら排出量400kgCO₂である。係数は学習用の仮定であり現行の電力事業者の係数ではない。実務では対象年度と算定制度に対応する係数、電力契約、計測範囲を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "電力使用量と排出量は別の量であり排出係数を介して関係付ける。係数の出典、年度、算定対象を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=Q_{el}e",
+                  "note": "仮想電力起因排出量。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は電力量計、BEMS、空調制御、CO₂センサの校正や信号異常を確認する。室内換気の判断には現地の測定と設計条件を使用する。全球月平均濃度を室内制御の設定値に流用しない。環境目標と安全な設備運用を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "現地の計測と設備の独立した保護機能を維持する。環境指標を制御設定に流用する場合には別途設計上の根拠が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の温室効果、技術士一次の環境科学・物質収支、電験二種一次の計測・エネルギーに関連する。乾燥モル分率と質量濃度、月平均と傾向値、濃度と排出量をそれぞれ説明できるようにする。個別過去問の出題対応は未照合である。"
+                },
+                {
+                  "type": "text",
+                  "text": "資格との関連付けは学習の道筋であり、法令上の必要資格や出題を保証するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題では季節成分を含む仮想月系列と季節成分を除いた傾向系列を作り、同じ月の前年差と前月差を比較する。次に圧力・温度・湿度を変えたときの質量濃度の変化を計算し、モル分率で表す利点と観測網の代表性を整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では計算結果だけでなく、どの情報が不足しているかを説明する。現実の観測を仮想モデルと取り違えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典機関は",
+                  "answer": "NOAA GML。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "指標IDは",
+                  "answer": "GHG.01。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間種別は",
+                  "answer": "month。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典ファイルは",
+                  "answer": "co2_mm_gl.txt。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "読み取る列は",
+                  "answer": "average。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "ppm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "記録種別は",
+                  "answer": "DERIVED。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日次値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月末・年末検索キーは当日の観測値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未終了期間は保存するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥モル分率か",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測符号を0で補うか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表日時が不明なら取得時刻を公表時刻にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典は改訂され得るか",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測網の全球値を室内制御に使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ppmとppbの比は",
+                  "answer": "1ppm=1000ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CO₂濃度だけで排出量は決まるか",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典値と仮想例は区別するか",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥基準ppmの分母は",
+                  "answer": "乾燥空気の物質量。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "420ppmは何%か",
+                  "answer": "0.042%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1979年1月のaverageとtrendは同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "420から422ppmの相対増加率は",
+                  "answer": "約0.476%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測網の月平均は室内濃度か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿潤411.6ppm、水蒸気2%なら乾燥基準は",
+                  "answer": "420ppm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全球濃度だけから施設排出量を算出できるか",
+                  "answer": "できない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/GHG.01/definition.svg",
+            "alt": "物理量の定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "series": {
+            "path": "figures/GHG.01/series.svg",
+            "alt": "NOAA公表値の例",
+            "caption": "NOAA GML 2026年11月版の公表値を自作図に整理。",
+            "source": "NOAA GML, Lan, Tans & Thoning, DOI 10.15138/9N0H-ZH07"
+          },
+          "physics": {
+            "path": "figures/GHG.01/physics.svg",
+            "alt": "仮想計算",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "pipeline": {
+            "path": "figures/GHG.01/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "extra515.py"
+          },
+          "aggregate": {
+            "path": "figures/GHG.01/aggregate.svg",
+            "alt": "仮想時系列",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "comparison": {
+            "path": "figures/GHG.01/comparison.svg",
+            "alt": "施設との区別",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
+          "section": "340番・担当範囲照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a232ce37241e832cba75199d3a6064c7f9ad0ad2/world_backend/extra515.py",
+          "section": "取得コード本文確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA GML",
+          "title": "Trends in globally-averaged CO2 (Lan, Tans & Thoning; version 2026-11)",
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_gl.txt",
+          "section": "2026-11-19生成の原典ヘッダー・データ確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA GML",
+          "title": "Global CO2 data",
+          "url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+          "section": "データ一覧とDOI本文確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA GML",
+          "title": "Globally averaged marine surface CO2",
+          "url": "https://gml.noaa.gov/ccgg/trends/global.html",
+          "section": "乾燥モル分率・海洋観測網の検索抜粋確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "BUDGET",
+          "organization": "Global Carbon Budget 2025",
+          "title": "Global Carbon Budget 2025",
+          "url": "https://doi.org/10.5194/essd-18-3211-2026",
+          "section": "観測網と炭素収支の検索抜粋確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CONV",
+          "organization": "IPCC",
+          "title": "AR4 WG1 7.3.1.3",
+          "url": "https://archive.ipcc.ch/publications_and_data/ar4/wg1/en/ch7s7-3-1-3.html",
+          "section": "2.12GtC/ppm換算の検索抜粋確認",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "温室効果ガス・炭素循環"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "電力量計測・省エネルギー"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "物質収支・環境科学"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "GHG.05",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        },
+        {
+          "id": "GHG.02",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        },
+        {
+          "id": "GHG.03",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        },
+        {
+          "id": "GHG.04",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "NOAA公表average、month期間、DERIVED。終了済期間のみ。日次値ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "全球二酸化炭素（CO₂） 月平均濃度です。",
+            "乾燥空気のCO₂モル分率の月平均です。",
+            "日次値や施設の排出量ではありません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "乾燥空気の物質量に対するCO₂の物質量の比を百万倍した値がppmである。水蒸気を除いた分母を使う。現行extra515.pyはco2_mm_gl.txtのaverage列を読み、月単位DERIVEDとして原典の公表値を保存する。trend列や平均の不確かさを濃度として取り違えない。",
+            "NOAA原典の1979年1月は月平均336.56ppm、報告不確かさ0.10ppm、季節変動を除いたtrend335.92ppmである（2026年11月19日生成ファイル）。同じ月に異なる統計量がある具体例である。過去値も改訂され得るためファイル版と照合日を記録する。",
+            "濃度は排出量ではない。ppmは物質量比であり質量濃度mg/m³でもない。局所の温度や圧力、水蒸気量を考慮せず質量濃度に変換できない。月平均濃度が前月より下がったことも、人為排出量がゼロになったことを意味しない。",
+            "湿潤空気のモル分率を乾燥基準に換算するには水蒸気モル分率を除いた分母を使う。仮想湿潤基準411.6ppm、水蒸気モル分率0.02なら乾燥基準は420ppmとなる。観測装置の乾燥処理と校正条件を確認し、異なる基準を混在させない。",
+            "原典は改訂され得ます。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "炭素収支",
+          "乾燥空気"
+        ],
+        "definition": [
+          "月平均",
+          "モル分率"
+        ],
+        "contrast": [
+          "排出量",
+          "日次値"
+        ],
+        "practice": [
+          "自治体電気職",
+          "電力量"
+        ],
+        "critical": [
+          "不確かさ",
+          "改訂"
+        ]
+      }
+    }
+  }
+}

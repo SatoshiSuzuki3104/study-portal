@@ -1,0 +1,1118 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "GHG",
+  "items": {
+    "GHG.05": {
+      "metric_id": "GHG.05",
+      "title_ja": "全球二酸化炭素（CO₂） 年増加量",
+      "title_en": "Global annual atmospheric CO2 growth rate",
+      "unit": "ppm/年",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "二酸化炭素は炭素原子一個と酸素原子二個からなる化合物である。大気中では微量成分として存在し、赤外線の吸収と放射に関わる温室効果ガスでもある。大気中の濃度は人間活動による排出、陸域の光合成と呼吸、海洋との交換などに伴って変化する。気象観測では乾燥空気の物質量に対する二酸化炭素の物質量の比をppmで示すことが多い。濃度そのものと一定期間の増加幅、排出量は別の物理量である。観測網から推定した全球平均と都市や室内の局所測定値も区別する。",
+        "scope": "二酸化炭素・大気濃度・炭素循環",
+        "difference": "NEXUSはNOAA海洋境界層観測網の年増加量公表値。日次値ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "二酸化炭素",
+          "url": "https://ja.wikipedia.org/wiki/二酸化炭素"
+        },
+        "en": {
+          "title": "Carbon dioxide in Earth's atmosphere",
+          "url": "https://en.wikipedia.org/wiki/Carbon_dioxide_in_Earth%27s_atmosphere"
+        },
+        "attribution": "独自説明、日英Wikipedia本文未照合。checked_atは登録日。"
+      },
+      "article": {
+        "version": 1,
+        "title": "全球二酸化炭素（CO₂） 年増加量 — 炭素収支・年境界・不確かさ",
+        "lead": "炭素収支・年境界・不確かさを、NOAAの公開原典・取得仕様・環境計測実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全球二酸化炭素年増加量は大気中CO₂の一年間の正味増加を示す。炭素が大気へ入る過程と大気から除かれる過程の結果であり、人為排出総量と同じではない。増加量が前年より小さくても正なら濃度はなお増加している。"
+                },
+                {
+                  "type": "text",
+                  "text": "全球統計は個別地点の観測と異なる。対象地域、統計処理、測定対象、期間を確認してから他の物理量と比較する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行extra515.pyはNOAAのco2_gr_gl.txtにあるann inc列を読み込む。単位ppm/年、年単位DERIVEDである。NOAAの年増加量は季節補正した年境界付近の濃度の差に基づく。月平均12個の算術平均や年平均濃度同士の差を自前計算する指標ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得ルートはgml_co2_growth515である。原典の期間統計を保存する。月次・年次の値を日次へ複製しない。原典の単位と列名を照合する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "g_y=C^*_{y+1,Jan1}-C^*_{y,Jan1}",
+                  "note": "季節補正済年境界の差、年増加量。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの2026年11月版資料では2024年3.75ppm、2025年2.03ppmの年増加量が公表されている。2025年は増加幅が小さくなったが濃度は増加した。報告不確かさはそれぞれ0.11と0.08ppmである。原典は改訂され得るので取得版を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "実際の原典の数値と教育用仮想例を区別する。原典値は公開版を明記し、仮想数値は観測記録として保存しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年増加量2ppm/年は年率2%ではない。仮想年初420ppmなら2ppmの増加は約0.476%に相当する。また濃度の年増加幅は人為排出量の増減と一対一に対応しない。自然の吸収量や放出量の変動も影響する。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ数値でも基準となる分母や期間が異なると意味が変わる。単位の換算と物理量の定義の違いを別々に扱う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GHG.01は濃度の月平均であり、GHG.05は年境界の正味変化である。CH₄、N₂O、SF₆の年増加量は別の単位と炭素・化学循環を持つ。異なるガスのppm/年、ppb/年、ppt/年を単純に合計しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "期間、観測網、校正尺度が異なる資料を比較する際にはメタデータを残す。異なる版のデータを混ぜた差分には注意する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全球炭素収支は化石燃料・土地利用等の排出から陸域・海洋の正味吸収を引いた結果と大気貯留量の変化を対応させる。推定には収支不均衡も生じ得る。排出と吸収の符号の定義、期間と炭素質量の単位を明示する。"
+                },
+                {
+                  "type": "text",
+                  "text": "保存則の対象境界と符号を明確にする。簡略式の仮定を外れる場合に何が不足するかも説明する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta M_A=E_F+E_L-S_O-S_L",
+                  "note": "理想炭素収支、残差ゼロ。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想年間排出10GtC、陸域吸収3GtC、海洋吸収2GtC、残差ゼロなら大気貯留量増加5GtCである。1ppm≒2.12GtCと近似すると約2.36ppm/年となる。この計算は理想的な収支例であり、現実の年増加量から各吸収量を独立に決定できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想条件の数値は単位換算と理論式の理解のために設定した。原典の観測値や設備の実測値ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "g_y\\simeq\\Delta M_A/2.12",
+                  "note": "GtC/年からppm/年への近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAは背景大気観測網から全球系列を推定する。年境界の推定では季節性を除いた12月・1月付近の値を用いる。観測点の構成、校正、遅れて到着する試料による改訂を考慮し、最新の推定と確定時期を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典を取得するコードの検証と、観測そのものの科学的妥当性の確認は別の工程である。今回の本番通信と保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年増加量の報告不確かさは観測網に依存する推定誤差を含む。仮に二年の誤差が独立で0.11、0.08ppmなら差の標準不確かさ相当は約0.136ppmとなるが、実際には相関や不確かさの定義を調べる必要がある。原典値を無条件に標準偏差と呼ばない。"
+                },
+                {
+                  "type": "text",
+                  "text": "不確かさの意味と算出条件を確認する。報告値の桁数や精度を、観測全体の正確さと同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_{a-b}^2=\\sigma_a^2+\\sigma_b^2-2\\operatorname{cov}(a,b)",
+                  "note": "差の分散、同じ尺度で評価。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の大気増加5GtC/年は約18.3GtCO₂/年に相当する。人為排出10GtC/年に対する大気残留割合は0.5である。炭素収支の大気残留割合は年ごとに変動し、特定の施設のCO₂が常に半分だけ残留するという意味ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "差分と相対変化率、単位時間当たりの変化を区別する。計算に用いる値と表示丸めも分離する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "AF=\\Delta M_A/(E_F+E_L)",
+                  "note": "大気残留割合、分母正。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想年初濃度420ppmに対して年間2ppmの正味増加が5年続くと年境界濃度は430ppmになる。排出量を一定とすることと増加量を一定とすることは同じではない。炭素循環では吸収側も時間とともに変化するため、単純な線形外挿を長期予測として扱わない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は対象年、原典、年境界の定義、単位、増加幅の符号、原典版と報告不確かさである。保存キー12月31日は対象期間の末日であり、その日に測定された日次値ではない。未終了年は除外される。"
+                },
+                {
+                  "type": "text",
+                  "text": "期間種別はyear、期間の開始・終了（終了は排他的）を保持する。終了日を検索キーとし、公表日や測定日と区別する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "増加量が前年より低い理由として排出量と吸収量の両方の変化が考えられる。気候変動や生態系の応答によって陸域・海洋吸収が変化する。年増加量だけから政策の効果や特定地域の排出変化を因果的に断定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "長期統計の意味を判断するには原典の方法、期間、観測網、改訂履歴を確認する。個別設備の閾値には流用しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想年増加量が3、2、1ppm/年の順であれば濃度の増加は減速するが、三年の累積増加は6ppmである。増加量0は一定の境界濃度を意味し得るが、人為排出ゼロを示さない。負値も収支上はあり得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の前提を確認して、値の大小だけで因果関係を判断しない。追加の観測や活動量が必要となる場合を整理する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年平均濃度の前年差と年境界の差は一般に一致しない。年内変動の分布や季節調整の方法が異なるからである。異なる原典の年増加量を比較するときは観測網、年境界、集計方法、校正尺度を確認し、改訂版の混在を避ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の炭素収支は複数過程の結果である。単一の観測統計から各過程の寄与を一意に逆算できるとは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M_{CO_2}\\simeq(44/12)M_C",
+                  "note": "炭素質量からCO₂質量。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "BUDGET",
+                "CONV"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "コードはyear ann inc uncヘッダー、単位ppm、3列、期間終了、−100～100ppm/年と欠測符号を検査する。年次取得は直近最大5期間である。範囲はソフトウェアの検査条件であり科学的閾値ではない。報告不確かさが非負有限なら記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "原典URL、取得時刻、原典ハッシュ、対象期間、単位、報告不確かさを区別して記録する。公表時刻不明と欠測は別である。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の温室効果ガス削減計画は施設の活動量、排出係数、対象範囲と基準年度に基づく。全球の増加量は環境科学の背景資料であり、市役所単独の削減効果を数値化する直接の指標ではない。各部門の実測と算定資料を整備する。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の環境施策を評価するには対象施設・年度・算定範囲・基準条件を明確にする。全球統計は背景資料として活用する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想LED改修で年間電力を20,000kWh削減し、仮想排出係数0.4kgCO₂/kWhを用いれば8,000kgCO₂の年間削減相当となる。電力の実際の係数は年度や制度によって異なる。基準年の使用条件や照度、運転時間も比較する。"
+                },
+                {
+                  "type": "text",
+                  "text": "電力使用量と排出量は別の量であり排出係数を介して関係付ける。係数の出典、年度、算定対象を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta E=\\Delta Q_{el}e",
+                  "note": "仮想の電力由来削減量。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職では電力量計の計測範囲、欠測補完の記録、施設別集計、係数の年度、改修前後の条件を確認する。省エネルギー効果を全球濃度の年変化に直接帰属させず、計測結果と設備運用の根拠を整備する。"
+                },
+                {
+                  "type": "text",
+                  "text": "現地の計測と設備の独立した保護機能を維持する。環境指標を制御設定に流用する場合には別途設計上の根拠が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の炭素循環と気候、技術士一次の環境・物質収支、電験二種一次の電力・計測に関連する。ストックとフロー、GtCとGtCO₂、絶対増加量と相対増加率、年境界と年平均の違いを説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "資格との関連付けは学習の道筋であり、法令上の必要資格や出題を保証するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は人為排出量を固定し陸域吸収量を変えた炭素収支を計算することである。続いて増加量の減少と濃度の減少を区別する時系列を作る。各項の不確かさを考慮し、全球年増加量だけでは個別の吸収量が同定できない理由を整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では計算結果だけでなく、どの情報が不足しているかを説明する。現実の観測を仮想モデルと取り違えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典機関は",
+                  "answer": "NOAA GML。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "指標IDは",
+                  "answer": "GHG.05。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間種別は",
+                  "answer": "year。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典ファイルは",
+                  "answer": "co2_gr_gl.txt。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "読み取る列は",
+                  "answer": "ann inc。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "ppm/年。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "記録種別は",
+                  "answer": "DERIVED。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日次値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月末・年末検索キーは当日の観測値か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未終了期間は保存するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥モル分率か",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測符号を0で補うか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表日時が不明なら取得時刻を公表時刻にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典は改訂され得るか",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測網の全球値を室内制御に使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ppmとppbの比は",
+                  "answer": "1ppm=1000ppb。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CO₂濃度だけで排出量は決まるか",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原典値と仮想例は区別するか",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年増加量2ppm/年は2%か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年増加量が低下しても正なら濃度は",
+                  "answer": "増加する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "大気増加5GtC/年は約何ppm/年か",
+                  "answer": "2.36ppm/年。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "5GtCは約何GtCO₂か",
+                  "answer": "18.3GtCO₂。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年増加量は排出総量か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2025年の原典年増加量は",
+                  "answer": "2.03ppm（2026年11月版）。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年平均濃度の前年差は年増加量と常に一致するか",
+                  "answer": "一致しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "DATA",
+                "DOC"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/GHG.05/definition.svg",
+            "alt": "物理量の定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "series": {
+            "path": "figures/GHG.05/series.svg",
+            "alt": "NOAA公表値の例",
+            "caption": "NOAA GML 2026年11月版の公表値を自作図に整理。",
+            "source": "NOAA GML, Lan, Tans & Thoning, DOI 10.15138/9N0H-ZH07"
+          },
+          "physics": {
+            "path": "figures/GHG.05/physics.svg",
+            "alt": "仮想計算",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "pipeline": {
+            "path": "figures/GHG.05/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "extra515.py"
+          },
+          "aggregate": {
+            "path": "figures/GHG.05/aggregate.svg",
+            "alt": "仮想時系列",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "comparison": {
+            "path": "figures/GHG.05/comparison.svg",
+            "alt": "施設との区別",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
+          "section": "341番・担当範囲照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a232ce37241e832cba75199d3a6064c7f9ad0ad2/world_backend/extra515.py",
+          "section": "取得コード本文確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA GML",
+          "title": "Trends in globally-averaged CO2 (Lan, Tans & Thoning; version 2026-11)",
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_gr_gl.txt",
+          "section": "2026-11-19生成の原典ヘッダー・データ確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA GML",
+          "title": "Global CO2 data",
+          "url": "https://gml.noaa.gov/ccgg/trends/gl_data.html",
+          "section": "データ一覧とDOI本文確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA GML",
+          "title": "Annual Mean Global Carbon Dioxide Growth Rates",
+          "url": "https://gml.noaa.gov/ccgg/trends/gl_gr.html",
+          "section": "年境界・季節補正・改訂・不確かさ本文確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "BUDGET",
+          "organization": "Global Carbon Budget 2025",
+          "title": "Global Carbon Budget 2025",
+          "url": "https://doi.org/10.5194/essd-18-3211-2026",
+          "section": "観測網と炭素収支の検索抜粋確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CONV",
+          "organization": "IPCC",
+          "title": "AR4 WG1 7.3.1.3",
+          "url": "https://archive.ipcc.ch/publications_and_data/ar4/wg1/en/ch7s7-3-1-3.html",
+          "section": "2.12GtC/ppm換算の検索抜粋確認",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "温室効果ガス・炭素循環"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "電力量計測・省エネルギー"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "物質収支・環境科学"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "GHG.01",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        },
+        {
+          "id": "GHG.02",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        },
+        {
+          "id": "GHG.03",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        },
+        {
+          "id": "GHG.04",
+          "relation": "温室効果ガスの濃度と期間統計の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "NOAA公表ann inc、year期間、DERIVED。終了済期間のみ。日次値ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "全球二酸化炭素（CO₂） 年増加量です。",
+            "年境界の濃度変化を示します。",
+            "日次値や施設の排出量ではありません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "現行extra515.pyはNOAAのco2_gr_gl.txtにあるann inc列を読み込む。単位ppm/年、年単位DERIVEDである。NOAAの年増加量は季節補正した年境界付近の濃度の差に基づく。月平均12個の算術平均や年平均濃度同士の差を自前計算する指標ではない。",
+            "NOAAの2026年11月版資料では2024年3.75ppm、2025年2.03ppmの年増加量が公表されている。2025年は増加幅が小さくなったが濃度は増加した。報告不確かさはそれぞれ0.11と0.08ppmである。原典は改訂され得るので取得版を記録する。",
+            "年増加量2ppm/年は年率2%ではない。仮想年初420ppmなら2ppmの増加は約0.476%に相当する。また濃度の年増加幅は人為排出量の増減と一対一に対応しない。自然の吸収量や放出量の変動も影響する。",
+            "仮想年間排出10GtC、陸域吸収3GtC、海洋吸収2GtC、残差ゼロなら大気貯留量増加5GtCである。1ppm≒2.12GtCと近似すると約2.36ppm/年となる。この計算は理想的な収支例であり、現実の年増加量から各吸収量を独立に決定できない。",
+            "原典は改訂され得ます。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "炭素収支"
+        ],
+        "definition": [
+          "年増加量"
+        ],
+        "contrast": [
+          "排出量",
+          "日次値"
+        ],
+        "practice": [
+          "自治体電気職",
+          "電力量"
+        ],
+        "critical": [
+          "不確かさ",
+          "改訂"
+        ]
+      }
+    }
+  }
+}
