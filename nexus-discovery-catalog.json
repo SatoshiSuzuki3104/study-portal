@@ -878,5 +878,365 @@
     "body": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。",
     "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
     "credit": "米国雪氷データセンター"
+  },
+  {
+    "id": "V36",
+    "title": "火星の青い夕暮れ",
+    "category": "惑星科学",
+    "body": "キュリオシティがゲールクレーターで撮影した日没。火星大気の微粒子による光の散乱を、地球の夕焼けと比べてみます。",
+    "url": "https://science.nasa.gov/photojournal/sunset-in-mars-gale-crater/",
+    "credit": "NASA Photojournal"
+  },
+  {
+    "id": "V37",
+    "title": "火星の巨大峡谷マリネリス",
+    "category": "惑星科学",
+    "body": "バイキング探査機の画像から峡谷群の広がりを見渡します。地球の峡谷とは異なる惑星規模の地形に注目します。",
+    "url": "https://science.nasa.gov/photojournal/valles-marineris/",
+    "credit": "NASA Photojournal"
+  },
+  {
+    "id": "V38",
+    "title": "ビクトリアクレーターの古い砂丘層",
+    "category": "惑星科学",
+    "body": "探査車オポチュニティの岩壁画像に残る地層を観察します。砂丘の移動が岩石の内部に記録されるという地質学の面白さを伝えます。",
+    "url": "https://science.nasa.gov/photojournal/details-of-layers-in-victoria-craters-cape-st-vincent/",
+    "credit": "NASA Photojournal"
+  },
+  {
+    "id": "V39",
+    "title": "火星の巨大火山オリンポス山",
+    "category": "惑星科学",
+    "body": "バイキング探査機のモザイク画像で巨大な火山の全体像を観察します。裾野と山頂の形状に注目します。",
+    "url": "https://science.nasa.gov/photojournal/olympus-mons/",
+    "credit": "NASA Photojournal"
+  },
+  {
+    "id": "V40",
+    "title": "土星の北極を囲む六角形",
+    "category": "惑星科学",
+    "body": "カッシーニ探査機が捉えた北極域の六角形の流れ。幾何学的な形を保つ惑星大気の運動を考えます。",
+    "url": "https://science.nasa.gov/photojournal/in-full-view-saturns-streaming-hexagon/",
+    "credit": "NASA Photojournal"
+  },
+  {
+    "id": "V41",
+    "title": "北極圏のレナ川デルタ",
+    "category": "地球観測",
+    "body": "河口の分流と島々がつくる細かな模様。河川が運ぶ堆積物と北極圏の水環境を衛星画像から考えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lena-river-delta-2704/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V42",
+    "title": "ミシシッピ川の河口を宇宙から比較",
+    "category": "地球観測",
+    "body": "複数年の衛星画像を見比べ、海に向かって伸びるデルタの形を観察します。観測機器の違いによる見え方の変化にも注意します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/mississippi-river-delta-8103/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V43",
+    "title": "オカバンゴの内陸デルタ",
+    "category": "地球観測",
+    "body": "アフリカの湿地へ流れ込む季節的な洪水を衛星画像で見ます。水の供給に伴う湿地の広がりが見どころです。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/okavango-delta-84078/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V44",
+    "title": "アイスランドの夜間噴火を衛星で捉える",
+    "category": "地球観測",
+    "body": "ファグラダルスフィヤル付近の噴火を捉えたLandsatの資料。夜間にも識別される高温の溶岩に注目します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/landsat-views-a-nighttime-eruption-148085/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V45",
+    "title": "南大西洋の孤島に見つかった溶岩湖",
+    "category": "地球観測",
+    "body": "マウント・マイケルの山頂を調べた衛星観測。遠隔地の火山活動を熱の情報から研究する事例です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V46",
+    "title": "サハラの目・リシャット構造",
+    "category": "地形",
+    "body": "モーリタニアに広がる巨大な同心円状地形。宇宙から識別できる岩石の模様を観察し、侵食と地質構造について考えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-eye-of-sahara-150060/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V47",
+    "title": "グランド・プリズマティック温泉",
+    "category": "地熱・生命",
+    "body": "イエローストーンの色鮮やかな温泉を上空から見た資料。地熱環境に生きる微生物と水の色に注目します。画像は第三者の権利表示があるため公式ページで鑑賞します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/grand-prismatic-spring-yellowstone-4523/",
+    "credit": "NASA Earth Observatory掲載・DigitalGlobe著作権表示あり"
+  },
+  {
+    "id": "V48",
+    "title": "ナトロン湖の赤い色彩",
+    "category": "地球観測",
+    "body": "タンザニアの塩湖の色と形を衛星画像で観察します。水位や塩類に富む環境が湖の景観に与える影響を考えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lake-natron-tanzania-5465/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V49",
+    "title": "宇宙から見たグレートバリアリーフ",
+    "category": "海洋観測",
+    "body": "MISRによる自然色画像でオーストラリア沿岸のサンゴ礁を観察します。浅海と外洋の色の違いに注目します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/australias-great-barrier-reef-1337/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V50",
+    "title": "火星のキャンドール峡谷の色彩",
+    "category": "惑星科学",
+    "body": "マーズ・オデッセイの画像で侵食された地層を観察します。岩石が重なっている様子と地形の関係が見どころです。",
+    "url": "https://science.nasa.gov/photojournal/candor-chasma-on-mars-in-color/",
+    "credit": "NASA Photojournal"
+  },
+  {
+    "id": "T36",
+    "title": "JAMSTEC横須賀本部",
+    "category": "神奈川県横須賀市",
+    "body": "海洋科学技術研究の本拠地。海洋観測を支える研究施設について公式資料から学びます。一般の施設見学可否は公式案内を確認してください。",
+    "url": "https://www.jamstec.go.jp/j/about/access/yokosuka.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T37",
+    "title": "JAMSTEC横浜研究所",
+    "category": "神奈川県横浜市",
+    "body": "スーパーコンピュータの地球シミュレータを利用した研究拠点。数値計算から地球環境や内部の動きを調べる技術に注目します。",
+    "url": "https://www.jamstec.go.jp/j/about/access/yokohama.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T38",
+    "title": "JAMSTECむつ研究所",
+    "category": "青森県むつ市",
+    "body": "旧研究船みらいの基地として開設された拠点。現在の津軽海峡などの海洋観測研究にも注目します。みらいは2025年12月退役済みです。",
+    "url": "https://www.jamstec.go.jp/mutsu/j/",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T39",
+    "title": "JAMSTEC高知コア研究所",
+    "category": "高知県南国市",
+    "body": "掘削で得られた地質試料の分析と保管を担う拠点。海底下の物質や生命の研究を支える分析技術を調べます。",
+    "url": "https://www.jamstec.go.jp/j/about/access/kochi.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T40",
+    "title": "国際海洋環境情報センターGODAC",
+    "category": "沖縄県名護市",
+    "body": "海洋研究データを集積し発信する情報拠点。観測結果が研究者や市民に届くまでの情報基盤を学びます。",
+    "url": "https://www.jamstec.go.jp/j/about/access/godac.html",
+    "credit": "海洋研究開発機構"
+  },
+  {
+    "id": "T41",
+    "title": "奥多々良木発電所",
+    "category": "兵庫県朝来市",
+    "body": "異なる水系に設けた上下の貯水池を水路で結ぶ純揚水式発電所。電力を水の位置エネルギーとして蓄える仕組みに注目します。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T42",
+    "title": "読書発電所",
+    "category": "長野県木曽郡",
+    "body": "大正期に運用を開始した水力発電所。運転中の発電所でありながら重要文化財に指定された産業遺産として、歴史と技術を学びます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T43",
+    "title": "蹴上発電所",
+    "category": "京都市",
+    "body": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T44",
+    "title": "宇治発電所",
+    "category": "京都府宇治市",
+    "body": "1913年に運転を開始した水路式発電所。琵琶湖の水を利用した発電と、近代の電力需要の拡大を考えます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T45",
+    "title": "大桑野尻発電所",
+    "category": "長野県木曽郡",
+    "body": "下流の河川環境を保つための放流水を利用する小規模水力発電所。既存の水管理とエネルギー回収の両立が見どころです。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T46",
+    "title": "新黒薙第二発電所",
+    "category": "富山県黒部市",
+    "body": "既存の水圧管から分岐して設けた発電所。水力資源の追加活用と既存設備を利用した改良を学ぶ事例です。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T47",
+    "title": "出し平発電所",
+    "category": "富山県黒部市",
+    "body": "ダム下流の環境維持に必要な放流水で発電する施設。水の利用目的を複数組み合わせる技術を考えます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
+    "credit": "関西電力・主な水力発電所"
+  },
+  {
+    "id": "T48",
+    "title": "琵琶湖疏水",
+    "category": "滋賀県大津市から京都市",
+    "body": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。",
+    "url": "https://www.maff.go.jp/j/nousin/sekkei/museum/m_bunka/siseki4/",
+    "credit": "農林水産省"
+  },
+  {
+    "id": "T49",
+    "title": "蹴上インクライン",
+    "category": "京都市",
+    "body": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。",
+    "url": "https://biwakososui.city.kyoto.lg.jp/episode/detail/8",
+    "credit": "京都市・琵琶湖疏水日本遺産"
+  },
+  {
+    "id": "T50",
+    "title": "琵琶湖疏水記念館",
+    "category": "京都市",
+    "body": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。",
+    "url": "https://www.city.kyoto.lg.jp/suido/page/0000359831.html",
+    "credit": "京都市上下水道局"
+  },
+  {
+    "id": "P41",
+    "title": "間欠泉",
+    "category": "地熱",
+    "body": "地下の熱水と蒸気が狭い通路などの条件によって周期的に噴出します。高温のため指定区域外には入らず資料で観察します。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P42",
+    "title": "泥火山状の熱水泥壺",
+    "category": "地熱",
+    "body": "熱水と地熱に由来する化学反応で変質した岩石が泥となり、気体で泡立つことがあります。熱水活動の一形態です。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P43",
+    "title": "噴気孔",
+    "category": "火山",
+    "body": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P44",
+    "title": "トラバーチンの石灰華段丘",
+    "category": "地熱・地質",
+    "body": "石灰岩を通過した温泉水から炭酸カルシウムが沈殿して、段状の地形が発達することがあります。水と岩石の化学反応が見どころです。",
+    "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P45",
+    "title": "柱状節理",
+    "category": "地質",
+    "body": "溶岩などが冷却・収縮すると規則的な割れ目が発達し、多角形の柱をつくる場合があります。幾何学的な岩壁の成因を考えます。",
+    "url": "https://www.nps.gov/subjects/volcanoes/columnar-jointing.htm",
+    "credit": "米国国立公園局"
+  },
+  {
+    "id": "P46",
+    "title": "溶岩洞窟",
+    "category": "火山・地質",
+    "body": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。",
+    "url": "https://volcano.wr.usgs.gov/vsc/glossary/lava_tube.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P47",
+    "title": "枕状溶岩",
+    "category": "火山・海洋",
+    "body": "水中で溶岩が急冷され、丸みを帯びた形に成長することがあります。水中での噴出を示す地質学的な証拠です。",
+    "url": "https://volcano.wr.usgs.gov/vsc/glossary/pillow_lava.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P48",
+    "title": "パホイホイ溶岩",
+    "category": "火山",
+    "body": "滑らかで縄状にも見える表面を持つ玄武岩質溶岩。冷却しつつ流れる溶岩の表面形態の一つです。",
+    "url": "https://volcano.wr.usgs.gov/volcanic_ash/glossary/pahoehoe.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P49",
+    "title": "アア溶岩",
+    "category": "火山",
+    "body": "表面が粗い岩塊状になる溶岩流の形態。なめらかなパホイホイ溶岩と対比し、溶岩の流れと固化を考えます。",
+    "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P50",
+    "title": "溶岩ドーム",
+    "category": "火山",
+    "body": "粘性の大きい溶岩が火口付近に盛り上がって形成する地形。崩壊による火砕流の危険があり、遠隔観測が重要です。",
+    "url": "https://volcanoes.usgs.gov/vsc/glossary/dome.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P51",
+    "title": "火山泥流ラハール",
+    "category": "火山・水文",
+    "body": "水と火山性の土砂が混ざって流下する現象。降雨や雪氷の融解などが関係し、河川沿いの防災に重要です。",
+    "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lahar.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P52",
+    "title": "火砕流",
+    "category": "火山",
+    "body": "高温の火山ガスと火山砕屑物が斜面を流れる危険な現象。噴煙柱や溶岩ドームの崩壊などで発生する場合があります。現地観察ではなく公開資料で学びます。",
+    "url": "https://volcanoes.usgs.gov/vsc/glossary/pyroclastic_flow.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P53",
+    "title": "溶岩湖",
+    "category": "火山",
+    "body": "火口などのくぼみに溶融した溶岩がたまる現象。長く存続する例は少なく、熱観測が研究に役立ちます。",
+    "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lavalake.html",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P54",
+    "title": "カルデラの形成",
+    "category": "火山・地形",
+    "body": "大規模な噴火などに伴い火山の地盤が陥没して広いくぼ地ができることがあります。火山内部のマグマと地表変化を考えます。",
+    "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
+    "credit": "米国地質調査所"
+  },
+  {
+    "id": "P55",
+    "title": "離岸流",
+    "category": "沿岸海洋",
+    "body": "海岸近くから沖へ向かう強い流れ。波の分布や海岸地形と関係し、水難事故につながるため実地で追わず安全資料で学びます。",
+    "url": "https://oceanservice.noaa.gov/facts/ripcurrent.html",
+    "credit": "NOAA"
   }
 ]
