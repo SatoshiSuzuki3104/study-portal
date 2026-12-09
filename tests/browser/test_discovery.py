@@ -29,7 +29,7 @@ def run(browser, width):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=2":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=3":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
@@ -86,7 +86,7 @@ def run(browser, width):
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
     assert len(requests) == 2, requests
-    for name, count in (("絶景一覧", 25), ("技術探訪", 25), ("現象図鑑", 30)):
+    for name, count in (("絶景一覧", 35), ("技術探訪", 35), ("現象図鑑", 40)):
         panel.get_by_role("button", name=name, exact=True).click()
         assert panel.locator("article").count() == count
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
