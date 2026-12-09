@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.13",
+  "title_ja": "海面更正気圧",
+  "unit": "hPa",
+  "revision": 1,
+  "status": "作成中"
+}
