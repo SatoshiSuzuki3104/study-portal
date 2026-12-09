@@ -520,8 +520,8 @@ test('final diagrams cover all registered definitions and keep personal observat
     assert.equal(indicator.indicatorScienceRefs[id], undefined);
   }
   const all = new Set([
-    ...Object.keys(indicator.officialIndicatorRules).filter((id) =>
-      indicator.indicatorZoneData(indicator.officialIndicatorRules[id]).length,
+    ...Object.keys(indicator.officialIndicatorRules).filter(
+      (id) => indicator.indicatorZoneData(indicator.officialIndicatorRules[id]).length,
     ),
     ...Object.keys(indicator.indicatorComparisons),
     ...indicator.indicatorSignedIds,
@@ -553,4 +553,79 @@ test('final diagrams cover all registered definitions and keep personal observat
   ]);
   assert.equal(all.size, 700);
   for (const id of Object.keys(indicator.officialIndicatorRules)) assert.ok(all.has(id));
+});
+
+test('all 700 indicator cards dispatch without a generic fallback', () => {
+  function node(tag, value, className) {
+    return {
+      tag,
+      textContent: value,
+      className,
+      dataset: {},
+      attrs: {},
+      style: {
+        setProperty(key, val) {
+          this[key] = val;
+        },
+      },
+      children: [],
+      append(...children) {
+        this.children.push(...children);
+      },
+      setAttribute(key, val) {
+        this.attrs[key] = String(val);
+      },
+    };
+  }
+  const source = officialTemplate.slice(
+    officialStart,
+    officialTemplate.indexOf('  function renderDepthSelector(c)'),
+  );
+  const renderer = vm.runInNewContext(source + '\nrenderOfficialIndicator', {
+    E: node,
+    safeLink: (url, label) => node('a', label),
+    document: {
+      createElementNS: (ns, tag) => node(tag),
+      createTextNode: (value) => node('#text', value),
+    },
+  });
+  const ids = [...Object.keys(indicator.officialIndicatorRules), 'BIO.15'];
+  assert.equal(ids.length, 700);
+  const bridge = {
+    numeric: () => true,
+    partial: (r) => Boolean(r.partial),
+    value: (r) => String(r.payload.value_numeric),
+    type: () => 'OBS',
+    source: () => 'test fixture',
+  };
+  for (const id of ids) {
+    const unit = indicator.officialIndicatorRules[id]?.unit;
+    for (const [mode, record] of [
+      ['missing', null],
+      ['wrong-unit', { metric_id: id, payload: { canonical_unit: '__wrong__', value_numeric: 1 } }],
+      [
+        'partial',
+        { metric_id: id, partial: true, payload: { canonical_unit: unit, value_numeric: 1 } },
+      ],
+      ['numeric', { metric_id: id, payload: { canonical_unit: unit, value_numeric: 1 } }],
+    ]) {
+      const target = node('div');
+      renderer({ id, m: { name: id }, r: record, b: bridge, depthSelector: target });
+      const panel = target.children[0];
+      assert.ok(panel, id + ' ' + mode);
+      assert.ok(panel.dataset.displayType, id + ' ' + mode);
+      assert.notEqual(panel.dataset.displayType, 'pending', id);
+      assert.notEqual(panel.dataset.displayType, 'reference_definition', id);
+      if (id === 'BIO.15') assert.equal(panel.dataset.displayType, 'personal_observation');
+      const walk = (el) => {
+        if (el.tag === 'svg') {
+          assert.equal(el.attrs.role, 'img', id);
+          assert.ok(el.attrs['aria-label'], id);
+          assert.ok(el.children.length, id);
+        }
+        for (const child of el.children || []) walk(child);
+      };
+      walk(panel);
+    }
+  }
 });
