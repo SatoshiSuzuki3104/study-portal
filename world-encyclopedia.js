@@ -3971,7 +3971,10 @@ const figures525 = {
     if (rule) {
       panel.append(E('p', rule.org + ' ｜ ' + rule.kind + ' ｜ ' + rule.period, 'official-meta'));
       const citation = E('p', null, 'official-meta');
-      citation.append(document.createTextNode('出典：'), safeLink(rule.source, rule.org + '・公式原典'));
+      citation.append(
+        document.createTextNode('出典：'),
+        safeLink(rule.source, rule.org + '・公式原典'),
+      );
       if (rule.extra)
         citation.append(document.createTextNode(' ｜ '), safeLink(rule.extra, '追加公式資料'));
       panel.append(citation);
@@ -4021,7 +4024,13 @@ const figures525 = {
         cell.style.setProperty('--zone', colors[Math.min(i, colors.length - 1)]);
         if (i === index) {
           cell.setAttribute('aria-current', 'true');
-          cell.append(E('span', '▼ ' + (rec.partial ? '暫定値 ' : '現在値 ') + rec.value + ' ' + rule.unit, 'official-pointer'));
+          cell.append(
+            E(
+              'span',
+              '▼ ' + (rec.partial ? '暫定値 ' : '現在値 ') + rec.value + ' ' + rule.unit,
+              'official-pointer',
+            ),
+          );
         }
         cell.append(E('strong', z.name), E('small', indicatorRange(z, rule.unit)));
         const track = E('div', null, 'official-track');
@@ -4038,19 +4047,43 @@ const figures525 = {
         scale.append(cell);
       }
       panel.append(scale);
-      panel.append(E('small', '区分図（各区分の幅は数値間隔に比例しません。開放区間のマーカーは区分内の目印です。）', 'official-meta'));
+      panel.append(
+        E(
+          'small',
+          '区分図（各区分の幅は数値間隔に比例しません。開放区間のマーカーは区分内の目印です。）',
+          'official-meta',
+        ),
+      );
     } else {
       panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
       const flow = E('div', null, 'official-flow');
-      flow.append(E('span', '① 選択値'), E('span', '② ' + (rule ? '公式定義・条件' : '原典照合中')), E('span', '③ ' + (rule ? '適用条件の確認' : '評価保留')));
+      flow.append(
+        E('span', '① 選択値'),
+        E('span', '② ' + (rule ? '公式定義・条件' : '原典照合中')),
+        E('span', '③ ' + (rule ? '適用条件の確認' : '評価保留')),
+      );
       panel.append(flow);
     }
     if (!rule) {
-      panel.append(E('p', '個別原典の照合未完了（基準なしとは限りません）。架空の境界値は設定しません。', 'official-reference'));
+      panel.append(
+        E(
+          'p',
+          '個別原典の照合未完了（基準なしとは限りません）。架空の境界値は設定しません。',
+          'official-reference',
+        ),
+      );
     } else {
       if (rule.reference) panel.append(E('p', rule.reference, 'official-reference'));
-      panel.append(E('p', rule.note + ' 選択系列の参考比較であり、公式の警報・適合判定ではありません。', 'official-meta'));
-      panel.append(E('small', '試験公開版：原典・適用条件の最終監査は継続中です。', 'official-meta'));
+      panel.append(
+        E(
+          'p',
+          rule.note + ' 選択系列の参考比較であり、公式の警報・適合判定ではありません。',
+          'official-meta',
+        ),
+      );
+      panel.append(
+        E('small', '試験公開版：原典・適用条件の最終監査は継続中です。', 'official-meta'),
+      );
     }
     c.depthSelector.append(panel);
   }
