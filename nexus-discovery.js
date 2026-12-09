@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P25: [
+        'https://commons.wikimedia.org/wiki/File:Roll-cloud.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Roll-cloud.JPG/330px-Roll-cloud.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P08: [
+        'https://commons.wikimedia.org/wiki/File:Copy_of_zodiacal_light.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Copy_of_zodiacal_light.jpg/330px-Copy_of_zodiacal_light.jpg',
+        'CC BY 3.0',
+      ],
+      P62: [
+        'https://commons.wikimedia.org/wiki/File:Cheveux_de_glace,_Hair_ice.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Cheveux_de_glace%2C_Hair_ice.jpg/330px-Cheveux_de_glace%2C_Hair_ice.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P31: [
+        'https://commons.wikimedia.org/wiki/File:Waterspout_S_Florida.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Waterspout_S_Florida.jpg/250px-Waterspout_S_Florida.jpg',
+        'CC BY 4.0',
+      ],
+      P26: [
+        'https://commons.wikimedia.org/wiki/File:Shelf_cloud_1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/b/bf/Shelf_cloud_1.jpg',
+        'CC BY 2.5',
+      ],
       P12: [
         'https://commons.wikimedia.org/wiki/File:Lenticular.cloud.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Lenticular.cloud.jpg/250px-Lenticular.cloud.jpg',
@@ -1168,6 +1193,8 @@
     if (supplemental && photo.license === 'CC0 1.0')
       license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 2.5')
+      license.href = 'https://creativecommons.org/licenses/by/2.5/';
     if (supplemental && photo.license === 'CC BY 3.0')
       license.href = 'https://creativecommons.org/licenses/by/3.0/';
     if (supplemental && photo.license === 'CC BY-SA 4.0')
