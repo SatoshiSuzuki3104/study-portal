@@ -1902,7 +1902,14 @@
     "category": "地熱・地質",
     "body": "石灰岩を通過した温泉水から炭酸カルシウムが沈殿して、段状の地形が発達することがあります。水と岩石の化学反応が見どころです。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Mammoth_Terraces.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Mammoth_Terraces.jpg/330px-Mammoth_Terraces.jpg",
+      "credit": "© Frank Schulenburg / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "石灰岩を通過した温泉水から炭酸カルシウムが沈殿して、段状の地形が発達することがあります。水と岩石の化学反応が見どころです。 2016年5月2日、米国イエローストーン国立公園のマンモス温泉で撮影されたトラバーチン段丘。"
   },
   {
     "id": "P45",
@@ -2038,7 +2045,14 @@
     "category": "火山・地形",
     "body": "大規模な噴火などに伴い火山の地盤が陥没して広いくぼ地ができることがあります。火山内部のマグマと地表変化を考えます。",
     "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pinatubo92pinatubo_caldera_crater_lake.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Pinatubo92pinatubo_caldera_crater_lake.jpg/330px-Pinatubo92pinatubo_caldera_crater_lake.jpg",
+      "credit": "Willie Scott / USGS / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "大規模な噴火などに伴い火山の地盤が陥没して広いくぼ地ができることがあります。火山内部のマグマと地表変化を考えます。 1992年5月18日、フィリピンのピナトゥボ火山のカルデラを空撮した写真。噴火後の火口湖と噴気孔が見られます。形成後の状態を示します。"
   },
   {
     "id": "P55",
@@ -2521,7 +2535,14 @@
     "category": "氷河地形",
     "body": "氷河が運んだ岩石や土砂が縁や末端などに堆積し、尾根状の地形をつくります。かつての氷河の広がりを読み解く手がかりです。",
     "url": "https://www.nps.gov/articles/lateralmedialmoraines.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Lateral_Moraine,_Root_Glacier_(32239101190).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg/330px-Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg",
+      "credit": "NPS / Jacob W. Frank / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "氷河が運んだ岩石や土砂が縁や末端などに堆積し、尾根状の地形をつくります。かつての氷河の広がりを読み解く手がかりです。 米国アラスカ州ランゲル・セントイライアス国立公園のルート氷河に沿う側堆石。原典掲載日は2017年1月30日。"
   },
   {
     "id": "P67",
@@ -3646,7 +3667,14 @@
     "category": "氷河地形",
     "body": "複数方向の氷河侵食で山頂が尖った地形。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Matterhorn,_Zermatt.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Matterhorn%2C_Zermatt.jpg/330px-Matterhorn%2C_Zermatt.jpg",
+      "credit": "Mikhail Hanief / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "複数方向の氷河侵食で山頂が尖った地形。 2020年11月6日、スイスのツェルマットから撮影されたマッターホルン。氷食尖峰の代表的な例。"
   },
   {
     "id": "P78",
@@ -3822,7 +3850,14 @@
     "category": "気象",
     "body": "湿った空気が冷たい海面上を移動して冷却されると発生することがあります。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Seenebel_auf_Spiekeroog.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Seenebel_auf_Spiekeroog.jpg/960px-Seenebel_auf_Spiekeroog.jpg",
+      "credit": "Stephan Sprinz / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "湿った空気が冷たい海面上を移動して冷却されると発生することがあります。 2023年5月31日、ドイツのシュピーカーオーク島で撮影された、海から陸へ進む移流霧の前縁。"
   },
   {
     "id": "P93",
