@@ -1,0 +1,119 @@
+name: B04 BIOS isolated actual-content browser render
+on:
+  push:
+    branches: ['diagnostics/b04-bios-render-20261210']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/checkout@v4
+        with:
+          path: diagnostic
+          persist-credentials: false
+          sparse-checkout: |
+            diagnostics/b04_render.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '21c2a2e147f93d5d77b40a13db358fc08adac357'
+          path: input1
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/AGR.01.json
+            assets/world-encyclopedia/status/AGR.01.json
+            assets/world-encyclopedia/figures/AGR.01
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'ac3bf3d36b2d546a74eff1da5d2e150621c7f2a9'
+          path: input2
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/AGR.02.json
+            assets/world-encyclopedia/status/AGR.02.json
+            assets/world-encyclopedia/figures/AGR.02
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'a5e03ab1467d4299980f3807be54352da3044461'
+          path: input3
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/AGR.03.json
+            assets/world-encyclopedia/status/AGR.03.json
+            assets/world-encyclopedia/figures/AGR.03
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '3b00431bf693d7034ac38f937a0d93fa623ed112'
+          path: input4
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/AGR.04.json
+            assets/world-encyclopedia/status/AGR.04.json
+            assets/world-encyclopedia/figures/AGR.04
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'e64cc9528bfbbeb84900d8838ebc97c9e300a78b'
+          path: input5
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/AGR.05.json
+            assets/world-encyclopedia/status/AGR.05.json
+            assets/world-encyclopedia/figures/AGR.05
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'b5ae698bb0b46655397c2839c32c3dd01ebac784'
+          path: input6
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/AGR.06.json
+            assets/world-encyclopedia/status/AGR.06.json
+            assets/world-encyclopedia/figures/AGR.06
+          sparse-checkout-cone-mode: false
+      - name: Actual authored items and local renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACK="$RUNNER_TEMP/b04-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures}
+          test "$(git -C input1 rev-parse HEAD)" = "21c2a2e147f93d5d77b40a13db358fc08adac357"
+          cp "input1/assets/world-encyclopedia/items/AGR.01.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input1/assets/world-encyclopedia/status/AGR.01.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input1/assets/world-encyclopedia/figures/AGR.01" "$PACK/assets/world-encyclopedia/figures/"
+          test "$(git -C input2 rev-parse HEAD)" = "ac3bf3d36b2d546a74eff1da5d2e150621c7f2a9"
+          cp "input2/assets/world-encyclopedia/items/AGR.02.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input2/assets/world-encyclopedia/status/AGR.02.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input2/assets/world-encyclopedia/figures/AGR.02" "$PACK/assets/world-encyclopedia/figures/"
+          test "$(git -C input3 rev-parse HEAD)" = "a5e03ab1467d4299980f3807be54352da3044461"
+          cp "input3/assets/world-encyclopedia/items/AGR.03.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input3/assets/world-encyclopedia/status/AGR.03.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input3/assets/world-encyclopedia/figures/AGR.03" "$PACK/assets/world-encyclopedia/figures/"
+          test "$(git -C input4 rev-parse HEAD)" = "3b00431bf693d7034ac38f937a0d93fa623ed112"
+          cp "input4/assets/world-encyclopedia/items/AGR.04.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input4/assets/world-encyclopedia/status/AGR.04.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input4/assets/world-encyclopedia/figures/AGR.04" "$PACK/assets/world-encyclopedia/figures/"
+          test "$(git -C input5 rev-parse HEAD)" = "e64cc9528bfbbeb84900d8838ebc97c9e300a78b"
+          cp "input5/assets/world-encyclopedia/items/AGR.05.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input5/assets/world-encyclopedia/status/AGR.05.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input5/assets/world-encyclopedia/figures/AGR.05" "$PACK/assets/world-encyclopedia/figures/"
+          test "$(git -C input6 rev-parse HEAD)" = "b5ae698bb0b46655397c2839c32c3dd01ebac784"
+          cp "input6/assets/world-encyclopedia/items/AGR.06.json" "$PACK/assets/world-encyclopedia/items/"
+          cp "input6/assets/world-encyclopedia/status/AGR.06.json" "$PACK/assets/world-encyclopedia/status/"
+          cp -r "input6/assets/world-encyclopedia/figures/AGR.06" "$PACK/assets/world-encyclopedia/figures/"
+          test "$(find "$PACK" -type f | wc -l)" -eq 56
+          python diagnostic/diagnostics/b04_render.py
