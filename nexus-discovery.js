@@ -42,18 +42,237 @@
     }
     return types.every((type) => value.some((item) => item.id.startsWith(type)));
   }
+  const equipment = [
+    ['desk', '研究机', '▤', 'いつでも使える場所', () => true],
+    ['globe', '地球儀', '◎', '自然現象を1件発見', (x) => x.seen >= 1],
+    ['telescope', '望遠鏡', '◉', '自然現象を5件発見', (x) => x.seen >= 5],
+    ['library', '専門書棚', '▥', '学習完了を1問記録', (x) => x.completed >= 1],
+    ['meter', '計測器', '▧', '学習完了を10問記録', (x) => x.completed >= 10],
+    ['microscope', '顕微鏡', '✧', '学習完了を30問記録', (x) => x.completed >= 30],
+    ['map', '技術探訪地図', '◇', '訪ねたい施設を1件保存', (x) => x.saved >= 1],
+    ['monitor', '観測モニター', '▣', '観測CSVから比較可能な変動を確認', (x) => x.compared],
+  ];
   function cleanState(value, ids) {
     const clean = (list, type) =>
       Array.isArray(list)
         ? [...new Set(list.filter((id) => typeof id === 'string' && id.startsWith(type) && ids.has(id)))]
         : [];
-    return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P') };
+    const allowed = new Set(equipment.map((item) => item[0]));
+    const unlocked = Array.isArray(value?.unlocked)
+      ? [...new Set(value.unlocked.filter((id) => allowed.has(id)))]
+      : [];
+    return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P'), unlocked };
+
   }
   let catalog;
   let pending;
   let dialog;
   let style;
-  let state = { saved: [], seen: [] };
+  let state = { saved: [], seen: [], unlocked: [] };
+  let comparison = null;
+  let comparisonStatus = '';
+  function completedStudyCount() {
+    try {
+      const db = doc.defaultView.portalDB;
+      if (!db?.ready || db.fault || db.stats().pending !== 0) return null;
+      const saved = db.read('techStudyPortal.v1', null);
+      const entries = saved?.v15?.learning;
+      if (!entries || typeof entries !== 'object' || Array.isArray(entries)) return 0;
+      return Object.values(entries).filter(
+        (r) => r?.completed === true && /^\d{4}-\d{2}-\d{2}$/.test(r.completedDate || ''),
+      ).length;
+    } catch (_) {
+      return null;
+    }
+  }
+  function unlockEquipment() {
+    const stats = {
+      saved: state.saved.length,
+      seen: state.seen.length,
+      completed: completedStudyCount() ?? 0,
+      compared: Boolean(comparison?.changes.length),
+    };
+    const next = equipment.filter((e) => e[4](stats)).map((e) => e[0]);
+    const unlocked = [...new Set([...state.unlocked, ...next])];
+    if (unlocked.length !== state.unlocked.length) {
+      state.unlocked = unlocked;
+      persist();
+    }
+  }
+  function readCsv(text) {
+    // The existing NEXUS export quotes every cell. Reject malformed input.
+    const rows = [];
+    let row = [];
+    let value = '';
+    let quoted = false;
+    let afterQuote = false;
+    const src = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (quoted) {
+        if (ch === '"' && src[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else if (ch === '"') {
+          quoted = false;
+          afterQuote = true;
+        } else value += ch;
+      } else if (ch === '"' && !value && !afterQuote) {
+        quoted = true;
+      } else if (ch === ',' || ch === '\r' || ch === '\n') {
+        row.push(value);
+        value = '';
+        afterQuote = false;
+        if (ch !== ',') {
+          if (ch === '\r' && src[i + 1] === '\n') i++;
+          if (row.some((cell) => cell !== '')) rows.push(row);
+          row = [];
+        }
+      } else {
+        if (afterQuote || ch === '"') throw Error('CSV引用形式が不正です');
+        value += ch;
+      }
+    }
+    if (quoted) throw Error('CSV引用形式が閉じていません');
+    if (value || row.length || afterQuote) {
+      row.push(value);
+      if (row.some((cell) => cell !== '')) rows.push(row);
+    }
+    if (rows.length > 30001) throw Error('CSV行数上限30,000');
+    return rows;
+  }
+  function validDay(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+  function analyzeExports(texts, today) {
+    if (!validDay(today)) throw Error('比較日が不正です');
+    const groups = new Map();
+    let accepted = 0;
+    let excluded = 0;
+    for (const text of texts) {
+      const rows = readCsv(text);
+      const header = rows.shift() || [];
+      const fields = [
+        'metric_id', 'local_date', 'location_id', 'source_id', 'data_type', 'value_numeric',
+        'canonical_unit', 'valid_from', 'valid_to', 'status', 'quality_flag', 'source_url',
+      ];
+      if (new Set(header).size !== header.length || fields.some((k) => !header.includes(k)))
+        throw Error('NEXUS観測CSVの列を確認してください');
+      const positions = Object.fromEntries(fields.map((k) => [k, header.indexOf(k)]));
+      for (const row of rows) {
+        if (row.length !== header.length) throw Error('CSV列数不一致');
+        const r = Object.fromEntries(fields.map((k) => [k, row[positions[k]]]));
+        const v = r.value_numeric.trim();
+        const flag = r.status + ' ' + r.quality_flag;
+        if (
+          !/^[A-Z]+\.\d{2,3}$/.test(r.metric_id) ||
+          !validDay(r.local_date) ||
+          r.local_date > today ||
+          !r.source_id || !r.location_id || !r.canonical_unit || !r.source_url ||
+          r.data_type !== 'OBS' ||
+          /^(wb_|gml_)/.test(r.source_id) ||
+          !v || !Number.isFinite(Number(v)) ||
+          !/^(OK|VALID|SUCCESS|OBSERVED|AVAILABLE)$/i.test(r.status.trim()) ||
+          /欠測|暫定|推計|予報|INVALID|MISSING|REJECTED|PARTIAL|PROVISIONAL|ESTIMATE|FORECAST|MODEL/i.test(flag) ||
+          !r.valid_from || !r.valid_to
+        ) {
+          excluded++;
+          continue;
+        }
+        const from = Date.parse(r.valid_from);
+        const to = Date.parse(r.valid_to);
+        if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || to - from !== 86400000) {
+          excluded++;
+          continue;
+        }
+        const fromClock = new Date(from).toISOString().slice(11, 19);
+        const toClock = new Date(to).toISOString().slice(11, 19);
+        const key = JSON.stringify([r.metric_id, r.location_id, r.source_id, r.data_type, r.canonical_unit, r.source_url, fromClock, toClock]);
+        if (!groups.has(key)) groups.set(key, new Map());
+        const days = groups.get(key);
+        const old = days.get(r.local_date);
+        const next = { ...r, value: Number(v) };
+        if (old === null || (old && old.value !== next.value)) days.set(r.local_date, null);
+        else days.set(r.local_date, next);
+        accepted++;
+      }
+    }
+    const changes = [];
+    for (const days of groups.values()) {
+      const latest = days.get(today);
+      if (!latest) continue;
+      const before = [...days.values()].filter(
+        (r) => r && r.local_date < today && Date.parse(today) - Date.parse(r.local_date) <= 30 * 86400000,
+      );
+      if (before.length < 7) continue;
+      const values = before.map((r) => r.value).sort((a, b) => a - b);
+      const min = values[0];
+      const max = values[values.length - 1];
+      if (latest.value <= max && latest.value >= min) continue;
+      changes.push({
+        metric: latest.metric_id, location: latest.location_id, source: latest.source_id,
+        unit: latest.canonical_unit, value: latest.value, min, max, count: values.length,
+        start: before.map((r) => r.local_date).sort()[0],
+        end: before.map((r) => r.local_date).sort().at(-1),
+        direction: latest.value > max ? '比較期間の最高値を上回る' : '比較期間の最低値を下回る',
+        fetched: latest.valid_to,
+      });
+    }
+    return { today, changes: changes.slice(0, 30), total: changes.length, accepted, excluded };
+  }
+  async function importObservations(files) {
+    try {
+      if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
+        throw Error('CSVを1〜31件、合計8MB以内で選択してください');
+      const texts = await Promise.all(files.map((f) => f.text()));
+      comparison = analyzeExports(texts, new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10));
+      comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
+      unlockEquipment();
+    } catch (e) {
+      comparison = null;
+      comparisonStatus = e.message || 'CSV読取失敗';
+    }
+    if (dialog && tab === 'earth') render();
+  }
+  function renderLab(list) {
+    unlockEquipment();
+    const count = completedStudyCount();
+    content.append(node('p', 'nx-discovery-sub', '獲得済み ' + state.unlocked.length + ' / ' + equipment.length + '｜休んでも失われません。'));
+    content.append(node('p', '', count === null ? '学習完了記録は保存準備が整ってから確認します。' : '保存済み資格学習完了：' + count + '問。'));
+    for (const [id, title, icon, condition] of equipment) {
+      const owned = state.unlocked.includes(id);
+      const item = node('article', 'nx-discovery-card');
+      const art = node('div', 'nx-discovery-art', owned ? icon : '·');
+      art.setAttribute('aria-hidden', 'true');
+      item.append(art, node('h3', '', title), node('p', '', owned ? '研究室に設置済み' : '解放条件：' + condition));
+      list.append(item);
+    }
+  }
+  function renderEarth(list) {
+    content.append(node('p', '', '世界観測ログから出力した観測CSVを複数選択します。今日と直前30日以内の同一地点・同一原典・同一単位・同じ24時間観測枠を比較し、7日以上の過去値の範囲外だけを紹介します。平年差や統計的な異常判定ではありません。'));
+    const input = node('input');
+    input.type = 'file';
+    input.accept = '.csv,text/csv';
+    input.multiple = true;
+    input.setAttribute('aria-label', 'NEXUS観測CSVを選択');
+    input.addEventListener('change', () => importObservations(Array.from(input.files || [])));
+    content.append(input, node('p', 'nx-discovery-sub', comparisonStatus || '未読込：発見を作りません。追加通信なし。'));
+    if (!comparison) return;
+    content.append(node('p', '', comparison.today + ' JST｜候補 ' + comparison.total + '件、読取対象 ' + comparison.accepted + '行、除外 ' + comparison.excluded + '行'));
+    if (!comparison.changes.length) list.append(node('p', '', '条件を満たす範囲外の観測値はありません。比較可能な過去値が不足している場合も含みます。'));
+    for (const change of comparison.changes) {
+      const item = node('article', 'nx-discovery-card');
+      item.append(
+        node('h3', '', change.metric + ' ｜ ' + change.direction),
+        node('p', '', '今日 ' + change.value + ' ' + change.unit + ' ／ 過去範囲 ' + change.min + '〜' + change.max + ' ' + change.unit),
+        node('small', '', '比較 ' + change.count + '日（' + change.start + '〜' + change.end + '）'),
+        node('small', '', '地点 ' + change.location + ' ｜ 原典 ' + change.source + ' ｜ OBS ｜ 観測終了 ' + change.fetched),
+      );
+      list.append(item);
+    }
+  }
   let persistent = true;
   let tab = 'today';
   let content;
@@ -137,6 +356,8 @@
       ['T', '技術探訪'],
       ['P', '現象図鑑'],
       ['saved', '行きたいリスト'],
+      ['lab', '自分だけの研究室'],
+      ['earth', '地球の変化'],
     ];
     for (const [id, title] of options) {
       const control = action(title, () => {
@@ -160,6 +381,10 @@
         section.append(node('h2', '', labels[type]), card(item));
         list.append(section);
       });
+    } else if (tab === 'lab') {
+      renderLab(list);
+    } else if (tab === 'earth') {
+      renderEarth(list);
     } else {
       const items = tab === 'saved' ? catalog.filter((item) => state.saved.includes(item.id)) : catalog.filter((item) => item.id[0] === tab);
       const status = tab === 'P' ? '発見済み ' + state.seen.length + ' / ' + items.length : items.length + '件';
@@ -173,6 +398,8 @@
   function close() {
     const current = dialog;
     dialog = null;
+    comparison = null;
+    comparisonStatus = '';
     if (current) current.remove();
     if (style) style.remove();
     style = null;
@@ -253,8 +480,7 @@
     content = node('div');
     notice = node('p', 'nx-discovery-notice');
     dialog.append(header, node('p', '', '今日は何に出会えるかな。学習を完了しなくても、自由に楽しめます。'), nav, content, notice);
-    const future = node('p', 'nx-discovery-future', '研究室・今日の地球の珍しい動き：設計済み、今後のデータ連携で追加予定。');
-    dialog.append(future);
+    dialog.append(node('p', 'nx-discovery-future', '科学を自由に楽しむ場所。記録は端末内、観測CSVの比較結果は画面内だけで扱います。'));
     dialog.addEventListener('close', close, { once: true });
     doc.body.append(dialog);
     tab = 'today';
