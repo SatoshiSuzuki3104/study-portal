@@ -1464,7 +1464,8 @@
       +label(107,89,'+')+label(207,89,'−')
       +path('M160 82l6 4 -6 4',G,1.4)
       +path('M160 19V153',G,.8,dash)
-      +label(23,18,'ELECTRIC FIELD')+label(173,154,'ZERO POTENTIAL');
+      +label(23,18,'ELECTRIC FIELD')+label(173,154,'ZERO POTENTIAL')
+      +flow('M121 86H199',G);
       break;
     case 33:
       s=rect(21,42,278,88,'#20364a',D)+rect(21,61,278,50,'#325a65',B)
@@ -1551,7 +1552,8 @@
       };
       s=grid+[.18,1,1.8].map((z,i)=>path(curve(t=>85-48*response(z,12*t)),[C,G,B][i],1.6)).join('')
         +label(23,20,'FREE RESPONSE / DAMPING')
-        +label(243,155,'TIME')+path('M20 85H300',D,.8);
+        +label(243,155,'TIME')+path('M20 85H300',D,.8)
+        +flow(curve(t=>85-48*response(.18,12*t)),C);
       break;
     }
     case 42:
@@ -1608,7 +1610,8 @@
       const gaussian=(x,t)=>Math.exp(-x*x/(4*t))/Math.sqrt(t);
       s=grid+[.18,.5,1.2].map((t,i)=>path(curve(q=>141-43*gaussian(6*q-3,t)),[G,C,B][i],1.7)).join('')
         +label(24,20,'CONSERVATIVE DIFFUSION')
-        +label(23,155,'EARLY / LATE / WIDER');
+        +label(23,155,'EARLY / LATE / WIDER')
+        +flow(curve(q=>141-43*gaussian(6*q-3,.5)),C);
       break;
     }
     case 49:
@@ -1623,7 +1626,8 @@
         +many(11,i=>{const y=35+i*10.2;const len=175*(1-((y-86)/51)**2);return path('M45 '+n(y)+'h'+n(len),C,1.3)+(len>5?path('M'+n(45+len)+' '+n(y)+'l-5 -3m5 3l-5 3',G,.8):'');})
         +path(curve(t=>35+102*t,45,0),D,.6)
         +path(many(81,i=>{const t=i/80;return (i?'L':'M')+n(45+175*(1-(2*t-1)**2))+' '+n(35+102*t);}),G,1.6)
-        +label(24,22,'FULLY DEVELOPED PIPE FLOW')+label(23,155,'NO SLIP AT WALL');
+        +label(24,22,'FULLY DEVELOPED PIPE FLOW')+label(23,155,'NO SLIP AT WALL')
+        +many(7,i=>{const y=45.2+i*10.2,len=175*(1-((y-86)/51)**2);return group(path('M45 '+n(y)+'h'+n(len),C,1.4,'stroke-dasharray="3 12" style="--nx-pipe-duration:'+n(2+5*(1-len/175))+'s"'),'nx-ob-pipe');});
       break;
     case 51:
       s=grid+path('M160 142V25',D,1,dash)
@@ -1650,7 +1654,8 @@
         +rect(160,65,45,42,'#41617a',B)+path('M180 53H224m0 0l-7 -4m7 4l-7 4',C,1.3)
         +path(sine(0,131,12,2,224,72),C,1.4)
         +label(23,20,'MASS / SPRING')+label(166,94,'m')
-        +label(222,113,'x(t)');
+        +label(222,113,'x(t)')
+        +flow(sine(0,131,12,2,224,72),G);
       break;
     case 54:
       s=rect(99,48,62,35,'#254c62',B)+rect(200,48,70,35,'#28574e',C)
@@ -2198,6 +2203,8 @@
 @keyframes nx-ob-transit{from{transform:translateX(-22px)}to{transform:translateX(94px)}}
 :is(#storageStartup,#nx-launch-gallery) .nx-ob-buckle{transform-origin:160px 86px;animation:nx-ob-buckle 5s ease-in-out infinite alternate}
 @keyframes nx-ob-buckle{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-pipe path{animation:nx-ob-pipe var(--nx-pipe-duration) linear infinite}
+@keyframes nx-ob-pipe{from{stroke-dashoffset:0}to{stroke-dashoffset:-30}}
 @media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:110px}}
 
 `;
