@@ -870,6 +870,7 @@
         () => {
           loading = false;
           if (!art.isConnected) return;
+          show.textContent = '画像取得失敗・再試行';
           show.hidden = false;
         },
         { once: true },
@@ -878,12 +879,15 @@
     }
     // Observe only visible artwork; do not download the entire catalog on entry.
     if (typeof IntersectionObserver === 'function') {
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        photoObservers.delete(observer);
-        loadPhoto();
-      }, { root: dialog });
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          photoObservers.delete(observer);
+          loadPhoto();
+        },
+        { root: dialog },
+      );
       observer.observe(art);
       photoObservers.add(observer);
     } else {
