@@ -80,7 +80,7 @@ def run(browser, width):
     panel = page.locator("#nx-discovery")
     assert requests == ["https://fixture.test/"]
     launch.click()
-    assert panel.is_visible()
+    panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
     panel.get_by_role("button", name="行きたいリストに保存").click()
     panel.get_by_role("button", name="発見として記録").click()
@@ -89,6 +89,10 @@ def run(browser, width):
     assert panel.locator("svg [data-equipment=microscope]").count() == 0
     assert panel.locator("svg [data-equipment=globe]").count() == 1
     assert panel.locator("svg [data-equipment=map]").count() == 1
+    panel.get_by_role("button", name="専門設備展示室").click()
+    assert panel.locator("article").count() == 12
+    assert panel.locator("svg [data-equipment]").count() == 0
+    panel.get_by_role("button", name="基本研究室").click()
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # A change of account dismisses the old dialog and isolates its local data.
