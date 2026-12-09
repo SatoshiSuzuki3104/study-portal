@@ -67,9 +67,7 @@ function countDetail(c, { body, E, section, safeLink, table }) {
   if (p.source_url) body.append(safeLink(p.source_url, '使用した原典データ ↗'));
   else if (c.m.candidate_url) body.append(safeLink(c.m.candidate_url, '提供元候補 ↗'));
 
-  const arrays = Object.entries(extra).filter(
-    ([, value]) => Array.isArray(value) && value.length,
-  );
+  const arrays = Object.entries(extra).filter(([, value]) => Array.isArray(value) && value.length);
   let objectRowCount = 0;
   for (const [key, values] of arrays) {
     const objectRows = values.filter(

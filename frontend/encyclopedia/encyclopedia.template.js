@@ -711,28 +711,19 @@
   }
   let countDetailModule;
   function countDetail(c) {
-    if (countDetailModule?.render) {
-      countDetailModule.render(c, { body, E, section, safeLink, table });
+    if (countDetailModule) {
+      countDetailModule(c, { body, E, section, safeLink, table });
       return;
     }
-    const active = () => context === c && c.tab === c.countDetailTab && c.depth === 'L4';
     const loading = E('p', '件数詳細を読み込み中…');
     body.append(loading);
-    countDetailModule ??= import(new URL('count-detail.mjs?v=1', BASE).href)
-      .then((m) => {
-        countDetailModule.render = m.countDetail;
-        return m;
-      })
-      .catch((error) => {
-        countDetailModule = null;
-        throw error;
-      });
-    countDetailModule
-      .then(() => {
-        if (active() && loading.isConnected) draw(c);
+    import(new URL('count-detail.mjs?v=1', BASE).href)
+      .then(({ countDetail: render }) => {
+        countDetailModule = render;
+        if (loading.isConnected) draw(c);
       })
       .catch(() => {
-        if (active() && loading.isConnected) {
+        if (loading.isConnected) {
           loading.textContent = '件数詳細を読み込めませんでした。';
           loading.append(button('再試行', () => draw(c)));
         }
@@ -5306,7 +5297,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     body.setAttribute('role', 'tabpanel');
     body.id = 'world523-panel';
     const tabNames = ['基本解説', '原理・数式', '数値の評価', '実務・資格'];
-    if (isCountMetric(m)) tabNames.push('件数の詳細');
+    if (c.countDetailTab != null) tabNames.push('件数の詳細');
     for (let [i, t] of tabNames.entries()) {
       let bt = button(t, () => {
         c.positions ??= {};
@@ -5334,15 +5325,9 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       tabbar.append(bt);
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
-    if (isCountMetric(m))
+    if (c.countDetailTab != null)
       header.before(
-        button('このツールに表示', () => {
-          c.positions ??= {};
-          c.positions[c.tab] = dialog.scrollTop;
-          c.tab = c.countDetailTab;
-          draw(c);
-          dialog.scrollTop = c.positions[c.tab] ?? 0;
-        }),
+        button('このツールに表示', () => tabbar.children[c.countDetailTab].click()),
       );
     showHeader(c);
     let intro = E('div');
