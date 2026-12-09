@@ -846,3 +846,33 @@ test('chart picker defaults to multiple parameters and keeps explicit detail acc
   assert.equal(d.parseChartSelection('invalid').size, 0);
   assert.notEqual(key, d.chartSelectionId(single, 'detail'));
 });
+
+test('insight selects only aligned related metrics and excludes incompatible or ambiguous data', () => {
+  const make = (id, kind = 'OBS', location = 'l', timezone = 'Asia/Tokyo') => {
+    const record = row(id, 1, '2026-01-01', {
+      date_basis: 'local',
+      aggregation_timezone: timezone,
+    });
+    record.data_type = kind;
+    record.location_id = location;
+    return {
+      id,
+      key: d.identity(record),
+      values: new Map([
+        ['2026-01-01', 1],
+        ['2026-01-02', 2],
+      ]),
+    };
+  };
+  const a = make('WX.01');
+  const b = make('WX.08');
+  const card = { category: 'WX', period: 'day' };
+  const select = (candidates) =>
+    d.selectInsightRelated([a], candidates, card, '2026-01-01', '2026-01-02');
+  assert.equal(select([b]).length, 1);
+  assert.equal(select([make('WX.08', 'FCST')]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'other')]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'l', 'UTC')]).length, 0);
+  assert.equal(select([{ ...b, values: new Map([['2026-01-01', 1]]) }]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'l', '')]).length, 0);
+});
