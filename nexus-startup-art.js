@@ -4,429 +4,79 @@
   if (!host || host.querySelector('.nx-launch-art')) return;
   const target = host.querySelector('.nexus-startup-content');
   if (!target) return;
-  const c = (x, y, r, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" ${extra}/>`;
-  const p = (d, extra = '') => `<path d="${d}" ${extra}/>`;
   const line = (x, y, X, Y, extra = '') => `<path d="M${x} ${y}L${X} ${Y}" ${extra}/>`;
-  const e = (x, y, rx, ry, extra = '') =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${extra}/>`;
-  const rect = (x, y, w, h, extra = '') =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ${extra}/>`;
-  const g = (cls, body, extra = '') => `<g class="${cls}" ${extra}>${body}</g>`;
   const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-  const fill = 'fill="currentColor" stroke="none"';
-  const glow = 'stroke="var(--nx-gold)"';
-  const earth = () =>
-    c(160, 86, 43, 'fill="#153f50"') +
-    e(160, 86, 18, 43) +
-    e(160, 86, 34, 43) +
-    e(160, 86, 43, 18) +
-    line(117, 86, 203, 86) +
-    p(
-      'M135 53l13 6 9 11-8 9-10 2-1 13-14-10-2-15z M169 54l19 10 5 15-12 8-8-5-5 14-8-14 2-17z M152 99l13 4 4 9-9 15-7-13z M185 109l10-4 4 8-12 5z',
-      fill,
-    );
-  const wave = (y, a, phase = 0) =>
-    p(
-      Array.from(
-        { length: 61 },
-        (_, i) => `${i ? 'L' : 'M'}${40 + i * 4} ${(y + a * Math.sin(i / 5 + phase)).toFixed(1)}`,
-      ).join(' '),
-    );
-  const orbit = (r, body) =>
-    g('nx-turn', c(160, 86, r, 'stroke-dasharray="3 7" opacity=".55"') + body);
-  const stars = () =>
-    seq(24, (i) =>
-      c(
-        22 + ((i * 71) % 276),
-        14 + ((i * 37) % 145),
-        i % 5 === 0 ? 1.7 : 0.8,
-        'fill="currentColor" stroke="none" opacity=".5"',
-      ),
-    );
+  let sceneSerial = 0;
+  function scienceScene(index,id){
+    const u=(name)=>`url(#${id}-${name})`;
+    const n=(v)=>Number(v.toFixed(2));
+    const many=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
+    const p=(d,a='')=>`<path d="${d}" ${a}/>`;
+    const l=(x,y,X,Y,a='')=>p(`M${n(x)} ${n(y)}L${n(X)} ${n(Y)}`,a);
+    const c=(x,y,r,a='')=>`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${a}/>`;
+    const e=(x,y,rx,ry,a='')=>`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" ${a}/>`;
+    const rect=(x,y,w,h,a='')=>`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${a}/>`;
+    const g=(body,a='')=>`<g ${a}>${body}</g>`;
+    const txt=(x,y,t,a='')=>`<text x="${x}" y="${y}" fill="#c6d7e1" stroke="none" font-size="7" letter-spacing=".55" ${a}>${t}</text>`;
+    const a=(color,opacity=1,width=.8)=>`stroke="${color}" opacity="${opacity}" stroke-width="${width}" fill="none"`;
+    const fill=(color,opacity=1)=>`fill="${color}" stroke="none" opacity="${opacity}"`;
+    const ink='#83d9db', gold='#e8be7c', ice='#a5c9f5', muted='#425c74';
+    const rad=(name,stops)=>`<radialGradient id="${id}-${name}">${stops.map(([offset,color,opacity])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</radialGradient>`;
+    const lin=(name,stops)=>`<linearGradient id="${id}-${name}" x1="0" y1="0" x2="0" y2="1">${stops.map(([offset,color,opacity])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+    const defs=`<defs>${rad('halo',[[0,'#92cbff',.38],[.45,'#4378a8',.13],[1,'#07131e',0]])}${rad('sun',[[0,'#fff2c9',1],[.65,'#f2b76c',1],[1,'#b44e30',1]])}${rad('earth',[[0,'#3679a0',1],[.7,'#174560',1],[1,'#071724',1]])}${rad('flare',[[0,'#fff3d1',1],[.15,'#efb479',.85],[.48,'#bc5890',.27],[1,'#597bd8',0]])}${lin('aurora',[[0,'#abffe5',.04],[.35,'#71e4bd',.32],[.72,'#4ce2c4',.68],[1,'#748eff',0]])}${lin('water',[[0,'#30657c',.65],[1,'#081c2e',.85]])}${lin('land',[[0,'#6a8678',.75],[1,'#172f35',1]])}<clipPath id="${id}-globe">${c(160,84,48)}</clipPath></defs>`;
+    const starfield=(count=52)=>many(count,i=>c(13+(i*83)%294,9+(i*47)%145,i%11===0?1.05:.42,fill('#d3e5ff',.22+(i%5)*.12)));
+    const waveform=(y,amp,phase=0)=>Array.from({length:81},(_,i)=>`${i?'L':'M'}${n(24+i*3.4)} ${n(y+amp*Math.sin(i*.135+phase))}`).join(' ');
+    const flow=(y,phase,amp=13)=>p(`M-8 ${y}C65 ${n(y-amp)} 94 ${n(y+amp*1.5)} 154 ${n(y+Math.sin(phase)*amp)}S252 ${n(y-amp)} 328 ${n(y+amp*.3)}`,a(ink,.28,.65));
+    const grid=()=>many(7,i=>l(22,24+i*18,298,24+i*18,a(muted,.36,.45)))+many(12,i=>l(28+i*24,14,28+i*24,148,a(muted,.24,.45)));
+    const globe=()=>c(160,84,65,fill(u('halo')))+c(160,84,48,fill(u('earth')))+g(many(7,i=>e(160,84,8+i*7,48,a(ice,.3,.6)))+many(5,i=>{const y=42+i*21;return e(160,y,Math.sqrt(Math.max(0,48*48-(y-84)**2)),5+i%2*3,a(ice,.3,.6));}),`clip-path="url(#${id}-globe)"`)+c(160,84,48,a(ice,.75,1));
+    const axis=()=>l(25,143,25,23,a(muted,.8))+l(25,143,296,143,a(muted,.8));
+    const marker=(x,y,color=ink)=>c(x,y,5,a(color,.35))+c(x,y,1.6,fill(color));
+    const frame=(label,right)=>rect(6,6,308,160,'rx="5" fill="#091827" stroke="#30475a" stroke-width=".6"')+l(16,22,304,22,a(muted,.55))+txt(16,17,label)+txt(304,17,right,'text-anchor="end"')+l(16,151,304,151,a(muted,.55))+txt(16,161,'NEXUS / CONCEPTUAL MODEL')+txt(304,161,'NOT OBSERVED DATA','text-anchor="end"');
+    const scenes=[
+      ()=>frame('01 / ATMOSPHERE','PRECIPITATION')+g(many(9,i=>p(`M${8+i*14} ${80+i*4}C${46+i*12} ${31+i*4} ${126+i*6} ${26+i*6} ${169+i*9} ${60+i*4}S${237+i*3} ${125-i*4} 310 ${88+i*4}`,a(ice,.2+i*.035,.8))))+g(many(14,i=>l(72+i*12,82+(i%3)*9,65+i*12,111+(i%3)*9,a(ink,.25+(i%4)*.13,.8))),'class="nx-ob-rain"')+p('M19 140Q80 122 125 136T300 135',a(ice,.5))+txt(25,38,'CLOUD FIELD')+txt(228,128,'RAIN SHAFT'),
+      ()=>frame('02 / ATMOSPHERIC DYNAMICS','JET STREAM')+grid()+many(13,i=>p(`M12 ${39+i*7}C68 ${17+i*7} 96 ${104+i*4} 157 ${67+i*5}S234 ${37+i*7} 308 ${64+i*5}`,a(i>4&&i<8?ice:ink,i>4&&i<8?.72:.23,i>4&&i<8?1.4:.6)))+g(p('M12 77C68 55 96 128 157 97S234 79 308 94','stroke="#e8be7c" stroke-width="1.5" stroke-dasharray="8 28" fill="none"'),'class="nx-ob-flow"')+txt(20,38,'UPPER TROPOSPHERE'),
+      ()=>frame('03 / CELESTIAL MECHANICS','ORBITS')+starfield()+c(160,84,36,fill(u('halo')))+c(160,84,11,fill(u('sun')))+many(4,i=>e(160,84,33+i*29,13+i*12,a(ice,.38,.65)))+g(c(193,84,2.3,fill(ice))+c(103,69,3,fill(ink))+c(241,112,4.6,fill(gold))+c(57,57,3.2,fill('#a8b5d9')),'class="nx-ob-pulse"')+txt(18,140,'ORBITAL PATHS / NOT TO SCALE'),
+      ()=>frame('04 / SPACE WEATHER','MAGNETOSPHERE')+starfield()+c(26,84,35,fill(u('flare')))+c(26,84,16,fill(u('sun')))+many(8,i=>p(`M68 ${30+i*14}C111 ${30+i*14} 126 ${34+i*10} 152 ${48+i*9}`,a(gold,.26,.8)))+many(6,i=>p(`M${143-i*5} 84C${143-i*5} ${18+i*5} 207 ${21+i*5} 300 ${35+i*8}M${143-i*5} 84C${143-i*5} ${150-i*5} 207 ${147-i*5} 300 ${133-i*8}`,a(ice,.35,.85)))+c(177,84,13,fill(u('earth')))+g(many(5,i=>marker(76+i*12,60+i*11,gold)),'class="nx-ob-drift"')+txt(59,140,'SOLAR WIND')+txt(219,140,'MAGNETOTAIL'),
+      ()=>frame('05 / ATMOSPHERIC CHEMISTRY','INFRARED ABSORPTION')+grid()+many(21,i=>c(25+(i*67)%270,29+(i*41)%111,.8+(i%3)*.6,fill(ice,.26)))+l(112,84,150,84,a(ice,.8,2))+l(170,84,208,84,a(ice,.8,2))+c(105,84,12,fill('#b56c67'))+c(160,84,10,fill('#647e97'))+c(215,84,12,fill('#b56c67'))+txt(105,87,'O','text-anchor="middle"')+txt(160,87,'C','text-anchor="middle"')+txt(215,87,'O','text-anchor="middle"')+g(p(waveform(53,4),a(gold,.78,1.1))+p(waveform(114,4,2),a(gold,.46,1.1)),'class="nx-ob-pulse"')+txt(19,38,'CO₂ / SCHEMATIC'),
+      ()=>frame('06 / OCEAN DYNAMICS','CURRENT STREAMLINES')+rect(12,25,296,123,fill(u('water')))+many(15,i=>flow(32+i*7,i*.7,12+i%4*3))+many(6,i=>p(`M${20+i*45} ${60+i%2*32}q12 -10 22 -4`,a(ice,.8,1))+p(`M${40+i*45} ${51+i%2*32}l3 5-6 1`,a(ice,.8,1)))+g(p('M16 88C90 61 106 106 163 88S247 70 304 82','stroke="#78e1dc" stroke-width="1.4" stroke-dasharray="5 24" fill="none"'),'class="nx-ob-flow"')+txt(21,37,'ILLUSTRATIVE FLOW'),
+      ()=>frame('07 / HYDROLOGY','CATCHMENT')+p('M12 139L42 105 68 50 95 83 119 45 148 95 173 72 201 116 238 100 307 139Z',fill(u('land')))+p('M68 50L57 74 70 68 81 76Z M119 45L103 77 118 68 133 77Z',fill(ice,.85))+many(4,i=>p(`M${56+i*5} ${83+i*6}Q${115+i*7} ${95+i*8} ${134+i*12} 111`,a(ice,.4)))+p('M123 68Q137 99 161 103T216 124Q253 125 299 141',a(ice,.65,3))+g(p('M123 68Q137 99 161 103T216 124Q253 125 299 141','stroke="#77e6e4" stroke-width="1.5" stroke-dasharray="6 19" fill="none"'),'class="nx-ob-flow"')+txt(22,38,'HEADWATERS')+txt(239,140,'OUTLET'),
+      ()=>frame('08 / SEISMOLOGY','BODY WAVES')+many(4,i=>c(84,85,49-i*11,fill(['#28495c','#6f5657','#b27e59','#e0af6c'][i],.9)))+many(4,i=>p(`M${84-46+i*11} 85Q84 ${32+i*12} ${84+46-i*11} 85`,a(ice,.52,.65)))+g(c(84,85,52,a(gold,.6,.85)),'class="nx-ob-pulse"')+l(145,85,300,85,a(muted,.7))+p('M145 85h14l4-4 4 8 5-13 5 18 5-15 5 7h12l4-6 5 12 5-23 7 35 8-39 7 30 8-17 8 6h34',a(ink,.9,1.2))+txt(161,62,'P / S ARRIVALS')+txt(31,140,'EARTH SECTION'),
+      ()=>frame('09 / POWER ENGINEERING','THREE-PHASE AC')+grid()+axis()+many(3,i=>p(waveform(85,35,i*2*Math.PI/3),a([ice,ink,gold][i],.88,1.3)))+g(l(160,29,160,143,a('#ffffff',.55,.75))+c(160,85,2.5,fill('#ffffff')),'class="nx-ob-scan"')+txt(30,36,'120° PHASE SEPARATION')+txt(298,140,'TIME','text-anchor="end"'),
+      ()=>frame('10 / ECONOMIC SYSTEMS','FLOW NETWORK')+many(5,i=>rect(35,40+i*20,14,10,fill(ice,.62)))+many(5,i=>rect(271,40+i*20,14,10,fill(ink,.62)))+many(10,i=>p(`M49 ${45+i%5*20}C124 ${45+i%5*20} 185 ${45+(i*3)%5*20} 271 ${45+(i*3)%5*20}`,a(i%2?ink:ice,.32,1.4+i%3*.6)))+g(p('M49 65C124 65 185 105 271 105','stroke="#e8be7c" stroke-width="1.2" stroke-dasharray="5 26" fill="none"'),'class="nx-ob-flow"')+txt(24,139,'ORIGIN')+txt(296,139,'DESTINATION','text-anchor="end"')+txt(160,34,'NO REAL TRANSACTION DATA','text-anchor="middle"'),
+      ()=>frame('11 / BIOSPHERE','LEAF VENATION')+p('M73 133C72 49 164 23 247 33C250 102 181 144 73 133Z',fill(u('land')))+p('M73 133C134 103 194 73 247 33',a(ink,.9,1.3))+many(7,i=>{const x=98+i*19,y=121-i*10;return p(`M${x} ${y}Q${x-7} ${y-25} ${x-8} ${y-40}M${x} ${y}Q${x+26} ${y+5} ${x+42} ${y-1}`,a(ink,.43,.65));})+g(c(194,73,8,a(gold,.38))+c(194,73,2,fill(gold)),'class="nx-ob-pulse"')+txt(20,38,'TRANSPORT TISSUE'),
+      ()=>frame('12 / BUILT ENVIRONMENT','STRUCTURAL GRID')+many(7,i=>{const x=28+i*37,h=20+(i*23)%64,y=137-h;return p(`M${x} 137V${y}l13 -9 17 7v${h+2}Z`,fill('#284b63',.95))+p(`M${x} ${y}l13 -9 17 7-13 9Z`,fill('#6e9fb0',.6))+p(`M${x+17} ${y+7}V137`,a(ice,.45))+many(Math.floor(h/9),j=>l(x+4,y+8+j*9,x+12,y+8+j*9,a(ink,.6,.9)));})+l(18,142,302,142,a(ice,.55))+g(l(40,144,280,144,'stroke="#e8be7c" stroke-dasharray="9 31" stroke-width="1.3"'),'class="nx-ob-flow"')+txt(22,38,'INFRASTRUCTURE / SCHEMATIC'),
+      ()=>frame('13 / REMOTE SENSING','EARTH OBSERVATION')+starfield()+globe()+e(160,84,100,26,'transform="rotate(-27 160 84)" '+a(gold,.65,.8))+p('M242 48L178 68 205 116Z',fill('#7cd9db',.1))+g(rect(234,42,13,8,'rx="1" '+fill(ice))+rect(217,43,14,6,fill('#3b789d'))+rect(250,43,14,6,fill('#3b789d'))+l(231,46,250,46,a(ice,.9)),'class="nx-ob-pulse"')+txt(20,140,'GRATICULE / NO LAND BOUNDARIES'),
+      ()=>frame('14 / HUMAN SYSTEMS','POPULATION NETWORK')+many(8,i=>{const x=49+i*31,y=45+(i*37)%77;return l(x,y,160,84,a(ice,.22,.6))+c(x,y,7,a(ink,.55))+c(x,y,2.1,fill(ink));})+c(160,84,22,a(gold,.5))+c(160,84,10,a(gold,.8))+g(c(160,84,30,a(ice,.5,.65)),'class="nx-ob-pulse"')+txt(20,140,'CONCEPTUAL RELATIONSHIPS'),
+      ()=>frame('15 / SCIENCE AND TECHNOLOGY','OPTICAL SIGNAL')+grid()+p('M25 84H94L120 49H200L226 84H295',a(ice,.65,1))+p('M94 84L120 119H200L226 84',a(ice,.65,1))+rect(119,49,81,70,'rx="5" fill="#17344a" stroke="#63869b" stroke-width=".7"')+many(9,i=>p(`M125 ${57+i*6}Q160 ${51+i*7} 194 ${57+i*6}`,a(ink,.28,.75)))+g(p('M25 84H94L120 49H200L226 84H295','stroke="#e8be7c" stroke-width="1.8" stroke-dasharray="7 23" fill="none"'),'class="nx-ob-flow"')+txt(20,38,'SIGNAL PATH')+txt(160,140,'OPTICAL NETWORK / CONCEPT','text-anchor="middle"'),
+      ()=>frame('SPECIAL / AURORA','UPPER ATMOSPHERE')+starfield()+g(many(7,i=>p(`M8 ${51+i*2}C70 ${4+i*3} 104 ${80+i*3} 163 ${49+i*4}S258 ${12+i*4} 312 ${44+i*4}L312 ${85+i*4}C247 ${48+i*4} 208 ${118+i*2} 163 ${100+i*3}S69 ${49+i*3} 8 ${106+i*3}Z`,fill(u('aurora'),.29))),'class="nx-ob-pulse"')+many(30,i=>l(13+i*10,57+13*Math.sin(i*.35),13+i*10,91+17*Math.sin(i*.35),a(ink,.11,.65)))+p('M11 145L47 123 71 131 104 112 151 139 189 121 224 136 266 116 309 143Z',fill('#0a1926'))+txt(19,140,'EMISSION CURTAIN / SCHEMATIC'),
+      ()=>frame('SPECIAL / ECLIPSE','SOLAR CORONA')+starfield()+c(160,85,72,fill(u('flare'),.7))+many(26,i=>{const t=i*2*Math.PI/26,r=44+11*Math.sin(i*2.3)**2;return p(`M${n(160+38*Math.cos(t))} ${n(85+38*Math.sin(t))}Q${n(160+r*Math.cos(t+.11))} ${n(85+r*Math.sin(t+.11))} ${n(160+(r+12)*Math.cos(t+.21))} ${n(85+(r+12)*Math.sin(t+.21))}`,a(gold,.25,.75));})+g(c(160,85,39,a('#ffe4b3',.86,1.7)),'class="nx-ob-pulse"')+c(160,85,37,fill('#07111b'))+txt(20,140,'OCCULTED PHOTOSPHERE'),
+      ()=>frame('SPECIAL / METEOR SHOWER','RADIANT')+starfield()+many(8,i=>{const t=-.48+i*.23,x=161+54*Math.cos(t),y=84+54*Math.sin(t);return l(x,y,x+32*Math.cos(t),y+32*Math.sin(t),a(ice,.42,.7));})+g(many(5,i=>{const t=-.85+i*.39,x=161+67*Math.cos(t),y=84+67*Math.sin(t);return l(x-19*Math.cos(t),y-19*Math.sin(t),x,y,a('#d5edff',.8,1.1))+c(x,y,1.1,fill('#ffffff'));}),'class="nx-ob-pulse"')+c(161,84,8,a(gold,.6))+txt(161,101,'RADIANT','text-anchor="middle"')+txt(20,140,'APPARENT TRAJECTORIES'),
+      ()=>frame('SPECIAL / STELLAR EVOLUTION','SUPERNOVA REMNANT')+starfield()+c(160,84,70,fill(u('flare')))+g(many(18,i=>{const t=i*Math.PI/9,r=27+12*Math.sin(i*1.7)**2;return p(`M${n(160+r*Math.cos(t))} ${n(84+r*Math.sin(t))}Q${n(160+(r+20)*Math.cos(t+.32))} ${n(84+(r+20)*Math.sin(t+.32))} ${n(160+(r+29)*Math.cos(t+.14))} ${n(84+(r+29)*Math.sin(t+.14))}`,a(i%3===0?gold:i%3===1?'#c68cae':ice,.52,1.1));})+many(30,i=>{const t=i*2.39996,r=17+i%11*4;return c(160+r*Math.cos(t),84+r*Math.sin(t),.7,fill(i%2?gold:ice,.65));}),'class="nx-ob-pulse"')+txt(20,140,'EXPANDING EJECTA / CONCEPT'),
+      ()=>frame('SPECIAL / NEXUS','OBSERVATION NETWORK')+starfield()+globe()+many(9,i=>{const t=i*Math.PI*2/9,x=160+99*Math.cos(t),y=84+56*Math.sin(t);return l(x,y,160+30*Math.cos(t),84+30*Math.sin(t),a(ice,.28))+marker(x,y,i%3===0?gold:ink);})+g(e(160,84,101,27,'transform="rotate(-25 160 84)" '+a(gold,.6,1)),'class="nx-ob-pulse"')+txt(20,140,'MULTI-DOMAIN OBSERVATION')
+    ];
+    return defs+scenes[index]();
+  }
   const rows = [
-    [
-      'WX',
-      '地上気象',
-      'CLOUD & PRECIPITATION',
-      '79cce5',
-      () =>
-        g(
-          'nx-drift',
-          p(
-            'M72 77Q52 77 53 62Q56 46 75 49Q83 26 108 43Q123 32 139 51Q160 49 164 66Q162 77 143 77Z',
-            'fill="#284e60"',
-          ) +
-            p(
-              'M167 66Q150 66 153 53Q159 42 173 45Q187 26 204 44Q226 40 230 57Q230 66 217 66Z',
-              'fill="#34576b"',
-            ),
-        ) +
-        g(
-          'nx-fall',
-          seq(10, (i) => line(67 + i * 16, 91 + (i % 3) * 9, 60 + i * 16, 108 + (i % 3) * 9)),
-        ) +
-        c(240, 39, 15, glow),
-    ],
-    [
-      'UP CLM',
-      '高層気象・大気循環',
-      'JET STREAM',
-      '91c7ff',
-      () =>
-        seq(5, (i) =>
-          g(
-            'nx-flow',
-            p(
-              `M15 ${37 + i * 20}Q75 ${4 + i * 20} 130 ${45 + i * 16}T305 ${32 + i * 20}`,
-              'stroke-dasharray="15 5"',
-            ),
-            `opacity="${0.4 + i * 0.1}"`,
-          ),
-        ) + p('M212 72l14-3-8-10', glow),
-    ],
-    [
-      'AST',
-      '天文・暦',
-      'PLANETARY ORBITS',
-      'a6baff',
-      () =>
-        stars() +
-        c(160, 86, 13, 'fill="#e8bb67" stroke="#ffe5a5"') +
-        seq(4, (i) => orbit(27 + i * 15, c(160, 59 - i * 15, 3 + i * 0.65, fill))),
-    ],
-    [
-      'SW',
-      '宇宙天気',
-      'SOLAR WIND',
-      'ffc17a',
-      () =>
-        g(
-          'nx-breathe',
-          c(73, 86, 30, 'fill="#713e26"') +
-            seq(12, (i) =>
-              line(
-                73 + 36 * Math.cos((i * Math.PI) / 6),
-                86 + 36 * Math.sin((i * Math.PI) / 6),
-                73 + 47 * Math.cos((i * Math.PI) / 6),
-                86 + 47 * Math.sin((i * Math.PI) / 6),
-                glow,
-              ),
-            ),
-        ) +
-        g(
-          'nx-flow',
-          seq(5, (i) =>
-            p(
-              `M110 ${48 + i * 18}Q160 ${40 + i * 18} 200 ${55 + i * 15}`,
-              'stroke-dasharray="5 8"',
-            ),
-          ),
-        ) +
-        c(238, 86, 23, 'fill="#17495d"') +
-        seq(3, (i) => e(238, 86, 35 + i * 10, 29 + i * 10, 'opacity=".65"')),
-    ],
-    [
-      'AIR GHG',
-      '大気環境・温室効果ガス',
-      'ATMOSPHERIC PARTICLES',
-      'a8d8ad',
-      () =>
-        g(
-          'nx-drift',
-          seq(26, (i) =>
-            c(
-              33 + ((i * 53) % 251),
-              25 + ((i * 31) % 115),
-              2 + (i % 4),
-              i % 3 === 0 ? glow : 'opacity=".6"',
-            ),
-          ),
-        ) +
-        g(
-          'nx-breathe',
-          line(145, 85, 160, 67) +
-            line(160, 67, 175, 85) +
-            c(145, 85, 8, 'fill="#53757c"') +
-            c(160, 67, 10, 'fill="#7e6258"') +
-            c(175, 85, 8, 'fill="#53757c"'),
-        ),
-    ],
-    [
-      'SEA',
-      '海洋',
-      'OCEAN CURRENTS',
-      '6cdbe5',
-      () =>
-        g(
-          'nx-drift',
-          seq(5, (i) => wave(53 + i * 17, 8 + i * 1.2, i * 0.8)),
-        ) +
-        g('nx-flow', p('M55 116Q100 73 155 98T270 59', 'stroke-dasharray="9 6" ' + glow)) +
-        p('M260 53l12 4-4 12', glow),
-    ],
-    [
-      'RIV WAT',
-      '河川・水資源',
-      'WATER CYCLE',
-      '78d4ef',
-      () =>
-        p('M22 117L75 35l36 59 28-37 42 60', 'fill="#244b51"') +
-        p('M86 68Q126 98 158 101T223 130H295', 'stroke-width="9" opacity=".22"') +
-        g(
-          'nx-flow',
-          p('M86 68Q126 98 158 101T223 130H295', 'stroke-width="4" stroke-dasharray="8 7"'),
-        ) +
-        rect(222, 93, 39, 25) +
-        seq(3, (i) => e(230 + i * 11, 96, 5, 3)),
-    ],
-    [
-      'EQ',
-      '地震・地球科学',
-      'SEISMIC WAVES',
-      'efba92',
-      () =>
-        c(100, 86, 50, 'fill="#473d42"') +
-        c(100, 86, 36, 'fill="#805346"') +
-        c(100, 86, 21, 'fill="#d59152"') +
-        g('nx-breathe', c(100, 86, 58, 'stroke-dasharray="3 6"')) +
-        g(
-          'nx-flow',
-          p(
-            'M159 91h17l7-5 6 11 8-26 8 39 8-45 10 25 7-6 9 7h55',
-            glow + ' stroke-dasharray="160 8"',
-          ),
-        ),
-    ],
-    [
-      'PWR SOL WND',
-      '電力・日射・風況',
-      'ENERGY SYSTEMS',
-      'e7d58a',
-      () =>
-        g(
-          'nx-drift',
-          wave(119, 14, 0) +
-            g('', wave(119, 14, 2.094), 'stroke="#79b9ef"') +
-            g('', wave(119, 14, 4.189), 'stroke="#9ee0b1"'),
-        ) +
-        line(81, 93, 81, 47) +
-        g(
-          'nx-turn-local',
-          seq(3, (i) =>
-            p(`M81 47l${24 * Math.cos(i * 2.094)} ${24 * Math.sin(i * 2.094)}`, 'stroke-width="3"'),
-          ),
-          'style="--nx-origin:81px 47px"',
-        ) +
-        p('M186 76l14-31h65l-14 31z M194 60h63 M214 45l-14 31 M236 45l-14 31', glow),
-    ],
-    [
-      'FIN TRD',
-      '経済・金融・貿易',
-      'GLOBAL MARKETS',
-      'a0e4b0',
-      () =>
-        seq(11, (i) =>
-          rect(
-            38 + i * 22,
-            132 - (((i * 37) % 77) + 10),
-            12,
-            ((i * 37) % 77) + 10,
-            'fill="#32645d" stroke="none"',
-          ),
-        ) +
-        g(
-          'nx-flow',
-          p(
-            'M38 108L62 97 84 110 106 80 128 93 150 64 172 80 194 58 216 65 238 39 262 31',
-            glow + ' stroke-width="2.5" stroke-dasharray="200 8"',
-          ),
-        ),
-    ],
-    [
-      'BIO AGR SOIL',
-      '季節・生物・農林業・土壌',
-      'BIOSPHERE',
-      'b6d68e',
-      () =>
-        rect(28, 109, 264, 41, 'fill="#453c37" stroke="none"') +
-        line(28, 119, 292, 119, 'stroke="#a2805b"') +
-        g(
-          'nx-sway',
-          line(160, 120, 160, 38, 'stroke-width="3"') +
-            p(
-              'M160 68Q123 32 111 52Q117 80 160 78 M160 90Q199 55 213 68Q207 94 160 98 M160 49Q178 20 190 31Q192 52 160 58',
-              fill,
-            ),
-          'style="--nx-origin:160px 120px"',
-        ) +
-        p('M160 120l-20 24m20-24 22 25m-22-25v29'),
-    ],
-    [
-      'IND URB',
-      '産業・交通・都市',
-      'INFRASTRUCTURE',
-      '9cc5da',
-      () =>
-        seq(7, (i) =>
-          rect(24 + i * 39, 99 - ((i * 19) % 53), 29, 39 + ((i * 19) % 53), 'fill="#254456"'),
-        ) +
-        seq(7, (i) =>
-          seq(3, (j) => rect(30 + i * 39, 109 - j * 10, 5, 4, 'fill="#8cc9c9" stroke="none"')),
-        ) +
-        line(15, 145, 305, 145) +
-        g(
-          'nx-drift',
-          rect(70, 129, 64, 12, 'fill="#478e91"') + c(84, 145, 4, fill) + c(119, 145, 4, fill),
-        ),
-    ],
-    [
-      'GLB ENV RES',
-      '全球観測・環境保全・天然資源',
-      'EARTH OBSERVATION',
-      '7cdec9',
-      () =>
-        earth() +
-        orbit(67, c(160, 19, 5, fill) + rect(145, 15, 30, 8, 'fill="#426b75"')) +
-        g('nx-turn', e(160, 86, 103, 34, 'transform="rotate(-27 160 86)"') + c(251, 39, 3, fill)),
-    ],
-    [
-      'SOC LAB EDU',
-      '社会・公衆衛生・労働・教育',
-      'HUMAN SYSTEMS',
-      'c2b6ed',
-      () =>
-        seq(12, (i) => {
-          const x = 56 + (i % 6) * 42,
-            y = 54 + Math.floor(i / 6) * 51;
-          return g(
-            i % 3 === 0 ? 'nx-breathe' : '',
-            c(x, y, 6, fill) + p(`M${x - 11} ${y + 23}v-5q0-11 11-11t11 11v5Z`, fill),
-            `style="--nx-origin:${x}px ${y}px"`,
-          );
-        }) + line(35, 143, 285, 143, glow),
-    ],
-    [
-      'SCI ICT',
-      '科学技術・知的財産・通信',
-      'SCIENCE NETWORK',
-      '92d1ef',
-      () =>
-        g(
-          'nx-turn',
-          seq(6, (i) => e(160, 86, 65, 21, `transform="rotate(${i * 30} 160 86)" opacity=".65"`)) +
-            c(225, 86, 4, fill) +
-            c(95, 86, 4, fill),
-        ) +
-        c(160, 86, 11, 'fill="#508f8c"') +
-        seq(4, (i) =>
-          p(`M${22 + i * 8} 25h22v17h22M${298 - i * 8} 147h-22v-17h-22`, 'opacity=".4"'),
-        ),
-    ],
-    [
-      'RARE',
-      'オーロラ',
-      'AURORA OBSERVATORY',
-      '9bf5c0',
-      () =>
-        stars() +
-        g(
-          'nx-sway',
-          seq(8, (i) =>
-            p(
-              `M13 ${55 + i * 7}Q75 ${-18 + i * 9} 140 ${54 + i * 7}T310 ${26 + i * 8}`,
-              `stroke-width="5" opacity="${0.12 + i * 0.065}"`,
-            ),
-          ),
-        ) +
-        p('M10 152L72 112l32 23 42-41 42 40 38-17 84 35Z', 'fill="#17343c" stroke="none"'),
-    ],
-    [
-      'RARE',
-      '皆既日食',
-      'TOTAL SOLAR ECLIPSE',
-      'ffd7a0',
-      () =>
-        stars() +
-        g(
-          'nx-breathe',
-          seq(5, (i) => c(160, 86, 44 + i * 6, `stroke-width="3" opacity="${0.5 - i * 0.085}"`)),
-        ) +
-        c(160, 86, 40, 'fill="#f1c372"') +
-        g('nx-drift-small', c(160, 86, 38, 'fill="#101d2a" stroke="none"')),
-    ],
-    [
-      'RARE',
-      '流星群',
-      'METEOR SHOWER',
-      'c4e1ff',
-      () =>
-        stars() +
-        g(
-          'nx-meteor',
-          seq(8, (i) =>
-            line(
-              32 + i * 37,
-              18 + ((i * 19) % 95),
-              8 + i * 37,
-              45 + ((i * 19) % 95),
-              `stroke-width="${1 + (i % 3)}" opacity=".8"`,
-            ),
-          ),
-        ) +
-        p('M12 153Q160 91 308 153', 'fill="#17394b"'),
-    ],
-    [
-      'RARE',
-      '超新星',
-      'SUPERNOVA',
-      'ff9ebf',
-      () =>
-        stars() +
-        g(
-          'nx-breathe',
-          seq(6, (i) =>
-            c(160, 86, 14 + i * 11, `opacity="${0.8 - i * 0.12}" stroke-dasharray="3 5"`),
-          ) +
-            seq(16, (i) =>
-              line(
-                160 + 20 * Math.cos((i * Math.PI) / 8),
-                86 + 20 * Math.sin((i * Math.PI) / 8),
-                160 + 62 * Math.cos((i * Math.PI) / 8),
-                86 + 62 * Math.sin((i * Math.PI) / 8),
-                glow,
-              ),
-            ),
-        ) +
-        c(160, 86, 9, 'fill="#fff0d7"'),
-    ],
-    [
-      'RARE',
-      'NEXUS全観測網',
-      'NEXUS GRAND CONVERGENCE',
-      'e9d598',
-      () =>
-        stars() +
-        earth() +
-        g(
-          'nx-turn',
-          seq(12, (i) => {
-            const x = 160 + 69 * Math.cos((i * Math.PI) / 6),
-              y = 86 + 69 * Math.sin((i * Math.PI) / 6);
-            return (
-              line(160, 86, x, y, 'opacity=".4"') +
-              c(x, y, 3, fill) +
-              line(
-                x,
-                y,
-                160 + 69 * Math.cos(((i + 1) * Math.PI) / 6),
-                86 + 69 * Math.sin(((i + 1) * Math.PI) / 6),
-                glow,
-              )
-            );
-          }),
-        ) +
-        g('nx-breathe', c(160, 86, 77, 'stroke-dasharray="1 5"')),
-    ],
+    ["WX", "地上気象", "CLOUD & PRECIPITATION", "79cce5", () => scienceScene(0, 'nxscene' + ++sceneSerial)],
+    ["UP CLM", "高層気象・大気循環", "JET STREAM", "91c7ff", () => scienceScene(1, 'nxscene' + ++sceneSerial)],
+    ["AST", "天文・暦", "PLANETARY ORBITS", "a6baff", () => scienceScene(2, 'nxscene' + ++sceneSerial)],
+    ["SW", "宇宙天気", "SOLAR WIND", "ffc17a", () => scienceScene(3, 'nxscene' + ++sceneSerial)],
+    ["AIR GHG", "大気環境・温室効果ガス", "ATMOSPHERIC PARTICLES", "a8d8ad", () => scienceScene(4, 'nxscene' + ++sceneSerial)],
+    ["SEA", "海洋", "OCEAN CURRENTS", "6cdbe5", () => scienceScene(5, 'nxscene' + ++sceneSerial)],
+    ["RIV WAT", "河川・水資源", "WATER CYCLE", "78d4ef", () => scienceScene(6, 'nxscene' + ++sceneSerial)],
+    ["EQ", "地震・地球科学", "SEISMIC WAVES", "efba92", () => scienceScene(7, 'nxscene' + ++sceneSerial)],
+    ["PWR SOL WND", "電力・日射・風況", "ENERGY SYSTEMS", "e7d58a", () => scienceScene(8, 'nxscene' + ++sceneSerial)],
+    ["FIN TRD", "経済・金融・貿易", "GLOBAL MARKETS", "a0e4b0", () => scienceScene(9, 'nxscene' + ++sceneSerial)],
+    ["BIO AGR SOIL", "季節・生物・農林業・土壌", "BIOSPHERE", "b6d68e", () => scienceScene(10, 'nxscene' + ++sceneSerial)],
+    ["IND URB", "産業・交通・都市", "INFRASTRUCTURE", "9cc5da", () => scienceScene(11, 'nxscene' + ++sceneSerial)],
+    ["GLB ENV RES", "全球観測・環境保全・天然資源", "EARTH OBSERVATION", "7cdec9", () => scienceScene(12, 'nxscene' + ++sceneSerial)],
+    ["SOC LAB EDU", "社会・公衆衛生・労働・教育", "HUMAN SYSTEMS", "c2b6ed", () => scienceScene(13, 'nxscene' + ++sceneSerial)],
+    ["SCI ICT", "科学技術・知的財産・通信", "SCIENCE NETWORK", "92d1ef", () => scienceScene(14, 'nxscene' + ++sceneSerial)],
+    ["RARE", "オーロラ", "AURORA OBSERVATORY", "9bf5c0", () => scienceScene(15, 'nxscene' + ++sceneSerial)],
+    ["RARE", "皆既日食", "TOTAL SOLAR ECLIPSE", "ffd7a0", () => scienceScene(16, 'nxscene' + ++sceneSerial)],
+    ["RARE", "流星群", "METEOR SHOWER", "c4e1ff", () => scienceScene(17, 'nxscene' + ++sceneSerial)],
+    ["RARE", "超新星", "SUPERNOVA", "ff9ebf", () => scienceScene(18, 'nxscene' + ++sceneSerial)],
+    ["RARE", "NEXUS全観測網", "NEXUS GRAND CONVERGENCE", "e9d598", () => scienceScene(19, 'nxscene' + ++sceneSerial)],
   ];
   // Rare outcomes occupy exactly 6% of the unit interval. All 15 normal themes share 94%.
   const roll = random();
@@ -624,6 +274,26 @@
 @media(max-width:600px){#storageStartup .nx-launch-art svg{height:auto;max-height:42dvh}#storageStartup .nx-launch-art .nx-art-top{letter-spacing:.05em}#storageStartup .nx-launch-art .nx-art-fact{font-size:16px}}
 @media(max-height:650px) and (min-width:601px){#storageStartup .nx-launch-art{padding:5px 0;margin-bottom:8px}#storageStartup .nx-launch-art svg{height:30vh;height:30dvh;max-height:none}#storageStartup .nx-launch-art .nx-art-fact{margin-top:8px;padding:8px 12px;font-size:16px}#storageStartup .nx-launch-art .nx-art-title{font-size:22px}}
 @media(max-height:430px){#storageStartup .nx-launch-art svg{height:110px;max-height:110px}#storageStartup .nx-launch-art .nx-art-title{font-size:18px}#storageStartup .nx-launch-art .nx-art-fact{font-size:14px;padding:8px}}
+:is(#storageStartup,#nx-launch-gallery) .nx-launch-art svg{border-radius:8px}
+#nx-launch-gallery{width:min(760px,calc(100% - 24px))}
+#nx-launch-gallery .nx-launch-art{width:100%;max-width:620px;padding:14px;background:#101e2c;border:1px solid #34495d;box-shadow:none}
+#nx-launch-gallery .nx-launch-art svg{max-height:310px;margin:8px auto}
+#nx-launch-gallery .nx-launch-art .nx-art-top{font-size:11px}
+#nx-launch-gallery .nx-launch-art .nx-art-title{font-size:20px}
+#nx-launch-gallery .nx-launch-art .nx-art-fact{font-size:14px}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-flow{animation:nx-ob-flow 7s linear infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-pulse{animation:nx-ob-pulse 7s ease-in-out infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-drift{animation:nx-ob-drift 8s ease-in-out infinite alternate}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-rain{animation:nx-ob-rain 5s ease-in-out infinite}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-scan{animation:nx-ob-scan 9s ease-in-out infinite alternate}
+@keyframes nx-ob-flow{to{stroke-dashoffset:-120}}
+@keyframes nx-ob-pulse{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes nx-ob-drift{from{transform:translateX(-3px)}to{transform:translateX(5px)}}
+@keyframes nx-ob-rain{0%,100%{opacity:.56;transform:translateY(-2px)}50%{opacity:.95;transform:translateY(3px)}}
+@keyframes nx-ob-scan{from{transform:translateX(-92px)}to{transform:translateX(92px)}}
+@media(prefers-reduced-motion:reduce){:is(#storageStartup,#nx-launch-gallery) .nx-launch-art *{animation:none!important}}
+@media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:110px}}
+
 `;
   function makeArt(entry) {
     const index = entry.theme;
