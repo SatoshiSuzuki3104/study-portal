@@ -10,7 +10,9 @@ export function createKnowledgeIndex(scope) {
     'observation',
   ]);
   const rows = new Map();
-  const norm = (value) => String(value ?? '').normalize('NFKC').toLowerCase().trim();
+  function norm(value) {
+    return String(value ?? '').normalize('NFKC').toLowerCase().trim();
+  }
   const key = (kind, id) => JSON.stringify([kind, id]);
   function upsert(row) {
     if (
@@ -51,7 +53,8 @@ export function createKnowledgeIndex(scope) {
     const terms = norm(query).split(/\s+/u).filter(Boolean);
     if (terms.length === 0) return { total: 0, items: [] };
     const start = Number.isSafeInteger(offset) ? Math.max(0, offset) : 0;
-    const size = Number.isSafeInteger(limit) ? Math.max(1, Math.min(100, limit)) : 30;
+    const requested = Number.isSafeInteger(limit) ? limit : 30;
+    const size = Math.max(1, Math.min(100, requested));
     function matchesQuery({ item, searchable }) {
       if (kind && item.kind !== kind) return false;
       return terms.every((t) => searchable.includes(t));
@@ -74,7 +77,8 @@ export function createKnowledgeIndex(scope) {
     const source = rows.get(key(kind, id))?.item;
     if (!source) return [];
     const tags = new Set(source.tags);
-    const size = Number.isSafeInteger(limit) ? Math.max(1, Math.min(20, limit)) : 12;
+    const requested = Number.isSafeInteger(limit) ? limit : 12;
+    const size = Math.max(1, Math.min(20, requested));
     const targetKey = (edge) => key(edge.target.kind, edge.target.id);
     function compareEdges(a, b) {
       const rank = b.evidence.length - a.evidence.length;

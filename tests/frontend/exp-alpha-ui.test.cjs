@@ -59,7 +59,8 @@ function fixture() {
 }
 
 test('EX01 UI renders search and evidence and delegates navigation', async () => {
-  const { mountKnowledgeMap } = await import('../../frontend/expansion/knowledge/knowledge-ui.mjs');
+  const path = '../../frontend/expansion/knowledge/knowledge-ui.mjs';
+  const { mountKnowledgeMap } = await import(path);
   const { root, bridge, visits, invalidate } = fixture();
   const panel = mountKnowledgeMap(root, bridge);
   root.find((node) => node.tag === 'input').value = '気温';
@@ -77,7 +78,8 @@ test('EX01 UI renders search and evidence and delegates navigation', async () =>
 });
 
 test('EX08 UI exposes reasons and does not write review history', async () => {
-  const { mountRecall } = await import('../../frontend/expansion/knowledge/knowledge-ui.mjs');
+  const path = '../../frontend/expansion/knowledge/knowledge-ui.mjs';
+  const { mountRecall } = await import(path);
   const { root, bridge, visits, invalidate } = fixture();
   const panel = mountRecall(root, bridge);
   assert.ok(root.find((node) => node.textContent === '｜復習期限到来'));

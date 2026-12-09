@@ -88,7 +88,8 @@ export function mountKnowledgeMap(root, bridge) {
         const label = KIND_LABELS[edge.target.kind] + '｜' + edge.target.title;
         const evidence = '推定関係：共通キーワード ' + edge.evidence.join('、');
         row.append(createElement(root, 'span', evidence + '｜'));
-        row.append(createButton(root, label, () => navigate(edge.target.kind, edge.target.id)));
+        const open = () => navigate(edge.target.kind, edge.target.id);
+        row.append(createButton(root, label, open));
         relations.append(row);
       }
       if (!edges.length) relations.append(createElement(root, 'p', '関連知識なし'));
@@ -105,7 +106,8 @@ export function mountKnowledgeMap(root, bridge) {
         offset,
         limit: pageSize,
       });
-      status.textContent = query.value.trim() ? selection.total + '件' : '検索語を入力してください。';
+      const message = query.value.trim() ? selection.total + '件' : '検索語を入力してください。';
+      status.textContent = message;
       for (const item of selection.items) {
         const row = createElement(root, 'p');
         const label = KIND_LABELS[item.kind] + '｜' + item.title;
