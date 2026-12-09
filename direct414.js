@@ -539,7 +539,7 @@ function direct414NextQuestion(current, count, hasAnswer) {
   return null;
 }
 /* Presentation only: never change the learning records or existing visibility flags. */
-function direct414InstallFocus(doc, storage) {
+function direct414InstallFocus(doc, storage, canRecord = () => false) {
   const hint = doc.getElementById('quickStudyHint');
   if (!hint || !doc.head || !doc.documentElement?.classList) return;
   if (doc.getElementById('direct414FocusControls')) return;
@@ -569,14 +569,16 @@ function direct414InstallFocus(doc, storage) {
   const shortcuts = doc.createElement('span');
   shortcuts.className = 'row';
   controls.append(shortcuts);
-  function addShortcut(label, id, scrollOnly = false) {
+  function addShortcut(label, id, scrollOnly = false, recordsLearning = false) {
     if (!doc.getElementById(id)) return;
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'small';
     button.textContent = label;
     button.addEventListener('click', () => {
+      if (!enabled || (recordsLearning && !canRecord())) return;
       const target = doc.getElementById(id);
+      if (!target || target.disabled) return;
       if (scrollOnly) target?.scrollIntoView({ block: 'start' });
       else target?.click();
     });
@@ -584,6 +586,8 @@ function direct414InstallFocus(doc, storage) {
   }
   addShortcut('過去問を開く ↗', 'openQuestion');
   addShortcut('学習記録へ ↓', 'studyRecord', true);
+  addShortcut('要復習にする', 'review', false, true);
+  addShortcut('理解済みにする', 'done', false, true);
   let enabled = false;
   try {
     enabled = storage?.getItem(preference) === 'on';
@@ -623,7 +627,24 @@ function direct414InstallFocus(doc, storage) {
   try {
     focusStorage = window.localStorage;
   } catch (_) {}
-  direct414InstallFocus(document, focusStorage);
+  direct414InstallFocus(document, focusStorage, () => {
+    if (
+      mode40 !== 'qual' ||
+      busy40 ||
+      !window.portalDB?.ready ||
+      window.portalDB.fault ||
+      !$('storageStartup').hidden ||
+      $('global40').inert
+    ) {
+      toast('学習記録を保存できる状態になってから操作してください。');
+      return false;
+    }
+    if (!window.portalHasDraft || window.portalHasDraft()) {
+      toast('未保存の入力を先に保存してください。');
+      return false;
+    }
+    return true;
+  });
   const supported =
     (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) &&
     typeof BroadcastChannel === 'function';
