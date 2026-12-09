@@ -1,0 +1,227 @@
+name: B00 official isolated integration pack validation
+on:
+  push:
+    branches: ['diagnostics/b00-pr501-357-484-482-validator-20261210']
+permissions:
+  contents: read
+jobs:
+  pr501:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - uses: actions/checkout@v4
+        with:
+          ref: '85181e101b7e6daf70bb53c862e6aef47c5ecf28'
+          path: input
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.31.json
+            assets/world-encyclopedia/status/FIN.31.json
+            assets/world-encyclopedia/figures/FIN.31
+            assets/world-encyclopedia/notes/FIN.31
+          sparse-checkout-cone-mode: false
+      - name: Run official pack validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "db0ac8d72e55bb896e1c7fdee65448655d1fb74b"
+          test "$(git -C input rev-parse HEAD)" = "85181e101b7e6daf70bb53c862e6aef47c5ecf28"
+          PACK="$RUNNER_TEMP/b00-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          for id in FIN.31; do
+            cp "input/assets/world-encyclopedia/items/$id.json" "$PACK/assets/world-encyclopedia/items/"
+            cp "input/assets/world-encyclopedia/status/$id.json" "$PACK/assets/world-encyclopedia/status/"
+            cp -r "input/assets/world-encyclopedia/figures/$id" "$PACK/assets/world-encyclopedia/figures/"
+            cp -r "input/assets/world-encyclopedia/notes/$id" "$PACK/assets/world-encyclopedia/notes/"
+          done
+          test "$(find "$PACK" -type f | wc -l)" -eq 7
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
+  pr357:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - uses: actions/checkout@v4
+        with:
+          ref: '17338f35284b55f5b6c0f5be83ee1b293288ac96'
+          path: input
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/FIN.08.json
+            assets/world-encyclopedia/status/FIN.08.json
+            assets/world-encyclopedia/figures/FIN.08
+            assets/world-encyclopedia/notes/FIN.08
+            assets/world-encyclopedia/items/FIN.09.json
+            assets/world-encyclopedia/status/FIN.09.json
+            assets/world-encyclopedia/figures/FIN.09
+            assets/world-encyclopedia/notes/FIN.09
+            assets/world-encyclopedia/items/FIN.10.json
+            assets/world-encyclopedia/status/FIN.10.json
+            assets/world-encyclopedia/figures/FIN.10
+            assets/world-encyclopedia/notes/FIN.10
+            assets/world-encyclopedia/items/FIN.11.json
+            assets/world-encyclopedia/status/FIN.11.json
+            assets/world-encyclopedia/figures/FIN.11
+            assets/world-encyclopedia/notes/FIN.11
+            assets/world-encyclopedia/items/FIN.12.json
+            assets/world-encyclopedia/status/FIN.12.json
+            assets/world-encyclopedia/figures/FIN.12
+            assets/world-encyclopedia/notes/FIN.12
+          sparse-checkout-cone-mode: false
+      - name: Run official pack validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "db0ac8d72e55bb896e1c7fdee65448655d1fb74b"
+          test "$(git -C input rev-parse HEAD)" = "17338f35284b55f5b6c0f5be83ee1b293288ac96"
+          PACK="$RUNNER_TEMP/b00-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          for id in FIN.08 FIN.09 FIN.10 FIN.11 FIN.12; do
+            cp "input/assets/world-encyclopedia/items/$id.json" "$PACK/assets/world-encyclopedia/items/"
+            cp "input/assets/world-encyclopedia/status/$id.json" "$PACK/assets/world-encyclopedia/status/"
+            cp -r "input/assets/world-encyclopedia/figures/$id" "$PACK/assets/world-encyclopedia/figures/"
+            cp -r "input/assets/world-encyclopedia/notes/$id" "$PACK/assets/world-encyclopedia/notes/"
+          done
+          test "$(find "$PACK" -type f | wc -l)" -eq 50
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
+  pr484:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - uses: actions/checkout@v4
+        with:
+          ref: '4f2267c4d77a8df8c1fc7c0314a477738c2d98b4'
+          path: input
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/LAB.01.json
+            assets/world-encyclopedia/status/LAB.01.json
+            assets/world-encyclopedia/figures/LAB.01
+            assets/world-encyclopedia/notes/LAB.01
+            assets/world-encyclopedia/items/LAB.02.json
+            assets/world-encyclopedia/status/LAB.02.json
+            assets/world-encyclopedia/figures/LAB.02
+            assets/world-encyclopedia/notes/LAB.02
+            assets/world-encyclopedia/items/LAB.03.json
+            assets/world-encyclopedia/status/LAB.03.json
+            assets/world-encyclopedia/figures/LAB.03
+            assets/world-encyclopedia/notes/LAB.03
+            assets/world-encyclopedia/items/LAB.04.json
+            assets/world-encyclopedia/status/LAB.04.json
+            assets/world-encyclopedia/figures/LAB.04
+            assets/world-encyclopedia/notes/LAB.04
+            assets/world-encyclopedia/items/LAB.05.json
+            assets/world-encyclopedia/status/LAB.05.json
+            assets/world-encyclopedia/figures/LAB.05
+            assets/world-encyclopedia/notes/LAB.05
+            assets/world-encyclopedia/items/LAB.06.json
+            assets/world-encyclopedia/status/LAB.06.json
+            assets/world-encyclopedia/figures/LAB.06
+            assets/world-encyclopedia/notes/LAB.06
+            assets/world-encyclopedia/items/LAB.07.json
+            assets/world-encyclopedia/status/LAB.07.json
+            assets/world-encyclopedia/figures/LAB.07
+            assets/world-encyclopedia/notes/LAB.07
+            assets/world-encyclopedia/items/LAB.08.json
+            assets/world-encyclopedia/status/LAB.08.json
+            assets/world-encyclopedia/figures/LAB.08
+            assets/world-encyclopedia/notes/LAB.08
+          sparse-checkout-cone-mode: false
+      - name: Run official pack validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "db0ac8d72e55bb896e1c7fdee65448655d1fb74b"
+          test "$(git -C input rev-parse HEAD)" = "4f2267c4d77a8df8c1fc7c0314a477738c2d98b4"
+          PACK="$RUNNER_TEMP/b00-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          for id in LAB.01 LAB.02 LAB.03 LAB.04 LAB.05 LAB.06 LAB.07 LAB.08; do
+            cp "input/assets/world-encyclopedia/items/$id.json" "$PACK/assets/world-encyclopedia/items/"
+            cp "input/assets/world-encyclopedia/status/$id.json" "$PACK/assets/world-encyclopedia/status/"
+            cp -r "input/assets/world-encyclopedia/figures/$id" "$PACK/assets/world-encyclopedia/figures/"
+            cp -r "input/assets/world-encyclopedia/notes/$id" "$PACK/assets/world-encyclopedia/notes/"
+          done
+          test "$(find "$PACK" -type f | wc -l)" -eq 80
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
+  pr482:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema Pillow
+      - uses: actions/checkout@v4
+        with:
+          ref: '855c4260d5ead640dd1a2fe4ae6fc522a55fd6f4'
+          path: input
+          persist-credentials: false
+          sparse-checkout: |
+            assets/world-encyclopedia/items/PWR.21.json
+            assets/world-encyclopedia/status/PWR.21.json
+            assets/world-encyclopedia/figures/PWR.21
+            assets/world-encyclopedia/notes/PWR.21
+            assets/world-encyclopedia/items/PWR.22.json
+            assets/world-encyclopedia/status/PWR.22.json
+            assets/world-encyclopedia/figures/PWR.22
+            assets/world-encyclopedia/notes/PWR.22
+            assets/world-encyclopedia/items/PWR.23.json
+            assets/world-encyclopedia/status/PWR.23.json
+            assets/world-encyclopedia/figures/PWR.23
+            assets/world-encyclopedia/notes/PWR.23
+            assets/world-encyclopedia/items/PWR.24.json
+            assets/world-encyclopedia/status/PWR.24.json
+            assets/world-encyclopedia/figures/PWR.24
+            assets/world-encyclopedia/notes/PWR.24
+            assets/world-encyclopedia/items/PWR.25.json
+            assets/world-encyclopedia/status/PWR.25.json
+            assets/world-encyclopedia/figures/PWR.25
+            assets/world-encyclopedia/notes/PWR.25
+          sparse-checkout-cone-mode: false
+      - name: Run official pack validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "db0ac8d72e55bb896e1c7fdee65448655d1fb74b"
+          test "$(git -C input rev-parse HEAD)" = "855c4260d5ead640dd1a2fe4ae6fc522a55fd6f4"
+          PACK="$RUNNER_TEMP/b00-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          for id in PWR.21 PWR.22 PWR.23 PWR.24 PWR.25; do
+            cp "input/assets/world-encyclopedia/items/$id.json" "$PACK/assets/world-encyclopedia/items/"
+            cp "input/assets/world-encyclopedia/status/$id.json" "$PACK/assets/world-encyclopedia/status/"
+            cp -r "input/assets/world-encyclopedia/figures/$id" "$PACK/assets/world-encyclopedia/figures/"
+            cp -r "input/assets/world-encyclopedia/notes/$id" "$PACK/assets/world-encyclopedia/notes/"
+          done
+          test "$(find "$PACK" -type f | wc -l)" -eq 34
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
