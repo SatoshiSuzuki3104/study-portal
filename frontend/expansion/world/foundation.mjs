@@ -30,7 +30,15 @@ function seriesGate(rows, spec, start, end, asOf) {
     n,
     missingRate: reason === 'missing-days' ? 1 - n / span : null,
   });
-  const keys = ['metricId', 'sourceId', 'locationId', 'unit', 'dayBoundary', 'aggregation', 'origin'];
+  const keys = [
+    'metricId',
+    'sourceId',
+    'locationId',
+    'unit',
+    'dayBoundary',
+    'aggregation',
+    'origin',
+  ];
   if (
     !Array.isArray(rows) ||
     !spec ||
@@ -246,8 +254,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
     ) {
       continue;
     }
-    const jstDay = (stamp) =>
-      new Date(Date.parse(stamp) + 9 * 3600000).toISOString().slice(0, 10);
+    const jstDay = (stamp) => new Date(Date.parse(stamp) + 9 * 3600000).toISOString().slice(0, 10);
     const key = JSON.stringify([record.kind, record.id]);
     if (seen.has(key)) return { state: 'unavailable', reason: 'duplicate-reference' };
     seen.add(key);
@@ -287,8 +294,7 @@ function createSnapshotGuard(readScope, readDate) {
     const request = ++generation;
     const scope = readScope();
     const date = readDate();
-    const isCurrent = () =>
-      request === generation && scope === readScope() && date === readDate();
+    const isCurrent = () => request === generation && scope === readScope() && date === readDate();
     if (typeof scope !== 'string' || !scope || scope === 'guest' || !validDay(date)) {
       return { state: 'unavailable' };
     }

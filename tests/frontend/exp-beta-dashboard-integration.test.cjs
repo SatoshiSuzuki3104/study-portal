@@ -75,7 +75,10 @@ async function verify(api, engines) {
 
   let scope = 'owner';
   let date = start;
-  const guard = api.createSnapshotGuard(() => scope, () => date);
+  const guard = api.createSnapshotGuard(
+    () => scope,
+    () => date,
+  );
   let resolve;
   const pending = guard.load(() => new Promise((done) => (resolve = done)), asOf);
   date = end;

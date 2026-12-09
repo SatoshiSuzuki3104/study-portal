@@ -74,9 +74,7 @@ function syntheticCases(api) {
   // missing engine
   results.push(anomaly().short.state === 'unavailable');
   // discovery adapter
-  results.push(
-    anomaly({ discoveryRange: () => ({ candidate: true }) }).short.candidate === true,
-  );
+  results.push(anomaly({ discoveryRange: () => ({ candidate: true }) }).short.candidate === true);
   // correlation unavailable without adapter
   results.push(
     api.crossScienceFoundation({ left, right: left, start, end, asOf }).state === 'unavailable',
