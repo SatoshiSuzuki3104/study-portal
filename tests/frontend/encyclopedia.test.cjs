@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -383,4 +383,32 @@ test('cross-rate diagrams retain currency direction and magnitude filter definit
   assert.equal(filters['EQ.01'], 4.5);
   assert.equal(filters['EQ.18'], 7);
   for (const id of Object.keys(filters)) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('pressure diagrams distinguish pressure surfaces from height and pressure layers', () => {
+  const refs = indicator.indicatorPressureRefs;
+  assert.equal(Object.keys(refs).length, 52);
+  assert.equal(refs['UP.01'][0], 925);
+  assert.equal(refs['UP.23'][0], 1000);
+  assert.equal(refs['UP.23'][1], 500);
+  assert.equal(refs['UP.31'][0], 850);
+  assert.equal(refs['UP.31'][1], 500);
+  assert.equal(indicator.indicatorPressurePosition(300), 20);
+  assert.equal(indicator.indicatorPressurePosition(1000), 230);
+  assert.equal(indicator.indicatorPressurePosition(0), null);
+  assert.equal(indicator.indicatorPressurePosition(NaN), null);
+  const all = [
+    ...Object.keys(indicator.indicatorComparisons),
+    ...indicator.indicatorSignedIds,
+    ...indicator.indicatorAngleIds,
+    ...Object.keys(indicator.indicatorLayerRefs),
+    ...indicator.indicatorPowerIds,
+    ...indicator.indicatorFractionIds,
+    ...Object.keys(indicator.indicatorMaturityRefs),
+    ...Object.keys(indicator.indicatorCrossRates),
+    ...Object.keys(indicator.indicatorMagnitudeFilters),
+    ...Object.keys(refs),
+  ];
+  assert.equal(new Set(all).size, all.length);
+  for (const id of all) assert.ok(indicator.officialIndicatorRules[id]);
 });

@@ -4680,6 +4680,109 @@ const figures525 = {
     const note = '抽出条件の模式図。0～8は図示範囲であり、地震規模の限界ではありません。';
     panel.append(E('small', note, 'official-meta'));
   }
+  const indicatorPressureRefs = {
+    'UP.01': [925, 925],
+    'UP.02': [850, 850],
+    'UP.03': [700, 700],
+    'UP.04': [500, 500],
+    'UP.05': [300, 300],
+    'UP.08': [850, 850],
+    'UP.09': [700, 700],
+    'UP.10': [500, 500],
+    'UP.11': [850, 850],
+    'UP.12': [700, 700],
+    'UP.13': [500, 500],
+    'UP.14': [300, 300],
+    'UP.15': [850, 850],
+    'UP.16': [850, 850],
+    'UP.17': [700, 700],
+    'UP.18': [500, 500],
+    'UP.19': [300, 300],
+    'UP.20': [300, 300],
+    'UP.06': [850, 850],
+    'UP.07': [850, 850],
+    'UP.34': [700, 700],
+    'UP.35': [500, 500],
+    'UP.43': [925, 925],
+    'UP.31': [850, 500],
+    'UP.33': [925, 850],
+    'UP.32': [850, 500],
+    'UP.44': [700, 500],
+    'UP.45': [850, 700],
+    'UP.38': [925, 925],
+    'UP.39': [300, 300],
+    'UP.40': [925, 925],
+    'UP.41': [700, 700],
+    'UP.42': [500, 500],
+    'UP.46': [925, 925],
+    'UP.47': [850, 850],
+    'UP.48': [700, 700],
+    'UP.49': [500, 500],
+    'UP.50': [300, 300],
+    'UP.51': [925, 925],
+    'UP.52': [850, 850],
+    'UP.53': [700, 700],
+    'UP.54': [500, 500],
+    'UP.55': [300, 300],
+    'UP.56': [850, 850],
+    'UP.57': [700, 700],
+    'UP.58': [500, 500],
+    'UP.59': [300, 300],
+    'UP.23': [1000, 500],
+    'UP.21': [700, 700],
+    'UP.22': [500, 500],
+    'UP.36': [850, 850],
+    'UP.37': [700, 700],
+  };
+  function indicatorPressurePosition(value) {
+    if (!Number.isFinite(value) || value < 300 || value > 1000) return null;
+    return 20 + ((value - 300) / 700) * 210;
+  }
+  function renderIndicatorPressure(panel, definition) {
+    panel.dataset.displayType = 'pressure_reference';
+    const [first, second] = definition;
+    const label = first === second ? first + ' hPa面' : first + '–' + second + ' hPa層';
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 250');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '250');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label + 'の気圧座標');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
+      if (value) node.textContent = value;
+      svg.append(node);
+    };
+    add('rect', { x: 95, y: 20, width: 140, height: 210, fill: '#83b9dd', opacity: 0.15 });
+    const y = indicatorPressurePosition;
+    const top = Math.min(y(first), y(second));
+    const height = Math.abs(y(first) - y(second));
+    if (height > 0) {
+      add('rect', { x: 95, y: top, width: 140, height, fill: '#2876a9', opacity: 0.35 });
+    }
+    for (const tick of [300, 500, 700, 850, 925, 1000]) {
+      const selected = tick === first || tick === second;
+      const color = selected ? '#2876a9' : 'currentColor';
+      add('line', {
+        x1: 95,
+        x2: 235,
+        y1: y(tick),
+        y2: y(tick),
+        stroke: color,
+        'stroke-width': selected ? 4 : 1,
+        opacity: selected ? 1 : 0.35,
+      });
+      const attrs = { x: 85, y: y(tick) + 4, fill: 'currentColor', 'text-anchor': 'end' };
+      add('text', { ...attrs, 'font-size': 12 }, tick + ' hPa');
+    }
+    panel.append(E('strong', label), svg);
+    const note = '気圧座標の定義図。実際の高度は気温・気圧分布で変化します。';
+    panel.append(E('small', note, 'official-meta'));
+    const caution = '地表より下になる気圧面もあります。現在値の適否は判定しません。';
+    panel.append(E('small', caution, 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -4882,6 +4985,8 @@ const figures525 = {
       renderIndicatorCrossRate(panel, rec, indicatorCrossRates[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorMagnitudeFilters, c.id)) {
       renderIndicatorMagnitudeFilter(panel, indicatorMagnitudeFilters[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorPressureRefs, c.id)) {
+      renderIndicatorPressure(panel, indicatorPressureRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');
