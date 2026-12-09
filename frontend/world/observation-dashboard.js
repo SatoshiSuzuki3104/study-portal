@@ -2996,6 +2996,7 @@ function createObservationDashboard({
   }
   // Cloud scientific AI: no request is made until an individual chart is selected.
   let insightBusy = false;
+  let insightController = null;
   const insightCache = new Map();
   function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
     const box = el('div', '', 'world500-scientific-insight');
@@ -3150,6 +3151,7 @@ function createObservationDashboard({
       button.disabled = true;
       result.textContent = 'AIが現象を考察しています…';
       const controller = new AbortController();
+      insightController = controller;
       const timeout = setTimeout(() => controller.abort(), 125000);
       try {
         const response = await fetch(connection.root + '/functions/v1/nexus-ai-insight', {
@@ -3164,8 +3166,8 @@ function createObservationDashboard({
           redirect: 'error',
         });
         if (response.status === 429) {
-          if (box.isConnected)
-            result.textContent = 'AI無料枠または利用上限に達しました。自動課金は行いません。';
+          if (requestGeneration === generation && box.isConnected)
+            result.textContent = 'AI無料枠または利用上限に達しました。';
           return;
         }
         if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
@@ -3203,11 +3205,12 @@ function createObservationDashboard({
         if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
         show(data);
       } catch (error) {
-        if (box.isConnected)
+        if (requestGeneration === generation && box.isConnected && !controller.signal.aborted)
           result.textContent =
             'クラウドAIを取得できません。ログイン・無料枠・サーバー設定を確認してください。';
       } finally {
         clearTimeout(timeout);
+        if (insightController === controller) insightController = null;
         insightBusy = false;
         button.disabled = false;
       }
@@ -3777,6 +3780,7 @@ function createObservationDashboard({
     favoritesOnly = false;
   function cancel() {
     generation++;
+    insightController?.abort();
     generationController?.abort();
     generationController = null;
     if (observer) {
