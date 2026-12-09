@@ -1,5 +1,4 @@
 /* GENERATED: edit frontend/encyclopedia sources; run python scripts/build_encyclopedia.py --write. */
-/* NEXUS World Observation Encyclopedia 5.2.8. No external API for fixed text. */
 (() => {
   'use strict';
   const VER = '5.2.8',
@@ -22,7 +21,6 @@
     Number.isFinite(n)
       ? Number(n.toPrecision(7)).toLocaleString('ja-JP', { maximumFractionDigits: 8 })
       : '—';
-  /* Existing compatibility content. Preserved verbatim from the old entrypoint. */
 const bundled524 = {
   'SW.json': {
     version: '5.2.4',
@@ -1618,7 +1616,6 @@ const bundled524 = {
     },
   },
 };
-  /* Encyclopedia content contract: no network, storage, or DOM dependencies. */
 function createEncyclopediaValidator() {
   const ID528 = /^[A-Z]+\.\d+$/,
     STATUS528 = ['未作成', '作成中', '作成済み', '出典確認済み', '検証済み', '要更新'],
@@ -1837,7 +1834,6 @@ function createEncyclopediaValidator() {
   }
   return { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 };
 }
-  /* Static content retrieval, revision precedence, and verified offline cache. */
 function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) {
   const { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 } = validator;
   const cache = new Map(),
@@ -2064,7 +2060,6 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
   }
   return { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 };
 }
-  /* Editorial keyword annotations for registered articles. No authored HTML. */
 const editorialTerms526 = {
   'WX.01': {
     critical: ['時刻を固定した説明では不十分', '一致するとは限りません', '酷暑日', '猛暑日'],
@@ -2326,7 +2321,6 @@ function wikipediaEditorialRules526(entry) {
     result.critical.unshift('人体の熱負荷までは分からない', '取得成功を保証しない');
     result.number.unshift('地上2m');
   }
-  // Only literal matches are emphasized; an unregistered entry gets no invented facts.
   if (typeof entry?.title_ja === 'string' && entry.title_ja.length >= 2)
     result.definition.push(entry.title_ja);
   result.critical.push('取得成功を保証しない', '実測ではない', '断定できない', '区別する');
@@ -3218,7 +3212,6 @@ function studyTools526(root, entry) {
     } else d.append(E('strong', f.expression));
     parent.append(d, E('small', f.note || ''));
   }
-  /* Existing embedded fallback figures. Preserved verbatim. */
 const figures525 = {
   'figures/WX.03/temperature.svg':
     'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%2232%22%20y%3D%2232%22%3E%E5%90%8C%E3%81%98%E6%9C%80%E9%AB%98%E3%83%BB%E6%9C%80%E4%BD%8E%E3%81%A7%E3%82%82%E5%B9%B3%E5%9D%87%E3%81%AF%E7%95%B0%E3%81%AA%E3%82%8B%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%2277%22%3EA%EF%BC%9A12%E6%99%82%E9%96%93%E3%81%9A%E3%81%A4%20%E2%86%92%2015%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%22190%22%3EB%EF%BC%9A%E9%AB%98%E6%B8%A918%E6%99%82%E9%96%93%20%E2%86%92%2017.5%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22%233b82f6%22%3E%3Crect%20x%3D%2232%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%22203%22%20width%3D%22140%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d97706%22%3E%3Crect%20x%3D%22312%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22203%22%20width%3D%22420%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-size%3D%2216%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E10%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22452%22%20y%3D%22116%22%3E20%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22102%22%20y%3D%22229%22%3E10%E2%84%83%E3%83%BB6h%3C%2Ftext%3E%3Ctext%20x%3D%22382%22%20y%3D%22229%22%3E20%E2%84%83%E3%83%BB18h%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A',
@@ -3535,7 +3528,6 @@ const figures525 = {
       start,
     );
   }
-  /* Structured editorial articles: all content is inserted as text, never HTML. */
   let math526Promise;
   function math526() {
     if (math526Promise) return math526Promise;
@@ -3980,8 +3972,6 @@ const figures525 = {
       value: numeric ? p.value_numeric : null,
     };
   }
-  // Structured display values transcribed from the existing reference register.
-  // These diagrams do not certify applicability of the selected observation.
   const indicatorComparisons = {
     'WX.15': {
       unit: 'm/s',
@@ -7741,7 +7731,6 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     });
     if (c.tab === 0) related(body, c);
     if (c.tab === 2) {
-      /* existing data comparison remains authoritative */
     }
     if (c.tab === 3) {
       body.append(E('h3', '関連資格（学習上の目安）'));
@@ -7768,6 +7757,16 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
   function draw(c) {
     if (context !== c) return;
     drawContent526(c);
+    const lineage = E('div', '観測機器・生成経路を読み込み中…');
+    body.prepend(lineage);
+    import(new URL('measurement-lineage.mjs', BASE))
+      .then(({ renderMeasurementLineage }) => {
+        if (lineage.isConnected)
+          lineage.replaceWith(renderMeasurementLineage(c, { E, section, safeLink }));
+      })
+      .catch(() => {
+        lineage.textContent = '観測機器・生成経路の個別資料は未取得です。';
+      });
     if (!c.entry) return;
     const rgb = getComputedStyle(dialog).backgroundColor.match(/\d+(?:\.\d+)?/g);
     if (rgb && rgb.length >= 3) {
