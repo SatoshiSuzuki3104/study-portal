@@ -1381,7 +1381,14 @@
     "category": "地球科学",
     "body": "氷河や棚氷から分離した氷が水上に浮かびます。平らな形と不規則な形の違いなどから氷の生成過程を考えます。",
     "url": "https://oceanservice.noaa.gov/facts/iceberg.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Iceberg_near_sanderson_hope_2007-07-24_1.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Iceberg_near_sanderson_hope_2007-07-24_1.jpg/330px-Iceberg_near_sanderson_hope_2007-07-24_1.jpg",
+      "credit": "Kim Hansen / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "氷河や棚氷から分離した氷が水上に浮かびます。平らな形と不規則な形の違いなどから氷の生成過程を考えます。 写真は2007年7月24日、グリーンランドのウペルナビク南方の海峡に浮かぶ氷山。"
   },
   {
     "id": "P36",
@@ -2539,7 +2546,14 @@
     "category": "氷河・水文",
     "body": "氷河が岩石を磨砕して生じた微粒子が水に混ざり、湖や河川の色を変えることがあります。",
     "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局・氷河地形解説"
+    "credit": "米国国立公園局・氷河地形解説",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Barrier_Lake.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Barrier_Lake.jpg/330px-Barrier_Lake.jpg",
+      "credit": "David Abercrombie / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷河が岩石を磨砕して生じた微粒子が水に混ざり、湖や河川の色を変えることがあります。 写真は2012年8月23日、カナダのガリバルディ州立公園のバリア湖。氷河粉による青緑色の水が見られます。"
   },
   {
     "id": "V66",
@@ -3514,7 +3528,14 @@
     "category": "氷河地形",
     "body": "氷河による侵食で谷底が広くなり、断面がU字状になる地形。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:U-Shaped_valley,_Glen_Clova_-_geograph.org.uk_-_477230.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg/330px-U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg",
+      "credit": "Gwen and James Anderson / U-Shaped valley, Glen Clova / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷河による侵食で谷底が広くなり、断面がU字状になる地形。 写真は英国スコットランドのグレン・クローヴァのU字谷。原典の撮影日欄とEXIFの日付が異なるため撮影日は確定していません。"
   },
   {
     "id": "P72",
@@ -3646,7 +3667,14 @@
     "category": "海岸地形",
     "body": "波による侵食と崩壊が繰り返され、急斜面を形成します。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Chalk_sea_cliff,_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg/250px-Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg",
+      "credit": "Nigel Chadwick / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "波による侵食と崩壊が繰り返され、急斜面を形成します。 写真は2008年4月13日、英国ハンドファスト岬西側の白亜質の海食崖。崖の基部には波食棚も見られます。"
   },
   {
     "id": "P85",
@@ -3662,7 +3690,14 @@
     "category": "海岸地形",
     "body": "島と陸地の間に砂礫が堆積して連結する地形。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:St_Ninian%27s_Isle_Tombolo_(2).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/St_Ninian%27s_Isle_Tombolo_%282%29.jpg/330px-St_Ninian%27s_Isle_Tombolo_%282%29.jpg",
+      "credit": "AdamKR (Adam Kerfoot-Roberts) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "島と陸地の間に砂礫が堆積して連結する地形。 写真は2010年9月19日、英国シェトランド諸島のセント・ニニアンズ島へつながる陸繋砂州。"
   },
   {
     "id": "P87",
