@@ -763,25 +763,39 @@
   }
   function addPhoto(article, art, item) {
     const photo = item.photo;
-    // Restrict image fetches to a matching official source and asset identifier.
+    // Allow only official image providers, with separate reuse terms.
+    if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
-    const match = photo && typeof photo.source === 'string' && photo.source.match(sourcePattern);
-    if (
-      !match ||
-      photo.url !== `https://cdn.${match[1]}.org/archives/images/screen/${match[2]}.jpg` ||
-      photo.license !== 'CC BY 4.0' ||
-      typeof photo.credit !== 'string' ||
-      !photo.credit
-    )
-      return;
-    const provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
+    const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
+    const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
+    const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
+    const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
+    const nasa =
+      photo.source === item.url &&
+      nasaSource.test(photo.source) &&
+      typeof photo.url === 'string' &&
+      photo.url.startsWith(nasaRoot) &&
+      nasaPath.test(photo.url.slice(nasaRoot.length)) &&
+      photo.license === 'NASA Earth Science reuse policy';
+    const esa =
+      match &&
+      photo.url === `https://cdn.${match[1]}.org/archives/images/screen/${match[2]}.jpg` &&
+      photo.license === 'CC BY 4.0';
+    if (!nasa && !esa) return;
+    const provider = nasa
+      ? 'NASA Earth Observatory'
+      : match[1] === 'esawebb'
+        ? 'ESA/Webb'
+        : 'ESA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = node('a', '', '画像原典・クレジット');
     source.href = photo.source;
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
     const license = node('a', '', photo.license);
-    license.href = 'https://creativecommons.org/licenses/by/4.0/';
+    license.href = nasa
+      ? 'https://science.nasa.gov/earth/faq/'
+      : 'https://creativecommons.org/licenses/by/4.0/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
     const credit = node('span', '', photo.credit + ' ／ ');
@@ -956,7 +970,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=13', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=14', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

@@ -80,7 +80,14 @@
     "category": "地球",
     "body": "ISSから撮影されたオーロラと大気光、地上の都市光を見比べられます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/purple-haze-aurora/ISS075-E-88592_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/",
+      "credit": "ISS Crew Earth Observations Facility; Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2026年9月7日、ISSがキルギス上空約411kmで撮影。太陽風に伴う磁気圏の変動で上層大気の酸素や窒素が励起され、緑・赤・青などの発光が重なると紫色にも見えます。"
   },
   {
     "id": "V07",
@@ -96,7 +103,14 @@
     "category": "大気",
     "body": "島の風下に交互に生じるカルマン渦列。衛星画像から空気の流れを考えられます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/a-sea-of-spinning-clouds/peteriisland_oli_20260211_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/",
+      "credit": "NASA Earth Observatory/Michala Garrison; Landsat data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2026年2月11日のLandsat 8画像。南極海のピョートル1世島を回り込む風が交互に逆回転する渦を形成しました。流体のカルマン渦列を雲の模様から観察できます。"
   },
   {
     "id": "V09",
@@ -104,7 +118,14 @@
     "category": "地球",
     "body": "マラスピナ氷河の衛星画像。色を強調した観測画像で氷と堆積物の模様を追えます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/152000/152121/malaspinaglacier_oli2_2023300_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+      "credit": "NASA Earth Observatory/Wanmei Liang; Landsat data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年10月27日のLandsat 9画像。沿岸・近赤外・短波赤外の3波長を使い、水域を赤系、植生を緑、岩石を青系で強調。氷河の速度変化で曲がった堆石の筋が見えます。"
   },
   {
     "id": "V10",
@@ -112,7 +133,14 @@
     "category": "海洋",
     "body": "海面の色の変化を人工衛星で捉えます。海の生物活動を宇宙から調べる例です。",
     "url": "https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5473/Japan_AMO_2005124_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/",
+      "credit": "NASA image courtesy Jeff Schmaltz, MODIS Land Rapid Response Team at NASA GSFC",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2005年5月4日のAqua/MODIS画像。本州南方の海に植物プランクトンの増殖域が見えます。春に大陸から飛来する黄砂が鉄を供給した可能性が指摘されています。"
   },
   {
     "id": "V11",
@@ -120,7 +148,14 @@
     "category": "海洋",
     "body": "サングリントによって海面の粗さや流れの模様を見分ける手がかりが得られます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84333/crete_amo_2014184_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+      "credit": "NASA images courtesy LANCE/EOSDIS MODIS Rapid Response Team, GSFC",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年7月3日のAqua/MODIS画像。太陽光が海面で鏡面反射して衛星に届くと海面が明るく見えます。エーゲ海では島の風下の波や風の分布を読み取る手掛かりになります。"
   },
   {
     "id": "V12",
@@ -128,7 +163,14 @@
     "category": "地球",
     "body": "氷山の表面に現れた青と白の模様。融解水や氷の構造を考える資料です。",
     "url": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2025/the-final-days-of-iceberg-a-23a/iceberga23a_tmo_20251226_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+      "credit": "NASA Earth Observatory/Michala Garrison; MODIS data: NASA EOSDIS LANCE and GIBS/Worldview",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2025年12月26日のTerra/MODIS画像。1986年に分離した巨大氷山A-23Aの表面に青い融解水の池が広がりました。水の重みが亀裂を押し広げ、崩壊を促す可能性があります。"
   },
   {
     "id": "V13",
@@ -136,7 +178,14 @@
     "category": "地球",
     "body": "エルトン湖の塩類が残る湖底を衛星画像で観察します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/brightening-lake-elton-84781/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/84000/84781/wideelton_oli_2014215_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/brightening-lake-elton-84781/",
+      "credit": "NASA Earth Observatory/Mike Taylor and Adam Voiland; Landsat 8 data: U.S. Geological Survey",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2014年8月3日のLandsat 8画像。塩の析出した湖底が明るく見えます。研究では最大アルベドが2004年の0.14から2009年の0.40へ増え、流入河川の堰などの影響が指摘されました。"
   },
   {
     "id": "V14",
@@ -152,7 +201,14 @@
     "category": "海洋",
     "body": "植物プランクトンが増殖した海域を衛星観測で捉えた画像です。",
     "url": "https://science.nasa.gov/earth/earth-observatory/barents-sea-phytoplankton-bloom-6899/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/6000/6899/barents_amo_2006241_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/barents-sea-phytoplankton-bloom-6899/",
+      "credit": "NASA Earth Observatory/Jesse Allen; MODIS Rapid Response team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2006年8月29日のAqua/MODIS画像。ノヴァヤゼムリャ西方に植物プランクトンの増殖域が広がります。炭酸カルシウムの殻を持つ円石藻は海を青緑色に見せ、炭素循環にも関わります。"
   },
   {
     "id": "T01",
@@ -545,7 +601,14 @@
     "category": "地形",
     "body": "宇宙から砂丘の形を比較します。異なる砂丘の形が重なっていることから風と砂の移動を考えられます。",
     "url": "https://science.nasa.gov/earth/earth-observatory/linear-and-star-dunes-151503/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/151000/151503/iss069e003278_lrg.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/linear-and-star-dunes-151503/",
+      "credit": "ISS Crew Earth Observations Facility; Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2023年4月13日にISSから撮影したサウジアラビア南東部の砂丘。約34km続く線状砂丘の上に、三本以上の腕を持つ星形砂丘が形成されています。斜光で地形の高低が分かります。"
   },
   {
     "id": "V24",
