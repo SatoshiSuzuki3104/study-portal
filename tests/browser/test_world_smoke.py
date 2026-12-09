@@ -1206,6 +1206,145 @@ def check_analysis_detail_layout_audit(page):
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
 
 
+def check_catalog_special_plots(page):
+    """Audit transformations and actual SVG output for specialized numeric cards."""
+    original_viewport = page.viewport_size
+    report = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const styles = ['index', 'convert', 'stack', 'rose'];
+                const cards = api.makeCards().filter(card => styles.includes(card.style));
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                document.getElementById('world500Chart').append(shell);
+                const checked = [];
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const dates = card.period === 'year'
+                                ? ['2022-12-31', '2023-12-31', '2024-12-31']
+                                : card.period === 'month'
+                                    ? ['2024-01-31', '2024-02-29', '2024-03-31']
+                                    : ['2024-02-28', '2024-02-29', '2024-03-01'];
+                            const raw = card.metrics.map((metric, i) => {
+                                const unit = metric.unit || '';
+                                const row = {metric_id: metric.id, source_id: 'fixture',
+                                    location_id: 'fixture', data_type: 'ANALYSIS',
+                                    local_date: dates[0], payload: {canonical_unit: unit, extra: {}}};
+                                return {id: metric.id, key: api.identity(row), source: 'fixture',
+                                    location: 'fixture', locationName: '模擬データ', unit,
+                                    values: new Map(dates.map((d, j) =>
+                                        [d, card.style === 'rose' ? j * 90 : (i + 1) * (j + 1)]))};
+                            });
+                            let series = raw;
+                            let transform = true;
+                            let expectedUnit = card.unit;
+                            if (card.style === 'index') {
+                                const indexed = api.indexSeries(raw);
+                                series = indexed.series;
+                                expectedUnit = '基準日100';
+                                transform = indexed.base === dates[0] && series.every((item, i) =>
+                                    item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
+                                    && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                            } else if (card.style === 'convert') {
+                                const factors = {'ppm/年': 1000, 'ppb/年': 1, 'ppt/年': 0.001};
+                                series = api.convertGasGrowth(raw);
+                                expectedUnit = 'ppb/年';
+                                transform = series.every((item, i) =>
+                                    item.unit === expectedUnit && item.rawValues === raw[i].values
+                                    && item.rawUnit === raw[i].unit && dates.every(d =>
+                                        Math.abs(item.values.get(d) -
+                                            raw[i].values.get(d) * factors[raw[i].unit]) < 1e-9));
+                            } else if (card.style === 'stack') {
+                                transform = api.canStack(series);
+                            } else if (card.style === 'rose') {
+                                // Production rose renderer shows the selected first series.
+                                series = raw.slice(0, 1);
+                            }
+                            api.draw(root, series, card, dates[0], dates[2], true, () => {});
+                            const svg = root.querySelector('svg');
+                            let shape = false;
+                            let marks = [];
+                            if (svg && card.style === 'rose') {
+                                marks = [...svg.querySelectorAll('line[stroke-width="9"]')];
+                                const nonzero = marks.filter(mark =>
+                                    Math.hypot(Number(mark.getAttribute('x2')) - 370,
+                                        Number(mark.getAttribute('y2')) - 125) > 1e-6);
+                                shape = marks.length === 16 && nonzero.length === 3
+                                    && nonzero.every(mark => Math.abs(Math.hypot(
+                                        Number(mark.getAttribute('x2')) - 370,
+                                        Number(mark.getAttribute('y2')) - 125) - 80 / 3) < 1e-6)
+                                    && ['N', 'E', 'S', 'W'].every(label =>
+                                        [...svg.querySelectorAll('text')].some(t => t.textContent === label));
+                            } else if (svg && card.style === 'stack') {
+                                marks = [...svg.querySelectorAll('polygon[opacity="0.7"]')];
+                                shape = marks.length === series.length &&
+                                    marks.every(mark => mark.getAttribute('points').split(' ').length === 6)
+                                    && svg.querySelectorAll('[data-zero-baseline]').length === 1;
+                            } else if (svg) {
+                                marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
+                                shape = marks.length === series.length &&
+                                    svg.querySelectorAll('circle[fill]').length === series.length * 3;
+                            }
+                            const geometry = marks.every(mark => {
+                                const box = mark.getBBox();
+                                return [box.x, box.y, box.width, box.height].every(Number.isFinite)
+                                    && box.x >= -0.01 && box.y >= -0.01
+                                    && box.x + box.width <= 740.01 && box.y + box.height <= 300.01
+                                    && !/NaN|Infinity/.test(mark.getAttribute('d') ||
+                                        mark.getAttribute('points') || '');
+                            });
+                            const unit = svg?.querySelector('.world500-axis-unit');
+                            const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && transform && shape && geometry
+                                && (card.style === 'rose' || unit?.textContent === expectedUnit));
+                            checked.push({id: card.id, style: card.style, metrics: raw.length,
+                                renderedSeries: series.length, marks: marks.length, ok});
+                        } catch (error) {
+                            checked.push({id: card.id, style: card.style, ok: false,
+                                error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                } finally {
+                    shell.remove();
+                }
+                return checked;
+            }""")
+            failures = [item for item in result if not item["ok"]]
+            assert not failures, (width, failures)
+            assert {item["style"] for item in result} == {"index", "convert", "stack", "rose"}
+            report.append({"width": width, "checked": result})
+    finally:
+        page.set_viewport_size(original_viewport)
+    count = sum(len(item["checked"]) for item in report)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "special-plot-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "synthetic specialized numeric plots",
+                    "conditions": count,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic specialized numeric plot conditions; no live DB")
+
+
 def check_catalog_numeric_plots(page):
     """Render each ordinary numeric card with explicit synthetic values, not live records."""
     original_viewport = page.viewport_size
@@ -2027,6 +2166,7 @@ def main():
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
+        check_catalog_special_plots(page)
         check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
