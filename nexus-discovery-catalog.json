@@ -516,7 +516,14 @@
     "category": "宇宙",
     "body": "ロー・オフィウキ雲の近赤外線観測。星が誕生する環境の複雑なガスと塵に注目します。",
     "url": "https://science.nasa.gov/asset/webb/rho-ophiuchi-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2316a.jpg",
+      "source": "https://esawebb.org/images/weic2316a/",
+      "credit": "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "地球に最も近い星形成領域。若い星から噴出するジェットが周囲のガスに衝突し、分子状水素を光らせます。一部の星の周囲には将来の惑星系となる円盤の影も見えます。"
   },
   {
     "id": "V23",
@@ -724,7 +731,14 @@
     "category": "宇宙",
     "body": "近赤外線と中赤外線の合成観測で銀河群を見渡します。星と塵では異なる波長での見え方が異なります。",
     "url": "https://science.nasa.gov/asset/webb/stephans-quintet-nircam-and-miri-composite-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2208a.jpg",
+      "source": "https://esawebb.org/images/weic2208a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約1億5,000万画素の赤外線合成画像。5銀河のうち4銀河が約2億9,000万光年先で相互作用し、重力で引き出されたガスや塵、衝撃波、新しい星の形成を観測できます。"
   },
   {
     "id": "V29",
@@ -732,7 +746,14 @@
     "category": "宇宙",
     "body": "中赤外線観測による超新星残骸の画像。恒星の爆発後に広がる物質の構造に注目します。",
     "url": "https://science.nasa.gov/asset/webb/cassiopeia-a-miri-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2311a.jpg",
+      "source": "https://esawebb.org/images/weic2311a/",
+      "credit": "NASA, ESA, CSA, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (UGent), J. DePasquale (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約11,000光年先、直径約10光年の超新星残骸。中赤外線画像の外側では放出物質が周囲のガスに衝突し、温かい塵が光ります。内部には恒星由来の物質が複雑な筋状構造を作っています。"
   },
   {
     "id": "V30",
@@ -740,7 +761,14 @@
     "category": "宇宙",
     "body": "Webbの近赤外線観測で環状星雲の細部を見ます。恒星の進化に伴う物質放出を考える題材です。",
     "url": "https://science.nasa.gov/asset/webb/ring-nebula-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2320b.jpg",
+      "source": "https://esawebb.org/images/weic2320b/",
+      "credit": "ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約2,500光年先の惑星状星雲M57。近赤外線画像では内側の細い筋状構造が見えます。星雲には分子状水素に富む約2万個の高密度の塊があり、恒星の晩年の物質放出を調べられます。"
   },
   {
     "id": "V31",
@@ -748,7 +776,14 @@
     "category": "宇宙",
     "body": "近赤外線観測によって塵の向こうに隠れていた若い星が見えてきます。星形成領域の広がりに注目します。",
     "url": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/weic2212a.jpg",
+      "source": "https://esawebb.org/images/weic2212a/",
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約340光年幅の近赤外線モザイク画像に、塵に隠れていた数万個の若い星が写りました。大質量星の風でガスが集まり、重力によって次世代の星が形成される過程を研究できます。"
   },
   {
     "id": "V32",
