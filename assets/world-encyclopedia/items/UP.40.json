@@ -1,0 +1,1133 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.40": {
+      "metric_id": "UP.40",
+      "title_ja": "925hPaジオポテンシャル高度 日平均",
+      "title_en": "Daily mean geopotential height at 925 hPa",
+      "unit": "m",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "ジオポテンシャルは重力場における単位質量当たりの位置エネルギーに対応する量である。標準重力加速度で割ったジオポテンシャル高度は、大気の静力学的構造を記述するために利用される。指定気圧面の高さは地表気圧や温度などの大気状態によって変動する。二つの気圧面のジオポテンシャル高度の差を層厚と呼び、層の平均仮温度との関係を静力学平衡と状態方程式から導ける。高層天気図の等高度線を用いると水平の高度勾配を調べることができるが、単一地点の高度から風速は決まらない。",
+        "scope": "関連概念：ジオポテンシャル高度",
+        "difference": "NEXUSはgeopotential_height_925hPaとsurface_pressureのJST24時刻を検査し日平均を求める予報指標。現地実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "ジオポテンシャル高度",
+          "url": "https://ja.wikipedia.org/wiki/ジオポテンシャル高度"
+        },
+        "en": {
+          "title": "Geopotential height",
+          "url": "https://en.wikipedia.org/wiki/Geopotential_height"
+        },
+        "attribution": "専門資料に基づく独自説明。日英Wikipediaリンク候補、本文未照合。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "925hPaジオポテンシャル高度 日平均 — 静力学平衡・層厚・地衡風",
+        "lead": "静力学平衡・層厚・地衡風を取得仕様・科学理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "925hPaジオポテンシャル高度は925hPaとなる面の重力ポテンシャルを標準重力加速度で割った高さである。低地の大気下層の構造を調べる指標であり、固定した地上高や建物の海抜高度とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "geopotential_height_925hPaのJST24時刻を算術平均し、単位mで記録する。地表気圧の24値が必要であり、一つでも925hPa未満なら日全体を除外する。高さの受入範囲は−500～30000mである。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra514.pyのom_stability514はICON Globalの予報を用い、対象変数とsurface_pressureをJST0時から23時まで各24標本取得する。全48入力が有効であり、地表気圧がすべて対象気圧以上の場合にのみ出力する。欠測をゼロに置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar X=\\frac1{24}\\sum_{i=0}^{23}X_i",
+                  "note": "JST24時刻、全入力有効、全地表気圧≥925hPa。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の地表気圧1000hPa、平均仮温度285K、地表のジオポテンシャル高度0mなら、925hPaまでの層厚は約650mとなる。これは静力学平衡による概算であり、実際の925hPa面の標高は変化する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "925hPa面を標高約750mと固定して解釈しない。下層の気圧、温度、水蒸気、地表高度によって面の高さが変化する。ジオポテンシャル高度は重力の変化を考慮した量であり、幾何学的な距離とも厳密には異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.38の同気圧面湿度、UP.43の温位と組み合わせて下層気団の性質を調べる。850hPa等の別の気圧面との高度差は層厚に対応するが、単一気圧面の高度だけから層平均気温を求めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "静力学平衡では鉛直方向の気圧勾配は−ρgとなる。ジオポテンシャルΦは重力加速度を高さ方向に積分したもので、標準重力g0で割るとZ=Φ/g0となる。ΦはJ/kg、Zはmである。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{dp}{dz}=-\\rho g",
+                  "note": "静力学平衡。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Phi=\\int_0^z g(z')\\,dz',\\quad Z=\\Phi/g_0",
+                  "note": "J/kgとmを区別。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "湿潤空気の状態方程式を仮温度Tvで表し、静力学の式と組み合わせると二気圧面間の層厚はRd/g0と対数気圧比、対数気圧で重みづけした平均仮温度の積となる。暖かい層ほど同じ気圧差の層厚は大きい。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "Z_2-Z_1=\\frac{R_d\\overline T_v}{g_0}\\ln(p_1/p_2)",
+                  "note": "層厚公式、対数気圧平均仮温度。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta Z\\simeq287.05\\times285/9.80665\\ln(1000/925)\\simeq650",
+                  "note": "仮想m。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデ観測では気圧・温度・湿度・位置などを得て指定気圧面の高度を調べる。気球の移動や観測時刻の違いを考慮する。数値予報の地表気圧と気圧面高度には格子化や補間も関係する。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の1000～925hPa層で平均仮温度が285Kから295Kへ上がれば層厚は約22.8m増加する。地表気圧と基準面高度を固定した条件であり、気圧自体も変化する現実の大気の高度変化を一意に決めるものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho=p/(R_dT)",
+                  "note": "乾燥空気の近似、pはPa。"
+                },
+                {
+                  "type": "text",
+                  "text": "層厚公式の平均仮温度は対数気圧で重みづけする。単純な二端点の気温の平均は層内変化が小さい場合の近似である。仮温度は湿潤空気を同じ密度の乾燥空気として表す温度であり、気温と区別する。水蒸気を含む層で厳密な層厚を求めるには鉛直方向の温度と水蒸気の分布が必要になる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の1000～925hPa層厚650mを使って平均仮温度を逆算すると約285Kとなる。必要なのは上下の気圧と高度差であり、上面高度だけでは基準面の高度を知らなければ計算できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は24時刻の標本を等しい重みで平均した値である。時刻別のピーク、継続時間、変化の順序は保持しない。非線形な物理式では平均を先に取る場合と各時刻の計算値を平均する場合で結果が異なる可能性がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "f=2\\Omega\\sin\\varphi,\\quad |V_g|=g_0|\\nabla_p Z|/|f|",
+                  "note": "地衡風、摩擦なし、f非零。"
+                },
+                {
+                  "type": "text",
+                  "text": "水平高度勾配を地衡風へ変換する式では緯度によるコリオリパラメータの違いが重要である。同じ高度勾配でも緯度が異なると近似風速が変わる。実際の下層では摩擦や曲率、加速度が存在し、地衡風の関係のみで風を表すことができない場合がある。気象図で等高度線の向きと風向を照合する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気圧面天気図では等高度線の分布が風や気圧傾度に関係する。925hPa面の一点の高度だけでは水平勾配が分からないため、地衡風を計算するには周辺格子と緯度の情報が必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気圧面高度の高低を全国共通の悪天や設備危険の閾値として扱わない。季節、地域、地表気圧、気温分布による違いがある。日平均高度だけで前線や低気圧の中心を決定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な気象判断に利用する場合は気象庁などの観測や発表資料を確認する。この指標のみで天候、警報、作業可否を決定しない。特定の時刻に関する解析と日平均の予報指標の違いを理解する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の北緯35度で100km当たり高度が10m変化するなら、地衡風の速さは約11.7m/sとなる。摩擦を無視した定常的な水平運動の近似であり、925hPaの実際の風速や地上風を示さない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大気下層では地表摩擦や地形、非定常な運動によって地衡風近似からのずれが生じる。等高度線と風向の関係を調べる場合にも水平勾配とコリオリパラメータが必要で、赤道近傍では単純式を適用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検算では高さの単位、地表気圧、対象気圧面、24時刻の完全性、モデルと取得時刻を確認する。地上気圧の代わりに海面更正気圧を使うと山地で地下気圧面の判定を誤る可能性がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には元の24標本、対応する地表気圧、欠測理由、集約式、対象日時、地点座標、モデル版を残す。地表気圧が基準に等しい場合は現行コードでは除外しないが、地形との物理的な関係は別途確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データ比較では元の時刻列を保存して、予報更新による値の変化と実際の観測による変化を区別する。地表気圧の条件を満たさない日を平均対象から除く現行仕様では、有効日だけを使った長期統計が地形や気象条件による選択偏差を持つ可能性がある。欠測日数とその理由を記録し、欠測をゼロと解釈せず比較対象の期間を統一する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気圧面高度は総観気象の場を理解するために役立つが、公共施設の地盤標高や機器の設置標高を測る指標ではない。電気設備の標高条件や冷却性能を評価する場合は現地標高と設計仕様を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の乾燥空気で925hPa、285Kなら密度は約1.13kg/m³である。空気密度は送風や冷却、絶縁などの条件に関係するが、気圧面高度だけでは地上の密度を計算できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は換気設備や屋外機器の設計条件に含まれる標高・周囲温度・気圧を確認する。予報の925hPa高度を敷地の標高として台帳へ転記せず、測量資料や現地条件を使う。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の静力学・層厚・地衡風、技術士一次の流体力学、電験二種一次の流体・冷却、一級建築士の環境工学に関連する。ジオポテンシャルと高さ、層厚と気圧面の定義を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は仮想の二気圧面間の層厚を異なる平均仮温度で計算し、温度変化の感度を求めることである。さらに水平高度勾配を与えて地衡風を計算し、低層の実風との違いを説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "geopotential_height_925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象気圧面は",
+                  "answer": "925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "2変数各24、計48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "算術平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面未満なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面に等しい場合は",
+                  "answer": "現行コードでは他条件が有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧で代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均から極値時刻が分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は固定高度か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力値域は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設の安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ジオポテンシャル高度の単位は",
+                  "answer": "m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ジオポテンシャルの単位は",
+                  "answer": "J/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "925hPa面の高さは固定か",
+                  "answer": "固定でない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "静力学平衡の気圧勾配は",
+                  "answer": "−ρg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ気圧比で層が暖かくなると",
+                  "answer": "層厚が増える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧の代わりに海面更正気圧を使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "一点の高度だけで地衡風は求まるか",
+                  "answer": "求まらない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.40/definition.svg",
+            "alt": "気圧面と地形",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.40/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.40/physics.svg",
+            "alt": "静力学平衡・層厚・地衡風",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.40/pipeline.svg",
+            "alt": "地下気圧面除外",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.40/aggregate.svg",
+            "alt": "仮想集約",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.40/comparison.svg",
+            "alt": "比較条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "高層天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kurashi/upper_map.html",
+          "section": "指定気圧面の天気図",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OBS",
+          "organization": "気象庁",
+          "title": "高層気象情報カタログ",
+          "url": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=KosoKish",
+          "section": "指定気圧面・高層気象要素",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "American Meteorological Society",
+          "title": "Hypsometric equation",
+          "url": "https://glossary.ametsoc.org/wiki/hypsometric-equation/",
+          "section": "飽和基準または層厚",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "Stull / LibreTexts",
+          "title": "Hypsometric Equation",
+          "url": "https://geo.libretexts.org/Bookshelves/Meteorology_and_Climate_Science/Practical_Meteorology_%28Stull%29/01%3A_Atmospheric_Basics/1.10%3A_Hypsometric_Equation",
+          "section": "静力学と状態方程式",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world500_catalog.json",
+          "section": "UP.38–40",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world_backend/extra514.py",
+          "section": "om_stability514、day_values、parse、run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "静力学平衡・層厚・地衡風"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計測・設備保守"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "大気熱力学・流体"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "熱湿気・環境工学"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.38",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.39",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.43",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.44",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST全24時刻の2変数が有効で、地表気圧が全て925hPa以上のICON Global予報のみ。算術平均。実測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "925hPaジオポテンシャル高度 日平均です。",
+            "対象気圧面の24時刻のモデル値を平均します。",
+            "地表気圧が対象気圧未満の時刻があれば日全体を除外します。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "geopotential_height_925hPaのJST24時刻を算術平均し、単位mで記録する。地表気圧の24値が必要であり、一つでも925hPa未満なら日全体を除外する。高さの受入範囲は−500～30000mである。",
+            "仮想の地表気圧1000hPa、平均仮温度285K、地表のジオポテンシャル高度0mなら、925hPaまでの層厚は約650mとなる。これは静力学平衡による概算であり、実際の925hPa面の標高は変化する。",
+            "925hPa面を標高約750mと固定して解釈しない。下層の気圧、温度、水蒸気、地表高度によって面の高さが変化する。ジオポテンシャル高度は重力の変化を考慮した量であり、幾何学的な距離とも厳密には異なる。",
+            "現地実測・固定高度の値ではありません。",
+            "物理量の比較には同時刻の気温や他の気圧面が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "静力学平衡",
+          "層厚"
+        ],
+        "definition": [
+          "気圧面",
+          "日平均"
+        ],
+        "contrast": [
+          "地表気圧",
+          "海面更正気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地計測"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}
