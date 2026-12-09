@@ -1809,24 +1809,20 @@ def main():
                     "  function chart() {\n    return observationDashboard.render();\n  }"
                 )
                 assert content.count(export_anchor) == content.count(instance_anchor) == 1
-                ledger_anchor = (
-                    "            for (const [date, items] of ds.slice(page * 20, (page + 1) * 20)) {"
-                )
+                ledger_anchor = "            for (const [date, items] of "
+                ledger_anchor += "ds.slice(page * 20, (page + 1) * 20)) {"
                 assert content.count(ledger_anchor) == 1
                 ledger_start = content.index(ledger_anchor)
                 ledger_end = content.index("            return;\n", ledger_start)
                 ledger_source = content[ledger_start:ledger_end]
-                fixture_export = (
-                    "  function fixtureRenderEventRows(chart, rows, page) {\n"
-                    "    const dates = new Map();\n"
-                    "    for (const r of rows) {\n"
-                    "      if (!dates.has(r.local_date)) dates.set(r.local_date, []);\n"
-                    "      dates.get(r.local_date).push(r);\n"
-                    "    }\n"
-                    "    const ds = [...dates];\n"
-                    + ledger_source
-                    + "  }\n  return {\n    draw,\n    fixtureRenderEventRows,\n    makeCards,\n"
-                )
+                fixture_export = "  function fixtureRenderEventRows(chart, rows, page) {\n"
+                fixture_export += "    const dates = new Map();\n"
+                fixture_export += "    for (const r of rows) {\n"
+                fixture_export += "      if (!dates.has(r.local_date)) dates.set(r.local_date, []);\n"
+                fixture_export += "      dates.get(r.local_date).push(r);\n"
+                fixture_export += "    }\n    const ds = [...dates];\n"
+                fixture_export += ledger_source
+                fixture_export += "  }\n  return {\n    draw,\n    fixtureRenderEventRows,\n    makeCards,\n"
                 content = content.replace(export_anchor, fixture_export)
                 content = content.replace(
                     instance_anchor,
