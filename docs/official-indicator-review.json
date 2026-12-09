@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 390,
-  "individual_review_pending": 310,
+  "official_reference_added": 461,
+  "individual_review_pending": 239,
   "metrics": [
     {
       "id": "WX.01",
@@ -1196,48 +1196,66 @@
       "name": "M級以上フレア数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.06",
       "name": "太陽風速度",
       "category": "SW",
       "unit": "km/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.07",
       "name": "太陽風密度",
       "category": "SW",
       "unit": "個/cm³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.08",
       "name": "太陽風温度",
       "category": "SW",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.09",
       "name": "惑星間磁場強度",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.10",
       "name": "磁場Bz",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.11",
@@ -1456,72 +1474,99 @@
       "name": "満潮時刻（複数）",
       "category": "SEA",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.02",
       "name": "満潮潮位（複数）",
       "category": "SEA",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.03",
       "name": "干潮時刻（複数）",
       "category": "SEA",
       "unit": "JST",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.04",
       "name": "干潮潮位（複数）",
       "category": "SEA",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.05",
       "name": "日内潮位差",
       "category": "SEA",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.06",
       "name": "潮回り",
       "category": "SEA",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.07",
       "name": "推算潮位（時別）",
       "category": "SEA",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/suisan/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.08",
       "name": "実測潮位（時別）",
       "category": "SEA",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.09",
       "name": "潮位偏差",
       "category": "SEA",
       "unit": "cm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.10",
@@ -1800,16 +1845,22 @@
       "name": "世界M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.02",
       "name": "日本周辺M3以上地震数（定義域固定）",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.03",
@@ -1832,8 +1883,11 @@
       "name": "世界最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.06",
@@ -1856,16 +1910,22 @@
       "name": "最大規模地震の深さ",
       "category": "EQ",
       "unit": "km",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.09",
       "name": "最大規模地震の震央",
       "category": "EQ",
       "unit": "地名",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.10",
@@ -5377,80 +5437,110 @@
       "name": "全球 M5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.17",
       "name": "全球 M6以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.18",
       "name": "全球 M7以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.19",
       "name": "全球 M4.5以上 浅発地震数（70km未満）",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.usgs.gov/programs/earthquake-hazards/determining-depth-earthquake",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.20",
       "name": "全球 M4.5以上 中深発地震数（70–300km未満）",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.usgs.gov/programs/earthquake-hazards/determining-depth-earthquake",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.21",
       "name": "全球 M4.5以上 深発地震数（300km以上）",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.usgs.gov/programs/earthquake-hazards/determining-depth-earthquake",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.22",
       "name": "全球 M4.5以上 地震深さ中央値",
       "category": "EQ",
       "unit": "km",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.23",
       "name": "日本周辺固定矩形 M4以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.24",
       "name": "日本周辺固定矩形 M5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.25",
       "name": "日本周辺固定矩形 最大マグニチュード（M3以上）",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "FIN.51",
@@ -6018,40 +6108,55 @@
       "name": "太陽風速度 早朝平均",
       "category": "SW",
       "unit": "km/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.22",
       "name": "太陽風速度 早朝最大",
       "category": "SW",
       "unit": "km/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.23",
       "name": "太陽風陽子密度 早朝平均",
       "category": "SW",
       "unit": "個/cm³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.24",
       "name": "太陽風陽子密度 早朝最大",
       "category": "SW",
       "unit": "個/cm³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.25",
       "name": "太陽風陽子温度 早朝平均",
       "category": "SW",
       "unit": "K",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.26",
@@ -6066,48 +6171,66 @@
       "name": "惑星間磁場Bt 早朝平均",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.28",
       "name": "惑星間磁場Bt 早朝最大",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.29",
       "name": "惑星間磁場Bz GSM 早朝平均",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.30",
       "name": "惑星間磁場Bz GSM 早朝最小",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.31",
       "name": "惑星間磁場By GSM 早朝平均",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.32",
       "name": "南向き磁場Bz 早朝時間割合",
       "category": "SW",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/products/solar-wind",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.33",
@@ -6130,24 +6253,33 @@
       "name": "C級X線フレア数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.36",
       "name": "M級X線フレア数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.37",
       "name": "X級X線フレア数",
       "category": "SW",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.38",
@@ -6346,192 +6478,264 @@
       "name": "アラスカ周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.27",
       "name": "アラスカ周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.28",
       "name": "カリフォルニア周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.29",
       "name": "カリフォルニア周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.30",
       "name": "中米周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.31",
       "name": "中米周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.32",
       "name": "アンデス西岸周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.33",
       "name": "アンデス西岸周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.34",
       "name": "アイスランド周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.35",
       "name": "アイスランド周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.36",
       "name": "地中海周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.37",
       "name": "地中海周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.38",
       "name": "ヒマラヤ周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.39",
       "name": "ヒマラヤ周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.40",
       "name": "台湾周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.41",
       "name": "台湾周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.42",
       "name": "インドネシア周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.43",
       "name": "インドネシア周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.44",
       "name": "フィリピン周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.45",
       "name": "フィリピン周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.46",
       "name": "ニュージーランド周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.47",
       "name": "ニュージーランド周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.48",
       "name": "トンガ・フィジー東方周辺 固定矩形 M4.5以上地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.49",
       "name": "トンガ・フィジー東方周辺 固定矩形 M4.5以上最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "CLM.01",
@@ -6546,24 +6750,33 @@
       "name": "南極振動 AAO 日指数",
       "category": "CLM",
       "unit": "指数",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/aao_index.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "CLM.03",
       "name": "北大西洋振動 NAO 日指数",
       "category": "CLM",
       "unit": "指数",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/nao_index.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     },
     {
       "id": "CLM.04",
       "name": "太平洋・北米パターン PNA 日指数",
       "category": "CLM",
       "unit": "指数",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/new.pna_body.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_or_aggregation_basis_only",
+      "applicability_review": "pending"
     }
   ]
 }
