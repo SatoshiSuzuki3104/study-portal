@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P50: [
+        'https://commons.wikimedia.org/wiki/File:Tarumae_Lava_Dome_and_Fumaroles.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tarumae_Lava_Dome_and_Fumaroles.jpg/330px-Tarumae_Lava_Dome_and_Fumaroles.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P78: [
+        'https://commons.wikimedia.org/wiki/File:Erratic.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Erratic.jpg/330px-Erratic.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P79: [
+        'https://commons.wikimedia.org/wiki/File:Glacial_striations.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Glacial_striations.JPG/330px-Glacial_striations.JPG',
+        'Public Domain',
+      ],
+      P82: [
+        'https://commons.wikimedia.org/wiki/File:High_Stacks_Flamborough_Head.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/38/High_Stacks_Flamborough_Head.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P83: [
+        'https://commons.wikimedia.org/wiki/File:Bako_Sea_stack.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bako_Sea_stack.jpg/250px-Bako_Sea_stack.jpg',
+        'CC BY-SA 4.0',
+      ],
       P42: [
         'https://commons.wikimedia.org/wiki/File:YellowstoneMudpit.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/0/09/YellowstoneMudpit.jpg',
