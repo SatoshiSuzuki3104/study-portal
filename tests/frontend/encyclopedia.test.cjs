@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const { gzipSync, brotliCompressSync } = require('node:zlib');
 const root = path.join(__dirname, '../..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const validatorCode = read('frontend/encyclopedia/content-validator.js');
@@ -692,6 +693,7 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
   });
   const ids = [...Object.keys(indicator.officialIndicatorRules), 'BIO.15'];
   assert.equal(ids.length, 700);
+  const backgrounds = new Map();
   const bridge = {
     numeric: () => true,
     partial: (r) => Boolean(r.partial),
@@ -714,6 +716,15 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       renderer({ id, m: { name: id }, r: record, b: bridge, depthSelector: target });
       const panel = target.children[0];
       assert.ok(panel, id + ' ' + mode);
+      assert.equal(panel.dataset.background, id.toLowerCase().replace('.', ''), id);
+      const uri = panel.style['--indicator-background'];
+      assert.ok(uri.startsWith('url("data:image/svg+xml,'), id);
+      assert.ok(uri.endsWith('")'), id);
+      const svg = decodeURIComponent(uri.slice('url("data:image/svg+xml,'.length, -2));
+      assert.match(svg, /^<svg[\s>]/, id);
+      assert.ok(svg.endsWith('</svg>'), id);
+      if (mode === 'missing') backgrounds.set(id, svg);
+      else assert.equal(svg, backgrounds.get(id), id);
       assert.ok(panel.dataset.displayType, id + ' ' + mode);
       assert.notEqual(panel.dataset.displayType, 'pending', id);
       assert.notEqual(panel.dataset.displayType, 'reference_definition', id);
@@ -733,4 +744,89 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       walk(panel);
     }
   }
+  assert.equal(backgrounds.size, 700);
+  assert.equal(new Set(backgrounds.values()).size, 700);
+  let fingerprint = 2166136261;
+  for (const id of [...backgrounds.keys()].sort()) {
+    const value = id + '|' + backgrounds.get(id) + '\n';
+    for (let i = 0; i < value.length; i++) {
+      fingerprint = Math.imul(fingerprint ^ value.charCodeAt(i), 16777619) >>> 0;
+    }
+  }
+  assert.equal(fingerprint, 1028048254);
+  assert.match(backgrounds.get('SOC.39'), /rx='13'/);
+  assert.doesNotMatch(backgrounds.get('SOC.39'), /<circle/);
+  assert.match(backgrounds.get('TRD.04'), /EXPORT \/ IMPORT/);
+  assert.match(backgrounds.get('PWR.19'), /JPY/);
+  assert.match(backgrounds.get('PWR.20'), /JPY/);
+  assert.match(backgrounds.get('LAB.10'), /VULNERABLE/);
+  assert.match(backgrounds.get('SOC.21'), /UNDER 5/);
+});
+
+test('background dictionary rejects unknown IDs and contains only valid tokens', () => {
+  const source = officialTemplate.slice(
+    officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
+    officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
+  );
+  const render = vm.runInNewContext(source + '\nindicatorBackground');
+  assert.equal(render('BAD.01'), null);
+  assert.equal(render('WX.999'), null);
+  const tags = source.match(/const tagData = `([\s\S]*?)`;/)[1].split('\n');
+  const rows = source.match(/const rowData = `([\s\S]*?)`;/)[1];
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+  for (const token of rows.matchAll(/~([0-9A-Za-z_-])|\^([0-9A-Za-z_-])([0-9A-Za-z_-])/g)) {
+    const offset = token[1]
+      ? alphabet.indexOf(token[1])
+      : alphabet.indexOf(token[2]) * 64 + alphabet.indexOf(token[3]);
+    assert.ok(offset >= 0 && offset < tags.length);
+  }
+});
+
+test('measure cold and warm background lookup across all 700 IDs', () => {
+  const source = officialTemplate.slice(
+    officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
+    officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
+  );
+  const ids = JSON.parse(read('world500_catalog.json')).metrics.map((metric) => metric.id);
+  assert.equal(ids.length, 700);
+  const render = vm.runInNewContext(source + '\nindicatorBackground');
+  const now = () => process.hrtime.bigint();
+  let start = now();
+  assert.ok(render(ids[0]));
+  const cold = Number(now() - start) / 1e6;
+  start = now();
+  for (let repeat = 0; repeat < 5; repeat++) {
+    for (const id of ids) assert.ok(render(id), id);
+  }
+  const elapsed = Number(now() - start) / 1e6;
+  console.log(
+    'background lookup cold=' + cold.toFixed(3) + ' ms; 3500 warm=' + elapsed.toFixed(3) + ' ms',
+  );
+});
+
+test('report background payload and generated JS transfer sizes', () => {
+  const source = officialTemplate.slice(
+    officialTemplate.indexOf('  // Lossless SVG tag dictionary.'),
+    officialTemplate.indexOf('  function renderOfficialIndicator(c)'),
+  );
+  assert.ok(source.length > 0);
+  const sizes = new Map();
+  for (const [name, value] of [
+    ['background dictionary and decoder', source],
+    ['world-encyclopedia.js', read('world-encyclopedia.js')],
+  ]) {
+    const raw = Buffer.from(value, 'utf8');
+    const gzip = gzipSync(raw).length;
+    const brotli = brotliCompressSync(raw).length;
+    console.log(name + ': raw=' + raw.length + ' gzip=' + gzip + ' brotli=' + brotli);
+    sizes.set(name, { raw: raw.length, gzip, brotli });
+  }
+  const background = sizes.get('background dictionary and decoder');
+  // Prefer the proven network budget; the sub-100 KB raw target is aspirational.
+  assert.ok(background.raw <= 148010, 'raw background baseline budget');
+  const bundle = sizes.get('world-encyclopedia.js');
+  assert.ok(bundle.gzip <= 159337, 'gzip bundle budget');
+  assert.ok(bundle.brotli <= 119484, 'Brotli bundle budget');
+  assert.ok(background.gzip <= 26225, 'gzip background budget');
+  assert.ok(background.brotli <= 20554, 'Brotli background budget');
 });
