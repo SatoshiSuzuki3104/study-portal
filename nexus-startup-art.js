@@ -1081,6 +1081,88 @@
     "両端固定弦の固有振動では節の位置は変化せず、腹の振幅が大きくなります。"
   ]
 ]);
+  extraThemes.push(...[
+  [
+    "AST",
+    "系外惑星のトランジット",
+    "EXOPLANET TRANSIT",
+    "b5c8ed",
+    "惑星が恒星の手前を通過すると、観測される恒星の光量が低下することがあります。",
+    "一様な恒星面を仮定した小さな惑星では、減光の深さはおおむね半径比の二乗です。"
+  ],
+  [
+    "AST",
+    "恒星の年周視差",
+    "STELLAR PARALLAX",
+    "c4b3f3",
+    "地球の公転に伴い、近い恒星の見かけの方向が遠方の恒星に対して変化します。",
+    "年周視差が1秒角の恒星までの距離は1パーセクです。図では角度を誇張しています。"
+  ],
+  [
+    "UP CLM AIR",
+    "気温の逆転層",
+    "TEMPERATURE INVERSION",
+    "9ed6e5",
+    "気温が高度とともに上昇する層を気温逆転層と呼びます。",
+    "地表付近の安定した成層は鉛直混合を弱め、条件によって汚染物質の滞留を助長します。"
+  ],
+  [
+    "SEA AST",
+    "月と潮汐",
+    "LUNAR TIDES",
+    "8dcfdc",
+    "月による重力の空間的な差は潮汐を生じさせます。",
+    "実際の潮位は海岸形状、水深、海洋の力学、太陽の作用などにも依存し、単純な二つの膨らみとは異なります。"
+  ],
+  [
+    "RIV WAT",
+    "跳水現象",
+    "HYDRAULIC JUMP",
+    "79d9ed",
+    "開水路の射流が常流へ移行する際に水深が急増する現象を跳水と呼びます。",
+    "跳水には強い乱れとエネルギー散逸が伴い、減勢工などに利用されます。"
+  ],
+  [
+    "SCI",
+    "ヒートポンプ",
+    "HEAT PUMP CYCLE",
+    "e8ba91",
+    "蒸気圧縮式ヒートポンプは圧縮機への仕事によって低温側から高温側へ熱を移動させます。",
+    "代表的なサイクルは蒸発、圧縮、凝縮、膨張の四過程からなります。"
+  ],
+  [
+    "IND SCI",
+    "トラス構造",
+    "TRUSS LOAD PATH",
+    "b9cde6",
+    "理想的なピン接合トラスでは部材に軸方向の引張力または圧縮力が作用します。",
+    "部材力は支持条件、荷重位置、形状に依存します。図は構造解析の結果ではありません。"
+  ],
+  [
+    "SCI PWR",
+    "ホイートストンブリッジ",
+    "WHEATSTONE BRIDGE",
+    "d9ca92",
+    "四つの抵抗からなるブリッジ回路は抵抗の比較測定に利用されます。",
+    "理想的な平衡条件では二つの分圧点の電位が等しくなり、検出器に電流が流れません。"
+  ],
+  [
+    "PWR SOL",
+    "太陽電池の光起電力",
+    "PHOTOVOLTAIC CELL",
+    "f3c789",
+    "半導体が光を吸収すると電子・正孔対が生成され得ます。",
+    "接合などの内部電場による電荷分離と外部回路への取り出しによって電力を得られます。"
+  ],
+  [
+    "BIO SCI",
+    "神経の活動電位",
+    "ACTION POTENTIAL",
+    "c9b8ed",
+    "多くの神経細胞では電位依存性イオンチャネルの開閉により活動電位が生じます。",
+    "活動電位は脱分極と再分極を伴います。模式波形は特定の細胞の測定値ではありません。"
+  ]
+]);
   function extraScene(k,id){
  const n=x=>Number(x.toFixed(2));
  const many=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join('');
@@ -1417,6 +1499,121 @@
         +label(24,21,'FIXED ENDS / THIRD HARMONIC')+label(24,153,'NODES STAY FIXED');
       break;
     }
+
+    case 50: {
+      const transit=curve(t=>138-24*Math.max(0,Math.min(1,(t-.18)/.09,(.82-t)/.09)),35,250,100);
+      s=circ(160,62,35,'#79563c',G,'stroke-width="1.4"')
+        +circ(160,62,29,'#a47647','none')+circ(160,62,22,'#c6985c','none')
+        +path('M98 62H222',D,.8,dash)
+        +group(circ(124,62,7,'#081724',B,'stroke-width=".6"'),'nx-ob-transit')
+        +path('M35 108V145H285',D,.8)+path(transit,C,1.7)
+        +label(21,17,'STELLAR DISK / TRANSIT')+label(36,105,'RELATIVE FLUX')
+        +label(264,156,'TIME');
+      break;
+    }
+    case 51: {
+      s=many(20,i=>circ(22+(i*57)%275,24+(i*19)%35,.6,B,'none','opacity=".5"'))
+        +circ(160,48,4,G,'none')+circ(144,26,3,'none',B)+circ(176,26,3,'none',B)
+        +ell(160,123,62,15,D,'stroke-dasharray="3 4"')
+        +circ(160,123,9,G,'none')+circ(98,123,6,'#486d94',B)+circ(222,123,6,'#486d94',B)
+        +flow('M98 123L160 48L176 26',C)+flow('M222 123L160 48L144 26',B)
+        +label(169,47,'NEAR STAR')+label(24,16,'DISTANT BACKGROUND')
+        +label(68,149,'EARTH A')+label(218,149,'EARTH B');
+      break;
+    }
+    case 52: {
+      s=rect(24,33,128,106,'#183245',D)+rect(24,100,128,14,'#8a5c45',G)
+        +rect(24,133,128,6,'#536052',D)
+        +many(26,i=>circ(30+(i*31)%115,116+(i*11)%15,.75+(i%3)*.32,G,'none','opacity=".44"'))
+        +group(many(8,i=>path('M'+(35+i*14)+' 129V116',B,.85,'opacity=".75"')),'nx-ob-pulse')
+        +path('M190 30V139H298',D,.8)+path('M221 139L201 114L263 100L223 35',C,2)
+        +path('M185 100H295 M185 114H295',G,.7,dash)
+        +label(28,95,'INVERSION LAYER')+label(186,24,'ALTITUDE')
+        +label(237,151,'TEMPERATURE')+label(196,96,'dT/dz > 0');
+      break;
+    }
+    case 53: {
+      s=ell(150,86,57,39,C,'stroke-width="2"')+circ(150,86,39,'#254d66',B)
+        +many(4,i=>ell(150,86,12+i*7,39,D,'opacity=".55"'))
+        +path('M111 86H189 M121 61H179 M121 111H179',D,.6)
+        +circ(271,86,12,'#c3c6bc',B)+path('M208 86H253',G,1,dash)
+        +pulse(path('M93 86L78 86m0 0 6 -4m-6 4 6 4M207 86L222 86m0 0-6-4m6 4-6 4',C,1.4))
+        +label(18,23,'EQUILIBRIUM TIDE / EXAGGERATED')+label(258,110,'MOON')
+        +label(103,148,'TIDAL DEFORMATION');
+      break;
+    }
+    case 54: {
+      const surface='M20 101H111Q130 101 139 68Q150 57 165 64H299';
+      s='<path d="M20 101H111Q130 101 139 68Q150 57 165 64H299V137H20Z" fill="#28566b" stroke="none"/>'
+        +path(surface,B,1.8)+path('M20 137H299',G,2)
+        +flow('M23 116H110Q145 115 160 100H294',C)
+        +many(5,i=>ell(147+i*11,76+(i%2)*5,9,6,B,'opacity=".52"'))
+        +flow('M166 80Q143 66 139 91Q145 102 171 91',G)
+        +label(20,27,'SUPERCRITICAL')+label(213,27,'SUBCRITICAL')
+        +label(116,48,'JUMP / ROLLER')+label(24,152,'FLOW DIRECTION →');
+      break;
+    }
+    case 55: {
+      const box=(x,y,t,color)=>rect(x,y,72,26,'#243d50',color)+label(x+7,y+16,t);
+      s=box(23,73,'EVAPORATOR',B)+box(124,25,'COMPRESSOR',G)
+        +box(225,73,'CONDENSER',R)+box(124,121,'EXPANSION',C)
+        +flow('M95 86H109V38H124',B)+flow('M196 38H211V86H225',R)
+        +flow('M225 99H211V134H196',R)+flow('M124 134H109V99H95',B)
+        +path('M41 116V101m0 0-4 7m4-7 4 7',B,1.4)
+        +path('M273 69V54m0 0-4 7m4-7 4 7',R,1.4)
+        +path('M160 11V24m0 0-4-6m4 6 4-6',G,1.4)
+        +label(22,129,'HEAT IN')+label(248,45,'HEAT OUT')+label(172,15,'WORK');
+      break;
+    }
+    case 56: {
+      const nodes=Array.from({length:5},(_,i)=>[32+i*64,118]);
+      const top=Array.from({length:4},(_,i)=>[64+i*64,63]);
+      const segment=(a,b)=>path('M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1],C,1.6);
+      s=many(4,i=>segment(nodes[i],nodes[i+1])+segment(nodes[i],top[i])+segment(top[i],nodes[i+1]))
+        +many(3,i=>segment(top[i],top[i+1]))
+        +nodes.concat(top).map(p=>circ(p[0],p[1],2.5,'#1c3447',B)).join('')
+        +path('M32 120l-10 14h20Z M288 120l-10 14h20Z',G,1.1)
+        +pulse(path('M160 28V58m0 0-5-8m5 8 5-8',R,1.5))
+        +label(170,36,'LOAD')+label(20,151,'PIN-JOINTED MODEL / NOT A STRESS ANALYSIS');
+      break;
+    }
+    case 57: {
+      const resistor=(x1,y1,x2,y2)=> {
+        const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),px=-dy/len,py=dx/len;
+        const pts=Array.from({length:11},(_,i)=>{
+          const t=i/10,off=i===0||i===10?0:(i%2?3:-3);
+          return (i?'L':'M')+n(x1+t*dx+px*off)+' '+n(y1+t*dy+py*off);
+        }).join('');
+        return path(pts,C,1.4);
+      };
+      s=resistor(160,24,86,86)+resistor(160,24,234,86)+resistor(86,86,160,148)+resistor(234,86,160,148)
+        +path('M86 86H146 M174 86H234 M160 24H40V78 M40 94V148H160',B,1.2)
+        +path('M30 78H50 M35 94H45',G,1.5)
+        +circ(160,86,14,'#223d51',G)+label(153,89,'0 A')
+        +pulse(circ(160,86,19,'none',C,'opacity=".4"'))
+        +label(111,46,'R1')+label(210,46,'R3')+label(111,132,'R2')+label(210,132,'R4')
+        +label(218,20,'BALANCED BRIDGE');
+      break;
+    }
+    case 58: {
+      s=rect(69,51,182,36,'#28496d',B)+rect(69,87,182,36,'#6a424b',R)
+        +rect(69,83,182,8,'#38495b',D)
+        +many(5,i=>flow('M'+(85+i*37)+' 19V48',G))
+        +many(4,i=>circ(94+i*41,66,3,B,'none')+circ(94+i*41,109,3,'none',R))
+        +path('M69 60H43V144H277V114H251',C,1.4)
+        +flow('M69 60H43V144H277V114H251',C)
+        +label(73,47,'PHOTONS')+label(208,68,'N SIDE')+label(208,110,'P SIDE')
+        +label(120,156,'EXTERNAL CIRCUIT');
+      break;
+    }
+    case 59: {
+      s=path('M28 25V145H298',D,.9)+path('M28 119H298 M28 93H298',D,.7,dash)
+        +path('M28 119H78Q100 119 110 92Q124 20 139 37Q153 56 167 116Q178 143 204 130Q231 119 298 119',C,2)
+        +group(path('M28 119H78Q100 119 110 92Q124 20 139 37Q153 56 167 116Q178 143 204 130Q231 119 298 119',G,1.3,'stroke-dasharray="7 70"'),'nx-ob-flow')
+        +label(26,18,'MEMBRANE POTENTIAL')+label(89,54,'DEPOLARIZATION')+label(161,53,'REPOLARIZATION')
+        +label(215,90,'THRESHOLD')+label(220,115,'RESTING')+label(264,155,'TIME');
+      break;
+    }
  default:throw new RangeError('Unknown extra scene');
  }
  return `<defs><clipPath id="${id}-extra"><rect x="10" y="8" width="300" height="156" rx="5"/></clipPath></defs><g clip-path="url(#${id}-extra)">${s}</g>`;
@@ -1662,6 +1859,8 @@
 @keyframes nx-ob-turbine{to{transform:rotate(360deg)}}
 :is(#storageStartup,#nx-launch-gallery) .nx-ob-standing{transform-origin:160px 86px;animation:nx-ob-standing 4s ease-in-out infinite}
 @keyframes nx-ob-standing{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}
+:is(#storageStartup,#nx-launch-gallery) .nx-ob-transit{animation:nx-ob-transit 10s ease-in-out infinite alternate}
+@keyframes nx-ob-transit{from{transform:translateX(-22px)}to{transform:translateX(94px)}}
 @media(max-height:480px){#nx-launch-gallery .nx-launch-art svg{max-height:110px}}
 
 `;
