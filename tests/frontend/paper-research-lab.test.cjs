@@ -26,6 +26,7 @@ const sandbox = {
       return '';
     }
   },
+  paperValidKey: (id) => id && !['__proto__', 'constructor', 'prototype'].includes(id),
   paperSchema: () => '{"exploration":"探索方式"}',
   PAPER_DAILY_DEPTHS: Array.from({ length: 5 }, () => ['深度', 5, '説明']),
 };
@@ -129,4 +130,59 @@ test('notes can contain zero sources and preserve uncertainty', () => {
 test('research note format is distinct from the legacy paper import code', () => {
   assert.match(prompt('compare', 3), /別のJSONコードブロック/);
   assert.match(prompt('compare', 3), /既存論文登録コードとは混ぜない/);
+});
+
+test('research library skips invalid notes and orders valid notes by date', () => {
+  const map = {
+    older: { savedAt: '2026-12-08', note },
+    newer: { savedAt: '2026-12-09', note: { ...note, question: '別の問い' } },
+    invalid: { savedAt: '2026-12-09', note: { version: 99 } },
+    constructor: { savedAt: '2026-12-09', note },
+  };
+  const rows = sandbox.paperResearchLibraryRows(map);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0][0], 'newer');
+  assert.equal(rows[1][0], 'older');
+});
+test('library rejects duplicates, count overflow, and total-size overflow', () => {
+  const canonical = parseNote(note);
+  assert.doesNotThrow(() => sandbox.paperResearchLibraryCheck({}, canonical));
+  assert.throws(() =>
+    sandbox.paperResearchLibraryCheck({ a: { savedAt: '2026-12-09', note } }, canonical),
+  );
+  const full = Object.fromEntries(Array.from({ length: 20 }, (_, i) => ['id' + i, {}]));
+  assert.throws(() => sandbox.paperResearchLibraryCheck(full, canonical));
+  assert.throws(() => sandbox.paperResearchLibraryCheck({ a: 'x'.repeat(256000) }, canonical));
+});
+test('account guard refuses writes before touching the active data', async () => {
+  sandbox.window = { portalDiscoveryContext: () => ({ scope: 'new-account' }) };
+  let touched = false;
+  sandbox.paperData = () => {
+    touched = true;
+    throw Error('unexpected data access');
+  };
+  await assert.rejects(sandbox.paperResearchLibraryPersist('old-account', () => {}));
+  await assert.rejects(sandbox.paperResearchLibraryPersist(null, () => {}));
+  assert.equal(touched, false);
+});
+test('account-scoped persistence preserves old state on immediate failure', async () => {
+  const data = { researchNotes: { original: { savedAt: '2026-12-09', note } } };
+  sandbox.window = {
+    portalDiscoveryContext: () => ({ scope: 'account' }),
+    portalDB: { flush: async () => {} },
+  };
+  sandbox.paperData = () => data;
+  sandbox.persist = () => {};
+  sandbox.storageOK = false;
+  await assert.rejects(
+    sandbox.paperResearchLibraryPersist('account', (map) => {
+      delete map.original;
+    }),
+  );
+  assert.equal(Object.keys(data.researchNotes).join(','), 'original');
+  sandbox.storageOK = true;
+  await sandbox.paperResearchLibraryPersist('account', (map) => {
+    map.second = { savedAt: '2026-12-09', note };
+  });
+  assert.equal(Object.keys(data.researchNotes).length, 2);
 });
