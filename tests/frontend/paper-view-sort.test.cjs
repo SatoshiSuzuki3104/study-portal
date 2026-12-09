@@ -70,10 +70,13 @@ test('paper large synthetic history is scanned once with stable order', () => {
       { id: 'p' + (i % 1000), kind: i % 3 ? 'view' : 'review' },
     ]),
   );
-  const expected = manyRows.map((row) => row[0]).sort((a, b) => {
-    const count = (id) =>
-      Object.values(manyEvents).filter((event) => event.id === id && event.kind === 'view').length;
-    return count(a) - count(b);
-  });
+  const expected = manyRows
+    .map((row) => row[0])
+    .sort((a, b) => {
+      const count = (id) =>
+        Object.values(manyEvents).filter((event) => event.id === id && event.kind === 'view')
+          .length;
+      return count(a) - count(b);
+    });
   assert.deepEqual(run(manyRows, manyEvents), { ids: expected, scans: 1 });
 });
