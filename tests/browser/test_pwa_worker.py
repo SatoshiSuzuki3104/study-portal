@@ -80,7 +80,7 @@ def check_asset_payload_traffic(browser, validators=False):
     assert len(bodies) == len(urls)
     targets = (
         "world500-catalog.js?v=6.0",
-        "world500.js?v=6.0-regression-8-clock-axis-7",
+        "world500.js?v=6.0-regression-8-clock-axis-8",
         "world-encyclopedia.js?v=6.0",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
@@ -302,9 +302,9 @@ def main():
             for asset in (
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
-                "world-loader.js?v=3",
+                "world-loader.js?v=4",
                 "world500-catalog.js?v=6.0",
-                "world500.js?v=6.0-regression-8-clock-axis-7",
+                "world500.js?v=6.0-regression-8-clock-axis-8",
             ):
                 content = page.evaluate(
                     """async path => {
