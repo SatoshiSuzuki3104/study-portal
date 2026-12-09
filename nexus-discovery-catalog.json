@@ -1865,7 +1865,14 @@
     "category": "地熱",
     "body": "熱水と地熱に由来する化学反応で変質した岩石が泥となり、気体で泡立つことがあります。熱水活動の一形態です。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:YellowstoneMudpit.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/YellowstoneMudpit.jpg",
+      "credit": "ZYjacklin / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "熱水と地熱に由来する化学反応で変質した岩石が泥となり、気体で泡立つことがあります。熱水活動の一形態です。 写真は2012年7月27日、米国イエローストーン国立公園で撮影された熱水泥壺。"
   },
   {
     "id": "P43",
@@ -1873,7 +1880,14 @@
     "category": "火山",
     "body": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yellowstone_Fumarole.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yellowstone_Fumarole.jpg/330px-Yellowstone_Fumarole.jpg",
+      "credit": "ZYjacklin / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。 写真は2014年6月19日、イエローストーン国立公園の噴気孔と蒸気。"
   },
   {
     "id": "P44",
@@ -1904,7 +1918,14 @@
     "category": "火山・地質",
     "body": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。",
     "url": "https://volcano.wr.usgs.gov/vsc/glossary/lava_tube.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg",
+      "credit": "Michael Oswald / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。 写真は2003年9月14日、米国ハワイ火山国立公園のサーストン溶岩洞窟内部。"
   },
   {
     "id": "P47",
@@ -1942,7 +1963,14 @@
     "category": "火山",
     "body": "表面が粗い岩塊状になる溶岩流の形態。なめらかなパホイホイ溶岩と対比し、溶岩の流れと固化を考えます。",
     "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E2%80%98A%E2%80%98a_Lava.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/%E2%80%98A%E2%80%98a_Lava.jpg/330px-%E2%80%98A%E2%80%98a_Lava.jpg",
+      "credit": "National Park Service / Ed Shiinoki / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "表面が粗い岩塊状になる溶岩流の形態。なめらかなパホイホイ溶岩と対比し、溶岩の流れと固化を考えます。 写真は2013年3月21日撮影の博物館展示のアア溶岩実物標本。鋭く粗い表面を確認できます。流動中の溶岩ではありません。"
   },
   {
     "id": "P50",
@@ -1966,7 +1994,14 @@
     "category": "火山",
     "body": "高温の火山ガスと火山砕屑物が斜面を流れる危険な現象。噴煙柱や溶岩ドームの崩壊などで発生する場合があります。現地観察ではなく公開資料で学びます。",
     "url": "https://volcanoes.usgs.gov/vsc/glossary/pyroclastic_flow.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Mayon_pyroclastic_flow.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Mayon_pyroclastic_flow.jpg/330px-Mayon_pyroclastic_flow.jpg",
+      "credit": "Chris Newhall (USGS); M0ttyによる画像修整 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "高温の火山ガスと火山砕屑物が斜面を流れる危険な現象。噴煙柱や溶岩ドームの崩壊などで発生する場合があります。現地観察ではなく公開資料で学びます。 写真は1984年9月23日、フィリピンのマヨン火山の小規模火砕流。原典では透かし・JPEGノイズ除去の編集履歴があります。"
   },
   {
     "id": "P53",
