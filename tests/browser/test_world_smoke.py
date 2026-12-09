@@ -222,6 +222,38 @@ def check_indicator_backgrounds(browser):
             )
             assert result["count"] == 700
             measurements.append({"width": width, "dark": dark, **result})
+    # Exercise the actual optional gallery script without external network.
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    page.evaluate("""() => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'world523-dialog';
+        dialog.setAttribute('open', '');
+        dialog.append(document.querySelector('main'));
+        document.body.append(dialog);
+    }""")
+    page.add_script_tag(content=gallery)
+    toggle = page.get_by_role("button", name="背景のみ表示")
+    panel = page.locator(".official-hero")
+    for width in (1200, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator("body").evaluate(
+                "(body, dark) => body.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "true"
+            assert panel.get_attribute("role") == "img"
+            assert not panel.locator("h3").is_visible()
+            assert panel.evaluate("""panel => {
+                const style = getComputedStyle(panel, '::before');
+                return style.opacity === '1' && style.backgroundSize === 'contain'
+                    && panel.scrollWidth <= panel.clientWidth + 1;
+            }""")
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false"
+            assert panel.locator("h3").is_visible()
+            assert panel.get_attribute("role") is None
     assert not errors, errors
     assert not [url for url in requests if not url.startswith("data:")], requests
     print("Background browser checks:", json.dumps(measurements))
