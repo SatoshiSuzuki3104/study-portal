@@ -3009,6 +3009,18 @@ function createObservationDashboard({
     if (name && name !== id) return name;
     return id ? '地点名未確認（' + id + '）' : '地点不明';
   }
+  function duplicateSeriesIds(series) {
+    const seen = new Set();
+    const duplicates = new Set();
+    for (const item of series) {
+      const id = item.id;
+      // The original comparison used strict equality, so NaN never matches.
+      if (Number.isNaN(id)) continue;
+      if (seen.has(id)) duplicates.add(id);
+      else seen.add(id);
+    }
+    return duplicates;
+  }
   function labelSeries(s) {
     return (
       (byId.get(s.id)?.name || s.id) +
@@ -4353,6 +4365,7 @@ function createObservationDashboard({
         actions.append(button);
       }
       controls.append(heading, actions);
+      const duplicateIds = duplicateSeriesIds(candidates);
       for (const item of candidates) {
         const label = el('label');
         label.style.cssText =
@@ -4361,7 +4374,7 @@ function createObservationDashboard({
         check.type = 'checkbox';
         const dot = el('span', '●');
         dot.style.color = item.plotColor;
-        const duplicate = candidates.filter((other) => other.id === item.id).length > 1;
+        const duplicate = duplicateIds.has(item.id);
         const name = duplicate ? labelSeries(item) : byId.get(item.id)?.name || item.id;
         label.append(check, dot, document.createTextNode(name));
         label.title = labelSeries(item);
@@ -5176,13 +5189,14 @@ function createObservationDashboard({
     appendObservationComment(root, observationComment(series, card, start, end, true));
     appendScientificInsight(root, series, card, start, end);
     const legend = el('div', '', 'world500-chart-legend');
+    const duplicateIds = duplicateSeriesIds(series);
     series.forEach((s, i) => {
       const item = el('span');
       const sw = el('span', '● ');
       sw.style.color = s.plotColor || colors[i % colors.length];
       item.title = labelSeries(s);
       const name = byId.get(s.id)?.name || s.id;
-      const duplicate = series.filter((other) => other.id === s.id).length > 1;
+      const duplicate = duplicateIds.has(s.id);
       item.append(sw, document.createTextNode(duplicate ? labelSeries(s) : name));
       legend.append(item);
     });
