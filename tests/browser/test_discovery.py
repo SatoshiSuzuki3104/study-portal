@@ -32,7 +32,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=21":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=22":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
