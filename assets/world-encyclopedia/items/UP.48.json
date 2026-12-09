@@ -1,0 +1,1161 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.48": {
+      "metric_id": "UP.48",
+      "title_ja": "700hPa風速 日最大",
+      "title_en": "Daily maximum sampled wind speed at 700 hPa",
+      "unit": "m/s",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "風速は風の速度の大きさを示す量であり、気象学では風向、観測高度、平均時間などとともに記録する。水平風の速度成分から風速を求めることができる。地表近くでは摩擦や地形の影響があり、高層の風と地上の風が一致するとは限らない。指定気圧面の風速はその気圧となる面での値であり、固定高度の風速ではない。風速の時系列から最大値を求めるときは測定間隔や標本の定義が重要である。時刻別モデル値の最大は短時間に現れる突風の極値とは異なる。風向を含む速度ベクトルと風速の大きさも区別する。",
+        "scope": "関連概念：風速",
+        "difference": "NEXUSは700hPaのJST24標本の最大。実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "風速",
+          "url": "https://ja.wikipedia.org/wiki/風速"
+        },
+        "en": {
+          "title": "Wind speed",
+          "url": "https://en.wikipedia.org/wiki/Wind_speed"
+        },
+        "attribution": "独自説明。日英Wikipedia本文未照合。"
+      },
+      "article": {
+        "version": 1,
+        "title": "700hPa風速 日最大 — 熱風関係・鉛直ベクトルシア・運動量輸送",
+        "lead": "熱風関係・鉛直ベクトルシア・運動量輸送を取得仕様・科学理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "700hPa風速日最大は対流圏の中下層の流れの強さを理解するモデル指標である。前線の湿潤域や中層の風の変化を把握する補助となる。風速の大きさだけでは雲の移動方向や鉛直運動を決定できない。等高度線、風向、温度分布と組み合わせて大気の力学を考える。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "wind_speed_700hPaとsurface_pressureの各24時刻を使用する。全48入力が有効で地表気圧が全時刻700hPa以上の場合のみ、風速24値の最大を保存する。単位はm/s、記録種別はFCSTである。気圧面の高さは一定ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra520.pyのom_upper520はICON Global、JST0～23時の2変数各24標本を検査する。全入力が有効で全地表気圧が700hPa以上の日だけ最大を求める。欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_{\\max}=\\max_{0\\le i\\le23}V_i",
+                  "note": "全48入力有効。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE",
+                "RUN"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想23標本が15m/s、1標本が30m/sなら日最大は30m/s、平均は15.625m/sとなる。最大値を一日中の風速として扱わない。30m/sの出現時刻や継続時間は元の24時刻系列が必要であり、時刻間の極値は不明である。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "700hPa風速を地上の突風速度や積乱雲の移動速度と同一視しない。雲の移動には鉛直方向の風の分布や発達・消散も関係する。日最大風速は固定地上高度の風でも最大瞬間風速でもない。方向と速度の大きさの違いを最初に確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.41は700hPa風向円平均、UP.47は850hPa風速最大、UP.44は700–500hPa気温減率である。日最大風速と日円平均風向を結合して最大時刻の風ベクトルを作ることはできない。同時刻の速度成分や風向を用いる。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "摩擦と加速度を無視した水平運動の近似では、地衡風と気圧面のジオポテンシャル高度の水平勾配が関係する。北半球では低い高度側を左に見る向きとなる。高度場と緯度が必要であり一点の風速最大から地衡風を検証できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V=\\sqrt{u^2+v^2}",
+                  "note": "水平風速m/s。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathbf V_g=\\frac{g_0}{f}\\mathbf k\\times\\nabla_p Z",
+                  "note": "地衡風、f≠0。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱風関係は静力学平衡と地衡風近似から二気圧面の地衡風ベクトル差を層平均仮温度の水平勾配と結び付ける。熱風は独立した実風ではなく地衡風の鉛直差である。風速の日最大同士の差を熱風と呼んではならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathbf V_{g,t}-\\mathbf V_{g,b}=\\frac{R_d}{f}\\ln(p_b/p_t)\\,\\mathbf k\\times\\nabla_p\\overline T_v",
+                  "note": "層平均仮温度は対数気圧平均、地衡風・静力学近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデなどの高層観測では風速・風向・気温・湿度・位置を取得する。観測時刻と気球の位置の変化を確認し、モデル格子と観測点を区別する。24時刻のモデル最大を少数の観測時刻の最大と比べる場合は標本数の違いも考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE",
+                "RUN"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大を与える標本と次に大きい標本の差が小さい場合、誤差によって最大時刻が入れ替わる可能性がある。仮想29.9m/sと30.0m/sの差は0.1m/sしかない。各標本の不確かさから最大の不確かさを推定するには、誤差分布や時間相関も考える。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_{\\max}\\ge\\bar V",
+                  "note": "同一の有限標本集合。"
+                },
+                {
+                  "type": "text",
+                  "text": "層厚の関係Z上−Z下=(Rd/g0)平均仮温度 ln(p下/p上)と地衡風の関係を組み合わせると、熱風は(Rd/f)ln(p下/p上)を層平均仮温度の水平勾配と鉛直単位ベクトルの外積に掛けたものとなる。北緯35°、850–700hPa層、北へ100km当たり仮温度2K低下と仮定すれば東向きの地衡風差は約13.3m/sとなる。実際の700hPa日最大から求めた値ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の同時刻850hPaの速度成分(u,v)=(10,0)m/s、700hPa=(10,15)m/sとすればベクトル差の大きさは15m/sとなる。高度差1500mなら平均ベクトルシアの大きさは0.010s⁻¹となる。風速差の8.03m/sとは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "24個の時刻別モデル風速の最大は時刻間の極値を保持しない。平均、最大、継続時間、最大時刻は別の情報である。日最大同士の差は同時刻差の最大とも平均とも限らない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "S=\\frac{\\sqrt{(\\Delta u)^2+(\\Delta v)^2}}{\\Delta z}",
+                  "note": "同時刻の平均ベクトルシア s⁻¹。"
+                },
+                {
+                  "type": "text",
+                  "text": "局所直交座標では水平発散は∂u/∂x+∂v/∂y、鉛直相対渦度は∂v/∂x−∂u/∂yである。一点の風速最大ではいずれも求められない。例えば東西200kmの間で北向き成分が4m/s増加し、南北方向の東向き成分の勾配がゼロなら渦度は2×10⁻⁵s⁻¹となる。空間差分には格子間隔と座標の定義が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は700hPa、日最大、対象日、予報取得時刻、元系列、対応する気圧面高度と風向である。日平均方向や日平均温度を最大時の状態と仮定しない。鉛直シアや熱風関係を評価する際は同じ時刻の気象場を使う。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "鉛直運動量フラックスには鉛直速度や密度、乱流の共分散が関係する。中層の風が強いだけでは下層へ運ばれる運動量の量は決まらない。地表付近への運動量輸送には成層、乱流、対流などの影響がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象判断には気象庁などの観測・発表資料を確認する。指標単独で天候や作業可否を決めない。特定時刻の解析と日最大予報指標を区別する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の両気圧面で水平風速が20m/sでも、一方が東向き、他方が北向きならベクトル差は約28.3m/sとなる。風速の大きさの差は0m/sである。この例からベクトルシアとスカラーの差が異なることを理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_s\\ge p_{\\rm level}",
+                  "note": "全時刻で満たす条件。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "700hPaの湿潤域、鉛直速度、等高度線の分布を同時に調べれば大気の流れを理解する手掛かりになる。風速日最大だけで発散・収束・渦度・上昇運動を求めることはできない。これらには空間微分や鉛直速度等の情報が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全48入力、地表気圧700hPa以上、風速m/s、時刻列、有限値と値域を確認する。地表気圧699hPaが一度でもあれば日全体を除外する。最大の時刻が複数ある場合はすべて候補として記録できるが、現行指標の保存値は最大の数値のみである。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には全時刻の風速・地表気圧、モデル、対象日時、取得時刻、単位、欠測理由を残す。気圧面の条件と値域検査を別々に確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の高度勾配の変化を比較するときは緯度と気圧面をそろえる。熱風の向きは仮温度勾配に直交し、北半球では寒気側を左に見る関係となる。赤道近傍ではコリオリパラメータが小さいので単純な地衡風近似の適用に注意する。実風と理論値の差をモデルの誤りと即断せず近似の成立条件を調べる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE",
+                "RUN"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設では中層風を広域気象の背景資料として利用できるが、屋外作業の安全や機器の耐風条件は現地風速と仕様書、警報等に基づく。気圧面風速を現場の保護設定や地上風荷重に流用してはならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想30m/sは108km/hである。密度0.9kg/m³の一様流を仮定すれば動圧は405Paとなるが、地上の機器に作用する実際の荷重ではない。実際の荷重には現地の風、構造の形状、設置条件、設計基準が関係する。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\zeta=\\partial v/\\partial x-\\partial u/\\partial y",
+                  "note": "局所直交座標の鉛直相対渦度 s⁻¹。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\ \\mathrm{m/s}=3.6\\ \\mathrm{km/h}",
+                  "note": "単位換算。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は屋外機器の固定状態、計測器の設置条件、風速信号の定義、警報の受信、異常記録を確認する。予報は背景情報であり、現場の独立した計測と安全手順を維持する。高層風の最大を現場の制御設定に直接入力しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の地衡風、熱風、鉛直シア、高層天気図、技術士一次の流体力学、電験二種一次の計測、建築士の風環境に関連する。最大スカラー値と速度ベクトルを区別する。個別試験問題との照合は未実施である。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は850hPaと700hPaの時刻別風速・方向を構成し、日最大同士の差と同時刻ベクトル差を比較することである。高度を与えてシアを求め、層平均仮温度の水平勾配も与えて熱風関係を検算する。運動量フラックスの追加条件も整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "wind_speed_700hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は",
+                  "answer": "700hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力変数数は",
+                  "answer": "2。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "24風速の最大。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面と等しければ",
+                  "answer": "他条件が有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧を代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大時刻は保存値から分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0m/sは有効値か",
+                  "answer": "有効になり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "200m/s上限は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "23標本15と1標本30m/sの最大は",
+                  "answer": "30m/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧699hPaの時刻があれば",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30m/sは何km/hか",
+                  "answer": "108km/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "風速が同じでも方向が異なればベクトルシアはあるか",
+                  "answer": "あり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大風速と円平均方向で最大時ベクトルを作れるか",
+                  "answer": "作れない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "熱風は二気圧面の何の差か",
+                  "answer": "地衡風ベクトルの差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "速度差15m/s、高度差1500mのシアは",
+                  "answer": "0.010s⁻¹。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.48/definition.svg",
+            "alt": "気圧面と地形",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.48/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.48/physics.svg",
+            "alt": "熱風関係・鉛直ベクトルシア・運動量輸送",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.48/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra520.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.48/aggregate.svg",
+            "alt": "最大と平均",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.48/comparison.svg",
+            "alt": "専門理論比較",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "モデル・気圧面変数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/8da4aa5552c343c23db1cba716a77648aab5b315/world500_catalog.json",
+          "section": "UP.48",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra520.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/8da4aa5552c343c23db1cba716a77648aab5b315/world_backend/extra520.py",
+          "section": "om_upper520・forecast",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "American Meteorological Society",
+          "title": "thermal wind equation",
+          "url": "https://glossary.ametsoc.org/wiki/thermal-wind-equation/",
+          "section": "地衡風の鉛直差",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "Purdue University",
+          "title": "Thermal wind",
+          "url": "https://web.ics.purdue.edu/~dchavas/teaching/interactive/thermal-wind.html",
+          "section": "層厚と熱風",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MORE",
+          "organization": "Stull / LibreTexts",
+          "title": "Thermal Wind Effect",
+          "url": "https://geo.libretexts.org/Bookshelves/Meteorology_and_Climate_Science/Practical_Meteorology_%28Stull%29/11%3A_General_Circulation/11.05%3A_Section_6-",
+          "section": "静力学・地衡風からの導出",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "RUN",
+          "organization": "Open-Meteo",
+          "title": "Single Runs API",
+          "url": "https://open-meteo.com/en/docs/single-runs-api",
+          "section": "気圧面変数と予報更新の区別",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "熱風関係・鉛直ベクトルシア・運動量輸送"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "気象計測・設備保守"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "流体力学・統計"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "風環境"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.46",
+          "relation": "気圧面の風速・方向・熱力学の比較"
+        },
+        {
+          "id": "UP.47",
+          "relation": "気圧面の風速・方向・熱力学の比較"
+        },
+        {
+          "id": "UP.49",
+          "relation": "気圧面の風速・方向・熱力学の比較"
+        },
+        {
+          "id": "UP.50",
+          "relation": "気圧面の風速・方向・熱力学の比較"
+        },
+        {
+          "id": "UP.41",
+          "relation": "気圧面の風速・方向・熱力学の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面の風速・方向・熱力学の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全48入力有効、全地表気圧≥700hPa、24風速の最大。FCST。最大瞬間風速ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "700hPa風速 日最大です。",
+            "24個の時刻別モデル風速の最大を求めます。",
+            "地上風・最大瞬間風速とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "wind_speed_700hPaとsurface_pressureの各24時刻を使用する。全48入力が有効で地表気圧が全時刻700hPa以上の場合のみ、風速24値の最大を保存する。単位はm/s、記録種別はFCSTである。気圧面の高さは一定ではない。",
+            "仮想23標本が15m/s、1標本が30m/sなら日最大は30m/s、平均は15.625m/sとなる。最大値を一日中の風速として扱わない。30m/sの出現時刻や継続時間は元の24時刻系列が必要であり、時刻間の極値は不明である。",
+            "700hPa風速を地上の突風速度や積乱雲の移動速度と同一視しない。雲の移動には鉛直方向の風の分布や発達・消散も関係する。日最大風速は固定地上高度の風でも最大瞬間風速でもない。方向と速度の大きさの違いを最初に確認する。",
+            "地下気圧面は日全体を除外します。",
+            "元系列と同時刻の風向を確認します。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "地衡風",
+          "熱風"
+        ],
+        "definition": [
+          "気圧面",
+          "日最大"
+        ],
+        "contrast": [
+          "最大瞬間風速",
+          "地表気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}
