@@ -88,3 +88,28 @@ function createObservationRepository() {
   }
   return { cfg, req, allRows, cacheGet, cachePut };
 }
+
+/* Share automatic observation loads without changing their observation timestamps. */
+function createObservationLoadGate(now = Date.now) {
+  const ttl = 5 * 60 * 1000;
+  let active = null;
+  function run(key, task, force = false) {
+    if (active?.key === key) {
+      if (active.pending) return active.promise;
+      if (!force && active.success && now() - active.started < ttl) return active.promise;
+    }
+    const entry = { key, started: now(), pending: true, success: false, promise: null };
+    active = entry;
+    entry.promise = Promise.resolve()
+      .then(() => (active === entry ? task() : false))
+      .then((success) => {
+        entry.success = success === true;
+        return success;
+      })
+      .finally(() => {
+        entry.pending = false;
+      });
+    return entry.promise;
+  }
+  return { run };
+}
