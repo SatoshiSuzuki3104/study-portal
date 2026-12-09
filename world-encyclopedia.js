@@ -2068,7 +2068,18 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
 const editorialTerms526 = {
   'WX.01': {
     critical: ['時刻を固定した説明では不十分', '一致するとは限りません', '酷暑日', '猛暑日'],
-    principle: ['直達日射', '地表面熱収支', '熱収支', '太陽高度', '熱の蓄積', '地方太陽時', '顕熱', '潜熱', '日最高気温', '通風筒'],
+    principle: [
+      '直達日射',
+      '地表面熱収支',
+      '熱収支',
+      '太陽高度',
+      '熱の蓄積',
+      '地方太陽時',
+      '顕熱',
+      '潜熱',
+      '日最高気温',
+      '通風筒',
+    ],
     practice: ['冷房顕熱負荷', '冷房負荷', '設備運転', '浄水場'],
     number: ['40℃以上', '35℃以上', '30℃以上', '25℃以上', '12時', '2.54時間'],
     advanced: ['一次応答', '時定数', '大気境界層', '位相遅れ'],
@@ -2225,7 +2236,15 @@ const editorialTerms526 = {
     contrast: ['売買価格', 'クーポン', '政策金利'],
   },
 };
-const editorialRoles526 = ['critical', 'contrast', 'definition', 'principle', 'number', 'practice', 'advanced'];
+const editorialRoles526 = [
+  'critical',
+  'contrast',
+  'definition',
+  'principle',
+  'number',
+  'practice',
+  'advanced',
+];
 
 function editorialRules526(entry) {
   const custom = entry?.emphasis;

@@ -159,8 +159,17 @@ test('editorial keywords preserve text, prefer longer terms and cap emphasis', (
   assert.ok(result.length <= 4);
   assert.ok(result.reduce((n, match) => n + match.end - match.start, 0) <= input.length * 0.3);
   assert.equal(editorial.selectEditorial526('熱収支', { principle: ['熱収支'] }).length, 0);
-  assert.equal(editorial.selectEditorial526('値は140℃以上という仮定です。', { number: ['40℃以上'] }).length, 0);
+  assert.equal(
+    editorial.selectEditorial526('値は140℃以上という仮定です。', { number: ['40℃以上'] }).length,
+    0,
+  );
   assert.equal(Object.keys(editorial.editorialTerms526).length, 18);
-  assert.equal(Object.keys(editorial.editorialRules526({ metric_id: 'UNREGISTERED.01' })).length, 0);
-  assert.equal(Object.keys(editorial.editorialRules526({ emphasis: { evil: ['<script>'] } })).length, 0);
+  assert.equal(
+    Object.keys(editorial.editorialRules526({ metric_id: 'UNREGISTERED.01' })).length,
+    0,
+  );
+  assert.equal(
+    Object.keys(editorial.editorialRules526({ emphasis: { evil: ['<script>'] } })).length,
+    0,
+  );
 });
