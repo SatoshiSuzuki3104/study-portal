@@ -2415,7 +2415,14 @@
     "category": "気象",
     "body": "雷雨からの冷気外出流などで砂塵が持ち上がり、壁のように進む現象。視程が急低下するため安全な屋内で避難します。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Haboob_(dust_storm)_in_suburbs_of_Phoenix_Arizona.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg/330px-Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg",
+      "credit": "Charles Kazilek (Ckazilek) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "雷雨からの冷気外出流などで砂塵が持ち上がり、壁のように進む現象。視程が急低下するため安全な屋内で避難します。 写真は2016年9月15日、米国アリゾナ州チャンドラーへ接近する砂塵嵐（ハブーブ）。"
   },
   {
     "id": "P59",
@@ -3823,7 +3830,14 @@
     "category": "気象",
     "body": "冷たい空気が比較的暖かい水面を通過し、水蒸気が凝結する現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Steamfog.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Steamfog.JPG",
+      "credit": "Jesster79 / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "冷たい空気が比較的暖かい水面を通過し、水蒸気が凝結する現象。 写真は2005年12月の日の出時、米国ミシシッピ川から立ち上る蒸気霧。"
   },
   {
     "id": "P94",
@@ -3855,7 +3869,14 @@
     "category": "気象",
     "body": "雷雨の雲底の一部が低く垂れ下がる現象。必ず竜巻を伴うわけではありません。",
     "url": "https://www.weather.gov/oun/stormspotting",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Wall_cloud12_-_NOAA.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Wall_cloud12_-_NOAA.jpg/330px-Wall_cloud12_-_NOAA.jpg",
+      "credit": "NOAA Photo Library / NOAA Central Library / OAR/ERL/NSSL / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "雷雨の雲底の一部が低く垂れ下がる現象。必ず竜巻を伴うわけではありません。 写真は1984年6月2日、米国オクラホマ州の壁雲（NOAA画像ID nssl0133）。"
   },
   {
     "id": "P98",
@@ -3871,7 +3892,14 @@
     "category": "気象",
     "body": "雪片などに過冷却水滴が付着して丸みを帯びた氷粒になる現象。",
     "url": "https://www.weather.gov/lub/wxglossary",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Graupel.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Graupel.jpg/330px-Graupel.jpg",
+      "credit": "Logi Aer / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "雪片などに過冷却水滴が付着して丸みを帯びた氷粒になる現象。 写真は定規と並べた雪あられ（graupel）。原典の撮影日欄とEXIFの日付が異なるため撮影日は確定していません。"
   },
   {
     "id": "P100",
@@ -3879,6 +3907,13 @@
     "category": "気象",
     "body": "液体の雨滴が地面や物体に当たって凍結する現象。道路や送電線への着氷に注意します。",
     "url": "https://www.weather.gov/btv/product_descriptions",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Ice_on_a_branch_in_Bois-de-Coulonge.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ice_on_a_branch_in_Bois-de-Coulonge.jpg/330px-Ice_on_a_branch_in_Bois-de-Coulonge.jpg",
+      "credit": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons（縮小画像）",
+      "license": "CC0 1.0"
+    },
+    "summary": "液体の雨滴が地面や物体に当たって凍結する現象。道路や送電線への着氷に注意します。 写真は2023年12月30日、カナダ・ケベック市のボワ・ド・クーロンジュ公園で着氷性の雨によって枝に形成された透明な氷。降雨そのものではなく着氷の結果を示します。"
   }
 ]
