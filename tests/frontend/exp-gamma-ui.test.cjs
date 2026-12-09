@@ -219,14 +219,16 @@ test('EX04 optional save controls require approval and restore progress', async 
       },
       async commit(proposal) {
         writes++;
-        stored = { status: 'stored', revision: proposal.revision, record: proposal.record };
+        const { revision, record } = proposal;
+        stored = { status: 'stored', revision, record };
         return stored;
       },
     },
   };
   const mount = ui.mountEngineeringLab(root, () => context);
   const resume = '保存記録から再開：非常用発電機の始動失敗';
-  assert.equal(find(root, (node) => node.textContent === resume), undefined);
+  const unavailable = find(root, (node) => node.textContent === resume);
+  assert.equal(unavailable, undefined);
   context.checkpointPersistenceAllowed = true;
   mount.refresh();
   assert.equal(reads, 0);
@@ -234,11 +236,13 @@ test('EX04 optional save controls require approval and restore progress', async 
   click(root, '立入・操作を制限し、責任者に連絡して影響を確認する。');
   await click(root, '演習記録を保存する');
   assert.equal(writes, 1);
-  assert.ok(find(root, (node) => node.textContent === '確認済み保存版：1'));
+  const version = find(root, (node) => node.textContent === '確認済み保存版：1');
+  assert.ok(version);
   mount.dispose();
   const next = ui.mountEngineeringLab(root, () => context);
   await click(root, resume);
-  assert.ok(find(root, (node) => node.textContent === '判断 2/3：技術'));
+  const stage = find(root, (node) => node.textContent === '判断 2/3：技術');
+  assert.ok(stage);
   assert.equal(writes, 1);
   next.dispose();
 });
