@@ -3329,92 +3329,43 @@ const figures525 = {
     };
   }
   function hourly525(c) {
-    const p = c.r?.payload,
-      e = p?.extra || {},
-      v = e.hourly_values;
-    body.append(E('h3', '選択系列の時別気温（JST）'));
-    if (
-      !Array.isArray(v) ||
-      v.length !== 24 ||
-      e.hourly_start_jst !== c.r.local_date + 'T00:00' ||
-      e.variable !== 'temperature_2m' ||
-      p.canonical_unit !== '℃' ||
-      !v.every((x) => x === null || Number.isFinite(x))
-    ) {
-      body.append(
-        E('p', '時別配列が未取得、または時刻・単位の照合不可。平均値から時別値を復元しません。'),
-      );
+    const target = E('div');
+    body.append(target);
+    import(new URL('count-detail.mjs?v=2', BASE).href)
+      .then(({ hourly525: render }) => {
+        if (target.isConnected) render(c, { body: target, E, table, fmt });
+      })
+      .catch(() => {
+        if (target.isConnected) target.textContent = '時別気温を表示できませんでした。';
+      });
+  }
+  function isCountMetric(metric) {
+    return (
+      metric?.unit === '件' ||
+      /件数|地震数|火山性地震数|フレア数|活動領域数/.test(metric?.name || '')
+    );
+  }
+  let countDetailModule;
+  function countDetail(c) {
+    if (countDetailModule) {
+      countDetailModule(c, { body, E, section, safeLink, table });
       return;
     }
-    const a = v.filter(Number.isFinite);
-    body.append(
-      E('small', '有効 ' + a.length + ' / 24時刻。選択レコードの値のみ。欠測時刻は—、補間なし。'),
-    );
-    if (a.length) {
-      let ns = 'http://www.w3.org/2000/svg',
-        svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', '0 0 600 200');
-      svg.setAttribute('class', 'world523-chart');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', '選択日の時別気温グラフ');
-      const put = (tag, attrs, t) => {
-        let n = document.createElementNS(ns, tag);
-        for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
-        if (t != null) n.textContent = t;
-        svg.append(n);
-        return n;
-      };
-      let lo = Math.min(...a),
-        hi = Math.max(...a),
-        span = hi - lo || 1,
-        xx = (i) => 50 + i * 23,
-        yy = (x) => 150 - ((x - lo) / span) * 110;
-      for (let j = 0; j <= 4; j++) {
-        let x = lo + (span * j) / 4;
-        put('line', {
-          x1: 50,
-          y1: yy(x),
-          x2: 579,
-          y2: yy(x),
-          stroke: 'currentColor',
-          opacity: '.14',
-        });
-        put(
-          'text',
-          { x: 44, y: yy(x) + 4, 'text-anchor': 'end', 'font-size': '11', fill: 'currentColor' },
-          fmt(x),
-        );
-      }
-      for (let i = 0; i < 24; i++) {
-        if (!Number.isFinite(v[i])) continue;
-        if (i > 0 && Number.isFinite(v[i - 1]))
-          put('line', {
-            x1: xx(i - 1),
-            y1: yy(v[i - 1]),
-            x2: xx(i),
-            y2: yy(v[i]),
-            stroke: '#239786',
-            'stroke-width': 2,
-          });
-        put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
-      }
-      for (let i of [0, 6, 12, 18, 23])
-        put(
-          'text',
-          { x: xx(i), y: 175, 'text-anchor': 'middle', 'font-size': '11', fill: 'currentColor' },
-          i + '時',
-        );
-      body.append(svg);
-    }
-    table(
-      body,
-      v.map((x, i) => [
-        String(i).padStart(2, '0') + ':00',
-        Number.isFinite(x) ? fmt(x) + ' ℃' : '—',
-      ]),
-    );
-    body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
+    const loading = E('p', '件数詳細を読み込み中…');
+    body.append(loading);
+    import(new URL('count-detail.mjs?v=2', BASE).href)
+      .then(({ countDetail: render }) => {
+        countDetailModule = render;
+        if (loading.isConnected) draw(c);
+      })
+      .catch(() => {
+        if (loading.isConnected) {
+          loading.textContent = '件数詳細を読み込めませんでした。';
+          loading.append(button('再試行', () => draw(c)));
+        }
+      });
   }
+
   function evaluate(c) {
     section(
       body,
@@ -7852,6 +7803,10 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       b.tabIndex = i === c.tab ? 0 : -1;
     }
     let e = c.entry;
+    if (c.countDetailTab != null && c.tab === c.countDetailTab) {
+      countDetail(c);
+      return;
+    }
     if (c.tab === 2) {
       if (e?.article) {
         if (c.id === 'WX.01') evalVisual526(c);
@@ -7968,7 +7923,8 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       r: r || rows[0] || null,
       rows,
       icon,
-      tab: depthMemory.get(id)?.tab ?? 0,
+      tab: Math.min(depthMemory.get(id)?.tab ?? 0, isCountMetric(m) ? 4 : 3),
+      countDetailTab: isCountMetric(m) ? 4 : null,
       depth: 'L4',
       depthPositions: depthMemory.get(id)?.positions || {},
       loading: true,
@@ -7982,7 +7938,9 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     tabbar.setAttribute('role', 'tablist');
     body.setAttribute('role', 'tabpanel');
     body.id = 'world523-panel';
-    for (let [i, t] of ['基本解説', '原理・数式', '数値の評価', '実務・資格'].entries()) {
+    const tabNames = ['基本解説', '原理・数式', '数値の評価', '実務・資格'];
+    if (c.countDetailTab != null) tabNames.push('件数の詳細');
+    for (let [i, t] of tabNames.entries()) {
       let bt = button(t, () => {
         c.positions ??= {};
         c.positions[c.tab] = dialog.scrollTop;
@@ -7997,7 +7955,11 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
         if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
           e.preventDefault();
           c.tab =
-            e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? tabNames.length - 1
+                : (i + (e.key === 'ArrowRight' ? 1 : tabNames.length - 1)) % tabNames.length;
           draw(c);
           tabbar.children[c.tab].focus();
         }
@@ -8005,6 +7967,9 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       tabbar.append(bt);
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
+    if (c.countDetailTab != null) {
+      header.before(button('このツールに表示', () => tabbar.children[c.countDetailTab].click()));
+    }
     showHeader(c);
     let intro = E('div');
     tabbar.before(intro);
