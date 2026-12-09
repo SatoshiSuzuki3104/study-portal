@@ -1311,6 +1311,78 @@ function createObservationDemand() {
   }
   return { run, reset };
 }
+
+/* Completed historical graph queries can satisfy a narrower encyclopedia history query. */
+function createSharedObservationHistory(now = Date.now) {
+  let scope = null;
+  let epoch = 0;
+  let entries = [];
+  function clear() {
+    epoch++;
+    entries = [];
+  }
+  function use(c) {
+    const key = JSON.stringify([c?.root, c?.key]);
+    if (key !== scope) {
+      clear();
+      scope = key;
+    }
+    return epoch;
+  }
+  function prune() {
+    const time = now();
+    entries = entries.filter((e) => time >= e.at && time - e.at < 60000);
+  }
+  function remember(ticket, q, rows) {
+    if (ticket !== epoch || !rows.length || rows.length >= 5000) return;
+    const ids = new Set();
+    for (const r of rows) {
+      if (
+        !r ||
+        typeof r.record_id !== 'string' ||
+        !r.record_id ||
+        ids.has(r.record_id) ||
+        !q.metrics.includes(r.metric_id) ||
+        !q.locations.includes(r.location_id) ||
+        (q.kind !== 'AUTO' && r.data_type !== q.kind) ||
+        typeof r.source_id !== 'string' ||
+        typeof r.local_date !== 'string' ||
+        r.local_date < q.start ||
+        r.local_date > q.end ||
+        !r.payload
+      )
+        return;
+      ids.add(r.record_id);
+    }
+    prune();
+    entries.unshift({ q, rows, at: now() });
+    while (entries.length > 4 || entries.reduce((n, e) => n + e.rows.length, 0) > 8000)
+      entries.pop();
+  }
+  function find(c, q) {
+    use(c);
+    prune();
+    const entry = entries.find(
+      (e) =>
+        e.q.start <= q.start &&
+        e.q.end >= q.end &&
+        e.q.metrics.includes(q.metric) &&
+        e.q.locations.includes(q.location) &&
+        (e.q.kind === 'AUTO' || e.q.kind === q.kind),
+    );
+    if (!entry) return null;
+    return entry.rows.filter(
+      (r) =>
+        r.metric_id === q.metric &&
+        r.location_id === q.location &&
+        r.source_id === q.source &&
+        r.data_type === q.kind &&
+        r.local_date >= q.start &&
+        r.local_date <= q.end,
+    );
+  }
+  return { use, clear, remember, find };
+}
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
   catalog,
@@ -1327,6 +1399,9 @@ function createObservationDashboard({
   sources,
   types,
   getAstronomySelection = () => null,
+  sharedHistory = null,
+  isHistorical = () => false,
+  onRefresh = () => {},
 }) {
   const byId = new Map(catalog.map((m) => [m.id, m]));
   const specs = [
@@ -2793,6 +2868,7 @@ function createObservationDashboard({
     return cached(
       JSON.stringify(['records', c.root, c.key, p]),
       async (signal) => {
+        const ticket = sharedHistory?.use(c);
         const result = [];
         for (let offset = 0; offset < 6000; offset += 500) {
           if (token !== generation) throw Error('cancelled');
@@ -2810,7 +2886,22 @@ function createObservationDashboard({
             signal,
           );
           result.push(...rows);
-          if (rows.length < 500) return result;
+          if (rows.length < 500) {
+            if (sharedHistory && isHistorical(end) && !signal.aborted && token === generation) {
+              sharedHistory.remember(
+                ticket,
+                {
+                  start,
+                  end,
+                  kind,
+                  metrics: card.metrics.map((m) => m.id),
+                  locations: Array.isArray(location) ? location : [location],
+                },
+                result,
+              );
+            }
+            return result;
+          }
         }
         throw Error('6,000行の取得上限。期間または項目を絞ってください。');
       },
@@ -4708,7 +4799,15 @@ function createObservationDashboard({
     queue = [];
     pump();
   }
+  function leave() {
+    cancel();
+    const root = $('world500Chart');
+    root.replaceChildren();
+    delete root.dataset.cursorDate;
+  }
   function refresh() {
+    sharedHistory?.clear();
+    onRefresh();
     cache.clear();
     render();
   }
@@ -5456,6 +5555,7 @@ function createObservationDashboard({
     canStack,
     render,
     cancel,
+    leave,
     refresh,
   };
 }
@@ -5463,6 +5563,7 @@ function createObservationDashboard({
   const observationLoadGate = createObservationLoadGate();
   const historicalOverviewCache = createHistoricalOverviewCache();
   const periodDemand = createObservationDemand();
+  const sharedObservationHistory = createSharedObservationHistory();
 
   /* Osaka observations: lightweight daily index, representative rows, on-demand full metric.
    The database remains the source of truth; no data are deleted or replaced. */
@@ -5697,7 +5798,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       ),
       nav = $('world527DateNav');
     if (holder && nav) holder.append(nav);
-    if (next !== 'stats') observationDashboard.cancel();
+    if (next !== 'stats') observationDashboard.leave();
     if (next === 'log') load();
     else if (next === 'stats') chart();
     else renderDiaryWorld(new Map());
@@ -8364,25 +8465,38 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       let c = cfg();
       if (!c || !validDate(r.local_date)) throw Error('Supabase接続設定が必要です');
       if (![30, 366].includes(days)) throw Error('期間が不正です');
-      let key = JSON.stringify([c.root, encStrictKey(r), r.local_date, days]),
+      let key = JSON.stringify([c.root, c.key, encStrictKey(r), r.local_date, days]),
         cached = encHistoryCache.get(key);
       if (cached && Date.now() - cached.at < 300000) return cached.rows;
       let start = shift(r.local_date, -days);
-      let rows = await allRows(
-        'world500_records',
-        {
-          select: '*',
-          metric_id: 'eq.' + r.metric_id,
-          source_id: 'eq.' + r.source_id,
-          location_id: 'eq.' + r.location_id,
-          data_type: 'eq.' + r.data_type,
-          local_date: 'gte.' + start,
-          and: '(local_date.lte.' + r.local_date + ')',
-          order: 'record_id.asc',
-        },
-        c,
-        5000,
-      );
+      const shared =
+        r.local_date < today()
+          ? sharedObservationHistory.find(c, {
+              start,
+              end: r.local_date,
+              metric: r.metric_id,
+              source: r.source_id,
+              location: r.location_id,
+              kind: r.data_type,
+            })
+          : null;
+      let rows = shared;
+      if (!rows)
+        rows = await allRows(
+          'world500_records',
+          {
+            select: '*',
+            metric_id: 'eq.' + r.metric_id,
+            source_id: 'eq.' + r.source_id,
+            location_id: 'eq.' + r.location_id,
+            data_type: 'eq.' + r.data_type,
+            local_date: 'gte.' + start,
+            and: '(local_date.lte.' + r.local_date + ')',
+            order: 'record_id.asc',
+          },
+          c,
+          5000,
+        );
       rows = rows.filter(
         (x) =>
           x.local_date >= start &&
@@ -8390,6 +8504,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           validate([x], x.local_date).length &&
           encStrictKey(x) === encStrictKey(r),
       );
+      if (shared) return rows;
       encHistoryCache.set(key, { at: Date.now(), rows });
       if (encHistoryCache.size > 20) encHistoryCache.delete(encHistoryCache.keys().next().value);
       return rows;
@@ -10887,7 +11002,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   async function loadFresh(date, c, force) {
     historicalOverviewCache.useConnection(c);
-    if (force) historicalOverviewCache.clear();
+    if (force) {
+      historicalOverviewCache.clear();
+      sharedObservationHistory.clear();
+      encHistoryCache.clear();
+    }
     let serial = ++token,
       key = (c?.root || 'unconfigured') + '|overview-v1|' + date,
       t0 = performance.now();
@@ -11284,6 +11403,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     sources,
     types,
     getAstronomySelection: () => [...astronomySelection],
+    sharedHistory: sharedObservationHistory,
+    isHistorical: (date) => date < today(),
+    onRefresh: () => encHistoryCache.clear(),
   });
   function chart() {
     return observationDashboard.render();
