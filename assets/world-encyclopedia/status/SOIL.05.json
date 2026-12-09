@@ -3,6 +3,6 @@
   "metric_id": "SOIL.05",
   "title_ja": "土壌水分 0–1cm 日平均",
   "unit": "m³/m³",
-  "revision": 1,
+  "revision": 2,
   "status": "作成中"
 }

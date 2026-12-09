@@ -6,13 +6,10 @@
     "SOIL.04": {
       "metric_id": "SOIL.04",
       "title_ja": "地温 54cm 日平均",
-      "title_en": [
-        "Heat equation",
-        "Heat_equation"
-      ],
+      "title_en": "Daily mean soil temperature at 54 cm",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 1,
+      "revision": 2,
       "updated_at": "2026-12-09",
       "wikipedia": {
         "summary": "地中の温度は地表の気象条件と地盤内部の熱移動に応じて変化する。熱伝導によって周期的な温度変化が地中へ伝わると、深度が大きくなるにつれて振幅は小さくなり、変化の時刻が遅れる。長い周期の温度変動は短い周期のものよりも深くまで伝わる。地盤の熱伝導率と体積熱容量は温度の変化を決める重要な物性であり、土質や水分によっても異なる。地下構造物や埋設設備を検討する場合は、気象に由来する地温の変化と設備自身の発熱を区別する必要がある。",
