@@ -692,6 +692,7 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
   });
   const ids = [...Object.keys(indicator.officialIndicatorRules), 'BIO.15'];
   assert.equal(ids.length, 700);
+  const backgrounds = new Set();
   const bridge = {
     numeric: () => true,
     partial: (r) => Boolean(r.partial),
@@ -714,6 +715,13 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       renderer({ id, m: { name: id }, r: record, b: bridge, depthSelector: target });
       const panel = target.children[0];
       assert.ok(panel, id + ' ' + mode);
+      assert.equal(panel.dataset.background, id.toLowerCase().replace('.', ''), id);
+      const uri = panel.style['--indicator-background'];
+      assert.ok(uri.startsWith('url("data:image/svg+xml,'), id);
+      const svg = decodeURIComponent(uri.slice('url("data:image/svg+xml,'.length, -2));
+      assert.match(svg, /^<svg[\\s>]/, id);
+      assert.ok(svg.endsWith('</svg>'), id);
+      if (mode === 'missing') backgrounds.add(svg);
       assert.ok(panel.dataset.displayType, id + ' ' + mode);
       assert.notEqual(panel.dataset.displayType, 'pending', id);
       assert.notEqual(panel.dataset.displayType, 'reference_definition', id);
@@ -733,4 +741,5 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       walk(panel);
     }
   }
+  assert.equal(backgrounds.size, 700);
 });
