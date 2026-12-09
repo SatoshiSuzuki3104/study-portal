@@ -127,6 +127,7 @@ def capture(start, end, get=api):
             original = {
                 "id": run["id"],
                 "created_at": run["created_at"],
+                "pull_requests": run.get("pull_requests", []),
                 "run_attempt": None,
             }
         originals.append(original)
@@ -179,7 +180,6 @@ def capture_job_evidence(originals, get=api):
     return evidence, unavailable
 
 
-
 def capture_pr_snapshot(start, end, originals, evidence, get=api):
     """Build an observed PR cohort without claiming historical completeness.
 
@@ -202,6 +202,9 @@ def capture_pr_snapshot(start, end, originals, evidence, get=api):
             continue
         number = links[0]["number"]
         if number not in prs:
+            continue
+        created = datetime.fromisoformat(run["created_at"])
+        if not start <= created < end:
             continue
         failed_steps = set()
         for page in jobs_by_run.get(run["id"], []):
