@@ -322,8 +322,14 @@ export function generalMeasurementStudy(id) {
       ],
     ],
     links: [
-      ['国土交通省：水位計の種類・測定原理・公式図解', 'https://city.river.go.jp/kawabou/reference/index02.html'],
-      ['江戸川河川事務所：水位観測とテレメータ', 'https://www.ktr.mlit.go.jp/edogawa/edogawa00104.html'],
+      [
+        '国土交通省：水位計の種類・測定原理・公式図解',
+        'https://city.river.go.jp/kawabou/reference/index02.html',
+      ],
+      [
+        '江戸川河川事務所：水位観測とテレメータ',
+        'https://www.ktr.mlit.go.jp/edogawa/edogawa00104.html',
+      ],
     ],
   };
 }
@@ -333,7 +339,8 @@ function renderRiverStudy(box, study, { E, section, safeLink }) {
   group.append(E('h3', study.title), E('p', study.note, 'world526-key'));
   const figure = E('figure');
   const img = E('img');
-  img.alt = '水圧式と非接触式の模式図。水中の受圧部から水面までの水深h、上部送受波器から水面までの距離d、共通基準面を示す。';
+  img.alt =
+    '水圧式と非接触式の模式図。水中の受圧部から水面までの水深h、上部送受波器から水面までの距離d、共通基準面を示す。';
   img.style.width = '100%';
   img.style.maxWidth = '640px';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310">
@@ -357,13 +364,15 @@ function renderRiverStudy(box, study, { E, section, safeLink }) {
   const media = [
     {
       label: '観測局内の実物写真（米国ユタ州 Ogden River 支流、枚方ではない）',
-      caption: 'データロガー・圧力変換器・GOES衛星通信装置の設備例。出典：USGS（Public Domain、2021年公開）。',
+      caption:
+        'データロガー・圧力変換器・GOES衛星通信装置の設備例。出典：USGS（Public Domain、2021年公開）。',
       page: 'https://www.usgs.gov/media/images/modern-equipment-currently-use-streamgage-ogden-river',
       url: 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/medium/public/thumbnails/image/equipment.08182014%20%281%29.jpg?itok=tMuDmYM0',
     },
     {
       label: '河川観測所の設備構成図（米国の気泡式の例）',
-      caption: '局舎、気泡式計測系、取水管、衛星アンテナの関係。作図：Althea Archer / USGS（Public Domain、2026年公開）。',
+      caption:
+        '局舎、気泡式計測系、取水管、衛星アンテナの関係。作図：Althea Archer / USGS（Public Domain、2026年公開）。',
       page: 'https://www.usgs.gov/media/images/diagram-a-typical-streamgage-installation-equipment',
       url: 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/medium/public/thumbnails/image/streamgage.jpg?itok=L0IamVZU',
     },
