@@ -88,9 +88,7 @@ class TestCiHistoryExport(unittest.TestCase):
         start = datetime(2026, 12, 8, tzinfo=timezone.utc)
         end = datetime(2026, 12, 9, tzinfo=timezone.utc)
         pages = [[{"number": 10, "created_at": "2026-12-08T00:00:00Z"}]]
-        snapshot = EXPORT.capture_pr_snapshot(
-            start, end, [sample()], [], lambda *a, **k: pages
-        )
+        snapshot = EXPORT.capture_pr_snapshot(start, end, [sample()], [], lambda *a, **k: pages)
         self.assertEqual(len(snapshot["prs"][0]["runs"]), 1)
         self.assertFalse(snapshot["cohort_complete"])
         self.assertIsNone(REPORT.report(snapshot)["first_pass_rate"])
