@@ -76,7 +76,10 @@
       setMode40(tab === 'log' ? 'world' : 'diary');
     enter(tab);
   }
-  const openLog = (date) => open('log', date);
+  const openLog = (date) => {
+    open('log', date);
+    window.scrollTo(0, 0);
+  };
   const openDiary = (date) => open('diary', date);
   window.world527Enter = enter;
   window.world500OpenLog = openLog;
