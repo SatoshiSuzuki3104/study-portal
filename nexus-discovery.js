@@ -1365,6 +1365,948 @@
     }
     return article;
   }
+  // Confirmed-planets starter snapshot; no simulated physical measurements.
+  const planetSeed = [
+    {
+      pl_name: 'TRAPPIST-1 b',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2016,
+      discoverymethod: 'Transit',
+      pl_orbper: 1.51,
+      pl_rade: 1.12,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 c',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2016,
+      discoverymethod: 'Transit',
+      pl_orbper: 2.42,
+      pl_rade: 1.1,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 d',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2016,
+      discoverymethod: 'Transit',
+      pl_orbper: 4.05,
+      pl_rade: 0.79,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 e',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 6.1,
+      pl_rade: 0.92,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 f',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 9.21,
+      pl_rade: 1.05,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 g',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 12.35,
+      pl_rade: 1.13,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 h',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 18.77,
+      pl_rade: 0.76,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'KOI-351 b',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 7.01,
+      pl_rade: 1.31,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 c',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 8.72,
+      pl_rade: 1.19,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'Kepler-90 i',
+      hostname: 'KOI-351',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 14.45,
+      pl_rade: 1.32,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 d',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 59.74,
+      pl_rade: 2.87,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 e',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 91.94,
+      pl_rade: 2.66,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 f',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 124.91,
+      pl_rade: 2.88,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 g',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 210.74,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 h',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 331.6,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'Kepler-11 b',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 10.3,
+      pl_rade: 1.8,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 c',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 13.02,
+      pl_rade: 2.87,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 d',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 22.68,
+      pl_rade: 3.12,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 e',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 32,
+      pl_rade: 4.19,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 f',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 46.69,
+      pl_rade: 2.49,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 g',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 118.38,
+      pl_rade: 3.33,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-20 b',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 3.7,
+      pl_rade: 1.77,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 e',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 6.1,
+      pl_rade: 0.82,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 c',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 10.85,
+      pl_rade: 2.89,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 f',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 19.58,
+      pl_rade: 0.95,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 g',
+      hostname: 'Kepler-20',
+      disc_year: 2016,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 34.94,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 d',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 77.61,
+      pl_rade: 2.61,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'TOI-178 b',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 1.91,
+      pl_rade: 1.2,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 c',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 3.24,
+      pl_rade: 1.75,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 d',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 6.56,
+      pl_rade: 2.7,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 e',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 9.96,
+      pl_rade: 2.3,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 f',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 15.23,
+      pl_rade: 2.42,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 g',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 20.72,
+      pl_rade: 2.94,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'HD 10180 c',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 5.76,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 d',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 16.36,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 e',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 49.75,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 f',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 122.74,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 g',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 604.67,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 h',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 2205,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 112987 b',
+      disc_year: 2026,
+      sy_dist: 222.328,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'HIP 88962 b',
+      disc_year: 2026,
+      sy_dist: 27.2796,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-6981 b',
+      disc_year: 2026,
+      sy_dist: 25.4675,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'OGLE-2015-BLG-1395L b',
+      disc_year: 2026,
+      sy_dist: 2500,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'RX J0534.0-0221 b',
+      disc_year: 2026,
+      sy_dist: 34.3535,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-2535 b',
+      disc_year: 2026,
+      sy_dist: 343.587,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'OGLE-2013-BLG-1125L b',
+      disc_year: 2026,
+      sy_dist: 1000,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TYC 4998-437-1 b',
+      disc_year: 2026,
+      sy_dist: 134.019,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'HIP 105707 b',
+      disc_year: 2026,
+      sy_dist: 49.8418,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'KMT-2026-BLG-0083L c',
+      disc_year: 2026,
+      sy_dist: 6770,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'KMT-2026-BLG-0083L b',
+      disc_year: 2026,
+      sy_dist: 6770,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TIC 220432308 b',
+      disc_year: 2026,
+      sy_dist: 349.883,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-4596 b',
+      disc_year: 2026,
+      sy_dist: 93.4913,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-5217 A b',
+      disc_year: 2026,
+      sy_dist: 517.506,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-7176 b',
+      disc_year: 2026,
+      sy_dist: 69.3535,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+  ];
+  const planetQuery =
+    'select pl_name,hostname,disc_year,discoverymethod,pl_rade,pl_orbper,sy_dist,pl_bmasse,pl_bmassprov,pl_eqt from pscomppars order by pl_name';
+  const planetURL =
+    'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=' +
+    encodeURIComponent(planetQuery);
+  const planetCountURL =
+    'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=' +
+    encodeURIComponent('select count(pl_name) as planet_count from pscomppars');
+  const snapshotPath = './assets/exoplanets/nasa-20261209.json';
+  const snapshotHash = '534bccefc8d7b1eff4df9497ae64df155af55585619a0ed86b08c4c0582fa9a9';
+  let snapshotPending;
+  let snapshotRows;
+  let snapshotFailed = false;
+  let planetRows = planetSeed;
+  function loadPlanetSnapshot() {
+    if (snapshotRows) return Promise.resolve(snapshotRows);
+    if (!snapshotPending) {
+      snapshotPending = (async () => {
+        const response = await fetch(snapshotPath, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('snapshot unavailable');
+        const packet = await response.json();
+        const columns = [
+          'pl_name',
+          'hostname',
+          'disc_year',
+          'discoverymethod',
+          'pl_rade',
+          'pl_orbper',
+          'sy_dist',
+          'pl_bmasse',
+          'pl_bmassprov',
+          'pl_eqt',
+        ];
+        if (
+          packet.count !== 6476 ||
+          packet.sha256 !== snapshotHash ||
+          JSON.stringify(packet.columns) !== JSON.stringify(columns) ||
+          !Array.isArray(packet.rows) ||
+          packet.rows.length !== packet.count ||
+          packet.rows.some((row) => !Array.isArray(row) || row.length !== columns.length)
+        )
+          throw new Error('invalid snapshot');
+        const raw = packet.rows.map((row) =>
+          Object.fromEntries(columns.map((key, i) => [key, row[i]])),
+        );
+        const bytes = new TextEncoder().encode(JSON.stringify(raw) + '\n');
+        const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
+        const hex = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
+          '',
+        );
+        if (hex !== snapshotHash) throw new Error('snapshot checksum mismatch');
+        snapshotRows = normalizePlanets(raw);
+        return snapshotRows;
+      })().catch((error) => {
+        snapshotPending = null;
+        throw error;
+      });
+    }
+    return snapshotPending;
+  }
+  let planetStatus = '初期収録（暫定値・原典で要確認）';
+  let planetSearch = '';
+  let planetPage = 0;
+  let planetMethod = '';
+  let planetRadius = '';
+  let planetSort = '';
+  const radiusBands = [
+    ['small', '半径：地球以下', 0, 1],
+    ['earth2', '半径：地球の1倍超～2倍', 1, 2],
+    ['earth4', '半径：地球の2倍超～4倍', 2, 4],
+    ['earth10', '半径：地球の4倍超～10倍', 4, 10],
+    ['giant', '半径：地球の10倍超', 10, Infinity],
+  ];
+  function radiusBand(planet) {
+    const radius = planet.pl_rade;
+    if (!Number.isFinite(radius) || radius <= 0) return 'unknown';
+    return radiusBands.find(([, , lower, upper]) => radius > lower && radius <= upper)[0];
+  }
+  function selectPlanets(data, keyword, method, radius, sort) {
+    const result = data.filter(
+      (p) =>
+        [p.pl_name, p.hostname, p.discoverymethod].some((v) =>
+          String(v || '')
+            .toLowerCase()
+            .includes(keyword),
+        ) &&
+        (!method || (method === 'unknown' ? !p.discoverymethod : p.discoverymethod === method)) &&
+        (!radius || radiusBand(p) === radius),
+    );
+    if (!sort) return result;
+    const [field, direction] = sort.split(':');
+    return result.sort((a, b) => {
+      const x = a[field];
+      const y = b[field];
+      if (!Number.isFinite(x) && !Number.isFinite(y)) return 0;
+      if (!Number.isFinite(x)) return 1;
+      if (!Number.isFinite(y)) return -1;
+      return direction === 'asc' ? x - y : y - x;
+    });
+  }
+  function normalizePlanets(data) {
+    if (!Array.isArray(data) || !data.length || data.length > 20000)
+      throw new Error('invalid catalog');
+    const names = new Set();
+    const numbers = ['disc_year', 'pl_rade', 'pl_orbper', 'sy_dist', 'pl_bmasse', 'pl_eqt'];
+    return data.map((row) => {
+      if (
+        !row ||
+        typeof row.pl_name !== 'string' ||
+        !row.pl_name.trim() ||
+        row.pl_name.length > 160 ||
+        names.has(row.pl_name) ||
+        /^(Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune)$/i.test(row.pl_name.trim())
+      )
+        throw new Error('invalid planet');
+      names.add(row.pl_name);
+      const value = { pl_name: row.pl_name };
+      for (const field of ['hostname', 'discoverymethod', 'pl_bmassprov']) {
+        if (typeof row[field] === 'string' && row[field].length <= 200) value[field] = row[field];
+      }
+      for (const field of numbers) {
+        value[field] =
+          typeof row[field] === 'number' && Number.isFinite(row[field]) && row[field] > 0
+            ? row[field]
+            : null;
+      }
+      return value;
+    });
+  }
+  function radiusScale(radius) {
+    if (!Number.isFinite(radius) || radius <= 0) return null;
+    const factor = 44 / Math.max(1, radius);
+    return [factor, factor * radius];
+  }
+  // Same linear radius scale within each pair; colours are schematic only.
+  function planetSizeDiagram(p) {
+    const radii = radiusScale(p.pl_rade);
+    const art = node('div', 'nx-discovery-art');
+    if (!radii) {
+      art.append(node('span', '', '半径不明・比較図なし'));
+      return art;
+    }
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 144');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '地球と対象惑星の同一縮尺半径比較');
+    function shape(tag, attrs, text) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (text) element.textContent = text;
+      svg.append(element);
+    }
+    for (const [i, cx, fill, label] of [
+      [0, 72, '#74b9e8', '地球 1 R⊕'],
+      [1, 208, '#e4bc81', p.pl_rade.toPrecision(3) + ' R⊕'],
+    ]) {
+      shape('circle', { cx, cy: 57, r: radii[i], fill });
+      shape(
+        'text',
+        { x: cx, y: 116, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12 },
+        label,
+      );
+    }
+    art.append(svg, node('span', 'nx-discovery-art-label', '半径比較模式図・外観非再現'));
+    return art;
+  }
+  function planetPhysics(p) {
+    const m = p.pl_bmasse;
+    const r = p.pl_rade;
+    if (p.pl_bmassprov !== 'Mass' || !Number.isFinite(m) || m <= 0 || !Number.isFinite(r) || r <= 0)
+      return null;
+    const density = (5.514 * m) / r ** 3;
+    const gravity = m / r ** 2;
+    const escape = 11.186 * Math.sqrt(m / r);
+    return [density, gravity, escape].every(Number.isFinite) ? { density, gravity, escape } : null;
+  }
+  function physicsDetails(p) {
+    const details = node('details');
+    details.append(node('summary', '', '物理量の計算・専門解説'));
+    const values = planetPhysics(p);
+    if (values) {
+      details.append(
+        node('p', '', '平均密度（計算値）：' + values.density.toPrecision(3) + ' g/cm³'),
+        node('p', '', '重力加速度（計算値）：地球の' + values.gravity.toPrecision(3) + '倍'),
+        node('p', '', '脱出速度（計算値）：' + values.escape.toPrecision(3) + ' km/s'),
+        node(
+          'small',
+          '',
+          '球形・非回転近似。巨大惑星では公表半径位置での値。質量・半径は別文献や推定値の場合があり、誤差は未伝播。',
+        ),
+      );
+    } else {
+      details.append(
+        node(
+          'p',
+          '',
+          '質量由来がMassでない、または必要値が欠測のため、密度・重力・脱出速度の計算は保留。',
+        ),
+      );
+    }
+    details.append(
+      node('small', '', 'M：地球質量比、R：地球半径比。'),
+      node('small', '', '平均密度：ρ = 5.514 × M / R³ [g/cm³]'),
+      node('small', '', '重力加速度：g / g⊕ = M / R²'),
+      node('small', '', '脱出速度：v = 11.186 × √(M / R) [km/s]'),
+      node(
+        'small',
+        '',
+        '半径や平均密度だけでは大気・内部組成・液体の海・生命の有無は確定できません。',
+      ),
+      planetLink(
+        'NASA公式データの計算方法',
+        'https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html',
+      ),
+    );
+    return details;
+  }
+  function planetLink(label, href) {
+    const link = node('a', '', label);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+  function renderPlanets(list) {
+    if (planetRows === planetSeed && snapshotRows) {
+      planetRows = snapshotRows;
+      planetStatus = 'NASA公式収録・2026/12/10 JST・SHA-256検証済み';
+    } else if (planetRows === planetSeed && !snapshotFailed) {
+      const active = dialog;
+      loadPlanetSnapshot()
+        .then(() => {
+          if (dialog === active && tab === 'planets' && scopeMatches() && planetRows === planetSeed)
+            render();
+        })
+        .catch(() => {
+          if (dialog !== active || !scopeMatches() || planetRows !== planetSeed) return;
+          snapshotFailed = true;
+          planetStatus = '公式収録を読み込めません。暫定54件を表示しています。';
+          if (tab === 'planets') render();
+        });
+    }
+    const summary = node('p', 'nx-discovery-sub');
+    summary.setAttribute('role', 'status');
+    content.append(
+      node('p', '', '太陽系外の確認済み惑星を探索。太陽系の8惑星は対象外です。'),
+      node(
+        'p',
+        'nx-discovery-notice',
+        '半径・質量・周期・距離は公開値。欠測は未収録と表示します。平衡温度は表面温度ではなく、質量には最小質量・推定値を含みます。図鑑の閲覧に学習完了は不要です。',
+      ),
+      summary,
+    );
+    const controls = node('div', 'nx-discovery-lab-nav');
+    const search = node('input');
+    search.type = 'search';
+    search.placeholder = '惑星名・恒星名・発見方法';
+    search.setAttribute('aria-label', '太陽系外惑星を検索');
+    search.value = planetSearch;
+    function makeSelect(label, options, current, change) {
+      const select = node('select');
+      select.setAttribute('aria-label', label);
+      for (const [value, title] of options) {
+        const option = node('option', '', title);
+        option.value = value;
+        select.append(option);
+      }
+      select.value = current;
+      select.addEventListener('change', () => {
+        change(select.value);
+        planetPage = 0;
+        draw();
+      });
+      return select;
+    }
+    const method = makeSelect('発見方法で絞り込む', [['', '発見方法：すべて']], '', (v) => {
+      planetMethod = v;
+    });
+    const radius = makeSelect(
+      '半径で絞り込む',
+      [
+        ['', '半径：すべて'],
+        ...radiusBands.map(([id, label]) => [id, label]),
+        ['unknown', '半径不明'],
+      ],
+      planetRadius,
+      (v) => {
+        planetRadius = v;
+      },
+    );
+    const sort = makeSelect(
+      '惑星を並べ替える',
+      [
+        ['', '収録順'],
+        ['sy_dist:asc', '地球に近い順'],
+        ['pl_rade:asc', '半径が小さい順'],
+        ['pl_rade:desc', '半径が大きい順'],
+        ['pl_orbper:asc', '公転周期が短い順'],
+        ['pl_orbper:desc', '公転周期が長い順'],
+        ['pl_eqt:asc', '平衡温度が低い順'],
+        ['pl_eqt:desc', '平衡温度が高い順'],
+        ['pl_bmasse:desc', '質量が大きい順（推定含む）'],
+        ['disc_year:desc', '発見年が新しい順'],
+      ],
+      planetSort,
+      (v) => {
+        planetSort = v;
+      },
+    );
+    const reset = action('絞り込みを解除', () => {
+      planetSearch = '';
+      planetMethod = '';
+      planetRadius = '';
+      planetSort = '';
+      planetPage = 0;
+      render();
+      content.querySelector('input[type=search]')?.focus();
+    });
+    const prev = action('前のページ', () => {
+      planetPage--;
+      draw();
+    });
+    const next = action('次のページ', () => {
+      planetPage++;
+      draw();
+    });
+    const refresh = action('NASA全件データを取得', async () => {
+      const active = dialog;
+      const scope = activeScope;
+      refresh.disabled = true;
+      planetStatus = 'NASAへ問い合わせ中…';
+      draw();
+      try {
+        const options = {
+          credentials: 'omit',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(60000),
+        };
+        async function fetchCount() {
+          const response = await fetch(planetCountURL, options);
+          if (!response.ok) throw new Error('count unavailable');
+          const data = await response.json();
+          const count = data?.[0]?.planet_count;
+          if (!Number.isInteger(count) || count < 1000 || count > 20000)
+            throw new Error('invalid count');
+          return count;
+        }
+        const before = await fetchCount();
+        const response = await fetch(planetURL, options);
+        if (!response.ok) throw new Error('archive unavailable');
+        const rows = normalizePlanets(await response.json());
+        const after = await fetchCount();
+        if (rows.length !== before || before !== after) throw new Error('incomplete archive');
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetRows = rows;
+        planetPage = 0;
+        planetStatus = 'NASA PSCompPars取得日 ' + dateFormatter.format(new Date());
+      } catch (_) {
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetStatus =
+          '取得できませんでした。現在の収録を維持します。公式JSONを開いて保存し、下から取り込めます。';
+      } finally {
+        if (dialog === active && activeScope === scope && scopeMatches() && tab === 'planets') {
+          refresh.disabled = false;
+          draw();
+        }
+      }
+    });
+    controls.append(search, method, radius, sort, reset, refresh, prev, next);
+    if (snapshotFailed && planetRows === planetSeed) {
+      controls.append(
+        action('公式収録を再読み込み', () => {
+          snapshotFailed = false;
+          render();
+        }),
+      );
+    }
+    const importLabel = node('label', '', '公式JSONを取り込む（端末内・未保存）');
+    const file = node('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    importLabel.append(file);
+    file.addEventListener('change', async () => {
+      const active = dialog;
+      const scope = activeScope;
+      try {
+        const selected = file.files?.[0];
+        if (!selected || selected.size > 20000000) throw new Error('invalid file');
+        const rows = normalizePlanets(JSON.parse(await selected.text()));
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetRows = rows;
+        planetPage = 0;
+        planetStatus = '端末から読み込んだデータ（真正性は利用者が原典で確認）';
+      } catch (_) {
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetStatus = 'JSONを読み込めませんでした。現在の収録を維持します。';
+      }
+      if (tab === 'planets') draw();
+    });
+    content.append(
+      controls,
+      importLabel,
+      planetLink('NASA公式JSONを開く', planetURL),
+      planetLink(
+        '全件JSON生成・検査結果（GitHub Actions）',
+        'https://github.com/SatoshiSuzuki3104/study-portal/actions/workflows/exoplanet-snapshot.yml',
+      ),
+      planetLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
+      planetLink(
+        'NASA 惑星3Dカタログ（想像図）',
+        'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+      ),
+    );
+    search.addEventListener('input', () => {
+      planetSearch = search.value;
+      planetPage = 0;
+      draw();
+    });
+    const fields = [
+      ['発見年', 'disc_year', '年'],
+      ['地球からの距離', 'sy_dist', ' pc'],
+      ['公転周期', 'pl_orbper', ' 日'],
+      ['半径（地球比）', 'pl_rade', ' R⊕'],
+      ['質量（地球比・推定含む）', 'pl_bmasse', ' M⊕'],
+      ['平衡温度', 'pl_eqt', ' K'],
+    ];
+    function draw() {
+      const keyword = planetSearch.trim().toLowerCase();
+      const methods = [...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean))].sort();
+      method.replaceChildren();
+      for (const value of ['', ...methods, 'unknown']) {
+        const label =
+          value === '' ? '発見方法：すべて' : value === 'unknown' ? '発見方法不明' : value;
+        const option = node('option', '', label);
+        option.value = value;
+        method.append(option);
+      }
+      if (planetMethod && planetMethod !== 'unknown' && !methods.includes(planetMethod))
+        planetMethod = '';
+      method.value = planetMethod;
+      const rows = selectPlanets(planetRows, keyword, planetMethod, planetRadius, planetSort);
+      const pages = Math.max(1, Math.ceil(rows.length / 24));
+      planetPage = Math.max(0, Math.min(planetPage, pages - 1));
+      summary.textContent =
+        planetStatus +
+        '｜全 ' +
+        planetRows.length +
+        ' 件・該当 ' +
+        rows.length +
+        ' 件｜' +
+        (planetPage + 1) +
+        ' / ' +
+        pages +
+        ' ページ';
+      prev.disabled = planetPage === 0;
+      next.disabled = planetPage >= pages - 1;
+      list.replaceChildren();
+      for (const p of rows.slice(planetPage * 24, (planetPage + 1) * 24)) {
+        const article = node('article', 'nx-discovery-card');
+        article.append(
+          node('small', 'nx-discovery-category', '太陽系外惑星'),
+          node('h3', '', p.pl_name),
+          planetSizeDiagram(p),
+          node('p', 'nx-discovery-summary', '恒星：' + (p.hostname || '未収録')),
+          node('small', '', '発見方法：' + (p.discoverymethod || '未収録')),
+        );
+        for (const [label, field, unit] of fields) {
+          const value = p[field];
+          article.append(
+            node(
+              'small',
+              '',
+              label + '：' + (value == null ? '未収録' : value.toLocaleString('ja-JP') + unit),
+            ),
+          );
+        }
+        const band = radiusBands.find(([id]) => id === radiusBand(p));
+        article.append(node('small', '', band ? band[1] + '（大きさ区分）' : '半径区分：不明'));
+        if (Number.isFinite(p.sy_dist))
+          article.append(
+            node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'),
+          );
+        if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
+        article.append(physicsDetails(p));
+        article.append(
+          planetLink(
+            '公式原典・詳細を見る',
+            p.source ||
+              'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
+          ),
+        );
+        list.append(article);
+      }
+      if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
+    }
+    draw();
+  }
   function render() {
     if (!dialog) return;
     clearPhotoObservers();
@@ -1374,6 +2316,7 @@
       ['V', '絶景一覧'],
       ['T', '技術探訪'],
       ['P', '現象図鑑'],
+      ['planets', '太陽系外惑星図鑑'],
       ['saved', '行きたいリスト'],
       ['lab', '自分だけの研究室'],
       ['earth', '地球の変化'],
@@ -1402,6 +2345,8 @@
         section.append(node('h2', '', labels[type]), card(item));
         list.append(section);
       });
+    } else if (tab === 'planets') {
+      renderPlanets(list);
     } else if (tab === 'lab') {
       renderLab(list);
     } else if (tab === 'earth') {
@@ -1429,6 +2374,14 @@
     comparisonStatus = '';
     comparisonDay = '';
     labView = 'room';
+    planetRows = planetSeed;
+    snapshotFailed = false;
+    planetSearch = '';
+    planetMethod = '';
+    planetRadius = '';
+    planetSort = '';
+    planetPage = 0;
+    planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
     state = { saved: [], seen: [], unlocked: [] };
     if (current) current.remove();
@@ -1440,7 +2393,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=21', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=22', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
