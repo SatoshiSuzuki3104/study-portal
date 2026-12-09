@@ -1,5 +1,6 @@
 import { validDay } from './foundation.mjs';
 import { mountWorldExpansion } from './world-ui.mjs';
+import { readObservationReferences } from './timeline-sources.mjs';
 
 function readDiaryReferences(state, { scope, date, asOf }) {
   const items = state?.diaryStudy?.items;
@@ -87,7 +88,13 @@ function readLearningReferences(state, { scope, date, asOf }) {
   return { state: 'complete', records };
 }
 
-function createTimelineReader({ getContext, getState, readers = {} }) {
+function createTimelineReader({
+  getContext,
+  getState,
+  readers = {},
+  readObservationSnapshot,
+  catalog,
+}) {
   const kinds = ['diary', 'learning', 'observation', 'news'];
   return async (query) => {
     const before = getContext();
@@ -119,7 +126,11 @@ function createTimelineReader({ getContext, getState, readers = {} }) {
             ? readDiaryReferences(getState(), query)
             : kind === 'learning' && typeof readers.learning !== 'function'
               ? readLearningReferences(getState(), query)
-              : await readers[kind]?.(query);
+              : kind === 'observation' &&
+                  typeof readers.observation !== 'function' &&
+                  typeof readObservationSnapshot === 'function'
+                ? readObservationReferences(await readObservationSnapshot(query), query, catalog)
+                : await readers[kind]?.(query);
         if (!active()) return stale;
         const valid =
           part?.state === 'complete' &&

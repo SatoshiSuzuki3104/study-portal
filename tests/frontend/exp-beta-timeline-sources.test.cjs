@@ -61,3 +61,51 @@ test('EXP-beta saved observation references preserve unknown publication time', 
   const foundation = await import('../../frontend/expansion/world/foundation.mjs');
   verifyObservation(api, foundation, catalog, assert);
 });
+
+async function verifySnapshot(createTimelineReader, catalog, assert) {
+  const c = {
+    scope: 'owner',
+    authorized: true,
+    date: '2026-01-02',
+    asOf: '2026-01-04T00:00:00Z',
+    generation: 1,
+  };
+  let reads = 0;
+  const reader = createTimelineReader({
+    getContext: () => c,
+    getState: () => ({ diaryStudy: { items: {} } }),
+    catalog,
+    readers: {
+      learning: async () => ({ state: 'complete', records: [] }),
+      news: async () => ({ state: 'complete', records: [] }),
+    },
+    readObservationSnapshot: async () => {
+      reads++;
+      return { date: c.date, coverage: 'representative-cache', rows: [] };
+    },
+  });
+  assert.equal(reads, 0);
+  const partial = await reader(c);
+  assert.equal(reads, 1);
+  assert.equal(partial.complete, false);
+  assert.equal(partial.observationCoverage, 'representative-cache');
+  assert.equal(partial.sectionStates.observation, 'complete');
+  c.authorized = false;
+  assert.equal((await reader(c)).complete, false);
+  assert.equal(reads, 1);
+  c.authorized = true;
+  const offline = createTimelineReader({
+    getContext: () => c,
+    getState: () => ({ diaryStudy: { items: {} } }),
+    catalog,
+    readObservationSnapshot: async () => null,
+  });
+  const absent = await offline(c);
+  assert.equal(absent.sectionStates.observation, 'unavailable');
+  assert.equal(absent.sectionStates.news, 'unavailable');
+}
+
+test('EXP-beta representative observation snapshot never counts as complete day', async () => {
+  const { createTimelineReader } = await import('../../frontend/expansion/world/host-bridge.mjs');
+  await verifySnapshot(createTimelineReader, catalog, assert);
+});

@@ -52,3 +52,5 @@ Three independent logical foundations only, one draft PR to minimize CI churn. C
 
 ## Ninth batch: saved observation timeline references
 - Read-only projection of actual world500_records/build_record schema, catalog identity, OBS kind, provisional/observed status, acquisition time, source URL and hash checks. Explicit unknown publication/revision metadata is allowed only for timeline references, not anomaly/correlation gates. Representative cache is partial, never a full-day count. Host must provide authenticated loaded snapshot and truthful coverage. No new requests, cache or DB writes. News remains unavailable: no verified dedicated saved-news contract found. 24 direct synthetic assertions with real catalog and narrow URL fixture stub (native URL in Node CI); production host wiring pending.
+
+- Optional host readObservationSnapshot is consumed directly by createTimelineReader only on explicit invocation; absent cache remains unavailable. 9 extra direct synthetic assertions, including no initial reads, partial coverage, and unauthorized read refusal.
