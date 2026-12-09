@@ -3990,6 +3990,18 @@ const figures525 = {
     const hi = z.hi === null ? '' : z.hi + (z.upperClosed ? '以下' : '未満');
     return lo + (lo && hi ? '～' : '') + hi + ' ' + unit;
   }
+  function indicatorPeriodMatch(c) {
+    const expected = c.m?.period_type;
+    const extra = c.r?.payload?.extra;
+    const actual = extra?.period_type;
+    if (['year', 'month'].includes(expected) && actual !== expected) return false;
+    if (!['year', 'month'].includes(actual)) return true;
+    const label = extra?.period_label;
+    return (
+      typeof label === 'string' &&
+      (actual === 'year' ? /^\d{4}$/.test(label) : /^\d{4}-(0[1-9]|1[0-2])$/.test(label))
+    );
+  }
   function indicatorRecord(c, rule) {
     const r = c.r;
     const p = r?.payload;
@@ -4002,6 +4014,7 @@ const figures525 = {
       !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
     const unitMatch = Boolean(numeric && rule && p.canonical_unit === rule.unit);
     const partial = Boolean(numeric && c.b.partial(r));
+    const periodMatch = indicatorPeriodMatch(c);
     const requiresObservation = ['WX.01', 'WX.02', 'WX.20'].includes(c.id);
     const observationTypeMatch = !requiresObservation || r?.data_type === 'OBS';
     const isProvisionalMax = partial && requiresObservation && observationTypeMatch;
@@ -4010,7 +4023,8 @@ const figures525 = {
       unitMatch,
       partial,
       observationTypeMatch,
-      comparable: unitMatch && observationTypeMatch && (!partial || isProvisionalMax),
+      periodMatch,
+      comparable: unitMatch && periodMatch && observationTypeMatch && (!partial || isProvisionalMax),
       value: numeric ? p.value_numeric : null,
     };
   }
@@ -4567,7 +4581,7 @@ const figures525 = {
     const labels = E('div', null, 'official-deviation-labels');
     for (const tick of [0, max / 2, max]) labels.append(E('span', tick + ' ' + unit));
     const track = E('div', null, 'official-compare-track');
-    const valid = rec.unitMatch && !rec.partial && rec.value >= 0 && rec.value <= max;
+    const valid = indicatorBoundedValue(rec, max);
     if (valid) {
       const fill = E('span');
       fill.style.width = (rec.value / max) * 100 + '%';
@@ -4703,7 +4717,7 @@ const figures525 = {
     );
     panel.append(flow);
     const graph = E('div', null, 'official-compare');
-    const valid = rec.unitMatch && !rec.partial;
+    const valid = rec.unitMatch && rec.periodMatch && !rec.partial;
     for (const amount of [1, 10, 100]) {
       const row = E('div', null, 'official-compare-row');
       const value = valid ? indicatorConversion(rec.value, amount) : null;
@@ -5122,6 +5136,7 @@ const figures525 = {
   function indicatorBoundedValue(rec, max) {
     return (
       rec.unitMatch &&
+      rec.periodMatch !== false &&
       !rec.partial &&
       Number.isFinite(rec.value) &&
       rec.value >= 0 &&
@@ -6283,7 +6298,7 @@ const figures525 = {
         'official-meta',
       ),
     );
-    if (definition.policy && rec.numeric && rec.unitMatch && !rec.partial) {
+    if (definition.policy && rec.numeric && rec.unitMatch && rec.periodMatch && !rec.partial) {
       const pair = E('div', null, 'official-flow');
       pair.append(
         E('span', '選択値：' + rec.value + ' ' + definition.unit),
@@ -6296,7 +6311,8 @@ const figures525 = {
   function renderIndicatorAnomaly(panel, c, rec, rule) {
     const signed = indicatorSignedIds.includes(c.id);
     panel.dataset.displayType = signed ? 'signed_difference' : 'anomaly';
-    const position = rec.unitMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
+    const position =
+      rec.unitMatch && rec.periodMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
     const diagram = E('div', null, 'official-deviation');
     const labels = E('div', null, 'official-deviation-labels');
     labels.append(
@@ -6445,6 +6461,8 @@ const figures525 = {
                 : '基準範囲外：位置表示なし';
       if (index >= 0 && rec.partial) status = '暫定値の' + status;
     }
+    if (!rec.periodMatch && c.r)
+      status = '対象期間未確認：数値図の評価・位置表示なし';
     summary.append(number, E('div', status, 'official-state'));
     panel.append(summary);
     const scopeNote = indicatorScopeNote(c);

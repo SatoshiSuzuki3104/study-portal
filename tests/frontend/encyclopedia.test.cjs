@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs, indicatorPeriodLabel, indicatorScopeNote })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs, indicatorShareRefs, indicatorRatioRefs, indicatorBaseRefs, indicatorGasRefs, indicatorDurationRefs, indicatorSolarRefs, indicatorBoundedValue, indicatorDirectionRefs, indicatorGridPowerRefs, indicatorScienceRefs, indicatorScienceDefinitions, indicatorProcessRefs, indicatorFinalRefs, indicatorPeriodLabel, indicatorScopeNote, indicatorPeriodMatch })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -625,6 +625,34 @@ test('scope notes distinguish model extrema, sounding heights and volcano snapsh
   assert.match(note(ctx), /現時点の警報は原典/);
   r.payload.extra.status_as_of = 'invalid';
   assert.match(note(ctx), /未確認/);
+});
+
+test('period mismatch suppresses numeric evaluation for all registered periodic metrics', () => {
+  const metrics = JSON.parse(read('world500_catalog.json')).metrics;
+  for (const m of metrics.filter((metric) => ['year', 'month'].includes(metric.period_type))) {
+    const rule = indicator.officialIndicatorRules[m.id];
+    const period = m.period_type;
+    const label = period === 'year' ? '2025' : '2025-12';
+    const ctx = {
+      id: m.id,
+      m,
+      b: { numeric: () => true, partial: () => false },
+      r: {
+        metric_id: m.id,
+        data_type: 'OBS',
+        payload: { canonical_unit: rule.unit, value_numeric: 1, extra: {} },
+      },
+    };
+    for (const extra of [{}, { period_type: period, period_label: 'bad' }]) {
+      ctx.r.payload.extra = extra;
+      const rec = indicator.indicatorRecord(ctx, rule);
+      assert.equal(rec.periodMatch, false, m.id);
+      assert.equal(rec.comparable, false, m.id);
+      assert.equal(indicator.indicatorBoundedValue(rec, 100), false, m.id);
+    }
+    ctx.r.payload.extra = { period_type: period, period_label: label };
+    assert.equal(indicator.indicatorRecord(ctx, rule).periodMatch, true, m.id);
+  }
 });
 
 test('all 700 indicator cards dispatch without a generic fallback', () => {
