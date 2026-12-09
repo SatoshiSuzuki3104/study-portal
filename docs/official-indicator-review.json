@@ -2,8 +2,8 @@
   "as_of": "2026-12-09",
   "catalog_commit": "1856f9da7d356388334743ef98db4d1a815f6b14",
   "total": 700,
-  "official_reference_added": 557,
-  "individual_review_pending": 143,
+  "official_reference_added": 613,
+  "individual_review_pending": 87,
   "metrics": [
     {
       "id": "WX.01",
@@ -403,8 +403,11 @@
       "name": "降水時間数（0.1mm以上）",
       "category": "WX",
       "unit": "h",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.41",
@@ -433,8 +436,11 @@
       "name": "氷点下気温 時間数",
       "category": "WX",
       "unit": "h",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.44",
@@ -468,8 +474,11 @@
       "name": "高湿度 時間数（90%以上）",
       "category": "WX",
       "unit": "h",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.48",
@@ -945,16 +954,22 @@
       "name": "可照時間",
       "category": "AST",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.08",
       "name": "可照時間前日差",
       "category": "AST",
       "unit": "s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AST.09",
@@ -1185,16 +1200,22 @@
       "name": "太陽黒点数",
       "category": "SW",
       "unit": "個",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://prod-01-alb-www-swpc.woc.noaa.gov/products/solar-cycle-progression",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.02",
       "name": "F10.7太陽電波フラックス",
       "category": "SW",
       "unit": "sfu",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://prod-01-alb-www-swpc.woc.noaa.gov/products/solar-cycle-progression",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.03",
@@ -1307,8 +1328,11 @@
       "name": "Dst指数",
       "category": "SW",
       "unit": "nT",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://wdc.kugi.kyoto-u.ac.jp/dstdir/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.15",
@@ -1347,16 +1371,22 @@
       "name": "電子フラックス",
       "category": "SW",
       "unit": "particles/(cm² s sr)",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://prod-01-alb-www-swpc.woc.noaa.gov/products/goes-electron-flux",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SW.20",
       "name": "電離圏TEC",
       "category": "SW",
       "unit": "TECU",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.ncei.noaa.gov/products/space-weather/ionospheric-program/total-electron-content",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.01",
@@ -1398,8 +1428,11 @@
       "name": "NO",
       "category": "AIR",
       "unit": "未設定",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/air-quality-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.06",
@@ -1468,8 +1501,11 @@
       "name": "エアロゾル光学的厚さ",
       "category": "AIR",
       "unit": "1",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/air-quality-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.14",
@@ -1936,16 +1972,22 @@
       "name": "国内有感地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/eqev/data/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.04",
       "name": "近畿有感地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.data.jma.go.jp/eqev/data/",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.05",
@@ -1963,8 +2005,11 @@
       "name": "国内最大M",
       "category": "EQ",
       "unit": "M",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq27.html?vm=r",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.07",
@@ -2009,24 +2054,33 @@
       "name": "津波情報",
       "category": "EQ",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/menu/bunyaeq.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.12",
       "name": "噴火情報",
       "category": "EQ",
       "unit": "",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/menu/report.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.13",
       "name": "代表火山火山性地震数",
       "category": "EQ",
       "unit": "件",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/kazan/kazanyougo/shindou.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.14",
@@ -2041,8 +2095,11 @@
       "name": "地球自転LOD",
       "category": "EQ",
       "unit": "ms",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.iers.org/iers/en/service/glossary/functions/glossary/L",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "PWR.01",
@@ -2947,48 +3004,66 @@
       "name": "直達法線日射 日積算",
       "category": "SOL",
       "unit": "kWh/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOL.02",
       "name": "南向き30°傾斜面日射 日積算",
       "category": "SOL",
       "unit": "kWh/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOL.03",
       "name": "大気上端水平面日射 日積算",
       "category": "SOL",
       "unit": "kWh/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOL.04",
       "name": "散乱日射割合",
       "category": "SOL",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOL.05",
       "name": "全天日射 1時間平均最大",
       "category": "SOL",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOL.06",
       "name": "南向き30°傾斜面日射 1時間平均最大",
       "category": "SOL",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.16",
@@ -3049,64 +3124,88 @@
       "name": "エアロゾル光学的厚さ 日最大",
       "category": "AIR",
       "unit": "1",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/air-quality-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.23",
       "name": "PM2.5／PM10 日平均濃度比",
       "category": "AIR",
       "unit": "%",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/air-quality-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.01",
       "name": "地上80m風速 日平均",
       "category": "WND",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.04",
       "name": "地上80m 理論風力密度（標準密度）",
       "category": "WND",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.02",
       "name": "地上120m風速 日平均",
       "category": "WND",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.05",
       "name": "地上120m 理論風力密度（標準密度）",
       "category": "WND",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.03",
       "name": "地上180m風速 日平均",
       "category": "WND",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.06",
       "name": "地上180m 理論風力密度（標準密度）",
       "category": "WND",
       "unit": "W/m²",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "UP.38",
@@ -3201,32 +3300,44 @@
       "name": "非対流性雨量（モデル区分）",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://codes.ecmwf.int/grib/param-db/142",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.50",
       "name": "対流性雨量（モデル区分）",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://codes.ecmwf.int/grib/param-db/143",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.51",
       "name": "日内最大3時間降水量",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.52",
       "name": "日内最大6時間降水量",
       "category": "WX",
       "unit": "mm",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.13",
@@ -5325,16 +5436,22 @@
       "name": "海面更正気圧 日最低",
       "category": "WX",
       "unit": "hPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq5.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.59",
       "name": "海面更正気圧 日最高",
       "category": "WX",
       "unit": "hPa",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://www.jma.go.jp/jma/kishou/know/faq/faq5.html",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.60",
@@ -5352,8 +5469,11 @@
       "name": "弱風時刻数（0.5m/s未満）",
       "category": "WX",
       "unit": "h",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WX.62",
@@ -5546,16 +5666,22 @@
       "name": "ダストモデル濃度 日最大",
       "category": "AIR",
       "unit": "μg/m³",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/air-quality-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.28",
       "name": "UV指数6以上の時刻数",
       "category": "AIR",
       "unit": "h",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/air-quality-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "AIR.29",
@@ -5573,24 +5699,33 @@
       "name": "地上80m風速 日最大",
       "category": "WND",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.08",
       "name": "地上120m風速 日最大",
       "category": "WND",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "WND.09",
       "name": "地上180m風速 日最大",
       "category": "WND",
       "unit": "m/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SOIL.17",
@@ -5619,64 +5754,88 @@
       "name": "淀川下流流量予報（中央値）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.18",
       "name": "淀川下流流量予報（四分位範囲）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.19",
       "name": "木津川流量予報（中央値）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.20",
       "name": "木津川流量予報（四分位範囲）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.21",
       "name": "桂川流量予報（中央値）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.22",
       "name": "桂川流量予報（四分位範囲）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.23",
       "name": "宇治川流量予報（中央値）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "RIV.24",
       "name": "宇治川流量予報（四分位範囲）",
       "category": "RIV",
       "unit": "m³/s",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/flood-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "EQ.16",
@@ -6641,24 +6800,33 @@
       "name": "大阪湾モデル 全球平均海面基準 海面高度 日最低",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/marine-weather-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.45",
       "name": "大阪湾モデル 全球平均海面基準 海面高度 日最高",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/marine-weather-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.46",
       "name": "大阪湾モデル 全球平均海面基準 海面高度 日較差",
       "category": "SEA",
       "unit": "m",
-      "status": "individual_review_pending",
-      "source": null
+      "status": "official_reference_added",
+      "source": "https://open-meteo.com/en/docs/marine-weather-api",
+      "reference_checked_on": "2026-12-09",
+      "review_scope": "official_reference_text_only",
+      "applicability_review": "pending"
     },
     {
       "id": "SEA.47",
