@@ -20,7 +20,7 @@ BRIDGE = CLOUD[START:END]
 def run(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 850})
     requests = []
-    successful_photo_urls = set()
+    successful_photo_urls = {"https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg"}
 
     def route_request(route):
         url = route.request.url
@@ -34,7 +34,7 @@ def run(browser, width):
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
-        elif url in successful_photo_urls or url == "https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg":
+        elif url in successful_photo_urls:
             route.fulfill(
                 content_type="image/svg+xml",
                 body='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="blue"/></svg>',
@@ -226,6 +226,7 @@ def run(browser, width):
     assert len(requests) == 9, requests
     # Exercise every registered image URL with isolated network failure.
     # The original schematic must survive and only an explicit click may fetch.
+    successful_photo_urls.clear()
     vistas = [x for x in json.loads(CATALOG) if x["id"].startswith("V")]
     assert len(vistas) == 100
     assert len({x["id"] for x in vistas}) == 100
@@ -238,12 +239,9 @@ def run(browser, width):
         card = cards.nth(index)
         before = len(requests)
         card.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
-        if item["photo"]["url"] == "https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg":
-            card.locator(".nx-discovery-photo").wait_for(state="visible")
-            assert card.locator(".nx-discovery-photo-credit").is_visible()
-        else:
-            card.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
-            assert card.locator(".nx-discovery-art svg").count() == 1
+        card.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+        assert card.locator(".nx-discovery-art svg").count() == 1
+        assert not card.locator(".nx-discovery-photo-credit").is_visible()
         assert requests[before:] == [item["photo"]["url"]], item["id"]
     # Independently exercise successful loading and visible attribution for all 100.
     successful_photo_urls.update(item["photo"]["url"] for item in vistas)
@@ -267,6 +265,8 @@ def run(browser, width):
             assert license.get_attribute("href") == item["photo"]["source"]
         assert card.locator(".nx-discovery-art svg").count() == 0
         assert requests[before:] == [item["photo"]["url"]], item["id"]
+    print(json.dumps({"viewport": width, "vista_success_cases": len(vistas),
+                      "vista_failure_cases": len(vistas), "mode": "mocked_network"}))
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
