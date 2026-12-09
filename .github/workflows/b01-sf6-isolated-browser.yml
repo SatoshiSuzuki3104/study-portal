@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^^)" = '4c36941577b1320286fa70f969f9cb6dd690d0d0'
+          test "$(git rev-parse HEAD^^^)" = '4c36941577b1320286fa70f969f9cb6dd690d0d0'
           git diff --exit-code '4c36941577b1320286fa70f969f9cb6dd690d0d0' HEAD -- . ':(exclude).github/audits/b01-sf6-browser.py' ':(exclude).github/workflows/b01-sf6-isolated-browser.yml'
           python .github/audits/b01-sf6-browser.py
         env:
