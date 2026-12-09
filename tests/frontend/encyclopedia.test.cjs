@@ -146,3 +146,111 @@ test('depth pilot keeps legacy entries valid and rejects broken references', () 
     25,
   );
 });
+
+const editorial = vm.runInNewContext(
+  read('frontend/encyclopedia/editorial-emphasis.js') +
+    '\n({ selectEditorial526, editorialRules526, editorialTerms526, markerCandidate526, studyExcerpt526, validPersonalNote526 })',
+);
+test('editorial keywords preserve text, prefer longer terms and cap emphasis', () => {
+  const input = '晴天で大気が一定なら直達日射が強くなり、熱収支によって気温が上がる。';
+  const result = editorial.selectEditorial526(input, { principle: ['日射', '直達日射', '熱収支'] });
+  assert.ok(result.some((match) => input.slice(match.start, match.end) === '直達日射'));
+  assert.ok(result.every((match, i) => i === 0 || result[i - 1].end <= match.start));
+  assert.ok(result.length <= 4);
+  assert.ok(result.reduce((n, match) => n + match.end - match.start, 0) <= input.length * 0.3);
+  assert.equal(editorial.selectEditorial526('熱収支', { principle: ['熱収支'] }).length, 0);
+  assert.equal(
+    editorial.selectEditorial526('値は140℃以上という仮定です。', { number: ['40℃以上'] }).length,
+    0,
+  );
+  assert.equal(Object.keys(editorial.editorialTerms526).length, 18);
+  assert.equal(
+    Object.keys(editorial.editorialRules526({ metric_id: 'UNREGISTERED.01' })).length,
+    0,
+  );
+  assert.equal(
+    Object.keys(editorial.editorialRules526({ emphasis: { evil: ['<script>'] } })).length,
+    0,
+  );
+});
+
+test('marker selects one high-priority term and leaves ordinary terms unmarked', () => {
+  const principle = { role: 'principle' };
+  const definition = { role: 'definition' };
+  const critical = { role: 'critical' };
+  assert.equal(editorial.markerCandidate526([principle, definition, critical], true), critical);
+  assert.equal(editorial.markerCandidate526([principle, definition], false), definition);
+  assert.equal(editorial.markerCandidate526([principle], false), undefined);
+  assert.equal(editorial.markerCandidate526([principle], true), principle);
+  const contrast = { role: 'contrast' };
+  assert.equal(editorial.markerCandidate526([contrast], true), contrast);
+});
+
+test('personal notes require an exact original text anchor', () => {
+  const note = { paragraph: '日射と熱収支', quote: '熱収支', start: 3, memo: '復習' };
+  assert.ok(editorial.validPersonalNote526(note));
+  assert.equal(editorial.validPersonalNote526({ ...note, start: 2 }), false);
+  assert.equal(editorial.validPersonalNote526({ ...note, memo: 'x'.repeat(501) }), false);
+});
+test('term excerpts come only from registered text', () => {
+  const entry = { title_ja: '露点温度', definition: '登録済みの定義文' };
+  assert.equal(editorial.studyExcerpt526(entry, '露点温度').text, entry.definition);
+  assert.equal(editorial.studyExcerpt526(entry, '未登録語'), null);
+});
+
+const officialTemplate = read('frontend/encyclopedia/encyclopedia.template.js');
+const officialStart = officialTemplate.indexOf('  // Reference register:');
+const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
+const indicator = vm.runInNewContext(
+  officialTemplate.slice(officialStart, officialEnd) +
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord })',
+);
+test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
+  const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
+  for (const [value, index] of [
+    [-0.1, 0],
+    [0, 1],
+    [14.2, 1],
+    [25, 2],
+    [30, 3],
+    [35, 4],
+    [40, 5],
+    [50, 5],
+    [null, -1],
+    [NaN, -1],
+  ]) {
+    assert.equal(indicator.indicatorZoneIndex(zones, value), index);
+  }
+});
+test('official indicator respects upper inclusive wave boundaries', () => {
+  const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['SEA.10']);
+  assert.equal(indicator.indicatorZoneIndex(zones, -1), -1);
+  assert.equal(indicator.indicatorZoneIndex(zones, 0.1), 0);
+  assert.equal(indicator.indicatorZoneIndex(zones, 0.1001), 1);
+  assert.equal(indicator.indicatorZoneIndex(zones, 9), 6);
+  assert.equal(indicator.indicatorZoneIndex(zones, 9.001), 7);
+});
+test('official indicator uses selected record and distinguishes provisional observations', () => {
+  const rule = indicator.officialIndicatorRules['WX.01'];
+  const ctx = {
+    id: 'WX.01',
+    b: { numeric: () => true, partial: () => true },
+    r: {
+      metric_id: 'WX.01',
+      data_type: 'OBS',
+      payload: { canonical_unit: '℃', value_numeric: 14.2 },
+    },
+  };
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, true);
+  assert.equal(indicator.indicatorRecord(ctx, rule).partial, true);
+  ctx.r.data_type = 'FCST';
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+  ctx.r.data_type = 'OBS';
+  ctx.r.payload.canonical_unit = 'K';
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+  ctx.r.payload.canonical_unit = '℃';
+  ctx.r.payload.quality_flag = 'MISSING';
+  assert.equal(indicator.indicatorRecord(ctx, rule).numeric, false);
+  ctx.r = null;
+  assert.equal(indicator.indicatorRecord(ctx, rule).comparable, false);
+});

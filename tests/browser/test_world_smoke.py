@@ -72,6 +72,70 @@ def check_command_center(browser, document):
     page.close()
 
 
+def check_encyclopedia_study_tools(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("https://fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
+    page.goto("https://fixture.test/")
+    page.set_content("""<section id="study"><article class="world526-article">
+        <section class="world526-chapter"><h3>基本</h3>
+        <p>日射と熱収支によって気温が上がる条件を確認します。</p>
+        </section><section class="world526-chapter"><h3>応用</h3>
+        <p class="world526-key">熱収支の定義を確認しましょう。</p>
+        </section></article></section>""")
+    script = ROOT / "frontend/encyclopedia/editorial-emphasis.js"
+    page.add_script_tag(content=script.read_text(encoding="utf-8"))
+    page.evaluate("""() => {
+        const root = document.querySelector('#study');
+        const entry = {
+            metric_id: 'WX.01', title_ja: '最高気温',
+            definition: '熱収支によって変化する気温の最大値',
+            emphasis: { principle: ['熱収支'], definition: ['気温が上がる'] }
+        };
+        applyEditorial526(root, entry);
+        studyTools526(root, entry);
+    }""")
+    mode = page.locator(".world526-study-controls select").first
+    density = page.locator(".world526-study-controls select").last
+    density.select_option("strong")
+    assert page.locator("#study").get_attribute("data-editorial-density") == "strong"
+    mode.select_option("review")
+    assert page.locator(".world526-review-panel").is_visible()
+    page.get_by_role("button", name="次の章", exact=True).click()
+    assert mode.input_value() == "read"
+    assert page.get_by_label("章を選択").input_value() == "1"
+    page.get_by_role("button", name="前の章", exact=True).click()
+    assert page.get_by_label("章を選択").input_value() == "0"
+    mode.select_option("recall")
+    word = page.locator(".world526-recall-word").first
+    assert word.inner_text() == "••••"
+    word.click()
+    assert word.get_attribute("aria-expanded") == "true"
+    mode.select_option("terms")
+    page.locator(".world526-term-word").first.click()
+    assert page.locator(".world526-term-panel").is_visible()
+    mode.select_option("read")
+    assert page.locator(".world526-recall-word").count() == 0
+    page.locator(".world526-personal-notes summary").click()
+    page.evaluate("""() => {
+        const p = document.querySelector('.world526-article p');
+        const range = document.createRange();
+        range.setStart(p.firstChild, 0);
+        range.setEnd(p.firstChild, 2);
+        const selection = document.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        [...document.querySelectorAll('button')]
+          .find(b => b.textContent === '選択を取得').click();
+    }""")
+    page.locator(".world526-personal-notes textarea").fill("復習")
+    page.get_by_role("button", name="付箋を保存").click()
+    assert page.locator(".world526-personal-mark").count() > 0
+    assert "復習" in page.locator(".world526-note-item").inner_text()
+    page.get_by_role("button", name="削除", exact=True).click()
+    assert page.locator(".world526-personal-mark").count() == 0
+    page.close()
+
+
 def check_module_scroll(browser):
     page = browser.new_page(viewport={"width": 390, "height": 600})
     page.set_content('<main style="height: 3000px"></main>')
@@ -1052,6 +1116,76 @@ def check_analysis_category_audit(page):
     print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
 
 
+def check_observation_cache_migration(browser):
+    page = browser.new_page()
+    page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
+    page.goto("https://cache-fixture.test/")
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/observation-repository.js").read_text(encoding="utf-8")
+    )
+    result = page.evaluate("""async () => {
+        const name = 'study-portal-world500-cache';
+        const old = await new Promise((resolve, reject) => {
+            const r = indexedDB.open(name, 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('days', {keyPath: 'key'});
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        await new Promise((resolve, reject) => {
+            const tx = old.transaction('days', 'readwrite');
+            tx.objectStore('days').put({
+                key: 'legacy', cachedAt: '2026-01-01T00:00:00.000Z', records: [123]
+            });
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        old.close();
+        const repo = createObservationRepository();
+        const legacy = await repo.cacheGet('legacy');
+        let payloadScans = 0;
+        const original = IDBObjectStore.prototype.getAll;
+        IDBObjectStore.prototype.getAll = function(...args) {
+            payloadScans++;
+            return original.apply(this, args);
+        };
+        for (let i = 0; i < 31; i++) {
+            await repo.cachePut({
+                key: 'day-' + i,
+                cachedAt: new Date(Date.UTC(2026, 0, i + 2)).toISOString(),
+                records: [i]
+            });
+        }
+        IDBObjectStore.prototype.getAll = original;
+        const db = await new Promise((resolve, reject) => {
+            const r = indexedDB.open(name, 2);
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        const count = await new Promise((resolve, reject) => {
+            const r = db.transaction('days').objectStore('days').count();
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        db.close();
+        return {
+            legacyPreserved: legacy?.records?.[0] === 123,
+            count,
+            oldestPruned: (await repo.cacheGet('legacy')) === undefined &&
+                (await repo.cacheGet('day-0')) === undefined,
+            newestPreserved: (await repo.cacheGet('day-30'))?.records?.[0] === 30,
+            payloadScans
+        };
+    }""")
+    assert result == {
+        "legacyPreserved": True,
+        "count": 30,
+        "oldestPruned": True,
+        "newestPreserved": True,
+        "payloadScans": 0,
+    }
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -1059,6 +1193,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_observation_cache_migration(browser)
         check_command_center(browser, document)
         check_module_scroll(browser)
         check_shared_ui(browser, document)
@@ -1148,6 +1283,7 @@ def main():
             }"""
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
+        check_encyclopedia_study_tools(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
         check_source_log_freshness(browser)

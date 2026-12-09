@@ -77,6 +77,8 @@ test('timeout aborts the in-flight request and clears its own timer', async () =
 function fakeDatabase() {
   const rows = new Map();
   let opens = 0;
+  let keyScans = 0;
+  let payloadScans = 0;
   const db = {
     transaction() {
       const transaction = {
@@ -90,12 +92,40 @@ function fakeDatabase() {
               return request;
             },
             getAll() {
-              const request = { result: [...rows.values()] };
-              queueMicrotask(() => {
-                request.onsuccess();
-                transaction.oncomplete();
-              });
-              return request;
+              payloadScans++;
+              throw Error('Full cache payload scan is forbidden');
+            },
+            index(name) {
+              assert.equal(name, 'cachedAt');
+              return {
+                openKeyCursor(query, direction) {
+                  assert.equal(direction, 'prev');
+                  keyScans++;
+                  const keys = [...rows.values()]
+                    .sort((a, b) => b.cachedAt.localeCompare(a.cachedAt))
+                    .map((item) => item.key);
+                  let position = 0;
+                  const request = {};
+                  function step(count) {
+                    position += count;
+                    queueMicrotask(deliver);
+                  }
+                  function deliver() {
+                    request.result =
+                      position < keys.length
+                        ? {
+                            primaryKey: keys[position],
+                            advance: step,
+                            continue: () => step(1),
+                          }
+                        : null;
+                    request.onsuccess();
+                    if (!request.result) transaction.oncomplete();
+                  }
+                  queueMicrotask(deliver);
+                  return request;
+                },
+              };
             },
           };
         },
@@ -108,8 +138,16 @@ function fakeDatabase() {
     get opens() {
       return opens;
     },
+    get keyScans() {
+      return keyScans;
+    },
+    get payloadScans() {
+      return payloadScans;
+    },
     indexedDB: {
-      open() {
+      open(name, version) {
+        assert.equal(name, 'study-portal-world500-cache');
+        assert.equal(version, 2);
         opens++;
         const request = { result: db };
         queueMicrotask(() => request.onsuccess());
@@ -135,4 +173,6 @@ test('public day cache keeps at most 30 newest entries and reuses its connection
   assert.equal((await repo.cacheGet('day-15')).rows[0], 15);
   assert.equal((await repo.cacheGet('day-44')).rows[0], 44);
   assert.equal(database.opens, 1);
+  assert.equal(database.keyScans, 45);
+  assert.equal(database.payloadScans, 0);
 });
