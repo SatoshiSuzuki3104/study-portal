@@ -2,7 +2,6 @@
 
 import argparse
 import ast
-import difflib
 from collections import Counter
 import json
 from pathlib import Path
@@ -132,26 +131,7 @@ def main():
         for name in ("build_world.py", "build_encyclopedia.py", "build_study.py"):
             run([sys.executable, "scripts/" + name, "--write"])
     run(["ruff", "format", "--check", *py])
-    try:
-        run([*prettier, "--check", *js, *css])
-    except SystemExit:
-        # Temporary branch diagnostic. Keep the quality gate failing.
-        target = "frontend/encyclopedia/encyclopedia.template.js"
-        before = (ROOT / target).read_text(encoding="utf-8")
-        after = run([*prettier, target], capture=True)
-        print(
-            "".join(
-                difflib.unified_diff(
-                    before.splitlines(keepends=True),
-                    after.splitlines(keepends=True),
-                    fromfile="before",
-                    tofile="formatted",
-                    n=2,
-                )
-            ),
-            flush=True,
-        )
-        raise
+    run([*prettier, "--check", *js, *css])
     check_naming(py, js, args.initialize_baseline)
 
 
