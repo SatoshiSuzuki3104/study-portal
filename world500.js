@@ -3634,6 +3634,27 @@ function createObservationDashboard({
     // width would overlap adjacent groups at long spans or high series counts.
     return Math.min(18, (plotWidth * 0.8) / (Math.max(1, days) + 1) / Math.max(1, seriesCount));
   }
+  function chartDateLabels(start, end) {
+    const span = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const dates = [
+      ...new Set(Array.from({ length: 5 }, (_, i) => shift(start, Math.round((span * i) / 4)))),
+    ];
+    const years = new Set(dates.map((date) => date.slice(0, 4)));
+    const yearOnly = span >= 1095 && years.size === dates.length;
+    const monthOnly = !yearOnly && span >= 180;
+    let previousYear = '';
+    return dates.map((date) => {
+      const year = date.slice(0, 4);
+      const label = yearOnly
+        ? year
+        : monthOnly
+          ? date.slice(5, 7) + '月'
+          : date.slice(5).replace('-', '/');
+      const secondary = !yearOnly && year !== previousYear ? year : '';
+      previousYear = year;
+      return { date, label, secondary };
+    });
+  }
   function chartDateAtFraction(fraction, dates) {
     if (!dates.length) return null;
     const bounded = Math.max(0, Math.min(1, fraction));
@@ -4902,16 +4923,10 @@ function createObservationDashboard({
         card.style === 'clock' ? clockTickLabel(v) : axisTickLabel(v, tickStep),
       );
     }
-    const dateSpan = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
-    const dateTicks = [
-      ...new Set(Array.from({ length: 5 }, (_, i) => shift(start, Math.round((dateSpan * i) / 4)))),
-    ];
-    let previousYear = '';
-    for (const [index, date] of dateTicks.entries()) {
+    const dateTicks = chartDateLabels(start, end);
+    for (const [index, { date, label, secondary }] of dateTicks.entries()) {
       const anchor = index === 0 ? 'start' : index === dateTicks.length - 1 ? 'end' : 'middle';
-      const year = date.slice(0, 4);
-      const label = date.slice(5).replace('-', '/');
-      put(
+      const dateLabel = put(
         'text',
         {
           x: x(date),
@@ -4923,7 +4938,8 @@ function createObservationDashboard({
         },
         label,
       );
-      if (year !== previousYear) {
+      svgNode(dateLabel, 'title', {}, date);
+      if (secondary) {
         put(
           'text',
           {
@@ -4933,9 +4949,8 @@ function createObservationDashboard({
             fill: 'currentColor',
             class: 'world500-axis-year',
           },
-          year,
+          secondary,
         );
-        previousYear = year;
       }
     }
     put(
@@ -6207,6 +6222,7 @@ function createObservationDashboard({
     preferredAstroLocations,
     chartDateAtFraction,
     chartBarWidth,
+    chartDateLabels,
     seriesColor,
     parseSeriesPreferences,
     parseFavorites,
