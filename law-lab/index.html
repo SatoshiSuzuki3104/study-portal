@@ -11,7 +11,7 @@
   <body>
     <header><a href="../index.html">← NEXUS</a><h1>LAW LAB</h1><p>電験二種・電気法規逐条解説 / 初期試作</p></header>
     <main>
-      <p class="notice">初稿教材です。原文・改正履歴・試験との対応は未照合です。実務判断には公式法令を確認してください。</p>
+      <p class="notice">初稿教材です。独立校閲・試験との対応確認は未完了です。実務判断には公式法令を確認してください。</p>
       <details id="source-browser">
         <summary>法令原典ブラウザー（教材とは別）</summary>
         <label for="source-law">法令</label>
@@ -24,7 +24,12 @@
         <p><a id="source-official" target="_blank" rel="noopener noreferrer">公式法令を参照</a></p>
       </details>
       <section aria-label="法令検索">
-        <h2>電気事業法</h2>
+        <h2>逐条解説教材</h2>
+        <label for="lesson-law">学習する法令</label>
+        <select id="lesson-law">
+          <option value="339AC0000000170">電気事業法</option>
+          <option value="409M50000400052">電技省令</option>
+        </select>
         <label for="query">条番号・キーワード</label>
         <input id="query" type="search" placeholder="39、保安規程、接地など">
         <label for="filter">学習状態</label>

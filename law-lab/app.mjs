@@ -6,6 +6,7 @@ import {
   learningProgress,
 } from './model.mjs';
 import { loadOriginal } from './original.mjs';
+import { loadLessonCatalog } from './lesson-catalogs.mjs';
 
 const storageKey = 'nexus.law-lab.v1.progress';
 const byId = (id) => document.getElementById(id);
@@ -24,7 +25,9 @@ try {
 }
 let catalog;
 let selected = null;
+let catalogGeneration = 0;
 function renderList() {
+  if (!catalog) return;
   const list = searchArticles(
     catalog.articles,
     byId('query').value,
@@ -56,6 +59,8 @@ function renderList() {
   if (!list.length) target.append(node('p', '該当する初稿教材はありません。'));
 }
 function renderArticle() {
+  if (!catalog) return;
+  const activeLawId = catalog.lawId;
   const article = catalog.articles.find((entry) => entry.number === selected);
   const target = byId('article');
   target.replaceChildren();
@@ -78,7 +83,7 @@ function renderArticle() {
     attempted = true;
     originalBody.textContent = '原典を読み込み中…';
     try {
-      const original = await loadOriginal(catalog.lawId, article.number);
+      const original = await loadOriginal(activeLawId, article.number);
       originalBody.replaceChildren(
         node('p', '版：' + original.revisionId),
         node('p', '施行日：' + (original.enforcementDate ?? '提供値なし')),
@@ -141,7 +146,7 @@ function renderArticle() {
     option.value = value;
     select.append(option);
   }
-  const key = articleKey(catalog.lawId, article.number);
+  const key = articleKey(activeLawId, article.number);
   select.value = validState(states[key]);
   select.addEventListener('change', () => {
     states[key] = validState(select.value);
@@ -154,21 +159,27 @@ function renderArticle() {
   });
   target.append(label, select);
 }
-async function start() {
+async function switchLaw() {
+  const generation = ++catalogGeneration;
+  catalog = null;
+  selected = null;
+  byId('results').replaceChildren();
+  byId('article').replaceChildren();
+  byId('progress').textContent = '教材を読み込み中…';
   try {
-    const response = await fetch('./articles.json');
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    catalog = await response.json();
-    if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.articles))
-      throw new Error('invalid catalog');
+    const next = await loadLessonCatalog(byId('lesson-law').value);
+    if (generation !== catalogGeneration) return;
+    catalog = next;
     selected = catalog.articles[0]?.number ?? null;
-    byId('query').addEventListener('input', renderList);
-    byId('filter').addEventListener('change', renderList);
     renderList();
     renderArticle();
   } catch {
+    if (generation !== catalogGeneration) return;
     byId('progress').textContent =
       '教材を読み込めませんでした。通信状態を確認して再読込してください。';
   }
 }
-start();
+byId('query').addEventListener('input', renderList);
+byId('filter').addEventListener('change', renderList);
+byId('lesson-law').addEventListener('change', switchLaw);
+switchLaw();
