@@ -3,15 +3,19 @@ import { selectRecall } from './recall.mjs';
 
 // Read-only projection of the existing qualification and paper contracts.
 export function createLearningBridge({ scope, activeScope, study, paper, today, sources = [] }) {
-  if (typeof scope !== 'string' || !scope || scope === 'public')
+  if (typeof scope !== 'string' || !scope || scope === 'public') {
     throw new Error('private scope required');
+  }
   const index = createKnowledgeIndex(scope);
   const extraKinds = new Set(['engineering', 'book', 'observation', 'encyclopedia']);
   const extra = new Map();
   for (const source of sources) {
-    if (!extraKinds.has(source.kind) || extra.has(source.kind)) throw new Error('invalid source');
-    if (typeof source.rows !== 'function' || typeof source.navigate !== 'function')
+    if (!extraKinds.has(source.kind) || extra.has(source.kind)) {
+      throw new Error('invalid source');
+    }
+    if (typeof source.rows !== 'function' || typeof source.navigate !== 'function') {
       throw new Error('invalid source adapter');
+    }
     extra.set(source.kind, source);
   }
   let previous = new Map();
@@ -92,13 +96,16 @@ export function createLearningBridge({ scope, activeScope, study, paper, today, 
     }
     checkScope();
     // Preserve unchanged metadata and remove records no longer visible to the host.
-    for (const [key, old] of previous)
+    for (const [key, old] of previous) {
       if (!entries.has(key)) index.remove(old.kind, old.id);
-    for (const [key, item] of entries)
+    }
+    for (const [key, item] of entries) {
       if (JSON.stringify(previous.get(key)) !== JSON.stringify(item)) index.upsert(item);
+    }
     previous = entries;
     reviews = candidates;
-    return { indexed: index.size(), supported: ['qualification', 'paper', ...extra.keys()] };
+    const supported = ['qualification', 'paper', ...extra.keys()];
+    return { indexed: index.size(), supported };
   }
   function search(query, options) {
     checkScope();

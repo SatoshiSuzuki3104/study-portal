@@ -21,10 +21,12 @@ export function createKnowledgeIndex(scope) {
       typeof row.title !== 'string' ||
       !row.title.trim() ||
       !['public', scope].includes(row.scope)
-    )
+    ) {
       return false;
+    }
     const rawTags = Array.isArray(row.tags) ? row.tags : [];
-    const normalizedTags = rawTags.filter((t) => typeof t === 'string').map(norm).filter(Boolean);
+    const strings = rawTags.filter((t) => typeof t === 'string');
+    const normalizedTags = strings.map(norm).filter(Boolean);
     const tags = [...new Set(normalizedTags)].slice(0, 64);
     const item = {
       kind: row.kind,
@@ -35,7 +37,8 @@ export function createKnowledgeIndex(scope) {
       revision: row.revision ?? null,
       tags,
     };
-    rows.set(key(item.kind, item.id), { item, searchable: norm([item.title, ...tags].join(' ')) });
+    const searchable = norm([item.title, ...tags].join(' '));
+    rows.set(key(item.kind, item.id), { item, searchable });
     return true;
   }
   function remove(kind, id) {
@@ -89,5 +92,11 @@ export function createKnowledgeIndex(scope) {
       .sort(compareEdges)
       .slice(0, size);
   }
-  return { upsert, remove, search, related, clear: () => rows.clear(), size: () => rows.size };
+  function clear() {
+    rows.clear();
+  }
+  function size() {
+    return rows.size;
+  }
+  return { upsert, remove, search, related, clear, size };
 }
