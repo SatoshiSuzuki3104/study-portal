@@ -78,10 +78,16 @@ async function verifyBridge(api, assert, makeRepository) {
   active = { ...context, scope: 'other' };
   assert.equal((await api.saveResearchResult(input)).state, 'unavailable');
   active = context;
-  const failure = { save: async () => { throw Error('storage'); } };
+  const failure = {
+    save: async () => {
+      throw Error('storage');
+    },
+  };
   assert.equal((await api.saveResearchResult({ ...input, repository: failure })).state, 'error');
   const badRefs = request.references.map((ref) => ({ ...ref, missingRate: 0.1 }));
-  assert.throws(() => api.researchNoteInput({ ...request, result, scope: 'owner', references: badRefs }));
+  assert.throws(() =>
+    api.researchNoteInput({ ...request, result, scope: 'owner', references: badRefs }),
+  );
 }
 
 test('EXP-beta research bridge with synthetic repository', async () => {

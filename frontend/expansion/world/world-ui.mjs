@@ -131,9 +131,7 @@ function renderResult(root, featureId, result) {
     }
     if (result.normal?.state === 'ready') {
       root.append(element(root, 'p', '公式平年差: ' + result.normal.difference));
-      root.append(
-        element(root, 'p', result.normal.periodStart + ' ～ ' + result.normal.periodEnd),
-      );
+      root.append(element(root, 'p', result.normal.periodStart + ' ～ ' + result.normal.periodEnd));
     }
   } else if (featureId === 'EX06') {
     root.append(element(root, 'p', '相関は因果関係を示しません。'));
@@ -220,7 +218,11 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
         if (!current()) return;
         output.replaceChildren();
         renderResult(output, featureId, result);
-        if (featureId === 'EX02' && result?.state === 'ready' && typeof openAnalysis === 'function') {
+        if (
+          featureId === 'EX02' &&
+          result?.state === 'ready' &&
+          typeof openAnalysis === 'function'
+        ) {
           const button = element(root, 'button', '世界解析で詳細を見る');
           button.type = 'button';
           button.addEventListener('click', () => {
