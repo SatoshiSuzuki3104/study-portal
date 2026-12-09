@@ -653,10 +653,11 @@ def record(s, m, y, v, now, digest, url):
         attribution="The World Bank: World Development Indicators: " + r["attr"],
     )
     if m == "AGR.12":
+        accessed = now.strftime("%d %B %Y")
         out["attribution"] += (
-            "; FAO. 2026. FishStat: Aquaculture production. "
-            "Accessed via WDI on " + now.strftime("%d %B %Y")
-            + ". https://www.fao.org/fishery/en/collection/aquaculture Licence: CC-BY-4.0."
+            "; FAO. FishStat: Aquaculture production. "
+            f"Accessed via WDI on {accessed}. "
+            "https://www.fao.org/fishery/en/collection/aquaculture Licence: CC-BY-4.0."
         )
     return out
 
