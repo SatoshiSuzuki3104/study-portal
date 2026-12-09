@@ -9,6 +9,7 @@ import { loadOriginal } from './original.mjs';
 import { loadLessonCatalog } from './lesson-catalogs.mjs';
 import { createInterpretationBrowser } from './interpretation-browser.mjs';
 import { STANDARD_LAW } from './interpretation-model.mjs';
+import { renderEditorial } from './editorial-view.mjs';
 
 const storageKey = 'nexus.law-lab.v1.progress';
 const byId = (id) => document.getElementById(id);
@@ -114,19 +115,7 @@ function renderArticle() {
         : '以下は未照合の編集者初稿です。',
     ),
   );
-  for (const [heading, value] of [
-    ['概要', article.summary],
-    ['制度の目的', article.purpose],
-    ['工学的背景', article.engineering],
-    ['自治体実務の例', article.example],
-    ['ひっかけ', article.trap],
-  ]) {
-    target.append(node('h3', heading), node('p', value));
-  }
-  if (Array.isArray(article.paragraphNotes)) {
-    target.append(node('h3', '項・規定別の解説（初稿）'));
-    for (const note of article.paragraphNotes) target.append(node('p', note));
-  }
+  renderEditorial(target, article, activeLawId);
   const interpretationSection = interpretation.section(activeLawId, article.number);
   if (interpretationSection) target.append(interpretationSection);
   target.append(node('h3', '確認問題'), node('p', article.question));
