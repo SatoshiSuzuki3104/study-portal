@@ -96,6 +96,10 @@ function renderArticle() {
   ]) {
     target.append(node('h3', heading), node('p', value));
   }
+  if (Array.isArray(article.paragraphNotes)) {
+    target.append(node('h3', '項・規定別の解説（初稿）'));
+    for (const note of article.paragraphNotes) target.append(node('p', note));
+  }
   target.append(node('h3', '確認問題'), node('p', article.question));
   const answer = node('details', '');
   answer.append(node('summary', '解答を表示'), node('p', article.answer));
