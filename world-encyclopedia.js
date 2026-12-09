@@ -5701,7 +5701,7 @@ const figures525 = {
       line('M 25 94 L 60 80 L 95 92 L 130 38 L 165 83 L 200 75 L 260 93', blue);
       line('M 25 80 H 260', gold);
       label(215, 68, '平均の例');
-      label(130, 25, '瞬時値の例');
+      label(130, 25, '時系列値の例');
       label(236, 140, '時間');
     } else if (kind === 'evapo') {
       rect(25, 99, 230, 20, '#8b765e');
@@ -5737,8 +5737,9 @@ const figures525 = {
       dot(140, kind === 'el' ? 24 : 86, 4, gold);
       label(175, 23, 'EL');
       label(175, 90, 'LFC');
-      label(56, 140, '負浮力');
-      label(214, 140, '正浮力');
+      label(30, 20, '高度 z');
+      label(56, 140, '負浮力 B');
+      label(214, 140, '正浮力 B');
     } else if (kind === 'lcl') {
       line('M 90 120 L 140 40 L 205 40');
       line('M 140 40 H 250', blue);
@@ -5811,7 +5812,8 @@ const figures525 = {
         45,
         kind === 'median' ? '順序の中央' : kind === 'eventsMax' ? '最大' : '対象事象を数える',
       );
-      label(140, 115, '事象集合の模式図');
+      const order = kind === 'events' ? '対象事象の集合' : '値の昇順（模式図）';
+      label(140, 115, order);
     } else if (kind === 'sunspot' || kind === 'radio') {
       dot(125, 75, 53, gold);
       if (kind === 'sunspot') {
