@@ -398,5 +398,245 @@
     "body": "南極の低温環境では氷晶による多様な光象が見られます。太陽を直視せず観察します。",
     "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
     "credit": "気象庁"
+  },
+  {
+    "id": "V16",
+    "title": "衝突銀河がつくる車輪",
+    "category": "宇宙",
+    "body": "Webbの近・中赤外線合成画像。銀河同士の衝突に由来する環と、星形成の分布を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V17",
+    "title": "南のリング星雲",
+    "category": "宇宙",
+    "body": "近赤外線で観測したNGC 3132。恒星の晩年に放出された物質がつくる複雑な構造に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/southern-ring-nebula-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V18",
+    "title": "天王星の環",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測で、巨大惑星の淡い環を捉えます。可視光での見え方との違いが見どころです。",
+    "url": "https://science.nasa.gov/asset/webb/uranus-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V19",
+    "title": "海王星を取り巻く環",
+    "category": "宇宙",
+    "body": "近赤外線カメラで撮影した海王星系。惑星の本体と細い環の明暗を見比べます。",
+    "url": "https://science.nasa.gov/asset/webb/neptune-nircam/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V20",
+    "title": "かに星雲のフィラメント",
+    "category": "宇宙",
+    "body": "超新星残骸を近・中赤外線で観測した画像。爆発後に残されたガスや塵の構造をたどります。",
+    "url": "https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V21",
+    "title": "馬頭星雲のたてがみ",
+    "category": "宇宙",
+    "body": "Webbの近赤外線画像で、馬頭星雲の縁の細かな形状を観察します。",
+    "url": "https://science.nasa.gov/asset/webb/horsehead-nebula-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V22",
+    "title": "へびつかい座の星形成領域",
+    "category": "宇宙",
+    "body": "ロー・オフィウキ雲の近赤外線観測。星が誕生する環境の複雑なガスと塵に注目します。",
+    "url": "https://science.nasa.gov/asset/webb/rho-ophiuchi-nircam-image/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V23",
+    "title": "星形砂丘と線状砂丘",
+    "category": "地形",
+    "body": "宇宙から砂丘の形を比較します。異なる砂丘の形が重なっていることから風と砂の移動を考えられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/linear-and-star-dunes-151503/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V24",
+    "title": "火星の砂丘",
+    "category": "惑星科学",
+    "body": "Mars Reconnaissance Orbiterの観測画像。地球以外の惑星でも風が地表の砂を動かすことを考える入口です。",
+    "url": "https://science.nasa.gov/photojournal/a-first-look-at-dunes/",
+    "credit": "NASA公式画像資料"
+  },
+  {
+    "id": "V25",
+    "title": "黒い台地と砂丘",
+    "category": "地形",
+    "body": "モーリタニアの台地と砂丘を宇宙から観察します。地形が風と砂の運搬を変える様子が見どころです。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/black-mesas-and-sand-dunes-in-mauritania-151705/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "T16",
+    "title": "相模原キャンパス",
+    "category": "神奈川県相模原市",
+    "body": "宇宙科学研究と搭載機器の開発・試験を行う拠点。観測機器が宇宙に届くまでの研究開発に注目します。",
+    "url": "https://www.jaxa.jp/about/centers/sagamihara/",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T17",
+    "title": "内之浦宇宙空間観測所",
+    "category": "鹿児島県肝付町",
+    "body": "宇宙観測用ロケットの打ち上げを支える施設。発射設備と追跡設備の役割を考える題材です。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T18",
+    "title": "角田宇宙センター",
+    "category": "宮城県角田市",
+    "body": "ロケット推進技術の研究を担う拠点。推進系の地上試験という観点から施設を調べます。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T19",
+    "title": "地球観測センター",
+    "category": "埼玉県鳩山町",
+    "body": "衛星による地球観測を支える拠点。観測データを地上で扱う技術に注目します。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T20",
+    "title": "能代ロケット実験場",
+    "category": "秋田県能代市",
+    "body": "ロケット関連の実験施設。宇宙機器の開発を支える試験設備に注目します。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T21",
+    "title": "大樹航空宇宙実験場",
+    "category": "北海道大樹町",
+    "body": "航空宇宙分野の実験拠点。地上の実験環境と飛行試験の関係を考えます。",
+    "url": "https://www.jaxa.jp/about/centers/",
+    "credit": "JAXA施設一覧"
+  },
+  {
+    "id": "T22",
+    "title": "水沢キャンパス",
+    "category": "岩手県奥州市",
+    "body": "緯度観測の歴史を持つ天文学の研究拠点。位置を精密に測る技術の発展に注目します。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mizusawa.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T23",
+    "title": "石垣島天文台",
+    "category": "沖縄県石垣市",
+    "body": "複数の機関が協力して運営する天文台。観測施設と地域の科学教育とのつながりを考えます。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/ishigakijima.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T24",
+    "title": "すばる望遠鏡",
+    "category": "米国ハワイ州",
+    "body": "マウナケア山頂の光学赤外線望遠鏡。高地の観測環境と精密な光学技術に注目します。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
+    "credit": "国立天文台施設一覧"
+  },
+  {
+    "id": "T25",
+    "title": "アルマ望遠鏡山頂施設",
+    "category": "チリ・アタカマ砂漠",
+    "body": "標高約5000mにある電波観測施設。複数アンテナを組み合わせる観測技術を学ぶ入口です。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
+    "credit": "国立天文台施設一覧"
+  },
+  {
+    "id": "P21",
+    "title": "太陽柱",
+    "category": "大気光学",
+    "body": "低い太陽の光が大気中の氷晶で反射し、縦方向の光の筋に見えることがあります。太陽を直視しないでください。",
+    "url": "https://www.weather.gov/arx/why_halos_sundogs_pillars?os=win",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P22",
+    "title": "レッドスプライト",
+    "category": "高層大気",
+    "body": "雷雨の上空で起こる短時間の赤い発光。雷放電に伴う電界の変化と高層大気の相互作用が関係します。雷雨には近づかないでください。",
+    "url": "https://science.nasa.gov/sun/the-atmosphere-after-dark/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P23",
+    "title": "乳房雲",
+    "category": "気象",
+    "body": "雲の底から袋状の突起が垂れ下がって見えます。積乱雲に伴うことがありますが、形だけで激しい気象の発生を断定できません。",
+    "url": "https://www.weather.gov/iln/skywarn_guide",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P24",
+    "title": "尾流雲",
+    "category": "気象",
+    "body": "雲から落ちる降水粒子が地面に届く前に消え、筋状に見えます。雲の下の乾燥した空気の状態を考えられます。",
+    "url": "https://www.weather.gov/ddc/glossary",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P25",
+    "title": "ロール雲",
+    "category": "気象",
+    "body": "水平な筒状の雲がほかの雲から離れて現れることがあります。突風前線に伴う場合があり、安全な場所で資料を確認します。",
+    "url": "https://forecast.weather.gov/glossary.php?word=l",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P26",
+    "title": "棚雲",
+    "category": "気象",
+    "body": "雷雨から吹き出す冷たい空気の前縁などに棚状の雲が形成されます。突風の可能性があるため接近観察は避けます。",
+    "url": "https://www.weather.gov/iln/skywarn_guide",
+    "credit": "米国気象局"
+  },
+  {
+    "id": "P27",
+    "title": "海の湧昇",
+    "category": "海洋",
+    "body": "海面付近の水の移動に伴い、深層の冷たい水が上がる現象です。海水温の分布や栄養塩供給に関係します。",
+    "url": "https://oceanservice.noaa.gov/education/tutorial_currents/03coastal4.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P28",
+    "title": "内部波",
+    "category": "海洋",
+    "body": "海水内部の密度成層を境に波が伝わる現象です。海面の波とは異なる海洋内部の運動を調べる入口です。",
+    "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P29",
+    "title": "潮汐段波",
+    "category": "河川・海洋",
+    "body": "河口の地形と潮汐の条件が合うと、潮が波のような前縁をつくって河川を遡ることがあります。水際に近づかず資料で観察します。",
+    "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P30",
+    "title": "オールド・ソウの渦潮",
+    "category": "海洋",
+    "body": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。",
+    "url": "https://oceanservice.noaa.gov/facts/old-sow.html",
+    "credit": "NOAA"
   }
 ]
