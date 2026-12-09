@@ -1,0 +1,87 @@
+name: Discovery 155-image incremental live decode
+on:
+  push:
+    branches:
+      - diagnostics/476-image-decode-155-20261210
+permissions:
+  contents: read
+jobs:
+  decode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f03ab5ddffcb3c02ab68e53eb60255b80c46bd27
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/browser/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Decode fourteen live images in isolated mobile-width Discovery UI
+        run: |
+          python - <<'PY'
+          import json, runpy, time
+          from urllib.parse import unquote, urlsplit
+          from playwright.sync_api import sync_playwright
+          fixture = runpy.run_path("tests/browser/test_discovery.py")
+          items = json.loads(fixture["CATALOG"])
+          ids = {"T69", "T72", "T88", "T92", "T99", "T17", "T24", "T48", "T86", "T22", "T25", "T32", "T35", "T98"}
+          rows = [x for x in items if x["id"] in ids]
+          assert len(rows) == len(ids)
+          urls = {unquote(x["photo"]["url"]) for x in rows}
+          assert len(urls) == len(ids)
+          assert all(urlsplit(u).scheme == "https" and urlsplit(u).hostname in
+                     {"thumb.wikimedia.org", "upload.wikimedia.org"} for u in urls)
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page, launch, panel, _ = fixture["setup_page"](browser, 390, set(), automatic=False)
+              responses = {}
+              blocked = set()
+              def allow_selected(route):
+                  u = unquote(route.request.url)
+                  if u in urls:
+                      if urlsplit(u).hostname in blocked:
+                          route.abort()
+                      else:
+                          route.continue_()
+                  else:
+                      route.fallback()
+              def record(response):
+                  u = unquote(response.url)
+                  if u in urls:
+                      responses[u] = response.status
+                      if response.status in (429, 503):
+                          blocked.add(urlsplit(u).hostname)
+              page.route("**/*", allow_selected)
+              page.on("response", record)
+              launch.click()
+              panel.get_by_role("button", name="技術探訪", exact=True).click()
+              assert panel.locator("article").count() == 100
+              passed = 0
+              for row in rows:
+                  card = panel.locator("article").filter(
+                      has=page.get_by_role("heading", name=row["title"], exact=True))
+                  assert card.count() == 1
+                  card.get_by_role("button", name="観測画像を表示").click()
+                  image = card.locator("img.nx-discovery-photo")
+                  u = unquote(row["photo"]["url"])
+                  try:
+                      image.wait_for(state="visible", timeout=15000)
+                      width = image.evaluate("el => el.naturalWidth")
+                      height = image.evaluate("el => el.naturalHeight")
+                      assert width > 0 and height > 0
+                      assert card.locator(".nx-discovery-photo-credit").is_visible()
+                      assert card.locator(".nx-discovery-photo-credit a").first.get_attribute("href") == row["photo"]["source"]
+                      assert responses.get(u) == 200
+                      print(json.dumps({"id": row["id"], "state": "DECODE_OK", "width": width, "height": height, "status": responses.get(u)}), flush=True)
+                      passed += 1
+                  except Exception as error:
+                      print(json.dumps({"id": row["id"], "state": "UNVERIFIED", "status": responses.get(u), "error": type(error).__name__}), flush=True)
+                  time.sleep(1)
+              assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+              print("REAL_BROWSER_DECODE", passed, "/", len(rows), flush=True)
+              browser.close()
+              assert passed == len(rows)
+          PY
