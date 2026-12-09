@@ -1,0 +1,1173 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.42": {
+      "metric_id": "UP.42",
+      "title_ja": "500hPa風向 円平均",
+      "title_en": "Circular mean wind direction at 500 hPa",
+      "unit": "°",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "風向は風が吹いてくる方向を表す気象要素であり、北から時計回りの角度で記述できる。角度は一周すると同じ方向になるため、普通の数値の平均をそのまま適用すると不適切な結果になることがある。円統計では方向を単位円上のベクトルに対応させ、その合成から代表角を求める。平均合成長は方向の集中度に関係し、小さいときは代表方向が不安定になる。風速を考慮した速度ベクトル平均は方向だけの円平均とは異なる。気象観測では対象時刻と測定高度、方向の基準、静穏の処理を確認する。",
+        "scope": "風向・円統計",
+        "difference": "NEXUSはwind_direction_500hPaのJST日集約のモデル予報指標。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "風向",
+          "url": "https://ja.wikipedia.org/wiki/風向"
+        },
+        "en": {
+          "title": "Circular mean",
+          "url": "https://en.wikipedia.org/wiki/Circular_mean"
+        },
+        "attribution": "独自説明。日英Wikipedia本文の詳細照合は未実施。専門資料の検索結果を参照。"
+      },
+      "article": {
+        "version": 1,
+        "title": "500hPa風向 円平均 — 偏西風・トラフ・方向統計",
+        "lead": "偏西風・トラフ・方向統計を取得仕様・専門理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "500hPa面は総観規模の大気の流れを理解するために重要な気圧面である。中緯度の偏西風の蛇行、気圧の谷と尾根の解析では周辺の高度・風・渦度の分布を見る。日平均風向だけでトラフの位置は分からない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "wind_speed_500hPa、wind_direction_500hPa、surface_pressureのJST各24時刻を使う。全72入力が有効で地表気圧が全て500hPa以上の場合、風速0.1m/s以上の時刻の角度を等重み円平均する。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra514.pyのom_stability514はICON GlobalのJST0～23時の72入力を検査する。全入力が有効で全地表気圧が500hPa以上の日のみ集約する。欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "n=\\#\\{i:V_i\\ge0.1\\}",
+                  "note": "全入力検査後の非静穏標本数。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想250°と290°が各12標本なら円平均270°、合成長cos20°≒0.9397となる。西寄りの風が集中した例である。代表角はどちらの方向が先に現れたかを保存しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "270°の風は西から東へ吹く風であり、西に向かう風ではない。気象学的な北基準時計回りの風向と数学の東基準反時計回りの角度は異なる。速度成分に変換する際に座標の定義を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.41は700hPaの風向であり、500hPaとの同時刻の差は鉛直方向の風向変化を調べる手掛かりになる。異なる静穏除外時刻を持つ日平均同士の差は同時刻の風向差の平均とは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "風向の円平均は各角度を単位ベクトルに写し、その平均成分からatan2で代表角を求める。0°と360°は同じ方向である。風速は選別にだけ使い、風の運動量を重みづけした方向ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=n^{-1}\\sum_i\\cos d_i,\\quad S=n^{-1}\\sum_i\\sin d_i",
+                  "note": "角度はラジアン。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar d=\\operatorname{atan2}(S,C)\\pmod{2\\pi}",
+                  "note": "度へ変換する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二方向の差を比較するときは周期性を考慮し、最短の符号付き角度差を求める。仮想350°から10°の差は+20°となる。180°ちょうどの場合はどちらの向きも等距離なので符号の規約が必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=\\sqrt{C^2+S^2}",
+                  "note": "R>10^{-6}、n>0のとき出力。"
+                },
+                {
+                  "type": "math",
+                  "latex": "u=-V\\sin d,\\quad v=-V\\cos d",
+                  "note": "気象学的風向から実速度成分。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高層天気図では500hPa面のジオポテンシャル高度や気温、風などの分布を解析する。観測・解析・予報の別、対象時刻、格子と観測位置の差を明示する。日平均角から特定時刻の天気図を再構成しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "円統計では方向の集中度を平均合成長Rで表し、円分散の一つの定義は1−Rである。250°・290°の等重み例なら約0.0603となる。現行コードはRを欠測判定に用いるが、独立した出力値としては保存しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_c=1-R",
+                  "note": "円分散の一つの定義。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想0°と170°が同数なら円平均85°、合成長cos85°≒0.0872である。平均方向が東寄りでも元標本には東風が一つもない場合がある。合成長と風配図、方向別頻度を追加して調べることが望ましい。現行指標の角度の存在だけでは方向が集中しているとはいえない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\operatorname{atan2}(S,C)\\,180/\\pi",
+                  "note": "ラジアンから度への変換。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想270°と90°が各12時刻で風速がすべて20m/sなら方向が相殺して円平均を出力しない。全標本が強風でも同じ結果になる。代表方向がない状態と風速がゼロの状態を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "方向は周期量であり、平均角から時刻別の方向や頻度を復元できない。全入力検査の後で静穏標本を除く。合成長の数値閾値は物理的に卓越する方向を保証するものではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta d=((d_2-d_1+180)\\bmod360)-180",
+                  "note": "最短符号付き角度差。"
+                },
+                {
+                  "type": "text",
+                  "text": "鉛直方向の風の回転を調べるには対応する時刻の二高度の速度成分を用いる。速度の大きさが同じでも向きが異なればベクトルシアは存在する。非静穏時刻の異なる二つの日円平均の差を直接シアと呼ばず、気圧面の高度差や同時刻の風速を別途確認する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は500hPa、対象日、非静穏条件、円平均、方向の集中度、同時刻の周辺高度分布である。平均が西風でも全時刻が西風だったとは限らない。時刻別資料を追加して判断する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "北半球の地衡風は低いジオポテンシャル高度を左に見る向きとなる。摩擦と加速度、曲率を無視した近似である。一地点の日平均方向だけで高度勾配や地衡風速を決定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な気象判断に利用する場合は気象庁などの観測や発表資料を確認する。この指標のみで天候、警報、作業可否を決定しない。特定の時刻に関する解析と日平均の予報指標の違いを理解する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想240°から300°へ変化する日と逆順の日は、各方向の標本数が同じなら円平均270°となる。時間的な変化の順序は平均から分からない。トラフの通過などを調べるには元系列と天気図が必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "トラフとリッジの解析には高度場の形状、渦度分布、温度場、時間変化が関係する。単一地点の風向の変化だけを低気圧発達や降雨の証拠としない。地上風と500hPa風の違いも考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全72入力の完全性と地表気圧500hPa以上の条件を先に検査し、次いで風速0.1m/s以上の標本を選ぶ。R>1e−6でなければ平均方向を出力しない。欠測方向を無風や北へ置き換えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には各入力の元時刻、地表気圧、モデル、取得時刻、対象日、集約式を残す。地表気圧が対象面に等しい場合は現行コードでは除外しない。欠測と有効な数値ゼロを区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "風向の比較に用いる角度差と方向の頻度は目的に応じて選ぶ。風向の平均の比較では対象日の非静穏標本数や合成長も確認することが望ましい。方向の変化を調べるには各時刻の角度と速度を保存する。日平均角のみの保存ではこれらの再計算ができない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の気象監視では広域の中層風を背景資料として活用できるが、屋外作業の可否や建築物の設計風速を500hPaの日平均から決めない。地上観測、現地の計測、施設の安全手順を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想北緯35°で100km当たり高度差20mなら地衡風速は約23.4m/sである。水平高度勾配を別途与えた理想計算であり、500hPa風向円平均から得られる値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は風向信号が角度か速度成分か確認し、359°と1°のような周期境界で誤警報が生じないよう比較方法を検討する。通信断と静穏、測器の異常を別々に記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の偏西風・地衡風、技術士一次のベクトル・統計、電験二種一次の計測・制御、建築士の風環境に関連する。気象学的風向と数学的角度、方向平均と速度平均を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は円平均270°を持つ複数の方向系列を作成し、合成長と方向頻度が異なることを示す。高度場と風向の関係を調べ、日平均だけでは時間順序やトラフの位置を決められない理由を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "wind_direction_500hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "°。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象気圧面は",
+                  "answer": "500hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "72。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約方法は",
+                  "answer": "非静穏方向の円平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面未満なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面に等しい場合は",
+                  "answer": "他条件有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧を代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日集約から時系列を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は固定高度か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "数値検査は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "250°と290°の円平均は",
+                  "answer": "270°。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "そのRは",
+                  "answer": "約0.940。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "350°から10°の最短差は",
+                  "answer": "+20°。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "円分散の一つの定義は",
+                  "answer": "1−R。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "270°の風はどちらから吹くか",
+                  "answer": "西。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "代表方向なしは無風か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "一点の風向だけでトラフを特定できるか",
+                  "answer": "できない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.42/definition.svg",
+            "alt": "基本定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.42/series.svg",
+            "alt": "仮想例",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.42/physics.svg",
+            "alt": "偏西風・トラフ・方向統計",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.42/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.42/aggregate.svg",
+            "alt": "日集約",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.42/comparison.svg",
+            "alt": "比較",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "高層天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kurashi/upper_map.html",
+          "section": "指定気圧面の天気図",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OBS",
+          "organization": "気象庁",
+          "title": "高層気象情報カタログ",
+          "url": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=KosoKish",
+          "section": "指定気圧面・高層気象要素",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world500_catalog.json",
+          "section": "UP.41–43",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world_backend/extra514.py",
+          "section": "om_stability514、day_values、parse、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "SciPy",
+          "title": "circmean",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.circmean.html",
+          "section": "円平均",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "SciPy",
+          "title": "directional_stats",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.directional_stats.html",
+          "section": "平均合成長",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MORE",
+          "organization": "ECMWF",
+          "title": "ERA5: How to calculate wind speed and wind direction from u and v components of the wind?",
+          "url": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=402631619",
+          "section": "風向の定義",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "偏西風・トラフ・方向統計"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計測・設備管理"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "数理・大気力学・熱力学"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "風環境・熱環境"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.38",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.39",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.40",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.41",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.43",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.44",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全72入力有効、地表気圧全時刻≥500hPa。風速0.1m/s以上を等重み円平均、R>1e−6。FCST。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "500hPa風向 円平均です。",
+            "非静穏方向を円平均します。",
+            "欠測と地下気圧面は除外します。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "wind_speed_500hPa、wind_direction_500hPa、surface_pressureのJST各24時刻を使う。全72入力が有効で地表気圧が全て500hPa以上の場合、風速0.1m/s以上の時刻の角度を等重み円平均する。",
+            "仮想250°と290°が各12標本なら円平均270°、合成長cos20°≒0.9397となる。西寄りの風が集中した例である。代表角はどちらの方向が先に現れたかを保存しない。",
+            "270°の風は西から東へ吹く風であり、西に向かう風ではない。気象学的な北基準時計回りの風向と数学の東基準反時計回りの角度は異なる。速度成分に変換する際に座標の定義を確認する。",
+            "実測値ではありません。",
+            "必要な他の気象資料を確認します。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "円平均",
+          "合成長"
+        ],
+        "definition": [
+          "気圧面",
+          "気象学的風向"
+        ],
+        "contrast": [
+          "地表気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地計測"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}
