@@ -1,0 +1,1094 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AGR",
+  "items": {
+    "AGR.04": {
+      "metric_id": "AGR.04",
+      "title_ja": "日本 穀物単収（年次）",
+      "title_en": "Japan: Cereal yield (kg per hectare), annual",
+      "unit": "kg/ha",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "作物の単収は、収穫された農産物の量を栽培または収穫面積との関係で表した指標である。品種の改良、気象、土壌、養分、水管理、病害虫対策、栽培技術が生産性に関係する。面積当たりの収穫量が増えても、投入する資源や費用が増える場合には経済的な生産性が改善したとは限らない。単収の比較には面積、重量、対象となる作物の定義が必要となる。国際統計の穀物単収を扱うときは、個々の作物の栽培条件だけでなく統計に含まれる穀物の構成も確認する。",
+        "scope": "英語Crop yieldの本文一部を確認。日本語収量ページの取得に失敗したためja=null。説明は独自記述。",
+        "difference": "一般的な作物収量概念に対しWDIは乾燥子実向け穀物の収穫面積を分母とする年次統計。",
+        "checked_at": "2026-12-10",
+        "ja": null,
+        "en": {
+          "title": "Crop yield",
+          "url": "https://en.wikipedia.org/wiki/Crop_yield"
+        },
+        "attribution": "Wikipedia contributors、原文・図の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 穀物単収（年次）",
+        "lead": "統計の分母、光合成と収量形成、灌漑、乾燥設備を接続する専門教材。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 単収とは何か",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単収は一定の面積から収穫した産物の質量を表す指標であり、国の農業生産を研究する際に土地利用面積と生産量を結び付ける。国土の広さを比較する割合ではなく、面積当たりの生産量という物理量である。同じ単収でも作付面積が違えば国全体の生産量は異なる。さらに高い単収を得るために必要な資本、肥料、水、労働、燃料の投入量はこの指標に含まれない。したがって単収を農業の収益性や食料自給率の代用として使ってはならない。地域比較では品目の構成、収穫条件、品質の差も確認する。"
+                },
+                {
+                  "type": "key",
+                  "text": "穀物単収は収穫面積当たりの質量であり、生産総量ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                }
+              ],
+              "refs": [
+                "WDI"
+              ]
+            },
+            {
+              "title": "B02 国際統計の対象範囲",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WDIのAG.YLD.CREL.KGはFAOに由来する年次系列で、小麦、米、とうもろこし、大麦、えん麦、ライ麦、雑穀、ソルガム、そば等の乾燥子実向け穀物を対象とする。青刈り飼料、牧草として刈り取るもの、放牧などは対象外となる。分母は穀物の収穫面積であり、国の陸地面積でも農用地全体でもない。暦年の帰属は主要な収穫が行われた年による。乾燥子実向けという分類は、水分率が全て0%の質量に統一されているという意味ではない。品目別の重量条件を確認する必要がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Y=1000M/A_h",
+                  "note": "M：生産量t、A_h：収穫面積ha（正）、Y：kg/ha。対象品目・年・重量基準を一致させる。"
+                }
+              ],
+              "refs": [
+                "WDI"
+              ]
+            },
+            {
+              "title": "B03 生育段階と収量形成",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "穀物の発芽後には葉や根、茎が成長し、光合成産物を生産する基盤が形成される。生殖成長期には花器官の発達、受粉や受精、種子の形成が進む。登熟期には葉や茎から供給される同化産物が子実に移り、質量が増加する。品種や作物によって生育期間、休眠、低温要求、日長反応は異なる。例えば同じ日平均気温でも出穂前と開花期では高温の影響が異なり得る。年平均気温と単収の相関だけでは、どの生育段階で被害が起きたか判断できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "phenology"
+                }
+              ],
+              "refs": [
+                "WHEAT",
+                "GDD"
+              ]
+            },
+            {
+              "title": "B04 収量と品質の違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "収穫量が同じでも、粒の大きさ、充実度、異物混入、乾燥状態や品質等級によって利用可能な量と商品価値は変化する。国内の米統計には選別に使用するふるい目幅などの条件があり、これを異なる条件で得た質量と無断で比較しない。病虫害や倒伏によって収穫不能となった区画の扱いは、作付面積と収穫面積の違いに関係する。収穫できた区画だけの平均単収が比較的高くても、収穫面積が減少すれば生産総量は低下し得る。単収と品質、未収穫面積の三つを別々に確認する。"
+                }
+              ],
+              "refs": [
+                "MAFF",
+                "WDI"
+              ]
+            },
+            {
+              "title": "B05 関連指標の知識地図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AGR.10の穀物生産量とAGR.13の穀物収穫面積は単収の整合確認に利用できる可能性がある。ただし同じ品目集合、年、資料版、面積・重量基準が一致する場合に限る。AGR.03の耕地面積には穀物以外の作物や休閑地が含まれるので、穀物単収の分母にしない。AGR.06の肥料消費は耕地面積当たりであり、穀物単収との分母が異なる。単収が増加しても肥料投入量の増加、水資源使用、収穫面積の減少がある場合には、全体の資源効率を追加調査する必要がある。"
+                }
+              ],
+              "refs": [
+                "WDI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 光合成と受光量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "葉は光エネルギーを利用して二酸化炭素から有機物を形成し、呼吸によってその一部を消費する。群落では葉の重なりと角度によって受光量が異なり、葉面積が増加しても受光量は無限には増えない。均質な葉群落の簡略モデルでは、吸収・遮断される光の割合を葉面積指数の指数関数で表現する。仮想条件で消散係数0.5、葉面積指数3なら光遮断割合は約77.7%となる。実際には直達光・散乱光、葉の角度、反射と透過、太陽高度を区別する。これは瞬間の光合成速度そのものを表す式ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F=1-\\exp(-kL)",
+                  "note": "F：遮断割合、k：有効消散係数、L：葉面積指数（無次元）。簡略群落モデル。"
+                },
+                {
+                  "type": "figure",
+                  "id": "light"
+                }
+              ],
+              "refs": [
+                "WHEAT"
+              ]
+            },
+            {
+              "title": "T02 乾物生産と収穫指数",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "受光した光合成有効放射を季節全体に積算し、放射利用効率を掛けると乾物生産を近似できる。そこから子実に配分された割合を収穫指数として表す。仮に積算吸収PARが600 MJ/m²、地上部乾物への有効変換係数が2 g/MJ、収穫指数0.45なら、地上部乾物1200 g/m²、子実乾物540 g/m²すなわち5400 kg/haとなる。係数は品種や生育段階、栄養・水分状態によって変化する。根を含む全植物乾物を使う場合と地上部だけを使う場合では収穫指数の分母が異なる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B=\\epsilon\\sum PAR_a",
+                  "note": "B：g/m²、ε：g/MJ、積算PAR_a：MJ/m²。同一乾物範囲。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Y_d=10HI\\,B",
+                  "note": "Y_d：kg/ha、HI：子実乾物/地上部乾物の比、B：g/m²。"
+                },
+                {
+                  "type": "figure",
+                  "id": "biomass"
+                }
+              ],
+              "refs": [
+                "WHEAT"
+              ]
+            },
+            {
+              "title": "T03 有効積算温度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "植物の発育には温度が関係し、一定の基準温度を超える温度の積算を発育段階の推定に使うことがある。ここでは仮想モデルとして日平均気温から基準10℃を引き、負なら0とする。日平均が8、15、20、25℃の4日間では有効積算温度は30℃・日となる。とうもろこしの発育推定では基準50°F、すなわち10℃を用いる例があるが、作物や品種、上下限温度の処理、測定時刻によって方法が変わる。高温で発育が速く進むことと子実の最終重量が増えることは同じではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "G=\\sum_{d=1}^{n}\\max(0,T_d-T_b)",
+                  "note": "T_d：日平均℃、T_b：基準℃。上限なしの仮想式。G：℃・日。"
+                },
+                {
+                  "type": "figure",
+                  "id": "gdd"
+                }
+              ],
+              "refs": [
+                "GDD"
+              ]
+            },
+            {
+              "title": "T04 水分ストレスと収量応答",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "土壌水分が不足すると気孔閉鎖や葉の老化等が起こり得る。水分不足の影響は発育段階によって異なる。FAOの灌漑計画で用いる簡略式では、蒸発散不足率と収量低下率を経験的な係数で関係付ける。仮想の最大単収6000 kg/ha、最大蒸発散500 mm、実蒸発散400 mm、応答係数1.1なら推定単収4680 kg/haである。ただし係数は栽培条件等に依存し、他のストレスを無視した近似である。極端な水不足で負の収量を計算した場合は適用域外と判断し、機械的な外挿を避ける。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1-Y_a/Y_m=K_y(1-ET_a/ET_m)",
+                  "note": "Y_a：実収量、Y_m：最大収量、ET_a/ET_m：同一期間の蒸発散比、K_y：経験係数。"
+                },
+                {
+                  "type": "figure",
+                  "id": "stress"
+                }
+              ],
+              "refs": [
+                "WATER"
+              ]
+            },
+            {
+              "title": "T05 粒数・粒重・水分換算",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "収量は面積当たりの穂数、一穂当たりの稔実粒数、粒の平均質量から概算できる。仮に穂数300本/m²、50粒/穂、一粒0.030 gなら450 g/m²、4500 kg/haである。各要素は独立ではなく、粒数が増えれば同化産物の配分が変わり粒重が低下することもある。また乾燥前後の質量比較では水分を別に扱う。湿量基準の含水率20%で1000 kgの穀物は乾物800 kgであり、乾物損失なしで15%まで乾燥すると約941.2 kgとなる。水分率の変化だけで生産された乾物が消失したと解釈しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Y=10N_sN_gm_g",
+                  "note": "N_s：穂/m²、N_g：粒/穂、m_g：g/粒。Y：kg/ha。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M_2=M_1(1-w_1)/(1-w_2)",
+                  "note": "w：湿量基準水分率（小数）、M：kg、乾物保存、w_2<1。"
+                }
+              ],
+              "refs": [
+                "WHEAT"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 年次系列の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NEXUSのextra515.pyは日本コードJPN、AG.YLD.CREL.KG、kg/ha、年次、DERIVEDを用いる。終了済み年の有効な値を取り込み、年末を検索キーとする。12月31日の現地の収穫量を測定したという意味ではない。国コード、指標コード、重複年、期間終了、範囲0から100000を検査するが、この範囲はコード上の受入条件であって生理的な最大単収でも法的基準でもない。欠測をゼロへ変換せず、統計年、取得日、改訂状況を分離する。"
+                },
+                {
+                  "type": "key",
+                  "text": "範囲検査は原典照合や本番保存を保証しない。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "WDI"
+              ]
+            },
+            {
+              "title": "E02 国内米統計の実数値演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "農林水産省が2025年12月23日に掲載した説明では、同年産主食用水稲の作付面積は136万7000 ha、10a当たり収量は生産者の使用するふるい目幅基準で526 kgとされている。公表収穫量は718万1000 tである。526 kg/10aを換算すると5260 kg/haとなり、丸められた面積を掛けると719.042万t（7,190,420 t）になる。公表総量との差は丸めや集計方法等を確認すべきで、計算値で公式値を上書きしない。この資料は米の国内統計で、WDI穀物全体の日本値とは別系列である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "526\\,\\mathrm{kg}/10a=5260\\,\\mathrm{kg}/ha",
+                  "note": "1 ha=10×10a。公表単収の単位換算。"
+                },
+                {
+                  "type": "figure",
+                  "id": "rice"
+                }
+              ],
+              "refs": [
+                "MAFF"
+              ]
+            },
+            {
+              "title": "E03 複数作物の加重集計",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "異なる穀物を合算する場合には収穫面積による加重平均を使う。仮想の小麦収穫面積100 ha・単収4000 kg/ha、米900 ha・単収6000 kg/haでは総量580万kg、合計面積1000 haなので合計単収5800 kg/haとなる。単収4000と6000の単純平均5000 kg/haでは実際の面積構成を反映しない。翌年に米の面積比が高くなれば各作物の単収が不変でも総合単収が上昇する可能性がある。作物別単収の変化と作物構成の変化を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Y_{all}=\\frac{\\sum_i A_iY_i}{\\sum_i A_i}",
+                  "note": "対象・年度・重量定義一致、総収穫面積正。"
+                }
+              ],
+              "refs": [
+                "WDI"
+              ]
+            },
+            {
+              "title": "E04 誤差と標本調査",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "圃場の一部分を収穫して面積当たりの質量を測る場合には、抽出場所の選び方、境界の測定、秤の校正、刈り取り損失、水分測定が推定に影響する。例えば5 m²の区画から湿重量2.5 kgを得ればその条件の単収は5000 kg/haとなるが、一地点を全国へそのまま外挿することはできない。独立な単純無作為標本を仮定する場合のみ、標本平均の標準誤差を標本標準偏差と標本数から推定できる。層化や空間相関を含む実際の調査設計では適切な分散推定が必要となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "SE(\\bar Y)=s/\\sqrt n",
+                  "note": "独立同分布標本の近似。sと平均の単位はkg/ha、nは標本数。"
+                }
+              ],
+              "refs": []
+            },
+            {
+              "title": "E05 相関と収量ギャップ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気温、降水、日射、灌漑、施肥、品種、作付時期などが収量に同時に作用する。単収と気温の相関係数だけで温暖化による増収または減収を断定できない。潜在収量は特定品種・環境・管理条件を仮定した上限概念であり、観測された最大値と同じとは限らない。潜在収量と実収量の差を評価するときには灌漑条件や水制限、比較年を明記する。例えば仮想潜在7000、実収5000 kg/haなら差2000 kg/haであるが、すべてが経済的に回復可能な損失とは言えない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "G_y=Y_p-Y_a",
+                  "note": "Y_p：同一条件で定義した潜在収量、Y_a：実収量。kg/ha。"
+                }
+              ],
+              "refs": [
+                "WHEAT"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 農業設備と生産性",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "施設園芸の知見は植物環境制御を学ぶ上で有用だが、穀物単収の全国系列に温室の野菜収量を混ぜてはならない。温湿度計、日射計、土壌水分計、流量計は作物環境を把握する手段であり、機器の出力と収量の実測を対応させる必要がある。センサーの故障や測定範囲外を正常値とみなすと、誤った灌漑や換気判断につながる。観測時刻、校正、通信欠測、手動運転の履歴を保存し、環境改善が実際の収量変化に結び付いたか別途比較する。"
+                }
+              ],
+              "refs": []
+            },
+            {
+              "title": "P02 灌漑電力の生産原単位",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の圃場10 haで収穫50000 kg、灌漑ポンプ電力量1500 kWhとすれば、灌漑電力の生産原単位は0.03 kWh/kgである。翌年に収穫が55000 kg、灌漑電力量1650 kWhなら原単位は同じである。単収が10%向上してもエネルギー効率が改善したとは言えない。この指標は灌漑ポンプだけを境界としており、機械作業、乾燥、輸送、肥料製造は含まない。設備の更新効果を比較するときは揚程、流量、運転時間、気象、栽培品種の条件をそろえる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e=E/M",
+                  "note": "E：kWh、M：kg（正）、e：kWh/kg。設備境界を明記。"
+                }
+              ],
+              "refs": []
+            },
+            {
+              "title": "P03 穀物乾燥の熱工学",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "収穫後の穀物乾燥は貯蔵性の確保に関わる工程であり、圃場の生物学的収量とは区別する。前述の仮想1000 kgを水分20%から15%へ乾燥する例では除去水量は約58.8 kgとなる。水の蒸発に必要な潜熱を仮に2.4 MJ/kgとすれば蒸発潜熱項は約141 MJ、約39.2 kWh相当となる。これは乾燥機の実電力消費ではない。穀物と空気の昇温、排気熱、熱源効率、送風機、除湿方式が実際の消費エネルギーを左右する。熱量kWhと電力量kWhを区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_{lat}=m_w L_v",
+                  "note": "m_w：除去水kg、L_v：MJ/kg、Q_lat：MJ。1kWh=3.6MJ。"
+                },
+                {
+                  "type": "figure",
+                  "id": "dryer"
+                }
+              ],
+              "refs": []
+            },
+            {
+              "title": "P04 公共施設の設備評価",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体が農業関連施設の更新や環境測定に関与するときは、施設管理者と連携し、対象設備と目的を明確にする。乾燥設備では熱源、送風量、吸排気、温度計、水分計、過熱保護などを確認する。排気や粉じん対策は現場の設備仕様と安全基準に従う。設備改修の効果は単収だけではなく、処理能力、品質、消費電力、故障率、保守性を評価する。気象・農業工学・電気・エネルギー管理・熱工学を横断する題材である。資格マスタ未照合のため資格IDや過去問番号は登録しない。"
+                }
+              ],
+              "refs": []
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の確認問題は公式試験の転載ではなく、統計の定義、植物生理、単位換算、エネルギー収支の理解を目的とする。仮想条件は実際の栽培基準ではない。誤答した場合には分母や乾湿基準、期間を確認し、同じ誤りを別の農業指標へ持ち込まないことを重視する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "WDI穀物単収の分母は？",
+                  "answer": "穀物の収穫面積ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "青刈り飼料は対象か？",
+                  "answer": "乾燥子実向け穀物ではないため除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "500tを100haで収穫した単収は？",
+                  "answer": "5000kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "526kg/10aをkg/haへ換算すると？",
+                  "answer": "5260kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単収が高いほど総生産量も必ず大きいか？",
+                  "answer": "いいえ。収穫面積にも依存。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "葉面積指数3、k=0.5の光遮断割合は？",
+                  "answer": "1−exp(−1.5)で約77.7%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "600MJ/m²、2g/MJの乾物量は？",
+                  "answer": "1200g/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾物1200g/m²、HI=0.45の乾物単収は？",
+                  "answer": "5400kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "HIの分母が地上部と全植物で異なる場合は？",
+                  "answer": "そのまま比較不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8、15、20、25℃、基準10℃の有効積算温度は？",
+                  "answer": "30℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "積算温度が増えると収量も必ず増えるか？",
+                  "answer": "いいえ。発育速度と最終収量は異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大6000kg/ha、蒸発散比0.8、Ky=1.1なら？",
+                  "answer": "4680kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "蒸発散不足率20%は常に収量低下率20%か？",
+                  "answer": "いいえ。Kyや適用条件に依存。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "300穂/m²、50粒/穂、0.030g/粒の単収は？",
+                  "answer": "4500kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1000kgで湿量基準水分20%の乾物量は？",
+                  "answer": "800kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾物800kg、水分15%の湿質量は？",
+                  "answer": "約941.2kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100haで4000kg/ha、900haで6000kg/haの合計単収は？",
+                  "answer": "5800kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0kg/haにしてよいか？",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年末検索日は現地収穫日か？",
+                  "answer": "違う。年次期間の終端。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "5m²の収穫2.5kgを換算すると？",
+                  "answer": "5000kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "潜在7000、実収5000kg/haの収量差は？",
+                  "answer": "2000kg/ha。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1500kWhで50000kg収穫の灌漑電力原単位は？",
+                  "answer": "0.03kWh/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "58.8kgの水を潜熱2.4MJ/kgで蒸発させる潜熱項は？",
+                  "answer": "約141MJ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "潜熱39.2kWh相当は乾燥機の電力消費か？",
+                  "answer": "いいえ。熱量の換算で実消費とは異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全国米の国内単収をWDI穀物全体の欠測へ補完してよいか？",
+                  "answer": "不可。品目集合、重量条件、分母が異なる。"
+                }
+              ],
+              "refs": [
+                "WDI",
+                "WHEAT",
+                "WATER",
+                "MAFF",
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AGR.04/definition.svg",
+            "alt": "穀物単収の分母",
+            "caption": "仮想100ha・500t→5000kg/ha。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "phenology": {
+            "path": "figures/AGR.04/phenology.svg",
+            "alt": "穀物の生育と収量形成",
+            "caption": "模式図。時期の長さは品種・作物により異なる。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "light": {
+            "path": "figures/AGR.04/light.svg",
+            "alt": "葉面積指数と光遮断割合",
+            "caption": "仮想k=0.5のモデル。横軸LAI、縦軸遮断割合%。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "biomass": {
+            "path": "figures/AGR.04/biomass.svg",
+            "alt": "乾物と収穫指数",
+            "caption": "仮想乾物1200g/m²の45%が子実。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "gdd": {
+            "path": "figures/AGR.04/gdd.svg",
+            "alt": "有効積算温度",
+            "caption": "仮想基準10℃、4日間で30℃・日。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "stress": {
+            "path": "figures/AGR.04/stress.svg",
+            "alt": "蒸発散不足と収量低下",
+            "caption": "仮想Ky=1.1、適用範囲の説明用。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          },
+          "rice": {
+            "path": "figures/AGR.04/rice.svg",
+            "alt": "国内水稲の単位換算",
+            "caption": "2025年産・生産者ふるい目幅ベース。WDI値ではない。",
+            "source": "農林水産省（MAFF）公表値から独自作図"
+          },
+          "dryer": {
+            "path": "figures/AGR.04/dryer.svg",
+            "alt": "乾燥時の乾物保存",
+            "caption": "仮想1000kg・水分20%→約941.2kg・水分15%。",
+            "source": "自作模式図・仮想条件（実測ではない）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "WDI",
+          "organization": "World Bank / FAO",
+          "title": "Cereal yield (kg per hectare)",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/AG.YLD.CREL.KG",
+          "section": "定義・乾燥子実・収穫面積・年次",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "WHEAT",
+          "organization": "FAO",
+          "title": "Wheat growth and physiology",
+          "url": "https://www.fao.org/4/y4011e/y4011e06.htm",
+          "section": "収量形成・光利用効率・収穫指数・高温ストレス",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "WATER",
+          "organization": "FAO",
+          "title": "Annex II – Irrigation scheduling",
+          "url": "https://www.fao.org/4/X5647E/x5647e0e.htm",
+          "section": "2.1 水分不足と収量応答",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "GDD",
+          "organization": "University of Minnesota Extension",
+          "title": "Corn growth and development",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/growth-and-development",
+          "section": "生育ステージ・積算温度",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "MAFF",
+          "organization": "農林水産省",
+          "title": "米に関するメールマガジン第142号",
+          "url": "https://www.maff.go.jp/j/seisan/keikaku/soukatu/mailmaga/mail142/mail142.html",
+          "section": "2025年産主食用水稲公表値・ふるい目幅",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "HOK",
+          "organization": "北海道農政事務所",
+          "title": "令和7年産水稲の収穫量（北海道）",
+          "url": "https://www.maff.go.jp/hokkaido/press/toukei/seisan/251212.html",
+          "section": "2025年12月12日・549kg/10a・1.90mm",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
+          "section": "JPN・年次・DERIVED・範囲検査",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [],
+      "related_metrics": [
+        {
+          "id": "AGR.03",
+          "relation": "耕地面積割合と収穫面積の違い"
+        },
+        {
+          "id": "AGR.05",
+          "relation": "灌漑農地割合"
+        },
+        {
+          "id": "AGR.06",
+          "relation": "肥料投入の別分母"
+        },
+        {
+          "id": "AGR.10",
+          "relation": "穀物生産量"
+        },
+        {
+          "id": "AGR.13",
+          "relation": "穀物収穫面積"
+        },
+        {
+          "id": "BIO.09",
+          "relation": "有効積算温度の概念と系列条件"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JPN・AG.YLD.CREL.KG・kg/ha・年次・同一統計版の比較。収穫面積、品目構成、重量条件と欠測・改訂に注意。国内水稲値は代入しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "穀物単収は乾燥子実向けの穀物生産量を収穫面積で割る年次統計。",
+            "収穫面積や重量条件、作物の構成が異なる系列を混ぜない。",
+            "光、気温、水分、品種や管理が収量を左右する。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 単収とは何か"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 国際統計の対象範囲"
+            }
+          ],
+          "refs": [
+            "WDI"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "穀物単収は乾燥子実向けの穀物生産量を収穫面積で割る年次統計。",
+            "収穫面積や重量条件、作物の構成が異なる系列を混ぜない。",
+            "光、気温、水分、品種や管理が収量を左右する。",
+            "光を利用して形成される乾物のうち、子実へ配分される比が収穫指数。",
+            "有効積算温度は発育を説明するモデルで、単収を直接求める式ではない。",
+            "水分ストレスや灌漑設備の効果は発育段階と投入資源も考慮する。"
+          ],
+          "figures": [
+            "phenology",
+            "biomass",
+            "stress"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 生育段階と収量形成"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 乾物生産と収穫指数"
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 水分ストレスと収量応答"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 複数作物の加重集計"
+            }
+          ],
+          "refs": [
+            "WDI",
+            "WHEAT",
+            "WATER"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 単収とは何か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 国際統計の対象範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 生育段階と収量形成",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 収量と品質の違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 4,
+              "title": "B05 関連指標の知識地図",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 光合成と受光量",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 乾物生産と収穫指数",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 有効積算温度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 水分ストレスと収量応答",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 粒数・粒重・水分換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 年次系列の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 国内米統計の実数値演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 複数作物の加重集計",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 誤差と標本調査",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 4,
+              "title": "E05 相関と収量ギャップ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 農業設備と生産性",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 灌漑電力の生産原単位",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 穀物乾燥の熱工学",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 3,
+              "title": "P04 公共施設の設備評価",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "critical": [
+          "収穫面積当たりの質量",
+          "受入条件"
+        ],
+        "principle": [
+          "光合成",
+          "葉面積指数",
+          "収穫指数",
+          "有効積算温度"
+        ],
+        "definition": [
+          "穀物単収",
+          "乾燥子実"
+        ],
+        "contrast": [
+          "単純平均",
+          "重量条件"
+        ],
+        "practice": [
+          "灌漑ポンプ",
+          "消費電力"
+        ],
+        "advanced": [
+          "標準誤差"
+        ]
+      }
+    }
+  }
+}
