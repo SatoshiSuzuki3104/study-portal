@@ -1,0 +1,103 @@
+import { createKnowledgeIndex } from './knowledge-index.mjs';
+import { selectRecall } from './recall.mjs';
+
+// Read-only projection of the existing qualification and paper contracts.
+export function createLearningBridge({ scope, activeScope, study, paper, today }) {
+  if (typeof scope !== 'string' || !scope || scope === 'public')
+    throw new Error('private scope required');
+  const index = createKnowledgeIndex(scope);
+  let previous = new Map();
+  let reviews = [];
+  function checkScope() {
+    if (activeScope() === scope) return;
+    index.clear();
+    previous.clear();
+    reviews = [];
+    throw new Error('account changed');
+  }
+  function refresh() {
+    checkScope();
+    const date = today();
+    const entries = new Map();
+    const candidates = [];
+    function add(item, review) {
+      if (typeof item.id !== 'string' || !item.id) return;
+      if (typeof item.title !== 'string' || !item.title.trim()) return;
+      const key = JSON.stringify([item.kind, item.id]);
+      entries.set(key, { ...item, scope });
+      if (review) candidates.push({ ...item, ...review, scope });
+    }
+    for (const row of study.reviewRows()) {
+      if (!row || typeof row.k !== 'string' || !row.k) continue;
+      const record = study.learn(row.k) ?? {};
+      add(
+        {
+          kind: 'qualification',
+          id: row.k,
+          title: study.label(row.k),
+          origin: 'academy',
+          tags: record.topics,
+        },
+        {
+          available: true,
+          due: row.due,
+          weak: row.weak,
+          lastCorrect: row.last?.correct,
+          completed: record.completed,
+        },
+      );
+    }
+    for (const [id, row] of paper.rows()) {
+      if (!row || row.deleted) continue;
+      const available = Object.values(row.explanations ?? {}).some(
+        (entry) => entry && !entry.deleted,
+      );
+      const due = available && paper.due(id, row);
+      add(
+        {
+          kind: 'paper',
+          id,
+          title: row.title,
+          origin: 'research',
+          tags: paper.keywords(row),
+          revision: row.updated ?? null,
+        },
+        {
+          available,
+          due: due ? date : null,
+          completed: row.level === 3 || row.level === 4 ? true : null,
+        },
+      );
+    }
+    checkScope();
+    // Preserve unchanged metadata and remove records no longer visible to the host.
+    for (const [key, old] of previous)
+      if (!entries.has(key)) index.remove(old.kind, old.id);
+    for (const [key, item] of entries)
+      if (JSON.stringify(previous.get(key)) !== JSON.stringify(item)) index.upsert(item);
+    previous = entries;
+    reviews = candidates;
+    return { indexed: index.size(), supported: ['qualification', 'paper'] };
+  }
+  function search(query, options) {
+    checkScope();
+    return index.search(query, options);
+  }
+  function related(kind, id, limit) {
+    checkScope();
+    return index.related(kind, id, limit);
+  }
+  function recall(options = {}) {
+    checkScope();
+    return selectRecall(reviews, { ...options, scope, today: today() });
+  }
+  function navigate(kind, id) {
+    checkScope();
+    if (!previous.has(JSON.stringify([kind, id]))) return false;
+    if (kind === 'qualification') study.navigate(id);
+    else if (kind === 'paper') paper.navigate(id);
+    else return false;
+    return true;
+  }
+  return { refresh, search, related, recall, navigate };
+}
