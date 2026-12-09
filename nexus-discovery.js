@@ -771,6 +771,31 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P35: [
+        'https://commons.wikimedia.org/wiki/File:Iceberg_near_sanderson_hope_2007-07-24_1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Iceberg_near_sanderson_hope_2007-07-24_1.jpg/330px-Iceberg_near_sanderson_hope_2007-07-24_1.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P70: [
+        'https://commons.wikimedia.org/wiki/File:Barrier_Lake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Barrier_Lake.jpg/330px-Barrier_Lake.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P71: [
+        'https://commons.wikimedia.org/wiki/File:U-Shaped_valley,_Glen_Clova_-_geograph.org.uk_-_477230.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg/330px-U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P84: [
+        'https://commons.wikimedia.org/wiki/File:Chalk_sea_cliff,_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg/250px-Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P86: [
+        'https://commons.wikimedia.org/wiki/File:St_Ninian%27s_Isle_Tombolo_(2).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/St_Ninian%27s_Isle_Tombolo_%282%29.jpg/330px-St_Ninian%27s_Isle_Tombolo_%282%29.jpg',
+        'CC BY-SA 2.0',
+      ],
       P50: [
         'https://commons.wikimedia.org/wiki/File:Tarumae_Lava_Dome_and_Fumaroles.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tarumae_Lava_Dome_and_Fumaroles.jpg/330px-Tarumae_Lava_Dome_and_Fumaroles.jpg',
