@@ -102,7 +102,7 @@ def run(browser, width):
         assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         if name == "絶景一覧":
-            assert panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 94
+            assert panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 100
         assert len(requests) == 2, requests
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
@@ -223,6 +223,27 @@ def run(browser, width):
     assert eso.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
     assert len(requests) == 9, requests
+    # Exercise every registered image URL with isolated network failure.
+    # The original schematic must survive and only an explicit click may fetch.
+    vistas = [x for x in json.loads(CATALOG) if x["id"].startswith("V")]
+    assert len(vistas) == 100
+    assert len({x["id"] for x in vistas}) == 100
+    assert all(x.get("summary") and all(x.get("photo", {}).get(k)
+               for k in ("url", "source", "credit", "license")) for x in vistas)
+    panel.get_by_role("button", name="今日の3つ", exact=True).click()
+    panel.get_by_role("button", name="絶景一覧", exact=True).click()
+    cards = panel.locator("article")
+    for index, item in enumerate(vistas):
+        card = cards.nth(index)
+        before = len(requests)
+        card.get_by_role("button", name="実際の観測画像を表示（外部通信）").click()
+        if item["id"] == "V01":
+            card.locator(".nx-discovery-photo").wait_for(state="visible")
+            assert card.locator(".nx-discovery-photo-credit").is_visible()
+        else:
+            card.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
+            assert card.locator(".nx-discovery-art svg").count() == 1
+        assert requests[before:] == [item["photo"]["url"]], item["id"]
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
