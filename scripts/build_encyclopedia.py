@@ -19,6 +19,7 @@ def build():
             ("/* @NEXUS_ENC_FALLBACK@ */", "legacy-content.js"),
             ("/* @NEXUS_ENC_VALIDATOR@ */", "content-validator.js"),
             ("/* @NEXUS_ENC_REPOSITORY@ */", "content-repository.js"),
+            ("/* @NEXUS_ENC_EDITORIAL@ */", "editorial-emphasis.js"),
             ("/* @NEXUS_ENC_FIGURES@ */", "legacy-figures.js"),
         ),
     )
