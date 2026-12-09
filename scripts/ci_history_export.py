@@ -240,7 +240,9 @@ def capture_pr_snapshot(start, end, originals, evidence, get=api):
         "completeness_reason": "REST observations do not prove all historical runs are retained",
         "unlinked_run_ids": sorted(unlinked),
         "unlinked_diagnostics": sorted(link_diagnostics, key=lambda item: item["run_id"]),
-        "unlinked_reason_counts": dict(sorted(Counter(item["reason"] for item in link_diagnostics).items())),
+        "unlinked_reason_counts": dict(
+            sorted(Counter(item["reason"] for item in link_diagnostics).items())
+        ),
         "prs": sorted(prs.values(), key=lambda pr: pr["number"]),
         "pr_pages": pages,
     }
