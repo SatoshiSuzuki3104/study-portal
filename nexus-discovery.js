@@ -1591,6 +1591,41 @@
   let planetStatus = '初期収録（暫定値・原典で要確認）';
   let planetSearch = '';
   let planetPage = 0;
+  let planetMethod = '';
+  let planetRadius = '';
+  let planetSort = '';
+  const radiusBands = [
+    ['small', '半径：地球以下', 0, 1],
+    ['earth2', '半径：地球の1倍超～2倍', 1, 2],
+    ['earth4', '半径：地球の2倍超～4倍', 2, 4],
+    ['earth10', '半径：地球の4倍超～10倍', 4, 10],
+    ['giant', '半径：地球の10倍超', 10, Infinity],
+  ];
+  function radiusBand(planet) {
+    const radius = planet.pl_rade;
+    if (!Number.isFinite(radius) || radius <= 0) return 'unknown';
+    return radiusBands.find(([, , lower, upper]) => radius > lower && radius <= upper)[0];
+  }
+  function selectPlanets(data, keyword, method, radius, sort) {
+    const result = data.filter(
+      (p) =>
+        [p.pl_name, p.hostname, p.discoverymethod].some((v) =>
+          String(v || '').toLowerCase().includes(keyword),
+        ) &&
+        (!method || (method === 'unknown' ? !p.discoverymethod : p.discoverymethod === method)) &&
+        (!radius || radiusBand(p) === radius),
+    );
+    if (!sort) return result;
+    const [field, direction] = sort.split(':');
+    return result.sort((a, b) => {
+      const x = a[field];
+      const y = b[field];
+      if (!Number.isFinite(x) && !Number.isFinite(y)) return 0;
+      if (!Number.isFinite(x)) return 1;
+      if (!Number.isFinite(y)) return -1;
+      return direction === 'asc' ? x - y : y - x;
+    });
+  }
   function normalizePlanets(data) {
     if (!Array.isArray(data) || !data.length || data.length > 20000)
       throw new Error('invalid catalog');
@@ -1662,6 +1697,65 @@
     search.placeholder = '惑星名・恒星名・発見方法';
     search.setAttribute('aria-label', '太陽系外惑星を検索');
     search.value = planetSearch;
+    function makeSelect(label, options, current, change) {
+      const select = node('select');
+      select.setAttribute('aria-label', label);
+      for (const [value, title] of options) {
+        const option = node('option', '', title);
+        option.value = value;
+        select.append(option);
+      }
+      select.value = current;
+      select.addEventListener('change', () => {
+        change(select.value);
+        planetPage = 0;
+        draw();
+      });
+      return select;
+    }
+    const method = makeSelect('発見方法で絞り込む', [['', '発見方法：すべて']], '', (v) => {
+      planetMethod = v;
+    });
+    const radius = makeSelect(
+      '半径で絞り込む',
+      [
+        ['', '半径：すべて'],
+        ...radiusBands.map(([id, label]) => [id, label]),
+        ['unknown', '半径不明'],
+      ],
+      planetRadius,
+      (v) => {
+        planetRadius = v;
+      },
+    );
+    const sort = makeSelect(
+      '惑星を並べ替える',
+      [
+        ['', '収録順'],
+        ['sy_dist:asc', '地球に近い順'],
+        ['pl_rade:asc', '半径が小さい順'],
+        ['pl_rade:desc', '半径が大きい順'],
+        ['pl_orbper:asc', '公転周期が短い順'],
+        ['pl_orbper:desc', '公転周期が長い順'],
+        ['pl_eqt:asc', '平衡温度が低い順'],
+        ['pl_eqt:desc', '平衡温度が高い順'],
+        ['pl_bmasse:desc', '質量が大きい順（推定含む）'],
+        ['disc_year:desc', '発見年が新しい順'],
+      ],
+      planetSort,
+      (v) => {
+        planetSort = v;
+      },
+    );
+    const reset = action('絞り込みを解除', () => {
+      planetSearch = '';
+      planetMethod = '';
+      planetRadius = '';
+      planetSort = '';
+      planetPage = 0;
+      render();
+      content.querySelector('input[type=search]')?.focus();
+    });
     const prev = action('前のページ', () => {
       planetPage--;
       draw();
@@ -1712,7 +1806,7 @@
         }
       }
     });
-    controls.append(search, refresh, prev, next);
+    controls.append(search, method, radius, sort, reset, refresh, prev, next);
     if (snapshotFailed && planetRows === planetSeed) {
       controls.append(
         action('公式収録を再読み込み', () => {
@@ -1772,11 +1866,19 @@
     ];
     function draw() {
       const keyword = planetSearch.trim().toLowerCase();
-      const rows = planetRows.filter((p) =>
-        [p.pl_name, p.hostname, p.discoverymethod].some((v) =>
-          String(v || '').toLowerCase().includes(keyword),
-        ),
-      );
+      const methods = [...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean))].sort();
+      method.replaceChildren();
+      for (const value of ['', ...methods, 'unknown']) {
+        const label =
+          value === '' ? '発見方法：すべて' : value === 'unknown' ? '発見方法不明' : value;
+        const option = node('option', '', label);
+        option.value = value;
+        method.append(option);
+      }
+      if (planetMethod && planetMethod !== 'unknown' && !methods.includes(planetMethod))
+        planetMethod = '';
+      method.value = planetMethod;
+      const rows = selectPlanets(planetRows, keyword, planetMethod, planetRadius, planetSort);
       const pages = Math.max(1, Math.ceil(rows.length / 24));
       planetPage = Math.max(0, Math.min(planetPage, pages - 1));
       summary.textContent =
@@ -1811,6 +1913,12 @@
             ),
           );
         }
+        const band = radiusBands.find(([id]) => id === radiusBand(p));
+        article.append(
+          node('small', '', band ? band[1] + '（大きさ区分）' : '半径区分：不明'),
+        );
+        if (Number.isFinite(p.sy_dist))
+          article.append(node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'));
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
         article.append(
           planetLink(
@@ -1895,6 +2003,9 @@
     planetRows = planetSeed;
     snapshotFailed = false;
     planetSearch = '';
+    planetMethod = '';
+    planetRadius = '';
+    planetSort = '';
     planetPage = 0;
     planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
