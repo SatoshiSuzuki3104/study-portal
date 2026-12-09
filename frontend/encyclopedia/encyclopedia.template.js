@@ -1613,6 +1613,9 @@
     'FIN.99',
     'FIN.100',
     'FIN.101',
+    'AST.08',
+    'RIV.07',
+    'FIN.23',
   ];
   const indicatorAngleIds = ['AST.04', 'AST.20', 'AST.05', 'AST.06', 'AST.21', 'AST.22'];
   function renderIndicatorAngle(panel, c) {
@@ -1633,12 +1636,10 @@
     };
     const line = (x1, y1, x2, y2) =>
       add('line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 1.5 });
-    const label = (x, y, value) =>
-      add(
-        'text',
-        { x, y, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 12 },
-        value,
-      );
+    const label = (x, y, value) => {
+      const attrs = { x, y, fill: 'currentColor', 'text-anchor': 'middle', 'font-size': 12 };
+      add('text', attrs, value);
+    };
     if (altitude) {
       add('path', {
         d: 'M 70 145 A 100 100 0 0 1 170 45',
@@ -1667,13 +1668,8 @@
       label(52, 94, '西 270°');
     }
     panel.append(svg);
-    panel.append(
-      E(
-        'small',
-        '角度の定義図。観測地点・時刻・角度規約の照合前は現在位置を表示しません。',
-        'official-meta',
-      ),
-    );
+    const note = '角度の定義図。観測地点・時刻・角度規約の照合前は現在位置を表示しません。';
+    panel.append(E('small', note, 'official-meta'));
   }
   const indicatorLayerRefs = {
     'SOIL.01': ['soil', 0, 0],
@@ -1715,15 +1711,15 @@
     panel.dataset.displayType = 'layer_reference';
     const [kind, lo, hi] = definition;
     const unit = kind === 'wind' ? 'm' : kind === 'quake' ? 'km' : 'cm';
-    const title =
-      kind === 'wind' ? '地上高' : kind === 'quake' ? '震源深さの分類' : '地表からの深さ';
+    const titles = { wind: '地上高', quake: '震源深さの分類', soil: '地表からの深さ' };
+    const title = titles[kind];
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 280 220');
     svg.setAttribute('width', '100%');
     svg.setAttribute('height', '220');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', title + ' ' + lo + '–' + hi + ' ' + unit);
+    svg.setAttribute('aria-label', title);
     const add = (tag, attrs, label) => {
       const node = document.createElementNS(ns, tag);
       for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
@@ -1748,8 +1744,12 @@
       stroke: 'currentColor',
       'stroke-width': 2,
     });
-    const ticks =
-      kind === 'wind' ? [0, 80, 120, 180] : kind === 'quake' ? [0, 70, 300, 700] : [0, 27, 54, 81];
+    const ticksByKind = {
+      wind: [0, 80, 120, 180],
+      quake: [0, 70, 300, 700],
+      soil: [0, 27, 54, 81],
+    };
+    const ticks = ticksByKind[kind];
     for (const tick of ticks) {
       add('line', {
         x1: 70,
@@ -1778,22 +1778,12 @@
         opacity: 0.65,
       });
     }
-    const range =
-      kind === 'quake'
-        ? lo === 300
-          ? '300以上'
-          : lo + '以上 ' + hi + '未満'
-        : lo === hi
-          ? lo
-          : lo + '–' + hi;
+    let range = lo === hi ? String(lo) : lo + '–' + hi;
+    if (kind === 'quake') range = lo === 300 ? '300以上' : lo + '以上 ' + hi + '未満';
+    svg.setAttribute('aria-label', title + '：' + range + ' ' + unit);
     panel.append(E('strong', title + '：' + range + ' ' + unit), svg);
-    panel.append(
-      E(
-        'small',
-        '観測・モデルの対象位置を示す定義図。現在値の適否を示すものではありません。',
-        'official-meta',
-      ),
-    );
+    const note = '観測・モデルの対象位置を示す定義図。現在値の適否を示すものではありません。';
+    panel.append(E('small', note, 'official-meta'));
   }
   function renderIndicatorPower(panel) {
     panel.dataset.displayType = 'physical_relation';
@@ -1809,10 +1799,9 @@
       row.append(track);
       graph.append(row);
     }
-    panel.append(
-      graph,
-      E('p', 'P/A = ½ρv³（密度一定の理論値。実発電量ではない）', 'official-reference'),
-    );
+    panel.append(graph);
+    const formula = 'P/A = ½ρv³（密度一定の理論値。実発電量ではない）';
+    panel.append(E('p', formula, 'official-reference'));
   }
   function renderIndicatorFraction(panel, c, rec) {
     panel.dataset.displayType = 'bounded_quantity';
@@ -1821,11 +1810,7 @@
     const unit = moon ? '%' : 's';
     const graph = E('div', null, 'official-deviation');
     const labels = E('div', null, 'official-deviation-labels');
-    labels.append(
-      E('span', '0 ' + unit),
-      E('span', max / 2 + ' ' + unit),
-      E('span', max + ' ' + unit),
-    );
+    for (const tick of [0, max / 2, max]) labels.append(E('span', tick + ' ' + unit));
     const track = E('div', null, 'official-compare-track');
     const valid = rec.unitMatch && !rec.partial && rec.value >= 0 && rec.value <= max;
     if (valid) {
@@ -1845,6 +1830,45 @@
       ),
     );
     if (!valid) panel.append(E('small', '選択値未確認：マーカーなし', 'official-meta'));
+  }
+  const indicatorMaturityRefs = {
+    'FIN.51': ['nominal', 1],
+    'FIN.52': ['nominal', 2],
+    'FIN.53': ['nominal', 3],
+    'FIN.54': ['nominal', 4],
+    'FIN.55': ['nominal', 6],
+    'FIN.56': ['nominal', 12],
+    'FIN.57': ['nominal', 24],
+    'FIN.58': ['nominal', 36],
+    'FIN.59': ['nominal', 60],
+    'FIN.60': ['nominal', 84],
+    'FIN.12': ['nominal', 120],
+    'FIN.61': ['nominal', 240],
+    'FIN.62': ['nominal', 360],
+    'FIN.63': ['real', 60],
+    'FIN.64': ['real', 84],
+    'FIN.65': ['real', 120],
+    'FIN.66': ['real', 240],
+    'FIN.67': ['real', 360],
+  };
+  function renderIndicatorMaturity(panel, definition) {
+    panel.dataset.displayType = 'maturity_reference';
+    const [kind, months] = definition;
+    const unit = months < 12 ? 'か月' : '年';
+    const duration = months < 12 ? months : months / 12;
+    const name = kind === 'real' ? '実質パー利回り' : '名目パー利回り';
+    const graph = E('div', null, 'official-deviation');
+    graph.append(E('strong', name + '：固定満期 ' + duration + unit));
+    const labels = E('div', null, 'official-deviation-labels');
+    for (const tick of [0, 15, 30]) labels.append(E('span', tick + '年'));
+    const track = E('div', null, 'official-compare-track');
+    const fill = E('span');
+    fill.style.width = (months / 360) * 100 + '%';
+    track.append(fill);
+    graph.append(labels, track);
+    panel.append(graph);
+    const note = '満期の位置図。利回りの大小や投資成果を示すものではありません。';
+    panel.append(E('small', note, 'official-meta'));
   }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
@@ -2042,6 +2066,8 @@
       renderIndicatorPower(panel);
     } else if (rule && indicatorFractionIds.includes(c.id)) {
       renderIndicatorFraction(panel, c, rec);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorMaturityRefs, c.id)) {
+      renderIndicatorMaturity(panel, indicatorMaturityRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');

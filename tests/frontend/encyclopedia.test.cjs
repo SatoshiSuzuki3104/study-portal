@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -316,7 +316,7 @@ test('new reference diagrams preserve distinct units and signed series', () => {
   assert.equal(comparisons['AST.14'].rows[0][1], 18);
   assert.equal(comparisons['WX.44'].unit, '℃');
   assert.equal(comparisons['WX.45'].rows[0][1], 24);
-  assert.equal(indicator.indicatorSignedIds.length, 10);
+  assert.equal(indicator.indicatorSignedIds.length, 13);
   assert.equal(indicator.indicatorAngleIds.length, 6);
   const ids = [
     ...Object.keys(comparisons),
@@ -350,4 +350,18 @@ test('layer diagrams represent actual height and depth, not fabricated evaluatio
   ];
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('maturity diagrams distinguish nominal and real fixed maturities', () => {
+  const maturity = indicator.indicatorMaturityRefs;
+  assert.equal(Object.keys(maturity).length, 18);
+  assert.equal(maturity['FIN.51'][1], 1);
+  assert.equal(maturity['FIN.12'][1], 120);
+  assert.equal(maturity['FIN.62'][1], 360);
+  assert.equal(maturity['FIN.65'][0], 'real');
+  assert.equal(maturity['FIN.65'][1], 120);
+  for (const id of Object.keys(maturity)) assert.ok(indicator.officialIndicatorRules[id]);
+  assert.ok(indicator.indicatorSignedIds.includes('AST.08'));
+  assert.ok(indicator.indicatorSignedIds.includes('RIV.07'));
+  assert.ok(indicator.indicatorSignedIds.includes('FIN.23'));
 });
