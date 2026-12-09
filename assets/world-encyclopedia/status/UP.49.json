@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "UP.49",
+  "title_ja": "500hPa風速 日最大",
+  "unit": "m/s",
+  "revision": 1,
+  "status": "作成中"
+}
