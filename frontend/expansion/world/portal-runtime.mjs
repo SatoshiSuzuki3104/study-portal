@@ -30,7 +30,11 @@ function createPortalAccess({ getDiscoveryContext, getDatabase, getDate, now = D
     active = { authorized: true, scope: owner, date, generation, asOf };
   }
   function getContext() {
-    if (!active || scope() !== active.scope || getDate() !== active.date) return null;
+    if (!active) return null;
+    if (scope() !== active.scope || getDate() !== active.date) {
+      clear();
+      return null;
+    }
     return { ...active };
   }
   function getState() {
