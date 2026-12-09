@@ -1304,7 +1304,7 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-6"
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-7"
     )
 
     def serve_script(route):
@@ -1372,10 +1372,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=2") == 1
+    assert scripts.count("world-loader.js?v=3") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=2") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=2").has_attr("defer")
+    assert scripts.index("world-loader.js?v=3") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=3").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -1558,7 +1558,7 @@ def main():
             window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
             window.__chartRequests=[];
             const rows=[];
-            for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]]]){
+            for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]],['WX.05',[3,-2,4]],['WX.06',[-3,2,-4]]]){
                 for(let i=0;i<3;i++){
                     const local_date=['2024-02-28','2024-02-29','2024-03-01'][i];
                     const source_id='om_archive',location_id='tsukamoto-grid:fixture',data_type='ANALYSIS';
@@ -1664,6 +1664,26 @@ def main():
         date_labels = first.locator(".world500-axis-date").all_text_contents()
         assert date_labels and all(len(label) == 5 and label[2] == "/" for label in date_labels)
         assert first.locator(".world500-axis-year").first.text_content() == "2024"
+        for selector in (".world500-axis-year", ".world500-axis-unit"):
+            font_size = first.locator(selector).first.evaluate(
+                "(node) => parseFloat(getComputedStyle(node).fontSize)"
+            )
+            assert font_size == 14
+        bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
+        bar_plot = bar_card.locator("svg.world500-interactive-plot")
+        bar_plot.scroll_into_view_if_needed()
+        assert bar_plot.evaluate("""svg => {
+            const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];
+            const dates = [...svg.querySelectorAll('.world500-axis-date')];
+            return bars.length > 0 && dates.length > 1 &&
+                Number(dates[0].getAttribute('x')) > 72 &&
+                Number(dates.at(-1).getAttribute('x')) < 715 &&
+                bars.every(bar => {
+                    const x = Number(bar.getAttribute('x'));
+                    return x >= 72 - 1e-6 && x + Number(bar.getAttribute('width')) <= 715 + 1e-6;
+                });
+        }""")
+        first.scroll_into_view_if_needed()
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
