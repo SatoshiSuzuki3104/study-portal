@@ -274,7 +274,7 @@
   {
     "id": "T06",
     "title": "柴島浄水場",
-    "category": "大阪市",
+    "category": "大阪府大阪市",
     "body": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。",
     "url": "https://www.city.osaka.lg.jp/suido/page/0000640542.html",
     "credit": "大阪市"
@@ -282,7 +282,7 @@
   {
     "id": "T07",
     "title": "津守下水処理場",
-    "category": "大阪市",
+    "category": "大阪府大阪市",
     "body": "汚泥処理で生じる消化ガスの発電・熱利用を学べます。現行設備の詳細は公式資料を確認します。",
     "url": "https://www.city.osaka.lg.jp/kensetsu/page/0000140443.html",
     "credit": "大阪市"
@@ -1517,7 +1517,7 @@
   {
     "id": "T43",
     "title": "蹴上発電所",
-    "category": "京都市",
+    "category": "京都府京都市",
     "body": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
     "credit": "関西電力・主な水力発電所"
@@ -1557,7 +1557,7 @@
   {
     "id": "T48",
     "title": "琵琶湖疏水",
-    "category": "滋賀県大津市から京都市",
+    "category": "滋賀県大津市から京都府京都市",
     "body": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。",
     "url": "https://www.maff.go.jp/j/nousin/sekkei/museum/m_bunka/siseki4/",
     "credit": "農林水産省"
@@ -1565,7 +1565,7 @@
   {
     "id": "T49",
     "title": "蹴上インクライン",
-    "category": "京都市",
+    "category": "京都府京都市",
     "body": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。",
     "url": "https://biwakososui.city.kyoto.lg.jp/episode/detail/8",
     "credit": "京都市・琵琶湖疏水日本遺産"
@@ -1573,7 +1573,7 @@
   {
     "id": "T50",
     "title": "琵琶湖疏水記念館",
-    "category": "京都市",
+    "category": "京都府京都市",
     "body": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。",
     "url": "https://www.city.kyoto.lg.jp/suido/page/0000359831.html",
     "credit": "京都市上下水道局"
