@@ -219,10 +219,7 @@ export function hourly525(c, { body, E, table, fmt }) {
   }
   table(
     body,
-    v.map((x, i) => [
-      String(i).padStart(2, '0') + ':00',
-      Number.isFinite(x) ? fmt(x) + ' ℃' : '—',
-    ]),
+    v.map((x, i) => [String(i).padStart(2, '0') + ':00', Number.isFinite(x) ? fmt(x) + ' ℃' : '—']),
   );
   body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
 }
