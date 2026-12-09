@@ -1978,7 +1978,14 @@
     "category": "火山",
     "body": "粘性の大きい溶岩が火口付近に盛り上がって形成する地形。崩壊による火砕流の危険があり、遠隔観測が重要です。",
     "url": "https://volcanoes.usgs.gov/vsc/glossary/dome.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tarumae_Lava_Dome_and_Fumaroles.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tarumae_Lava_Dome_and_Fumaroles.jpg/330px-Tarumae_Lava_Dome_and_Fumaroles.jpg",
+      "credit": "Susan Spann / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "粘性の大きい溶岩が火口付近に盛り上がって形成する地形。崩壊による火砕流の危険があり、遠隔観測が重要です。 写真は2021年9月20日に撮影された北海道・樽前山の溶岩ドームと噴気孔。"
   },
   {
     "id": "P51",
@@ -3563,7 +3570,14 @@
     "category": "氷河地形",
     "body": "氷河に運ばれた岩塊が元の岩盤から離れた場所に残ることがあります。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Erratic.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Erratic.jpg/330px-Erratic.jpg",
+      "credit": "Oerdrive / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "氷河に運ばれた岩塊が元の岩盤から離れた場所に残ることがあります。 写真は2021年7月12日、カナダ・ブリティッシュコロンビア州サレーのグリーンティンバーズ都市森林で撮影された漂礫。"
   },
   {
     "id": "P79",
@@ -3571,7 +3585,14 @@
     "category": "氷河地形",
     "body": "氷河底の岩片が岩盤に刻んだ筋。過去の氷河流動方向を推定する手がかりです。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacial_striations.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Glacial_striations.JPG/330px-Glacial_striations.JPG",
+      "credit": "Amezcackle / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "氷河底の岩片が岩盤に刻んだ筋。過去の氷河流動方向を推定する手がかりです。 写真は2003年6月7日、カナダ・ウィスラーで撮影された花崗岩表面の氷河擦痕。"
   },
   {
     "id": "P80",
@@ -3595,7 +3616,14 @@
     "category": "海岸地形",
     "body": "波による侵食が岩盤を貫通して生じる橋状の地形。崩落の危険があります。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:High_Stacks_Flamborough_Head.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/High_Stacks_Flamborough_Head.jpg",
+      "credit": "Dr Patty McAlpin / Geograph / Wikimedia Commons",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "波による侵食が岩盤を貫通して生じる橋状の地形。崩落の危険があります。 写真は2009年7月12日、英国フランバラ岬の白亜質石灰岩に形成された海食アーチ。"
   },
   {
     "id": "P83",
@@ -3603,7 +3631,14 @@
     "category": "海岸地形",
     "body": "海食崖やアーチの侵食・崩壊で沖合に孤立した岩柱が残る地形。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Bako_Sea_stack.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bako_Sea_stack.jpg/250px-Bako_Sea_stack.jpg",
+      "credit": "SarawakTourism / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "海食崖やアーチの侵食・崩壊で沖合に孤立した岩柱が残る地形。 写真は2016年9月17日、マレーシアのバコ国立公園で撮影された海食柱。撮影当時の姿です。"
   },
   {
     "id": "P84",
