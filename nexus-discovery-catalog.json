@@ -1139,7 +1139,14 @@
     "category": "奈良県奈良市",
     "body": "重力式コンクリートダム。木津川水系の複数のダムを比較し、貯水と河川管理の関係を調べます。",
     "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
-    "credit": "水資源機構・木津川ダム総合管理所"
+    "credit": "水資源機構・木津川ダム総合管理所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nunome-1580-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nunome-1580-r1.jpg/330px-Nunome-1580-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "重力式コンクリートダム。木津川水系の複数のダムを比較し、貯水と河川管理の関係を調べます。 写真は布目ダムの堤体を斜め上方から見たもの。"
   },
   {
     "id": "T30",
@@ -1193,7 +1200,14 @@
     "category": "奈良県川上村",
     "body": "紀の川水系の多目的ダム。洪水対策、用水供給、水力発電という複数の役割を考えます。",
     "url": "https://www.kkr.mlit.go.jp/river/dam/ootaki.html",
-    "credit": "国土交通省近畿地方整備局"
+    "credit": "国土交通省近畿地方整備局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Otaki_Dam.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Otaki_Dam.JPG/330px-Otaki_Dam.JPG",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "紀の川水系の多目的ダム。洪水対策、用水供給、水力発電という複数の役割を考えます。 写真は2012年4月27日撮影の大滝ダム堤体の下流側。"
   },
   {
     "id": "T35",
