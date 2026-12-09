@@ -12,9 +12,74 @@ import urllib.parse
 import urllib.request
 
 from nexus_catalog import load_catalog, validate_catalog
+from world_operations_audit import catalog_consistency
 
 JST = dt.timezone(dt.timedelta(hours=9))
 KINDS = {"OBS", "FCST", "CALC", "ANALYSIS", "DERIVED"}
+LEDGER_PATH = Path(__file__).resolve().parents[1] / "world502_ledger.json"
+EVENT_METRICS = {
+    "BIO.01",
+    "BIO.02",
+    "BIO.03",
+    "BIO.04",
+    "BIO.05",
+    "EQ.10",
+    "EQ.11",
+    "EQ.12",
+}
+OBSERVATION_TIME_RESOLUTIONS = {
+    "採水時刻別",
+    "観測時刻別",
+    "緯度2.5度・経度5度・瞬時値",
+    "時別・日内最新",
+}
+
+
+def cadence(item, entry):
+    resolution = entry.get("resolution", "")
+    if item.get("period_type") == "year":
+        return "annual"
+    if item.get("period_type") == "month":
+        return "monthly"
+    if item["id"] in EVENT_METRICS:
+        return "event_based"
+    if resolution == "月次採水":
+        return "monthly_sampling"
+    if resolution in OBSERVATION_TIME_RESOLUTIONS:
+        return "observation_time"
+    if resolution == "観測日・日次掲載範囲・JST正午計算":
+        return "mixed"
+    if "日次" in resolution or resolution.startswith("日単位") or resolution == "日別流域平均":
+        return "daily_basis"
+    return "unknown"
+
+
+def assess_period(item, entry, record, cutoff):
+    # Calendar distance is a descriptive comparison, not a provider publication deadline.
+    frequency = cadence(item, entry)
+    result = {
+        "cadence": frequency,
+        "resolution": entry.get("resolution"),
+        "publication_rule": entry.get("publication_rule"),
+        "reference_period_end": None,
+        "period_relation": "not_applicable",
+        "publication_deadline_status": "not_verified",
+    }
+    if frequency == "annual":
+        reference = dt.date(cutoff.year, 1, 1) - dt.timedelta(days=1)
+    elif frequency == "monthly":
+        reference = cutoff.replace(day=1) - dt.timedelta(days=1)
+    else:
+        return result
+    result["reference_period_end"] = reference.isoformat()
+    if record is None:
+        result["period_relation"] = "no_record_checked"
+        return result
+    day = dt.date.fromisoformat(record["local_date"])
+    result["period_relation"] = (
+        "at_or_after_reference" if day >= reference else "earlier_than_reference"
+    )
+    return result
 
 
 def fetch_latest(metric_id, cutoff):
@@ -78,12 +143,24 @@ def inspect_metric(item, cutoff, fetch):
     return result
 
 
-def coverage(catalog, cutoff, fetch=fetch_latest):
+def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None):
     index = validate_catalog(catalog)
+    if ledger is None:
+        ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+    consistency = catalog_consistency(catalog, ledger)
+    if consistency["issues"]:
+        raise ValueError("catalog and operation ledger mismatch")
+    entries = {item["metric_id"]: item for item in ledger}
     with ThreadPoolExecutor(max_workers=4) as pool:
         metrics = list(pool.map(lambda item: inspect_metric(item, cutoff, fetch), index.values()))
     categories = {}
     for item in metrics:
+        mid = item["metric_id"]
+        item["period_assessment"] = assess_period(
+            index[mid], entries[mid], item["latest_record"], cutoff
+        )
+        if item["status"] == "query_error":
+            item["period_assessment"]["period_relation"] = "query_error"
         counts = categories.setdefault(item["category"], Counter())
         counts[item["status"]] += 1
         counts["total"] += 1
@@ -93,6 +170,10 @@ def coverage(catalog, cutoff, fetch=fetch_latest):
         "metric_count": len(metrics),
         "status_counts": dict(Counter(item["status"] for item in metrics)),
         "categories": {category: dict(counts) for category, counts in categories.items()},
+        "cadence_counts": dict(Counter(item["period_assessment"]["cadence"] for item in metrics)),
+        "period_relation_counts": dict(
+            Counter(item["period_assessment"]["period_relation"] for item in metrics)
+        ),
         "metrics": metrics,
     }
 
@@ -105,6 +186,8 @@ def main():
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("metric count:", report["metric_count"])
     print(json.dumps(report["status_counts"], ensure_ascii=False))
+    print("cadence:", json.dumps(report["cadence_counts"], ensure_ascii=False))
+    print("period relation:", json.dumps(report["period_relation_counts"], ensure_ascii=False))
     for category, counts in report["categories"].items():
         print(category, json.dumps(counts, ensure_ascii=False))
     if report["status_counts"].get("query_error"):

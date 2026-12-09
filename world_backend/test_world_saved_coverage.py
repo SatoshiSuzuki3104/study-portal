@@ -4,7 +4,7 @@ import datetime as dt
 import unittest
 
 from nexus_catalog import load_catalog
-from world_saved_coverage import coverage, inspect_metric
+from world_saved_coverage import assess_period, cadence, coverage, inspect_metric
 
 CUTOFF = dt.date(2026, 12, 9)
 
@@ -54,6 +54,46 @@ class TestSavedCoverage(unittest.TestCase):
         result = inspect_metric(metric(), CUTOFF, lambda *_: [row(kind="FCST")])
         self.assertEqual(result["latest_record"]["data_type"], "FCST")
 
+    def test_annual_and_monthly_reference_boundaries(self):
+        for period, day, expected in (
+            ("year", "2025-12-31", "2025-12-31"),
+            ("month", "2026-11-30", "2026-11-30"),
+        ):
+            item = {**metric(), "period_type": period}
+            result = assess_period(item, {}, row(day=day), CUTOFF)
+            self.assertEqual(result["reference_period_end"], expected)
+            self.assertEqual(result["period_relation"], "at_or_after_reference")
+            self.assertEqual(result["publication_deadline_status"], "not_verified")
+
+    def test_older_year_is_not_declared_overdue(self):
+        result = assess_period(metric(), {}, row(day="2023-12-31"), CUTOFF)
+        self.assertEqual(result["period_relation"], "earlier_than_reference")
+        self.assertEqual(result["publication_deadline_status"], "not_verified")
+
+    def test_event_sampling_and_unknown_do_not_assume_daily_deadline(self):
+        for mid, resolution, expected in (
+            ("BIO.01", "観測日・日次掲載範囲・JST正午計算", "event_based"),
+            ("RIV.03", "月次採水", "monthly_sampling"),
+            ("FIN.01", "未確定", "unknown"),
+            ("WX.01", "日次", "daily_basis"),
+        ):
+            item = {**metric(mid), "period_type": None}
+            entry = {"resolution": resolution}
+            self.assertEqual(cadence(item, entry), expected)
+            result = assess_period(item, entry, None, CUTOFF)
+            self.assertIsNone(result["reference_period_end"])
+            self.assertEqual(result["publication_deadline_status"], "not_verified")
+
+    def test_leap_year_and_january_boundary(self):
+        item = {**metric(), "period_type": "month"}
+        for cutoff, expected in (
+            (dt.date(2024, 3, 1), "2024-02-29"),
+            (dt.date(2026, 1, 1), "2025-12-31"),
+        ):
+            result = assess_period(item, {}, None, cutoff)
+            self.assertEqual(result["reference_period_end"], expected)
+            self.assertEqual(result["period_relation"], "no_record_checked")
+
     def test_canonical_catalog_all_metrics_are_inspected(self):
         catalog = load_catalog()
         report = coverage(catalog, CUTOFF, lambda *_: [])
@@ -62,6 +102,9 @@ class TestSavedCoverage(unittest.TestCase):
         self.assertEqual(sum(group["total"] for group in report["categories"].values()), 700)
         self.assertEqual(len({item["metric_id"] for item in report["metrics"]}), 700)
         self.assertEqual(len(report["categories"]), len(catalog["groups"]))
+        self.assertEqual(sum(report["cadence_counts"].values()), 700)
+        self.assertEqual(report["cadence_counts"]["annual"], 176)
+        self.assertEqual(report["cadence_counts"]["monthly"], 12)
 
 
 if __name__ == "__main__":
