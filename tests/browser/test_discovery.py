@@ -29,7 +29,7 @@ def run(browser, width):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=6":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=7":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
@@ -86,9 +86,19 @@ def run(browser, width):
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
     assert len(requests) == 2, requests
+    assert panel.locator(".nx-discovery-art svg").count() == 3
+    assert panel.locator(".nx-discovery-summary").count() == 3
+    assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
     for name, count in (("絶景一覧", 100), ("技術探訪", 100), ("現象図鑑", 100)):
         panel.get_by_role("button", name=name, exact=True).click()
         assert panel.locator("article").count() == count
+        assert panel.locator(".nx-discovery-art svg").count() == count
+        assert panel.locator(".nx-discovery-summary").count() == count
+        assert all(t.strip() for t in panel.locator(".nx-discovery-summary").all_text_contents())
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        if name == "絶景一覧":
+            assert panel.get_by_role("button", name="実際の観測画像を表示（外部通信）").count() == 3
+        assert len(requests) == 2, requests
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
     panel.get_by_role("button", name="発見として記録").click()

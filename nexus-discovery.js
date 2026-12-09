@@ -10,7 +10,6 @@
     T: '今日の技術探訪',
     P: '珍しい自然現象',
   };
-  const icons = { V: '✧', T: '◇', P: '◉' };
   const dateFormatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Tokyo',
     year: 'numeric',
@@ -656,19 +655,132 @@
       ? '保存・発見履歴はこの端末内のみ。発見は図鑑を閲覧した記録で、実際の観測ではありません。'
       : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
   }
+  // Original schematic thumbnails, not photographs or measured data.
+  function thumbnail(item) {
+    const subject = item.title + ' ' + item.category;
+    const type = item.id[0];
+    const art = node('div', 'nx-discovery-art');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 320 160');
+    svg.setAttribute('aria-hidden', 'true');
+    function shape(tag, attrs) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      svg.append(element);
+    }
+    const path = (d, fill, stroke = 'none') => shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
+    const circle = (cx, cy, r, fill) => shape('circle', { cx, cy, r, fill });
+    const rect = (x, y, width, height, fill) => shape('rect', { x, y, width, height, rx: 3, fill });
+    const sky = () => {
+      for (let i = 0; i < 26; i++) circle((i * 73 + 11) % 320, (i * 41 + 9) % 150, i % 5 === 0 ? 2 : 1, '#d4ebfa');
+    };
+    if (/ダム|堰|水路|浄水|配水|下水|調整池|疏水|水力|頭首工/.test(subject)) {
+      path('M0 100 L70 34 130 98 206 28 320 104 V160 H0Z', '#446c68');
+      path('M0 112 Q100 88 160 112 T320 105 V160 H0Z', '#2389a4');
+      path('M105 60 H220 L244 145 H80Z', '#b2bfc3');
+      for (let i = 0; i < 4; i++) rect(113 + i * 27, 74, 13, 54, '#3e5969');
+      path('M0 135 Q75 124 150 142 T320 130', 'none', '#a5e5e6');
+    } else if (type === 'T' && /望遠鏡|天文|観測所/.test(subject)) {
+      sky();
+      path('M0 145 Q95 107 160 126 T320 130 V160 H0Z', '#466b6d');
+      path('M105 35 Q149 96 225 39 Q205 111 157 109 Q118 97 105 35Z', '#b9d4dd');
+      path('M158 99 L143 145 H178Z', '#7ea1ae');
+      path('M161 80 L210 21', 'none', '#d5eaf3');
+    } else if (type === 'T') {
+      rect(36, 64, 248, 88, '#597b88');
+      path('M27 67 L92 24 160 67 224 24 293 67Z', '#adcbd0');
+      for (let i = 0; i < 5; i++) rect(52 + i * 45, 83, 25, 42, '#16394c');
+      rect(145, 105, 30, 47, '#b0c7c7');
+    } else if (/銀河|星団|星雲|宇宙|天文|恒星/.test(subject)) {
+      sky();
+      if (/銀河|星団/.test(subject)) {
+        shape('ellipse', { cx: 160, cy: 80, rx: 105, ry: 38, fill: '#7d699e', transform: 'rotate(-22 160 80)' });
+        shape('ellipse', { cx: 160, cy: 80, rx: 77, ry: 23, fill: '#d5a27d', transform: 'rotate(-22 160 80)' });
+        path('M61 103 C91 29 251 29 248 76 S112 139 112 84 S214 56 194 87', 'none', '#dbe9f7');
+        circle(160, 80, 13, '#fff0b8');
+      } else {
+        path('M0 160 L0 105 Q43 80 75 98 L111 49 134 91 175 35 203 102 244 55 320 95 V160Z', '#87668d');
+        path('M0 160 V125 L71 110 110 66 137 115 176 56 207 120 248 84 320 117 V160Z', '#bf8e73');
+      }
+    } else if (/火山|溶岩|噴火|地熱|間欠泉|噴気/.test(subject)) {
+      path('M0 160 L110 70 144 55 169 62 205 88 320 160Z', '#765e61');
+      path('M144 55 L153 97 180 110 193 160 H144 L166 119 140 85Z', '#f59b60');
+      circle(155, 41, 14, '#8c8997'); circle(174, 22, 19, '#8c8997'); circle(143, 17, 11, '#9a97a4');
+    } else if (/雪|氷|フィヨルド|カール|モレーン|ヌナタク|ドラムリン|エスカー/.test(subject)) {
+      path('M0 120 L70 19 132 102 219 13 320 128 V160 H0Z', '#8eafc4');
+      path('M34 68 L70 19 104 68 76 53 63 66Z M180 65 L219 13 260 67 221 53 205 67Z', '#e7f5fa');
+      path('M0 130 Q103 101 177 130 T320 121 V160 H0Z', '#71bfd1');
+      path('M20 147 Q112 123 175 145 T301 135', 'none', '#d1eff7');
+    } else if (/海|波|潮|サンゴ|水|河川|デルタ|流体/.test(subject)) {
+      path('M0 70 Q40 40 80 70 T160 70 T240 70 T320 70 V160 H0Z', '#267d9e');
+      path('M0 100 Q40 66 80 100 T160 100 T240 100 T320 100 V160 H0Z', '#329cae');
+      path('M0 124 Q40 94 80 124 T160 124 T240 124 T320 124', 'none', '#c8f0ea');
+      path('M160 22 C208 25 221 62 193 81 C169 97 126 77 144 49 C155 33 182 35 185 52', 'none', '#9cdae1');
+    } else if (/気象|大気|雲|霧|雷|光|風|オーロラ/.test(subject)) {
+      circle(249, 38, 22, '#f7d9a1');
+      circle(107, 68, 25, '#c8d9e4'); circle(145, 52, 32, '#c8d9e4'); circle(182, 71, 22, '#c8d9e4');
+      rect(75, 69, 130, 24, '#c8d9e4');
+      path('M27 112 Q100 90 160 112 T293 112 M50 132 Q110 118 190 132 T295 132', 'none', '#a8d8dc');
+    } else {
+      path('M0 145 L60 66 118 113 184 34 320 135 V160 H0Z', '#6b918e');
+      path('M0 145 L90 105 160 131 230 88 320 142 V160 H0Z', '#99ac94');
+      path('M10 151 Q92 132 160 151 T310 140', 'none', '#bcd6bf');
+    }
+    art.append(svg, node('span', 'nx-discovery-art-label', '模式図・イメージ'));
+    return art;
+  }
+  function addPhoto(article, art, item) {
+    const photo = item.photo;
+    // Only individually reviewed ESA assets; no arbitrary remote URLs.
+    if (!photo || !/^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/.test(photo.url) ||
+        !/^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/.test(photo.source) ||
+        photo.license !== 'CC BY 4.0' || typeof photo.credit !== 'string' || !photo.credit) return;
+    const caption = node('div', 'nx-discovery-photo-credit');
+    const source = node('a', '', '画像原典・クレジット');
+    source.href = photo.source;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    const license = node('a', '', photo.license);
+    license.href = 'https://creativecommons.org/licenses/by/4.0/';
+    license.target = '_blank';
+    license.rel = 'noopener noreferrer';
+    caption.append(node('span', '', photo.credit + ' ／ '), source, node('span', '', ' ／ '), license);
+    const show = action('実際の観測画像を表示（外部通信）', () => {
+      show.disabled = true;
+      const image = node('img', 'nx-discovery-photo');
+      image.alt = item.title + ' の公式観測画像';
+      image.referrerPolicy = 'no-referrer';
+      image.decoding = 'async';
+      image.addEventListener('load', () => {
+        if (!art.isConnected) return;
+        art.replaceChildren(image);
+        caption.hidden = false;
+        show.remove();
+      }, { once: true });
+      image.addEventListener('error', () => {
+        if (!art.isConnected) return;
+        show.disabled = false;
+        show.textContent = '画像取得失敗・再試行';
+      }, { once: true });
+      image.src = photo.url;
+    });
+    caption.hidden = true;
+    article.append(show, caption);
+  }
   function card(item) {
     const type = item.id[0];
     const article = node('article', 'nx-discovery-card');
     article.dataset.kind = type;
-    const art = node('div', 'nx-discovery-art');
-    art.setAttribute('aria-hidden', 'true');
-    art.append(node('span', '', icons[type]));
+    const art = thumbnail(item);
     article.append(
       art,
-      node('small', '', item.category),
+      node('small', 'nx-discovery-category', item.category),
       node('h3', '', item.title),
-      node('p', '', item.body),
+      node('small', 'nx-discovery-summary-label', 'この記事の要点'),
+      node('p', 'nx-discovery-summary', item.body),
     );
+    addPhoto(article, art, item);
     const link = node('a', '', type === 'V' ? '公式の観測画像・解説を見る' : '公式資料を見る');
     link.href = item.url;
     link.target = '_blank';
@@ -786,7 +898,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=6', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=7', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
@@ -838,8 +950,8 @@
 #nx-discovery .nx-discovery-card h3{font-size:18px;color:#fff;margin:0}
 #nx-discovery .nx-discovery-card p{margin:0}
 #nx-discovery .nx-discovery-card a{color:#b5efd9;text-decoration:underline}
-#nx-discovery .nx-discovery-card small,#nx-discovery .nx-discovery-sub,#nx-discovery .nx-discovery-room{width:100%;max-width:660px;margin:12px auto;background:#0d2028;border-radius:14px;overflow:hidden}\n#nx-discovery .nx-discovery-room svg{display:block;width:100%;height:auto;max-height:430px}\n#nx-discovery .nx-discovery-notice{color:#bfd5d7;font-size:12px;line-height:1.6}
-#nx-discovery .nx-discovery-art{display:grid;place-items:center;min-height:92px;border-radius:10px;background:radial-gradient(ellipse at 65% 25%,#456f82,#10212f 75%);color:#e6d9ae;font-size:60px}
+#nx-discovery .nx-discovery-card small{display:block;color:#bcd8dd;font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}\n#nx-discovery .nx-discovery-card .nx-discovery-category{align-self:flex-start;background:#0e2933;color:#d3f0e9;border:1px solid #527783;border-radius:999px;padding:3px 9px}\n#nx-discovery .nx-discovery-card .nx-discovery-summary-label{color:#94cfc7;font-weight:700}\n#nx-discovery .nx-discovery-card .nx-discovery-summary{color:#f0f7f7;font-size:14px;line-height:1.75;white-space:normal}\n#nx-discovery .nx-discovery-sub{color:#c5dce0}\n#nx-discovery .nx-discovery-room{width:100%;max-width:660px;margin:12px auto;background:#0d2028;border-radius:14px;overflow:hidden}\n#nx-discovery .nx-discovery-room svg{display:block;width:100%;height:auto;max-height:430px}\n#nx-discovery .nx-discovery-notice{color:#bfd5d7;font-size:12px;line-height:1.6}
+#nx-discovery .nx-discovery-art{position:relative;aspect-ratio:2/1;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 65% 25%,#456f82,#10212f 75%)}\n#nx-discovery .nx-discovery-art svg,#nx-discovery .nx-discovery-photo{display:block;width:100%;height:100%;object-fit:contain;max-height:220px}\n#nx-discovery .nx-discovery-art-label{position:absolute;right:6px;bottom:6px;background:#10212fe8;color:#fff;border-radius:5px;padding:3px 6px;font-size:10px}\n#nx-discovery .nx-discovery-photo-credit{font-size:12px;line-height:1.5;color:#d3e8e8}
 #nx-discovery [data-kind=T] .nx-discovery-art{background:linear-gradient(135deg,#1d5660,#102732);color:#a9e7dc}
 #nx-discovery [data-kind=P] .nx-discovery-art{background:radial-gradient(ellipse,#655782,#15243a 75%);color:#e3d1fc}
 #nx-discovery .nx-discovery-notice{margin-top:18px}
