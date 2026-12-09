@@ -40,3 +40,7 @@ ECB円クロスレート26、USGS地震規模抽出条件7を追加（累計162�
 ## 専用図解拡張第6段階
 
 高層気象52項目の気圧面・層を追加、累計214項目。pressure_referenceは300～1000 hPaの気圧座標を線形表示し、定義に従う対象面または層を強調する。幾何高度・ジオポテンシャル高度の固定換算は行わない。地表面より下となる気圧面の可能性を明記。参考資料：NOAA https://www.noaa.gov/jetstream/upper-air-charts/common-features-of-constant-pressure-charts 。高度や現在値の推定、警報判定は行わない。外部通信なし。正式CI・本番確認は別工程。
+
+## 専用図解拡張第7段階
+
+60項目追加、累計274。波浪13、潮位7、河川予報分位8、符号付き指標7、地震規模抽出条件25。波浪・潮位は実測値でない模式図であり、分位図は流量軸でなく順位の模式図。符号付き指標は選択レコードの単位・品質・完全性を確認。地震規模は各登録原典の抽出閾値であり、最大規模指標でも実際の最大値を表す位置とはしない。参照：NOAA NDBC https://www.ndbc.noaa.gov/faq/wavecalc.shtml 、NOAA tides https://www.noaa.gov/education/resource-collections/ocean-coasts/tides 、Open-Meteo https://open-meteo.com/en/docs/flood-api 。外部通信なし。正式CI・本番確認は別工程。

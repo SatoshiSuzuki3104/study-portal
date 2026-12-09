@@ -1616,6 +1616,13 @@
     'AST.08',
     'RIV.07',
     'FIN.23',
+    'SEA.09',
+    'SEA.16',
+    'SEA.40',
+    'SEA.41',
+    'PWR.16',
+    'PWR.17',
+    'WX.46',
   ];
   const indicatorAngleIds = ['AST.04', 'AST.20', 'AST.05', 'AST.06', 'AST.21', 'AST.22'];
   function renderIndicatorAngle(panel, c) {
@@ -1899,6 +1906,31 @@
     'FIN.96': 'ILS',
   };
   const indicatorMagnitudeFilters = {
+    'EQ.25': 3,
+    'EQ.26': 4.5,
+    'EQ.27': 4.5,
+    'EQ.28': 4.5,
+    'EQ.29': 4.5,
+    'EQ.30': 4.5,
+    'EQ.31': 4.5,
+    'EQ.32': 4.5,
+    'EQ.33': 4.5,
+    'EQ.34': 4.5,
+    'EQ.35': 4.5,
+    'EQ.36': 4.5,
+    'EQ.37': 4.5,
+    'EQ.38': 4.5,
+    'EQ.39': 4.5,
+    'EQ.40': 4.5,
+    'EQ.41': 4.5,
+    'EQ.42': 4.5,
+    'EQ.43': 4.5,
+    'EQ.44': 4.5,
+    'EQ.45': 4.5,
+    'EQ.46': 4.5,
+    'EQ.47': 4.5,
+    'EQ.48': 4.5,
+    'EQ.49': 4.5,
     'EQ.01': 4.5,
     'EQ.02': 3,
     'EQ.16': 5,
@@ -1949,7 +1981,7 @@
     const graph = E('div', null, 'official-deviation');
     graph.append(E('strong', '抽出対象：M ' + threshold + ' 以上'));
     const labels = E('div', null, 'official-deviation-labels');
-    labels.append(E('span', 'M 0'), E('span', 'M ' + threshold), E('span', 'M 8'));
+    labels.append(E('span', 'M 0'), E('span', 'M 8'));
     const track = E('div', null, 'official-compare-track');
     const fill = E('span');
     fill.style.marginLeft = (threshold / 8) * 100 + '%';
@@ -2062,6 +2094,121 @@
     panel.append(E('small', note, 'official-meta'));
     const caution = '地表より下になる気圧面もあります。現在値の適否は判定しません。';
     panel.append(E('small', caution, 'official-meta'));
+  }
+  const indicatorWaveRefs = {
+    'SEA.11': 'period',
+    'SEA.13': 'height',
+    'SEA.14': 'period',
+    'SEA.22': 'height',
+    'SEA.23': 'height',
+    'SEA.24': 'period',
+    'SEA.25': 'period',
+    'SEA.26': 'period',
+    'SEA.27': 'period',
+    'SEA.28': 'height',
+    'SEA.50': 'period',
+    'SEA.52': 'height',
+    'SEA.53': 'period',
+  };
+  const indicatorTideRefs = {
+    'SEA.01': 'high',
+    'SEA.02': 'high',
+    'SEA.03': 'low',
+    'SEA.04': 'low',
+    'SEA.05': 'range',
+    'SEA.07': 'predicted',
+    'SEA.08': 'observed',
+  };
+  const indicatorQuantileRefs = {
+    'RIV.17': 'median',
+    'RIV.18': 'iqr',
+    'RIV.19': 'median',
+    'RIV.20': 'iqr',
+    'RIV.21': 'median',
+    'RIV.22': 'iqr',
+    'RIV.23': 'median',
+    'RIV.24': 'iqr',
+  };
+  function indicatorConceptSvg(panel, label) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 280 150');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '150');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label);
+    panel.append(svg);
+    return (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
+      if (value) node.textContent = value;
+      svg.append(node);
+    };
+  }
+  function renderIndicatorWave(panel, kind) {
+    panel.dataset.displayType = 'wave_reference';
+    const height = kind === 'height';
+    const label = height ? '波高 H（m）' : '周期 T（s）';
+    const add = indicatorConceptSvg(panel, label);
+    add('path', {
+      d: 'M 15 80 Q 45 10 75 80 T 135 80 T 195 80 T 255 80',
+      stroke: '#2876a9',
+      fill: 'none',
+      'stroke-width': 3,
+    });
+    const line = height
+      ? { x1: 105, x2: 105, y1: 45, y2: 115 }
+      : { x1: 45, x2: 165, y1: 128, y2: 128 };
+    add('line', { ...line, stroke: 'currentColor', 'stroke-width': 2 });
+    const attrs = { x: height ? 110 : 90, y: height ? 80 : 145, fill: 'currentColor' };
+    add('text', { ...attrs, 'font-size': 12 }, height ? 'H' : 'T');
+    const note = height
+      ? '模式図：山と谷の高さの差。波高統計量は個別の波高と区別します。'
+      : '模式図：固定地点での繰り返し時間。平均周期とピーク周期は異なります。';
+    panel.append(E('strong', label), E('small', note, 'official-meta'));
+  }
+  function renderIndicatorTide(panel, kind) {
+    panel.dataset.displayType = 'tide_reference';
+    const labels = {
+      high: '満潮',
+      low: '干潮',
+      range: '日内潮位差',
+      predicted: '推算潮位',
+      observed: '実測潮位',
+    };
+    const add = indicatorConceptSvg(panel, labels[kind] + 'の模式図');
+    add('path', {
+      d: 'M 15 80 Q 45 10 75 80 T 135 80 T 195 80 T 255 80',
+      stroke: '#2876a9',
+      fill: 'none',
+      'stroke-width': 3,
+      'stroke-dasharray': kind === 'predicted' ? '6 4' : 'none',
+    });
+    const point = kind === 'high' ? [45, 45] : kind === 'low' ? [105, 115] : null;
+    if (point) add('circle', { cx: point[0], cy: point[1], r: 6, fill: '#2876a9' });
+    if (kind === 'range') {
+      add('line', { x1: 265, x2: 265, y1: 45, y2: 115, stroke: 'currentColor' });
+    }
+    add('text', { x: 18, y: 143, fill: 'currentColor', 'font-size': 12 }, '時刻 →');
+    panel.append(E('strong', labels[kind]));
+    const note = '模式図（実測・予報値ではない）。実際の時刻・潮位・基準面は原典で確認。';
+    panel.append(E('small', note, 'official-meta'));
+  }
+  function renderIndicatorQuantile(panel, kind) {
+    panel.dataset.displayType = 'quantile_reference';
+    const graph = E('div', null, 'official-deviation');
+    const labels = E('div', null, 'official-deviation-labels');
+    for (const p of [0, 25, 50, 75, 100]) labels.append(E('span', p + '%'));
+    const track = E('div', null, 'official-compare-track');
+    const fill = E('span');
+    fill.style.marginLeft = kind === 'median' ? '49.5%' : '25%';
+    fill.style.width = kind === 'median' ? '1%' : '50%';
+    track.append(fill);
+    graph.append(labels, track);
+    const title = kind === 'median' ? '中央値 Q50' : '四分位範囲 Q75 − Q25';
+    panel.append(E('strong', title), graph);
+    const note = '順位の模式図。流量軸ではなく、予報の確率・実測値・信頼区間でもない。';
+    panel.append(E('small', note, 'official-meta'));
   }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
@@ -2267,6 +2414,12 @@
       renderIndicatorMagnitudeFilter(panel, indicatorMagnitudeFilters[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorPressureRefs, c.id)) {
       renderIndicatorPressure(panel, indicatorPressureRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorWaveRefs, c.id)) {
+      renderIndicatorWave(panel, indicatorWaveRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorTideRefs, c.id)) {
+      renderIndicatorTide(panel, indicatorTideRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorQuantileRefs, c.id)) {
+      renderIndicatorQuantile(panel, indicatorQuantileRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
       const flow = E('div', null, 'official-flow');

@@ -203,7 +203,7 @@ const officialStart = officialTemplate.indexOf('  // Reference register:');
 const officialEnd = officialTemplate.indexOf('  function renderOfficialIndicator(c)');
 const indicator = vm.runInNewContext(
   officialTemplate.slice(officialStart, officialEnd) +
-    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition })',
+    '\n({ officialIndicatorRules, indicatorZoneData, indicatorZoneIndex, indicatorRecord, indicatorComparisons, indicatorDeviationPosition, indicatorSignedIds, indicatorAngleIds, indicatorLayerRefs, indicatorPowerIds, indicatorFractionIds, indicatorReferencePosition, indicatorMaturityRefs, indicatorCrossRates, indicatorMagnitudeFilters, indicatorConversion, indicatorPressureRefs, indicatorPressurePosition, indicatorWaveRefs, indicatorTideRefs, indicatorQuantileRefs })',
 );
 test('official indicator assigns exact temperature boundaries and leaves missing values unmarked', () => {
   const zones = indicator.indicatorZoneData(indicator.officialIndicatorRules['WX.01']);
@@ -316,7 +316,7 @@ test('new reference diagrams preserve distinct units and signed series', () => {
   assert.equal(comparisons['AST.14'].rows[0][1], 18);
   assert.equal(comparisons['WX.44'].unit, '℃');
   assert.equal(comparisons['WX.45'].rows[0][1], 24);
-  assert.equal(indicator.indicatorSignedIds.length, 13);
+  assert.equal(indicator.indicatorSignedIds.length, 20);
   assert.equal(indicator.indicatorAngleIds.length, 6);
   const ids = [
     ...Object.keys(comparisons),
@@ -379,7 +379,7 @@ test('cross-rate diagrams retain currency direction and magnitude filter definit
   assert.equal(indicator.indicatorConversion(0, 100), null);
   assert.equal(indicator.indicatorConversion(NaN, 1), null);
   assert.equal(indicator.indicatorConversion(1, -1), null);
-  assert.equal(Object.keys(filters).length, 7);
+  assert.equal(Object.keys(filters).length, 32);
   assert.equal(filters['EQ.01'], 4.5);
   assert.equal(filters['EQ.18'], 7);
   for (const id of Object.keys(filters)) assert.ok(indicator.officialIndicatorRules[id]);
@@ -411,4 +411,25 @@ test('pressure diagrams distinguish pressure surfaces from height and pressure l
   ];
   assert.equal(new Set(all).size, all.length);
   for (const id of all) assert.ok(indicator.officialIndicatorRules[id]);
+});
+
+test('marine and river diagrams preserve selected definition types', () => {
+  assert.equal(Object.keys(indicator.indicatorWaveRefs).length, 13);
+  assert.equal(indicator.indicatorWaveRefs['SEA.13'], 'height');
+  assert.equal(indicator.indicatorWaveRefs['SEA.14'], 'period');
+  assert.equal(Object.keys(indicator.indicatorTideRefs).length, 7);
+  assert.equal(indicator.indicatorTideRefs['SEA.07'], 'predicted');
+  assert.equal(indicator.indicatorTideRefs['SEA.08'], 'observed');
+  assert.equal(Object.keys(indicator.indicatorQuantileRefs).length, 8);
+  assert.equal(indicator.indicatorQuantileRefs['RIV.17'], 'median');
+  assert.equal(indicator.indicatorQuantileRefs['RIV.18'], 'iqr');
+  assert.equal(indicator.indicatorMagnitudeFilters['EQ.25'], 3);
+  assert.equal(indicator.indicatorMagnitudeFilters['EQ.49'], 4.5);
+  for (const refs of [
+    indicator.indicatorWaveRefs,
+    indicator.indicatorTideRefs,
+    indicator.indicatorQuantileRefs,
+  ]) {
+    for (const id of Object.keys(refs)) assert.ok(indicator.officialIndicatorRules[id]);
+  }
 });
