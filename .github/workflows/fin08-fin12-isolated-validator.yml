@@ -1,0 +1,36 @@
+name: FIN.08-12 isolated official validator
+on:
+  push:
+    branches: ['audit/fin08-fin12-validator-17338f3']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '17338f35284b55f5b6c0f5be83ee1b293288ac96'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validator dependencies
+        run: python -m pip install jsonschema Pillow
+      - name: Run exact repository validator on five-item pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '17338f35284b55f5b6c0f5be83ee1b293288ac96'
+          base='db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          git worktree add --detach /tmp/nexus-validator-base "$base"
+          mkdir -p /tmp/nexus-validator-pack
+          git diff --name-only -z "$base" HEAD > /tmp/fin-files
+          test "$(tr -cd '\000' < /tmp/fin-files | wc -c)" -eq 50
+          while IFS= read -r -d '' path; do
+            case "$path" in assets/world-encyclopedia/*) ;; *) exit 1 ;; esac
+            cp --parents "$path" /tmp/nexus-validator-pack
+          done < /tmp/fin-files
+          python /tmp/nexus-validator-base/world_backend/encyclopedia_contract/validate.py --repo /tmp/nexus-validator-base --pack /tmp/nexus-validator-pack
