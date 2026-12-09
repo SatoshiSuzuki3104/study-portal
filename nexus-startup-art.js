@@ -1501,7 +1501,7 @@
     }
 
     case 50: {
-      const transit=curve(t=>138-24*Math.max(0,Math.min(1,(t-.18)/.09,(.82-t)/.09)),35,250,100);
+      const transit=curve(t=>114+24*Math.max(0,Math.min(1,(t-.18)/.09,(.82-t)/.09)),35,250,100);
       s=circ(160,62,35,'#79563c',G,'stroke-width="1.4"')
         +circ(160,62,29,'#a47647','none')+circ(160,62,22,'#c6985c','none')
         +path('M98 62H222',D,.8,dash)
@@ -1573,8 +1573,8 @@
         +many(3,i=>segment(top[i],top[i+1]))
         +nodes.concat(top).map(p=>circ(p[0],p[1],2.5,'#1c3447',B)).join('')
         +path('M32 120l-10 14h20Z M288 120l-10 14h20Z',G,1.1)
-        +pulse(path('M160 28V58m0 0-5-8m5 8 5-8',R,1.5))
-        +label(170,36,'LOAD')+label(20,151,'PIN-JOINTED MODEL / NOT A STRESS ANALYSIS');
+        +pulse(path('M128 28V58m0 0-5-8m5 8 5-8',R,1.5))
+        +label(138,36,'LOAD')+label(20,151,'PIN-JOINTED MODEL / NOT A STRESS ANALYSIS');
       break;
     }
     case 57: {
@@ -1600,10 +1600,11 @@
         +rect(69,83,182,8,'#38495b',D)
         +many(5,i=>flow('M'+(85+i*37)+' 19V48',G))
         +many(4,i=>circ(94+i*41,66,3,B,'none')+circ(94+i*41,109,3,'none',R))
-        +path('M69 60H43V144H277V114H251',C,1.4)
-        +flow('M69 60H43V144H277V114H251',C)
+        +path('M69 60H43V144H131 M189 144H277V114H251',C,1.4)
+        +rect(131,138,58,12,'#283e50',G)
+        +flow('M69 60H43V144H131',C)+flow('M189 144H277V114H251',C)
         +label(73,47,'PHOTONS')+label(208,68,'N SIDE')+label(208,110,'P SIDE')
-        +label(120,156,'EXTERNAL CIRCUIT');
+        +label(149,146,'LOAD')+label(197,156,'EXTERNAL CIRCUIT');
       break;
     }
     case 59: {
