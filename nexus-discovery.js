@@ -1655,6 +1655,65 @@
       return value;
     });
   }
+  function planetPhysics(p) {
+    const m = p.pl_bmasse;
+    const r = p.pl_rade;
+    if (
+      p.pl_bmassprov !== 'Mass' ||
+      !Number.isFinite(m) ||
+      m <= 0 ||
+      !Number.isFinite(r) ||
+      r <= 0
+    )
+      return null;
+    const density = (5.514 * m) / r ** 3;
+    const gravity = m / r ** 2;
+    const escape = 11.186 * Math.sqrt(m / r);
+    return [density, gravity, escape].every(Number.isFinite)
+      ? { density, gravity, escape }
+      : null;
+  }
+  function physicsDetails(p) {
+    const details = node('details');
+    details.append(node('summary', '', '物理量の計算・専門解説'));
+    const values = planetPhysics(p);
+    if (values) {
+      details.append(
+        node('p', '', '平均密度（計算値）：' + values.density.toPrecision(3) + ' g/cm³'),
+        node('p', '', '重力加速度（計算値）：地球の' + values.gravity.toPrecision(3) + '倍'),
+        node('p', '', '脱出速度（計算値）：' + values.escape.toPrecision(3) + ' km/s'),
+        node(
+          'small',
+          '',
+          '球形・非回転近似。巨大惑星では公表半径位置での値。質量・半径は別文献や推定値の場合があり、誤差は未伝播。',
+        ),
+      );
+    } else {
+      details.append(
+        node(
+          'p',
+          '',
+          '質量由来がMassでない、または必要値が欠測のため、密度・重力・脱出速度の計算は保留。',
+        ),
+      );
+    }
+    details.append(
+      node('small', '', 'M：地球質量比、R：地球半径比。'),
+      node('small', '', '平均密度：ρ = 5.514 × M / R³ [g/cm³]'),
+      node('small', '', '重力加速度：g / g⊕ = M / R²'),
+      node('small', '', '脱出速度：v = 11.186 × √(M / R) [km/s]'),
+      node(
+        'small',
+        '',
+        '半径や平均密度だけでは大気・内部組成・液体の海・生命の有無は確定できません。',
+      ),
+      planetLink(
+        'NASA公式データの計算方法',
+        'https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html',
+      ),
+    );
+    return details;
+  }
   function planetLink(label, href) {
     const link = node('a', '', label);
     link.href = href;
@@ -1920,6 +1979,7 @@
         if (Number.isFinite(p.sy_dist))
           article.append(node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'));
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
+        article.append(physicsDetails(p));
         article.append(
           planetLink(
             '公式原典・詳細を見る',

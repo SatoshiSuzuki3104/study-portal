@@ -163,6 +163,14 @@ def run(browser, width):
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
+    earthlike = panel.locator("article").filter(
+        has=panel.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
+    )
+    earthlike.get_by_text("物理量の計算・専門解説").click()
+    assert earthlike.get_by_text("重力加速度（計算値）：地球の0.818倍").is_visible()
+    search.fill("Proxima Cen b")
+    panel.get_by_text("物理量の計算・専門解説").click()
+    assert panel.get_by_text("密度・重力・脱出速度の計算は保留。", exact=False).is_visible()
     search.fill("")
     method = panel.get_by_role("combobox", name="発見方法で絞り込む")
     method.select_option("Transit")
