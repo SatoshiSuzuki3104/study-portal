@@ -1,0 +1,402 @@
+[
+  {
+    "id": "V01",
+    "title": "星が生まれる宇宙の崖",
+    "category": "宇宙",
+    "body": "Webbの近赤外線観測。ガスの空洞の縁に若い星の形成領域が浮かび上がります。色は波長を可視化したものです。",
+    "url": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+    "credit": "NASA・ESA・CSA・STScI"
+  },
+  {
+    "id": "V02",
+    "title": "創造の柱",
+    "category": "宇宙",
+    "body": "ガスと塵の柱の内部で星が形成されます。赤外線で見ると可視光とは異なる構造が分かります。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+    "credit": "NASA・ESA・CSA・STScI"
+  },
+  {
+    "id": "V03",
+    "title": "創造の柱を中赤外線で見る",
+    "category": "宇宙",
+    "body": "同じ天体を異なる波長で観測すると塵や星の見え方が変わります。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-miri-image/",
+    "credit": "NASA・ESA・CSA・STScI"
+  },
+  {
+    "id": "V04",
+    "title": "ライオン星雲",
+    "category": "宇宙",
+    "body": "惑星状星雲の塵の構造を赤外線で観察します。恒星の進化を考える入口です。",
+    "url": "https://science.nasa.gov/asset/webb/lion-nebula-nircam-and-miri-image/",
+    "credit": "NASA公式画像ページ"
+  },
+  {
+    "id": "V05",
+    "title": "らせん星雲",
+    "category": "宇宙",
+    "body": "恒星が放出したガスと周囲の環境との相互作用を観測します。",
+    "url": "https://science.nasa.gov/asset/webb/helix-nebula-context-vista-and-webb/",
+    "credit": "NASA公式画像ページ"
+  },
+  {
+    "id": "V06",
+    "title": "宇宙から見た紫のオーロラ",
+    "category": "地球",
+    "body": "ISSから撮影されたオーロラと大気光、地上の都市光を見比べられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V07",
+    "title": "夜光雲の広がり",
+    "category": "大気",
+    "body": "地上の雲よりはるかに高い中間圏の氷の雲を観察します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V08",
+    "title": "南極海の渦巻く雲",
+    "category": "大気",
+    "body": "島の風下に交互に生じるカルマン渦列。衛星画像から空気の流れを考えられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V09",
+    "title": "色で見分ける氷河",
+    "category": "地球",
+    "body": "マラスピナ氷河の衛星画像。色を強調した観測画像で氷と堆積物の模様を追えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V10",
+    "title": "日本近海の植物プランクトン",
+    "category": "海洋",
+    "body": "海面の色の変化を人工衛星で捉えます。海の生物活動を宇宙から調べる例です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V11",
+    "title": "海に映る太陽光",
+    "category": "海洋",
+    "body": "サングリントによって海面の粗さや流れの模様を見分ける手がかりが得られます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V12",
+    "title": "青く変化した巨大氷山",
+    "category": "地球",
+    "body": "氷山の表面に現れた青と白の模様。融解水や氷の構造を考える資料です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V13",
+    "title": "塩の湖の色",
+    "category": "地球",
+    "body": "エルトン湖の塩類が残る湖底を衛星画像で観察します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/brightening-lake-elton-84781/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "V14",
+    "title": "木星の渦巻く雲",
+    "category": "宇宙",
+    "body": "Juno探査機の近接観測で巨大惑星の雲の細かな模様を見られます。",
+    "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
+    "credit": "NASA公式画像ページ"
+  },
+  {
+    "id": "V15",
+    "title": "バレンツ海の色彩",
+    "category": "海洋",
+    "body": "植物プランクトンが増殖した海域を衛星観測で捉えた画像です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/barents-sea-phytoplankton-bloom-6899/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "T01",
+    "title": "日吉ダム",
+    "category": "京都府南丹市",
+    "body": "桂川の洪水調節や利水を支える施設。貯水・放流・水門設備のつながりを学べます。",
+    "url": "https://www.water.go.jp/kansai/hiyoshi/html/home.html",
+    "credit": "水資源機構"
+  },
+  {
+    "id": "T02",
+    "title": "泉浄水所",
+    "category": "大阪府吹田市",
+    "body": "水道水をつくる処理工程と各装置を公式資料で確認できます。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/1008862.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T03",
+    "title": "片山浄水所の小水力発電",
+    "category": "大阪府吹田市",
+    "body": "水道の余剰水圧を利用する発電設備。水道と電気の技術を一緒に学べます。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/1038554.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T04",
+    "title": "佐井寺配水場の小水力発電",
+    "category": "大阪府吹田市",
+    "body": "配水施設で余剰エネルギーを回収する取り組みです。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/index.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T05",
+    "title": "津雲配水場の小水力発電",
+    "category": "大阪府吹田市",
+    "body": "水道施設の水圧を電気に変える事例。発電と給水の両立を考えます。",
+    "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/index.html",
+    "credit": "吹田市"
+  },
+  {
+    "id": "T06",
+    "title": "柴島浄水場",
+    "category": "大阪市",
+    "body": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。",
+    "url": "https://www.city.osaka.lg.jp/suido/page/0000640542.html",
+    "credit": "大阪市"
+  },
+  {
+    "id": "T07",
+    "title": "津守下水処理場",
+    "category": "大阪市",
+    "body": "汚泥処理で生じる消化ガスの発電・熱利用を学べます。現行設備の詳細は公式資料を確認します。",
+    "url": "https://www.city.osaka.lg.jp/kensetsu/page/0000140443.html",
+    "credit": "大阪市"
+  },
+  {
+    "id": "T08",
+    "title": "首都圏外郭放水路",
+    "category": "埼玉県春日部市",
+    "body": "地下の巨大な放水路。洪水を地下で受け入れ、排水する治水技術です。",
+    "url": "https://www.ktr.mlit.go.jp/edogawa/edogawa_index048.html",
+    "credit": "国土交通省"
+  },
+  {
+    "id": "T09",
+    "title": "黒部川第四発電所",
+    "category": "富山県",
+    "body": "ダム水路式の水力発電所。水の位置エネルギーを電気に変える設備を学びます。",
+    "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/list.html",
+    "credit": "関西電力"
+  },
+  {
+    "id": "T10",
+    "title": "国立天文台三鷹キャンパス",
+    "category": "東京都三鷹市",
+    "body": "天文学の研究と観測機器を知る場。公開施設を公式案内で確認できます。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mitaka/visit.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T11",
+    "title": "野辺山宇宙電波観測所",
+    "category": "長野県南牧村",
+    "body": "45m電波望遠鏡などで宇宙を観測します。電波とアンテナの技術を学べます。",
+    "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/nobeyama.html",
+    "credit": "国立天文台"
+  },
+  {
+    "id": "T12",
+    "title": "筑波宇宙センター",
+    "category": "茨城県つくば市",
+    "body": "日本の宇宙開発の研究・試験・運用拠点。施設案内で技術を知ることができます。",
+    "url": "https://www.jaxa.jp/about/centers/tksc/",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T13",
+    "title": "種子島宇宙センター",
+    "category": "鹿児島県",
+    "body": "ロケット発射場。打ち上げを支える地上設備に注目できます。",
+    "url": "https://www.jaxa.jp/about/centers/tnsc/index_j.html",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T14",
+    "title": "臼田宇宙空間観測所",
+    "category": "長野県佐久市",
+    "body": "大型アンテナによる深宇宙探査通信を学べます。見学時期は公式案内を確認。",
+    "url": "https://www.isas.jaxa.jp/about/facilities/usuda.html",
+    "credit": "JAXA"
+  },
+  {
+    "id": "T15",
+    "title": "SPring-8",
+    "category": "兵庫県",
+    "body": "強い放射光を使って物質の微細構造を調べる研究施設。加速器・電源・真空技術が関係します。",
+    "url": "https://new.spring8.or.jp/",
+    "credit": "大型放射光施設"
+  },
+  {
+    "id": "P01",
+    "title": "幻日",
+    "category": "大気光学",
+    "body": "太陽の左右などに明るい光が現れることがあります。氷晶による屈折に関係します。太陽を直視しないでください。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P02",
+    "title": "彩雲",
+    "category": "大気光学",
+    "body": "雲の小さな粒子によって光が回折し、色づいて見える現象です。太陽を直視しないでください。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P03",
+    "title": "ハロー",
+    "category": "大気光学",
+    "body": "太陽や月の周囲に光の輪が見える現象。氷晶の形と光の屈折に関係します。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq13.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P04",
+    "title": "ダイヤモンドダスト",
+    "category": "大気",
+    "body": "空気中の微細な氷晶が光を反射して輝きます。低温の環境で見られます。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P05",
+    "title": "上位蜃気楼",
+    "category": "大気光学",
+    "body": "地表付近の気温分布による光の屈折で、遠くの物体が通常とは異なって見えます。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
+    "credit": "気象庁"
+  },
+  {
+    "id": "P06",
+    "title": "夜光雲",
+    "category": "高層大気",
+    "body": "非常に高い場所にある氷の雲が薄明時に輝きます。中間圏の状態を研究する材料です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-3695/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P07",
+    "title": "オーロラ",
+    "category": "宇宙天気",
+    "body": "高層大気と荷電粒子の相互作用で発光します。磁気圏の状態を考える手がかりです。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/image-spacecraft-pictures-aurora-6226/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P08",
+    "title": "黄道光",
+    "category": "天文",
+    "body": "太陽系内の塵が太陽光を散乱して薄明後の空などで淡く光ります。暗い空で観察する対象です。",
+    "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/nsn-night-lights/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P09",
+    "title": "流星群",
+    "category": "天文",
+    "body": "地球が彗星などの残した粒子の流れを通過すると流星が増えます。",
+    "url": "https://science.nasa.gov/solar-system/meteors-meteorites/meteor-showers/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P10",
+    "title": "生物発光",
+    "category": "海洋生物",
+    "body": "生物自身の化学反応で光が生じます。深海ではコミュニケーションや捕食などに関係します。",
+    "url": "https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/",
+    "credit": "NOAA"
+  },
+  {
+    "id": "P11",
+    "title": "カルマン渦列",
+    "category": "流体",
+    "body": "流体が障害物の周囲を流れると、交互に渦が生じることがあります。雲の模様からも見られます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-stability-of-von-karmans-vortices-147743/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P12",
+    "title": "レンズ雲",
+    "category": "気象",
+    "body": "山岳などで生じる大気の波に伴いレンズ状の雲が現れます。風と地形の関係を示します。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/swirling-skies-and-melting-icebergs-154040/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P13",
+    "title": "サングリント",
+    "category": "海洋光学",
+    "body": "水面が太陽光を衛星方向へ反射する現象。海面の粗さの違いが見えることがあります。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P14",
+    "title": "植物プランクトンブルーム",
+    "category": "海洋生物",
+    "body": "微小な生物が大量に増え、海の色が変化することがあります。海色観測の対象です。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/what-are-phytoplankton/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P15",
+    "title": "氷河のサージ",
+    "category": "地球科学",
+    "body": "氷河の流動速度が一時的に増加する現象。地表の堆積物の模様から流れを考えられます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/malaspina-glacier-in-a-riot-of-color-152121/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P16",
+    "title": "氷山の融解水の模様",
+    "category": "地球科学",
+    "body": "融解水と氷の構造により氷山の表面に色や筋が現れます。衛星観測で変化を追えます。",
+    "url": "https://science.nasa.gov/earth/earth-observatory/meltwater-turns-iceberg-a-23a-blue/",
+    "credit": "NASA Earth Observatory"
+  },
+  {
+    "id": "P17",
+    "title": "星形成領域のジェット",
+    "category": "天文",
+    "body": "形成途中の星から高速の物質流が放出され、周囲のガスと相互作用します。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P18",
+    "title": "星雲の塵を赤外線で観測",
+    "category": "天文",
+    "body": "赤外線の波長によってガスや塵の見え方が異なります。星形成の環境を知る手段です。",
+    "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-and-miri-composite-image/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P19",
+    "title": "木星の大気渦",
+    "category": "惑星科学",
+    "body": "木星の雲の渦を探査機で観測します。地球と異なる大気の流れを考える資料です。",
+    "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
+    "credit": "NASA"
+  },
+  {
+    "id": "P20",
+    "title": "南極の氷晶による光象",
+    "category": "大気光学",
+    "body": "南極の低温環境では氷晶による多様な光象が見られます。太陽を直視せず観察します。",
+    "url": "https://www.jma.go.jp/jma/kishou/know/kansoku/syowabase/weather/weather.html",
+    "credit": "気象庁"
+  }
+]
