@@ -1,0 +1,45 @@
+name: LAW LAB pinned original import
+on:
+  push:
+    branches:
+      - feature/law-lab-400-initial
+    paths:
+      - '.github/workflows/law-lab-import-once.yml'
+permissions:
+  contents: read
+jobs:
+  import-pinned-originals:
+    if: github.repository == 'SatoshiSuzuki3104/study-portal' && github.ref == 'refs/heads/feature/law-lab-400-initial'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Download fixed public-law evidence artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/SatoshiSuzuki3104/study-portal/actions/artifacts/16276866133/zip > "$RUNNER_TEMP/law-evidence.zip"
+          echo "9cf5b22c2b1ea1bdc6a09e89e0d24f092e8fb946abfe124f69c76a3b54a11724  $RUNNER_TEMP/law-evidence.zip" | sha256sum -c -
+      - name: Verify and stage original data
+        run: |
+          python3 law-lab/install_verified_originals.py --archive "$RUNNER_TEMP/law-evidence.zip"
+          python3 -m unittest discover -s law-lab -p 'test_*.py' -v
+          node --test law-lab/*.test.mjs
+      - name: Commit only verified original data to the existing feature branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/feature/law-lab-400-initial
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git add -- law-lab/original/ law-lab/source-audit.json
+          git diff --cached --name-only | python3 -c 'import sys; paths=sys.stdin.read().splitlines(); assert paths and all(p.startswith("law-lab/original/") or p=="law-lab/source-audit.json" for p in paths)'
+          git diff --cached --stat | tail -n 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import pinned verified five-law originals (#400)"
+          git push origin HEAD:refs/heads/feature/law-lab-400-initial
+          git rev-parse HEAD
