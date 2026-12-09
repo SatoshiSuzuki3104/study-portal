@@ -771,6 +771,21 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P09: [
+        'https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg',
+        'Public Domain',
+      ],
+      P19: [
+        'https://commons.wikimedia.org/wiki/File:Great_red_spot_juno_20170712.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Great_red_spot_juno_20170712.jpg/330px-Great_red_spot_juno_20170712.jpg',
+        'Public Domain',
+      ],
+      P38: [
+        'https://commons.wikimedia.org/wiki/File:CoralBleaching.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/6a/CoralBleaching.jpg',
+        'Public Domain',
+      ],
       P41: [
         'https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg',
