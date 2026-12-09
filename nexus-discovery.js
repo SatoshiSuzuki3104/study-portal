@@ -980,7 +980,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=16', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=17', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

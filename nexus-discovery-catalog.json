@@ -616,7 +616,15 @@
     "category": "惑星科学",
     "body": "Mars Reconnaissance Orbiterの観測画像。地球以外の惑星でも風が地表の砂を動かすことを考える入口です。",
     "url": "https://science.nasa.gov/photojournal/a-first-look-at-dunes/",
-    "credit": "NASA公式画像資料"
+    "credit": "NASA公式画像資料",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23021/PIA23021.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/a-first-look-at-dunes/",
+      "credit": "NASA/JPL-Caltech/University of Arizona",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA23021"
+    },
+    "summary": "2018年12月3日のMRO/HiRISE観測。砂の供給量や局地風の方向に応じて三日月形に近い砂丘と複雑な砂丘が並んでいます。地図投影画像は50cm/画素で、移動の有無は再観測が必要です。"
   },
   {
     "id": "V25",
@@ -1129,7 +1137,15 @@
     "category": "惑星科学",
     "body": "バイキング探査機の画像から峡谷群の広がりを見渡します。地球の峡谷とは異なる惑星規模の地形に注目します。",
     "url": "https://science.nasa.gov/photojournal/valles-marineris/",
-    "credit": "NASA Photojournal"
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00422/PIA00422.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/valles-marineris/",
+      "credit": "NASA/JPL/USGS",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA00422"
+    },
+    "summary": "バイキングの観測画像を合成したマリネリス峡谷の全景。原典では長さ3,000km超、平均深さ8kmと説明されています。地殻の構造運動と侵食による崩壊が形成に関わった可能性があります。"
   },
   {
     "id": "V38",
@@ -1137,7 +1153,15 @@
     "category": "惑星科学",
     "body": "探査車オポチュニティの岩壁画像に残る地層を観察します。砂丘の移動が岩石の内部に記録されるという地質学の面白さを伝えます。",
     "url": "https://science.nasa.gov/photojournal/details-of-layers-in-victoria-craters-cape-st-vincent/",
-    "credit": "NASA Photojournal"
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia10/pia10210/PIA10210.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/details-of-layers-in-victoria-craters-cape-st-vincent/",
+      "credit": "NASA/JPL-Caltech/Cornell University",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA10210"
+    },
+    "summary": "2007年5月7日にオポチュニティが撮影した約12mの崖。16枚の青色フィルター画像から高解像度画像を再構成し、古い砂丘の堆積を示す斜交層理を識別しました。"
   },
   {
     "id": "V39",
@@ -1145,7 +1169,15 @@
     "category": "惑星科学",
     "body": "バイキング探査機のモザイク画像で巨大な火山の全体像を観察します。裾野と山頂の形状に注目します。",
     "url": "https://science.nasa.gov/photojournal/olympus-mons/",
-    "credit": "NASA Photojournal"
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00300/PIA00300.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/olympus-mons/",
+      "credit": "NASA/JPL/USGS",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA00300"
+    },
+    "summary": "バイキング1号の観測モザイク。原典では基底幅600km超の巨大火山と最大約6kmの周縁崖が示されています。山頂のカルデラはマグマの流出に伴う反復的な陥没で形成されたと考えられます。"
   },
   {
     "id": "V40",
@@ -1297,7 +1329,15 @@
     "category": "惑星科学",
     "body": "マーズ・オデッセイの画像で侵食された地層を観察します。岩石が重なっている様子と地形の関係が見どころです。",
     "url": "https://science.nasa.gov/photojournal/candor-chasma-on-mars-in-color/",
-    "credit": "NASA Photojournal"
+    "credit": "NASA Photojournal",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia04/pia04028/PIA04028.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/photojournal/candor-chasma-on-mars-in-color/",
+      "credit": "NASA/JPL/Arizona State University/Cornell",
+      "license": "NASA media usage guidelines",
+      "asset": "PIA04028"
+    },
+    "summary": "マーズ・オデッセイのTHEMIS可視3波長による約19×50kmの画像。峡谷内の層状岩石が風や重力による斜面移動で侵食され、暗い砂とみられる物質が一部を覆います。予備公開時点では放射・幾何補正が未完了の画像です。"
   },
   {
     "id": "T36",
