@@ -959,7 +959,7 @@ function paperResearchParseNote(raw) {
 function paperResearchNoteSpec() {
   return (
     '\n別のJSONコードブロックに研究ノートv1を出力する。既存論文登録コードとは混ぜない。' +
-    '次の形式を使用し、資料最大10件、各リスト最大12件。未知は空欄、資料が確認できなければsourcesは空配列。' +
+    '次の形式を使用し、全体64,000文字以内、資料最大10件、各リスト最大12件。未知は空欄、資料が確認できなければsourcesは空配列。' +
     '確認範囲は ' +
     PAPER_RESEARCH_SCOPES.join('／') +
     '、資料の種類は ' +
@@ -1080,7 +1080,7 @@ function paperRenderResearchNotes(panel) {
   save.onclick = () => {
     if (!current) return;
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(current)], { type: 'application/json' }),
     );
     const link = document.createElement('a');
     link.href = url;
