@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
 CATALOG = (ROOT / "nexus-discovery-catalog.json").read_text(encoding="utf-8")
+LAB = (ROOT / "nexus-discovery-lab.mjs").read_text(encoding="utf-8")
 CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
@@ -30,6 +31,8 @@ def run(browser, width):
             )
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=1":
             route.fulfill(content_type="application/json", body=CATALOG)
+        elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
+            route.fulfill(content_type="text/javascript", body=LAB)
         else:
             route.abort()
 
@@ -82,9 +85,11 @@ def run(browser, width):
     launch.click()
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
+    assert len(requests) == 2, requests
     panel.get_by_role("button", name="行きたいリストに保存").click()
     panel.get_by_role("button", name="発見として記録").click()
     panel.get_by_role("button", name="自分だけの研究室").click()
+    panel.locator(".nx-discovery-room svg").wait_for(state="visible")
     assert panel.locator("svg [data-equipment=library]").count() == 1
     assert panel.locator("svg [data-equipment=microscope]").count() == 0
     assert panel.locator("svg [data-equipment=globe]").count() == 1
@@ -92,7 +97,16 @@ def run(browser, width):
     panel.get_by_role("button", name="専門設備展示室").click()
     assert panel.locator("article").count() == 12
     assert panel.locator("svg [data-equipment]").count() == 0
-    for name in ("電気・エネルギー", "地球・宇宙観測", "社会基盤・実験技術"):
+    for name in (
+        "電気・エネルギー",
+        "地球・宇宙観測",
+        "社会基盤・実験技術",
+        "光学・材料研究",
+        "機械・流体研究",
+        "生命・化学研究",
+        "情報・通信研究",
+        "計測・環境研究",
+    ):
         panel.get_by_role("button", name=name, exact=True).click()
         assert panel.locator("article").count() == 10
         assert panel.locator("svg [data-equipment]").count() == 0
@@ -133,7 +147,7 @@ def run(browser, width):
         panel.get_by_role("button", name="閉じる").click()
         panel.wait_for(state="detached")
         assert page.locator(".nx-discovery-room").count() == 0
-    assert len(requests) == 2, requests
+    assert len(requests) == 3, requests
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
     assert len(keys) == 3, keys
     print(
@@ -144,6 +158,7 @@ def run(browser, width):
                 "median_ui_ms": round(statistics.median(durations), 2),
                 "residual_rooms": 0,
                 "catalog_requests": 1,
+                "lab_module_requests": 1,
                 "external_requests": 0,
                 "scope_isolation": "passed",
             }
