@@ -721,10 +721,9 @@
         path('M61 103 C91 29 251 29 248 76 S112 139 112 84 S214 56 194 87', 'none', '#dbe9f7');
         circle(160, 80, 13, '#fff0b8');
       } else {
-        path(
-          'M0 160 L0 105 Q43 80 75 98 L111 49 134 91 175 35 203 102 244 55 320 95 V160Z',
-          '#87668d',
-        );
+        const cloudEdge =
+          'M0 160 L0 105 Q43 80 75 98 L111 49 134 91 175 35 203 102 244 55 320 95 V160Z';
+        path(cloudEdge, '#87668d');
         path('M0 160 V125 L71 110 110 66 137 115 176 56 207 120 248 84 320 117 V160Z', '#bf8e73');
       }
     } else if (/火山|溶岩|噴火|地熱|間欠泉|噴気/.test(subject)) {
@@ -742,7 +741,11 @@
       path('M0 70 Q40 40 80 70 T160 70 T240 70 T320 70 V160 H0Z', '#267d9e');
       path('M0 100 Q40 66 80 100 T160 100 T240 100 T320 100 V160 H0Z', '#329cae');
       path('M0 124 Q40 94 80 124 T160 124 T240 124 T320 124', 'none', '#c8f0ea');
-      path('M160 22 C208 25 221 62 193 81 C169 97 126 77 144 49 C155 33 182 35 185 52', 'none', '#9cdae1');
+      path(
+        'M160 22 C208 25 221 62 193 81 C169 97 126 77 144 49 C155 33 182 35 185 52',
+        'none',
+        '#9cdae1',
+      );
     } else if (/気象|大気|雲|霧|雷|光|風|オーロラ/.test(subject)) {
       circle(249, 38, 22, '#f7d9a1');
       circle(107, 68, 25, '#c8d9e4');
@@ -761,10 +764,12 @@
   function addPhoto(article, art, item) {
     const photo = item.photo;
     // Only individually reviewed ESA assets; no arbitrary remote URLs.
+    const imagePattern = /^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/;
+    const sourcePattern = /^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/;
     if (
       !photo ||
-      !/^https:\/\/cdn\.esawebb\.org\/archives\/images\/screen\/weic[0-9a-z]+\.jpg$/.test(photo.url) ||
-      !/^https:\/\/esawebb\.org\/images\/weic[0-9a-z]+\/$/.test(photo.source) ||
+      !imagePattern.test(photo.url) ||
+      !sourcePattern.test(photo.source) ||
       photo.license !== 'CC BY 4.0' ||
       typeof photo.credit !== 'string' ||
       !photo.credit
@@ -779,7 +784,9 @@
     license.href = 'https://creativecommons.org/licenses/by/4.0/';
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
-    caption.append(node('span', '', photo.credit + ' ／ '), source, node('span', '', ' ／ '), license);
+    const credit = node('span', '', photo.credit + ' ／ ');
+    const separator = node('span', '', ' ／ ');
+    caption.append(credit, source, separator, license);
     const show = action('実際の観測画像を表示（外部通信）', () => {
       show.disabled = true;
       const image = node('img', 'nx-discovery-photo');
