@@ -10987,8 +10987,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const e = p.extra || {};
     const flags = [p.status, p.quality_flag].map((flag) => String(flag || '').toUpperCase());
     const has = (values) => flags.some((flag) => values.includes(flag));
-    if (has(['INVALID', 'REJECTED', 'EVIDENCE_CHANGED']))
-      return ['ERROR', '真正性要再確認', true];
+    if (has(['INVALID', 'REJECTED', 'EVIDENCE_CHANGED'])) return ['ERROR', '真正性要再確認', true];
     if (has(['MISSING', 'EVIDENCE_MISSING', 'NOT_AVAILABLE', '欠測']))
       return ['ERROR', '元データ不足・計算不可', true];
     if (has(['ERROR', 'FETCH_ERROR', 'SOURCE_ERROR']))
@@ -10997,12 +10996,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (!Number.isFinite(p.value_numeric) && !String(p.value_text ?? '').trim())
       return ['ERROR', '有効値なし', true];
     if (partialRecord(row)) return ['CAUTION', '暫定・集計途中', false];
-    if (row.data_type === 'DERIVED' && row.metric_id === 'RIV.02' &&
-        row.source_id === 'mlit_hirakata_gauge_probe') {
+    if (
+      row.data_type === 'DERIVED' &&
+      row.metric_id === 'RIV.02' &&
+      row.source_id === 'mlit_hirakata_gauge_probe'
+    ) {
       if (!Number.isFinite(e.current_m) || !Number.isFinite(e.previous_m))
         return ['CAUTION', '計算根拠未確認', false];
-      if (!Number.isFinite(p.value_numeric) ||
-          Math.abs(p.value_numeric - (e.current_m - e.previous_m)) > 1e-9)
+      if (
+        !Number.isFinite(p.value_numeric) ||
+        Math.abs(p.value_numeric - (e.current_m - e.previous_m)) > 1e-9
+      )
         return ['ERROR', '計算値不一致', true];
       return ['CAUTION', '元観測との独立照合未確認', false];
     }
@@ -11018,8 +11022,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (quality) labels.push(provenanceBadge(quality[0], quality[1]));
     if (row.payload.extra?.period_label || (currentDate && row.local_date < currentDate))
       labels.push(provenanceBadge('REFERENCE', '参考値・対象日確認'));
-    if (quality?.[2])
-      return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
+    if (quality?.[2]) return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
     if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
       if (!quality && (kind === 'OBS' || kind === 'FCST'))
         return [...labels, seriesValue(kind, displayValue(row))];
