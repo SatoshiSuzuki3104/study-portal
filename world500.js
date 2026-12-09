@@ -1190,6 +1190,7 @@ function createObservationLoadGate(now = Date.now) {
 function createHistoricalOverviewCache(now = Date.now) {
   const entries = new Map();
   const ttl = 120000;
+  const retention = 30 * 60 * 1000;
   let scope = null;
   let epoch = 0;
   let rows = 0;
@@ -1217,16 +1218,16 @@ function createHistoricalOverviewCache(now = Date.now) {
     const key = JSON.stringify([date, [...preferred].sort(([a], [b]) => a.localeCompare(b))]);
     const started = now();
     for (const [k, entry] of entries) {
-      if (started < entry.started || started - entry.started >= ttl) remove(k);
+      if (started < entry.started || started - entry.started >= retention) remove(k);
     }
     const existing = entries.get(key);
-    if (existing) {
+    if (existing && started - existing.started < ttl) {
       entries.delete(key);
       entries.set(key, existing);
       return { ...existing.value, reused: true };
     }
     const generation = epoch;
-    const value = await task();
+    const value = await task(existing?.value);
     if (generation !== epoch || now() - started >= ttl || value.rows.length > 8000) return value;
     const current = entries.get(key);
     if (current && current.started > started) return value;
@@ -1237,6 +1238,52 @@ function createHistoricalOverviewCache(now = Date.now) {
     return value;
   }
   return { read, clear, useConnection };
+}
+
+/* Compare complete revision manifests; never treat a failed scan as an empty result. */
+async function fetchHistoricalDelta(previous, readIndex, readChanged, full) {
+  function index(rows) {
+    const result = new Map();
+    for (const row of rows) {
+      if (
+        typeof row.record_id !== 'string' ||
+        !row.record_id ||
+        !Number.isInteger(row.revision) ||
+        row.revision < 1 ||
+        typeof row.fetched_at !== 'string' ||
+        !row.fetched_at ||
+        result.has(row.record_id)
+      )
+        throw Error('Invalid observation revision manifest');
+      result.set(row.record_id, row);
+    }
+    return result;
+  }
+  function same(a, b) {
+    return a && b && a.revision === b.revision && a.fetched_at === b.fetched_at;
+  }
+  try {
+    const old = index(previous);
+    const manifest = index(await readIndex());
+    const changed = [...manifest.keys()].filter((id) => !same(old.get(id), manifest.get(id)));
+    if (changed.length > manifest.size / 2) throw Error('Full refresh more appropriate');
+    const updates = index(changed.length ? await readChanged(changed) : []);
+    if (
+      updates.size !== changed.length ||
+      changed.some((id) => !same(updates.get(id), manifest.get(id)))
+    )
+      throw Error('Changed observations do not match manifest');
+    const confirmed = index(await readIndex());
+    if (
+      confirmed.size !== manifest.size ||
+      [...manifest].some(([id, row]) => !same(row, confirmed.get(id)))
+    )
+      throw Error('Observation manifest changed during refresh');
+    return [...manifest.keys()].map((id) => updates.get(id) || old.get(id));
+  } catch (_) {
+    // A complete ordinary read is the existing recovery path; its errors propagate.
+    return full();
+  }
 }
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
@@ -5437,19 +5484,45 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       date,
       c,
       preferred,
-      () => fetchDayOverview(date, c, preferred),
+      (previous) => fetchDayOverview(date, c, preferred, previous),
       date < today(),
     );
   }
-  async function fetchDayOverview(date, c, preferred) {
+  async function fetchDayOverview(date, c, preferred, previous) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
+    const ordinaryParams = { ...params, source_id: 'neq.' + osakaLazySource };
+    const full = () => allRows('world500_records', { ...ordinaryParams, select: '*' }, c, 10000);
+    const prior = previous?.rows.filter((r) => r.source_id !== osakaLazySource);
+    const ordinaryTask =
+      prior && prior.length >= 50
+        ? fetchHistoricalDelta(
+            prior,
+            () =>
+              allRows(
+                'world500_records',
+                { ...ordinaryParams, select: 'record_id,revision,fetched_at' },
+                c,
+                10000,
+              ),
+            async (ids) => {
+              const changed = [];
+              for (let i = 0; i < ids.length; i += 25) {
+                changed.push(
+                  ...(await allRows(
+                    'world500_records',
+                    { ...ordinaryParams, select: '*', record_id: rowIn(ids.slice(i, i + 25)) },
+                    c,
+                    500,
+                  )),
+                );
+              }
+              return changed;
+            },
+            full,
+          )
+        : full();
     const [ordinary, meta] = await Promise.all([
-      allRows(
-        'world500_records',
-        { ...params, select: '*', source_id: 'neq.' + osakaLazySource },
-        c,
-        10000,
-      ),
+      ordinaryTask,
       allRows(
         'world500_records',
         {
