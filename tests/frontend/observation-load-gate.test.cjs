@@ -136,12 +136,10 @@ test('manual clear, current day, connection change, and errors bypass reuse', as
   await read({ ...c, key: 'other' });
   await read();
   assert.equal(calls, 5);
-  await assert.rejects(
-    cache.read('b', c, new Map(), async () => {
-      throw Error('offline');
-    }, true),
-    /offline/,
-  );
+  const fail = async () => {
+    throw Error('offline');
+  };
+  await assert.rejects(cache.read('b', c, new Map(), fail, true), /offline/);
   await cache.read('b', c, new Map(), task, true);
   assert.equal(calls, 6);
 });
