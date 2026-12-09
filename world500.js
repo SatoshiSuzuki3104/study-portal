@@ -6252,8 +6252,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const kindRows = has ? rs : referenceRows.concat(fallbackRows);
           const unchecked =
             !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
-          const emptyLabel =
-            (period && periodStatus) || (code === 'SEA' && unchecked) ? '保存値未確認' : '保存値なし';
+          const periodUnchecked = period && periodStatus;
+          const uncheckedSea = code === 'SEA' && unchecked;
+          const emptyLabel = periodUnchecked || uncheckedSea ? '保存値未確認' : '保存値なし';
           attachMetricKinds(item, m.id, kindRows, emptyLabel);
           grid.append(item);
         }

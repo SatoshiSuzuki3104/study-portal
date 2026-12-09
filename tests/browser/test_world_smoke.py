@@ -1288,6 +1288,46 @@ def main():
         check_observation_row_detail(browser)
         check_source_log_freshness(browser)
         check_source_run_history(browser)
+        # Exercise optional long-period reads on the actual generated world UI.
+        # All requests are synthetic, including the explicit period query.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__periodRequests=0;
+            window.__periodReject=true;
+            window.fetch=async url=>{
+                const p=new URL(url).searchParams;
+                if(p.get('local_date')?.startsWith('gte.') &&
+                    p.get('and')==='(local_date.lte.2024-03-01)' &&
+                    p.get('source_id')?.startsWith('in.(')){
+                    window.__periodRequests++;
+                    if(window.__periodReject) return {ok:false,status:503};
+                }
+                return {ok:true,json:async()=>[]};
+            };
+        }""")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('初期取得')"
+        )
+        assert page.evaluate("window.__periodRequests") == 0
+        assert "未読込" in page.locator("#world500Metrics").inner_text()
+        button = page.locator("#world500Metrics [data-period-load]").first
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.getElementById('world500Metrics').textContent.includes('期間統計の読み込み失敗')"
+        )
+        assert page.evaluate("window.__periodRequests") == 1
+        page.evaluate("window.__periodReject=false")
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.querySelectorAll('#world500Metrics [data-period-load]').length===0"
+        )
+        assert page.evaluate("window.__periodRequests") == 2
+        page.evaluate("window.__mockConfig=null")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
