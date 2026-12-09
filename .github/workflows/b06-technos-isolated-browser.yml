@@ -1,0 +1,29 @@
+name: B06 TECHNOS individual browser audit
+on:
+  push:
+    branches: ['audit/b06-technos-browser-4f2267c']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Pinned real item browser audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '4f2267c4d77a8df8c1fc7c0314a477738c2d98b4'
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 2
+          python .github/audits/b06-technos-browser.py
+        env:
+          PYTHONUNBUFFERED: '1'
