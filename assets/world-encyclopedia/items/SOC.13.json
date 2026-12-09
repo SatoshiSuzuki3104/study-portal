@@ -1,0 +1,1011 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOC",
+  "items": {
+    "SOC.13": {
+      "metric_id": "SOC.13",
+      "title_ja": "吹田市行政発表",
+      "title_en": "Suita municipal website news RSS count",
+      "unit": "件",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "RSSはウェブ上の情報を定期的に確認するために用いられる構造化データ形式で、記事の見出しやリンク、日付などを配信する。読み取り用のソフトウェアは複数のサイトの配信を集約できるため、利用者は個別ページを巡回する手間を減らせる。配信項目の範囲や更新方法はサイトごとに異なり、古い項目が削除されることもある。自治体の新着情報の配信では、新しい記事の追加だけでなく既存記事の更新が含まれる可能性がある。掲載数を分析するときは、記事の識別方法、日付、配信範囲を確認する必要がある。",
+        "scope": "関連概念：RSS（ウェブフィード）",
+        "difference": "吹田市の公式新着RSSの取得時点の日付別URL件数。行政活動全体の件数ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "RSS",
+          "url": "https://ja.wikipedia.org/wiki/RSS"
+        },
+        "en": {
+          "title": "RSS",
+          "url": "https://en.wikipedia.org/wiki/RSS"
+        },
+        "attribution": "日英Wikipediaの関連概念を参照する独自解説。記事本文・図版の転載なし。Wikipedia本文の直接再照合は未実施。"
+      },
+      "article": {
+        "version": 1,
+        "title": "吹田市行政発表 — 公開情報とRSS件数の分析",
+        "lead": "公式新着RSSの定義、日付別集計、欠測、自治体実務への活用を学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "吹田市の公式サイトには市民向け手続、イベント、入札・事業者募集など多様な情報が公開されている。新着RSSはその更新情報を機械的に受け取るための入口である。掲載件数を日付ごとに見ると、公式情報を調べるきっかけになる。"
+                },
+                {
+                  "type": "text",
+                  "text": "この指標は自治体が行ったすべての行政活動を示すものではない。公開ページを更新する行為と、庁内の事務や工事、窓口対応などの活動は一致しない。市の業務量を件数から断定しない。"
+                }
+              ],
+              "refs": [
+                "CITY",
+                "LIST"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOC.13は吹田市公式新着RSSに現れる記事のURLを日付別に数える。単位は件、種別はDERIVEDである。名称は行政発表だが、報道機関向けの資料だけを対象とする指標ではない。新着と更新を含み得る点が重要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じページの更新が配信された場合に、日付が新しいものとして扱われる可能性がある。新規の事業が発生した日とは限らない。URLの識別と日付の根拠を確認してから解釈する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "例えば新着記事A、既存記事Bの更新、別の記事Cが同日に配信された仮想例では、三つの異なるURLがあれば3件となる。Bの更新を新規事業の発生とみなすことはできない。重複したBの配信行があっても同一URLなら一件とする。"
+                },
+                {
+                  "type": "text",
+                  "text": "日付別のグラフは新着・更新情報の掲載頻度の可視化である。更新の頻度が高いページが多い日でも、事業の実施件数が多いとは限らない。図には取得時点と仮想条件を明記する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "dedup"
+                }
+              ],
+              "refs": [
+                "RSS",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "吹田市の公式RSS案内はホームページの更新情報を知らせる用途を説明し、配信の変更・中止や期限などによる情報の削除の可能性を示している。過去のRSSを後日取得して同じ項目がすべて残ることは保証されない。"
+                },
+                {
+                  "type": "text",
+                  "text": "報道機関向け情報提供資料の一覧は別の公式情報源である。新着更新RSS件数を報道発表件数と同じ意味で解釈しない。リンク先の本文や画像の転載権についても、RSSの存在から自動的な許諾を推定しない。"
+                }
+              ],
+              "refs": [
+                "CITY",
+                "PRESS"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOC.12は大阪市の報道発表RSSを対象としており、SOC.13とは情報源の種類が異なる。比較する場合は行政の活発さではなく、媒体の性質や配信の仕組みの違いを説明する。都市の人口で割った場合でも定義の違いは解消しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する学問は行政広報、情報科学、ウェブ技術、データ品質管理、公共施設運営である。新着情報は原典を探す索引として役立ち、業務に必要な正式文書とは区別して扱う。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日付別件数は、取得時点のフィードから対象日に属する異なる記事URLの集合を作り、その要素数を求める。URLは記事識別の近似であり、記事の内容が同じかどうかを自然言語解析で判定しているわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "ページの新規作成、既存ページの更新、公開終了は異なる事象である。フィードの件数はその時点で含まれる項目数なので、これらの事象を個別に数えるには追加の履歴と定義が必要となる。"
+                }
+              ],
+              "refs": [
+                "RSS",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日付dに属するURL集合をU_dとすれば件数C_dは集合の要素数になる。仮に配信に新着A、更新B、更新B、新着Cがあれば、行数4に対して異なるURLは3である。重複の有無と集計対象の定義を最初に確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "異なる取得時点t1とt2の集合を比較すると追加されたURLは後者から前者を除いた集合、消えたURLは前者から後者を除いた集合で求められる。追加と削除が同数なら総数は変わらないため、件数差だけでは更新内容を説明できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "set"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_d=|U_d|",
+                  "note": "U_dは対象日の正規化済みURL集合。C_dの単位は件。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=|U_2\\setminus U_1|",
+                  "note": "新しい取得で増えたURL数。単位件。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D=|U_1\\setminus U_2|",
+                  "note": "前回に存在し今回は存在しないURL数。単位件。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行extra511.pyは吹田市の公式news.rssを取得し、itemまたはentryのURLと日付を検査する。公式ホスト以外のリンクや日時が欠けた項目は不正な入力として扱う。URLのフラグメントを除去し、同一リンクを一件として保持する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日時の根拠はpubDate、published、date、updatedの優先順位で決定する。時刻が付くものはJSTの日付に変換される。日付の根拠は記録に保持されるため、更新日由来の値が含まれる可能性を考慮して読む。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "RSS",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信に最も古く掲載されている日は、保持上限による欠落が生じている可能性がある。現行コードはその日を出力しない。空のフィードや日付が解析できない入力はエラーとなり、ゼロ件の記録を作らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "当日途中に取得した件数は確定日計ではない。掲載期限による削除や配信方法の変更、取得間隔の違いにより観測される記事集合も変わり得る。フィードを使うこと自体が全件性の保証にはならない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "coverage"
+                }
+              ],
+              "refs": [
+                "CITY",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の取得時点で12月5日に一件、12月6日に新着二件と更新一件、12月7日に更新二件が含まれている場合、最古の12月5日を除き、12月6日は3件、12月7日は2件となる。件数が1減っても行政活動が減ったことにはならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "二回の仮想取得で集合がA、B、CからB、C、Dへ変化した場合、どちらも3件だが追加一件と消失一件がある。消えた項目がサイトから削除されたか、RSS保持範囲から外れたかは件数だけでは判定できない。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を読んだら対象媒体が吹田市の公式新着RSSであることを確認する。続いて取得時刻、集計対象日、日付根拠、掲載の最古日、記事リンクを確認する。公式の新着更新一覧は記事内容を確認する入口になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "個別の情報については掲載ページの更新日や本文、担当課、問い合わせ先を確認する。入札情報が含まれていても、参加要件や提出期限は正式な公告や関係書類で確認する必要がある。"
+                }
+              ],
+              "refs": [
+                "CITY",
+                "LIST",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公式新着RSS件数に行政の正常範囲を表す一律の数値基準はない。年度替わりや休日、イベントの募集時期、サイト更新作業などによって件数が変わり得る。同じ条件の有効な時系列だけを比較する。"
+                },
+                {
+                  "type": "text",
+                  "text": "曜日別の中央値や期間平均などは分析のための独自基準となる。データ欠損が多ければ有効日だけの平均にも偏りが生じ得るので、有効日数と対象期間、取得方法を合わせて示す。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "吹田市の公式新着更新一覧には新着・更新の表示があり、報道機関向けの情報提供資料とは別の一覧が存在することを確認した。ただしRSS本体を直接取得できなかったため、本教材は実際の配信件数を示さない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の4日分で3、欠測、5、4件が得られれば有効日数3、件数の合計12、有効日の平均4件となる。欠測をゼロと置けば平均3件になってしまう。全日についての平均は欠測の原因を確認してから評価する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar C=\\frac{1}{n}\\sum_{d\\in V}C_d",
+                  "note": "Vは有効日の集合、n=|V|>0。平均は件/日相当。欠測日は含めない。"
+                }
+              ],
+              "refs": [
+                "LIST",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "新着・更新の件数だけでは、市民生活にとっての重要性や事業の進捗を判定できない。一件の入札公告が多数の設備に関係することもあり、複数の更新記事が一つの手続を説明することもある。件数と実際の事業数を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "対象サイトの改修や分類方法の変更により、同じ行政活動でも掲載数が変化する可能性がある。長期間の変化を解釈する場合はデータ取得方式の変更を調べ、行政活動に関する別の統計と照合する。"
+                }
+              ],
+              "refs": [
+                "CITY",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分析の前にURL集合、日時根拠、取得時点、最古日を照合し、欠測の発生原因を確認する。日付が競合する同一URLがある場合は無断でどちらかを採用せず、原典や取得記録を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "変化を検討するときは、件数の変化と集合の変化を別々に集計する。公開ページが更新された理由や業務への影響は、リンク先の正式情報を読んでから判断する。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公式新着情報は市民や事業者が手続や募集、行政サービスの変更を把握するのに役立つ。特定の情報だけを漏れなく得たい場合には、所管課の専用ページや公式の通知手段なども確認する。RSSだけで全ての情報を把握したとはみなさない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体職員にとっても公開された制度や事業を横断的に理解するきっかけになる。ただし内部文書や業務システムの情報は公式RSSの対象外であり、公開情報と内部の業務記録を区別する。"
+                }
+              ],
+              "refs": [
+                "CITY",
+                "LIST"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想事例として、庁舎の電気設備改修に関係する募集・入札情報を新着一覧で見つけたとする。まず公告の対象工事、提出期限、担当部署を確認し、必要な設計図書や質疑回答の最新版へ進む。RSSの更新日だけで契約条件が変わったとは判断しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮にポンプ入力が5kWで一日に2時間、20日運転するなら電力量は200kWhである。実際の改修効果を求めるには運転履歴や仕様の確認が必要であり、記事の掲載件数とは別のデータを使う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "facility"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=P\\,t",
+                  "note": "仮想5kW×2h×20日=200kWh。"
+                }
+              ],
+              "refs": [
+                "LIST"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職では設計、積算、工事監督、保守などの工程ごとに必要な資料が異なる。新着情報を見て関連する工事を把握した場合でも、正式な設計条件や承認済み書類を確認しなければならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "更新情報に質疑回答や資料差し替えが含まれる場合は、旧版と新版の差を確認する。確認日、版番号、所管部署、変更点を記録すれば、誤った仕様で作業するリスクを下げられる。"
+                }
+              ],
+              "refs": [
+                "LIST"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "基本情報技術者の学習ではXML形式、集合演算、データ検証、日時変換、更新履歴の管理を考える補助題材になる。実際の試験問題との照合は行っていない。自治体業務における資料の版管理の理解にも関連する。"
+                },
+                {
+                  "type": "text",
+                  "text": "集計処理を学ぶ際には、コードが正確であることと、集計対象の情報が完全であることを区別する。RSSから得た値を別の行政統計へ無条件に読み替えないことが重要である。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独自問題では新着と更新の区別、URLの重複、最古日除外、欠測、集合差、正式公告との違いを確認する。正答に加えて、どの条件が不足すると計算や判断が成立しないのかを理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "発展課題では仮想の三回の配信履歴を作成し、新規追加、継続、消失、日付変更を分類する。実際の情報で試す場合はサイトの利用条件と取得負荷に配慮し、記事の内容と件数を区別して保存する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象媒体は",
+                  "answer": "吹田市の公式新着RSS。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "件。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得種別は",
+                  "answer": "DERIVED。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "行政活動の全件数か",
+                  "answer": "違う。取得時点のフィード内件数。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "報道発表に限定するか",
+                  "answer": "限定しない。公式新着・更新RSS。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "A,B,B,CのURL件数は",
+                  "answer": "3件。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "URLを数えると実際の事業数になるか",
+                  "answer": "ならない。記事と事業は一対一ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "URLのフラグメントは",
+                  "answer": "除去する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "URLのクエリ文字列は",
+                  "answer": "保持する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日付の優先順は",
+                  "answer": "pubDate、published、date、updated。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻を含む日時の日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未来の日時は",
+                  "answer": "除外する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同一URLで日付根拠が競合したら",
+                  "answer": "エラーとして扱う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最古掲載日は",
+                  "answer": "不完全な可能性があるため出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最古日以外は全件が保証されるか",
+                  "answer": "保証されない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "空のフィードは0件として保存するか",
+                  "answer": "しない。エラー。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測は0件か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "当日途中の件数は確定日計か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "今回の計算例は実際のRSS件数か",
+                  "answer": "違う。RSS直接取得未確認のため仮想。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "他市との件数を行政能力のランキングに使えるか",
+                  "answer": "使えない。媒体の定義が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "件数が同じでもURL集合は変わるか",
+                  "answer": "変わり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公式異常判定閾値は",
+                  "answer": "この指標には設定されていない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "記事の更新日は工事の実施日か",
+                  "answer": "必ずしも一致しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想施設の電力量は",
+                  "answer": "200kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RSSだけで正式な入札条件を決められるか",
+                  "answer": "決められない。公告・設計図書等を確認。"
+                }
+              ],
+              "refs": [
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "dedup": {
+            "path": "figures/SOC.13/dedup.svg",
+            "alt": "配信行とURL集合",
+            "caption": "仮想A,B,B,C→A,B,C。",
+            "source": "自作模式図／仮想条件（取得処理は現行コード参照）"
+          },
+          "set": {
+            "path": "figures/SOC.13/set.svg",
+            "alt": "集合による計数",
+            "caption": "仮想の2回の取得を比較する。",
+            "source": "自作模式図／仮想条件（取得処理は現行コード参照）"
+          },
+          "pipeline": {
+            "path": "figures/SOC.13/pipeline.svg",
+            "alt": "取得処理",
+            "caption": "RSS→XML・リンク・日時検査→日別集計。",
+            "source": "自作模式図／仮想条件（取得処理は現行コード参照）"
+          },
+          "coverage": {
+            "path": "figures/SOC.13/coverage.svg",
+            "alt": "保持範囲と最古日",
+            "caption": "仮想最古日を除外、当日途中を区別。",
+            "source": "自作模式図／仮想条件（取得処理は現行コード参照）"
+          },
+          "series": {
+            "path": "figures/SOC.13/series.svg",
+            "alt": "欠測のある仮想系列",
+            "caption": "欠測は0ではない。",
+            "source": "自作模式図／仮想条件（取得処理は現行コード参照）"
+          },
+          "facility": {
+            "path": "figures/SOC.13/facility.svg",
+            "alt": "施設電力量の仮想計算",
+            "caption": "5kW×2h×20日＝200kWh。",
+            "source": "自作模式図／仮想条件（取得処理は現行コード参照）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CITY",
+          "organization": "吹田市",
+          "title": "RSS配信",
+          "url": "https://www.city.suita.osaka.jp/about/rss.html",
+          "section": "配信対象・利用上の注意",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "LIST",
+          "organization": "吹田市",
+          "title": "新着更新情報",
+          "url": "https://www.city.suita.osaka.jp/newslist.html",
+          "section": "公開情報の一覧と掲載範囲",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "RSS",
+          "organization": "RSS Advisory Board",
+          "title": "RSS 2.0 Specification",
+          "url": "https://www.rssboard.org/rss-specification",
+          "section": "item、link、pubDateの仕様",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f7a23b905a099576057eb732413985591fe51978/world500_catalog.json",
+          "section": "SOC.12/13",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra511.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f7a23b905a099576057eb732413985591fe51978/world_backend/extra511.py",
+          "section": "feed_rows、timestamp、ROUTES",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PRESS",
+          "organization": "吹田市",
+          "title": "令和8年度報道機関向け情報提供資料",
+          "url": "https://www.city.suita.osaka.jp/shisei/1018880/1018886/1043885/index.html",
+          "section": "報道向け資料と新着更新情報の区別",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [],
+      "related_metrics": [
+        {
+          "id": "SOC.12",
+          "relation": "対象媒体の異なる自治体RSS件数"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同じ媒体・日付根拠・取得条件で参考比較。全件日計ではない。欠測を0件としない。自治体能力の評価閾値なし。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "吹田市の公式新着RSSの日付別URL件数です。",
+            "行政活動全体や完全な日計ではありません。",
+            "重複排除、最古日除外、欠測とゼロの区別が重要です。"
+          ],
+          "figures": [
+            "dedup"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "CITY",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "公式新着RSSの取得時点の掲載項目を数えます。",
+            "URLを識別子とし、同一リンクを重複排除します。",
+            "最古掲載日は除外し、当日途中の値や欠測を確定日計とみなしません。",
+            "報道向け情報提供資料に限定されない点が大阪市指標との違いです。",
+            "自治体の正式な工事資料や公告への入口として利用します。"
+          ],
+          "figures": [
+            "dedup",
+            "pipeline",
+            "coverage"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "CITY",
+            "CODE",
+            "LIST"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "日付根拠"
+        ],
+        "definition": [
+          "URL",
+          "件数"
+        ],
+        "contrast": [
+          "取得時点",
+          "欠測"
+        ],
+        "practice": [
+          "設計図書"
+        ],
+        "critical": [
+          "全件"
+        ]
+      }
+    }
+  }
+}
