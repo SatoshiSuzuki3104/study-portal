@@ -147,3 +147,34 @@
 - GitHub Pages URL、個別ファイルURLおよびAPIへの取得を試行したがアクセス不能。公開画面試験・個別競合確認・色分け基盤の適用が残る。作成中・条件付き候補を維持し、完成とは扱わない。
 - 元の納品ZIPを新規展開し、同梱基準で構造検査・編集機械検査を再実行し双方PASS。最新版全ファイルによる検査ではない。
 - 確認先：https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world-encyclopedia.js 、https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world500_catalog.json 、https://github.com/SatoshiSuzuki3104/study-portal/blob/main/assets/world-encyclopedia/manifest.json
+
+---
+
+# WX.08 相対湿度 r2 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 %、revision 1→2、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 154 | 1 | — | — |
+| L2 | 981 | 3 | — | — |
+| L3 | 4381 | 7 | 5 | 7 |
+| L4 | 15762 | 22 | 25 | 13 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.08.json、status/WX.08.json、notes/WX.08/CHANGELOG.md、notes/WX.08/VALIDATION.mdのみ。
+
+出典：
+- 気温、湿度（予報用語）: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- 地上気象観測の概要: https://www.data.jma.go.jp/kousou/obs_second_div/surface/index.html
+- Weather Forecast API: https://open-meteo.com/en/docs
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- FAO Irrigation and Drainage Paper 56, Chapter 3 Meteorological data: https://www.fao.org/4/X0490E/x0490e07.htm
+- Annex 2. Meteorological tables: https://www.fao.org/4/X0490E/x0490e0j.htm
+- Dew Point vs Humidity: https://www.weather.gov/arx/why_dewpoint_vs_humidity
+- A Brief Guide to Mold, Moisture and Your Home: https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home
+- 当サイトで提供する暑さ指数（WBGT）について: https://www.wbgt.env.go.jp/wbgt_detail.php
+- 大阪（大阪府）2024年8月31日（1時間ごとの値）: https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?block_no=47772&day=31&month=08&prec_no=62&view=p1&year=2024

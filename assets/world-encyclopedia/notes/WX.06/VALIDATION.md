@@ -1,3 +1,42 @@
+# WX.06 — main 登録済み教材の受入照合（2026-12-08、最新記録）
+
+基準コミット `7c2ae9b022552c39ec8f60910d53958835d0ba44`。対象は WX.06 のみ。本文 revision 2 と status（作成中）を保全し、今回の監査資料を本ファイルに統合する。既存の図版を再作成・上書きする必要はない。
+
+- 観測マスタ・台帳・本文・status の正式名称「最低気温平年差」、単位℃、IDの一致を確認。
+- 本文 text/key 合計13,347 Unicodeコードポイント（導入・クイズ・数式・図版説明を除く）。4タブ各5章、計20章、数式8、確認問題25、参考資料13。未定義の章出典IDなし。
+- article.figures の20点すべてが本文から参照され、同一コミットのGitツリー内に実在することを確認。実画像の再レンダリングは未実施。
+- 本文と status の revision、名称、単位、状態が一致。過去の自己審査90点は独立再採点ではない。
+- extra510.py の定義：同一ERA5格子・同月同日の1991–2020年の日最低平均との差（DERIVED、観測所実測ではない）。Asia/Tokyo、models=era5、通常日30標本、2月29日8標本、全標本と当日値が非欠測の場合に出力、差を小数第3位に丸める。取得終端はJST日付の7日前。
+
+## E03 の再計算用データ（気象庁大阪観測点47772）
+
+2024年8月1〜8日の観測値・1991〜2020年日別平年値。すべて℃。気象庁観測所系列であって、PortalのERA5系列の検証値ではない。
+
+|日付|日最低観測値|日最低平年値|平年差|
+|---|---:|---:|---:|
+|2024-08-01|27.0|26.1|+0.9|
+|2024-08-02|28.5|26.2|+2.3|
+|2024-08-03|28.5|26.2|+2.3|
+|2024-08-04|29.0|26.2|+2.8|
+|2024-08-05|28.7|26.2|+2.5|
+|2024-08-06|25.6|26.2|−0.6|
+|2024-08-07|26.3|26.2|+0.1|
+|2024-08-08|25.3|26.2|−0.9|
+
+合計+9.4℃、平均+1.175℃（1桁表示+1.2℃）、正6日、負2日、日最低25℃以上8日。既存教材の記載と一致。
+
+- 観測値：https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year=2024&month=8&day=&view=
+- 平年値：https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_d.php?block_no=47772&day=21&month=08&prec_no=62&view=p1&year=2024
+- 取得仕様：https://open-meteo.com/en/docs/historical-weather-api
+
+## 未検証事項
+
+現行契約検証器のローカル再実行、MathJax・図版の実ブラウザ描画、Pages/PWA/iPad表示、本番DB・実API通信・格子・実際のERA5保存値、独立科学査読は未実施。旧記録のスナップショット試験と今回のmain照合を区別する。状態「作成中」は維持する。本文や図の改訂は行わず、他ID・共通ファイル・収集基盤は変更しない。
+
+以下は以前の検証履歴（当時の記録を保全）。
+
+---
+
 # WX.06 revision 2 — 2026-12-08 再審査（最新記録を優先）
 
 ## 今回の実施と判定
@@ -251,3 +290,37 @@ E03再現：気象庁JDATA/JNMDATAの大阪（47772、62）2024/8/1〜8の日最
 
 ## 実画面・統合試験
 Wikipedia位置、4タブ、意味色5種、数式組版、図のアプリ表示、スマホ/PC、暗色、現在値、学習状態、他機能、キャッシュ、オフライン、統合承認：全て未実施。SVG単体の画像変換は別検査として実施。GitHubへのコミット・公開は行っていない。作成中の候補であり、既存完成品を置換しない。
+
+---
+
+# WX.06 最低気温平年差 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 ℃、revision 2→3、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 175 | 1 | — | — |
+| L2 | 923 | 3 | — | — |
+| L3 | 4433 | 7 | 5 | 5 |
+| L4 | 16737 | 20 | 25 | 8 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.06.json、status/WX.06.json、notes/WX.06/CHANGELOG.md、notes/WX.06/VALIDATION.mdのみ。
+
+出典：
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- ERA5: data documentation: https://confluence.ecmwf.int/pages/viewpage.action?navigatingVersions=true&pageId=298952158
+- 第5章 平年値: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_5.html
+- WMO Climatological Normals: https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/climate-services/wmo-climatological-normals
+- 平年値の更新について: https://www.jma.go.jp/jma/press/2103/24a/210324_heinenchi.html
+- 気温、湿度（予報用語）: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- How does Frost Form with Low Temps Warmer than 32F?: https://www.weather.gov/abr/frost_fall2012
+- Learn About Heat Island Effects: https://www.epa.gov/heatislands/learn-about-heat-island-effects
+- 日本の気候変動2025 第4章: https://www.data.jma.go.jp/cpdinfo/ccj/2025/html_honpen/cc2025_honpen_4.html
+- 大阪 2024年8月 日ごとの値: https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year=2024&month=8&day=&view=
+- 大阪 8月 平年値（日ごとの値）: https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_d.php?prec_no=62&block_no=47772&year=&month=8&day=&view=
+- extra510.py（公開 main：ERA5 気候統計アダプター）: https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world_backend/extra510.py

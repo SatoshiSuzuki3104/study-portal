@@ -1,4 +1,5 @@
 """Shared pure primitives; no network, DB, environment or import side effects."""
+
 import datetime as dt
 import hashlib
 import json
@@ -19,11 +20,15 @@ def span(day):
     return start, start + dt.timedelta(days=1)
 
 
+def inclusive_date_window(now, days, timezone):
+    """Inclusive local-date window; retain caller timezone and legacy day arithmetic."""
+    end = now.astimezone(timezone).date()
+    return end - dt.timedelta(days=days - 1), end
+
+
 def sha(value):
     """Stable hash of a JSON-compatible value; preserve the legacy encoding."""
-    encoded = json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    ).encode()
+    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 

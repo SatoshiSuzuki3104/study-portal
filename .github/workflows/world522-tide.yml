@@ -1,4 +1,4 @@
-name: World Log Osaka tide observations 5.2.2
+name: NEXUS - Observed tide levels
 on:
   schedule:
     - cron: '20 5 * * *'
@@ -8,8 +8,16 @@ concurrency:
   group: world522-tide
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != '' && vars.WORLD_522_ENABLED != '' && vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != vars.WORLD_522_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: vars.WORLD_522_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != '' && vars.WORLD_522_ENABLED != '' && vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED != vars.WORLD_522_ENABLED)) && ((vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED || vars.WORLD_522_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -18,5 +26,5 @@ jobs:
       - env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_522_ENABLED: ${{ vars.WORLD_522_ENABLED }}
-        run: python3 world_backend/tide_obs522.py --mode collect --days 7
+          WORLD_522_ENABLED: ${{ (vars.NEXUS_COLLECT_TIDE_OBSERVATIONS_ENABLED || vars.WORLD_522_ENABLED) }}
+        run: python3 world_backend/collector_runner.py direct tide_obs522.py --mode collect --days 7

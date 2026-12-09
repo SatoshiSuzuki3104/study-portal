@@ -783,12 +783,12 @@
       "id": "UP.21",
       "name": "700hPa鉛直流",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m/s",
+      "stage": "adapter_unverified",
+      "blocker": "ECMWF IFS 幾何学的鉛直速度（上向き正）。24時間予報の平均と時別値。実通信確認済み、本番保存・表示は未確認。",
+      "candidate_source": "om_ecmwf_vertical",
+      "candidate_url": "https://open-meteo.com/en/docs/ecmwf-api"
     },
     {
       "id": "UP.22",
@@ -860,23 +860,23 @@
       "id": "UP.28",
       "name": "LFC",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA IGRA 観測由来自由対流高度（AGL）。存在しない場合は欠測。実通信確認済み、本番保存・表示は未確認。",
+      "candidate_source": "noaa_igra_derived",
+      "candidate_url": "https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive"
     },
     {
       "id": "UP.29",
       "name": "EL",
       "category": "UP",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：高度・気圧面・鉛直速度の単位や鉛直プロファイル定義を確定。鉛直モデル・格子・気圧面・必要入力の確認",
-      "candidate_source": "jma_products",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA IGRA 観測由来平衡高度（LNB、AGL）。存在しない場合は欠測。実通信確認済み、本番保存・表示は未確認。",
+      "candidate_source": "noaa_igra_derived",
+      "candidate_url": "https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive"
     },
     {
       "id": "UP.30",
@@ -1509,12 +1509,12 @@
       "id": "SW.20",
       "name": "電離圏TEC",
       "category": "SW",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：観測衛星・エネルギー帯・警報等級・公開形式の確認。指数別正式製品・UTC区間・品質を確認",
-      "candidate_source": "noaa_json",
-      "candidate_url": "https://services.swpc.noaa.gov/json/"
+      "supported": true,
+      "unit": "TECU",
+      "stage": "adapter_unverified",
+      "blocker": "NOAA GloTEC同化解析・大阪周辺代表格子の最新瞬時値（実測・日平均ではない）。保存・表示の確認は別途。",
+      "candidate_source": "noaa_glotec",
+      "candidate_url": "https://www.spaceweather.gov/products/glotec"
     },
     {
       "id": "AIR.01",
@@ -1765,7 +1765,7 @@
       "supported": true,
       "unit": "cm",
       "stage": "adapter_unverified",
-      "blocker": "5.2.2取得コードあり。大阪OS・翌日公表速報。原典ファイル実通信・保存未確認。観測基準面と天文潮位基準面を区別。",
+      "blocker": "気象庁大阪OS速報・実通信と保存行を確認済み。翌日公表、観測基準面。",
       "candidate_source": "jma_tide_obs522",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
@@ -1776,7 +1776,7 @@
       "supported": true,
       "unit": "cm",
       "stage": "adapter_unverified",
-      "blocker": "5.2.2取得コードあり。大阪OS・翌日公表速報。原典ファイル実通信・保存未確認。観測基準面と天文潮位基準面を区別。",
+      "blocker": "気象庁大阪OSの公式速報リンク z_dep を確認。平滑実測潮位と天文潮位の偏差。原典通信・保存の再検証対象。",
       "candidate_source": "jma_tide_obs522",
       "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html"
     },
@@ -1787,9 +1787,9 @@
       "supported": true,
       "unit": "m",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.11",
@@ -1798,9 +1798,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.12",
@@ -1820,9 +1820,9 @@
       "supported": true,
       "unit": "m",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.14",
@@ -1831,9 +1831,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.15",
@@ -1842,31 +1842,31 @@
       "supported": true,
       "unit": "℃",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "blocker": "海洋モデル予報・日集計。実測ではない。地点・単位・原典との突合が必要。",
+      "candidate_source": "om_marine",
+      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
     },
     {
       "id": "SEA.16",
       "name": "海水温平年差",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "気象庁紀伊水道（海域511）解析水温−1991–2020平年値。実通信31日成功。日次解析由来の計算値、保存未検証。",
+      "candidate_source": "jma_kii_sst",
+      "candidate_url": "https://www.data.jma.go.jp/kaiyou/data/db/kaikyo/series/engan/engan511.html"
     },
     {
       "id": "SEA.17",
       "name": "塩分",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "無次元",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式水質速報、15地点・表/底/最下層、採水日の実測値。塩分は原表単位欄なし。保存・本番表示は未検証。",
+      "candidate_source": "osaka_pref_sea_water",
+      "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
       "id": "SEA.18",
@@ -1894,12 +1894,12 @@
       "id": "SEA.20",
       "name": "海水中溶存酸素",
       "category": "SEA",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測潮位と潮位表基準面の整合、海洋モデル別の利用条件確認。潮位局/海上点・基準面・観測/推算・公表周期を確認",
-      "candidate_source": "jma_tide",
-      "candidate_url": "https://www.data.jma.go.jp/kaiyou/db/tide/sea_lev_var/format_download.html"
+      "supported": true,
+      "unit": "mg/L",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式水質速報、15地点・表/底/最下層、採水日の実測値。塩分は原表単位欄なし。保存・本番表示は未検証。",
+      "candidate_source": "osaka_pref_sea_water",
+      "candidate_url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
     },
     {
       "id": "SEA.21",
@@ -1963,9 +1963,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
-      "candidate_source": "om_wave513",
-      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+      "blocker": "PacIOOS WW3の紀伊水道付近0.5度格子（34N,135E）。風浪・うねりピーク周期を毎時取得し、24値の日平均。モデルであり実測ではない。実通信・保存の検証対象。",
+      "candidate_source": "pacioos_ww3_kii",
+      "candidate_url": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html"
     },
     {
       "id": "SEA.27",
@@ -1974,9 +1974,9 @@
       "supported": true,
       "unit": "s",
       "stage": "adapter_unverified",
-      "blocker": "5.1.3予報コードあり。実通信・保存は未検証。観測値ではない。",
-      "candidate_source": "om_wave513",
-      "candidate_url": "https://open-meteo.com/en/docs/marine-weather-api"
+      "blocker": "PacIOOS WW3の紀伊水道付近0.5度格子（34N,135E）。風浪・うねりピーク周期を毎時取得し、24値の日平均。モデルであり実測ではない。実通信・保存の検証対象。",
+      "candidate_source": "pacioos_ww3_kii",
+      "candidate_url": "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html"
     },
     {
       "id": "SEA.28",
@@ -1991,168 +1991,168 @@
     },
     {
       "id": "RIV.01",
-      "name": "淀川水位",
+      "name": "淀川水位（枚方）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。本川毛馬（候補局、ID 306041286606130）確認。基準面・機械取得許諾・実値未検証。塚本の代表局として未確定。",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606130"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "mlit_hirakata_gauge_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html"
     },
     {
       "id": "RIV.02",
-      "name": "淀川水位前日差",
+      "name": "淀川水位前日差（枚方・0時）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606130"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "同一観測所の2日分の0時値が必要。実保存未確認。",
+      "candidate_source": "mlit_hirakata_gauge_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html"
     },
     {
       "id": "RIV.03",
-      "name": "淀川流量",
+      "name": "淀川流量（高浜）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/cgi-bin/SiteInfo.exe?ID=306041286606090"
+      "supported": true,
+      "unit": "m³/s",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。月次資料の自動更新未実装。",
+      "candidate_source": "mlit_yodo_sample_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
     },
     {
       "id": "RIV.04",
-      "name": "流域平均雨量",
+      "name": "日吉ダム流域平均日雨量",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。2026年資料固定・年度更新要対応。",
+      "candidate_source": "jwa_hiyoshi_rain_probe",
+      "candidate_url": "https://www.water.go.jp/kansai/hiyoshi/html/damdata/damdata.html"
     },
     {
       "id": "RIV.05",
-      "name": "上流代表雨量",
+      "name": "桂川上流日降水量（京北）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "mm",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "jma_keihoku_rain_probe",
+      "candidate_url": "https://www.data.jma.go.jp/stats/etrn/"
     },
     {
       "id": "RIV.06",
-      "name": "琵琶湖水位",
+      "name": "琵琶湖水位（6時）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www.kkr.mlit.go.jp/biwako/bousai/suii.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "jwa_river_probe",
+      "candidate_url": "https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf"
     },
     {
       "id": "RIV.07",
-      "name": "琵琶湖水位前日差",
+      "name": "琵琶湖水位前日差（6時）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www.kkr.mlit.go.jp/biwako/bousai/suii.html"
+      "supported": true,
+      "unit": "m",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "jwa_river_probe",
+      "candidate_url": "https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf"
     },
     {
       "id": "RIV.08",
-      "name": "代表ダム貯水量",
+      "name": "日吉ダム貯水量",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "m³",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "jwa_river_probe",
+      "candidate_url": "https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf"
     },
     {
       "id": "RIV.09",
-      "name": "代表ダム貯水率",
+      "name": "日吉ダム貯水率",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "%",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "jwa_river_probe",
+      "candidate_url": "https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf"
     },
     {
       "id": "RIV.10",
-      "name": "代表ダム放流量",
+      "name": "日吉ダム放流量",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "m³/s",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "jwa_river_probe",
+      "candidate_url": "https://www.water.go.jp/kansai/kansai/html/suigen/kassui.pdf"
     },
     {
       "id": "RIV.11",
-      "name": "河川水温",
+      "name": "淀川水温（枚方大橋）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "℃",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。月次資料の自動更新未実装。",
+      "candidate_source": "mlit_yodo_sample_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
     },
     {
       "id": "RIV.12",
-      "name": "濁度",
+      "name": "桂川濁度（渡月橋）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "度",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。月次資料の自動更新未実装。",
+      "candidate_source": "mlit_katsura_quality_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
     },
     {
       "id": "RIV.13",
-      "name": "pH",
+      "name": "淀川pH（枚方大橋）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "pH",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。月次資料の自動更新未実装。",
+      "candidate_source": "mlit_yodo_sample_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
     },
     {
       "id": "RIV.14",
-      "name": "河川電気伝導率",
+      "name": "桂川電気伝導率（渡月橋）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "mS/m",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。月次資料の自動更新未実装。",
+      "candidate_source": "mlit_katsura_quality_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/know/summary/quality/wq-data.html"
     },
     {
       "id": "RIV.15",
-      "name": "洪水危険度区分",
+      "name": "淀川水位基準区分（枚方）",
       "category": "RIV",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：淀川/琵琶湖の固定観測所ID・水位基準面・時刻・API利用条件を確認。局ID・基準面・許可された機械取得・水質公表周期を確認",
-      "candidate_source": "mlit_river",
-      "candidate_url": "https://www1.river.go.jp/"
+      "supported": true,
+      "unit": "区分",
+      "stage": "adapter_unverified",
+      "blocker": "本番保存・再読込確認済み。継続性・実画面確認は未完了。",
+      "candidate_source": "mlit_hirakata_gauge_probe",
+      "candidate_url": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html"
     },
     {
       "id": "EQ.01",
@@ -2162,8 +2162,8 @@
       "unit": "件",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.02",
@@ -2206,8 +2206,8 @@
       "unit": "M",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.06",
@@ -2239,8 +2239,8 @@
       "unit": "km",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.09",
@@ -2250,63 +2250,63 @@
       "unit": "地名",
       "stage": "adapter_unverified",
       "blocker": "実通信・利用条件・保存・端末・継続試験未完了。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "candidate_source": "usgs",
+      "candidate_url": "https://earthquake.usgs.gov/fdsnws/event/1/"
     },
     {
       "id": "EQ.10",
       "name": "長周期地震動最大階級",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "階級",
+      "stage": "adapter_unverified",
+      "blocker": "発生日・掲載地震のみ、非掲載をゼロにしない。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_longperiod509",
+      "candidate_url": "https://www.data.jma.go.jp/eew/data/ltpgm_explain/data/past/past_list.html"
     },
     {
       "id": "EQ.11",
       "name": "津波情報",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "",
+      "stage": "adapter_unverified",
+      "blocker": "発表日・公開フィード掲載範囲のみ、現在の警報状態ではない。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_disaster509",
+      "candidate_url": "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
     },
     {
       "id": "EQ.12",
       "name": "噴火情報",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "",
+      "stage": "adapter_unverified",
+      "blocker": "発表日・公開フィード掲載範囲のみ、噴火回数ではない。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_disaster509",
+      "candidate_url": "https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml"
     },
     {
       "id": "EQ.13",
       "name": "代表火山火山性地震数",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "件",
+      "stage": "adapter_unverified",
+      "blocker": "桜島の日別地震回数表を取得。速報値・当日途中値除外。実通信・DB保存・表示は検証後に確定。",
+      "candidate_source": "jma_volcano509",
+      "candidate_url": "https://www.data.jma.go.jp/vois/data/obs/kansoku/eq_num.php?id=506"
     },
     {
       "id": "EQ.14",
       "name": "代表火山噴火警戒レベル",
       "category": "EQ",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：気象庁の震度/地震ID・訂正電文・地域定義・履歴の完全性を確認。国内カタログ・震度・火山・地球自転の正式提供元を項目別に確認",
-      "candidate_source": "jma_quake",
-      "candidate_url": "https://www.jma.go.jp/jma/menu/arcdata.html"
+      "supported": true,
+      "unit": "レベル",
+      "stage": "adapter_unverified",
+      "blocker": "取得日時点の公表状態・遡及補完なし。実通信・DB保存・表示未検証。",
+      "candidate_source": "jma_volcano_level509",
+      "candidate_url": "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html"
     },
     {
       "id": "EQ.15",
@@ -4122,7 +4122,7 @@
     },
     {
       "id": "RIV.16",
-      "name": "日本 年間淡水取水量（全国）（年次）",
+      "name": "日本の年間淡水取水量",
       "category": "RIV",
       "supported": true,
       "unit": "十億m³",
@@ -6403,7 +6403,7 @@
     },
     {
       "id": "RIV.17",
-      "name": "淀川下流付近 GloFAS流量予報中央値",
+      "name": "淀川下流流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6414,7 +6414,7 @@
     },
     {
       "id": "RIV.18",
-      "name": "淀川下流付近 GloFAS流量予報四分位範囲",
+      "name": "淀川下流流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6425,7 +6425,7 @@
     },
     {
       "id": "RIV.19",
-      "name": "木津川・木津付近 GloFAS流量予報中央値",
+      "name": "木津川流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6436,7 +6436,7 @@
     },
     {
       "id": "RIV.20",
-      "name": "木津川・木津付近 GloFAS流量予報四分位範囲",
+      "name": "木津川流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6447,7 +6447,7 @@
     },
     {
       "id": "RIV.21",
-      "name": "桂川・嵐山付近 GloFAS流量予報中央値",
+      "name": "桂川流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6458,7 +6458,7 @@
     },
     {
       "id": "RIV.22",
-      "name": "桂川・嵐山付近 GloFAS流量予報四分位範囲",
+      "name": "桂川流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6469,7 +6469,7 @@
     },
     {
       "id": "RIV.23",
-      "name": "宇治川・宇治付近 GloFAS流量予報中央値",
+      "name": "宇治川流量予報（中央値）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",
@@ -6480,7 +6480,7 @@
     },
     {
       "id": "RIV.24",
-      "name": "宇治川・宇治付近 GloFAS流量予報四分位範囲",
+      "name": "宇治川流量予報（四分位範囲）",
       "category": "RIV",
       "supported": true,
       "unit": "m³/s",

@@ -35,7 +35,7 @@ jobs:
         run: |
           FORECAST=no
           if [ "$EVENT" = workflow_dispatch ] || [ $((10#$(TZ=Asia/Tokyo date +%H) % 6)) -eq 0 ]; then FORECAST=yes; fi
-          python3 world_backend/air07_regions.py --mode "$MODE" --days "$DAYS" --forecast "$FORECAST"
+          python3 world_backend/collector_runner.py direct air07_regions.py --mode "$MODE" --days "$DAYS" --forecast "$FORECAST"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
