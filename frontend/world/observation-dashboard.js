@@ -4033,12 +4033,13 @@ function createObservationDashboard({
     const list = el('div', '', 'world500-picker-list');
     picker.append(el('h3', 'グラフ一覧'), selectedCount, search, tools, list);
     const slots = [];
+    const mountedByFamily = new Map();
+    let mountedCount = 0;
     const pickerGroups = new Map();
     const categoryGroups = new Map();
     let typeFilter = 'all';
     function updateStatus() {
-      const count = slots.filter((slot) => slot.panel).length;
-      selectedCount.textContent = '表示 ' + count + ' / ' + slots.length + ' グラフ';
+      selectedCount.textContent = '表示 ' + mountedCount + ' / ' + slots.length + ' グラフ';
       for (const group of categoryGroups.values()) {
         group.heading.hidden = group.families.every((family) => family.hidden);
       }
@@ -4076,16 +4077,25 @@ function createObservationDashboard({
     function setSlot(slot, show, remember = true) {
       if (remember) chartSelection.set(slot.key, show);
       slot.checkbox.checked = show;
+      let delta = 0;
       if (show && !slot.panel) {
         slot.panel = slot.mount();
+        delta = 1;
       } else if (!show && slot.panel) {
         observer?.unobserve(slot.panel);
         activate.delete(slot.panel);
         slot.panel.remove();
         slot.panel = null;
         slot.updateUnavailable();
+        delta = -1;
       }
-      slot.family.hidden = !slots.some((other) => other.family === slot.family && other.panel);
+      if (delta) {
+        mountedCount += delta;
+        const count = (mountedByFamily.get(slot.family) || 0) + delta;
+        if (count) mountedByFamily.set(slot.family, count);
+        else mountedByFamily.delete(slot.family);
+        slot.family.hidden = count === 0;
+      }
     }
     for (const [label, choice] of [
       ['表示候補をすべて選択', 'all'],
