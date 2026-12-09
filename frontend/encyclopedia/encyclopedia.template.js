@@ -5094,9 +5094,103 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     }
   }
 
+  // Source-specific explanation: never infer a sensor model from a metric name.
+  function measurementLineage(c) {
+    const r = c.r;
+    const p = r?.payload || {};
+    const e = p.extra || {};
+    const source = r?.source_id;
+    const kind = r?.data_type;
+    const id = c.id;
+    const jmaSurface = 'https://www.data.jma.go.jp/kousou/obs_second_div/surface/index.html';
+    const jmaForecast = 'https://www.jma.go.jp/jma/kishou/know/whitep/1-3-1.html';
+    const jmaUpper = 'https://www.jma.go.jp/jma/kishou/know/upper/kaisetsu.html';
+    const river = 'https://city.river.go.jp/kawabou/reference/index02.html';
+    const om = 'https://open-meteo.com/en/docs';
+    const sea = 'https://www.data.jma.go.jp/kaiyou/data/db/kaikyo/series/engan/eg_info.html';
+    const result = (status, equipment, process, limits, links) =>
+      ({ status, equipment, process, limits, links });
+    if (!r)
+      return result('保存系列未選択・未取得', '実際の使用機器は未確認。',
+        '保存系列が選択されるまで、取得経路や計算方法を確定しない。',
+        '下の既存教材は一般原理として参照できるが、この日の実測を証明しない。', []);
+    if (source === 'mlit_hirakata_gauge_probe' && ['RIV.01', 'RIV.02'].includes(id)) {
+      const derived = id === 'RIV.02' && kind === 'DERIVED';
+      return result(derived ? '実測由来派生' : '河川実測系列',
+        '水位計。一般にフロート式・圧力式・超音波式などがあり、枚方観測所の採用型式は未確認。圧力式は水圧と密度から水深を求める。超音波式は往復伝搬時間から水面までの距離を求める。',
+        derived
+          ? '観測所の正時水位 → 国土交通省の公表表 → 同一観測所の当日0時と前日0時（JST）を抽出 → ΔH＝H当日−H前日。保存済みの両値と原資料を照合する必要がある。'
+          : 'センサー → 観測所の基準面に対する水位 → 公表表 → NEXUSの日内最新正時値。河床からの水深とは異なる。',
+        '基準面・観測時刻・機器校正・欠測・速報訂正に注意。日内最新値の差を0時の差として代用しない。',
+        [['国土交通省：水位計と基準面', river]]);
+    }
+    if (source === 'jma_kii_sst' && id === 'SEA.16' && kind === 'DERIVED')
+      return result('解析由来派生', '人工衛星の海面水温観測、ブイ・船舶の水温観測。',
+        '品質管理した観測を用いた日別格子解析 → 格子面積で加重平均 → 紀伊水道の海域平均水温 → 同日の1991–2020年平年値を減算。',
+        '海域平均の解析値であって、その地点の水温計による直接測定ではない。雲や観測密度による不確かさも残る。',
+        [['気象庁：沿岸海面水温の算出', sea]]);
+    if (source === 'jma_osaka_temp_live' && kind === 'OBS')
+      return result('実測・観測', '気温観測の代表例：通風筒内の電気式白金抵抗温度計。電気抵抗の温度依存性を利用する。個別観測所の設置型式は未確認。',
+        '気温 → 電気抵抗 → 温度換算 → 品質管理済みの公表観測値 → 対象時刻・日界に従う集計。',
+        '測定高さ、設置環境、日射、欠測、速報値の訂正を区別する。',
+        [['気象庁：地上観測装置', jmaSurface]]);
+    if (typeof source === 'string' && source.startsWith('om_') && kind === 'FCST' &&
+        (id.startsWith('WX.') || id.startsWith('UP.'))) {
+      const aggregation = id === 'WX.07' ? ' 日較差＝日最高−日最低（いずれもモデル値）。'
+        : id === 'UP.07' ? ' 温位は θ＝T(1000/p)^(Rd/cp)（TはK、pはhPa）で算出。'
+        : id === 'UP.06' ? ' 相当温位はモデルの気温・湿度・気圧から算出する。' : '';
+      return result('数値予報・モデル由来', '一般的な数値予報の入力：地上温湿度計・気圧計、ラジオゾンデ、気象衛星の放射計など。個々の予報ランに採用された機器一覧は未確認。',
+        '観測収集 → 品質管理 → データ同化による初期状態 → 大気の運動・熱・水分の数値計算 → 格子値の地点抽出・時間集計。Open-Meteoは複数機関のモデル出力を提供する。' + aggregation,
+        '保存されたモデル名・初期時刻・有効時刻が重要。指定地点の未来を測定した値ではない。モデル名：' + (typeof e.model === 'string' && e.model ? e.model : '保存情報から未確認') + '。',
+        [['気象庁：数値予報の原理', jmaForecast], ['Open-Meteo：提供モデル', om]]);
+    }
+    if (typeof source === 'string' && source.startsWith('om_') && kind === 'ANALYSIS' &&
+        id.startsWith('WX.'))
+      return result('解析・再解析', '地上観測、ラジオゾンデ、衛星などの過去観測が一般的な入力。個別製品の採用観測は未確認。',
+        '過去の観測と数値モデルを組み合わせた格子データを取得し、対象地点・期間に対応する値を抽出・集計する。',
+        '過去の日付でも現地直接観測ではない。採用モデル・格子解像度・集計定義を確認する。',
+        [['気象庁：客観解析', 'https://www.jma.go.jp/jma/kishou/know/whitep/1-3-3.html'], ['Open-Meteo：気象データ', om]]);
+    if (source === 'noaa_igra_derived' && kind === 'DERIVED' && ['UP.28', 'UP.29'].includes(id))
+      return result('高層観測由来派生', '一般的な高層観測：気球搭載ラジオゾンデの温度・湿度センサー、気圧・高度情報。実際のゾンデ機種は未確認。',
+        '上昇中の大気プロファイル → 気塊を持ち上げた場合の浮力を評価 → ' +
+          (id === 'UP.28' ? '自由対流高度（LFC）' : '平衡高度（EL/LNB）') +
+          '。NEXUSはIGRAの個別ゾンデ由来の指標を取得する。',
+        '存在しない高度を0mに置き換えない。気塊の初期条件、欠測層、地上高と海抜高度を区別する。',
+        [['気象庁：ラジオゾンデの一般原理', jmaUpper]]);
+    const status = { OBS: '実測系列', FCST: '予報系列', ANALYSIS: '解析系列',
+      DERIVED: '派生系列', CALC: '計算系列' }[kind] || '系列種別未確認';
+    const process = kind === 'OBS' ? '観測機器による測定・公表値の取得。個別測定法の確認が必要。'
+      : kind === 'FCST' ? 'モデル予測・配信値の取得。モデルと入力観測を個別確認する。'
+      : kind === 'DERIVED' ? '入力値・計算式・集計条件の個別確認が必要。'
+      : '提供元の技術資料で生成方法の確認が必要。';
+    return result(status + '・個別調査未完了', '採用機器・型式は未確認。既存解説の機器例とは区別する。',
+      process, '保存値の存在は計算根拠の独立検証を意味しない。', []);
+  }
+
+  function renderMeasurementLineage(c) {
+    const d = measurementLineage(c);
+    const box = E('section', null, 'world526-article world-measurement-lineage');
+    box.append(E('h3', '観測機器・データ生成経路'), E('p', d.status, 'world526-key'));
+    if (c.r) box.append(E('small', '選択系列：' + c.b.source(c.r) + ' ｜ ' + c.r.local_date));
+    section(box, '使用機器・測定原理', d.equipment, true);
+    section(box, '観測から表示値まで', d.process, true);
+    section(box, '測定・計算上の限界', d.limits, true);
+    if (c.id === 'RIV.02' && c.r?.source_id === 'mlit_hirakata_gauge_probe') {
+      const e = c.r.payload.extra || {};
+      const valid = Number.isFinite(e.current_m) && Number.isFinite(e.previous_m);
+      section(box, '保存された計算入力', valid
+        ? '当日0時：' + e.current_m + ' m／前日0時：' + e.previous_m + ' m（独立照合未確認）'
+        : '必要な2観測値は保存メタデータから確認できない。');
+    }
+    for (const [label, url] of d.links) box.append(safeLink(url, label), E('small', '技術資料'));
+    if (c.r?.payload.source_url) box.append(safeLink(c.r.payload.source_url, '選択系列の原典'));
+    return box;
+  }
+
   function draw(c) {
     if (context !== c) return;
     drawContent526(c);
+    body.prepend(renderMeasurementLineage(c));
     if (!c.entry) return;
     const rgb = getComputedStyle(dialog).backgroundColor.match(/\d+(?:\.\d+)?/g);
     if (rgb && rgb.length >= 3) {
