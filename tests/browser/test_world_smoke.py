@@ -897,9 +897,10 @@ def check_older_daily_reference(browser):
     page.evaluate("""() => {
         window.shift = () => '2026-11-08';
         window.validate = (rows, day) => rows.filter(r => r.local_date === day);
-        window.latestPastNumeric = (rows, id, day) => rows.filter(r =>
-            r.metric_id === id && r.local_date < day &&
-            Number.isFinite(r.payload.value_numeric) && !r.payload.invalid);
+        window.latestPastReference = (rows, id, day) => rows.filter(r =>
+            r.metric_id === id && r.local_date < day && !r.payload.invalid &&
+            (Number.isFinite(r.payload.value_numeric) ||
+                (typeof r.payload.value_text === 'string' && r.payload.value_text.trim())));
         const row = (day, value, invalid=false) => ({
             metric_id:'SW.36',local_date:day,payload:{value_numeric:value,invalid}
         });
@@ -1259,6 +1260,23 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        summary = page.locator(".world517-audit > summary")
+        assert f"保存値あり（直近含む） 0 / {count}" in summary.inner_text()
+        assert f"選択日・期間統計 0 / {count}" in summary.inner_text()
+        initial_summary = summary.inner_text()
+        page.locator(".world517-audit input[type=search]").evaluate(
+            """node => {
+                node.value = 'WX.01';
+                node.dispatchEvent(new Event('input'));
+            }"""
+        )
+        assert summary.inner_text() == initial_summary
+        page.locator(".world517-audit input[type=search]").evaluate(
+            """node => {
+                node.value = '';
+                node.dispatchEvent(new Event('input'));
+            }"""
+        )
         # Sea metrics have exactly one canonical heading, including unavailable records.
         assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
         assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
