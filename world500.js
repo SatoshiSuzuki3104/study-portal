@@ -794,7 +794,8 @@ function createObservationStatistics(metricMap, periodicIds) {
       text,
       sharp: sharp && d !== 0,
       direction: d > 0 ? 'up' : d < 0 ? 'down' : 'flat',
-      severity: sharp && d !== 0 ? (threshold !== undefined ? Math.abs(d) / threshold : relative / 10) : 0,
+      severity:
+        sharp && d !== 0 ? (threshold !== undefined ? Math.abs(d) / threshold : relative / 10) : 0,
       note:
         (r.metric_id === 'AIR.07' && r.data_type === 'FCST'
           ? '予報値同士の変動（実測ではない）。'
@@ -3485,8 +3486,6 @@ function createObservationDashboard({
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
     #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
-    #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
-    #world500Chart .world500-hover-tooltip span { display:block; }
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
     #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
@@ -3756,7 +3755,6 @@ function createObservationDashboard({
         readout.dataset.date = date;
         guide.setAttribute('visibility', 'hidden');
         values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
-
         svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
         return;
       }
@@ -3822,7 +3820,6 @@ function createObservationDashboard({
         return;
       }
       if (local.x < hitLeft || local.x > hitRight || local.y < y0 || local.y > y1) {
-
         return;
       }
       if (card.period === 'day') {
@@ -3834,9 +3831,6 @@ function createObservationDashboard({
         select(nearest, true);
       }
     }
-    svg.addEventListener('pointerleave', () => {
-
-    });
     svg.addEventListener('pointermove', pointerDate);
     svg.addEventListener('pointerdown', (event) => {
       const local = localPoint(event);
@@ -6887,15 +6881,24 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         f = filter.value;
       const top = new Map();
       if (f === 'top') {
-        const ranked = WORLD500_CATALOG.filter((m) =>
-          !q || (m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category]).toLowerCase().includes(q),
+        const ranked = WORLD500_CATALOG.filter(
+          (m) =>
+            !q || (m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category]).toLowerCase().includes(q),
         )
           .map((m) => ({ id: m.id, score: metricSeverity(auditRows(m)) }))
           .filter((m) => m.score > 0)
           .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
           .slice(0, 10);
         ranked.forEach((m, i) => top.set(m.id, { rank: i + 1, score: m.score }));
-        groups.append(el('p', '急変上位 ' + ranked.length + '項目｜分類別表示・順位付き。各系列の急変目安に対する倍率で順位付け（前日・7日前・30日前、期間統計は前期比較）。欠測・不完全集計は除外。', 'muted'));
+        groups.append(
+          el(
+            'p',
+            '急変上位 ' +
+              ranked.length +
+              '項目｜分類別表示・順位付き。各系列の急変目安に対する倍率で順位付け（前日・7日前・30日前、期間統計は前期比較）。欠測・不完全集計は除外。',
+            'muted',
+          ),
+        );
       }
       for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
         let group = el('details', '', 'world503-group');
@@ -6947,7 +6950,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           item.dataset.metricId = m.id;
           if (f === 'top') {
             const entry = top.get(m.id);
-            item.append(el('small', '急変順位 ' + entry.rank + '位 ｜ 目安の' + Number(entry.score.toPrecision(3)).toLocaleString('ja-JP') + '倍', 'muted'));
+            item.append(
+              el(
+                'small',
+                '急変順位 ' +
+                  entry.rank +
+                  '位 ｜ 目安の' +
+                  Number(entry.score.toPrecision(3)).toLocaleString('ja-JP') +
+                  '倍',
+                'muted',
+              ),
+            );
           }
           item.append(
             iconHeader524(m.id, el('strong', m.id + ' ' + m.name), encButton(m.id)),
