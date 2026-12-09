@@ -1206,6 +1206,390 @@ def check_analysis_detail_layout_audit(page):
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
 
 
+def check_catalog_event_ledgers(page):
+    """Use production filtering, ledger row rendering and time-series drawing in isolation."""
+    original_viewport = page.viewport_size
+    report = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const cards = api.makeCards().filter(card => card.style === 'event');
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                document.getElementById('world500Chart').append(shell);
+                const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+                const kind = 'ANALYSIS';
+                const record = (metric, date, value, revision = 1, extra = {}) => {
+                    const fields = {metric_id: metric.id, local_date: date,
+                        source_id: 'om_archive', location_id: 'tsukamoto-grid:fixture',
+                        data_type: kind};
+                    return {...fields, revision, payload: {...fields,
+                        canonical_unit: metric.unit || '',
+                        ...(typeof value === 'number' ? {value_numeric: value} : {value_text: value}),
+                        fetched_at: '2024-03-02T00:00:00Z',
+                        location: {name: '模擬塚本'}, extra: {}, ...extra}};
+                };
+                const checked = [];
+                let pagination = false;
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const input = card.metrics.flatMap(metric => [
+                                record(metric, dates[0], metric.unit === 'JST' ? '06:15' : 0),
+                                record(metric, dates[2], '旧版', 1),
+                                record(metric, dates[2], metric.unit === 'JST'
+                                    ? '18:45' : '模擬分類', 2),
+                                record(metric, dates[1], '欠測候補', 1, {quality_flag: 'MISSING'}),
+                                record(metric, dates[1], '不完全候補', 1,
+                                    {extra: {day_complete: false}}),
+                                record(metric, dates[1], '対象外候補', 1,
+                                    {status: 'NOT_APPLICABLE'})
+                            ]);
+                            const rows = api.collectEvents(input, card, kind);
+                            const ledger = document.createElement('div');
+                            root.append(ledger);
+                            api.fixtureRenderEventRows(ledger, rows, 0);
+                            const days = [...ledger.children];
+                            const paragraphs = [...ledger.querySelectorAll('p')];
+                            const retained = rows.length === card.metrics.length * 2
+                                && rows.every(row => row.local_date === dates[0]
+                                    || (row.local_date === dates[2] && row.revision === 2))
+                                && rows.every(row => api.formatEventValue(row.payload)
+                                    !== '欠測・未取得');
+                            const groups = days.length === 2
+                                && days[0].querySelector('strong')?.textContent === dates[2]
+                                && days[1].querySelector('strong')?.textContent === dates[0]
+                                && days.every(day => day.querySelectorAll('p').length
+                                    === card.metrics.length);
+                            const text = paragraphs.length === rows.length
+                                && paragraphs.every((p, i) =>
+                                    p.textContent.includes(api.formatEventValue(rows[i].payload)))
+                                && !/旧版|欠測候補|不完全候補|対象外候補/.test(ledger.textContent);
+                            const clocks = api.clockSeries(rows);
+                            const expectedClocks = card.metrics.filter(m => m.unit === 'JST').length;
+                            let clockOK = clocks.length === expectedClocks;
+                            if (clocks.length) {
+                                const plot = document.createElement('div');
+                                root.append(plot);
+                                api.draw(plot, clocks, {...card, style: 'clock', axis: [0, 24]},
+                                    dates[0], dates[2], true, () => {});
+                                const svg = plot.querySelector('svg.world500-interactive-plot');
+                                const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
+                                    : [];
+                                clockOK = clockOK && clocks.every(item =>
+                                    item.values.get(dates[0]) === 6.25 &&
+                                    item.values.get(dates[2]) === 18.75 &&
+                                    !item.values.has(dates[1])) &&
+                                    Boolean(svg && svg.querySelector('.world500-axis-unit')
+                                        ?.textContent === 'JST 時') &&
+                                    paths.length === clocks.length && paths.every(path =>
+                                        (path.getAttribute('d').match(/M/g) || []).length === 2 &&
+                                        !/NaN|Infinity/.test(path.getAttribute('d')));
+                            }
+                            checked.push({id: card.id, metrics: card.metrics.length,
+                                records: rows.length, clockSeries: clocks.length,
+                                ok: retained && groups && text && clockOK &&
+                                    root.getBoundingClientRect().width > 0});
+                        } catch (error) {
+                            checked.push({id: card.id, ok: false, error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                    // Check the production 20-date row slice at its boundary.
+                    const card = cards[0];
+                    const rows = api.collectEvents(Array.from({length: 21}, (_, i) =>
+                        record(card.metrics[0], '2024-02-' + String(i + 1).padStart(2, '0'),
+                            '模擬分類')), card, kind);
+                    const first = document.createElement('div');
+                    const second = document.createElement('div');
+                    api.fixtureRenderEventRows(first, rows, 0);
+                    api.fixtureRenderEventRows(second, rows, 1);
+                    pagination = rows.length === 21 && first.children.length === 20
+                        && second.children.length === 1
+                        && first.firstElementChild.querySelector('strong').textContent
+                            === '2024-02-21'
+                        && second.firstElementChild.querySelector('strong').textContent
+                            === '2024-02-01';
+                } finally {
+                    shell.remove();
+                }
+                return {checked, pagination};
+            }""")
+            failures = [item for item in result["checked"] if not item["ok"]]
+            assert result["checked"] and not failures, (width, failures)
+            assert result["pagination"], width
+            report.append({"width": width, **result})
+    finally:
+        page.set_viewport_size(original_viewport)
+    count = sum(len(item["checked"]) for item in report)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "event-ledger-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "synthetic event rows and clock plots",
+                    "conditions": count,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic event ledger conditions; no live DB")
+
+
+def check_catalog_special_plots(page):
+    """Audit transformations and actual SVG output for specialized numeric cards."""
+    original_viewport = page.viewport_size
+    report = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const styles = ['index', 'convert', 'stack', 'rose'];
+                const cards = api.makeCards().filter(card => styles.includes(card.style));
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                document.getElementById('world500Chart').append(shell);
+                const checked = [];
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const dates = card.period === 'year'
+                                ? ['2022-12-31', '2023-12-31', '2024-12-31']
+                                : card.period === 'month'
+                                    ? ['2024-01-31', '2024-02-29', '2024-03-31']
+                                    : ['2024-02-28', '2024-02-29', '2024-03-01'];
+                            const raw = card.metrics.map((metric, i) => {
+                                const unit = metric.unit || '';
+                                const row = {metric_id: metric.id, source_id: 'fixture',
+                                    location_id: 'fixture', data_type: 'ANALYSIS',
+                                    local_date: dates[0], payload: {canonical_unit: unit, extra: {}}};
+                                return {id: metric.id, key: api.identity(row), source: 'fixture',
+                                    location: 'fixture', locationName: '模擬データ', unit,
+                                    values: new Map(dates.map((d, j) =>
+                                        [d, card.style === 'rose' ? j * 90 : (i + 1) * (j + 1)]))};
+                            });
+                            let series = raw;
+                            let transform = true;
+                            let expectedUnit = card.unit;
+                            if (card.style === 'index') {
+                                const indexed = api.indexSeries(raw);
+                                series = indexed.series;
+                                expectedUnit = '基準日100';
+                                transform = indexed.base === dates[0] && series.every((item, i) =>
+                                    item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
+                                    && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                            } else if (card.style === 'convert') {
+                                const factors = {'ppm/年': 1000, 'ppb/年': 1, 'ppt/年': 0.001};
+                                series = api.convertGasGrowth(raw);
+                                expectedUnit = 'ppb/年';
+                                transform = series.every((item, i) =>
+                                    item.unit === expectedUnit && item.rawValues === raw[i].values
+                                    && item.rawUnit === raw[i].unit && dates.every(d =>
+                                        Math.abs(item.values.get(d) -
+                                            raw[i].values.get(d) * factors[raw[i].unit]) < 1e-9));
+                            } else if (card.style === 'stack') {
+                                transform = api.canStack(series);
+                            } else if (card.style === 'rose') {
+                                // Production rose renderer shows the selected first series.
+                                series = raw.slice(0, 1);
+                            }
+                            api.draw(root, series, card, dates[0], dates[2], true, () => {});
+                            const svg = root.querySelector('svg');
+                            let shape = false;
+                            let marks = [];
+                            if (svg && card.style === 'rose') {
+                                marks = [...svg.querySelectorAll('line[stroke-width="9"]')];
+                                const nonzero = marks.filter(mark =>
+                                    Math.hypot(Number(mark.getAttribute('x2')) - 370,
+                                        Number(mark.getAttribute('y2')) - 125) > 1e-6);
+                                shape = marks.length === 16 && nonzero.length === 3
+                                    && nonzero.every(mark => Math.abs(Math.hypot(
+                                        Number(mark.getAttribute('x2')) - 370,
+                                        Number(mark.getAttribute('y2')) - 125) - 80 / 3) < 1e-6)
+                                    && ['N', 'E', 'S', 'W'].every(label =>
+                                        [...svg.querySelectorAll('text')].some(t => t.textContent === label));
+                            } else if (svg && card.style === 'stack') {
+                                marks = [...svg.querySelectorAll('polygon[opacity="0.7"]')];
+                                shape = marks.length === series.length &&
+                                    marks.every(mark => mark.getAttribute('points').split(' ').length === 6)
+                                    && svg.querySelectorAll('[data-zero-baseline]').length === 1;
+                            } else if (svg) {
+                                marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
+                                shape = marks.length === series.length &&
+                                    svg.querySelectorAll('circle[fill]').length === series.length * 3;
+                            }
+                            const geometry = marks.every(mark => {
+                                const box = mark.getBBox();
+                                return [box.x, box.y, box.width, box.height].every(Number.isFinite)
+                                    && box.x >= -0.01 && box.y >= -0.01
+                                    && box.x + box.width <= 740.01 && box.y + box.height <= 300.01
+                                    && !/NaN|Infinity/.test(mark.getAttribute('d') ||
+                                        mark.getAttribute('points') || '');
+                            });
+                            const unit = svg?.querySelector('.world500-axis-unit');
+                            const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && transform && shape && geometry
+                                && (card.style === 'rose' || unit?.textContent === expectedUnit));
+                            checked.push({id: card.id, style: card.style, metrics: raw.length,
+                                renderedSeries: series.length, marks: marks.length, ok});
+                        } catch (error) {
+                            checked.push({id: card.id, style: card.style, ok: false,
+                                error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                } finally {
+                    shell.remove();
+                }
+                return checked;
+            }""")
+            failures = [item for item in result if not item["ok"]]
+            assert not failures, (width, failures)
+            assert {item["style"] for item in result} == {"index", "convert", "stack", "rose"}
+            report.append({"width": width, "checked": result})
+    finally:
+        page.set_viewport_size(original_viewport)
+    count = sum(len(item["checked"]) for item in report)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "special-plot-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "synthetic specialized numeric plots",
+                    "conditions": count,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic specialized numeric plot conditions; no live DB")
+
+
+def check_catalog_numeric_plots(page):
+    """Render each ordinary numeric card with explicit synthetic values, not live records."""
+    original_viewport = page.viewport_size
+    results = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const all = api.makeCards();
+                const cards = all.filter(card => ['line', 'bar', 'point'].includes(card.style));
+                const dashboard = document.getElementById('world500Chart');
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                dashboard.append(shell);
+                const results = [];
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const dates = card.period === 'year'
+                                ? ['2022-12-31', '2023-12-31', '2024-12-31']
+                                : card.period === 'month'
+                                    ? ['2024-01-31', '2024-02-29', '2024-03-31']
+                                    : ['2024-02-28', '2024-02-29', '2024-03-01'];
+                            const series = card.metrics.map((metric, index) => {
+                                const row = {
+                                    metric_id: metric.id, source_id: 'fixture',
+                                    location_id: 'fixture', data_type: 'ANALYSIS',
+                                    local_date: dates[0],
+                                    payload: {canonical_unit: card.unit || '', extra: {}}
+                                };
+                                return {
+                                    id: metric.id, key: api.identity(row), source: 'fixture',
+                                    location: 'fixture', locationName: '模擬データ',
+                                    unit: card.unit || '',
+                                    values: new Map(dates.map((date, i) => [date, i + index + 2]))
+                                };
+                            });
+                            api.draw(root, series, card, dates[0], dates[2], true, () => {});
+                            const svg = root.querySelector('svg.world500-interactive-plot');
+                            const unit = svg?.querySelector('.world500-axis-unit');
+                            const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
+                                ? 'rect[fill][opacity="0.78"]' : 'circle[fill]')] : [];
+                            const geometry = marks.every(mark => {
+                                const box = mark.getBBox();
+                                return [box.x, box.y, box.width, box.height].every(Number.isFinite)
+                                    && box.x >= 0 && box.y >= 0
+                                    && box.x + box.width <= 740.01
+                                    && box.y + box.height <= 300.01;
+                            });
+                            const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
+                                : [];
+                            const finitePaths = paths.every(path =>
+                                !/NaN|Infinity/.test(path.getAttribute('d')));
+                            const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && unit?.textContent === (card.unit || '単位なし')
+                                && marks.length === series.length * dates.length
+                                && geometry && finitePaths
+                                && (card.style !== 'line' || paths.length === series.length));
+                            results.push({id: card.id, style: card.style, metrics: series.length,
+                                marks: marks.length, ok});
+                        } catch (error) {
+                            results.push({id: card.id, style: card.style, ok: false,
+                                error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                } finally {
+                    shell.remove();
+                }
+                return {cards: all.length, checked: results,
+                    excluded: all.filter(card => !cards.includes(card)).map(card => ({
+                        id: card.id, style: card.style
+                    }))};
+            }""")
+            failures = [item for item in result["checked"] if not item["ok"]]
+            assert not failures, (width, failures)
+            assert result["checked"]
+            results.append({"width": width, **result})
+    finally:
+        page.set_viewport_size(original_viewport)
+        page.evaluate("delete window.__fixturePlotAudit")
+    count = sum(len(result["checked"]) for result in results)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "numeric-plot-coverage.json").write_text(
+            json.dumps(
+                {"scope": "synthetic numeric SVG plots", "conditions": count, "results": results},
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic numeric plot conditions; no live DB")
+
+
 def check_observation_cache_migration(browser):
     page = browser.new_page()
     page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
@@ -1416,7 +1800,37 @@ def main():
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
-            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+            content = (ROOT / filename).read_text(encoding="utf-8")
+            if filename == "world500.js":
+                # Expose the actual private renderer only in this isolated fixture.
+                # The generated production bundle on disk remains unchanged.
+                export_anchor = "  return {\n    makeCards,\n"
+                instance_anchor = (
+                    "  function chart() {\n    return observationDashboard.render();\n  }"
+                )
+                assert content.count(export_anchor) == content.count(instance_anchor) == 1
+                ledger_anchor = "            for (const [date, items] of "
+                ledger_anchor += "ds.slice(page * 20, (page + 1) * 20)) {"
+                assert content.count(ledger_anchor) == 1
+                ledger_start = content.index(ledger_anchor)
+                ledger_end = content.index("            return;\n", ledger_start)
+                ledger_source = content[ledger_start:ledger_end]
+                fixture_export = "  function fixtureRenderEventRows(chart, rows, page) {\n"
+                fixture_export += "    const dates = new Map();\n"
+                fixture_export += "    for (const r of rows) {\n"
+                fixture_export += "      if (!dates.has(r.local_date)) "
+                fixture_export += "dates.set(r.local_date, []);\n"
+                fixture_export += "      dates.get(r.local_date).push(r);\n"
+                fixture_export += "    }\n    const ds = [...dates];\n"
+                fixture_export += ledger_source
+                fixture_export += "  }\n  return {\n    draw,\n"
+                fixture_export += "    fixtureRenderEventRows,\n    makeCards,\n"
+                content = content.replace(export_anchor, fixture_export)
+                content = content.replace(
+                    instance_anchor,
+                    "  window.__fixturePlotAudit = observationDashboard;\n" + instance_anchor,
+                )
+            page.add_script_tag(content=content)
         assert not errors, f"World initialization exceptions: {errors}"
         assert page.evaluate("typeof window.world500SetDate === 'function'"), (
             "World initialization did not finish"
@@ -1910,6 +2324,9 @@ def main():
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
+        check_catalog_event_ledgers(page)
+        check_catalog_special_plots(page)
+        check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
