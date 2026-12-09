@@ -167,12 +167,21 @@
   if (!config || session?.project !== config.url || !session?.user?.id) session = null;
   const uuid = () =>
     crypto.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
+  // An account without a confirmed revision has not completed its first cloud restore.
+  function restorePending() {
+    return !!session && meta?.revision == null;
+  }
   function label(s, d = '') {
+    const pending = restorePending();
     if (s === '同期済み') window.portalRecommendSynced?.();
     else window.portalRecommendStatus?.(s);
-    $('syncBadge').textContent = s;
+    $('syncBadge').textContent = pending ? s + '・履歴未復元' : s;
     $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
-    $('syncDetail').textContent = d;
+    $('syncDetail').textContent = pending
+      ? d + ' ／ 履歴の件数は未確定です。同期が完了するまで0件を消失と判断しないでください。'
+      : d;
+    $('resetStudy').disabled =
+      pending || busy || transition || blocked || pausedStorage || !!conflict || !window.portalDB.ready;
     $('syncTime').textContent = meta?.syncedAt
       ? '最終同期：' + new Date(meta.syncedAt).toLocaleString('ja-JP')
       : '最終同期：未実施';
@@ -305,7 +314,7 @@
     if (initial.sel.id === 'gasC') initial.sel = { ...initial.sel, id: 'gasK' };
     redraw(initial);
     window.portalRecommendStart?.(true);
-    label('同期待ち', '端末記録を読み込みました。');
+    label('同期待ち', prior ? '端末記録を読み込みました。' : '端末キャッシュがありません。クラウド記録を確認します。');
   }
   function dirty() {
     return (
@@ -770,6 +779,8 @@
       $('syncNow').disabled = !session || blocked || pausedStorage || !!conflict;
       $('guestImport').disabled = !session || blocked || pausedStorage;
       $('cloudLogout').disabled = false;
+      $('resetStudy').disabled =
+        restorePending() || blocked || pausedStorage || !!conflict || !window.portalDB.ready;
     }
   }
   // Import merges by key; defaults are common ancestor. Never silently replace an account.
@@ -1106,6 +1117,7 @@
     }
   };
   $('resetStudy').onclick = async () => {
+    if (restorePending()) return toast('クラウド履歴の復元完了後に初期化してください');
     if (busy || transition || blocked || pausedStorage || conflict || !window.portalDB.ready)
       return toast('同期完了・競合解消後に初期化してください');
     if (session && !navigator.onLine)
@@ -1167,7 +1179,7 @@
         label('初期化の保存未確認', '画面を閉じずバックアップと保存状況を確認してください。');
     } finally {
       transition = false;
-      $('resetStudy').disabled = blocked || pausedStorage;
+      $('resetStudy').disabled = restorePending() || blocked || pausedStorage;
       if (changed && session) schedule(0);
     }
   };
@@ -1260,7 +1272,7 @@
     );
     $('storageStatus').textContent = 'IndexedDB初期化・移行失敗：' + String(e.message || e);
   } finally {
-    $('resetStudy').disabled = blocked || pausedStorage || !window.portalDB.ready;
+    $('resetStudy').disabled = restorePending() || blocked || pausedStorage || !window.portalDB.ready;
     document.getElementById('storageStartup').hidden = true;
     document.querySelector('main').inert = false;
     document.querySelector('aside').inert = false;
