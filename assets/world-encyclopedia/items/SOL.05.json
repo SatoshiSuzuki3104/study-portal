@@ -1,0 +1,1112 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOL",
+  "items": {
+    "SOL.05": {
+      "metric_id": "SOL.05",
+      "title_ja": "全天日射 1時間平均最大",
+      "title_en": "Daily maximum hourly mean global horizontal irradiance",
+      "unit": "W/m²",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "放射照度は物体の表面が単位面積当たりに受ける放射のパワーを表し、W/m²などの単位で示される。太陽放射を水平面で評価した場合、太陽から直接到達する光の水平面成分と天空からの散乱光を合わせた量を全天日射として扱う。放射照度を時間について積分すれば単位面積当たりの放射エネルギーになる。時間平均は瞬間的な変動を平滑化するため、ある期間の平均値の最大と瞬時値の最大は異なることがある。エネルギー利用や熱環境の分析では受光面と集計期間を明確にする必要がある。",
+        "scope": "関連概念：Solar irradiance",
+        "difference": "NEXUSはshortwave_radiationのJST24区間を最大値として集約するFCST。現地実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": null,
+        "en": {
+          "title": "Solar irradiance",
+          "url": "https://en.wikipedia.org/wiki/Solar_irradiance"
+        },
+        "attribution": "英語Wikipediaの検索要旨を参照した独自解説。日本語記事本文・英語全文未照合。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "全天日射 1時間平均最大 — 水平面全天日射・時間平均・ピーク負荷",
+        "lead": "水平面全天日射・時間平均・ピーク負荷を取得仕様、科学理論、公共施設実務から理解する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地表の水平面に到達する太陽の放射は昼間に大きく変化する。全天日射の1時間平均最大は日内で最も強い1時間の平均放射照度を評価する。日射による熱負荷や太陽エネルギーの短時間の強さを考える手掛かりとなるが、日間の総エネルギーとは違う。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射を評価するときは受光面の向きと対象時間を定める。放射照度は面積当たりの放射パワー、日積算は面積当たりのエネルギーであり、照度や気温、日照時間、電力量とは別の量である。比率を計算する場合は分母と分子を明確にする。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象はshortwave_radiation、すなわち水平面全天日射GHIである。現行コードは前1時間平均の24区間の最大を取る。単位W/m²であり、毎正時の瞬間放射照度や1日の積算kWh/m²ではない。最大が生じた時刻の情報も値単体には含まれない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra513.pyは前1時間平均の入力についてJSTの00時から翌日00時までを対象とし、入力ラベル01時から翌00時の24区間を選ぶ。00時の入力は前日最後の1時間に属する。欠測をゼロで補わない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_{max}=\\max_{1\\leq i\\leq24}\\bar I_i",
+                  "note": "前1時間平均24区間全て有効、W/m²。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の二日を考える。A日は6時間500W/m²、B日は3時間1000W/m²、他の時間はゼロとする。どちらも日積算3kWh/m²だが最大1時間平均は500と1000W/m²になる。エネルギーの総量と短時間の強度は異なる情報である。"
+                },
+                {
+                  "type": "text",
+                  "text": "模式図の数値は原理を理解するための仮想条件であり、実際の塚本周辺の予報値や発電実績を表さない。1kWh/m²は3.6MJ/m²である。日積算値とW/m²で表示される1時間平均最大値を混同すると、エネルギーとパワーを取り違える。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "雲の縁などによる短時間の日射増加が1時間平均で平滑化される場合がある。1時間平均最大を瞬間最大として機器を設計してはならない。また水平面日射は傾斜面の入射量とは違うため、パネルの方位・傾斜を別に考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射計の値を比較するときは、センサがどの方向を向き、どの波長域と方向範囲の放射を受けるかを確認する。光の明るさを人の視感度で重み付けした照度luxを、波長分布の情報なしに一定係数で放射照度へ換算しない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOL.04は散乱割合、SOL.06は南向き30度面の1時間平均最大である。SOL.01は直達法線成分の日積算であり、単位も面も違う。水平面の日積算と最大を組み合わせると放射の集中度を考えられるが、元の時間系列は復元できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "他の指標と比較する場合には同じ地点、対象日、JSTの集計区間、予報モデル、取得時点を揃える。太陽位置は太陽時に関係するので、時計の12時を必ず太陽南中と見なさない。地理的な経度と均時差も関係する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射照度Iは単位面積当たりの放射束である。1時間平均はその区間の時間積分を3600秒で割った量であり、連続した瞬時最大以下になる。同一の時間関数に対する性質であり、モデルの平均最大と現地観測の最大の大小を保証するものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "幾何学的な入射角は受光面の法線と太陽光の方向から定義する。角度を水平面から測る場合と鉛直方向から測る場合では余弦と正弦の関係が変わる。放射束を扱う理論は面積の定義と角度の規約を先に確認すると誤りを防げる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar I_i=\\frac{1}{3600}\\int_{t_i-3600}^{t_i}I(t)\\,dt",
+                  "note": "時刻は秒、W/m²。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\max_i\\bar I_i\\leq\\max_t I(t)",
+                  "note": "同一連続系列の完全区間に対する関係。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に一時間のうち15分が1000W/m²、45分が400W/m²なら平均は550W/m²である。瞬間最大1000とは大きく異なる。この時間区間の放射エネルギーは0.55kWh/m²となる。平均値に時間を掛ける場合と最大値に時間を掛ける場合の条件を明確にする。"
+                },
+                {
+                  "type": "text",
+                  "text": "放射照度の積分は時間とともに到達するエネルギーを合計する操作である。1時間平均値はその1時間の積分を時間で割った量であるため、完全な時間区間なら平均に区間長を掛けて加算できる。毎正時の瞬間値を足す場合とは意味が違う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar I=(15\\times1000+45\\times400)/60=550",
+                  "note": "仮想W/m²。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=\\bar I\\Delta t/1000",
+                  "note": "Δtはh、HはkWh/m²。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平面全天日射計は水平に設置して天空半球からの放射を測る。水平のずれ、遮蔽物、汚れ、温度応答、校正が結果に影響する。時間平均を比較する場合は測器のサンプリング間隔と集計区間を予報の前1時間平均と合わせる。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得元はOpen-MeteoのDWD ICON API。icon_global、Asia/Tokyo、cell_selection=land、tilt=30、azimuth=0を指定する。取得対象は最大3日間で、前1時間平均に対応するため最後の対象日の翌日まで取得する。単位、時刻列、座標、値域を検査する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "DOC",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平均の区間境界によって短時間の強い日射が複数の区間に分割される可能性がある。例えば20分の強い放射が正時をまたぐ場合と同一の1時間区間に収まる場合で最大平均が違い得る。モデルの時間分解能と区間の定義を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射の値域検査と物理的な予報精度は独立である。0～1800W/m²を満たす入力でも、雲や太陽位置の時間解像度、モデルの格子、日陰の扱いなどによって誤差が生じ得る。実際の通信・保存と現地観測との比較は別途必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_d=\\frac1{1000}\\sum_i\\bar I_i",
+                  "note": "24区間各1h、kWh/m²。"
+                },
+                {
+                  "type": "text",
+                  "text": "最大値の誤差を考えると、仮に24入力のそれぞれの絶対誤差が20W/m²以下であれば、同じ区間に対する最大値の絶対誤差も20W/m²以下になる。これは最大演算の数学的な性質であり、実際の予報誤差が20W/m²以下と示したものではない。入力が異なる時間区間を代表している場合は同じ仮定を適用できない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の24区間のうち最大が900W/m²、日積算が4.5kWh/m²なら、日積算を最大で割った等価継続時間は5時間になる。これは900W/m²で5時間連続したという意味ではなく、総エネルギーと最大の比を時間に換算した量である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例で6時間にわたって平均500W/m²、その他の18区間で0なら日積算は3kWh/m²になる。同じ日積算値でも短時間の強い放射と長時間の弱い放射では設備の出力変動が異なる。欠測を0として補うことは現行仕様では行わない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_{eq}=1000H_d/I_{max}=5",
+                  "note": "仮想4.5kWh/m²、900W/m²、単位h。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を読むときは水平面、1時間平均、日最大の三つを順に確認する。強い放射の時間帯を調べるなら元系列が必要である。発電の最大出力や電気設備の熱負荷を求めるなら対象面の入射日射、温度、機器特性を追加する。"
+                },
+                {
+                  "type": "text",
+                  "text": "対象変数、単位、受光面、対象日と取得時刻、全入力の完全性を確認する。記録種別はFCSTであり、日射計による実測値の代替ではない。予報更新により同じ対象日の値が変化する可能性も記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日射の最大値は季節、緯度、雲、大気の状態によって異なる。正常・異常を一律の数値で判定せず、同一地点の長期分布や同じ季節の値と比較する。入力検査上限1800W/m²は物理的な安全基準ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "本指標には全国共通の発電設備や建築物の安全性を決める判定値は設定されていない。長期比較には同じ定義の系列と比較期間を確保する。単日の予報から年発電量や経済性を決めず、設備条件と長期的な気象資料を用いる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の日射最大900W/m²、水平面積2m²ならその1時間平均の入射放射束は1800Wになる。熱の吸収率を0.6とすれば吸収放射束1080Wである。表面温度を計算するには放熱や熱容量の情報が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の教材の計算例は自作の仮想入力から求めた結果である。原典の定義とコードの集約条件は確認したが、実際の予報数値・DB保存・現地計測は確認していない。予報、観測、理論計算の値を明示して区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_{abs}=900\\times2\\times0.6=1080",
+                  "note": "仮想W。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大1時間平均だけから放射の継続時間、変動の速さ、日積算を正確に求めることはできない。短時間の雲による出力変動やPCS応答を評価する場合には分単位等の時系列が必要である。対象の時間尺度に合わせてデータを選ぶ。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射の単一の値から、設備の発電量や室内熱負荷を一意に決めることはできない。受光面の面積、方向、影、光学特性、温度、電気的な損失などを目的に応じて追加する。相関の有無と現象の因果関係は別に検討する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検査では24区間が全て有効か、時刻ラベル01時から翌00時までが揃うか、値域と単位が一致するかを確認する。最大値を再計算する際は丸め前の入力を用いる。夜間の物理的なゼロと欠測は区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証時は元の24区間の時刻と値を保存し、現行コードと同じ集約式で再計算する。値域内でも単位が異なるデータを受け入れず、夜間の物理的なゼロと欠測を区別する。日射計を用いる場合は設置方向と校正記録も確認する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "建築設備では太陽放射が外皮や窓の熱負荷に関係する。水平面の最大値は水平屋根の受光条件の参考になるが、壁や窓にはそれぞれの方位と傾斜に応じた日射が必要である。空調負荷のピークは建物の蓄熱により時刻がずれる場合もある。"
+                },
+                {
+                  "type": "text",
+                  "text": "太陽光利用では設備の方式によって必要な放射成分が異なる。事業計画では長期間の日射データ、発電機器の特性、施設の屋根や敷地条件を組み合わせる。日射量は資源の指標であり、電気として利用できるエネルギーとは区別する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の水平面に設置したパネル面積10m²、平均日射900W/m²、効率0.2を仮定すると1時間平均直流出力は1.8kW、同じ区間の直流電力量は1.8kWhとなる。温度、配線、インバータ損失を無視した単純計算である。"
+                },
+                {
+                  "type": "text",
+                  "text": "ここで扱う仮想設備計算は放射エネルギーや放射パワーを面積に掛け、変換条件を考慮する練習である。定格容量、温度、影、設備損失が実際の出力に影響する。仮想条件での結果を実施設の設計値としない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P_{dc}=900\\times10\\times0.2/1000=1.8",
+                  "note": "仮想kW。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の公共施設で日射と電力需要を比較する際は、日射と施設受電電力の集計時間が一致することを確認する。電力の需要時限が30分であれば1時間平均の日射最大と直接対応しない。負荷の内訳や空調の運転履歴も調査する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体電気職が公共施設の太陽光発電設備を調査する場合には、現場の配線図、モジュール配置、インバータ仕様、電力計の記録を確認する。予報と設備実績を比較するときも計測対象と日時を揃え、異常と天候変化を区別する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の太陽放射、電験二種一次の太陽光発電と電力量、建築士の冷房負荷と日射、技術士一次の統計・積分と関連する。放射照度の次元と放射エネルギーの次元を区別して式を用いる。"
+                },
+                {
+                  "type": "text",
+                  "text": "資格のID・名称は直近のマスター照合結果を使用する。関連分野の紹介は法的な資格要件や特定の試験問題への出題を意味しない。過去問と対応させる際には年度、科目、問題文を個別に照合する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は同じ総エネルギーを持つ異なる24区間の系列を作り、最大平均がどう変化するか検証する。さらに15分ごとの仮想入力を1時間に合成し、時刻境界を変えた場合の最大値の変化を調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では受光面、角度、日射成分、単位、日界、欠測とゼロ、発電量への変換条件を確認する。式を使う前に対象物理量と仮定を説明し、数値が一致しても意味の違う指標を同一視しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "shortwave_radiation。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "元の入力単位は",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力の意味は",
+                  "answer": "前1時間平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "区間数は",
+                  "answer": "24。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ラベルは",
+                  "answer": "01時～翌00時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "00時ラベルは",
+                  "answer": "前日最後の1時間。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測が一つでもある場合は",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "夜間のゼロと欠測は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地の実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "照度luxと放射照度は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備安全を本指標だけで判断できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "発電電力量と同じ量か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例を実予報と扱うか",
+                  "answer": "扱わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "予報更新と対象時刻は区別するか",
+                  "answer": "区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "受光面は",
+                  "answer": "水平面。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最大1時間平均は瞬間最大か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "15分1000、45分400W/m²の平均は",
+                  "answer": "550W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "その区間の放射エネルギーは",
+                  "answer": "0.55kWh/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6時間500と3時間1000の日積算は",
+                  "answer": "どちらも3kWh/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "両者の最大平均は",
+                  "answer": "500と1000W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "4.5kWh/m²、最大900W/m²の等価継続時間は",
+                  "answer": "5時間。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/SOL.05/definition.svg",
+            "alt": "受光面と成分",
+            "caption": "模式図。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "series": {
+            "path": "figures/SOL.05/series.svg",
+            "alt": "仮想系列",
+            "caption": "仮想放射照度の比較。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "physics": {
+            "path": "figures/SOL.05/physics.svg",
+            "alt": "水平面全天日射・時間平均・ピーク負荷",
+            "caption": "仮想計算。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "pipeline": {
+            "path": "figures/SOL.05/pipeline.svg",
+            "alt": "取得・集計",
+            "caption": "現行コード参照。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "aggregate": {
+            "path": "figures/SOL.05/aggregate.svg",
+            "alt": "集約結果",
+            "caption": "仮想条件。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "comparison": {
+            "path": "figures/SOL.05/comparison.svg",
+            "alt": "比較例",
+            "caption": "仮想計算。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "日射の前1時間平均、モデル指定",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "日射変数、時間平均、傾斜・方位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PV",
+          "organization": "pvlib",
+          "title": "pvlib.pvsystem.PVSystem",
+          "url": "https://pvlib-python.readthedocs.io/en/stable/reference/generated/pvlib.pvsystem.PVSystem.html",
+          "section": "面日射とPV出力計算",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOE",
+          "organization": "US DOE",
+          "title": "Solar Photovoltaic Performance and Efficiency Basics",
+          "url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-performance-and-efficiency-basics",
+          "section": "太陽電池の変換効率・温度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a847e41c2bf393e20cfc278e08b61e380b684eea/world500_catalog.json",
+          "section": "SOL.04–06",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra513.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a847e41c2bf393e20cfc278e08b61e380b684eea/world_backend/extra513.py",
+          "section": "ROUTES・day_values・run・rec",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "水平面全天日射・時間平均・ピーク負荷"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 3,
+          "theme": "水平面全天日射・時間平均・ピーク負荷"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "水平面全天日射・時間平均・ピーク負荷"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "水平面全天日射・時間平均・ピーク負荷"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOL.01",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.02",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.03",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.04",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.06",
+          "relation": "受光面・放射成分・時間集約の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一地点・モデル・面・JST日界・取得条件で比較。全入力有効時のみ。1時間平均最大であり瞬間最大ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "全天日射 1時間平均最大です。",
+            "前1時間平均の24区間から最大を選びます。",
+            "実測や発電電力量とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "対象はshortwave_radiation、すなわち水平面全天日射GHIである。現行コードは前1時間平均の24区間の最大を取る。単位W/m²であり、毎正時の瞬間放射照度や1日の積算kWh/m²ではない。最大が生じた時刻の情報も値単体には含まれない。",
+            "1時間平均の最大は瞬間最大とは異なります。",
+            "入力はJST01時から翌00時です。",
+            "全入力が有効な場合のみ出力します。",
+            "現場の設備評価には実測と仕様が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "PV",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "全天日射",
+          "前1時間平均"
+        ],
+        "definition": [
+          "最大"
+        ],
+        "contrast": [
+          "欠測",
+          "実測"
+        ],
+        "practice": [
+          "自治体電気職",
+          "発電"
+        ],
+        "critical": [
+          "仮想",
+          "水平面"
+        ]
+      }
+    }
+  }
+}

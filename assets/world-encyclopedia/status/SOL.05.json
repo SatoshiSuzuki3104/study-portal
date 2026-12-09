@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOL.05",
+  "title_ja": "全天日射 1時間平均最大",
+  "unit": "W/m²",
+  "revision": 1,
+  "status": "作成中"
+}

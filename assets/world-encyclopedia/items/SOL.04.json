@@ -1,0 +1,1112 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOL",
+  "items": {
+    "SOL.04": {
+      "metric_id": "SOL.04",
+      "title_ja": "散乱日射割合",
+      "title_en": "Daily diffuse horizontal irradiation fraction",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "大気中の分子、粒子、雲などによって太陽光が進行方向を変えられ、地表に到達する成分を散乱日射という。水平面に入射する全天日射は、直達光の水平面成分と天空からの散乱成分に分けられる。太陽高度や大気の状態に応じて各成分の大きさは変化する。散乱成分を全天成分で割った比は光の構成を示すが、日射の絶対量とは異なる。一定期間の割合を求める際には各成分の時間積算を比較する必要があり、時間ごとの比の単純平均とは必ずしも一致しない。",
+        "scope": "関連概念：Diffuse sky radiation",
+        "difference": "NEXUSはdiffuse_radiation・shortwave_radiationのJST24区間を積算比として集約するFCST。現地実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": null,
+        "en": {
+          "title": "Diffuse sky radiation",
+          "url": "https://en.wikipedia.org/wiki/Diffuse_sky_radiation"
+        },
+        "attribution": "英語Wikipediaの検索要旨を参照した独自解説。日本語記事本文・英語全文未照合。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "散乱日射割合 — 散乱光・日積算比・大気光学",
+        "lead": "散乱光・日積算比・大気光学を取得仕様、科学理論、公共施設実務から理解する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽から届く短波放射には太陽の方向から直接到達する光と、大気中の分子や粒子、雲などによって方向を変えられた散乱光がある。散乱日射割合は水平面の日射エネルギーのうち散乱成分が占める割合を調べる指標であり、直射と拡散光の違いを理解するために役立つ。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射を評価するときは受光面の向きと対象時間を定める。放射照度は面積当たりの放射パワー、日積算は面積当たりのエネルギーであり、照度や気温、日照時間、電力量とは別の量である。比率を計算する場合は分母と分子を明確にする。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行指標は水平面散乱日射DHIの24区間積算を水平面全天日射GHIの24区間積算で割り、100倍する。単位は%であり、天空の面積に対する雲の面積の割合ではない。分母がゼロの場合や散乱積算が全天積算を超える場合は出力しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra513.pyは前1時間平均の入力についてJSTの00時から翌日00時までを対象とし、入力ラベル01時から翌00時の24区間を選ぶ。00時の入力は前日最後の1時間に属する。欠測をゼロで補わない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_d=100\\frac{\\sum_{i=1}^{24}D_i}{\\sum_{i=1}^{24}G_i}",
+                  "note": "分母正、散乱積算≦全天積算、全48入力有効。% 。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の二つの明るい時間区間を考える。GHIが100と800W/m²、DHIが80と200W/m²で、残る22区間は双方ゼロなら、日割合は280÷900×100で約31.11%である。各時間の割合80%と25%を単純平均した52.5%とは一致しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "模式図の数値は原理を理解するための仮想条件であり、実際の塚本周辺の予報値や発電実績を表さない。1kWh/m²は3.6MJ/m²である。日積算値とW/m²で表示される1時間平均最大値を混同すると、エネルギーとパワーを取り違える。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "曇天で直達日射が弱まると散乱割合が高くなる場合があるが、割合が高いことは散乱光の絶対量が大きいことを意味しない。例えば全天100、散乱90W/m²なら90%であり、全天800、散乱200W/m²なら25%である。後者の散乱絶対量の方が大きい。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射計の値を比較するときは、センサがどの方向を向き、どの波長域と方向範囲の放射を受けるかを確認する。光の明るさを人の視感度で重み付けした照度luxを、波長分布の情報なしに一定係数で放射照度へ換算しない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOL.01のDNIは太陽に垂直な面の直達成分、SOL.05は水平面全天日射の最大1時間平均である。SOL.02・06の傾斜面には地表反射も含まれる。散乱割合を傾斜面日射にそのまま乗じて散乱成分を求めてはならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "他の指標と比較する場合には同じ地点、対象日、JSTの集計区間、予報モデル、取得時点を揃える。太陽位置は太陽時に関係するので、時計の12時を必ず太陽南中と見なさない。地理的な経度と均時差も関係する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平面の瞬時全天放射照度は太陽が地平線上にあるときDHIとDNIの水平面投影の和となる。レイリー散乱では粒子の大きさが波長より十分小さい条件で散乱が波長に強く依存する。雲粒やエアロゾルの場合は別の散乱特性を考慮する必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "幾何学的な入射角は受光面の法線と太陽光の方向から定義する。角度を水平面から測る場合と鉛直方向から測る場合では余弦と正弦の関係が変わる。放射束を扱う理論は面積の定義と角度の規約を先に確認すると誤りを防げる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "GHI=DHI+DNI\\cos\\theta_z",
+                  "note": "昼の瞬間値の関係。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f_i=D_i/G_i",
+                  "note": "正の全天日射のみ、無次元。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時間区間ごとの散乱割合をf_i=D_i/G_iと置くと、日割合はG_iを重みにした加重平均となる。ただしG_i=0の区間では個別割合を定義せず、分子・分母の積算で扱う。全天日射の大きい区間ほど日積算比への寄与が大きくなる。"
+                },
+                {
+                  "type": "text",
+                  "text": "放射照度の積分は時間とともに到達するエネルギーを合計する操作である。1時間平均値はその1時間の積分を時間で割った量であるため、完全な時間区間なら平均に区間長を掛けて加算できる。毎正時の瞬間値を足す場合とは意味が違う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_d=100\\frac{\\sum_{G_i>0}G_i f_i}{\\sum_i G_i}",
+                  "note": "各区間D_i≤G_iの物理的に整合する系列。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_d=100\\times280/900\\simeq31.11",
+                  "note": "仮想% 。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上では全天日射計と、遮蔽器具により直達光を除いた散乱日射計の組合せなどで成分を測定する。遮蔽によって散乱天空の一部も除かれる可能性があるため測器の仕様と補正方法を確認する。NEXUSはモデル予報を取得する。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得元はOpen-MeteoのDWD ICON API。icon_global、Asia/Tokyo、cell_selection=land、tilt=30、azimuth=0を指定する。取得対象は最大3日間で、前1時間平均に対応するため最後の対象日の翌日まで取得する。単位、時刻列、座標、値域を検査する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "DOC",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比率の誤差は分子と分母の誤差に依存する。D=200、G=800W/m²の仮想条件でDだけが10増えるなら割合は25%から26.25%になる。Gが小さいほど同じ絶対誤差が割合に大きく影響する。分子と分母の誤差の相関にも注意する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射の値域検査と物理的な予報精度は独立である。0～1800W/m²を満たす入力でも、雲や太陽位置の時間解像度、モデルの格子、日陰の扱いなどによって誤差が生じ得る。実際の通信・保存と現地観測との比較は別途必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta F\\simeq100(\\Delta D/G-D\\Delta G/G^2)",
+                  "note": "DとGは同一期間の積算、微小誤差の一次近似。"
+                },
+                {
+                  "type": "text",
+                  "text": "比率の期間集約では各日の全天積算を重みにする必要がある。仮に一日目の全天積算が1kWh/m²で散乱割合80%、二日目が5kWh/m²で20%なら、二日の散乱積算は0.8+1.0=1.8kWh/m²で期間割合は30%となる。日割合の単純平均50%は日を等重みとする別の統計量である。欠測日を含む場合は対象日数と有効日数を記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想一日で全天積算3.6kWh/m²、散乱積算1.2kWh/m²なら割合は33.33%である。直達水平面積算は2.4kWh/m²になるが、DNIの日積算は太陽角度を考慮しなければ分からない。積算量の差と比をそれぞれ計算する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例で6時間にわたって平均500W/m²、その他の18区間で0なら日積算は3kWh/m²になる。同じ日積算値でも短時間の強い放射と長時間の弱い放射では設備の出力変動が異なる。欠測を0として補うことは現行仕様では行わない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_d=100\\times1.2/3.6\\simeq33.33",
+                  "note": "仮想% 。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "散乱割合を見たらまず全天日射積算を確認する。弱い日射で90%の場合と、強い日射で40%の場合では設備に入射する放射エネルギーが違う。分母が小さい日の比率だけで天候や発電量を判断しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "対象変数、単位、受光面、対象日と取得時刻、全入力の完全性を確認する。記録種別はFCSTであり、日射計による実測値の代替ではない。予報更新により同じ対象日の値が変化する可能性も記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "pvlibのErbsモデルは水平面全天日射と大気外水平面日射の比に基づき散乱割合を推定する経験式である。これはNEXUSの取得済みDHIとGHIの積算比を計算する方式とは違う。特定の雲量を割合から一意に逆算できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "本指標には全国共通の発電設備や建築物の安全性を決める判定値は設定されていない。長期比較には同じ定義の系列と比較期間を確保する。単日の予報から年発電量や経済性を決めず、設備条件と長期的な気象資料を用いる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の午前と午後の全天積算が1と4kWh/m²、散乱積算が0.8と1.0なら日割合は36%となる。午前は80%、午後は25%でも午後の大きな分母が日割合を低くする。日ごとの割合の平均も期間全体の積算比とは違う。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の教材の計算例は自作の仮想入力から求めた結果である。原典の定義とコードの集約条件は確認したが、実際の予報数値・DB保存・現地計測は確認していない。予報、観測、理論計算の値を明示して区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_d=100\\times(0.8+1)/(1+4)=36",
+                  "note": "仮想日割合% 。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "天空の輝度分布は一般に等方的ではない。散乱日射割合が同じでも太陽周辺や地平線付近の放射分布が異なる可能性がある。傾斜面や窓への散乱光を評価する場合は方位、形態係数、天空の異方性を考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日射の単一の値から、設備の発電量や室内熱負荷を一意に決めることはできない。受光面の面積、方向、影、光学特性、温度、電気的な損失などを目的に応じて追加する。相関の有無と現象の因果関係は別に検討する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検算ではDHIとGHIの24区間を同一時刻で揃え、積算値の非負性と分母の正値を確認する。現行コードは日積算に対して散乱が全天を超えないことを確認するが、各区間で同じ不等式を課す専用検査ではない点も区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証時は元の24区間の時刻と値を保存し、現行コードと同じ集約式で再計算する。値域内でも単位が異なるデータを受け入れず、夜間の物理的なゼロと欠測を区別する。日射計を用いる場合は設置方向と校正記録も確認する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "農業や建築では散乱光が葉や室内空間へ届く分布を考えることがある。太陽光発電では直達成分と散乱成分の双方が入射量に関係する。散乱割合が高いだけで発電効率が高くなるとは結論できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "太陽光利用では設備の方式によって必要な放射成分が異なる。事業計画では長期間の日射データ、発電機器の特性、施設の屋根や敷地条件を組み合わせる。日射量は資源の指標であり、電気として利用できるエネルギーとは区別する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の水平面日射4kWh/m²、散乱割合30%なら散乱積算1.2kWh/m²である。面積10m²の水平受光面なら散乱入射エネルギー12kWhに対応する。これは受光エネルギーであって設備の発電量ではなく、光学・電気変換を別に評価する。"
+                },
+                {
+                  "type": "text",
+                  "text": "ここで扱う仮想設備計算は放射エネルギーや放射パワーを面積に掛け、変換条件を考慮する練習である。定格容量、温度、影、設備損失が実際の出力に影響する。仮想条件での結果を実施設の設計値としない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_D=4\\times0.30=1.2",
+                  "note": "仮想散乱日射kWh/m²。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎の太陽光発電の調査では全天と散乱の割合を参考に、影や雲の変化に伴う発電出力の変動を分析できる。現地のパネル面日射計と交流電力計の記録を照合し、割合の高低だけでPCSの故障や設備劣化を判定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体電気職が公共施設の太陽光発電設備を調査する場合には、現場の配線図、モジュール配置、インバータ仕様、電力計の記録を確認する。予報と設備実績を比較するときも計測対象と日時を揃え、異常と天候変化を区別する。"
+                }
+              ],
+              "refs": [
+                "DOE",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では放射伝達や散乱、電験二種一次では太陽光発電、建築環境工学では昼光利用や日射遮蔽に関連する。加重平均と分母の取り扱いは技術士一次の数理的な分析にも通じる。経験式と実際の取得仕様を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "資格のID・名称は直近のマスター照合結果を使用する。関連分野の紹介は法的な資格要件や特定の試験問題への出題を意味しない。過去問と対応させる際には年度、科目、問題文を個別に照合する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題として全天・散乱日射の時間別系列を作り、時間割合の単純平均と日積算比を比較する。次に全区間の全天日射がゼロの仮想日を与え、割合が0%ではなく未定義になる理由を説明する。異なる日を合成する際の重みも考察する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では受光面、角度、日射成分、単位、日界、欠測とゼロ、発電量への変換条件を確認する。式を使う前に対象物理量と仮定を説明し、数値が一致しても意味の違う指標を同一視しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "diffuse_radiation・shortwave_radiation。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "元の入力単位は",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力の意味は",
+                  "answer": "前1時間平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "区間数は",
+                  "answer": "24。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ラベルは",
+                  "answer": "01時～翌00時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "00時ラベルは",
+                  "answer": "前日最後の1時間。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測が一つでもある場合は",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "夜間のゼロと欠測は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地の実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "照度luxと放射照度は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備安全を本指標だけで判断できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "発電電力量と同じ量か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例を実予報と扱うか",
+                  "answer": "扱わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "予報更新と対象時刻は区別するか",
+                  "answer": "区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "散乱割合の分母は",
+                  "answer": "水平面全天日射積算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "分母ゼロなら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "散乱積算が全天を超える場合は",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想DHI80,200とGHI100,800なら日割合は",
+                  "answer": "約31.11%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間割合の単純平均は",
+                  "answer": "52.5%。日割合とは異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "散乱割合が大きいと散乱絶対量も必ず大きいか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "傾斜面の散乱割合と同一か",
+                  "answer": "違う。"
+                }
+              ],
+              "refs": [
+                "API",
+                "PV",
+                "DOE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/SOL.04/definition.svg",
+            "alt": "受光面と成分",
+            "caption": "模式図。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "series": {
+            "path": "figures/SOL.04/series.svg",
+            "alt": "仮想系列",
+            "caption": "仮想放射照度の比較。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "physics": {
+            "path": "figures/SOL.04/physics.svg",
+            "alt": "散乱光・日積算比・大気光学",
+            "caption": "仮想計算。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "pipeline": {
+            "path": "figures/SOL.04/pipeline.svg",
+            "alt": "取得・集計",
+            "caption": "現行コード参照。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "aggregate": {
+            "path": "figures/SOL.04/aggregate.svg",
+            "alt": "集約結果",
+            "caption": "仮想条件。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          },
+          "comparison": {
+            "path": "figures/SOL.04/comparison.svg",
+            "alt": "比較例",
+            "caption": "仮想計算。",
+            "source": "自作模式図・仮想条件（取得処理は現行コード）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "日射の前1時間平均、モデル指定",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOC",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "日射変数、時間平均、傾斜・方位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PV",
+          "organization": "pvlib",
+          "title": "pvlib.irradiance.erbs",
+          "url": "https://pvlib-python.readthedocs.io/en/stable/reference/generated/pvlib.irradiance.erbs.html",
+          "section": "散乱割合の経験モデル",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "DOE",
+          "organization": "US DOE",
+          "title": "Solar Photovoltaic Performance and Efficiency Basics",
+          "url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-performance-and-efficiency-basics",
+          "section": "太陽電池の変換効率・温度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a847e41c2bf393e20cfc278e08b61e380b684eea/world500_catalog.json",
+          "section": "SOL.04–06",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra513.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a847e41c2bf393e20cfc278e08b61e380b684eea/world_backend/extra513.py",
+          "section": "ROUTES・day_values・run・rec",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "散乱光・日積算比・大気光学"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 3,
+          "theme": "散乱光・日積算比・大気光学"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "散乱光・日積算比・大気光学"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "散乱光・日積算比・大気光学"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOL.01",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.02",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.03",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.05",
+          "relation": "受光面・放射成分・時間集約の比較"
+        },
+        {
+          "id": "SOL.06",
+          "relation": "受光面・放射成分・時間集約の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一地点・モデル・面・JST日界・取得条件で比較。全入力有効時のみ。分母正かつ散乱積算が全天積算以下の場合。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "散乱日射割合です。",
+            "水平面の散乱日射積算を全天積算で割ります。",
+            "実測や発電電力量とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "現行指標は水平面散乱日射DHIの24区間積算を水平面全天日射GHIの24区間積算で割り、100倍する。単位は%であり、天空の面積に対する雲の面積の割合ではない。分母がゼロの場合や散乱積算が全天積算を超える場合は出力しない。",
+            "比率は時間ごとの単純平均ではありません。",
+            "入力はJST01時から翌00時です。",
+            "全入力が有効な場合のみ出力します。",
+            "現場の設備評価には実測と仕様が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "PV",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "散乱日射割合",
+          "前1時間平均"
+        ],
+        "definition": [
+          "積算比"
+        ],
+        "contrast": [
+          "欠測",
+          "実測"
+        ],
+        "practice": [
+          "自治体電気職",
+          "発電"
+        ],
+        "critical": [
+          "仮想",
+          "水平面"
+        ]
+      }
+    }
+  }
+}
