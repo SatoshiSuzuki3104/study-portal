@@ -20,7 +20,7 @@ function verify(source) {
   );
   const data = read(doc);
   const { rows, facts, appliedFacts, selectTheme, rareIds, probabilities } = data;
-  check(rows.length >= 100, 'Startup collection regressed below 100');
+  check(rows.length >= 105, 'Startup collection regressed below 105');
   check(rows.length === facts.length && rows.length === appliedFacts.length, 'Metadata count');
   check(new Set(rareIds).size === rareIds.length, 'Duplicate rare IDs');
   check(rareIds.length === probabilities.length, 'Rare probability labels');
@@ -46,6 +46,9 @@ function verify(source) {
       references += 1;
     }
     if (!/class="nx-ob-/.test(svg)) staticScenes.push(i);
+    for (const match of svg.matchAll(/class="(nx-ob-[^"]+)"/g)) {
+      check(source.includes('.' + match[1] + '{') || source.includes('.' + match[1] + ' {'), 'Missing motion CSS: ' + match[1]);
+    }
     check(/class="nx-ob-/.test(svg), 'Scene has no motion class: ' + i);
   }
   const counts = Array(rows.length).fill(0);
