@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/isolated-dev-db.yml'
       - 'scripts/local_supabase_fixture.py'
+      - 'tests/fixtures/isolated_study_portal_schema.sql'
 permissions:
   contents: read
 jobs:
@@ -23,7 +24,7 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: '2.98.0'
-      - name: Start a fresh local project and test the existing public observation schema
+      - name: Start a fresh local project and test public observation and isolated account schemas
         env:
           NEXUS_DISPOSABLE_LOCAL_DB: '1'
         shell: bash
@@ -40,5 +41,6 @@ jobs:
           mkdir -p supabase/migrations
           cp "$GITHUB_WORKSPACE/world_backend/setup.sql" supabase/migrations/20000101000000_fixture_setup.sql
           cp "$GITHUB_WORKSPACE/world_backend/migration_502.sql" supabase/migrations/20000101000001_fixture_backfill.sql
+          cp "$GITHUB_WORKSPACE/tests/fixtures/isolated_study_portal_schema.sql" supabase/migrations/20000101000002_fixture_account.sql
           supabase start > "$scratch/start.log" 2>&1 || { echo 'Local stack start failed'; exit 1; }
           python "$GITHUB_WORKSPACE/scripts/local_supabase_fixture.py" --workdir "$scratch"

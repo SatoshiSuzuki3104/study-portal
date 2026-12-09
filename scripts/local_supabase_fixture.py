@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import secrets
 import shlex
 import subprocess
 import threading
@@ -169,6 +170,110 @@ def smoke(config):
     )
 
 
+def create_local_account(api, anon, service, name):
+    email = f"{name}@example.test"
+    password = secrets.token_urlsafe(32)
+    user = api.request(
+        "/auth/v1/admin/users",
+        service,
+        body={"email": email, "password": password, "email_confirm": True},
+        expected=(200, 201),
+    )
+    session = api.request(
+        "/auth/v1/token?grant_type=password",
+        anon,
+        body={"email": email, "password": password},
+    )
+    require(session["user"]["id"] == user["id"], "Login identity mismatch")
+    require(bool(session["access_token"]), "Missing local access token")
+    return user["id"], session["access_token"]
+
+
+def smoke_account(config):
+    api = LocalApi(config["API_URL"])
+    anon, service = config["ANON_KEY"], config["SERVICE_ROLE_KEY"]
+    first_id, first_token = create_local_account(api, anon, service, "nexus-fixture-a")
+    second_id, second_token = create_local_account(api, anon, service, "nexus-fixture-b")
+    require(first_id != second_id, "Fixture account identities overlap")
+    state = "/rest/v1/study_portal_state"
+    query = state + "?select=user_id,revision,payload"
+    history = "/rest/v1/study_portal_history?select=user_id,revision,payload&order=revision.asc"
+    rpc = "/rest/v1/rpc/study_portal_commit"
+
+    def payload(value):
+        return {"synthetic": True, "study_count": value}
+
+    def commit(token, expected, value):
+        return api.request(
+            rpc, anon, token=token, body={"p_expected": expected, "p_payload": value}
+        )
+
+    require(api.request(query, anon, token=first_token) == [], "First account not empty")
+    require(api.request(query, anon, token=second_token) == [], "Second account not empty")
+    api.request(query, anon, expected=(401, 403))
+    api.request(rpc, anon, body={"p_expected": 0, "p_payload": payload(1)}, expected=(401, 403, 404))
+    first = commit(first_token, 0, payload(1))
+    require(first.get("ok") is True and first.get("revision") == 1, "Initial CAS failed")
+    conflict = commit(first_token, 0, payload(9))
+    require(conflict.get("conflict") is True and conflict.get("ok") is False, "CAS conflict lost")
+    same = commit(first_token, 1, payload(1))
+    require(same.get("ok") is True and same.get("revision") == 1, "No-op changed revision")
+    require(api.request(query, anon, token=second_token) == [], "Cross-account state leaked")
+    require(
+        api.request(query + "&user_id=eq." + first_id, anon, token=second_token) == [],
+        "Explicit cross-account query leaked",
+    )
+    api.request(
+        state,
+        anon,
+        token=first_token,
+        body={"user_id": second_id, "revision": 1, "payload": payload(99)},
+        expected=(401, 403),
+    )
+    require(api.request(query, anon, token=second_token) == [], "Cross-account insert persisted")
+    second = commit(second_token, 0, payload(100))
+    require(second.get("ok") is True and second.get("revision") == 1, "Second CAS failed")
+    for revision in range(1, 13):
+        result = commit(first_token, revision, payload(revision + 1))
+        require(
+            result.get("ok") is True and result.get("revision") == revision + 1,
+            "Sequential CAS revision failed",
+        )
+    stale = commit(first_token, 1, payload(999))
+    require(stale.get("conflict") is True and stale.get("ok") is False, "Stale CAS succeeded")
+    rows = api.request(query, anon, token=first_token)
+    require(
+        rows == [{"user_id": first_id, "revision": 13, "payload": payload(13)}],
+        "First account readback failed",
+    )
+    rows = api.request(query, anon, token=second_token)
+    require(
+        rows == [{"user_id": second_id, "revision": 1, "payload": payload(100)}],
+        "Second account readback failed",
+    )
+    rows = api.request(history, anon, token=first_token)
+    require(
+        rows == [
+            {"user_id": first_id, "revision": revision, "payload": payload(revision)}
+            for revision in range(3, 13)
+        ],
+        "Ten-revision retention failed",
+    )
+    require(api.request(history, anon, token=second_token) == [], "Cross-account history leaked")
+    print(
+        json.dumps(
+            {
+                "mode": "disposable local account fixture",
+                "accounts": 2,
+                "history_revisions": len(rows),
+                "requests": api.requests,
+                "response_bytes": api.bytes_received,
+                "result": "PASS",
+            }
+        )
+    )
+
+
 class GuardTests(unittest.TestCase):
     def test_direct_insert_uses_real_columns(self):
         record = dict.fromkeys(
@@ -267,7 +372,9 @@ def main():
     )
     if result.returncode:
         raise RuntimeError("Local CLI status failed")
-    smoke(read_status(result.stdout))
+    config = read_status(result.stdout)
+    smoke(config)
+    smoke_account(config)
     return 0
 
 
