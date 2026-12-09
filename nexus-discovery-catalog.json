@@ -511,7 +511,14 @@
     "category": "天文",
     "body": "太陽系内の塵が太陽光を散乱して薄明後の空などで淡く光ります。暗い空で観察する対象です。",
     "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/nsn-night-lights/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Copy_of_zodiacal_light.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Copy_of_zodiacal_light.jpg/330px-Copy_of_zodiacal_light.jpg",
+      "credit": "Malcol / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "太陽系内の塵が太陽光を散乱して薄明後の空などで淡く光ります。暗い空で観察する対象です。 写真は2008年10月30日撮影の黄道光。地平線から伸びる淡い光が見られます。"
   },
   {
     "id": "P09",
@@ -976,7 +983,14 @@
     "category": "気象",
     "body": "水平な筒状の雲がほかの雲から離れて現れることがあります。突風前線に伴う場合があり、安全な場所で資料を確認します。",
     "url": "https://forecast.weather.gov/glossary.php?word=l",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Roll-cloud.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Roll-cloud.JPG/330px-Roll-cloud.JPG",
+      "credit": "Daniela Mirner Eberl / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "水平な筒状の雲がほかの雲から離れて現れることがあります。突風前線に伴う場合があり、安全な場所で資料を確認します。 写真は2009年1月25日、ウルグアイのプンタ・デル・エステで撮影されたロール雲。"
   },
   {
     "id": "P26",
@@ -984,7 +998,14 @@
     "category": "気象",
     "body": "雷雨から吹き出す冷たい空気の前縁などに棚状の雲が形成されます。突風の可能性があるため接近観察は避けます。",
     "url": "https://www.weather.gov/iln/skywarn_guide",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Shelf_cloud_1.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Shelf_cloud_1.jpg",
+      "credit": "Rollcloud / Wikimedia Commons",
+      "license": "CC BY 2.5"
+    },
+    "summary": "雷雨から吹き出す冷たい空気の前縁などに棚状の雲が形成されます。突風の可能性があるため接近観察は避けます。 写真は2021年7月19日撮影の棚雲の一部と背後の降水域。原典でトリミング済みの画像です。"
   },
   {
     "id": "P27",
@@ -1307,7 +1328,14 @@
     "category": "気象・海洋",
     "body": "海面と接する回転する空気の柱。雷雨に伴う場合などがあり、危険なため接近せず観測資料で調べます。",
     "url": "https://www.weather.gov/mfl/waterspouts",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Waterspout_S_Florida.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Waterspout_S_Florida.jpg/250px-Waterspout_S_Florida.jpg",
+      "credit": "Luizpuodzius / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "海面と接する回転する空気の柱。雷雨に伴う場合などがあり、危険なため接近せず観測資料で調べます。 写真は2024年8月17日に米国フロリダ南部沖で撮影された海上の竜巻。"
   },
   {
     "id": "P32",
@@ -2314,7 +2342,14 @@
     "category": "雪氷・生物",
     "body": "腐朽した木の表面に毛髪のような細い氷が形成される現象。菌類が細い氷の形状の維持に関係します。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cheveux_de_glace,_Hair_ice.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Cheveux_de_glace%2C_Hair_ice.jpg/330px-Cheveux_de_glace%2C_Hair_ice.jpg",
+      "credit": "Youbadou / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "腐朽した木の表面に毛髪のような細い氷が形成される現象。菌類が細い氷の形状の維持に関係します。 写真は2017年12月17日撮影のヘアアイス。枯れ木から伸びる細い氷の繊維が見られます。"
   },
   {
     "id": "P63",
