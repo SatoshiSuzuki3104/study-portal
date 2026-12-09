@@ -1534,7 +1534,7 @@
     'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=' +
     encodeURIComponent(planetQuery);
   let planetRows = planetSeed;
-  let planetStatus = '初期収録（公式原典照合済み）';
+  let planetStatus = '初期収録（暫定値・原典で要確認）';
   let planetSearch = '';
   let planetPage = 0;
   function normalizePlanets(data) {
@@ -1655,6 +1655,10 @@
       controls,
       importLabel,
       planetLink('NASA公式JSONを開く', planetURL),
+      planetLink(
+        '全件JSON生成・検査結果（GitHub Actions）',
+        'https://github.com/SatoshiSuzuki3104/study-portal/actions/workflows/exoplanet-snapshot.yml',
+      ),
       planetLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
       planetLink('NASA 惑星3Dカタログ（想像図）', 'https://science.nasa.gov/exoplanets/exoplanet-catalog/'),
     );
@@ -1789,7 +1793,7 @@
     planetRows = planetSeed;
     planetSearch = '';
     planetPage = 0;
-    planetStatus = '初期収録（公式原典照合済み）';
+    planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
     state = { saved: [], seen: [], unlocked: [] };
     if (current) current.remove();

@@ -1,0 +1,29 @@
+name: NASA exoplanet snapshot verification
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-exoplanets.mjs'
+      - '.github/workflows/exoplanet-snapshot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: exoplanet-snapshot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/collect-exoplanets.mjs --self-test
+      - run: node scripts/collect-exoplanets.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nasa-confirmed-exoplanets
+          path: exoplanet-export/
+          retention-days: 7
+          if-no-files-found: error
