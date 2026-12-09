@@ -274,15 +274,22 @@
   {
     "id": "T06",
     "title": "柴島浄水場",
-    "category": "大阪市",
+    "category": "大阪府大阪市",
     "body": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。",
     "url": "https://www.city.osaka.lg.jp/suido/page/0000640542.html",
-    "credit": "大阪市"
+    "credit": "大阪市",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg/330px-%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg",
+      "credit": "iloverjoa / Wikimedia Commons",
+      "license": "CC BY 3.0"
+    },
+    "summary": "浄水施設の耐震化と能力の適正化を検討する事業。水道の将来計画を学べます。 写真は2012年撮影の柴島浄水場通用門。浄水設備内部ではありません。"
   },
   {
     "id": "T07",
     "title": "津守下水処理場",
-    "category": "大阪市",
+    "category": "大阪府大阪市",
     "body": "汚泥処理で生じる消化ガスの発電・熱利用を学べます。現行設備の詳細は公式資料を確認します。",
     "url": "https://www.city.osaka.lg.jp/kensetsu/page/0000140443.html",
     "credit": "大阪市"
@@ -308,7 +315,14 @@
     "category": "富山県",
     "body": "ダム水路式の水力発電所。水の位置エネルギーを電気に変える設備を学びます。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/list.html",
-    "credit": "関西電力"
+    "credit": "関西電力",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kurobe_Dam_intake.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Kurobe_Dam_intake.jpg/330px-Kurobe_Dam_intake.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "ダム水路式の水力発電所。水の位置エネルギーを電気に変える設備を学びます。 写真は2007年6月27日撮影の黒部ダムにある黒部川第四発電所の取水口。地下発電機室ではありません。"
   },
   {
     "id": "T10",
@@ -316,7 +330,14 @@
     "category": "東京都三鷹市",
     "body": "天文学の研究と観測機器を知る場。公開施設を公式案内で確認できます。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mitaka/visit.html",
-    "credit": "国立天文台"
+    "credit": "国立天文台",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg/330px-The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg",
+      "credit": "Saigen Jiro / Wikimedia Commons",
+      "license": "CC0 1.0"
+    },
+    "summary": "天文学の研究と観測機器を知る場。公開施設を公式案内で確認できます。 写真は国立天文台三鷹キャンパスの第一赤道儀室（2022年撮影）。"
   },
   {
     "id": "T11",
@@ -339,7 +360,14 @@
     "category": "茨城県つくば市",
     "body": "日本の宇宙開発の研究・試験・運用拠点。施設案内で技術を知ることができます。",
     "url": "https://www.jaxa.jp/about/centers/tksc/",
-    "credit": "JAXA"
+    "credit": "JAXA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tsukuba_Space_Center_01.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Tsukuba_Space_Center_01.jpg/330px-Tsukuba_Space_Center_01.jpg",
+      "credit": "Σ64 / Wikimedia Commons",
+      "license": "CC BY 4.0"
+    },
+    "summary": "日本の宇宙開発の研究・試験・運用拠点。施設案内で技術を知ることができます。 写真は筑波宇宙センターのH-IIロケット展示（2019年撮影）。"
   },
   {
     "id": "T13",
@@ -347,7 +375,14 @@
     "category": "鹿児島県",
     "body": "ロケット発射場。打ち上げを支える地上設備に注目できます。",
     "url": "https://www.jaxa.jp/about/centers/tnsc/index_j.html",
-    "credit": "JAXA"
+    "credit": "JAXA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tanegashima_Space_Center_H2ALP1.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Tanegashima_Space_Center_H2ALP1.jpg",
+      "credit": "Tubame2004 (Japanese Wikipedia) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "ロケット発射場。打ち上げを支える地上設備に注目できます。 写真は2003年4月撮影の吉信射場。当時の設備の記録です。"
   },
   {
     "id": "T14",
@@ -355,7 +390,14 @@
     "category": "長野県佐久市",
     "body": "大型アンテナによる深宇宙探査通信を学べます。見学時期は公式案内を確認。",
     "url": "https://www.isas.jaxa.jp/about/facilities/usuda.html",
-    "credit": "JAXA"
+    "credit": "JAXA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg/330px-The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg",
+      "credit": "Sota-k / Wikimedia Commons",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "大型アンテナによる深宇宙探査通信を学べます。見学時期は公式案内を確認。 写真は臼田宇宙空間観測所の口径64 mアンテナ（2007年撮影）。"
   },
   {
     "id": "T15",
@@ -363,7 +405,14 @@
     "category": "兵庫県",
     "body": "強い放射光を使って物質の微細構造を調べる研究施設。加速器・電源・真空技術が関係します。",
     "url": "https://new.spring8.or.jp/",
-    "credit": "大型放射光施設"
+    "credit": "大型放射光施設",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:SPring-8.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/SPring-8.JPG",
+      "credit": "Koji101 / Wikimedia Commons",
+      "license": "CC BY 3.0"
+    },
+    "summary": "強い放射光を使って物質の微細構造を調べる研究施設。加速器・電源・真空技術が関係します。 写真はSPring-8の航空写真（2010年撮影）。"
   },
   {
     "id": "P01",
@@ -462,7 +511,14 @@
     "category": "天文",
     "body": "太陽系内の塵が太陽光を散乱して薄明後の空などで淡く光ります。暗い空で観察する対象です。",
     "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/nsn-night-lights/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Copy_of_zodiacal_light.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Copy_of_zodiacal_light.jpg/330px-Copy_of_zodiacal_light.jpg",
+      "credit": "Malcol / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "太陽系内の塵が太陽光を散乱して薄明後の空などで淡く光ります。暗い空で観察する対象です。 写真は2008年10月30日撮影の黄道光。地平線から伸びる淡い光が見られます。"
   },
   {
     "id": "P09",
@@ -501,7 +557,14 @@
     "category": "気象",
     "body": "山岳などで生じる大気の波に伴いレンズ状の雲が現れます。風と地形の関係を示します。",
     "url": "https://science.nasa.gov/earth/earth-observatory/swirling-skies-and-melting-icebergs-154040/",
-    "credit": "NASA Earth Observatory"
+    "credit": "NASA Earth Observatory",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Lenticular.cloud.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Lenticular.cloud.jpg/250px-Lenticular.cloud.jpg",
+      "credit": "Vicky van Dal (Babach) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "山岳などで生じる大気の波に伴いレンズ状の雲が現れます。風と地形の関係を示します。 写真は2008年10月1日、ギリシャ・クレタ島のプシロリティス山上空のレンズ雲。"
   },
   {
     "id": "P13",
@@ -767,7 +830,14 @@
     "category": "鹿児島県肝付町",
     "body": "宇宙観測用ロケットの打ち上げを支える施設。発射設備と追跡設備の役割を考える題材です。",
     "url": "https://www.jaxa.jp/about/centers/",
-    "credit": "JAXA施設一覧"
+    "credit": "JAXA施設一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:UchinouraSpaceCenterFromHoshigaoka.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/UchinouraSpaceCenterFromHoshigaoka.JPG/330px-UchinouraSpaceCenterFromHoshigaoka.JPG",
+      "credit": "Ippukucho / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "宇宙観測用ロケットの打ち上げを支える施設。発射設備と追跡設備の役割を考える題材です。 写真は2015年5月5日撮影の衛星ヶ丘から見た内之浦宇宙空間観測所。"
   },
   {
     "id": "T18",
@@ -807,7 +877,14 @@
     "category": "岩手県奥州市",
     "body": "緯度観測の歴史を持つ天文学の研究拠点。位置を精密に測る技術の発展に注目します。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/mizusawa.html",
-    "credit": "国立天文台"
+    "credit": "国立天文台",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg/330px-NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg",
+      "credit": "Suikotei / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "緯度観測の歴史を持つ天文学の研究拠点。位置を精密に測る技術の発展に注目します。 写真は2025年4月26日撮影の水沢VLBI観測所の3.3mパラボラアンテナ。"
   },
   {
     "id": "T23",
@@ -823,7 +900,14 @@
     "category": "米国ハワイ州",
     "body": "マウナケア山頂の光学赤外線望遠鏡。高地の観測環境と精密な光学技術に注目します。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
-    "credit": "国立天文台施設一覧"
+    "credit": "国立天文台施設一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Subaru_mk_summit_light.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Subaru_mk_summit_light.jpg",
+      "credit": "Avriette (English Wikipedia) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "マウナケア山頂の光学赤外線望遠鏡。高地の観測環境と精密な光学技術に注目します。 写真は2005年公開のマウナケア山頂のすばる望遠鏡。"
   },
   {
     "id": "T25",
@@ -831,7 +915,14 @@
     "category": "チリ・アタカマ砂漠",
     "body": "標高約5000mにある電波観測施設。複数アンテナを組み合わせる観測技術を学ぶ入口です。",
     "url": "https://www.nao.ac.jp/about-naoj/organization/facilities/",
-    "credit": "国立天文台施設一覧"
+    "credit": "国立天文台施設一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:14_antennas_at_the_ALMA_AOS_(alma-14-ants-aos-3).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg/330px-14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg",
+      "credit": "ALMA (ESO/NAOJ/NRAO), J. Guarda (ALMA)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "標高約5000mにある電波観測施設。複数アンテナを組み合わせる観測技術を学ぶ入口です。 写真は2011年5月、標高約5,000mのチャナントール高原に設置された14基の口径12mアンテナ（縮小画像）。"
   },
   {
     "id": "P21",
@@ -839,7 +930,14 @@
     "category": "大気光学",
     "body": "低い太陽の光が大気中の氷晶で反射し、縦方向の光の筋に見えることがあります。太陽を直視しないでください。",
     "url": "https://www.weather.gov/arx/why_halos_sundogs_pillars?os=win",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:SunPillar-Osaka-20080706.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/SunPillar-Osaka-20080706.jpg",
+      "credit": "inoue-hiro / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "低い太陽の光が大気中の氷晶で反射し、縦方向の光の筋に見えることがあります。太陽を直視しないでください。 写真は2008年7月6日、大阪市から六甲山方面を撮影した日没直後の太陽柱。"
   },
   {
     "id": "P22",
@@ -855,7 +953,14 @@
     "category": "気象",
     "body": "雲の底から袋状の突起が垂れ下がって見えます。積乱雲に伴うことがありますが、形だけで激しい気象の発生を断定できません。",
     "url": "https://www.weather.gov/iln/skywarn_guide",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Mammatus_clouds.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mammatus_clouds.jpg/330px-Mammatus_clouds.jpg",
+      "credit": "Sue's photos / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "雲の底から袋状の突起が垂れ下がって見えます。積乱雲に伴うことがありますが、形だけで激しい気象の発生を断定できません。 写真は2009年7月26日、カナダ・ケロウナ上空の乳房雲。"
   },
   {
     "id": "P24",
@@ -863,7 +968,14 @@
     "category": "気象",
     "body": "雲から落ちる降水粒子が地面に届く前に消え、筋状に見えます。雲の下の乾燥した空気の状態を考えられます。",
     "url": "https://www.weather.gov/ddc/glossary",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cb_virga_1.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Cb_virga_1.JPG",
+      "credit": "Janne Naukkarinen / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "雲から落ちる降水粒子が地面に届く前に消え、筋状に見えます。雲の下の乾燥した空気の状態を考えられます。 写真は2009年5月12日公開の積乱雲に伴う尾流雲。地上に達する前に蒸発する降水の筋が見られます。"
   },
   {
     "id": "P25",
@@ -871,7 +983,14 @@
     "category": "気象",
     "body": "水平な筒状の雲がほかの雲から離れて現れることがあります。突風前線に伴う場合があり、安全な場所で資料を確認します。",
     "url": "https://forecast.weather.gov/glossary.php?word=l",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Roll-cloud.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Roll-cloud.JPG/330px-Roll-cloud.JPG",
+      "credit": "Daniela Mirner Eberl / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "水平な筒状の雲がほかの雲から離れて現れることがあります。突風前線に伴う場合があり、安全な場所で資料を確認します。 写真は2009年1月25日、ウルグアイのプンタ・デル・エステで撮影されたロール雲。"
   },
   {
     "id": "P26",
@@ -879,7 +998,14 @@
     "category": "気象",
     "body": "雷雨から吹き出す冷たい空気の前縁などに棚状の雲が形成されます。突風の可能性があるため接近観察は避けます。",
     "url": "https://www.weather.gov/iln/skywarn_guide",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Shelf_cloud_1.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Shelf_cloud_1.jpg",
+      "credit": "Rollcloud / Wikimedia Commons",
+      "license": "CC BY 2.5"
+    },
+    "summary": "雷雨から吹き出す冷たい空気の前縁などに棚状の雲が形成されます。突風の可能性があるため接近観察は避けます。 写真は2021年7月19日撮影の棚雲の一部と背後の降水域。原典でトリミング済みの画像です。"
   },
   {
     "id": "P27",
@@ -1073,7 +1199,14 @@
     "category": "京都府南山城村",
     "body": "アーチ式と重力式の性質を併せ持つ形式のダム。水圧を堤体から地盤に伝える仕組みを考えます。",
     "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
-    "credit": "水資源機構・木津川ダム総合管理所"
+    "credit": "水資源機構・木津川ダム総合管理所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Takayama-1405-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Takayama-1405-r1.jpg/330px-Takayama-1405-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "アーチ式と重力式の性質を併せ持つ形式のダム。水圧を堤体から地盤に伝える仕組みを考えます。 写真は高山ダムの堤体と放流設備。"
   },
   {
     "id": "T27",
@@ -1097,7 +1230,14 @@
     "category": "奈良県奈良市",
     "body": "重力式コンクリートダム。木津川水系の複数のダムを比較し、貯水と河川管理の関係を調べます。",
     "url": "https://www.water.go.jp/kansai/kizugawa/faq/index.htm",
-    "credit": "水資源機構・木津川ダム総合管理所"
+    "credit": "水資源機構・木津川ダム総合管理所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nunome-1580-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nunome-1580-r1.jpg/330px-Nunome-1580-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "重力式コンクリートダム。木津川水系の複数のダムを比較し、貯水と河川管理の関係を調べます。 写真は布目ダムの堤体を斜め上方から見たもの。"
   },
   {
     "id": "T30",
@@ -1113,7 +1253,14 @@
     "category": "兵庫県川西市",
     "body": "猪名川水系のダム。洪水時の貯留と放流の調整、警報設備など防災運用に注目します。",
     "url": "https://www.water.go.jp/kansai/hitokura/gaiyou/index.html",
-    "credit": "水資源機構"
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Hitokura-1511-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Hitokura-1511-r1.jpg/330px-Hitokura-1511-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "猪名川水系のダム。洪水時の貯留と放流の調整、警報設備など防災運用に注目します。 写真は一庫ダムの下流側から見た堤体。"
   },
   {
     "id": "T32",
@@ -1121,7 +1268,14 @@
     "category": "三重県伊賀市",
     "body": "洪水の一部を貯留し下流への流量を抑える施設。洪水調節用容量と河川流量確保の両立を学びます。",
     "url": "https://www.water.go.jp/kansai/kizugawa/kawakami/outline/index.htm",
-    "credit": "水資源機構"
+    "credit": "水資源機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kawakami_dam_in_Iga_city.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Kawakami_dam_in_Iga_city.jpg/330px-Kawakami_dam_in_Iga_city.jpg",
+      "credit": "ブルーノ・プラス / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "洪水の一部を貯留し下流への流量を抑える施設。洪水調節用容量と河川流量確保の両立を学びます。 写真は2023年12月撮影の川上ダムの堤体。"
   },
   {
     "id": "T33",
@@ -1129,7 +1283,14 @@
     "category": "京都府宇治市",
     "body": "宇治川の洪水調節と用水供給、発電に関係する多目的ダム。水管理とエネルギーの関係が見どころです。",
     "url": "https://www.kkr.mlit.go.jp/river/dam/amagase.html",
-    "credit": "国土交通省近畿地方整備局"
+    "credit": "国土交通省近畿地方整備局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Amagase_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Amagase_Dam.jpg/330px-Amagase_Dam.jpg",
+      "credit": "ccfarmer (Prst) / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "宇治川の洪水調節と用水供給、発電に関係する多目的ダム。水管理とエネルギーの関係が見どころです。 写真は2007年11月の天ヶ瀬ダムと鳳凰湖。"
   },
   {
     "id": "T34",
@@ -1137,7 +1298,14 @@
     "category": "奈良県川上村",
     "body": "紀の川水系の多目的ダム。洪水対策、用水供給、水力発電という複数の役割を考えます。",
     "url": "https://www.kkr.mlit.go.jp/river/dam/ootaki.html",
-    "credit": "国土交通省近畿地方整備局"
+    "credit": "国土交通省近畿地方整備局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Otaki_Dam.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Otaki_Dam.JPG/330px-Otaki_Dam.JPG",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "紀の川水系の多目的ダム。洪水対策、用水供給、水力発電という複数の役割を考えます。 写真は2012年4月27日撮影の大滝ダム堤体の下流側。"
   },
   {
     "id": "T35",
@@ -1145,7 +1313,14 @@
     "category": "奈良県五條市",
     "body": "十津川上流のダム。大滝ダムと同じ統合管理事務所の管理対象であり、複数施設の運用体制に注目します。",
     "url": "https://www.kkr.mlit.go.jp/kinokawa/",
-    "credit": "国土交通省紀の川ダム統合管理事務所"
+    "credit": "国土交通省紀の川ダム統合管理事務所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sarutani_Dam_left_view.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sarutani_Dam_left_view.jpg/250px-Sarutani_Dam_left_view.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "十津川上流のダム。大滝ダムと同じ統合管理事務所の管理対象であり、複数施設の運用体制に注目します。 写真は2010年8月8日撮影の猿谷ダムの堤体と放流設備。"
   },
   {
     "id": "P31",
@@ -1153,7 +1328,14 @@
     "category": "気象・海洋",
     "body": "海面と接する回転する空気の柱。雷雨に伴う場合などがあり、危険なため接近せず観測資料で調べます。",
     "url": "https://www.weather.gov/mfl/waterspouts",
-    "credit": "米国気象局"
+    "credit": "米国気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Waterspout_S_Florida.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Waterspout_S_Florida.jpg/250px-Waterspout_S_Florida.jpg",
+      "credit": "Luizpuodzius / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "海面と接する回転する空気の柱。雷雨に伴う場合などがあり、危険なため接近せず観測資料で調べます。 写真は2024年8月17日に米国フロリダ南部沖で撮影された海上の竜巻。"
   },
   {
     "id": "P32",
@@ -1217,7 +1399,14 @@
     "category": "雪氷",
     "body": "波立つ海で氷の粒が集まり、円盤状の氷になることがあります。パンケーキアイスと呼ばれる形態です。",
     "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
-    "credit": "米国雪氷データセンター"
+    "credit": "米国雪氷データセンター",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pancake_ice.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Pancake_ice.jpg/330px-Pancake_ice.jpg",
+      "credit": "Stanisław Węsławski / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "波立つ海で氷の粒が集まり、円盤状の氷になることがあります。パンケーキアイスと呼ばれる形態です。 写真は2018年3月3日、ポーランドのグディニャ・オルウォヴォで撮影された円盤状の氷。"
   },
   {
     "id": "P40",
@@ -1464,7 +1653,14 @@
     "category": "神奈川県横須賀市",
     "body": "海洋科学技術研究の本拠地。海洋観測を支える研究施設について公式資料から学びます。一般の施設見学可否は公式案内を確認してください。",
     "url": "https://www.jamstec.go.jp/j/about/access/yokosuka.html",
-    "credit": "海洋研究開発機構"
+    "credit": "海洋研究開発機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology(JAMSTEC)_(Yokosuka,_Japan).JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG/330px-Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG",
+      "credit": "ootahara / Wikimedia Commons（縮小画像）",
+      "license": "CC0 1.0"
+    },
+    "summary": "海洋科学技術研究の本拠地。海洋観測を支える研究施設について公式資料から学びます。一般の施設見学可否は公式案内を確認してください。 写真は2012年5月の施設一般公開時のJAMSTEC横須賀本部建物。"
   },
   {
     "id": "T37",
@@ -1472,7 +1668,14 @@
     "category": "神奈川県横浜市",
     "body": "スーパーコンピュータの地球シミュレータを利用した研究拠点。数値計算から地球環境や内部の動きを調べる技術に注目します。",
     "url": "https://www.jamstec.go.jp/j/about/access/yokohama.html",
-    "credit": "海洋研究開発機構"
+    "credit": "海洋研究開発機構",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Earth_Simulator_3_PB111946.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Earth_Simulator_3_PB111946.jpg/330px-Earth_Simulator_3_PB111946.jpg",
+      "credit": "Kestrel / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "スーパーコンピュータの地球シミュレータを利用した研究拠点。数値計算から地球環境や内部の動きを調べる技術に注目します。 写真は2017年11月11日に横浜研究所の一般公開で撮影された第3世代地球シミュレータの計算ノードラック。現行機の写真ではありません。"
   },
   {
     "id": "T38",
@@ -1504,7 +1707,14 @@
     "category": "兵庫県朝来市",
     "body": "異なる水系に設けた上下の貯水池を水路で結ぶ純揚水式発電所。電力を水の位置エネルギーとして蓄える仕組みに注目します。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Okutataragi_power_station_substation.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Okutataragi_power_station_substation.jpg/330px-Okutataragi_power_station_substation.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "異なる水系に設けた上下の貯水池を水路で結ぶ純揚水式発電所。電力を水の位置エネルギーとして蓄える仕組みに注目します。 写真は2011年7月16日撮影の奥多々良木発電所の屋外変電設備。"
   },
   {
     "id": "T42",
@@ -1512,15 +1722,29 @@
     "category": "長野県木曽郡",
     "body": "大正期に運用を開始した水力発電所。運転中の発電所でありながら重要文化財に指定された産業遺産として、歴史と技術を学びます。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yomikaki_power_station.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yomikaki_power_station.jpg/330px-Yomikaki_power_station.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "大正期に運用を開始した水力発電所。運転中の発電所でありながら重要文化財に指定された産業遺産として、歴史と技術を学びます。 写真は2007年12月13日撮影の読書発電所の建物と水圧管路。"
   },
   {
     "id": "T43",
     "title": "蹴上発電所",
-    "category": "京都市",
+    "category": "京都府京都市",
     "body": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Keage_Power_Station_-_IMG_5702.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Keage_Power_Station_-_IMG_5702.JPG/330px-Keage_Power_Station_-_IMG_5702.JPG",
+      "credit": "Daderot / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "琵琶湖疏水の水力を利用して京都の近代化を支えた発電施設。市街電気鉄道の歴史とのつながりにも注目します。 写真は京都の蹴上発電所建物（2010年撮影）。"
   },
   {
     "id": "T44",
@@ -1557,26 +1781,47 @@
   {
     "id": "T48",
     "title": "琵琶湖疏水",
-    "category": "滋賀県大津市から京都市",
+    "category": "滋賀県大津市から京都府京都市",
     "body": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。",
     "url": "https://www.maff.go.jp/j/nousin/sekkei/museum/m_bunka/siseki4/",
-    "credit": "農林水産省"
+    "credit": "農林水産省",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg/330px-The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg",
+      "credit": "鵜飼 実幸 / Wikimedia Commons（縮小画像）",
+      "license": "CC0 1.0"
+    },
+    "summary": "人工水路によって湖の水を都市へ導く社会基盤。現在の上水供給や農業用水の役割にも注目します。 写真は2025年3月13日撮影の琵琶湖疏水・夷川閘門。"
   },
   {
     "id": "T49",
     "title": "蹴上インクライン",
-    "category": "京都市",
+    "category": "京都府京都市",
     "body": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。",
     "url": "https://biwakososui.city.kyoto.lg.jp/episode/detail/8",
-    "credit": "京都市・琵琶湖疏水日本遺産"
+    "credit": "京都市・琵琶湖疏水日本遺産",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Keage_Incline_20161116.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Keage_Incline_20161116.jpg/330px-Keage_Incline_20161116.jpg",
+      "credit": "Suicasmo / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "高低差のある水路間を船ごと台車に載せて移動させた傾斜鉄道。水運と機械設備を組み合わせた歴史的な技術です。 写真は2016年11月16日撮影の蹴上インクラインの線路。"
   },
   {
     "id": "T50",
     "title": "琵琶湖疏水記念館",
-    "category": "京都市",
+    "category": "京都府京都市",
     "body": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。",
     "url": "https://www.city.kyoto.lg.jp/suido/page/0000359831.html",
-    "credit": "京都市上下水道局"
+    "credit": "京都市上下水道局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_biwa_Canal_Museum.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lake_biwa_Canal_Museum.jpg/330px-Lake_biwa_Canal_Museum.jpg",
+      "credit": "Kumiko Korezumi / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "疏水の工事と運用の歴史を伝える展示施設。傾斜鉄道の模型などから土木と機械技術を学ぶことができます。 写真は2014年8月30日撮影の琵琶湖疏水記念館の外観。"
   },
   {
     "id": "P41",
@@ -1584,7 +1829,14 @@
     "category": "地熱",
     "body": "地下の熱水と蒸気が狭い通路などの条件によって周期的に噴出します。高温のため指定区域外には入らず資料で観察します。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg",
+      "credit": "Phil Konstantin (Philkon) / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "地下の熱水と蒸気が狭い通路などの条件によって周期的に噴出します。高温のため指定区域外には入らず資料で観察します。 写真は2003年5月27日、米国イエローストーン国立公園のオールド・フェイスフル間欠泉を近くの山上から撮影したもの。"
   },
   {
     "id": "P42",
@@ -1616,7 +1868,14 @@
     "category": "地質",
     "body": "溶岩などが冷却・収縮すると規則的な割れ目が発達し、多角形の柱をつくる場合があります。幾何学的な岩壁の成因を考えます。",
     "url": "https://www.nps.gov/subjects/volcanoes/columnar-jointing.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Columnar_basalt_King_George_Island.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Columnar_basalt_King_George_Island.JPG/330px-Columnar_basalt_King_George_Island.JPG",
+      "credit": "Acaro / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "溶岩などが冷却・収縮すると規則的な割れ目が発達し、多角形の柱をつくる場合があります。幾何学的な岩壁の成因を考えます。 写真は2007年12月20日、南極キングジョージ島の柱状玄武岩。"
   },
   {
     "id": "P46",
@@ -1632,7 +1891,14 @@
     "category": "火山・海洋",
     "body": "水中で溶岩が急冷され、丸みを帯びた形に成長することがあります。水中での噴出を示す地質学的な証拠です。",
     "url": "https://volcano.wr.usgs.gov/vsc/glossary/pillow_lava.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pillow_lava.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Pillow_lava.jpg/330px-Pillow_lava.jpg",
+      "credit": "Hiral jain 1 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "水中で溶岩が急冷され、丸みを帯びた形に成長することがあります。水中での噴出を示す地質学的な証拠です。 写真は2018年4月7日撮影の枕状溶岩の露頭。撮影地は原典に記載されていません。"
   },
   {
     "id": "P48",
@@ -1640,7 +1906,14 @@
     "category": "火山",
     "body": "滑らかで縄状にも見える表面を持つ玄武岩質溶岩。冷却しつつ流れる溶岩の表面形態の一つです。",
     "url": "https://volcano.wr.usgs.gov/volcanic_ash/glossary/pahoehoe.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:PahoehoeLava.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/PahoehoeLava.jpg/250px-PahoehoeLava.jpg",
+      "credit": "J.D. Griggs, USGS / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "滑らかで縄状にも見える表面を持つ玄武岩質溶岩。冷却しつつ流れる溶岩の表面形態の一つです。 写真は1990年7月16日、ハワイ島キラウエア火山のカラパナで道路上を前進するパホイホイ溶岩。"
   },
   {
     "id": "P49",
@@ -2104,7 +2377,14 @@
     "category": "雪氷・生物",
     "body": "腐朽した木の表面に毛髪のような細い氷が形成される現象。菌類が細い氷の形状の維持に関係します。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cheveux_de_glace,_Hair_ice.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Cheveux_de_glace%2C_Hair_ice.jpg/330px-Cheveux_de_glace%2C_Hair_ice.jpg",
+      "credit": "Youbadou / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "腐朽した木の表面に毛髪のような細い氷が形成される現象。菌類が細い氷の形状の維持に関係します。 写真は2017年12月17日撮影のヘアアイス。枯れ木から伸びる細い氷の繊維が見られます。"
   },
   {
     "id": "P63",
@@ -2701,7 +2981,14 @@
     "category": "群馬県",
     "body": "貯水量と河川への放流の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yagisawa-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Yagisawa-1.jpg/330px-Yagisawa-1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "貯水量と河川への放流の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2007年3月10日付の矢木沢ダムの放流水。"
   },
   {
     "id": "T67",
@@ -2709,7 +2996,14 @@
     "category": "埼玉県・群馬県",
     "body": "河川から用水路へ水を取り入れる仕組みを学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Water_diversion_facility_of_Tone_weir.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Water_diversion_facility_of_Tone_weir.jpg/330px-Water_diversion_facility_of_Tone_weir.jpg",
+      "credit": "0x8100 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "河川から用水路へ水を取り入れる仕組みを学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2020年12月29日撮影の利根大堰の沈砂池・分水施設の空撮。"
   },
   {
     "id": "T68",
@@ -2725,7 +3019,14 @@
     "category": "群馬県・埼玉県",
     "body": "ダムの貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Shimokubo_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Shimokubo_Dam.jpg/250px-Shimokubo_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "ダムの貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は下久保ダムの堤体と下流側の放流設備（2008年11月撮影）。"
   },
   {
     "id": "T70",
@@ -2733,7 +3034,14 @@
     "category": "千葉県・茨城県",
     "body": "河口付近の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tone_River_Estuary_Weir_05.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tone_River_Estuary_Weir_05.jpg/330px-Tone_River_Estuary_Weir_05.jpg",
+      "credit": "Σ64 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "河口付近の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2016年10月16日撮影の利根川河口堰。"
   },
   {
     "id": "T71",
@@ -2741,7 +3049,14 @@
     "category": "群馬県",
     "body": "流入量と貯水量の変化を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kusaki_Dam_spillway.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Kusaki_Dam_spillway.jpg/330px-Kusaki_Dam_spillway.jpg",
+      "credit": "Qurren / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "流入量と貯水量の変化を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2013年1月20日撮影の草木ダムの洪水吐。"
   },
   {
     "id": "T72",
@@ -2749,7 +3064,14 @@
     "category": "群馬県",
     "body": "堤体と貯水池の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Naramata-623-r1-2.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Naramata-623-r1-2.jpg/330px-Naramata-623-r1-2.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "堤体と貯水池の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は奈良俣ダムのロックフィル堤体と洪水吐。"
   },
   {
     "id": "T73",
@@ -2910,7 +3232,14 @@
     "category": "三重県",
     "body": "河口の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Nagaragawa_Mouth_of_River_Floodgate-1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Nagaragawa_Mouth_of_River_Floodgate-1.jpg/330px-Nagaragawa_Mouth_of_River_Floodgate-1.jpg",
+      "credit": "M. Kawai (Masabb at Japanese Wikipedia) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 3.0"
+    },
+    "summary": "河口の水位と塩水遡上の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2007年8月18日撮影の長良川河口堰のゲート設備。"
   },
   {
     "id": "T86",
@@ -2918,7 +3247,14 @@
     "category": "長野県",
     "body": "上流域の貯水と水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg/250px-%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg",
+      "credit": "経済特区 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "上流域の貯水と水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2022年9月18日の味噌川ダムの貯水池と石積み斜面。"
   },
   {
     "id": "T87",
@@ -2926,7 +3262,14 @@
     "category": "岐阜県",
     "body": "大規模貯水池の水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tokuyama_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Tokuyama_Dam.jpg/250px-Tokuyama_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "大規模貯水池の水管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2008年5月23日の徳山ダムの堤体。"
   },
   {
     "id": "T88",
@@ -2934,7 +3277,14 @@
     "category": "愛知県",
     "body": "豊川用水の水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Ure_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Ure_Dam.jpg/330px-Ure_Dam.jpg",
+      "credit": "Alpsdake / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "豊川用水の水源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は宇連ダムの貯水池側から見た設備（2018年11月撮影）。"
   },
   {
     "id": "T89",
@@ -2958,7 +3308,14 @@
     "category": "高知県",
     "body": "吉野川水系の水資源配分を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sameura_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Sameura_Dam.jpg/330px-Sameura_Dam.jpg",
+      "credit": "Qurren / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "吉野川水系の水資源配分を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2008年8月27日の早明浦ダムの下流側。"
   },
   {
     "id": "T92",
@@ -2966,7 +3323,14 @@
     "category": "徳島県",
     "body": "河川水位と取水設備の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Ikeda_Dam.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Ikeda_Dam.jpg/330px-Ikeda_Dam.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "河川水位と取水設備の管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は池田ダムのゲートと堤体（2015年5月撮影）。"
   },
   {
     "id": "T93",
@@ -2982,7 +3346,14 @@
     "category": "愛媛県",
     "body": "流域の貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Shingu-2267-r1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Shingu-2267-r1.jpg/330px-Shingu-2267-r1.jpg",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "流域の貯水と放流管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は愛媛県の新宮ダムの下流側から見た堤体とゲート設備。"
   },
   {
     "id": "T95",
@@ -3014,7 +3385,14 @@
     "category": "福岡県",
     "body": "用水供給を支える貯水を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Egawa-2424-r1.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Egawa-2424-r1.JPG/330px-Egawa-2424-r1.JPG",
+      "credit": "河川一等兵（Qurrenによる色調・回転・トリミング調整） / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "用水供給を支える貯水を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は2008年公開の江川ダムの堤体と洪水吐。"
   },
   {
     "id": "T99",
@@ -3022,7 +3400,14 @@
     "category": "福岡県",
     "body": "降雨・流入量・放流量の関係を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Terauchi-2430-r1.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terauchi-2430-r1.JPG/330px-Terauchi-2430-r1.JPG",
+      "credit": "河川一等兵 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "降雨・流入量・放流量の関係を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。 写真は寺内ダムのロックフィル堤体と洪水吐。"
   },
   {
     "id": "T100",
