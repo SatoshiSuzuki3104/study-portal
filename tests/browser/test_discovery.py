@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
 CATALOG = (ROOT / "nexus-discovery-catalog.json").read_text(encoding="utf-8")
 LAB = (ROOT / "nexus-discovery-lab.mjs").read_text(encoding="utf-8")
+PLANETS = (ROOT / "assets/exoplanets/nasa-20261209.json").read_text(encoding="utf-8")
 CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
@@ -32,8 +33,10 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=21":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=23":
             route.fulfill(content_type="application/json", body=CATALOG)
+        elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
+            route.fulfill(content_type="application/json", body=PLANETS)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
         elif unquote(url) in {unquote(value) for value in successful_photo_urls}:
@@ -151,6 +154,71 @@ def run(browser, width):
         if name == "絶景一覧":
             assert panel.get_by_role("button", name="観測画像を表示").count() == 100
         assert len(requests) == 2, requests
+    # Verified bundled archive and synthetic mass-import exercise pagination.
+    panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+    panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+    assert panel.locator("article").count() == 24
+    assert len(requests) == 3, requests
+    assert panel.get_by_role("heading", name="11 Com b", exact=True).count() == 1
+    search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
+    search.fill("TRAPPIST-1")
+    assert panel.locator("article").count() == 7
+    earthlike = panel.locator("article").filter(
+        has=page.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
+    )
+    diagram = earthlike.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較")
+    diagram.wait_for(state="visible")
+    assert diagram.count() == 1
+    radii = diagram.locator("circle").evaluate_all("(els) => els.map(e => +e.getAttribute('r'))")
+    assert abs(radii[1] / radii[0] - 0.92) < 1e-10
+    earthlike.get_by_text("物理量の計算・専門解説").click()
+    assert earthlike.get_by_text("重力加速度（計算値）：地球の0.818倍").is_visible()
+    search.fill("Proxima Cen b")
+    panel.get_by_text("物理量の計算・専門解説").click()
+    assert panel.get_by_text("密度・重力・脱出速度の計算は保留。", exact=False).is_visible()
+    search.fill("")
+    method = panel.get_by_role("combobox", name="発見方法で絞り込む")
+    method.select_option("Transit")
+    panel.get_by_text("該当 4801 件", exact=False).wait_for()
+    method.select_option("")
+    radius = panel.get_by_role("combobox", name="半径で絞り込む")
+    radius.select_option("earth4")
+    panel.get_by_text("該当 2108 件", exact=False).wait_for()
+    radius.select_option("unknown")
+    panel.get_by_text("該当 50 件", exact=False).wait_for()
+    assert panel.get_by_text("半径不明・比較図なし", exact=True).count() == 24
+    radius.select_option("")
+    sort = panel.get_by_role("combobox", name="惑星を並べ替える")
+    sort.select_option("sy_dist:asc")
+    nearest = panel.locator("article").first
+    assert nearest.get_by_role("heading", name="Proxima Cen b", exact=True).count() == 1
+    panel.get_by_role("button", name="絞り込みを解除").click()
+    panel.get_by_text("該当 6476 件", exact=False).wait_for()
+    payload = [
+        {"pl_name": f"Fixture {i:04d} b", "hostname": f"Fixture {i:04d}"} for i in range(6476)
+    ]
+    file_input = panel.locator("input[type=file]")
+    file_input.set_input_files(
+        {
+            "name": "fixture.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(payload).encode(),
+        }
+    )
+    panel.get_by_text("端末から読み込んだデータ", exact=False).wait_for()
+    assert panel.locator("article").count() == 24
+    panel.get_by_role("button", name="次のページ", exact=True).click()
+    assert panel.get_by_role("heading", name="Fixture 0024 b", exact=True).count() == 1
+    search.fill("Fixture 6475")
+    assert panel.locator("article").count() == 1
+    assert panel.get_by_role("heading", name="Fixture 6475 b", exact=True).count() == 1
+    search.fill("")
+    file_input.set_input_files(
+        {"name": "invalid.json", "mimeType": "application/json", "buffer": b'[{"pl_name":"Earth"}]'}
+    )
+    panel.get_by_text("JSONを読み込めませんでした。", exact=False).wait_for()
+    assert panel.locator("article").count() == 24
+    assert len(requests) == 3, requests
     # All three catalogs use the same attributed photo renderer.
     items = json.loads(CATALOG)
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
@@ -230,7 +298,7 @@ def run(browser, width):
         panel.get_by_role("button", name="閉じる").click()
         panel.wait_for(state="detached")
         assert page.locator(".nx-discovery-room").count() == 0
-    assert len(requests) == 3, requests
+    assert len(requests) == 4, requests
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
     assert len(keys) == 3, keys
     print(
@@ -286,7 +354,7 @@ def run(browser, width):
     eso.get_by_role("button", name="画像取得失敗・再試行").wait_for(state="visible")
     assert eso.locator(".nx-discovery-art svg").count() == 1
     assert requests[-1] == "https://cdn.eso.org/images/screen/eso1406a.jpg"
-    assert len(requests) == 9, requests
+    assert len(requests) == 10, requests
     panel.get_by_role("button", name="閉じる").click()
     panel.wait_for(state="detached")
     page.close()
@@ -380,6 +448,12 @@ def run(browser, width):
                     credit = card.locator(".nx-discovery-photo-credit")
                     assert credit.is_visible()
                     assert item["photo"]["credit"] in credit.inner_text()
+                    if item["id"] == "P35":
+                        license_link = credit.get_by_role("link", name="CC BY 2.0", exact=True)
+                        assert (
+                            license_link.get_attribute("href")
+                            == "https://creativecommons.org/licenses/by/2.0/"
+                        )
                     assert card.locator(".nx-discovery-art svg").count() == 0
                 else:
                     card.get_by_role("button", name="画像取得失敗・再試行").wait_for(

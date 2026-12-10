@@ -18,6 +18,13 @@ function integer(value, field) {
   return number;
 }
 
+function validCalendarDate(value) {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+}
+
 function snapshot(rows) {
   if (!Array.isArray(rows) || rows.length !== TABLES.length) {
     throw new Error('Expected exactly four audit rows');
@@ -40,6 +47,9 @@ function snapshot(rows) {
       )
     ) {
       throw new Error('Measurement timestamp requires an explicit timezone');
+    }
+    if (!validCalendarDate(row.measured_at)) {
+      throw new Error('Invalid measurement calendar date');
     }
     const stamp = Date.parse(row.measured_at.replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
     if (!Number.isFinite(stamp) || (time !== undefined && stamp !== time)) {
