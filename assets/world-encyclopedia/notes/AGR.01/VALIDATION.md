@@ -10,3 +10,8 @@
 ## revision 2
 
 本文 4639 字。仮想計算の独立算術確認：600/960=0.625、30×44/12=110、600−60+40=580、(540+360)/1000=0.9。正式validator・独立レビュー・描画未確認。
+
+## revision 3 — 2026-12-10
+
+- FAO FRA 2025 1a 注2 https://fra-data.fao.org/definitions/fra/2025/en/tad と農林水産省 https://www.maff.go.jp/j/heya/kodomo_sodan/0105/19.html 本文（約2502万ha・67%、参照統計2022-03-31）を確認。WDI実年次API値は未取得。
+- 担当06の既存候補を適用。独立構造検査10条件合格。正式validator、最新main合成preflight、今回HEADの正式CI、実機、公開は未確認。作成中維持。
