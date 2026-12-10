@@ -305,6 +305,17 @@ def check_indicator_backgrounds(browser):
     page.add_script_tag(content=gallery)
     toggle = page.get_by_role("button", name="背景のみ表示")
     panel = page.locator(".official-hero")
+    panel.evaluate("""panel => {
+        const background = indicatorBackground('WX.01');
+        panel.dataset.background = background.key;
+        const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+        panel.style.setProperty('--indicator-background', 'url("' + uri + '")');
+    }""")
+    geometry = """panel => {
+        const style = getComputedStyle(panel, '::before');
+        return [style.backgroundSize, style.backgroundPosition, style.backgroundImage,
+            style.backgroundRepeat, style.inset];
+    }"""
     for width in (320, 375, 390, 768, 1024, 1200, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         for dark in (False, True):
@@ -316,23 +327,26 @@ def check_indicator_backgrounds(browser):
                 toggle.scroll_into_view_if_needed()
                 before = panel.bounding_box()
                 assert before is not None
+                before_geometry = panel.evaluate(geometry)
                 toggle.click()
                 assert toggle.get_attribute("aria-pressed") == "true"
                 assert panel.get_attribute("role") == "img"
                 assert not panel.locator("h3").is_visible()
                 assert panel.evaluate("""panel => {
                     const style = getComputedStyle(panel, '::before');
-                    return style.opacity === '1' && style.backgroundSize === 'contain'
+                    return style.opacity === '1'
                         && panel.scrollWidth <= panel.clientWidth + 1;
                 }""")
                 active = panel.bounding_box()
                 assert active is not None
+                assert panel.evaluate(geometry) == before_geometry
                 toggle.click()
                 assert toggle.get_attribute("aria-pressed") == "false"
                 assert panel.locator("h3").is_visible()
                 assert panel.get_attribute("role") is None
                 restored = panel.bounding_box()
                 assert restored is not None
+                assert panel.evaluate(geometry) == before_geometry
                 for dimension in ("width", "height"):
                     context = (width, dark, dimension)
                     assert abs(active[dimension] - before[dimension]) <= 1, context
