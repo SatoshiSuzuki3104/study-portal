@@ -34,6 +34,20 @@ function verify(source) {
     titles.add(row[1]);
     check(facts[i].length === 2, 'Concept notes missing: ' + i);
     const svg = row[4]();
+    if (row[1] === '層流の速度分布') {
+      const durations = [...svg.matchAll(/animation-duration:([\d.]+)s/g)].map(
+        (match) => Number(match[1]),
+      );
+      check(durations.length === 9, 'Laminar flow must show nine moving traces');
+      check(
+        durations.every((duration, index) => duration === durations[8 - index]),
+        'Laminar flow velocity must be symmetric',
+      );
+      check(
+        durations[4] > 0 && durations.slice(0, 4).every((value, i) => value > durations[i + 1]),
+        'Laminar flow must be fastest at the center',
+      );
+    }
     check(!/\b(?:NaN|Infinity|undefined)\b/.test(svg), 'Invalid numeric output: ' + i);
     check(!/<(?:script|image|foreignObject)\b/i.test(svg), 'Unexpected SVG resource: ' + i);
     const localIds = [...svg.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
@@ -47,7 +61,10 @@ function verify(source) {
     }
     if (!/class="nx-ob-/.test(svg)) staticScenes.push(i);
     for (const match of svg.matchAll(/class="(nx-ob-[^"]+)"/g)) {
-      check(source.includes('.' + match[1] + '{') || source.includes('.' + match[1] + ' {'), 'Missing motion CSS: ' + match[1]);
+      check(
+        source.includes('.' + match[1] + '{') || source.includes('.' + match[1] + ' {'),
+        'Missing motion CSS: ' + match[1],
+      );
     }
     check(/class="nx-ob-/.test(svg), 'Scene has no motion class: ' + i);
   }
@@ -57,7 +74,10 @@ function verify(source) {
     check(Number.isInteger(selected) && selected >= 0 && selected < rows.length, 'Invalid draw');
     counts[selected] += 1;
   }
-  check(counts.every((count) => count > 0), 'Unreachable theme');
+  check(
+    counts.every((count) => count > 0),
+    'Unreachable theme',
+  );
   const rare = rareIds.reduce((sum, id) => sum + counts[id], 0);
   check(rare === 6000, 'Rare total must be 6%');
   rareIds.forEach((id, index) => {
