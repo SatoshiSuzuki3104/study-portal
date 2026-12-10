@@ -30,10 +30,30 @@ function createScienceAnalysisEngine({ prepare, methods }) {
     const base = { schema: 'nexus.analysis-result.v1', methodId };
     if (!method) return { ...base, status: 'unavailable', result: null };
     const info = { ...base, revision: method.revision, start, end };
+    if (!Array.isArray(series)) return { ...info, status: 'invalid_input', result: null };
     if (series.length < method.minSeries || series.length > method.maxSeries) {
       return { ...info, status: 'invalid_series_count', result: null };
     }
-    const input = prepare(series, start, end);
+    let input;
+    try {
+      input = prepare(series, start, end);
+    } catch (error) {
+      if (error?.name !== 'TypeError' && error?.name !== 'RangeError') throw error;
+      return { ...info, status: 'invalid_input', result: null };
+    }
+    if (
+      !input ||
+      !Number.isInteger(input.expectedDays) ||
+      input.expectedDays < 1 ||
+      !Number.isInteger(input.completeDays) ||
+      input.completeDays < 0 ||
+      input.completeDays > input.expectedDays ||
+      input.completeCoverage !== input.completeDays / input.expectedDays ||
+      input.contiguous !== (input.completeDays === input.expectedDays) ||
+      !Array.isArray(input.metadata)
+    ) {
+      return { ...info, status: 'invalid_input_quality', result: null };
+    }
     const quality = {
       expectedDays: input.expectedDays,
       completeDays: input.completeDays,
