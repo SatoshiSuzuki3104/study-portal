@@ -1,49 +1,54 @@
-name: NEXUS integrated icon priority diagnostic
+name: NEXUS public deployment readback
 on:
   push:
     branches: [diagnostics/278-pinned-ruff-20261210]
 permissions:
   contents: read
 jobs:
-  audit:
+  readback:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ce438ff5cb6a2305a5f949331982e271924c8273
+          ref: c8b34e1259b81dcbc9a9b86de1223bc54745e36a
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: python -m pip install Pillow==12.3.0 -r tests/requirements-core.txt -r tests/requirements-style.txt
-      - name: Run existing priority queue tests and real 700-icon audit
+      - name: Read only public deployed files and compare exact bytes
         run: |
-          python -m unittest discover -s tests -p test_world_icon_review_priority.py -v
-          python scripts/world_icon_review_priority.py --catalog world500_catalog.json --source assets/world-icons --output "$RUNNER_TEMP/nexus-priority.json"
           python - <<'PY'
-          import json, os, pathlib
-          report = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "nexus-priority.json").read_text())
-          assert report["count"] == 700
-          assert sum(report["priority_counts"].values()) == 700
-          assert report["integrity"]["errors"] == []
-          assert report["review_only"] is True
-          assert len({row["id"] for row in report["items"]}) == 700
-          print("PRIORITY_SUMMARY", json.dumps({k: report[k] for k in ("count", "priority_counts", "candidate_count", "family_counts", "review_only")}, sort_keys=True))
+          import hashlib, json, pathlib, urllib.request, urllib.error
+          from urllib.parse import urlsplit
+          base = "https://satoshisuzuki3104.github.io/study-portal/"
+          paths = ["nexus-discovery.js", "assets/exoplanets/gallery/eso0515a.webp",
+                   "assets/exoplanets/gallery/eso0515d.webp", "assets/exoplanets/gallery/eso1024b.webp",
+                   "assets/exoplanets/gallery/eso1821a.webp",
+                   "assets/world-encyclopedia/status/AGR.01.json",
+                   "assets/world-encyclopedia/status/AGR.04.json",
+                   "assets/world-encyclopedia/status/AGR.06.json",
+                   "public-observations/jma-osaka/manifest.json",
+                   "public-observations/jma-osaka/2026-12-09.json"]
+          results = []
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          for path in paths:
+              expected = pathlib.Path(path).read_bytes()
+              url = base + path + ("?v=39" if path == "nexus-discovery.js" else "")
+              row = {"path": path, "expected_bytes": len(expected), "expected_sha256": hashlib.sha256(expected).hexdigest()}
+              try:
+                  req = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "User-Agent": "NEXUS-readonly-deployment-check"})
+                  with opener.open(req, timeout=10) as response:
+                      actual = response.read(len(expected) + 1)
+                      row.update(status=response.status, bytes=len(actual), sha256=hashlib.sha256(actual).hexdigest(), mime=response.headers.get_content_type(), same=actual==expected)
+              except (OSError, urllib.error.URLError) as exc:
+                  row.update(same=False, error=type(exc).__name__, status=getattr(exc, "code", None))
+              results.append(row)
+              print("PUBLIC_READBACK", json.dumps(row, sort_keys=True), flush=True)
+          manifest = json.loads(pathlib.Path(paths[-2]).read_bytes())
+          snapshot = pathlib.Path(paths[-1]).read_bytes()
+          item = manifest["snapshots"][0]
+          assert item["bytes"] == len(snapshot) and item["sha256"] == hashlib.sha256(snapshot).hexdigest()
+          print("PUBLIC_SUMMARY", json.dumps({"matching":sum(x["same"] for x in results), "total":len(results), "snapshot_manifest_local_match":True}), flush=True)
+          raise SystemExit(0 if all(x["same"] and x.get("status")==200 for x in results) else 1)
           PY
-          git diff --exit-code
-          test -z "$(git status --porcelain)"
-      - name: Existing preflight
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          python scripts/preflight.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nexus-priority-review-only
-          path: ${{ runner.temp }}/nexus-priority.json
-          if-no-files-found: ignore
-          retention-days: 7
