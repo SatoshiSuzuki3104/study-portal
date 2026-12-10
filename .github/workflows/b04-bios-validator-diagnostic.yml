@@ -1,90 +1,61 @@
-name: Natural science integration actual-content browser verification
+name: Natural science official isolated pack validation
 on:
   push:
     branches: ['diagnostics/b04-bios-agr01-06-validator-20261210']
 permissions:
   contents: read
 jobs:
-  render:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - pr: 76
+            head: '2663aa94c58a5552d1417216f79f082df829c303'
+            ids: 'WX.51'
+            files: 19
+            paths: |
+              assets/world-encyclopedia/items/WX.51.json
+              assets/world-encyclopedia/status/WX.51.json
+              assets/world-encyclopedia/figures/WX.51
+              assets/world-encyclopedia/notes/WX.51
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'a5ba2648bf5935dff2d5cee8a27fe7c96bced2c6'
+          ref: '106c343c072e09d0de07ac94c3ffe117a26e6e82'
+          fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m pip install jsonschema Pillow
       - uses: actions/checkout@v4
         with:
-          ref: '0120ca96eba3be33d69238985d9016aaaac75a0f'
-          path: diagnostic
+          ref: ${{ matrix.head }}
+          path: input
           persist-credentials: false
-          sparse-checkout: |
-            diagnostics/b04_render.py
+          sparse-checkout: ${{ matrix.paths }}
           sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: '47d81d77d815d0af186d6a7af94c291624ecf734'
-          path: input1
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.01.json
-            assets/world-encyclopedia/status/AGR.01.json
-            assets/world-encyclopedia/figures/AGR.01
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: '76df722b426a45c5f9f4964d01d04700c848dccb'
-          path: input2
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.04.json
-            assets/world-encyclopedia/status/AGR.04.json
-            assets/world-encyclopedia/figures/AGR.04
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 'e77f1cfe1ea3c7639c1bbc3d9a244c21ced45de0'
-          path: input3
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.06.json
-            assets/world-encyclopedia/status/AGR.06.json
-            assets/world-encyclopedia/figures/AGR.06
-          sparse-checkout-cone-mode: false
-      - name: Verify exact authored content with existing renderer
+      - name: Assemble dedicated pack and run official validator
         shell: bash
+        env:
+          INPUT_SHA: ${{ matrix.head }}
+          ITEM_IDS: ${{ matrix.ids }}
+          EXPECTED_FILES: ${{ matrix.files }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "a5ba2648bf5935dff2d5cee8a27fe7c96bced2c6"
-          test "$(git -C diagnostic rev-parse HEAD)" = "0120ca96eba3be33d69238985d9016aaaac75a0f"
-          PACK="$RUNNER_TEMP/b04-pack"
-          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures}
-          test "$(git -C input1 rev-parse HEAD)" = "47d81d77d815d0af186d6a7af94c291624ecf734"
-          cp "input1/assets/world-encyclopedia/items/AGR.01.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input1/assets/world-encyclopedia/status/AGR.01.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input1/assets/world-encyclopedia/figures/AGR.01" "$PACK/assets/world-encyclopedia/figures/"
-          test "$(git -C input2 rev-parse HEAD)" = "76df722b426a45c5f9f4964d01d04700c848dccb"
-          cp "input2/assets/world-encyclopedia/items/AGR.04.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input2/assets/world-encyclopedia/status/AGR.04.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input2/assets/world-encyclopedia/figures/AGR.04" "$PACK/assets/world-encyclopedia/figures/"
-          test "$(git -C input3 rev-parse HEAD)" = "e77f1cfe1ea3c7639c1bbc3d9a244c21ced45de0"
-          cp "input3/assets/world-encyclopedia/items/AGR.06.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input3/assets/world-encyclopedia/status/AGR.06.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input3/assets/world-encyclopedia/figures/AGR.06" "$PACK/assets/world-encyclopedia/figures/"
-          test "$(find "$PACK" -type f | wc -l)" -eq 30
-          python - <<'PY'
-          from pathlib import Path
-          import os
-          p = Path('diagnostic/diagnostics/b04_render.py')
-          s = p.read_text()
-          old = 'ids=["AGR.01","AGR.02","AGR.03","AGR.04","AGR.05","AGR.06"]'
-          new = 'ids=["AGR.01","AGR.04","AGR.06"]'
-          assert s.count(old) == 1
-          Path(os.environ['RUNNER_TEMP'], 'b04_render.py').write_text(s.replace(old, new))
-          PY
-          python "$RUNNER_TEMP/b04_render.py"
+          test "$(git rev-parse HEAD)" = "106c343c072e09d0de07ac94c3ffe117a26e6e82"
+          test "$(git -C input rev-parse HEAD)" = "$INPUT_SHA"
+          export PACK="$RUNNER_TEMP/natural-science-pack"
+          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
+          for id in $ITEM_IDS; do
+            cp "input/assets/world-encyclopedia/items/$id.json" "$PACK/assets/world-encyclopedia/items/"
+            cp "input/assets/world-encyclopedia/status/$id.json" "$PACK/assets/world-encyclopedia/status/"
+            cp -r "input/assets/world-encyclopedia/figures/$id" "$PACK/assets/world-encyclopedia/figures/"
+            cp -r "input/assets/world-encyclopedia/notes/$id" "$PACK/assets/world-encyclopedia/notes/"
+          done
+          test "$(find "$PACK" -type f | wc -l)" -eq "$EXPECTED_FILES"
+          python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
