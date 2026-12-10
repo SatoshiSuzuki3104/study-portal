@@ -191,10 +191,7 @@ def capture_pr_snapshot(start, end, originals, evidence, get=api):
 
     REST pages cannot establish that deleted or unlinked historical runs never existed.
     """
-    endpoint = (
-        f"repos/{REPO}/pulls?state=all&base=main"
-        "&sort=created&direction=desc&per_page=100"
-    )
+    endpoint = f"repos/{REPO}/pulls?state=all&base=main&sort=created&direction=desc&per_page=100"
     pages = []
     prs = {}
     previous = None

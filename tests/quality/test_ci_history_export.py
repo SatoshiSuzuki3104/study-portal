@@ -129,7 +129,6 @@ class TestCiHistoryExport(unittest.TestCase):
         self.assertFalse(snapshot["cohort_complete"])
         self.assertIsNone(REPORT.report(snapshot)["first_pass_rate"])
 
-
     def test_pr_snapshot_stops_after_crossing_cohort_start(self):
         start = datetime(2026, 12, 8, tzinfo=timezone.utc)
         end = datetime(2026, 12, 9, tzinfo=timezone.utc)
