@@ -8391,21 +8391,28 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       '千早赤阪村',
     ],
   };
+  function osakaAirHourlyValues(row, unit) {
+    const payload = row?.payload;
+    const extra = payload?.extra;
+    const values = extra?.hourly_values;
+    return payload?.canonical_unit === unit &&
+      extra?.hourly_start_jst === row.local_date + 'T00:00' &&
+      Array.isArray(values) &&
+      values.length === 24 &&
+      (row.data_type !== 'OBS' || extra.hourly_time_convention === 'interval_end_1_to_24_JST')
+      ? values
+      : null;
+  }
+  const airMean = (values) =>
+    values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+  const airNumber = (value) => Number(value.toFixed(3)).toLocaleString('ja-JP');
+
   function air07Value(r) {
     if (!r) return '— 未取得';
     if (r.metric_id !== 'AIR.07' || r.data_type !== 'OBS' || r.source_id !== 'osaka_so2_obs')
       return displayValue(r);
-    const p = r.payload,
-      e = p.extra || {},
-      xs = e.hourly_values;
-    if (
-      p.canonical_unit !== 'μg/m³' ||
-      e.hourly_time_convention !== 'interval_end_1_to_24_JST' ||
-      e.hourly_start_jst !== r.local_date + 'T00:00' ||
-      !Array.isArray(xs) ||
-      xs.length !== 24
-    )
-      return '— 有効時別値未確認';
+    const xs = osakaAirHourlyValues(r, 'μg/m³');
+    if (!xs) return '— 有効時別値未確認';
     const i = xs.findLastIndex((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0);
     return i < 0 ? '— 実測欠測' : xs[i].toFixed(3) + ' μg/m³（最新1時間値）';
   }
@@ -8428,8 +8435,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         })),
       ];
     const good = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0,
-      fmtN = (v) => (good(v) ? v.toFixed(3) : '—'),
-      mean = (vs) => (vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null);
+      fmtN = (v) => (good(v) ? v.toFixed(3) : '—');
     const exact = (r, x) =>
       r.metric_id === 'AIR.07' &&
       r.local_date === c.day &&
@@ -8495,18 +8501,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       c.request++;
       refresh();
     }
-    const vals = (x) => {
-      const q = x?.payload,
-        a = q?.extra || {},
-        v = a.hourly_values;
-      return q?.canonical_unit === 'μg/m³' &&
-        a.hourly_start_jst === x.local_date + 'T00:00' &&
-        Array.isArray(v) &&
-        v.length === 24 &&
-        (x.data_type !== 'OBS' || a.hourly_time_convention === 'interval_end_1_to_24_JST')
-        ? v
-        : [];
-    };
+    const vals = (row) => osakaAirHourlyValues(row, 'μg/m³') || [];
     const regions = ['all', ...air07Catalog.municipalities];
     choose(
       '地域',
@@ -8611,7 +8606,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           ),
           el(
             'strong',
-            (valid.length === 24 ? '日平均速報：' : '途中平均：') + fmtN(mean(valid)) + ' μg/m³',
+            (valid.length === 24 ? '日平均速報：' : '途中平均：') + fmtN(airMean(valid)) + ' μg/m³',
           ),
           el(
             'small',
@@ -8767,9 +8762,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         el('strong', '共通有効時間：' + aligned.length + ' / ' + (mixed ? 23 : 24)),
       );
       if (aligned.length) {
-        const base = mean(aligned.map((x) => x[1][0]));
+        const base = airMean(aligned.map((x) => x[1][0]));
         for (let j = 0; j < pins.length; j++) {
-          const avg = mean(aligned.map((x) => x[1][j]));
+          const avg = airMean(aligned.map((x) => x[1][j]));
           cmp.append(
             el(
               'p',
@@ -9003,16 +8998,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     r.payload.extra?.station_catalog?.status_circle === true;
   const osakaAirValid = (r) => {
     const e = r?.payload?.extra || {},
-      s = osakaAirByMetric.get(r?.metric_id);
-    return osakaAirObs(r) &&
-      s &&
-      e.parameter_code === s.code &&
-      r.payload.canonical_unit === s.unit &&
-      e.hourly_start_jst === r.local_date + 'T00:00' &&
-      e.hourly_time_convention === 'interval_end_1_to_24_JST' &&
-      Array.isArray(e.hourly_values) &&
-      e.hourly_values.length === 24
-      ? e.hourly_values.map((v) =>
+      s = osakaAirByMetric.get(r?.metric_id),
+      values = s ? osakaAirHourlyValues(r, s.unit) : null;
+    return osakaAirObs(r) && values && e.parameter_code === s.code
+      ? values.map((v) =>
           s.code === 'WD'
             ? typeof v === 'string' &&
               /^(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW|CALM)$/.test(v)
@@ -9040,12 +9029,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     let total = a.reduce((x, y) => x + y, 0);
     return s.aggregation === 'sum' ? total : total / a.length;
   }
-  const osakaAirFmt = (v) =>
-    v == null
-      ? '—'
-      : typeof v === 'number'
-        ? Number(v.toFixed(3)).toLocaleString('ja-JP')
-        : String(v);
+  const osakaAirFmt = (v) => (v == null ? '—' : typeof v === 'number' ? airNumber(v) : String(v));
   function osakaAirValue(r) {
     if (!osakaAirObs(r)) return air07Value(r);
     let xs = osakaAirValid(r),
@@ -9196,7 +9180,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       p = f.payload,
       e = p.extra || {},
       ov = osakaAirValid(o),
-      fv = e.hourly_values,
+      fv = spec ? osakaAirHourlyValues(f, spec.unit) : null,
       vars = {
         SO2: 'sulphur_dioxide',
         NO2: 'nitrogen_dioxide',
@@ -9211,13 +9195,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       f.data_type !== 'FCST' ||
       o.metric_id !== f.metric_id ||
       o.local_date !== f.local_date ||
-      p.canonical_unit !== spec.unit ||
+      !fv ||
       !vars[spec.code] ||
       e.variable !== vars[spec.code] ||
-      !['om_air', 'om_air07_region', 'om_hourly'].includes(f.source_id) ||
-      e.hourly_start_jst !== f.local_date + 'T00:00' ||
-      !Array.isArray(fv) ||
-      fv.length !== 24
+      !['om_air', 'om_air07_region', 'om_hourly'].includes(f.source_id)
     )
       return [];
     // Only known instantaneous variables from the legacy expanded.py adapter and p4 CAMS; approximate hourly mean from endpoints.
@@ -9584,8 +9565,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             let pairs = osakaAirModelPairs(o, f);
             if (!pairs.length) continue;
             matched++;
-            let ds = pairs.map(([a, b]) => b - a),
-              mean = (xs) => xs.reduce((x, y) => x + y, 0) / xs.length;
+            const ds = pairs.map(([a, b]) => b - a);
             comp.append(
               el(
                 'p',
@@ -9595,11 +9575,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
                   '：' +
                   pairs.length +
                   '共通区間 ｜ Bias ' +
-                  osakaAirFmt(mean(ds)) +
+                  osakaAirFmt(airMean(ds)) +
                   ' ｜ MAE ' +
-                  osakaAirFmt(mean(ds.map(Math.abs))) +
+                  osakaAirFmt(airMean(ds.map(Math.abs))) +
                   ' ｜ RMSE ' +
-                  osakaAirFmt(Math.sqrt(mean(ds.map((x) => x * x)))) +
+                  osakaAirFmt(Math.sqrt(airMean(ds.map((x) => x * x)))) +
                   ' ' +
                   spec.unit,
               ),
@@ -10807,13 +10787,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       return osakaAirPanel('AIR.07', rs);
     const panel = el('section', '', 'world503-line air07-panel');
     panel.dataset.metricId = 'AIR.07';
+    const isLegacyObs = (r) =>
+      r?.data_type === 'OBS' &&
+      r.source_id === 'osaka_so2_obs' &&
+      r.location_id === 'osaka-air:252';
     const obs = rs
-      .filter(
-        (r) =>
-          r.data_type === 'OBS' &&
-          r.source_id === 'osaka_so2_obs' &&
-          r.location_id === 'osaka-air:252',
-      )
+      .filter(isLegacyObs)
       .sort((a, b) => String(b.payload.fetched_at).localeCompare(String(a.payload.fetched_at)))[0];
     const forecastRows = rs
       .filter((r) => r.data_type === 'FCST' && r.source_id === 'om_air')
@@ -10822,7 +10801,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       (r) => comparisonKey(r) === comparisonKey(forecastRows[0]),
     );
     const good = (v) => typeof v === 'number' && Number.isFinite(v),
-      format = (v) => (good(v) ? Number(v.toFixed(3)).toLocaleString('ja-JP') : '—');
+      format = (v) => (good(v) ? airNumber(v) : '—');
     const op = obs?.payload,
       oe = op?.extra || {},
       day = currentDate;
@@ -10833,21 +10812,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     const jst = (day, i) =>
       i === 24 ? day + ' 24:00 JST' : day + ' ' + String(i).padStart(2, '0') + ':00 JST';
     // Keep partial observations out of the stored daily series; derive a display-only mean.
-    const validObs = (r) =>
-      r?.data_type === 'OBS' &&
-      r.source_id === 'osaka_so2_obs' &&
-      r.location_id === 'osaka-air:252' &&
-      r.payload.canonical_unit === 'μg/m³' &&
-      r.payload.extra?.hourly_time_convention === 'interval_end_1_to_24_JST' &&
-      r.payload.extra?.hourly_start_jst === r.local_date + 'T00:00' &&
-      Array.isArray(r.payload.extra.hourly_values) &&
-      r.payload.extra.hourly_values.length === 24;
     const validVal = (v) => good(v) && v >= 0;
-    const mean = (vs) => vs.reduce((a, b) => a + b, 0) / vs.length;
-    const vals = validObs(obs) ? oe.hourly_values : [];
+    const vals = osakaAirHourlyValues(obs, 'μg/m³') || [];
     const ix = vals.map((v, i) => (validVal(v) ? i : -1)).filter((i) => i >= 0);
     const last = ix.at(-1),
-      meanNow = ix.length ? mean(ix.map((i) => vals[i])) : null;
+      meanNow = airMean(ix.map((i) => vals[i]));
     const dates = (r) => compareDates(r);
     const baseFor = (r, d) => comparisonIndex.get(JSON.stringify([d, comparisonKey(r)]));
     const delta = (v, b, unit) => {
@@ -10869,13 +10838,14 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (obs)
       for (const [label, d] of dates(obs)) {
         const cell = el('div', '', 'world517-cell'),
-          b = baseFor(obs, d);
+          b = baseFor(obs, d),
+          priorValues = isLegacyObs(b) ? osakaAirHourlyValues(b, 'μg/m³') : null;
         cell.append(el('small', label + ' ' + d));
         if (
           !ix.length ||
-          !validObs(b) ||
+          !priorValues ||
           b.payload.extra.conversion_factor !== oe.conversion_factor ||
-          !ix.every((i) => validVal(b.payload.extra.hourly_values[i]))
+          !ix.every((i) => validVal(priorValues[i]))
         ) {
           cell.append(
             el('span', '—'),
@@ -10891,7 +10861,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             ),
           );
         } else {
-          let base = mean(ix.map((i) => b.payload.extra.hourly_values[i])),
+          let base = airMean(ix.map((i) => priorValues[i])),
             z = delta(meanNow, base, 'μg/m³');
           cell.append(
             el(z.sharp ? 'strong' : 'span', z.text, z.sharp ? 'world517-' + z.direction : ''),
@@ -11143,10 +11113,9 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           );
           return;
         }
-        let mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-        add(body, '平均Bias（予報−実測）', format(mean(pairs.map((x) => x[3]))) + ' μg/m³');
-        add(body, 'MAE', format(mean(pairs.map((x) => Math.abs(x[3])))) + ' μg/m³');
-        add(body, 'RMSE', format(Math.sqrt(mean(pairs.map((x) => x[3] ** 2)))) + ' μg/m³');
+        add(body, '平均Bias（予報−実測）', format(airMean(pairs.map((x) => x[3]))) + ' μg/m³');
+        add(body, 'MAE', format(airMean(pairs.map((x) => Math.abs(x[3])))) + ' μg/m³');
+        add(body, 'RMSE', format(Math.sqrt(airMean(pairs.map((x) => x[3] ** 2)))) + ' μg/m³');
         table(body, [
           ['区間 JST', '実測', '予報近似', '差', '相対差'],
           ...pairs.map(([i, o, pred, err]) => [
