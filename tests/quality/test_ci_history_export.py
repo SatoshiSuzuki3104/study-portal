@@ -8,7 +8,7 @@ import unittest
 
 def load(name):
     path = Path(__file__).resolve().parents[2] / "scripts" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
+    spec = importlib.util.spec_from_file_location(f"scripts.{name}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -83,6 +83,44 @@ class TestCiHistoryExport(unittest.TestCase):
         evidence, unavailable = EXPORT.capture_job_evidence([sample()], lambda *a, **k: pages)
         self.assertEqual(evidence[0]["job_pages"], [])
         self.assertEqual(unavailable[0]["reason"], "job_evidence_unavailable")
+
+    def test_incomplete_job_evidence_is_rejected(self):
+        job = {"id": 2, "run_id": 1, "run_attempt": 1, "status": "completed"}
+        other = dict(job, id=3)
+        cases = {
+            "missing": [{"total_count": 2, "jobs": [job]}],
+            "conflicting_totals": [
+                {"total_count": 2, "jobs": [job]},
+                {"total_count": 3, "jobs": [other]},
+            ],
+            "duplicate": [
+                {"total_count": 1, "jobs": [job]},
+                {"total_count": 1, "jobs": [job]},
+            ],
+            "conflicting_duplicate": [
+                {"total_count": 1, "jobs": [job]},
+                {"total_count": 1, "jobs": [dict(job, status="queued")]},
+            ],
+            "empty": [{"total_count": 0, "jobs": []}],
+            "nonterminal": [{"total_count": 1, "jobs": [dict(job, status="queued")]}],
+        }
+        for name, pages in cases.items():
+            with self.subTest(name=name):
+                evidence, unavailable = EXPORT.capture_job_evidence(
+                    [sample()], lambda *a, **k: pages
+                )
+                self.assertEqual(evidence[0]["job_pages"], [])
+                self.assertEqual(
+                    unavailable, [{"run_id": 1, "reason": "job_evidence_unavailable"}]
+                )
+
+        pages = [
+            {"total_count": 2, "jobs": [job]},
+            {"total_count": 2, "jobs": [other]},
+        ]
+        evidence, unavailable = EXPORT.capture_job_evidence([sample()], lambda *a, **k: pages)
+        self.assertEqual(evidence[0]["job_pages"], pages)
+        self.assertEqual(unavailable, [])
 
     def test_observed_cohort_does_not_certify_complete_history(self):
         start = datetime(2026, 12, 8, tzinfo=timezone.utc)

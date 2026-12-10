@@ -14,6 +14,11 @@ from pathlib import Path
 import statistics
 import subprocess
 
+if __package__:
+    from .ci_job_metrics import collect_jobs
+else:
+    from ci_job_metrics import collect_jobs
+
 REPO = "SatoshiSuzuki3104/study-portal"
 WORKFLOW = "nexus-quality.yml"
 
@@ -169,10 +174,11 @@ def capture_job_evidence(originals, get=api):
                 pages = get(endpoint, paginate=True)
                 if not isinstance(pages, list) or not pages:
                     raise ValueError("Missing job pages")
-                for page in pages:
-                    for job in page["jobs"]:
-                        if job["run_id"] != run["id"] or job.get("run_attempt") != 1:
-                            raise ValueError("Job belongs to a different attempt")
+                jobs, complete = collect_jobs(run, pages)
+                if not complete or sum(len(page["jobs"]) for page in pages) != len(jobs):
+                    raise ValueError("Incomplete or duplicate job evidence")
+                if any(job.get("status") != "completed" for job in jobs):
+                    raise ValueError("Job evidence is not terminal")
             except (RuntimeError, ValueError, KeyError, TypeError):
                 pages = []
                 unavailable.append({"run_id": run["id"], "reason": "job_evidence_unavailable"})
