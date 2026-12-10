@@ -13,19 +13,19 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - pr: 76
-            head: '2663aa94c58a5552d1417216f79f082df829c303'
-            ids: 'WX.51'
-            files: 19
+          - pr: 463
+            head: '5945b018fe7fb8a139d1b855e6675ac9caf67bd9'
+            ids: 'GHG.01'
+            files: 13
             paths: |
-              assets/world-encyclopedia/items/WX.51.json
-              assets/world-encyclopedia/status/WX.51.json
-              assets/world-encyclopedia/figures/WX.51
-              assets/world-encyclopedia/notes/WX.51
+              assets/world-encyclopedia/items/GHG.01.json
+              assets/world-encyclopedia/status/GHG.01.json
+              assets/world-encyclopedia/figures/GHG.01
+              assets/world-encyclopedia/notes/GHG.01
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '106c343c072e09d0de07ac94c3ffe117a26e6e82'
+          ref: 'b9b541302b341ca3c3e178f2d3f6d39dd68157d6'
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -47,7 +47,7 @@ jobs:
           EXPECTED_FILES: ${{ matrix.files }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "106c343c072e09d0de07ac94c3ffe117a26e6e82"
+          test "$(git rev-parse HEAD)" = "b9b541302b341ca3c3e178f2d3f6d39dd68157d6"
           test "$(git -C input rev-parse HEAD)" = "$INPUT_SHA"
           export PACK="$RUNNER_TEMP/natural-science-pack"
           mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
@@ -59,3 +59,34 @@ jobs:
           done
           test "$(find "$PACK" -type f | wc -l)" -eq "$EXPECTED_FILES"
           python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
+
+  published-content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'b9b541302b341ca3c3e178f2d3f6d39dd68157d6'
+          persist-credentials: false
+      - name: Read only published agricultural static assets and compare bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b9b541302b341ca3c3e178f2d3f6d39dd68157d6"
+          python - <<'PY'
+          import hashlib, json, pathlib, urllib.request
+          base = "https://satoshisuzuki3104.github.io/study-portal/"
+          root = pathlib.Path("assets/world-encyclopedia")
+          for id in ("AGR.01", "AGR.04", "AGR.06"):
+              paths = [root / "items" / (id + ".json"), root / "status" / (id + ".json")]
+              paths.extend(sorted((root / "figures" / id).glob("*.svg")))
+              for p in paths:
+                  with urllib.request.urlopen(base + p.as_posix(), timeout=15) as response:
+                      assert response.status == 200, (p, response.status)
+                      actual = response.read(2000000)
+                  expected = p.read_bytes()
+                  assert actual == expected, (str(p), hashlib.sha256(actual).hexdigest(), hashlib.sha256(expected).hexdigest())
+              status = json.loads(paths[1].read_bytes())
+              assert status["revision"] == 3 and status["status"] == "作成中"
+              print("PUBLISHED PASS", id, len(paths), "revision", status["revision"], flush=True)
+          PY
