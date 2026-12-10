@@ -53,5 +53,19 @@ class EgovLawUpdateTests(unittest.TestCase):
                 parse(raw, DAY, NOW)
 
 
+    def test_reject_dtd_in_utf16(self):
+        xml = fixture().decode("utf-8")
+        malicious = (
+            '<!DOCTYPE DataRoot [<!ENTITY sample "harmless">]>'
+            + xml.replace("架空の試験法", "&sample;")
+        )
+        for encoding, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):
+            with self.subTest(encoding=encoding):
+                valid = bom + xml.encode(encoding)
+                self.assertEqual(parse(valid, DAY, NOW)[0]["metric_id"], "SOC.15")
+                for document in (malicious, "<!DOCTYPE DataRoot>" + xml):
+                    with self.assertRaises(ValueError):
+                        parse(bom + document.encode(encoding), DAY, NOW)
+
 if __name__ == "__main__":
     unittest.main()
