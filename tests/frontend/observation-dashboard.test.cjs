@@ -814,3 +814,65 @@ test('MAD flags only exploratory candidates and rejects degenerate samples', () 
   assert.equal(d.madCandidates(new Map([['2024-01-01', 1]])), null);
   assert.equal(d.madCandidates(new Map([...values].map(([date]) => [date, 5]))), null);
 });
+
+test('clock auto axis resolves minute-level changes and respects the day boundary', () => {
+  const values = new Map();
+  values.set('a', 6 + 12 / 60);
+  values.set('b', 6 + 18 / 60);
+  const series = [{ values }];
+  const range = d.clockBounds(series, null);
+  assert.ok(range.lo < 6 + 12 / 60 && range.hi > 6 + 18 / 60);
+  assert.ok(range.hi - range.lo < 0.5);
+  assert.equal(d.clockTickLabel(6 + 12 / 60), '06:12');
+  assert.equal(d.clockTickLabel(24), '24:00');
+  assert.equal(d.clockBounds(series, [0, 24]).hi, 24);
+  for (const value of [0, 23 + 59 / 60]) {
+    const edge = d.clockBounds([{ values: new Map([['a', value]]) }], null);
+    assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
+    assert.ok(edge.lo <= value && value <= edge.hi);
+  }
+});
+
+test('chart picker defaults to multiple parameters and keeps explicit detail accessible', () => {
+  const cards = d.makeCards();
+  assert.equal(d.defaultChartSelection(cards[0], 'integrated', false, false), true);
+  const single = cards.find((card) => card.metrics.length === 1);
+  assert.equal(d.defaultChartSelection(single, 'integrated', false, false), false);
+  assert.equal(d.defaultChartSelection(single, 'detail', false, false), true);
+  assert.equal(d.defaultChartSelection(single, 'integrated', true, false), true);
+  assert.equal(d.defaultChartSelection(single, 'integrated', false, true), true);
+  const key = d.chartSelectionId(single, 'integrated');
+  assert.equal(d.parseChartSelection(JSON.stringify([[key, false]])).get(key), false);
+  assert.equal(d.parseChartSelection('invalid').size, 0);
+  assert.notEqual(key, d.chartSelectionId(single, 'detail'));
+});
+
+test('insight selects only aligned related metrics and excludes incompatible or ambiguous data', () => {
+  const make = (id, kind = 'OBS', location = 'l', timezone = 'Asia/Tokyo') => {
+    const record = row(id, 1, '2026-01-01', {
+      date_basis: 'local',
+      aggregation_timezone: timezone,
+    });
+    record.data_type = kind;
+    record.location_id = location;
+    return {
+      id,
+      key: d.identity(record),
+      values: new Map([
+        ['2026-01-01', 1],
+        ['2026-01-02', 2],
+      ]),
+    };
+  };
+  const a = make('WX.01');
+  const b = make('WX.08');
+  const card = { category: 'WX', period: 'day' };
+  const select = (candidates) =>
+    d.selectInsightRelated([a], candidates, card, '2026-01-01', '2026-01-02');
+  assert.equal(select([b]).length, 1);
+  assert.equal(select([make('WX.08', 'FCST')]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'other')]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'l', 'UTC')]).length, 0);
+  assert.equal(select([{ ...b, values: new Map([['2026-01-01', 1]]) }]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'l', '')]).length, 0);
+});
