@@ -2471,25 +2471,55 @@
       const article = node('article', 'nx-discovery-card');
       article.dataset.natureId = item.id;
       const art = node('div', 'nx-discovery-art');
-      const show = action('実写真を表示', () => {
+      let observer = null;
+      let loading = false;
+      const show = action('実写真を表示', loadNaturePhoto);
+      function stopObserving() {
+        if (!observer) return;
+        observer.disconnect();
+        photoObservers.delete(observer);
+        observer = null;
+      }
+      function loadNaturePhoto() {
+        if (loading || !art.isConnected) return;
+        stopObserving();
+        loading = true;
+        show.disabled = true;
+        show.textContent = '画像取得中';
         const img = node('img', 'nx-discovery-photo');
         img.alt = item.caption;
         img.referrerPolicy = 'no-referrer';
         img.decoding = 'async';
-        img.loading = 'lazy';
+        img.addEventListener(
+          'load',
+          () => {
+            if (art.isConnected) art.replaceChildren(img);
+          },
+          { once: true },
+        );
         img.addEventListener(
           'error',
           () => {
-            art.replaceChildren(show);
+            loading = false;
+            if (!art.isConnected) return;
+            show.disabled = false;
             show.textContent = '取得できませんでした・再試行';
           },
           { once: true },
         );
-        art.replaceChildren(img);
         img.src = item.image;
-      });
+      }
       art.append(show);
-      show.click();
+      if (typeof IntersectionObserver === 'function') {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) loadNaturePhoto();
+          },
+          { root: dialog },
+        );
+        observer.observe(art);
+        photoObservers.add(observer);
+      }
       article.append(
         art,
         node('small', '', item.caption + '｜撮影 ' + item.date),
