@@ -35,8 +35,8 @@ function verify(source) {
     check(facts[i].length === 2, 'Concept notes missing: ' + i);
     const svg = row[4]();
     if (row[1] === '層流の速度分布') {
-      const durations = [...svg.matchAll(/animation-duration:([\d.]+)s/g)].map(
-        (match) => Number(match[1]),
+      const durations = [...svg.matchAll(/animation-duration:([\d.]+)s/g)].map((match) =>
+        Number(match[1]),
       );
       check(durations.length === 9, 'Laminar flow must show nine moving traces');
       check(
