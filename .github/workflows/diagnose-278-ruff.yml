@@ -1,4 +1,4 @@
-name: CI history pinned Ruff diagnostic
+name: NEXUS pinned Ruff diagnostic
 on:
   push:
     branches:
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1ee0c87a1ed422bc06eb4a71964b4121d9d87a0e
+          ref: a5f7e63e0740f70ca38ef8771b25caf3e449ec03
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -23,23 +23,17 @@ jobs:
           ruff --version
           python - <<'PY'
           import ast, pathlib, subprocess, hashlib, base64
-          files = {
-              "scripts/ci_history_export.py": "20918d603db28461c32d8bdae153cda744d016cf",
-              "tests/quality/test_ci_history_export.py": "4a4eec65e54cfcc8ebe878ba05d11ca1ac96308e",
-          }
-          for i, (name, sha) in enumerate(files.items()):
-              p = pathlib.Path(name)
-              old = p.read_bytes()
-              assert subprocess.check_output(["git", "hash-object", str(p)], text=True).strip() == sha
-              subprocess.run(["ruff", "format", str(p)], check=True)
-              new = p.read_bytes()
-              assert ast.dump(ast.parse(old)) == ast.dump(ast.parse(new))
-              subprocess.run(["ruff", "format", "--check", str(p)], check=True)
-              data = base64.b64encode(new).decode("ascii")
-              print(f"FMTMETA:{i}:{len(new)}:{hashlib.sha256(new).hexdigest()}")
-              print(f"FMTBLOB:{i}:" + subprocess.check_output(["git", "hash-object", str(p)], text=True).strip())
-              for offset in range(0, len(data), 2000):
-                  print(f"FMTDATA:{i}:{offset}:{data[offset:offset+2000]}")
+          p = pathlib.Path("tests/browser/test_discovery.py")
+          old = p.read_bytes()
+          assert subprocess.check_output(["git", "hash-object", str(p)], text=True).strip() == "3b7ecdd6f87eddda08812b379f8ad42d795b9760"
+          subprocess.run(["ruff", "format", str(p)], check=True)
+          new = p.read_bytes()
+          assert ast.dump(ast.parse(old)) == ast.dump(ast.parse(new))
+          subprocess.run(["ruff", "format", "--check", str(p)], check=True)
+          data = base64.b64encode(new).decode("ascii")
+          print(f"FMTMETA:0:{len(new)}:{hashlib.sha256(new).hexdigest()}")
+          print("FMTBLOB:0:" + subprocess.check_output(["git", "hash-object", str(p)], text=True).strip())
+          for offset in range(0, len(data), 2000):
+              print(f"FMTDATA:0:{offset}:{data[offset:offset+2000]}")
           PY
-          python -m unittest discover -s tests/quality -p test_ci_history_export.py -v
-          git diff -- scripts/ci_history_export.py tests/quality/test_ci_history_export.py
+          git diff --stat -- tests/browser/test_discovery.py
