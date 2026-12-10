@@ -103,3 +103,30 @@ test('crypto provider failures remain visible and valid snapshots preserve zero 
   assert.equal(record.result.r, null);
   assert.equal(await replay.verify(record), true);
 });
+
+test('hidden properties and accessors cannot disappear from analysis hashes', async () => {
+  const record = await replay.manifest(args);
+  const symbol = { x: 1, [Symbol('hidden')]: 2 };
+  const hidden = Object.defineProperty({ x: 1 }, 'hidden', { value: 2 });
+  const extra = Object.assign([1], { extra: 2 });
+  let calls = 0;
+  const getter = {
+    get x() {
+      calls++;
+      return 1;
+    },
+  };
+  const arrayGetter = Object.defineProperty([1], '0', {
+    get() {
+      calls++;
+      return 1;
+    },
+  });
+  for (const value of [symbol, hidden, extra, getter, arrayGetter]) {
+    await assert.rejects(() => replay.digest(value), { name: 'TypeError' });
+    await assert.rejects(() => replay.manifest({ ...args, input: value }), { name: 'TypeError' });
+    assert.equal(await replay.verify({ ...record, input: value }), false);
+  }
+  assert.equal(calls, 0);
+  assert.equal(await replay.verify(record), true);
+});

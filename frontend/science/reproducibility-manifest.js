@@ -1,5 +1,13 @@
 /* Canonical JSON and content digests for reproducible analysis records. */
 function createScienceReproducibility(cryptoProvider) {
+  function ownData(value, key) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+      throw new TypeError('enumerable data properties required');
+    }
+    return descriptor.value;
+  }
+
   function canonical(value) {
     if (value === null || typeof value === 'boolean' || typeof value === 'string') {
       return JSON.stringify(value);
@@ -9,23 +17,33 @@ function createScienceReproducibility(cryptoProvider) {
       return JSON.stringify(value);
     }
     if (Array.isArray(value)) {
+      if (Reflect.ownKeys(value).length !== value.length + 1) {
+        throw new TypeError('array must contain only dense elements');
+      }
       const entries = [];
       for (let i = 0; i < value.length; i++) {
         if (!Object.hasOwn(value, i)) throw new TypeError('sparse array');
-        entries.push(canonical(value[i]));
+        entries.push(canonical(ownData(value, i)));
       }
       return '[' + entries.join(',') + ']';
     }
-    if (value && Object.prototype.toString.call(value) === '[object Object]') {
+    if (value && typeof value === 'object') {
       const proto = Object.getPrototypeOf(value);
       if (proto !== null && Object.getPrototypeOf(proto) !== null) {
         throw new TypeError('plain records required');
       }
+      const keys = Reflect.ownKeys(value);
+      if (keys.some((key) => typeof key !== 'string')) {
+        throw new TypeError('symbol keys are not supported');
+      }
+      if (Object.prototype.toString.call(value) !== '[object Object]') {
+        throw new TypeError('plain records required');
+      }
       return (
         '{' +
-        Object.keys(value)
+        keys
           .sort()
-          .map((key) => JSON.stringify(key) + ':' + canonical(value[key]))
+          .map((key) => JSON.stringify(key) + ':' + canonical(ownData(value, key)))
           .join(',') +
         '}'
       );
