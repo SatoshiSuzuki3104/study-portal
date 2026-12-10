@@ -133,12 +133,6 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
-      # Temporary diagnostic for PR #539; remove before merge.
-      - name: Show exact Discovery formatting difference
-        if: failure()
-        run: |
-          node node_modules/prettier/bin/prettier.cjs nexus-discovery.js > /tmp/discovery-formatted.js
-          diff -u nexus-discovery.js /tmp/discovery-formatted.js || test "$?" -eq 1
 
   provider-regression:
     runs-on: ubuntu-24.04
