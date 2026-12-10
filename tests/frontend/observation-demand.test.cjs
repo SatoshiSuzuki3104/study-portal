@@ -51,3 +51,17 @@ test('reset and date change reject old completion', async () => {
   assert.equal(await old, false);
   assert.equal(await fresh, true);
 });
+
+const template = fs.readFileSync('frontend/world/world.template.js', 'utf8');
+const coverageSource = template.match(/  function coverageCountLabel\([\s\S]*?\n  }/)[0];
+const coverageCountLabel = vm.runInNewContext(coverageSource + '\ncoverageCountLabel');
+
+test('unloaded annual and monthly statistics are not reported as zero saved', () => {
+  assert.equal(coverageCountLabel(0, 9, 9), '期間統計未確認（9項目）');
+  assert.equal(
+    coverageCountLabel(2, 10, 8),
+    '確認済み保存値 2 / 2 ｜ 期間統計未確認 8項目（全10項目）',
+  );
+  assert.equal(coverageCountLabel(5, 9, 0), '5 / 9 選択日・期間統計の保存値あり');
+  assert.equal(coverageCountLabel(0, 9, 0), '0 / 9 選択日・期間統計の保存値あり');
+});
