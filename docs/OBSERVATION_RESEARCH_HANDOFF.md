@@ -11,3 +11,7 @@ Base: 1c539cdc39a4080234d565a6887a345f9fa49f6c. Completes a missing connector id
 ## Follow-up hardening
 
 The scope and nonnegative integer epoch are captured as primitive values before navigation. A host mutating the same session object cannot bypass the check. Guest/public scopes and invalid epochs are rejected. One action per root, detached roots cannot act, and dispose is idempotent. The actual host must supply a monotonically changing authentication epoch and authorized opaque scope. Added synthetic tests for in-place mutation, confirmation-time scope change, invalid session and UI lifecycle; no shared paths touched.
+
+## Dashboard identity contract
+
+For actual graph integration, pass the public observation series key from the existing dashboard unchanged as `item.key`. The full 32-position identity tuple (including dataset, adapter, aggregation, observation window and forecast snapshot) is preserved in the draft only when all selected series supply matching canonical keys. Malformed keys, mixed keyed/unkeyed selections and duplicate identities are rejected; unsupported structured provenance values and oversized drafts fail closed. Legacy metadata-only callers remain explicitly marked `display_metadata_only` and must not be used for the actual graph host. The tuple is provenance metadata, not raw values or authentication state. The source host must only supply public observation identity and must not attach credentials. No shared host changes in this PR.

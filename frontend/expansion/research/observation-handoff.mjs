@@ -36,6 +36,46 @@ function validSnapshot(value) {
   return text;
 }
 
+// Preserve the dashboard's public observation identity; never infer it from display labels.
+function readSeriesIdentity(key, row) {
+  if (typeof key !== 'string' || key.length > 1200) return null;
+  let parts;
+  try {
+    parts = JSON.parse(key);
+  } catch {
+    return null;
+  }
+  if (
+    !Array.isArray(parts) ||
+    parts.length !== 32 ||
+    JSON.stringify(parts) !== key ||
+    [row.id, row.source, row.location, row.kind, row.unit].some(
+      (value, index) => parts[index] !== value,
+    ) ||
+    parts[31] !== (row.snapshot ?? null)
+  ) {
+    return null;
+  }
+  const scalar = (value) =>
+    value === null ||
+    (typeof value === 'string' &&
+      value.length <= 160 &&
+      !/[\u0000-\u001f\u007f]/.test(value)) ||
+    (typeof value === 'number' && Number.isFinite(value));
+  if (!parts.slice(0, 30).every(scalar)) return null;
+  const window = parts[30];
+  if (
+    window !== null &&
+    (!Array.isArray(window) ||
+      window.length !== 2 ||
+      !window.every(Number.isFinite) ||
+      window[1] <= 0)
+  ) {
+    return null;
+  }
+  return parts;
+}
+
 export function buildObservationResearchDraft(selection, catalog) {
   if (!selection || !(catalog instanceof Map)) return null;
   const { series, start, end, period, style } = selection;
@@ -45,6 +85,7 @@ export function buildObservationResearchDraft(selection, catalog) {
   // Transformed, text and event charts need a separate evidence contract.
   if (!['line', 'bar', 'point', 'stack', 'snapshot'].includes(style)) return null;
   const rows = [];
+  const keyed = series.some((item) => item && Object.hasOwn(item, 'key'));
   const seen = new Set();
   for (const item of series) {
     if (!item || item.valueType === 'text') return null;
@@ -59,15 +100,22 @@ export function buildObservationResearchDraft(selection, catalog) {
     if (!['OBS', 'FCST', 'ANALYSIS', 'DERIVED', 'CALC'].includes(kind)) return null;
     const snapshot = kind === 'FCST' ? validSnapshot(item.snapshot) : null;
     if (kind === 'FCST' && !snapshot) return null;
-    const key = JSON.stringify([id, source, unit, location, kind, snapshot]);
+    const row = { id, name, source, unit, location, kind, ...(snapshot ? { snapshot } : {}) };
+    if (keyed) {
+      const identity = readSeriesIdentity(item.key, row);
+      if (!identity) return null;
+      row.identity = identity;
+    }
+    const key = keyed ? item.key : JSON.stringify([id, source, unit, location, kind, snapshot]);
     if (seen.has(key)) return null;
     seen.add(key);
-    rows.push({ id, name, source, unit, location, kind, ...(snapshot ? { snapshot } : {}) });
+    rows.push(row);
   }
   const names = [...new Set(rows.map((row) => row.name))];
   const question = `${names.join('・')}の変動を説明する原理、関連研究、検証方法は何か？`;
   const context = JSON.stringify({
     note: 'グラフの表示条件のみ。数値・因果関係・品質・原典の真正性は未照合。',
+    identityStatus: keyed ? 'dashboard_identity' : 'display_metadata_only',
     start,
     end,
     period,

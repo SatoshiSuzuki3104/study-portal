@@ -165,3 +165,34 @@ test('research action is explicit, unique and disposable', async () => {
   mountObservationResearchAction(root, options)();
   assert.equal(removed, 4);
 });
+
+test('dashboard identity preserves distinct aggregation windows and rejects ambiguous metadata', async () => {
+  const { buildObservationResearchDraft } = await import(modulePath);
+  const catalog = new Map([['WX.01', { name: '最高気温', supported: true }]]);
+  const row = { id: 'WX.01', source: 'jma_obs', unit: '℃', location: 'osaka', kind: 'OBS' };
+  const identity = (aggregation, window = [0, 86400000]) => {
+    const parts = Array(32).fill(null);
+    parts.splice(0, 7, row.id, row.source, row.location, row.kind, row.unit, 'dataset', 'adapter');
+    parts[19] = aggregation;
+    parts[30] = window;
+    return JSON.stringify(parts);
+  };
+  const a = { ...row, key: identity('daily_max') };
+  const b = { ...row, key: identity('daily_mean') };
+  const build = (series) =>
+    buildObservationResearchDraft(
+      { start: '2026-12-01', end: '2026-12-09', period: 'day', style: 'line', series },
+      catalog,
+    );
+  const context = JSON.parse(build([a, b]).context);
+  assert.equal(context.identityStatus, 'dashboard_identity');
+  assert.equal(context.series[0].identity[19], 'daily_max');
+  assert.equal(context.series[1].identity[19], 'daily_mean');
+  assert.equal(build([a, a]), null);
+  assert.equal(build([a, row]), null);
+  assert.equal(build([{ ...a, location: 'other' }]), null);
+  assert.equal(build([{ ...a, key: 'invalid' }]), null);
+  assert.equal(build([{ ...a, key: identity('daily_max', [0, 0]) }]), null);
+  assert.equal(build([{ ...a, key: identity({ token: 'secret' }) }]), null);
+  assert.equal(JSON.parse(build([row]).context).identityStatus, 'display_metadata_only');
+});
