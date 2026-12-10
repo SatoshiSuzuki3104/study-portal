@@ -771,6 +771,301 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P34: [
+        'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
+        'Public Domain',
+      ],
+      P35: [
+        'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'CC BY 2.0',
+      ],
+      P04: [
+        'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
+        'https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png',
+        'CC BY-SA 3.0',
+      ],
+      P22: [
+        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/f/f7/Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'Public Domain',
+      ],
+      P41: [
+        'https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg',
+        'Public Domain',
+      ],
+      P45: [
+        'https://commons.wikimedia.org/wiki/File:Columnar_basalt_King_George_Island.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Columnar_basalt_King_George_Island.JPG/330px-Columnar_basalt_King_George_Island.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P47: [
+        'https://commons.wikimedia.org/wiki/File:Pillow_lava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Pillow_lava.jpg/330px-Pillow_lava.jpg',
+        'CC BY 4.0',
+      ],
+      P48: [
+        'https://commons.wikimedia.org/wiki/File:PahoehoeLava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/PahoehoeLava.jpg/250px-PahoehoeLava.jpg',
+        'Public Domain',
+      ],
+      P39: [
+        'https://commons.wikimedia.org/wiki/File:Pancake_ice.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Pancake_ice.jpg/330px-Pancake_ice.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P25: [
+        'https://commons.wikimedia.org/wiki/File:Roll-cloud.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Roll-cloud.JPG/330px-Roll-cloud.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P08: [
+        'https://commons.wikimedia.org/wiki/File:Copy_of_zodiacal_light.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Copy_of_zodiacal_light.jpg/330px-Copy_of_zodiacal_light.jpg',
+        'CC BY 3.0',
+      ],
+      P62: [
+        'https://commons.wikimedia.org/wiki/File:Cheveux_de_glace,_Hair_ice.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Cheveux_de_glace%2C_Hair_ice.jpg/330px-Cheveux_de_glace%2C_Hair_ice.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P31: [
+        'https://commons.wikimedia.org/wiki/File:Waterspout_S_Florida.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Waterspout_S_Florida.jpg/250px-Waterspout_S_Florida.jpg',
+        'CC BY 4.0',
+      ],
+      P26: [
+        'https://commons.wikimedia.org/wiki/File:Shelf_cloud_1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/b/bf/Shelf_cloud_1.jpg',
+        'CC BY 2.5',
+      ],
+      P12: [
+        'https://commons.wikimedia.org/wiki/File:Lenticular.cloud.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Lenticular.cloud.jpg/250px-Lenticular.cloud.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P23: [
+        'https://commons.wikimedia.org/wiki/File:Mammatus_clouds.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mammatus_clouds.jpg/330px-Mammatus_clouds.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P21: [
+        'https://commons.wikimedia.org/wiki/File:SunPillar-Osaka-20080706.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/01/SunPillar-Osaka-20080706.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P24: [
+        'https://commons.wikimedia.org/wiki/File:Cb_virga_1.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/c/c6/Cb_virga_1.JPG',
+        'CC BY-SA 3.0',
+      ],
+      T42: [
+        'https://commons.wikimedia.org/wiki/File:Yomikaki_power_station.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yomikaki_power_station.jpg/330px-Yomikaki_power_station.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T36: [
+        'https://commons.wikimedia.org/wiki/File:Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology(JAMSTEC)_(Yokosuka,_Japan).JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG/330px-Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG',
+        'CC0 1.0',
+      ],
+      T37: [
+        'https://commons.wikimedia.org/wiki/File:Earth_Simulator_3_PB111946.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Earth_Simulator_3_PB111946.jpg/330px-Earth_Simulator_3_PB111946.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T94: [
+        'https://commons.wikimedia.org/wiki/File:Shingu-2267-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Shingu-2267-r1.jpg/330px-Shingu-2267-r1.jpg',
+        'Public Domain',
+      ],
+      T41: [
+        'https://commons.wikimedia.org/wiki/File:Okutataragi_power_station_substation.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Okutataragi_power_station_substation.jpg/330px-Okutataragi_power_station_substation.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T67: [
+        'https://commons.wikimedia.org/wiki/File:Water_diversion_facility_of_Tone_weir.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Water_diversion_facility_of_Tone_weir.jpg/330px-Water_diversion_facility_of_Tone_weir.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T70: [
+        'https://commons.wikimedia.org/wiki/File:Tone_River_Estuary_Weir_05.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tone_River_Estuary_Weir_05.jpg/330px-Tone_River_Estuary_Weir_05.jpg',
+        'CC BY 3.0',
+      ],
+      T85: [
+        'https://commons.wikimedia.org/wiki/File:Nagaragawa_Mouth_of_River_Floodgate-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Nagaragawa_Mouth_of_River_Floodgate-1.jpg/330px-Nagaragawa_Mouth_of_River_Floodgate-1.jpg',
+        'CC BY 3.0',
+      ],
+      T09: [
+        'https://commons.wikimedia.org/wiki/File:Kurobe_Dam_intake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Kurobe_Dam_intake.jpg/330px-Kurobe_Dam_intake.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T22: [
+        'https://commons.wikimedia.org/wiki/File:NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg/330px-NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg',
+        'CC BY 4.0',
+      ],
+      T32: [
+        'https://commons.wikimedia.org/wiki/File:Kawakami_dam_in_Iga_city.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Kawakami_dam_in_Iga_city.jpg/330px-Kawakami_dam_in_Iga_city.jpg',
+        'CC BY 4.0',
+      ],
+      T35: [
+        'https://commons.wikimedia.org/wiki/File:Sarutani_Dam_left_view.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sarutani_Dam_left_view.jpg/250px-Sarutani_Dam_left_view.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T25: [
+        'https://commons.wikimedia.org/wiki/File:14_antennas_at_the_ALMA_AOS_(alma-14-ants-aos-3).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg/330px-14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg',
+        'CC BY 4.0',
+      ],
+      T98: [
+        'https://commons.wikimedia.org/wiki/File:Egawa-2424-r1.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Egawa-2424-r1.JPG/330px-Egawa-2424-r1.JPG',
+        'Public Domain',
+      ],
+      T48: [
+        'https://commons.wikimedia.org/wiki/File:The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg/330px-The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg',
+        'CC0 1.0',
+      ],
+      T86: [
+        'https://commons.wikimedia.org/wiki/File:%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg/250px-%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T24: [
+        'https://commons.wikimedia.org/wiki/File:Subaru_mk_summit_light.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/7/74/Subaru_mk_summit_light.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T17: [
+        'https://commons.wikimedia.org/wiki/File:UchinouraSpaceCenterFromHoshigaoka.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/UchinouraSpaceCenterFromHoshigaoka.JPG/330px-UchinouraSpaceCenterFromHoshigaoka.JPG',
+        'CC BY 3.0',
+      ],
+      T69: [
+        'https://commons.wikimedia.org/wiki/File:Shimokubo_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Shimokubo_Dam.jpg/250px-Shimokubo_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T72: [
+        'https://commons.wikimedia.org/wiki/File:Naramata-623-r1-2.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Naramata-623-r1-2.jpg/330px-Naramata-623-r1-2.jpg',
+        'Public Domain',
+      ],
+      T88: [
+        'https://commons.wikimedia.org/wiki/File:Ure_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Ure_Dam.jpg/330px-Ure_Dam.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T92: [
+        'https://commons.wikimedia.org/wiki/File:Ikeda_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Ikeda_Dam.jpg/330px-Ikeda_Dam.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T99: [
+        'https://commons.wikimedia.org/wiki/File:Terauchi-2430-r1.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terauchi-2430-r1.JPG/330px-Terauchi-2430-r1.JPG',
+        'Public Domain',
+      ],
+      T50: [
+        'https://commons.wikimedia.org/wiki/File:Lake_biwa_Canal_Museum.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lake_biwa_Canal_Museum.jpg/330px-Lake_biwa_Canal_Museum.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T49: [
+        'https://commons.wikimedia.org/wiki/File:Keage_Incline_20161116.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Keage_Incline_20161116.jpg/330px-Keage_Incline_20161116.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T66: [
+        'https://commons.wikimedia.org/wiki/File:Yagisawa-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Yagisawa-1.jpg/330px-Yagisawa-1.jpg',
+        'Public Domain',
+      ],
+      T71: [
+        'https://commons.wikimedia.org/wiki/File:Kusaki_Dam_spillway.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Kusaki_Dam_spillway.jpg/330px-Kusaki_Dam_spillway.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T13: [
+        'https://commons.wikimedia.org/wiki/File:Tanegashima_Space_Center_H2ALP1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/d/d8/Tanegashima_Space_Center_H2ALP1.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T29: [
+        'https://commons.wikimedia.org/wiki/File:Nunome-1580-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nunome-1580-r1.jpg/330px-Nunome-1580-r1.jpg',
+        'Public Domain',
+      ],
+      T34: [
+        'https://commons.wikimedia.org/wiki/File:Otaki_Dam.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Otaki_Dam.JPG/330px-Otaki_Dam.JPG',
+        'CC BY-SA 3.0',
+      ],
+      T26: [
+        'https://commons.wikimedia.org/wiki/File:Takayama-1405-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Takayama-1405-r1.jpg/330px-Takayama-1405-r1.jpg',
+        'Public Domain',
+      ],
+      T31: [
+        'https://commons.wikimedia.org/wiki/File:Hitokura-1511-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Hitokura-1511-r1.jpg/330px-Hitokura-1511-r1.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T33: [
+        'https://commons.wikimedia.org/wiki/File:Amagase_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Amagase_Dam.jpg/330px-Amagase_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T87: [
+        'https://commons.wikimedia.org/wiki/File:Tokuyama_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Tokuyama_Dam.jpg/250px-Tokuyama_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T91: [
+        'https://commons.wikimedia.org/wiki/File:Sameura_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Sameura_Dam.jpg/330px-Sameura_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T06: [
+        'https://commons.wikimedia.org/wiki/File:%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg/330px-%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
+        'CC BY 3.0',
+      ],
+      T10: [
+        'https://commons.wikimedia.org/wiki/File:The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg/330px-The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg',
+        'CC0 1.0',
+      ],
+      T12: [
+        'https://commons.wikimedia.org/wiki/File:Tsukuba_Space_Center_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Tsukuba_Space_Center_01.jpg/330px-Tsukuba_Space_Center_01.jpg',
+        'CC BY 4.0',
+      ],
+      T14: [
+        'https://commons.wikimedia.org/wiki/File:The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg/330px-The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg',
+        'CC BY-SA 2.0',
+      ],
+      T15: [
+        'https://commons.wikimedia.org/wiki/File:SPring-8.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/5/51/SPring-8.JPG',
+        'CC BY 3.0',
+      ],
+      T43: [
+        'https://commons.wikimedia.org/wiki/File:Keage_Power_Station_-_IMG_5702.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Keage_Power_Station_-_IMG_5702.JPG/330px-Keage_Power_Station_-_IMG_5702.JPG',
+        'Public Domain',
+      ],
       T73: [
         'https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg',
@@ -943,10 +1238,18 @@
     if (supplemental && photo.license === 'CC0 1.0')
       license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 2.0')
+      license.href = 'https://creativecommons.org/licenses/by/2.0/';
+    if (supplemental && photo.license === 'CC BY 2.5')
+      license.href = 'https://creativecommons.org/licenses/by/2.5/';
     if (supplemental && photo.license === 'CC BY 3.0')
       license.href = 'https://creativecommons.org/licenses/by/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 4.0')
+      license.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
     if (supplemental && photo.license === 'CC BY-SA 3.0')
       license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
+    if (supplemental && photo.license === 'CC BY-SA 2.0')
+      license.href = 'https://creativecommons.org/licenses/by-sa/2.0/';
     if (supplemental && photo.license === 'CC BY-SA 2.5')
       license.href = 'https://creativecommons.org/licenses/by-sa/2.5/';
     if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
@@ -2112,7 +2415,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=21', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=23', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

@@ -171,8 +171,10 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 
 
 /* Design Studio: device-local display preferences; standard leaves existing rules intact. */
-#designStudioNav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-#designStudioNav button{flex:1;min-width:95px;min-height:40px;padding:8px;font-size:13px}
+#designStudioNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#designStudioNav button{box-sizing:border-box;min-width:0;width:100%;min-height:40px;padding:8px;font-size:13px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:680px){#designStudioNav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:320px){#designStudioNav{grid-template-columns:minmax(0,1fr)}}
 #designStudioNav button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:700}
 #designStudioNav small{font-size:11px;color:var(--mut)}
 #themeGallery[hidden],#designStudioOptions[hidden],#designStudioStartup[hidden]{display:none!important}
@@ -797,23 +799,22 @@ const sp32OriginalRender=render;render=function(){if(window.portalRemoteRender){
 const answerStartBookmarkCode='javascript:('+answerStartBookmark.toString().replace(/\r?\n/g,' ')+')();void 0';
 $('answerStartBookmark').href=answerStartBookmarkCode;$('answerStartCopy').onclick=()=>copyGenreText(answerStartBookmarkCode);
 document.querySelector("main").inert=true;document.querySelector("aside").inert=true;document.querySelector("header").inert=true;document.querySelector("#cloudPanel").inert=true;
-</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0" defer></script><script src="nexus-discovery.js?v=34" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=6" defer></script><script src="portal4.js?v=6.0-shared-ui-final" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
+</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0" defer></script><script src="nexus-discovery.js?v=36" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=6" defer></script><script src="portal4.js?v=6.0-shared-ui-final" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
 (() => {
   'use strict';
   const selector = '.official-hero[data-background]';
   const style = document.createElement('style');
   style.textContent = `
-    .world523-dialog .official-hero.nexus-background-only {
-      aspect-ratio: 820 / 360; padding: 0; min-height: 0;
-    }
-    .world523-dialog .official-hero.nexus-background-only > * { display: none !important; }
+    .world523-dialog .official-hero.nexus-background-only > * { opacity: 0 !important; }
+    .world523-dialog .official-hero.nexus-background-only * { visibility: hidden !important; pointer-events: none !important; }
     .world523-dialog .official-hero.nexus-background-only[data-background]::before {
-      background-size: contain; background-position: center; opacity: 1;
+      opacity: 1;
     }
     .world523-dialog .nexus-background-toggle { margin: 8px 0 0; }
   `;
   document.head.append(style);
   const installed = new WeakSet();
+  const activeByRoot = new WeakMap();
   function addToggle(panel) {
     if (installed.has(panel)) return;
     installed.add(panel);
@@ -823,8 +824,9 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
     toggle.textContent = '背景のみ表示';
     toggle.setAttribute('aria-pressed', 'false');
     toggle.title = 'もう一度押すと通常表示に戻ります';
-    toggle.addEventListener('click', () => {
-      const active = panel.classList.toggle('nexus-background-only');
+    const root = panel.parentElement;
+    function apply(active) {
+      panel.classList.toggle('nexus-background-only', active);
       toggle.setAttribute('aria-pressed', String(active));
       if (active) {
         panel.setAttribute('role', 'img');
@@ -833,8 +835,16 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
         panel.removeAttribute('role');
         panel.removeAttribute('aria-label');
       }
+    }
+    toggle.addEventListener('click', () => {
+      const active = !panel.classList.contains('nexus-background-only');
+      if (active) activeByRoot.set(root, panel.dataset.background);
+      else activeByRoot.delete(root);
+      apply(active);
     });
     panel.before(toggle);
+    // renderDepthSelector replaces the panel when async data or study depth changes.
+    apply(activeByRoot.get(root) === panel.dataset.background);
   }
   function connect(dialog) {
     const scan = () => dialog.querySelectorAll(selector).forEach(addToggle);
