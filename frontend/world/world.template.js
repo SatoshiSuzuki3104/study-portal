@@ -1142,6 +1142,21 @@
       }
     })();
   }
+  function coverageCountLabel(available, total, pending) {
+    if (!pending) return available + ' / ' + total + ' 選択日・期間統計の保存値あり';
+    if (pending === total) return '期間統計未確認（' + total + '項目）';
+    return (
+      '確認済み保存値 ' +
+      available +
+      ' / ' +
+      (total - pending) +
+      ' ｜ 期間統計未確認 ' +
+      pending +
+      '項目（全' +
+      total +
+      '項目）'
+    );
+  }
   function auditPanel(root, grouped) {
     let panel = el('details', '', 'world503-group world517-audit');
     panel.open = auditOpen;
@@ -1156,11 +1171,12 @@
         'summary',
         '全' +
           fullCount +
-          '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
-          (grouped.size + periodicCount) +
-          ' / ' +
-          fullCount +
-          (periodStatus ? '（期間統計未確認）' : ''),
+          '項目 点検・増減比較 ｜ ' +
+          coverageCountLabel(
+            grouped.size + periodicCount,
+            fullCount,
+            periodStatus ? periodicIds.size - periodicCount : 0,
+          ),
       ),
       el('p', '大阪府全局は詳細で取得。一覧の急変判定は代表局・既存系列のみ。'),
       el(
@@ -1322,7 +1338,8 @@
         };
         let grid = el('div', '', 'world517-audit-grid'),
           count = 0,
-          have = 0;
+          have = 0,
+          pending = 0;
         const missingNames = [];
         const shownMetrics = [];
         const shownAvailable = new Set();
@@ -1357,7 +1374,8 @@
           if (has) {
             have++;
             shownAvailable.add(m.id);
-          } else if (!period || !periodStatus) missingNames.push(m.id + ' ' + m.name);
+          } else if (period && periodStatus) pending++;
+          else missingNames.push(m.id + ' ' + m.name);
           let item = el('article', '', 'world517-audit-item');
           item.dataset.metricId = m.id;
           if (f === 'top') {
@@ -1570,8 +1588,7 @@
           grid.append(item);
         }
         if (count) {
-          const countLabel = name + ' ｜ ' + have + ' / ' + count;
-          let summary = countLabel + ' 選択日・期間統計の保存値あり';
+          let summary = name + ' ｜ ' + coverageCountLabel(have, count, pending);
           if (code === 'SEA') {
             const coverage = marineSavedCoverage(shownMetrics, shownAvailable);
             summary +=
@@ -1616,6 +1633,7 @@
               (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
           }
           group.append(el('summary', summary));
+          if (pending) group.append(periodLoadButton());
           if (code === 'AST') group.append(astronomyRegionControl(grouped, 'audit'));
           if (code === 'UP') group.append(upperStationPanel());
           if (code === 'SEA') {
@@ -6124,12 +6142,11 @@
       let d = el('details', '', 'world500-cat');
       d.dataset.category = code;
       d.open = opens.has(code) || !!q || filter === 'available';
-      d.append(
-        el(
-          'summary',
-          `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length}）`,
-        ),
-      );
+      const available = ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length;
+      const pending = periodStatus
+        ? ms.filter((m) => periodicIds.has(m.id) && !periods.has(m.id)).length
+        : 0;
+      d.append(el('summary', name + ' ｜ ' + coverageCountLabel(available, ms.length, pending)));
       if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
       if (code === 'SEA') {
         d.append(el('small', '海洋の値・取得日・欠測状態は観測一覧に統合しました。'));
