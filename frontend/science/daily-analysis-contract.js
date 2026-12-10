@@ -18,11 +18,14 @@ function prepareScienceDailyInput(series, start, end) {
     throw new RangeError('invalid series count');
   }
   const ids = new Set();
+  let seriesKind = null;
   const expectedDays = last - first + 1;
   const prepared = series.map((s) => {
     for (const key of ['id', 'unit', 'location', 'source', 'aggregation', 'kind']) {
       if (typeof s[key] !== 'string' || !s[key].trim()) throw new TypeError('missing ' + key);
     }
+    if (seriesKind === null) seriesKind = s.kind;
+    if (s.kind !== seriesKind) throw new TypeError('mixed series kinds');
     if (ids.has(s.id)) throw new TypeError('duplicate series id');
     ids.add(s.id);
     if (s.aggregation !== 'daily') throw new TypeError('daily aggregation required');
@@ -31,6 +34,9 @@ function prepareScienceDailyInput(series, start, end) {
     for (const record of s.records) {
       const t = day(record.date);
       if (t < first || t > last) continue;
+      if (record.kind !== undefined && record.kind !== s.kind) {
+        throw new TypeError('record kind differs from series kind');
+      }
       if (seen.has(t)) throw new TypeError('duplicate date');
       seen.add(t);
       if (record.quality === 'valid' && Number.isFinite(record.value)) {

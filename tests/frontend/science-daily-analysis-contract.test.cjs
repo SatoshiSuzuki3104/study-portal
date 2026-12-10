@@ -65,3 +65,38 @@ test('ordered output is a snapshot independent of input record order', () => {
   assert.equal(result.dailySeries[0][0][0], start);
   assert.equal(result.dailySeries[0][1][1], 4);
 });
+
+test('different declared series kinds cannot enter a joint analysis', () => {
+  const obs = series('obs', [record(start, 0)]);
+  const forecast = { ...series('forecast', [record(start, 1)]), kind: 'FCST' };
+  const estimate = { ...series('estimate', [record(start, 2)]), kind: 'EST' };
+  for (const pair of [
+    [obs, forecast],
+    [forecast, obs],
+    [obs, estimate],
+    [forecast, estimate],
+  ]) {
+    assert.throws(() => prepare(pair, start, end), /mixed series kinds/);
+  }
+});
+
+test('explicit record kind must match the series kind within the analysis window', () => {
+  const a = series('a', [{ ...record(start, 1), kind: 'FCST' }]);
+  assert.throws(() => prepare([a], start, end), /record kind/);
+  a.records[0].kind = null;
+  assert.throws(() => prepare([a], start, end), /record kind/);
+  a.records[0].kind = 'OBS';
+  assert.equal(prepare([a], start, end).rows[0][0], 1);
+  a.records.push({ ...record('2024-03-03', 2), kind: 'FCST' });
+  assert.equal(prepare([a], start, end).completeDays, 1);
+});
+
+test('homogeneous forecasts and estimates retain their declared kind and zero', () => {
+  for (const kind of ['FCST', 'EST']) {
+    const a = { ...series('a', [record(start, 0)]), kind };
+    const b = { ...series('b', [record(start, 2)]), kind };
+    const result = prepare([a, b], start, end);
+    assert.equal(result.metadata[0].kind, kind);
+    assert.equal(result.rows[0][0], 0);
+  }
+});
