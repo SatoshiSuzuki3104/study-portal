@@ -1189,7 +1189,7 @@ function paperRenderResearchNotes(panel) {
       return;
     }
     const rows = paperResearchLibraryRows(paperData().researchNotes);
-    library.append(item('p', rows.length + '件（上限20件）｜現在の保存先のみ'));
+    library.append(item('p', rows.length + '件｜新規追加は20件未満かつ容量条件内'));
     for (const [id, row] of rows) {
       const line = document.createElement('div');
       line.className = 'row';
