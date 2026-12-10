@@ -182,7 +182,8 @@
       for (const [id, entry] of Object.entries(value.records)) {
         if (
           !ids.has(id) &&
-          !/^(?:planet:|earth:)[^\\u0000-\\u001f]{1,1000}$/.test(id) &&
+          !(/^(?:planet:|earth:).{1,1000}$/.test(id) &&
+            [...id].every((char) => char.charCodeAt(0) >= 32)) &&
           !(id.startsWith('lab:') && allowed.has(id.slice(4)))
         )
           continue;
