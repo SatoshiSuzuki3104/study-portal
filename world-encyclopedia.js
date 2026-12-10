@@ -1,5 +1,4 @@
 /* GENERATED: edit frontend/encyclopedia sources; run python scripts/build_encyclopedia.py --write. */
-/* NEXUS World Observation Encyclopedia 5.2.8. No external API for fixed text. */
 (() => {
   'use strict';
   const VER = '5.2.8',
@@ -22,7 +21,6 @@
     Number.isFinite(n)
       ? Number(n.toPrecision(7)).toLocaleString('ja-JP', { maximumFractionDigits: 8 })
       : '—';
-  /* Existing compatibility content. Preserved verbatim from the old entrypoint. */
 const bundled524 = {
   'SW.json': {
     version: '5.2.4',
@@ -1618,7 +1616,6 @@ const bundled524 = {
     },
   },
 };
-  /* Encyclopedia content contract: no network, storage, or DOM dependencies. */
 function createEncyclopediaValidator() {
   const ID528 = /^[A-Z]+\.\d+$/,
     STATUS528 = ['未作成', '作成中', '作成済み', '出典確認済み', '検証済み', '要更新'],
@@ -1837,7 +1834,6 @@ function createEncyclopediaValidator() {
   }
   return { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 };
 }
-  /* Static content retrieval, revision precedence, and verified offline cache. */
 function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) {
   const { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 } = validator;
   const cache = new Map(),
@@ -2064,7 +2060,6 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
   }
   return { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 };
 }
-  /* Editorial keyword annotations for registered articles. No authored HTML. */
 const editorialTerms526 = {
   'WX.01': {
     critical: ['時刻を固定した説明では不十分', '一致するとは限りません', '酷暑日', '猛暑日'],
@@ -2326,7 +2321,6 @@ function wikipediaEditorialRules526(entry) {
     result.critical.unshift('人体の熱負荷までは分からない', '取得成功を保証しない');
     result.number.unshift('地上2m');
   }
-  // Only literal matches are emphasized; an unregistered entry gets no invented facts.
   if (typeof entry?.title_ja === 'string' && entry.title_ja.length >= 2)
     result.definition.push(entry.title_ja);
   result.critical.push('取得成功を保証しない', '実測ではない', '断定できない', '区別する');
@@ -2915,7 +2909,7 @@ function studyTools526(root, entry) {
 
 .world528-wiki{margin:14px 0;padding:12px 15px;border:1px solid #8885;border-radius:10px;background:#64748b0a}.world528-wiki summary{font-weight:700;cursor:pointer}.world528-wiki p{margin:.65em 0}.world528-progress{margin:8px 0;min-height:1.5em}
 `;
-    style.textContent += `.world523-main .official-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;border:1px solid #92a7bd66;border-radius:16px;padding:clamp(12px,2.5vw,22px);margin:12px 0 20px;background:radial-gradient(ellipse at 88% 4%,var(--indicator-glow,#79b6e9) 0%,transparent 58%),linear-gradient(145deg,#f7fbff,#eef4fa);color:#142b45;overflow-wrap:anywhere}.official-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 90px 28px at 91% 14%,#fff9 0 65%,transparent 70%),radial-gradient(ellipse 60px 20px at 78% 9%,#fff8 0 65%,transparent 70%);pointer-events:none}.official-hero a{color:#175b9b;text-decoration:underline}.official-hero h3{margin:0 0 8px;font-size:clamp(16px,2.4vw,22px);color:inherit}.official-hero .official-meta{font-size:12px;color:#41576d;line-height:1.55;margin:5px 0}.official-hero .official-value-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#ffffffbb;border:1px solid #9eb6cc55;border-radius:12px;padding:12px;margin:12px 0}.official-hero .official-big{font-size:clamp(24px,5vw,39px);font-weight:800;line-height:1.15;color:#124e89;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.official-hero .official-state{border-radius:8px;background:#e4edf5;padding:7px 10px;font-weight:700;font-size:14px;flex:1;min-width:min(100%,160px)}.official-hero .official-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));gap:5px;align-items:stretch;margin:12px 0}.official-hero .official-zone{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:96px;padding:9px 6px;border:1px solid var(--zone);border-radius:10px;color:#172b42;background:color-mix(in srgb,var(--zone) 19%,#fff);text-align:center;justify-content:center}.official-hero .official-zone[aria-current=true]{outline:3px solid var(--zone);outline-offset:-2px;background:color-mix(in srgb,var(--zone) 34%,#fff)}.official-hero .official-zone strong{font-size:13px;line-height:1.45}.official-hero .official-zone small{color:#34495e;font-size:11px;line-height:1.4}.official-hero .official-pointer{display:block;background:#124e89;color:white;border-radius:6px;padding:4px 3px;font-size:11px;font-weight:800;line-height:1.4}.official-hero .official-track{position:relative;height:7px;border-radius:5px;background:var(--zone);margin:5px 3px}.official-hero .official-dot{position:absolute;top:50%;width:13px;height:13px;border:2px solid #124e89;border-radius:50%;background:white;transform:translate(-50%,-50%)}.official-hero .official-reference{border-left:4px solid #4779b7;background:#ffffffbb;border-radius:8px;padding:12px;margin:10px 0;font-size:14px;line-height:1.65}.official-hero .official-flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.official-hero .official-flow>span{flex:1;min-width:min(100%,105px);border:1px solid #9eb6cc;padding:8px;border-radius:8px;background:#ffffffbb;text-align:center;font-size:12px;font-weight:700}.world526-dark-ink .official-hero,.official-hero.dark-preview{background:radial-gradient(ellipse at 90% 4%,#24476b,transparent 65%),#152638;color:#e6eef8}.world526-dark-ink .official-hero .official-meta{color:#c6d8ec}.world526-dark-ink .official-hero a{color:#a8d7ff}.world526-dark-ink .official-hero .official-value-row,.world526-dark-ink .official-hero .official-reference,.world526-dark-ink .official-hero .official-flow>span{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-big{color:#c6e4ff}.world526-dark-ink .official-hero .official-state{background:#30465d;color:#e6eef8}@media(max-width:480px){.official-hero .official-zones{grid-template-columns:repeat(2,minmax(0,1fr))}.official-hero .official-zone{min-height:90px}}`;
+    style.textContent += `.world523-main .official-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;border:1px solid #92a7bd66;border-radius:16px;padding:clamp(12px,2.5vw,22px);margin:12px 0 20px;background:radial-gradient(ellipse at 88% 4%,var(--indicator-glow,#79b6e9) 0%,transparent 58%),linear-gradient(145deg,#f7fbff,#eef4fa);color:#142b45;overflow-wrap:anywhere}.official-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 90px 28px at 91% 14%,#fff9 0 65%,transparent 70%),radial-gradient(ellipse 60px 20px at 78% 9%,#fff8 0 65%,transparent 70%);pointer-events:none}.official-hero[data-background]:before{background-position:right top;background-repeat:no-repeat;background-size:100% auto;background-image:var(--indicator-background)}.world526-dark-ink .official-hero[data-background]:before,.official-hero.dark-preview[data-background]:before{opacity:.22}.official-hero a{color:#175b9b;text-decoration:underline}.official-hero h3{margin:0 0 8px;font-size:clamp(16px,2.4vw,22px);color:inherit}.official-hero .official-meta{font-size:12px;color:#41576d;line-height:1.55;margin:5px 0}.official-hero .official-value-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#ffffffbb;border:1px solid #9eb6cc55;border-radius:12px;padding:12px;margin:12px 0}.official-hero .official-big{font-size:clamp(24px,5vw,39px);font-weight:800;line-height:1.15;color:#124e89;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.official-hero .official-state{border-radius:8px;background:#e4edf5;padding:7px 10px;font-weight:700;font-size:14px;flex:1;min-width:min(100%,160px)}.official-hero .official-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));gap:5px;align-items:stretch;margin:12px 0}.official-hero .official-zone{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:96px;padding:9px 6px;border:1px solid var(--zone);border-radius:10px;color:#172b42;background:color-mix(in srgb,var(--zone) 19%,#fff);text-align:center;justify-content:center}.official-hero .official-zone[aria-current=true]{outline:3px solid var(--zone);outline-offset:-2px;background:color-mix(in srgb,var(--zone) 34%,#fff)}.official-hero .official-zone strong{font-size:13px;line-height:1.45}.official-hero .official-zone small{color:#34495e;font-size:11px;line-height:1.4}.official-hero .official-pointer{display:block;background:#124e89;color:white;border-radius:6px;padding:4px 3px;font-size:11px;font-weight:800;line-height:1.4}.official-hero .official-track{position:relative;height:7px;border-radius:5px;background:var(--zone);margin:5px 3px}.official-hero .official-dot{position:absolute;top:50%;width:13px;height:13px;border:2px solid #124e89;border-radius:50%;background:white;transform:translate(-50%,-50%)}.official-hero .official-reference{border-left:4px solid #4779b7;background:#ffffffbb;border-radius:8px;padding:12px;margin:10px 0;font-size:14px;line-height:1.65}.official-hero .official-flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.official-hero .official-flow>span{flex:1;min-width:min(100%,105px);border:1px solid #9eb6cc;padding:8px;border-radius:8px;background:#ffffffbb;text-align:center;font-size:12px;font-weight:700}.world526-dark-ink .official-hero,.official-hero.dark-preview{background:radial-gradient(ellipse at 90% 4%,#24476b,transparent 65%),#152638;color:#e6eef8}.world526-dark-ink .official-hero .official-meta{color:#c6d8ec}.world526-dark-ink .official-hero a{color:#a8d7ff}.world526-dark-ink .official-hero .official-value-row,.world526-dark-ink .official-hero .official-reference,.world526-dark-ink .official-hero .official-flow>span{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-big{color:#c6e4ff}.world526-dark-ink .official-hero .official-state{background:#30465d;color:#e6eef8}@media(max-width:480px){.official-hero .official-zones{grid-template-columns:repeat(2,minmax(0,1fr))}.official-hero .official-zone{min-height:90px}}`;
     style.textContent += `.official-hero .official-compare{display:grid;gap:12px;background:#ffffffb0;border-radius:12px;padding:12px;margin:10px 0}.official-hero .official-compare-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;font-size:13px}.official-hero .official-compare-row b{white-space:nowrap;color:#145b8f}.official-hero .official-compare-track{grid-column:1/-1;height:13px;border-radius:8px;background:#c8d8e7;overflow:hidden}.official-hero .official-compare-track span{display:block;height:100%;background:linear-gradient(90deg,#83b9dd,#2779b0);border-radius:8px}.official-hero .official-deviation{padding:12px;border-radius:12px;background:#ffffffb0;margin:10px 0}.official-hero .official-deviation-labels{display:flex;justify-content:space-between;font-size:12px;gap:4px}.official-hero .official-deviation-track{position:relative;height:20px;border-radius:8px;background:linear-gradient(90deg,#77b4e7,#e9f3fa 49%,#53667b 50%,#fff0dc 51%,#e69b66);margin:10px 0}.official-hero .official-deviation-value{display:block;text-align:center;margin:8px 0;color:#145b8f}.world526-dark-ink .official-hero .official-compare,.world526-dark-ink .official-hero .official-deviation{background:#21374d;color:#e6eef8}.world526-dark-ink .official-hero .official-compare-row b,.world526-dark-ink .official-hero .official-deviation-value{color:#c6e4ff}`;
     style.textContent += `.world523-dialog .world528-wiki-intro,.world523-dialog .world528-wiki-difference{border-radius:10px;border:1px solid #859bb833;padding:10px 12px;margin:9px 0;line-height:1.85}.world523-dialog .world528-wiki-intro{border-left:4px solid #3988b7;background:#3988b70a}.world523-dialog .world528-wiki-difference{border-left:4px solid #b78a35;background:#b78a350a}.world523-dialog .world528-wiki h4{margin:0 0 7px;font-size:14px}.world523-dialog .world528-wiki p.world526-editorial{margin:8px 0;overflow-wrap:anywhere}`;
     document.head.append(style);
@@ -3086,6 +3080,16 @@ function studyTools526(root, entry) {
       h,
       E('small', '選択日：' + c.day + ' ｜ ' + (c.entry?.content_status || '解説準備中')),
     );
+    if (p?.extra?.direct_forecast)
+      header.append(E('small', '今日の予報（日平均・Open-Meteoから直接取得）'));
+    if (p && c.r.local_date !== c.day && !c.b.periodic(c.id))
+      header.append(
+        E(
+          'small',
+          '選択日の値は未取得。表示中の参考値の対象日 ' +
+            c.b.referenceDateLabel(c.r.local_date, c.day),
+        ),
+      );
     if (fallback524.has('manifest.json') || fallback524.has(c.m.category + '.json'))
       header.append(
         E(
@@ -3218,7 +3222,6 @@ function studyTools526(root, entry) {
     } else d.append(E('strong', f.expression));
     parent.append(d, E('small', f.note || ''));
   }
-  /* Existing embedded fallback figures. Preserved verbatim. */
 const figures525 = {
   'figures/WX.03/temperature.svg':
     'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%2232%22%20y%3D%2232%22%3E%E5%90%8C%E3%81%98%E6%9C%80%E9%AB%98%E3%83%BB%E6%9C%80%E4%BD%8E%E3%81%A7%E3%82%82%E5%B9%B3%E5%9D%87%E3%81%AF%E7%95%B0%E3%81%AA%E3%82%8B%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%2277%22%3EA%EF%BC%9A12%E6%99%82%E9%96%93%E3%81%9A%E3%81%A4%20%E2%86%92%2015%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%22190%22%3EB%EF%BC%9A%E9%AB%98%E6%B8%A918%E6%99%82%E9%96%93%20%E2%86%92%2017.5%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22%233b82f6%22%3E%3Crect%20x%3D%2232%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%22203%22%20width%3D%22140%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d97706%22%3E%3Crect%20x%3D%22312%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22203%22%20width%3D%22420%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-size%3D%2216%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E10%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22452%22%20y%3D%22116%22%3E20%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22102%22%20y%3D%22229%22%3E10%E2%84%83%E3%83%BB6h%3C%2Ftext%3E%3Ctext%20x%3D%22382%22%20y%3D%22229%22%3E20%E2%84%83%E3%83%BB18h%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A',
@@ -3336,92 +3339,43 @@ const figures525 = {
     };
   }
   function hourly525(c) {
-    const p = c.r?.payload,
-      e = p?.extra || {},
-      v = e.hourly_values;
-    body.append(E('h3', '選択系列の時別気温（JST）'));
-    if (
-      !Array.isArray(v) ||
-      v.length !== 24 ||
-      e.hourly_start_jst !== c.r.local_date + 'T00:00' ||
-      e.variable !== 'temperature_2m' ||
-      p.canonical_unit !== '℃' ||
-      !v.every((x) => x === null || Number.isFinite(x))
-    ) {
-      body.append(
-        E('p', '時別配列が未取得、または時刻・単位の照合不可。平均値から時別値を復元しません。'),
-      );
+    const target = E('div');
+    body.append(target);
+    import(new URL('count-detail.mjs?v=3', BASE).href)
+      .then(({ hourly525: render }) => {
+        if (target.isConnected) render(c, { body: target, E, table, fmt });
+      })
+      .catch(() => {
+        if (target.isConnected) target.textContent = '時別気温を表示できませんでした。';
+      });
+  }
+  function isCountMetric(metric) {
+    return (
+      metric?.unit === '件' ||
+      /件数|地震数|火山性地震数|フレア数|活動領域数/.test(metric?.name || '')
+    );
+  }
+  let countDetailModule;
+  function countDetail(c) {
+    if (countDetailModule) {
+      countDetailModule(c, { body, E, section, safeLink, table });
       return;
     }
-    const a = v.filter(Number.isFinite);
-    body.append(
-      E('small', '有効 ' + a.length + ' / 24時刻。選択レコードの値のみ。欠測時刻は—、補間なし。'),
-    );
-    if (a.length) {
-      let ns = 'http://www.w3.org/2000/svg',
-        svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', '0 0 600 200');
-      svg.setAttribute('class', 'world523-chart');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', '選択日の時別気温グラフ');
-      const put = (tag, attrs, t) => {
-        let n = document.createElementNS(ns, tag);
-        for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
-        if (t != null) n.textContent = t;
-        svg.append(n);
-        return n;
-      };
-      let lo = Math.min(...a),
-        hi = Math.max(...a),
-        span = hi - lo || 1,
-        xx = (i) => 50 + i * 23,
-        yy = (x) => 150 - ((x - lo) / span) * 110;
-      for (let j = 0; j <= 4; j++) {
-        let x = lo + (span * j) / 4;
-        put('line', {
-          x1: 50,
-          y1: yy(x),
-          x2: 579,
-          y2: yy(x),
-          stroke: 'currentColor',
-          opacity: '.14',
-        });
-        put(
-          'text',
-          { x: 44, y: yy(x) + 4, 'text-anchor': 'end', 'font-size': '11', fill: 'currentColor' },
-          fmt(x),
-        );
-      }
-      for (let i = 0; i < 24; i++) {
-        if (!Number.isFinite(v[i])) continue;
-        if (i > 0 && Number.isFinite(v[i - 1]))
-          put('line', {
-            x1: xx(i - 1),
-            y1: yy(v[i - 1]),
-            x2: xx(i),
-            y2: yy(v[i]),
-            stroke: '#239786',
-            'stroke-width': 2,
-          });
-        put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
-      }
-      for (let i of [0, 6, 12, 18, 23])
-        put(
-          'text',
-          { x: xx(i), y: 175, 'text-anchor': 'middle', 'font-size': '11', fill: 'currentColor' },
-          i + '時',
-        );
-      body.append(svg);
-    }
-    table(
-      body,
-      v.map((x, i) => [
-        String(i).padStart(2, '0') + ':00',
-        Number.isFinite(x) ? fmt(x) + ' ℃' : '—',
-      ]),
-    );
-    body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
+    const loading = E('p', '件数詳細を読み込み中…');
+    body.append(loading);
+    import(new URL('count-detail.mjs?v=3', BASE).href)
+      .then(({ countDetail: render }) => {
+        countDetailModule = render;
+        if (loading.isConnected) draw(c);
+      })
+      .catch(() => {
+        if (loading.isConnected) {
+          loading.textContent = '件数詳細を読み込めませんでした。';
+          loading.append(button('再試行', () => draw(c)));
+        }
+      });
   }
+
   function evaluate(c) {
     section(
       body,
@@ -3584,7 +3538,6 @@ const figures525 = {
       start,
     );
   }
-  /* Structured editorial articles: all content is inserted as text, never HTML. */
   let math526Promise;
   function math526() {
     if (math526Promise) return math526Promise;
@@ -3990,6 +3943,18 @@ const figures525 = {
     const hi = z.hi === null ? '' : z.hi + (z.upperClosed ? '以下' : '未満');
     return lo + (lo && hi ? '～' : '') + hi + ' ' + unit;
   }
+  function indicatorPeriodMatch(c) {
+    const expected = c.m?.period_type;
+    const extra = c.r?.payload?.extra;
+    const actual = extra?.period_type;
+    if (['year', 'month'].includes(expected) && actual !== expected) return false;
+    if (!['year', 'month'].includes(actual)) return true;
+    const label = extra?.period_label;
+    return (
+      typeof label === 'string' &&
+      (actual === 'year' ? /^\d{4}$/.test(label) : /^\d{4}-(0[1-9]|1[0-2])$/.test(label))
+    );
+  }
   function indicatorRecord(c, rule) {
     const r = c.r;
     const p = r?.payload;
@@ -4002,18 +3967,21 @@ const figures525 = {
       !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
     const unitMatch = Boolean(numeric && rule && p.canonical_unit === rule.unit);
     const partial = Boolean(numeric && c.b.partial(r));
-    const isProvisionalMax =
-      partial && r.data_type === 'OBS' && ['WX.01', 'WX.02', 'WX.20'].includes(c.id);
+    const periodMatch = indicatorPeriodMatch(c);
+    const requiresObservation = ['WX.01', 'WX.02', 'WX.20'].includes(c.id);
+    const observationTypeMatch = !requiresObservation || r?.data_type === 'OBS';
+    const isProvisionalMax = partial && requiresObservation && observationTypeMatch;
     return {
       numeric: Boolean(numeric),
       unitMatch,
       partial,
-      comparable: unitMatch && (!partial || isProvisionalMax),
+      observationTypeMatch,
+      periodMatch,
+      comparable:
+        unitMatch && periodMatch && observationTypeMatch && (!partial || isProvisionalMax),
       value: numeric ? p.value_numeric : null,
     };
   }
-  // Structured display values transcribed from the existing reference register.
-  // These diagrams do not certify applicability of the selected observation.
   const indicatorComparisons = {
     'WX.15': {
       unit: 'm/s',
@@ -4323,6 +4291,21 @@ const figures525 = {
   };
   const indicatorAnomalyIds = ['WX.05', 'WX.06', 'SEA.32'];
   const indicatorSignedIds = [
+    'FIN.27',
+    'FIN.29',
+    'FIN.43',
+    'SOC.27',
+    'SOC.30',
+    'URB.02',
+    'CLM.01',
+    'CLM.02',
+    'CLM.03',
+    'CLM.04',
+    'SW.10',
+    'SW.29',
+    'SW.30',
+    'SW.31',
+    'SW.14',
     'WX.14',
     'RIV.02',
     'FIN.68',
@@ -4550,7 +4533,7 @@ const figures525 = {
     const labels = E('div', null, 'official-deviation-labels');
     for (const tick of [0, max / 2, max]) labels.append(E('span', tick + ' ' + unit));
     const track = E('div', null, 'official-compare-track');
-    const valid = rec.unitMatch && !rec.partial && rec.value >= 0 && rec.value <= max;
+    const valid = indicatorBoundedValue(rec, max);
     if (valid) {
       const fill = E('span');
       fill.style.width = (rec.value / max) * 100 + '%';
@@ -4686,7 +4669,7 @@ const figures525 = {
     );
     panel.append(flow);
     const graph = E('div', null, 'official-compare');
-    const valid = rec.unitMatch && !rec.partial;
+    const valid = rec.unitMatch && rec.periodMatch && !rec.partial;
     for (const amount of [1, 10, 100]) {
       const row = E('div', null, 'official-compare-row');
       const value = valid ? indicatorConversion(rec.value, amount) : null;
@@ -4942,6 +4925,26 @@ const figures525 = {
     panel.append(E('small', note, 'official-meta'));
   }
   const indicatorShareRefs = {
+    'WAT.01': ['基礎的飲料水サービス利用人口', '全人口'],
+    'WAT.02': ['安全に管理された飲料水サービス利用人口', '全人口'],
+    'WAT.03': ['基礎的衛生設備利用人口', '全人口'],
+    'WAT.04': ['安全に管理された衛生設備利用人口', '全人口'],
+    'WAT.05': ['農業用淡水取水量', '総淡水取水量'],
+    'WAT.06': ['生活用淡水取水量', '総淡水取水量'],
+    'WAT.07': ['工業用淡水取水量', '総淡水取水量'],
+    'SOC.17': ['65歳以上人口', '全人口'],
+    'SOC.20': ['都市人口', '全人口'],
+    'SOC.22': ['失業者', '労働力人口'],
+    'SOC.26': ['インターネット利用者', '全人口'],
+    'SOC.33': ['0～14歳人口', '全人口'],
+    'SOC.36': ['DPT接種済み対象児', '12～23か月児'],
+    'SOC.37': ['麻疹ワクチン接種済み対象児', '12～23か月児'],
+    'SOC.38': ['家計自己負担医療支出', '経常医療支出'],
+    'SOC.43': ['国内一般政府医療支出', '経常医療支出'],
+    'SOC.45': ['現在たばこを使用する成人', '対象成人'],
+    'URB.03': ['最大都市人口', '全都市人口'],
+    'URB.04': ['標高5m未満の陸地面積', '総陸地面積'],
+    'IND.05': ['ハイテク製品輸出額', '製造品輸出額'],
     'PWR.21': ['再エネ最終消費', '最終エネルギー消費'],
     'PWR.22': ['電力利用可能人口', '全人口'],
     'PWR.23': ['石炭発電量', '総発電量'],
@@ -4980,6 +4983,64 @@ const figures525 = {
     'WX.32': ['対象高度層の雲量', '対象領域'],
   };
   const indicatorRatioRefs = {
+    'WAT.08': ['淡水取水量', '環境流量を除いた利用可能淡水資源', '%'],
+    'WAT.12': ['淡水取水量', '国内再生可能淡水資源', '%'],
+    'WAT.09': ['実質GDP（2015年米ドル）', '総淡水取水量', '2015 USD/m³'],
+    'WAT.10': ['国内再生可能淡水資源量', '人口', 'm³/人'],
+    'FIN.26': ['名目GDP（米ドル）', '人口', 'USD/人'],
+    'FIN.30': ['総固定資本形成', 'GDP', '%'],
+    'FIN.31': ['国内総貯蓄', 'GDP', '%'],
+    'FIN.32': ['財・サービス輸出額', 'GDP', '%'],
+    'FIN.33': ['財・サービス輸入額', 'GDP', '%'],
+    'FIN.34': ['経常収支', 'GDP', '%'],
+    'FIN.35': ['直接投資純流入額', 'GDP', '%'],
+    'FIN.36': ['研究開発支出', 'GDP', '%'],
+    'FIN.38': ['中央政府債務残高', 'GDP', '%'],
+    'FIN.40': ['家計・対家計民間非営利団体最終消費支出', 'GDP', '%'],
+    'FIN.42': ['GNI（アトラス方式）', '人口', 'USD/人'],
+    'FIN.44': ['一般政府最終消費支出', 'GDP', '%'],
+    'FIN.45': ['民間部門向け国内信用', 'GDP', '%'],
+    'FIN.46': ['国内上場企業時価総額', 'GDP', '%'],
+    'FIN.47': ['税収', 'GDP', '%'],
+    'FIN.48': ['贈与を除く歳入', 'GDP', '%'],
+    'FIN.49': ['財・サービス輸出額－輸入額', 'GDP', '%'],
+    'FIN.50': ['直接投資純流出額', 'GDP', '%'],
+    'IND.01': ['製造業付加価値', 'GDP', '%'],
+    'IND.02': ['工業（建設含む）付加価値', 'GDP', '%'],
+    'IND.03': ['サービス業付加価値', 'GDP', '%'],
+    'IND.04': ['農林水産業付加価値', 'GDP', '%'],
+    'SOC.25': ['経常医療支出', 'GDP', '%'],
+    'SOC.31': ['65歳以上人口', '15～64歳人口', '%'],
+    'SOC.32': ['0～14歳人口', '15～64歳人口', '%'],
+    'SOC.42': ['経常医療支出（米ドル）', '人口', 'USD/人'],
+    'RES.01': ['天然資源総レント', 'GDP', '%'],
+    'RES.02': ['石油レント', 'GDP', '%'],
+    'RES.03': ['天然ガスレント', 'GDP', '%'],
+    'RES.04': ['石炭レント', 'GDP', '%'],
+    'RES.05': ['鉱物レント', 'GDP', '%'],
+    'RES.06': ['森林レント', 'GDP', '%'],
+    'RES.07': ['天然資源減耗額', 'GNI', '%'],
+    'RES.08': ['エネルギー資源減耗額', 'GNI', '%'],
+    'RES.09': ['森林純減耗額', 'GNI', '%'],
+    'RES.10': ['調整後純貯蓄（粒子状物質排出被害含む）', 'GNI', '%'],
+    'URB.01': ['人口', '陸地面積', '人/km²'],
+    'PWR.28': ['送配電損失量', '電力出力量', '%'],
+    'PWR.32': ['純エネルギー輸入量', 'エネルギー使用量', '%'],
+    'SOL.04': ['散乱日射量', '全天日射量', '%'],
+    'AIR.23': ['PM2.5質量濃度', 'PM10質量濃度', '%'],
+    'SOC.23': ['医師数 × 1,000', '人口', '人/千人'],
+    'SOC.24': ['病床数 × 1,000', '人口', '床/千人'],
+    'SOC.28': ['出生数 × 1,000', '年央人口', '人/千人'],
+    'SOC.29': ['死亡数 × 1,000', '年央人口', '人/千人'],
+    'SOC.41': ['看護師・助産師数 × 1,000', '人口', '人/千人'],
+    'SOC.35': ['乳児死亡の確率 × 1,000', '1（確率の全体）', '人/千出生'],
+    'SOC.40': ['妊産婦死亡数 × 100,000', '出生数', '人/10万出生'],
+    'ICT.01': ['携帯電話契約数 × 100', '人口', '契約/百人'],
+    'ICT.02': ['固定電話契約数 × 100', '人口', '契約/百人'],
+    'ICT.03': ['固定ブロードバンド契約数 × 100', '人口', '契約/百人'],
+    'ICT.04': ['安全なインターネットサーバー数 × 1,000,000', '人口', '台/百万人'],
+    'SCI.01': ['研究者数（FTE） × 1,000,000', '人口', '人/百万人'],
+    'SCI.02': ['研究開発技術者数 × 1,000,000', '人口', '人/百万人'],
     'EDU.01': ['初等教育全就学者', '公式初等就学年齢人口', '%'],
     'EDU.02': ['中等教育全就学者', '公式中等就学年齢人口', '%'],
     'EDU.03': ['高等教育全就学者', '公式高等就学年齢人口', '%'],
@@ -5027,6 +5088,7 @@ const figures525 = {
   function indicatorBoundedValue(rec, max) {
     return (
       rec.unitMatch &&
+      rec.periodMatch !== false &&
       !rec.partial &&
       Number.isFinite(rec.value) &&
       rec.value >= 0 &&
@@ -5136,6 +5198,1031 @@ const figures525 = {
     const note = '入射面・放射成分の模式図。日射量と日射照度は区別します。';
     panel.append(E('small', note, 'official-meta'));
   }
+  const indicatorDirectionRefs = {
+    'WX.18': '風向（吹いてくる方向）',
+    'SEA.12': '波向（原典の方位規約を確認）',
+    'SEA.42': '風浪波向（円平均）',
+    'SEA.43': 'うねり波向（円平均）',
+    'SEA.51': '波向（円平均）',
+    'SEA.19': '海流方向（流れる方向）',
+    'SEA.56': '海流方向（速度加重円平均）',
+  };
+  const indicatorGridPowerRefs = {
+    'PWR.01': ['需要電力', 'MW'],
+    'PWR.02': ['日最大需要', 'MW'],
+    'PWR.03': ['日電力量', 'MWh'],
+    'PWR.04': ['需要予測', 'MW'],
+    'PWR.05': ['供給力', 'MW'],
+    'PWR.08': ['太陽光発電出力', 'MW'],
+    'PWR.09': ['風力発電出力', 'MW'],
+    'PWR.10': ['一般水力発電出力', 'MW'],
+    'PWR.11': ['火力発電出力', 'MW'],
+    'PWR.12': ['原子力発電出力', 'MW'],
+    'PWR.13': ['バイオマス発電出力', 'MW'],
+    'PWR.14': ['揚水発電出力', 'MW'],
+    'PWR.15': ['揚水動力（消費側）', 'MW'],
+  };
+  function renderIndicatorDirection(panel, label) {
+    panel.dataset.displayType = 'direction_reference';
+    const add = indicatorConceptSvg(panel, label + '・方位の模式図');
+    add('circle', { cx: 140, cy: 75, r: 48, fill: 'none', stroke: 'currentColor' });
+    add('path', { d: 'M 140 27 V 123 M 92 75 H 188', stroke: 'currentColor' });
+    for (const [x, y, name] of [
+      [140, 18, '北 0°'],
+      [220, 79, '東 90°'],
+      [140, 145, '南 180°'],
+      [53, 79, '西 270°'],
+    ]) {
+      add('text', { x, y, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 11 }, name);
+    }
+    panel.append(E('strong', label));
+    panel.append(
+      E(
+        'small',
+        '方位の参照図。0°と360°は同方向。原典の向き・座標・集計規約が未監査のため現在方向は描画しない。',
+        'official-meta',
+      ),
+    );
+  }
+  function renderIndicatorGridPower(panel, definition) {
+    panel.dataset.displayType = 'grid_power_reference';
+    const [label, unit] = definition;
+    const add = indicatorConceptSvg(panel, label + '・電力時間関係の模式図');
+    add('path', { d: 'M 30 15 V 125 H 255', fill: 'none', stroke: 'currentColor' });
+    if (unit === 'MWh') {
+      add('path', {
+        d: 'M 30 125 V 95 L 90 65 L 150 82 L 210 40 L 250 65 V 125 Z',
+        fill: '#638ebb',
+        opacity: 0.35,
+      });
+    }
+    add('path', {
+      d: 'M 30 95 L 90 65 L 150 82 L 210 40 L 250 65',
+      fill: 'none',
+      stroke: '#638ebb',
+      'stroke-width': 3,
+    });
+    add('text', { x: 4, y: 12, fill: 'currentColor', 'font-size': 10 }, 'MW');
+    add('text', { x: 230, y: 142, fill: 'currentColor', 'font-size': 10 }, '時間');
+    panel.append(E('strong', label + '（' + unit + '）'));
+    const note =
+      unit === 'MWh' ? '電力量は電力の時間積分（面積）。' : '電力は単位時間当たりのエネルギー。';
+    panel.append(E('small', note + ' 曲線は説明用で実測・予測の値ではない。', 'official-meta'));
+  }
+  const indicatorScienceRefs = {
+    'WX.10': 'dew',
+    'WX.48': 'dew',
+    'WX.36': 'vpd',
+    'WX.37': 'vpd',
+    'WX.41': 'wet',
+    'WX.42': 'wet',
+    'WX.07': 'range',
+    'WX.12': 'station',
+    'WX.13': 'seaPressure',
+    'WX.58': 'seaPressure',
+    'WX.59': 'seaPressure',
+    'WX.51': 'rain3',
+    'WX.52': 'rain6',
+    'WX.24': 'sunshine',
+    'AIR.28': 'uv',
+    'AST.01': 'sunHorizon',
+    'AST.02': 'sunHorizon',
+    'AST.17': 'moonHorizon',
+    'AST.18': 'moonHorizon',
+    'AST.03': 'transit',
+    'AST.19': 'transit',
+    'AST.25': 'newMoon',
+    'AST.26': 'fullMoon',
+    'AST.27': 'season',
+    'AST.23': 'moonDistance',
+    'AST.24': 'sunDistance',
+    'SEA.44': 'seaLow',
+    'SEA.45': 'seaHigh',
+    'SEA.46': 'seaRange',
+    'SEA.47': 'inversePressure',
+    'SEA.48': 'steepness',
+    'RIV.03': 'flow',
+    'RIV.10': 'flow',
+    'RIV.08': 'storage',
+    'RIV.09': 'storageRate',
+    'RIV.06': 'lakeLevel',
+    'SW.05': 'flareMplus',
+    'SW.35': 'flareC',
+    'SW.36': 'flareM',
+    'SW.37': 'flareX',
+    'SW.11': 'dynamic',
+    'SW.26': 'dynamic',
+    'SW.20': 'tec',
+    'GLB.01': 'stationMax',
+    'GLB.02': 'stationMin',
+    'GLB.03': 'gridMax',
+    'GLB.04': 'gridMin',
+    'GLB.05': 'gridMean',
+    'GLB.06': 'pointMax',
+    'GLB.07': 'pointMin',
+    'GLB.08': 'pointMean',
+  };
+  const indicatorScienceDefinitions = {
+    dew: [
+      '露点：冷却して飽和に達する温度',
+      '気温と露点が一致する飽和状態',
+      '実際の冷却過程・日集計値の一致は未監査。',
+    ],
+    vpd: ['飽和水蒸気圧', '実際の水蒸気圧', 'VPD = 飽和水蒸気圧 − 実際の水蒸気圧（kPa）'],
+    wet: ['乾球温度', '湿球温度', '蒸発冷却による温度差。WBGTとは異なる。'],
+    range: ['日最高気温', '日最低気温', '日較差 = 最高 − 最低（同じ地点・日界）'],
+    station: ['観測地点の高度', '現地気圧', '測定地点の気圧。海面への更正値ではない。'],
+    seaPressure: [
+      '観測地点の高度',
+      '海面更正気圧',
+      '海面高度への換算。更正方法・標高・気温を確認。',
+    ],
+    rain3: ['3時間の積算窓', '窓ごとの積算量の最大', '固定窓か移動窓か、日界・欠測を確認。'],
+    rain6: ['6時間の積算窓', '窓ごとの積算量の最大', '固定窓か移動窓か、日界・欠測を確認。'],
+    sunshine: [
+      '直達日射強度 120 W/m²以上',
+      '該当する時間の合計',
+      '日照時間は可照時間や全天日射量と異なる。',
+    ],
+    uv: ['UV指数 6以上', '該当する観測・モデル時刻数', '連続曝露時間とは限らない。'],
+    sunHorizon: ['太陽上辺', '視地平線・水平線', '地平大気差・標高・観測地点・時刻系を確認。'],
+    moonHorizon: ['月の中心', '視地平線・水平線', '月出入の暦定義。太陽上辺の定義とは異なる。'],
+    transit: ['天体中心', '観測地点の子午線', '時計の正午と必ずしも一致しない。'],
+    newMoon: [
+      '朔：視黄経差 0°',
+      '太陽と月は同じ黄経方向',
+      '黄経差の模式図。食の発生を意味しない。',
+    ],
+    fullMoon: [
+      '望：視黄経差 180°',
+      '太陽と月は反対の黄経方向',
+      '黄経差の模式図。食の発生を意味しない。',
+    ],
+    season: [
+      '太陽視黄経を15°ずつ区分',
+      '春分0°・夏至90°・秋分180°・冬至270°',
+      '年別時刻は該当年の暦で確認。',
+    ],
+    moonDistance: ['地球と月', '距離（km）', '地心・観測者基準、光行時間補正を区別。'],
+    sunDistance: ['地球と太陽', '距離（AU）', '模式図は実際の距離・大きさの比ではない。'],
+    seaLow: ['海面高度の日最低値', '全球平均海面基準', 'モデル値。潮位表・観測基準面と区別。'],
+    seaHigh: ['海面高度の日最高値', '全球平均海面基準', 'モデル値。潮位表・観測基準面と区別。'],
+    seaRange: ['海面高度の日最高値', '海面高度の日最低値', '日較差 = 同一系列の最高 − 最低。'],
+    inversePressure: [
+      '気圧上昇・低下',
+      '逆気圧効果による海面変化',
+      '全海面高度の変化と区別。平衡状態の模式図。',
+    ],
+    steepness: ['波高 H', '波長 L', '波形勾配 H/L。深海近似と周期の条件を確認。'],
+    flow: ['河川・放流断面', '断面を通過する水量 / 時間', 'Q = 断面積 × 断面平均流速（m³/s）'],
+    storage: ['ダム貯水量 V', '水面下の体積（m³）', '水位からの体積換算はダム固有。'],
+    storageRate: [
+      'ダム貯水量',
+      '対象期の基準貯水容量',
+      '貯水率 = 貯水量 ÷ 基準容量 × 100。分母は要確認。',
+    ],
+    lakeLevel: ['湖の水面', '基準面からの高さ（m）', '6時の水位。貯水量とは異なる。'],
+    flareMplus: ['M級以上', 'ピーク ≥ 10⁻⁵ W/m²', '件数の集計対象。放射照度の値・危険度とは別。'],
+    flareC: ['C級', '10⁻⁶ ≤ ピーク < 10⁻⁵ W/m²', '件数の集計対象。GOES軟X線0.1–0.8 nm。'],
+    flareM: ['M級', '10⁻⁵ ≤ ピーク < 10⁻⁴ W/m²', '件数の集計対象。GOES軟X線0.1–0.8 nm。'],
+    flareX: ['X級', 'ピーク ≥ 10⁻⁴ W/m²', '件数の集計対象。GOES軟X線0.1–0.8 nm。'],
+    dynamic: ['質量密度 ρ', '流速 v', '太陽風動圧 P = ρv²。陽子のみか全質量かを確認。'],
+    tec: ['電波経路', '経路上の電子密度の積分', '1 TECU = 10¹⁶ 電子/m²。鉛直・斜めTECを区別。'],
+    stationMax: [
+      '利用可能な観測所',
+      '日最高値の最大',
+      '観測網の極値であって地球の真の極値とは限らない。',
+    ],
+    stationMin: [
+      '利用可能な観測所',
+      '日最低値の最小',
+      '観測網の極値であって地球の真の極値とは限らない。',
+    ],
+    gridMax: ['モデル・解析格子', '日最高値の最大', '格子解像度・日界・欠測条件を確認。'],
+    gridMin: ['モデル・解析格子', '日最低値の最小', '格子解像度・日界・欠測条件を確認。'],
+    gridMean: [
+      'モデル・解析格子',
+      '面積加重平均',
+      '単純な格子平均とは区別。面積重みと日界を確認。',
+    ],
+    pointMax: ['指定地点の日内値', '日最高気温', '観測所・日界・測定条件を確認。'],
+    pointMin: ['指定地点の日内値', '日最低気温', '観測所・日界・測定条件を確認。'],
+    pointMean: ['指定地点の日内値', '日平均気温', '平均の定義・時間間隔・日界を確認。'],
+  };
+  function renderIndicatorScience(panel, kind) {
+    panel.dataset.displayType = 'science_reference';
+    const [first, second, note] = indicatorScienceDefinitions[kind];
+    const add = indicatorConceptSvg(panel, first + '・' + second + 'の模式図');
+    const blue = '#638ebb';
+    const gold = '#d9a343';
+    const line = (d, color = 'currentColor') =>
+      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
+    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
+    const label = (x, y, value) =>
+      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
+    if (['dew', 'vpd', 'wet', 'range', 'seaRange'].includes(kind)) {
+      line('M 45 120 H 235');
+      line('M 75 105 V 80 H 205 V 105', blue);
+      dot(75, 105, 5, blue);
+      dot(205, 105, 5, gold);
+      label(140, 69, '差・比較');
+      if (kind === 'dew') label(140, 35, '冷却 → 飽和');
+      if (kind === 'vpd') label(140, 35, '水蒸気圧の差');
+      if (kind === 'wet') label(140, 35, '蒸発冷却');
+    } else if (['station', 'seaPressure', 'seaLow', 'seaHigh', 'lakeLevel'].includes(kind)) {
+      line('M 20 122 H 260', blue);
+      line('M 20 110 L 85 65 L 150 110 L 260 110');
+      const level = kind === 'seaLow' ? 105 : kind === 'seaHigh' ? 50 : 70;
+      line('M 185 122 V ' + level, gold);
+      line('M 165 ' + level + ' H 205', gold);
+      label(230, 138, '基準面');
+      if (kind === 'station' || kind === 'seaPressure') label(80, 53, '観測点');
+    } else if (['rain3', 'rain6', 'sunshine', 'uv'].includes(kind)) {
+      const hours = kind === 'rain3' ? 3 : kind === 'rain6' ? 6 : 4;
+      for (let i = 0; i < 12; i += 1) {
+        const selected = i >= 3 && i < 3 + hours;
+        add('rect', {
+          x: 20 + i * 20,
+          y: 65,
+          width: 17,
+          height: 35,
+          fill: selected ? blue : '#a7afb8',
+        });
+      }
+      label(140, 45, kind === 'rain3' ? '3時間窓' : kind === 'rain6' ? '6時間窓' : '条件該当枠');
+      label(140, 127, '時系列の模式図（実際の時刻数ではない）');
+    } else if (['sunHorizon', 'moonHorizon', 'transit'].includes(kind)) {
+      line('M 20 110 H 260', blue);
+      line('M 35 110 Q 140 -15 245 110');
+      line('M 140 35 V 125', gold);
+      if (kind === 'transit') dot(140, 48, 12, gold);
+      else dot(55, kind === 'sunHorizon' ? 122 : 110, 12, gold);
+      label(140, 140, kind === 'transit' ? '子午線' : '視地平線');
+    } else if (['newMoon', 'fullMoon', 'moonDistance', 'sunDistance'].includes(kind)) {
+      dot(140, 75, 15, blue);
+      label(140, 105, '地球');
+      const isFull = kind === 'fullMoon';
+      if (kind !== 'moonDistance') {
+        dot(35, 75, 22, gold);
+        label(35, 115, '太陽');
+      }
+      if (kind !== 'sunDistance') {
+        const moonX = isFull || kind === 'moonDistance' ? 230 : 88;
+        dot(moonX, 75, 9, '#9ca3af');
+        label(moonX, 115, '月');
+      }
+      line(kind === 'moonDistance' ? 'M 158 75 H 218' : 'M 60 75 H 122', blue);
+    } else if (kind === 'season') {
+      add('circle', { cx: 140, cy: 75, r: 50, fill: 'none', stroke: 'currentColor' });
+      for (let i = 0; i < 24; i += 1) {
+        const theta = (i * Math.PI) / 12;
+        dot(140 + 50 * Math.cos(theta), 75 - 50 * Math.sin(theta), i % 6 === 0 ? 4 : 2, gold);
+      }
+      label(220, 79, '0°');
+      label(140, 15, '90°');
+      label(60, 79, '180°');
+      label(140, 143, '270°');
+    } else if (kind === 'steepness') {
+      line('M 20 75 Q 50 15 80 75 T 140 75 T 200 75 T 260 75', blue);
+      line('M 50 30 H 170 M 50 25 V 35 M 170 25 V 35', gold);
+      label(110, 20, 'L');
+      line('M 170 45 H 245 M 230 105 H 245 M 245 45 V 105', gold);
+      label(258, 78, 'H');
+    } else if (kind === 'inversePressure') {
+      line('M 20 90 H 260', blue);
+      line('M 20 70 Q 75 65 140 95 T 260 70', blue);
+      line('M 140 20 V 60 L 135 53 M 140 60 L 145 53', gold);
+      label(140, 15, '気圧');
+    } else if (['flow', 'storage', 'storageRate'].includes(kind)) {
+      add('path', { d: 'M 25 65 H 170 V 120 H 25 Z', fill: blue, opacity: 0.25 });
+      line('M 25 65 H 170 V 120 H 25');
+      line('M 25 120 H 255');
+      if (kind === 'flow') {
+        line('M 55 85 H 225 L 215 78 M 225 85 L 215 92', blue);
+        label(140, 50, '流れ・断面');
+      } else {
+        line('M 170 35 V 120', gold);
+        label(95, 95, '貯水体積');
+      }
+    } else if (kind.startsWith('flare')) {
+      const classes = ['C', 'M', 'X'];
+      for (const [i, name] of classes.entries()) {
+        const selected = kind === 'flareMplus' ? i >= 1 : kind === 'flare' + name;
+        add('rect', {
+          x: 30 + i * 73,
+          y: 63,
+          width: 70,
+          height: 32,
+          fill: selected ? gold : '#a7afb8',
+        });
+        label(65 + i * 73, 83, name);
+      }
+      label(30, 113, '10⁻⁶');
+      label(103, 113, '10⁻⁵');
+      label(176, 113, '10⁻⁴');
+      label(140, 140, 'ピーク放射照度 W/m²（対数区分）');
+    } else if (kind === 'dynamic' || kind === 'tec') {
+      for (let i = 0; i < 8; i += 1) {
+        dot(35 + (i % 4) * 60, 45 + Math.floor(i / 4) * 45, 4, blue);
+      }
+      line('M 20 72 H 260 L 250 65 M 260 72 L 250 79', gold);
+      label(140, 130, kind === 'tec' ? '電子密度の経路積分' : '粒子密度と流速');
+    } else if (kind.startsWith('grid') || kind.startsWith('station')) {
+      for (let i = 0; i < 12; i += 1) {
+        const x = 48 + (i % 4) * 60;
+        const y = 42 + Math.floor(i / 4) * 34;
+        const chosen = kind.endsWith('Max') ? i === 5 : kind.endsWith('Min') ? i === 9 : true;
+        if (kind.startsWith('grid')) {
+          add('rect', {
+            x: x - 21,
+            y: y - 12,
+            width: 42,
+            height: 24,
+            fill: chosen ? blue : '#a7afb8',
+            opacity: 0.8,
+          });
+        } else {
+          dot(x, y, chosen ? 8 : 4, chosen ? gold : blue);
+        }
+      }
+      label(140, 145, kind.endsWith('Mean') ? '面積加重' : '選択集合の極値');
+    } else {
+      line('M 20 120 H 260 M 20 15 V 120');
+      line('M 20 95 L 80 45 L 140 65 L 200 105 L 260 80', blue);
+      if (kind.endsWith('Max')) dot(80, 45, 5, gold);
+      else if (kind.endsWith('Min')) dot(200, 105, 5, gold);
+      else line('M 20 76 H 260', gold);
+      label(140, 140, '同一地点の時間系列（模式）');
+    }
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', first), E('span', second));
+    panel.append(flow, E('small', note + ' 図は説明用で、実測・予測値ではない。', 'official-meta'));
+  }
+  const indicatorProcessRefs = {
+    'WX.03': ['normal', '気温', '対応する日・月の平年値'],
+    'WX.19': ['normal', '降水量', '対応期間の平年値'],
+    'WX.22': ['normal', '降雪量', '対応期間の平年値'],
+    'WX.23': ['normal', '積雪深', '対応期間の平年値'],
+    'WX.17': ['gust', '瞬間風速・突風', '10分平均風速とは別'],
+    'WX.62': ['gust', '瞬間風速の集計値', '10分平均風速とは別'],
+    'WX.38': ['evapo', '地表からの蒸発＋植物の蒸散', '実際の水分供給に依存'],
+    'WX.39': ['evapo', '基準面の蒸発散 ET₀', '十分な水分のある基準面'],
+    'WX.04': ['mean', '時別気温', '正時の観測値・日平均との区別'],
+    'WX.11': ['gas', '水蒸気圧 e', '水蒸気の分圧（hPa）'],
+    'WX.09': ['gas', '絶対湿度', '水蒸気質量 / 空気体積（g/m³）'],
+    'WX.49': ['rain', '大規模降水成分', 'モデルの雲過程'],
+    'WX.50': ['rain', '対流性降水成分', 'モデルの対流過程'],
+    'UP.24': ['freeze', '0℃高度', '気温鉛直分布との交点'],
+    'UP.25': ['cape', 'CAPE', '正の浮力の鉛直積分（J/kg）'],
+    'UP.26': ['cin', 'CIN', '負の浮力の積分・絶対量の規約'],
+    'UP.27': ['lcl', 'LCL', '持ち上げた気塊が飽和する高さ'],
+    'UP.28': ['lfc', 'LFC', '気塊が自由対流を開始する高さ'],
+    'UP.29': ['el', 'EL', '正浮力層の上端の平衡高度'],
+    'UP.30': ['column', '可降水量', '気柱水蒸気を液体水に換算した深さ'],
+    'PWR.06': ['ratio', '需要電力 ÷ 供給力 × 100', '使用率と予備率は別'],
+    'PWR.18': ['ratio', '対象再エネ出力 ÷ 対象総出力 × 100', '分母・電源範囲は要照合'],
+    'SW.32': ['ratio', '南向きBzの該当時間 ÷ 対象時間 × 100', '有効標本・集計窓の定義は要照合'],
+    'SEA.15': ['surface', '海面水温', '海面付近の温度'],
+    'SEA.37': ['surface', '海面水温の日最低', 'モデル格子の日内最低'],
+    'SEA.38': ['surface', '海面水温の日最高', 'モデル格子の日内最高'],
+    'SEA.54': ['surface', '海面水温の日平均', 'モデル格子の日内平均'],
+    'SEA.17': ['gas', '海水塩分', '実用塩分と絶対塩分の区別'],
+    'SEA.18': ['vector', '海流速度', '水平速度の大きさ'],
+    'SEA.39': ['vector', '海流速度の日最大', '速度の最大と最大成分は異なる'],
+    'SEA.55': ['vector', '海流速度の日平均', '速度の平均と平均ベクトルは異なる'],
+    'SEA.06': ['tidePhase', '潮回り', '新月・満月前後と上弦・下弦前後'],
+    'EQ.05': ['eventsMax', '世界最大マグニチュード', '対象イベント集合の最大M'],
+    'EQ.06': ['eventsMax', '国内最大マグニチュード', '国内の対象イベント集合の最大M'],
+    'EQ.08': ['quakeDepth', '最大規模イベントの深さ', '震源から地表までの鉛直距離'],
+    'EQ.09': ['quakeEpicenter', '最大規模イベントの震央', '震源の地表投影'],
+    'EQ.22': ['median', '震源深さの中央値', 'M4.5以上の対象集合を深さ順に並べる'],
+    'EQ.03': ['events', '国内有感地震数', '震度1以上の観測がある対象地震'],
+    'EQ.04': ['events', '近畿有感地震数', '地域条件と震度1以上を照合'],
+    'EQ.07': ['intensity', '震度', '0・1・2・3・4・5弱・5強・6弱・6強・7'],
+    'EQ.10': ['longPeriod', '長周期地震動階級', '1・2・3・4（通常震度とは別）'],
+    'SW.06': ['speed', '太陽風速度', '距離 / 時間（km/s）'],
+    'SW.07': ['density', '太陽風密度', '単位体積当たり粒子数'],
+    'SW.08': ['thermal', '太陽風温度', '粒子の熱運動に対応する温度'],
+    'SW.09': ['vector', '惑星間磁場強度', '磁場ベクトルの大きさ'],
+    'SW.21': ['speed', '太陽風速度 早朝平均', '対象窓の速度の平均'],
+    'SW.22': ['speed', '太陽風速度 早朝最大', '対象窓の速度の最大'],
+    'SW.23': ['density', '陽子密度 早朝平均', '対象窓の粒子数密度の平均'],
+    'SW.24': ['density', '陽子密度 早朝最大', '対象窓の粒子数密度の最大'],
+    'SW.25': ['thermal', '陽子温度 早朝平均', '対象窓の温度の平均'],
+    'SW.27': ['vector', '磁場Bt 早朝平均', '磁場の大きさの平均'],
+    'SW.28': ['vector', '磁場Bt 早朝最大', '磁場の大きさの最大'],
+    'SW.01': ['sunspot', '太陽黒点数', '黒点・群を用いる指数の定義を確認'],
+    'SW.02': ['radio', 'F10.7太陽電波フラックス', '波長10.7cmの電波フラックス'],
+    'SW.33': ['sunspot', '黒点総面積', '太陽半球の百万分の一単位'],
+    'SW.34': ['sunspot', '新活動領域数', '新規領域の同定・重複排除'],
+    'SW.19': ['flux', '電子フラックス', '面積・時間・立体角とエネルギー条件'],
+    'AIR.13': ['optical', 'エアロゾル光学的厚さ', '550nm・大気全層の光学量'],
+    'AIR.22': ['optical', '光学的厚さの日最大', '同一系列の日内最大'],
+    'AIR.24': ['gas', 'CO₂モデル混合比', 'ppm：百万分率'],
+    'AIR.25': ['gas', 'CH₄モデル質量濃度', 'μg/m³：単位体積当たり質量'],
+    'FIN.07': ['fx', '1 USD', 'JPY（円/USD）'],
+    'FIN.08': ['fx', '1 EUR', 'JPY（円/EUR）'],
+    'FIN.09': ['fx', '1 EUR', 'USD（USD/EUR）'],
+    'FIN.10': ['fx', '1 GBP', 'JPY（円/GBP）'],
+    'FIN.11': ['bond', '残存期間10年', '年率利回り（%）'],
+    'FIN.14': ['commodity', 'WTI原油', 'USD / バレル'],
+    'FIN.15': ['commodity', 'ブレント原油', 'USD / バレル'],
+    'FIN.16': ['commodity', 'Henry Hub天然ガス', 'USD / MMBtu'],
+    'IND.07': ['transport', '航空貨物重量 × 輸送距離', '百万トンkm'],
+    'IND.08': ['container', '20フィートコンテナ相当', '1 TEU、40フィート相当は2 TEU'],
+    'IND.09': ['rail', '鉄道路線延長', '複線の線路総延長とは別'],
+    'IND.10': ['transport', '鉄道旅客人数 × 輸送距離', '百万人km'],
+    'IND.11': ['transport', '鉄道貨物重量 × 輸送距離', '百万トンkm'],
+    'SOC.39': ['ratio', '結核の推定新規・再発症例 ÷ 人口 × 100,000', '人口10万人当たり'],
+    'SOC.44': ['ratio', '純アルコール消費量 ÷ 15歳以上人口', 'L/人・推計定義を確認'],
+    'SOC.46': ['ratio', '自殺死亡の推計率', '人口10万人当たり・年齢標準化の定義を確認'],
+    'ENV.05': ['co2e', 'CH₄排出量 × GWP', 'Mt CO₂e、AR5・LULUCF除外'],
+    'ENV.06': ['co2e', 'N₂O排出量 × GWP', 'Mt CO₂e、AR5・LULUCF除外'],
+    'WAT.11': ['water', '国内再生可能淡水資源量', '年間の十億m³'],
+    'RIV.16': ['water', '全国年間淡水取水量', '年間の十億m³、個別河川流量ではない'],
+    'RIV.04': ['basin', '日吉ダム流域平均日雨量', '流域の面積平均'],
+    'RIV.05': ['basin', '桂川上流・京北の日降水量', '観測局の地点雨量'],
+    'RIV.11': ['surface', '淀川水温（枚方大橋）', '採水地点・時刻の水温'],
+  };
+  function renderIndicatorProcess(panel, definition) {
+    panel.dataset.displayType = 'process_reference';
+    const [kind, name, detail] = definition;
+    const add = indicatorConceptSvg(panel, name + '・' + detail + 'の模式図');
+    const blue = '#638ebb';
+    const gold = '#d9a343';
+    const line = (d, color = 'currentColor') =>
+      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
+    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
+    const label = (x, y, value) =>
+      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
+    const rect = (x, y, width, height, fill) =>
+      add('rect', { x, y, width, height, fill, opacity: 0.7 });
+    if (kind === 'normal') {
+      for (let i = 0; i < 30; i += 1) {
+        rect(14 + i * 8.4, 58, 6, 22, blue);
+      }
+      label(30, 45, '1991');
+      label(249, 45, '2020');
+      line('M 14 94 H 264');
+      label(140, 112, '30年間の基準期間');
+    } else if (kind === 'gust' || kind === 'mean') {
+      line('M 25 15 V 125 H 260');
+      line('M 25 94 L 60 80 L 95 92 L 130 38 L 165 83 L 200 75 L 260 93', blue);
+      line('M 25 80 H 260', gold);
+      label(215, 68, '平均の例');
+      label(130, 25, '時系列値の例');
+      label(236, 140, '時間');
+    } else if (kind === 'evapo') {
+      rect(25, 99, 230, 20, '#8b765e');
+      line('M 140 99 V 42 M 140 73 L 108 54 M 140 65 L 170 45', '#559969');
+      line('M 62 95 V 40 L 56 49 M 62 40 L 68 49', blue);
+      line('M 190 68 V 20 L 184 29 M 190 20 L 196 29', blue);
+      label(62, 27, '蒸発');
+      label(206, 15, '蒸散');
+    } else if (kind === 'rain') {
+      line('M 25 112 H 255');
+      add('ellipse', { cx: 140, cy: 42, rx: 85, ry: 22, fill: '#a7afb8' });
+      for (let i = 0; i < 7; i += 1) {
+        line('M ' + (65 + i * 25) + ' 70 l -7 30', blue);
+      }
+      if (name.includes('対流')) line('M 140 110 V 35 L 135 44 M 140 35 L 145 44', gold);
+      label(140, 140, 'モデル降水成分');
+    } else if (kind === 'freeze') {
+      line('M 140 12 V 126 M 35 126 H 255');
+      line('M 210 126 L 140 74 L 75 15', blue);
+      dot(140, 74, 5, gold);
+      label(140, 140, '0℃');
+      label(199, 68, '交差高度');
+    } else if (kind === 'cape' || kind === 'cin' || kind === 'lfc' || kind === 'el') {
+      line('M 140 15 V 128 M 30 128 H 250');
+      const buoyancy = 'M 112 125 Q 90 104 140 86 Q 220 60 140 24';
+      if (kind === 'cape') {
+        add('path', { d: 'M 140 86 Q 220 60 140 24 Z', fill: gold, opacity: 0.35 });
+      }
+      if (kind === 'cin') {
+        add('path', { d: 'M 140 125 H 112 Q 90 104 140 86 Z', fill: blue, opacity: 0.35 });
+      }
+      line(buoyancy, blue);
+      dot(140, kind === 'el' ? 24 : 86, 4, gold);
+      label(175, 23, 'EL');
+      label(175, 90, 'LFC');
+      label(30, 20, '高度 z');
+      label(56, 140, '負浮力 B');
+      label(214, 140, '正浮力 B');
+    } else if (kind === 'lcl') {
+      line('M 90 120 L 140 40 L 205 40');
+      line('M 140 40 H 250', blue);
+      dot(140, 40, 6, gold);
+      label(177, 28, '飽和');
+      label(90, 138, '持ち上げ');
+    } else if (kind === 'column' || kind === 'optical') {
+      rect(100, 20, 80, 105, '#c4dbe8');
+      for (let i = 0; i < 9; i += 1) {
+        dot(115 + (i % 3) * 25, 35 + Math.floor(i / 3) * 30, 4, blue);
+      }
+      line('M 140 15 V 132', gold);
+      label(140, 145, kind === 'column' ? '気柱の積分' : '光路の積分');
+    } else if (kind === 'surface' || kind === 'water' || kind === 'basin') {
+      rect(20, 72, 240, 48, blue);
+      line('M 20 72 H 260', blue);
+      if (kind === 'surface') {
+        dot(140, 77, 6, gold);
+        label(140, 58, '対象水面・採水点');
+      } else if (kind === 'basin') {
+        line('M 20 72 L 80 27 L 140 72 L 200 27 L 260 72');
+        label(140, 18, '地点・流域の区別');
+      } else {
+        label(140, 100, '対象期間の水量');
+      }
+    } else if (kind === 'vector' || kind === 'speed') {
+      line('M 42 118 H 245 M 42 118 V 20');
+      line('M 42 118 L 212 42 L 198 42 M 212 42 L 202 55', blue);
+      line('M 212 42 V 118 H 42', gold);
+      label(145, 65, '大きさ');
+      label(140, 139, '成分と大きさを区別');
+    } else if (kind === 'tidePhase') {
+      dot(25, 75, 17, gold);
+      dot(140, 75, 12, blue);
+      for (const [x, y] of [
+        [95, 75],
+        [185, 75],
+        [140, 30],
+        [140, 120],
+      ]) {
+        dot(x, y, 7, '#a7afb8');
+      }
+      label(140, 145, '朔・望と上弦・下弦の方向');
+    } else if (kind === 'quakeDepth' || kind === 'quakeEpicenter') {
+      line('M 15 40 H 265');
+      line('M 140 40 V 112', blue);
+      dot(140, 40, 5, gold);
+      dot(140, 112, 6, blue);
+      label(185, 32, '震央');
+      label(185, 115, '震源');
+      label(100, 78, '深さ');
+    } else if (kind === 'intensity' || kind === 'longPeriod') {
+      const levels =
+        kind === 'intensity'
+          ? ['0', '1', '2', '3', '4', '5弱', '5強', '6弱', '6強', '7']
+          : ['1', '2', '3', '4'];
+      const width = 240 / levels.length;
+      for (const [i, level] of levels.entries()) {
+        rect(20 + i * width, 58, width - 2, 34, blue);
+        label(20 + (i + 0.5) * width, 109, level);
+      }
+      label(140, 39, '公式の順序尺度・自動判定なし');
+    } else if (kind === 'events' || kind === 'eventsMax' || kind === 'median') {
+      for (let i = 0; i < 7; i += 1) {
+        const selected = kind === 'eventsMax' ? i === 6 : kind === 'median' ? i === 3 : true;
+        dot(25 + i * 38, 75, selected ? 8 : 5, selected ? gold : blue);
+      }
+      label(
+        140,
+        45,
+        kind === 'median' ? '順序の中央' : kind === 'eventsMax' ? '最大' : '対象事象を数える',
+      );
+      const order = kind === 'events' ? '対象事象の集合' : '値の昇順（模式図）';
+      label(140, 115, order);
+    } else if (kind === 'sunspot' || kind === 'radio') {
+      dot(125, 75, 53, gold);
+      if (kind === 'sunspot') {
+        dot(103, 55, 6, '#5f5143');
+        dot(148, 91, 8, '#5f5143');
+        dot(157, 66, 4, '#5f5143');
+      } else {
+        line('M 180 75 Q 198 45 216 75 T 252 75', blue);
+      }
+      label(140, 145, kind === 'radio' ? '電波観測' : '太陽面の模式図');
+    } else if (kind === 'density' || kind === 'thermal' || kind === 'gas' || kind === 'flux') {
+      line('M 45 30 H 235 V 120 H 45 Z');
+      for (let i = 0; i < 12; i += 1) {
+        const x = 65 + (i % 4) * 48;
+        const y = 45 + Math.floor(i / 4) * 29;
+        dot(x, y, 4, blue);
+        if (kind === 'thermal') line('M ' + x + ' ' + y + ' l 11 -7', gold);
+      }
+      if (kind === 'flux') line('M 15 75 H 260 L 250 69 M 260 75 L 250 81', gold);
+      label(140, 140, kind === 'thermal' ? '熱運動' : '対象粒子・体積');
+    } else if (kind === 'rail' || kind === 'transport' || kind === 'container') {
+      if (kind === 'container') {
+        rect(25, 45, 70, 36, blue);
+        rect(120, 45, 140, 36, gold);
+        label(60, 104, '1 TEU');
+        label(190, 104, '2 TEU');
+      } else {
+        line('M 30 90 H 250', blue);
+        dot(30, 90, 6, gold);
+        dot(250, 90, 6, gold);
+        label(140, 73, '輸送・路線距離');
+        label(140, 112, kind === 'rail' ? '路線延長' : '人数・重量 × 距離');
+      }
+    } else if (kind === 'bond') {
+      line('M 30 76 H 250', blue);
+      dot(30, 76, 5, gold);
+      dot(250, 76, 5, gold);
+      label(30, 100, '現在');
+      label(250, 100, '10年');
+      label(140, 55, '残存期間');
+    } else if (kind === 'fx' || kind === 'commodity' || kind === 'co2e' || kind === 'ratio') {
+      const left =
+        kind === 'fx'
+          ? '基準通貨'
+          : kind === 'co2e'
+            ? '排出質量'
+            : kind === 'ratio'
+              ? '分子'
+              : '商品単位';
+      const right =
+        kind === 'fx'
+          ? '相手通貨'
+          : kind === 'co2e'
+            ? 'CO₂換算量'
+            : kind === 'ratio'
+              ? '分母'
+              : '価格';
+      rect(20, 50, 95, 40, blue);
+      rect(165, 50, 95, 40, gold);
+      label(67, 74, left);
+      label(212, 74, right);
+      line('M 119 70 H 160 L 153 64 M 160 70 L 153 76');
+    }
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', name), E('span', detail));
+    panel.append(flow, E('small', '定義・集計の模式図。実測・予測値ではない。', 'official-meta'));
+  }
+  const indicatorFinalRefs = {
+    'EQ.14': [
+      'alert',
+      '噴火警戒レベル',
+      '1・2・3・4・5',
+      '火山ごとの公式発表。レベルを観測値から推定しない。',
+    ],
+    'AIR.11': [
+      'sample',
+      '非メタン炭化水素',
+      '6時→9時',
+      '3時間平均の指針。ppmCと他の濃度単位を区別。',
+    ],
+    'SEA.20': [
+      'waterTest',
+      '溶存酸素 DO',
+      '水中の酸素濃度 mg/L',
+      '水域類型・測定層により基準が異なる。',
+    ],
+    'SOC.47': [
+      'target',
+      '非感染性疾患の早期死亡',
+      '基準年→2030年',
+      '3分の1削減目標。対象年齢・死因・基準年を確認。',
+    ],
+    'BIO.01': ['tree', '開花', '5～6輪の開花', '標本木の初該当日。'],
+    'BIO.02': ['tree', '満開', '約80%以上の花が開花', '標本木の初該当日。'],
+    'BIO.03': ['tree', '黄葉', '葉の大部分が黄色', '標本木の観測日。'],
+    'BIO.04': ['tree', '紅葉', '葉の大部分が紅色', '標本木の観測日。'],
+    'BIO.05': ['tree', '落葉', '約80%の葉が落葉', '標本木の観測日。'],
+    'SOC.16': ['people', '人口', '年央人口', '対象地域の居住者の推計。'],
+    'SOC.18': [
+      'life',
+      '合計特殊出生率',
+      '年齢別出生率の合計',
+      '当該年の出生率が継続する仮定の指標。',
+    ],
+    'SOC.19': ['life', '平均寿命', '出生時→生涯', '当該年の年齢別死亡率を仮定する生命表指標。'],
+    'AGR.13': ['field', '穀物収穫面積', 'ha', '収穫面積と耕地面積は異なる。'],
+    'IND.06': ['travel', '航空旅客数', '輸送した旅客数', '路線距離との積ではない。'],
+    'SCI.03': ['document', '居住者特許出願', '出願件数', '登録件数とは異なる。'],
+    'SCI.04': ['document', '非居住者特許出願', '出願件数', '登録件数とは異なる。'],
+    'SCI.05': ['document', '居住者意匠出願', '意匠数', '出願書類数と意匠数は異なり得る。'],
+    'SCI.06': ['document', '非居住者意匠出願', '意匠数', '出願書類数と意匠数は異なり得る。'],
+    'SCI.07': ['document', '科学技術論文', '対象誌の掲載記事数', '収録範囲・年を確認。'],
+    'AGR.10': ['field', '穀物生産量', '収穫重量 t', '面積・単収とは別の量。'],
+    'AGR.11': ['fish', '漁獲生産', '捕獲による生産量 t', '養殖生産とは区別。'],
+    'AGR.12': ['fish', '養殖生産', '養殖による生産量 t', '漁獲生産とは区別。'],
+    'FIN.37': ['economy', '名目GDP', '国内の付加価値', '当年価格・米ドル。実質GDPではない。'],
+    'FIN.39': ['economy', '外貨準備等', '金を含む準備資産', '残高と期間中の増減を区別。'],
+    'FIN.41': ['economy', 'GNI', 'GDP＋海外との純第一次所得', '当年価格・米ドル。'],
+    'TRD.01': ['trade', '商品輸出', '国内→海外', 'サービス輸出を含むとは限らない。'],
+    'TRD.02': ['trade', '商品輸入', '海外→国内', 'サービス輸入を含むとは限らない。'],
+    'IND.12': ['travel', '航空便出発数', '登録航空会社の出発回数', '旅客人数ではない。'],
+    'ENV.07': ['species', '絶滅危惧鳥類', '対象種数', '個体数と区別。'],
+    'ENV.08': ['species', '絶滅危惧哺乳類', '対象種数', '個体数と区別。'],
+    'ENV.09': ['species', '絶滅危惧魚類', '対象種数', '個体数と区別。'],
+    'EDU.05': ['people', '初等教育教員数', '教員人数', '児童数・教員当たり児童数とは異なる。'],
+    'PWR.19': [
+      'market',
+      'JEPX関西エリア価格',
+      '関西エリアの約定価格',
+      '対象コマ・単位・日集計方法を確認。',
+    ],
+    'PWR.20': ['market', 'JEPXシステム価格', 'システムプライス', 'エリア価格と区別。'],
+    'WX.34': ['comfort', '体感温度', '気温・湿度・風・日射', 'モデルの推定値。実測気温と異なる。'],
+    'WX.53': ['comfort', '体感温度 日最低', '日内の推定値の最低', '集計期間・モデル式を確認。'],
+    'WX.54': ['comfort', '体感温度 日最高', '日内の推定値の最高', '集計期間・モデル式を確認。'],
+    'WX.35': ['weather', 'WMO天気コード', '天気分類', '順序尺度や危険度として扱わない。'],
+    'FIN.01': ['index', '日経平均', '選定225銘柄の株価平均型指数', '算出方法・除数を確認。'],
+    'FIN.22': [
+      'indexChange',
+      '日経平均前営業日比',
+      '当日と前営業日の差',
+      'ポイント差と変化率を区別。',
+    ],
+    'FIN.02': ['index', 'TOPIX', '市場ベンチマーク', '対象銘柄・算出法を確認。'],
+    'FIN.03': ['index', '東証グロース250指数', '対象銘柄の指数', '基準時点・算出法を確認。'],
+    'FIN.13': ['index', 'VIX', '予想変動性の指数', '方向の予測・実現変動率とは異なる。'],
+    'AIR.05': ['particle', '一酸化窒素 NO', 'NOの濃度', 'NO₂・NOxと区別。'],
+    'AIR.27': ['particle', 'ダストモデル濃度', '日最大の質量濃度', '粒径・高度・モデルを確認。'],
+    'EQ.11': [
+      'alert',
+      '津波情報',
+      '警報・注意報・観測情報',
+      '発表区分と実測値を区別。公式情報を優先。',
+    ],
+    'EQ.12': ['alert', '噴火情報', '火山観測報など', '公式発表の内容と時刻を確認。'],
+    'EQ.13': ['volcano', '火山性地震数', '対象火山の観測事象数', '件数のみで噴火を予測しない。'],
+    'EQ.15': ['rotation', '地球自転 LOD', '一日の長さ・基準との差', 'ms表示の参照値・符号を確認。'],
+    'AST.29': ['sky', '惑星可視情報', '観測地点・時刻・地平線', '明るさ・離角・天候などにも依存。'],
+    'SW.38': ['flareArea', '光学フレア S級', 'Hα重要度の面積区分', 'X線C/M/X級とは別。'],
+    'SW.39': ['flareArea', '光学フレア 1級', 'Hα重要度の面積区分', 'X線C/M/X級とは別。'],
+    'SW.40': ['flareArea', '光学フレア 2級', 'Hα重要度の面積区分', 'X線C/M/X級とは別。'],
+    'SW.41': ['flareArea', '光学フレア 3級', 'Hα重要度の面積区分', 'X線C/M/X級とは別。'],
+    'SOC.01': ['sentinel', 'インフルエンザ', '週単位の定点報告', '全数把握ではない。'],
+    'SOC.02': ['sentinel', '新型コロナ', '週単位の定点報告', '全数把握ではない。'],
+    'SOC.03': ['sentinel', '感染性胃腸炎', '週単位の定点報告', '全数把握ではない。'],
+    'SOC.04': ['event', '熱中症救急搬送', '搬送人員', '発症者全体の人数ではない。'],
+    'SOC.05': ['event', '食中毒発表', '事件・患者の統計', '件数と患者数を区別。'],
+    'SOC.06': ['event', '交通事故公表', '死傷を伴う道路交通事故', '公表条件と事象重複を確認。'],
+    'SOC.07': ['event', '火災公表', '火災の公表統計', '件数と被害規模は別。'],
+    'FIN.04': ['index', 'NYダウ', '代表的30銘柄の株価加重指数', '時価総額加重指数とは別。'],
+    'FIN.05': ['index', 'NASDAQ総合', 'NASDAQ上場株式の総合指数', '対象銘柄と算出法を確認。'],
+    'FIN.06': ['index', 'S&P500', '米国大型株の代表指数', '対象銘柄と算出法を確認。'],
+    'AST.30': ['sky', '流星群活動予定', '活動期間・極大時期', '観測地・月明かり・天候を確認。'],
+    'AIR.06': [
+      'particle',
+      '窒素酸化物 NOx',
+      'NO・NO₂などの対象成分',
+      '原典の合算方法・単位を確認。',
+    ],
+    'AIR.12': ['particle', '黄砂濃度', '地表付近の解析・予測濃度', 'ライダー消散係数とは別。'],
+    'AIR.15': [
+      'radiation',
+      '空間放射線量率',
+      '測定器・時間当たりの線量',
+      '測定高さ・単位・平均条件を確認。',
+    ],
+    'RIV.12': ['waterTest', '濁度', '水中粒子による光学的濁り', '測定法と単位を確認。'],
+    'RIV.14': [
+      'conductivity',
+      '電気伝導率',
+      '電極間の電気伝導',
+      '温度補償・セル定数・単位を確認。',
+    ],
+    'FIN.17': ['metal', '金価格', '国際ベンチマーク', '通貨・重量単位・現物/先物を確認。'],
+    'FIN.18': ['metal', '銀価格', '国際ベンチマーク', '通貨・重量単位・現物/先物を確認。'],
+    'FIN.19': ['metal', '銅価格', '金属価格ベンチマーク', '現金価格・先物・重量単位を確認。'],
+    'FIN.24': ['calendar', '経済指標発表予定', '予定日時', '実際の発表・対象期間と区別。'],
+    'FIN.25': ['calendar', '経済指標発表値', '発表日時・対象期間', '改定値・速報値を区別。'],
+    'BIO.06': ['pollen', 'スギ花粉', '対象樹種の花粉', '捕集法・単位・地点を確認。'],
+    'BIO.07': ['pollen', 'ヒノキ花粉', '対象樹種の花粉', '捕集法・単位・地点を確認。'],
+    'BIO.10': ['frost', '霜観測', '表面の氷晶', '気温が氷点下であることと区別。'],
+    'BIO.11': ['species', 'セミ初鳴', '対象種の初鳴日', '観測地・継続観測の有無を確認。'],
+    'BIO.12': ['species', '渡り鳥観察', '対象種・観察日時', '調査努力量・観察条件を確認。'],
+    'BIO.13': ['species', '野鳥種数', '確認された異なる種の数', '個体数と区別。'],
+    'BIO.14': ['species', '昆虫観察', '対象種・観察日時', '調査範囲・同定を確認。'],
+    'SOC.08': ['network', '停電情報', '配電設備・供給先', '公表範囲と復旧・更新を確認。'],
+    'SOC.09': ['network', '断水情報', '配水設備・供給先', '計画断水と突発断水を区別。'],
+    'SOC.10': ['network', '鉄道運行障害', '路線・運行情報', '対象事業者と公表条件を確認。'],
+    'SOC.12': ['document', '大阪市行政発表', '公表資料件数', '更新と新規発表を区別。'],
+    'SOC.13': ['document', '吹田市行政発表', '公表資料件数', '更新と新規発表を区別。'],
+    'SOC.15': ['calendar', '法令公布・施行', '公布日→施行日', '同日とは限らない。個別法令を確認。'],
+    'AST.28': ['calendar', '七十二候', '伝統暦の季節区分', '実際の生物季節観測とは別。'],
+    'FIN.20': [
+      'market',
+      'ビットコイン円',
+      'BTC/JPYの取引所価格',
+      '現物・CFD・時刻・取引所を確認。',
+    ],
+    'FIN.21': [
+      'market',
+      'イーサリアム円',
+      'ETH/JPYの取引所価格',
+      '現物・CFD・時刻・取引所を確認。',
+    ],
+    'BIO.08': [
+      'degreeDays',
+      '積算気温',
+      '対象日の日平均気温の積算',
+      '起算日・負温度の扱いを確認。',
+    ],
+    'BIO.09': [
+      'degreeDays',
+      '有効積算温度',
+      '発育零点を差し引く積算',
+      '種・発育段階・上限・積算規約を確認。',
+    ],
+    'SOC.11': ['travel', '航空運航障害', '対象便の遅延・欠航等', '航空会社の情報・時刻を確認。'],
+    'SOC.14': ['document', '科学技術ニュース', '対象媒体の記事', '研究成果全体の件数ではない。'],
+    'BIO.15': [
+      'memo',
+      '季節観察メモ',
+      '日時・場所・対象・内容・記録者',
+      '本人の一次記録。未記録は欠測。公式統計ではない。',
+    ],
+  };
+  function renderIndicatorFinal(panel, definition) {
+    const [kind, name, subject, note] = definition;
+    panel.dataset.displayType = kind === 'memo' ? 'personal_observation' : 'specific_reference';
+    const add = indicatorConceptSvg(panel, name + 'の定義模式図');
+    const blue = '#638ebb';
+    const gold = '#d9a343';
+    const green = '#659d75';
+    const line = (d, color = 'currentColor') =>
+      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
+    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
+    const label = (x, y, value) =>
+      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
+    const rect = (x, y, width, height, fill) =>
+      add('rect', { x, y, width, height, fill, opacity: 0.7 });
+    const arrow = (x, y) => line('M ' + x + ' ' + y + ' h 40 l -7 -6 m 7 6 l -7 6', blue);
+    if (kind === 'tree' || kind === 'pollen' || kind === 'field') {
+      line('M 140 125 V 40 M 140 85 L 75 50 M 140 80 L 205 45', green);
+      const fall = name === '落葉';
+      const bloom = name === '開花' || name === '満開';
+      const color =
+        name === '紅葉' ? '#c97862' : name === '黄葉' ? gold : bloom ? '#d59ab4' : green;
+      for (let i = 0; i < 10; i += 1) {
+        const x = 70 + (i % 5) * 35;
+        const y = fall && i < 8 ? 118 - (i % 2) * 12 : 40 + Math.floor(i / 5) * 25;
+        const fill = name === '開花' && i >= 5 ? green : color;
+        dot(x, y, 8, fill);
+      }
+      if (bloom || fall) label(140, 15, '状態の模式図・個数判定不可');
+      if (kind === 'pollen') {
+        for (let i = 0; i < 7; i += 1) dot(35 + i * 35, 110, 2, gold);
+      }
+      label(140, 144, '対象植物・観察条件');
+    } else if (kind === 'species' && /鳥類|渡り鳥|野鳥/.test(name)) {
+      for (const x of [65, 140, 215]) {
+        line('M ' + (x - 26) + ' 64 Q ' + (x - 14) + ' 43 ' + x + ' 69', blue);
+        line('M ' + x + ' 69 Q ' + (x + 14) + ' 43 ' + (x + 26) + ' 64', blue);
+        dot(x, 69, 3, gold);
+      }
+      label(140, 115, '鳥類・観察対象種');
+    } else if (kind === 'species' && name.includes('哺乳類')) {
+      for (const x of [65, 140, 215]) {
+        add('ellipse', { cx: x, cy: 72, rx: 20, ry: 11, fill: green });
+        dot(x + 21, 65, 8, green);
+        line('M ' + (x - 12) + ' 81 v 18 m 24 -18 v 18', green);
+      }
+      label(140, 115, '哺乳類・対象種');
+    } else if (kind === 'species' && /セミ|昆虫/.test(name)) {
+      add('ellipse', { cx: 140, cy: 77, rx: 10, ry: 31, fill: green });
+      add('ellipse', { cx: 115, cy: 78, rx: 22, ry: 10, fill: blue, opacity: 0.5 });
+      add('ellipse', { cx: 165, cy: 78, rx: 22, ry: 10, fill: blue, opacity: 0.5 });
+      dot(140, 40, 8, green);
+      line('M 136 34 l -9 -12 m 17 12 l 9 -12', green);
+      for (const y of [63, 77, 91]) {
+        line('M 130 ' + y + ' l -17 12 m 37 -12 l 17 12', green);
+      }
+      label(140, 135, '昆虫・観察対象');
+    } else if (kind === 'fish' || kind === 'species') {
+      for (let i = 0; i < 3; i += 1) {
+        const x = 45 + i * 95;
+        add('ellipse', { cx: x, cy: 70, rx: 22, ry: 12, fill: blue });
+        line('M ' + (x + 20) + ' 70 l 13 -11 v 22 z', blue);
+      }
+      label(140, 115, kind === 'fish' ? '生産対象・重量' : '種と個体数を区別');
+    } else if (kind === 'people' || kind === 'sentinel' || kind === 'life') {
+      for (let i = 0; i < 5; i += 1) {
+        const x = 40 + i * 50;
+        dot(x, 48, 7, blue);
+        line('M ' + x + ' 56 v 28 m -10 -18 h 20 m -10 18 l -8 15 m 8 -15 l 8 15');
+      }
+      if (kind === 'sentinel') {
+        line('M 15 20 H 115 V 108 H 15 Z', gold);
+        label(140, 132, '対象定点・週集計');
+      } else {
+        label(140, 132, kind === 'life' ? '年齢別率に基づく推計' : '対象集団');
+      }
+    } else if (kind === 'alert' || kind === 'event' || kind === 'document' || kind === 'memo') {
+      for (let i = 0; i < 3; i += 1) {
+        const x = 25 + i * 90;
+        line('M ' + x + ' 28 h 50 v 80 h -50 z');
+        line('M ' + (x + 8) + ' 48 h 34 m -34 13 h 34 m -34 13 h 25', blue);
+      }
+      if (name === '噴火警戒レベル') {
+        label(140, 126, '1 → 2 → 3 → 4 → 5（公式発表）');
+      } else if (kind === 'memo') {
+        label(140, 126, '日時・場所 → 観察対象 → 記録');
+      } else {
+        label(140, 126, '対象資料・事象・公表条件');
+      }
+    } else if (kind === 'sample' || kind === 'calendar') {
+      line('M 25 70 H 255');
+      for (let i = 0; i < 4; i += 1) dot(35 + i * 70, 70, 5, blue);
+      if (kind === 'sample') {
+        line('M 35 47 H 245', gold);
+        label(35, 99, '6時');
+        label(245, 99, '9時');
+        label(140, 36, '3時間平均');
+      } else {
+        label(35, 99, '対象期間');
+        label(245, 99, '公表・予定等');
+        label(140, 36, '時刻の定義を区別');
+      }
+    } else if (kind === 'waterTest' || kind === 'conductivity' || kind === 'particle') {
+      line('M 55 30 V 120 H 225 V 30');
+      if (kind !== 'particle') rect(56, 65, 168, 54, blue);
+      for (let i = 0; i < 8; i += 1) {
+        dot(75 + (i % 4) * 42, 76 + Math.floor(i / 4) * 24, 3, gold);
+      }
+      if (kind === 'conductivity') {
+        line('M 95 20 V 95 M 185 20 V 95', green);
+        line('M 95 20 H 185', green);
+      }
+      label(140, 141, '測定対象・単位');
+    } else if (kind === 'target') {
+      rect(35, 28, 65, 90, blue);
+      rect(180, 58, 65, 60, green);
+      label(67, 21, '基準');
+      label(212, 50, '目標');
+      label(140, 140, '3分の1削減の模式比（実績値ではない）');
+    } else if (kind === 'economy' || kind === 'trade' || kind === 'market' || kind === 'metal') {
+      rect(25, 42, 95, 58, blue);
+      rect(165, 42, 90, 58, gold);
+      if (name === '商品輸入') line('M 160 72 H 125 l 7 -6 m -7 6 l 7 6', blue);
+      else arrow(122, 72);
+      label(72, 76, kind === 'trade' ? '国内' : '対象');
+      label(210, 76, kind === 'trade' ? '海外' : '金額');
+      label(140, 128, '対象範囲・価格単位');
+    } else if (kind === 'index' || kind === 'indexChange') {
+      line('M 28 20 V 120 H 255');
+      line('M 28 95 L 80 65 L 130 84 L 185 43 L 255 56', blue);
+      if (kind === 'indexChange') {
+        dot(185, 43, 5, gold);
+        dot(255, 56, 5, gold);
+        line('M 185 43 H 265 V 56', gold);
+      }
+      label(140, 140, '指数の模式系列（実際の値ではない）');
+    } else if (kind === 'comfort' || kind === 'weather') {
+      dot(55, 38, 16, gold);
+      add('ellipse', { cx: 145, cy: 62, rx: 45, ry: 20, fill: '#a7afb8' });
+      line('M 30 96 H 105 M 30 108 H 85', blue);
+      line('M 195 85 v 30 m 15 -30 v 30 m 15 -30 v 30', blue);
+      label(140, 140, kind === 'comfort' ? '気象要素による体感推定' : '天気の分類例');
+    } else if (kind === 'volcano') {
+      line('M 25 120 L 115 35 L 165 35 L 255 120');
+      line('M 140 110 V 50', gold);
+      dot(140, 110, 6, blue);
+      label(140, 140, '観測事象の集計');
+    } else if (kind === 'rotation' || kind === 'sky' || kind === 'flareArea') {
+      dot(140, 67, 48, kind === 'flareArea' ? gold : blue);
+      if (kind === 'flareArea') {
+        const size = name.includes('S級')
+          ? 3
+          : name.includes('1級')
+            ? 6
+            : name.includes('2級')
+              ? 10
+              : 15;
+        dot(155, 75, size, '#c67559');
+        label(140, 137, 'Hαの発光領域（縮尺・判定不可）');
+      } else if (kind === 'rotation') {
+        line('M 65 67 Q 140 20 215 67 Q 140 115 65 67', gold);
+        label(140, 137, '自転周期と基準');
+      } else {
+        line('M 20 115 H 260');
+        dot(222, 28, 5, gold);
+        label(140, 137, '観測地点・時刻・地平線');
+      }
+    } else if (kind === 'radiation') {
+      dot(55, 70, 12, gold);
+      rect(205, 48, 48, 45, blue);
+      for (let i = 0; i < 3; i += 1) arrow(85 + i * 39, 70);
+      label(140, 128, '線量率測定の模式図');
+    } else if (kind === 'frost') {
+      line('M 20 112 H 260', blue);
+      for (let i = 0; i < 5; i += 1) {
+        const x = 45 + i * 45;
+        line('M ' + x + ' 105 v -25 m -12 6 l 24 13 m -24 0 l 24 -13', blue);
+      }
+      label(140, 140, '表面の氷晶');
+    } else if (kind === 'degreeDays') {
+      line('M 20 25 V 120 H 260');
+      line('M 20 95 H 260', gold);
+      for (let i = 0; i < 6; i += 1) {
+        rect(28 + i * 38, 58 - (i % 3) * 10, 25, 37 + (i % 3) * 10, blue);
+      }
+      label(140, 140, '日ごとの積算対象（基準は要確認）');
+    } else if (kind === 'travel' || kind === 'network') {
+      line('M 30 70 H 250 M 140 70 V 112', blue);
+      for (const x of [30, 140, 250]) dot(x, 70, 9, gold);
+      dot(140, 112, 7, blue);
+      label(140, 40, kind === 'travel' ? '対象便・輸送区間' : '供給・運行の対象範囲');
+    }
+    const flow = E('div', null, 'official-flow');
+    flow.append(E('span', name), E('span', subject));
+    panel.append(flow, E('small', note + ' 図は説明用で実測値ではない。', 'official-meta'));
+  }
   function indicatorDeviationPosition(value) {
     if (!Number.isFinite(value)) return null;
     const span = Math.max(1, Math.abs(value));
@@ -5163,7 +6250,7 @@ const figures525 = {
         'official-meta',
       ),
     );
-    if (definition.policy && rec.numeric && rec.unitMatch && !rec.partial) {
+    if (definition.policy && rec.numeric && rec.unitMatch && rec.periodMatch && !rec.partial) {
       const pair = E('div', null, 'official-flow');
       pair.append(
         E('span', '選択値：' + rec.value + ' ' + definition.unit),
@@ -5176,13 +6263,14 @@ const figures525 = {
   function renderIndicatorAnomaly(panel, c, rec, rule) {
     const signed = indicatorSignedIds.includes(c.id);
     panel.dataset.displayType = signed ? 'signed_difference' : 'anomaly';
-    const position = rec.unitMatch && !rec.partial ? indicatorDeviationPosition(rec.value) : null;
+    const valid = rec.unitMatch && rec.periodMatch && !rec.partial;
+    const position = valid ? indicatorDeviationPosition(rec.value) : null;
     const diagram = E('div', null, 'official-deviation');
     const labels = E('div', null, 'official-deviation-labels');
     labels.append(
-      E('span', signed ? '負の差' : '負の偏差'),
+      E('span', signed ? '負の値' : '負の偏差'),
       E('strong', '基準 0'),
-      E('span', signed ? '正の差' : '正の偏差'),
+      E('span', signed ? '正の値' : '正の偏差'),
     );
     diagram.append(labels);
     const track = E('div', null, 'official-deviation-track');
@@ -5205,11 +6293,1078 @@ const figures525 = {
       E(
         'small',
         signed
-          ? '選択系列の差の符号を表示。比較対象・期間・算出条件の一致は未監査。'
+          ? '選択系列の符号を表示。比較対象・期間・算出条件の一致は未監査。'
           : '選択系列の符号と偏差量を表示。公式平年値との基準期間・地点の一致は未監査。',
         'official-meta',
       ),
     );
+  }
+
+  function indicatorPeriodLabel(c) {
+    const expected = c.m?.period_type;
+    const extra = c.r?.payload?.extra;
+    const actual = extra?.period_type;
+    const periodic = ['year', 'month'].includes(expected) || ['year', 'month'].includes(actual);
+    if (!periodic) return c.r?.local_date ? '対象日：' + c.r.local_date : '';
+    if (['year', 'month'].includes(expected) && actual !== expected)
+      return '対象期間：未確認（登録周期と記録の不一致・欠落）';
+    const label = extra?.period_label;
+    const valid =
+      typeof label === 'string' &&
+      (actual === 'year' ? /^\d{4}$/.test(label) : /^\d{4}-(0[1-9]|1[0-2])$/.test(label));
+    if (!valid) return '対象期間：未確認（期間ラベル欠落・不正）';
+    return '対象期間：' + label + (actual === 'year' ? '（年次）' : '（月次）');
+  }
+
+  function indicatorScopeNote(c) {
+    const r = c.r;
+    const extra = r?.payload?.extra;
+    if (c.id === 'UP.25')
+      return 'モデルCAPEの日最大系列と個別気塊の計算値を区別。気塊・モデル・積分条件は未照合。';
+    if (c.id === 'UP.26')
+      return 'モデルCINの絶対値の日最大系列。CAPEと同時刻・同一気塊とは限らない。';
+    if (c.id === 'UP.28' || c.id === 'UP.29')
+      return 'IGRA観測由来系列は地表基準（AGL）の個別ゾンデ解析。モデル系列と混同しない。';
+    if (c.id !== 'EQ.14') return '';
+    if (!r) return '桜島の公式発表記録は未取得。';
+    const level = r.payload?.value_numeric;
+    const valid =
+      r.metric_id === c.id &&
+      r.source_id === 'jma_volcano_level509' &&
+      r.data_type === 'DERIVED' &&
+      r.payload?.canonical_unit === 'レベル' &&
+      Number.isInteger(level) &&
+      level >= 1 &&
+      level <= 5 &&
+      extra?.volcano_id === '506' &&
+      extra?.not_historical_backfill === true &&
+      typeof extra?.status_as_of === 'string' &&
+      Number.isFinite(Date.parse(extra.status_as_of));
+    return valid
+      ? '桜島の取得時点記録：' + extra.status_as_of + '（現時点の警報は原典を確認）'
+      : '桜島の公式発表由来・取得時点を未確認。現在の警報として扱わない。';
+  }
+
+  // Lossless SVG tag dictionary. Only the selected background is expanded.
+  let indicatorBackgroundIndex;
+  function indicatorBackground(id) {
+    const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+    if (!indicatorBackgroundIndex) {
+      const tagData = `<g opacity='.52' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 820 360'>
+<path d='M0 18v57m-24-37h48m-24 37-24 40m24-40 24 40' stroke='#91b2c9' fill='none'/>
+<circle cx='0' cy='0' r='16' fill='#b9d0de'/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360">
+<path d='M470 246H820M490 224H820M490 202H820M490 168H820M490 115H820M490 54H820' stroke='#c3d6e3' fill='none'/>
+<g opacity=".52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<text x='690' y='215' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>
+<path d='M638 104h104m-104 23h104m-104 23h80m-80 23h104' stroke='#91b2c9' fill='none'/>
+<rect x='615' y='65' width='150' height='175' rx='3' fill='#e1e9ee'/>
+<text x='610' y='123' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+<text x='758' y='123' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+<path d='M715 145L650 145M661 152L650 145 661 138' stroke='#91b2c9' fill='none'/>
+<path d='M650 103L715 103M704 96L715 103 704 110' stroke='#91b2c9' fill='none'/>
+<circle cx='610' cy='116' r='37' fill='#e1d1b0'/>
+<circle cx='758' cy='116' r='37' fill='#e1d1b0'/>
+<circle cx='610' cy='116' r='29' fill='none'/>
+<circle cx='758' cy='116' r='29' fill='none'/>
+<path d='M765 51v29h29' stroke='#a3b9c9' fill='none'/>
+<circle cx='765' cy='80' r='29' fill='#d7e3ea'/>
+<circle cx='730' cy='125' r='42' fill='#bad6e3'/>
+<text x='690' y='86' font-family='sans-serif' text-anchor='middle' font-size='17' fill='#7e9db4' stroke='none'>
+<path d='M550 245h245' stroke='#a3bdcf' fill='none'/>
+<circle cx='725' cy='105' r='56' fill='#edd5a8'/>
+<path d='M540 45Q690 80 610 145T745 260L805 260Q660 175 690 135T610 45Z' stroke='none' fill='#c4dce8'/>
+<path d='M500 133H820M500 174H820M500 225H820' stroke='#c1a58c' fill='none'/>
+<path d='M480 100Q610 90 820 100V280H480Z' stroke='none' fill='#d9c5b2'/>
+<path d='M480 100Q610 90 820 100' stroke='#9bb58b' fill='none'/>
+<path d='M440 200H820' stroke='#b3c9d8' fill='none'/>
+<path d='M689 102h22v20h20v22h-20v20h-22v-20h-20v-22h20Z' stroke='none' fill='#9dbbb9'/>
+<path d='M540 203l52-30 44 15 52-60 45 25 58-50' stroke='#91b2c9' fill='none'/>
+<path d='M510 230h290M530 230V75' stroke='#b8cbd8' fill='none'/>
+<circle cx='700' cy='133' r='55' fill='#dce7e8'/>
+<path d='M624 130h152M700 54q-68 76 0 152m0-152q68 76 0 152M634 94h132M634 166h132' stroke='#a7c1d2' fill='none'/>
+<path d='M535 230v-83l60-34v34l60-34v34l60-34v117Z' stroke='none' fill='#c6d7df'/>
+<rect x='735' y='82' width='28' height='148' rx='3' fill='#c6dce8'/>
+<rect x='565' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
+<rect x='617' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
+<rect x='669' y='176' width='22' height='24' rx='3' fill='#eef3f4'/>
+<circle cx='700' cy='130' r='76' fill='#dce7ee'/>
+<path d='M730 55Q560 30 585 125T730 195M730 55Q900 30 875 125T730 195M730 70Q630 80 640 125T730 180M730 70Q830 80 820 125T730 180' stroke='#a0b9d4' fill='none'/>
+<path d='M480 245h65l15-15 14 30 14-45 15 60 15-45 15 15h155' stroke='#a7a0b8' fill='none'/>
+<path d='M640 125h130M705 60q-52 65 0 130m0-130q52 65 0 130M650 93h110M650 157h110' stroke='#a3becc' fill='none'/>
+<path d='M575 235l40-80m30 80v-80m60 80-25-80m95 80-55-80' stroke='#a9bea1' fill='none'/>
+<path d='M500 247q40-14 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>
+<rect x='620' y='136' width='130' height='45' rx='3' fill='#c6dce8'/>
+<rect x='700' y='102' width='27' height='34' rx='3' fill='#c6dce8'/>
+<path d='M510 235l65-80h180l65 80Z' stroke='none' fill='#d4dfc3'/>
+<path d='M520 181h285l-36 47H560Z' stroke='none' fill='#b7cedc'/>
+<path d='M530 202H805' stroke='#8eafc8' fill='none'/>
+<path d='M530 168H805' stroke='#8eafc8' fill='none'/>
+<circle cx='705' cy='125' r='65' fill='#dce7ed'/>
+<g opacity=".54">
+<path d='M510 200Q665 20 820 200' stroke='#a5bbd0' fill='none'/>
+<path d='M530 115H805' stroke='#8eafc8' fill='none'/>
+<g transform='translate(570 105) scale(0.72)'>
+<g transform='translate(638 120) scale(0.72)'>
+<path d='M550 229h240M560 215h220M578 112v103m45-103v103m45-103v103m45-103v103m45-103v103' stroke='#91b2c9' fill='none'/>
+<text x='615' y='139' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>
+<text x='745' y='139' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>
+<path d='M570 95l-41 73h25l-42 43h116l-42-43h25Z' stroke='none' fill='#b4c9b3'/>
+<path d='M645 75l-41 73h25l-42 43h116l-42-43h25Z' stroke='none' fill='#b4c9b3'/>
+<path d='M505 215q65-30 105-12t95-45 100-33' stroke='#9bb5ca' fill='none'/>
+<rect x='560' y='89' width='110' height='123' rx='3' fill='#d9e5ed'/>
+<rect x='690' y='89' width='110' height='123' rx='3' fill='#c5d7e5'/>
+<path d='M550 110l120-65 120 65Z' stroke='none' fill='#ccdce4'/>
+<path d='M560 236h240' stroke='#91b2c9' fill='none'/>
+<path d='M570 211v29' stroke='#aab7a6' fill='none'/>
+<path d='M645 191v29' stroke='#aab7a6' fill='none'/>
+<path d='M665 169h30' stroke='#91b2c9' fill='none'/>
+<g transform='translate(706 105) scale(0.72)'>
+<path d='M640 240l45-156 45 156M655 190h60m-51-32h42m-34-32h26M630 120h110M645 145h80M645 120l75 120m0-120-75 120' stroke='#91b2c9' fill='none'/>
+<path d='M550 160h35m-35 22h35m30-67h44m-44 25h44m30-55h45m-45 25h45m-45 25h45m30 10h30m-30 22h30' stroke='#e7eef2' fill='none'/>
+<path d='M480 195q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/>
+<path d='M480 220q26 -12 52 0t52 0q26 -12 52 0t52 0q26 -12 52 0t52 0' stroke='#82b1ce' fill='none'/>
+<path d='M520 85Q640 48 800 85V205Q650 235 520 205Z' stroke='none' fill='#d8e7ef'/>
+<path d='M690 185L750 215M742 203L750 215 736 216' stroke='#91b2c9' fill='none'/>
+<path d='M570 150l105-80 105 80M655 235v-58h40v58' stroke='#91b2c9' fill='none'/>
+<path d='M650 90L695 140M692 126L695 140 682 136' stroke='#91b2c9' fill='none'/>
+<path d='M510 226h90l22-18 22 18 28-55 28 55h88' stroke='#86a8be' fill='none'/>
+<path d='M570 150l105-80 105 80v85H570Z' stroke='none' fill='#d3e0e7'/>
+<rect x='752' y='125' width='55' height='109' rx='3' fill='#c6dce8'/>
+<rect x='540' y='140' width='56' height='94' rx='3' fill='#c6dce8'/>
+<rect x='606' y='95' width='62' height='139' rx='3' fill='#c6dce8'/>
+<rect x='678' y='65' width='64' height='169' rx='3' fill='#c6dce8'/>
+<path d='M500 155h320M500 205h320' stroke='#b8aa9e' fill='none'/>
+<path d='M500 120h320v130H500Z' stroke='none' fill='#dfd5ca'/>
+<path d='M725 110l-90 150' stroke='#a58d8d' fill='none'/>
+<path d='M705 130L760 130' stroke='#a9bac8' fill='none'/>
+<path d='M510 225H810' stroke='#9bb2c3' fill='none'/>
+<path d='M530 158h270' stroke='#a7bfce' fill='none'/>
+<path d='M530 54H805' stroke='#8eafc8' fill='none'/>
+<circle cx='714' cy='103' r='5' fill='#bca18e'/>
+<circle cx='695' cy='80' r='4' fill='#bca18e'/>
+<circle cx='733' cy='126' r='6' fill='#bca18e'/>
+<circle cx='527' cy='106' r='4' fill='#b4bdd6'/>
+<circle cx='564' cy='147' r='4' fill='#b4bdd6'/>
+<circle cx='601' cy='188' r='4' fill='#b4bdd6'/>
+<circle cx='675' cy='125' r='4' fill='#b4bdd6'/>
+<circle cx='490' cy='65' r='4' fill='#b4bdd6'/>
+<circle cx='638' cy='84' r='4' fill='#b4bdd6'/>
+<path d='M678 89v132M584 115h72m-72 23h72m-72 23h58M701 115h72m-72 23h72m-72 23h58' stroke='#91b2c9' fill='none'/>
+<text x='695' y='68' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+<text x='680' y='65' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>
+<path d='M700 60l70 25v65q0 45-70 85-70-40-70-85V85Z' stroke='none' fill='#c4d9ce'/>
+<path d='M700 58l63 24v59q0 52-63 88-63-36-63-88V82Z' stroke='none' fill='#c6dbd5'/>
+<path d='M750 24v-10m0 82v10m-36-46h-10m82 0h10' stroke='#e3bd86' fill='none'/>
+<rect x='565' y='90' width='110' height='128' rx='3' fill='#c2d5e2'/>
+<rect x='682' y='90' width='110' height='128' rx='3' fill='#d9e6ed'/>
+<rect x='540' y='211' width='26' height='19' rx='3' fill='#c6dce8'/>
+<rect x='585' y='192' width='26' height='38' rx='3' fill='#c6dce8'/>
+<rect x='630' y='173' width='26' height='57' rx='3' fill='#c6dce8'/>
+<path d='M670 145l22 22 39-47' stroke='#9dbda7' fill='none'/>
+<path d='M674 143l19 20 35-45' stroke='#91b3aa' fill='none'/>
+<path d='M650 130L705 130' stroke='#a9bac8' fill='none'/>
+<path d='M765 48v30h30' stroke='#91b2c9' fill='none'/>
+<path d='M530 224H805' stroke='#8eafc8' fill='none'/>
+<path d='M510 230h295' stroke='#b2c4cf' fill='none'/>
+<circle cx='760' cy='130' r='12' fill='#d4b29f'/>
+<circle cx='710' cy='132' r='13' fill='#d7c5c4'/>
+<circle cx='750' cy='60' r='26' fill='#efd09a'/>
+<circle cx='752' cy='102' r='4' fill='#bca18e'/>
+<circle cx='492' cy='166' r='4' fill='#b4bdd6'/>
+<circle cx='529' cy='207' r='4' fill='#b4bdd6'/>
+<circle cx='566' cy='103' r='4' fill='#b4bdd6'/>
+<circle cx='765' cy='78' r='30' fill='#dce7ed'/>
+<g transform='translate(710 132) scale(0.54)'>
+<path d="M470 100h140q35 0 35-25t-30-20M450 140h220q34 0 34 22t-32 22" fill="none" stroke="#87aac3"/>
+<path d='M705 95l-90 100m115-100-90 100m115-100-90 100' stroke='#e0c092' fill='none'/>
+<path d='M540 235v-90l65-38v38l65-38v38l65-38v128Z' stroke='none' fill='#c8d9e0'/>
+<path d='M475 111L595 111M583 104L595 111 583 118' stroke='#91b2c9' fill='none'/>
+<path d='M475 147L595 147M583 140L595 147 583 154' stroke='#91b2c9' fill='none'/>
+<path d='M720 95l-41 73h25l-42 43h116l-42-43h25Z' stroke='none' fill='#b4c9b3'/>
+<path d='M500 220h85l22-15 24 15 30-55 30 55h85' stroke='#91b2c9' fill='none'/>
+<path d='M580 160l96-70 96 70M657 232v-50h38v50' stroke='#91b2c9' fill='none'/>
+<path d='M475 75L595 75M583 68L595 75 583 82' stroke='#91b2c9' fill='none'/>
+<path d='M620 246Q700 180 655 118T700 54' stroke='#8eabc3' fill='none'/>
+<path d='M650 246Q655 180 710 118T680 54' stroke='#d3a88e' fill='none'/>
+<path d='M480 145Q560 65 640 145T800 145' stroke='#86b1ca' fill='none'/>
+<path d='M580 160l96-70 96 70v72H580Z' stroke='none' fill='#d2dee5'/>
+<rect x='748' y='78' width='27' height='157' rx='3' fill='#c6dce8'/>
+<rect x="-8" y="0" width="16" height="70" rx="8" fill="#edf5fb"/>
+<path d='M500 220H810' stroke='#a9b8c5' fill='none'/>
+<path d='M720 211v29' stroke='#aab7a6' fill='none'/>
+<circle cx='705' cy='130' r='15' fill='#b9b4cc'/>
+<circle cx='603' cy='144' r='4' fill='#b4bdd6'/>
+<path d='M700 235V75m0 47q-40-5-36-34 30 2 36 34m0 32q40-5 36-34-30 2-36 34m0 35q-40-5-36-34 30 2 36 34' stroke='#aebd98' fill='none'/>
+<path d='M480 140q17 -9 34 0t34 0q17 -9 34 0t34 0q17 -9 34 0t34 0q17 -9 34 0t34 0q17 -9 34 0t34 0' stroke='#82b1ce' fill='none'/>
+<text x='790' y='207' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>
+<path d="M-36-21l7 5M0-45v9M36-21l-7 5M0 0l23-23" stroke="#7299bc" stroke-width="3" stroke-linecap="round"/>
+<path d='M676 70h46m-35 0v55l-48 83q-7 20 14 20h92q21 0 14-20l-48-83V70' stroke='none' fill='#d6e6e9'/>
+<path d='M640 232V80h62v152M625 80h92M625 232h92M640 118h62M640 194h62' stroke='#91b2c9' fill='none'/>
+<path d='M480 190q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/>
+<path d='M650 100h86m-86 100h86M693 116q-28 36 0 42 28-6 0-42Z' stroke='#91b2c9' fill='none'/>
+<path d='M730 62v116M672 120h116M690 80l80 80m-80 0 80-80' stroke='#92b3c9' fill='none'/>
+<path d='M560 125a115 65 0 1 0 230 0 115 65 0 1 0-230 0' stroke='#b5c9dc' fill='none'/>
+<path d='M695 230V108m0 0-57-43m57 43 67-28m-67 28-9 76' stroke='#91b2c9' fill='none'/>
+<path d="M-49 23A54 54 0 1 1 49 23" fill="#eef5fb" stroke="#91aec8" stroke-width="3"/>
+<path d='M654 184h90l18 25q4 15-15 15h-94q-19 0-15-15Z' stroke='none' fill='#b0cfd8'/>
+<path d='M565 194h150q29 0 29-18t-22-18M610 210h169' stroke='#92b3c9' fill='none'/>
+<path d='M652 170a56 56 0 1 1 96 0M700 140l32-35' stroke='#91b2c9' fill='none'/>
+<path d='M510 170h165l35-70h45l-25 145H510Z' stroke='none' fill='#d3dee6'/>
+<path d='M510 165h154l40-70h45l-25 145H510Z' stroke='none' fill='#c8d9e4'/>
+<path d='M490 140q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>
+<path d='M760 100v100m-9-100h18M751 200h18' stroke='#91b2c9' fill='none'/>
+<path d='M755 103q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/>
+<rect x='660' y='108' width='112' height='98' rx='3' fill='#cddbdc'/>
+<rect x='729' y='166' width='12' height='42' rx='3' fill='#f6f4ed'/>
+<rect x='647' y='145' width='35' height='15' rx='3' fill='#c6dce8'/>
+<rect x='744' y='166' width='38' height='15' rx='3' fill='#c6dce8'/>
+<rect x='650' y='75' width='86' height='154' rx='3' fill='#c4ced4'/>
+<rect x='729' y='77' width='12' height='54' rx='3' fill='#f0f3f4'/>
+<path d='M525 120h140v72h100v-52h55' stroke='#91b2c9' fill='none'/>
+<path d='M675 170l35-70h45l-25 145' stroke='#a6b7c3' fill='none'/>
+<path d='M664 165l40-70h45l-25 145' stroke='#91b2c9' fill='none'/>
+<path d='M660 139h112M715 108v31' stroke='#91b2c9' fill='none'/>
+<path d='M663 127l48-45 48 45' stroke='#91adbd' fill='none'/>
+<path d='M744 130L759 130' stroke='#91b2c9' fill='none'/>
+<path d='M656 130L641 130' stroke='#91b2c9' fill='none'/>
+<path d='M765 58v17l13 7' stroke='#91b2c9' fill='none'/>
+<path d="M440 234H820" fill="none" stroke="#87aac3"/>
+<path d='M735 183v27' stroke='#d6a182' fill='none'/>
+<circle cx='663' cy='127' r='15' fill='#d2a596'/>
+<circle cx='759' cy='127' r='15' fill='#d2a596'/>
+<circle cx='730' cy='120' r='58' fill='#d4e3ed'/>
+<circle cx='735' cy='131' r='10' fill='#d1a18b'/>
+<circle cx='700' cy='140' r='66' fill='#dfe9ef'/>
+<circle cx='695' cy='108' r='10' fill='#a6c5d8'/>
+<circle cx='700' cy='130' r='44' fill='#c2d4d2'/>
+<circle cx='790' cy='200' r='37' fill='#e1d1b0'/>
+<circle cx='711' cy='82' r='15' fill='#d2a596'/>
+<circle cx='735' cy='210' r='9' fill='#d6a182'/>
+<circle cx='709' cy='125' r='5' fill='#bca18e'/>
+<circle cx='728' cy='101' r='6' fill='#bca18e'/>
+<circle cx='700' cy='140' r='7' fill='#a6c5d8'/>
+<circle cx='765' cy='75' r='28' fill='#dce7ed'/>
+<circle cx='690' cy='195' r='5' fill='#a6c5d8'/>
+<circle cx='759' cy='130' r='6' fill='#b5cac9'/>
+<circle cx='641' cy='130' r='6' fill='#b5cac9'/>
+<circle cx='790' cy='200' r='29' fill='none'/>
+<g transform='translate(590 95) scale(0.8)'>
+<circle r="5" fill="#7299bc"/>
+<path d='M500 145l145-14 65-65 25 5-32 61 84 12 24 20-108-3 32 60-25 5-65-65-145-10Z' stroke='none' fill='#bacfdd'/>
+<path d='M626 130h148M700 56q-60 74 0 148m0-148q60 74 0 148M637 94h126M637 166h126' stroke='#91b2c9' fill='none'/>
+<text x='705' y='156' font-family='sans-serif' text-anchor='middle' font-size='26' fill='#7e9db4' stroke='none'>
+<path d="M690 175V83m-10 12 10-12 10 12M740 160V65m-10 12 10-12 10 12" fill="none" stroke="#87aac3"/>
+<path d='M475 150h245q32 0 32-22t-29-22M525 167h260q25 0 25 17t-25 17' stroke='#87b4ca' fill='none'/>
+<path d='M475 115h245q32 0 32-22t-29-22M525 132h260q25 0 25 17t-25 17' stroke='#87b4ca' fill='none'/>
+<path d='M475 65h245q32 0 32-22t-29-22M525 82h260q25 0 25 17t-25 17' stroke='#87b4ca' fill='none'/>
+<path d='M575 104Q630 55 702 90T775 180Q715 235 630 203T575 104Z' stroke='none' fill='#c2dce9'/>
+<path d="M710 90v62m-40-33 40-20 40 20m-40 33-28 51m28-51 28 51" fill="none" stroke="#9eb7cb"/>
+<path d='M585 105l115 38 86-65m-86 65 85 66m-85-66-112 70' stroke='#91b2c9' fill='none'/>
+<path d='M650 120q-30-40 0-65t35-12M670 115q32-38 10-65' stroke='#b9a5a1' fill='none'/>
+<path d='M685 76l-80 146m115-146-34 146m69-146 20 146' stroke='#b6a9d4' fill='none'/>
+<path d='M650 80v100m25-120v140m50-140v140m25-120v100' stroke='#bfd0dd' fill='none'/>
+<path d='M565 107h150q29 0 29-18t-22-18M610 123h169' stroke='#92b3c9' fill='none'/>
+<path d='M550 190v-65q0-15 15-15h210q20 0 20 20v60Z' stroke='none' fill='#c5d6e2'/>
+<path d='M475 183L595 183M583 176L595 183 583 190' stroke='#91b2c9' fill='none'/>
+<path d='M580 156h168m-112-43-45 77m105-77-45 77' stroke='#e0ebf2' fill='none'/>
+<path d='M665 74v-10m0 82v10m-36-46h-10m82 0h10' stroke='#e3bd86' fill='none'/>
+<path d='M500 240h85l22-15 24 15 30-55 30 55h85' stroke='#91b2c9' fill='none'/>
+<path d='M740 22v-10m0 96v10m-43-53h-10m96 0h10' stroke='#d6bc8b' fill='none'/>
+<path d='M785 12v-10m0 96v10m-43-53h-10m96 0h10' stroke='#d6bc8b' fill='none'/>
+<path d='M510 238l120-130 30 18 23-18 130 130Z' stroke='none' fill='#d4c0b5'/>
+<path d='M570 75L720 75M709 68L720 75 709 82' stroke='#91b2c9' fill='none'/>
+<path d='M490 245q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>
+<path d='M710 245V150m-8 0h16M500 245H820' stroke='#91adbd' fill='none'/>
+<path d='M710 245V115m-8 0h16M500 245H820' stroke='#91adbd' fill='none'/>
+<path d='M480 145Q560 225 640 145T800 145' stroke='#86b1ca' fill='none'/>
+<path d='M710 245V65m-8 0h16M500 245H820' stroke='#91adbd' fill='none'/>
+<path d='M685 98q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/>
+<path d='M669 120V95h56v25m-105 35h154' stroke='#91b2c9' fill='none'/>
+<rect x='640' y='145' width='106' height='40' rx='3' fill='#c6dce8'/>
+<rect x='620' y='120' width='154' height='93' rx='3' fill='#cadce4'/>
+<rect x='729' y='188' width='12' height='42' rx='3' fill='#f6f4ed'/>
+<rect x='729' y='132' width='12' height='42' rx='3' fill='#f6f4ed'/>
+<rect x='675' y='211' width='26' height='19' rx='3' fill='#c6dce8'/>
+<rect x='715' y='115' width='22' height='30' rx='3' fill='#c6dce8'/>
+<rect x='570' y='128' width='35' height='28' rx='3' fill='#e6eef3'/>
+<rect x='622' y='128' width='35' height='28' rx='3' fill='#e6eef3'/>
+<rect x='674' y='128' width='35' height='28' rx='3' fill='#e6eef3'/>
+<rect x='726' y='128' width='35' height='28' rx='3' fill='#e6eef3'/>
+<rect x='684' y='70' width='12' height='44' rx='4' fill='#f7f4ed'/>
+<rect x='729' y='79' width='12' height='42' rx='3' fill='#f6f4ed'/>
+<rect x='710' y='90' width='37' height='48' rx='3' fill='#bed0da'/>
+<path d='M560 190l45-77h167l-45 77Z' stroke='none' fill='#a5bfd3'/>
+<path d='M520 185h285l-32 45H560Z' stroke='none' fill='#b9cfdd'/>
+<path d='M510 224h310m-270 10h240' stroke='#91b2c9' fill='none'/>
+<path d='M750 100V280M741 100h18' stroke='#a98e79' fill='none'/>
+<path d='M650 190v40m70-40v40' stroke='#91b2c9' fill='none'/>
+<path d='M705 130L660 172' stroke='#a9bac8' fill='none'/>
+<path d='M705 130L750 172' stroke='#a9bac8' fill='none'/>
+<path d='M750 68v17l13 7' stroke='#91b2c9' fill='none'/>
+<path d='M705 130L660 88' stroke='#a9bac8' fill='none'/>
+<path d='M705 130L750 88' stroke='#a9bac8' fill='none'/>
+<path d='M500 240H810' stroke='#a9b8c5' fill='none'/>
+<path d='M735 205v27' stroke='#d6a182' fill='none'/>
+<path d='M735 149v27' stroke='#d6a182' fill='none'/>
+<path d='M735 96v27' stroke='#d6a182' fill='none'/>
+<circle cx='665' cy='110' r='26' fill='#efd09a'/>
+<circle cx='650' cy='130' r='15' fill='#d4b29f'/>
+<circle cx='705' cy='130' r='12' fill='#aebbc4'/>
+<circle cx='660' cy='172' r='12' fill='#c6d8da'/>
+<circle cx='750' cy='172' r='12' fill='#c6d8da'/>
+<circle cx='650' cy='130' r='15' fill='#b7bfd8'/>
+<circle cx='705' cy='130' r='12' fill='#b7bfd8'/>
+<circle cx='600' cy='200' r='13' fill='#a6c5d8'/>
+<circle cx='746' cy='200' r='13' fill='#a6c5d8'/>
+<circle cx='585' cy='105' r='14' fill='#a6c5d8'/>
+<circle cx='700' cy='143' r='14' fill='#a6c5d8'/>
+<circle cx='785' cy='209' r='14' fill='#a6c5d8'/>
+<circle cx='588' cy='213' r='14' fill='#a6c5d8'/>
+<circle cx='700' cy='130' r='74' fill='#dce7ee'/>
+<circle cx="710" cy="67" r="18" fill="#bdd1e1"/>
+<circle cx='750' cy='100' r='6' fill='#b98d6d'/>
+<circle cx='728' cy='56' r='24' fill='#f0d39d'/>
+<circle cx='735' cy='232' r='9' fill='#d6a182'/>
+<circle cx='735' cy='176' r='9' fill='#d6a182'/>
+<circle cx='735' cy='123' r='9' fill='#d6a182'/>
+<circle cx='750' cy='85' r='26' fill='#e3edf4'/>
+<circle cx='747' cy='124' r='4' fill='#bca18e'/>
+<circle cx='640' cy='185' r='4' fill='#b4bdd6'/>
+<circle cx='494' cy='122' r='4' fill='#b4bdd6'/>
+<circle cx='531' cy='163' r='4' fill='#b4bdd6'/>
+<circle cx='740' cy='65' r='30' fill='#ead3a2'/>
+<circle cx='660' cy='88' r='12' fill='#c6d8da'/>
+<circle cx='750' cy='88' r='12' fill='#c6d8da'/>
+<circle cx='785' cy='55' r='30' fill='#ead3a2'/>
+<circle cx='785' cy='55' r='25' fill='#b9cfe4'/>
+<circle cx='786' cy='78' r='14' fill='#a6c5d8'/>
+<circle cx='677' cy='81' r='4' fill='#b4bdd6'/>
+<g transform='translate(774 120) scale(0.72)'>
+<g transform='translate(610 105) scale(0.8)'>
+</linearGradient>`;
+      const rowData = `WX.01|~4<defs><radialGradient id="sun"><stop stop-color="#ffcf72" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf72" stop-opacity="0"/></radialGradient></defs><circle cx="700" cy="101" r="100" fill="url(#sun)"/><circle cx="700" cy="101" r="42" fill="#ffe8a0"/><path d="M700 43V28M700 159v15M642 101h-15M758 101h15M659 60l-11-11M741 142l11 11M741 60l11-11M659 142l-11 11" stroke="#f9ca70" stroke-width="6" stroke-linecap="round" fill="none"/><g transform="translate(770 194)"><rect x="-8" width="16" height="58" rx="8" fill="#fff9ed"/><path d="M0 14V58" stroke="#ec9366" stroke-width="6" stroke-linecap="round"/><circle cy="58" r="12" fill="#ec9366" stroke="#fff9ed" stroke-width="3"/></g><path d="M470 260Q585 224 690 260T820 240" stroke="#f5bc73" stroke-opacity=".38" stroke-width="3" fill="none"/></svg>
+SOIL.04|~4<defs><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#cba78a" stop-opacity=".16"/><stop offset="1" stop-color="#cba78a" stop-opacity=".46"/>^4b<linearGradient id="heat"><stop stop-color="#f4bc85" stop-opacity="0"/><stop offset="1" stop-color="#f4bc85" stop-opacity=".5"/>^4b</defs><path d="M290 107Q480 116 620 97T820 95V360H290Z" fill="url(#fade)"/><path d="M430 106Q600 111 820 92" fill="none" stroke="#b5bc8d" stroke-width="5" opacity=".65"/><path d="M390 153Q590 139 820 154M390 209Q590 196 820 210M390 269Q590 256 820 270" fill="none" stroke="#b38f74" stroke-opacity=".2" stroke-width="16"/><path d="M390 220Q600 229 820 212V245Q600 260 390 246Z" fill="url(#heat)"/><g stroke="#fff6e7" stroke-width="2" fill="none" opacity=".9"><path d="M725 110V292M716 110h18M718 155h14M718 200h14M718 245h14M716 292h18"/><circle cx="725" cy="230" r="6" fill="#efb17f"/><path d="M754 95Q750 117 738 127M754 95Q760 114 771 128"/></g><path d="M754 96V72" stroke="#a7af79" stroke-width="3"/><path d="M754 78Q729 74 731 58Q753 58 754 78M754 72Q756 50 779 51Q778 71 754 72" fill="#a7af79" opacity=".8"/></svg>
+WX.02|~4<circle cx="728" cy="76" r="43" fill="#c7d9f3" opacity=".45"/><path d="M738 43a34 34 0 1 0 19 54 38 38 0 0 1-19-54Z" fill="#f1f5ff" opacity=".9"/><g fill="#fff" opacity=".8"><circle cx="665" cy="44" r="3"/><circle cx="785" cy="37" r="2.5"/><circle cx="680" cy="95" r="2"/></g><path d="M410 216Q500 250 590 267T820 210" fill="none" stroke="#779ac6" stroke-width="3" opacity=".35"/><circle cx="590" cy="267" r="6" fill="#779ac6" opacity=".45"/><g transform="translate(778 116)" opacity=".72"><rect x="-7" width="14" height="54" rx="7" fill="#f5f9ff"/><path d="M0 39V54" stroke="#739fc8" stroke-width="6" stroke-linecap="round"/><circle cy="54" r="10" fill="#739fc8" stroke="#f5f9ff" stroke-width="3"/></g></svg>
+WX.03|~4<path d="M405 210Q490 120 570 170T820 151V360H405Z" fill="#9bb9d2" opacity=".12"/><path d="M405 210Q490 120 570 170T820 151" fill="none" stroke="#7faac9" stroke-width="3" opacity=".38"/><path d="M400 183H820" stroke="#7faac9" stroke-width="3" stroke-dasharray="9 9" opacity=".5"/><g transform="translate(720 82)" opacity=".65"><circle r="44" fill="#edf5fc" stroke="#9ab7cb" stroke-width="2"/><path d="M-19 -9H19M-19 9H19" stroke="#89a9c3" stroke-width="5" stroke-linecap="round"/><circle cx="-26" cy="-27" r="4" fill="#e6b679"/><circle cx="25" cy="28" r="4" fill="#91b6d3"/></g></svg>
+WX.04|~4<g transform="translate(732 79)" opacity=".66"><circle r="44" fill="#f4f9ff" stroke="#8db0ce" stroke-width="3"/><path d="M0-33V-28M33 0H28M0 33V28M-33 0H-28M0 0V-21M0 0L17 10" stroke="#779cbe" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#779cbe"/></g><g fill="none" stroke="#9ab9d2" opacity=".28"><path d="M435 250H820M435 207H820M435 164H820M490 145V260M550 145V260M610 145V260M670 145V260M730 145V260M790 145V260"/></g><path d="M435 238L490 222 550 232 610 179 670 155 730 187 790 208 820 218" fill="none" stroke="#80abc9" stroke-width="3" opacity=".48"/><g fill="#80abc9" opacity=".55"><circle cx="490" cy="222" r="4"/><circle cx="550" cy="232" r="4"/><circle cx="610" cy="179" r="4"/><circle cx="670" cy="155" r="4"/><circle cx="730" cy="187" r="4"/><circle cx="790" cy="208" r="4"/></g></svg>
+WX.05|~4~q<path d="M440 180H810" fill="none" stroke="#95adc1" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9"/><path d="M460 205Q540 218 620 156T810 120" fill="none" stroke="#d8a77c" stroke-width="3" stroke-linecap="round" /><path d="M710 180V142m-7 7 7-7 7 7" fill="none" stroke="#d8a77c" stroke-width="3" stroke-linecap="round" /><path d="M560 180V214m-7-7 7 7 7-7" fill="none" stroke="#88accd" stroke-width="3" stroke-linecap="round" /><circle cx="620" cy="156" r="6" fill="#d8a77c"/></g></svg>
+WX.06|~4~q<path d="M440 180H810" fill="none" stroke="#95adc1" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9"/><path d="M455 148Q525 115 600 186T810 207" fill="none" stroke="#8daecb" stroke-width="3" stroke-linecap="round" /><path d="M725 180V211m-7-7 7 7 7-7" fill="none" stroke="#8daecb" stroke-width="3" stroke-linecap="round" /><path d="M530 180V125m-7 7 7-7 7 7" fill="none" stroke="#d8a77c" stroke-width="3" stroke-linecap="round" /><circle cx="725" cy="211" r="5" fill="#8caeca"/></g></svg>
+WX.07|~4~q<path d="M435 211Q500 251 560 227T670 108T810 189" fill="none" stroke="#8caeca" stroke-width="3" stroke-linecap="round" /><circle cx="670" cy="108" r="7" fill="#e1b486"/><circle cx="500" cy="239" r="7" fill="#8caeca"/><path d="M759 108V239M746 108h26M746 239h26" fill="none" stroke="#9ea6b9" stroke-width="3" stroke-linecap="round" /><path d="M760 117l-7 9m7-9 7 9M760 230l-7-9m7 9 7-9" fill="none" stroke="#9ea6b9" stroke-width="3" stroke-linecap="round" /></g></svg>
+WX.08|~4~q<path transform="translate(730 88) scale(1.7)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path transform="translate(785 130) scale(0.55)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path transform="translate(655 128) scale(0.7)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path d="M470 219H800M470 235H710" fill="none" stroke="#a0b9d0" stroke-width="3" stroke-linecap="round" /><path d="M715 87h30m-27 12 24-24" stroke="#f7fbff" stroke-width="3" stroke-linecap="round"/></g></svg>
+WX.09|~4~q<g fill="#d7e9f4" stroke="#8fb5ce" stroke-width="2"><path d="M650 78l90-36 60 42-90 37Z"/><path d="M650 78v100l60 43V121Z"/><path d="M710 121v100l90-38V84Z"/></g><path transform="translate(690 133) scale(0.48)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path transform="translate(755 155) scale(0.55)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path transform="translate(745 74) scale(0.3)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/></g></svg>
+WX.10|~4~q<path transform="translate(740 105) scale(1.05)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path d="M470 70Q570 102 810 170" fill="none" stroke="#88aacb" stroke-width="3" stroke-linecap="round" /><path d="M470 205Q570 185 810 124" fill="none" stroke="#a7bdce" stroke-width="3" stroke-linecap="round" /><circle cx="698" cy="146" r="7" fill="#8caeca"/><path d="M640 244H810" fill="none" stroke="#a0b9d0" stroke-width="3" stroke-linecap="round" /><path transform="translate(670 226) scale(0.32)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/><path transform="translate(775 226) scale(0.38)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/></g></svg>
+WX.11|~4~q<g stroke="#9cb6cc" fill="none" stroke-width="2"><rect x="645" y="47" width="158" height="160" rx="14"/><path d="M632 87h35m-9-8 9 8-9 8M785 165h35m-9-8 9 8-9 8"/></g><circle cx="668" cy="77" r="5" fill="#8caeca"/><circle cx="722" cy="94" r="5" fill="#8caeca"/><circle cx="773" cy="122" r="5" fill="#8caeca"/><circle cx="684" cy="169" r="5" fill="#8caeca"/><circle cx="742" cy="183" r="5" fill="#8caeca"/><circle cx="774" cy="66" r="5" fill="#8caeca"/><path transform="translate(720 138) scale(0.55)" d="M0-28C-8-15-23 1-23 13a23 23 0 0 0 46 0C23 1 8-15 0-28Z" fill="#9ac9df"/></g></svg>
+WX.12|~4~q<path d="M435 230L560 204 650 143 700 175 810 132" fill="none" stroke="#9aaeb2" stroke-width="3" stroke-linecap="round" /><g transform="translate(745 84)">^2T^2L^39</g><path d="M745 136V160" fill="none" stroke="#88a3b6" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><circle cx="745" cy="160" r="5" fill="#8caeca"/></g></svg>
+WX.13|~4~q<path d="M440 224Q480 210 520 224T600 224T680 224T760 224T820 224" fill="none" stroke="#7eafca" stroke-width="3" stroke-linecap="round" /><path d="M520 216L630 95 720 216" fill="none" stroke="#a4b5b3" stroke-width="3" stroke-linecap="round" /><g transform="translate(751 74)">^2T^2L^39</g><path d="M751 128V215" fill="none" stroke="#88a3b6" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/></g></svg>
+WX.14|~4~q<g transform="translate(635 94)">^2T^2L^39</g><g transform="translate(775 94)">^2T^2L^39</g><path d="M658 207H752m-12-10 12 10-12 10" fill="none" stroke="#91a8bd" stroke-width="3" stroke-linecap="round" /><path d="M635 150v35M775 150v35" fill="none" stroke="#a3b7ca" stroke-width="3" stroke-linecap="round" /></g></svg>
+WX.15|~4~q<path d="M470 83H699Q737 83 737 59T700 35" fill="none" stroke="#8fb6cc" stroke-width="3" stroke-linecap="round" /><path d="M430 128H775Q810 128 810 101T780 77" fill="none" stroke="#8fb6cc" stroke-width="3" stroke-linecap="round" /><path d="M470 170H695Q729 170 729 193T695 215" fill="none" stroke="#8fb6cc" stroke-width="3" stroke-linecap="round" /><path d="M555 240H790" fill="none" stroke="#a6c2d5" stroke-width="3" stroke-linecap="round" /></g></svg>
+WX.16|~4~6<path d="M440 82h280q45 0 45-28t-42-25M440 126h335q38 0 38-25t-32-24M510 170h200q35 0 35 22t-32 22" fill="none" stroke="#87aac3"/><path d="M768 145h45m-13-10 13 10-13 10" fill="none" stroke="#87aac3"/></g></svg>
+WX.17|~4~6<path d="M465 90h130l28-22 27 62 40-96 26 56h84" fill="none" stroke="#87aac3"/><path d="M455 184h240q37 0 37 24t-34 24" fill="none" stroke="#87aac3"/></g></svg>
+WX.18|~4~6<circle cx="730" cy="113" r="62" fill="#e0ecf4"/><path d="M730 49v128M666 113h128M685 158l90-90m-90 0 90 90" fill="none" stroke="#87aac3"/><path d="M730 113l28-43-11 48Z" fill="#91b5cb" stroke="none"/></g></svg>
+WX.19|~4~6<path d="M682 84q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M700 105l-10 24" fill="none" stroke="#87aac3"/><path d="M728 105l-10 24" fill="none" stroke="#87aac3"/><path d="M756 105l-10 24" fill="none" stroke="#87aac3"/><path d="M465 217H810M495 217v-45h28v45m27 0v-67h28v67m27 0v-31h28v31m27 0v-83h28v83" fill="none" stroke="#87aac3"/></g></svg>
+WX.20|~4~6<path d="M690 81q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M690 97l-10 24" fill="none" stroke="#87aac3"/><path d="M710 97l-10 24" fill="none" stroke="#87aac3"/><path d="M730 97l-10 24" fill="none" stroke="#87aac3"/><path d="M750 97l-10 24" fill="none" stroke="#87aac3"/><path d="M770 97l-10 24" fill="none" stroke="#87aac3"/><circle cx="624" cy="155" r="35" fill="#dceaf2"/><path d="M624 133v22l16 9" fill="none" stroke="#87aac3"/><path d="M445 238h360m-138 0v-63h32v63m28 0v-36h32v36" fill="none" stroke="#87aac3"/></g></svg>
+WX.21|~4~6<path d="M690 81q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M738 100q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><circle cx="646" cy="165" r="39" fill="#dceaf2"/><path d="M632 179l28-28" fill="none" stroke="#87aac3"/><circle cx="632" cy="151" r="5" fill="#86aec8"/><circle cx="660" cy="179" r="5" fill="#86aec8"/></g></svg>
+WX.22|~4~6<path d="M693 85q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M686 124h24m-12-12v24m-8-20 16 16m0-16-16 16" fill="none" stroke="#87aac3"/><path d="M723 143h24m-12-12v24m-8-20 16 16m0-16-16 16" fill="none" stroke="#87aac3"/><path d="M761 115h24m-12-12v24m-8-20 16 16m0-16-16 16" fill="none" stroke="#87aac3"/><path d="M440 230H810M545 230v-25h30v25m28 0v-57h30v57m28 0v-38h30v38" fill="none" stroke="#87aac3"/></g></svg>
+WX.23|~4~6<path d="M450 220Q530 196 610 207T810 179V250H450Z" fill="#dcecf8" stroke="none"/><path d="M755 77v153m0-130h18m-18 25h10m-10 25h18m-18 25h10m-10 25h18" fill="none" stroke="#87aac3"/><path d="M678 85h24m-12-12v24m-8-20 16 16m0-16-16 16" fill="none" stroke="#87aac3"/></g></svg>
+WX.24|~4~6<circle cx="743" cy="80" r="31" fill="#f2d297"/><path d="M743 30v-13m0 113v13m-50-63h-13m113 0h13" fill="none" stroke="#e3b879"/><circle cx="630" cy="155" r="35" fill="#dceaf2"/><path d="M630 133v22l16 9" fill="none" stroke="#87aac3"/><path d="M460 236h350M530 236q110-150 220 0" fill="none" stroke="#dcb97c"/></g></svg>
+WX.25|~4~6<circle cx="745" cy="65" r="31" fill="#f2d297"/><path d="M745 15v-13m0 113v13m-50-63h-13m113 0h13" fill="none" stroke="#e3b879"/><path d="M704 107l-64 108m98-107-37 108m70-101-11 101" fill="none" stroke="#dcb97c"/><path d="M510 218h300l-45 28H465Z" fill="#d5e4ec" stroke="none"/></g></svg>
+WX.26|~4~6<circle cx="743" cy="65" r="31" fill="#f2d297"/><path d="M743 15v-13m0 113v13m-50-63h-13m113 0h13" fill="none" stroke="#e3b879"/><path d="M719 104l-90 98m119-95-90 98m116-89-90 98" fill="none" stroke="#dcb97c"/><path d="M585 182l116 65 22-35-116-65Z" fill="#bfd9e9" stroke="none"/></g></svg>
+WX.27|~4~6<circle cx="741" cy="65" r="31" fill="#f2d297"/><path d="M741 15v-13m0 113v13m-50-63h-13m113 0h13" fill="none" stroke="#e3b879"/><path d="M610 100q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M682 111l-96 102m115-94-10 94m33-97 58 97" fill="none" stroke="#bdc8b2"/>^2q</g></svg>
+WX.28|~4~6<circle cx="749" cy="77" r="31" fill="#f2d297"/><path d="M749 27v-13m0 113v13m-50-63h-13m113 0h13" fill="none" stroke="#e3b879"/><path d="M693 117l-72 105m104-100-32 100m66-99 9 99" fill="none" stroke="#b8a6d0"/><path d="M480 231h335" fill="none" stroke="#b8a6d0"/></g></svg>
+WX.29|~4~6<path d="M590 85q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M682 123q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M707 69q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><circle cx="766" cy="46" r="31" fill="#f2d297"/><path d="M766 -4v-13m0 113v13m-50-63h-13m113 0h13" fill="none" stroke="#e3b879"/></g></svg>
+WX.30|~4~6^2q<path d="M620 185q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M718 175q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M460 185h100" fill="none" stroke="#a4b7c6"/></g></svg>
+WX.31|~4~6^2q<path d="M620 120q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M718 103q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M460 115h100" fill="none" stroke="#a4b7c6"/></g></svg>
+WX.32|~4~6^2q<path d="M585 61q50-18 97 0t115-10M600 83q50-18 96 0t110-10M620 100q35-10 78 1t93-8" fill="none" stroke="#87aac3"/></g></svg>
+WX.33|~4~6<path d="M490 230l110-93 100 93m-32 0 70-78 78 78" fill="#c9dce7" stroke="none"/><path d="M450 100h358M510 130h305M450 160h325M500 190h315" fill="none" stroke="#c8d9e5"/></g></svg>
+WX.34|~4~6^4H^3I<circle cx="780" cy="79" r="26" fill="#f2d297"/><path d="M780 41v-10m0 86v10m-38-48h-10m86 0h10" fill="none" stroke="#e3b879"/>^1_</g></svg>
+WX.35|~4~6<circle cx="653" cy="68" r="26" fill="#f2d297"/><path d="M653 30v-10m0 86v10m-38-48h-10m86 0h10" fill="none" stroke="#e3b879"/><path d="M706 111q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M732 126l-10 24" fill="none" stroke="#87aac3"/><path d="M757 126l-10 24" fill="none" stroke="#87aac3"/><path d="M782 126l-10 24" fill="none" stroke="#87aac3"/><path d="M650 150q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/></g></svg>
+WX.36|~4~6<path d="M460 128q130-70 320-32M460 185q130-70 320-32" fill="none" stroke="#87aac3"/><path d="M729 110v57m-8-47 8-10 8 10m-8 37-8 10-8-10" fill="none" stroke="#87aac3"/><path d="M620 196q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/></g></svg>
+WX.37|~4~6<path d="M455 112q130-100 340-48M455 188q130-50 340-52" fill="none" stroke="#87aac3"/><path d="M690 67v92m-8-82 8-10 8 10m-8 72-8 10-8-10" fill="none" stroke="#87aac3"/><path d="M770 196q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/></g></svg>
+WX.38|~4~6<path d="M680 205q-80-75 35-92-4 77-35 92Z" fill="#bed6bb" stroke="none"/><path d="M665 223l45-100" fill="none" stroke="#9dbd9c"/>^3D<path d="M460 233h355" fill="none" stroke="#a8c5b7"/><path d="M592 173q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/></g></svg>
+WX.39|~4~6<path d="M500 223h305m-280 0 5-26m35 26 5-25m35 25 5-26m35 26 5-25m35 25 5-26m35 26 5-25" fill="none" stroke="#a0c2a0"/>^3D<circle cx="775" cy="80" r="26" fill="#f2d297"/><path d="M775 42v-10m0 86v10m-38-48h-10m86 0h10" fill="none" stroke="#e3b879"/></g></svg>
+WX.40|~4~6<circle cx="730" cy="81" r="34" fill="#dceaf2"/><path d="M730 61v20l15 9" fill="none" stroke="#87aac3"/><path d="M640 140q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M665 157l-10 24" fill="none" stroke="#87aac3"/><path d="M690 157l-10 24" fill="none" stroke="#87aac3"/><path d="M715 157l-10 24" fill="none" stroke="#87aac3"/></g></svg>
+WX.41|~4~6<g transform="translate(680 78)">^2D<path d="M0 40V70" stroke="#80b5cf" stroke-width="7"/><circle cy="70" r="13" fill="#80b5cf"/></g><path d="M668 145q12 13 24 0v25h-24Z" fill="#a9d6e6" stroke="none"/><path d="M750 131q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/>^1_</g></svg>
+WX.42|~4~6<g transform="translate(680 78)">^2D<path d="M0 22V70" stroke="#80b5cf" stroke-width="7"/><circle cy="70" r="13" fill="#80b5cf"/></g><path d="M668 145q12 13 24 0v25h-24Z" fill="#a9d6e6" stroke="none"/><path d="M750 131q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/>^1_<circle cx="765" cy="60" r="12" fill="#e3bc8c"/></g></svg>
+WX.43|~4~6<circle cx="745" cy="75" r="34" fill="#dceaf2"/><path d="M745 55v20l15 9" fill="none" stroke="#87aac3"/><g transform="translate(645 97)">^2D<path d="M0 56V70" stroke="#83afd4" stroke-width="7"/><circle cy="70" r="13" fill="#83afd4"/></g><path d="M760 145h36m-18-18v36m-13-31 26 26m0-26-26 26" fill="none" stroke="#87aac3"/></g></svg>
+WX.44|~4~6<path d="M622 148l86-62 86 62v88H622Z" fill="#dbe5ee" stroke="none"/><path d="M605 151l103-75 103 75M704 236v-55h37v55" fill="none" stroke="#87aac3"/><path d="M640 199q-10-12 0-24t0-24m18 48q-10-12 0-24t0-24" fill="none" stroke="#d6a27d"/></g></svg>
+WX.45|~4~6<path d="M622 148l86-62 86 62v88H622Z" fill="#dbe5ee" stroke="none"/><path d="M605 151l103-75 103 75M704 236v-55h37v55" fill="none" stroke="#87aac3"/><path d="M650 179h103m-103 20h103" fill="none" stroke="#83b5d1"/><circle cx="710" cy="144" r="14" fill="#dceaf2"/></g></svg>
+WX.46|~4~6<path d="M590 90q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M615 110l-10 24" fill="none" stroke="#87aac3"/><path d="M640 110l-10 24" fill="none" stroke="#87aac3"/><path d="M665 110l-10 24" fill="none" stroke="#87aac3"/><path d="M680 205q-80-75 35-92-4 77-35 92Z" fill="#bed6bb" stroke="none"/><path d="M665 223l45-100" fill="none" stroke="#9dbd9c"/>^3D<path d="M630 236h140" fill="none" stroke="#87aac3"/></g></svg>
+WX.47|~4~6<circle cx="720" cy="78" r="34" fill="#dceaf2"/><path d="M720 58v20l15 9" fill="none" stroke="#87aac3"/><path d="M655 131q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><path d="M710 147q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><path d="M765 129q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/></g></svg>
+WX.48|~4~6<path d="M740 81q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><path d="M475 84q150 10 318 88M475 212q150-50 318-96" fill="none" stroke="#87aac3"/><circle cx="705" cy="142" r="7" fill="#9ebfd5"/></g></svg>
+WX.49|~4~6<path d="M610 88q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M695 88q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M635 106l-10 24" fill="none" stroke="#87aac3"/><path d="M665 106l-10 24" fill="none" stroke="#87aac3"/><path d="M695 106l-10 24" fill="none" stroke="#87aac3"/><path d="M725 106l-10 24" fill="none" stroke="#87aac3"/><path d="M755 106l-10 24" fill="none" stroke="#87aac3"/><path d="M785 106l-10 24" fill="none" stroke="#87aac3"/></g></svg>
+WX.50|~4~6<path d="M690 90q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M713 60q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><path d="M710 108l-10 24" fill="none" stroke="#87aac3"/><path d="M735 108l-10 24" fill="none" stroke="#87aac3"/><path d="M760 108l-10 24" fill="none" stroke="#87aac3"/><path d="M785 108l-10 24" fill="none" stroke="#87aac3"/><path d="M748 103l-24 46h21l-17 41 47-55h-24l17-32Z" fill="#e7c683" stroke="none"/></g></svg>
+WX.51|~4~6<rect x="510" y="204" width="25" height="21" rx="3" fill="#8eb9d1"/><rect x="554" y="191" width="25" height="34" rx="3" fill="#8eb9d1"/><rect x="598" y="156" width="25" height="69" rx="3" fill="#8eb9d1"/><rect x="642" y="172" width="25" height="53" rx="3" fill="#d5e5ee"/><rect x="686" y="198" width="25" height="27" rx="3" fill="#d5e5ee"/><rect x="730" y="210" width="25" height="15" rx="3" fill="#d5e5ee"/><circle cx="757" cy="78" r="34" fill="#dceaf2"/><path d="M757 58v20l15 9" fill="none" stroke="#87aac3"/><path d="M510 238v8h113v-8" fill="none" stroke="#87aac3"/></g></svg>
+WX.52|~4~6<rect x="510" y="204" width="25" height="21" rx="3" fill="#8eb9d1"/><rect x="554" y="191" width="25" height="34" rx="3" fill="#8eb9d1"/><rect x="598" y="156" width="25" height="69" rx="3" fill="#8eb9d1"/><rect x="642" y="172" width="25" height="53" rx="3" fill="#8eb9d1"/><rect x="686" y="198" width="25" height="27" rx="3" fill="#8eb9d1"/><rect x="730" y="210" width="25" height="15" rx="3" fill="#8eb9d1"/><circle cx="757" cy="78" r="34" fill="#dceaf2"/><path d="M757 58v20l15 9" fill="none" stroke="#87aac3"/><path d="M510 238v8h245v-8" fill="none" stroke="#87aac3"/></g></svg>
+WX.53|~4~6^4H^3I^1_<g transform="translate(780 120)">^2D<path d="M0 56V70" stroke="#83afd4" stroke-width="7"/><circle cy="70" r="13" fill="#83afd4"/></g></g></svg>
+WX.54|~4~6^4H^3I<circle cx="780" cy="65" r="26" fill="#f2d297"/><path d="M780 27v-10m0 86v10m-38-48h-10m86 0h10" fill="none" stroke="#e3b879"/><g transform="translate(780 120)">^2D<path d="M0 18V70" stroke="#dca883" stroke-width="7"/><circle cy="70" r="13" fill="#dca883"/></g></g></svg>
+WX.55|~4~6<path d="M720 81q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><path d="M480 190q100-10 200 30t120-10" fill="none" stroke="#87aac3"/><circle cx="680" cy="220" r="6" fill="#8eb4ce"/></g></svg>
+WX.56|~4~6<path d="M720 81q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><path d="M768 103q-20 25 0 29 20-4 0-29Z" fill="#a6cce2" stroke="none"/><path d="M480 195q110 30 190-60t130 10" fill="none" stroke="#87aac3"/><circle cx="670" cy="135" r="6" fill="#8eb4ce"/></g></svg>
+WX.57|~4~6<path d="M485 230l105-100 100 100 65-72 65 72" fill="#d6e4ec" stroke="none"/><path d="M460 100h350M460 130h350M460 160h350M460 190h350" fill="none" stroke="#c7d9e5"/><path d="M520 245h120m-120-7v14m120-14v14" fill="none" stroke="#87aac3"/></g></svg>
+WX.58|~4~6<circle cx="740" cy="98" r="52" fill="#dceaf2"/><path d="M704 83l8 5M740 56v9M776 83l-8 5M740 98l-26 12" fill="none" stroke="#87aac3"/><circle cx="740" cy="98" r="5" fill="#87aac3"/><path d="M455 230q40-12 80 0t80 0t80 0t80 0" fill="none" stroke="#87aac3"/></g></svg>
+WX.59|~4~6<circle cx="740" cy="98" r="52" fill="#dceaf2"/><path d="M704 83l8 5M740 56v9M776 83l-8 5M740 98l26 -28" fill="none" stroke="#87aac3"/><circle cx="740" cy="98" r="5" fill="#87aac3"/><path d="M455 230q40-12 80 0t80 0t80 0t80 0" fill="none" stroke="#87aac3"/></g></svg>
+WX.60|~4~6<circle cx="755" cy="78" r="26" fill="#f2d297"/><path d="M755 40v-10m0 86v10m-38-48h-10m86 0h10" fill="none" stroke="#e3b879"/><path d="M625 100q-25-30 12-39 13-36 45-18 29-12 39 17 28 7 13 40Z" fill="#d0e0ec" stroke="none"/><circle cx="665" cy="170" r="34" fill="#dceaf2"/><path d="M665 150v20l15 9" fill="none" stroke="#87aac3"/></g></svg>
+WX.61|~4~6<circle cx="750" cy="82" r="34" fill="#dceaf2"/><path d="M750 62v20l15 9" fill="none" stroke="#87aac3"/><path d="M470 145h135q23 0 23-16t-20-16M490 180h100" fill="none" stroke="#87aac3"/></g></svg>
+WX.62|~4~6<path d="M460 190h90l24-16 23 16 35-90 28 60 23-28 37 58h90" fill="none" stroke="#87aac3"/>^1_</g></svg>
+SOIL.01|~1~0~Q~R~P^3u^4I^3o<path d='M690 91v25' stroke='#dba282' fill='none'/><circle cx='690' cy='116' r='9' fill='#dba282'/></g></svg>
+SOIL.02|~1~0~Q~R~P<path d='M750 100V280M741 121h18' stroke='#a98e79' fill='none'/><circle cx='750' cy='121' r='6' fill='#b98d6d'/><rect x='684' y='91' width='12' height='44' rx='4' fill='#f7f4ed'/><path d='M690 112v25' stroke='#dba282' fill='none'/><circle cx='690' cy='137' r='9' fill='#dba282'/></g></svg>
+SOIL.03|~1~0~Q~R~P<path d='M750 100V280M741 158h18' stroke='#a98e79' fill='none'/><circle cx='750' cy='158' r='6' fill='#b98d6d'/><rect x='684' y='128' width='12' height='44' rx='4' fill='#f7f4ed'/><path d='M690 149v25' stroke='#dba282' fill='none'/><circle cx='690' cy='174' r='9' fill='#dba282'/></g></svg>
+SOIL.05|~1~0~Q~R~P<path d='M750 100V280M741 100h18M741 105h18' stroke='#a98e79' fill='none'/><rect x='760' y='100' width='30' height='5' rx='4' fill='#b6d5e1'/>^3c<path d='M650 102q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.06|~1~0~Q~R~P<path d='M750 100V280M741 105h18M741 113h18' stroke='#a98e79' fill='none'/><rect x='760' y='105' width='30' height='8' rx='4' fill='#b6d5e1'/>^3c<path d='M650 106q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.07|~1~0~Q~R~P<path d='M750 100V280M741 113h18M741 130h18' stroke='#a98e79' fill='none'/><rect x='760' y='113' width='30' height='17' rx='4' fill='#b6d5e1'/><path d='M685 109.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M650 118.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.08|~1~0~Q~R~P<path d='M750 100V280M741 130h18M741 183h18' stroke='#a98e79' fill='none'/><rect x='760' y='130' width='30' height='53' rx='4' fill='#b6d5e1'/><path d='M685 144.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M650 153.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.09|~1~0~Q~R~P<path d='M750 100V280M741 183h18M741 278h18' stroke='#a98e79' fill='none'/><rect x='760' y='183' width='30' height='95' rx='4' fill='#b6d5e1'/><path d='M685 218.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M650 227.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.10|~1~0~Q~R~P^3u^4I^3o<path d='M690 108v8' stroke='#89b4d1' fill='none'/><circle cx='690' cy='116' r='9' fill='#89b4d1'/></g></svg>
+SOIL.11|~1~0~Q~R~P^3u^4I^3o<path d='M690 79v37' stroke='#dba282' fill='none'/><circle cx='690' cy='116' r='9' fill='#dba282'/></g></svg>
+SOIL.12|~1~0~Q~R~P<path d='M750 100V280M741 100h18M741 183h18' stroke='#a98e79' fill='none'/><rect x='760' y='100' width='30' height='83' rx='4' fill='#b6d5e1'/><path d='M685 129.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M650 138.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.13|~1~0~Q~R~P<path d='M750 100V280M741 100h18M741 278h18' stroke='#a98e79' fill='none'/><rect x='760' y='100' width='30' height='178' rx='4' fill='#b6d5e1'/><path d='M685 177q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M650 186q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/></g></svg>
+SOIL.14|~1~0~Q~R~P<path d='M750 100V280M741 100h18M741 105h18' stroke='#a98e79' fill='none'/><rect x='760' y='100' width='30' height='5' rx='4' fill='#b6d5e1'/>^3c<path d='M650 102q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M610 107v36m-7-29 7-7 7 7m-7 22-7 7 7-7' stroke='#a88d7f' fill='none'/></g></svg>
+SOIL.15|~1~0~Q~R~P<path d='M750 100V280M741 121h18' stroke='#a98e79' fill='none'/><circle cx='750' cy='121' r='6' fill='#b98d6d'/><rect x='684' y='91' width='12' height='44' rx='4' fill='#f7f4ed'/><path d='M690 112v25' stroke='#dba282' fill='none'/><circle cx='690' cy='137' r='9' fill='#dba282'/><path d='M610 107v36m-7-29 7-7 7 7m-7 22-7 7 7-7' stroke='#a88d7f' fill='none'/></g></svg>
+SOIL.16|~1~0~Q~R~P<path d='M750 100V280M741 158h18' stroke='#a98e79' fill='none'/><circle cx='750' cy='158' r='6' fill='#b98d6d'/><rect x='684' y='128' width='12' height='44' rx='4' fill='#f7f4ed'/><path d='M690 149v25' stroke='#dba282' fill='none'/><circle cx='690' cy='174' r='9' fill='#dba282'/><path d='M610 140v36m-7-29 7-7 7 7m-7 22-7 7 7-7' stroke='#a88d7f' fill='none'/></g></svg>
+SOIL.17|~1~0~Q~R~P<path d='M750 100V280M741 239h18' stroke='#a98e79' fill='none'/><circle cx='750' cy='239' r='6' fill='#b98d6d'/><rect x='684' y='209' width='12' height='44' rx='4' fill='#f7f4ed'/><path d='M690 230v25' stroke='#dba282' fill='none'/><circle cx='690' cy='255' r='9' fill='#dba282'/><path d='M610 221v36m-7-29 7-7 7 7m-7 22-7 7 7-7' stroke='#a88d7f' fill='none'/></g></svg>
+SOIL.18|~1~0~Q~R~P<path d='M750 100V280M741 183h18M741 278h18' stroke='#a98e79' fill='none'/><rect x='760' y='183' width='30' height='95' rx='4' fill='#b6d5e1'/><path d='M685 218.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M650 227.5q-22 30 0 25 22-5 0-25Z' stroke='none' fill='#a0c9e1'/><path d='M610 212.5v36m-7-29 7-7 7 7m-7 22-7 7 7-7' stroke='#a88d7f' fill='none'/></g></svg>
+WND.01|~1~0^3Y^3E<path d='M685 175h70' stroke='#a6b9c4' fill='none'/></g></svg>
+WND.02|~1~0^3Z^3F<path d='M685 140h70' stroke='#a6b9c4' fill='none'/></g></svg>
+WND.03|~1~0^3b^3G<path d='M685 90h70' stroke='#a6b9c4' fill='none'/></g></svg>
+WND.04|~1~0^3Y^3E<circle cx='710' cy='150' r='10' fill='#a9c3d2'/><path d='M710 150l-36-24m36 24 40-20m-40 20-2 43' stroke='#82a9be' fill='none'/></g></svg>
+WND.05|~1~0^3Z^3F<circle cx='710' cy='115' r='10' fill='#a9c3d2'/><path d='M710 115l-36-24m36 24 40-20m-40 20-2 43' stroke='#82a9be' fill='none'/></g></svg>
+WND.06|~1~0^3b^3G<circle cx='710' cy='65' r='10' fill='#a9c3d2'/><path d='M710 65l-36-24m36 24 40-20m-40 20-2 43' stroke='#82a9be' fill='none'/></g></svg>
+WND.07|~1~0^3Y^3E<path d='M650 198h35l18-33 16 33h44' stroke='#89a6b9' fill='none'/></g></svg>
+WND.08|~1~0^3Z^3F<path d='M650 163h35l18-33 16 33h44' stroke='#89a6b9' fill='none'/></g></svg>
+WND.09|~1~0^3b^3G<path d='M650 113h35l18-33 16 33h44' stroke='#89a6b9' fill='none'/></g></svg>
+AIR.01|~1~0<circle cx='565' cy='65' r='5' fill='#a5b5c0'/><circle cx='638' cy='112' r='3' fill='#a5b5c0'/><circle cx='711' cy='159' r='3' fill='#a5b5c0'/><circle cx='784' cy='66' r='5' fill='#a5b5c0'/><circle cx='622' cy='113' r='3' fill='#a5b5c0'/><circle cx='695' cy='160' r='3' fill='#a5b5c0'/><circle cx='768' cy='67' r='5' fill='#a5b5c0'/><circle cx='606' cy='114' r='3' fill='#a5b5c0'/><circle cx='679' cy='161' r='3' fill='#a5b5c0'/><circle cx='752' cy='68' r='5' fill='#a5b5c0'/><circle cx='590' cy='115' r='3' fill='#a5b5c0'/><circle cx='663' cy='162' r='3' fill='#a5b5c0'/><circle cx='736' cy='69' r='5' fill='#a5b5c0'/><circle cx='574' cy='116' r='3' fill='#a5b5c0'/><circle cx='647' cy='163' r='3' fill='#a5b5c0'/>^1P</g></svg>
+AIR.02|~1~0<circle cx='565' cy='65' r='10' fill='#a5b5c0'/><circle cx='638' cy='112' r='8' fill='#a5b5c0'/><circle cx='711' cy='159' r='8' fill='#a5b5c0'/><circle cx='784' cy='66' r='10' fill='#a5b5c0'/><circle cx='622' cy='113' r='8' fill='#a5b5c0'/><circle cx='695' cy='160' r='8' fill='#a5b5c0'/><circle cx='768' cy='67' r='10' fill='#a5b5c0'/><circle cx='606' cy='114' r='8' fill='#a5b5c0'/><circle cx='679' cy='161' r='8' fill='#a5b5c0'/><circle cx='752' cy='68' r='10' fill='#a5b5c0'/>^1P</g></svg>
+AIR.03|~1~0<circle cx='565' cy='65' r='8' fill='#a5b5c0'/><circle cx='638' cy='112' r='6' fill='#a5b5c0'/><circle cx='711' cy='159' r='6' fill='#a5b5c0'/><circle cx='784' cy='66' r='8' fill='#a5b5c0'/><circle cx='622' cy='113' r='6' fill='#a5b5c0'/><circle cx='695' cy='160' r='6' fill='#a5b5c0'/><circle cx='768' cy='67' r='8' fill='#a5b5c0'/><circle cx='606' cy='114' r='6' fill='#a5b5c0'/><circle cx='679' cy='161' r='6' fill='#a5b5c0'/><circle cx='752' cy='68' r='8' fill='#a5b5c0'/><circle cx='590' cy='115' r='6' fill='#a5b5c0'/><circle cx='663' cy='162' r='6' fill='#a5b5c0'/><path d='M510 215H805m-295 10h295' stroke='#91adbd' fill='none'/></g></svg>
+AIR.04|~1~0<path d='M670 94l45 40 49-40' stroke='#91adbd' fill='none'/><circle cx='715' cy='134' r='16' fill='#96b4c9'/><circle cx='670' cy='94' r='14' fill='#d2a596'/><circle cx='764' cy='94' r='14' fill='#d2a596'/>^1P</g></svg>
+AIR.05|~1~0<path d='M675 99L728 139' stroke='#96b4c9' fill='none'/><circle cx='675' cy='99' r='13' fill='#96b4c9'/><circle cx='728' cy='139' r='11' fill='#c6dce8'/></g></svg>
+AIR.06|~1~0<path d='M630 95L668 118' stroke='#96b4c9' fill='none'/><circle cx='630' cy='95' r='13' fill='#96b4c9'/><circle cx='668' cy='118' r='11' fill='#c6dce8'/><path d='M705 164l35-35 35 35' stroke='#91adbd' fill='none'/><circle cx='740' cy='129' r='13' fill='#96b4c9'/><circle cx='705' cy='164' r='10' fill='#d2a596'/><circle cx='775' cy='164' r='10' fill='#d2a596'/></g></svg>
+AIR.07|~1~0<path d='M665 100l50 32 48-32' stroke='#91adbd' fill='none'/><circle cx='715' cy='132' r='19' fill='#d9c68b'/><circle cx='665' cy='100' r='13' fill='#d2a596'/><circle cx='763' cy='100' r='13' fill='#d2a596'/>^1P</g></svg>
+AIR.08|~1~0<path d='M668 118L734 118' stroke='#a3b0bd' fill='none'/><circle cx='668' cy='118' r='13' fill='#a3b0bd'/><circle cx='734' cy='118' r='11' fill='#c6dce8'/>^1P</g></svg>
+AIR.09|~1~0^2m^2s^2-^2t^3L^4J</g></svg>
+AIR.10|~1~0^2m^2s^2-^2t<path d='M510 215h295' stroke='#a5bdce' fill='none'/></g></svg>
+AIR.11|~1~0<path d='M640 120l45-35 45 35 45-35' stroke='#91adbd' fill='none'/><circle cx='640' cy='120' r='13' fill='#96b4c9'/><circle cx='685' cy='85' r='13' fill='#96b4c9'/><circle cx='730' cy='120' r='13' fill='#96b4c9'/><circle cx='775' cy='85' r='13' fill='#96b4c9'/>^1P</g></svg>
+AIR.12|~1~0<circle cx='565' cy='65' r='8' fill='#ccb69b'/><circle cx='638' cy='112' r='6' fill='#ccb69b'/><circle cx='711' cy='159' r='6' fill='#ccb69b'/><circle cx='784' cy='66' r='8' fill='#ccb69b'/><circle cx='622' cy='113' r='6' fill='#ccb69b'/><circle cx='695' cy='160' r='6' fill='#ccb69b'/><circle cx='768' cy='67' r='8' fill='#ccb69b'/><circle cx='606' cy='114' r='6' fill='#ccb69b'/><circle cx='679' cy='161' r='6' fill='#ccb69b'/><circle cx='752' cy='68' r='8' fill='#ccb69b'/><circle cx='590' cy='115' r='6' fill='#ccb69b'/><circle cx='663' cy='162' r='6' fill='#ccb69b'/><circle cx='736' cy='69' r='8' fill='#ccb69b'/><path d='M475 170h245q32 0 32-22t-29-22M525 187h260q25 0 25 17t-25 17' stroke='#87b4ca' fill='none'/></g></svg>
+AIR.13|~1~0<path d='M480 210H820M480 100H820' stroke='#b1c3d0' fill='none'/><path d='M520 48l245 184M570 48l245 184' stroke='#c7b98e' fill='none'/><circle cx='565' cy='65' r='7' fill='#a5b5c0'/><circle cx='638' cy='112' r='5' fill='#a5b5c0'/><circle cx='711' cy='159' r='5' fill='#a5b5c0'/><circle cx='784' cy='66' r='7' fill='#a5b5c0'/><circle cx='622' cy='113' r='5' fill='#a5b5c0'/><circle cx='695' cy='160' r='5' fill='#a5b5c0'/><circle cx='768' cy='67' r='7' fill='#a5b5c0'/></g></svg>
+AIR.14|~1~0<rect x='545' y='130' width='32' height='55' rx='4' fill='#a6c7ab'/><rect x='587' y='130' width='32' height='55' rx='4' fill='#cfcea0'/><rect x='629' y='130' width='32' height='55' rx='4' fill='#dfbd91'/><rect x='671' y='130' width='32' height='55' rx='4' fill='#d5a3a0'/><rect x='713' y='130' width='32' height='55' rx='4' fill='#b5a5c8'/><rect x='755' y='130' width='32' height='55' rx='4' fill='#b19aa7'/></g></svg>
+AIR.15|~1~0<circle cx='720' cy='116' r='48' fill='#e1e7eb'/><circle cx='720' cy='116' r='8' fill='#a0b1bf'/><path transform='rotate(0 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z' fill='#a0b1bf'/><path transform='rotate(120 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z' fill='#a0b1bf'/><path transform='rotate(240 720 116)' d='M710 99l-13-21a44 44 0 0 1 46 0l-13 21Z' fill='#a0b1bf'/></g></svg>
+AIR.16|~1~0<circle cx='565' cy='65' r='5' fill='#a5b5c0'/><circle cx='638' cy='112' r='3' fill='#a5b5c0'/><circle cx='711' cy='159' r='3' fill='#a5b5c0'/><circle cx='784' cy='66' r='5' fill='#a5b5c0'/><circle cx='622' cy='113' r='3' fill='#a5b5c0'/><circle cx='695' cy='160' r='3' fill='#a5b5c0'/><circle cx='768' cy='67' r='5' fill='#a5b5c0'/><circle cx='606' cy='114' r='3' fill='#a5b5c0'/><circle cx='679' cy='161' r='3' fill='#a5b5c0'/><circle cx='752' cy='68' r='5' fill='#a5b5c0'/><circle cx='590' cy='115' r='3' fill='#a5b5c0'/><circle cx='663' cy='162' r='3' fill='#a5b5c0'/><circle cx='736' cy='69' r='5' fill='#a5b5c0'/><circle cx='574' cy='116' r='3' fill='#a5b5c0'/><circle cx='647' cy='163' r='3' fill='#a5b5c0'/>^1F</g></svg>
+AIR.17|~1~0<circle cx='565' cy='65' r='10' fill='#a5b5c0'/><circle cx='638' cy='112' r='8' fill='#a5b5c0'/><circle cx='711' cy='159' r='8' fill='#a5b5c0'/><circle cx='784' cy='66' r='10' fill='#a5b5c0'/><circle cx='622' cy='113' r='8' fill='#a5b5c0'/><circle cx='695' cy='160' r='8' fill='#a5b5c0'/><circle cx='768' cy='67' r='10' fill='#a5b5c0'/><circle cx='606' cy='114' r='8' fill='#a5b5c0'/><circle cx='679' cy='161' r='8' fill='#a5b5c0'/><circle cx='752' cy='68' r='10' fill='#a5b5c0'/>^1F</g></svg>
+AIR.18|~1~0<path d='M670 94l45 40 49-40' stroke='#91adbd' fill='none'/><circle cx='715' cy='134' r='16' fill='#96b4c9'/><circle cx='670' cy='94' r='14' fill='#d2a596'/><circle cx='764' cy='94' r='14' fill='#d2a596'/>^1F</g></svg>
+AIR.19|~1~0<path d='M665 100l50 32 48-32' stroke='#91adbd' fill='none'/><circle cx='715' cy='132' r='19' fill='#d9c68b'/><circle cx='665' cy='100' r='13' fill='#d2a596'/><circle cx='763' cy='100' r='13' fill='#d2a596'/>^1F</g></svg>
+AIR.20|~1~0<path d='M668 118L734 118' stroke='#a3b0bd' fill='none'/><circle cx='668' cy='118' r='13' fill='#a3b0bd'/><circle cx='734' cy='118' r='11' fill='#c6dce8'/>^1F</g></svg>
+AIR.21|~1~0^2m^2s^2-^2t^1F</g></svg>
+AIR.22|~1~0<path d='M480 210H820M480 100H820' stroke='#b1c3d0' fill='none'/><path d='M520 48l245 184M570 48l245 184' stroke='#c7b98e' fill='none'/><circle cx='565' cy='65' r='7' fill='#a5b5c0'/><circle cx='638' cy='112' r='5' fill='#a5b5c0'/><circle cx='711' cy='159' r='5' fill='#a5b5c0'/><circle cx='784' cy='66' r='7' fill='#a5b5c0'/><circle cx='622' cy='113' r='5' fill='#a5b5c0'/><circle cx='695' cy='160' r='5' fill='#a5b5c0'/><circle cx='768' cy='67' r='7' fill='#a5b5c0'/>^1F</g></svg>
+AIR.23|~1~0<circle cx='670' cy='110' r='42' fill='#dce6ec'/><circle cx='670' cy='110' r='17' fill='#9cbdd2'/><circle cx='765' cy='110' r='42' fill='#b7c9d3'/><path d='M650 180h140m-140 10h80' stroke='#91adbd' fill='none'/></g></svg>
+AIR.24|~1~0<path d='M650 120h132' stroke='#91adbd' fill='none'/><circle cx='650' cy='120' r='15' fill='#d2a596'/><circle cx='716' cy='120' r='17' fill='#96b4c9'/><circle cx='782' cy='120' r='15' fill='#d2a596'/>^1P</g></svg>
+AIR.25|~1~0<path d='M715 125l-48-42m48 42 48-42m-48 42-48 42m48-42 48 42' stroke='#91adbd' fill='none'/><circle cx='715' cy='125' r='19' fill='#96b4c9'/><circle cx='667' cy='83' r='10' fill='#dbe6eb'/><circle cx='763' cy='83' r='10' fill='#dbe6eb'/><circle cx='667' cy='167' r='10' fill='#dbe6eb'/><circle cx='763' cy='167' r='10' fill='#dbe6eb'/>^1P</g></svg>
+AIR.26|~1~0^3L^4J</g></svg>
+AIR.27|~1~0<circle cx='565' cy='65' r='9' fill='#c9b598'/><circle cx='638' cy='112' r='7' fill='#c9b598'/><circle cx='711' cy='159' r='7' fill='#c9b598'/><circle cx='784' cy='66' r='9' fill='#c9b598'/><circle cx='622' cy='113' r='7' fill='#c9b598'/><circle cx='695' cy='160' r='7' fill='#c9b598'/><circle cx='768' cy='67' r='9' fill='#c9b598'/><circle cx='606' cy='114' r='7' fill='#c9b598'/><circle cx='679' cy='161' r='7' fill='#c9b598'/><circle cx='752' cy='68' r='9' fill='#c9b598'/><circle cx='590' cy='115' r='7' fill='#c9b598'/><circle cx='663' cy='162' r='7' fill='#c9b598'/>^1F</g></svg>
+AIR.28|~1~0^3L^4J<circle cx='635' cy='175' r='27' fill='#dce7f1'/><path d='M635 157v18l13 7' stroke='#91adbd' fill='none'/></g></svg>
+AIR.29|~1~0^2m^2s^2-^2t<path d='M510 225h295m-240-12h50m10-15h50m10-15h50' stroke='#99b1c5' fill='none'/></g></svg>
+UP.01|~1~0~5^1q^3g^40^4K</g></svg>
+UP.02|~1~0~5~n^2d^2r^2_</g></svg>
+UP.03|~1~0~5~o^3h^41^4L</g></svg>
+UP.04|~1~0~5~s^3p^42^4M</g></svg>
+UP.05|~1~0~5^1R<rect x='729' y='18' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M735 35v27' stroke='#d6a182' fill='none'/><circle cx='735' cy='62' r='9' fill='#d6a182'/></g></svg>
+UP.06|~1~0~5~n^2d^2r^2_<path d='M680 161q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M630 220V145m-8 10 8 -10 8 10' stroke='#92b3c9' fill='none'/></g></svg>
+UP.07|~1~0~5~n^2d^2r^2_<path d='M630 220V145m-8 10 8 -10 8 10' stroke='#92b3c9' fill='none'/></g></svg>
+UP.08|~1~0~5~n<path d='M735 168q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M680 176q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/></g></svg>
+UP.09|~1~0~5~o<path d='M735 134q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M680 142q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/></g></svg>
+UP.10|~1~0~5~s<path d='M735 81q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M680 89q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/></g></svg>
+UP.11|~1~0~5~n<path d='M755 246V202m-9 0h18' stroke='#92b3c9' fill='none'/><circle cx='755' cy='202' r='5' fill='#d4e3ed'/></g></svg>
+UP.12|~1~0~5~o<path d='M755 246V168m-9 0h18' stroke='#92b3c9' fill='none'/><circle cx='755' cy='168' r='5' fill='#d4e3ed'/></g></svg>
+UP.13|~1~0~5~s<path d='M755 246V115m-9 0h18' stroke='#92b3c9' fill='none'/><circle cx='755' cy='115' r='5' fill='#d4e3ed'/></g></svg>
+UP.14|~1~0~5^1R<path d='M755 246V54m-9 0h18' stroke='#92b3c9' fill='none'/><circle cx='755' cy='54' r='5' fill='#d4e3ed'/></g></svg>
+UP.15|~1~0~5~n^2V</g></svg>
+UP.16|~1~0~5~n<circle cx='737' cy='202' r='27' fill='#d4e3ed'/><path d='M737 179v46M714 202h46M737 202l17-15' stroke='#92b3c9' fill='none'/></g></svg>
+UP.17|~1~0~5~o<path d='M565 160h150q29 0 29-18t-22-18M610 176h169' stroke='#92b3c9' fill='none'/></g></svg>
+UP.18|~1~0~5~s^3N</g></svg>
+UP.19|~1~0~5^1R<path d='M565 46h150q29 0 29-18t-22-18M610 62h169' stroke='#92b3c9' fill='none'/></g></svg>
+UP.20|~1~0~5^1R<circle cx='737' cy='54' r='27' fill='#d4e3ed'/><path d='M737 31v46M714 54h46M737 54l17-15' stroke='#92b3c9' fill='none'/></g></svg>
+UP.21|~1~0~5~o<path d='M710 230V100m-8 10 8 -10 8 10' stroke='#92b3c9' fill='none'/><path d='M765 100V220m-8 -10 8 10 8 -10' stroke='#92b3c9' fill='none'/></g></svg>
+UP.22|~1~0~5~s<path d='M745 78a40 40 0 1 0 20 55l-14-2 14 2 2-14' stroke='#92b3c9' fill='none'/></g></svg>
+UP.23|~1~0~5<rect x='530' y='115' width='275' height='131' rx='3' fill='#c2d9e6'/><path d='M775 115v131m-10-131h20m-20 131h20' stroke='#92b3c9' fill='none'/></g></svg>
+UP.24|~1~0~5<path d='M720 246l-30-44 20-34-55-53 25-61' stroke='#d5a48d' fill='none'/><path d='M620 153h170' stroke='#a7bbc9' fill='none'/></g></svg>
+UP.25|~1~0~5<path d='M660 165Q700 140 680 95L655 118Z' stroke='none' fill='#d6bda0'/>^28^29</g></svg>
+UP.26|~1~0~5<path d='M620 246Q655 212 665 190L650 246Z' stroke='none' fill='#a7c8de'/>^28^29</g></svg>
+UP.27|~1~0~5^28^29<circle cx='660' cy='198' r='7' fill='#8eafc8'/></g></svg>
+UP.28|~1~0~5^28^29<circle cx='681' cy='160' r='7' fill='#8eafc8'/></g></svg>
+UP.29|~1~0~5^28^29<circle cx='687' cy='91' r='7' fill='#8eafc8'/></g></svg>
+UP.30|~1~0~5<rect x='677' y='54' width='85' height='192' rx='3' fill='#c8e0ed'/><path d='M719 61q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M719 111q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M719 161q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M719 211q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/></g></svg>
+UP.31|~1~0~5<rect x='530' y='115' width='275' height='87' rx='3' fill='#c2d9e6'/>^2V^3N<path d='M790 202l-24 -87' stroke='#92b3c9' fill='none'/></g></svg>
+UP.32|~1~0~5<rect x='530' y='115' width='275' height='87' rx='3' fill='#c2d9e6'/><rect x='674' y='166' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M680 183v27' stroke='#d6a182' fill='none'/><circle cx='680' cy='210' r='9' fill='#d6a182'/><rect x='749' y='79' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M755 96v27' stroke='#d6a182' fill='none'/><circle cx='755' cy='123' r='9' fill='#d6a182'/><path d='M680 202L755 115' stroke='#c9a990' fill='none'/></g></svg>
+UP.33|~1~0~5<rect x='530' y='202' width='275' height='22' rx='3' fill='#c2d9e6'/><path d='M565 216h150q29 0 29-18t-22-18M610 232h169' stroke='#92b3c9' fill='none'/>^2V<path d='M790 224l-24 -22' stroke='#92b3c9' fill='none'/></g></svg>
+UP.34|~1~0~5~o^3h^41^4L<path d='M635 240V100m-8 10 8 -10 8 10' stroke='#92b3c9' fill='none'/></g></svg>
+UP.35|~1~0~5~s^3p^42^4M<path d='M635 240V100m-8 10 8 -10 8 10' stroke='#92b3c9' fill='none'/></g></svg>
+UP.36|~1~0~5~n<path d='M710 173q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><circle cx='758' cy='182' r='8' fill='#d4e3ed'/><circle cx='780' cy='197' r='6' fill='#d4e3ed'/></g></svg>
+UP.37|~1~0~5~o<path d='M710 139q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><circle cx='758' cy='148' r='8' fill='#d4e3ed'/><circle cx='780' cy='163' r='6' fill='#d4e3ed'/></g></svg>
+UP.38|~1~0~5^1q<path d='M735 200q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M620 242h70' stroke='#92b3c9' fill='none'/></g></svg>
+UP.39|~1~0~5^1R<path d='M735 30q-22 30 0 29 22-1 0-29Z' stroke='none' fill='#a6cde2'/><path d='M620 72h70' stroke='#92b3c9' fill='none'/></g></svg>
+UP.40|~1~0~5^1q<path d='M755 246V224m-9 0h18' stroke='#92b3c9' fill='none'/><circle cx='755' cy='224' r='5' fill='#d4e3ed'/></g></svg>
+UP.41|~1~0~5~o<circle cx='737' cy='168' r='27' fill='#d4e3ed'/><path d='M737 145v46M714 168h46M737 168l17-15' stroke='#92b3c9' fill='none'/></g></svg>
+UP.42|~1~0~5~s<circle cx='737' cy='115' r='27' fill='#d4e3ed'/><path d='M737 92v46M714 115h46M737 115l17-15' stroke='#92b3c9' fill='none'/></g></svg>
+UP.43|~1~0~5^1q^3g^40^4K<path d='M630 240V150m-8 10 8 -10 8 10' stroke='#92b3c9' fill='none'/></g></svg>
+UP.44|~1~0~5<rect x='530' y='115' width='275' height='53' rx='3' fill='#c2d9e6'/><rect x='674' y='132' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M680 149v27' stroke='#d6a182' fill='none'/><circle cx='680' cy='176' r='9' fill='#d6a182'/><rect x='749' y='79' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M755 96v27' stroke='#d6a182' fill='none'/><circle cx='755' cy='123' r='9' fill='#d6a182'/><path d='M680 168L755 115' stroke='#c9a990' fill='none'/></g></svg>
+UP.45|~1~0~5<rect x='530' y='168' width='275' height='34' rx='3' fill='#c2d9e6'/><rect x='674' y='166' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M680 183v27' stroke='#d6a182' fill='none'/><circle cx='680' cy='210' r='9' fill='#d6a182'/><rect x='749' y='132' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M755 149v27' stroke='#d6a182' fill='none'/><circle cx='755' cy='176' r='9' fill='#d6a182'/><path d='M680 202L755 168' stroke='#c9a990' fill='none'/></g></svg>
+UP.46|~1~0~5^1q<path d='M565 216h150q29 0 29-18t-22-18M610 232h169' stroke='#92b3c9' fill='none'/><path d='M590 247h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+UP.47|~1~0~5~n^2V<path d='M590 225h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+UP.48|~1~0~5~o<path d='M565 160h150q29 0 29-18t-22-18M610 176h169' stroke='#92b3c9' fill='none'/><path d='M590 191h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+UP.49|~1~0~5~s^3N<path d='M590 138h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+UP.50|~1~0~5^1R<path d='M565 46h150q29 0 29-18t-22-18M610 62h169' stroke='#92b3c9' fill='none'/><path d='M590 77h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+UP.51|~1~0~5^1q^3g^40^4K<path d='M770 209v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.52|~1~0~5~n^2d^2r^2_<path d='M770 187v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.53|~1~0~5~o^3h^41^4L<path d='M770 153v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.54|~1~0~5~s^3p^42^4M<path d='M770 100v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.55|~1~0~5^1R<rect x='729' y='18' width='12' height='42' rx='3' fill='#f6f4ed'/><path d='M735 35v27' stroke='#d6a182' fill='none'/><circle cx='735' cy='62' r='9' fill='#d6a182'/><path d='M770 39v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.56|~1~0~5~n<path d='M720 246V202' stroke='#92b3c9' fill='none'/><path d='M770 187v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.57|~1~0~5~o<path d='M720 246V168' stroke='#92b3c9' fill='none'/><path d='M770 153v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.58|~1~0~5~s<path d='M720 246V115' stroke='#92b3c9' fill='none'/><path d='M770 100v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+UP.59|~1~0~5^1R<path d='M720 246V54' stroke='#92b3c9' fill='none'/><path d='M770 39v30m-10-30h20m-20 30h20' stroke='#a8b2c4' fill='none'/></g></svg>
+AST.01|~1~0~S~r<circle cx='560' cy='191' r='26' fill='#efd09a'/><path d='M560 155v-10m0 82v10m-36-46h-10m82 0h10' stroke='#e3bd86' fill='none'/></g></svg>
+AST.02|~1~0~S~r<circle cx='780' cy='191' r='26' fill='#efd09a'/><path d='M780 155v-10m0 82v10m-36-46h-10m82 0h10' stroke='#e3bd86' fill='none'/></g></svg>
+AST.03|~1~0~S~r^43^3R<circle cx='765' cy='70' r='23' fill='#d4e3ed'/><path d='M765 55v15l10 6' stroke='#92b3c9' fill='none'/></g></svg>
+AST.04|~1~0~S~r^43^3R<path d='M665 200V110m0 90h110' stroke='#92b3c9' fill='none'/></g></svg>
+AST.05|~1~0^2u^2Q<path d='M730 120l48-26' stroke='#92b3c9' fill='none'/></g></svg>
+AST.06|~1~0^2u^2Q<path d='M730 120l-48-26' stroke='#92b3c9' fill='none'/></g></svg>
+AST.07|~1~0~S~r^43^3R<path d='M510 220h310m-310-8v16m310-16v16' stroke='#92b3c9' fill='none'/></g></svg>
+AST.08|~1~0~S~r<path d='M510 222h310M550 240h230m-270-25v14m310-14v14' stroke='#92b3c9' fill='none'/></g></svg>
+AST.09|~1~0~S<path d='M510 210H810' stroke='#a4b3cf' fill='none'/><circle cx='560' cy='210' r='18' fill='#eacda6'/><path d='M760 200v10' stroke='#92b3c9' fill='none'/></g></svg>
+AST.10|~1~0~S<path d='M510 210H810' stroke='#a4b3cf' fill='none'/><circle cx='780' cy='210' r='18' fill='#eacda6'/><path d='M760 200v10' stroke='#92b3c9' fill='none'/></g></svg>
+AST.11|~1~0~S<path d='M510 221H810' stroke='#a4b3cf' fill='none'/><circle cx='560' cy='221' r='18' fill='#b9c9e1'/><path d='M760 200v21' stroke='#92b3c9' fill='none'/></g></svg>
+AST.12|~1~0~S<path d='M510 221H810' stroke='#a4b3cf' fill='none'/><circle cx='780' cy='221' r='18' fill='#b9c9e1'/><path d='M760 200v21' stroke='#92b3c9' fill='none'/></g></svg>
+AST.13|~1~0~S<path d='M510 232H810' stroke='#a4b3cf' fill='none'/><circle cx='560' cy='232' r='18' fill='#9daed0'/><path d='M760 200v32' stroke='#92b3c9' fill='none'/></g></svg>
+AST.14|~1~0~S<path d='M510 232H810' stroke='#a4b3cf' fill='none'/><circle cx='780' cy='232' r='18' fill='#9daed0'/><path d='M760 200v32' stroke='#92b3c9' fill='none'/></g></svg>
+AST.15|~1~0^2R<circle cx='665' cy='125' r='30' fill='#d1e0ec'/><circle cx='760' cy='90' r='27' fill='#d8e3f0'/><path d='M768 65a25 25 0 1 0 13 44 30 30 0 0 1-13-44Z' stroke='none' fill='#a4bad2'/></g></svg>
+AST.16|~1~0<circle cx='720' cy='120' r='55' fill='#b1c3da'/><path d='M720 65a55 55 0 0 1 0 110Z' stroke='none' fill='#f2f3e8'/></g></svg>
+AST.17|~1~0~S~r<circle cx='560' cy='191' r='27' fill='#d8e3f0'/><path d='M568 166a25 25 0 1 0 13 44 30 30 0 0 1-13-44Z' stroke='none' fill='#a4bad2'/></g></svg>
+AST.18|~1~0~S~r<circle cx='780' cy='191' r='27' fill='#d8e3f0'/><path d='M788 166a25 25 0 1 0 13 44 30 30 0 0 1-13-44Z' stroke='none' fill='#a4bad2'/></g></svg>
+AST.19|~1~0~S~r<circle cx='665' cy='110' r='27' fill='#d8e3f0'/><path d='M673 85a25 25 0 1 0 13 44 30 30 0 0 1-13-44Z' stroke='none' fill='#a4bad2'/><circle cx='765' cy='70' r='23' fill='#d4e3ed'/><path d='M765 55v15l10 6' stroke='#92b3c9' fill='none'/></g></svg>
+AST.20|~1~0~S~r<circle cx='665' cy='110' r='27' fill='#d8e3f0'/><path d='M673 85a25 25 0 1 0 13 44 30 30 0 0 1-13-44Z' stroke='none' fill='#a4bad2'/><path d='M665 200V110m0 90h110' stroke='#92b3c9' fill='none'/></g></svg>
+AST.21|~1~0^2u^2Q<path d='M730 120l43 32' stroke='#92b3c9' fill='none'/></g></svg>
+AST.22|~1~0^2u^2Q<path d='M730 120l-43 32' stroke='#92b3c9' fill='none'/></g></svg>
+AST.23|~1~0<circle cx='575' cy='120' r='40' fill='#a7c9d7'/><circle cx='785' cy='120' r='27' fill='#d8e3f0'/><path d='M793 95a25 25 0 1 0 13 44 30 30 0 0 1-13-44Z' stroke='none' fill='#a4bad2'/><path d='M620 120h133' stroke='#92b3c9' fill='none'/></g></svg>
+AST.24|~1~0<circle cx='565' cy='120' r='26' fill='#efd09a'/><path d='M565 84v-10m0 82v10m-36-46h-10m82 0h10' stroke='#e3bd86' fill='none'/><circle cx='785' cy='120' r='21' fill='#a7c9d7'/><path d='M600 120h155' stroke='#92b3c9' fill='none'/></g></svg>
+AST.25|~1~0<circle cx='720' cy='110' r='48' fill='#a4b6cd'/><circle cx='620' cy='182' r='23' fill='#d4e3ed'/><path d='M620 167v15l10 6' stroke='#92b3c9' fill='none'/></g></svg>
+AST.26|~1~0<circle cx='720' cy='110' r='48' fill='#f0efdf'/><circle cx='620' cy='182' r='23' fill='#d4e3ed'/><path d='M620 167v15l10 6' stroke='#92b3c9' fill='none'/></g></svg>
+AST.27|~1~0^2R<circle cx='675' cy='125' r='26' fill='#efd09a'/><path d='M675 89v-10m0 82v10m-36-46h-10m82 0h10' stroke='#e3bd86' fill='none'/><circle cx='785' cy='125' r='8' fill='#b1c9ad'/><circle cx='675' cy='190' r='8' fill='#e7cd9e'/><circle cx='565' cy='125.00000000000001' r='8' fill='#d4b0a2'/><circle cx='675' cy='60' r='8' fill='#b4c9e0'/></g></svg>
+AST.28|~1~0^2R<circle cx='785' cy='125' r='7' fill='#b0c9ad'/><circle cx='730' cy='181.2916512459885' r='7' fill='#c4d5b5'/><circle cx='620' cy='181.29165124598853' r='7' fill='#e5ce9d'/><circle cx='565' cy='125.00000000000001' r='7' fill='#e0b69e'/><circle cx='620' cy='68.7083487540115' r='7' fill='#b9c6dc'/><circle cx='730' cy='68.7083487540115' r='7' fill='#a8bdd9'/></g></svg>
+AST.29|~1~0^2R<circle cx='620' cy='100' r='21' fill='#e3c19b'/><circle cx='765' cy='155' r='15' fill='#a6bfd8'/><circle cx='710' cy='70' r='6' fill='#d4e3ed'/></g></svg>
+AST.30|~1~0<path d='M550 76l100 70m-20-102 100 70m-15-80 90 60' stroke='#9db6d2' fill='none'/><circle cx='590' cy='190' r='4' fill='#d4e3ed'/><circle cx='770' cy='200' r='4' fill='#d4e3ed'/></g></svg>
+SOL.01|~1~0^1u^1g^20<path d='M580 165l120 108' stroke='#92b3c9' fill='none'/></g></svg>
+SOL.02|~1~0^1u^1g^20<path d='M565 205l205-78 15 28-205 78Z' stroke='none' fill='#b7cedd'/></g></svg>
+SOL.03|~1~0^1u^1g<path d='M510 200Q660 110 820 200' stroke='#afc6db' fill='none'/>^20</g></svg>
+SOL.04|~1~0^1u^1g<path d='M700 95l-130 100m130-100 15 100m0-100 85 100' stroke='#b9c8be' fill='none'/></g></svg>
+SOL.05|~1~0^1u^1g^20~S<path d='M590 243h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+SOL.06|~1~0^1u^1g^20<path d='M565 205l205-78 15 28-205 78Z' stroke='none' fill='#b7cedd'/><path d='M590 263h45l22-33 23 33h50' stroke='#92b3c9' fill='none'/></g></svg>
+SEA.01|~1~0^2A^4N^3y<circle cx='560' cy='105' r='5' fill='#a6c5d8'/></g></svg>
+SEA.02|~1~0^2A<path d='M560 100v50m-9-50h18M551 150h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.03|~1~0^3a^4N^3y<circle cx='560' cy='185' r='5' fill='#a6c5d8'/></g></svg>
+SEA.04|~1~0^3a<path d='M560 140v50m-9-50h18M551 190h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.05|~1~0^2A<path d='M755 105v80m-9-80h18M746 185h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.06|~1~0<circle cx='645' cy='112' r='24' fill='#a6c5da'/><circle cx='755' cy='112' r='21' fill='#e1d0a8'/><path d='M535 195Q630 160 730 195T820 195' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.07|~1~0^2A<path d='M485 145H815' stroke='#b7c9d8' fill='none'/></g></svg>
+SEA.08|~1~0^3a<path d='M732 130h36l-8 12h-20Z' stroke='none' fill='#b3c8d4'/><path d='M750 130v-33m-9 8h18' stroke='#91b2c9' fill='none'/><circle cx='750' cy='94' r='6' fill='#dbbd91'/></g></svg>
+SEA.09|~1~0^2A<path d='M480 170Q560 100 640 170T800 170' stroke='#c1a9a1' fill='none'/><path d='M600 127v36m-9-36h18M591 163h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.10|~1~0<path d='M480 145q28 -38 56 0t56 0q28 -38 56 0t56 0q28 -38 56 0t56 0' stroke='#82b1ce' fill='none'/><path d='M770 109v72m-9-72h18M761 181h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.11|~1~0<path d='M480 155q36 -20 72 0t72 0q36 -20 72 0t72 0' stroke='#82b1ce' fill='none'/><path d='M550 205h144m-144-8v16m144-16v16' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.12|~1~0<path d='M480 150q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/><path d='M610 100L760 134M750 125L760 134 747 138' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.13|~1~0<path d='M480 150q39 -32 78 0t78 0q39 -32 78 0t78 0' stroke='#82b1ce' fill='none'/><path d='M770 120v60m-9-60h18M761 180h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.14|~1~0<path d='M480 155q40 -24 80 0t80 0q40 -24 80 0t80 0' stroke='#82b1ce' fill='none'/>^4N^3y</g></svg>
+SEA.15|~1~0^2O^2h<path d='M735 97V131' stroke='#d1a18b' fill='none'/>^2v</g></svg>
+SEA.16|~1~0^2O^2h<path d='M735 105V131' stroke='#d1a18b' fill='none'/>^2v<path d='M510 220h290m-220-12 45 12 50-26 45 26' stroke='#cda88f' fill='none'/></g></svg>
+SEA.17|~1~0<path d='M480 185q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/><circle cx='630' cy='110' r='5' fill='#b3c4d0'/><circle cx='670' cy='133' r='5' fill='#b3c4d0'/><circle cx='710' cy='110' r='5' fill='#b3c4d0'/><circle cx='750' cy='133' r='5' fill='#b3c4d0'/></g></svg>
+SEA.18|~1~0^19<path d='M550 110L730 110M718 103L730 110 718 117' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.19|~1~0^19<path d='M660 150L755 85M741 86L755 85 749 98' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.20|~1~0<path d='M480 95q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/><circle cx='660' cy='155' r='7' fill='#aac7d7'/><circle cx='694' cy='185' r='8' fill='#aac7d7'/><circle cx='728' cy='155' r='9' fill='#aac7d7'/><circle cx='762' cy='185' r='10' fill='#aac7d7'/></g></svg>
+SEA.21|~1~0<path d='M480 145q28 -38 56 0t56 0q28 -38 56 0t56 0q28 -38 56 0t56 0' stroke='#82b1ce' fill='none'/><path d='M500 225h85l22-15 24 15 30-55 30 55h85' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.22|~1~0<path d='M480 155q17.5 -19 35 0t35 0q17.5 -19 35 0t35 0q17.5 -19 35 0t35 0q17.5 -19 35 0t35 0' stroke='#82b1ce' fill='none'/>^2E</g></svg>
+SEA.23|~1~0<path d='M480 155q17.5 -29 35 0t35 0q17.5 -29 35 0t35 0q17.5 -29 35 0t35 0q17.5 -29 35 0t35 0' stroke='#82b1ce' fill='none'/>^25</g></svg>
+SEA.24|~1~0<path d='M480 145q17.5 -19 35 0t35 0q17.5 -19 35 0t35 0q17.5 -19 35 0t35 0q17.5 -19 35 0t35 0' stroke='#82b1ce' fill='none'/><circle cx='750' cy='74' r='26' fill='#e3edf4'/><path d='M750 57v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.25|~1~0<path d='M480 155q32.5 -24 65 0t65 0q32.5 -24 65 0t65 0' stroke='#82b1ce' fill='none'/><circle cx='750' cy='74' r='26' fill='#e3edf4'/><path d='M750 57v17l13 7' stroke='#91b2c9' fill='none'/>^25</g></svg>
+SEA.26|~1~0<path d='M480 150q19 -30 38 0t38 0q19 -30 38 0t38 0q19 -30 38 0t38 0q19 -30 38 0t38 0' stroke='#82b1ce' fill='none'/><circle cx='750' cy='72' r='26' fill='#e3edf4'/><path d='M750 55v17l13 7' stroke='#91b2c9' fill='none'/><circle cx='620' cy='104' r='6' fill='#a6c5d8'/></g></svg>
+SEA.27|~1~0<path d='M480 160q39 -28 78 0t78 0q39 -28 78 0t78 0' stroke='#82b1ce' fill='none'/><circle cx='750' cy='72' r='26' fill='#e3edf4'/><path d='M750 55v17l13 7' stroke='#91b2c9' fill='none'/><circle cx='640' cy='108' r='6' fill='#a6c5d8'/></g></svg>
+SEA.28|~1~0<path d='M480 160q39 -40 78 0t78 0q39 -40 78 0t78 0' stroke='#82b1ce' fill='none'/>^3S</g></svg>
+SEA.29|~1~0^1B<rect x='540' y='112' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.30|~1~0^1B<rect x='569' y='142' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.31|~1~0^1B<rect x='598' y='112' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.32|~1~0^1B<rect x='627' y='142' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.33|~1~0^1B<rect x='656' y='112' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.34|~1~0^1B<rect x='685' y='142' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.35|~1~0^1B<rect x='714' y='112' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.36|~1~0^1B<rect x='743' y='142' width='48' height='37' rx='3' fill='#d6b6a4'/>^1Q^1A</g></svg>
+SEA.37|~1~0^2O^2h<path d='M735 114V131' stroke='#d1a18b' fill='none'/>^2v</g></svg>
+SEA.38|~1~0^2O^2h<path d='M735 82V131' stroke='#d1a18b' fill='none'/>^2v</g></svg>
+SEA.39|~1~0^19<path d='M550 110L730 110M718 103L730 110 718 117' stroke='#91b2c9' fill='none'/><path d='M500 238h85l22-15 24 15 30-55 30 55h85' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.40|~1~0^19<path d='M590 115L745 115M733 108L745 115 733 122' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.41|~1~0^19<path d='M690 155L690 55M683 67L690 55 697 67' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.42|~1~0<path d='M480 175q17.5 -24 35 0t35 0q17.5 -24 35 0t35 0q17.5 -24 35 0t35 0q17.5 -24 35 0t35 0' stroke='#82b1ce' fill='none'/><path d='M560 85L730 130M720 120L730 130 717 134' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.43|~1~0<path d='M480 175q40 -24 80 0t80 0q40 -24 80 0t80 0' stroke='#82b1ce' fill='none'/><path d='M560 85L730 130M720 120L730 130 717 134' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.44|~1~0<path d='M480 175q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/><path d='M480 130H820' stroke='#b0c6d4' fill='none'/><path d='M760 138v50m-9-50h18M751 188h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.45|~1~0<path d='M480 115q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/><path d='M480 170H820' stroke='#b0c6d4' fill='none'/><path d='M760 110v50m-9-50h18M751 160h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.46|~1~0<path d='M480 130q26 -30 52 0t52 0q26 -30 52 0t52 0q26 -30 52 0t52 0' stroke='#82b1ce' fill='none'/><path d='M480 190q26 -30 52 0t52 0q26 -30 52 0t52 0q26 -30 52 0t52 0' stroke='#82b1ce' fill='none'/><path d='M770 130v60m-9-60h18M761 190h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.47|~1~0<path d='M480 185q26 -18 52 0t52 0q26 -18 52 0t52 0q26 -18 52 0t52 0' stroke='#82b1ce' fill='none'/><circle cx='740' cy='85' r='36' fill='#e1ebf2'/><path d='M740 58L740 120M747 108L740 120 733 108' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.48|~1~0<path d='M510 205l80-68 80 68 80-68 60 68' stroke='#91b2c9' fill='none'/><path d='M590 137v68h80' stroke='#b9b9ad' fill='none'/></g></svg>
+SEA.49|~1~0<path d='M480 145q28 -34 56 0t56 0q28 -34 56 0t56 0q28 -34 56 0t56 0' stroke='#82b1ce' fill='none'/><path d='M702 110h36l-8 12h-20Z' stroke='none' fill='#b3c8d4'/><path d='M720 110v-33m-9 8h18' stroke='#91b2c9' fill='none'/><circle cx='720' cy='74' r='6' fill='#dbbd91'/></g></svg>
+SEA.50|~1~0<path d='M480 160q32.5 -18 65 0t65 0q32.5 -18 65 0t65 0' stroke='#82b1ce' fill='none'/><circle cx='650' cy='75' r='26' fill='#e3edf4'/><path d='M650 58v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.51|~1~0<path d='M480 150q27.5 -18 55 0t55 0q27.5 -18 55 0t55 0q27.5 -18 55 0t55 0' stroke='#82b1ce' fill='none'/><path d='M620 75L750 120M741 109L750 120 736 123' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.52|~1~0<path d='M480 150q40 -33 80 0t80 0q40 -33 80 0t80 0' stroke='#82b1ce' fill='none'/><path d='M620 118v64m-9-64h18M611 182h18' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.53|~1~0<path d='M480 155q40 -25 80 0t80 0q40 -25 80 0t80 0' stroke='#82b1ce' fill='none'/><circle cx='650' cy='75' r='26' fill='#e3edf4'/><path d='M650 58v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.54|~1~0^19<rect x='644' y='82' width='12' height='54' rx='3' fill='#f0f3f4'/><path d='M650 102V136' stroke='#d1a18b' fill='none'/><circle cx='650' cy='136' r='10' fill='#d1a18b'/></g></svg>
+SEA.55|~1~0^19<path d='M535 135L745 135M733 128L745 135 733 142' stroke='#91b2c9' fill='none'/></g></svg>
+SEA.56|~1~0^19<path d='M590 150L720 95M706 93L720 95 712 106' stroke='#91b2c9' fill='none'/><circle cx='590' cy='150' r='7' fill='#a6c5d8'/></g></svg>
+RIV.01|~1~0~O^2a</g></svg>
+RIV.02|~1~0~O^2a<path d='M735 175L735 120M728 132L735 120 742 132' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.03|~1~0~O<path d='M590 110L715 145M705 135L715 145 702 149' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.04|~1~0^2X^2j^2J<path d='M580 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M619 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M658 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M697 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M736 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M775 70l-13 28' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.05|~1~0~O<path d='M580 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M619 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M658 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M697 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M736 70l-13 28' stroke='#91b2c9' fill='none'/><path d='M775 70l-13 28' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.06|~1~0^3H^2a</g></svg>
+RIV.07|~1~0^3H^2a<path d='M735 175L735 120M728 132L735 120 742 132' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.08|~1~0^2X^2j^2J<rect x='545' y='155' width='120' height='65' rx='3' fill='#c6dce8'/></g></svg>
+RIV.09|~1~0^2X^2j^2J<rect x='545' y='155' width='95' height='65' rx='3' fill='#c6dce8'/><path d='M545 155h120v65' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.10|~1~0^2X^2j^2J<path d='M730 225L810 225M798 218L810 225 798 232' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.11|~1~0~O<rect x='734' y='77' width='12' height='54' rx='3' fill='#f0f3f4'/><path d='M740 95V131' stroke='#d1a18b' fill='none'/><circle cx='740' cy='131' r='10' fill='#d1a18b'/></g></svg>
+RIV.12|~1~0~O<circle cx='620' cy='95' r='4' fill='#bbad96'/><circle cx='653' cy='109' r='4' fill='#bbad96'/><circle cx='686' cy='123' r='4' fill='#bbad96'/><circle cx='719' cy='137' r='4' fill='#bbad96'/><circle cx='642' cy='151' r='4' fill='#bbad96'/><circle cx='675' cy='165' r='4' fill='#bbad96'/><circle cx='708' cy='179' r='4' fill='#bbad96'/><circle cx='631' cy='193' r='4' fill='#bbad96'/></g></svg>
+RIV.13|~1~0<path d='M690 102q-21 28 0 26 21-2 0-26Z' stroke='none' fill='#a9d0e3'/><path d='M545 195h260' stroke='#91b2c9' fill='none'/><rect x='550' y='190' width='36' height='12' rx='3' fill='#d2b1a0'/><rect x='600' y='190' width='36' height='12' rx='3' fill='#e2caa0'/><rect x='650' y='190' width='36' height='12' rx='3' fill='#b7cbb5'/><rect x='700' y='190' width='36' height='12' rx='3' fill='#a6c9cf'/><rect x='750' y='190' width='36' height='12' rx='3' fill='#aebed8'/></g></svg>
+RIV.14|~1~0~O<path d='M675 95v72m55-72v72m-55-36h55' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.15|~1~0~O<rect x='745' y='85' width='43' height='22' rx='3' fill='#c6dbe8'/><rect x='745' y='118' width='43' height='22' rx='3' fill='#c8d2b6'/><rect x='745' y='151' width='43' height='22' rx='3' fill='#e4cca0'/><rect x='745' y='184' width='43' height='22' rx='3' fill='#d7aea7'/></g></svg>
+RIV.16|~1~0^3H~O<path d='M780 62q-21 28 0 26 21-2 0-26Z' stroke='none' fill='#a9d0e3'/></g></svg>
+RIV.17|~1~0~O^1E^1C<path d='M520 240q90-20 275-30' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.18|~1~0~O^1E^1C<path d='M520 240q90-30 275-20L795 250H520Z' stroke='none' fill='#bad3e4'/></g></svg>
+RIV.19|~1~0~O^1E^1C<path d='M520 240q90-25 275-30' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.20|~1~0~O^1E^1C<path d='M520 240q90-34 275-20L795 250H520Z' stroke='none' fill='#bad3e4'/></g></svg>
+RIV.21|~1~0~O^1E^1C<path d='M520 240q90-30 275-30' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.22|~1~0~O^1E^1C<path d='M520 240q90-38 275-20L795 250H520Z' stroke='none' fill='#bad3e4'/></g></svg>
+RIV.23|~1~0~O^1E^1C<path d='M520 240q90-35 275-30' stroke='#91b2c9' fill='none'/></g></svg>
+RIV.24|~1~0~O^1E^1C<path d='M520 240q90-42 275-20L795 250H520Z' stroke='none' fill='#bad3e4'/></g></svg>
+EQ.01|~1~0~p~g<circle cx='662' cy='90' r='4' fill='#b899a0'/><circle cx='689' cy='133' r='4' fill='#b899a0'/><circle cx='716' cy='106' r='4' fill='#b899a0'/><circle cx='743' cy='149' r='4' fill='#b899a0'/><circle cx='680' cy='122' r='4' fill='#b899a0'/></g></svg>
+EQ.02|~1~0~p~g<rect x='720' y='92' width='30' height='40' rx='3' fill='#bacbd6'/><path d='M480 220h65l15-6 14 12 14-18 15 24 15-18 15 6h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.03|~1~0^1M^1L^1N<path d='M480 220h65l15-8 14 16 14-24 15 32 15-24 15 8h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.04|~1~0^1M^1L^1N<path d='M480 205h65l15-6 14 12 14-18 15 24 15-18 15 6h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.05|~1~0~p~g<path d='M480 220h65l15-20 14 40 14-60 15 80 15-60 15 20h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.06|~1~0^1M^1L^1N<path d='M480 220h65l15-17 14 34 14-51 15 68 15-51 15 17h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.07|~1~0<path d='M600 200v-65l52-43 52 43v65Z' stroke='none' fill='#d1dce4'/><path d='M480 230h65l15-13.5 14 27 14-40.5 15 54 15-40.5 15 13.5h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.08|~1~0^1M^1L^1N<path d='M770 120v110m-9-110h18M761 230h18' stroke='#91b2c9' fill='none'/></g></svg>
+EQ.09|~1~0~p~g<circle cx='720' cy='105' r='8' fill='#bc999b'/><path d='M720 90v-25' stroke='#91b2c9' fill='none'/></g></svg>
+EQ.10|~1~0<path d='M480 130h65l15-7.5 14 15 14-22.5 15 30 15-22.5 15 7.5h155' stroke='#a7a0b8' fill='none'/><path d='M510 220q45-52 90 0t90 0t90 0' stroke='#91b2c9' fill='none'/></g></svg>
+EQ.11|~1~0<path d='M480 170q40 -38 80 0t80 0q40 -38 80 0t80 0' stroke='#82b1ce' fill='none'/><path d='M690 235l80-65 50 65' stroke='none' fill='#b8c7c8'/></g></svg>
+EQ.12|~1~0^3V^3K</g></svg>
+EQ.13|~1~0^3V^3K<path d='M480 250h65l15-6.5 14 13 14-19.5 15 26 15-19.5 15 6.5h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.14|~1~0^3V^3K<rect x='760' y='65' width='30' height='20' rx='3' fill='#c7d6c1'/><rect x='760' y='92' width='30' height='20' rx='3' fill='#d7d8b0'/><rect x='760' y='119' width='30' height='20' rx='3' fill='#e0c5a0'/><rect x='760' y='146' width='30' height='20' rx='3' fill='#d6aca1'/><rect x='760' y='173' width='30' height='20' rx='3' fill='#c0a6b9'/></g></svg>
+EQ.15|~1~0~p~g<path d='M620 125a85 85 0 1 1 25 60l-5-18m5 18 18-5' stroke='#91b2c9' fill='none'/></g></svg>
+EQ.16|~1~0~p~g<path d='M480 220h65l15-11 14 22 14-33 15 44 15-33 15 11h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.17|~1~0~p~g<path d='M480 220h65l15-16 14 32 14-48 15 64 15-48 15 16h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.18|~1~0~p~g<path d='M480 220h65l15-21.5 14 43 14-64.5 15 86 15-64.5 15 21.5h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.19|~1~0^1M^1L^1N<circle cx='690' cy='143' r='7' fill='#b899a0'/></g></svg>
+EQ.20|~1~0^1M^1L^1N<circle cx='670' cy='185' r='7' fill='#b899a0'/></g></svg>
+EQ.21|~1~0^1M^1L^1N<circle cx='640' cy='235' r='7' fill='#b899a0'/></g></svg>
+EQ.22|~1~0^1M^1L^1N<path d='M760 152v66m-9-66h18M751 218h18' stroke='#91b2c9' fill='none'/><circle cx='760' cy='185' r='6' fill='#a6c5d8'/></g></svg>
+EQ.23|~1~0~p~g^3q<path d='M480 220h65l15-8.5 14 17 14-25.5 15 34 15-25.5 15 8.5h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.24|~1~0~p~g^3q<path d='M480 220h65l15-13.5 14 27 14-40.5 15 54 15-40.5 15 13.5h155' stroke='#a7a0b8' fill='none'/></g></svg>
+EQ.25|~1~0~p~g^3q^3S</g></svg>
+EQ.26|~1~0<path d='M590 102q60-38 140-5l38 35-110 40-68-33Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='625' cy='115' r='4' fill='#b99ea6'/><circle cx='653' cy='138' r='4' fill='#b99ea6'/><circle cx='681' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.27|~1~0<path d='M590 102q60-38 140-5l38 35-110 40-68-33Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.28|~1~0<path d='M610 70l45 28 75 108-20 22-50-40-56-88Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='633' cy='115' r='4' fill='#b99ea6'/><circle cx='661' cy='138' r='4' fill='#b99ea6'/><circle cx='689' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.29|~1~0<path d='M610 70l45 28 75 108-20 22-50-40-56-88Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.30|~1~0<path d='M580 104l85 16 25 32 77 28-25 25-92-37Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='641' cy='115' r='4' fill='#b99ea6'/><circle cx='669' cy='138' r='4' fill='#b99ea6'/><circle cx='697' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.31|~1~0<path d='M580 104l85 16 25 32 77 28-25 25-92-37Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.32|~1~0<path d='M650 55q55 40 50 90t-35 95l-34-30 20-75Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='649' cy='115' r='4' fill='#b99ea6'/><circle cx='677' cy='138' r='4' fill='#b99ea6'/><circle cx='705' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.33|~1~0<path d='M650 55q55 40 50 90t-35 95l-34-30 20-75Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.34|~1~0<path d='M630 98q45-45 85-8l45 38-70 35-65-28Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='657' cy='115' r='4' fill='#b99ea6'/><circle cx='685' cy='138' r='4' fill='#b99ea6'/><circle cx='713' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.35|~1~0<path d='M630 98q45-45 85-8l45 38-70 35-65-28Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.36|~1~0<path d='M570 110q80-40 132 0t100 30l-55 30-85-22-92 4Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='665' cy='115' r='4' fill='#b99ea6'/><circle cx='693' cy='138' r='4' fill='#b99ea6'/><circle cx='721' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.37|~1~0<path d='M570 110q80-40 132 0t100 30l-55 30-85-22-92 4Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.38|~1~0<path d='M560 184l45-70 50 36 60-80 75 115Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='673' cy='115' r='4' fill='#b99ea6'/><circle cx='701' cy='138' r='4' fill='#b99ea6'/><circle cx='729' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.39|~1~0<path d='M560 184l45-70 50 36 60-80 75 115Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.40|~1~0<path d='M685 55l35 26-25 125-35-20Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='681' cy='115' r='4' fill='#b99ea6'/><circle cx='709' cy='138' r='4' fill='#b99ea6'/><circle cx='737' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.41|~1~0<path d='M685 55l35 26-25 125-35-20Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.42|~1~0<path d='M570 130l70-8 32 17 45-10 75 25-30 16-85-8-77 7Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='689' cy='115' r='4' fill='#b99ea6'/><circle cx='717' cy='138' r='4' fill='#b99ea6'/><circle cx='745' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.43|~1~0<path d='M570 130l70-8 32 17 45-10 75 25-30 16-85-8-77 7Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.44|~1~0<path d='M665 70l36 42-15 32 32 48-32 20-44-60Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='697' cy='115' r='4' fill='#b99ea6'/><circle cx='725' cy='138' r='4' fill='#b99ea6'/><circle cx='753' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.45|~1~0<path d='M665 70l36 42-15 32 32 48-32 20-44-60Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.46|~1~0<path d='M720 55l35 30-64 65-43 68-24-24 54-78Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='705' cy='115' r='4' fill='#b99ea6'/><circle cx='733' cy='138' r='4' fill='#b99ea6'/><circle cx='761' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.47|~1~0<path d='M720 55l35 30-64 65-43 68-24-24 54-78Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+EQ.48|~1~0<path d='M620 90l15 20-15 20-15-20ZM715 125l15 20-15 20-15-20ZM770 190l12 15-12 15-12-15Z' stroke='#a7bac8' fill='#d3dfe6'/><circle cx='713' cy='115' r='4' fill='#b99ea6'/><circle cx='741' cy='138' r='4' fill='#b99ea6'/><circle cx='769' cy='161' r='4' fill='#b99ea6'/></g></svg>
+EQ.49|~1~0<path d='M620 90l15 20-15 20-15-20ZM715 125l15 20-15 20-15-20ZM770 190l12 15-12 15-12-15Z' stroke='#a7bac8' fill='#d3dfe6'/>~f</g></svg>
+SW.01|~1~0~N^1T^1S^1U^1v^30^31^4O</g></svg>
+SW.02|~1~0~N<path d='M640 80q-50 25 0 50M615 65q-85 45 0 90M590 50q-110 60 0 120' stroke='#a8b6d2' fill='none'/></g></svg>
+SW.03|~1~0~N<path d='M740 55q-30-35 20-35t25 27' stroke='#d6a48c' fill='none'/>^25</g></svg>
+SW.04|~1~0~N<path d='M740 55q-30-22 20-22t25 14' stroke='#d6a48c' fill='none'/><rect x='530' y='195' width='22' height='20' rx='3' fill='#d7bba1'/><rect x='565' y='183' width='22' height='32' rx='3' fill='#d7bba1'/><rect x='600' y='171' width='22' height='44' rx='3' fill='#d7bba1'/><rect x='635' y='159' width='22' height='56' rx='3' fill='#d7bba1'/></g></svg>
+SW.05|~1~0~N<path d='M740 55q-30-30 20-30t25 22' stroke='#d6a48c' fill='none'/>^1T^1S^1U</g></svg>
+SW.06|~1~0~K^27^22^23^3P</g></svg>
+SW.07|~1~0~K^1Z^1V^1W^1X^1a^1Y^1w^1x^1y^2H^4P^4Y^4Q^4R</g></svg>
+SW.08|~1~0~N^1Z^1V^1W^1X^1a^1Y<rect x='604' y='77' width='12' height='54' rx='3' fill='#f0f3f4'/><path d='M610 85V131' stroke='#d1a18b' fill='none'/><circle cx='610' cy='131' r='10' fill='#d1a18b'/></g></svg>
+SW.09|~1~0~K~e</g></svg>
+SW.10|~1~0~K~e<path d='M730 45L730 111M737 99L730 111 723 99' stroke='#91b2c9' fill='none'/></g></svg>
+SW.11|~1~0~K^27^22^23^3P<path d='M610 125L675 125M663 118L675 125 663 132' stroke='#91b2c9' fill='none'/></g></svg>
+SW.12|~1~0~K~e<path d='M500 230h85l22-15 24 15 30-55 30 55h85' stroke='#91b2c9' fill='none'/></g></svg>
+SW.13|~1~0~K~e<path d='M500 230H810' stroke='#a9b8c5' fill='none'/></g></svg>
+SW.14|~1~0~K~e<path d='M490 145q70-65 140 0t140 0' stroke='#abb9d4' fill='none'/></g></svg>
+SW.15|~1~0~K~e<rect x='500' y='230' width='20' height='15' rx='3' fill='#c2b2cd'/><rect x='530' y='216' width='20' height='29' rx='3' fill='#c2b2cd'/><rect x='560' y='202' width='20' height='43' rx='3' fill='#c2b2cd'/><rect x='590' y='188' width='20' height='57' rx='3' fill='#c2b2cd'/><rect x='620' y='174' width='20' height='71' rx='3' fill='#c2b2cd'/></g></svg>
+SW.16|~1~0~N^1Z^1V^1W^1X^1a^1Y^1w^1x^1y<path d='M505 220h180' stroke='#d2b8a2' fill='none'/></g></svg>
+SW.17|~1~0~N<path d='M740 55q-30-30 20-30t25 22' stroke='#d6a48c' fill='none'/><path d='M640 80q-50 25 0 50M615 65q-85 45 0 90M590 50q-110 60 0 120' stroke='#a8b6d2' fill='none'/></g></svg>
+SW.18|~1~0~N^1Z^1V^1W^1X^1a^1Y^1w^1x^1y^2H^4P^4Y^4Q^4R<circle cx='568' cy='204' r='4' fill='#b4bdd6'/></g></svg>
+SW.19|~1~0~K^1Z^1V^1W^1X^1a^1Y^1w^1x^1y^2H^4P^4Y^4Q^4R<circle cx='568' cy='204' r='4' fill='#b4bdd6'/><circle cx='605' cy='100' r='4' fill='#b4bdd6'/><circle cx='642' cy='141' r='4' fill='#b4bdd6'/><path d='M525 215h210' stroke='#91b2c9' fill='none'/></g></svg>
+SW.20|~1~0~K<path d='M675 125a55 55 0 0 1 110 0M660 125a70 70 0 0 1 140 0' stroke='#9bbbd0' fill='none'/></g></svg>
+SW.21|~1~0~K^27^22^23^2E</g></svg>
+SW.22|~1~0~K^27^22^23^25</g></svg>
+SW.23|~1~0~K^1Z^1V^1W^1X^1a^1Y^1w^1x^1y^2H^2E</g></svg>
+SW.24|~1~0~K^1Z^1V^1W^1X^1a^1Y^1w^1x^1y^2H^25</g></svg>
+SW.25|~1~0~N<rect x='604' y='77' width='12' height='54' rx='3' fill='#f0f3f4'/><path d='M610 85V131' stroke='#d1a18b' fill='none'/><circle cx='610' cy='131' r='10' fill='#d1a18b'/>^2E</g></svg>
+SW.26|~1~0~K^27^22^23^3P^2E</g></svg>
+SW.27|~1~0~K~e^3_</g></svg>
+SW.28|~1~0~K~e^3S</g></svg>
+SW.29|~1~0~K~e<path d='M730 50L730 110M737 98L730 110 723 98' stroke='#91b2c9' fill='none'/>^3_</g></svg>
+SW.30|~1~0~K~e<path d='M730 50L730 135M737 123L730 135 723 123' stroke='#91b2c9' fill='none'/><path d='M795 150v50m-9-50h18M786 200h18' stroke='#91b2c9' fill='none'/></g></svg>
+SW.31|~1~0~K~e<path d='M680 125L785 125M773 118L785 125 773 132' stroke='#91b2c9' fill='none'/>^3_</g></svg>
+SW.32|~1~0~K~e<path d='M730 50L730 110M737 98L730 110 723 98' stroke='#91b2c9' fill='none'/><rect x='510' y='215' width='140' height='11' rx='3' fill='#b0c3d8'/></g></svg>
+SW.33|~1~0~N^1T^1S^1U^1v^30^31^4O<circle cx='704' cy='100' r='5' fill='#bca18e'/><circle cx='723' cy='123' r='6' fill='#bca18e'/><circle cx='742' cy='99' r='4' fill='#bca18e'/><circle cx='699' cy='122' r='5' fill='#bca18e'/><circle cx='718' cy='98' r='6' fill='#bca18e'/></g></svg>
+SW.34|~1~0~N^1T^1S^1U^1v<circle cx='745' cy='85' r='22' fill='none'/><path d='M723 85h44m-22-22v44' stroke='#91b2c9' fill='none'/></g></svg>
+SW.35|~1~0~N<path d='M740 55q-30-13 20-13t25 5' stroke='#d6a48c' fill='none'/><rect x='545' y='210' width='25' height='15' rx='3' fill='#d8c6ab'/></g></svg>
+SW.36|~1~0~N<path d='M740 55q-30-23 20-23t25 15' stroke='#d6a48c' fill='none'/><rect x='545' y='195' width='25' height='30' rx='3' fill='#d8bda3'/></g></svg>
+SW.37|~1~0~N<path d='M740 55q-30-38 20-38t25 30' stroke='#d6a48c' fill='none'/><rect x='545' y='173' width='25' height='52' rx='3' fill='#d4ae98'/></g></svg>
+SW.38|~1~0~N<path d='M740 55q-30-12 20-12t25 4' stroke='#d6a48c' fill='none'/>^1T^1S</g></svg>
+SW.39|~1~0~N<path d='M740 55q-30-19 20-19t25 11' stroke='#d6a48c' fill='none'/>^1T^1S^1U^1v</g></svg>
+SW.40|~1~0~N<path d='M740 55q-30-26 20-26t25 18' stroke='#d6a48c' fill='none'/>^1T^1S^1U^1v^30^31</g></svg>
+SW.41|~1~0~N<path d='M740 55q-30-34 20-34t25 26' stroke='#d6a48c' fill='none'/>^1T^1S^1U^1v^30^31^4O<circle cx='704' cy='100' r='5' fill='#bca18e'/></g></svg>
+PWR.01|~1~0^17<path d='M700 100l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/>~-</g></svg>
+PWR.02|~1~0^17<path d='M510 230h60l25-35 30 35h25l40-65 30 65h85' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.03|~1~0^17^1j^1k^1l^3i<rect x='720' y='192' width='26' height='38' rx='3' fill='#c6dce8'/></g></svg>
+PWR.04|~1~0^17<path d='M510 220q70-75 140-35t155-38' stroke='#b6bccd' fill='none'/></g></svg>
+PWR.05|~1~0^17~Y~Z~a~b~c</g></svg>
+PWR.06|~1~0^2w^2W^32<path d='M780 120l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/></g></svg>
+PWR.07|~1~0^2w^2W^32<path d='M540 220h92m-92 10h120' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.08|~1~0^3r^3Q^3v^4S^3T</g></svg>
+PWR.09|~1~0^2S^2x<path d='M490 235q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.10|~1~0^2Y^2k^2Z<path d='M750 210L800 210M789 203L800 210 789 217' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.11|~1~0~Y~Z~a~b~c<path d='M690 40q25 30 4 45 24-12 27-31 45 73-31 83-65-7-35-57 2 22 19 17-20-27 16-57Z' stroke='none' fill='#d7b09b'/></g></svg>
+PWR.12|~1~0~Y~Z~a~b~c<circle cx='700' cy='135' r='12' fill='#b3b3ce'/><ellipse cx='700' cy='135' rx='67' ry='24' transform='rotate(0 700 135)' fill='none' stroke='#aab7cd'/><ellipse cx='700' cy='135' rx='67' ry='24' transform='rotate(60 700 135)' fill='none' stroke='#aab7cd'/><ellipse cx='700' cy='135' rx='67' ry='24' transform='rotate(120 700 135)' fill='none' stroke='#aab7cd'/></g></svg>
+PWR.13|~1~0~Y~Z~a~b~c<path d='M680 98q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M660 125l45-105' stroke='#93b397' fill='none'/></g></svg>
+PWR.14|~1~0^2Y^2k^2Z<path d='M755 90L755 195M762 184L755 195 748 184' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.15|~1~0^2Y^2k^2Z<path d='M755 210L755 105M748 116L755 105 762 116' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.16|~1~0<rect x='575' y='106' width='178' height='88' rx='3' fill='#c3d8df'/><rect x='753' y='130' width='13' height='40' rx='3' fill='#c6dce8'/><rect x='585' y='116' width='98' height='68' rx='3' fill='#afc9b2'/><path d='M607 150h29m-14-14v28M711 150h25' stroke='#91b2c9' fill='none'/><path d='M600 225L730 225M719 218L730 225 719 232' stroke='#91b2c9' fill='none'/><path d='M730 246L600 246M611 253L600 246 611 239' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.17|~1~0^17<path d='M520 205L625 205M614 198L625 205 614 212' stroke='#91b2c9' fill='none'/><path d='M810 205L745 205M756 212L745 205 756 198' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.18|~1~0^3r^3Q^3v^2S^2x~J~I</g></svg>
+PWR.19|~1~0^17~F~H~BJPY</text></g></svg>
+PWR.20|~1~0~d~X~F~H~BJPY</text></g></svg>
+PWR.21|~1~0<path d='M700 130q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M680 157l45-105' stroke='#93b397' fill='none'/><path d='M770 110l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/>~J~I</g></svg>
+PWR.22|~1~0^2B^26<path d='M730 110l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/></g></svg>
+PWR.23|~1~0~Y~Z~a~b~c<path d='M642 125l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M660 65l40 57 23-77' stroke='#e1e5e6' fill='none'/>~J~I</g></svg>
+PWR.24|~1~0~Y~Z~a~b~c<path d='M720 57q25 30 4 45 24-12 27-31 45 73-31 83-65-7-35-57 2 22 19 17-20-27 16-57Z' stroke='none' fill='#d7b09b'/>~J~I</g></svg>
+PWR.25|~1~0<circle cx='700' cy='135' r='12' fill='#b3b3ce'/><ellipse cx='700' cy='135' rx='67' ry='24' transform='rotate(0 700 135)' fill='none' stroke='#aab7cd'/><ellipse cx='700' cy='135' rx='67' ry='24' transform='rotate(60 700 135)' fill='none' stroke='#aab7cd'/><ellipse cx='700' cy='135' rx='67' ry='24' transform='rotate(120 700 135)' fill='none' stroke='#aab7cd'/>~J~I</g></svg>
+PWR.26|~1~0^2Y^2k^2Z~J~I</g></svg>
+PWR.27|~1~0^2S^2x^3r^3Q^3v~J~I</g></svg>
+PWR.28|~1~0^17<path d='M520 215h135m80 0h70' stroke='#c5afaa' fill='none'/></g></svg>
+PWR.29|~1~0<circle cx='650' cy='100' r='17' fill='#b4cbd8'/><path d='M650 118v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/><path d='M760 100l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/></g></svg>
+PWR.30|~1~0~Y~Z~a~b~c<path d='M760 100l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/>^1j^1k^1l</g></svg>
+PWR.31|~1~0^2N^2b<path d='M760 62q25 30 4 45 24-12 27-31 45 73-31 83-65-7-35-57 2 22 19 17-20-27 16-57Z' stroke='none' fill='#d7b09b'/>~J~I</g></svg>
+PWR.32|~1~0^3s^3e^3j^3X<path d='M760 75l-32 62h29l-12 45 52-73h-32l16-34Z' stroke='none' fill='#e3c594'/><path d='M570 95L680 95M669 88L680 95 669 102' stroke='#91b2c9' fill='none'/></g></svg>
+PWR.33|~1~0^2B^26<path d='M630 190h110m-95 0v-12h80v12' stroke='#91b2c9' fill='none'/><path d='M680 102q25 30 4 45 24-12 27-31 45 73-31 83-65-7-35-57 2 22 19 17-20-27 16-57Z' stroke='none' fill='#d7b09b'/></g></svg>
+PWR.34|~1~0^2S^2x<circle cx='770' cy='72' r='30' fill='#ead3a2'/><path d='M770 29v-10m0 96v10m-43-53h-10m96 0h10' stroke='#d6bc8b' fill='none'/>~J~I</g></svg>
+PWR.35|~1~0<circle cx='620' cy='100' r='17' fill='#b4cbd8'/><path d='M620 118v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/>^2N^2b</g></svg>
+GHG.01|~1~0^1o^1O^44^45^1s^1r</g></svg>
+GHG.02|~1~0^3z^3-^3w^3x^2G^4T^4U^46^47^1r</g></svg>
+GHG.03|~1~0^1o^1O^48^49^1s^1r</g></svg>
+GHG.04|~1~0<path d='M705 130L650 130' stroke='#a9bac8' fill='none'/>^1O<path d='M705 130L705 75' stroke='#a9bac8' fill='none'/><path d='M705 130L705 185' stroke='#a9bac8' fill='none'/><path d='M705 130L668 93' stroke='#a9bac8' fill='none'/><path d='M705 130L742 167' stroke='#a9bac8' fill='none'/>^2G<circle cx='650' cy='130' r='12' fill='#c6d8da'/><circle cx='760' cy='130' r='12' fill='#c6d8da'/><circle cx='705' cy='75' r='12' fill='#c6d8da'/><circle cx='705' cy='185' r='12' fill='#c6d8da'/><circle cx='668' cy='93' r='12' fill='#c6d8da'/><circle cx='742' cy='167' r='12' fill='#c6d8da'/>^1r</g></svg>
+GHG.05|~1~0^1o^1O^44^45^1s~-</g></svg>
+GHG.06|~1~0^3z^3-^3w^3x^2G^4T^4U^46^47~-</g></svg>
+GHG.07|~1~0^1o^1O^48^49^1s~-</g></svg>
+GHG.08|~1~0<path d='M705 130L650 130' stroke='#a9bac8' fill='none'/>^1O<path d='M705 130L705 75' stroke='#a9bac8' fill='none'/><path d='M705 130L705 185' stroke='#a9bac8' fill='none'/><path d='M705 130L668 93' stroke='#a9bac8' fill='none'/><path d='M705 130L742 167' stroke='#a9bac8' fill='none'/>^2G<circle cx='650' cy='130' r='12' fill='#c6d8da'/><circle cx='760' cy='130' r='12' fill='#c6d8da'/><circle cx='705' cy='75' r='12' fill='#c6d8da'/><circle cx='705' cy='185' r='12' fill='#c6d8da'/><circle cx='668' cy='93' r='12' fill='#c6d8da'/><circle cx='742' cy='167' r='12' fill='#c6d8da'/>~-</g></svg>
+AGR.01|~1~0~y^13~z^14^24^2F~J~I</g></svg>
+AGR.02|~1~0~l~h~y^13~z^14~J~I</g></svg>
+AGR.03|~1~0~l~h~J~I</g></svg>
+AGR.04|~1~0~l~h<path d='M710 228v-125m0 40q-35-10-30-30 25 2 30 30m0 28q35-10 30-30-25 2-30 30m0 27q-35-10-30-30 25 2 30 30' stroke='#afbb92' fill='none'/>^1j^1k^1l</g></svg>
+AGR.05|~1~0~l~h<path d='M750 58q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/>~J~I</g></svg>
+AGR.06|~1~0~l~h<rect x='665' y='85' width='72' height='75' rx='3' fill='#d8d7bd'/><path d='M665 85l36-18 36 18M680 132h42' stroke='#91b2c9' fill='none'/></g></svg>
+AGR.07|~1~0<path d='M630 208v-125m0 40q-35-10-30-30 25 2 30 30m0 28q35-10 30-30-25 2-30 30m0 27q-35-10-30-30 25 2 30 30' stroke='#afbb92' fill='none'/><path d='M700 105q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='790' cy='100' r='4' fill='#879eaf'/>^1j^1k^1l^3i</g></svg>
+AGR.08|~1~0~l~h<path d='M755 208v-125m0 40q-35-10-30-30 25 2 30 30m0 28q35-10 30-30-25 2-30 30m0 27q-35-10-30-30 25 2 30 30' stroke='#afbb92' fill='none'/>~-</g></svg>
+AGR.09|~1~0<path d='M565 135h145l25-28 35 12 18 45-42 10-22 51h-15v-53h-90v53h-15v-54h-39Z' stroke='none' fill='#c6d4cf'/>~-</g></svg>
+AGR.10|~1~0<path d='M600 208v-125m0 40q-35-10-30-30 25 2 30 30m0 28q35-10 30-30-25 2-30 30m0 27q-35-10-30-30 25 2 30 30' stroke='#afbb92' fill='none'/><path d='M690 198v-125m0 40q-35-10-30-30 25 2 30 30m0 28q35-10 30-30-25 2-30 30m0 27q-35-10-30-30 25 2 30 30' stroke='#afbb92' fill='none'/><path d='M780 218v-125m0 40q-35-10-30-30 25 2 30 30m0 28q35-10 30-30-25 2-30 30m0 27q-35-10-30-30 25 2 30 30' stroke='#afbb92' fill='none'/></g></svg>
+AGR.11|~1~0^3s^3e^3j^3X<path d='M655 90q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='745' cy='85' r='4' fill='#879eaf'/></g></svg>
+AGR.12|~1~0<path d='M595 145q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='685' cy='140' r='4' fill='#879eaf'/><path d='M700 180q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='790' cy='175' r='4' fill='#879eaf'/><path d='M560 90h245v146H560Z' stroke='#91b2c9' fill='none'/></g></svg>
+AGR.13|~1~0~l~h<path d='M510 245h310m-310-8v16m310-16v16' stroke='#91b2c9' fill='none'/></g></svg>
+AGR.14|~1~0~y^13~z^14^24^2F~l~h<circle cx='785' cy='70' r='29' fill='#d7e3ea'/><path d='M785 41v29h29' stroke='#a3b9c9' fill='none'/></g></svg>
+AGR.15|~1~0~Y~Z~a~b~c<rect x='710' y='90' width='65' height='68' rx='3' fill='#d7d8bf'/>~J~I</g></svg>
+WAT.01|~1~0^2i^2e^2f<path d='M780 153q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/></g></svg>
+WAT.02|~1~0<path d='M700 78q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/>^1e^1m</g></svg>
+WAT.03|~1~0^2B^26<path d='M655 150h70v32h-38v45m-22 0h44' stroke='#91b2c9' fill='none'/></g></svg>
+WAT.04|~1~0^2i^2e^2f^1e^1m</g></svg>
+WAT.05|~1~0~l~h<path d='M760 58q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/>~J~I</g></svg>
+WAT.06|~1~0^2B^26<path d='M760 68q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/>~J~I</g></svg>
+WAT.07|~1~0~Y~Z~a~b~c<path d='M760 53q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/>~J~I</g></svg>
+WAT.08|~1~0<path d='M490 200q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>^2w^2W^32<path d='M780 23q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/></g></svg>
+WAT.09|~1~0<path d='M630 68q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/><circle cx='750' cy='145' r='40' fill='#e1cfab'/><path d='M762 129h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M750 120v60' stroke='#b9a681' fill='none'/></g></svg>
+WAT.10|~1~0<circle cx='630' cy='95' r='17' fill='#b4cbd8'/><path d='M630 113v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/><path d='M760 88q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/></g></svg>
+WAT.11|~1~0<path d='M490 125q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/><path d='M490 175q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/><path d='M490 225q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/><path d='M780 33q-56 70 0 80 56-10 0-80Z' stroke='none' fill='#a8cce1'/></g></svg>
+WAT.12|~1~0<path d='M490 200q40-18 80 0t80 0t80 0t80 0' stroke='#91b2c9' fill='none'/>^2i^2e^2f~J~I</g></svg>
+IND.01|~1~0~Y~Z~a~b~c~J~I</g></svg>
+IND.02|~1~0~Y~Z~a~b~c<path d='M550 120V58h170m-130 0v62m130-62v70' stroke='#91b2c9' fill='none'/></g></svg>
+IND.03|~1~0^2B^26<circle cx='740' cy='100' r='17' fill='#b4cbd8'/><path d='M740 118v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/>~J~I</g></svg>
+IND.04|~1~0~l~h<path d='M695 100q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='785' cy='95' r='4' fill='#879eaf'/>~J~I</g></svg>
+IND.05|~1~0~Y~Z~a~b~c<rect x='700' y='100' width='60' height='60' rx='3' fill='#c6dce8'/><path d='M715 115h30v30h-30Z M700 110h-18m18 18h-18m18 18h-18m78-36h18m-18 18h18m-18 18h18' stroke='#91b2c9' fill='none'/></g></svg>
+IND.06|~1~0^3A<circle cx='730' cy='90' r='17' fill='#b4cbd8'/><path d='M730 108v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/></g></svg>
+IND.07|~1~0^3A<rect x='700' y='180' width='70' height='46' rx='3' fill='#c6dce8'/></g></svg>
+IND.08|~1~0^3s^3e^3j^3X<rect x='570' y='145' width='62' height='38' rx='3' fill='#b8cbd5'/><rect x='642' y='145' width='62' height='38' rx='3' fill='#c7d5ce'/><rect x='714' y='145' width='62' height='38' rx='3' fill='#d8c8b6'/></g></svg>
+IND.09|~1~0^3O^3k^3l^3m^3n^4A^4B^3t<path d='M520 242h300' stroke='#91b2c9' fill='none'/></g></svg>
+IND.10|~1~0^3O^3k^3l^3m^3n^4A^4B^3t<circle cx='750' cy='55' r='17' fill='#b4cbd8'/><path d='M750 73v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/></g></svg>
+IND.11|~1~0^3O^3k^3l^3m^3n^4A^4B^3t<rect x='720' y='64' width='65' height='40' rx='3' fill='#c6dce8'/></g></svg>
+IND.12|~1~0^3A<circle cx='765' cy='80' r='26' fill='#e0eaf0'/><path d='M765 63v17l12 8' stroke='#91b2c9' fill='none'/></g></svg>
+ENV.01|~1~0<circle cx='675' cy='100' r='17' fill='#b4cbd8'/><path d='M675 118v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/><circle cx='555' cy='70' r='5' fill='#bec5cc'/><circle cx='592' cy='101' r='5' fill='#bec5cc'/><circle cx='629' cy='132' r='5' fill='#bec5cc'/><circle cx='666' cy='83' r='5' fill='#bec5cc'/><circle cx='703' cy='114' r='5' fill='#bec5cc'/><circle cx='740' cy='145' r='5' fill='#bec5cc'/><circle cx='777' cy='96' r='5' fill='#bec5cc'/></g></svg>
+ENV.02|~1~0~y^13~z^14^24^2F^1e^1m</g></svg>
+ENV.03|~1~0<path d='M645 145q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='735' cy='140' r='4' fill='#879eaf'/>^1e^1m</g></svg>
+ENV.04|~1~0^1o^1O^44^45^1s<circle cx='590' cy='90' r='17' fill='#b4cbd8'/><path d='M590 108v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/></g></svg>
+ENV.05|~1~0^3z^3-^3w^3x^2G^4T^4U^46^47~Y~Z~a~b~c</g></svg>
+ENV.06|~1~0^1o^1O^48^49^1s~l~h</g></svg>
+ENV.07|~1~0<path d='M600 145q45-70 100 0 55-70 100 0q-50-35-100 20-50-55-100-20Z' stroke='none' fill='#a7bdce'/>^1e^1m</g></svg>
+ENV.08|~1~0^1e^1m<path d='M620 164h104l30-27 40 20-30 25h-30l-10 44h-17v-45h-60v45h-17Z' stroke='none' fill='#bdcbd0'/></g></svg>
+ENV.09|~1~0<path d='M645 145q55-65 110 0-55 65-110 0Zm0 0-32-27v54Z' stroke='none' fill='#a9c7d8'/><circle cx='735' cy='140' r='4' fill='#879eaf'/><path d='M510 230h295' stroke='#91b2c9' fill='none'/></g></svg>
+ENV.10|~1~0<circle cx='680' cy='100' r='17' fill='#b4cbd8'/><path d='M680 118v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/>^2w^2W^32</g></svg>
+RES.01|~1~0~y^13~z^14<path d='M707 180l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M725 120l40 57 23-77' stroke='#e1e5e6' fill='none'/>~J~I</g></svg>
+RES.02|~1~0^2N^2b<circle cx='780' cy='115' r='40' fill='#e1cfab'/><path d='M792 99h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M780 90v60' stroke='#b9a681' fill='none'/></g></svg>
+RES.03|~1~0^2i^2e^2f<path d='M745 72q25 30 4 45 24-12 27-31 45 73-31 83-65-7-35-57 2 22 19 17-20-27 16-57Z' stroke='none' fill='#d7b09b'/><circle cx='610' cy='90' r='40' fill='#e1cfab'/><path d='M622 74h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M610 65v60' stroke='#b9a681' fill='none'/></g></svg>
+RES.04|~1~0<path d='M642 170l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M660 110l40 57 23-77' stroke='#e1e5e6' fill='none'/><circle cx='780' cy='100' r='40' fill='#e1cfab'/><path d='M792 84h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M780 75v60' stroke='#b9a681' fill='none'/></g></svg>
+RES.05|~1~0<path d='M562 175l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M580 115l40 57 23-77' stroke='#e1e5e6' fill='none'/><path d='M692 205l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M710 145l40 57 23-77' stroke='#e1e5e6' fill='none'/>~J~I</g></svg>
+RES.06|~1~0~y^13~z^14^24^2F<circle cx='780' cy='90' r='40' fill='#e1cfab'/><path d='M792 74h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M780 65v60' stroke='#b9a681' fill='none'/></g></svg>
+RES.07|~1~0<path d='M642 170l18-60 63-20 38 51-21 42Z' stroke='#b1b9bf' fill='#c6c9c8'/><path d='M660 110l40 57 23-77' stroke='#e1e5e6' fill='none'/><path d='M510 100l295 125' stroke='#baaeb2' fill='none'/></g></svg>
+RES.08|~1~0^2N^2b<path d='M780 85L780 195M787 184L780 195 773 184' stroke='#91b2c9' fill='none'/></g></svg>
+RES.09|~1~0~y^13~z^14<path d='M730 205h75m-45 0v-55m-30 55 30-25 30 25' stroke='#91b2c9' fill='none'/></g></svg>
+RES.10|~1~0<circle cx='650' cy='100' r='40' fill='#e1cfab'/><path d='M662 84h-20q-14 0-14 12t14 12h12q14 0 14 12t-14 12h-20M650 75v60' stroke='#b9a681' fill='none'/>~-<circle cx='780' cy='100' r='17' fill='#b4cbd8'/><path d='M780 118v60m-24-38h48m-24 38-25 42m25-42 25 42' stroke='#91b2c9' fill='none'/></g></svg>
+BIO.01|~1~0<circle cx='744' cy='105' r='17' fill='#dcb4c5'/><circle cx='727' cy='128' r='17' fill='#dcb4c5'/><circle cx='701' cy='119' r='17' fill='#dcb4c5'/><circle cx='701' cy='91' r='17' fill='#dcb4c5'/><circle cx='727' cy='82' r='17' fill='#dcb4c5'/><circle cx='720' cy='105' r='11' fill='#e1c99a'/><path d='M720 138v100' stroke='#a5bd9f' fill='none'/></g></svg>
+BIO.02|~1~0<circle cx='639' cy='115' r='17' fill='#dcb4c5'/><circle cx='622' cy='138' r='17' fill='#dcb4c5'/><circle cx='596' cy='129' r='17' fill='#dcb4c5'/><circle cx='596' cy='101' r='17' fill='#dcb4c5'/><circle cx='622' cy='92' r='17' fill='#dcb4c5'/><circle cx='615' cy='115' r='11' fill='#e1c99a'/><path d='M615 148v100' stroke='#a5bd9f' fill='none'/><circle cx='759' cy='85' r='17' fill='#dcb4c5'/><circle cx='742' cy='108' r='17' fill='#dcb4c5'/><circle cx='716' cy='99' r='17' fill='#dcb4c5'/><circle cx='716' cy='71' r='17' fill='#dcb4c5'/><circle cx='742' cy='62' r='17' fill='#dcb4c5'/><circle cx='735' cy='85' r='11' fill='#e1c99a'/><path d='M735 118v100' stroke='#a5bd9f' fill='none'/><circle cx='814' cy='175' r='17' fill='#dcb4c5'/><circle cx='797' cy='198' r='17' fill='#dcb4c5'/><circle cx='771' cy='189' r='17' fill='#dcb4c5'/><circle cx='771' cy='161' r='17' fill='#dcb4c5'/><circle cx='797' cy='152' r='17' fill='#dcb4c5'/><circle cx='790' cy='175' r='11' fill='#e1c99a'/><path d='M790 208v100' stroke='#a5bd9f' fill='none'/></g></svg>
+BIO.03|~1~0<path d='M700 150q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M680 177l45-105' stroke='#93b397' fill='none'/><path d='M570 150q80-100 120 30-50 75-120-30Z' stroke='none' fill='#d7cc95'/></g></svg>
+BIO.04|~1~0<path d='M700 70l25 48 45-8-18 39 35 30-60 12-27 46-23-46-60-12 35-30-18-39 45 8Z' stroke='none' fill='#d6b2a6'/></g></svg>
+BIO.05|~1~0<path d='M630 95q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M610 122l45-105' stroke='#93b397' fill='none'/><path d='M750 180q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M730 207l45-105' stroke='#93b397' fill='none'/><path d='M490 244h330' stroke='#a6b8ac' fill='none'/></g></svg>
+BIO.06|~1~0~y^13~z^14<circle cx='710' cy='65' r='5' fill='#d9c99b'/><circle cx='728' cy='96' r='5' fill='#d9c99b'/><circle cx='746' cy='127' r='5' fill='#d9c99b'/><circle cx='764' cy='78' r='5' fill='#d9c99b'/><circle cx='782' cy='109' r='5' fill='#d9c99b'/></g></svg>
+BIO.07|~1~0~y^13~z^14^24^2F<circle cx='740' cy='65' r='7' fill='#d5c4a0'/><circle cx='757' cy='83' r='7' fill='#d5c4a0'/><circle cx='774' cy='101' r='7' fill='#d5c4a0'/><circle cx='791' cy='119' r='7' fill='#d5c4a0'/></g></svg>
+BIO.08|~1~0^4S^3T^1j^1k^1l^3i<rect x='720' y='192' width='26' height='38' rx='3' fill='#c6dce8'/>~-</g></svg>
+BIO.09|~1~0^4S^3T<path d='M650 170q-75-60 20-84 25 60-20 84Z' stroke='none' fill='#b4cbae'/><path d='M630 197l45-105' stroke='#93b397' fill='none'/>^1j^1k^1l</g></svg>
+BIO.10|~1~0<path d='M490 244h330' stroke='#a6b8ac' fill='none'/><path d='M620 145v80m-35-60 70 40m-70 0 70-40M745 175v50m-22-38 44 26m-44 0 44-26' stroke='#b5d1e5' fill='none'/></g></svg>
+BIO.11|~1~0<circle cx='705' cy='140' r='24' fill='#b8c4b2'/><path d='M705 116q-80-70-68 35 38 50 68-11 30 61 68 11 12-105-68-35M705 116V98m-15-10 15 10 15-10' stroke='#91b2c9' fill='none'/><path d='M780 100q20 20 0 40m10-60q40 40 0 80' stroke='#91b2c9' fill='none'/></g></svg>
+BIO.12|~1~0<path d='M590 120q45-70 100 0 55-70 100 0q-50-35-100 20-50-55-100-20Z' stroke='none' fill='#a7bdce'/><path d='M570 220L775 180M763 175L775 180 766 189' stroke='#91b2c9' fill='none'/></g></svg>
+BIO.13|~1~0<path d='M520 120q45-70 100 0 55-70 100 0q-50-35-100 20-50-55-100-20Z' stroke='none' fill='#a7bdce'/><path d='M630 185q45-70 100 0 55-70 100 0q-50-35-100 20-50-55-100-20Z' stroke='none' fill='#a7bdce'/></g></svg>
+BIO.14|~1~0<circle cx='700' cy='140' r='20' fill='#b4c7b2'/><path d='M700 120q-75-75-70-10 5 60 70 30 65 30 70-30 5-65-70 10M700 120V80m-15-15 15 15 15-15' stroke='#91b2c9' fill='none'/></g></svg>
+BIO.15|~1~0<rect x='570' y='75' width='210' height='160' rx='3' fill='#dbe7e7'/><path d='M595 115h160m-160 30h160m-160 30h100M745 210l50-110' stroke='#91b2c9' fill='none'/></g></svg>
+GLB.01|~1~0~d~X^4V^3U<circle cx='658' cy='105' r='5' fill='#9fb5c7'/><circle cx='685' cy='155' r='5' fill='#9fb5c7'/><circle cx='712' cy='105' r='5' fill='#9fb5c7'/><circle cx='739' cy='155' r='5' fill='#9fb5c7'/></g></svg>
+GLB.02|~1~0~d~X^4W<circle cx='658' cy='105' r='5' fill='#9fb5c7'/><circle cx='685' cy='155' r='5' fill='#9fb5c7'/><circle cx='712' cy='105' r='5' fill='#9fb5c7'/><circle cx='739' cy='155' r='5' fill='#9fb5c7'/></g></svg>
+GLB.03|~1~0~d~X^4V^3U^3M</g></svg>
+GLB.04|~1~0~d~X^4W^3M</g></svg>
+GLB.05|~1~0~d~X^1r^3M</g></svg>
+GLB.06|~1~0~d~X^4V^3U<path d='M645 95v60' stroke='#91b2c9' fill='none'/></g></svg>
+GLB.07|~1~0~d~X^4W<path d='M685 95v60' stroke='#91b2c9' fill='none'/></g></svg>
+GLB.08|~1~0~d~X^1r<path d='M725 95v60' stroke='#91b2c9' fill='none'/></g></svg>
+CLM.01|~1~0~d~X<path d='M650 75q50-35 100 0m-100 15q50-35 100 0' stroke='#91b2c9' fill='none'/><path d='M650 105L750 105M739 98L750 105 739 112' stroke='#91b2c9' fill='none'/></g></svg>
+CLM.02|~1~0~d~X<path d='M650 185q50 35 100 0m-100-15q50 35 100 0' stroke='#91b2c9' fill='none'/><path d='M650 160L750 160M739 153L750 160 739 167' stroke='#91b2c9' fill='none'/></g></svg>
+CLM.03|~1~0~d~X<circle cx='680' cy='92' r='18' fill='#d3b9b1'/><circle cx='680' cy='165' r='18' fill='#a8c5d9'/></g></svg>
+CLM.04|~1~0~d~X<circle cx='650' cy='92' r='13' fill='#d3b9b1'/><circle cx='690' cy='135' r='13' fill='#a8c5d9'/><circle cx='740' cy='95' r='13' fill='#d3b9b1'/><circle cx='770' cy='155' r='13' fill='#a8c5d9'/></g></svg>
+FIN.01|~1~0~V~U^1cN225</text></g></svg>
+FIN.02|~1~0~V~U^1cTOPIX</text></g></svg>
+FIN.03|~1~0~V~U^1cG250</text></g></svg>
+FIN.04|~1~0~V~U^1cDJIA</text></g></svg>
+FIN.05|~1~0~V~U^1cNASDAQ</text></g></svg>
+FIN.06|~1~0~V~U^1cS&amp;P 500</text></g></svg>
+FIN.07|~1~0~E~G~AUSD</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.08|~1~0~E~G~AEUR</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.09|~1~0~E~G~AEUR</text>~F~H~BUSD</text>~D~C</g></svg>
+FIN.10|~1~0~E~G~AGBP</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.11|~1~0~9~8~7BOND</text>~LJP 10Y</text>~M</g></svg>
+FIN.12|~1~0~9~8~7BOND</text>~LUS 10Y</text>~M</g></svg>
+FIN.13|~1~0<path d='M510 200l36-20 28 39 44-102 35 82 34-120 31 115 42-35 45 15' stroke='#91b2c9' fill='none'/><text x='740' y='65' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>VIX</text></g></svg>
+FIN.14|~1~0^2g^2P<text x='740' y='57' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>WTI</text></g></svg>
+FIN.15|~1~0^2g^2P<text x='740' y='57' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>BRENT</text></g></svg>
+FIN.16|~1~0<path d='M700 68q30 35 0 65 35-12 36-48 53 92-36 125-80-24-43-88 0 30 20 25-22-44 23-79Z' stroke='none' fill='#dbb5a0'/><text x='740' y='55' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>HH</text></g></svg>
+FIN.17|~1~0<rect x='630' y='105' width='150' height='87' rx='3' fill='#e5d3a5'/>^3CAu</text></g></svg>
+FIN.18|~1~0<rect x='630' y='105' width='150' height='87' rx='3' fill='#d8e0e5'/>^3CAg</text></g></svg>
+FIN.19|~1~0<rect x='630' y='105' width='150' height='87' rx='3' fill='#d8b6a6'/>^3CCu</text></g></svg>
+FIN.20|~1~0<circle cx='700' cy='135' r='37' fill='#e1d1b0'/><circle cx='700' cy='135' r='29' fill='none'/><text x='700' y='142' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>BTC</text><text x='780' y='205' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>JPY</text></g></svg>
+FIN.21|~1~0<circle cx='700' cy='135' r='37' fill='#e1d1b0'/><circle cx='700' cy='135' r='29' fill='none'/><text x='700' y='142' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>ETH</text><text x='780' y='205' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>JPY</text></g></svg>
+FIN.22|~1~0~V~U<text x='710' y='66' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>N225 Δ</text></g></svg>
+FIN.23|~1~0~E~G~AUSD</text>~F~H~BJPY</text>~D~C<text x='700' y='210' font-family='sans-serif' text-anchor='middle' font-size='24' fill='#7e9db4' stroke='none'>Δ</text></g></svg>
+FIN.24|~1~0~9~8~7RELEASE</text>^33^2p</g></svg>
+FIN.25|~1~0~9~8~7STATISTICS</text><rect x='545' y='195' width='28' height='30' rx='3' fill='#c6dce8'/><rect x='588' y='173' width='28' height='52' rx='3' fill='#c6dce8'/><rect x='631' y='151' width='28' height='74' rx='3' fill='#c6dce8'/></g></svg>
+FIN.26|~1~0^38~3~2</g><circle cx='745' cy='140' r='37' fill='#e1d1b0'/><circle cx='745' cy='140' r='29' fill='none'/><text x='745' y='147' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>GDP</text></g></svg>
+FIN.27|~1~0~V~U<text x='710' y='67' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>GDP Δ</text></g></svg>
+FIN.28|~1~0^2c^2l<circle cx='780' cy='90' r='37' fill='#e1d1b0'/><circle cx='780' cy='90' r='29' fill='none'/><text x='780' y='97' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>CPI</text></g></svg>
+FIN.29|~1~0~V~U<text x='700' y='65' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>DEFLATOR</text></g></svg>
+FIN.30|~1~0^21^2C^1z^1p</g></svg>
+FIN.31|~1~0^11~v<circle cx='780' cy='86' r='37' fill='#e1d1b0'/><circle cx='780' cy='86' r='29' fill='none'/><text x='780' y='93' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>S</text></g></svg>
+FIN.32|~1~0~m~j~k~i<path d='M580 85L760 85M749 78L760 85 749 92' stroke='#91b2c9' fill='none'/></g></svg>
+FIN.33|~1~0~m~j~k~i<path d='M760 85L580 85M591 92L580 85 591 78' stroke='#91b2c9' fill='none'/></g></svg>
+FIN.34|~1~0~m~j~k~i<path d='M580 77L760 77M749 70L760 77 749 84' stroke='#91b2c9' fill='none'/><path d='M760 100L580 100M591 107L580 100 591 93' stroke='#91b2c9' fill='none'/></g></svg>
+FIN.35|~1~0^21^2C<path d='M550 85L680 85M669 78L680 85 669 92' stroke='#91b2c9' fill='none'/></g></svg>
+FIN.36|~1~0^2M^2U^34^1z^1p</g></svg>
+FIN.37|~1~0^1I^1J^1K^1H^18<text x='720' y='50' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>GDP</text></g></svg>
+FIN.38|~1~0^11~v~9~8~7DEBT</text></g></svg>
+FIN.39|~1~0^11~v<circle cx='780' cy='85' r='37' fill='#e1d1b0'/><circle cx='780' cy='85' r='29' fill='none'/><text x='780' y='92' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>Au</text></g></svg>
+FIN.40|~1~0^1G^1D<circle cx='765' cy='90' r='37' fill='#e1d1b0'/><circle cx='765' cy='90' r='29' fill='none'/><text x='765' y='97' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>C</text></g></svg>
+FIN.41|~1~0^1I^1J^1K^1H^18<text x='720' y='50' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>GNI</text></g></svg>
+FIN.42|~1~0^38~3~2</g><circle cx='745' cy='140' r='37' fill='#e1d1b0'/><circle cx='745' cy='140' r='29' fill='none'/><text x='745' y='147' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>GNI</text></g></svg>
+FIN.43|~1~0<g transform='translate(590 80) scale(0.7)'>~3~2</g>~V~U<text x='730' y='65' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>GDP / P</text></g></svg>
+FIN.44|~1~0^11~v^1z^1p</g></svg>
+FIN.45|~1~0^11~v<path d='M560 245L780 245M769 238L780 245 769 252' stroke='#91b2c9' fill='none'/></g></svg>
+FIN.46|~1~0~V~U^1I^1J^1K^1H^18</g></svg>
+FIN.47|~1~0^11~v~9~8~7TAX</text></g></svg>
+FIN.48|~1~0^11~v<circle cx='780' cy='85' r='37' fill='#e1d1b0'/><circle cx='780' cy='85' r='29' fill='none'/><text x='780' y='92' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>REV</text></g></svg>
+FIN.49|~1~0~m~j~k~i<path d='M570 100h210m-210-18v36m210-36v36' stroke='#91b2c9' fill='none'/><text x='675' y='80' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>X - M</text></g></svg>
+FIN.50|~1~0^21^2C<path d='M760 85L630 85M641 92L630 85 641 78' stroke='#91b2c9' fill='none'/></g></svg>
+FIN.51|~1~0~9~8~7BOND</text>~L1M</text>~M</g></svg>
+FIN.52|~1~0~9~8~7BOND</text>~L2M</text>~M</g></svg>
+FIN.53|~1~0~9~8~7BOND</text>~L3M</text>~M</g></svg>
+FIN.54|~1~0~9~8~7BOND</text>~L4M</text>~M</g></svg>
+FIN.55|~1~0~9~8~7BOND</text>~L6M</text>~M</g></svg>
+FIN.56|~1~0~9~8~7BOND</text>~L1Y</text>~M</g></svg>
+FIN.57|~1~0~9~8~7BOND</text>~L2Y</text>~M</g></svg>
+FIN.58|~1~0~9~8~7BOND</text>~L3Y</text>~M</g></svg>
+FIN.59|~1~0~9~8~7BOND</text>~L5Y</text>~M</g></svg>
+FIN.60|~1~0~9~8~7BOND</text>~L7Y</text>~M</g></svg>
+FIN.61|~1~0~9~8~7BOND</text>~L20Y</text>~M</g></svg>
+FIN.62|~1~0~9~8~7BOND</text>~L30Y</text>~M</g></svg>
+FIN.63|~1~0~9~8~7TIPS</text>~L5Y</text>~M</g></svg>
+FIN.64|~1~0~9~8~7TIPS</text>~L7Y</text>~M</g></svg>
+FIN.65|~1~0~9~8~7TIPS</text>~L10Y</text>~M</g></svg>
+FIN.66|~1~0~9~8~7TIPS</text>~L20Y</text>~M</g></svg>
+FIN.67|~1~0~9~8~7TIPS</text>~L30Y</text>~M</g></svg>
+FIN.68|~1~0~_^10~w10Y</text>~x2Y</text>^15^12</g></svg>
+FIN.69|~1~0~_^10~w10Y</text>~x3M</text>^15^12</g></svg>
+FIN.70|~1~0~_^10~w30Y</text>~x5Y</text>^15^12</g></svg>
+FIN.71|~1~0~E~G~AAUD</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.72|~1~0~E~G~ACAD</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.73|~1~0~E~G~ACHF</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.74|~1~0~E~G~ACNY</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.75|~1~0~E~G~AHKD</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.76|~1~0~E~G~ASGD</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.77|~1~0~E~G~AKRW</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.78|~1~0~E~G~AINR</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.79|~1~0~E~G~AIDR</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.80|~1~0~E~G~AMYR</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.81|~1~0~E~G~ATHB</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.82|~1~0~E~G~APHP</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.83|~1~0~E~G~ANZD</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.84|~1~0~E~G~ASEK</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.85|~1~0~E~G~ANOK</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.86|~1~0~E~G~ADKK</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.87|~1~0~E~G~APLN</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.88|~1~0~E~G~ACZK</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.89|~1~0~E~G~AHUF</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.90|~1~0~E~G~ARON</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.91|~1~0~E~G~AISK</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.92|~1~0~E~G~AMXN</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.93|~1~0~E~G~ABRL</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.94|~1~0~E~G~AZAR</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.95|~1~0~E~G~ATRY</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.96|~1~0~E~G~AILS</text>~F~H~BJPY</text>~D~C</g></svg>
+FIN.97|~1~0~_^10~w5Y N</text>~x5Y R</text>^15^12^1dN - R</text></g></svg>
+FIN.98|~1~0~_^10~w7Y N</text>~x7Y R</text>^15^12^1dN - R</text></g></svg>
+FIN.99|~1~0~_^10~w10Y N</text>~x10Y R</text>^15^12^1dN - R</text></g></svg>
+FIN.100|~1~0~_^10~w20Y N</text>~x20Y R</text>^15^12^1dN - R</text></g></svg>
+FIN.101|~1~0~_^10~w30Y N</text>~x30Y R</text>^15^12^1dN - R</text></g></svg>
+SOC.01|~1~0^2y^2n^35<path d='M731 161L742 172' stroke='#91b2c9' fill='none'/><circle cx='742' cy='172' r='6' fill='#b5cac9'/><path d='M700 174L700 189' stroke='#91b2c9' fill='none'/><circle cx='700' cy='189' r='6' fill='#b5cac9'/><path d='M669 161L658 172' stroke='#91b2c9' fill='none'/><circle cx='658' cy='172' r='6' fill='#b5cac9'/>^2o^36<path d='M669 99L658 88' stroke='#91b2c9' fill='none'/><circle cx='658' cy='88' r='6' fill='#b5cac9'/><path d='M700 86L700 71' stroke='#91b2c9' fill='none'/><circle cx='700' cy='71' r='6' fill='#b5cac9'/><path d='M731 99L742 88' stroke='#91b2c9' fill='none'/><circle cx='742' cy='88' r='6' fill='#b5cac9'/>~9~8~7FLU</text></g></svg>
+SOC.02|~1~0^2y^2n^35<path d='M736 156L748 165' stroke='#91b2c9' fill='none'/><circle cx='748' cy='165' r='6' fill='#b5cac9'/><path d='M714 172L718 186' stroke='#91b2c9' fill='none'/><circle cx='718' cy='186' r='6' fill='#b5cac9'/><path d='M686 172L682 186' stroke='#91b2c9' fill='none'/><circle cx='682' cy='186' r='6' fill='#b5cac9'/><path d='M664 156L652 165' stroke='#91b2c9' fill='none'/><circle cx='652' cy='165' r='6' fill='#b5cac9'/>^2o^36<path d='M664 104L652 95' stroke='#91b2c9' fill='none'/><circle cx='652' cy='95' r='6' fill='#b5cac9'/><path d='M686 88L682 74' stroke='#91b2c9' fill='none'/><circle cx='682' cy='74' r='6' fill='#b5cac9'/><path d='M714 88L718 74' stroke='#91b2c9' fill='none'/><circle cx='718' cy='74' r='6' fill='#b5cac9'/><path d='M736 104L748 95' stroke='#91b2c9' fill='none'/><circle cx='748' cy='95' r='6' fill='#b5cac9'/><text x='700' y='216' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>COVID-19</text></g></svg>
+SOC.03|~1~0^2y^2n^35<path d='M722 168L730 181' stroke='#91b2c9' fill='none'/><circle cx='730' cy='181' r='6' fill='#b5cac9'/><path d='M678 168L671 181' stroke='#91b2c9' fill='none'/><circle cx='671' cy='181' r='6' fill='#b5cac9'/>^2o^36<path d='M678 92L671 79' stroke='#91b2c9' fill='none'/><circle cx='671' cy='79' r='6' fill='#b5cac9'/><path d='M722 92L730 79' stroke='#91b2c9' fill='none'/><circle cx='730' cy='79' r='6' fill='#b5cac9'/><path d='M665 100q-24 25 0 55t65 35' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.04|~1~0<g transform='translate(610 95) scale(0.8)'>~3~2</g><rect x='690' y='63' width='24' height='125' rx='3' fill='#e8edef'/><path d='M702 112v78' stroke='#d4a69c' fill='none'/><circle cx='702' cy='196' r='24' fill='#d4a69c'/></g></svg>
+SOC.05|~1~0^2I^2c^2l~W~T</g></svg>
+SOC.06|~1~0<path d='M555 155l35-53h137l50 53v46H555Z' stroke='none' fill='#c8dbe4'/><circle cx='603' cy='201' r='18' fill='#a6c5d8'/><circle cx='736' cy='201' r='18' fill='#a6c5d8'/><path d='M590 155h145' stroke='#91b2c9' fill='none'/><path d='M520 240h290' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.07|~1~0^1G^1D<path d='M700 68q30 35 0 65 35-12 36-48 53 92-36 125-80-24-43-88 0 30 20 25-22-44 23-79Z' stroke='none' fill='#dbb5a0'/></g></svg>
+SOC.08|~1~0^1G^1D<path d='M630 172l32-48-8 42h38l-32 48' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.09|~1~0^1G^1D<path d='M700 70q-83 105 0 130 83-25 0-130Z' stroke='none' fill='#b6d4e5'/></g></svg>
+SOC.10|~1~0<rect x='550' y='100' width='240' height='104' rx='3' fill='#c7d9e4'/><rect x='570' y='120' width='36' height='30' rx='3' fill='#e8eff3'/><rect x='622' y='120' width='36' height='30' rx='3' fill='#e8eff3'/><rect x='674' y='120' width='36' height='30' rx='3' fill='#e8eff3'/><rect x='726' y='120' width='36' height='30' rx='3' fill='#e8eff3'/><circle cx='602' cy='210' r='12' fill='#a6c5d8'/><circle cx='740' cy='210' r='12' fill='#a6c5d8'/><path d='M530 233h280' stroke='#91b2c9' fill='none'/>^33^2p</g></svg>
+SOC.11|~1~0<path d='M510 144l140-10 67-62 23 7-31 56 85 13 20 17-106-3 32 58-23 7-67-64-140-9Z' stroke='none' fill='#bcd1df'/>^33^2p</g></svg>
+SOC.12|~1~0~9~8~7NEWS</text><text x='690' y='60' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>OSAKA</text></g></svg>
+SOC.13|~1~0~9~8~7NEWS</text><text x='690' y='60' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>SUITA</text></g></svg>
+SOC.14|~1~0~9~8~7NEWS</text>^2M^2U^34</g></svg>
+SOC.15|~1~0~9~8~7LAW</text>^11~v</g></svg>
+SOC.16|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g>^4Z~3~2</g></g></svg>
+SOC.17|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g><path d='M780 170v53q12 0 12-12' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.18|~1~0<g transform='translate(620 90) scale(0.8)'>~3~2</g>^1-~3~2</g>^1t</g></svg>
+SOC.19|~1~0<g transform='translate(610 100) scale(0.7)'>~3~2</g><circle cx='760' cy='115' r='28' fill='#dce7ed'/><path d='M760 98v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.20|~1~0^1I^1J^1K^1H^18~t~3~2</g>~u~3~2</g>^16~3~2</g></g></svg>
+SOC.21|~1~0^1-~3~2</g>^1dUNDER 5</text></g></svg>
+SOC.22|~1~0^3f^3d<g transform='translate(590 90) scale(0.7)'>~3~2</g></g></svg>
+SOC.23|~1~0<g transform='translate(640 100) scale(0.8)'>~3~2</g>~W~T</g></svg>
+SOC.24|~1~0<rect x='560' y='150' width='220' height='53' rx='3' fill='#d6e4e8'/><circle cx='592' cy='134' r='17' fill='#a6c5d8'/><path d='M550 120v110m240-80v80M550 203h240' stroke='#91b2c9' fill='none'/>~W~T</g></svg>
+SOC.25|~1~0~W~T^2z^37^2K$</text>^1z^1p</g></svg>
+SOC.26|~1~0<rect x='652' y='65' width='94' height='173' rx='3' fill='#b9d0de'/><rect x='661' y='80' width='76' height='130' rx='3' fill='#e6edf1'/><circle cx='699' cy='223' r='6' fill='#a6c5d8'/>^3J^4C^4D^4X^4E^4F</g></svg>
+SOC.27|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g>~V~U</g></svg>
+SOC.28|~1~0^1-~3~2</g>^1t~9~8~7BIRTH</text></g></svg>
+SOC.29|~1~0^4a~3~2</g>~9~8~7MORTALITY</text></g></svg>
+SOC.30|~1~0~t~3~2</g>~u~3~2</g><path d='M690 110L790 110M779 103L790 110 779 117' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.31|~1~0<g transform='translate(630 100) scale(0.85)'>~3~2</g><g transform='translate(755 110) scale(0.75)'>~3~2</g><path d='M780 170v53q12 0 12-12' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.32|~1~0<g transform='translate(650 95) scale(0.9)'>~3~2</g><g transform='translate(755 145) scale(0.48)'>~3~2</g></g></svg>
+SOC.33|~1~0<g transform='translate(620 130) scale(0.55)'>~3~2</g><g transform='translate(700 130) scale(0.55)'>~3~2</g><g transform='translate(780 130) scale(0.55)'>~3~2</g>^1z^1p</g></svg>
+SOC.34|~1~0^1-~3~2</g>^1t~W~T<text x='720' y='65' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>NEONATAL</text></g></svg>
+SOC.35|~1~0^1-~3~2</g>^1t<circle cx='765' cy='76' r='28' fill='#dce7ed'/><path d='M765 59v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
+SOC.36|~1~0<path d='M637 170l78-78 27 27-78 78Z' stroke='none' fill='#c4d9dc'/><path d='M725 88l20-20m-5-5 20 20M651 195l-30 30' stroke='#91b2c9' fill='none'/>^1f^1n<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='18' fill='#7e9db4' stroke='none'>DPT</text></g></svg>
+SOC.37|~1~0<path d='M637 170l78-78 27 27-78 78Z' stroke='none' fill='#c4d9dc'/><path d='M725 88l20-20m-5-5 20 20M651 195l-30 30' stroke='#91b2c9' fill='none'/>~W~T<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>MEASLES</text></g></svg>
+SOC.38|~1~0~W~T^2z^37^2K$</text><g transform='translate(580 95) scale(0.7)'>~3~2</g></g></svg>
+SOC.39|~1~0<rect x='642' y='110' width='100' height='26' rx='13' fill='#c2d4d2'/>^1dTB</text></g></svg>
+SOC.40|~1~0<g transform='translate(650 95) scale(0.9)'>~3~2</g>^1-~3~2</g>^1t~W~T</g></svg>
+SOC.41|~1~0<g transform='translate(610 90) scale(0.85)'>~3~2</g><g transform='translate(755 90) scale(0.85)'>~3~2</g><path d='M695 110h18v21h21v18h-21v21h-18v-21h-21v-18h21Z' stroke='none' fill='#a6bfb9'/></g></svg>
+SOC.42|~1~0~W~T^2z^37^2K$</text><g transform='translate(590 90) scale(0.7)'>~3~2</g><text x='700' y='58' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>PER CAPITA</text></g></svg>
+SOC.43|~1~0~W~T^2z^37^2K$</text>^11~v</g></svg>
+SOC.44|~1~0~9~8~7L / CAPITA</text>~W~T</g></svg>
+SOC.45|~1~0~9~8~7PREVALENCE</text>~W~T</g></svg>
+SOC.46|~1~0^1f^1n<g transform='translate(600 95) scale(0.8)'>~3~2</g><text x='730' y='250' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>PUBLIC HEALTH</text></g></svg>
+SOC.47|~1~0~W~T^1f^1n<circle cx='780' cy='75' r='28' fill='#dce7ed'/><path d='M780 58v17l13 7' stroke='#91b2c9' fill='none'/></g></svg>
+LAB.01|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g>^3f^3d</g></svg>
+LAB.02|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g><text x='700' y='65' font-family='sans-serif' text-anchor='middle' font-size='22' fill='#7e9db4' stroke='none'>F</text></g></svg>
+LAB.03|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g><text x='700' y='65' font-family='sans-serif' text-anchor='middle' font-size='22' fill='#7e9db4' stroke='none'>M</text></g></svg>
+LAB.04|~1~0<g transform='translate(610 115) scale(0.7)'>~3~2</g>^3f^3d^33^2p</g></svg>
+LAB.05|~1~0<g transform='translate(620 95) scale(0.8)'>~3~2</g>^2I</g></svg>
+LAB.06|~1~0^38~3~2</g>^21^2C</g></svg>
+LAB.07|~1~0^38~3~2</g>^1G^1D</g></svg>
+LAB.08|~1~0~t~3~2</g>~u~3~2</g>^16~3~2</g>^4Z~3~2</g>^1z^1p</g></svg>
+LAB.09|~1~0^4a~3~2</g>~V~U</g></svg>
+LAB.10|~1~0^4a~3~2</g>^1dVULNERABLE</text></g></svg>
+EDU.01|~1~0^1G^1D<path d='M675 70v-34h70v24h-70' stroke='#91b2c9' fill='none'/>^1h^1i^1b<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>PRIMARY</text></g></svg>
+EDU.02|~1~0^1G^1D<path d='M675 70v-34h70v24h-70' stroke='#91b2c9' fill='none'/>^1h^1i^1b<text x='700' y='56' font-family='sans-serif' text-anchor='middle' font-size='16' fill='#7e9db4' stroke='none'>SECONDARY</text></g></svg>
+EDU.03|~1~0^1h^1i^1b<path d='M550 95l150-55 105 55-105 43Z' stroke='none' fill='#b6cddd'/></g></svg>
+EDU.04|~1~0^1h^1i^1b<circle cx='790' cy='85' r='37' fill='#e1d1b0'/><circle cx='790' cy='85' r='29' fill='none'/><text x='790' y='92' font-family='sans-serif' text-anchor='middle' font-size='20' fill='#7e9db4' stroke='none'>$</text></g></svg>
+EDU.05|~1~0<g transform='translate(615 95) scale(0.8)'>~3~2</g>^1h^1i^1b</g></svg>
+EDU.06|~1~0<g transform='translate(575 90) scale(0.9)'>~3~2</g><g transform='translate(700 145) scale(0.55)'>~3~2</g><g transform='translate(770 145) scale(0.55)'>~3~2</g></g></svg>
+SCI.01|~1~0<g transform='translate(610 90) scale(0.8)'>~3~2</g>^2M^2U^34</g></svg>
+SCI.02|~1~0<g transform='translate(610 90) scale(0.8)'>~3~2</g><rect x='650' y='95' width='102' height='98' rx='3' fill='#c4d7de'/><rect x='675' y='119' width='52' height='50' rx='3' fill='#e4eaed'/><path d='M670 95V75m20 20V75m20 20V75m20 20V75M670 193v20m20-20v20m20-20v20m20-20v20M650 118h-20m20 25h-20m20 25h-20m122-50h20m-20 25h20m-20 25h20' stroke='#91b2c9' fill='none'/></g></svg>
+SCI.03|~1~0~9~8~7PATENT</text>^1G^1D</g></svg>
+SCI.04|~1~0~9~8~7PATENT</text>^4G^3B</g></svg>
+SCI.05|~1~0~9~8~7DESIGN</text><path d='M655 100l80 44-80 44Z' stroke='#91b2c9' fill='none'/></g></svg>
+SCI.06|~1~0~9~8~7DESIGN</text>^4G^3B</g></svg>
+SCI.07|~1~0^1h^1i^1b^2M^2U^34</g></svg>
+ICT.01|~1~0<rect x='652' y='65' width='94' height='173' rx='3' fill='#b9d0de'/><rect x='661' y='80' width='76' height='130' rx='3' fill='#e6edf1'/><circle cx='699' cy='223' r='6' fill='#a6c5d8'/><path d='M755 80q40 30 0 60m15-75q60 45 0 90' stroke='#91b2c9' fill='none'/></g></svg>
+ICT.02|~1~0<path d='M570 116q35-60 125-60t125 60l-48 25-38-28h-68l-38 28Z' stroke='none' fill='#b9cfdc'/><rect x='610' y='150' width='180' height='70' rx='3' fill='#c6dce8'/></g></svg>
+ICT.03|~1~0^3J^4C^4D^4X^4E^4F<path d='M560 232h245' stroke='#91b2c9' fill='none'/></g></svg>
+ICT.04|~1~0^3J^4C^4D^4X^4E^4F^1f^1n</g></svg>
+TRD.01|~1~0~m~j~k~i^2c^2l<path d='M570 75L750 75M739 68L750 75 739 82' stroke='#91b2c9' fill='none'/></g></svg>
+TRD.02|~1~0~m~j~k~i^2c^2l<path d='M750 75L570 75M581 82L570 75 581 68' stroke='#91b2c9' fill='none'/></g></svg>
+TRD.03|~1~0^4G^3B<g transform='translate(600 90) scale(0.7)'>~3~2</g><path d='M580 232L790 232M779 225L790 232 779 239' stroke='#91b2c9' fill='none'/></g></svg>
+TRD.04|~1~0~_^10~wEXPORT</text>~xIMPORT</text>^1dEXPORT / IMPORT</text></g></svg>
+TRD.05|~1~0~m~j~k~i^2I^3W</g></svg>
+TRD.06|~1~0~m~j~k~i^2I<path d='M720 75L570 75M581 82L570 75 581 68' stroke='#91b2c9' fill='none'/></g></svg>
+TRD.07|~1~0~m~j~k~i^2g^2P^3W</g></svg>
+TRD.08|~1~0~m~j~k~i^2g^2P<path d='M720 75L570 75M581 82L570 75 581 68' stroke='#91b2c9' fill='none'/></g></svg>
+TRD.09|~1~0~m~j~k~i^21^2C^3W</g></svg>
+URB.01|~1~0^1I^1J^1K^1H^18~t~3~2</g>~u~3~2</g>^16~3~2</g>^4Z~3~2</g></g></svg>
+URB.02|~1~0^1I^1J^1K^1H^18~V~U</g></svg>
+URB.03|~1~0^1I^1J^1K^1H^18<circle cx='785' cy='55' r='30' fill='#dce7ed'/><path d='M785 25v30h30' stroke='#91b2c9' fill='none'/></g></svg>
+URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#9ebdd3' fill='none'/><path d='M790 205v-40m-9 0h18' stroke='#91b2c9' fill='none'/><text x='775' y='155' font-family='sans-serif' text-anchor='middle' font-size='15' fill='#7e9db4' stroke='none'>5 m</text></g></svg>`;
+      const tags = tagData.split('\n');
+      const index = new Map();
+      for (const row of rowData.split('\n')) {
+        const [metricId, packed] = row.split('|');
+        index.set(metricId, packed);
+      }
+      indicatorBackgroundIndex = { tags, index };
+    }
+    const { tags, index } = indicatorBackgroundIndex;
+    const packed = index.get(id);
+    if (!packed) return null;
+    const svg = packed.replace(
+      /~([0-9A-Za-z_-])|\^([0-9A-Za-z_-])([0-9A-Za-z_-])/g,
+      (_, short, high, low) => {
+        const offset = short
+          ? alphabet.indexOf(short)
+          : alphabet.indexOf(high) * 64 + alphabet.indexOf(low);
+        return tags[offset];
+      },
+    );
+    return { key: id.toLowerCase().replace('.', ''), svg };
   }
 
   function renderOfficialIndicator(c) {
@@ -5229,7 +7384,18 @@ const figures525 = {
       GHG: '#a9c9bb',
     };
     panel.style.setProperty('--indicator-glow', theme[c.id.split('.')[0]] || '#b6d2e6');
-    panel.append(E('h3', (c.m?.name || c.id) + '｜公式指標と現在の状態'));
+    const background = indicatorBackground(c.id);
+    if (background) {
+      panel.dataset.background = background.key;
+      panel.style.setProperty(
+        '--indicator-background',
+        'url("data:image/svg+xml,' + encodeURIComponent(background.svg) + '")',
+      );
+    }
+    const isPersonalMemo = c.id === 'BIO.15';
+    panel.append(
+      E('h3', (c.m?.name || c.id) + (isPersonalMemo ? '｜個人観察記録' : '｜公式指標と現在の状態')),
+    );
     const rule = Object.prototype.hasOwnProperty.call(officialIndicatorRules, c.id)
       ? officialIndicatorRules[c.id]
       : null;
@@ -5250,18 +7416,25 @@ const figures525 = {
     const summary = E('div', null, 'official-value-row');
     const number = E('div');
     number.append(
-      E('small', '選択中の観測値', 'official-meta'),
-      E('div', c.r ? c.b.value(c.r) : '— 未取得', 'official-big'),
+      E(
+        'small',
+        c.r?.payload?.extra?.direct_forecast
+          ? '今日の予報（日平均・直接取得）'
+          : c.r && c.r.local_date !== c.day && !c.b.periodic(c.id)
+            ? '別日の参考値'
+            : '選択中の記録値',
+        'official-meta',
+      ),
+      E('div', c.r ? c.b.value(c.r) : isPersonalMemo ? '— 未記録' : '— 未取得', 'official-big'),
     );
     if (c.r)
       number.append(
         E(
           'div',
-          [c.r.local_date, c.b.type(c.r), c.b.source(c.r)].filter(Boolean).join(' ｜ '),
+          [indicatorPeriodLabel(c), c.b.type(c.r), c.b.source(c.r)].filter(Boolean).join(' ｜ '),
           'official-meta',
         ),
       );
-    const isPersonalMemo = c.id === 'BIO.15';
     let status = isPersonalMemo ? '個人観察記録：公式統計ではない' : '原典未照合：評価保留';
     if (rule) {
       status = '公式基準・定義の参照';
@@ -5271,13 +7444,18 @@ const figures525 = {
           ? '値未確認：位置表示なし'
           : !rec.unitMatch
             ? '単位不一致：位置表示なし'
-            : rec.partial
-              ? '暫定・不完全な集計：位置表示なし'
-              : '基準範囲外：位置表示なし';
+            : !rec.observationTypeMatch
+              ? '観測種別不一致・未確認：位置表示なし'
+              : rec.partial
+                ? '暫定・不完全な集計：位置表示なし'
+                : '基準範囲外：位置表示なし';
       if (index >= 0 && rec.partial) status = '暫定値の' + status;
     }
+    if (!rec.periodMatch && c.r) status = '対象期間未確認：数値図の評価・位置表示なし';
     summary.append(number, E('div', status, 'official-state'));
     panel.append(summary);
+    const scopeNote = indicatorScopeNote(c);
+    if (scopeNote) panel.append(E('p', scopeNote, 'official-meta'));
     if (zones.length) {
       panel.dataset.displayType = 'band_scale';
       const scale = E('div', null, 'official-zones');
@@ -5358,15 +7536,22 @@ const figures525 = {
       renderIndicatorDuration(panel, rec, indicatorDurationRefs[c.id]);
     } else if (rule && Object.prototype.hasOwnProperty.call(indicatorSolarRefs, c.id)) {
       renderIndicatorSolar(panel, indicatorSolarRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorDirectionRefs, c.id)) {
+      renderIndicatorDirection(panel, indicatorDirectionRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorGridPowerRefs, c.id)) {
+      renderIndicatorGridPower(panel, indicatorGridPowerRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorScienceRefs, c.id)) {
+      renderIndicatorScience(panel, indicatorScienceRefs[c.id]);
+    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorProcessRefs, c.id)) {
+      renderIndicatorProcess(panel, indicatorProcessRefs[c.id]);
+    } else if (
+      Object.prototype.hasOwnProperty.call(indicatorFinalRefs, c.id) &&
+      (rule || isPersonalMemo)
+    ) {
+      renderIndicatorFinal(panel, indicatorFinalRefs[c.id]);
     } else if (isPersonalMemo) {
       panel.dataset.displayType = 'personal_observation';
-      const flow = E('div', null, 'official-flow');
-      flow.append(
-        E('span', '① 観察日時'),
-        E('span', '② 場所・観察対象'),
-        E('span', '③ 観察内容・記録者'),
-      );
-      panel.append(flow);
+      panel.append(E('span', '観察記録の定義を確認中'));
     } else {
       panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
       const flow = E('div', null, 'official-flow');
@@ -5534,18 +7719,7 @@ const figures525 = {
       node.append(E('small', s.depth, 'world526-depth'), h);
       let btn = button(s.title, () => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));
       toc.append(btn);
-      for (let b of s.blocks) {
-        if (b.type === 'text') prose526(node, b.text);
-        else if (b.type === 'key') prose526(node, b.text, 'world526-key');
-        else if (b.type === 'math') mathNode526(node, b.latex, b.note);
-        else if (b.type === 'figure') figure526(node, c.entry, b.id);
-        else if (b.type === 'simulation') sim526(node, b.id);
-        else if (b.type === 'quiz') {
-          let d = E('details', null, 'world526-quiz');
-          d.append(E('summary', '理解度チェック｜' + b.question), E('p', b.answer));
-          node.append(d);
-        }
-      }
+      for (const block of s.blocks) renderDepthBlock(node, c, block);
       if (s.refs?.length) {
         let notes = E('p', null, 'world526-note');
         notes.append(document.createTextNode('章の参考資料：'));
@@ -5563,9 +7737,6 @@ const figures525 = {
       wrap.append(node);
     });
     if (c.tab === 0) related(body, c);
-    if (c.tab === 2) {
-      /* existing data comparison remains authoritative */
-    }
     if (c.tab === 3) {
       body.append(E('h3', '関連資格（学習上の目安）'));
       let qs = c.b.qualifications();
@@ -5591,6 +7762,16 @@ const figures525 = {
   function draw(c) {
     if (context !== c) return;
     drawContent526(c);
+    const lineage = E('div', '観測機器・生成経路を読み込み中…');
+    body.prepend(lineage);
+    import(new URL('measurement-lineage.mjs', BASE))
+      .then(({ renderMeasurementLineage }) => {
+        if (lineage.isConnected)
+          lineage.replaceWith(renderMeasurementLineage(c, { E, section, safeLink }));
+      })
+      .catch(() => {
+        lineage.textContent = '観測機器・生成経路の個別資料は未取得です。';
+      });
     if (!c.entry) return;
     const rgb = getComputedStyle(dialog).backgroundColor.match(/\d+(?:\.\d+)?/g);
     if (rgb && rgb.length >= 3) {
@@ -5627,6 +7808,10 @@ const figures525 = {
       b.tabIndex = i === c.tab ? 0 : -1;
     }
     let e = c.entry;
+    if (c.countDetailTab != null && c.tab === c.countDetailTab) {
+      countDetail(c);
+      return;
+    }
     if (c.tab === 2) {
       if (e?.article) {
         if (c.id === 'WX.01') evalVisual526(c);
@@ -5713,7 +7898,7 @@ const figures525 = {
       const result = await c.b.ensureMetric(c.id, c.day);
       if (context !== c || ticket !== serial || !dialog.open) return;
       const selected = c.r?.record_id;
-      c.rows = result.rows;
+      c.rows = latestDetailRows(result.rows);
       c.r = c.rows.find((r) => r.record_id === selected) || c.rows[0] || null;
       c.seriesPrior = result.prior;
       c.seriesIndex = result.index;
@@ -5728,12 +7913,23 @@ const figures525 = {
       }
     }
   }
-  function open(b, id, day, r = null, icon = null, trigger = null) {
+  function latestDetailRows(rows) {
+    const timestamp = (row) => Date.parse(row.payload?.fetched_at) || 0;
+    return [...rows].sort(
+      (a, b) =>
+        String(b.local_date).localeCompare(String(a.local_date)) || timestamp(b) - timestamp(a),
+    );
+  }
+  function open(b, id, day, r = null, icon = null, trigger = null, cardRows = []) {
     let m = b.metric(id);
     if (!m) return;
     if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('観測項目詳細解説', trigger),
-      rows = b.records(id, day);
+      rows = latestDetailRows([
+        ...new Map(
+          [...b.records(id, day), ...cardRows].map((row) => [row.record_id || row, row]),
+        ).values(),
+      ]);
     if (r && !rows.includes(r)) rows = [r, ...rows];
     let c = {
       b,
@@ -5743,7 +7939,8 @@ const figures525 = {
       r: r || rows[0] || null,
       rows,
       icon,
-      tab: depthMemory.get(id)?.tab ?? 0,
+      tab: Math.min(depthMemory.get(id)?.tab ?? 0, isCountMetric(m) ? 4 : 3),
+      countDetailTab: isCountMetric(m) ? 4 : null,
       depth: 'L4',
       depthPositions: depthMemory.get(id)?.positions || {},
       loading: true,
@@ -5757,7 +7954,9 @@ const figures525 = {
     tabbar.setAttribute('role', 'tablist');
     body.setAttribute('role', 'tabpanel');
     body.id = 'world523-panel';
-    for (let [i, t] of ['基本解説', '原理・数式', '数値の評価', '実務・資格'].entries()) {
+    const tabNames = ['基本解説', '原理・数式', '数値の評価', '実務・資格'];
+    if (c.countDetailTab != null) tabNames.push('件数の詳細');
+    for (let [i, t] of tabNames.entries()) {
       let bt = button(t, () => {
         c.positions ??= {};
         c.positions[c.tab] = dialog.scrollTop;
@@ -5772,7 +7971,11 @@ const figures525 = {
         if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
           e.preventDefault();
           c.tab =
-            e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? tabNames.length - 1
+                : (i + (e.key === 'ArrowRight' ? 1 : tabNames.length - 1)) % tabNames.length;
           draw(c);
           tabbar.children[c.tab].focus();
         }
@@ -5780,6 +7983,13 @@ const figures525 = {
       tabbar.append(bt);
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
+    if (c.countDetailTab != null) {
+      header.before(
+        button(c.id === 'EQ.16' ? '地震の発生場所・件数の詳細' : 'このツールに表示', () =>
+          tabbar.children[c.countDetailTab].click(),
+        ),
+      );
+    }
     showHeader(c);
     let intro = E('div');
     tabbar.before(intro);
