@@ -51,11 +51,13 @@ def check_forecast_detail(browser):
             )
         page.add_script_tag(content=code)
     page.evaluate("day => window.checkForecast(day)", day)
+    page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
     for metric, value, note in [
         ("WX.29", "0 %", "今日の予報"),
         ("WX.30", "48.542 %", "昨日のデータ"),
     ]:
         card = page.locator(f'.world517-audit-item[data-metric-id="{metric}"]')
+        card.wait_for(state="attached")
         assert value in card.text_content() and note in card.text_content()
         card.locator("button[data-encyclopedia]").first.evaluate("button => button.click()")
         dialog = page.locator("dialog[open]")
