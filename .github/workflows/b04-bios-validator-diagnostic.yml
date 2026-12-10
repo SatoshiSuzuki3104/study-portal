@@ -1,4 +1,4 @@
-name: B04 BIOS official isolated pack validation
+name: Natural science official isolated pack validation
 on:
   push:
     branches: ['diagnostics/b04-bios-agr01-06-validator-20261210']
@@ -8,10 +8,151 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - pr: 76
+            head: '3c36f72ed11bc5e127102e841430a040b739a65c'
+            ids: 'WX.51'
+            files: 19
+            paths: |
+              assets/world-encyclopedia/items/WX.51.json
+              assets/world-encyclopedia/status/WX.51.json
+              assets/world-encyclopedia/figures/WX.51
+              assets/world-encyclopedia/notes/WX.51
+          - pr: 54
+            head: '36a89b6ab845356348cb6b982f6379f1a47e7168'
+            ids: 'WX.36 WX.37 WX.38 WX.39 WX.40 WX.41 WX.42 WX.43 WX.44 WX.45 WX.46 WX.47 WX.48 WX.49 WX.50'
+            files: 105
+            paths: |
+              assets/world-encyclopedia/items/WX.36.json
+              assets/world-encyclopedia/status/WX.36.json
+              assets/world-encyclopedia/figures/WX.36
+              assets/world-encyclopedia/notes/WX.36
+              assets/world-encyclopedia/items/WX.37.json
+              assets/world-encyclopedia/status/WX.37.json
+              assets/world-encyclopedia/figures/WX.37
+              assets/world-encyclopedia/notes/WX.37
+              assets/world-encyclopedia/items/WX.38.json
+              assets/world-encyclopedia/status/WX.38.json
+              assets/world-encyclopedia/figures/WX.38
+              assets/world-encyclopedia/notes/WX.38
+              assets/world-encyclopedia/items/WX.39.json
+              assets/world-encyclopedia/status/WX.39.json
+              assets/world-encyclopedia/figures/WX.39
+              assets/world-encyclopedia/notes/WX.39
+              assets/world-encyclopedia/items/WX.40.json
+              assets/world-encyclopedia/status/WX.40.json
+              assets/world-encyclopedia/figures/WX.40
+              assets/world-encyclopedia/notes/WX.40
+              assets/world-encyclopedia/items/WX.41.json
+              assets/world-encyclopedia/status/WX.41.json
+              assets/world-encyclopedia/figures/WX.41
+              assets/world-encyclopedia/notes/WX.41
+              assets/world-encyclopedia/items/WX.42.json
+              assets/world-encyclopedia/status/WX.42.json
+              assets/world-encyclopedia/figures/WX.42
+              assets/world-encyclopedia/notes/WX.42
+              assets/world-encyclopedia/items/WX.43.json
+              assets/world-encyclopedia/status/WX.43.json
+              assets/world-encyclopedia/figures/WX.43
+              assets/world-encyclopedia/notes/WX.43
+              assets/world-encyclopedia/items/WX.44.json
+              assets/world-encyclopedia/status/WX.44.json
+              assets/world-encyclopedia/figures/WX.44
+              assets/world-encyclopedia/notes/WX.44
+              assets/world-encyclopedia/items/WX.45.json
+              assets/world-encyclopedia/status/WX.45.json
+              assets/world-encyclopedia/figures/WX.45
+              assets/world-encyclopedia/notes/WX.45
+              assets/world-encyclopedia/items/WX.46.json
+              assets/world-encyclopedia/status/WX.46.json
+              assets/world-encyclopedia/figures/WX.46
+              assets/world-encyclopedia/notes/WX.46
+              assets/world-encyclopedia/items/WX.47.json
+              assets/world-encyclopedia/status/WX.47.json
+              assets/world-encyclopedia/figures/WX.47
+              assets/world-encyclopedia/notes/WX.47
+              assets/world-encyclopedia/items/WX.48.json
+              assets/world-encyclopedia/status/WX.48.json
+              assets/world-encyclopedia/figures/WX.48
+              assets/world-encyclopedia/notes/WX.48
+              assets/world-encyclopedia/items/WX.49.json
+              assets/world-encyclopedia/status/WX.49.json
+              assets/world-encyclopedia/figures/WX.49
+              assets/world-encyclopedia/notes/WX.49
+              assets/world-encyclopedia/items/WX.50.json
+              assets/world-encyclopedia/status/WX.50.json
+              assets/world-encyclopedia/figures/WX.50
+              assets/world-encyclopedia/notes/WX.50
+          - pr: 369
+            head: 'e81a5fe6b475b22a046a6a9bfa31902878a9c666'
+            ids: 'BIO.01 BIO.02 BIO.03 BIO.04 BIO.05 BIO.08 BIO.09'
+            files: 70
+            paths: |
+              assets/world-encyclopedia/items/BIO.01.json
+              assets/world-encyclopedia/status/BIO.01.json
+              assets/world-encyclopedia/figures/BIO.01
+              assets/world-encyclopedia/notes/BIO.01
+              assets/world-encyclopedia/items/BIO.02.json
+              assets/world-encyclopedia/status/BIO.02.json
+              assets/world-encyclopedia/figures/BIO.02
+              assets/world-encyclopedia/notes/BIO.02
+              assets/world-encyclopedia/items/BIO.03.json
+              assets/world-encyclopedia/status/BIO.03.json
+              assets/world-encyclopedia/figures/BIO.03
+              assets/world-encyclopedia/notes/BIO.03
+              assets/world-encyclopedia/items/BIO.04.json
+              assets/world-encyclopedia/status/BIO.04.json
+              assets/world-encyclopedia/figures/BIO.04
+              assets/world-encyclopedia/notes/BIO.04
+              assets/world-encyclopedia/items/BIO.05.json
+              assets/world-encyclopedia/status/BIO.05.json
+              assets/world-encyclopedia/figures/BIO.05
+              assets/world-encyclopedia/notes/BIO.05
+              assets/world-encyclopedia/items/BIO.08.json
+              assets/world-encyclopedia/status/BIO.08.json
+              assets/world-encyclopedia/figures/BIO.08
+              assets/world-encyclopedia/notes/BIO.08
+              assets/world-encyclopedia/items/BIO.09.json
+              assets/world-encyclopedia/status/BIO.09.json
+              assets/world-encyclopedia/figures/BIO.09
+              assets/world-encyclopedia/notes/BIO.09
+          - pr: 463
+            head: 'a8601a3a88259ed6cbe06d8bfaab59fe40a46d49'
+            ids: 'GHG.01 GHG.02 GHG.03 GHG.05 GHG.06 GHG.07'
+            files: 62
+            paths: |
+              assets/world-encyclopedia/items/GHG.01.json
+              assets/world-encyclopedia/status/GHG.01.json
+              assets/world-encyclopedia/figures/GHG.01
+              assets/world-encyclopedia/notes/GHG.01
+              assets/world-encyclopedia/items/GHG.02.json
+              assets/world-encyclopedia/status/GHG.02.json
+              assets/world-encyclopedia/figures/GHG.02
+              assets/world-encyclopedia/notes/GHG.02
+              assets/world-encyclopedia/items/GHG.03.json
+              assets/world-encyclopedia/status/GHG.03.json
+              assets/world-encyclopedia/figures/GHG.03
+              assets/world-encyclopedia/notes/GHG.03
+              assets/world-encyclopedia/items/GHG.05.json
+              assets/world-encyclopedia/status/GHG.05.json
+              assets/world-encyclopedia/figures/GHG.05
+              assets/world-encyclopedia/notes/GHG.05
+              assets/world-encyclopedia/items/GHG.06.json
+              assets/world-encyclopedia/status/GHG.06.json
+              assets/world-encyclopedia/figures/GHG.06
+              assets/world-encyclopedia/notes/GHG.06
+              assets/world-encyclopedia/items/GHG.07.json
+              assets/world-encyclopedia/status/GHG.07.json
+              assets/world-encyclopedia/figures/GHG.07
+              assets/world-encyclopedia/notes/GHG.07
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '2af97d14eb45277fab4476235811ff12129bd014'
+          ref: 'd3c01dc65682ce155ae194a0dd7a09d740f31ec5'
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -20,105 +161,28 @@ jobs:
       - run: python -m pip install jsonschema Pillow
       - uses: actions/checkout@v4
         with:
-          ref: 'f8a5affce250c545fa501b884a9b5df5dee977c9'
-          path: input1
+          ref: ${{ matrix.head }}
+          path: input
           persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.01.json
-            assets/world-encyclopedia/status/AGR.01.json
-            assets/world-encyclopedia/figures/AGR.01
-            assets/world-encyclopedia/notes/AGR.01
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 'ac3bf3d36b2d546a74eff1da5d2e150621c7f2a9'
-          path: input2
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.02.json
-            assets/world-encyclopedia/status/AGR.02.json
-            assets/world-encyclopedia/figures/AGR.02
-            assets/world-encyclopedia/notes/AGR.02
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 'a5e03ab1467d4299980f3807be54352da3044461'
-          path: input3
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.03.json
-            assets/world-encyclopedia/status/AGR.03.json
-            assets/world-encyclopedia/figures/AGR.03
-            assets/world-encyclopedia/notes/AGR.03
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: '31f1ac25603d00bdb42c980fb873cab7d0a7b249'
-          path: input4
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.04.json
-            assets/world-encyclopedia/status/AGR.04.json
-            assets/world-encyclopedia/figures/AGR.04
-            assets/world-encyclopedia/notes/AGR.04
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 'e64cc9528bfbbeb84900d8838ebc97c9e300a78b'
-          path: input5
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.05.json
-            assets/world-encyclopedia/status/AGR.05.json
-            assets/world-encyclopedia/figures/AGR.05
-            assets/world-encyclopedia/notes/AGR.05
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 'b11f02df9663a892241a2744cb2e81463d7292b5'
-          path: input6
-          persist-credentials: false
-          sparse-checkout: |
-            assets/world-encyclopedia/items/AGR.06.json
-            assets/world-encyclopedia/status/AGR.06.json
-            assets/world-encyclopedia/figures/AGR.06
-            assets/world-encyclopedia/notes/AGR.06
+          sparse-checkout: ${{ matrix.paths }}
           sparse-checkout-cone-mode: false
       - name: Assemble dedicated pack and run official validator
         shell: bash
+        env:
+          INPUT_SHA: ${{ matrix.head }}
+          ITEM_IDS: ${{ matrix.ids }}
+          EXPECTED_FILES: ${{ matrix.files }}
         run: |
           set -euo pipefail
-          export PACK="$RUNNER_TEMP/b04-pack"
+          test "$(git rev-parse HEAD)" = "d3c01dc65682ce155ae194a0dd7a09d740f31ec5"
+          test "$(git -C input rev-parse HEAD)" = "$INPUT_SHA"
+          export PACK="$RUNNER_TEMP/natural-science-pack"
           mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
-          test "$(git -C input1 rev-parse HEAD)" = "f8a5affce250c545fa501b884a9b5df5dee977c9"
-          cp "input1/assets/world-encyclopedia/items/AGR.01.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input1/assets/world-encyclopedia/status/AGR.01.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input1/assets/world-encyclopedia/figures/AGR.01" "$PACK/assets/world-encyclopedia/figures/"
-          cp -r "input1/assets/world-encyclopedia/notes/AGR.01" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input2 rev-parse HEAD)" = "ac3bf3d36b2d546a74eff1da5d2e150621c7f2a9"
-          cp "input2/assets/world-encyclopedia/items/AGR.02.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input2/assets/world-encyclopedia/status/AGR.02.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input2/assets/world-encyclopedia/figures/AGR.02" "$PACK/assets/world-encyclopedia/figures/"
-          cp -r "input2/assets/world-encyclopedia/notes/AGR.02" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input3 rev-parse HEAD)" = "a5e03ab1467d4299980f3807be54352da3044461"
-          cp "input3/assets/world-encyclopedia/items/AGR.03.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input3/assets/world-encyclopedia/status/AGR.03.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input3/assets/world-encyclopedia/figures/AGR.03" "$PACK/assets/world-encyclopedia/figures/"
-          cp -r "input3/assets/world-encyclopedia/notes/AGR.03" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input4 rev-parse HEAD)" = "31f1ac25603d00bdb42c980fb873cab7d0a7b249"
-          cp "input4/assets/world-encyclopedia/items/AGR.04.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input4/assets/world-encyclopedia/status/AGR.04.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input4/assets/world-encyclopedia/figures/AGR.04" "$PACK/assets/world-encyclopedia/figures/"
-          cp -r "input4/assets/world-encyclopedia/notes/AGR.04" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input5 rev-parse HEAD)" = "e64cc9528bfbbeb84900d8838ebc97c9e300a78b"
-          cp "input5/assets/world-encyclopedia/items/AGR.05.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input5/assets/world-encyclopedia/status/AGR.05.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input5/assets/world-encyclopedia/figures/AGR.05" "$PACK/assets/world-encyclopedia/figures/"
-          cp -r "input5/assets/world-encyclopedia/notes/AGR.05" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input6 rev-parse HEAD)" = "b11f02df9663a892241a2744cb2e81463d7292b5"
-          cp "input6/assets/world-encyclopedia/items/AGR.06.json" "$PACK/assets/world-encyclopedia/items/"
-          cp "input6/assets/world-encyclopedia/status/AGR.06.json" "$PACK/assets/world-encyclopedia/status/"
-          cp -r "input6/assets/world-encyclopedia/figures/AGR.06" "$PACK/assets/world-encyclopedia/figures/"
-          cp -r "input6/assets/world-encyclopedia/notes/AGR.06" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(find "$PACK" -type f | wc -l)" -eq 68
+          for id in $ITEM_IDS; do
+            cp "input/assets/world-encyclopedia/items/$id.json" "$PACK/assets/world-encyclopedia/items/"
+            cp "input/assets/world-encyclopedia/status/$id.json" "$PACK/assets/world-encyclopedia/status/"
+            cp -r "input/assets/world-encyclopedia/figures/$id" "$PACK/assets/world-encyclopedia/figures/"
+            cp -r "input/assets/world-encyclopedia/notes/$id" "$PACK/assets/world-encyclopedia/notes/"
+          done
+          test "$(find "$PACK" -type f | wc -l)" -eq "$EXPECTED_FILES"
           python world_backend/encyclopedia_contract/validate.py --repo "$GITHUB_WORKSPACE" --pack "$PACK"
