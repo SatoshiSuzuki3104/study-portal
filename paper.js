@@ -1042,6 +1042,8 @@ function paperResearchLibraryScope() {
 }
 async function paperResearchLibraryPersist(scope, mutate) {
   if (!scope || paperResearchLibraryScope() !== scope) throw Error('保存先を確認できません。');
+  const block = window.sp414RegistrationBlock?.();
+  if (block !== '') throw Error(block || '保存状態を確認できません。');
   const data = paperData();
   const previous = data.researchNotes;
   const next = { ...previous };

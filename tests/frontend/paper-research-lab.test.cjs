@@ -176,6 +176,7 @@ test('account-scoped persistence preserves old state on immediate failure', asyn
   const data = { researchNotes: { original: { savedAt: '2026-12-09', note } } };
   sandbox.window = {
     portalDiscoveryContext: () => ({ scope: 'account' }),
+    sp414RegistrationBlock: () => '',
     portalDB: { flush: async () => {} },
   };
   sandbox.paperData = () => data;
@@ -192,4 +193,40 @@ test('account-scoped persistence preserves old state on immediate failure', asyn
     map.second = { savedAt: '2026-12-09', note };
   });
   assert.equal(Object.keys(data.researchNotes).length, 2);
+});
+
+test('research writes reuse the existing registration guard and fail closed', async () => {
+  const original = { original: { savedAt: '2026-12-09', note } };
+  const data = { researchNotes: original };
+  let touched = 0;
+  let writes = 0;
+  let flushes = 0;
+  sandbox.paperData = () => {
+    touched += 1;
+    return data;
+  };
+  sandbox.persist = () => {
+    writes += 1;
+  };
+  sandbox.storageOK = true;
+  for (const guard of [undefined, () => '同期競合中', () => '認証状態変更']) {
+    sandbox.window = {
+      portalDiscoveryContext: () => ({ scope: 'account' }),
+      sp414RegistrationBlock: guard,
+      portalDB: {
+        flush: async () => {
+          flushes += 1;
+        },
+      },
+    };
+    await assert.rejects(
+      sandbox.paperResearchLibraryPersist('account', (map) => {
+        delete map.original;
+      }),
+    );
+    assert.equal(data.researchNotes, original);
+  }
+  assert.equal(touched, 0);
+  assert.equal(writes, 0);
+  assert.equal(flushes, 0);
 });
