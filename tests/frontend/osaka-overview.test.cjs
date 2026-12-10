@@ -86,7 +86,10 @@ test('overview requests only a lightweight index and representative payloads', a
   const ordinary = [{ ...row('weather', 'WX.01', 'jma'), source_id: 'jma' }];
   const { api, calls } = overviewMock(fixtures, ordinary);
   const result = await api.loadDayOverview(day, config);
-  assert.deepEqual(Array.from(result.rows, (r) => r.record_id), ['weather', 'b', 'd']);
+  assert.deepEqual(
+    Array.from(result.rows, (r) => r.record_id),
+    ['weather', 'b', 'd'],
+  );
   assert.equal(result.counts.get('AIR.07'), 2);
   assert.equal(result.metadataRows, 4);
   assert.equal(calls.length, 3);
@@ -140,10 +143,12 @@ test('detail loads only the selected metric and comparison days, then caches suc
   assert.equal(result.rows.length, 2);
   assert.equal(result.prior.length, 6);
   assert.equal(result.index.size, 6);
-  assert.deepEqual(
-    calls.map((p) => p.local_date).sort(),
-    ['eq.2026-11-08', 'eq.2026-12-01', 'eq.2026-12-07', 'eq.2026-12-08'],
-  );
+  assert.deepEqual(calls.map((p) => p.local_date).sort(), [
+    'eq.2026-11-08',
+    'eq.2026-12-01',
+    'eq.2026-12-07',
+    'eq.2026-12-08',
+  ]);
   assert.ok(calls.every((p) => p.metric_id === 'eq.AIR.07' && p.select === '*'));
   assert.equal(await api.loadOsakaMetric('AIR.07', day), result);
   assert.equal(calls.length, 4);
@@ -178,7 +183,10 @@ test('full export has no station filter and rejects an obsolete date', async () 
     ];
   });
   const result = await api.fullExportRows(day);
-  assert.deepEqual(Array.from(result, (r) => r.record_id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(
+    Array.from(result, (r) => r.record_id),
+    ['a', 'b', 'c', 'd'],
+  );
   assert.equal(calls[0].source_id, undefined);
   assert.equal(calls[0].metric_id, undefined);
   assert.equal(calls[0].record_id, undefined);
