@@ -1,39 +1,49 @@
-name: NEXUS pinned Ruff diagnostic
+name: NEXUS integrated icon priority diagnostic
 on:
   push:
-    branches:
-      - diagnostics/278-pinned-ruff-20261210
+    branches: [diagnostics/278-pinned-ruff-20261210]
 permissions:
   contents: read
 jobs:
-  format:
+  audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a5f7e63e0740f70ca38ef8771b25caf3e449ec03
+          ref: ce438ff5cb6a2305a5f949331982e271924c8273
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r tests/requirements-style.txt
-      - name: Verify exact formatter output and AST preservation
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install Pillow==12.3.0 -r tests/requirements-core.txt -r tests/requirements-style.txt
+      - name: Run existing priority queue tests and real 700-icon audit
         run: |
-          ruff --version
+          python -m unittest discover -s tests -p test_world_icon_review_priority.py -v
+          python scripts/world_icon_review_priority.py --catalog world500_catalog.json --source assets/world-icons --output "$RUNNER_TEMP/nexus-priority.json"
           python - <<'PY'
-          import ast, pathlib, subprocess, hashlib, base64
-          p = pathlib.Path("tests/browser/test_discovery.py")
-          old = p.read_bytes()
-          assert subprocess.check_output(["git", "hash-object", str(p)], text=True).strip() == "3b7ecdd6f87eddda08812b379f8ad42d795b9760"
-          subprocess.run(["ruff", "format", str(p)], check=True)
-          new = p.read_bytes()
-          assert ast.dump(ast.parse(old)) == ast.dump(ast.parse(new))
-          subprocess.run(["ruff", "format", "--check", str(p)], check=True)
-          data = base64.b64encode(new).decode("ascii")
-          print(f"FMTMETA:0:{len(new)}:{hashlib.sha256(new).hexdigest()}")
-          print("FMTBLOB:0:" + subprocess.check_output(["git", "hash-object", str(p)], text=True).strip())
-          for offset in range(0, len(data), 2000):
-              print(f"FMTDATA:0:{offset}:{data[offset:offset+2000]}")
+          import json, os, pathlib
+          report = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "nexus-priority.json").read_text())
+          assert report["count"] == 700
+          assert sum(report["priority_counts"].values()) == 700
+          assert report["integrity"]["errors"] == []
+          assert report["review_only"] is True
+          assert len({row["id"] for row in report["items"]}) == 700
+          print("PRIORITY_SUMMARY", json.dumps({k: report[k] for k in ("count", "priority_counts", "candidate_count", "family_counts", "review_only")}, sort_keys=True))
           PY
-          git diff --stat -- tests/browser/test_discovery.py
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+      - name: Existing preflight
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python scripts/preflight.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-priority-review-only
+          path: ${{ runner.temp }}/nexus-priority.json
+          if-no-files-found: ignore
+          retention-days: 7
