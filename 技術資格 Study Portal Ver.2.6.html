@@ -805,8 +805,8 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
   const selector = '.official-hero[data-background]';
   const style = document.createElement('style');
   style.textContent = `
-    .world523-dialog .official-hero.nexus-background-only > *,
-    .world523-dialog .official-hero.nexus-background-only > * * { visibility: hidden !important; }
+    .world523-dialog .official-hero.nexus-background-only > * { opacity: 0 !important; }
+    .world523-dialog .official-hero.nexus-background-only * { visibility: hidden !important; pointer-events: none !important; }
     .world523-dialog .official-hero.nexus-background-only[data-background]::before {
       opacity: 1;
     }
@@ -814,6 +814,7 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
   `;
   document.head.append(style);
   const installed = new WeakSet();
+  const activeByRoot = new WeakMap();
   function addToggle(panel) {
     if (installed.has(panel)) return;
     installed.add(panel);
@@ -823,8 +824,9 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
     toggle.textContent = '背景のみ表示';
     toggle.setAttribute('aria-pressed', 'false');
     toggle.title = 'もう一度押すと通常表示に戻ります';
-    toggle.addEventListener('click', () => {
-      const active = panel.classList.toggle('nexus-background-only');
+    const root = panel.parentElement;
+    function apply(active) {
+      panel.classList.toggle('nexus-background-only', active);
       toggle.setAttribute('aria-pressed', String(active));
       if (active) {
         panel.setAttribute('role', 'img');
@@ -833,8 +835,16 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
         panel.removeAttribute('role');
         panel.removeAttribute('aria-label');
       }
+    }
+    toggle.addEventListener('click', () => {
+      const active = !panel.classList.contains('nexus-background-only');
+      if (active) activeByRoot.set(root, panel.dataset.background);
+      else activeByRoot.delete(root);
+      apply(active);
     });
     panel.before(toggle);
+    // renderDepthSelector replaces the panel when async data or study depth changes.
+    apply(activeByRoot.get(root) === panel.dataset.background);
   }
   function connect(dialog) {
     const scan = () => dialog.querySelectorAll(selector).forEach(addToggle);
