@@ -2334,6 +2334,12 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
 .world500-item a {
   overflow-wrap: anywhere;
 }
+#world500Chart svg,
+.world523-chart,
+#activityChart {
+  background: linear-gradient(180deg, rgba(81, 151, 192, 0.09), rgba(82, 163, 148, 0.035));
+  border-radius: 8px;
+}
 #world500Chart svg {
   display: block;
   width: 100%;

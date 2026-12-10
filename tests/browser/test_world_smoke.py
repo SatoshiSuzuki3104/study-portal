@@ -1627,7 +1627,7 @@ def check_catalog_special_plots(page):
                             } else if (svg) {
                                 marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
                                 shape = marks.length === series.length &&
-                                    svg.querySelectorAll('circle[fill]').length === series.length * 3;
+                                    svg.querySelectorAll('[data-point-marker]').length === series.length * 3;
                             }
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
@@ -1727,7 +1727,7 @@ def check_catalog_numeric_plots(page):
                             const svg = root.querySelector('svg.world500-interactive-plot');
                             const unit = svg?.querySelector('.world500-axis-unit');
                             const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
-                                ? 'rect[fill][opacity="0.78"]' : 'circle[fill]')] : [];
+                                ? 'rect[fill][opacity="0.78"]' : '[data-point-marker]')] : [];
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
                                 return [box.x, box.y, box.width, box.height].every(Number.isFinite)
@@ -2300,16 +2300,35 @@ def main():
         anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
         anomaly_plot.scroll_into_view_if_needed()
         assert anomaly_plot.evaluate("""svg => {
-            const points = [...svg.querySelectorAll('circle[cx]')];
+            const points = [...svg.querySelectorAll('[data-point-marker]')];
             const dates = new Map();
             for (const point of points) {
                 const date = point.querySelector('title').textContent.slice(0, 10);
                 if (!dates.has(date)) dates.set(date, []);
-                dates.get(date).push(point.getAttribute('cx'));
+                const bounds = point.getBBox();
+                dates.get(date).push(bounds.x + bounds.width / 2);
             }
             return dates.size === 3 && [...dates.values()].every(xs =>
-                xs.length === 2 && xs[0] === xs[1]);
+                xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
         }""")
+        axis_box = bar_card.locator("details").filter(
+            has=page.get_by_text("縦軸を拡大", exact=True)
+        )
+        axis_box.locator("summary").click()
+        lo = axis_box.get_by_label("下限", exact=True)
+        hi = axis_box.get_by_label("上限", exact=True)
+        lo.fill("-2")
+        hi.fill("2")
+        apply_axis = axis_box.get_by_role("button", name="この範囲で表示")
+        apply_axis.click()
+        for lower, upper in [("-1e308", "1e308"), ("1e-323", "1.5e-323")]:
+            lo.fill(lower)
+            hi.fill(upper)
+            apply_axis.click()
+            assert "区別できる目盛" in axis_box.locator("small").inner_text()
+            assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
+        axis_box.get_by_role("button", name="拡大を解除").click()
+        assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
         # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
         page.evaluate("""() => {
             const root = document.createElement('div');
