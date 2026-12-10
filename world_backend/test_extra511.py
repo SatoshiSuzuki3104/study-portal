@@ -5,14 +5,15 @@ NOW = dt.datetime(2026, 12, 7, 10, tzinfo=c.UTC)
 
 
 def fixture(items):
-    return (
-        '<rss version="2.0"><channel>'
-        + "".join(
-            f"<item><link>https://www.city.osaka.lg.jp/{link}</link><pubDate>{date}</pubDate></item>"
-            for link, date in items
+    entries = []
+    for item in items:
+        link, date = item[:2]
+        title = item[2] if len(item) > 2 else f"Title {link}"
+        entries.append(
+            f"<item><title>{title}</title><link>https://www.city.osaka.lg.jp/{link}</link>"
+            f"<pubDate>{date}</pubDate></item>"
         )
-        + "</channel></rss>"
-    ).encode()
+    return ('<rss version="2.0"><channel>' + "".join(entries) + "</channel></rss>").encode()
 
 
 class Tests(unittest.TestCase):
@@ -47,6 +48,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(r), 1)
         self.assertEqual(r[0]["value_numeric"], 2)
         self.assertTrue(r[0]["extra"]["not_complete_daily_total"])
+        details = r[0]["extra"]["item_details"]
+        self.assertEqual([item["title"] for item in details], ["Title b", "Title c"])
+        self.assertEqual(details[0]["url"], "https://www.city.osaka.lg.jp/b")
+        self.assertEqual(details[0]["date_basis"], "pubDate")
 
     def test_single_day(self):
         self.assertEqual(
@@ -57,6 +62,8 @@ class Tests(unittest.TestCase):
         raw = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><link href="https://www.city.suita.osaka.jp/a"/><updated>2026-12-05T10:00:00+09:00</updated></entry><entry><link href="https://www.city.suita.osaka.jp/b"/><updated>2026-12-07T10:00:00+09:00</updated></entry></feed>'
         r = e.feed_rows(raw, "suita_news511", NOW, 7, "fixture")
         self.assertEqual(r[0]["extra"]["date_basis"], ["updated"])
+        self.assertEqual(r[0]["extra"]["item_details"][0]["title"], "タイトル未提供")
+        self.assertEqual(r[0]["extra"]["item_details"][0]["date_basis"], "updated")
         self.assertEqual(r[0]["value_numeric"], 1)
 
     def test_bad(self):
