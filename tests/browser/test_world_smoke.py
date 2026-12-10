@@ -2175,7 +2175,18 @@ def main():
             "document.getElementById('world500Status').textContent.includes('接続設定')"
         )
         assert page.locator("#world500LogContent").is_visible()
-        assert page.locator(".world517-audit [data-metric-id]").count() == count
+        audit_panel = page.locator(".world517-audit")
+        assert audit_panel.locator("[data-metric-id]").count() == 0
+        assert audit_panel.locator("details[data-audit-group] summary").count() > 1
+        page.evaluate("""() => {
+            window.__auditHeading = document.querySelector('details[data-audit-group="SEA"] summary');
+        }""")
+        audit_panel.get_by_role("button", name="全分類を展開").click()
+        page.wait_for_function(
+            "n => document.querySelectorAll('.world517-audit [data-metric-id]').length === n",
+            arg=count,
+        )
+        assert audit_panel.locator("[data-metric-id]").count() == count
         # Sea metrics have exactly one canonical heading, including unavailable records.
         assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
         assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
@@ -2210,6 +2221,12 @@ def main():
         assert page.evaluate("""() => ['world500Metrics', 'world500Sources'].every(
             (id, i) => document.getElementById(id).firstElementChild === catalogScopeNodes[i]
         )""")
+        audit_panel.get_by_role("button", name="全分類を折りたたむ").click()
+        page.wait_for_function(
+            "() => document.querySelectorAll('.world517-audit [data-metric-id]').length === 0"
+        )
+        assert page.evaluate("""() => window.__auditHeading ===
+            document.querySelector('details[data-audit-group="SEA"] summary')""")
         page.locator("#world500Metrics [data-marine-audit-link]").click()
         assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
         sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
