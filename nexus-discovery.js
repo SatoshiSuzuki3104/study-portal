@@ -176,13 +176,39 @@
     const unlocked = Array.isArray(value?.unlocked)
       ? [...new Set(value.unlocked.filter((id) => allowed.has(id)))]
       : [];
-    return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P'), unlocked };
+    const seen = clean(value?.seen, 'P');
+    const records = Object.create(null);
+    if (value?.records && typeof value.records === 'object') {
+      for (const [id, entry] of Object.entries(value.records)) {
+        if (
+          !ids.has(id) &&
+          !/^(?:planet:|earth:)[^\\u0000-\\u001f]{1,1000}$/.test(id) &&
+          !(id.startsWith('lab:') && allowed.has(id.slice(4)))
+        )
+          continue;
+        if (!entry || typeof entry !== 'object') continue;
+        const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
+        const last = validDay(entry.last) ? entry.last : '';
+        const today =
+          last && Number.isSafeInteger(entry.today) && entry.today >= 0 && entry.today <= count
+            ? entry.today
+            : 0;
+        if (count || entry.found === true)
+          records[id] = { count, last, today, found: entry.found === true };
+      }
+    }
+    // Old discoveries remain discoveries; unknown historical views are never invented.
+    for (const id of seen) {
+      if (!records[id]) records[id] = { count: 0, last: '', today: 0, found: true };
+      else records[id].found = true;
+    }
+    return { saved: clean(value?.saved, 'T'), seen, unlocked, records };
   }
   let catalog;
   let pending;
   let dialog;
   let style;
-  let state = { saved: [], seen: [], unlocked: [] };
+  let state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
   let comparison = null;
   let comparisonStatus = '';
   let comparisonDay = '';
@@ -510,6 +536,7 @@
           : '保存済み資格学習完了：' + count + '問。',
       ),
     );
+    showRecordSummary(equipment.map(([id]) => 'lab:' + id));
     const visibleEquipment =
       labView === 'room'
         ? equipment.slice(0, 8)
@@ -526,6 +553,7 @@
         node('h3', '', title),
         node('p', '', owned ? '研究室に設置済み' : '解放条件：' + condition),
       );
+      addRecordControls(item, 'lab:' + id);
       list.append(item);
     }
   }
@@ -561,6 +589,7 @@
       node('p', 'nx-discovery-sub', comparisonStatus || '未読込：発見を作りません。追加通信なし。'),
     );
     if (!comparison) return;
+    showRecordSummary(comparison.changes.map(earthRecordId));
     content.append(
       node(
         'p',
@@ -617,6 +646,7 @@
             change.fetched,
         ),
       );
+      addRecordControls(item, earthRecordId(change));
       list.append(item);
     }
   }
@@ -657,8 +687,118 @@
   function updateNotice() {
     if (!notice) return;
     notice.textContent = persistent
-      ? '保存・発見履歴はこの端末内のみ。発見は図鑑を閲覧した記録で、実際の観測ではありません。'
+      ? '発見・閲覧履歴はこの端末内のみ。閲覧は各項目につき画面を開くたびに1回まで。発見は実際の観測ではありません。'
       : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
+  }
+  // One account-scoped record per stable item ID, regardless of the originating tab.
+  // A title entering the dialog viewport counts once per dialog opening.
+  const viewedThisOpening = new Set();
+  let viewObserver;
+  let recordSummary;
+  let summaryIds = [];
+  function todayKey() {
+    return new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
+  }
+  function itemRecord(id) {
+    return (state.records[id] ||= { count: 0, last: '', today: 0, found: false });
+  }
+  function updateRecordSummary() {
+    if (!recordSummary) return;
+    const today = todayKey();
+    let found = 0;
+    let viewed = 0;
+    let count = 0;
+    let dailyCount = 0;
+    for (const id of summaryIds) {
+      const entry = state.records[id];
+      if (!entry) continue;
+      found += Number(entry.found);
+      viewed += Number(entry.count > 0);
+      count += entry.count;
+      if (entry.last === today) dailyCount += entry.today;
+    }
+    recordSummary.textContent =
+      '発見済み ' + found + ' / ' + summaryIds.length +
+      '｜閲覧済み ' + viewed + ' / ' + summaryIds.length +
+      '｜累積閲覧 ' + count + '回｜本日 ' + dailyCount + '回｜いつでも自由に閲覧できます';
+  }
+  function showRecordSummary(ids) {
+    summaryIds = [...new Set(ids)];
+    if (!recordSummary) {
+      recordSummary = node('p', 'nx-discovery-sub nx-discovery-record-summary');
+      content.append(recordSummary);
+    }
+    updateRecordSummary();
+  }
+  function recordView(id) {
+    if (!scopeMatches() || viewedThisOpening.has(id)) return false;
+    viewedThisOpening.add(id);
+    const entry = itemRecord(id);
+    const today = todayKey();
+    if (entry.last !== today) entry.today = 0;
+    entry.last = today;
+    if (entry.count < Number.MAX_SAFE_INTEGER) {
+      entry.count += 1;
+      entry.today += 1;
+    }
+    return true;
+  }
+  function updateCardRecord(label, id) {
+    const entry = state.records[id];
+    label.textContent =
+      '累積閲覧 ' + (entry?.count || 0) + '回' +
+      (entry?.last ? '｜最終閲覧 ' + entry.last : '');
+  }
+  function clearViewObserver() {
+    viewObserver?.disconnect();
+    viewObserver = null;
+  }
+  function addRecordControls(article, id) {
+    const label = node('small', 'nx-discovery-view-count');
+    const discover = action(state.records[id]?.found ? '発見済み' : '発見として記録', () => {
+      recordView(id);
+      itemRecord(id).found = true;
+      // Research-room rewards continue to depend only on natural-phenomenon discoveries.
+      if (id.startsWith('P') && !state.seen.includes(id)) state.seen.push(id);
+      persist();
+      updateCardRecord(label, id);
+      updateRecordSummary();
+      discover.textContent = '発見済み';
+      discover.setAttribute('aria-pressed', 'true');
+    });
+    discover.setAttribute('aria-pressed', String(Boolean(state.records[id]?.found)));
+    article.append(label, discover);
+    updateCardRecord(label, id);
+    const title = article.querySelector('h3');
+    if (!title || !doc.defaultView.IntersectionObserver) return;
+    if (!viewObserver) {
+      viewObserver = new doc.defaultView.IntersectionObserver((entries, observer) => {
+        if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
+        let changed = false;
+        for (const entry of entries) {
+          if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || !entry.target.isConnected)
+            continue;
+          const card = entry.target.closest('article');
+          const itemId = card?.dataset.recordId;
+          const countLabel = card?.querySelector('.nx-discovery-view-count');
+          if (!itemId || !countLabel) continue;
+          changed = recordView(itemId) || changed;
+          updateCardRecord(countLabel, itemId);
+          observer.unobserve(entry.target);
+        }
+        if (changed) {
+          persist();
+          updateRecordSummary();
+        }
+      }, { root: dialog, threshold: 0.5 });
+    }
+    article.dataset.recordId = id;
+    viewObserver.observe(title);
+  }
+  function earthRecordId(change) {
+    return 'earth:' + JSON.stringify([
+      comparison.today, change.metric, change.location, change.source, change.unit
+    ]);
   }
   // Original schematic thumbnails, not photographs or measured data.
   function thumbnail(item) {
@@ -1375,16 +1515,7 @@
       save.setAttribute('aria-pressed', String(state.saved.includes(item.id)));
       article.append(save);
     }
-    if (type === 'P') {
-      const discover = action(state.seen.includes(item.id) ? '発見済み' : '発見として記録', () => {
-        if (!state.seen.includes(item.id)) state.seen.push(item.id);
-        persist();
-        discover.textContent = '発見済み';
-        discover.setAttribute('aria-pressed', 'true');
-      });
-      discover.setAttribute('aria-pressed', String(state.seen.includes(item.id)));
-      article.append(discover);
-    }
+    addRecordControls(article, item.id);
     return article;
   }
   // Confirmed-planets starter snapshot; no simulated physical measurements.
@@ -2288,6 +2419,8 @@
         ' ページ';
       prev.disabled = planetPage === 0;
       next.disabled = planetPage >= pages - 1;
+      clearViewObserver();
+      showRecordSummary(planetRows.map((p) => 'planet:' + p.pl_name));
       list.replaceChildren();
       for (const p of rows.slice(planetPage * 24, (planetPage + 1) * 24)) {
         const article = node('article', 'nx-discovery-card');
@@ -2323,6 +2456,7 @@
               'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
           ),
         );
+        addRecordControls(article, 'planet:' + p.pl_name);
         list.append(article);
       }
       if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
@@ -2332,6 +2466,9 @@
   function render() {
     if (!dialog) return;
     clearPhotoObservers();
+    clearViewObserver();
+    recordSummary = null;
+    summaryIds = [];
     nav.replaceChildren();
     const options = [
       ['today', '今日の3つ'],
@@ -2360,9 +2497,12 @@
       content.append(
         node('p', 'nx-discovery-sub', dateFormatter.format(now) + ' JST｜毎日3つの出会い'),
       );
-      types.forEach((type, index) => {
-        const items = catalog.filter((item) => item.id[0] === type);
-        const item = daily(items, dayNumber(now), index * 7);
+      const dailyItems = types.map((type, index) =>
+        daily(catalog.filter((item) => item.id[0] === type), dayNumber(now), index * 7),
+      );
+      showRecordSummary(dailyItems.map((item) => item.id));
+      dailyItems.forEach((item, index) => {
+        const type = types[index];
         const section = node('section', 'nx-discovery-section');
         section.append(node('h2', '', labels[type]), card(item));
         list.append(section);
@@ -2378,9 +2518,7 @@
         tab === 'saved'
           ? catalog.filter((item) => state.saved.includes(item.id))
           : catalog.filter((item) => item.id[0] === tab);
-      const status =
-        tab === 'P' ? '発見済み ' + state.seen.length + ' / ' + items.length : items.length + '件';
-      content.append(node('p', 'nx-discovery-sub', status + '｜いつでも自由に閲覧できます'));
+      showRecordSummary(items.map((item) => item.id));
       items.forEach((item) => list.append(card(item)));
       if (!items.length)
         list.append(node('p', '', '気になる施設を見つけたら、ここに保存できます。'));
@@ -2390,6 +2528,10 @@
   }
   function close() {
     clearPhotoObservers();
+    clearViewObserver();
+    viewedThisOpening.clear();
+    recordSummary = null;
+    summaryIds = [];
     const current = dialog;
     dialog = null;
     comparison = null;
@@ -2405,7 +2547,7 @@
     planetPage = 0;
     planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
-    state = { saved: [], seen: [], unlocked: [] };
+    state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
     if (current) current.remove();
     if (style) style.remove();
     style = null;
@@ -2499,7 +2641,7 @@
       node(
         'p',
         'nx-discovery-future',
-        '科学を自由に楽しむ場所。記録は端末内、観測CSVの比較結果は画面内だけで扱います。',
+        '科学を自由に楽しむ場所。記録は端末内のみ。観測CSVの数値・比較結果は保存せず、項目識別子と閲覧・発見記録だけを保存します。',
       ),
     );
     dialog.addEventListener('close', close, { once: true });
