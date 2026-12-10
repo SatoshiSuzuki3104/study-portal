@@ -12,6 +12,30 @@ function cleanText(value, limit) {
   return trimmed && trimmed.length <= limit ? trimmed : null;
 }
 
+function validSnapshot(value) {
+  const text = cleanText(value, 160);
+  if (!text) return null;
+  // The observation dashboard uses [model_run_at, issued_at, fetched_at].
+  let stamps = [text];
+  if (text.startsWith('[')) {
+    try {
+      stamps = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    if (!Array.isArray(stamps) || stamps.length !== 3) return null;
+  }
+  const isStamp = (stamp) =>
+    typeof stamp === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(stamp) &&
+    validDay(stamp.slice(0, 10)) &&
+    Number.isFinite(Date.parse(stamp));
+  if (!stamps.some(isStamp) || !stamps.every((stamp) => stamp === '' || isStamp(stamp))) {
+    return null;
+  }
+  return text;
+}
+
 export function buildObservationResearchDraft(selection, catalog) {
   if (!selection || !(catalog instanceof Map)) return null;
   const { series, start, end, period, style } = selection;
@@ -19,7 +43,7 @@ export function buildObservationResearchDraft(selection, catalog) {
   if (!['day', 'month', 'year', 'hour'].includes(period)) return null;
   if (!Array.isArray(series) || !series.length || series.length > 4) return null;
   // Transformed, text and event charts need a separate evidence contract.
-  if (['index', 'convert', 'clock', 'event', 'rose'].includes(style)) return null;
+  if (!['line', 'bar', 'point', 'stack', 'snapshot'].includes(style)) return null;
   const rows = [];
   const seen = new Set();
   for (const item of series) {
@@ -33,7 +57,7 @@ export function buildObservationResearchDraft(selection, catalog) {
     const kind = item.kind;
     if (!id || !name || !source || !unit || !location || metric?.supported !== true) return null;
     if (!['OBS', 'FCST', 'ANALYSIS', 'DERIVED', 'CALC'].includes(kind)) return null;
-    const snapshot = kind === 'FCST' ? cleanText(item.snapshot, 100) : null;
+    const snapshot = kind === 'FCST' ? validSnapshot(item.snapshot) : null;
     if (kind === 'FCST' && !snapshot) return null;
     const key = JSON.stringify([id, source, unit, location, kind, snapshot]);
     if (seen.has(key)) return null;

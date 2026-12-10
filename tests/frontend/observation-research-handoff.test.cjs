@@ -66,6 +66,25 @@ test('observation research handoff: validation and explicit draft transfer', asy
   const forecast = withRow({ kind: 'FCST', snapshot: '2026-12-01T00:00:00Z' });
   assert.equal(JSON.parse(forecast.context).series[0].kind, 'FCST');
   assert.equal(build({ style: 'index' }), null);
+  assert.equal(build({ style: undefined }), null);
+  assert.equal(build({ style: 'unknown' }), null);
+  for (const style of ['line', 'bar', 'point', 'stack', 'snapshot']) {
+    assert.ok(build({ style }));
+  }
+  const snapshot = JSON.stringify(['', '2026-12-01T00:00:00Z', '2026-12-01T00:00:01Z']);
+  const forecastRow = (value) => withRow({ kind: 'FCST', snapshot: value });
+  assert.equal(JSON.parse(forecastRow(snapshot).context).series[0].snapshot, snapshot);
+  for (const value of [
+    'not-a-timestamp',
+    '1',
+    '2026-02-29T00:00:00Z',
+    '["","",""]',
+    '["","2026-12-01T00:00:00Z"]',
+    '["invalid","2026-12-01T00:00:00Z",""]',
+    '[null,"2026-12-01T00:00:00Z",""]',
+  ]) {
+    assert.equal(forecastRow(value), null);
+  }
   assert.equal(build({ series: Array(5).fill(row) }), null);
   assert.equal(withRow({ source: 'a\nb' }), null);
   assert.equal(withRow({ source: '' }), null);
