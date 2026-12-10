@@ -290,3 +290,37 @@ E03再現：気象庁JDATA/JNMDATAの大阪（47772、62）2024/8/1〜8の日最
 
 ## 実画面・統合試験
 Wikipedia位置、4タブ、意味色5種、数式組版、図のアプリ表示、スマホ/PC、暗色、現在値、学習状態、他機能、キャッシュ、オフライン、統合承認：全て未実施。SVG単体の画像変換は別検査として実施。GitHubへのコミット・公開は行っていない。作成中の候補であり、既存完成品を置換しない。
+
+---
+
+# WX.06 最低気温平年差 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 ℃、revision 2→3、status 作成中。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 175 | 1 | — | — |
+| L2 | 923 | 3 | — | — |
+| L3 | 4433 | 7 | 5 | 5 |
+| L4 | 16737 | 20 | 25 | 8 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.06.json、status/WX.06.json、notes/WX.06/CHANGELOG.md、notes/WX.06/VALIDATION.mdのみ。
+
+出典：
+- Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- ERA5: data documentation: https://confluence.ecmwf.int/pages/viewpage.action?navigatingVersions=true&pageId=298952158
+- 第5章 平年値: https://www.jma.go.jp/jma/kishou/know/stats/dounyu_5.html
+- WMO Climatological Normals: https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/climate-services/wmo-climatological-normals
+- 平年値の更新について: https://www.jma.go.jp/jma/press/2103/24a/210324_heinenchi.html
+- 気温、湿度（予報用語）: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- How does Frost Form with Low Temps Warmer than 32F?: https://www.weather.gov/abr/frost_fall2012
+- Learn About Heat Island Effects: https://www.epa.gov/heatislands/learn-about-heat-island-effects
+- 日本の気候変動2025 第4章: https://www.data.jma.go.jp/cpdinfo/ccj/2025/html_honpen/cc2025_honpen_4.html
+- 大阪 2024年8月 日ごとの値: https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year=2024&month=8&day=&view=
+- 大阪 8月 平年値（日ごとの値）: https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_d.php?prec_no=62&block_no=47772&year=&month=8&day=&view=
+- extra510.py（公開 main：ERA5 気候統計アダプター）: https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world_backend/extra510.py

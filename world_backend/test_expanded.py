@@ -1,5 +1,6 @@
 import unittest, datetime as dt, json, pathlib
 import collect as c, expanded as x
+from unittest.mock import patch
 
 x.install()
 
@@ -28,6 +29,32 @@ class TestExpanded(unittest.TestCase):
 
     def parse(self, s, d):
         return x.parse_hourly(d, "fixture-only", x.DEFS[s][0], s, self.now, self.day, self.day)
+
+    def test_shared_adapter_compatibility(self):
+        adapter = c.get_expanded_adapter()
+        self.assertIs(adapter, c.get_expanded_adapter())
+        self.assertIs(adapter.ctx, c)
+        self.assertIs(adapter.DEFS, x.DEFS)
+        self.assertEqual(adapter.parse_hourly, x.parse_hourly)
+        with (
+            patch.object(c, "BASE", {}),
+            patch.object(c, "DOC", {}),
+            patch.object(c, "ATTR", {}),
+        ):
+            x.install()
+            self.assertEqual(set(c.BASE), set(x.DEFS))
+            self.assertEqual(set(c.DOC), set(x.DEFS))
+            self.assertEqual(set(c.ATTR), set(x.DEFS))
+
+    def test_run_uses_injected_fetch(self):
+        data = self.sample("om_hourly_archive")
+        url = x.DEFS["om_hourly_archive"][0]
+        now = self.now + dt.timedelta(days=5)
+        with patch.object(c, "fetch", return_value=(data, "fixture-only", url)) as fetch:
+            rows = x.run("om_hourly_archive", now, 1, self.day, self.day)
+        self.assertTrue(rows)
+        self.assertTrue(all(row["data_type"] == "ANALYSIS" for row in rows))
+        self.assertEqual(fetch.call_args.args[0], url)
 
     def test_air_not_observed(self):
         a = self.parse("om_air", self.sample("om_air"))

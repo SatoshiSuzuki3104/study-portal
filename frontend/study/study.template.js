@@ -40,7 +40,44 @@ const status40 = (t, err = false) => {
   $('status40').textContent = t;
   $('status40').classList.toggle('g40error', err);
 };
+// Scroll history is tab-local and never changes the stored learning records.
+const modeScroll40 = new Map();
+let cancelModeScroll40 = () => {};
+function restoreModeScroll40(mode) {
+  const y = modeScroll40.get(mode) || 0;
+  let frame = 0;
+  let timeout = 0;
+  let observer;
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  function cancel() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timeout);
+    observer?.disconnect();
+    for (const event of events) {
+      window.removeEventListener(event, cancel, true);
+    }
+    cancelModeScroll40 = () => {};
+  }
+  function attempt() {
+    if (mode40 !== mode) return cancel();
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    if (Math.abs(window.scrollY - y) <= 2) cancel();
+  }
+  cancelModeScroll40 = cancel;
+  for (const event of events) {
+    window.addEventListener(event, cancel, { capture: true, passive: true });
+  }
+  // World data may enlarge the page after the initial mode switch.
+  if (typeof ResizeObserver === 'function') {
+    observer = new ResizeObserver(attempt);
+    observer.observe(document.querySelector('main'));
+  }
+  timeout = setTimeout(cancel, 2000);
+  frame = requestAnimationFrame(attempt);
+}
 function setMode40(mode) {
+  cancelModeScroll40();
+  if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
   mode40 = mode;
   paperSetMode(mode === 'paper');
   document.body.classList.toggle('practice-mode', mode === 'practice');
@@ -93,8 +130,9 @@ for (let [id, m] of [
   ['modeWorldStats', 'worldStats'],
 ])
   $(id).onclick = () => {
+    if (m === mode40) return;
     setMode40(m);
-    window.scrollTo(0, 0);
+    restoreModeScroll40(m);
   };
 try {
   workSelected = sessionStorage.getItem('sp40.workSelected') || '';
@@ -1049,6 +1087,26 @@ for (let name of flow40) {
   let r = PRACTICE_SEEDS.find((x) => x.name === name);
   if (r) flow.append(answerAction(name, () => workChoose(r.id)));
 }
+function sp40ActivitySeries(events, days, cumulative, kinds) {
+  const counts = new Map(kinds.map((kind) => [kind, { byDay: new Map(), prior: 0 }]));
+  for (const event of events) {
+    const series = counts.get(event.kind);
+    if (!series) continue;
+    const date = event.date;
+    if (cumulative && date < days[0]) series.prior++;
+    series.byDay.set(date, (series.byDay.get(date) || 0) + 1);
+  }
+  return new Map(
+    [...counts].map(([kind, { byDay, prior }]) => {
+      let total = prior;
+      const nums = days.map((day) => {
+        const count = byDay.get(day) || 0;
+        return cumulative ? (total += count) : count;
+      });
+      return [kind, nums];
+    }),
+  );
+}
 function workProgress() {
   let rows = workRows(),
     events = Object.values(workData().events),
@@ -1080,21 +1138,20 @@ function workProgress() {
       ['審査演習実施', 'reviewDone'],
     ];
   let cum = $('workCumulative').value === 'cumulative';
+  const workSeries = sp40ActivitySeries(
+    events,
+    days,
+    cum,
+    defs.map(([, kind]) => kind),
+  );
   sp40Draw(
     $('workChart'),
     days,
-    defs.map(([label, kind], i) => {
-      let es = events.filter((e) => e.kind === kind),
-        n = cum ? es.filter((e) => e.date < days[0]).length : 0;
-      return {
-        label,
-        color: sp40Colors[i],
-        nums: days.map((d) => {
-          let a = es.filter((e) => e.date === d).length;
-          return cum ? (n += a) : a;
-        }),
-      };
-    }),
+    defs.map(([label, kind], i) => ({
+      label,
+      color: sp40Colors[i],
+      nums: workSeries.get(kind),
+    })),
     (d) => {
       date.value = d;
       workProgress();
@@ -1385,6 +1442,13 @@ const sp41Observer =
       })
     : null;
 function sp40Draw(root, days, series, onDay) {
+  if (root.id === 'activityChart') {
+    const recorded = days.map((_, i) => i).filter((i) => series.some((v) => v.nums[i] > 0));
+    days = recorded.map((i) => days[i]);
+    series = series
+      .map((v) => ({ ...v, nums: recorded.map((i) => v.nums[i]) }))
+      .filter((v) => v.nums.some((n) => n > 0));
+  }
   let width = root.clientWidth || 900;
   sp41Charts.set(root, { days, series, onDay, width });
   sp41Observer?.observe(root);
@@ -1392,6 +1456,12 @@ function sp40Draw(root, days, series, onDay) {
   let hidden = chartHidden40.get(root.id) || new Set();
   chartHidden40.set(root.id, hidden);
   root.replaceChildren();
+  if (root.id === 'activityChart' && !days.length) {
+    const empty = el('p', 'データなし', 'muted');
+    empty.style.padding = '12px 0';
+    root.append(empty);
+    return;
+  }
   let legend = el('div', '', 'g40legend');
   root.append(legend);
   for (let v of series) {
@@ -1410,6 +1480,10 @@ function sp40Draw(root, days, series, onDay) {
   }
   let active = series.filter((v) => !hidden.has(v.label)),
     max = 1;
+  if (root.id === 'activityChart' && !active.length) {
+    root.append(el('p', '表示する系列を選択してください', 'muted'));
+    return;
+  }
   for (let v of active) for (let n of v.nums) max = Math.max(max, n);
   let rough = max / 4,
     pow = 10 ** Math.floor(Math.log10(Math.max(rough, 1))),
@@ -1428,7 +1502,10 @@ function sp40Draw(root, days, series, onDay) {
   let scroll = el('div', '', 'g40chartscroll');
   scroll.append(svg);
   root.append(scroll);
-  let x = (i) => left + (i * (w - left - right)) / Math.max(1, days.length - 1),
+  let x = (i) =>
+      root.id === 'activityChart' && days.length === 1
+        ? (left + w - right) / 2
+        : left + (i * (w - left - right)) / Math.max(1, days.length - 1),
     y = (v) => bottom - (v * (bottom - top)) / (step * 4);
   function add(tag, a, t) {
     let e = document.createElementNS(ns, tag);
@@ -1497,7 +1574,7 @@ function sp40Draw(root, days, series, onDay) {
     });
     v.nums.forEach((n, i) => {
       if (days.length > 45 && i !== si) return;
-      if (n === 0 && active.length > 1 && i !== si) return;
+      if (n === 0 && (root.id === 'activityChart' || (active.length > 1 && i !== si))) return;
       let c = add('circle', {
         cx: x(i),
         cy: y(n),
@@ -1515,7 +1592,7 @@ function sp40Draw(root, days, series, onDay) {
     add(
       'text',
       { x: w / 2, y: (top + bottom) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 12 },
-      '表示する系列を選択してください',
+      series.length ? '表示する系列を選択してください' : 'この期間の記録はありません',
     );
   else if (active.every((v) => v.nums.every((n) => !n)))
     add(
@@ -1528,7 +1605,15 @@ function sp40Draw(root, days, series, onDay) {
       'small',
       si < 0
         ? '日付を選ぶと内訳を確認できます。'
-        : days[si] + '｜' + active.map((v) => v.label + ' ' + (v.nums[si] || 0)).join(' / '),
+        : [
+            days[si],
+            active
+              .filter((v) => root.id !== 'activityChart' || v.nums[si] !== 0)
+              .map((v) => v.label + ' ' + (v.nums[si] || 0))
+              .join(' / '),
+          ]
+            .filter(Boolean)
+            .join('｜'),
     ),
     picker = document.createElement('select');
   picker.setAttribute('aria-label', 'グラフの日付');
@@ -1543,14 +1628,72 @@ function sp40Draw(root, days, series, onDay) {
   picker.onchange = () => picker.value && onDay(picker.value);
   foot.append(info, picker);
   root.append(foot);
-  svg.addEventListener('click', (e) => {
-    let r = svg.getBoundingClientRect(),
-      i = Math.round(
-        ((((e.clientX - r.left) * w) / r.width - left) / (w - left - right)) *
-          Math.max(1, days.length - 1),
-      );
+  const dayAt = (event) => {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return -1;
+    if (root.id === 'activityChart' && days.length === 1) return 0;
+    const px = ((event.clientX - rect.left) * w) / rect.width;
+    return Math.round(((px - left) / (w - left - right)) * Math.max(1, days.length - 1));
+  };
+  svg.addEventListener('click', (event) => {
+    const i = dayAt(event);
     if (i >= 0 && i < days.length) onDay(days[i]);
   });
+  if (root.id === 'activityChart' && active.length) {
+    const tooltip = el('div', '', 'activity-chart-tooltip');
+    tooltip.hidden = true;
+    tooltip.setAttribute('aria-hidden', 'true');
+    scroll.append(tooltip);
+    const cursor = add('line', {
+      y1: top,
+      y2: bottom,
+      stroke: 'var(--accent)',
+      'stroke-dasharray': '4 3',
+      'pointer-events': 'none',
+      visibility: 'hidden',
+    });
+    const hideTooltip = () => {
+      tooltip.hidden = true;
+      cursor.setAttribute('visibility', 'hidden');
+    };
+    svg.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      const i = dayAt(event);
+      const rect = svg.getBoundingClientRect();
+      const py = ((event.clientY - rect.top) * h) / rect.height;
+      if (i < 0 || i >= days.length || py < top || py > bottom) {
+        hideTooltip();
+        return;
+      }
+      const nonzero = active.filter((v) => v.nums[i] !== 0);
+      if (!nonzero.length) {
+        hideTooltip();
+        return;
+      }
+      cursor.setAttribute('x1', x(i));
+      cursor.setAttribute('x2', x(i));
+      cursor.setAttribute('visibility', 'visible');
+      tooltip.replaceChildren(el('strong', days[i]));
+      for (const v of nonzero) {
+        const item = el('div', '', 'activity-chart-tooltip-row');
+        const mark = el('span', '', 'g40swatch');
+        mark.style.background = v.color;
+        item.append(mark, el('span', v.label), el('b', String(v.nums[i])));
+        tooltip.append(item);
+      }
+      tooltip.hidden = false;
+      const frame = scroll.getBoundingClientRect();
+      const point = rect.left - frame.left + (x(i) / w) * rect.width;
+      const offset =
+        point + tooltip.offsetWidth + 12 <= frame.width
+          ? point + 10
+          : point - tooltip.offsetWidth - 10;
+      tooltip.style.left =
+        Math.max(4, Math.min(offset, frame.width - tooltip.offsetWidth - 4)) + 'px';
+    });
+    svg.addEventListener('pointerleave', hideTooltip);
+    svg.addEventListener('pointercancel', hideTooltip);
+  }
 }
 let paperHistoryLimit40 = 10,
   paperSort40 = 'count';
@@ -1813,26 +1956,23 @@ function paperProgress40() {
         }),
       });
     }
+    const workEvents = Object.values(workData().events);
+    const workSeries = sp40ActivitySeries(workEvents, days, cum, ['register', 'view']);
     for (let [i, k, label] of [
       [5, 'register', '実務教材登録'],
       [6, 'view', '実務閲覧'],
     ]) {
-      let ev = Object.values(workData().events).filter((e) => e.kind === k),
-        n = cum ? ev.filter((e) => e.date < days[0]).length : 0;
       series.push({
         label,
         color: sp40Colors[i],
-        nums: days.map((d) => {
-          let a = ev.filter((e) => e.date === d).length;
-          return cum ? (n += a) : a;
-        }),
+        nums: workSeries.get(k),
       });
     }
     let q = qdays.get(date.value);
     detail.append(
       el(
         'p',
-        `同日の資格：新規 ${q?.registered.size || 0}問・閲覧 ${q?.opened.size || 0}問｜実務：${Object.values(workData().events).filter((e) => e.date === date.value).length}活動`,
+        `同日の資格：新規 ${q?.registered.size || 0}問・閲覧 ${q?.opened.size || 0}問｜実務：${workEvents.filter((e) => e.date === date.value).length}活動`,
         'muted',
       ),
     );
@@ -2203,10 +2343,19 @@ sp34Chart = function (days, span, chosen) {
     if (cum) for (let d of days.keys()) if (d < span[0]) n += val(a, d);
     return { ...a, nums: span.map((d) => (cum ? (n += val(a, d)) : val(a, d))) };
   });
-  sp40Draw(root, span, series, (d) => {
-    $('activityDate').value = d;
-    renderDailyActivity();
-  });
+  // Use actual daily activity, not the cumulative balance, to choose dates.
+  const recorded = span
+    .map((_, i) => i)
+    .filter((i) => kinds.some((kind) => (index.get(span[i] + '|' + kind)?.all || 0) > 0));
+  sp40Draw(
+    root,
+    recorded.map((i) => span[i]),
+    series.map((v) => ({ ...v, nums: recorded.map((i) => v.nums[i]) })),
+    (d) => {
+      $('activityDate').value = d;
+      renderDailyActivity();
+    },
+  );
 };
 $('activityCumulative').onchange = renderDailyActivity;
 $('activitySeriesAll').onclick = () => {
@@ -2592,7 +2741,7 @@ function ojt408ExplanationCards(r, data) {
     box.append(
       el(
         'p',
-        '未登録。下の解説・演習プロンプトで学習し、共通教材登録から追加してください。',
+        '未登録。下の解説・演習プロンプトで学習し、上部の「教材登録・検索」から追加してください。',
         'muted',
       ),
     );

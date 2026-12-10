@@ -47,3 +47,21 @@ Base eb241349af493cd894179d04357ef2e711ca56c0. Fixed the hidden commentary root 
 Base c966543afe195f5a2d1070a4ee50e51405c92d14. Default integrated comparison combines matching themes, known units, period, graph types and fixed domains; AIR concentration group combines PM2.5, PM10, NO2, SO2, O3 (11 metrics) while keeping CO/dust separate. 248 → 211 chart definitions, 634 supported metrics exactly once, 55 themes, 73 remaining single-axis slots. Same-theme date synchronization without missing-value interpolation. AUTO queries at most 200 metadata rows and chooses one type by metric coverage, with tie priority OBS/ANALYSIS/DERIVED/CALC/FCST. No cross-type pooling. Empty candidate cards collapse into recoverable details. Existing row caps, provenance, manual selection, specialized plots and detailed mode preserved. Production availability unverified. No collector or schema changes. Browser and format CI required.
 
 Latest main integration: 5d70ba99baf6321d87d6ee71065c7308d3ccf580. Preserve encyclopedia-button spacing and compact prompt browser tests. Explicit accessible select labels and discovery retry. Temporary formatter workflow removed before merge.
+
+## Range bands and vertical profile
+
+Base 43454be9f92131f5139a54f27dda7827fe97c882. Six explicit comparisons (height/thickness, potential temperature, upper wind/shear, solar counts, patents/papers, fuel price index) retain all supported IDs. {"cards":211,"single":73} → {"cards":204,"single":68}; no DB or catalog changes. Daily temperature/humidity bands require matching provenance and ordered min/max on consecutive dates. Pressure profile uses actual saved temperatures on matching pressure levels, logarithmic pressure axis, updated by date cursor. No sounding or causal inference, no extra fetches. Up to four matching profiles; gaps not connected. Original values and specialized modes preserved. Synthetic unit and browser assertions added. Production availability unverified. Rollback via revert.
+
+Formatted using pinned project tools. Rebuilt from current main cfcf65b55f6ada5f905e39b1457222010a0b16c8 and retained concurrent astronomy and study UI regression tests. Temporary formatter removed from integration tree.
+
+## Daily heatmap
+
+Lazy per-chart daily heatmap uses already loaded series, no extra requests. Per-series min/max colors, missing dates in gray, zero preserved, raw displayed value on pointer/focus/click. Limits 12 series and 366 days; excludes clock and direction charts. No claim of hourly resolution or climatological anomaly. CI and production verification required.
+
+## Pairwise correlation matrix
+
+Lazy per-chart matrix of at most 12 already loaded numeric series. Pearson r and exact pairwise common-date count; fewer than three pairs or zero variance is undefined, not zero. No new requests or causal inference. Excludes clock and directional charts. Cross-category selection and provenance-aware alignment remain separate follow-up work. CI and real-data validation required.
+
+## Typed pressure profiles
+
+Separate relative humidity (850/700/500 hPa), wind speed (850/700/500/300 hPa), and daily maximum wind speed (925–300 hPa). Retain exact date and identity checks; do not combine different aggregation definitions. No added requests. Axes expand to include finite values without clipping. Daily maximum profiles are not simultaneous soundings. Additional humidity daily-mean levels remain excluded until aggregation parity is verified.

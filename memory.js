@@ -1,17 +1,78 @@
-/* Shared microphone controller: local by default, explicit remote opt-in for synthetic practice. */
+const nexusMemoryJstDate = (() => {
+  let formatter;
+  return (date = new Date()) => {
+    formatter ??= new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    return formatter.format(date);
+  };
+})();
+
+/* Shared microphone controller: standard recognition for user-facing controls, explicit consent before any external processing. */
 const nexusVoicePractice = (() => {
   let active = null,
     oralActive = false;
+  let probe = null;
+  let practiceConsent = false;
+  let lastVoiceError = '未検出';
+  async function diagnostics() {
+    const nav = window.navigator;
+    let permission = '取得不可';
+    try {
+      const result = await nav?.permissions?.query({ name: 'microphone' });
+      permission =
+        { granted: '許可済み', denied: '拒否', prompt: '未許可・確認待ち' }[result?.state] ||
+        '取得不可';
+    } catch (_) {}
+    return [
+      '音声認識API：' + (speechClass() ? '対応' : '非対応'),
+      '安全な接続：' + (window.isSecureContext ? 'はい' : 'いいえ'),
+      'マイク権限：' + permission,
+      '入力レベル測定API：' +
+        (nav?.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext)
+          ? '対応'
+          : '非対応'),
+      'ネット接続：' +
+        (nav?.onLine === false ? 'オフライン' : 'オンライン表示（認識サービスへの接続は未確認）'),
+      '直近の認識エラー：' + lastVoiceError,
+      '次の確認：入力レベル測定で音声が検出されるか確認。Windowsは入力欄でWin＋Hも利用できます。',
+    ].join('\n');
+  }
+  function authorizePractice() {
+    if (!speechClass()) return false;
+    if (!practiceConsent)
+      practiceConsent =
+        window.confirm?.(
+          'このページでの架空の認知練習では、課題開始後に自動でマイクを起動します。音声は外部認識サービスへ送信される場合があります。練習内容のみ話してください。このページを閉じるまで許可しますか？',
+        ) === true;
+    return practiceConsent;
+  }
+  const isAppleMobile = () =>
+    /iPhone|iPad|iPod/.test(window.navigator?.userAgent || '') ||
+    (window.navigator?.platform === 'MacIntel' && window.navigator?.maxTouchPoints > 1);
   const speechClass = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  function cancel() {
+  function cancel(message = 'マイクを中止しました。再試行できます。') {
+    if (typeof message !== 'string') message = 'マイクを中止しました。再試行できます。';
+    if (probe) probe.stop(message);
     const r = active;
     active = null;
     if (r) {
-      r.nexusEnded?.(false);
+      r.nexusClearTimer?.();
       try {
         r.abort();
       } catch (_) {}
+      r.nexusStatus?.(message);
+      r.nexusEnded?.(false);
     }
+  }
+  function owns(owner) {
+    return active?.nexusOwner === owner || probe?.owner === owner;
+  }
+  function cancelOwner(owner) {
+    if (owns(owner)) cancel();
   }
   async function prepare(status) {
     const S = speechClass();
@@ -42,13 +103,15 @@ const nexusVoicePractice = (() => {
     }
   }
   function start(target, status, options = {}) {
-    if (active || oralActive || document.hidden || options.allowed?.() === false) {
+    if (active || oralActive || probe || document.hidden || options.allowed?.() === false) {
       status('別の音声入力中、または現在は開始できません。');
       return false;
     }
     const S = speechClass();
     if (!S) {
-      status('端末内音声認識非対応。文字入力を使用してください。');
+      status(
+        'この環境では音声入力を利用できません。WindowsはWin＋H、スマートフォンはキーボードの音声入力も利用できます。',
+      );
       return false;
     }
     let r;
@@ -61,41 +124,123 @@ const nexusVoicePractice = (() => {
       if (
         options.remote &&
         (options.allowRemote !== true ||
-          !window.confirm?.(
-            'ブラウザ標準音声認識では音声が外部の認識サービスへ送信される場合があります。架空の練習回答だけを入力してください。今回のみ許可しますか？',
-          ))
+          (options.practiceSession === true && !options.sensitive
+            ? !practiceConsent
+            : !window.confirm?.(
+                options.sensitive
+                  ? '音声が外部の認識サービスへ送信される場合があります。日記や個人情報の入力は慎重に判断し、機密情報は話さないでください。今回の音声入力を許可しますか？（拒否した場合は文字入力できます）'
+                  : '音声が外部の認識サービスへ送信される場合があります。練習内容のみを話してください。今回の音声入力を許可しますか？',
+              )))
       ) {
         status('外部音声認識を開始しませんでした。');
         return false;
       }
-      window.speechSynthesis?.cancel();
+      if (nexusSpeechOutput.busy()) {
+        status('読み上げ終了後にマイクを開始してください。');
+        return false;
+      }
       if ('processLocally' in r) r.processLocally = !options.remote;
       r.lang = 'ja-JP';
-      r.continuous = true;
+      const shortMode = options.remote && isAppleMobile();
+      r.continuous = !shortMode;
       r.interimResults = true;
       const initial = target.value;
-      let transcript = '';
+      let transcript = '',
+        confirmed = '',
+        provisional = '';
       active = r;
       r.nexusEnded = options.ended;
+      r.nexusStatus = (message) =>
+        status(
+          message +
+            (provisional ? ' 認識途中の文章も回答欄に残しています。確認・訂正してください。' : ''),
+        );
+      r.nexusOwner = options.owner || target;
+      r.nexusStopping = false;
+      r.nexusStarted = false;
+      let watchdog = null;
+      const clearWatchdog = () => {
+        if (watchdog !== null) window.clearTimeout?.(watchdog);
+        watchdog = null;
+      };
+      const manualEdit = () => cancel('手入力を検出したためマイクを終了しました。');
+      target.addEventListener?.('input', manualEdit);
+      r.nexusEnded = (ok) => {
+        target.removeEventListener?.('input', manualEdit);
+        options.ended?.(ok, { natural: r.nexusNatural === true, shortMode });
+      };
+      r.nexusClearTimer = clearWatchdog;
+      const arm = (ms, message) => {
+        clearWatchdog();
+        watchdog =
+          window.setTimeout?.(() => {
+            if (active !== r) return;
+            cancel(message);
+          }, ms) ?? null;
+      };
+      const idle = () => {
+        if (r.nexusStopping) return;
+        arm(
+          options.maxDuration ? options.maxDuration + 10000 : 30000,
+          '音声認識から応答がありません。マイクを解放しました。再試行するかキーボード音声入力を使ってください。',
+        );
+      };
       const valid = () => active === r && options.allowed?.() !== false;
+      let captureStarted = false;
+      const notifyCapture = () => {
+        if (!captureStarted) {
+          captureStarted = true;
+          options.captureStarted?.();
+        }
+      };
       r.onstart = () => {
-        if (valid()) status('認識開始。話してください。');
+        if (valid() && !r.nexusStopping) {
+          r.nexusStarted = true;
+          idle();
+          status(
+            shortMode
+              ? 'iPhone互換モード：短い一文を話してください。自動終了後、続けて開始できます。'
+              : '認識開始。話してください。',
+          );
+        }
       };
       r.onaudiostart = () => {
-        if (valid()) status('マイク接続済み。話してください。');
+        if (valid() && !r.nexusStopping) {
+          r.nexusStarted = true;
+          idle();
+          notifyCapture();
+          status('マイク接続済み。話してください。');
+        }
       };
       r.onspeechstart = () => {
-        if (valid()) status('音声を検出しました。文字起こし中…');
+        if (valid() && !r.nexusStopping) {
+          r.nexusStarted = true;
+          idle();
+          status('音声を検出しました。文字起こし中…');
+        }
       };
       r.onresult = (e) => {
         if (!valid()) return;
+        r.nexusStarted = true;
+        if (!r.nexusStopping) notifyCapture();
+        idle();
         const final = [],
           interim = [];
         for (let i = 0; i < e.results.length; i++) {
           const result = e.results[i];
           (result.isFinal ? final : interim).push(result[0].transcript);
         }
-        const next = final.join(' ');
+        const nextConfirmed = final.join(' ').trim();
+        const nextProvisional = interim.join(' ').trim();
+        // A final-only event may merely retract the pending tail. Keep the last
+        // visible words until the recognizer supplies a replacement or the user edits them.
+        if (nextConfirmed || nextProvisional) {
+          if (nextConfirmed !== confirmed || nextProvisional) {
+            confirmed = nextConfirmed;
+            provisional = nextProvisional;
+          }
+        }
+        const next = [confirmed, provisional].filter(Boolean).join(' ');
         if (next !== transcript) {
           transcript = next;
           target.value = (initial + (initial && transcript ? ' ' : '') + transcript).slice(
@@ -104,58 +249,207 @@ const nexusVoicePractice = (() => {
           );
           options.changed?.();
         }
+        if (r.nexusStopping) return;
         status(
-          interim.length
-            ? '認識中（未確定）：' + interim.join(' ')
+          provisional
+            ? '認識中（未確定の文字も回答欄に反映済み）'
             : '文字起こし反映済み。終了後に確認してください。',
         );
       };
       r.onerror = (e) => {
         if (active !== r) return;
         active = null;
+        clearWatchdog();
+        try {
+          r.abort();
+        } catch (_) {}
         const messages = {
           'not-allowed':
             'マイク権限が拒否されました。アドレスバーのサイト設定とOSのマイク権限を確認してください。',
           'service-not-allowed':
-            '音声認識サービスを利用できません。日本語音声認識を準備するか、模擬問題ではブラウザ標準認識をお試しください。',
+            '音声認識を利用できません。サイトと端末のマイク権限を確認してください。WindowsではWin＋Hで回答欄に入力できます。',
           'language-not-supported':
             '端末内日本語言語パックが未導入または非対応です。日本語音声認識を準備してください。',
           'audio-capture': 'マイクが見つかりません。OSの入力デバイスを確認してください。',
-          'no-speech': '音声が検出されませんでした。マイクの入力音量を確認して再試行してください。',
+          'no-speech':
+            '音声を検出できませんでした。入力レベルと既定のマイクを確認してください。Windowsでは回答欄にWin＋H、スマートフォンではキーボードのマイクも利用できます。',
           network: '音声認識サービスの通信に失敗しました。',
           aborted: '音声入力を中止しました。',
         };
+        lastVoiceError = Object.prototype.hasOwnProperty.call(messages, e?.error)
+          ? e.error
+          : 'unknown';
         status(
-          (messages[e?.error] || '音声認識に失敗しました。') + ' [' + (e?.error || 'unknown') + ']',
+          (messages[e?.error] || '音声認識に失敗しました。') +
+            ' [' +
+            (e?.error || 'unknown') +
+            ']' +
+            (provisional ? ' 認識途中の文章は回答欄に残しています。確認・訂正してください。' : ''),
         );
-        options.ended?.(false);
+        r.nexusEnded?.(false);
       };
       r.onend = () => {
         if (active !== r) return;
         active = null;
+        clearWatchdog();
         status(
-          transcript
-            ? '音声終了。誤認識があれば訂正してから採点してください。'
-            : '文字起こしがありません。マイク設定・言語パックを確認してください。',
+          provisional
+            ? '音声終了。認識途中の文章も残しました。確認・訂正してから採点してください。'
+            : transcript
+              ? shortMode
+                ? '一文の認識終了。続きはもう一度開始してください。'
+                : '音声終了。誤認識があれば訂正してから採点してください。'
+              : '文字起こしがありません。マイク設定・言語パックを確認してください。',
         );
-        options.ended?.(Boolean(transcript));
+        r.nexusNatural = !r.nexusStopping;
+        r.nexusEnded?.(Boolean(transcript));
       };
-      status('マイク開始要求中。ブラウザの許可を確認してください。');
+      status('マイク開始要求中。許可を確認してください。');
+      arm(
+        25000,
+        'マイク許可後も認識開始の応答がありません。セッションを解除しました。Safariで直接開くか、キーボード音声入力を試してください。',
+      );
       r.start();
       return true;
-    } catch (_) {
-      active = null;
-      status('マイクを開始できません。');
+    } catch (e) {
+      if (active === r) cancel();
+      lastVoiceError = [
+        'NotAllowedError',
+        'InvalidStateError',
+        'NotSupportedError',
+        'SecurityError',
+        'AbortError',
+      ].includes(e?.name)
+        ? e.name
+        : 'start-failed';
+      status('マイクを開始できません。' + (e?.name ? ' [' + e.name + ']' : ''));
       return false;
     }
   }
-  function finish() {
-    if (active) {
-      try {
-        active.stop();
-      } catch (_) {
-        cancel();
+  function finish(status, owner) {
+    if (owner && !owns(owner)) {
+      status?.('この欄のマイクは停止しています。');
+      return false;
+    }
+    if (probe) {
+      probe.stop('マイク入力確認を終了しました。');
+      status?.('マイク入力確認を終了しました。');
+      return true;
+    }
+    const r = active;
+    if (!r) {
+      status?.('マイクは停止しています。');
+      return false;
+    }
+    if (r.nexusStopping || !r.nexusStarted) {
+      cancel('マイクを中止しました。再試行できます。');
+      status?.('マイクを中止しました。再試行できます。');
+      return true;
+    }
+    r.nexusStopping = true;
+    r.nexusClearTimer?.();
+    r.nexusStatus?.('マイク終了中（再度押すと強制終了）。');
+    if (status && status !== r.nexusStatus) status('マイク終了中（再度押すと強制終了）。');
+    try {
+      r.stop();
+      if (active === r) {
+        const timer = window.setTimeout?.(() => {
+          if (active === r) cancel('終了応答がないためマイクを解放しました。再試行できます。');
+        }, 1500);
+        r.nexusClearTimer = () => window.clearTimeout?.(timer);
       }
+    } catch (_) {
+      cancel('マイクを中止しました。再試行できます。');
+    }
+    return true;
+  }
+  async function checkLevel(status, owner) {
+    if (active || oralActive || probe || document.hidden || nexusSpeechOutput.busy()) {
+      status('先に音声入力を終了してください。');
+      return;
+    }
+    const media = window.navigator?.mediaDevices;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!media?.getUserMedia || !Audio) {
+      status('このブラウザでは入力レベル確認が利用できません。');
+      return;
+    }
+    let stream = null,
+      context = null,
+      timer = null,
+      interval = null,
+      closed = false;
+    let peak = 0;
+    const stop = (message) => {
+      if (closed) return;
+      closed = true;
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      for (const track of stream?.getTracks() || []) {
+        try {
+          track.stop();
+        } catch (_) {}
+      }
+      if (context) {
+        try {
+          context.close().catch(() => {});
+        } catch (_) {}
+      }
+      probe = null;
+      status(message);
+    };
+    probe = { stop, owner };
+    try {
+      context = new Audio();
+      const resume = context.resume();
+      resume.catch(() => {});
+      status('マイクの許可を確認してください。入力レベルのみを端末内で測定します。');
+      timer = window.setTimeout(
+        () => stop('マイク許可・入力開始の応答がありません。再試行できます。'),
+        25000,
+      );
+      const input = await media.getUserMedia({ audio: true, video: false });
+      if (closed) {
+        input.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      stream = input;
+      await resume;
+      if (closed) return;
+      if (context.state && context.state !== 'running') {
+        stop('音声処理が開始できませんでした。再試行してください。');
+        return;
+      }
+      window.clearTimeout(timer);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const samples = new Float32Array(analyser.fftSize);
+      status('5秒間、普通の声で話してください。録音・送信はしません。');
+      interval = window.setInterval(() => {
+        try {
+          analyser.getFloatTimeDomainData(samples);
+        } catch (_) {
+          stop('入力レベルの測定に失敗しました。再試行してください。');
+          return;
+        }
+        const rms = Math.sqrt(
+          samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
+        );
+        peak = Math.max(peak, rms);
+        status('入力レベル：' + Math.round(Math.min(1, rms * 5) * 100) + '%（目安）');
+      }, 150);
+      timer = window.setTimeout(
+        () =>
+          stop(
+            peak >= 0.008
+              ? 'マイク入力を検出しました。認識できない場合は音声認識サービス側の問題が考えられます。'
+              : '入力信号が弱い、または未検出です。マイク・Bluetooth・サイト権限を確認してください。',
+          ),
+        5000,
+      );
+    } catch (e) {
+      stop('マイク入力確認に失敗しました。 [' + (e?.name || 'unknown') + ']');
     }
   }
   window.addEventListener('pagehide', cancel);
@@ -164,15 +458,155 @@ const nexusVoicePractice = (() => {
   });
   return {
     prepare,
+    authorizePractice,
+    diagnostics,
     start,
     finish,
     cancel,
-    busy: () => !!active,
+    busy: () => !!active || !!probe,
+    checkLevel,
+    owns,
+    cancelOwner,
     setOralActive: (value) => {
       oralActive = value;
     },
   };
 })();
+/* One output session at a time; never cancel an idle synthesis engine. */
+const nexusSpeechOutput = (() => {
+  let current = null;
+  const engine = () => window.speechSynthesis;
+  const localVoice = () =>
+    engine()
+      ?.getVoices()
+      ?.find((v) => /^ja(?:-|$)/i.test(v.lang) && v.localService);
+  const warm = () => {
+    try {
+      engine()?.getVoices();
+    } catch (_) {}
+  };
+  function cancel(owner) {
+    if (!current || (owner && current.owner !== owner)) return;
+    const session = current;
+    current = null;
+    clearTimeout(session.timer);
+    if (session.utterance) {
+      session.utterance.onstart = null;
+      session.utterance.onend = null;
+      session.utterance.onerror = null;
+      try {
+        engine()?.cancel();
+      } catch (_) {}
+    }
+  }
+  function speak(owner, text, rate, status, ended, failed) {
+    if (nexusVoicePractice.busy() || (current && current.owner !== owner)) {
+      failed('別の音声処理中です。先に終了してください。');
+      return;
+    }
+    cancel(owner);
+    const synth = engine(),
+      U = window.SpeechSynthesisUtterance;
+    if (!synth || !U) {
+      failed('音声非対応です。文字表示で練習できます。');
+      return;
+    }
+    const session = { owner, timer: null, utterance: null, retries: 0 };
+    current = session;
+    const valid = () => current === session;
+    const fail = (message) => {
+      if (!valid()) return;
+      cancel(owner);
+      failed(message);
+    };
+    const play = (voice) => {
+      if (!valid()) return;
+      clearTimeout(session.timer);
+      const u = new U(text);
+      session.utterance = u;
+      u.lang = 'ja-JP';
+      u.rate = rate;
+      u.voice = voice;
+      let started = false;
+      const live = () => valid() && session.utterance === u;
+      const recover = () => {
+        if (!live()) return;
+        if (session.retries++ >= 1) {
+          fail('読み上げが開始しませんでした。もう一度課題を開始するか文字表示を選んでください。');
+          return;
+        }
+        u.onstart = u.onend = u.onerror = null;
+        session.utterance = null;
+        clearTimeout(session.timer);
+        try {
+          synth.cancel();
+        } catch (_) {}
+        status('読み上げを再試行しています…');
+        session.timer = setTimeout(() => play(voice), 150);
+      };
+      u.onstart = () => {
+        if (!live()) return;
+        started = true;
+        clearTimeout(session.timer);
+        status('読み上げ中。聞き終えてから回答してください。');
+        session.timer = setTimeout(
+          () => fail('読み上げが完了しませんでした。文字表示でも練習できます。'),
+          45000,
+        );
+      };
+      u.onend = () => {
+        if (!live()) return;
+        clearTimeout(session.timer);
+        current = null;
+        ended();
+      };
+      u.onerror = () => {
+        if (!live()) return;
+        if (!started) recover();
+        else fail('読み上げに失敗しました。文字表示でも練習できます。');
+      };
+      status('読み上げ開始待ち…');
+      session.timer = setTimeout(recover, 5000);
+      try {
+        if (synth.paused) synth.resume();
+        synth.speak(u);
+      } catch (_) {
+        recover();
+      }
+    };
+    const deadline = Date.now() + 2500;
+    const waitVoice = () => {
+      if (!valid()) return;
+      let voice;
+      try {
+        voice = localVoice();
+      } catch (_) {}
+      if (voice) {
+        play(voice);
+        return;
+      }
+      if (Date.now() >= deadline) {
+        fail(
+          '端末内の日本語音声が見つかりません。もう一度課題を開始するか文字表示を選んでください。',
+        );
+        return;
+      }
+      status('日本語音声を準備中…');
+      session.timer = setTimeout(waitVoice, 100);
+    };
+    waitVoice();
+  }
+  warm();
+  return { speak, cancel, warm, busy: () => !!current, owns: (owner) => current?.owner === owner };
+})();
+function nexusVoiceButton(node) {
+  node.classList.add('primary');
+  node.style.backgroundColor = '#087f5b';
+  node.style.borderColor = '#087f5b';
+  node.style.color = '#ffffff';
+  node.style.fontWeight = '700';
+  return node;
+}
 function nexusVoiceDigits(value) {
   const text = value.normalize('NFKC').replace(/[\s、。,.・\-]/g, '');
   const pairs = [
@@ -378,13 +812,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
       return a;
     };
-  const day = () =>
-    new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Tokyo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+  const day = nexusMemoryJstDate;
   const plus = (d, n) => {
     let t = new Date(d + 'T12:00:00Z');
     t.setUTCDate(t.getUTCDate() + n);
@@ -397,7 +825,58 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     token = 0,
     storeOK = true;
   let voiceUsed = false,
-    voiceGradeAbort = null;
+    voiceGradeAbort = null,
+    autoVoiceArmed = false;
+  let series = null,
+    nextTimer = null,
+    revealPending = false,
+    micElapsedTimer = null,
+    micStartedAt = null;
+  let reconnectTimer = null,
+    reconnectCount = 0;
+  function clearReconnect() {
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+      setMicState('off');
+    }
+  }
+  function setMicState(state) {
+    const label = $('memVoiceState');
+    const startButton = $('memVoiceStartButton');
+    if (micElapsedTimer !== null) clearInterval(micElapsedTimer);
+    micElapsedTimer = null;
+    if (state === 'on') micStartedAt = Date.now();
+    else if (state === 'off') micStartedAt = null;
+    const update = () => {
+      if (label)
+        label.textContent =
+          state === 'on'
+            ? '● マイクON｜' + Math.floor((Date.now() - micStartedAt) / 1000) + '秒'
+            : state === 'pending'
+              ? 'マイク開始待ち'
+              : state === 'stopping'
+                ? 'マイク終了中'
+                : 'マイクOFF';
+    };
+    if (label) label.style.color = state === 'on' ? '#087f5b' : 'inherit';
+    if (startButton) {
+      startButton.disabled = state !== 'off';
+      startButton.textContent = state === 'on' ? 'マイク入力中' : 'マイク入力';
+    }
+    update();
+    if (state === 'on') micElapsedTimer = setInterval(update, 1000);
+  }
+  function endSeries(message = '') {
+    clearTimeout(nextTimer);
+    nextTimer = null;
+    series = null;
+    if ($('memSeriesStatus')) $('memSeriesStatus').textContent = message;
+  }
+  function showSeries() {
+    if (series && $('memSeriesStatus'))
+      $('memSeriesStatus').textContent = '連続練習：' + (series.done + 1) + ' / 5問';
+  }
   try {
     const raw = JSON.parse(localStorage.getItem(key) || 'null');
     if (raw && Array.isArray(raw.records) && Array.isArray(raw.cards) && raw.levels) data = raw;
@@ -508,14 +987,24 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     };
   }
   function stop() {
-    nexusVoicePractice.cancel();
+    clearReconnect();
+    reconnectCount = 0;
+    revealPending = false;
+    nexusVoicePractice.cancelOwner($('memResponse'));
+    setMicState('off');
     if (voiceGradeAbort) voiceGradeAbort.abort();
     voiceGradeAbort = null;
     token++;
     clearTimeout(timer);
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    nexusSpeechOutput.cancel(p);
   }
-  function reset() {
+  function reset(keepSeries = false) {
+    if (keepSeries !== true) endSeries();
+    else {
+      clearTimeout(nextTimer);
+      nextTimer = null;
+    }
+    autoVoiceArmed = false;
     stop();
     q = null;
     voiceUsed = false;
@@ -539,10 +1028,16 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     setStatus(
       t || '画面を見ずに声に出して復唱し、回答を入力するか、口頭回答後に答え合わせしてください。',
     );
+    if (autoVoiceArmed) {
+      autoVoiceArmed = false;
+      if (!p.hidden && !document.hidden && $('memAutoVoice')?.checked) {
+        if (!startLegacyVoice(true))
+          setStatus('自動マイクを開始できません。緑のマイク入力を押すか、文字で回答してください。');
+      }
+    }
   }
   function present(visual) {
     if (!q) return;
-    stop();
     const id = token;
     stage = 'present';
     $('memResponseBox').hidden = true;
@@ -569,48 +1064,39 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       );
       return;
     }
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-      stage = 'ready';
-      setStatus('音声非対応です。文字表示で練習するか、別端末を使用してください。');
-      return;
-    }
-    let u = new SpeechSynthesisUtterance(q.text);
-    u.lang = 'ja-JP';
-    u.rate = q.type === 'forward' || q.type === 'backward' ? 0.72 : 0.9;
-    const ja = speechSynthesis.getVoices().find((v) => v.lang.startsWith('ja') && v.localService);
-    if (!ja) {
-      stage = 'ready';
-      setStatus(
-        '端末内の日本語音声を確認できません。文字で練習するか、端末の日本語音声を設定してください。',
-      );
-      return;
-    }
-    u.voice = ja;
-    u.onend = () => {
-      if (id === token) {
-        clearTimeout(timer);
-        answerPhase();
-      }
-    };
-    u.onerror = () => {
-      if (id === token) {
-        clearTimeout(timer);
+    nexusSpeechOutput.speak(
+      p,
+      q.text,
+      q.type === 'forward' || q.type === 'backward' ? 0.72 : 0.9,
+      setStatus,
+      () => {
+        if (id === token && stage === 'present') answerPhase();
+      },
+      (message) => {
+        if (id !== token || stage !== 'present') return;
         stage = 'ready';
-        setStatus('音声の再生に失敗しました。文字表示で練習できます。');
-      }
-    };
-    timer = setTimeout(() => {
-      if (id === token && stage === 'present') {
-        stop();
-        stage = 'ready';
-        setStatus('音声が完了しませんでした。文字表示で再試行してください。');
-      }
-    }, 45000);
-    setStatus('読み上げ中。聞き終えてから復唱してください。');
-    speechSynthesis.speak(u);
+        $('memStart').disabled = false;
+        endSeries('音声の問題により連続練習を停止しました。');
+        setStatus(message);
+      },
+    );
   }
-  function start() {
-    reset();
+  function start(continueSeries = false) {
+    if (
+      (nexusVoicePractice.busy() && !nexusVoicePractice.owns($('memResponse'))) ||
+      (nexusSpeechOutput.busy() && !nexusSpeechOutput.owns(p))
+    ) {
+      setStatus('別の音声処理中です。先に終了してください。');
+      endSeries('連続練習を終了しました。');
+      return;
+    }
+    reset(continueSeries === true);
+    showSeries();
+    autoVoiceArmed =
+      !p.hidden &&
+      !document.hidden &&
+      !!$('memAutoVoice')?.checked &&
+      nexusVoicePractice.authorizePractice();
     let type = $('memType').value;
     const fixed = $('memFixed413').value;
     q = make(
@@ -628,10 +1114,23 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }
   function reveal() {
     if (stage !== 'answer' || !q) return;
-    if (nexusVoicePractice.busy()) {
-      setStatus('マイクを終了してから採点してください。');
+    clearReconnect();
+    if (voiceGradeAbort) {
+      setStatus('採点中です。');
       return;
     }
+    if (nexusVoicePractice.owns($('memResponse'))) {
+      revealPending = true;
+      $('memReveal').disabled = true;
+      setMicState('stopping');
+      nexusVoicePractice.finish(setStatus, $('memResponse'));
+      return;
+    }
+    if (nexusVoicePractice.busy()) {
+      setStatus('別の音声入力を終了してください。');
+      return;
+    }
+    revealPending = false;
     stage = 'grading';
     $('memReveal').disabled = true;
     let out = $('memResult');
@@ -783,6 +1282,20 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     $('memReveal').hidden = true;
     setStatus('終了。疲れていればここで休んでください。');
     render();
+    if (series) {
+      series.done++;
+      if (series.done >= 5) endSeries('連続練習：5 / 5問 完了');
+      else {
+        const currentToken = token;
+        $('memSeriesStatus').textContent =
+          '連続練習：' + series.done + ' / 5問 完了。7秒後に次の課題（中止で停止）。';
+        nextTimer = setTimeout(() => {
+          if (series && token === currentToken && stage === 'done' && !p.hidden && !document.hidden)
+            start(true);
+          else endSeries('連続練習を停止しました。');
+        }, 7000);
+      }
+    }
   }
   function render() {
     let today = data.records.filter((r) => r.day === day());
@@ -1080,59 +1593,142 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ),
     );
   }
-  function startLegacyVoice(remote) {
-    if (stage !== 'answer' || voiceGradeAbort) {
+  function startLegacyVoice(automatic = false, reconnect = false) {
+    clearReconnect();
+    if (!reconnect) reconnectCount = 0;
+    if (stage !== 'answer' || voiceGradeAbort || p.hidden || document.hidden) {
       setStatus('問題の提示・採点が終わってから開始してください。');
-      return;
+      return false;
     }
-    nexusVoicePractice.start($('memResponse'), setStatus, {
-      remote,
+    if (nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+      setStatus('別の音声処理中です。');
+      return false;
+    }
+    const id = token;
+    setMicState('pending');
+    const started = nexusVoicePractice.start($('memResponse'), setStatus, {
+      practiceSession: automatic === true,
+      remote: true,
       allowRemote: true,
       allowed: () => stage === 'answer',
       changed: () => {
         voiceUsed = true;
       },
+      captureStarted: () => setMicState('on'),
+      ended: (ok, detail) => {
+        setMicState('off');
+        if (revealPending) {
+          revealPending = false;
+          setTimeout(() => {
+            if (token !== id || stage !== 'answer' || p.hidden || document.hidden) return;
+            $('memReveal').disabled = false;
+            if ($('memResponse').value.trim()) reveal();
+            else
+              setStatus(
+                '文字起こしがありません。回答を入力するか、もう一度マイク入力してください。',
+              );
+          }, 0);
+        } else if (
+          automatic === true &&
+          ok &&
+          detail?.natural &&
+          detail.shortMode &&
+          reconnectCount < 3 &&
+          $('memAutoVoice')?.checked &&
+          $('memVoiceContinue')?.checked &&
+          token === id &&
+          stage === 'answer' &&
+          !p.hidden &&
+          !document.hidden
+        ) {
+          reconnectCount++;
+          setMicState('pending');
+          setStatus('続けて話せます。マイク再接続中（' + reconnectCount + '/3）…');
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            setMicState('off');
+            if (
+              token === id &&
+              stage === 'answer' &&
+              !p.hidden &&
+              !document.hidden &&
+              $('memAutoVoice')?.checked &&
+              $('memVoiceContinue')?.checked
+            )
+              startLegacyVoice(true, true);
+            else setMicState('off');
+          }, 350);
+        }
+      },
     });
+    if (!started) setMicState('off');
+    return started;
   }
   const voiceTools = node('div', '');
-  const quickLocal = $('memVoiceQuickLocal');
   const quickRemote = $('memVoiceQuickRemote');
   const quickStop = $('memVoiceQuickStop');
+  const quickLevel = $('memVoiceQuickLevel');
+  const quickDiagnostic = $('memVoiceDiagnostic');
+  if (quickDiagnostic)
+    quickDiagnostic.onclick = async () => {
+      const output = $('memVoiceDiagnosticResult');
+      output.textContent = '確認中…';
+      output.textContent = await nexusVoicePractice.diagnostics();
+    };
   const quickText = $('memVoiceQuickText');
   const quickStatus = $('memVoiceQuickStatus');
-  if (quickLocal && quickRemote && quickStop && quickText && quickStatus) {
+  if (quickRemote && quickStop && quickText && quickStatus) {
     const showQuickStatus = (message) => {
       quickStatus.textContent = message;
     };
-    const startQuick = (remote) => {
+    const startQuick = () => {
       if (stage === 'present' || voiceGradeAbort) {
         showQuickStatus('問題提示中・採点中はマイク確認できません。');
         return;
       }
       nexusVoicePractice.start(quickText, showQuickStatus, {
-        remote,
+        remote: true,
         allowRemote: true,
         allowed: () => !p.hidden,
       });
     };
-    quickLocal.disabled = false;
     quickRemote.disabled = false;
     quickStop.disabled = false;
-    quickLocal.onclick = () => startQuick(false);
-    quickRemote.onclick = () => startQuick(true);
-    quickStop.onclick = () => nexusVoicePractice.finish();
+    quickRemote.onclick = startQuick;
+    nexusVoiceButton(quickRemote);
+    quickStop.onclick = () => nexusVoicePractice.finish(showQuickStatus, quickText);
+    if (quickLevel) {
+      quickLevel.disabled = false;
+      quickLevel.onclick = () => {
+        if (stage === 'present' || voiceGradeAbort) {
+          showQuickStatus('問題提示中・採点中は確認できません。');
+          return;
+        }
+        nexusVoicePractice.checkLevel(showQuickStatus, quickText);
+      };
+    }
     showQuickStatus(
-      '音声入力機能を読み込み済み。端末内認識が非対応の場合は標準認識を選択してください。',
+      'マイク入力を押して話してください。反応しない場合は入力レベルを確認してください。',
     );
   }
   voiceTools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
+  const legacyMicStart = nexusVoiceButton(btn('マイク入力', () => startLegacyVoice()));
+  legacyMicStart.id = 'memVoiceStartButton';
+  const micState = node('span', 'マイクOFF', 'muted');
+  micState.id = 'memVoiceState';
+  micState.setAttribute('role', 'status');
   voiceTools.append(
-    btn('日本語音声認識を準備', () => nexusVoicePractice.prepare(setStatus)),
-    btn('マイク開始', () => startLegacyVoice(false)),
-    btn('ブラウザ標準認識で回答（外部処理の場合あり）', () => startLegacyVoice(true)),
-    btn('マイク終了', () => nexusVoicePractice.finish()),
+    legacyMicStart,
+    micState,
+    btn('マイク終了', () => {
+      autoVoiceArmed = false;
+      clearReconnect();
+      if (nexusVoicePractice.owns($('memResponse'))) setMicState('stopping');
+      nexusVoicePractice.finish(setStatus, $('memResponse'));
+    }),
     btn('回答を自動採点', async () => {
       if (stage !== 'answer' || !q || voiceGradeAbort || nexusVoicePractice.busy()) return;
+      clearReconnect();
       const answer = $('memResponse').value.trim();
       if (!answer) {
         setStatus('回答を入力してください。');
@@ -1197,6 +1793,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
           ctrl.signal,
         );
         if (
+          ctrl.signal.aborted ||
           token !== id ||
           q !== current ||
           stage !== 'answer' ||
@@ -1228,17 +1825,57 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   $('memResponseBox').append(
     node(
       'p',
-      '端末内認識が使えない場合はブラウザ標準認識（模擬課題のみ）またはWindowsのWin+H等を使用できます。認識途中の文字は状態欄、確定結果は回答欄に表示します。',
+      '緑のマイク入力ボタンで回答します。反応しない場合はWindowsのWin＋Hやスマートフォンのキーボード音声入力も利用できます。音声は外部で処理される場合があるため、開始前に確認します。',
       'muted',
     ),
   );
   $('memFixed413').onchange = reset;
-  $('memStart').onclick = start;
+  $('memStart').onclick = () => start(!!series && stage === 'done');
+  $('memSeriesStart').onclick = () => {
+    if (stage !== 'idle' && stage !== 'done' && stage !== 'ready') return;
+    endSeries();
+    series = { done: 0 };
+    start(true);
+  };
+  $('memSeriesStop').onclick = () => {
+    endSeries('連続練習を停止しました。');
+    if (stage === 'present' || stage === 'ready') {
+      reset();
+      endSeries('連続練習を停止しました。');
+    } else if (stage === 'answer') {
+      autoVoiceArmed = false;
+      clearReconnect();
+      revealPending = false;
+      nexusVoicePractice.cancelOwner($('memResponse'));
+      $('memReveal').disabled = false;
+      setStatus('連続練習を停止しました。現在の回答は残しています。');
+    }
+  };
+  $('memAutoVoice')?.addEventListener('change', () => {
+    if (!$('memAutoVoice').checked) {
+      autoVoiceArmed = false;
+      clearReconnect();
+    }
+  });
+  $('memVoiceContinue')?.addEventListener('change', () => {
+    if (!$('memVoiceContinue').checked) clearReconnect();
+  });
+  $('memResponse').addEventListener('input', clearReconnect);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearReconnect();
+      endSeries('連続練習を停止しました。');
+      autoVoiceArmed = false;
+      if (stage === 'present') reset();
+    }
+  });
   $('memReveal').onclick = reveal;
   $('memCancel').onclick = reset;
   $('memVisual').onclick = () => {
-    if (q && stage === 'ready') present(true);
-    else setStatus('文字で開始するには提示方法を「文字」に変更して開始してください。');
+    if (q && stage === 'ready') {
+      $('memStart').disabled = true;
+      present(true);
+    } else setStatus('文字で開始するには提示方法を「文字」に変更して開始してください。');
   };
   $('memType').onchange = reset;
   $('memModality').onchange = reset;
@@ -1283,7 +1920,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       window.open('https://chatgpt.com/', '_blank', 'noopener');
       setStatus('コピーしてChatGPTを開きました。');
     };
-  window.addEventListener('pagehide', stop);
+  window.addEventListener('pagehide', () => {
+    endSeries();
+    autoVoiceArmed = false;
+    stop();
+  });
   new MutationObserver(() => {
     if (p.hidden) reset();
   }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
@@ -1313,13 +1954,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   if (!pane || document.getElementById('cognitiveLab')) return;
   const KEY = 'nexus.cognitiveLab.v1',
     LEGACY = 'sp410.memory.local.v1';
-  const today = () =>
-    new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Tokyo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+  const today = nexusMemoryJstDate;
   const plus = (d, n) => {
     const t = new Date(d + 'T12:00:00Z');
     t.setUTCDate(t.getUTCDate() + n);
@@ -1475,14 +2110,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const plan = field(daily, '明日行うこと・外部メモで確認すること', 'textarea');
   let dailyGradeAbort = null;
   const dailyVoiceResult = note(daily, '');
-  const dailyMicStatus = note(daily, '音声入力は端末内処理のみ。');
-  dailyMicStatus.setAttribute('role', 'status');
-  actions(
+  const dailyMicStatus = note(
     daily,
-    button('日本語音声認識を準備', () =>
-      nexusVoicePractice.prepare((s) => (dailyMicStatus.textContent = s)),
-    ),
+    'マイク入力は外部処理への同意が必要です。機密情報は入力しないでください。',
   );
+  dailyMicStatus.setAttribute('role', 'status');
   for (const [target, label] of [
     [recall, '昨日の想起'],
     [event, '今日の出来事'],
@@ -1491,19 +2123,30 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   ]) {
     actions(
       daily,
-      button(label + '：マイク開始', () => {
-        if (oralRecognition || oralBusy) return;
-        nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
-          allowed: () => !pane.hidden,
-        });
-      }),
-      button('マイク終了', () => nexusVoicePractice.finish()),
+      nexusVoiceButton(
+        button(label + '：マイク入力', () => {
+          if (oralBusy || dailyGradeAbort) {
+            dailyMicStatus.textContent = '採点・照合中です。';
+            return;
+          }
+          nexusVoicePractice.start(target, (s) => (dailyMicStatus.textContent = s), {
+            owner: daily,
+            remote: true,
+            allowRemote: true,
+            sensitive: true,
+            allowed: () => !pane.hidden,
+          });
+        }),
+      ),
+      button('マイク終了', () =>
+        nexusVoicePractice.finish((s) => (dailyMicStatus.textContent = s), daily),
+      ),
     );
   }
   actions(
     daily,
     button('過去の記録とAI照合（任意）', async () => {
-      if (nexusVoicePractice.busy() || oralRecognition || oralBusy || dailyGradeAbort) return;
+      if (nexusVoicePractice.busy() || oralBusy || dailyGradeAbort) return;
       const day = date.value,
         answer = recall.value.trim();
       if (!day || day > today()) {
@@ -1568,7 +2211,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     }),
   );
   function fillDaily() {
-    nexusVoicePractice.cancel();
+    nexusVoicePractice.cancelOwner(daily);
     if (dailyGradeAbort) dailyGradeAbort.abort();
     dailyGradeAbort = null;
     dailyVoiceResult.textContent = '';
@@ -1603,6 +2246,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       prior.hidden = false;
     }),
     button('日常記録を保存', () => {
+      if (nexusVoicePractice.busy() || dailyGradeAbort) {
+        say('音声入力・照合を終了してから保存してください。');
+        return;
+      }
       try {
         if (!date.value || date.value > today()) throw Error('日付を確認してください');
         const d = {
@@ -1623,8 +2270,11 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
           change((v) => {
             v.daily[date.value] = d;
           })
-        )
+        ) {
           renderStats();
+          refreshDelayed();
+          renderDailyMenu();
+        }
       } catch (e) {
         say(e.message);
       }
@@ -1634,6 +2284,341 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     daily,
     '疲労や活動後の症状悪化がある日は、課題を減らすか休止してください。未実施は失敗として扱いません。持続する強い疲労や記憶の問題は医療機関に相談してください。',
   );
+  const dailyMenu = section(root, '1-B｜今日の練習メニュー');
+  dailyMenu.id = 'cognitiveDailyMenu';
+  note(
+    dailyMenu,
+    '保存済みの今日の体調を参考にした任意の練習案です。医学的な判定ではありません。疲れや症状悪化を感じたらいつでも休止してください。',
+  );
+  const menuBody = el('div');
+  dailyMenu.append(menuBody);
+  const practiceTypes = [
+    ['recall', '過去の出来事の想起'],
+    ['cards', '期限が来た暗記カード'],
+    ['oral', '業務指示・説明・報告'],
+    ['transfer', '応用課題'],
+    ['other', 'その他の認知練習'],
+  ];
+  const timeType = field(dailyMenu, '計測する練習', 'select');
+  for (const [value, label] of practiceTypes) {
+    const option = el('option', label);
+    option.value = value;
+    timeType.append(option);
+  }
+  const timeDisplay = note(dailyMenu, '');
+  timeDisplay.id = 'cognitivePracticeTime';
+  const timeHistory = note(dailyMenu, '');
+  let timeRun = null,
+    timeAccumulated = 0,
+    timeDay = null,
+    timeTicker = null;
+  const elapsedPractice = () =>
+    timeAccumulated + (timeRun === null ? 0 : performance.now() - timeRun);
+  function renderPracticeTimer() {
+    const seconds = Math.floor(elapsedPractice() / 1000);
+    timeDisplay.textContent =
+      (timeRun === null ? '停止中' : '計測中') +
+      '｜' +
+      Math.floor(seconds / 60) +
+      '分' +
+      (seconds % 60) +
+      '秒';
+    timeType.disabled = timeRun !== null || timeAccumulated > 0;
+    timeStart.disabled = timeRun !== null;
+    timePause.disabled = timeRun === null;
+    timeSave.disabled = timeRun !== null || seconds < 1;
+    timeReset.disabled = timeRun === null && timeAccumulated === 0;
+  }
+  function pausePracticeTimer() {
+    if (timeRun !== null) timeAccumulated = elapsedPractice();
+    timeRun = null;
+    if (timeTicker !== null) clearInterval(timeTicker);
+    timeTicker = null;
+    renderPracticeTimer();
+  }
+  function resetPracticeTimer() {
+    pausePracticeTimer();
+    timeAccumulated = 0;
+    timeDay = null;
+    renderPracticeTimer();
+  }
+  const timeStart = button('計測開始・再開', () => {
+    if (timeRun !== null || document.hidden || pane.hidden) return;
+    if (timeDay !== null && timeDay !== today()) {
+      say('日付が変わりました。前の計測を保存またはリセットしてください。');
+      return;
+    }
+    timeDay = today();
+    timeRun = performance.now();
+    timeTicker = setInterval(() => {
+      if (today() !== timeDay) pausePracticeTimer();
+      else renderPracticeTimer();
+    }, 1000);
+    renderPracticeTimer();
+  });
+  const timePause = button('計測を一時停止', pausePracticeTimer);
+  const timeSave = button('練習時間を保存', () => {
+    const seconds = Math.floor(timeAccumulated / 1000);
+    if (timeRun !== null || seconds < 1 || !timeDay) return;
+    if (
+      change((v) => {
+        if (!Array.isArray(v.practiceTimeReviews)) v.practiceTimeReviews = [];
+        v.practiceTimeReviews.push({ day: timeDay, type: timeType.value, seconds });
+      })
+    ) {
+      resetPracticeTimer();
+      renderDailyMenu();
+    }
+  });
+  const timeReset = button('計測をリセット', () => {
+    if (confirm('未保存の計測時間を破棄しますか？')) resetPracticeTimer();
+  });
+  actions(dailyMenu, timeStart, timePause, timeSave, timeReset);
+  note(
+    dailyMenu,
+    '計測は任意です。別の画面やタブに移動すると停止します。手入力した練習時間とは合算しません。',
+  );
+  function renderDailyMenu() {
+    menuBody.replaceChildren();
+    const v = load();
+    if (!v) return;
+    const d = v.daily[today()];
+    const dueCount = v.cards.filter((c) => c.due <= today()).length;
+    const hasFatigue = Number.isFinite(d?.fatigue) && d.fatigue >= 0 && d.fatigue <= 10;
+    if (d?.worsening === 'yes' || (hasFatigue && d.fatigue >= 7)) {
+      note(menuBody, '休止を優先：無理に課題を進めず、必要なら外部メモで予定を確認してください。');
+    } else if (!hasFatigue || d?.worsening !== 'no') {
+      note(menuBody, '体調未確認：今日の体調を確認し、無理のない範囲で練習してください。');
+    } else {
+      note(menuBody, d.fatigue >= 4 ? '軽めの練習案（任意）' : '今日の練習案（任意）');
+      note(menuBody, '過去の出来事を1件思い出す');
+      if (dueCount) note(menuBody, '期限が来たカードを1枚復習（残り ' + dueCount + '枚）');
+      if (d.fatigue < 4) note(menuBody, '業務指示・説明の練習を1題');
+    }
+    const rows = Array.isArray(v.practiceTimeReviews) ? v.practiceTimeReviews : [];
+    const current = rows.filter((row) => row.day === today() && Number.isFinite(row.seconds));
+    const total = current.reduce((sum, row) => sum + Math.max(0, row.seconds), 0);
+    timeHistory.textContent =
+      '今日の計測記録：' +
+      current.length +
+      '件・' +
+      Math.floor(total / 60) +
+      '分' +
+      (total % 60) +
+      '秒';
+  }
+  renderPracticeTimer();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pausePracticeTimer();
+  });
+  window.addEventListener('pagehide', pausePracticeTimer);
+  new MutationObserver(() => {
+    if (pane.hidden) pausePracticeTimer();
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+
+  const delayed = section(root, '1-A｜過去の出来事を思い出す');
+  delayed.id = 'cognitiveDelayedRecall';
+  note(
+    delayed,
+    '過去に自分で記録した出来事を、日付だけを手がかりに思い出します。思い出せない場合も練習として記録できます。記録のない日は出題しません。',
+  );
+  const recallDate = field(delayed, '思い出す日付', 'select');
+  const delayedAnswer = field(delayed, '思い出したこと（空欄でも照合できます）', 'textarea');
+  const delayedStatus = note(delayed, '');
+  delayedStatus.setAttribute('role', 'status');
+  const delayedReference = el('pre');
+  delayedReference.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+  delayedReference.hidden = true;
+  delayed.append(delayedReference);
+  const delayedHistory = el('div');
+  let delayedSession = null;
+  const delayedSay = (s) => (delayedStatus.textContent = s);
+  const beginDelayed = button('想起を開始', () => {
+    if (delayedSession || nexusVoicePractice.busy()) return;
+    const v = load(),
+      sourceDate = recallDate.value,
+      reference = v?.daily[sourceDate]?.event;
+    if (!v || typeof reference !== 'string' || !reference.trim() || sourceDate >= today()) {
+      delayedSay('過去の記録がある日付を選択してください。');
+      return;
+    }
+    const reviews = Array.isArray(v.eventRecallReviews) ? v.eventRecallReviews : [];
+    if (reviews.some((x) => x.sourceDate === sourceDate && x.day === today())) {
+      delayedSay('この日付は本日すでに照合済みです。別の日付を選択してください。');
+      return;
+    }
+    delayedSession = { sourceDate, reference, day: today(), revealed: false };
+    delayedAnswer.value = '';
+    recallDate.disabled = true;
+    beginDelayed.disabled = true;
+    delayedAnswer.disabled = false;
+    delayedMic.disabled = false;
+    delayedReveal.disabled = false;
+    delayedSay('記録を見ずに思い出してください。分からない部分を推測する必要はありません。');
+  });
+  const delayedMic = nexusVoiceButton(
+    button('マイク入力', () => {
+      if (!delayedSession || delayedSession.revealed) return;
+      nexusVoicePractice.start(delayedAnswer, delayedSay, {
+        owner: delayed,
+        remote: true,
+        allowRemote: true,
+        sensitive: true,
+        allowed: () => !pane.hidden && !!delayedSession && !delayedSession.revealed,
+      });
+    }),
+  );
+  const delayedReveal = button('記録を表示して照合', () => {
+    if (!delayedSession || delayedSession.revealed) return;
+    if (nexusVoicePractice.busy()) {
+      delayedSay('マイクを終了してから照合してください。');
+      return;
+    }
+    delayedSession.revealed = true;
+    delayedAnswer.readOnly = true;
+    delayedMic.disabled = true;
+    delayedReveal.disabled = true;
+    delayedReference.textContent = delayedSession.reference;
+    delayedReference.hidden = false;
+    for (const b of delayedScores) b.disabled = false;
+    delayedSay('当時の記録と比べて自己評価してください。記録外の出来事の真偽は判定しません。');
+  });
+  const delayedScores = [
+    [0, '思い出せなかった'],
+    [0.5, '一部思い出せた'],
+    [1, 'ほぼすべて思い出せた'],
+  ].map(([score, label]) =>
+    button(label, () => {
+      const session = delayedSession;
+      if (!session?.revealed) return;
+      if (session.day !== today()) {
+        delayedSay('日付が変わりました。中止して新たに練習してください。');
+        return;
+      }
+      const ok = change((v) => {
+        if (v.daily[session.sourceDate]?.event !== session.reference)
+          throw Error('元の記録が更新されました。練習をやり直してください');
+        if (!Array.isArray(v.eventRecallReviews)) v.eventRecallReviews = [];
+        const alreadyReviewed = v.eventRecallReviews.some(
+          (x) => x.sourceDate === session.sourceDate && x.day === session.day,
+        );
+        if (alreadyReviewed) throw Error('本日の照合は保存済みです');
+        v.eventRecallReviews.push({
+          sourceDate: session.sourceDate,
+          day: session.day,
+          interval: days(session.sourceDate, session.day),
+          score,
+          method: 'self',
+        });
+      });
+      if (ok) {
+        resetDelayed();
+        refreshDelayed();
+        delayedSay('自己評価を保存しました。回答文は新たに保存していません。');
+      }
+    }),
+  );
+  function resetDelayed() {
+    nexusVoicePractice.cancelOwner(delayed);
+    delayedSession = null;
+    recallDate.disabled = false;
+    beginDelayed.disabled = false;
+    delayedAnswer.value = '';
+    delayedAnswer.readOnly = false;
+    delayedAnswer.disabled = true;
+    delayedMic.disabled = true;
+    delayedReveal.disabled = true;
+    delayedReference.hidden = true;
+    delayedReference.textContent = '';
+    for (const b of delayedScores) b.disabled = true;
+  }
+  function refreshDelayed() {
+    const v = load();
+    if (!v) {
+      resetDelayed();
+      beginDelayed.disabled = true;
+      delayedSay('記録を読み込めません。');
+      return;
+    }
+    const reviews = Array.isArray(v.eventRecallReviews) ? v.eventRecallReviews : [];
+    if (delayedSession && v.daily[delayedSession.sourceDate]?.event !== delayedSession.reference) {
+      resetDelayed();
+      delayedSay('元の記録が変更されたため練習を中止しました。');
+    }
+    if (!delayedSession) {
+      const previous = recallDate.value;
+      const available = Object.keys(v.daily)
+        .filter(
+          (d) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+            d < today() &&
+            Number.isFinite(days(d, today())) &&
+            typeof v.daily[d]?.event === 'string' &&
+            v.daily[d].event.trim() &&
+            !reviews.some((x) => x.sourceDate === d && x.day === today()),
+        )
+        .sort()
+        .reverse();
+      recallDate.replaceChildren();
+      for (const d of available) {
+        const option = el('option', d + '（' + days(d, today()) + '日前）');
+        option.value = d;
+        recallDate.append(option);
+      }
+      recallDate.value = available.includes(previous)
+        ? previous
+        : available.find((d) => days(d, today()) >= 7) || available[0] || '';
+      beginDelayed.disabled = !available.length;
+      if (!available.length) delayedSay('出題できる未照合の過去記録はありません。');
+    }
+    delayedHistory.replaceChildren();
+    delayedHistory.append(el('h4', '日数別の想起練習（自己評価）'));
+    for (const [min, max, label] of [
+      [1, 6, '1〜6日'],
+      [7, 13, '7〜13日'],
+      [14, 29, '14〜29日'],
+      [30, Infinity, '30日以上'],
+    ]) {
+      const group = reviews.filter(
+        (x) => x.interval >= min && x.interval <= max && [0, 0.5, 1].includes(x.score),
+      );
+      note(
+        delayedHistory,
+        label +
+          '：' +
+          (group.length
+            ? Math.round((100 * group.reduce((sum, x) => sum + x.score, 0)) / group.length) +
+              '%（' +
+              group.length +
+              '回）'
+            : '未記録'),
+      );
+    }
+    note(delayedHistory, '自己評価の平均であり、記憶能力の診断値ではありません。');
+  }
+  actions(
+    delayed,
+    beginDelayed,
+    delayedMic,
+    button('マイク終了', () => nexusVoicePractice.finish(delayedSay, delayed)),
+    delayedReveal,
+    button('中止（記録しない）', () => {
+      resetDelayed();
+      refreshDelayed();
+      delayedSay('練習を中止しました。');
+    }),
+  );
+  actions(delayed, ...delayedScores);
+  delayed.append(delayedHistory);
+  resetDelayed();
+  refreshDelayed();
+  new MutationObserver(() => {
+    if (pane.hidden) {
+      nexusVoicePractice.cancelOwner(delayed);
+    } else {
+      refreshDelayed();
+    }
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   const cards = section(root, '2｜自分の知識を間隔反復');
   note(
     cards,
@@ -2409,6 +3394,45 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ],
     },
     {
+      id: 'work-school-led-v1',
+      title: '学校LED改修｜指示の聞き取り',
+      question:
+        '今日の15時までに、学校の照明器具台帳と平面図を照合してください。器具数が異なる教室は別表にまとめ、授業中は現地確認を行わないでください。未確認の箇所は未確認と明記し、係長へ報告してください。',
+      criteria: [
+        '今日の15時までという期限を把握する',
+        '器具台帳と平面図を照合する',
+        '器具数が異なる教室を別表にする',
+        '授業中の現地確認を避ける',
+        '未確認箇所を明記して係長へ報告する',
+      ],
+    },
+    {
+      id: 'work-generator-v1',
+      title: '非常用発電設備更新｜資料整理',
+      question:
+        '明日の午前中までに、庁舎の非常用発電設備の既存図面、点検記録、負荷一覧を整理してください。資料間で容量が一致しない場合は推定で修正せず、相違点を記録してください。現場操作はせず、担当者に確認してから係長へ報告してください。',
+      criteria: [
+        '明日の午前中までという期限を把握する',
+        '既存図面・点検記録・負荷一覧を整理する',
+        '容量の相違点を記録し推定で修正しない',
+        '現場操作をしない',
+        '担当者に確認してから係長へ報告する',
+      ],
+    },
+    {
+      id: 'work-pump-report-v1',
+      title: '浄水施設｜異常連絡と優先判断',
+      question:
+        'ポンプの振動が増えたとの連絡がありました。測定値と発生時刻は未確認です。まず運転担当者に状況を確認し、設備の操作は行わず、施設の安全手順に従って責任者に連絡してください。確認できた事実と未確認事項を分けて記録してください。',
+      criteria: [
+        '振動増加は連絡情報で測定値・発生時刻は未確認と区別する',
+        '運転担当者に状況を確認する',
+        '設備の無断操作をしない',
+        '施設の安全手順に従い責任者に連絡する',
+        '確認済みの事実と未確認事項を区別して記録する',
+      ],
+    },
+    {
       id: 'power-v1',
       title: '三相交流の技術説明',
       question:
@@ -2422,6 +3446,59 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       ],
     },
   ];
+  oralCases.push(
+    {
+      id: 'explain-breaker-v1',
+      title: '専門用語を一般の人に説明',
+      question:
+        '電気を専門としない施設職員に、漏電遮断器がなぜ必要なのかを説明してください。難しい用語を使う場合は意味も説明してください。',
+      criteria: [
+        '電流が本来の経路から外へ漏れる異常を説明する',
+        '漏電を検出すると電路を遮断することを説明する',
+        '感電などの危険を低減する目的を説明する',
+        'すべての感電事故を防げるとは断定しない',
+      ],
+    },
+    {
+      id: 'summary-lighting-v1',
+      title: '情報の要約・優先順位',
+      question:
+        '学校の照明を調査した結果、120台中12台が不点灯でした。うち3台は避難経路付近です。交換部品の在庫は未確認で、授業中は作業できません。この内容を係長へ短く報告してください。',
+      criteria: [
+        '120台中12台が不点灯という事実を報告する',
+        '避難経路付近の3台を優先確認事項とする',
+        '交換部品の在庫は未確認と伝える',
+        '授業時間を避ける作業条件を伝える',
+        '次の確認や対応案と確認済みの事実を区別する',
+      ],
+    },
+    {
+      id: 'explain-transformer-v1',
+      title: '原理・理由・具体例の説明',
+      question:
+        '変圧器はなぜ交流の電圧を変えられるのか、原理と巻数比の関係を説明し、用途の具体例を一つ挙げてください。',
+      criteria: [
+        '交流電流による変化する磁束を説明する',
+        '電磁誘導により二次巻線に起電力が生じることを説明する',
+        '理想変圧器では電圧比が巻数比に等しいことを示す',
+        '電圧を変換する用途の具体例を挙げる',
+      ],
+    },
+    {
+      id: 'report-unknown-v1',
+      title: '事実・推測・次の行動を区別',
+      question:
+        '施設の分電盤付近で異音がするとの連絡を受けました。発生時刻と原因は不明です。自分はまだ現場を見ていません。上司への報告と、これから確認することを説明してください。',
+      criteria: [
+        '異音は連絡を受けた情報であり自分の確認ではないと区別する',
+        '発生時刻・原因は未確認と伝える',
+        '安全確保と担当者への連絡を優先する',
+        '無断操作や原因の断定を避ける',
+        '発生条件や場所などの確認事項を挙げる',
+      ],
+    },
+  );
+  oral.id = 'cognitiveOralPractice';
   const oralSource = field(oral, '出題元', 'select');
   for (const [value, label] of [
     ['practice', '仮想実務・技術説明'],
@@ -2493,6 +3570,19 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const oralQuestion = el('p');
   oralQuestion.style.whiteSpace = 'pre-wrap';
   oral.append(oralQuestion);
+  const instructionVisibility = button('課題文を隠す', () => {
+    if (!currentOral()) return;
+    oralQuestion.hidden = !oralQuestion.hidden;
+    instructionVisibility.textContent = oralQuestion.hidden ? '課題文を再表示' : '課題文を隠す';
+    oralSay(
+      oralQuestion.hidden
+        ? '課題文を隠しました。問題を読み上げるボタンで聞き取り練習ができます。'
+        : '課題文を再表示しました。',
+    );
+  });
+  instructionVisibility.id = 'cognitiveInstructionVisibility';
+  actions(oral, instructionVisibility);
+  note(oral, '聞き取り練習では課題文を隠してください。必要ならいつでも再表示できます。');
   const oralModel = field(oral, 'Ollamaでインストール済みのローカルモデル名', 'input', 'text');
   oralModel.id = 'nexusVoiceModel';
   oralModel.placeholder = '例：qwen3:8b（導入済みの場合）';
@@ -2510,10 +3600,10 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   oralStatus.setAttribute('role', 'status');
   const oralOut = el('div');
   oral.append(oralOut);
-  let oralRecognition = null,
-    oralBusy = false,
+  let oralBusy = false,
     oralAbort = null,
     oralVersion = 0,
+    oralReadVersion = 0,
     oralResult = null,
     oralStarted = null,
     oralSeconds = null,
@@ -2541,13 +3631,13 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     resetOral();
   }
   function stopMic() {
-    if (oralRecognition) nexusVoicePractice.cancel();
-    oralRecognition = null;
+    nexusVoicePractice.cancelOwner(oralText);
   }
   function cancelOral() {
     oralVersion++;
+    oralReadVersion++;
     stopMic();
-    window.speechSynthesis?.cancel();
+    nexusSpeechOutput.cancel(oralText);
     if (oralAbort) oralAbort.abort();
     oralAbort = null;
     oralBusy = false;
@@ -2560,14 +3650,26 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     oralQuestion.textContent =
       currentOral()?.question ||
       '出題できるカードがありません。出題元を変更するかカードを登録してください。';
+    oralQuestion.hidden = false;
+    instructionVisibility.textContent = '課題文を隠す';
+    instructionVisibility.disabled = !currentOral();
     oralText.value = '';
+    selfRecorded = false;
     oralInput = 'typed';
     oralResult = null;
     oralOut.replaceChildren();
+    clearSelfReview();
     oralSay('回答を入力してください。採点前に正答基準は表示しません。');
   }
-  function beginSpeech(remote = false) {
-    if (oralBusy || oralRecognition || nexusVoicePractice.busy()) {
+  function beginSpeech(automatic = false) {
+    oralReadVersion++;
+    if (
+      pane.hidden ||
+      document.hidden ||
+      oralBusy ||
+      nexusVoicePractice.busy() ||
+      nexusSpeechOutput.busy()
+    ) {
       oralSay('採点または別の音声入力中です。');
       return;
     }
@@ -2575,38 +3677,46 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       oralSay('先に課題を選択してください。');
       return;
     }
-    if (remote && oralSource.value !== 'practice') {
-      oralSay('外部音声認識は架空の仮想実務課題のみ利用できます。');
-      return;
-    }
     oralResult = null;
     oralOut.replaceChildren();
     oralStarted = performance.now();
     oralSeconds = null;
-    const started = nexusVoicePractice.start(oralText, oralSay, {
-      remote,
-      allowRemote: oralSource.value === 'practice',
+    nexusVoicePractice.start(oralText, oralSay, {
+      practiceSession: automatic === true && oralSource.value === 'practice',
+      remote: true,
+      allowRemote: true,
+      sensitive: oralSource.value !== 'practice',
       allowed: () => !pane.hidden && !oralBusy,
       changed: () => {
         oralInput = 'speech';
       },
       ended: () => {
-        oralRecognition = null;
-        oralSeconds = Math.round((performance.now() - oralStarted) / 1000);
+        oralSeconds =
+          oralStarted === null ? null : Math.round((performance.now() - oralStarted) / 1000);
       },
     });
-    oralRecognition = started ? true : null;
   }
+  const oralAutoVoice = el('input');
+  oralAutoVoice.type = 'checkbox';
+  oralAutoVoice.checked = true;
+  oralAutoVoice.id = 'memOralAutoVoice';
+  const oralAutoLabel = el('label');
+  oralAutoLabel.append(
+    oralAutoVoice,
+    document.createTextNode(' 架空の課題開始後にマイクを自動でON'),
+  );
+  oral.append(oralAutoLabel);
   actions(
     oral,
-    button('日本語音声認識を準備', () => nexusVoicePractice.prepare(oralSay)),
-    button('マイク開始', () => beginSpeech(false)),
-    button('ブラウザ標準認識で開始（模擬実務のみ）', () => beginSpeech(true)),
-    button('マイク終了', () => nexusVoicePractice.finish()),
+    nexusVoiceButton(button('マイク入力', () => beginSpeech())),
+    button('マイク終了', () => {
+      oralReadVersion++;
+      nexusVoicePractice.finish(oralSay, oralText);
+    }),
   );
   note(
     oral,
-    '端末内音声認識が使えない場合、架空の課題のみ外部処理を明示許可できます。個人のカードや機密は送らないでください。',
+    '架空の課題は許可後に自動でマイク入力できます。個人カードは手動開始・個別同意が必要です。機密情報は話さないでください。AI採点はローカルAIを使用します。',
   );
   function validateOral(raw, task) {
     if (
@@ -2717,7 +3827,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       note(oralOut, '判定が不確実なため統計には保存しません。回答や採点根拠を確認してください。');
   }
   async function gradeOral() {
-    if (oralBusy || oralRecognition) {
+    if (oralBusy || nexusVoicePractice.busy()) {
       oralSay('音声入力を終了してから採点してください。');
       return;
     }
@@ -2773,7 +3883,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       if (body.model !== model || body.version !== '1.0.0')
         throw Error('AI gateway version/model mismatch');
       const result = validateOral(body, task);
-      if (id !== oralVersion) return;
+      if (ctrl.signal.aborted || id !== oralVersion) return;
       const normalize = (s) => s.normalize('NFKC').replace(/\s+/g, '');
       if (
         result.rows.some(
@@ -2801,16 +3911,255 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }
   }
+  const selfResult = el('div');
+  selfResult.id = 'cognitiveOralSelfResult';
+  let selfTask = null;
+  let selfRecorded = false;
+  function clearSelfReview() {
+    selfTask = null;
+    selfResult.replaceChildren();
+  }
+  function showSelfReview() {
+    if (oralBusy || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+      oralSay('音声入力・読み上げ・採点を終了してから照合してください。');
+      return;
+    }
+    if (selfRecorded) {
+      oralSay('この練習は記録済みです。再練習する場合は回答をクリアして開始してください。');
+      return;
+    }
+    const task = currentOral();
+    const answer = oralText.value.trim();
+    if (!task || !answer) {
+      oralSay('課題を選び、先に自分の言葉で回答してください。');
+      return;
+    }
+    if (selfTask?.task === task && selfTask.answer === answer) return;
+    clearSelfReview();
+    const attempt = { task, answer, saved: false };
+    selfTask = attempt;
+    selfResult.append(el('h4', '自己照合｜説明に含められた内容'));
+    note(selfResult, '自分の回答と基準を見比べて選択してください。AI接続は不要です。');
+    const selections = task.criteria.map((criterion) => {
+      const select = field(selfResult, criterion, 'select');
+      for (const [value, label] of [
+        ['', '未評価'],
+        ['0', '説明できなかった'],
+        ['1', '一部説明できた'],
+        ['2', '十分に説明できた'],
+      ]) {
+        const option = el('option', label);
+        option.value = value;
+        select.append(option);
+      }
+      return select;
+    });
+    const resultText = note(selfResult, '');
+    const saveSelf = button('自己評価を記録', () => {
+      if (selfTask !== attempt || attempt.saved || selfRecorded || currentOral() !== task) return;
+      if (oralText.value.trim() !== answer || nexusVoicePractice.busy() || oralBusy) return;
+      if (selections.some((select) => select.value === '')) {
+        resultText.textContent = 'すべての項目を評価してください。';
+        return;
+      }
+      const scores = selections.map((select) => Number(select.value));
+      const points = scores.reduce((sum, score) => sum + score, 0);
+      const max = scores.length * 2;
+      if (
+        change((v) => {
+          if (!Array.isArray(v.oralSelfReviews)) v.oralSelfReviews = [];
+          v.oralSelfReviews.push({
+            day: today(),
+            task: task.id,
+            rubricVersion: 1,
+            method: 'self',
+            points,
+            max,
+            scores,
+          });
+        })
+      ) {
+        attempt.saved = true;
+        selfRecorded = true;
+        saveSelf.disabled = true;
+        for (const select of selections) select.disabled = true;
+        resultText.textContent = '自己評価：' + points + '/' + max + '（回答文は保存していません）';
+        renderSelfHistory();
+      }
+    });
+    actions(selfResult, saveSelf, button('照合を閉じる', clearSelfReview));
+  }
+  const selfProgress = el('div');
+  selfProgress.id = 'cognitiveOralProgress';
+  selfProgress.append(el('h4', '説明・報告練習の長期推移'));
+  note(
+    selfProgress,
+    '同じ課題・採点基準の自己評価だけを比較します。初回記録は未経験を保証せず、反復成績は実務への転移を保証しません。',
+  );
+  const progressTask = field(selfProgress, '推移を確認する課題', 'select');
+  for (const task of oralCases) {
+    const option = el('option', task.title);
+    option.value = task.id;
+    progressTask.append(option);
+  }
+  const progressPeriod = field(selfProgress, '集計期間', 'select');
+  for (const [value, label] of [
+    ['30', '直近30日'],
+    ['90', '直近90日'],
+  ]) {
+    const option = el('option', label);
+    option.value = value;
+    progressPeriod.append(option);
+  }
+  const progressBody = el('div');
+  selfProgress.append(progressBody);
+  function renderSelfProgress() {
+    progressBody.replaceChildren();
+    const task = oralCases.find((item) => item.id === progressTask.value);
+    const v = load();
+    if (!task || !v) return;
+    const saved = Array.isArray(v.oralSelfReviews) ? v.oralSelfReviews : [];
+    const records = saved
+      .filter(
+        (r) =>
+          r.task === task.id &&
+          r.method === 'self' &&
+          r.rubricVersion === 1 &&
+          typeof r.day === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(r.day) &&
+          r.day <= today() &&
+          Number.isFinite(days(r.day, today())) &&
+          Array.isArray(r.scores) &&
+          r.scores.length === task.criteria.length &&
+          r.scores.every((score) => [0, 1, 2].includes(score)) &&
+          r.max === task.criteria.length * 2 &&
+          r.points === r.scores.reduce((sum, score) => sum + score, 0),
+      )
+      .sort((a, b) => a.day.localeCompare(b.day));
+    if (!records.length) {
+      note(progressBody, '未記録');
+      return;
+    }
+    const first = records[0];
+    const percent = (r) => Math.round((100 * r.points) / r.max);
+    note(progressBody, '初回記録：' + first.day + '｜' + percent(first) + '%');
+    const repeat = records.slice(1);
+    if (!repeat.length) {
+      note(progressBody, '反復記録なし');
+      return;
+    }
+    const latest = repeat[repeat.length - 1];
+    const delta = percent(latest) - percent(first);
+    note(
+      progressBody,
+      '最新反復：' + latest.day + '｜' + percent(latest) + '%（反復 ' + repeat.length + '回）',
+    );
+    note(progressBody, '初回との差：' + (delta > 0 ? '+' : '') + delta + 'ポイント');
+    const length = progressPeriod.value === '90' ? 90 : 30;
+    const dates = Array.from({ length }, (_, i) => plus(today(), i - length + 1));
+    const groups = dates.map((d) => repeat.filter((r) => r.day === d));
+    const values = groups.map((group) =>
+      group.length ? group.reduce((sum, row) => sum + percent(row), 0) / group.length : null,
+    );
+    if (groups.some((group) => group.length)) {
+      chart(progressBody, '反復成績の日別平均（%）', dates, values, 100);
+      note(
+        progressBody,
+        '期間内の反復：' + groups.reduce((sum, group) => sum + group.length, 0) + '回',
+      );
+    } else {
+      note(progressBody, '選択期間内の反復記録なし');
+    }
+    progressBody.append(el('h4', '項目別の初回と最新反復'));
+    task.criteria.forEach((criterion, i) => {
+      note(progressBody, criterion + '：' + first.scores[i] + '/2 → ' + latest.scores[i] + '/2');
+    });
+  }
+  progressTask.addEventListener('change', renderSelfProgress);
+  progressPeriod.addEventListener('change', renderSelfProgress);
+  const selfHistory = el('div');
+  selfHistory.id = 'cognitiveOralSelfHistory';
+  function renderSelfHistory() {
+    selfHistory.replaceChildren();
+    selfHistory.append(el('h4', '自己評価の履歴（AI採点とは別集計）'));
+    const saved = load()?.oralSelfReviews;
+    const rows = Array.isArray(saved) ? saved : [];
+    renderSelfProgress();
+    renderPracticePriority(rows);
+    const recent = rows.filter((r) => r.method === 'self' && r.max > 0).slice(-10);
+    if (!recent.length) note(selfHistory, '未記録');
+    for (const r of recent) {
+      const title =
+        oralCases.find((task) => task.id === r.task)?.title ||
+        linkedTasks.find((task) => task.id === r.task)?.title ||
+        '登録カード';
+      note(selfHistory, r.day + '｜' + title + '｜' + r.points + '/' + r.max);
+    }
+  }
+  const practicePriority = el('div');
+  practicePriority.id = 'cognitivePracticePriority';
+  function renderPracticePriority(rows) {
+    practicePriority.replaceChildren();
+    practicePriority.append(el('h4', '次に練習する課題'));
+    note(
+      practicePriority,
+      '同一課題の直近5回の自己評価から、3回以上記録がある場合だけ練習候補を表示します。AI採点・診断とは別です。',
+    );
+    const candidates = [];
+    for (const task of oralCases) {
+      const records = rows
+        .filter(
+          (r) =>
+            r.task === task.id &&
+            r.method === 'self' &&
+            r.rubricVersion === 1 &&
+            Array.isArray(r.scores) &&
+            r.scores.length === task.criteria.length &&
+            r.scores.every((score) => [0, 1, 2].includes(score)),
+        )
+        .slice(-5);
+      if (records.length < 3) continue;
+      const means = task.criteria.map(
+        (_, i) => records.reduce((sum, row) => sum + row.scores[i], 0) / records.length,
+      );
+      const lowest = Math.min(...means);
+      if (lowest === 2) continue;
+      candidates.push({ task, count: records.length, lowest, index: means.indexOf(lowest) });
+    }
+    candidates.sort((a, b) => a.lowest - b.lowest || b.count - a.count);
+    const best = candidates[0];
+    if (!best) {
+      note(practicePriority, '現時点では優先候補なし（記録不足、または全項目が十分）。');
+      return;
+    }
+    note(practicePriority, 'おすすめ：' + best.task.title + '（' + best.count + '回の自己評価）');
+    note(practicePriority, '重点項目：' + best.task.criteria[best.index]);
+    note(practicePriority, '項目平均：' + best.lowest.toFixed(1) + '/2');
+    const openTask = button('この課題を練習', () => {
+      if (oralBusy || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) {
+        oralSay('音声処理・採点を終了してから課題を変更してください。');
+        return;
+      }
+      if (oralText.value.trim() && !confirm('現在の回答を消して課題を変更しますか？')) return;
+      oralSource.value = 'practice';
+      reloadOralTasks();
+      oralChoice.value = best.task.id;
+      resetOral();
+    });
+    actions(practicePriority, openTask);
+  }
   const gradeButton = button('ローカルAIで自動採点', gradeOral);
   actions(
     oral,
     gradeButton,
+    button('自分で答え合わせ（AI不要）', showSelfReview),
     button('採点・音声を中止', () => {
       cancelOral();
       oralSay('中止しました。');
     }),
     button('回答をクリア', resetOral),
   );
+  oral.append(selfResult, practicePriority, selfProgress, selfHistory);
   const oralHistory = el('div');
   oral.append(oralHistory);
   function renderOralHistory() {
@@ -2848,6 +4197,12 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      oralReadVersion++;
+      nexusSpeechOutput.cancel(oralText);
+    }
+  });
   oralSource.addEventListener('change', reloadOralTasks);
   oralChoice.addEventListener('change', resetOral);
   actions(
@@ -2861,6 +4216,14 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         Math.floor(Math.random() * (pool.length || choices.length))
       ].id;
       resetOral();
+      if (
+        oralAutoVoice.checked &&
+        oralSource.value === 'practice' &&
+        !pane.hidden &&
+        !document.hidden &&
+        nexusVoicePractice.authorizePractice()
+      )
+        beginSpeech(true);
     }),
     button('問題を読み上げる', () => {
       const task = currentOral();
@@ -2868,28 +4231,49 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         oralSay('読み上げを利用できません。');
         return;
       }
-      if (oralRecognition || oralBusy) return;
-      const voice = window.speechSynthesis
-        .getVoices()
-        .find((v) => v.lang.startsWith('ja') && v.localService);
-      if (!voice) {
-        oralSay('端末内日本語音声が見つかりません。');
+      if (oralBusy || nexusVoicePractice.busy()) {
+        oralSay('先に音声入力を終了してください。');
         return;
       }
-      const u = new window.SpeechSynthesisUtterance(task.question);
-      u.voice = voice;
-      u.lang = 'ja-JP';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
+      const auto =
+        oralAutoVoice.checked &&
+        oralSource.value === 'practice' &&
+        !pane.hidden &&
+        !document.hidden &&
+        nexusVoicePractice.authorizePractice();
+      const version = ++oralReadVersion;
+      nexusSpeechOutput.speak(
+        oralText,
+        task.question,
+        0.9,
+        oralSay,
+        () => {
+          if (
+            auto &&
+            oralAutoVoice.checked &&
+            version === oralReadVersion &&
+            currentOral() === task &&
+            !pane.hidden &&
+            !document.hidden &&
+            !oralBusy
+          )
+            beginSpeech(true);
+          else if (version === oralReadVersion) oralSay('読み上げ終了。回答してください。');
+        },
+        (message) => {
+          if (version === oralReadVersion) oralSay(message);
+        },
+      );
     }),
   );
   oralText.addEventListener('input', () => {
     if (oralBusy) cancelOral();
     oralResult = null;
     oralOut.replaceChildren();
+    clearSelfReview();
   });
   function cancelDailyVoice() {
-    nexusVoicePractice.cancel();
+    nexusVoicePractice.cancelOwner(daily);
     if (dailyGradeAbort) dailyGradeAbort.abort();
     dailyGradeAbort = null;
   }
@@ -2906,6 +4290,190 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   reloadOralTasks();
   renderOralHistory();
+  renderSelfHistory();
+
+  const transfer = section(root, '4-A｜応用課題・初回挑戦');
+  transfer.id = 'cognitiveTransferPractice';
+  note(
+    transfer,
+    '通常の練習とは別の模擬課題です。このブラウザで未出題のものを一度だけ出します。中断も出題済みとして扱います。実際の初見や職務能力を保証する検査ではありません。',
+  );
+  const transferCases = [
+    {
+      id: 'transfer-emergency-light-v1',
+      question:
+        '体育館の非常照明を確認したところ、試験結果が台帳と一致しないとの連絡がありました。明日の午前中に担当者へ状況を説明する必要があります。調査と報告をどう進めますか？',
+      criteria: [
+        '連絡情報と自分で確認した事実を区別する',
+        '台帳と試験記録を照合し相違点を整理する',
+        '安全に配慮し担当者に確認する',
+        '明日の午前中という期限を把握する',
+        '未確認事項と次の対応案を分けて報告する',
+      ],
+    },
+    {
+      id: 'transfer-ventilation-v1',
+      question:
+        '施設の換気設備更新のため、二つの参考見積を受け取りました。金額は異なりますが、対象機器の範囲も異なります。係長から比較結果の説明を求められました。どう対応しますか？',
+      criteria: [
+        '金額だけで優劣を決めない',
+        '対象機器・工事範囲を同じ条件で比較する',
+        '見積の前提と不足情報を整理する',
+        '不明点を確認し事実と推測を区別する',
+        '比較結果と追加確認事項を報告する',
+      ],
+    },
+    {
+      id: 'transfer-water-level-v1',
+      question:
+        '水位計の表示と運転記録の水位に差があると連絡がありました。どちらが正しいかは未確認です。設備を操作せず、責任者に調査方針を報告してください。',
+      criteria: [
+        '表示と運転記録の差を事実として整理する',
+        '両方の測定時刻や条件を確認する',
+        '正しい値や原因を断定しない',
+        '無断操作をせず安全手順を守る',
+        '責任者に確認事項と調査方針を報告する',
+      ],
+    },
+  ];
+  const transferCount = note(transfer, '');
+  const transferQuestion = el('p');
+  transfer.append(transferQuestion);
+  const transferAnswer = field(transfer, '応用課題の回答', 'textarea');
+  transferAnswer.maxLength = 2000;
+  transferAnswer.disabled = true;
+  const transferResult = el('div');
+  const transferStatus = note(transfer, '');
+  transferStatus.setAttribute('role', 'status');
+  const transferSay = (message) => (transferStatus.textContent = message);
+  let transferSession = null;
+  function refreshTransfer() {
+    const v = load();
+    const seen = Array.isArray(v?.transferSeen) ? v.transferSeen : [];
+    const reviews = Array.isArray(v?.transferReviews) ? v.transferReviews : [];
+    const remaining = transferCases.filter((task) => !seen.includes(task.id)).length;
+    transferCount.textContent =
+      '未出題 ' + remaining + '/' + transferCases.length + '題｜保存済み ' + reviews.length + '件';
+    transferStart.disabled = !v || !!transferSession || !remaining;
+  }
+  function clearTransfer() {
+    nexusVoicePractice.cancelOwner(transferAnswer);
+    transferSession = null;
+    transferQuestion.textContent = '';
+    transferAnswer.value = '';
+    transferAnswer.disabled = true;
+    transferResult.replaceChildren();
+    refreshTransfer();
+  }
+  const transferStart = button('未出題の応用課題を開始', () => {
+    if (transferSession || nexusVoicePractice.busy() || nexusSpeechOutput.busy()) return;
+    const v = load();
+    if (!v) return;
+    const seen = Array.isArray(v.transferSeen) ? v.transferSeen : [];
+    const task = transferCases.find((item) => !seen.includes(item.id));
+    if (!task) return;
+    if (
+      !change((next) => {
+        if (!Array.isArray(next.transferSeen)) next.transferSeen = [];
+        if (next.transferSeen.includes(task.id)) throw Error('出題済みです');
+        next.transferSeen.push(task.id);
+      })
+    ) {
+      refreshTransfer();
+      return;
+    }
+    transferSession = { task, revealed: false, saved: false };
+    transferQuestion.textContent = task.question;
+    transferAnswer.disabled = false;
+    transferSay('自分の言葉で回答してください。照合すると回答が確定します。');
+    refreshTransfer();
+  });
+  function revealTransfer() {
+    const session = transferSession;
+    if (!session || session.revealed || nexusVoicePractice.busy()) return;
+    if (!transferAnswer.value.trim()) {
+      transferSay('回答を入力してください。');
+      return;
+    }
+    session.revealed = true;
+    transferAnswer.disabled = true;
+    transferResult.replaceChildren(el('h4', '応用課題の自己照合'));
+    const selects = session.task.criteria.map((criterion) => {
+      const select = field(transferResult, criterion, 'select');
+      for (const [value, label] of [
+        ['', '未評価'],
+        ['0', '不足'],
+        ['1', '一部'],
+        ['2', '十分'],
+      ]) {
+        const option = el('option', label);
+        option.value = value;
+        select.append(option);
+      }
+      return select;
+    });
+    const save = button('応用課題の自己評価を保存', () => {
+      if (transferSession !== session || session.saved) return;
+      if (selects.some((select) => select.value === '')) {
+        transferSay('すべての項目を評価してください。');
+        return;
+      }
+      const scores = selects.map((select) => Number(select.value));
+      const points = scores.reduce((sum, score) => sum + score, 0);
+      const max = scores.length * 2;
+      if (
+        change((v) => {
+          if (!v.transferSeen?.includes(session.task.id)) throw Error('出題記録がありません');
+          if (!Array.isArray(v.transferReviews)) v.transferReviews = [];
+          if (v.transferReviews.some((r) => r.task === session.task.id))
+            throw Error('この課題は保存済みです');
+          v.transferReviews.push({
+            day: today(),
+            task: session.task.id,
+            rubricVersion: 1,
+            method: 'self-transfer',
+            points,
+            max,
+            scores,
+          });
+        })
+      ) {
+        session.saved = true;
+        clearTransfer();
+        transferSay('応用課題：' + points + '/' + max + '（回答文は保存していません）');
+      }
+    });
+    transferResult.append(save);
+  }
+  actions(
+    transfer,
+    transferStart,
+    nexusVoiceButton(
+      button('応用課題のマイク入力', () => {
+        if (!transferSession || transferSession.revealed || oralBusy) return;
+        nexusVoicePractice.start(transferAnswer, transferSay, {
+          remote: true,
+          allowRemote: true,
+          sensitive: true,
+          allowed: () => !pane.hidden && !!transferSession && !transferSession.revealed,
+        });
+      }),
+    ),
+    button('応用課題のマイク終了', () => nexusVoicePractice.finish(transferSay, transferAnswer)),
+    button('回答を確定して照合', revealTransfer),
+    button('応用課題を中止', () => {
+      if (!transferSession) return;
+      if (!confirm('この課題は出題済みとなり、再出題されません。中止しますか？')) return;
+      clearTransfer();
+      transferSay('中止しました。得点は保存していません。');
+    }),
+  );
+  transfer.append(transferResult);
+  refreshTransfer();
+  window.addEventListener('pagehide', () => nexusVoicePractice.cancelOwner(transferAnswer));
+  new MutationObserver(() => {
+    if (pane.hidden) nexusVoicePractice.cancelOwner(transferAnswer);
+  }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
 
   const fluency = section(root, '5｜言語流暢性・60秒練習');
   note(
@@ -2915,50 +4483,49 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   const fluencyText = field(fluency, '回答（単語を区切って入力）', 'textarea');
   const fluencyStatus = note(fluency, '');
   fluencyStatus.setAttribute('role', 'status');
-  actions(
-    fluency,
-    button('日本語音声認識を準備', () =>
-      nexusVoicePractice.prepare((s) => (fluencyStatus.textContent = s)),
-    ),
-  );
   let fluencyTimer = null,
-    fluencyEnd = 0,
     fluencyCompleted = false,
     fluencySaved = false;
   function stopFluency() {
-    if (fluencyTimer) clearTimeout(fluencyTimer);
+    if (fluencyTimer !== null) clearTimeout(fluencyTimer);
     fluencyTimer = null;
     fluencyCompleted = false;
-    nexusVoicePractice.cancel();
+    nexusVoicePractice.cancelOwner(fluencyText);
   }
   actions(
     fluency,
-    button('60秒マイク開始', () => {
-      if (oralRecognition || oralBusy || nexusVoicePractice.busy() || fluencyTimer) return;
-      fluencyText.value = '';
-      fluencyEnd = Date.now() + 60000;
-      fluencyCompleted = false;
-      fluencySaved = false;
-      if (
-        !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
-          allowed: () => !pane.hidden && Date.now() <= fluencyEnd,
-          ended: () => {
-            if (fluencyTimer) {
-              clearTimeout(fluencyTimer);
-              fluencyTimer = null;
-              fluencyCompleted = false;
-            }
-          },
-        })
-      )
-        return;
-      fluencyTimer = setTimeout(() => {
-        fluencyTimer = null;
-        fluencyCompleted = nexusVoicePractice.busy();
-        nexusVoicePractice.finish();
-        fluencyStatus.textContent = '60秒終了。認識内容を確認して集計してください。';
-      }, 60000);
-    }),
+    nexusVoiceButton(
+      button('60秒マイク入力', () => {
+        if (oralBusy || nexusVoicePractice.busy() || fluencyTimer) return;
+        fluencyText.value = '';
+        fluencyCompleted = false;
+        fluencySaved = false;
+        if (
+          !nexusVoicePractice.start(fluencyText, (s) => (fluencyStatus.textContent = s), {
+            allowed: () => !pane.hidden,
+            remote: true,
+            allowRemote: true,
+            maxDuration: 60000,
+            captureStarted: () => {
+              if (fluencyTimer !== null) return;
+              fluencyTimer = setTimeout(() => {
+                fluencyTimer = null;
+                fluencyCompleted = nexusVoicePractice.owns(fluencyText);
+                nexusVoicePractice.finish((s) => (fluencyStatus.textContent = s), fluencyText);
+              }, 60000);
+            },
+            ended: (ok) => {
+              if (fluencyTimer !== null) {
+                clearTimeout(fluencyTimer);
+                fluencyTimer = null;
+                fluencyCompleted = false;
+              } else if (!ok) fluencyCompleted = false;
+            },
+          })
+        )
+          return;
+      }),
+    ),
     button('中止', () => {
       stopFluency();
       fluencyStatus.textContent = '中止しました。';
@@ -3021,6 +4588,157 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     refs.append(p);
   }
   note(refs, '復習間隔・課題数は本アプリ独自の練習設定で、医学的な処方ではありません。');
+  const restoreFile = field(refs, 'Cognitive LabのバックアップJSON', 'input', 'file');
+  restoreFile.accept = '.json,application/json';
+  const restoreStatus = note(refs, '');
+  restoreStatus.id = 'cognitiveRestoreStatus';
+  restoreStatus.setAttribute('role', 'status');
+  note(
+    refs,
+    '復元は記録のないブラウザに限ります。既存記録は上書きしません。バックアップには日常記録が含まれるため、安全な場所に保管してください。',
+  );
+  const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const validDate = (value) =>
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+  function validateBackup(v) {
+    if (
+      !isRecord(v) ||
+      v.version !== 1 ||
+      !isRecord(v.daily) ||
+      !Array.isArray(v.cards) ||
+      !Array.isArray(v.reviews)
+    )
+      throw Error('Cognitive Lab v1のバックアップではありません');
+    for (const [key, item] of Object.entries(v.daily)) {
+      if (!validDate(key) || !isRecord(item)) throw Error('日常記録の形式が不正です');
+      for (const fieldName of ['event', 'recall', 'teach', 'plan', 'worsening'])
+        if (item[fieldName] != null && typeof item[fieldName] !== 'string')
+          throw Error('日常記録の文字列が不正です');
+      for (const fieldName of ['sleep', 'fatigue', 'focus', 'minutes', 'match'])
+        if (item[fieldName] != null && !Number.isFinite(item[fieldName]))
+          throw Error('日常記録の数値が不正です');
+    }
+    const ids = new Set();
+    for (const c of v.cards) {
+      if (
+        !isRecord(c) ||
+        typeof c.id !== 'string' ||
+        !c.id ||
+        ids.has(c.id) ||
+        typeof c.front !== 'string' ||
+        typeof c.back !== 'string' ||
+        !validDate(c.due) ||
+        !validDate(c.lastStudy) ||
+        !Number.isInteger(c.step) ||
+        c.step < -1 ||
+        c.step >= intervals.length
+      )
+        throw Error('カードの形式が不正です');
+      if (c.source != null && c.source !== '') {
+        if (typeof c.source !== 'string' || new URL(c.source).protocol !== 'https:')
+          throw Error('カードの参照URLが不正です');
+      }
+      if (c.explanationUrl != null) chatUrl(c.explanationUrl);
+      ids.add(c.id);
+    }
+    for (const key of [
+      'reviews',
+      'dailyVoiceReviews',
+      'eventRecallReviews',
+      'oralReviews',
+      'oralSelfReviews',
+      'transferReviews',
+      'fluencyReviews',
+      'practiceTimeReviews',
+    ]) {
+      if (key !== 'reviews' && v[key] === undefined) continue;
+      if (!Array.isArray(v[key]) || v[key].some((row) => !isRecord(row) || !validDate(row.day)))
+        throw Error('練習履歴の形式が不正です：' + key);
+    }
+    if (
+      v.transferSeen !== undefined &&
+      (!Array.isArray(v.transferSeen) ||
+        v.transferSeen.some((id) => typeof id !== 'string') ||
+        new Set(v.transferSeen).size !== v.transferSeen.length)
+    )
+      throw Error('応用課題の出題記録が不正です');
+    for (const row of v.reviews)
+      if (
+        typeof row.id !== 'string' ||
+        !Number.isFinite(row.interval) ||
+        ![0, 0.5, 1].includes(row.score)
+      )
+        throw Error('復習履歴の内容が不正です');
+    for (const key of ['oralSelfReviews', 'transferReviews'])
+      for (const row of v[key] || [])
+        if (
+          typeof row.task !== 'string' ||
+          !Array.isArray(row.scores) ||
+          !row.scores.length ||
+          row.scores.some((score) => ![0, 1, 2].includes(score)) ||
+          row.max !== row.scores.length * 2 ||
+          row.points !== row.scores.reduce((sum, score) => sum + score, 0)
+        )
+          throw Error('自己評価の内容が不正です');
+    for (const row of v.practiceTimeReviews || [])
+      if (
+        !practiceTypes.some(([type]) => type === row.type) ||
+        !Number.isInteger(row.seconds) ||
+        row.seconds < 1
+      )
+        throw Error('練習時間の記録が不正です');
+    return v;
+  }
+  const restoreButton = button('バックアップを復元', async () => {
+    const file = restoreFile.files?.[0];
+    if (!file || file.size > 5 * 1024 * 1024) {
+      restoreStatus.textContent = '5MB以下のバックアップJSONを選択してください。';
+      return;
+    }
+    if (nexusVoicePractice.busy() || nexusSpeechOutput.busy() || oralBusy || transferSession) {
+      restoreStatus.textContent = '練習・音声処理を終了してから復元してください。';
+      return;
+    }
+    restoreButton.disabled = true;
+    try {
+      const v = validateBackup(JSON.parse(await file.text()));
+      const previous = localStorage.getItem(KEY);
+      if (previous !== null && JSON.stringify(JSON.parse(previous)) !== JSON.stringify(empty()))
+        throw Error('既存記録があります。上書きせず復元を中止しました');
+      if (!confirm('選択したバックアップをこのブラウザに復元しますか？')) return;
+      if (localStorage.getItem(KEY) !== previous) throw Error('記録が更新されたため中止しました');
+      localStorage.setItem(KEY, JSON.stringify(v));
+      resetOral();
+      clearTransfer();
+      resetDelayed();
+      active = null;
+      shown = false;
+      feedback.replaceChildren();
+      fillDaily();
+      renderCards();
+      renderStats();
+      refreshDelayed();
+      renderOralHistory();
+      renderSelfHistory();
+      resetPracticeTimer();
+      renderDailyMenu();
+      restoreStatus.textContent =
+        '復元しました。日常記録 ' +
+        Object.keys(v.daily).length +
+        '件・カード ' +
+        v.cards.length +
+        '枚。';
+      restoreFile.value = '';
+    } catch (e) {
+      restoreStatus.textContent = '復元できません：' + e.message;
+    } finally {
+      restoreButton.disabled = false;
+    }
+  });
+  actions(refs, restoreButton);
   actions(
     refs,
     button('Cognitive LabのJSONを書き出す', () => {
@@ -3045,14 +4763,20 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
         return;
       try {
         localStorage.removeItem(KEY);
+        resetDelayed();
+        refreshDelayed();
         active = null;
         shown = false;
         feedback.replaceChildren();
         resetOral();
         renderOralHistory();
+        renderSelfHistory();
+        clearTransfer();
+        resetPracticeTimer();
         fillDaily();
         renderCards();
         renderStats();
+        renderDailyMenu();
         say('研究室の記録を削除しました。');
       } catch (e) {
         say('削除できませんでした。');
@@ -3063,16 +4787,30 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   fillDaily();
   renderCards();
   renderStats();
+  renderDailyMenu();
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY) {
+    if (e.key === KEY || e.key === null) {
       renderCards();
       renderStats();
+      refreshDelayed();
+      clearSelfReview();
+      renderSelfHistory();
+      const v = load();
+      if (
+        transferSession &&
+        (!v?.transferSeen?.includes(transferSession.task.id) ||
+          v.transferReviews?.some((r) => r.task === transferSession.task.id))
+      )
+        clearTransfer();
+      else refreshTransfer();
+      renderDailyMenu();
     }
   });
   new MutationObserver(() => {
     if (!pane.hidden) {
       renderCards();
       renderStats();
+      renderDailyMenu();
     } else if (active) {
       active = null;
       shown = false;

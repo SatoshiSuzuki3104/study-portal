@@ -5,14 +5,15 @@ NOW = dt.datetime(2026, 12, 7, 10, tzinfo=c.UTC)
 
 
 def fixture(items):
-    return (
-        '<rss version="2.0"><channel>'
-        + "".join(
-            f"<item><link>https://www.city.osaka.lg.jp/{link}</link><pubDate>{date}</pubDate></item>"
-            for link, date in items
+    entries = []
+    for item in items:
+        link, date = item[:2]
+        title = item[2] if len(item) > 2 else f"Title {link}"
+        entries.append(
+            f"<item><title>{title}</title><link>https://www.city.osaka.lg.jp/{link}</link>"
+            f"<pubDate>{date}</pubDate></item>"
         )
-        + "</channel></rss>"
-    ).encode()
+    return ('<rss version="2.0"><channel>' + "".join(entries) + "</channel></rss>").encode()
 
 
 class Tests(unittest.TestCase):
@@ -47,6 +48,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(r), 1)
         self.assertEqual(r[0]["value_numeric"], 2)
         self.assertTrue(r[0]["extra"]["not_complete_daily_total"])
+        details = r[0]["extra"]["item_details"]
+        self.assertEqual([item["title"] for item in details], ["Title b", "Title c"])
+        self.assertEqual(details[0]["url"], "https://www.city.osaka.lg.jp/b")
+        self.assertEqual(details[0]["date_basis"], "pubDate")
 
     def test_single_day(self):
         self.assertEqual(
@@ -57,6 +62,8 @@ class Tests(unittest.TestCase):
         raw = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><link href="https://www.city.suita.osaka.jp/a"/><updated>2026-12-05T10:00:00+09:00</updated></entry><entry><link href="https://www.city.suita.osaka.jp/b"/><updated>2026-12-07T10:00:00+09:00</updated></entry></feed>'
         r = e.feed_rows(raw, "suita_news511", NOW, 7, "fixture")
         self.assertEqual(r[0]["extra"]["date_basis"], ["updated"])
+        self.assertEqual(r[0]["extra"]["item_details"][0]["title"], "タイトル未提供")
+        self.assertEqual(r[0]["extra"]["item_details"][0]["date_basis"], "updated")
         self.assertEqual(r[0]["value_numeric"], 1)
 
     def test_bad(self):
@@ -102,6 +109,52 @@ class Tests(unittest.TestCase):
         crossyear = e.annual_reference("しぶんぎ座", dt.date(2026, 12, 29), now.date())
         self.assertEqual(crossyear["peak_approx_jst"], "2027-01-04 12:00")
         self.assertIsNone(e.annual_reference("ふたご座", dt.date(2028, 12, 14), now.date()))
+
+    def test_naoj_monthly_calendar_parser(self):
+        import nao_meteor_calendar as nao
+
+        raw = (
+            "<h1>東京の星空・カレンダー・惑星（2027年1月）</h1>"
+            "<table><tr><th>2日</th><td>水星が外合</td></tr>"
+            "<tr><th>4日</th><td>金星が西方最大離角 / "
+            "12時頃、しぶんぎ座流星群が極大（見頃は4日未明）</td></tr>"
+            "<tr><th>8日</th><td>新月</td></tr></table>"
+        ).encode()
+        data = nao.parse_month(raw, 2027, 1, {"しぶんぎ座"})
+        self.assertEqual(data["しぶんぎ座"]["peak_approx_jst"], "2027-01-04 12:00")
+        self.assertFalse(data["しぶんぎ座"]["observed"])
+        with self.assertRaisesRegex(ValueError, "heading/date"):
+            nao.parse_month(raw, 2026, 1, {"しぶんぎ座"})
+        refs, statuses = nao.load_references(dt.date(2026, 12, 29), 1, e.SHOWERS, lambda y, m: raw)
+        self.assertIn((2027, "しぶんぎ座"), refs)
+        self.assertEqual(statuses["2027-01"], "calendar_checked")
+
+    def test_naoj_live_reference_and_failure(self):
+        from unittest.mock import patch
+
+        reference = {
+            "name": "ふたご座流星群",
+            "peak_approx_jst": "2026-12-14 23:00",
+            "source_url": "https://www.nao.ac.jp/astro/sky/2026/12.html",
+            "observed": False,
+        }
+        now = dt.datetime(2026, 12, 8, tzinfo=c.UTC)
+        with patch.object(
+            e.nao_calendar,
+            "load_references",
+            return_value=({(2026, "ふたご座"): reference}, {"2026-12": "calendar_checked"}),
+        ):
+            row = e.meteor(now, 1, live=True)[0]
+            self.assertIn(reference, row["extra"]["annual_references"])
+        with patch.object(
+            e.nao_calendar,
+            "load_references",
+            return_value=({}, {"2026-12": "calendar_unavailable"}),
+        ):
+            row = e.meteor(now, 1, live=True)[0]
+            status = row["extra"]["annual_calendar_status"]["2026-12"]
+            self.assertEqual(status, "calendar_unavailable")
+            self.assertFalse(row["extra"]["annual_forecast"])
 
 
 if __name__ == "__main__":
