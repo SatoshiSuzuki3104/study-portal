@@ -148,3 +148,70 @@ test('valid parameter boundaries and documented defaults are forwarded', () => {
   assert.equal(JSON.stringify(periods), '[2,366]');
   assert.equal(JSON.stringify(segments), '[10,2]');
 });
+
+function realPeriodicFixture() {
+  const source = [
+    'frontend/science/daily-analysis-contract.js',
+    'frontend/science/analysis-engine.js',
+    'frontend/science/periodic-analysis.js',
+  ]
+    .map((path) => fs.readFileSync(path, 'utf8'))
+    .concat(code)
+    .join('\n');
+  const api = vm.runInNewContext(
+    source +
+      '\n({ prepareScienceDailyInput, createScienceAnalysisEngine, createScienceMethodRegistry, createSciencePeriodicAnalysis })',
+  );
+  const engine = api.createScienceAnalysisEngine({
+    prepare: api.prepareScienceDailyInput,
+    methods: api.createScienceMethodRegistry(api.createSciencePeriodicAnalysis()),
+  });
+  const records = Array.from({ length: 64 }, (_, i) => ({
+    date: new Date(Date.UTC(2024, 0, i + 1)).toISOString().slice(0, 10),
+    value: Math.sin((i * 2 * Math.PI) / 8),
+    quality: 'valid',
+  }));
+  const series = {
+    id: 'fixture',
+    unit: 'fixture',
+    location: 'synthetic',
+    source: 'fixture',
+    aggregation: 'daily',
+    kind: 'OBS',
+    records,
+  };
+  const run = (methodId, parameters, selected = series) =>
+    engine.run({
+      methodId,
+      parameters,
+      series: [selected],
+      start: records[0].date,
+      end: records.at(-1).date,
+    });
+  return { engine, series, run };
+}
+
+test('merged daily input and engine execute actual FFT and seasonal modules', async () => {
+  const { engine, run } = realPeriodicFixture();
+  assert.equal(JSON.stringify(engine.availableMethods()), '["fft","seasonal-decomposition"]');
+  const fft = await run('fft', {});
+  assert.equal(fft.status, 'descriptive_only');
+  assert.equal(fft.quality.completeDays, 64);
+  const peak = [...fft.result.bins].sort((a, b) => b.powerFraction - a.powerFraction)[0];
+  assert.equal(peak.periodDays, 8);
+  assert.ok(peak.powerFraction > 0.99);
+  const seasonal = await run('seasonal-decomposition', { period: 8 });
+  assert.equal(seasonal.status, 'descriptive_only');
+  assert.equal(seasonal.result.points.length, 64);
+});
+
+test('actual periodic analysis rejects gaps and invalid period without imputation', async () => {
+  const { series, run } = realPeriodicFixture();
+  const missing = { ...series, records: series.records.filter((_, i) => i !== 12) };
+  const fft = await run('fft', {}, missing);
+  assert.equal(fft.status, 'insufficient_data');
+  assert.equal(fft.result, null);
+  assert.equal(fft.quality.completeDays, 63);
+  const seasonal = await run('seasonal-decomposition', { period: 1 });
+  assert.equal(seasonal.status, 'invalid_parameters');
+});

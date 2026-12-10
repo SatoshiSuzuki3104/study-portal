@@ -84,3 +84,18 @@ These measurements are prioritization hints, not a blur detector or design appro
 Simple, smooth, low-contrast or hue-only motifs can legitimately score low, and noisy
 artwork can score high. Compare the actual artwork and its source at 80 px and enlarged
 before replacing anything. No image is modified and no extra image assets are shipped.
+
+## Enclosed transparency review (non-destructive)
+
+The existing design audit also finds four-neighbor connected components of pixels
+with alpha below 128. Components touching the canvas edge are excluded; enclosed
+components of at least 64 pixels are recorded with area and bounding box. This
+identifies candidates such as unintended holes in opaque cloud artwork that may
+be hard to see on white backgrounds but conspicuous on dark backgrounds.
+
+This is an advisory screen, not an integrity failure. Intentional openings, rings,
+letters and translucent scientific motifs can produce the same topology. Inspect
+both light and dark composites and preserve intended transparency; never fill all
+holes automatically. The audit does not modify PNGs or increase production image
+capacity. Existing CI already publishes the design report, so no shared workflow
+changes are necessary.
