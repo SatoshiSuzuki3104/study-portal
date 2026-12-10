@@ -385,6 +385,10 @@
                 {
                   "type": "text",
                   "text": "長期統計の意味を判断するには原典の方法、期間、観測網、改訂履歴を確認する。個別設備の閾値には流用しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
                 }
               ],
               "refs": [
@@ -505,6 +509,10 @@
                   "type": "math",
                   "latex": "E=Q_{el}e",
                   "note": "仮想電力起因排出量。"
+                },
+                {
+                  "type": "text",
+                  "text": "別の仮想例として、庁舎の節電量10,000kWh、仮定排出係数0.45kg-CO₂/kWhなら、関連する排出量の差は4,500kg-CO₂となる。係数は学習用の仮定であり、実務では対象年度・算定制度・電力契約に対応する係数を確認する。"
                 }
               ],
               "refs": [
@@ -712,6 +720,26 @@
                   "type": "quiz",
                   "question": "排出10、吸収3と2GtCの大気増加は",
                   "answer": "5GtC。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "400ppmは無次元で",
+                  "answer": "0.0004。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "200～1000ppmは安全基準か",
+                  "answer": "入力検査範囲。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "局所1ppmに全球換算を適用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "10000kWhと0.45kg-CO₂/kWhの積は",
+                  "answer": "4500kg-CO₂。"
                 }
               ],
               "refs": [
@@ -771,6 +799,12 @@
           "forcing": {
             "path": "figures/GHG.01/forcing.svg",
             "alt": "対数放射強制力",
+            "caption": "自作模式図・仮想例（実測データではない）。",
+            "source": "自作図・本文の仮想条件"
+          },
+          "compare": {
+            "path": "figures/GHG.01/compare.svg",
+            "alt": "月平均と年増加量",
             "caption": "自作模式図・仮想例（実測データではない）。",
             "source": "自作図・本文の仮想条件"
           }
@@ -1267,6 +1301,22 @@
                 },
                 {
                   "index": 26,
+                  "type": "quiz"
+                },
+                {
+                  "index": 32,
+                  "type": "quiz"
+                },
+                {
+                  "index": 33,
+                  "type": "quiz"
+                },
+                {
+                  "index": 34,
+                  "type": "quiz"
+                },
+                {
+                  "index": 35,
                   "type": "quiz"
                 }
               ]
