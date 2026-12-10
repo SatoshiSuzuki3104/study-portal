@@ -368,13 +368,13 @@ def check_real_indicator_gallery(browser):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/*", lambda route: route.abort())
+    markup = (
+        '<dialog open class="world523-dialog"><main class="world523-main">'
+        '<section id="gallery-root"></section></main></dialog>'
+    )
     page.route(
         "https://fixture.test/gallery.html",
-        lambda route: route.fulfill(
-            content_type="text/html; charset=utf-8",
-            body='<dialog open class="world523-dialog"><main class="world523-main">'
-            '<section id="gallery-root"></section></main></dialog>',
-        ),
+        lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
     )
     page.goto("https://fixture.test/gallery.html")
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
@@ -383,7 +383,8 @@ def check_real_indicator_gallery(browser):
         "style.textContent += `.official-hero .official-compare",
     ):
         start = script.index("`", script.index(marker)) + 1
-        page.add_style_tag(content=script[start:script.index("`;", start)])
+        end = script.index("`;", start)
+        page.add_style_tag(content=script[start:end])
     anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
     assert script.count(anchor) == 1
     hook = "\n  window.__galleryRender = renderOfficialIndicator;"
