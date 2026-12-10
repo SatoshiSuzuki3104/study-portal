@@ -1,0 +1,53 @@
+name: Verify published Design Studio 509
+on:
+  push:
+    branches: ['diagnostics/published-design-509']
+    paths: ['.github/workflows/diagnostic-published-design-509.yml']
+permissions:
+  contents: read
+jobs:
+  published-design:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact published HTML and responsive CSS
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, urllib.request, urllib.parse
+          from pathlib import Path
+          path = "技術資格 Study Portal Ver.2.6.html"
+          expected = Path(path).read_bytes()
+          result = {"public_static_get_only": True}
+          try:
+              url = "https://satoshisuzuki3104.github.io/study-portal/" + urllib.parse.quote(path)
+              with urllib.request.urlopen(urllib.request.Request(url, headers={"Cache-Control": "no-cache"}), timeout=25) as res:
+                  body = res.read(10000000)
+                  result["http_status"] = res.status
+              s = body.decode("utf-8")
+              result.update({"sha256_expected": hashlib.sha256(expected).hexdigest(),
+                             "sha256_public": hashlib.sha256(body).hexdigest(),
+                             "byte_identical": body == expected,
+                             "responsive_rules": all(x in s for x in [
+                                 "#designStudioNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))",
+                                 "@media(max-width:680px){#designStudioNav{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+                                 "@media(max-width:320px){#designStudioNav{grid-template-columns:minmax(0,1fr)}}",
+                                 "white-space:normal;overflow-wrap:anywhere",
+                                 "cloud.js?v=6.0-compact-status-discovery-1-restore512"])})
+          except Exception as exc:
+              result["error"] = type(exc).__name__
+          result["pass"] = result.get("http_status") == 200 and result.get("byte_identical") is True and result.get("responsive_rules") is True
+          (Path(os.environ["RUNNER_TEMP"]) / "nexus-design-public.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(result, ensure_ascii=False))
+          if not result["pass"]:
+              raise SystemExit("Public deployment not yet verified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-design-public
+          path: ${{ runner.temp }}/nexus-design-public.json
+          retention-days: 7
+          if-no-files-found: error
