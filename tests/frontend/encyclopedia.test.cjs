@@ -830,3 +830,22 @@ test('report background payload and generated JS transfer sizes', () => {
   assert.ok(background.gzip <= 26225, 'gzip background budget');
   assert.ok(background.brotli <= 20554, 'Brotli background budget');
 });
+
+test('default detail opens the newest target period even when an older year was fetched later', () => {
+  const source = read('frontend/encyclopedia/encyclopedia.template.js');
+  const sort = vm.runInNewContext(
+    source.slice(
+      source.indexOf('  function latestDetailRows'),
+      source.indexOf('  function open(b,'),
+    ) + 'latestDetailRows',
+  );
+  const rows = [
+    ['2023-12-31', '2026-12-09'],
+    ['2024-12-31', '2026-12-07'],
+    ['2024-12-31', '2026-12-08'],
+  ].map(([targetDate, fetchedAt]) => ({
+    local_date: targetDate,
+    payload: { fetched_at: fetchedAt },
+  }));
+  assert.deepEqual(Array.from(sort(rows)), [rows[2], rows[1], rows[0]]);
+});

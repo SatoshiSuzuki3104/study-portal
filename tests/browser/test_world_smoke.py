@@ -1625,7 +1625,7 @@ def check_catalog_special_plots(page):
                             } else if (svg) {
                                 marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
                                 shape = marks.length === series.length &&
-                                    svg.querySelectorAll('circle[fill]').length === series.length * 3;
+                                    svg.querySelectorAll('[data-point-marker]').length === series.length * 3;
                             }
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
@@ -1725,7 +1725,7 @@ def check_catalog_numeric_plots(page):
                             const svg = root.querySelector('svg.world500-interactive-plot');
                             const unit = svg?.querySelector('.world500-axis-unit');
                             const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
-                                ? 'rect[fill][opacity="0.78"]' : 'circle[fill]')] : [];
+                                ? 'rect[fill][opacity="0.78"]' : '[data-point-marker]')] : [];
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
                                 return [box.x, box.y, box.width, box.height].every(Number.isFinite)

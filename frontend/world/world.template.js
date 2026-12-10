@@ -3838,6 +3838,8 @@
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
+    const detailButton = title.querySelector('button[data-encyclopedia]');
+    if (detailButton) detailButton.observationRows = rows;
     const kinds = metricKinds(rows);
     const scope = card.classList.contains('world517-audit-item')
       ? 'audit'
@@ -3969,7 +3971,7 @@
         let api = await encLoad();
         if ((!id || periodicIds.has(id)) && periodStatus) await ensurePeriodReference(day);
         if (day !== encBridge.date()) return;
-        if (id) api.open(encBridge, id, day, r, icon, b);
+        if (id) api.open(encBridge, id, day, r, icon, b, b.observationRows);
         else api.index(encBridge, day, b);
       } catch (e) {
         let msg = el('small', '百科事典：' + e.message);
