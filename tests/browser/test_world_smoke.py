@@ -334,8 +334,9 @@ def check_indicator_backgrounds(browser):
                 restored = panel.bounding_box()
                 assert restored is not None
                 for dimension in ("width", "height"):
-                    assert abs(active[dimension] - before[dimension]) <= 1, (width, dark, dimension)
-                    assert abs(restored[dimension] - before[dimension]) <= 1, (width, dark, dimension)
+                    context = (width, dark, dimension)
+                    assert abs(active[dimension] - before[dimension]) <= 1, context
+                    assert abs(restored[dimension] - before[dimension]) <= 1, context
     assert not errors, errors
     assert not [url for url in requests if not url.startswith("data:")], requests
     print("Background browser checks:", json.dumps(measurements))
