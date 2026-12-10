@@ -7,8 +7,9 @@ import json
 import re
 
 import collect as c
-import jma_osaka_daily as daily
+import jma_osaka_common as daily
 import jma_osaka_hourly as hourly
+from jma_temperature_live import download
 
 ROOT = "https://www.data.jma.go.jp/stats/etrn/view/10min_s1.php"
 FIELDS = {"WX.56": (5, "humidity", 0, 100), "WX.59": (2, "pressure", 800, 1150)}
@@ -162,8 +163,8 @@ def main():
     day = args.date or today - dt.timedelta(days=1)
     if day >= today:
         parser.error("only completed past JST days")
-    ten_minute_raw = daily.download(source_url(day))
-    hourly_raw = daily.download(hourly.source_url(day))
+    ten_minute_raw = download(source_url(day))
+    hourly_raw = download(hourly.source_url(day))
     result = compare(ten_minute_raw, hourly_raw, day)
     print(json.dumps({"date": str(day), "write": False, "metrics": result}, ensure_ascii=False))
 
