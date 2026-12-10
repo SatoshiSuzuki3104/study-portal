@@ -4768,19 +4768,8 @@ const figures525 = {
     panel.dataset.displayType = 'pressure_reference';
     const [first, second] = definition;
     const label = first === second ? first + ' hPa面' : first + '–' + second + ' hPa層';
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 250');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '250');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', label + 'の気圧座標');
-    const add = (tag, attrs, value) => {
-      const node = document.createElementNS(ns, tag);
-      for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
-      if (value) node.textContent = value;
-      svg.append(node);
-    };
+    panel.append(E('strong', label));
+    const add = indicatorConceptSvg(panel, label + 'の気圧座標', 250);
     add('rect', { x: 95, y: 20, width: 140, height: 210, fill: '#83b9dd', opacity: 0.15 });
     const y = indicatorPressurePosition;
     const top = Math.min(y(first), y(second));
@@ -4803,7 +4792,6 @@ const figures525 = {
       const attrs = { x: 85, y: y(tick) + 4, fill: 'currentColor', 'text-anchor': 'end' };
       add('text', { ...attrs, 'font-size': 12 }, tick + ' hPa');
     }
-    panel.append(E('strong', label), svg);
     const note = '気圧座標の定義図。実際の高度は気温・気圧分布で変化します。';
     panel.append(E('small', note, 'official-meta'));
     const caution = '地表より下になる気圧面もあります。現在値の適否は判定しません。';
@@ -4843,12 +4831,12 @@ const figures525 = {
     'RIV.23': 'median',
     'RIV.24': 'iqr',
   };
-  function indicatorConceptSvg(panel, label) {
+  function indicatorConceptSvg(panel, label, height = 150) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 150');
+    svg.setAttribute('viewBox', `0 0 280 ${height}`);
     svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '150');
+    svg.setAttribute('height', String(height));
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', label);
     panel.append(svg);
