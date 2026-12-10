@@ -374,6 +374,16 @@
       h,
       E('small', '選択日：' + c.day + ' ｜ ' + (c.entry?.content_status || '解説準備中')),
     );
+    if (p?.extra?.direct_forecast)
+      header.append(E('small', '今日の予報（日平均・Open-Meteoから直接取得）'));
+    if (p && c.r.local_date !== c.day && !c.b.periodic(c.id))
+      header.append(
+        E(
+          'small',
+          '選択日の値は未取得。表示中の参考値の対象日 ' +
+            c.b.referenceDateLabel(c.r.local_date, c.day),
+        ),
+      );
     if (fallback524.has('manifest.json') || fallback524.has(c.m.category + '.json'))
       header.append(
         E(
@@ -618,7 +628,7 @@
   function hourly525(c) {
     const target = E('div');
     body.append(target);
-    import(new URL('count-detail.mjs?v=2', BASE).href)
+    import(new URL('count-detail.mjs?v=3', BASE).href)
       .then(({ hourly525: render }) => {
         if (target.isConnected) render(c, { body: target, E, table, fmt });
       })
@@ -640,7 +650,7 @@
     }
     const loading = E('p', '件数詳細を読み込み中…');
     body.append(loading);
-    import(new URL('count-detail.mjs?v=2', BASE).href)
+    import(new URL('count-detail.mjs?v=3', BASE).href)
       .then(({ countDetail: render }) => {
         countDetailModule = render;
         if (loading.isConnected) draw(c);
@@ -3924,7 +3934,7 @@
 <g transform='translate(774 120) scale(0.72)'>
 <g transform='translate(610 105) scale(0.8)'>
 </linearGradient>`;
-      const rowData = `WX.01|~4<defs><radialGradient id="sun"><stop stop-color="#ffcf72" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf72" stop-opacity="0"/></radialGradient><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#f9c480" stop-opacity=".3"/>^4b</defs><circle cx="724" cy="76" r="113" fill="url(#sun)"/><circle cx="724" cy="76" r="36" fill="#fff0b8" opacity=".85"/><g stroke="#ffe3a2" stroke-width="8" stroke-linecap="round"><path d="M724 22v-13M770 34l12-10M781 76h15"/></g><g fill="none" stroke="#fff8e7" stroke-width="4" opacity=".8" stroke-linecap="round"><path d="M650 116q-10 14 0 28t0 28M669 108q-10 14 0 28t0 28"/></g><path d="M340 236Q440 195 520 222T660 184T820 220V360H340Z" fill="url(#fade)"/><path d="M340 236Q440 195 520 222T660 184T820 220" fill="none" stroke="#f5bc73" stroke-opacity=".45" stroke-width="3"/><circle cx="660" cy="184" r="6" fill="#f5bc73"/><g transform="translate(756 117)" opacity=".85"><rect x="-8" y="0" width="16" height="56" rx="8" fill="#fff9ed"/><path d="M0 14V56" stroke="#ef9e74" stroke-width="6" stroke-linecap="round"/><circle cy="55" r="12" fill="#f3a27b" stroke="#fff9ed" stroke-width="3"/></g></svg>
+      const rowData = `WX.01|~4<defs><radialGradient id="sun"><stop stop-color="#ffcf72" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf72" stop-opacity="0"/></radialGradient></defs><circle cx="700" cy="101" r="100" fill="url(#sun)"/><circle cx="700" cy="101" r="42" fill="#ffe8a0"/><path d="M700 43V28M700 159v15M642 101h-15M758 101h15M659 60l-11-11M741 142l11 11M741 60l11-11M659 142l-11 11" stroke="#f9ca70" stroke-width="6" stroke-linecap="round" fill="none"/><g transform="translate(770 194)"><rect x="-8" width="16" height="58" rx="8" fill="#fff9ed"/><path d="M0 14V58" stroke="#ec9366" stroke-width="6" stroke-linecap="round"/><circle cy="58" r="12" fill="#ec9366" stroke="#fff9ed" stroke-width="3"/></g><path d="M470 260Q585 224 690 260T820 240" stroke="#f5bc73" stroke-opacity=".38" stroke-width="3" fill="none"/></svg>
 SOIL.04|~4<defs><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#cba78a" stop-opacity=".16"/><stop offset="1" stop-color="#cba78a" stop-opacity=".46"/>^4b<linearGradient id="heat"><stop stop-color="#f4bc85" stop-opacity="0"/><stop offset="1" stop-color="#f4bc85" stop-opacity=".5"/>^4b</defs><path d="M290 107Q480 116 620 97T820 95V360H290Z" fill="url(#fade)"/><path d="M430 106Q600 111 820 92" fill="none" stroke="#b5bc8d" stroke-width="5" opacity=".65"/><path d="M390 153Q590 139 820 154M390 209Q590 196 820 210M390 269Q590 256 820 270" fill="none" stroke="#b38f74" stroke-opacity=".2" stroke-width="16"/><path d="M390 220Q600 229 820 212V245Q600 260 390 246Z" fill="url(#heat)"/><g stroke="#fff6e7" stroke-width="2" fill="none" opacity=".9"><path d="M725 110V292M716 110h18M718 155h14M718 200h14M718 245h14M716 292h18"/><circle cx="725" cy="230" r="6" fill="#efb17f"/><path d="M754 95Q750 117 738 127M754 95Q760 114 771 128"/></g><path d="M754 96V72" stroke="#a7af79" stroke-width="3"/><path d="M754 78Q729 74 731 58Q753 58 754 78M754 72Q756 50 779 51Q778 71 754 72" fill="#a7af79" opacity=".8"/></svg>
 WX.02|~4<circle cx="728" cy="76" r="43" fill="#c7d9f3" opacity=".45"/><path d="M738 43a34 34 0 1 0 19 54 38 38 0 0 1-19-54Z" fill="#f1f5ff" opacity=".9"/><g fill="#fff" opacity=".8"><circle cx="665" cy="44" r="3"/><circle cx="785" cy="37" r="2.5"/><circle cx="680" cy="95" r="2"/></g><path d="M410 216Q500 250 590 267T820 210" fill="none" stroke="#779ac6" stroke-width="3" opacity=".35"/><circle cx="590" cy="267" r="6" fill="#779ac6" opacity=".45"/><g transform="translate(778 116)" opacity=".72"><rect x="-7" width="14" height="54" rx="7" fill="#f5f9ff"/><path d="M0 39V54" stroke="#739fc8" stroke-width="6" stroke-linecap="round"/><circle cy="54" r="10" fill="#739fc8" stroke="#f5f9ff" stroke-width="3"/></g></svg>
 WX.03|~4<path d="M405 210Q490 120 570 170T820 151V360H405Z" fill="#9bb9d2" opacity=".12"/><path d="M405 210Q490 120 570 170T820 151" fill="none" stroke="#7faac9" stroke-width="3" opacity=".38"/><path d="M400 183H820" stroke="#7faac9" stroke-width="3" stroke-dasharray="9 9" opacity=".5"/><g transform="translate(720 82)" opacity=".65"><circle r="44" fill="#edf5fc" stroke="#9ab7cb" stroke-width="2"/><path d="M-19 -9H19M-19 9H19" stroke="#89a9c3" stroke-width="5" stroke-linecap="round"/><circle cx="-26" cy="-27" r="4" fill="#e6b679"/><circle cx="25" cy="28" r="4" fill="#91b6d3"/></g></svg>
@@ -4696,7 +4706,15 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     const summary = E('div', null, 'official-value-row');
     const number = E('div');
     number.append(
-      E('small', '選択中の記録値', 'official-meta'),
+      E(
+        'small',
+        c.r?.payload?.extra?.direct_forecast
+          ? '今日の予報（日平均・直接取得）'
+          : c.r && c.r.local_date !== c.day && !c.b.periodic(c.id)
+            ? '別日の参考値'
+            : '選択中の記録値',
+        'official-meta',
+      ),
       E('div', c.r ? c.b.value(c.r) : isPersonalMemo ? '— 未記録' : '— 未取得', 'official-big'),
     );
     if (c.r)
@@ -4991,18 +5009,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       node.append(E('small', s.depth, 'world526-depth'), h);
       let btn = button(s.title, () => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));
       toc.append(btn);
-      for (let b of s.blocks) {
-        if (b.type === 'text') prose526(node, b.text);
-        else if (b.type === 'key') prose526(node, b.text, 'world526-key');
-        else if (b.type === 'math') mathNode526(node, b.latex, b.note);
-        else if (b.type === 'figure') figure526(node, c.entry, b.id);
-        else if (b.type === 'simulation') sim526(node, b.id);
-        else if (b.type === 'quiz') {
-          let d = E('details', null, 'world526-quiz');
-          d.append(E('summary', '理解度チェック｜' + b.question), E('p', b.answer));
-          node.append(d);
-        }
-      }
+      for (const block of s.blocks) renderDepthBlock(node, c, block);
       if (s.refs?.length) {
         let notes = E('p', null, 'world526-note');
         notes.append(document.createTextNode('章の参考資料：'));
@@ -5020,9 +5027,6 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       wrap.append(node);
     });
     if (c.tab === 0) related(body, c);
-    if (c.tab === 2) {
-      /* existing data comparison remains authoritative */
-    }
     if (c.tab === 3) {
       body.append(E('h3', '関連資格（学習上の目安）'));
       let qs = c.b.qualifications();
@@ -5184,7 +5188,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       const result = await c.b.ensureMetric(c.id, c.day);
       if (context !== c || ticket !== serial || !dialog.open) return;
       const selected = c.r?.record_id;
-      c.rows = result.rows;
+      c.rows = latestDetailRows(result.rows);
       c.r = c.rows.find((r) => r.record_id === selected) || c.rows[0] || null;
       c.seriesPrior = result.prior;
       c.seriesIndex = result.index;
@@ -5199,12 +5203,23 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       }
     }
   }
-  function open(b, id, day, r = null, icon = null, trigger = null) {
+  function latestDetailRows(rows) {
+    const timestamp = (row) => Date.parse(row.payload?.fetched_at) || 0;
+    return [...rows].sort(
+      (a, b) =>
+        String(b.local_date).localeCompare(String(a.local_date)) || timestamp(b) - timestamp(a),
+    );
+  }
+  function open(b, id, day, r = null, icon = null, trigger = null, cardRows = []) {
     let m = b.metric(id);
     if (!m) return;
     if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('観測項目詳細解説', trigger),
-      rows = b.records(id, day);
+      rows = latestDetailRows([
+        ...new Map(
+          [...b.records(id, day), ...cardRows].map((row) => [row.record_id || row, row]),
+        ).values(),
+      ]);
     if (r && !rows.includes(r)) rows = [r, ...rows];
     let c = {
       b,
@@ -5259,7 +5274,11 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
     if (c.countDetailTab != null) {
-      header.before(button('このツールに表示', () => tabbar.children[c.countDetailTab].click()));
+      header.before(
+        button(c.id === 'EQ.16' ? '地震の発生場所・件数の詳細' : 'このツールに表示', () =>
+          tabbar.children[c.countDetailTab].click(),
+        ),
+      );
     }
     showHeader(c);
     let intro = E('div');

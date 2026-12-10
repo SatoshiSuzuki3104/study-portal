@@ -5,6 +5,7 @@ on:
       - 'world_backend/public_osaka_snapshot.py'
       - 'world_backend/test_public_osaka_snapshot.py'
       - '.github/workflows/public-osaka-snapshot-pilot.yml'
+      - 'public-observations/jma-osaka/**'
 permissions:
   contents: read
 jobs:

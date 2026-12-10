@@ -1,5 +1,7 @@
 """Synthetic daily-table fixture tests for the independent public snapshot."""
 
+import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -59,6 +61,53 @@ class PublicSnapshotTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "100 KB"):
                 export.write_snapshot(path, dict(data, extra="x" * 100_000))
             self.assertEqual(path.read_bytes(), original)
+
+
+class CommittedSnapshotTests(unittest.TestCase):
+    def test_manifest_matches_committed_public_files(self):
+        root = Path(__file__).resolve().parents[1] / "public-observations" / "jma-osaka"
+        manifest = json.loads((root / "manifest.json").read_bytes())
+        self.assertEqual(manifest["schema_version"], 1)
+        self.assertEqual(manifest["source_id"], "jma_osaka_daily")
+        self.assertEqual(manifest["scope"], "pilot; not live production feed")
+        expected = set(
+            "WX.03 WX.07 WX.08 WX.11 WX.12 WX.13 WX.15 WX.16 WX.17 "
+            "WX.19 WX.20 WX.22 WX.23 WX.24 WX.44 WX.45 WX.55 WX.58".split()
+        )
+        derived = {"WX.07", "WX.44", "WX.45"}
+        names = set()
+        self.assertTrue(manifest["snapshots"])
+        for entry in manifest["snapshots"]:
+            day = dt.date.fromisoformat(entry["local_date"]).isoformat()
+            self.assertEqual(entry["local_date"], day)
+            name = day + ".json"
+            self.assertEqual(entry["path"], name)
+            self.assertNotIn(name, names)
+            names.add(name)
+            path = root / name
+            self.assertFalse(path.is_symlink())
+            raw = path.read_bytes()
+            self.assertLessEqual(len(raw), 100_000)
+            self.assertEqual(len(raw), entry["bytes"])
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), entry["sha256"])
+            data = json.loads(raw)
+            self.assertEqual(data["schema_version"], 1)
+            self.assertEqual(data["source_id"], manifest["source_id"])
+            self.assertEqual(data["local_date"], day)
+            self.assertEqual(data["fetched_at"], entry["fetched_at"])
+            rows = data["records"]
+            self.assertEqual(len(rows), entry["records"])
+            self.assertEqual(len(rows), len(expected))
+            self.assertEqual({row["metric_id"] for row in rows}, expected)
+            self.assertEqual(len({row["record_id"] for row in rows}), len(rows))
+            for row in rows:
+                self.assertEqual(row["source_id"], manifest["source_id"])
+                self.assertEqual(row["location_id"], "jma-osaka-47772")
+                self.assertEqual(row["local_date"], day)
+                self.assertEqual(row["fetched_at"], data["fetched_at"])
+                kind = "DERIVED" if row["metric_id"] in derived else "OBS"
+                self.assertEqual(row["data_type"], kind)
+        self.assertEqual({p.name for p in root.glob("*.json")}, names | {"manifest.json"})
 
 
 if __name__ == "__main__":
