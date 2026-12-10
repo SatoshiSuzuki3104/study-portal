@@ -1,4 +1,4 @@
-name: Startup 105 exact formatting diagnostic
+name: NEXUS exact formatting diagnostic
 on:
   push:
     branches: [diagnostic/startup-105-format]
@@ -8,35 +8,51 @@ jobs:
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 418
+            ref: 1572be4135c672abc570559e60db8592799115b1
+            file: paper.js
+            blob: fb181f4afeb2cc1bb9038b1b32242b19ec605b89
+          - pr: 517
+            ref: 00ed4760ddbf9ac8f0c2b4224a61164ad1b6d33c
+            file: nexus-discovery.js
+            blob: d9f1c7344445062bc18485877fc2694faa16b8e1
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify and export formatted source
+      - name: Verify and export exact formatted source
+        env:
+          TARGET: ${{ matrix.file }}
+          EXPECTED: ${{ matrix.blob }}
         run: |
-          node node_modules/prettier/bin/prettier.cjs --debug-check nexus-startup-art.js scripts/check-startup-scenes.cjs
-          node node_modules/prettier/bin/prettier.cjs --write nexus-startup-art.js scripts/check-startup-scenes.cjs
-          node node_modules/prettier/bin/prettier.cjs --check nexus-startup-art.js scripts/check-startup-scenes.cjs
-          node --check nexus-startup-art.js
-          node scripts/check-startup-scenes.cjs
+          test "$(git hash-object "$TARGET")" = "$EXPECTED"
+          node node_modules/prettier/bin/prettier.cjs --debug-check "$TARGET"
+          node node_modules/prettier/bin/prettier.cjs --write "$TARGET"
+          node node_modules/prettier/bin/prettier.cjs --check "$TARGET"
+          node --check "$TARGET"
+          if [ "$TARGET" = paper.js ]; then
+            node --test tests/frontend/paper-research-lab.test.cjs
+          fi
           node - <<'NODE'
           const fs = require('node:fs');
           const crypto = require('node:crypto');
-          for (const [index, file] of ['nexus-startup-art.js', 'scripts/check-startup-scenes.cjs'].entries()) {
-            const bytes = fs.readFileSync(file);
-            const encoded = bytes.toString('base64');
-            console.log('FMTMETA:' + index + ':' + bytes.length + ':' + crypto.createHash('sha256').update(bytes).digest('hex'));
-            for (let offset = 0; offset < encoded.length; offset += 2000) {
-              console.log('FMTDATA:' + index + ':' + offset + ':' + encoded.slice(offset, offset + 2000));
-            }
+          const cp = require('node:child_process');
+          const file = process.env.TARGET;
+          const bytes = fs.readFileSync(file);
+          const encoded = bytes.toString('base64');
+          console.log('FMTMETA:0:' + bytes.length + ':' + crypto.createHash('sha256').update(bytes).digest('hex'));
+          console.log('FMTBLOB:0:' + cp.execFileSync('git', ['hash-object', file], {encoding:'utf8'}).trim());
+          for (let offset = 0; offset < encoded.length; offset += 2000) {
+            console.log('FMTDATA:0:' + offset + ':' + encoded.slice(offset, offset + 2000));
           }
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: startup-105-formatted
-          path: |
-            nexus-startup-art.js
-            scripts/check-startup-scenes.cjs
-          retention-days: 1
+          git diff --stat -- "$TARGET"
