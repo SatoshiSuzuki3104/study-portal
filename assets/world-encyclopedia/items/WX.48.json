@@ -9,8 +9,8 @@
       "title_en": "Maximum daily dew-point temperature",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "毎正時の地上2m露点温度の最大。水蒸気量の多い空気が接近した時刻を把握する指標。露点は水蒸気圧を飽和水蒸気圧の逆関数で温度表示したもの。表面温度が露点を下回れば、平衡条件で凝結が起こり得る。 露点20℃の空気に表面温度18℃の金属が接触すると結露の可能性がある。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,12 +177,32 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 20、23、18、14 ℃ とする。24時刻の最大とすると 23 ℃ となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s(T)=0.6108\\exp\\left(\\frac{17.27T}{T+237.3}\\right)",
+                  "note": "FAO-56水面基準近似。T[℃]、e_s[kPa]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "a=\\ln(e_a/0.6108),\\quad T_d=\\frac{237.3a}{17.27-a}",
+                  "note": "飽和水蒸気圧近似の逆関数。e_a>0、単位kPa、液水基準。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T_{d,\\max}=\\max_{0\\le i\\le23}T_{d,i}",
+                  "note": "24正時の最大。連続極値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "露点は水蒸気圧の指標であり、相対湿度そのものではない。高い露点が出現した時刻に冷たい表面があれば凝結が起こり得る。氷面に対する霜点とは区別する。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "equipment"
               ]
             },
             {
@@ -249,7 +269,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 14、18、23、20 ℃ とする。24時刻の最大とすると 23 ℃ となる。"
+                  "text": "仮想例4：気温30℃、RH70%なら水蒸気圧約2.970kPa、露点約23.92℃。表面22℃は露点を下回る。日最大露点だけではその表面温度との同時性を確認できない。"
                 },
                 {
                   "type": "text",
@@ -430,12 +450,32 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_d(t)=T_s(t)-T_d(t)",
+                  "note": "同時刻の露点余裕K。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_{\\min}=\\min_i(T_{s,i}-T_{d,i})",
+                  "note": "同じ場所・時刻の測定値で求める最小余裕。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\min_i T_{s,i}-\\max_iT_{d,i}\\le m_{\\min}",
+                  "note": "同一完全系列からの保守的下限。異時刻の極値混合は実際の最小余裕とは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想電気室の時刻Aで表面22℃・露点20℃、時刻Bで表面27℃・露点25℃なら各余裕2K。別時刻の表面最低22℃と露点最高25℃を引くと−3Kになるが、実際の2時刻の最小余裕は+2K。監視は局所・同時刻のデータを用い、結露が確認された場合は設備の安全手順に従う。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "equipment"
               ]
             },
             {
@@ -454,7 +494,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +521,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。dew_point_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点の単位は。",
+                  "answer": "℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点は相対湿度か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点と水蒸気圧の関係は。",
+                  "answer": "液水基準でe_a=e_s(T_d)。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "通常の不飽和条件で露点は気温より高いか。",
+                  "answer": "高くない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "飽和時の気温と露点は。",
+                  "answer": "等しい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30℃・RH70%の水蒸気圧は。",
+                  "answer": "約2.970kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "その露点は。",
+                  "answer": "約23.92℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表面22℃の露点余裕は。",
+                  "answer": "約-1.92K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負の余裕は何を意味するか。",
+                  "answer": "結露可能性。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点の最大は24正時の極値か。",
+                  "answer": "そうである。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "連続時間の極値を保証するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1正時の場合は。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点最高値のみで結露の時刻は確定するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表面22℃・露点20℃の余裕は。",
+                  "answer": "2K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表面27℃・露点25℃の余裕は。",
+                  "answer": "2K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "別時刻の22℃と25℃の差は。",
+                  "answer": "−3K。実際の同時刻余裕ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "霜点と液水露点は同義か。",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "屋外露点は盤内露点の実測か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点から絶縁抵抗値を直接算出できるか。",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "結露対策の評価に必要な追加情報は。",
+                  "answer": "局所露点、表面温度、設備仕様、運用条件など。"
                 }
               ],
               "refs": [
@@ -536,6 +676,14 @@
           "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/definitions/dry_wet_bulb_definition/dry_wet_bulb.html",
           "section": "物理原理と比較条件",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "equipment",
+          "organization": "Schneider Electric",
+          "title": "Where to install space heater inside BlokSeT column? When it is necessary?",
+          "url": "https://www.se.com/us/en/faqs/FA332850/",
+          "section": "盤内結露対策・機種固有資料",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -698,6 +846,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +988,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1030,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

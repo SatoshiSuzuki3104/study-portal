@@ -10,3 +10,7 @@
 https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra514.py
 
 未実施：実通信・保存値照合、実測例、正式validator・ブラウザ/実機検証、CI確認、品質90点評価。図15〜20点・25問・実務5例などの完成目標未達。日本語Wikipedia記事未確認。仮想図の描画目視未実施。L1/L2/L3字数も上記実測値を基に追加調整が必要な場合あり。マージ/Pages配信未実施。作成中のまま。
+
+## revision 2 — 2026-12-10
+
+担当03の既存校閲・RFC6902差分 https://github.com/SatoshiSuzuki3104/study-portal/pull/54#issuecomment-7585448160 を再利用。元item/status blob一致を確認し、35 item操作とrevision更新を適用。独立構造12条件合格。追加例は仮想条件。正式validator、最新main合成preflight、新HEAD CI、実機・公開は未確認。

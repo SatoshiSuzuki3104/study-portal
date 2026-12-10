@@ -9,8 +9,8 @@
       "title_en": "Maximum daily wet-bulb temperature",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "地上2mの毎正時湿球温度の最大。蒸発冷却余地が小さくなり得る高温多湿時の指標。湿球温度の極値は気温だけではなく水蒸気圧と気圧に依存する。午後の乾球極値と湿球極値は同時とは限らない。 冷却塔の冷水出口は通常、入口空気の湿球温度より高い。差をアプローチと呼ぶ。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,6 +177,25 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 25、27、24、20 ℃ とする。24時刻の最大とすると 27 ℃ となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "i^*\\in\\operatorname{argmax}_{0\\le i\\le23}T_{w,i}",
+                  "note": "日最大が生じた正時の集合。現行WX.42の日値は時刻を保持しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline{T_w}\\le\\max_iT_{w,i}",
+                  "note": "同じ24正時の入力で成立。"
+                },
+                {
+                  "type": "math",
+                  "latex": "N_c=\\sum_{i=0}^{23}\\mathbf1(T_{w,i}\\ge c)",
+                  "note": "仮想閾値c以上のサンプル数。連続時間ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "湿球最大は乾球最大と同じ時刻とは限らない。湿度上昇でも湿球温度は上がり得る。WBGTとは異なるため、熱中症判断に日最大湿球をそのまま代用しない。"
                 }
               ],
               "refs": [
@@ -249,7 +268,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 20、24、27、25 ℃ とする。24時刻の最大とすると 27 ℃ となる。"
+                  "text": "仮想例4：1正時だけ28℃、残り23正時20℃なら平均20.333℃。6正時28℃、残り18正時20℃なら平均22℃。最大28℃は同じでも継続の違いがある。"
                 },
                 {
                   "type": "text",
@@ -430,12 +449,32 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T_{\\mathrm{out}}=T_{w,\\mathrm{in}}+A",
+                  "note": "冷却塔アプローチの定義の変形。Aは性能・負荷などで変動する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot Q=\\dot m c_p(T_{\\mathrm{in}}-T_{\\mathrm{out}})",
+                  "note": "同時刻の水側放熱量kW。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T_{\\mathrm{margin}}=T_{\\mathrm{limit}}-T_{\\mathrm{out}}",
+                  "note": "仮想運用上限までの温度余裕。法令・共通基準値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の冷却塔でアプローチを説明用に4Kと固定すると、入口湿球24℃では出口28℃、湿球28℃では出口32℃。仮想の運用上限30℃に対する余裕は+2Kと−2K。実際のアプローチは熱負荷・風量・水量・塔性能で変わるため、日最大予報だけで設備制御や異常判定を行わない。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "ashrae"
               ]
             },
             {
@@ -454,7 +493,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +520,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。wet_bulb_temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "WX.42の日最大は何個の値から求めるか。",
+                  "answer": "24正時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "連続時間の最大と保証されるか。",
+                  "answer": "されない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾球最大の時刻と同じか。",
+                  "answer": "限らない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日値からピーク時刻が確定するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大が2時刻で同値なら発生時刻は一意か。",
+                  "answer": "一意ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1値28℃、23値20℃の日平均は。",
+                  "answer": "約20.333℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6値28℃、18値20℃の日平均は。",
+                  "answer": "22℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "前2例の最大は。",
+                  "answer": "ともに28℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大だけで継続時間が分かるか。",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "閾値以上6正時は連続6時間を保証するか。",
+                  "answer": "保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1値欠測していても最大を確定するか。",
+                  "answer": "現行集計では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同一24値で平均が最大を超えるか。",
+                  "answer": "超えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大湿球はWBGTと等しいか。",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿球24℃、アプローチ4Kなら出口は。",
+                  "answer": "28℃。仮定条件下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿球28℃、同じアプローチなら出口は。",
+                  "answer": "32℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想上限30℃、出口32℃の余裕は。",
+                  "answer": "−2K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "アプローチは常に一定か。",
+                  "answer": "違う。塔性能や負荷などに依存。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実際の冷却塔性能評価に必要なものは。",
+                  "answer": "入口空気湿球、水温、流量、負荷、風量等。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "屋外モデル最大と入口空気最大は同じか。",
+                  "answer": "保証されない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最大予報だけで警報閾値を決定できるか。",
+                  "answer": "不可。設備仕様、運用基準、現地測定等を確認。"
                 }
               ],
               "refs": [
@@ -536,6 +675,14 @@
           "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/definitions/dry_wet_bulb_definition/dry_wet_bulb.html",
           "section": "物理原理と比較条件",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "ashrae",
+          "organization": "ASHRAE",
+          "title": "2024 HVAC Systems and Equipment, Chapter 40 Cooling Towers",
+          "url": "https://handbook.ashrae.org/Handbooks/S24/SI/S24_Ch40/S24_Ch40_si.aspx",
+          "section": "Approach and range",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -698,6 +845,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +987,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1029,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

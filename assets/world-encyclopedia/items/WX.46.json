@@ -9,8 +9,8 @@
       "title_en": "Climatic water balance P minus ET₀",
       "unit": "mm",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "同一日界の総降水量Pから基準蒸発散量ET₀を差し引いた気候上の水分収支指標。供給側の降水と大気の基準蒸発要求の差をみる。正は供給が要求を上回ること、負は要求が供給を上回ることを意味する。 P=2mm、ET₀=5mmなら−3mmだが、土壌が実際に3mm減ったとは言えない。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,12 +177,32 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.2、0.8、0.1、0 mm/時 とする。同じ4区分のET₀を 0.04、0.15、0.35、0.08 mm/時とする。降水とET₀のそれぞれの24区間積算の差とすると 2.88 mm となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_d=\\sum_{i=1}^{24}P_i-\\sum_{i=1}^{24}ET_{0,i}",
+                  "note": "同一日界の前1時間積算量。単位mm。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_N=\\sum_{d=1}^N B_d",
+                  "note": "連続期間の気候水収支。欠測日をゼロとしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta S=P+I-ET-R-D",
+                  "note": "簡略土壌水収支mm。ETは実蒸発散、R流出、D深部浸透。"
+                },
+                {
+                  "type": "text",
+                  "text": "P−ET₀は気候上の供給と基準蒸発要求の差。流出、浸透、土壌貯留、取水などが含まれず、水槽や流域の実水収支には直接使えない。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "water"
               ]
             },
             {
@@ -249,7 +269,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.1、0.8、0.2 mm/時 とする。同じ4区分のET₀を 0.04、0.15、0.35、0.08 mm/時とする。降水とET₀のそれぞれの24区間積算の差とすると 2.88 mm となる。"
+                  "text": "仮想例4：日降水10mm、ET₀4mmなら気候水収支+6mm。実蒸発散3mm、流出5mm、深部浸透3mm、灌水0の別の土壌モデルでは貯留変化−1mm。指標と実貯留は符号さえ異なり得る。"
                 },
                 {
                   "type": "text",
@@ -430,12 +450,32 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_P=AP/1000",
+                  "note": "面積A[m²]上の降水体積m³。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_{\\mathrm{in}}=CAP/1000",
+                  "note": "一定集水係数Cの概算雨水流入m³。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S_1=S_0+V_{\\mathrm{in}}-V_{\\mathrm{use}}-V_{\\mathrm{loss}}",
+                  "note": "単純化した水槽収支m³。溢流等がある場合は別途含める。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の公共施設屋根1000m²、P10mm、集水係数0.8なら流入8m³。初期貯水5m³、利用6m³、損失1m³なら終値6m³（容量制約なしの仮定）。ET₀を屋根流入から直接引かない。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "water"
               ]
             },
             {
@@ -454,7 +494,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +521,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。precipitation, et0_fao_evapotranspiration をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "P10mm、ET₀4mmのBは。",
+                  "answer": "+6mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "P0、ET₀3mmなら。",
+                  "answer": "−3mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "P4、ET₀4なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負のBは誤りか。",
+                  "answer": "いいえ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Bが正なら土壌貯留は必ず増えるか。",
+                  "answer": "増えるとは限らない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ET₀は実蒸発散か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流出はBに直接含まれるか。",
+                  "answer": "含まれない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ET₀のみから河川流量が決まるか。",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "P10、ET3、R5、D3、I0の貯留変化は。",
+                  "answer": "−1mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "3日間のBが2、−3、4なら合計は。",
+                  "answer": "3mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "途中の欠測日をゼロ補完するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日内前1時間積算の終端範囲は。",
+                  "answer": "当日1時から翌日0時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "降水とET₀の日界が異なる場合は。",
+                  "answer": "揃えてから差を取る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1000m²に10mmの降水体積は。",
+                  "answer": "10m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集水係数0.8なら流入は。",
+                  "answer": "8m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "初期5、流入8、利用6、損失1m³の貯水量は。",
+                  "answer": "6m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水槽容量制約はこの式に含まれるか。",
+                  "answer": "含まれない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ET₀を屋根流入から直接差し引くか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Bから灌水量を確定できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実運用で確認すべき値は。",
+                  "answer": "水位、流量、降雨、利用量、設備条件など。"
                 }
               ],
               "refs": [
@@ -536,6 +676,14 @@
           "url": "https://www.fao.org/4/x0490e/x0490e08.htm",
           "section": "物理原理と比較条件",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "water",
+          "organization": "FAO",
+          "title": "The hydrological cycle and its components",
+          "url": "https://www.fao.org/4/x5524e/x5524e04.htm",
+          "section": "流域水収支",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -698,6 +846,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +988,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1030,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

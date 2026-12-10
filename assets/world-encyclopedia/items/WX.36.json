@@ -9,8 +9,8 @@
       "title_en": "Mean daily vapour-pressure deficit",
       "unit": "kPa",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "空気の温度に対応する飽和水蒸気圧から実際の水蒸気圧を引いた差を、日内24時刻について平均する。気温が高いほど飽和水蒸気圧は非線形に増える。相対湿度が同じでも暖かい空気のVPDは大きい。葉の蒸散を駆動する勾配は葉温と空気の水蒸気圧で決まり、気温だけから算出した値とは異なる。 同じRHでも20℃と30℃で乾燥要求が異なる。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,6 +177,30 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 1.2、2、0.8、0.4 kPa とする。24時刻の算術平均とすると 1.1 kPa となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s(T)=0.6108\\exp\\left(\\frac{17.27T}{T+237.3}\\right)",
+                  "note": "FAO-56（1998年版）第3章式11。T[℃]、水面基準の飽和水蒸気圧[kPa]。教材の近似計算でありAPI内部計算の完全再現ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_{a,i}=\\frac{RH_i}{100}e_s(T_i)",
+                  "note": "同一時刻の気温・相対湿度から求める水蒸気圧[kPa]。RHは百分率。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline{D}=\\frac{1}{24}\\sum_{i=0}^{23}e_s(T_i)\\left(1-\\frac{RH_i}{100}\\right)",
+                  "note": "24正時のVPD算術平均。現行APIはVPDを直接受け取るため、この式は説明用の独立算出法。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta(T)=\\frac{4098e_s(T)}{(T+237.3)^2}",
+                  "note": "水面飽和水蒸気圧曲線の勾配[kPa/℃]。"
+                },
+                {
+                  "type": "text",
+                  "text": "湿度を一定にしても気温変化で乾燥要求は非線形に変化する。日平均の気温・湿度を先に求めてVPD式へ代入する操作とは区別する。"
                 }
               ],
               "refs": [
@@ -249,11 +273,20 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.4、0.8、2、1.2 kPa とする。24時刻の算術平均とすると 1.1 kPa となる。"
+                  "text": "仮想例4：12正時が20℃・RH60%、残る12正時が30℃・RH60%ならVPDは各0.935、1.697 kPa、日平均1.316 kPa。平均気温25℃とRH60%だけから計算すると1.267 kPaとなり、差は0.049 kPa。丸め前に平均を求める。"
                 },
                 {
                   "type": "text",
                   "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.48、0.96、2.4、1.44 kPa とする。24時刻の算術平均とすると 1.32 kPa となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline D\\ne e_s(\\overline T)(1-\\overline{RH}/100)",
+                  "note": "一般には一致しない。一定条件等で一致することもある。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は24個の等間隔サンプルの代表値であり、連続時間積分の厳密な平均ではない。各時刻が独立かどうかは平均の定義には不要だが、不確かさ推定には時間相関も関係する。"
                 }
               ],
               "refs": [
@@ -430,6 +463,15 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_{\\mathrm{leaf}}=e_s(T_{\\mathrm{leaf}})-e_a",
+                  "note": "葉面が飽和している近似での葉・空気間の水蒸気圧差。空気温度によるVPDとは別。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の学校温室で気温20℃、RH60%、葉温25℃なら空気VPDは0.935 kPa、葉面飽和近似の勾配は1.765 kPa。屋外予報の日平均だけで換気・散水を制御せず、室内の温湿度と培地水分、設備の安全条件を確認する。"
                 }
               ],
               "refs": [
@@ -454,7 +496,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +523,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。vapour_pressure_deficit をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "VPDの次元は温度か圧力か。",
+                  "answer": "圧力。通常kPaで示す。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH60%は式にどう代入するか。",
+                  "answer": "0.60。百分率を100で割る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH100%で水面飽和と仮定したVPDは。",
+                  "answer": "0 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH0%の理想条件ではVPDは。",
+                  "answer": "飽和水蒸気圧と等しい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "20℃・RH60%の仮想VPDは。",
+                  "answer": "0.935 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30℃・RH60%の仮想VPDは。",
+                  "answer": "1.697 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "両条件12正時ずつの平均は。",
+                  "answer": "1.316 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "25℃・RH60%の計算値は。",
+                  "answer": "1.267 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "前2問の差が生じる理由は。",
+                  "answer": "飽和水蒸気圧の気温依存性が非線形だから。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均の対象は24区間積算値か。",
+                  "answer": "24正時の瞬時モデル値。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正時23件のみなら日平均を登録するか。",
+                  "answer": "現行の完全性契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24値がすべて1.2 kPaなら平均は。",
+                  "answer": "1.2 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12正時0.5、12正時1.5なら平均は。",
+                  "answer": "1.0 kPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均と日最大の関係は。",
+                  "answer": "同一24入力では平均は最大以下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均からピーク時刻は復元できるか。",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "飽和水蒸気圧曲線の勾配の単位は。",
+                  "answer": "kPa/℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "葉温25℃と気温20℃を同じと仮定してよいか。",
+                  "answer": "葉面勾配の計算では別の温度として扱う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "屋外予報VPDから温室内VPDが確定するか。",
+                  "answer": "しない。室内の温湿度等を測る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均VPDから散水量を一意に決定できるか。",
+                  "answer": "できない。土壌水分、植物、水収支などが必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均の丸めはいつ行うか。",
+                  "answer": "原則として未丸め値を集計して最後に丸める。"
                 }
               ],
               "refs": [
@@ -698,6 +840,26 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
                 }
               ]
             },
@@ -763,6 +925,14 @@
                 {
                   "index": 4,
                   "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +994,21 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1028,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

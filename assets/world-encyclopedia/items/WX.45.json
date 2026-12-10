@@ -9,8 +9,8 @@
       "title_en": "Cooling degree days, base 24 °C",
       "unit": "℃・日",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "24時刻の平均気温が24℃を上回る差を1日分の度日として表す。冷房の気候依存分を比較する指標。外気温が高いほど外皮・換気による顕熱流入が増えやすい。一方で日射、内部発熱、水蒸気の潜熱、蓄熱も冷房負荷を変える。 冷房度日は平均負荷の説明変数であり、最大デマンドや設計外気条件を代替しない。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,6 +177,25 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 27、33、26、22 ℃ とする。平均後に24℃との差の正部分を取るとすると 3 ℃・日 となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline T=\\frac1{24}\\sum_{i=0}^{23}T_i",
+                  "note": "24正時平均。"
+                },
+                {
+                  "type": "math",
+                  "latex": "CDD_N=\\sum_{d=1}^N\\max(0,\\overline T_d-24)\\cdot1\\,\\mathrm{day}",
+                  "note": "期間冷房度日[K·日]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sum_i\\max(0,T_i-24)\\Delta t\\ge24\\,\\mathrm h\\max(0,\\overline T-24)",
+                  "note": "Δt=1h。日平均方式と時間別冷房度時の区別。"
+                },
+                {
+                  "type": "text",
+                  "text": "CDDは気温による冷房需要の比較指標。潜熱負荷、日射、内部発熱、換気、蓄熱の効果を直接含まない。基準24℃はNEXUSの設定であり法令の室温基準ではない。"
                 }
               ],
               "refs": [
@@ -249,7 +268,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 22、26、33、27 ℃ とする。平均後に24℃との差の正部分を取るとすると 3 ℃・日 となる。"
+                  "text": "仮想例4：12正時18℃、12正時30℃なら日平均24℃、CDD24=0。一方、時別冷房度時は72K·hとなる。"
                 },
                 {
                   "type": "text",
@@ -430,6 +449,25 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_{\\mathrm{sens}}\\simeq24H\\,CDD/1000",
+                  "note": "一定H[W/K]・熱平衡温度の仮定で温度依存の顕熱量kWh。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E_{\\mathrm{el}}=Q_{\\mathrm{sens}}/COP_c",
+                  "note": "一定冷房COPの仮定。潜熱等は別計算。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot Q_{\\mathrm{lat}}\\simeq\\dot m_{\\mathrm{da}}L_v(\\omega_{\\mathrm{in}}-\\omega_{\\mathrm{out}})",
+                  "note": "除湿時の概算潜熱負荷kW。乾き空気流量kg/s、L_v[kJ/kg]、混合比kg/kg。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想庁舎H=500W/K、CDD=60K·日なら温度依存の顕熱720kWh、冷房COP3なら240kWh。乾き空気1kg/s、混合比低下0.003kg/kg、潜熱2450kJ/kgの別例では潜熱負荷7.35kW。実機では負荷とCOPの変動を確認する。"
                 }
               ],
               "refs": [
@@ -454,7 +492,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +519,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均27℃ならCDD24は。",
+                  "answer": "3K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均24℃なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均20℃なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均35℃なら。",
+                  "answer": "11K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間日値1、2、0の合計は。",
+                  "answer": "3K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準24℃は法定設定温度か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12正時18℃、12正時30℃の平均は。",
+                  "answer": "24℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "そのCDD24は。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時別冷房度時は。",
+                  "answer": "72K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CDDは除湿負荷を直接含むか。",
+                  "answer": "含まない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日射は顕熱負荷に影響するか。",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1正時の扱いは。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "H500、CDD60の顕熱量は。",
+                  "answer": "720kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COP3での電力量は。",
+                  "answer": "240kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "電力量と冷房熱量は同じか。",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "混合比の単位は。",
+                  "answer": "kg/kg（乾き空気基準）。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1kg/s、混合比差0.003、潜熱2450の負荷は。",
+                  "answer": "7.35kW。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ピーク冷房容量をCDDだけで決定できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "異なる基準温度のCDDを直接比較できるか。",
+                  "answer": "基準を揃える必要がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設電力の評価に追加するデータは。",
+                  "answer": "時別負荷、効率、運用時間、湿度など。"
                 }
               ],
               "refs": [
@@ -698,6 +836,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +978,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1020,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

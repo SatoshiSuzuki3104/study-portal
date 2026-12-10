@@ -9,8 +9,8 @@
       "title_en": "Daily convective rain, model partition",
       "unit": "mm",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "数値予報モデルが対流性の液体降水として区分するshowersの、日内24区間積算量。浮力による上昇流が凝結を起こし、積乱雲などの発達につながる。対流の表現はモデル格子解像度や対流・雲微物理スキームに依存する。 対流性日雨量が同じでも時間集中度で浸水影響は大きく異なる。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -171,11 +171,31 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.4、1.6、0.2、0 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_i=p_{\\mathrm{showers},i}/\\Delta t",
+                  "note": "前1時間平均強度mm/h。瞬間強度ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f_c=\\frac{P_c}{P_{ls}+P_c}",
+                  "note": "二液体成分が相互排他的・網羅的、かつ分母正の条件に限る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_{\\max,1h}=\\max_i I_i",
+                  "note": "同一日内24区間の最大平均強度。WX.50の日積算から復元できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "対流の発達は浮力、湿度、上昇のきっかけ等に依存する。細かい格子では対流の一部が陽に解像され、showersという分類に現れない場合もある。showers=0を雷雨なしや局地強雨なしの保証としない。"
                 }
               ],
               "refs": [
                 "provider",
-                "implementation"
+                "implementation",
+                "noaa_stratiform"
               ]
             },
             {
@@ -240,7 +260,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.2、1.6、0.4 mm/時 とする。前1時間量24区間の合計とすると 13.2 mm となる。"
+                  "text": "仮想例4：日対流性雨量12mmを1区間に集中させた系列と12区間に各1mmずつ分布させた系列は日積算が同じ。最大1時間平均強度は12mm/hと1mm/hで12倍異なる。"
                 },
                 {
                   "type": "text",
@@ -413,6 +433,25 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_{\\mathrm{in}}=\\frac{CAI}{1000}",
+                  "note": "均一な雨と即時流出を仮定する簡略流入量m³/h。A[m²]、I[mm/h]。実設計は到達時間等を考慮。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta V=(Q_{\\mathrm{in}}-Q_{\\mathrm{out}})\\Delta t",
+                  "note": "一定流量、越流なしの仮想貯留量変化m³。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_{\\mathrm{reserve}}=V_{\\mathrm{capacity}}-V_{\\mathrm{initial}}",
+                  "note": "利用可能な貯留余裕m³。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想ポンプ場の集水面積2000m²、流出係数0.8、総液体雨量強度12mm/hと1mm/hなら即時流入は19.2m³/hと1.6m³/h。排水能力10m³/hで1時間の強雨なら9.2m³の貯留増加。日対流性雨量だけではピーク、必要貯留、警報を決定できない。"
                 }
               ],
               "refs": [
@@ -435,7 +474,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -462,6 +501,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。showers をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "showersの時間定義は。",
+                  "answer": "前1時間積算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24区間の終端は。",
+                  "answer": "JST当日1時から翌日0時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日積算の単位は。",
+                  "answer": "mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24値各0.5mmの日量は。",
+                  "answer": "12mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1区間欠測なら。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "showers=0は雷雨なしを保証するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "showersは雨量計の直接観測か。",
+                  "answer": "違う。モデル成分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対流の発達要因は。",
+                  "answer": "浮力、湿度、上昇のきっかけなど。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "格子解像度で分類が変わり得るか。",
+                  "answer": "変わり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日12mmを1時間に集中した最大平均強度は。",
+                  "answer": "12mm/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12区間各1mmの最大平均強度は。",
+                  "answer": "1mm/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "前2例の日積算は。",
+                  "answer": "ともに12mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日積算だけで最大強度を求められるか。",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1時間平均強度は瞬間強度か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対流性比率の分母が0なら。",
+                  "answer": "未定義。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2000m²・C0.8・総雨量強度12mm/hの仮想流入は。",
+                  "answer": "19.2m³/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ条件で1mm/hなら。",
+                  "answer": "1.6m³/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流入19.2、排水10m³/hが1h続く貯留増は。",
+                  "answer": "9.2m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日showers値のみで警報を解除できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実ポンプ場で確認する情報は。",
+                  "answer": "総降水短時間予報、レーダー、水位、排水設備状態、運用規程など。"
                 }
               ],
               "refs": [
@@ -508,6 +647,14 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra514.py",
           "section": "WX.50 route / daily aggregation",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "noaa_stratiform",
+          "organization": "NOAA",
+          "title": "Weather Glossary: S's",
+          "url": "https://www.noaa.gov/jetstream/appendix/weather-glossary-s",
+          "section": "Stratiform precipitation",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -668,6 +815,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -794,13 +957,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -820,6 +999,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

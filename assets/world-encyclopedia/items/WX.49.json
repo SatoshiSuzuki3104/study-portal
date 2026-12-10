@@ -9,8 +9,8 @@
       "title_en": "Daily non-convective rain, model partition",
       "unit": "mm",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "数値予報モデルの大規模性・非対流性の液体降水成分rainを日内24区間で積算した量。前線や広域の上昇流に伴う凝結・雲微物理過程は広範囲の降水をもたらす。モデルで解像される過程とパラメータ化される過程の分担は解像度や方式に依存する。 総降水には雪水換算や対流成分も含まれ得る。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -171,11 +171,31 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.1、0.4、0.6、0.2 mm/時 とする。前1時間量24区間の合計とすると 7.8 mm となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_i=p_{\\mathrm{rain},i}/\\Delta t",
+                  "note": "前1時間液体降水量から求める区間平均強度mm/h。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P_{\\ell}=P_{ls}+P_c",
+                  "note": "同一モデル・期間の二つの液体成分が相互排他的かつ網羅的と確認できた場合のみ。総降水には固体成分もあり得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f_{ls}=\\frac{P_{ls}}{P_{ls}+P_c}",
+                  "note": "液体成分の非対流性比率。分母が正かつ両成分が揃う場合。"
+                },
+                {
+                  "type": "text",
+                  "text": "前線に伴う広域上昇では層状性の降水が続きやすいが、層状性領域に対流が混在することもある。rainはモデルの大規模降水成分であり、観測された雲の形態分類とは同じでない。Historical Weather APIのrainは対流性成分も含むことがあるので異なるAPIの変数名だけで接続しない。"
                 }
               ],
               "refs": [
                 "provider",
-                "implementation"
+                "implementation",
+                "noaa_stratiform"
               ]
             },
             {
@@ -240,7 +260,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.2、0.6、0.4、0.1 mm/時 とする。前1時間量24区間の合計とすると 7.8 mm となる。"
+                  "text": "仮想例4：非対流性7.8mm、対流性13.2mmの同一日・同一モデルで、両者が液体降水を網羅すると仮定すれば液体降水21.0mm、非対流性比率約37.1%。降雪水当量が2mmなら総降水は23mmとなり得る（変数定義が一致する仮定）。"
                 },
                 {
                   "type": "text",
@@ -413,6 +433,25 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V=\\frac{CAP}{1000}",
+                  "note": "一定流出係数C、面積A[m²]、降水P[mm]での概算流出体積m³。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline Q=V/t",
+                  "note": "t[h]で流出したと仮定する平均流量m³/h。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=P_{\\mathrm{el}}t",
+                  "note": "一定ポンプ消費電力kW、運転時間hで電力量kWh。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想施設の集水面積2000m²、総液体雨量21mm、流出係数0.8なら流出33.6m³。均等に12時間流入と仮定すると平均2.8m³/h。ポンプ1.5kWを12時間連続運転した場合は18kWh。モデルの非対流性雨量だけで総流入・必要ポンプ能力を判断しない。"
                 }
               ],
               "refs": [
@@ -435,7 +474,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -462,6 +501,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。rain をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "rainの時間定義は。",
+                  "answer": "前1時間積算量。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界JSTの終端24個は。",
+                  "answer": "当日1時から翌日0時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は。",
+                  "answer": "mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24値各0.5mmの日量は。",
+                  "answer": "12mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1区間の扱いは。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "rainは地上雨量計の直接観測か。",
+                  "answer": "違う。モデル成分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "rainは常に層状雲だけの降水か。",
+                  "answer": "違う。モデルの区分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "層状性降水の一般的特徴は。",
+                  "answer": "比較的広域で持続的。ただし例外がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "別モデルの分類比率が一致するか。",
+                  "answer": "保証されない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Historical Weather APIのrainは同義か。",
+                  "answer": "必ずしも同義ではない。提供元定義を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "7.8mmと13.2mmの液体成分合計は。",
+                  "answer": "21.0mm（網羅性等の仮定）。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "非対流性比率は。",
+                  "answer": "約37.1%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "両成分ゼロで比率は。",
+                  "answer": "未定義。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "雪を含む総降水と液体降水は常に同じか。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2000m²に21mmの降水体積は。",
+                  "answer": "42m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流出係数0.8の概算流出は。",
+                  "answer": "33.6m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12時間均等流入の平均は。",
+                  "answer": "2.8m³/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1.5kWを12時間運転した電力量は。",
+                  "answer": "18kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日非対流性雨量からピーク流量は決まるか。",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実施設管理で併用する値は。",
+                  "answer": "総降水の時別値、流量、水位、設備状態など。"
                 }
               ],
               "refs": [
@@ -508,6 +647,14 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra514.py",
           "section": "WX.49 route / daily aggregation",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "noaa_stratiform",
+          "organization": "NOAA",
+          "title": "Weather Glossary: S's",
+          "url": "https://www.noaa.gov/jetstream/appendix/weather-glossary-s",
+          "section": "Stratiform precipitation",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -668,6 +815,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -794,13 +957,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -820,6 +999,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

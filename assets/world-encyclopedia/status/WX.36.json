@@ -3,6 +3,6 @@
   "metric_id": "WX.36",
   "title_ja": "水蒸気圧不足量 VPD 日平均",
   "unit": "kPa",
-  "revision": 1,
+  "revision": 2,
   "status": "作成中"
 }

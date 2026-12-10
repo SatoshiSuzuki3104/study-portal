@@ -9,8 +9,8 @@
       "title_en": "Hours with sampled relative humidity ≥ 90%",
       "unit": "h",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "毎正時の地上2m相対湿度が90%以上だったサンプルの個数を時間数として近似する。冷却により飽和水蒸気圧が低下すると、水蒸気量が同じでも相対湿度は上昇する。高湿度の長時間継続は結露・濡れの可能性を示す。 同じ水蒸気圧でも空気を冷やせば相対湿度は上がる。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,12 +177,32 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 85、62、90、96 % とする。90%以上の毎正時サンプルを数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s(T)=0.6108\\exp\\left(\\frac{17.27T}{T+237.3}\\right)",
+                  "note": "FAO-56水面基準近似。T[℃]、e_s[kPa]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH=100e_a/e_s(T)",
+                  "note": "相対湿度%。水面基準。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f_{90}=H_{90}/(24\\,\\mathrm h)",
+                  "note": "高湿度正時の割合。"
+                },
+                {
+                  "type": "text",
+                  "text": "水蒸気圧が一定でも冷却によりRHは増える。90%はモデル集計の閾値で、電気設備の許容湿度や絶縁抵抗の判定値ではない。結露は表面温度と露点を比較する。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "equipment"
               ]
             },
             {
@@ -249,7 +269,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 97、91、63、86 % とする。90%以上の毎正時サンプルを数えるとすると 12 h となる。"
+                  "text": "仮想例4：20℃・RH90%の空気の露点は約18.31℃。表面18℃なら結露可能性があり、表面21℃なら同一空気条件で液水の平衡凝結は予想されない。高湿度時間数だけでは区別できない。"
                 },
                 {
                   "type": "text",
@@ -430,12 +450,32 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_a=e_s(T_d)",
+                  "note": "露点と水蒸気圧の対応。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T_{\\mathrm{dew}}=T_{\\mathrm{surface}}-T_d",
+                  "note": "表面の露点余裕K。負なら結露可能性。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=P_{\\mathrm{heater}}t/1000",
+                  "note": "仮想ヒータの定格Wと通電時間hから電力量kWh。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想配電盤の50Wスペースヒータが8h通電すると0.4kWh。盤内結露対策は機種の仕様、表面温度、局所湿度、停電時条件を踏まえて有資格者が判断する。結露の存在を確認した設備を無断で通電・操作しない。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "equipment"
               ]
             },
             {
@@ -454,7 +494,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +521,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。relative_humidity_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH90%ちょうどは数えるか。",
+                  "answer": "数える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH89.9%は。",
+                  "answer": "数えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値90%なら。",
+                  "answer": "24h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値89%なら。",
+                  "answer": "0h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1値は。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12値が閾値以上なら割合は。",
+                  "answer": "0.5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12正時は連続12時間を保証するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水蒸気圧一定で冷却するとRHは。",
+                  "answer": "通常上昇。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RHの単位は。",
+                  "answer": "%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH90%は全配電盤の許容値か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "20℃・RH90%の露点は。",
+                  "answer": "約18.31℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表面18℃の露点余裕は。",
+                  "answer": "約-0.31K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表面21℃の余裕は。",
+                  "answer": "約2.69K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負の露点余裕は何を示すか。",
+                  "answer": "結露可能性。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "高湿度時間数のみで絶縁抵抗を判定できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "50Wを8h通電した電力量は。",
+                  "answer": "0.4kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "50Wが全盤の必要ヒータ容量か。",
+                  "answer": "違う。仮想例。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "外気RHは盤内RHの実測か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "結露した盤を無断通電してよいか。",
+                  "answer": "不可。安全手順と担当者の確認が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "盤内環境評価で確認すべきものは。",
+                  "answer": "温湿度、表面温度、仕様、停電時条件など。"
                 }
               ],
               "refs": [
@@ -536,6 +676,14 @@
           "url": "https://www.fao.org/4/X0490E/x0490e07.htm",
           "section": "物理原理と比較条件",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "equipment",
+          "organization": "Schneider Electric",
+          "title": "Where to install space heater inside BlokSeT column? When it is necessary?",
+          "url": "https://www.se.com/us/en/faqs/FA332850/",
+          "section": "盤内結露対策・機種固有資料",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -698,6 +846,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +988,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1030,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

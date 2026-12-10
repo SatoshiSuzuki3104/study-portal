@@ -9,8 +9,8 @@
       "title_en": "Mean daily wet-bulb temperature",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "湿った感部が蒸発により冷却される温度を表す湿球温度の、地上2m・24時刻平均。水の蒸発には潜熱が必要で、乾燥した空気ほど蒸発による冷却余地が大きい。飽和時には乾球と湿球が一致する。気圧も関係する。 気温が同じでも湿度が高いほど蒸発冷却の余地は小さくなる。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,6 +177,25 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 21、24、20、17 ℃ とする。24時刻の算術平均とすると 20.5 ℃ となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e=e_s(T)\\,RH/100",
+                  "note": "同一時刻の水蒸気圧。水面基準、kPa。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T_d\\le T_w\\le T",
+                  "note": "通常の不飽和空気・液水湿球の条件。T_d露点、T_w湿球、T乾球。氷点下や過飽和等は別条件。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s(T)=0.6108\\exp\\left(\\frac{17.27T}{T+237.3}\\right)",
+                  "note": "水面飽和水蒸気圧の近似式、T[℃]。"
+                },
+                {
+                  "type": "text",
+                  "text": "湿球感部は蒸発に伴って冷却される。蒸発が起きる条件では乾球との差が生じ、相対湿度や気圧、通風条件にも依存する。モデル値を実測の通風乾湿計や自然湿球温度と同一視しない。"
                 }
               ],
               "refs": [
@@ -249,7 +268,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 17、20、24、21 ℃ とする。24時刻の算術平均とすると 20.5 ℃ となる。"
+                  "text": "仮想例4：12正時の湿球が20℃、残り12正時が28℃なら日平均24℃。24正時全て24℃の系列も平均24℃だがピークは違う。設備の高負荷時評価には最大値と時別系列を併用する。"
                 },
                 {
                   "type": "text",
@@ -430,12 +449,32 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=T_{\\mathrm{out}}-T_{w,\\mathrm{in}}",
+                  "note": "冷却塔アプローチ[K]。出口冷却水温と入口空気湿球温度の差。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=T_{\\mathrm{in}}-T_{\\mathrm{out}}",
+                  "note": "冷却塔レンジ[K]。入口・出口水温差。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot Q=\\dot m c_p R",
+                  "note": "水の放熱量kW。流量kg/s、比熱kJ/(kg·K)、温度差K。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の庁舎冷却塔：入口空気湿球24℃、入口水温34℃、出口水温29℃、水流量10kg/s、比熱4.18kJ/(kg·K)ならアプローチ5K、レンジ5K、放熱量209kW。これは同時刻の条件による例で、日平均湿球だけで実性能や消費電力を判定しない。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "ashrae"
               ]
             },
             {
@@ -454,7 +493,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +520,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。wet_bulb_temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾球と湿球は同じ測器の値か。",
+                  "answer": "乾いた感部と湿った感部の温度を区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水の蒸発はなぜ冷却を起こすか。",
+                  "answer": "蒸発潜熱を必要とするため。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "通常の飽和空気で乾球と湿球は。",
+                  "answer": "一致する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "通常の不飽和条件の露点・湿球・乾球の順は。",
+                  "answer": "露点≤湿球≤乾球。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿球は気圧にも依存するか。",
+                  "answer": "依存する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル湿球は実測の通風乾湿計か。",
+                  "answer": "違う。モデル等から導出される。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "WX.41は自然湿球WBGTか。",
+                  "answer": "違う。地上2m湿球の日平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12値20℃、12値28℃の平均は。",
+                  "answer": "24℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値24℃の平均は。",
+                  "answer": "24℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上の2系列の最大は同じか。",
+                  "answer": "違う。28℃と24℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1つ欠測した日値は。",
+                  "answer": "現行契約で欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "冷却塔のアプローチとは。",
+                  "answer": "出口水温と入口空気湿球温度の差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "出口29℃、湿球24℃のアプローチは。",
+                  "answer": "5K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入口水34℃、出口29℃のレンジは。",
+                  "answer": "5K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "10kg/s、比熱4.18、レンジ5Kの放熱量は。",
+                  "answer": "209kW。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "209kWはファン電力か。",
+                  "answer": "違う。水側放熱量。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均湿球だけで設計容量を決めるか。",
+                  "answer": "不可。設計気象条件、負荷、性能曲線などが必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "冷却塔入口空気は遠方格子と同じか。",
+                  "answer": "保証されない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿球温度差1℃は何Kか。",
+                  "answer": "1K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均は連続時間の厳密平均か。",
+                  "answer": "24正時の標本平均である。"
                 }
               ],
               "refs": [
@@ -536,6 +675,14 @@
           "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/definitions/dry_wet_bulb_definition/dry_wet_bulb.html",
           "section": "物理原理と比較条件",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "ashrae",
+          "organization": "ASHRAE",
+          "title": "2024 HVAC Systems and Equipment, Chapter 40 Cooling Towers",
+          "url": "https://handbook.ashrae.org/Handbooks/S24/SI/S24_Ch40/S24_Ch40_si.aspx",
+          "section": "Approach and range",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -698,6 +845,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +987,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1029,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

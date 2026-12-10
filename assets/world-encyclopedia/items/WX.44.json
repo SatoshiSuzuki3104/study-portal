@@ -9,8 +9,8 @@
       "title_en": "Heating degree days, base 18 °C",
       "unit": "℃・日",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。 熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,6 +177,25 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 7、12、8、5 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline T=\\frac1{24}\\sum_{i=0}^{23}T_i",
+                  "note": "NEXUSの日平均気温。NWSの最高最低平均などと区別。"
+                },
+                {
+                  "type": "math",
+                  "latex": "HDD_N=\\sum_{d=1}^N\\max(0,18-\\overline T_d)\\cdot1\\,\\mathrm{day}",
+                  "note": "期間暖房度日[K·日]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sum_i\\max(0,18-T_i)\\Delta t\\ge24\\,\\mathrm{h}\\max(0,18-\\overline T)",
+                  "note": "時間別暖房度時と日平均方式の比較。Δt=1h。"
+                },
+                {
+                  "type": "text",
+                  "text": "基準18℃はNEXUS固有の比較条件で、室内設定温度や全建物の熱平衡温度とは限らない。NWSで多用される65°F（約18.33℃）とも区別する。"
                 }
               ],
               "refs": [
@@ -249,7 +268,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 5、8、12、7 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。"
+                  "text": "仮想例4：12正時10℃、12正時26℃なら日平均18℃、HDD18=0。一方、時別の18℃基準暖房度時は96K·h。日平均方式は日内の暖冷房切替を表現しない。"
                 },
                 {
                   "type": "text",
@@ -430,6 +449,25 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_{\\mathrm{tr}}=\\sum_jU_jA_j",
+                  "note": "外皮熱損失係数W/K。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_h\\simeq24H\\,HDD/1000",
+                  "note": "H[W/K]一定・基準温度が熱平衡温度に相当する仮定で熱需要kWh。Hは換気等を含む熱損失係数。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E_{\\mathrm{el}}=Q_h/COP",
+                  "note": "一定COPを仮定したヒートポンプ電力量kWh。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想庁舎の熱損失係数500W/K、期間HDD=100K·日なら熱需要1200kWh、COP3なら電力量400kWh。実績の予測には運用時間、日射、内部発熱、機器効率変動を別途考慮する。"
                 }
               ],
               "refs": [
@@ -454,7 +492,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +519,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均10℃ならHDD18は。",
+                  "answer": "8K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均18℃なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均22℃なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均−2℃なら。",
+                  "answer": "20K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日値3、5、0の期間合計は。",
+                  "answer": "8K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "HDD18は設定温度18℃を義務付けるか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "NWSの65°F基準は18℃と厳密に同じか。",
+                  "answer": "異なる。約18.33℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24正時平均と最高最低平均は常に等しいか。",
+                  "answer": "等しくない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12正時10℃、12正時26℃の平均は。",
+                  "answer": "18℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "そのHDD18は。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ系列の暖房度時は。",
+                  "answer": "96K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1正時の扱いは。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "U値の単位は。",
+                  "answer": "W/(m²·K)。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UAの単位は。",
+                  "answer": "W/K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "H500、HDD100の熱需要は。",
+                  "answer": "1200kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COP3なら電力量は。",
+                  "answer": "400kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COPが低下すれば同一熱需要の電力量は。",
+                  "answer": "増加。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日射は暖房負荷に影響するか。",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "HDDだけで最大暖房容量を決められるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "異なる建物の電力量比較に必要な条件は。",
+                  "answer": "面積、外皮、運用、効率など。"
                 }
               ],
               "refs": [
@@ -698,6 +836,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +978,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1020,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

@@ -9,8 +9,8 @@
       "title_en": "Hours with sampled temperature below freezing",
       "unit": "h",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。 氷点下の深さを重み付けした積算寒度とは異なる。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -171,11 +171,31 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、3、-0.5、-2 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_h=\\sum_{i=0}^{23}\\max(0,-T_i)\\Delta t",
+                  "note": "凍結度時[K·h]の説明用離散指標。WX.43とは別物。Δt=1h。"
+                },
+                {
+                  "type": "math",
+                  "latex": "0\\le H_f\\le24\\,\\mathrm h",
+                  "note": "24正時が完全な場合。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f_f=H_f/(24\\,\\mathrm h)",
+                  "note": "氷点下正時の割合。真の時間比率ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "氷点下の正時が同数でも寒さの強度は異なる。放射冷却により路面や配管表面は2m気温より低くなり得る。凍結には水分、熱収支、暴露時間が関係する。"
                 }
               ],
               "refs": [
                 "provider",
-                "implementation"
+                "implementation",
+                "frost"
               ]
             },
             {
@@ -240,7 +260,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -2、-0.5、3、0 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。"
+                  "text": "仮想例4：6正時−1℃の系列と6正時−5℃の系列（残り18値は+2℃）はともにWX.43=6h。説明用凍結度時は6K·hと30K·hで異なる。"
                 },
                 {
                   "type": "text",
@@ -413,11 +433,31 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot Q=UA(T_p-T_a)",
+                  "note": "定常・単純化した配管熱損失W。UAは全体の熱コンダクタンスW/K。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=\\dot Q\\,t/1000",
+                  "note": "一定熱損失W、時間hから熱量kWhを計算。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_{\\mathrm{freeze}}=mL_f",
+                  "note": "0℃の水が凍るときの放出潜熱J。L_f≃334kJ/kg。顕熱や外部熱流を別途扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想配管でUA=20W/K、管温5℃、外気−5℃なら熱損失200W、6hで1.2kWh。これはヒータ設計容量ではない。風、断熱欠損、起動過渡、メーカー仕様等を確認する。"
                 }
               ],
               "refs": [
                 "provider",
-                "implementation"
+                "implementation",
+                "frost"
               ]
             },
             {
@@ -435,7 +475,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -462,6 +502,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0℃ちょうどは数えるか。",
+                  "answer": "数えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−0.01℃は数えるか。",
+                  "answer": "数える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値が負なら。",
+                  "answer": "24h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値が0℃なら。",
+                  "answer": "0h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正時が23個しかない場合は。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6個の負値は連続6時間を保証するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6正時−1℃の凍結度時は。",
+                  "answer": "6K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6正時−5℃なら。",
+                  "answer": "30K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上のWX.43は同じか。",
+                  "answer": "ともに6h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正時12個が負なら比率は。",
+                  "answer": "0.5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2m気温が正なら路面凍結は絶対ないか。",
+                  "answer": "ないとはいえない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "放射冷却の影響は。",
+                  "answer": "表面温度が気温より低下し得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UAの単位は。",
+                  "answer": "W/K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UA20、温度差10Kの損失は。",
+                  "answer": "200W。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "200Wが6h続く熱量は。",
+                  "answer": "1.2kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0℃水1kgの凝固潜熱は。",
+                  "answer": "約334kJ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "凝固潜熱だけで凍結開始時刻は決まるか。",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル予報は管表面実測か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ヒータ容量を時間数だけで決定できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設で追加確認するものは。",
+                  "answer": "管温、断熱、風、流動、機器仕様など。"
                 }
               ],
               "refs": [
@@ -508,6 +648,14 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra513.py",
           "section": "WX.43 route / daily aggregation",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "frost",
+          "organization": "NOAA/NWS",
+          "title": "What Causes Frost?",
+          "url": "https://www.weather.gov/arx/why_frost",
+          "section": "地表と気温の差",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -668,6 +816,22 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
@@ -794,13 +958,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -820,6 +1000,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]

@@ -9,8 +9,8 @@
       "title_en": "Daily reference evapotranspiration",
       "unit": "mm",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-08",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "十分な水を供給された仮想的な短い草地を基準とする蒸発散要求の一日積算量。実際の植物の水消費そのものではない。FAO-56のPenman–Monteith式は放射によるエネルギー供給と風・水蒸気圧不足による輸送を結合する。基準面の草丈、抵抗、反射率を固定して気象条件を比較する。 ET₀と実蒸発散の差は水不足だけでなく植生や面積条件でも生じる。",
         "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
@@ -177,6 +177,20 @@
                 {
                   "type": "text",
                   "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.06、0.42、0.2、0.03 mm/時 とする。前1時間量24区間の合計とすると 4.26 mm となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "ET_{0,h}=\\frac{0.408\\Delta(R_n-G)+\\gamma\\frac{37}{T_h+273}u_2(e_s-e_a)}{\\Delta+\\gamma(1+0.34u_2)}",
+                  "note": "FAO-56（1998年版）式53。時間式の出力はmm/h、RnとGはMJ/(m²·h)、Thは時間平均気温。API内部の実装一致は未検証。"
+                },
+                {
+                  "type": "math",
+                  "latex": "ET_{0,d}=\\sum_{i=1}^{24}ET_{0,h,i}\\Delta t,\\quad \\Delta t=1\\,\\mathrm{h}",
+                  "note": "時間率から日積算する場合。APIが前1時間積算量mmを返す場合は24値を直接加算する。"
+                },
+                {
+                  "type": "text",
+                  "text": "時間式では地中への蓄熱が無視できない場合がある。日単位の係数900を時間式へ流用せず、日射の積算時間も合わせる。1998年版の式を学ぶ目的であり、改訂版や他の標準化方式の係数を混用しない。"
                 }
               ],
               "refs": [
@@ -249,11 +263,25 @@
                 },
                 {
                   "type": "text",
-                  "text": "仮想例4：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.03、0.2、0.42、0.06 mm/時 とする。前1時間量24区間の合計とすると 4.26 mm となる。"
+                  "text": "仮想例4（時間式）：Th=25℃、Rn=1.2、G=0.12 MJ/(m²·h)、u₂=2 m/s、VPD=1.5 kPa、Δ=0.189、γ=0.067 kPa/℃とする。1998年版の式53に代入すると約0.359 mm/h。入力は説明用で、現地観測やAPIの再現ではない。"
                 },
                 {
                   "type": "text",
                   "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.04、0.24、0.5、0.07 mm/時 とする。前1時間量24区間の合計とすると 5.1 mm となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s(T)=0.6108\\exp\\left(\\frac{17.27T}{T+237.3}\\right)",
+                  "note": "水面基準の飽和水蒸気圧の近似式。Tは℃、esはkPa。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta=\\frac{4098e_s(T)}{(T+237.3)^2}",
+                  "note": "飽和水蒸気圧曲線の勾配の近似。単位はkPa/℃。"
+                },
+                {
+                  "type": "text",
+                  "text": "飽和水蒸気圧は気温の非線形関数であり、時間ごとに計算した蒸発散量と、日平均気象量を日式に入力した値は厳密には同じではない。比較には同一の式、時間分解能、入力の出典が必要。"
                 }
               ],
               "refs": [
@@ -430,12 +458,32 @@
                 {
                   "type": "text",
                   "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "ET_c=K_cET_0",
+                  "note": "標準条件下の作物蒸発散量の近似。作物係数Kcは植生・生育期等に応じて選定。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V=\\frac{A\\max(0,ET_c-P_e)}{1000\\eta}",
+                  "note": "簡略化した日灌水量m³。Aはm²、Peは有効降水mm、ηは灌水効率。土壌貯留変化等を無視した説明用モデル。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想公園：面積1000m²、ET₀=4mm、Kc=0.8、有効降水1mm、灌水効率0.8とすると必要水量は2.75m³。流量2m³/hの設備なら約1.375時間（82.5分）が目安。実際は土壌水分・植生・散水均一性・降雨・施設運用条件を確認し、予報だけでポンプを起動しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t=\\frac{V}{Q}",
+                  "note": "V[m³]と実流量Q[m³/h]から運転時間h。設備能力や安全条件の確認を省略できない。"
                 }
               ],
               "refs": [
                 "provider",
                 "implementation",
-                "science"
+                "science",
+                "fao_crop"
               ]
             },
             {
@@ -454,7 +502,7 @@
               ]
             },
             {
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "depth": "標準",
               "blocks": [
                 {
@@ -481,6 +529,106 @@
                   "type": "quiz",
                   "question": "考察：保存値があれば現地実測と判断してよいか。",
                   "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。et0_fao_evapotranspiration をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間式の係数は1998年版では何か。",
+                  "answer": "37。日式の900と区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間式のRnの単位は。",
+                  "answer": "MJ/(m²·h)。日単位の放射量をそのまま入れない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間式のET₀の単位は。",
+                  "answer": "mm/h。1時間分の水深にするには時間幅を乗じる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "API前1時間積算量はさらに3600倍するか。",
+                  "answer": "しない。既にmmの積算量である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "JSTの0〜24時に対応する前1時間積算の終端時刻は。",
+                  "answer": "当日1時から翌日0時まで。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24入力のうち1つが欠測なら。",
+                  "answer": "現行の集計契約では日値を欠測とする。0で補完しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間式と日式の結果が厳密に一致しない理由は。",
+                  "answer": "入力や式の時間スケール、非線形性、蓄熱の違い。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水蒸気圧曲線の勾配Δの単位は。",
+                  "answer": "kPa/℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "VPDが0の場合に空気力学項はどうなるか。",
+                  "answer": "VPDを乗じるため0になる。放射項は残り得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "風速はどの高さで定義するか。",
+                  "answer": "式は地上2m相当の風速を使用する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日射と気温だけで正確な値を算出できるか。",
+                  "answer": "湿度、風速、放射・熱収支などの条件も必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想時間式例の計算結果は。",
+                  "answer": "約0.359 mm/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "4mmのET₀とKc=0.8からETcを求めよ。",
+                  "answer": "3.2mm。標準条件の仮定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ETc=3.2mm、有効降水1mmなら簡略純必要水深は。",
+                  "answer": "2.2mm。土壌貯留変化等を無視する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1000m²に水深1mmは何m³か。",
+                  "answer": "1m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "純必要水深2.2mm、1000m²、効率0.8の総灌水量は。",
+                  "answer": "2.75m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2.75m³を2m³/hで供給する時間は。",
+                  "answer": "1.375時間、82.5分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "灌水効率が低下すると必要な総供給量は。",
+                  "answer": "同じ純必要量なら増える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "予報ET₀が大きければポンプを即時起動してよいか。",
+                  "answer": "不可。土壌水分、降雨、運用条件、安全管理を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "作物係数をすべての公園で同じ値にできるか。",
+                  "answer": "できない。植生、生育期、管理条件などに応じて検討する。"
                 }
               ],
               "refs": [
@@ -536,6 +684,14 @@
           "url": "https://www.fao.org/4/x0490e/x0490e08.htm",
           "section": "物理原理と比較条件",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "fao_crop",
+          "organization": "FAO",
+          "title": "FAO-56 (1998), Chapter 6: Single crop coefficient",
+          "url": "https://www.fao.org/4/X0490E/x0490e0b.htm",
+          "section": "Equation 58",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
@@ -698,6 +854,18 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
                 }
               ]
             },
@@ -763,6 +931,18 @@
                 {
                   "index": 4,
                   "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
                 }
               ]
             },
@@ -824,13 +1004,29 @@
                 {
                   "index": 2,
                   "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
                 }
               ]
             },
             {
               "tab": "practice",
               "index": 4,
-              "title": "P05 確認問題（初稿5問）",
+              "title": "P05 確認問題（25問）",
               "blocks": [
                 {
                   "index": 0,
@@ -850,6 +1046,86 @@
                 },
                 {
                   "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
                   "type": "quiz"
                 }
               ]
