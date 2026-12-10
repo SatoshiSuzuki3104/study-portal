@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 from check_encyclopedia_cache_update import check_encyclopedia_cache_update
+from test_forecast_detail import check_forecast_detail
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
@@ -799,7 +800,8 @@ def check_metric_kind_selection(browser):
     partial_start = stats.index("  function partialRecord(")
     partial_end = stats.index("  function deltaText(", partial_start)
     page.add_script_tag(
-        content=stats[date_start:date_end]
+        content=stats[stats.index("  const today =") : stats.index("  const fmt =")]
+        + stats[date_start:date_end]
         + stats[partial_start:partial_end]
         + source[heading_start:heading_end]
         + source[start:end]
@@ -1957,6 +1959,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_forecast_detail(browser)
         check_observation_cache_migration(browser)
         check_command_center(browser, document)
         check_module_scroll(browser)
@@ -2294,7 +2297,34 @@ def main():
             )
             assert font_size == 14
         bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
-        bar_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot.scroll_into_view_if_needed()
+        assert anomaly_plot.evaluate("""svg => {
+            const points = [...svg.querySelectorAll('circle[cx]')];
+            const dates = new Map();
+            for (const point of points) {
+                const date = point.querySelector('title').textContent.slice(0, 10);
+                if (!dates.has(date)) dates.set(date, []);
+                dates.get(date).push(point.getAttribute('cx'));
+            }
+            return dates.size === 3 && [...dates.values()].every(xs =>
+                xs.length === 2 && xs[0] === xs[1]);
+        }""")
+        # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
+        page.evaluate("""() => {
+            const root = document.createElement('div');
+            root.id = 'signed-bar-fixture';
+            document.body.append(root);
+            const days = ['2024-02-28','2024-02-29','2024-03-01'];
+            const ids = ['WX.05','WX.06'];
+            const series = ids.map((id,i) => ({
+                id, unit:'℃', source:'om_archive', location:'fixture', kind:'ANALYSIS',
+                values:new Map(days.map((day,j) => [day, (i ? -1 : 1) * [3,-2,4][j]]))
+            }));
+            __fixturePlotAudit.draw(root, series, {title:'平年差',style:'bar',period:'day',
+                metrics:ids}, days[0], days[2], true);
+        }""")
+        bar_plot = page.locator("#signed-bar-fixture svg.world500-interactive-plot")
         bar_plot.scroll_into_view_if_needed()
         assert bar_card.locator(".world500-bar-density-note").count() == 0
         assert bar_plot.evaluate("""svg => {
