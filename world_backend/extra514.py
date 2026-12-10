@@ -353,9 +353,8 @@ def main():
         if not rows:
             raise ValueError("no valid records; no placeholder inserted")
         if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
+            for count in c.ingest_batches(rows):
+                accepted += count
         if missing:
             partial = f"{len(missing)} missing date/metric pairs: " + ",".join(
                 f"{d}:{m}" for d, m in sorted(missing)
@@ -365,20 +364,14 @@ def main():
         err = type(ex).__name__ + ": " + str(ex)[:500]
         print(err, file=sys.stderr)
     if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "partial" if partial else "success",
-                    "accepted": accepted,
-                    "error": err or partial,
-                    "adapter_version": VERSION,
-                }
-            },
+        c.log_extension(
+            s,
+            now,
+            o.mode,
+            VERSION,
+            "failed" if err else "partial" if partial else "success",
+            accepted,
+            err or partial,
         )
     if err:
         sys.exit(1)

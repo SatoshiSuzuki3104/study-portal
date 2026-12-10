@@ -2,7 +2,7 @@
 Date conventions: weather and earthquake JST; NOAA daily indices UTC and ECB publication date are explicitly labelled.
 """
 
-import argparse, collections, datetime as dt, hashlib, json, math, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+import argparse, collections, datetime as dt, hashlib, json, math, os, re, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 import collect as c
 from nexus_core import inclusive_date_window
 from sea_readback import audit_marine_rows
@@ -700,64 +700,20 @@ def main():
     p.add_argument("--days", type=int, default=7)
     p.add_argument("--source", choices=tuple(URLS), required=True)
     o = p.parse_args()
-    s = o.source
     if not 1 <= o.days <= 30:
         p.error("days 1..30")
     if o.mode == "collect" and os.getenv("WORLD_EXTRA_ENABLED") != "true":
         p.error("WORLD_EXTRA_ENABLED must be true for writes")
-    now = dt.datetime.now(c.UTC)
-    rows = []
-    err = None
-    accepted = 0
-    try:
-        rows = run(s, now, o.days)
-        if not rows:
-            raise ValueError("no valid records in requested interval; not a zero")
-        ids = {r["metric_id"] for r in rows}
-        print(
-            s,
-            "validated records",
-            len(rows),
-            "metrics",
-            sorted(ids),
-            "missing metrics",
-            sorted(set(ROUTES[s]) - ids),
-        )
-        for m in sorted(ids):
-            r = max((r for r in rows if r["metric_id"] == m), key=lambda r: r["local_date"])
-            print(
-                m,
-                r["local_date"],
-                r["value_numeric"] if r["value_numeric"] is not None else r["value_text"],
-                r["canonical_unit"],
-            )
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                batch = rows[i : i + 100]
-                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += int(response) if s == "om_extra_marine" else len(batch)
-            audit_marine_rows(rows)
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:180]
-        print(err, file=sys.stderr)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "success",
-                    "accepted": accepted,
-                    "error": err,
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_recent(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error="no valid records in requested interval; not a zero",
+        error_limit=180,
+        count_response=o.source == "om_extra_marine",
+        readback=audit_marine_rows,
+    )
 
 
 if __name__ == "__main__":

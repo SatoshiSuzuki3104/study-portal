@@ -1,7 +1,11 @@
 """Shared request, parsing and collection helpers for World Bank annual WDI adapters."""
 
+import argparse
+import datetime as dt
 import hashlib
 import json
+import os
+import sys
 from urllib.parse import urlencode
 from urllib.request import Request
 
@@ -96,3 +100,62 @@ def run_annual(routes, s, now, periods, request_url, fetch, parse):
         except Exception as e:
             warnings.append(m + " " + type(e).__name__ + " " + str(e)[:180])
     return rows, warnings
+
+
+def annual_cli(ctx, routes, run, saveable, version, enabled_variable):
+    """Report annual WDI rows and ingest only licensed metrics when explicitly enabled."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", required=True, choices=routes)
+    parser.add_argument("--mode", choices=["probe", "collect"], default="probe")
+    parser.add_argument("--periods", type=int, default=5)
+    options = parser.parse_args()
+    if not 1 <= options.periods <= 5:
+        parser.error("periods must be 1..5")
+    if options.mode == "collect" and os.getenv(enabled_variable) != "true":
+        parser.error(enabled_variable + " must be true")
+
+    source, mode = options.source, options.mode
+    now = dt.datetime.now(ctx.UTC)
+    error = None
+    warnings = []
+    accepted = 0
+    try:
+        rows, warnings = run(source, now, options.periods)
+        metrics = ctx.group_metric_rows(rows)
+        for metric, group in sorted(metrics.items()):
+            last = max(group, key=lambda row: row["local_date"])
+            print(
+                metric,
+                len(group),
+                "years; latest",
+                last["extra"]["period_label"],
+                last["value_numeric"],
+                last["canonical_unit"],
+                "SAVE" if routes[source][metric]["allowed"] else "PROBE ONLY",
+            )
+        if not rows:
+            raise ValueError("no valid annual records; " + "; ".join(warnings)[:400])
+        if mode == "collect":
+            save = saveable(source, rows)
+            held = metrics.keys() - {row["metric_id"] for row in save}
+            if held:
+                warnings.append("license hold; not saved " + ",".join(sorted(held)))
+            for count in ctx.ingest_batches(save):
+                accepted += count
+        for warning in warnings:
+            print("::warning::" + warning)
+    except Exception as exc:
+        error = type(exc).__name__ + ": " + str(exc)[:500]
+        print(error, file=sys.stderr)
+    if mode == "collect":
+        ctx.log_extension(
+            source,
+            now,
+            mode,
+            version,
+            "failed" if error else "partial" if warnings else "success",
+            accepted,
+            error or ("; ".join(warnings)[:500] if warnings else None),
+        )
+    if error:
+        sys.exit(1)
