@@ -2,6 +2,7 @@
 
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, urllib.request, urllib.parse, unicodedata
 from collections import defaultdict
+import time
 import collect as c
 from nexus_core import inclusive_date_window
 
@@ -369,12 +370,24 @@ def run(s, now, days):
         if s in FRED_SERIES
         else None
     )
-    raw, digest, url = fetch(s, params)
     if s in FRED_SERIES:
+        raw, digest, url = fetch(s, params)
         return parse_fred(s, raw, digest, url, now, days)
     if s == "mof_jgb10":
+        raw, digest, url = fetch(s, params)
         return parse_jgb(raw, digest, url, now, days)
-    return parse_goes(s, raw, digest, url, now, days)
+    # A rolling NOAA JSON feed may be malformed during a transient publication failure.
+    # Retry only decoding failures; never repair bytes or suppress schema validation.
+    for attempt in range(3):
+        raw, digest, url = fetch(s, params)
+        try:
+            return parse_goes(s, raw, digest, url, now, days)
+        except json.JSONDecodeError:
+            if attempt == 2:
+                raise
+            delay = 2**attempt
+            print(f"{s}: invalid JSON; retry in {delay}s", file=sys.stderr)
+            time.sleep(delay)
 
 
 def main():
