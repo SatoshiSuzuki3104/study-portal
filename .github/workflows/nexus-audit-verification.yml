@@ -15,6 +15,11 @@ on:
       - 'tests/quality/**'
       - '.github/workflows/nexus-audit-verification.yml'
   workflow_dispatch:
+concurrency:
+  # Cancel superseded checks only within the same workflow, event and PR or ref.
+  # Manual dispatches use a unique run ID.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
