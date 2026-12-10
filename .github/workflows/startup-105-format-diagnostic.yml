@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8903b00a08585a63000ebec96c6d89aa0303f0d5
+          ref: 6ff1372db73a1930e10b4ef92b917a24636da032
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -23,22 +23,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify parser and full existing preflight without provider access
         run: |
-          test "$(git rev-parse HEAD)" = "8903b00a08585a63000ebec96c6d89aa0303f0d5"
-          python - <<'PY'
-          import ast, pathlib, subprocess, hashlib, base64
-          p = pathlib.Path("world_backend/test_egov_law_updates.py")
-          old = p.read_bytes()
-          assert subprocess.check_output(["git", "hash-object", str(p)], text=True).strip() == "2d47bc2abe1574ca3277a86daafbe05fed2e67fc"
-          subprocess.run(["ruff", "format", str(p)], check=True)
-          new = p.read_bytes()
-          assert ast.dump(ast.parse(old)) == ast.dump(ast.parse(new))
-          subprocess.run(["ruff", "format", "--check", str(p)], check=True)
-          data = base64.b64encode(new).decode("ascii")
-          print(f"FMTMETA:0:{len(new)}:{hashlib.sha256(new).hexdigest()}")
-          print("FMTBLOB:0:" + subprocess.check_output(["git", "hash-object", str(p)], text=True).strip())
-          for offset in range(0, len(data), 2000):
-              print(f"FMTDATA:0:{offset}:{data[offset:offset+2000]}")
-          PY
+          test "$(git rev-parse HEAD)" = "6ff1372db73a1930e10b4ef92b917a24636da032"
           python -m unittest discover -s world_backend -p test_egov_law_updates.py -v
           python scripts/preflight.py --fail-fast
-          test "$(git diff --name-only)" = "world_backend/test_egov_law_updates.py"
+          git diff --exit-code
