@@ -282,6 +282,8 @@ def main():
     )
     summary = f"Visual review: {len(changed)} / {len(results)} images require review."
     print(summary)
+    for item in changed:
+        print(json.dumps(item, ensure_ascii=False))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as file:
             file.write("## " + summary + "\n\n")
