@@ -2675,6 +2675,7 @@ def main():
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
         for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768)]:
             page.set_viewport_size({"width": width, "height": height})
             assert grid.evaluate(columns) == 2, width

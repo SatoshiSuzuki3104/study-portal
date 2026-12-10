@@ -2104,7 +2104,8 @@ function createObservationDashboard({
     #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
     #world500Chart[data-chart-layout='two'] .world500-chart-card { padding:12px; }
     #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
-    #world500Chart .world500-scientific-insight input, #world500Chart .world500-scientific-insight button { box-sizing:border-box; min-width:0; max-width:100%; }
+    #world500Chart :is(.world500-chart-card,.world500-scientific-insight) :is(input,select,button) { box-sizing:border-box; min-width:0; max-width:100%; }
+    #world500Chart .world500-chart-card button { white-space:normal; overflow-wrap:anywhere; }
     #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
     #world500Chart .world500-theme-grid > .world500-chart-card:is(:only-child,[data-expanded='true']) { grid-column:1 / -1; }
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
@@ -2116,10 +2117,9 @@ function createObservationDashboard({
     #world500Chart .world500-card-controls { display:grid; gap:8px; margin:10px 0; min-width:0; }
     #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: 10em minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; }
     #world500Chart .world500-card-controls .world500-select-field { margin:0; }
-    #world500Chart .world500-chart-card .world500-select-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; font-size:12px; }
+    #world500Chart .world500-chart-card .world500-select-field select { width:100%; font-size:12px; }
     #world500Chart .world500-chart-card .world500-card-advanced { margin:0; }
     #world500Chart .world500-advanced-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
-    #world500Chart .world500-advanced-controls input { max-width:100%; min-width:0; }
     #world500Chart .world500-card-status { font-size:12px; line-height:1.6; margin:8px 0 12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-legend > span, #world500Chart .world500-chart-readout-values > span { min-width:0; max-width:100%; overflow-wrap:anywhere; }
@@ -3724,7 +3724,7 @@ function createObservationDashboard({
     const ticks = chartAxisTicks(b, card.style === 'clock');
     const x0 = chartAxisLeft(ticks),
       x1 = 715,
-      y0 = 36, // Separate unit text from the top numeric tick, including long compound units.
+      y0 = 44, // Reserve room for taller fallback-font glyphs in narrow SVGs.
       y1 = 250,
       days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const barW = chartBarWidth(x1 - x0, days, series.length);
@@ -3798,7 +3798,7 @@ function createObservationDashboard({
     }
     put(
       'text',
-      { x: 4, y: 16, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
+      { x: 4, y: 22, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
     );
     if (style === 'line' && card.period === 'day') {

@@ -100,6 +100,17 @@ def capture(browser, root, output, theme):
             filename = f"{theme}-{name}-{width}.png"
             if card.evaluate("node => node.scrollWidth > node.clientWidth + 1"):
                 overflow.append(filename)
+                edges = card.evaluate("""card => {
+                    const frame = card.getBoundingClientRect();
+                    return [...card.querySelectorAll('*')].flatMap(node => {
+                        if (node instanceof SVGElement || !node.getClientRects().length) return [];
+                        const box = node.getBoundingClientRect();
+                        if (box.left >= frame.left - 1 && box.right <= frame.right + 1) return [];
+                        return [{element: node.tagName, classes: node.className,
+                            width: Math.round(box.width), cardWidth: Math.round(frame.width)}];
+                    }).slice(0, 10);
+                }""")
+                print(f"Overflow detail {filename}: {edges}", flush=True)
             card.screenshot(path=str(output / filename), animations="disabled")
 
     for category in sorted(categories):
