@@ -110,9 +110,7 @@ class TestCiHistoryExport(unittest.TestCase):
                     [sample()], lambda *a, **k: pages
                 )
                 self.assertEqual(evidence[0]["job_pages"], [])
-                self.assertEqual(
-                    unavailable, [{"run_id": 1, "reason": "job_evidence_unavailable"}]
-                )
+                self.assertEqual(unavailable, [{"run_id": 1, "reason": "job_evidence_unavailable"}])
 
         pages = [
             {"total_count": 2, "jobs": [job]},
