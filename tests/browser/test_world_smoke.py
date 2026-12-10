@@ -2001,7 +2001,7 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10"
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout"
     )
 
     def serve_script(route):
@@ -2069,10 +2069,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=6") == 1
+    assert scripts.count("world-loader.js?v=7") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=6") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=6").has_attr("defer")
+    assert scripts.index("world-loader.js?v=7") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=7").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2524,7 +2524,7 @@ def main():
                             if (box.x < -0.5 || box.y < -0.5 ||
                                 box.x + box.width > 740.5 ||
                                 box.y + box.height > top.y - 1)
-                                failures.push(text);
+                                failures.push({text, box: box.toJSON(), tickTop: top.y});
                         }
                     } finally {
                         unit.textContent = previous;
@@ -2675,20 +2675,27 @@ def main():
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
-        page.set_viewport_size({"width": 390, "height": 844})
-        assert grid.evaluate(columns) == 1
-        assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
-        for width, height in [(768, 1024), (1024, 768)]:
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
+        for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768)]:
             page.set_viewport_size({"width": width, "height": height})
+            assert grid.evaluate(columns) == 2, width
             assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+            assert first.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1"), width
             assert first.locator(".world500-chart-legend").evaluate(
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
             assert first.locator(".world500-chart-readout").evaluate(
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
-        page.set_viewport_size({"width": 1200, "height": 900})
+        page.set_viewport_size({"width": 390, "height": 844})
+        first.get_by_role("button", name="横幅いっぱいに拡大").click()
+        assert first.evaluate("(node) => getComputedStyle(node).gridColumn") == "1 / -1"
+        first.get_by_role("button", name="元の幅に戻す").click()
+        assert grid.evaluate(columns) == 2
         layout.select_option("one")
+        assert grid.evaluate(columns) == 1
+        assert plot.get_attribute("data-layout-test") == "preserved"
+        page.set_viewport_size({"width": 1200, "height": 900})
         assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
         first.scroll_into_view_if_needed()

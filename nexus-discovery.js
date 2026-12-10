@@ -2092,7 +2092,7 @@
         .catch(() => {
           if (dialog !== active || !scopeMatches() || planetRows !== planetSeed) return;
           snapshotFailed = true;
-          planetStatus = '公式収録を読み込めません。暫定54件を表示しています。';
+          planetStatus = '公式収録を読み込めません。暫定データを表示しています。';
           if (tab === 'planets') render();
         });
     }
