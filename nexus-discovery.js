@@ -2433,28 +2433,84 @@
   };
   const natureExtras = {
     M001: [
-      ['活火山としての富士山', '地震計・傾斜計・空振計・GNSS・監視カメラで火山活動を観測。', 'https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html'],
-      ['噴火履歴', '火山活動史は気象庁の資料を参照。現在の警戒情報と区別する。', 'https://ds.data.jma.go.jp/svd/vois/data/tokyo/314_Fujisan/314_history.html'],
+      [
+        '活火山としての富士山',
+        '地震計・傾斜計・空振計・GNSS・監視カメラで火山活動を観測。',
+        'https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html',
+      ],
+      [
+        '噴火履歴',
+        '火山活動史は気象庁の資料を参照。現在の警戒情報と区別する。',
+        'https://ds.data.jma.go.jp/svd/vois/data/tokyo/314_Fujisan/314_history.html',
+      ],
     ],
     V001: [
-      ['地形の変化', '1914年の噴火の溶岩で大隅半島と陸続きになった。', 'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html'],
-      ['観測技術', '地震計・傾斜計・空振計・GNSS・監視カメラ。', 'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html'],
+      [
+        '地形の変化',
+        '1914年の噴火の溶岩で大隅半島と陸続きになった。',
+        'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html',
+      ],
+      [
+        '観測技術',
+        '地震計・傾斜計・空振計・GNSS・監視カメラ。',
+        'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html',
+      ],
     ],
     R001: [
-      ['河川の深さ', '地点別の水深情報図あり。水位と水深は別であり、基準面・測量時期・河床の変化を考慮する。単一の水深値は未登録。', 'https://www.kkr.mlit.go.jp/yodogawa/use/ship/index.html'],
-      ['河川幅', '測線と水位によって異なる。水面幅・低水路幅・堤防間幅を区別する。地点別実測値は未確認。', 'https://maps.gsi.go.jp/'],
-      ['釣りの記録', '淀川下流右岸（姫島～十三）で2026年9月27日にハゼ釣り大会が開催された。釣果の保証ではない。', 'https://oftca.or.jp/archives/3105'],
-      ['生態系・保護', '淀川水系はイタセンパラ等の重要な生息地。生息確認は捕獲可能という意味ではない。遊漁規則・保護指定を別途確認する。', 'https://www.env.go.jp/nature/important_wetland/wetland/w317.html'],
-      ['橋梁：淀川大橋', '国道2号。1926年8月架設。2016年の工事報告資料では橋長724.516 m、全幅員20.828 m、中央径間は鋼ワーレントラス。', 'https://www.kkr.mlit.go.jp/gijyutu/sougouhyouka/kouji/qgl8vl0000006i0c-att/160418kishahaihu.pdf#page=2'],
-      ['橋梁の利用状況', '同じ2016年報告資料に34,797台/24h、23,998台/12hと記載。調査年は資料の表では未確認。現在値・通行人数ではない。歩行者・自転車の通行人数は未確認。', 'https://www.kkr.mlit.go.jp/gijyutu/sougouhyouka/kouji/qgl8vl0000006i0c-att/160418kishahaihu.pdf#page=2'],
-      ['交通量の調べ方', '道路交通センサスの調査区間・年・観測時間を照合。車両数と人数を区別。', 'https://www.pref.osaka.lg.jp/o130060/doroseibi/census/index.html'],
+      [
+        '河川の深さ',
+        '地点別の水深情報図あり。水位と水深は別であり、基準面・測量時期・河床の変化を考慮する。単一の水深値は未登録。',
+        'https://www.kkr.mlit.go.jp/yodogawa/use/ship/index.html',
+      ],
+      [
+        '河川幅',
+        '測線と水位によって異なる。水面幅・低水路幅・堤防間幅を区別する。地点別実測値は未確認。',
+        'https://maps.gsi.go.jp/',
+      ],
+      [
+        '釣りの記録',
+        '淀川下流右岸（姫島～十三）で2026年9月27日にハゼ釣り大会が開催された。釣果の保証ではない。',
+        'https://oftca.or.jp/archives/3105',
+      ],
+      [
+        '生態系・保護',
+        '淀川水系はイタセンパラ等の重要な生息地。生息確認は捕獲可能という意味ではない。遊漁規則・保護指定を別途確認する。',
+        'https://www.env.go.jp/nature/important_wetland/wetland/w317.html',
+      ],
+      [
+        '橋梁：淀川大橋',
+        '国道2号。1926年8月架設。2016年の工事報告資料では橋長724.516 m、全幅員20.828 m、中央径間は鋼ワーレントラス。',
+        'https://www.kkr.mlit.go.jp/gijyutu/sougouhyouka/kouji/qgl8vl0000006i0c-att/160418kishahaihu.pdf#page=2',
+      ],
+      [
+        '橋梁の利用状況',
+        '同じ2016年報告資料に34,797台/24h、23,998台/12hと記載。調査年は資料の表では未確認。現在値・通行人数ではない。歩行者・自転車の通行人数は未確認。',
+        'https://www.kkr.mlit.go.jp/gijyutu/sougouhyouka/kouji/qgl8vl0000006i0c-att/160418kishahaihu.pdf#page=2',
+      ],
+      [
+        '交通量の調べ方',
+        '道路交通センサスの調査区間・年・観測時間を照合。車両数と人数を区別。',
+        'https://www.pref.osaka.lg.jp/o130060/doroseibi/census/index.html',
+      ],
     ],
     R002: [
-      ['河川の深さ・幅', '地点・観測時点・測定方法に対応した原典値を今後登録する。未確認の数値は表示しない。', 'https://maps.gsi.go.jp/'],
-      ['河川観測', '水位・雨量の観測情報は川の防災情報を参照。水位と水深を区別する。', 'https://www.river.go.jp/'],
+      [
+        '河川の深さ・幅',
+        '地点・観測時点・測定方法に対応した原典値を今後登録する。未確認の数値は表示しない。',
+        'https://maps.gsi.go.jp/',
+      ],
+      [
+        '河川観測',
+        '水位・雨量の観測情報は川の防災情報を参照。水位と水深を区別する。',
+        'https://www.river.go.jp/',
+      ],
     ],
   };
-  const natureLabels = { mountains: '日本百名山', rivers: '一級水系・代表本川', volcanoes: '活火山' };
+  const natureLabels = {
+    mountains: '日本百名山',
+    rivers: '一級水系・代表本川',
+    volcanoes: '活火山',
+  };
   function natureKind(item) {
     return item.kind;
   }
@@ -2548,8 +2604,12 @@
         node('small', '', '撮影・提供: ' + item.author),
         natureLink('写真原典', item.photoSource),
         natureLink(
-          item.license === 'P-DATA-1.0' ? '気象庁利用条件（公共データ利用規約）' : 'CC BY-SA ' + item.license,
-          item.license === 'P-DATA-1.0' ? 'https://www.jma.go.jp/jma/kishou/info/coment.html' : 'https://creativecommons.org/licenses/by-sa/' + item.license + '/',
+          item.license === 'P-DATA-1.0'
+            ? '気象庁利用条件（公共データ利用規約）'
+            : 'CC BY-SA ' + item.license,
+          item.license === 'P-DATA-1.0'
+            ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
+            : 'https://creativecommons.org/licenses/by-sa/' + item.license + '/',
         ),
         node('small', 'nx-discovery-category', natureLabels[kind]),
         node('h3', '', item.name),
@@ -2563,13 +2623,20 @@
       );
       if (item.id === 'M001') {
         const otherKind = kind === 'volcanoes' ? 'mountains' : 'volcanoes';
-        article.append(action('富士山を' + natureLabels[otherKind] + 'で見る', () => {
-          tab = otherKind;
-          render();
-        }));
+        article.append(
+          action('富士山を' + natureLabels[otherKind] + 'で見る', () => {
+            tab = otherKind;
+            render();
+          }),
+        );
       }
       if (kind === 'volcanoes') {
-        article.append(natureLink('最新の火山情報（気象庁）', 'https://www.data.jma.go.jp/vois/data/report/activity_info/index.html'));
+        article.append(
+          natureLink(
+            '最新の火山情報（気象庁）',
+            'https://www.data.jma.go.jp/vois/data/report/activity_info/index.html',
+          ),
+        );
       }
       const details = node('details');
       details.append(node('summary', '', '関連情報・調査資料'));
@@ -2580,11 +2647,15 @@
       }
       article.append(details, node('p', 'nx-discovery-summary-label', '共通テーマでつながる図鑑'));
       for (const related of natureRelated(item)) {
-        article.append(action(related.item.name + '｜' + related.topics.join('・'), () => {
-          tab = natureKind(related.item);
-          render();
-          content.querySelector('[data-nature-id="' + related.item.id + '"]')?.scrollIntoView({ block: 'start' });
-        }));
+        article.append(
+          action(related.item.name + '｜' + related.topics.join('・'), () => {
+            tab = natureKind(related.item);
+            render();
+            content
+              .querySelector('[data-nature-id="' + related.item.id + '"]')
+              ?.scrollIntoView({ block: 'start' });
+          }),
+        );
       }
       list.append(article);
     }
