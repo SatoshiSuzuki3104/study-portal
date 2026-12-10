@@ -2182,6 +2182,16 @@ def main():
         assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
         assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
         assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        # Closed catalog groups keep headings only; opening builds their details once.
+        weather_catalog = page.locator('details[data-category="WX"]')
+        assert not weather_catalog.evaluate("node => node.open")
+        assert weather_catalog.locator('[data-icon-metric="WX.01"]').count() == 0
+        weather_catalog.locator("summary").click()
+        weather_catalog.locator('[data-icon-metric="WX.01"]').wait_for(state="attached")
+        assert weather_catalog.locator('[data-icon-metric="WX.01"]').count() == 1
+        weather_catalog.locator("summary").click()
+        weather_catalog.locator("summary").click()
+        assert weather_catalog.locator('[data-icon-metric="WX.01"]').count() == 1
         page.evaluate("""() => {
             window.catalogScopeNodes = ['world500Metrics', 'world500Sources'].map(
                 id => document.getElementById(id).firstElementChild
