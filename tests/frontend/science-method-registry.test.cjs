@@ -92,3 +92,59 @@ test('unavailable autocorrelation lags cannot masquerade as a successful analysi
   });
   assert.equal(partial[0].run(input, {}).status, 'partial_result');
 });
+
+test('invalid method parameters are rejected before calling calculation modules', () => {
+  const blocked = () => assert.fail('unexpected calculation');
+  const methods = registry({
+    autocorrelation: blocked,
+    seasonal: blocked,
+    meanShift: blocked,
+  });
+  const find = (id) => methods.find((method) => method.id === id);
+  for (const [id, parameters] of [
+    ['autocorrelation', { maxLag: 0 }],
+    ['autocorrelation', { maxLag: 367 }],
+    ['autocorrelation', { maxLag: 1.5 }],
+    ['autocorrelation', null],
+    ['seasonal-decomposition', {}],
+    ['seasonal-decomposition', { period: 1 }],
+    ['seasonal-decomposition', { period: 367 }],
+    ['mean-shift', { minSegment: 1 }],
+    ['mean-shift', { minSegment: Infinity }],
+    ['mean-shift', null],
+    ['mean-shift', []],
+  ]) {
+    assert.equal(find(id).run(input, parameters).status, 'invalid_parameters');
+  }
+});
+
+test('valid parameter boundaries and documented defaults are forwarded', () => {
+  const lags = [];
+  const periods = [];
+  const segments = [];
+  const methods = registry({
+    autocorrelation: (values, start, end, lag) => {
+      lags.push(lag);
+      return { profile: [{ r: 1 }] };
+    },
+    seasonal: (values, period) => {
+      periods.push(period);
+      return { status: 'descriptive_only' };
+    },
+    meanShift: (values, segment) => {
+      segments.push(segment);
+      return { status: 'candidate_only' };
+    },
+  });
+  const find = (id) => methods.find((method) => method.id === id);
+  for (const parameters of [{}, { maxLag: 1 }, { maxLag: 366 }]) {
+    find('autocorrelation').run(input, parameters);
+  }
+  for (const period of [2, 366]) find('seasonal-decomposition').run(input, { period });
+  for (const parameters of [{}, { minSegment: 2 }]) {
+    find('mean-shift').run(input, parameters);
+  }
+  assert.equal(JSON.stringify(lags), '[30,1,366]');
+  assert.equal(JSON.stringify(periods), '[2,366]');
+  assert.equal(JSON.stringify(segments), '[10,2]');
+});
