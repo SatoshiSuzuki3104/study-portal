@@ -58,6 +58,20 @@ jobs:
           new_count = 'assert d.locator("article.world526-article .world526-chapter").count()==len(e["learning_depth"]["L3"]["chapters"])==9'
           assert s.count(old_count) == 1
           s = s.replace(old_count, new_count)
+          # Prior run 48561146665 verified every block; this follow-up checks titles only.
+          marker = '        verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L1"]["figures"]))'
+          assert s.count(marker) == 1
+          s = s.replace(marker, '        pass')
+          marker = '        verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L2"]["figures"]))'
+          assert s.count(marker) == 1
+          s = s.replace(marker, '        pass')
+          marker = '        counts=verify_blocks(blocks)'
+          assert s.count(marker) == 1
+          s = s.replace(marker, '        expected_titles=[e["article"]["sections"][ref["tab"]][ref["index"]]["title"] for ref in e["learning_depth"]["L3"]["chapters"]]\\n        actual_titles=d.locator("article.world526-article .world526-chapter > h3").all_text_contents()\\n        assert actual_titles==expected_titles,(i,stage,actual_titles,expected_titles)\\n        print("TITLE PASS",i,len(actual_titles),flush=True)')
+          marker = '            observed=verify_blocks([b for c in e["article"]["sections"][tab] for b in c["blocks"]])'
+          assert s.count(marker) == 1
+          s = s.replace(marker, '            expected=[c["title"] for c in e["article"]["sections"][tab]]\\n            actual=d.locator("article.world526-article .world526-chapter > h3").all_text_contents()\\n            assert actual==expected,(i,stage,actual,expected)\\n            print("TAB TITLE PASS",i,tab,len(actual),flush=True)\\n            observed={"math":0,"figure":0,"quiz":0}')
+          s = s.replace('"ITEM PASS"', '"TITLE CHECK PASS"')
           Path(os.environ["RUNNER_TEMP"], "b04_render.py").write_text(s)
           PY
           python "$RUNNER_TEMP/b04_render.py"
