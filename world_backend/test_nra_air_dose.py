@@ -1,8 +1,20 @@
 import datetime as dt
 import unittest
+from copy import deepcopy
+from unittest.mock import patch
 
 from nexus_core import UTC
-from nra_air_dose import REPORT, STATIONS, parse_report, report_dates
+from nexus_readback import ingest_verified, verify_saved_rows
+from nra_air_dose import (
+    INDEX,
+    JA_PREFIX,
+    PREFIX,
+    REPORT,
+    STATIONS,
+    discover,
+    parse_report,
+    report_dates,
+)
 
 
 class RadiationTest(unittest.TestCase):
@@ -46,6 +58,60 @@ class RadiationTest(unittest.TestCase):
     def test_external_url_rejected(self):
         with self.assertRaises(ValueError):
             report_dates("https://example.com/192_20261126_20261202.pdf")
+
+    def test_discovery_filters_dates_and_deduplicates(self):
+        old = PREFIX + "192_20261126_20261202.pdf"
+        newer = JA_PREFIX + "192_20261126_20261203.pdf"
+        future = PREFIX + "192_20261208_20261209.pdf"
+        detail = INDEX + "2026-12/123"
+        pages = {
+            INDEX + "2026-12": f'<a href="{detail}">entry</a><a href="{future}">future</a>',
+            INDEX + "2026-11": f'<a href="{old}">old</a>',
+            detail: f'<a href="{newer}">corrected</a><a href="https://example.com/fake.pdf">fake</a>',
+        }
+        self.assertEqual(discover(dt.date(2026, 12, 8), 21, pages.__getitem__), [newer])
+
+    def test_no_reports_is_failure(self):
+        with self.assertRaises(ValueError):
+            discover(dt.date(2026, 12, 8), 21, lambda url: "<html>empty</html>")
+
+    def saved_rows(self, rows):
+        keys = ("record_id", "metric_id", "source_id", "location_id", "local_date", "data_type")
+        return [{**{k: row[k] for k in keys}, "payload": deepcopy(row)} for row in rows]
+
+    def test_readback_verifies_values_and_provenance(self):
+        rows = self.parse(*self.fixture())
+        saved = self.saved_rows(rows)
+        saved[0]["payload"]["fetched_at"] = "2026-12-07T00:00:00Z"
+        self.assertEqual(verify_saved_rows(rows, saved), 6)
+        for field, wrong in (
+            ("value_numeric", 999),
+            ("raw_hash", "b" * 64),
+            ("source_url", "https://example.com/fake"),
+            ("valid_to", "2026-11-27T00:00:00Z"),
+        ):
+            with self.subTest(field=field):
+                altered = deepcopy(saved)
+                altered[0]["payload"][field] = wrong
+                with self.assertRaises(ValueError):
+                    verify_saved_rows(rows, altered)
+        with self.assertRaises(ValueError):
+            verify_saved_rows(rows, saved[:-1])
+        with self.assertRaises(ValueError):
+            verify_saved_rows(rows, [saved[0]] * 6)
+
+    def test_unchanged_records_are_verified_not_counted_as_inserted(self):
+        rows = self.parse(*self.fixture())
+        with patch("nexus_readback.c.db_request", return_value=b"0"):
+            with patch("nexus_readback.read_saved_rows", return_value=self.saved_rows(rows)):
+                self.assertEqual(ingest_verified(rows), (0, 6))
+
+    def test_ingest_count_is_not_proof_of_persistence(self):
+        rows = self.parse(*self.fixture())
+        with patch("nexus_readback.c.db_request", return_value=b"6"):
+            with patch("nexus_readback.read_saved_rows", return_value=[]):
+                with self.assertRaises(ValueError):
+                    ingest_verified(rows)
 
 
 if __name__ == "__main__":

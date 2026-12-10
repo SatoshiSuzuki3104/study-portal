@@ -20,6 +20,12 @@ function createObservationStatistics(metricMap, periodicIds) {
     /^\d{4}-\d{2}-\d{2}$/.test(s) &&
     !isNaN(Date.parse(s)) &&
     new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  function referenceDateLabel(date, selectedDate, periodLabel = '') {
+    if (!periodLabel && selectedDate === today() && date === shift(selectedDate, -1))
+      return date + '（昨日のデータ）';
+    const suffix = periodLabel || date !== selectedDate ? '（選択日とは別）' : '';
+    return (periodLabel || date) + suffix;
+  }
   function displayValue(r) {
     let p = r.payload,
       v = p.value_numeric ?? p.value_text;
@@ -46,10 +52,15 @@ function createObservationStatistics(metricMap, periodicIds) {
   function observationFirst(rs) {
     return [...rs].sort((a, b) => weatherSeriesRank(a) - weatherSeriesRank(b));
   }
+  function soundingSlot(r) {
+    const stamp = r.payload.extra?.nominal_time;
+    if (!r.metric_id.startsWith('UP.') || !stamp || !Number.isFinite(Date.parse(stamp))) return '';
+    return new Date(stamp).toISOString().slice(11, 16);
+  }
   function latestSeries(rs) {
     let map = new Map();
     for (let r of rs) {
-      let k = [r.source_id, r.data_type, r.location_id].join('|'),
+      let k = [r.source_id, r.data_type, r.location_id, soundingSlot(r)].join('|'),
         old = map.get(k);
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) map.set(k, r);
     }
@@ -84,6 +95,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       e.formula || '',
       e.date_basis || '',
       e.aggregation_timezone || '',
+      soundingSlot(r),
     ]);
   }
   function latestByKey(rs) {
@@ -94,6 +106,21 @@ function createObservationStatistics(metricMap, periodicIds) {
       if (!old || String(r.payload.fetched_at) >= String(old.payload.fetched_at)) m.set(k, r);
     }
     return m;
+  }
+  function latestPastNumeric(rows, id, selectedDate) {
+    if (!validDate(selectedDate || '')) return [];
+    const candidates = rows.filter(
+      (r) =>
+        r.metric_id === id &&
+        validDate(r.local_date) &&
+        r.local_date < selectedDate &&
+        numeric(r) &&
+        !partialRecord(r) &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
+    );
+    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
+    return observationFirst(result);
   }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
@@ -191,6 +218,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       !/平年差|偏差|収支|較差|渦度|増加量/.test(name)
         ? (d / base) * 100
         : null;
+    const largePercent = percent !== null && Math.abs(percent) >= 1000;
     let relative = base !== 0 ? Math.abs(d / base) * 100 : null;
     let threshold = { '℃': 3, K: 3, '%': 10, hPa: 5, '°': 15, Kp: 2 }[u];
     if ((u === '%' && /利回り|金利/.test(name)) || u === 'pt') threshold = 0.25;
@@ -202,11 +230,21 @@ function createObservationStatistics(metricMap, periodicIds) {
       ' ' +
       deltaText(d) +
       (u === '%' ? ' pt' : u ? ' ' + u : '') +
-      (percent !== null ? ' (' + deltaText(percent) + '%)' : '');
+      (percent !== null && !largePercent ? ' (' + deltaText(percent) + '%)' : '');
     return {
       text,
+      relativeLabel: largePercent
+        ? '増減率 ' +
+          (percent > 0 ? '+' : '') +
+          percent.toLocaleString('ja-JP', { maximumFractionDigits: 1 }) +
+          '%（約' +
+          (v / base).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) +
+          '倍・基準が現在値に比べ小さい）'
+        : '',
       sharp: sharp && d !== 0,
       direction: d > 0 ? 'up' : d < 0 ? 'down' : 'flat',
+      severity:
+        sharp && d !== 0 ? (threshold !== undefined ? Math.abs(d) / threshold : relative / 10) : 0,
       note:
         (r.metric_id === 'AIR.07' && r.data_type === 'FCST'
           ? '予報値同士の変動（実測ではない）。'
@@ -239,12 +277,14 @@ function createObservationStatistics(metricMap, periodicIds) {
     fmt,
     validDate,
     displayValue,
+    referenceDateLabel,
     latestSeries,
     observationFirst,
     comparisonOffsets,
     numeric,
     comparisonKey,
     latestByKey,
+    latestPastNumeric,
     priorPeriod,
     compareDates,
     partialRecord,

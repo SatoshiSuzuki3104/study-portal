@@ -1,0 +1,26 @@
+name: e-Gov law update read-only verification
+on:
+  pull_request:
+    paths:
+      - 'world_backend/egov_law_updates.py'
+      - 'world_backend/test_egov_law_updates.py'
+      - '.github/workflows/egov-law-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s world_backend -p test_egov_law_updates.py -v
+      - name: Verify documented official example (no database write)
+        run: |
+          python3 world_backend/egov_law_updates.py --date 2023-02-01
+          python3 -c "import json; assert json.load(open('egov_evidence.json'))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: egov-law-probe
+          path: egov_evidence.json
+          retention-days: 7

@@ -1,4 +1,4 @@
-name: World Log quake season and calendar 5.0.9
+name: NEXUS - Geophysics and calendar
 on:
   schedule:
     - cron: '50 22 * * *'
@@ -17,7 +17,7 @@ on:
       source:
         description: 'all or one provider'
         type: choice
-        options: [all, jma_quake509, jma_season509, astro_calendar509, jma_volcano509]
+        options: [all, jma_quake509, jma_season509, astro_calendar509, jma_volcano509, jma_longperiod509, jma_disaster509, jma_volcano_level509]
         default: all
 permissions:
   contents: read
@@ -25,19 +25,27 @@ concurrency:
   group: world509-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != '' && vars.WORLD_509_ENABLED != '' && vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != vars.WORLD_509_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_509_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != '' && vars.WORLD_509_ENABLED != '' && vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED != vars.WORLD_509_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED || vars.WORLD_509_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        source: [jma_quake509, jma_season509, astro_calendar509, jma_volcano509]
+        source: [jma_quake509, jma_season509, astro_calendar509, jma_volcano509, jma_longperiod509, jma_disaster509, jma_volcano_level509]
     steps:
       - uses: actions/checkout@v4
       - name: Install astronomy library
-        if: matrix.source == 'astro_calendar509' && (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source)
+        if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
         run: python3 -m pip install --require-hashes -r world_backend/requirements-astro504.txt
       - name: Regression tests
         if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
@@ -47,7 +55,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_509_ENABLED: ${{ vars.WORLD_509_ENABLED }}
+          WORLD_509_ENABLED: ${{ (vars.NEXUS_COLLECT_GEOPHYSICS_CALENDAR_ENABLED || vars.WORLD_509_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}

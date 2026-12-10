@@ -165,6 +165,20 @@ class T(unittest.TestCase):
             self.assertEqual(r["extra"]["hourly_values"][0], expected)
             self.assertEqual(r["extra"]["hourly_raw_values"][0], -2)
 
+    def test_quality_summary_distinguishes_partial_and_missing(self):
+        spec = a.SPECS["SO2"]
+        partial = a.records(D, S, spec, ([2] + [None] * 23, ["速報"] * 24), N, "h", "u", "s")
+        missing = a.records(D, S, spec, None, N, "h", "u", "s")
+        completed = a.records(
+            D - dt.timedelta(days=1), S, spec, ([2] * 24, ["速報"] * 24), N, "h", "u", "s"
+        )
+        metric = partial[0]["metric_id"]
+        summary = a.summarize_quality(partial + missing + completed)
+        self.assertEqual(
+            summary[metric],
+            {"rows": 3, "valid_series": 2, "complete_days": 1, "missing_series": 1},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

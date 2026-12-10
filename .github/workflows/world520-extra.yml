@@ -1,4 +1,4 @@
-name: World Log daily rivers rates and weather 5.2.0
+name: NEXUS - Daily rivers, rates and weather
 on:
   schedule:
     - cron: '33 22 * * *'
@@ -24,8 +24,16 @@ concurrency:
   group: world520-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_520_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED || vars.WORLD_520_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_520_ENABLED: ${{ vars.WORLD_520_ENABLED }}
+          WORLD_520_ENABLED: ${{ (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED || vars.WORLD_520_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}

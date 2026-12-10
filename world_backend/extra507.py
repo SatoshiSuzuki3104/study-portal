@@ -2,7 +2,9 @@
 
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, urllib.request, urllib.parse, unicodedata
 from collections import defaultdict
+import time
 import collect as c
+from nexus_core import inclusive_date_window
 
 VERSION = "5.0.7"
 GOES = "https://services.swpc.noaa.gov/json/goes/primary/"
@@ -60,9 +62,7 @@ ROUTES.update(
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def fetch(s, params=None):
@@ -101,8 +101,7 @@ def record(s, m, d, v, now, digest, url, loc, quality, extra=None, coverage=None
 
 
 def date_window(now, days):
-    end = now.astimezone(c.JST).date()
-    return end - dt.timedelta(days=days - 1), end
+    return inclusive_date_window(now, days, c.JST)
 
 
 def numeric(v):
@@ -371,12 +370,24 @@ def run(s, now, days):
         if s in FRED_SERIES
         else None
     )
-    raw, digest, url = fetch(s, params)
     if s in FRED_SERIES:
+        raw, digest, url = fetch(s, params)
         return parse_fred(s, raw, digest, url, now, days)
     if s == "mof_jgb10":
+        raw, digest, url = fetch(s, params)
         return parse_jgb(raw, digest, url, now, days)
-    return parse_goes(s, raw, digest, url, now, days)
+    # A rolling NOAA JSON feed may be malformed during a transient publication failure.
+    # Retry only decoding failures; never repair bytes or suppress schema validation.
+    for attempt in range(3):
+        raw, digest, url = fetch(s, params)
+        try:
+            return parse_goes(s, raw, digest, url, now, days)
+        except json.JSONDecodeError:
+            if attempt == 2:
+                raise
+            delay = 2**attempt
+            print(f"{s}: invalid JSON; retry in {delay}s", file=sys.stderr)
+            time.sleep(delay)
 
 
 def main():

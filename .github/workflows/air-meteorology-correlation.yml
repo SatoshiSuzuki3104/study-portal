@@ -1,0 +1,45 @@
+name: AIR meteorology correlation
+on:
+  pull_request:
+    paths:
+      - 'world_backend/air_meteorology_correlation.py'
+      - 'world_backend/test_air_meteorology_correlation.py'
+      - '.github/workflows/air-meteorology-correlation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/air_meteorology_correlation.py'
+      - 'world_backend/test_air_meteorology_correlation.py'
+      - '.github/workflows/air-meteorology-correlation.yml'
+  schedule:
+    - cron: '45 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: air-meteorology-correlation
+  cancel-in-progress: false
+jobs:
+  correlation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.11.13
+      - run: ruff format --diff world_backend/air_meteorology_correlation.py world_backend/test_air_meteorology_correlation.py
+      - run: python -m unittest discover -s world_backend -p test_air_meteorology_correlation.py -v
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python world_backend/air_meteorology_correlation.py --days 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: air-meteorology-correlation
+          path: air_correlation.json
+          if-no-files-found: ignore
+          retention-days: 30

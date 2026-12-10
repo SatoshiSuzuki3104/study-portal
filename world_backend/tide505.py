@@ -2,6 +2,7 @@
 
 import argparse, calendar, datetime as dt, hashlib, os, sys, urllib.request
 import collect as c
+from sea_readback import audit_marine_rows
 
 SOURCE = "jma_tide"
 VERSION = "5.0.5-tide2"
@@ -139,6 +140,7 @@ def main():
     rid = c.sha([SOURCE, c.iso(now), o.mode])
     rows = []
     err = None
+    accepted = 0
     try:
         for year in sorted({d.year for d in days}):
             data, digest, u = fetch_year(year)
@@ -166,7 +168,9 @@ def main():
                 )
         if o.mode == "collect":
             for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
+                batch = rows[i : i + 100]
+                accepted += int(c.db_request("rpc/world500_ingest", {"p_rows": batch}))
+            audit_marine_rows(rows)
     except Exception as e:
         err = type(e).__name__ + ": " + str(e)[:180]
         print(err, file=sys.stderr)
@@ -180,7 +184,7 @@ def main():
                     "start_at": c.iso(now),
                     "end_at": c.iso(dt.datetime.now(c.UTC)),
                     "status": "failed" if err else "success",
-                    "accepted": 0 if err else len(rows),
+                    "accepted": accepted,
                     "error": err,
                     "adapter_version": VERSION,
                 }

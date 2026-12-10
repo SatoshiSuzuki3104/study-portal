@@ -5,11 +5,13 @@ on:
     paths:
       - '.github/workflows/astronomy-e2e.yml'
       - 'tests/browser/test_astro_production_ui.py'
+      - 'frontend/world/world.template.js'
   push:
     branches: [main]
     paths:
       - '.github/workflows/astronomy-e2e.yml'
       - 'tests/browser/test_astro_production_ui.py'
+      - 'frontend/world/world.template.js'
   schedule:
     - cron: '10 22 * * *'
   workflow_dispatch:
@@ -33,7 +35,9 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PYTHONPATH: world_backend
-        run: python tests/browser/test_astro_production_ui.py
+        run: |
+          python tests/browser/test_astro_production_ui.py
+          python tests/browser/test_astro_production_ui.py --national
       - name: Test real database rows in browser without exposing credentials
         if: github.event_name != 'pull_request'
         env:

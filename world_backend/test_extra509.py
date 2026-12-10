@@ -38,6 +38,11 @@ class Test509(unittest.TestCase):
         self.assertEqual(r["EQ.04"]["value_numeric"], 1)
         self.assertEqual(r["EQ.06"]["value_numeric"], 6.1)
         self.assertEqual(r["EQ.07"]["value_text"], "6+")
+        details = r["EQ.03"]["extra"]["event_details"]
+        self.assertEqual([x["event_id"] for x in details], ["a", "b"])
+        self.assertEqual(details[0]["origin_time"], "2026-12-06T19:00:00Z")
+        self.assertEqual(details[0]["maximum_intensity"], "5-")
+        self.assertEqual(details[0]["prefectures"], [{"name": "大阪府", "maximum_intensity": "1"}])
         self.assertFalse(r["EQ.03"]["coverage"]["complete_time_window"])
 
     def test_rolling_window(self):
@@ -58,6 +63,9 @@ class Test509(unittest.TestCase):
         }
         self.assertEqual(r["EQ.03"]["value_numeric"], 1)
         self.assertEqual(r["EQ.06"]["value_numeric"], 4.8)
+        detail = r["EQ.03"]["extra"]["event_details"][0]
+        self.assertEqual(detail["magnitude"], 4.8)
+        self.assertEqual(detail["event_id"], "a")
 
     def test_cancel(self):
         self.assertEqual(
@@ -124,6 +132,78 @@ class Test509(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 e.volcano_counts(malformed.encode(), NOW, 3, "hash")
+
+    def test_longperiod_archive(self):
+        page = (
+            "<table><tr><th>発生日時</th><th>長周期地震動階級</th></tr>"
+            "<tr><td>2026年11月19日 02時22分</td><td>階級2</td></tr>"
+            "<tr><td>2026年11月19日 03時22分</td><td>階級1</td></tr>"
+            "<tr><td>2026年11月08日 01時04分</td><td>階級1</td></tr></table>"
+        )
+        rows = e.longperiod_history(page.encode(), NOW, "hash")
+        self.assertEqual([r["value_numeric"] for r in rows], [1, 2])
+        self.assertTrue(all(r["data_type"] == "DERIVED" for r in rows))
+        self.assertFalse(any(r["coverage"]["complete_time_window"] for r in rows))
+        with self.assertRaises(ValueError):
+            e.longperiod_history(page.replace("階級2", "階級9").encode(), NOW, "hash")
+
+    def test_volcano_current_level(self):
+        page = (
+            "<h1>火山活動の状況（桜島）</h1><h2>桜島の活動状況</h2>"
+            "<p>火口周辺警報（噴火警戒レベル３、入山規制）</p>"
+            "<h2>最近１週間以内に発表した情報</h2>"
+            "<p>過去の噴火警戒レベル５、桜島の活動状況</p>"
+        )
+        row = e.volcano_level(page.encode(), NOW, "hash")[0]
+        self.assertEqual(row["value_numeric"], 3)
+        self.assertEqual(row["local_date"], "2026-12-07")
+        self.assertEqual(row["data_type"], "DERIVED")
+        with self.assertRaises(ValueError):
+            e.volcano_level(page.replace("噴火警戒レベル３", "不明").encode(), NOW, "hash")
+        with self.assertRaises(ValueError):
+            e.volcano_level(page.replace("桜島", "阿蘇山").encode(), NOW, "hash")
+
+    def test_disaster_reports(self):
+        def bulletin(title, headline):
+            return (
+                f"<Report><Control><Title>{title}</Title><Status>通常</Status></Control>"
+                "<Head><ReportDateTime>2026-12-07T08:00:00+09:00</ReportDateTime>"
+                "<InfoType>発表</InfoType>"
+                f"<Headline><Text>{headline}</Text></Headline></Head></Report>"
+            ).encode()
+
+        url = "https://www.data.jma.go.jp/developer/xml/data/"
+        items = [
+            (
+                url + "a_VTSE41.xml",
+                "VTSE41",
+                bulletin("津波警報・注意報・予報a", "津波注意報解除"),
+            ),
+            (
+                url + "b_VFVO52.xml",
+                "VFVO52",
+                bulletin("噴火に関する火山観測報", "火山観測報"),
+            ),
+        ]
+        rows = {r["metric_id"]: r for r in e.disaster_reports(items, NOW, 7, "hash")}
+        self.assertEqual(set(rows), {"EQ.11", "EQ.12"})
+        self.assertIn("解除", rows["EQ.11"]["value_text"])
+        self.assertEqual(e.disaster_reports([], NOW, 7, "hash"), [])
+        self.assertFalse(rows["EQ.11"]["coverage"]["complete_time_window"])
+
+    def test_tsunami_archive(self):
+        page = (
+            "<h1>令和８年７月28日16時27分頃の熊本県熊本地方の地震について</h1>"
+            "<h4>（津波警報等の発表状況（７月28日16時29分発表））</h4>"
+            "<p>（津波注意報）</p><p>有明・八代海</p><h4>（防災上の留意事項）</h4>"
+        )
+        row = e.tsunami_archive(page.encode(), NOW, "hash")[0]
+        self.assertEqual(row["metric_id"], "EQ.11")
+        self.assertEqual(row["local_date"], "2026-07-28")
+        self.assertTrue(row["extra"]["not_current_warning_status"])
+        self.assertIn("有明・八代海", row["value_text"])
+        with self.assertRaises(ValueError):
+            e.tsunami_archive(page.replace("有明・八代海", "不明").encode(), NOW, "hash")
 
     def test_catalog(self):
         import json, pathlib

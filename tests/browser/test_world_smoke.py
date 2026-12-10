@@ -1,10 +1,15 @@
 """Isolated browser smoke test of the generated world bundle and real markup."""
 
+import base64
 import json
+import os
 from pathlib import Path
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
+
+from check_encyclopedia_cache_update import check_encyclopedia_cache_update
+from test_forecast_detail import check_forecast_detail
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
@@ -70,10 +75,440 @@ def check_command_center(browser, document):
     page.close()
 
 
+def check_encyclopedia_study_tools(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("https://fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
+    page.goto("https://fixture.test/")
+    page.set_content("""<section id="study"><article class="world526-article">
+        <section class="world526-chapter"><h3>基本</h3>
+        <p>日射と熱収支によって気温が上がる条件を確認します。</p>
+        </section><section class="world526-chapter"><h3>応用</h3>
+        <p class="world526-key">熱収支の定義を確認しましょう。</p>
+        </section></article></section>""")
+    script = ROOT / "frontend/encyclopedia/editorial-emphasis.js"
+    page.add_script_tag(content=script.read_text(encoding="utf-8"))
+    page.evaluate("""() => {
+        const root = document.querySelector('#study');
+        const entry = {
+            metric_id: 'WX.01', title_ja: '最高気温',
+            definition: '熱収支によって変化する気温の最大値',
+            emphasis: { principle: ['熱収支'], definition: ['気温が上がる'] }
+        };
+        applyEditorial526(root, entry);
+        studyTools526(root, entry);
+    }""")
+    mode = page.locator(".world526-study-controls select").first
+    density = page.locator(".world526-study-controls select").last
+    density.select_option("strong")
+    assert page.locator("#study").get_attribute("data-editorial-density") == "strong"
+    mode.select_option("review")
+    assert page.locator(".world526-review-panel").is_visible()
+    page.get_by_role("button", name="次の章", exact=True).click()
+    assert mode.input_value() == "read"
+    assert page.get_by_label("章を選択").input_value() == "1"
+    page.get_by_role("button", name="前の章", exact=True).click()
+    assert page.get_by_label("章を選択").input_value() == "0"
+    mode.select_option("recall")
+    word = page.locator(".world526-recall-word").first
+    assert word.inner_text() == "••••"
+    word.click()
+    assert word.get_attribute("aria-expanded") == "true"
+    mode.select_option("terms")
+    page.locator(".world526-term-word").first.click()
+    assert page.locator(".world526-term-panel").is_visible()
+    mode.select_option("read")
+    assert page.locator(".world526-recall-word").count() == 0
+    page.locator(".world526-personal-notes summary").click()
+    page.evaluate("""() => {
+        const p = document.querySelector('.world526-article p');
+        const range = document.createRange();
+        range.setStart(p.firstChild, 0);
+        range.setEnd(p.firstChild, 2);
+        const selection = document.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        [...document.querySelectorAll('button')]
+          .find(b => b.textContent === '選択を取得').click();
+    }""")
+    page.locator(".world526-personal-notes textarea").fill("復習")
+    page.get_by_role("button", name="付箋を保存").click()
+    assert page.locator(".world526-personal-mark").count() > 0
+    assert "復習" in page.locator(".world526-note-item").inner_text()
+    page.get_by_role("button", name="削除", exact=True).click()
+    assert page.locator(".world526-personal-mark").count() == 0
+    page.close()
+
+
+def check_encyclopedia_click_affordance(browser):
+    """Use the real styles with a representative static/interactive indicator fixture."""
+    source = (ROOT / "frontend/encyclopedia/encyclopedia.template.js").read_text(encoding="utf-8")
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content("""<div class="world523-dialog">
+        <main class="world523-main">
+          <section class="official-hero">
+            <div class="official-value-row"><div>16.3 °C</div>
+              <div class="official-state">参考分類：該当なし</div>
+            </div>
+            <div class="official-zones" role="list">
+              <div class="official-zone" role="listitem" style="--zone:#528ec8">
+                <strong>真冬日</strong><small>0℃未満</small>
+                <div class="official-track"></div>
+              </div>
+              <div class="official-zone" role="listitem" aria-current="true" style="--zone:#4a9a78">
+                <span class="official-pointer">▼ 暫定値 16.3 ℃</span>
+                <strong>該当なし</strong><small>0～25℃未満</small>
+              </div>
+            </div>
+          </section>
+          <div class="world-depth-grid" role="group">
+            <button class="world-depth-card" aria-pressed="false"
+              style="--depth-color:#4282bd">3分で理解</button>
+            <button class="world-depth-card" aria-pressed="true"
+              style="--depth-color:#4a9a78">30秒で理解　✓ 選択中</button>
+            <button class="world-depth-card" disabled
+              style="--depth-color:#b6456b">準備中</button>
+          </div>
+        </main></div>""")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for token in (
+        "style.textContent = `.world-depth-grid",
+        "style.textContent += `.world523-main .official-hero",
+    ):
+        start = source.index("`", source.index(token)) + 1
+        page.add_style_tag(content=source[start : source.index("`;", start)])
+    status = page.locator(".official-state")
+    zones = page.locator(".official-zone")
+    available = page.get_by_role("button", name="3分で理解")
+    disabled = page.get_by_role("button", name="準備中")
+    for width in (1200, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator(".world523-dialog").evaluate(
+                "(node, dark) => node.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            assert status.evaluate("(node) => getComputedStyle(node).cursor") == "default"
+            assert "表示専用" in status.evaluate(
+                "(node) => getComputedStyle(node, '::before').content"
+            )
+            assert zones.evaluate_all(
+                "(nodes) => nodes.every(n => getComputedStyle(n).cursor === 'default')"
+            )
+            assert page.get_by_role("listitem").count() == 2
+            assert page.locator(".official-hero button").count() == 0
+            assert available.evaluate("(node) => getComputedStyle(node).cursor") == "pointer"
+            assert "選択する" in available.evaluate(
+                "(node) => getComputedStyle(node, '::after').content"
+            )
+            assert disabled.is_disabled()
+            assert disabled.evaluate("(node) => getComputedStyle(node).cursor") == "not-allowed"
+            available.focus()
+            assert available.evaluate("(node) => getComputedStyle(node).outlineStyle") != "none"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    page.close()
+
+
+def check_indicator_backgrounds(browser):
+    """Exercise the generated background decoder and actual pseudo-element CSS."""
+    script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
+    start = script.index("  // Lossless SVG tag dictionary.")
+    end = script.index("  function renderOfficialIndicator(c)", start)
+    css_start = script.index("style.textContent += `.world523-main .official-hero")
+    css_start = script.index("`", css_start) + 1
+    css_end = script.index("`;", css_start)
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    ids = [metric["id"] for metric in metrics]
+    assert len(ids) == len(set(ids)) == 700
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    requests = []
+    errors = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(
+        '<main class="world523-main"><section class="official-hero">'
+        "<h3>公式指標</h3><p>観測データの表示</p></section></main>"
+    )
+    page.add_style_tag(content=script[css_start:css_end])
+    page.add_script_tag(content=script[start:end])
+    result = page.evaluate(
+        """async ids => {
+            const images = new Set();
+            for (const id of ids) {
+                const background = indicatorBackground(id);
+                if (background.key !== id.toLowerCase().replace('.', '')) {
+                    throw new Error('Background ID mismatch: ' + id);
+                }
+                const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+                const image = new Image();
+                image.src = uri;
+                await image.decode();
+                if (!image.naturalWidth || !image.naturalHeight) {
+                    throw new Error('Empty image: ' + id);
+                }
+                images.add(background.svg);
+            }
+            return images.size;
+        }""",
+        ids,
+    )
+    assert result == 700
+    measurements = []
+    for width in (1200, 768, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            result = page.evaluate(
+                """({ids, dark}) => {
+                    document.body.classList.toggle('world526-dark-ink', dark);
+                    const panel = document.querySelector('.official-hero');
+                    const start = performance.now();
+                    for (const id of ids) {
+                        const background = indicatorBackground(id);
+                        panel.dataset.background = background.key;
+                        const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+                        panel.style.setProperty('--indicator-background', 'url("' + uri + '")');
+                        const style = getComputedStyle(panel, '::before');
+                        if (!style.backgroundImage.includes('data:image/svg+xml,')
+                            || !style.backgroundImage.includes(encodeURIComponent(background.svg))
+                            || style.backgroundRepeat !== 'no-repeat'
+                            || !['100%', '100% auto'].includes(style.backgroundSize)
+                            || Number(style.opacity) !== (dark ? 0.22 : 1)
+                            || panel.scrollWidth > panel.clientWidth + 1) {
+                            throw new Error('Background CSS mismatch: ' + id + ' ' + JSON.stringify({
+                                imageMatches: style.backgroundImage.includes(
+                                    encodeURIComponent(background.svg)),
+                                repeat: style.backgroundRepeat,
+                                size: style.backgroundSize,
+                                opacity: style.opacity,
+                                scrollWidth: panel.scrollWidth,
+                                clientWidth: panel.clientWidth,
+                                dark,
+                            }));
+                        }
+                    }
+                    return {count: ids.length, elapsedMs: performance.now() - start};
+                }""",
+                {"ids": ids, "dark": dark},
+            )
+            assert result["count"] == 700
+            measurements.append({"width": width, "dark": dark, **result})
+    # Exercise the actual optional gallery script without external network.
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    page.evaluate("""() => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'world523-dialog';
+        dialog.setAttribute('open', '');
+        dialog.append(document.querySelector('main'));
+        document.body.append(dialog);
+    }""")
+    page.add_script_tag(content=gallery)
+    toggle = page.get_by_role("button", name="背景のみ表示")
+    panel = page.locator(".official-hero")
+    panel.evaluate("""panel => {
+        const background = indicatorBackground('WX.01');
+        panel.dataset.background = background.key;
+        const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+        panel.style.setProperty('--indicator-background', 'url("' + uri + '")');
+    }""")
+    geometry = """panel => {
+        const style = getComputedStyle(panel, '::before');
+        return [style.backgroundSize, style.backgroundPosition, style.backgroundImage,
+            style.backgroundRepeat, style.inset];
+    }"""
+    for width in (320, 375, 390, 768, 1024, 1200, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator("body").evaluate(
+                "(body, dark) => body.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            for content in ("観測データの表示", "観測データの表示と専門的な解説。" * 24):
+                panel.locator("p").evaluate("(node, value) => node.textContent = value", content)
+                toggle.scroll_into_view_if_needed()
+                before = panel.bounding_box()
+                assert before is not None
+                before_geometry = panel.evaluate(geometry)
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "true"
+                assert panel.get_attribute("role") == "img"
+                assert not panel.locator("h3").is_visible()
+                assert panel.evaluate("""panel => {
+                    const style = getComputedStyle(panel, '::before');
+                    return style.opacity === '1'
+                        && panel.scrollWidth <= panel.clientWidth + 1;
+                }""")
+                active = panel.bounding_box()
+                assert active is not None
+                assert panel.evaluate(geometry) == before_geometry
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "false"
+                assert panel.locator("h3").is_visible()
+                assert panel.get_attribute("role") is None
+                restored = panel.bounding_box()
+                assert restored is not None
+                assert panel.evaluate(geometry) == before_geometry
+                for dimension in ("width", "height"):
+                    context = (width, dark, dimension)
+                    assert abs(active[dimension] - before[dimension]) <= 1, context
+                    assert abs(restored[dimension] - before[dimension]) <= 1, context
+    assert not errors, errors
+    assert not [url for url in requests if not url.startswith("data:")], requests
+    print("Background browser checks:", json.dumps(measurements))
+    page.close()
+
+
+def check_real_indicator_gallery(browser):
+    """Data-driven gallery checks on the production indicator renderer, not a sample card."""
+    script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    assert len(metrics) == 700
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    markup = (
+        '<dialog open class="world523-dialog"><main class="world523-main">'
+        '<section id="gallery-root"></section></main></dialog>'
+    )
+    page.route(
+        "https://fixture.test/gallery.html",
+        lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
+    )
+    page.goto("https://fixture.test/gallery.html")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for marker in (
+        "style.textContent += `.world523-main .official-hero",
+        "style.textContent += `.official-hero .official-compare",
+    ):
+        start = script.index("`", script.index(marker)) + 1
+        end = script.index("`;", start)
+        page.add_style_tag(content=script[start:end])
+    anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
+    assert script.count(anchor) == 1
+    hook = "\n  window.__galleryRender = renderOfficialIndicator;"
+    page.add_script_tag(content=script.replace(anchor, anchor + hook))
+    page.add_script_tag(content=gallery)
+    for width in (390, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        result = page.evaluate(
+            """async metrics => {
+                const root = document.querySelector('#gallery-root');
+                const snapshot = panel => {
+                    const rect = panel.getBoundingClientRect();
+                    const bg = getComputedStyle(panel, '::before');
+                    return [rect.x, rect.y, rect.width, rect.height, bg.backgroundSize,
+                        bg.backgroundPosition, bg.backgroundImage, bg.backgroundRepeat, bg.inset];
+                };
+                const same = (a, b) => a.every((v, i) => typeof v === 'number'
+                    ? Math.abs(v - b[i]) <= 1 : v === b[i]);
+                let count = 0;
+                for (const m of metrics) {
+                    const ctx = {id:m.id, m, day:'2026-12-10', r:null, b:{}, depthSelector:root};
+                    if (m.id === 'WX.19') {
+                        ctx.r = {metric_id:m.id, local_date:ctx.day, data_type:'OBS',
+                            payload:{value_numeric:0, canonical_unit:'mm', extra:{}}};
+                        ctx.b = {numeric:()=>true, partial:()=>true, value:()=> '0 mm',
+                            type:()=> '実測', source:()=> 'fixture', periodic:()=>false};
+                    }
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    let panel = root.querySelector('.official-hero');
+                    let toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || root.querySelectorAll('.nexus-background-toggle').length !== 1)
+                        throw Error(m.id + ': missing or duplicate gallery control');
+                    const before = snapshot(panel);
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'true'
+                        || [...panel.children].some(n => getComputedStyle(n).opacity !== '0'))
+                        throw Error(m.id + ': geometry or content hiding changed');
+                    // The real renderer replaces the card after data/depth updates.
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    panel = root.querySelector('.official-hero');
+                    toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || toggle.getAttribute('aria-pressed') !== 'true'
+                        || !panel.classList.contains('nexus-background-only')
+                        || !same(before, snapshot(panel)))
+                        throw Error(m.id + ': gallery state lost after redraw');
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'false'
+                        || getComputedStyle(panel.querySelector('h3')).visibility !== 'visible')
+                        throw Error(m.id + ': restoration failed');
+                    count++;
+                }
+                return count;
+            }""",
+            metrics,
+        )
+        assert result == 700
+    assert not errors, errors
+    page.close()
+
+
+def check_module_scroll(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 600})
+    page.set_content('<main style="height: 3000px"></main>')
+    script = (ROOT / "portal4.js").read_text(encoding="utf-8")
+    start = script.index("const modeScroll40 = new Map();")
+    end = script.index("function setMode40(mode)", start)
+    page.add_script_tag(content="let mode40 = 'qual';\n" + script[start:end])
+    page.evaluate("modeScroll40.set('qual', 1200); restoreModeScroll40('qual')")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.evaluate("mode40 = 'paper'; restoreModeScroll40('paper')")
+    page.wait_for_function("scrollY === 0")
+    page.evaluate("""() => {
+        mode40 = 'qual';
+        document.querySelector('main').style.height = '100px';
+        restoreModeScroll40('qual');
+    }""")
+    page.wait_for_timeout(80)
+    page.evaluate("document.querySelector('main').style.height = '3000px'")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.evaluate("""() => {
+        document.querySelector('main').style.height = '100px';
+        window.scrollTo(0, 0);
+        restoreModeScroll40('qual');
+        window.dispatchEvent(new Event('wheel'));
+        document.querySelector('main').style.height = '3000px';
+    }""")
+    page.wait_for_timeout(80)
+    assert page.evaluate("scrollY") < 100
+    page.close()
+
+
+def check_shared_ui(browser, document):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    ids = ("global40", "paperIndividualImport")
+    page.set_content(
+        "<!doctype html><html><head>"
+        + "".join(str(style) for style in document.head.find_all("style"))
+        + "</head><body><main>"
+        + "".join(str(document.find(id=key)) for key in ids)
+        + "</main></body></html>"
+    )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.locator("#global40").evaluate("(node) => node.inert = false")
+    assert not page.locator("#packet40").is_visible()
+    assert not page.locator("#paperPacket").is_visible()
+    page.locator("#global40 > summary").click()
+    assert page.locator("#packet40").is_visible()
+    page.locator("#global40 > summary").click()
+    page.locator("#paperIndividualImport > summary").click()
+    assert page.locator("#paperPacket").is_visible()
+    assert not page.locator("#paperImportStatus").is_visible()
+    page.locator("#paperImportStatus").evaluate("(node) => node.textContent = '登録不可'")
+    assert page.locator("#paperImportStatus").is_visible()
+    page.close()
+
+
 def check_quick_learning(browser, document):
     page = browser.new_page()
     page.route("**/*", lambda route: route.abort())
-    ids = ("chat", "quickStudy", "quickNext")
+    ids = ("chat", "quickStudy", "quickNext", "quickReview", "studySourceMode")
     buttons = [document.find(id=button_id) for button_id in ids]
     assert all(button is not None for button in buttons)
     page.set_content("".join(str(button) for button in buttons))
@@ -89,6 +524,7 @@ def check_quick_learning(browser, document):
             window.qual = () => ({id: 'den'});
             window.recordKey = n => n;
             window.answerEntries = n => n === 2 ? [{}] : [];
+            window.studySourceChoices = new Map();
             window.render = () => events.push('render:' + state.sel.q);
             window.copyPrompt = () => events.push('copy:' + state.sel.q);
             window.openUrl = url => events.push(url);
@@ -108,11 +544,115 @@ def check_quick_learning(browser, document):
     ]
     page.evaluate("state.sel.q = 4")
     page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
+    page.evaluate("window.answerEntries = () => [{}]")
+    page.locator("#quickNext").click()
     assert page.evaluate("events.at(-1)") == "notice"
+    page.evaluate("window.answerEntries = () => []; window.portalHasDraft = () => true")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.locator("#quickNext").click()
+    assert page.evaluate("state.sel.q") == 1
     page.evaluate("fixtureCount = 0; state.sel.q = 1")
     page.locator("#quickNext").click()
     assert page.evaluate("state.sel.q") == 1
     assert page.evaluate("events.at(-1)") == "notice"
+    page.close()
+
+
+def check_study_source_policy(browser, document):
+    page = browser.new_page()
+    ids = ("studySourceMode", "studySourceHint", "quickStudyHint")
+    page.route("https://study.test/", lambda route: route.fulfill(body="<!doctype html>"))
+    page.goto("https://study.test/")
+    page.set_content("".join(str(document.find(id=key)) for key in ids))
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.data = [{id:'den'}, {id:'radio'}, {id:'fireX'}];
+            window.currentId = 'den';
+            window.local = false;
+            window.fire = false;
+            window.qual = () => ({id: currentId});
+            window.fireLocal = () => fire;
+            window.localMaterial = () => local ? {} : null;
+        }"""
+    )
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("const studySourceChoices=new Map();")
+    end = script.index("function preflightRule()", start)
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("studySourceMode()") == "web"
+    assert "公開資料優先" in page.evaluate("studySourceRule()")
+    page.evaluate("saveStudySourceChoice('den', 'attachment'); renderStudySource()")
+    assert page.locator("#studySourceMode").input_value() == "attachment"
+    assert "公開例・類似問題で代用せず" in page.evaluate("studySourceRule()")
+    page.evaluate("currentId = 'radio'; local = true; renderStudySource()")
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.evaluate("studySourceChoices.set('radio', 'web')")
+    assert page.evaluate("studySourceMode()") == "web"
+    page.evaluate("currentId = 'fireX'; fire = true; renderStudySource()")
+    assert page.locator("#studySourceMode").is_disabled()
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.evaluate("currentId = 'den'; fire = false; local = false; renderStudySource()")
+    assert page.locator("#studySourceMode").input_value() == "attachment"
+    saved = "JSON.parse(localStorage.getItem(studySourcePreferenceKey)).den"
+    assert page.evaluate(saved) == "attachment"
+    page.reload()
+    page.evaluate(
+        """() => {
+            window.data = [{id: 'den'}];
+            window.qual = () => ({id: 'den'});
+            window.fireLocal = () => false;
+            window.localMaterial = () => null;
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("studySourceMode()") == "attachment"
+    page.close()
+
+
+def check_study_resume_and_review(browser, document):
+    page = browser.new_page()
+    page.set_content('<div id="answerPanel"></div>')
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function resumeQualification(")
+    end = script.index("function renderNav()", start)
+    page.evaluate(
+        """() => {
+            window.data = [{id:'den',subjects:[{},{}]}, {id:'fireX',subjects:[{}]}];
+            window.state = {sel:{id:'fireX',sub:0,year:'2024',q:1},recent:[
+                {sel:{id:'den',sub:1,year:'2023',q:6}}
+            ]};
+            window.years = () => ['2023','2024'];
+            window.defaultYear = () => '2024';
+            window.render = () => {};
+            window.toast = () => {};
+            window.$ = id => document.getElementById(id);
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    page.evaluate("resumeQualification('den')")
+    assert page.evaluate("state.sel") == {"id": "den", "sub": 1, "year": "2023", "q": 6}
+    page.evaluate("resumeQualification('den')")
+    assert page.evaluate("state.sel.q") == 6
+    page.evaluate("resumeQualification('fireX')")
+    assert page.evaluate("state.sel.q") == 1
+    start = script.index("function nextReviewQuestion()")
+    end = script.index("function launchNextQuickStudy()", start)
+    page.evaluate(
+        """() => {
+            window.visibleQuestionCount = () => 5;
+            window.recordKey = n => n;
+            window.answerEntries = n => n === 3 ? [] : [{}];
+            window.getrec = n => ({status:n === 5 ? 'review' : 'unseen'});
+            window.questionViewStats = n => ({zero:n === 2 ? 1 : 0});
+        }"""
+    )
+    page.add_script_tag(content=script[start:end])
+    assert page.evaluate("nextReviewQuestion()") == 5
+    page.evaluate("launchNextReview()")
+    assert page.evaluate("state.sel.q") == 5
+    assert page.evaluate("nextReviewQuestion()") == 2
     page.close()
 
 
@@ -215,11 +755,13 @@ def check_activity_chart_readout(browser, document):
                 if (cls) node.className = cls;
                 return node;
             };
-            window.dates = ['2026-12-06', '2026-12-07', '2026-12-08'];
+            window.dates = Array.from({length:14}, (_, i) =>
+                new Date(Date.UTC(2026, 10, 25 + i)).toISOString().slice(0,10));
             window.series = [
-                {label: '登録', color: '#008b82', nums: [0, 9, 3]},
-                {label: '閲覧', color: '#267c95', nums: [0, 0, 0]},
-                {label: '電験', color: '#8366c9', nums: [0, 4, 0]},
+                {label: '登録', color: '#008b82', nums: dates.map((_,i) =>
+                    ({10:2,12:9,13:3})[i] || 0)},
+                {label: '閲覧', color: '#267c95', nums: dates.map(() => 0)},
+                {label: '電験', color: '#8366c9', nums: dates.map((_,i) => i===12 ? 4 : 0)},
             ];
             window.selectedDay = '';
         }"""
@@ -230,6 +772,11 @@ def check_activity_chart_readout(browser, document):
     assert page.locator("#activityChart .g40legend label").count() == 2
     assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
     assert page.locator("#activityChart polyline").count() == 2
+    labels = page.locator("#activityChart svg text").all_text_contents()
+    assert "11/25" not in labels and "12/02" not in labels and "12/06" not in labels
+    assert {"12/05", "12/07", "12/08"}.issubset(labels)
+    options = page.get_by_label("グラフの日付").locator("option").all_text_contents()
+    assert options == ["日別明細を選択", "2026-12-08", "2026-12-07", "2026-12-05"]
     for width in (900, 390):
         page.set_viewport_size({"width": width, "height": 900})
         page.evaluate(draw)
@@ -241,9 +788,10 @@ def check_activity_chart_readout(browser, document):
         assert "2026-12-07" in tooltip.inner_text()
         assert "9" in tooltip.inner_text() and "4" in tooltip.inner_text()
         page.mouse.move(bounds["x"] + bounds["width"] * 0.15, bounds["y"] + bounds["height"] * 0.5)
-        assert not tooltip.is_visible()
-        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
         assert tooltip.is_visible()
+        assert "2026-12-05" in tooltip.inner_text()
+        page.mouse.move(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
+        assert "2026-12-07" in tooltip.inner_text()
         page.mouse.click(bounds["x"] + bounds["width"] * 0.51, bounds["y"] + bounds["height"] * 0.5)
         assert page.evaluate("selectedDay") == "2026-12-07"
         page.mouse.move(0, 0)
@@ -251,21 +799,94 @@ def check_activity_chart_readout(browser, document):
     assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-08｜登録 3"
     page.evaluate("document.getElementById('activityDate').value = dates[0]")
     page.evaluate(draw)
-    assert page.locator("#activityChart .sp41chartfoot small").inner_text() == "2026-12-06"
-    assert page.locator("#activityChart circle").count() == 3
+    assert "日付を選ぶ" in page.locator("#activityChart .sp41chartfoot small").inner_text()
+    assert page.locator("#activityChart circle").count() == 4
     page.evaluate("sp40Draw($('activityChart'), dates, [series[1]], () => {})")
-    assert page.locator("#activityChart polyline").count() == 0
-    assert "この期間の記録はありません" in page.locator("#activityChart svg").text_content()
+    assert page.locator("#activityChart svg").count() == 0
+    assert page.locator("#activityChart").inner_text() == "データなし"
+    page.evaluate("sp40Draw($('activityChart'), dates, [series[2]], d => {window.selectedDay=d})")
+    assert page.locator("#activityChart circle").count() == 1
+    bounds = page.locator("#activityChart svg").bounding_box()
+    page.mouse.click(bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2)
+    assert page.evaluate("selectedDay") == "2026-12-07"
+    page.close()
+
+
+def check_source_run_history(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadSourceRunHistory(")
+    end = source.index("  async function inspectSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        window.req = async (table, params) => {
+            if (table !== 'world500_runs' || params.limit !== 1) throw Error('bad query');
+            const source = params.source_id.slice(3);
+            if (source === 'empty') return [];
+            if (source === 'error') throw Error('offline');
+            return [{source_id:source === 'wrong' ? 'other' : source,
+                end_at:'2026-12-01T00:00:00Z',
+                status:params.status === 'eq.success' && params.accepted === 'gt.0'
+                    ? 'success' : 'failed',
+                accepted:params.accepted === 'gt.0' ? 3 : 0}];
+        };
+        const rows = await loadSourceRunHistory('test',{});
+        const empty = await loadSourceRunHistory('empty',{});
+        const errors = await Promise.all(['error','wrong'].map(async id => {
+            try { await loadSourceRunHistory(id,{}); return false; }
+            catch (_) { return true; }
+        }));
+        return {statuses:rows.map(r => r.status), count:rows[1].accepted,
+            empty:empty.length, errors};
+    }""")
+    assert result == {
+        "statuses": ["failed", "success"],
+        "count": 3,
+        "empty": 0,
+        "errors": [True, True],
+    }
+    page.close()
+
+
+def check_source_log_freshness(browser):
+    page = browser.new_page()
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function sourceLogFreshness(")
+    end = source.index("  function render()", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => {
+        const rows = [
+            {source_id:'a',end_at:'2026-12-08T00:00:00Z',status:'success',accepted:5},
+            {source_id:'a',end_at:'2026-12-08T03:00:00Z',status:'success',accepted:0},
+            {source_id:'b',end_at:'2026-12-08T05:00:00Z',status:'success',accepted:10},
+            {source_id:'a',end_at:'2026-12-08T04:00:00Z',status:'failed',accepted:0},
+            {source_id:'a',end_at:'invalid',status:'success',accepted:99}
+        ];
+        const now = Date.parse('2026-12-08T06:00:00Z');
+        const a = sourceLogFreshness(rows,'a',now);
+        const b = sourceLogFreshness(rows,'b',now);
+        const c = sourceLogFreshness(rows,'c',now);
+        return {latest:a.latest.status, accepted:a.accepted.accepted,
+            hours:a.elapsedHours, bHours:b.elapsedHours,
+            empty:c.elapsedHours, future:sourceLogFreshness(rows,'b',0).elapsedHours};
+    }""")
+    assert result == {
+        "latest": "failed",
+        "accepted": 5,
+        "hours": 6,
+        "bHours": 1,
+        "empty": None,
+        "future": None,
+    }
     page.close()
 
 
 def check_metric_kind_selection(browser):
     page = browser.new_page()
     page.set_content(
-        '<div id="metric"><div class="world524-card-head">'
-        '<div class="world524-card-title"><strong>最高気温</strong></div></div>'
-        '<div id="original">全種別</div></div>'
+        '<div id="metric" style="max-width:440px"><div id="original">全種別</div></div>'
     )
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     page.evaluate("""() => {
         window.el = (tag, text, cls) => {
             const node = document.createElement(tag);
@@ -276,50 +897,1203 @@ def check_metric_kind_selection(browser):
         window.latestSeries = rows => rows;
         window.displayValue = row => row.payload.value_numeric + ' ℃';
         window.sources = {};
-        window.compareStrip = () => el('span');
+        window.currentDate = '2026-12-08';
+        window.fmt = value => value;
+        window.compareStrip = () => el('span', '比較欄');
         window.encButton = () => el('button');
+        window.iconMissing524 = new Set();
+        window.iconURL524 = id => id === 'WX.01' ? window.iconFixture : '';
         window.rowDetail = () => el('div');
     }""")
+    icon_data = (ROOT / "assets/world-icons/WX.01.png").read_bytes()
+    icon_fixture = "data:image/png;base64," + base64.b64encode(icon_data).decode("ascii")
+    page.evaluate("url => window.iconFixture = url", icon_fixture)
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  const metricKindLabels =")
-    end = source.index("  function iconHeader524", start)
-    page.add_script_tag(content=source[start:end])
+    end = source.index("  function encButton(", start)
+    heading_start = source.index("  function astronomyLocationName(")
+    heading_end = source.index("  function updateAstronomySelection(", heading_start)
+    stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
+    date_start = stats.index("  function referenceDateLabel(")
+    date_end = stats.index("  function displayValue(", date_start)
+    partial_start = stats.index("  function partialRecord(")
+    partial_end = stats.index("  function deltaText(", partial_start)
+    page.add_script_tag(
+        content=stats[stats.index("  const today =") : stats.index("  const fmt =")]
+        + stats[date_start:date_end]
+        + stats[partial_start:partial_end]
+        + source[heading_start:heading_end]
+        + source[start:end]
+    )
     page.evaluate("""() => {
         const rows = [
             {metric_id:'WX.01', data_type:'OBS', source_id:'jma',
-             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12}},
+             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:12,fetched_at:'2026-12-02T00:00:00Z',coverage:{valid_hours:12,expected:24}}},
             {metric_id:'WX.01', data_type:'FCST', source_id:'model',
-             local_date:'2026-12-01', location_id:'osaka', payload:{value_numeric:15}},
+             local_date:'2026-12-08', location_id:'osaka', payload:{value_numeric:15}},
         ];
-        attachMetricKinds(document.getElementById('metric'), 'WX.01', rows);
+        window.fixtureRows = rows;
+        installIconStyle524();
+        const button = el('button', '観測解説');
+        button.dataset.encyclopedia = 'WX.01';
+        const card = document.getElementById('metric');
+        card.prepend(iconHeader524('WX.01', el('strong', '最高気温'), button));
+        attachMetricKinds(card, 'WX.01', rows);
     }""")
     selector = page.get_by_label("WX.01 データ種別")
-    assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
+    button = page.locator(".world524-card-title > button")
+    icon = page.locator(".world524-icon-slot")
+    image = icon.locator("img")
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('.world524-icon-slot img');
+            return img && img.complete && img.naturalWidth === 120 && img.naturalHeight === 120;
+        }"""
+    )
+    for theme in ("light", "dark", "green", "sepia"):
+        page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+        for width in (1200, 768, 390, 320):
+            page.set_viewport_size({"width": width, "height": 900})
+            selector.focus()
+            first, second = button.bounding_box(), selector.bounding_box()
+            assert first and second
+            assert first["height"] >= 40 and second["height"] >= 40
+            assert (
+                second["x"] - first["x"] - first["width"] >= 9
+                or second["y"] - first["y"] - first["height"] >= 5
+            ), (theme, width, first, second)
+            bounds = icon.bounding_box()
+            assert bounds and 0 < bounds["width"] <= 80
+            assert abs(bounds["width"] - bounds["height"]) <= 1
+            assert image.evaluate("img => getComputedStyle(img).objectFit") == "contain"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    icon.locator("img").dispatch_event("error")
+    assert not icon.is_visible()
+    assert page.locator(".world524-card-no-icon").count() == 1
+    page.evaluate("""() => {
+        document.body.append(iconHeader524('WX.02', el('strong', '最低気温')));
+    }""")
+    assert not page.locator(".world524-icon-slot").last.is_visible()
+    assert "実測・観測・予報値" in page.locator(".world-metric-kind").inner_text()
     selector.select_option("OBS")
-    assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
+    assert "（実測・観測）" == page.locator(".world-metric-kind").inner_text()
     assert "12 ℃" in page.locator("#metric").inner_text()
     assert "15 ℃" not in page.locator("#metric").inner_text()
+    assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
+    assert "2026-12-02T00:00:00Z 取得" in page.locator("#metric").inner_text()
+    assert "比較欄" not in page.locator("#metric").inner_text()
+    warning = "暫定・資料不足・品質未確認の参考値（比較対象外）"
+    assert warning in page.locator("#metric").inner_text()
     selector.select_option("FCST")
     assert "（予報値）" == page.locator(".world-metric-kind").inner_text()
     assert "15 ℃" in page.locator("#metric").inner_text()
     assert "12 ℃" not in page.locator("#metric").inner_text()
+    assert "選択日とは別" not in page.locator("#metric").inner_text()
+    assert "比較欄" in page.locator("#metric").inner_text()
+    assert "比較対象外" not in page.locator("#metric").inner_text()
+    page.evaluate("""() => {
+        const card = document.getElementById('metric');
+        fixtureRows[1].payload.coverage = {valid_hours:12,expected:24};
+        card.replaceChildren(
+            iconHeader524('WX.01', el('strong', '最高気温')),
+            el('div', '全種別')
+        );
+        card.lastElementChild.id = 'original';
+        attachMetricKinds(card, 'WX.01', fixtureRows);
+    }""")
+    assert selector.input_value() == "FCST"
+    assert "15 ℃" in page.locator("#metric").inner_text()
+    assert "比較対象外" in page.locator("#metric").inner_text()
+    assert "比較欄" not in page.locator("#metric").inner_text()
     selector.select_option("ALL")
     assert page.locator("#original").is_visible()
     page.close()
 
 
+def check_observation_row_detail(browser):
+    page = browser.new_page(viewport={"width": 320, "height": 900})
+    page.set_content('<div id="fixture"></div>')
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.evaluate("""() => {
+        window.el = (tag, text, cls) => {
+            const node = document.createElement(tag);
+            node.textContent = text || '';
+            if (cls) node.className = cls;
+            return node;
+        };
+        window.types = {OBS: '実測'};
+        window.sources = {jma: ['気象庁']};
+        window.displayValue = () => '12 ℃';
+        window.currentDate = '2026-12-08';
+        window.periodicIds = new Set();
+        window.referenceDateLabel = (day, selected) =>
+            day + (day === selected ? '' : '（選択日とは別）');
+        window.fmt = value => value || '—';
+        window.encButton = () => el('button', '観測解説');
+        window.dataLink = (_, name) => el('a', name);
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function appendObservationDetailOnOpen(")
+    end = source.index("  async function loadSourceRunHistory(", start)
+    page.add_script_tag(content=source[start:end])
+    page.evaluate("""() => {
+        const row = {
+            metric_id: 'WX.01', data_type: 'OBS', source_id: 'jma',
+            location_id: 'osaka', local_date: '2026-12-07', revision: 2,
+            payload: {
+                fetched_at: '2026-12-08T00:00:00Z',
+                valid_from: '2026-12-07T00:00:00Z',
+                valid_to: '2026-12-08T00:00:00Z',
+                quality_flag: 'provisional', coverage: {valid_hours: 0, expected: 24, unknown_key: false},
+                raw_hash: 'abc123', canonical_unit: '℃',
+                extra: {hourly_values: [0, null, 12], samples: {'2026-12-07T00:00:00Z': 0}}
+            }
+        };
+        const fixture = document.getElementById('fixture');
+        window.detailFixture = row;
+        fixture.append(rowDetail(row, {compact:true}), rowDetail(row));
+    }""")
+    compact = page.locator(".world-row-detail").first
+    normal = page.locator(".world-row-detail").last
+    assert compact.locator(":scope > summary").inner_text() == "原典・詳細"
+    assert normal.locator(":scope > summary").inner_text() == "実測：12 ℃ ｜ 気象庁"
+    assert compact.locator("button").count() == 0
+    assert normal.locator("button").count() == 1
+    compact.locator(":scope > summary").click()
+    assert "選択日とは別" in compact.inner_text()
+    assert "取得：2026-12-08T00:00:00Z" in compact.inner_text()
+    assert "版 2" in compact.inner_text()
+    coverage = compact.locator(".world-row-coverage")
+    coverage.locator(":scope > summary").click()
+    assert "有効時間数（valid_hours）：0" in coverage.inner_text()
+    assert "期待数（expected）：24" in coverage.inner_text()
+    assert "unknown_key：false" in coverage.inner_text()
+    assert coverage.locator("pre").count() == 0
+    coverage.get_by_text("原データ（JSON）", exact=True).click()
+    assert json.loads(coverage.locator("pre").inner_text()) == {
+        "valid_hours": 0,
+        "expected": 24,
+        "unknown_key": False,
+    }
+    hourly_label = page.get_by_text("時別サンプル（JST、欠測は空欄）", exact=True)
+    hourly = compact.locator("details").filter(has=hourly_label)
+    assert hourly.locator("small").count() == 0
+    hourly.locator("summary").click()
+    hourly.locator("small").first.wait_for()
+    assert hourly.locator("small").all_text_contents() == [
+        "00:00　0 ℃",
+        "01:00　—",
+        "02:00　12 ℃",
+    ]
+    hourly.locator("summary").click()
+    hourly.locator("summary").click()
+    assert hourly.locator("small").count() == 3
+    samples_label = page.get_by_text("時系列サンプル", exact=True)
+    samples = compact.locator("details").filter(has=samples_label)
+    assert samples.locator("small").count() == 0
+    samples.locator("summary").click()
+    assert "0 Kp" in samples.locator("small").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    counts = page.evaluate("""() => {
+        const root = document.createElement('div');
+        const row = structuredClone(detailFixture);
+        row.payload.extra.hourly_values = Array.from({length:24}, (_, i) => i);
+        const begin = performance.now();
+        for (let i = 0; i < 100; i++) root.append(rowDetail(row, {compact:true}));
+        const elapsed = performance.now() - begin;
+        const pending = [...root.querySelectorAll('details')].filter(
+            node => node.firstElementChild?.textContent.startsWith('時別サンプル')
+        );
+        return {
+            groups: pending.length,
+            sampleNodes: pending.reduce((sum, node) => sum + node.querySelectorAll('small').length, 0),
+            elapsedMs: elapsed
+        };
+    }""")
+    assert counts["groups"] == 100
+    assert counts["sampleNodes"] == 0
+    print(f"Lazy hourly fixture: 2400 deferred sample nodes; build {counts['elapsedMs']:.1f} ms")
+    page.close()
+
+
+def check_marine_saved_coverage(browser):
+    page = browser.new_page()
+    page.set_content('<div id="sample"></div>')
+    page.evaluate("""() => {
+        window.el = (tag, text) => {
+            const node = document.createElement(tag);
+            node.textContent = text || '';
+            return node;
+        };
+        window.latestSeries = rows => rows;
+        window.displayValue = row => String(row.payload.value_numeric);
+        window.rowDetail = () => el('span');
+        window.sources = {official:['大阪府']};
+        window.fmt = value => value;
+        window.periodicIds = new Set();
+        window.marinePeakIds = new Set(['SEA.26', 'SEA.27']);
+        window.marineSamplingIds = new Set(['SEA.17', 'SEA.20']);
+        window.marineSamplingReference = [];
+        window.marineSamplingChecked = new Set();
+        window.recentChecked = new Set(['SEA.17','SEA.20','SEA.26','SEA.27']);
+        window.marineFutureChecked = new Set(['SEA.26','SEA.27']);
+        const row = (id, loc, day, value) => ({
+            metric_id:id, source_id:'official', location_id:loc, local_date:day,
+            payload:{value_numeric:value,location:{name:loc},fetched_at:'2026-10-02T00:00:00Z'}
+        });
+        window.recentReference = [
+            row('SEA.17','osaka-pref-sea:A-2:surface','2026-10-01',31.3),
+            row('SEA.17','osaka-pref-sea:A-2:bottom','2026-10-01',32.8),
+            row('SEA.20','osaka-pref-sea:A-2:surface','2026-10-01',7.2)
+        ];
+        window.marineFutureReference = [
+            row('SEA.26','grid','2026-12-09',3.516),
+            row('SEA.27','grid','2026-12-09',6.612)
+        ];
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    stats = (ROOT / "frontend/world/observation-statistics.js").read_text(encoding="utf-8")
+    page.add_script_tag(
+        content=stats
+        + "\nwindow.referenceDateLabel = createObservationStatistics(new Map(), new Set()).referenceDateLabel;"
+    )
+    start = source.index("  async function loadMarineSamplingReference")
+    end = source.index("  function missingStatus", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => marineSavedCoverage(
+        ['SEA.16','SEA.17','SEA.20','SEA.26','SEA.27'].map(id => ({id,supported:true})),
+        new Set(['SEA.16'])
+    )""")
+    assert result == {"available": 5, "total": 5, "unchecked": 0}
+    page.evaluate("""() => {
+        window.today = () => '2026-12-08';
+        window.validate = rows => rows;
+        window.requests = [];
+        window.req = async (table, params) => {
+            requests.push(params);
+            if (params.local_date.startsWith('lt.')) return [];
+            return [{metric_id:'SEA.17',source_id:'osaka_pref_sea_water',data_type:'OBS',
+                local_date:'2026-10-01'}];
+        };
+        window.allRows = async (table, params) => {
+            requests.push(params);
+            return [{...recentReference[0],source_id:'osaka_pref_sea_water',data_type:'OBS'}];
+        };
+    }""")
+    result = page.evaluate("""async () => {
+        const rows = await loadMarineSamplingReference('SEA.17', '2026-01-01', {});
+        return {date:rows[0].local_date, requests:requests.map(r => r.local_date)};
+    }""")
+    assert result == {
+        "date": "2026-10-01",
+        "requests": ["lt.2026-01-01", "lte.2026-12-08", "eq.2026-10-01"],
+    }
+    page.evaluate("""() => marineSamplingPanel(
+        document.getElementById('sample'), marineReferenceRows('SEA.17'), '2026-12-08'
+    )""")
+    assert page.locator("#sample > strong").inner_text() == "31.3"
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample").inner_text()
+    assert "2026-10-02T00:00:00Z 取得" in page.locator("#sample").inner_text()
+    assert not page.locator("#sample details").evaluate("node => node.open")
+    page.locator("#sample summary").click()
+    assert "32.8" in page.locator("#sample details").inner_text()
+    page.get_by_label("海洋水質の観測層").select_option("bottom")
+    assert page.locator("#sample > strong").inner_text() == "32.8"
+    page.get_by_label("海洋水質の観測層").select_option("lowest")
+    assert page.locator("#sample > strong").inner_text() == "選択した地点・層の採水値なし"
+    assert "2026-10-01（選択日とは別）" in page.locator("#sample details").inner_text()
+    page.close()
+
+
+def check_older_daily_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.shift = () => '2026-11-08';
+        window.validate = (rows, day) => rows.filter(r => r.local_date === day);
+        window.latestPastNumeric = (rows, id, day) => rows.filter(r =>
+            r.metric_id === id && r.local_date < day &&
+            Number.isFinite(r.payload.value_numeric) && !r.payload.invalid);
+        const row = (day, value, invalid=false) => ({
+            metric_id:'SW.36',local_date:day,payload:{value_numeric:value,invalid}
+        });
+        window.req = async (table, params) => {
+            if (params.metric_id === 'eq.SW.99') return [];
+            if (params.local_date !== 'lt.2026-11-08') throw Error('wrong date bound');
+            return [row('2026-11-07',999,true),row('2026-10-31',0)];
+        };
+        window.allRows = async (table, params) => {
+            if (params.local_date !== 'eq.2026-10-31') throw Error('wrong reference day');
+            return [row('2026-10-31',0)];
+        };
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  async function loadOlderDailyReference")
+    end = source.index("  function validUpperGapReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => ({
+        saved:await loadOlderDailyReference('SW.36','2026-12-08',{}),
+        empty:await loadOlderDailyReference('SW.99','2026-12-08',{})
+    })""")
+    assert result["saved"][0]["local_date"] == "2026-10-31"
+    assert result["saved"][0]["payload"]["value_numeric"] == 0
+    assert result["empty"] == []
+    page.close()
+
+
+def check_upper_gap_reference(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.upperGapSources = {
+            'UP.21':['om_ecmwf_vertical','FCST','m/s'],
+            'UP.28':['noaa_igra_derived','DERIVED','m'],
+            'UP.29':['noaa_igra_derived','DERIVED','m']
+        };
+        window.today = () => '2026-12-08';
+        window.shift = (day, delta) => {
+            const d = new Date(day + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() + delta);
+            return d.toISOString().slice(0,10);
+        };
+        window.validDate = day => /^\d{4}-\d{2}-\d{2}$/.test(day);
+        window.validate = rows => rows;
+        window.numeric = r => Number.isFinite(r.payload.value_numeric);
+        window.partialRecord = () => false;
+        const forecast = {
+            metric_id:'UP.21',source_id:'om_ecmwf_vertical',data_type:'FCST',
+            local_date:'2026-12-09',
+            payload:{canonical_unit:'m/s',value_numeric:0.12,
+                fetched_at:'2026-12-08T07:27:53Z',
+                coverage:{valid_hours:24,expected:24},
+                extra:{model:'ecmwf_ifs025',pressure_hpa:700},
+                quality_flag:'24 hourly model forecast values; not observation'}
+        };
+        const lfc = {
+            metric_id:'UP.28',source_id:'noaa_igra_derived',data_type:'DERIVED',
+            local_date:'2026-12-06',
+            payload:{canonical_unit:'m',value_numeric:1200,
+                fetched_at:'2026-12-08T07:28:24Z',
+                extra:{parent_data_type:'OBS',height_reference:'AGL',
+                    source_variable:'LFCHGT',nominal_time:'2026-12-06T00:00:00Z'},
+                quality_flag:'NOAA sounding-derived; missing levels not substituted'}
+        };
+        const el = {...lfc,metric_id:'UP.29',payload:{
+            ...lfc.payload,value_numeric:9000,
+            extra:{...lfc.payload.extra,source_variable:'LNBHGT'}}};
+        window.rows = [forecast,lfc,el];
+        window.req = async (table, params) => rows.filter(r =>
+            params.metric_id === 'eq.'+r.metric_id &&
+            params.source_id === 'eq.'+r.source_id &&
+            params.data_type === 'eq.'+r.data_type &&
+            (params.local_date.startsWith('lt.')
+                ? r.local_date < params.local_date.slice(3)
+                : r.local_date <= params.local_date.slice(4))
+        );
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function validUpperGapReference")
+    end = source.index("  async function loadMarineSamplingReference", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""async () => {
+        const ids = ['UP.21','UP.28','UP.29'];
+        const found = await Promise.all(ids.map(id => loadUpperGapReference(id,'2026-12-08',{})));
+        const invalid = {...rows[1],payload:{...rows[1].payload,value_numeric:-99999}};
+        const forecastAsObs = {...rows[0],data_type:'OBS'};
+        return {
+            dates:found.map(list => list[0]?.local_date),
+            values:found.map(list => list[0]?.payload.value_numeric),
+            rejectsMissing:!validUpperGapReference(invalid,'UP.28'),
+            rejectsForecastAsObs:!validUpperGapReference(forecastAsObs,'UP.21')
+        };
+    }""")
+    assert result == {
+        "dates": ["2026-12-09", "2026-12-06", "2026-12-06"],
+        "values": [0.12, 1200, 9000],
+        "rejectsMissing": True,
+        "rejectsForecastAsObs": True,
+    }
+    page.close()
+
+
+def check_upper_station_rows(browser):
+    page = browser.new_page()
+    page.set_content("<div></div>")
+    page.evaluate("""() => {
+        window.validate = rows => rows;
+        window.numeric = r => Number.isFinite(r.payload.value_numeric);
+        window.partialRecord = () => false;
+        window.comparisonKey = r => [
+            r.metric_id,r.source_id,r.location_id,r.data_type,
+            r.payload.extra.nominal_time.slice(11,16)
+        ].join('|');
+        const row = (day,hour,station,kind='OBS') => ({
+            metric_id:'UP.02',source_id:'jma_upper_air',
+            location_id:'jma-upper-'+station,data_type:kind,local_date:day,
+            payload:{value_numeric:2,location:{station_id:station},
+                fetched_at:day+'T15:00:00Z',
+                extra:{nominal_time:day+'T'+hour+':00Z',parent_data_type:'OBS'}}
+        });
+        window.rows = [
+            row('2026-12-07','00:00','47778'),
+            row('2026-12-08','00:00','47778'),
+            row('2026-12-07','12:00','47778'),
+            row('2026-12-08','12:00','47646'),
+            row('2026-12-09','12:00','47778'),
+            row('2026-12-08','12:00','47778','FCST')
+        ];
+    }""")
+    source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function upperStationRows")
+    end = source.index("  async function loadUpperStation", start)
+    page.add_script_tag(content=source[start:end])
+    result = page.evaluate("""() => upperStationRows(rows,'47778','2026-12-08')
+        .map(r => r.payload.extra.nominal_time)""")
+    assert sorted(result) == ["2026-12-07T12:00:00Z", "2026-12-08T00:00:00Z"]
+    result = page.evaluate("""() => {
+        const candidate = (r,id,pressure) => ({
+            ...r,metric_id:id,payload:{...r.payload,
+                extra:{...r.payload.extra,pressure_hpa:pressure}}
+        });
+        const input = [
+            candidate(rows[0],'UP.03',700),
+            candidate(rows[1],'UP.02',850),
+            candidate(rows[2],'UP.03',700),
+            candidate(rows[3],'UP.03',700),
+            candidate(rows[4],'UP.03',700),
+            candidate(rows[5],'UP.03',700)
+        ];
+        return [upperProfileSnapshot(input,'47778','2026-12-08',9),
+                upperProfileSnapshot(input,'47778','2026-12-08',21)];
+    }""")
+    assert result[0]["date"] == "2026-12-08"
+    assert result[0]["levels"][1]["values"] == [2, None, None]
+    assert result[0]["levels"][2]["values"] == [None, None, None]
+    assert result[1]["date"] == "2026-12-07"
+    assert result[1]["levels"][2]["values"] == [2, None, None]
+    page.close()
+
+
+def check_analysis_category_audit(page):
+    """Check common card structure across all categories without a live database."""
+    root = page.locator("#world500Chart")
+    groups = page.evaluate("WORLD500_GROUPS")
+    categories = page.evaluate(
+        "Array.from(new Set(WORLD500_CATALOG.filter(m => m.supported).map(m => m.category)))"
+    )
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    output = Path(destination) if destination else None
+    if output:
+        output.mkdir(parents=True, exist_ok=True)
+    report = []
+    for category in categories:
+        root.get_by_label("分野", exact=True).select_option(category)
+        assert root.get_by_role("heading", name=groups[category], exact=True).count() == 1
+        root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
+        cards = root.locator(".world500-chart-card")
+        assert cards.count() > 0, category
+        details = cards.evaluate_all("""nodes => nodes.map(node => ({
+            id: node.dataset.chartId,
+            title: node.querySelector('h4')?.textContent || '',
+            controls: Boolean(node.querySelector('.world500-card-controls')),
+            status: Boolean(node.querySelector('.world500-card-status')),
+            actions: Boolean(node.querySelector('.world500-chart-actions'))
+        }))""")
+        assert all(
+            item["id"]
+            and item["title"].endswith(("日別", "月次", "年次"))
+            and item["controls"]
+            and item["status"]
+            and item["actions"]
+            for item in details
+        ), (category, details)
+        assert len({item["id"] for item in details}) == len(details), category
+        for width, height in [(390, 844), (1200, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            overflow = cards.evaluate_all("""nodes => nodes
+                .filter(node => node.getClientRects().length)
+                .filter(node => node.scrollWidth > node.clientWidth + 1)
+                .map(node => node.dataset.chartId)""")
+            assert not overflow, (category, width, overflow)
+            if output:
+                root.get_by_label("分野", exact=True).scroll_into_view_if_needed()
+                page.screenshot(path=str(output / f"{category}-{width}.png"), animations="disabled")
+        report.append({"category": category, "name": groups[category], "cards": len(details)})
+    if output:
+        (output / "coverage.json").write_text(
+            json.dumps(
+                {"mode": "isolated fixture", "categories": report}, ensure_ascii=False, indent=2
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    root.get_by_label("分野", exact=True).select_option("all")
+    print(f"PASS: common analysis card structure for {len(report)} categories; no live DB")
+
+
+def check_analysis_detail_layout_audit(page):
+    """Audit every detail card shell against the catalogue in six layout conditions."""
+    root = page.locator("#world500Chart")
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8")
+    )
+    expected = page.evaluate("""() => {
+        const dashboard = createObservationDashboard({
+            catalog: WORLD500_CATALOG, groups: WORLD500_GROUPS
+        });
+        const cards = dashboard.makeCards();
+        return cards.map(card => ({
+            id: card.id, category: card.category, metrics: card.metrics.map(m => m.id)
+        }));
+    }""")
+    supported = page.evaluate("WORLD500_CATALOG.filter(m => m.supported).map(m => m.id)")
+    assigned = [metric for card in expected for metric in card["metrics"]]
+    assert sorted(assigned) == sorted(supported)
+    assert len({card["id"] for card in expected}) == len(expected)
+    report = []
+    original_viewport = page.viewport_size
+    original_layout = root.get_by_label("グラフ配置", exact=True).input_value()
+    original_mode = root.get_by_label("グラフ構成", exact=True).input_value()
+    try:
+        root.get_by_label("グラフ構成", exact=True).select_option("detail")
+        for category in sorted({card["category"] for card in expected}):
+            root.get_by_label("分野", exact=True).select_option(category)
+            root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
+            cards = root.locator(".world500-chart-card")
+            ids = sorted(card["id"] for card in expected if card["category"] == category)
+            assert sorted(cards.evaluate_all("nodes => nodes.map(n => n.dataset.chartId)")) == ids
+            for layout in ("one", "two"):
+                root.get_by_label("グラフ配置", exact=True).select_option(layout)
+                for width, height in ((390, 844), (768, 1024), (1200, 900)):
+                    page.set_viewport_size({"width": width, "height": height})
+                    result = cards.evaluate_all("""nodes => {
+                        for (const node of nodes) {
+                            const parent = node.closest('details');
+                            if (parent) parent.open = true;
+                        }
+                        return nodes.map(node => ({
+                            id: node.dataset.chartId,
+                            visible: node.getClientRects().length > 0 && node.clientWidth > 0,
+                            overflow: node.scrollWidth > node.clientWidth + 1,
+                            structure: Boolean(node.querySelector('h4') &&
+                                node.querySelector('.world500-card-controls') &&
+                                node.querySelector('.world500-card-status') &&
+                                node.querySelector('.world500-chart-actions'))
+                        }));
+                    }""")
+                    assert sorted(item["id"] for item in result) == ids
+                    failures = [
+                        item
+                        for item in result
+                        if not item["visible"] or item["overflow"] or not item["structure"]
+                    ]
+                    assert not failures, (category, layout, width, failures)
+                    report.append(
+                        {"category": category, "layout": layout, "width": width, "cards": len(ids)}
+                    )
+    finally:
+        root.get_by_label("グラフ構成", exact=True).select_option(original_mode)
+        root.get_by_label("グラフ配置", exact=True).select_option(original_layout)
+        root.get_by_label("分野", exact=True).select_option("all")
+        page.set_viewport_size(original_viewport)
+    total = sum(item["cards"] for item in report)
+    assert total == len(expected) * 6
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "detail-layout-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "isolated detail card shells, not full data plots",
+                    "cards": len(expected),
+                    "supported_metrics": len(supported),
+                    "conditions": total,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
+
+
+def check_catalog_event_ledgers(page):
+    """Use production filtering, ledger row rendering and time-series drawing in isolation."""
+    original_viewport = page.viewport_size
+    report = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const cards = api.makeCards().filter(card => card.style === 'event');
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                document.getElementById('world500Chart').append(shell);
+                const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+                const kind = 'ANALYSIS';
+                const record = (metric, date, value, revision = 1, extra = {}) => {
+                    const fields = {metric_id: metric.id, local_date: date,
+                        source_id: 'om_archive', location_id: 'tsukamoto-grid:fixture',
+                        data_type: kind};
+                    return {...fields, revision, payload: {...fields,
+                        canonical_unit: metric.unit || '',
+                        ...(typeof value === 'number' ? {value_numeric: value} : {value_text: value}),
+                        fetched_at: '2024-03-02T00:00:00Z',
+                        location: {name: '模擬塚本'}, extra: {}, ...extra}};
+                };
+                const checked = [];
+                let pagination = false;
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const input = card.metrics.flatMap(metric => [
+                                record(metric, dates[0], metric.unit === 'JST' ? '06:15' : 0),
+                                record(metric, dates[2], '旧版', 1),
+                                record(metric, dates[2], metric.unit === 'JST'
+                                    ? '18:45' : '模擬分類', 2),
+                                record(metric, dates[1], '欠測候補', 1, {quality_flag: 'MISSING'}),
+                                record(metric, dates[1], '不完全候補', 1,
+                                    {extra: {day_complete: false}}),
+                                record(metric, dates[1], '対象外候補', 1,
+                                    {status: 'NOT_APPLICABLE'})
+                            ]);
+                            const rows = api.collectEvents(input, card, kind);
+                            const ledger = document.createElement('div');
+                            root.append(ledger);
+                            api.fixtureRenderEventRows(ledger, rows, 0);
+                            const days = [...ledger.children];
+                            const paragraphs = [...ledger.querySelectorAll('p')];
+                            const retained = rows.length === card.metrics.length * 2
+                                && rows.every(row => row.local_date === dates[0]
+                                    || (row.local_date === dates[2] && row.revision === 2))
+                                && rows.every(row => api.formatEventValue(row.payload)
+                                    !== '欠測・未取得');
+                            const groups = days.length === 2
+                                && days[0].querySelector('strong')?.textContent === dates[2]
+                                && days[1].querySelector('strong')?.textContent === dates[0]
+                                && days.every(day => day.querySelectorAll('p').length
+                                    === card.metrics.length);
+                            const text = paragraphs.length === rows.length
+                                && paragraphs.every((p, i) =>
+                                    p.textContent.includes(api.formatEventValue(rows[i].payload)))
+                                && !/旧版|欠測候補|不完全候補|対象外候補/.test(ledger.textContent);
+                            const clocks = api.clockSeries(rows);
+                            const expectedClocks = card.metrics.filter(m => m.unit === 'JST').length;
+                            let clockOK = clocks.length === expectedClocks;
+                            if (clocks.length) {
+                                const plot = document.createElement('div');
+                                root.append(plot);
+                                api.draw(plot, clocks, {...card, style: 'clock', axis: [0, 24]},
+                                    dates[0], dates[2], true, () => {});
+                                const svg = plot.querySelector('svg.world500-interactive-plot');
+                                const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
+                                    : [];
+                                clockOK = clockOK && clocks.every(item =>
+                                    item.values.get(dates[0]) === 6.25 &&
+                                    item.values.get(dates[2]) === 18.75 &&
+                                    !item.values.has(dates[1])) &&
+                                    Boolean(svg && svg.querySelector('.world500-axis-unit')
+                                        ?.textContent === 'JST 時') &&
+                                    paths.length === clocks.length && paths.every(path =>
+                                        (path.getAttribute('d').match(/M/g) || []).length === 2 &&
+                                        !/NaN|Infinity/.test(path.getAttribute('d')));
+                            }
+                            checked.push({id: card.id, metrics: card.metrics.length,
+                                records: rows.length, clockSeries: clocks.length,
+                                ok: retained && groups && text && clockOK &&
+                                    root.getBoundingClientRect().width > 0});
+                        } catch (error) {
+                            checked.push({id: card.id, ok: false, error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                    // Check the production 20-date row slice at its boundary.
+                    const card = cards[0];
+                    const rows = api.collectEvents(Array.from({length: 21}, (_, i) =>
+                        record(card.metrics[0], '2024-02-' + String(i + 1).padStart(2, '0'),
+                            '模擬分類')), card, kind);
+                    const first = document.createElement('div');
+                    const second = document.createElement('div');
+                    api.fixtureRenderEventRows(first, rows, 0);
+                    api.fixtureRenderEventRows(second, rows, 1);
+                    pagination = rows.length === 21 && first.children.length === 20
+                        && second.children.length === 1
+                        && first.firstElementChild.querySelector('strong').textContent
+                            === '2024-02-21'
+                        && second.firstElementChild.querySelector('strong').textContent
+                            === '2024-02-01';
+                } finally {
+                    shell.remove();
+                }
+                return {checked, pagination};
+            }""")
+            failures = [item for item in result["checked"] if not item["ok"]]
+            assert result["checked"] and not failures, (width, failures)
+            assert result["pagination"], width
+            report.append({"width": width, **result})
+    finally:
+        page.set_viewport_size(original_viewport)
+    count = sum(len(item["checked"]) for item in report)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "event-ledger-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "synthetic event rows and clock plots",
+                    "conditions": count,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic event ledger conditions; no live DB")
+
+
+def check_catalog_special_plots(page):
+    """Audit transformations and actual SVG output for specialized numeric cards."""
+    original_viewport = page.viewport_size
+    report = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const styles = ['index', 'convert', 'stack', 'rose'];
+                const cards = api.makeCards().filter(card => styles.includes(card.style));
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                document.getElementById('world500Chart').append(shell);
+                const checked = [];
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const dates = card.period === 'year'
+                                ? ['2022-12-31', '2023-12-31', '2024-12-31']
+                                : card.period === 'month'
+                                    ? ['2024-01-31', '2024-02-29', '2024-03-31']
+                                    : ['2024-02-28', '2024-02-29', '2024-03-01'];
+                            const raw = card.metrics.map((metric, i) => {
+                                const unit = metric.unit || '';
+                                const row = {metric_id: metric.id, source_id: 'fixture',
+                                    location_id: 'fixture', data_type: 'ANALYSIS',
+                                    local_date: dates[0], payload: {canonical_unit: unit, extra: {}}};
+                                return {id: metric.id, key: api.identity(row), source: 'fixture',
+                                    location: 'fixture', locationName: '模擬データ', unit,
+                                    values: new Map(dates.map((d, j) =>
+                                        [d, card.style === 'rose' ? j * 90 : (i + 1) * (j + 1)]))};
+                            });
+                            let series = raw;
+                            let transform = true;
+                            let expectedUnit = card.unit;
+                            if (card.style === 'index') {
+                                const indexed = api.indexSeries(raw);
+                                series = indexed.series;
+                                expectedUnit = '基準日100';
+                                transform = indexed.base === dates[0] && series.every((item, i) =>
+                                    item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
+                                    && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                            } else if (card.style === 'convert') {
+                                const factors = {'ppm/年': 1000, 'ppb/年': 1, 'ppt/年': 0.001};
+                                series = api.convertGasGrowth(raw);
+                                expectedUnit = 'ppb/年';
+                                transform = series.every((item, i) =>
+                                    item.unit === expectedUnit && item.rawValues === raw[i].values
+                                    && item.rawUnit === raw[i].unit && dates.every(d =>
+                                        Math.abs(item.values.get(d) -
+                                            raw[i].values.get(d) * factors[raw[i].unit]) < 1e-9));
+                            } else if (card.style === 'stack') {
+                                transform = api.canStack(series);
+                            } else if (card.style === 'rose') {
+                                // Production rose renderer shows the selected first series.
+                                series = raw.slice(0, 1);
+                            }
+                            api.draw(root, series, card, dates[0], dates[2], true, () => {});
+                            const svg = root.querySelector('svg');
+                            let shape = false;
+                            let marks = [];
+                            if (svg && card.style === 'rose') {
+                                marks = [...svg.querySelectorAll('line[stroke-width="9"]')];
+                                const nonzero = marks.filter(mark =>
+                                    Math.hypot(Number(mark.getAttribute('x2')) - 370,
+                                        Number(mark.getAttribute('y2')) - 125) > 1e-6);
+                                shape = marks.length === 16 && nonzero.length === 3
+                                    && nonzero.every(mark => Math.abs(Math.hypot(
+                                        Number(mark.getAttribute('x2')) - 370,
+                                        Number(mark.getAttribute('y2')) - 125) - 80 / 3) < 1e-6)
+                                    && ['N', 'E', 'S', 'W'].every(label =>
+                                        [...svg.querySelectorAll('text')].some(t => t.textContent === label));
+                            } else if (svg && card.style === 'stack') {
+                                marks = [...svg.querySelectorAll('polygon[opacity="0.7"]')];
+                                shape = marks.length === series.length &&
+                                    marks.every(mark => mark.getAttribute('points').split(' ').length === 6)
+                                    && svg.querySelectorAll('[data-zero-baseline]').length === 1;
+                            } else if (svg) {
+                                marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
+                                shape = marks.length === series.length &&
+                                    svg.querySelectorAll('[data-point-marker]').length === series.length * 3;
+                            }
+                            const geometry = marks.every(mark => {
+                                const box = mark.getBBox();
+                                return [box.x, box.y, box.width, box.height].every(Number.isFinite)
+                                    && box.x >= -0.01 && box.y >= -0.01
+                                    && box.x + box.width <= 740.01 && box.y + box.height <= 300.01
+                                    && !/NaN|Infinity/.test(mark.getAttribute('d') ||
+                                        mark.getAttribute('points') || '');
+                            });
+                            const unit = svg?.querySelector('.world500-axis-unit');
+                            const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && transform && shape && geometry
+                                && (card.style === 'rose' || unit?.textContent === expectedUnit));
+                            checked.push({id: card.id, style: card.style, metrics: raw.length,
+                                renderedSeries: series.length, marks: marks.length, ok});
+                        } catch (error) {
+                            checked.push({id: card.id, style: card.style, ok: false,
+                                error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                } finally {
+                    shell.remove();
+                }
+                return checked;
+            }""")
+            failures = [item for item in result if not item["ok"]]
+            assert not failures, (width, failures)
+            assert {item["style"] for item in result} == {"index", "convert", "stack", "rose"}
+            report.append({"width": width, "checked": result})
+    finally:
+        page.set_viewport_size(original_viewport)
+    count = sum(len(item["checked"]) for item in report)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "special-plot-coverage.json").write_text(
+            json.dumps(
+                {
+                    "scope": "synthetic specialized numeric plots",
+                    "conditions": count,
+                    "results": report,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic specialized numeric plot conditions; no live DB")
+
+
+def check_catalog_numeric_plots(page):
+    """Render each ordinary numeric card with explicit synthetic values, not live records."""
+    original_viewport = page.viewport_size
+    results = []
+    try:
+        for width, height in ((390, 844), (1200, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const all = api.makeCards();
+                const cards = all.filter(card => ['line', 'bar', 'point'].includes(card.style));
+                const dashboard = document.getElementById('world500Chart');
+                const shell = document.createElement('section');
+                shell.className = 'world500-theme';
+                dashboard.append(shell);
+                const results = [];
+                try {
+                    for (const card of cards) {
+                        const root = document.createElement('section');
+                        root.className = 'world500-chart-card';
+                        shell.append(root);
+                        try {
+                            const dates = card.period === 'year'
+                                ? ['2022-12-31', '2023-12-31', '2024-12-31']
+                                : card.period === 'month'
+                                    ? ['2024-01-31', '2024-02-29', '2024-03-31']
+                                    : ['2024-02-28', '2024-02-29', '2024-03-01'];
+                            const series = card.metrics.map((metric, index) => {
+                                const row = {
+                                    metric_id: metric.id, source_id: 'fixture',
+                                    location_id: 'fixture', data_type: 'ANALYSIS',
+                                    local_date: dates[0],
+                                    payload: {canonical_unit: card.unit || '', extra: {}}
+                                };
+                                return {
+                                    id: metric.id, key: api.identity(row), source: 'fixture',
+                                    location: 'fixture', locationName: '模擬データ',
+                                    unit: card.unit || '',
+                                    values: new Map(dates.map((date, i) => [date, i + index + 2]))
+                                };
+                            });
+                            api.draw(root, series, card, dates[0], dates[2], true, () => {});
+                            const svg = root.querySelector('svg.world500-interactive-plot');
+                            const unit = svg?.querySelector('.world500-axis-unit');
+                            const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
+                                ? 'rect[fill][opacity="0.78"]' : '[data-point-marker]')] : [];
+                            const geometry = marks.every(mark => {
+                                const box = mark.getBBox();
+                                return [box.x, box.y, box.width, box.height].every(Number.isFinite)
+                                    && box.x >= 0 && box.y >= 0
+                                    && box.x + box.width <= 740.01
+                                    && box.y + box.height <= 300.01;
+                            });
+                            const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
+                                : [];
+                            const finitePaths = paths.every(path =>
+                                !/NaN|Infinity/.test(path.getAttribute('d')));
+                            const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && unit?.textContent === (card.unit || '単位なし')
+                                && marks.length === series.length * dates.length
+                                && geometry && finitePaths
+                                && (card.style !== 'line' || paths.length === series.length));
+                            results.push({id: card.id, style: card.style, metrics: series.length,
+                                marks: marks.length, ok});
+                        } catch (error) {
+                            results.push({id: card.id, style: card.style, ok: false,
+                                error: String(error)});
+                        } finally {
+                            root.remove();
+                        }
+                    }
+                } finally {
+                    shell.remove();
+                }
+                return {cards: all.length, checked: results,
+                    excluded: all.filter(card => !cards.includes(card)).map(card => ({
+                        id: card.id, style: card.style
+                    }))};
+            }""")
+            failures = [item for item in result["checked"] if not item["ok"]]
+            assert not failures, (width, failures)
+            assert result["checked"]
+            results.append({"width": width, **result})
+    finally:
+        page.set_viewport_size(original_viewport)
+        page.evaluate("delete window.__fixturePlotAudit")
+    count = sum(len(result["checked"]) for result in results)
+    destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
+    if destination:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "numeric-plot-coverage.json").write_text(
+            json.dumps(
+                {"scope": "synthetic numeric SVG plots", "conditions": count, "results": results},
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(f"PASS: {count} synthetic numeric plot conditions; no live DB")
+
+
+def check_observation_cache_migration(browser):
+    page = browser.new_page()
+    page.route("https://cache-fixture.test/**", lambda route: route.fulfill(body="<html></html>"))
+    page.goto("https://cache-fixture.test/")
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/observation-repository.js").read_text(encoding="utf-8")
+    )
+    result = page.evaluate("""async () => {
+        const name = 'study-portal-world500-cache';
+        const old = await new Promise((resolve, reject) => {
+            const r = indexedDB.open(name, 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('days', {keyPath: 'key'});
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        await new Promise((resolve, reject) => {
+            const tx = old.transaction('days', 'readwrite');
+            tx.objectStore('days').put({
+                key: 'legacy', cachedAt: '2026-01-01T00:00:00.000Z', records: [123]
+            });
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        old.close();
+        const repo = createObservationRepository();
+        const legacy = await repo.cacheGet('legacy');
+        let payloadScans = 0;
+        const original = IDBObjectStore.prototype.getAll;
+        IDBObjectStore.prototype.getAll = function(...args) {
+            payloadScans++;
+            return original.apply(this, args);
+        };
+        for (let i = 0; i < 31; i++) {
+            await repo.cachePut({
+                key: 'day-' + i,
+                cachedAt: new Date(Date.UTC(2026, 0, i + 2)).toISOString(),
+                records: [i]
+            });
+        }
+        IDBObjectStore.prototype.getAll = original;
+        const db = await new Promise((resolve, reject) => {
+            const r = indexedDB.open(name, 2);
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        const count = await new Promise((resolve, reject) => {
+            const r = db.transaction('days').objectStore('days').count();
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+        });
+        db.close();
+        return {
+            legacyPreserved: legacy?.records?.[0] === 123,
+            count,
+            oldestPruned: (await repo.cacheGet('legacy')) === undefined &&
+                (await repo.cacheGet('day-0')) === undefined,
+            newestPreserved: (await repo.cacheGet('day-30'))?.records?.[0] === 30,
+            payloadScans
+        };
+    }""")
+    assert result == {
+        "legacyPreserved": True,
+        "count": 30,
+        "oldestPruned": True,
+        "newestPreserved": True,
+        "payloadScans": 0,
+    }
+    page.close()
+
+
+def check_lazy_world_loader(browser, panes):
+    """Test the actual lazy path separately from the existing eager regression."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    fixture_url = "https://mock.nexus.test/study-portal/lazy-world.html"
+    markup = (
+        '<!doctype html><html><head><meta charset="utf-8"></head><body>'
+        + "".join(str(pane) for pane in panes)
+        + "</body></html>"
+    )
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        fixture_url,
+        lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
+    )
+    page.goto(fixture_url)
+    assert page.evaluate("document.characterSet") == "UTF-8"
+    page.evaluate("""() => {
+        Object.defineProperty(window,'localStorage',{value:{getItem:()=>null}});
+        Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
+        window.__lazyErrors=[];
+        addEventListener('unhandledrejection', event => window.__lazyErrors.push(String(event.reason)));
+    }""")
+    requests = []
+    catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
+    bundle_url = fixture_url.replace(
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10"
+    )
+
+    def serve_script(route):
+        requests.append(route.request.url)
+        if route.request.url == bundle_url and requests.count(bundle_url) == 1:
+            route.abort()
+            return
+        filename = route.request.url.split("/")[-1].split("?")[0]
+        route.fulfill(
+            content_type="application/javascript; charset=utf-8",
+            body=(ROOT / filename).read_text(encoding="utf-8"),
+        )
+
+    page.route(catalog_url, serve_script)
+    page.route(bundle_url, serve_script)
+    page.add_script_tag(content=(ROOT / "world-loader.js").read_text(encoding="utf-8"))
+    assert not requests
+    assert page.evaluate("typeof WORLD500_CATALOG === 'undefined'")
+
+    def enter(tab):
+        page.evaluate(
+            """tab => {
+                const ids = {diary:'diary418Pane',log:'world527LogPane',stats:'world527StatsPane'};
+                for (const [key,id] of Object.entries(ids)) document.getElementById(id).hidden = key !== tab;
+                window.world527Enter(tab);
+            }""",
+            tab,
+        )
+
+    enter("diary")
+    retry = page.locator("#diary418Pane").get_by_role("button", name="再試行", exact=True)
+    retry.wait_for(state="visible")
+    assert requests == [catalog_url, bundle_url]
+    page.evaluate("world500OpenDiary('2024-03-01')")
+    retry.click()
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.wait_for_function("!document.getElementById('world527DateNav').inert")
+    assert requests == [catalog_url, bundle_url, bundle_url]
+    assert page.locator("#world500Date").input_value() == "2024-03-01"
+    assert page.locator("#diary418Date").input_value() == "2024-03-01"
+    assert "2024-03-01" in page.locator("#world502DiarySummary").inner_text()
+    enter("log")
+    assert page.locator("#world500LogContent").is_visible()
+    try:
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
+    except Exception as exc:
+        status = page.locator("#world500Status").text_content()
+        raise AssertionError(
+            f"Lazy log status={status!r}; page errors={errors}; "
+            f"promise errors={page.evaluate('window.__lazyErrors')}"
+        ) from exc
+    enter("stats")
+    page.wait_for_function(
+        "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
+    )
+    enter("diary")
+    assert requests == [catalog_url, bundle_url, bundle_url]
+    assert not errors, errors
+    assert not page.evaluate("window.__lazyErrors")
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
+    scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
+    assert scripts.count("world-loader.js?v=6") == 1
+    assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
+    assert scripts.index("world-loader.js?v=6") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=6").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_forecast_detail(browser)
+        check_observation_cache_migration(browser)
         check_command_center(browser, document)
+        check_module_scroll(browser)
+        check_shared_ui(browser, document)
         check_quick_learning(browser, document)
+        check_study_source_policy(browser, document)
+        check_study_resume_and_review(browser, document)
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
         check_activity_chart_readout(browser, document)
+        check_marine_saved_coverage(browser)
+        check_upper_gap_reference(browser)
+        check_upper_station_rows(browser)
+        check_older_daily_reference(browser)
+        check_lazy_world_loader(browser, panes)
         page = browser.new_page(viewport={"width": 1200, "height": 900})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -337,11 +2111,41 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):null}});
+            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
-            page.add_script_tag(content=(ROOT / filename).read_text(encoding="utf-8"))
+            content = (ROOT / filename).read_text(encoding="utf-8")
+            if filename == "world500.js":
+                # Expose the actual private renderer only in this isolated fixture.
+                # The generated production bundle on disk remains unchanged.
+                export_anchor = "  return {\n    makeCards,\n"
+                instance_anchor = (
+                    "  function chart() {\n    return observationDashboard.render();\n  }"
+                )
+                assert content.count(export_anchor) == content.count(instance_anchor) == 1
+                ledger_anchor = "            for (const [date, items] of "
+                ledger_anchor += "ds.slice(page * 20, (page + 1) * 20)) {"
+                assert content.count(ledger_anchor) == 1
+                ledger_start = content.index(ledger_anchor)
+                ledger_end = content.index("            return;\n", ledger_start)
+                ledger_source = content[ledger_start:ledger_end]
+                fixture_export = "  function fixtureRenderEventRows(chart, rows, page) {\n"
+                fixture_export += "    const dates = new Map();\n"
+                fixture_export += "    for (const r of rows) {\n"
+                fixture_export += "      if (!dates.has(r.local_date)) "
+                fixture_export += "dates.set(r.local_date, []);\n"
+                fixture_export += "      dates.get(r.local_date).push(r);\n"
+                fixture_export += "    }\n    const ds = [...dates];\n"
+                fixture_export += ledger_source
+                fixture_export += "  }\n  return {\n    draw,\n"
+                fixture_export += "    fixtureRenderEventRows,\n    makeCards,\n"
+                content = content.replace(export_anchor, fixture_export)
+                content = content.replace(
+                    instance_anchor,
+                    "  window.__fixturePlotAudit = observationDashboard;\n" + instance_anchor,
+                )
+            page.add_script_tag(content=content)
         assert not errors, f"World initialization exceptions: {errors}"
         assert page.evaluate("typeof window.world500SetDate === 'function'"), (
             "World initialization did not finish"
@@ -372,6 +2176,45 @@ def main():
         )
         assert page.locator("#world500LogContent").is_visible()
         assert page.locator(".world517-audit [data-metric-id]").count() == count
+        # Sea metrics have exactly one canonical heading, including unavailable records.
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
+        assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
+        assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
+        assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        page.evaluate("""() => {
+            window.catalogScopeNodes = ['world500Metrics', 'world500Sources'].map(
+                id => document.getElementById(id).firstElementChild
+            );
+            const search = document.getElementById('world500Search');
+            search.value = 'WX.01';
+            search.dispatchEvent(new Event('input', {bubbles:true}));
+        }""")
+        assert page.locator('#world500Catalog [data-icon-metric="WX.01"]').count() == 1
+        assert page.locator('#world500Catalog [data-icon-metric="WX.02"]').count() == 0
+        page.evaluate("""() => {
+            const filter = document.getElementById('world500Filter');
+            filter.value = 'available';
+            filter.dispatchEvent(new Event('change', {bubbles:true}));
+        }""")
+        assert page.locator("#world500Catalog [data-icon-metric]").count() == 0
+        page.evaluate("""() => {
+            const filter = document.getElementById('world500Filter');
+            filter.value = 'all';
+            filter.dispatchEvent(new Event('change', {bubbles:true}));
+            const search = document.getElementById('world500Search');
+            search.value = '';
+            search.dispatchEvent(new Event('input', {bubbles:true}));
+        }""")
+        assert page.locator('#world500Catalog [data-icon-metric="WX.02"]').count() == 1
+        assert page.evaluate("""() => ['world500Metrics', 'world500Sources'].every(
+            (id, i) => document.getElementById(id).firstElementChild === catalogScopeNodes[i]
+        )""")
+        page.locator("#world500Metrics [data-marine-audit-link]").click()
+        assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
+        sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
+        assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
+
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
@@ -385,7 +2228,55 @@ def main():
             }"""
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
+        check_encyclopedia_study_tools(browser)
+        check_encyclopedia_click_affordance(browser)
+        check_indicator_backgrounds(browser)
+        check_real_indicator_gallery(browser)
+        check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
+        check_observation_row_detail(browser)
+        check_source_log_freshness(browser)
+        check_source_run_history(browser)
+        # Exercise optional long-period reads on the actual generated world UI.
+        # All requests are synthetic, including the explicit period query.
+        page.evaluate("""() => {
+            window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
+            window.__periodRequests=0;
+            window.__periodReject=true;
+            window.fetch=async url=>{
+                const p=new URL(url).searchParams;
+                if(p.get('local_date')?.startsWith('gte.') &&
+                    p.get('and')==='(local_date.lte.2024-03-01)' &&
+                    p.get('source_id')?.startsWith('in.(')){
+                    window.__periodRequests++;
+                    if(window.__periodReject) return {ok:false,status:503};
+                }
+                return {ok:true,json:async()=>[]};
+            };
+        }""")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('初期取得')"
+        )
+        assert page.evaluate("window.__periodRequests") == 0
+        assert "未読込" in page.locator("#world500Metrics").inner_text()
+        button = page.locator("#world500Metrics [data-period-load]").first
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.getElementById('world500Metrics').textContent.includes('期間統計の読み込み失敗')"
+        )
+        assert page.evaluate("window.__periodRequests") == 1
+        page.evaluate("window.__periodReject=false")
+        button.evaluate("node => node.click()")
+        page.wait_for_function(
+            "document.querySelectorAll('#world500Metrics [data-period-load]').length===0"
+        )
+        assert page.evaluate("window.__periodRequests") == 2
+        page.evaluate("window.__mockConfig=null")
+        page.evaluate("window.world500SetDate('2024-03-01', true)")
+        page.wait_for_function(
+            "document.getElementById('world500Status').textContent.includes('接続設定')"
+        )
         enter("stats")
         page.wait_for_function(
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
@@ -398,8 +2289,9 @@ def main():
             window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
             window.__chartRequests=[];
             const rows=[];
-            for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]]]){
+            for(const [metric_id,values] of [['WX.01',[20,22,30]],['WX.02',[5,6,7]],['WX.03',[12,14,16]],['WX.05',[3,-2,4]],['WX.06',[-3,2,-4]]]){
                 for(let i=0;i<3;i++){
+                    if(metric_id==='WX.03' && i===1) continue;
                     const local_date=['2024-02-28','2024-02-29','2024-03-01'][i];
                     const source_id='om_archive',location_id='tsukamoto-grid:fixture',data_type='ANALYSIS';
                     rows.push({record_id:metric_id+local_date,metric_id,local_date,source_id,location_id,data_type,revision:1,payload:{metric_id,local_date,source_id,location_id,data_type,canonical_unit:'℃',value_numeric:values[i],fetched_at:'2024-03-02T00:00:00Z',location:{name:'模擬塚本'},extra:{}}});
@@ -413,6 +2305,7 @@ def main():
             };
         }""")
         enter("stats")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
@@ -426,13 +2319,61 @@ def main():
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
+        insight = first.locator(".world500-scientific-insight")
+        assert insight.count() == 1
+        ai_button = insight.get_by_role("button", name="AI考察", exact=True)
+        assert ai_button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(54, 36, 0)"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).backgroundColor") == (
+            "rgb(244, 196, 107)"
+        )
+        page.evaluate("""() => {
+            const previous = window.fetch;
+            window.__aiReleaseRequests = 0;
+            window.fetch = (url, ...args) => {
+                if (String(url).includes('/functions/v1/nexus-ai-insight')) {
+                    window.__aiReleaseRequests++;
+                    throw new Error('Disabled AI must not contact Edge');
+                }
+                return previous(url, ...args);
+            };
+        }""")
+        insight.get_by_role("button", name="AI考察", exact=True).click()
+        assert "AI考察は準備中" in insight.inner_text()
+        assert page.evaluate("window.__aiReleaseRequests") == 0
+        # A valid-looking session must not bypass the release gate.
+        page.evaluate("""() => {
+            window.__mockAiSession = JSON.stringify({
+                access: 'fixture-only', expires: Date.now() + 60000,
+                project: 'https://fixture.supabase.co', user: {id: 'fixture'}
+            });
+        }""")
+        try:
+            insight.get_by_role("button", name="AI考察", exact=True).click()
+            assert "AI考察は準備中" in insight.inner_text()
+            assert page.evaluate("window.__aiReleaseRequests") == 0
+        finally:
+            page.evaluate("""() => {
+                delete window.__mockAiSession;
+            }""")
         assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
         assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
+        controls = first.locator(".world500-card-controls")
+        assert controls.evaluate("(node) => getComputedStyle(node).display") == "grid"
+        assert controls.locator(".world500-select-field").count() >= 2
+        assert controls.locator(".world500-card-advanced summary").inner_text() == "地点ID・再取得"
+        assert "保存行数：" in first.locator(".world500-card-status").inner_text()
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
         assert "2024-03-01" in readout.inner_text()
         assert "30 ℃" in readout.inner_text()
+        assert plot.evaluate("""svg => {
+            const paths = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
+            const segments = paths.map(path => (path.getAttribute('d').match(/M/g) || []).length);
+            return segments.includes(2) && segments.filter(count => count === 1).length >= 2 &&
+                paths.every(path => !/NaN|Infinity/.test(path.getAttribute('d')));
+        }"""), "Missing day must split the line rather than interpolate it"
         plot.focus()
         page.keyboard.press("ArrowLeft")
         assert "2024-02-29" in readout.inner_text()
@@ -446,10 +2387,144 @@ def main():
         }""")
         page.mouse.move(point["x"], point["y"])
         assert "2024-03-01" in readout.inner_text()
+        assert first.locator(".world500-hover-tooltip").count() == 0
+        assert "2024-03-01" in readout.inner_text() and "30 ℃" in readout.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in readout.inner_text()
+        plot_box = plot.bounding_box()
+        readout_box = readout.bounding_box()
+        assert plot_box and readout_box
+        assert plot_box["y"] + plot_box["height"] <= readout_box["y"] + 0.5
+        sync = page.get_by_label("カーソル同期", exact=True)
+        assert sync.input_value() == "theme"
+        sync.select_option("all")
+        plot.focus()
+        page.keyboard.press("ArrowLeft")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") == "2024-02-29"
+        page.keyboard.press("ArrowRight")
+        sync.select_option("off")
+        assert page.locator("#world500Chart").get_attribute("data-cursor-date") is None
+        sync.select_option("theme")
+        axis_font = first.locator(".world500-axis-label").first.evaluate(
+            "(node) => parseFloat(getComputedStyle(node).fontSize)"
+        )
+        assert 12 <= axis_font <= 16
+        date_labels = first.locator(".world500-axis-date").all_text_contents()
+        assert date_labels and all(len(label) == 5 and label[2] == "/" for label in date_labels)
+        assert first.locator(".world500-axis-year").first.text_content() == "2024"
+        for selector in (".world500-axis-year", ".world500-axis-unit"):
+            font_size = first.locator(selector).first.evaluate(
+                "(node) => parseFloat(getComputedStyle(node).fontSize)"
+            )
+            assert font_size == 14
+        bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
+        anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot.scroll_into_view_if_needed()
+        assert anomaly_plot.evaluate("""svg => {
+            const points = [...svg.querySelectorAll('[data-point-marker]')];
+            const dates = new Map();
+            for (const point of points) {
+                const date = point.querySelector('title').textContent.slice(0, 10);
+                if (!dates.has(date)) dates.set(date, []);
+                const bounds = point.getBBox();
+                dates.get(date).push(bounds.x + bounds.width / 2);
+            }
+            return dates.size === 3 && [...dates.values()].every(xs =>
+                xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
+        }""")
+        axis_box = bar_card.locator("details").filter(
+            has=page.get_by_text("縦軸を拡大", exact=True)
+        )
+        axis_box.locator("summary").click()
+        lo = axis_box.get_by_label("下限", exact=True)
+        hi = axis_box.get_by_label("上限", exact=True)
+        lo.fill("-2")
+        hi.fill("2")
+        apply_axis = axis_box.get_by_role("button", name="この範囲で表示")
+        apply_axis.click()
+        for lower, upper in [("-1e308", "1e308"), ("1e-323", "1.5e-323")]:
+            lo.fill(lower)
+            hi.fill(upper)
+            apply_axis.click()
+            assert "区別できる目盛" in axis_box.locator("small").inner_text()
+            assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
+        axis_box.get_by_role("button", name="拡大を解除").click()
+        assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
+        # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
+        page.evaluate("""() => {
+            const root = document.createElement('div');
+            root.id = 'signed-bar-fixture';
+            document.body.append(root);
+            const days = ['2024-02-28','2024-02-29','2024-03-01'];
+            const ids = ['WX.05','WX.06'];
+            const series = ids.map((id,i) => ({
+                id, unit:'℃', source:'om_archive', location:'fixture', kind:'ANALYSIS',
+                values:new Map(days.map((day,j) => [day, (i ? -1 : 1) * [3,-2,4][j]]))
+            }));
+            __fixturePlotAudit.draw(root, series, {title:'平年差',style:'bar',period:'day',
+                metrics:ids}, days[0], days[2], true);
+        }""")
+        bar_plot = page.locator("#signed-bar-fixture svg.world500-interactive-plot")
+        bar_plot.scroll_into_view_if_needed()
+        assert bar_card.locator(".world500-bar-density-note").count() == 0
+        assert bar_plot.evaluate("""svg => {
+            const baselines = svg.querySelectorAll('[data-zero-baseline]');
+            if (baselines.length !== 1) return false;
+            const baseline = Number(baselines[0].getAttribute('y1'));
+            const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];
+            const positive = bars.filter(bar => Number(bar.getAttribute('y')) < baseline - 1e-6);
+            const negative = bars.filter(bar => Math.abs(Number(bar.getAttribute('y')) -
+                baseline) < 1e-6 && Number(bar.getAttribute('height')) > 0);
+            return positive.length === 3 && negative.length === 3 && positive.every(bar =>
+                Math.abs(Number(bar.getAttribute('y')) + Number(bar.getAttribute('height')) -
+                    baseline) < 1e-6);
+        }"""), "Signed bars must extend from the zero baseline in the correct direction"
+        assert bar_plot.evaluate("""svg => {
+            const bars = [...svg.querySelectorAll('rect[fill][opacity="0.78"]')];
+            const dates = [...svg.querySelectorAll('.world500-axis-date')];
+            return bars.length > 0 && dates.length > 1 &&
+                Number(dates[0].getAttribute('x')) > 72 &&
+                Number(dates.at(-1).getAttribute('x')) < 715 &&
+                bars.every(bar => {
+                    const x = Number(bar.getAttribute('x'));
+                    return x >= 72 - 1e-6 && x + Number(bar.getAttribute('width')) <= 715 + 1e-6;
+                });
+        }""")
+        first.scroll_into_view_if_needed()
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
         assert "30 ℃" in readout.inner_text()
+        original_viewport = page.viewport_size
+        try:
+            for width in (390, 768, 1200):
+                page.set_viewport_size({"width": width, "height": 900})
+                unit_audit = plot.evaluate("""svg => {
+                    const unit = svg.querySelector('.world500-axis-unit');
+                    const tick = [...svg.querySelectorAll(
+                        '.world500-axis-label:not(.world500-axis-date)'
+                    )].at(-1);
+                    const units = [...new Set(WORLD500_CATALOG.map(m => m.unit || '単位なし'))];
+                    const previous = unit.textContent;
+                    const failures = [];
+                    try {
+                        const top = tick.getBBox();
+                        for (const text of units) {
+                            unit.textContent = text;
+                            const box = unit.getBBox();
+                            if (box.x < -0.5 || box.y < -0.5 ||
+                                box.x + box.width > 740.5 ||
+                                box.y + box.height > top.y - 1)
+                                failures.push(text);
+                        }
+                    } finally {
+                        unit.textContent = previous;
+                    }
+                    return {count: units.length, failures};
+                }""")
+                assert unit_audit["count"] >= 140
+                assert not unit_audit["failures"], (width, unit_audit)
+        finally:
+            page.set_viewport_size(original_viewport)
         assert comment.locator("strong.world500-comment-important").count() == 1
         assert comment.locator("span.world500-comment-hypothesis").count() == 2
         assert comment.locator("span.world500-comment-followup").count() == 2
@@ -477,19 +2552,178 @@ def main():
             )
             == "rgb(255, 157, 149)"
         )
-        assert "固定軸" in first.inner_text()
+        assert page.get_by_label("縦軸", exact=True).input_value() == "auto"
+        assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
+        choice = page.locator('#world500Chart [data-chart-choice="WX.07"]')
+        assert not choice.is_checked()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        first.locator("svg.world500-interactive-plot").evaluate(
+            "(node) => { node.dataset.pickerTest = 'preserved'; }"
+        )
+        search = page.get_by_label("グラフ検索")
+        assert search.is_visible(), "Chart picker hidden by production stylesheet"
+        search.fill("WX.07")
+        assert choice.is_visible()
+        choice.check()
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 1
+        choice.uncheck()
+        page.get_by_label("グラフ検索").fill("")
+        assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
+        assert (
+            first.locator("svg.world500-interactive-plot").get_attribute("data-picker-test")
+            == "preserved"
+        )
         requests = page.evaluate("window.__chartRequests")
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        favorite = first.get_by_role("button", name="お気に入り登録", exact=True)
+        favorite.click()
+        unfavorite = first.get_by_role("button", name="お気に入り解除")
+        assert unfavorite.get_attribute("aria-pressed") == "true"
+        target = page.get_by_label("表示対象", exact=True)
+        target.select_option("favorites")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        assert page.locator("#world500Chart [data-chart-id]").count() == 1
+        first.get_by_text("期間拡大", exact=True).click()
+        first.get_by_label("拡大開始日").fill("2024-02-29")
+        first.get_by_role("button", name="期間を拡大", exact=True).click()
+        assert "2024-02-29 ～ 2024-03-01" in first.inner_text()
+        current_plot = first.locator("svg.world500-interactive-plot")
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-02-28'}))"""
+        )
+        assert "表示期間外" in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") == "hidden"
+        current_plot.evaluate(
+            """svg => svg.dispatchEvent(new CustomEvent('nexus-chart-date',
+            {detail:'2024-03-01'}))"""
+        )
+        assert "表示期間外" not in first.locator(".world500-chart-readout").inner_text()
+        assert current_plot.locator("[data-chart-guide]").get_attribute("visibility") is None
+        first.get_by_role("button", name="全解除", exact=True).click()
+        first.get_by_role("button", name="全選択", exact=True).click()
+        assert first.get_by_label("拡大開始日").input_value() == "2024-02-29"
+        first.get_by_role("button", name="全期間に戻す").click()
+        zoom_plot = first.locator("svg.world500-interactive-plot")
+        zoom_plot.scroll_into_view_if_needed()
+        drag_points = zoom_plot.evaluate("""svg => [390, 714].map(x => {
+            const p=svg.createSVGPoint(); p.x=x; p.y=120;
+            const q=p.matrixTransform(svg.getScreenCTM()); return {x:q.x,y:q.y};
+        })""")
+        page.mouse.move(drag_points[0]["x"], drag_points[0]["y"])
+        page.keyboard.down("Shift")
+        page.mouse.down()
+        page.mouse.move(drag_points[1]["x"], drag_points[1]["y"], steps=5)
+        page.mouse.up()
+        page.keyboard.up("Shift")
+        zoom_start = first.get_by_label("拡大開始日")
+        assert zoom_start.input_value() > zoom_start.get_attribute("min")
+        first.get_by_role("button", name="全期間に戻す").click()
+        target.select_option("all")
+        page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
+        )
+        expand = first.get_by_role("button", name="横幅いっぱいに拡大")
+        expand.click()
+        assert first.get_attribute("data-expanded") == "true"
+        first.get_by_role("button", name="元の幅に戻す").click()
+        assert first.get_attribute("data-expanded") == "false"
+        layout = page.get_by_label("グラフ配置", exact=True)
+        assert layout.input_value() == "two"
+        layout.select_option("one")
+        page.set_viewport_size({"width": 1800, "height": 900})
+        grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
+        columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        assert grid.evaluate(columns) == 1
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
+        layout.select_option("two")
+        assert page.locator("#world500Chart").get_attribute("data-chart-layout") == "two"
+        assert grid.evaluate(columns) == 2
+        kind_box = first.get_by_label("保存種別").bounding_box()
+        location_box = first.get_by_label("地点", exact=True).bounding_box()
+        assert kind_box and location_box
+        assert location_box["y"] > kind_box["y"] + kind_box["height"] - 1
+        assert abs(kind_box["x"] - location_box["x"]) < 2
+        assert plot.get_attribute("data-layout-test") == "preserved"
+        assert "自動軸" in first.inner_text()
+        average = first.get_by_label("移動平均", exact=True)
+        average.select_option("7")
+        assert "移動平均：連続する有効日数が不足" in first.inner_text()
+        average.select_option("0")
+        page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        assert page.get_by_role("button", name="比較候補を更新").is_visible()
+        assert page.get_by_label("比較系列A", exact=True).is_visible()
+        assert page.get_by_label("比較系列B", exact=True).is_visible()
+        assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
+        assert page.get_by_text("R² =", exact=False).is_visible()
+        page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert grid.evaluate(columns) == 1
+        assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+        for width, height in [(768, 1024), (1024, 768)]:
+            page.set_viewport_size({"width": width, "height": height})
+            assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+            assert first.locator(".world500-chart-legend").evaluate(
+                "(node) => node.scrollWidth <= node.clientWidth + 1"
+            )
+            assert first.locator(".world500-chart-readout").evaluate(
+                "(node) => node.scrollWidth <= node.clientWidth + 1"
+            )
+        page.set_viewport_size({"width": 1200, "height": 900})
+        layout.select_option("one")
+        assert grid.evaluate(columns) == 1
+        page.get_by_label("縦軸", exact=True).select_option("fixed")
+        first.scroll_into_view_if_needed()
+        page.wait_for_function(
+            """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
+            ?.textContent.includes('固定軸')"""
+        )
+        assert "固定軸" in first.inner_text()
         first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
         first.get_by_label("縦軸最大値").fill("60")
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
+        # Top-level filters and adjacent analysis sections must remain separated.
+        for width in (320, 390, 768, 1161, 1800):
+            page.set_viewport_size({"width": width, "height": 900})
+            spacing = page.locator("#world500Chart").evaluate("""root => {
+                const fields = [...root.querySelectorAll(':scope > div > .world500-select-field')];
+                const controls = fields.map(field => field.getBoundingClientRect());
+                const separated = controls.every((a, i) => controls.slice(i + 1).every(b =>
+                    a.right <= b.left + 1 || b.right <= a.left + 1 ||
+                    a.bottom <= b.top + 1 || b.bottom <= a.top + 1));
+                const detail = root.querySelector(':scope > details');
+                const workspace = root.querySelector('.world500-analysis-workspace');
+                return {
+                    count: fields.length,
+                    separated,
+                    gap: workspace.getBoundingClientRect().top -
+                        detail.getBoundingClientRect().bottom,
+                    labelsFit: fields.every(field => {
+                        const label = field.querySelector('span').getBoundingClientRect();
+                        const select = field.querySelector('select').getBoundingClientRect();
+                        return label.right <= select.left + 1 || label.bottom <= select.top + 1;
+                    })
+                };
+            }""")
+            assert spacing["count"] == 6 and spacing["separated"], (width, spacing)
+            assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
+        page.set_viewport_size({"width": 1200, "height": 900})
+        check_analysis_category_audit(page)
+        check_analysis_detail_layout_audit(page)
+        check_catalog_event_ledgers(page)
+        check_catalog_special_plots(page)
+        check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")

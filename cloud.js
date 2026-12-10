@@ -167,11 +167,26 @@
   if (!config || session?.project !== config.url || !session?.user?.id) session = null;
   const uuid = () =>
     crypto.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
+  // An account without a confirmed revision has not completed its first cloud restore.
+  function restorePending() {
+    return !!session && meta?.revision == null;
+  }
   function label(s, d = '') {
+    const pending = restorePending();
     if (s === '同期済み') window.portalRecommendSynced?.();
     else window.portalRecommendStatus?.(s);
-    $('syncBadge').textContent = s;
-    $('syncDetail').textContent = d;
+    $('syncBadge').textContent = pending ? s + '・履歴未復元' : s;
+    $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
+    const notice = ' ／ 履歴未復元：表示件数は未確定です。';
+    $('syncDetail').textContent = pending ? d + notice : d;
+    $('resetStudy').disabled =
+      pending ||
+      busy ||
+      transition ||
+      blocked ||
+      pausedStorage ||
+      !!conflict ||
+      !window.portalDB.ready;
     $('syncTime').textContent = meta?.syncedAt
       ? '最終同期：' + new Date(meta.syncedAt).toLocaleString('ja-JP')
       : '最終同期：未実施';
@@ -185,6 +200,7 @@
     $('cloudIdentity').textContent = session
       ? '利用者：' + (session.user.email || session.user.id) + '（端末データはアカウント別に保存）'
       : 'ログインしていません。ローカルモードです。';
+    window.dispatchEvent(new Event('nexus-discovery-context'));
   }
   function download(name, obj) {
     let u = URL.createObjectURL(
@@ -249,6 +265,24 @@
     else await window.portalDB.verify('techStudyPortal.v1');
   }
   window.portalStore = store;
+  // Read-only Discovery context: no access/refresh tokens or account state exposed.
+  window.portalDiscoveryContext = () => {
+    const db = window.portalDB;
+    if (!db?.ready || db.fault || transition || blocked || pausedStorage) return null;
+    if (session && (!accountKey || accountKey !== account())) return null;
+    const scope = accountKey || 'guest';
+    let completed = null;
+    if (!db.stats().pending) {
+      const record = accountKey
+        ? db.read(accountKey, null)?.state
+        : db.read('techStudyPortal.v1', null);
+      const learning = record?.v15?.learning;
+      completed = Object.values(plain(learning) ? learning : {}).filter(
+        (item) => item?.completed === true && /^\d{4}-\d{2}-\d{2}$/.test(item.completedDate || ''),
+      ).length;
+    }
+    return { scope, completed };
+  };
   function redraw(s) {
     state = normalize(s);
     answerEdit = null;
@@ -285,7 +319,8 @@
     if (initial.sel.id === 'gasC') initial.sel = { ...initial.sel, id: 'gasK' };
     redraw(initial);
     window.portalRecommendStart?.(true);
-    label('同期待ち', '端末記録を読み込みました。');
+    const detail = prior ? '端末記録を読み込みました。' : 'クラウド履歴を確認します。';
+    label('同期待ち', detail);
   }
   function dirty() {
     return (
@@ -750,6 +785,8 @@
       $('syncNow').disabled = !session || blocked || pausedStorage || !!conflict;
       $('guestImport').disabled = !session || blocked || pausedStorage;
       $('cloudLogout').disabled = false;
+      $('resetStudy').disabled =
+        restorePending() || blocked || pausedStorage || !!conflict || !window.portalDB.ready;
     }
   }
   // Import merges by key; defaults are common ancestor. Never silently replace an account.
@@ -835,6 +872,9 @@
     }
   };
   $('cloudToggle').onclick = () => ($('cloudSettings').open = !$('cloudSettings').open);
+  $('cloudSettings').addEventListener('toggle', () => {
+    $('cloudToggle').setAttribute('aria-expanded', String($('cloudSettings').open));
+  });
   $('cloudConfig').onclick = () => {
     if (session) return;
     try {
@@ -1025,9 +1065,13 @@
     try {
       n = window.portalDB.stats();
     } catch (e) {
+      $('cloudPanel').dataset.storageQuiet = 'false';
       $('storageStatus').textContent = '保存領域を取得できません';
       return;
     }
+    $('cloudPanel').dataset.storageQuiet = String(
+      n.ready && !n.fault && !n.pending && !n.remaining,
+    );
     const mb = (x) => (x / 1048576).toFixed(3) + ' MiB';
     $('storageStatus').textContent =
       (n.fault
@@ -1079,6 +1123,7 @@
     }
   };
   $('resetStudy').onclick = async () => {
+    if (restorePending()) return toast('クラウド履歴の復元完了後に初期化してください');
     if (busy || transition || blocked || pausedStorage || conflict || !window.portalDB.ready)
       return toast('同期完了・競合解消後に初期化してください');
     if (session && !navigator.onLine)
@@ -1140,7 +1185,7 @@
         label('初期化の保存未確認', '画面を閉じずバックアップと保存状況を確認してください。');
     } finally {
       transition = false;
-      $('resetStudy').disabled = blocked || pausedStorage;
+      $('resetStudy').disabled = restorePending() || blocked || pausedStorage;
       if (changed && session) schedule(0);
     }
   };
@@ -1233,7 +1278,8 @@
     );
     $('storageStatus').textContent = 'IndexedDB初期化・移行失敗：' + String(e.message || e);
   } finally {
-    $('resetStudy').disabled = blocked || pausedStorage || !window.portalDB.ready;
+    $('resetStudy').disabled =
+      restorePending() || blocked || pausedStorage || !window.portalDB.ready;
     document.getElementById('storageStartup').hidden = true;
     document.querySelector('main').inert = false;
     document.querySelector('aside').inert = false;

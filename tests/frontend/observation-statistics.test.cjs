@@ -131,3 +131,38 @@ test('coverage separates selected-day and past values', () => {
   const incomplete = stats.savedCoverage(metrics, selected, empty, empty);
   assert.deepEqual(incomplete, { selected: 28, available: 28, unchecked: 12, total: 41 });
 });
+
+test('latest past numeric reference uses target date, not fetch date or future data', () => {
+  const past = record(-0.403, {}, { local_date: '2026-11-30', data_type: 'ANALYSIS' });
+  const older = record(-3.153, {}, { local_date: '2026-11-08' });
+  const future = record(99, {}, { local_date: '2026-12-09' });
+  const missing = record(null, {}, { local_date: '2026-12-07' });
+  const partial = record(22, { day_complete: false }, { local_date: '2026-12-07' });
+  const rows = [older, future, missing, partial, past];
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-12-08'), [past]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-30'), [older]);
+  assert.deepEqual(stats.latestPastNumeric(rows, 'WX.01', '2026-11-08'), []);
+});
+
+test('reference date labels consistently mark other days and period statistics', () => {
+  const selected = '2026-12-08';
+  assert.equal(stats.referenceDateLabel(selected, selected), selected);
+  const past = stats.referenceDateLabel('2026-11-30', selected);
+  const future = stats.referenceDateLabel('2026-12-09', selected);
+  assert.equal(past, '2026-11-30（選択日とは別）');
+  assert.equal(future, '2026-12-09（選択日とは別）');
+  const monthly = stats.referenceDateLabel(selected, selected, '2026年11月');
+  assert.equal(monthly, '2026年11月（選択日とは別）');
+  const yearly = stats.referenceDateLabel('2024-12-31', selected, '2024年');
+  assert.equal(yearly, '2024年（選択日とは別）');
+});
+
+test('upper-air observations at 09 and 21 JST remain separate across dates', () => {
+  const morning = record(10, { nominal_time: '2026-12-08T00:00:00Z' }, { metric_id: 'UP.02' });
+  const evening = record(15, { nominal_time: '2026-12-08T12:00:00Z' }, { metric_id: 'UP.02' });
+  const previous = record(12, { nominal_time: '2026-12-07T00:00:00Z' }, { metric_id: 'UP.02' });
+  assert.equal(stats.latestByKey([morning, evening]).size, 2);
+  assert.equal(stats.latestSeries([morning, evening]).length, 2);
+  assert.equal(stats.comparisonKey(morning), stats.comparisonKey(previous));
+  assert.notEqual(stats.comparisonKey(morning), stats.comparisonKey(evening));
+});

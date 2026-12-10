@@ -3,6 +3,7 @@
 import argparse, datetime as dt, hashlib, json, math, os, sys, urllib.parse, urllib.request
 from collections import defaultdict
 import collect as c
+from sea_readback import audit_marine_rows
 import extra508 as power
 
 VERSION = "5.1.0"
@@ -517,8 +518,10 @@ def main():
             )
         if o.mode == "collect":
             for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
+                batch = rows[i : i + 100]
+                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
+                accepted += int(response) if s == "tide_phase510" else len(batch)
+            audit_marine_rows(rows)
     except Exception as e:
         err = type(e).__name__ + ": " + str(e)[:500]
         print(err, file=sys.stderr)

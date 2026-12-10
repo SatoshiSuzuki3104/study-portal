@@ -1,0 +1,116 @@
+"""Synthetic fixtures for the read-only operations audit."""
+
+import datetime as dt
+import unittest
+
+from nexus_core import UTC
+from world_operations_audit import audit, catalog_consistency, inspect_source, metric_metadata
+
+NOW = dt.datetime(2026, 12, 8, 6, tzinfo=UTC)
+
+
+def row(source, hour, status, accepted):
+    return {
+        "source_id": source,
+        "end_at": f"2026-12-08T{hour:02}:00:00Z",
+        "status": status,
+        "accepted": accepted,
+    }
+
+
+def metric():
+    return {
+        "metric_id": "WX.01",
+        "category": "WX",
+        "implementation_state": "adapter_unverified",
+        "resolution": "日次",
+        "publication_rule": "未実証",
+        "routes": [
+            {"source_id": "om_archive", "data_kind": "ANALYSIS", "unit": "℃"},
+            {"source_id": "another", "data_kind": "ANALYSIS", "unit": "℃"},
+            {"source_id": "om_forecast", "data_kind": "FCST", "unit": "℃"},
+        ],
+    }
+
+
+class TestOperationsAudit(unittest.TestCase):
+    def test_failure_and_older_success(self):
+        def fetch(source, accepted_only):
+            if accepted_only:
+                return [row(source, 1, "success", 3)]
+            return [row(source, 5, "failed", 0)]
+
+        result = inspect_source("test", NOW, fetch)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["hours_since_accepted"], 5)
+        self.assertEqual(result["last_accepted"]["accepted"], 3)
+
+    def test_empty_and_invalid_are_distinct(self):
+        self.assertEqual(inspect_source("a", NOW, lambda *_: [])["status"], "no_log")
+        wrong = inspect_source("a", NOW, lambda *_: [row("b", 1, "success", 1)])
+        future = inspect_source("a", NOW, lambda *_: [row("a", 7, "success", 1)])
+        self.assertEqual(wrong["status"], "query_error")
+        self.assertEqual(future["status"], "query_error")
+
+    def test_metadata_preserves_data_type_and_unknown_deadline(self):
+        result = metric_metadata(metric())
+        self.assertEqual(result["historical_job_source_candidates"], ["om_archive"])
+        self.assertEqual(result["publication_deadline_status"], "not_verified")
+        candidates = result["same_kind_unit_source_candidates"]
+        self.assertEqual(candidates[0]["sources"], ["another", "om_archive"])
+        self.assertEqual(candidates[0]["data_kind"], "ANALYSIS")
+
+    def test_report_preserves_unrouted_metrics(self):
+        missing = {**metric(), "metric_id": "WX.02", "routes": []}
+        result = audit([metric(), missing], NOW, lambda *_: [])
+        self.assertEqual(result["metric_count"], 2)
+        self.assertEqual(result["routed_metrics"], 1)
+        self.assertEqual(result["source_status_counts"], {"no_log": 3})
+
+    def test_catalog_consistency_detects_mismatches(self):
+        item = metric()
+        canonical = {
+            "groups": {"WX": "weather"},
+            "metrics": [
+                {
+                    "id": "WX.01",
+                    "name": "temperature",
+                    "category": "WX",
+                    "unit": "℃",
+                    "stage": "adapter_unverified",
+                    "blocker": "",
+                    "supported": True,
+                    "candidate_source": "om_archive",
+                    "candidate_url": "https://example.org",
+                }
+            ],
+        }
+        item.update(name="temperature", unit="℃")
+        self.assertEqual(catalog_consistency(canonical, [item])["issues"], [])
+        missing = {**item, "routes": [], "unit": "K"}
+        issues = catalog_consistency(canonical, [missing])["issues"]
+        issue_types = {issue["issue"] for issue in issues}
+        self.assertEqual(issue_types, {"field_mismatch", "route_support_mismatch"})
+        self.assertEqual(
+            catalog_consistency(canonical, [])["issues"],
+            [{"metric_id": "WX.01", "issue": "missing_ledger_entry"}],
+        )
+
+    def test_operation_followup_does_not_claim_metric_availability(self):
+        missing = {**metric(), "metric_id": "WX.02", "routes": []}
+
+        def fetch(source, accepted_only):
+            if source == "another" and not accepted_only:
+                return [row(source, 5, "partial", 1)]
+            return []
+
+        result = audit([metric(), missing], NOW, fetch)
+        followup = result["followup"]
+        self.assertEqual(followup["unrouted_metric_ids"], ["WX.02"])
+        self.assertEqual(followup["all_routes_need_review_metric_ids"], ["WX.01"])
+        self.assertEqual(followup["categories"]["WX"]["all_routes_need_review"], 1)
+        self.assertEqual(len(followup["review_source_ids"]), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

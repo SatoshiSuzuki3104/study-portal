@@ -98,9 +98,7 @@ def annual_reference(name, day, today):
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def rec(s, d, v, now, digest, extra, quality):
@@ -123,12 +121,15 @@ def rec(s, d, v, now, digest, extra, quality):
     return r
 
 
-def meteor(now, days, *, live=False):
+def meteor(now, days, *, live=False, dates=None):
     today = now.astimezone(c.JST).date()
+    if live and dates is not None:
+        raise ValueError("explicit dates require offline calendar mode")
+    if dates is None:
+        dates = [today + dt.timedelta(days=i) for i in range(1 - days, 8)]
     references, statuses = nao_calendar.load_references(today, days, SHOWERS) if live else ({}, {})
     out = []
-    for i in range(1 - days, 8):
-        d = today + dt.timedelta(days=i)
+    for d in dates:
         md = (d.month, d.day)
         active = []
         annual = []
@@ -240,23 +241,39 @@ def feed_rows(raw, s, now, days, digest):
         if d > today or t is not None and t > now:
             continue
         # Prefer one official article per URL. Conflicting dates are ambiguous, not silently reassigned.
-        if link in items and items[link] != (d, basis):
-            raise ValueError("conflicting dates for same feed link")
-        items[link] = (d, basis)
+        title = (
+            fields["title"][0].text.strip() if fields["title"] and fields["title"][0].text else None
+        )
+        published_at = t.isoformat() if t is not None else None
+        item = {"date": d, "date_basis": basis, "title": title, "published_at": published_at}
+        if link in items and items[link] != item:
+            raise ValueError("conflicting dates or titles for same feed link")
+        items[link] = item
     if not items:
         raise ValueError("no valid feed items")
-    oldest = min(d for d, _ in items.values())
+    oldest = min(item["date"] for item in items.values())
     start = today - dt.timedelta(days=days - 1)
     groups = defaultdict(list)
-    for url, (d, basis) in items.items():
+    for url, item in items.items():
+        d = item["date"]
         if start <= d <= today:
-            groups[d].append((url, basis))
+            groups[d].append((url, item))
     out = []
     for d, values in sorted(groups.items()):
         # Feed retention may truncate the oldest date; do not save it as a day total.
         # A count is explicitly a feed snapshot, never proof of complete coverage.
         if d == oldest:
             continue
+        item_details = [
+            {
+                "title": item["title"] or "タイトル未提供",
+                "published_date": str(item["date"]),
+                "date_basis": item["date_basis"],
+                "published_at": item["published_at"],
+                "url": url,
+            }
+            for url, item in sorted(values, key=lambda value: value[0])
+        ]
         out.append(
             rec(
                 s,
@@ -265,8 +282,9 @@ def feed_rows(raw, s, now, days, digest):
                 now,
                 digest,
                 {
-                    "date_basis": sorted(set(b for _, b in values)),
-                    "item_links": sorted(u for u, _ in values),
+                    "date_basis": sorted(set(item["date_basis"] for _, item in values)),
+                    "item_links": sorted(url for url, _ in values),
+                    "item_details": item_details,
                     "oldest_feed_date": str(oldest),
                     "snapshot_count": True,
                     "not_complete_daily_total": True,
