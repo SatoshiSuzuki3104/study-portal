@@ -805,10 +805,8 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
   const selector = '.official-hero[data-background]';
   const style = document.createElement('style');
   style.textContent = `
-    .world523-dialog .official-hero.nexus-background-only {
-      aspect-ratio: 820 / 360; padding: 0; min-height: 0;
-    }
-    .world523-dialog .official-hero.nexus-background-only > * { display: none !important; }
+    .world523-dialog .official-hero.nexus-background-only > *,
+    .world523-dialog .official-hero.nexus-background-only > * * { visibility: hidden !important; }
     .world523-dialog .official-hero.nexus-background-only[data-background]::before {
       background-size: contain; background-position: center; opacity: 1;
     }

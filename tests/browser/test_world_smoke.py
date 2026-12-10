@@ -305,25 +305,38 @@ def check_indicator_backgrounds(browser):
     page.add_script_tag(content=gallery)
     toggle = page.get_by_role("button", name="背景のみ表示")
     panel = page.locator(".official-hero")
-    for width in (1200, 390, 320):
+    for width in (320, 375, 390, 768, 1024, 1200, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         for dark in (False, True):
             page.locator("body").evaluate(
                 "(body, dark) => body.classList.toggle('world526-dark-ink', dark)", dark
             )
-            toggle.click()
-            assert toggle.get_attribute("aria-pressed") == "true"
-            assert panel.get_attribute("role") == "img"
-            assert not panel.locator("h3").is_visible()
-            assert panel.evaluate("""panel => {
-                const style = getComputedStyle(panel, '::before');
-                return style.opacity === '1' && style.backgroundSize === 'contain'
-                    && panel.scrollWidth <= panel.clientWidth + 1;
-            }""")
-            toggle.click()
-            assert toggle.get_attribute("aria-pressed") == "false"
-            assert panel.locator("h3").is_visible()
-            assert panel.get_attribute("role") is None
+            for content in ("観測データの表示", "観測データの表示と専門的な解説。" * 24):
+                panel.locator("p").evaluate("(node, value) => node.textContent = value", content)
+                toggle.scroll_into_view_if_needed()
+                before = panel.bounding_box()
+                assert before is not None
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "true"
+                assert panel.get_attribute("role") == "img"
+                assert not panel.locator("h3").is_visible()
+                assert panel.evaluate("""panel => {
+                    const style = getComputedStyle(panel, '::before');
+                    return style.opacity === '1' && style.backgroundSize === 'contain'
+                        && panel.scrollWidth <= panel.clientWidth + 1;
+                }""")
+                active = panel.bounding_box()
+                assert active is not None
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "false"
+                assert panel.locator("h3").is_visible()
+                assert panel.get_attribute("role") is None
+                restored = panel.bounding_box()
+                assert restored is not None
+                for dimension in ("width", "height"):
+                    context = (width, dark, dimension)
+                    assert abs(active[dimension] - before[dimension]) <= 1, context
+                    assert abs(restored[dimension] - before[dimension]) <= 1, context
     assert not errors, errors
     assert not [url for url in requests if not url.startswith("data:")], requests
     print("Background browser checks:", json.dumps(measurements))
