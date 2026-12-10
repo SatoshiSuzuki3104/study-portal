@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 from check_encyclopedia_cache_update import check_encyclopedia_cache_update
+from test_forecast_detail import check_forecast_detail
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
@@ -304,25 +305,52 @@ def check_indicator_backgrounds(browser):
     page.add_script_tag(content=gallery)
     toggle = page.get_by_role("button", name="背景のみ表示")
     panel = page.locator(".official-hero")
-    for width in (1200, 390, 320):
+    panel.evaluate("""panel => {
+        const background = indicatorBackground('WX.01');
+        panel.dataset.background = background.key;
+        const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+        panel.style.setProperty('--indicator-background', 'url("' + uri + '")');
+    }""")
+    geometry = """panel => {
+        const style = getComputedStyle(panel, '::before');
+        return [style.backgroundSize, style.backgroundPosition, style.backgroundImage,
+            style.backgroundRepeat, style.inset];
+    }"""
+    for width in (320, 375, 390, 768, 1024, 1200, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         for dark in (False, True):
             page.locator("body").evaluate(
                 "(body, dark) => body.classList.toggle('world526-dark-ink', dark)", dark
             )
-            toggle.click()
-            assert toggle.get_attribute("aria-pressed") == "true"
-            assert panel.get_attribute("role") == "img"
-            assert not panel.locator("h3").is_visible()
-            assert panel.evaluate("""panel => {
-                const style = getComputedStyle(panel, '::before');
-                return style.opacity === '1' && style.backgroundSize === 'contain'
-                    && panel.scrollWidth <= panel.clientWidth + 1;
-            }""")
-            toggle.click()
-            assert toggle.get_attribute("aria-pressed") == "false"
-            assert panel.locator("h3").is_visible()
-            assert panel.get_attribute("role") is None
+            for content in ("観測データの表示", "観測データの表示と専門的な解説。" * 24):
+                panel.locator("p").evaluate("(node, value) => node.textContent = value", content)
+                toggle.scroll_into_view_if_needed()
+                before = panel.bounding_box()
+                assert before is not None
+                before_geometry = panel.evaluate(geometry)
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "true"
+                assert panel.get_attribute("role") == "img"
+                assert not panel.locator("h3").is_visible()
+                assert panel.evaluate("""panel => {
+                    const style = getComputedStyle(panel, '::before');
+                    return style.opacity === '1'
+                        && panel.scrollWidth <= panel.clientWidth + 1;
+                }""")
+                active = panel.bounding_box()
+                assert active is not None
+                assert panel.evaluate(geometry) == before_geometry
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "false"
+                assert panel.locator("h3").is_visible()
+                assert panel.get_attribute("role") is None
+                restored = panel.bounding_box()
+                assert restored is not None
+                assert panel.evaluate(geometry) == before_geometry
+                for dimension in ("width", "height"):
+                    context = (width, dark, dimension)
+                    assert abs(active[dimension] - before[dimension]) <= 1, context
+                    assert abs(restored[dimension] - before[dimension]) <= 1, context
     assert not errors, errors
     assert not [url for url in requests if not url.startswith("data:")], requests
     print("Background browser checks:", json.dumps(measurements))
@@ -799,7 +827,8 @@ def check_metric_kind_selection(browser):
     partial_start = stats.index("  function partialRecord(")
     partial_end = stats.index("  function deltaText(", partial_start)
     page.add_script_tag(
-        content=stats[date_start:date_end]
+        content=stats[stats.index("  const today =") : stats.index("  const fmt =")]
+        + stats[date_start:date_end]
         + stats[partial_start:partial_end]
         + source[heading_start:heading_end]
         + source[start:end]
@@ -1625,7 +1654,7 @@ def check_catalog_special_plots(page):
                             } else if (svg) {
                                 marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
                                 shape = marks.length === series.length &&
-                                    svg.querySelectorAll('circle[fill]').length === series.length * 3;
+                                    svg.querySelectorAll('[data-point-marker]').length === series.length * 3;
                             }
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
@@ -1725,7 +1754,7 @@ def check_catalog_numeric_plots(page):
                             const svg = root.querySelector('svg.world500-interactive-plot');
                             const unit = svg?.querySelector('.world500-axis-unit');
                             const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
-                                ? 'rect[fill][opacity="0.78"]' : 'circle[fill]')] : [];
+                                ? 'rect[fill][opacity="0.78"]' : '[data-point-marker]')] : [];
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
                                 return [box.x, box.y, box.width, box.height].every(Number.isFinite)
@@ -1957,6 +1986,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_forecast_detail(browser)
         check_observation_cache_migration(browser)
         check_command_center(browser, document)
         check_module_scroll(browser)
@@ -2294,7 +2324,53 @@ def main():
             )
             assert font_size == 14
         bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
-        bar_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot.scroll_into_view_if_needed()
+        assert anomaly_plot.evaluate("""svg => {
+            const points = [...svg.querySelectorAll('[data-point-marker]')];
+            const dates = new Map();
+            for (const point of points) {
+                const date = point.querySelector('title').textContent.slice(0, 10);
+                if (!dates.has(date)) dates.set(date, []);
+                const bounds = point.getBBox();
+                dates.get(date).push(bounds.x + bounds.width / 2);
+            }
+            return dates.size === 3 && [...dates.values()].every(xs =>
+                xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
+        }""")
+        axis_box = bar_card.locator("details").filter(
+            has=page.get_by_text("縦軸を拡大", exact=True)
+        )
+        axis_box.locator("summary").click()
+        lo = axis_box.get_by_label("下限", exact=True)
+        hi = axis_box.get_by_label("上限", exact=True)
+        lo.fill("-2")
+        hi.fill("2")
+        apply_axis = axis_box.get_by_role("button", name="この範囲で表示")
+        apply_axis.click()
+        for lower, upper in [("-1e308", "1e308"), ("1e-323", "1.5e-323")]:
+            lo.fill(lower)
+            hi.fill(upper)
+            apply_axis.click()
+            assert "区別できる目盛" in axis_box.locator("small").inner_text()
+            assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
+        axis_box.get_by_role("button", name="拡大を解除").click()
+        assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
+        # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
+        page.evaluate("""() => {
+            const root = document.createElement('div');
+            root.id = 'signed-bar-fixture';
+            document.body.append(root);
+            const days = ['2024-02-28','2024-02-29','2024-03-01'];
+            const ids = ['WX.05','WX.06'];
+            const series = ids.map((id,i) => ({
+                id, unit:'℃', source:'om_archive', location:'fixture', kind:'ANALYSIS',
+                values:new Map(days.map((day,j) => [day, (i ? -1 : 1) * [3,-2,4][j]]))
+            }));
+            __fixturePlotAudit.draw(root, series, {title:'平年差',style:'bar',period:'day',
+                metrics:ids}, days[0], days[2], true);
+        }""")
+        bar_plot = page.locator("#signed-bar-fixture svg.world500-interactive-plot")
         bar_plot.scroll_into_view_if_needed()
         assert bar_card.locator(".world500-bar-density-note").count() == 0
         assert bar_plot.evaluate("""svg => {
