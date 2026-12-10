@@ -542,4 +542,18 @@ if __name__ == "__main__":
             panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
             verify_planet_gallery(page, panel)
             page.close()
+            page, launch, panel, _requests = setup_page(browser, 390, set())
+            page.route("**/nasa-20261209.json", lambda route: route.abort())
+            launch.click()
+            panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+            status = panel.get_by_text(
+                "公式収録を読み込めません。暫定データを表示しています。", exact=False
+            )
+            status.wait_for()
+            totals = re.search(r"全 (\d+) 件・該当 (\d+) 件", status.inner_text())
+            assert totals and totals.group(1) == totals.group(2)
+            panel.get_by_role("searchbox", name="太陽系外惑星を検索").fill("TRAPPIST-1")
+            assert status.inner_text().count(f"全 {totals.group(1)} 件") == 1
+            assert "該当 7 件" in status.inner_text()
+            page.close()
             browser.close()
