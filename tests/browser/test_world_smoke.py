@@ -2311,6 +2311,24 @@ def main():
             return dates.size === 3 && [...dates.values()].every(xs =>
                 xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
         }""")
+        axis_box = bar_card.locator("details").filter(
+            has=page.get_by_text("縦軸を拡大", exact=True)
+        )
+        axis_box.locator("summary").click()
+        lo = axis_box.get_by_label("下限", exact=True)
+        hi = axis_box.get_by_label("上限", exact=True)
+        lo.fill("-2")
+        hi.fill("2")
+        apply_axis = axis_box.get_by_role("button", name="この範囲で表示")
+        apply_axis.click()
+        for lower, upper in [("-1e308", "1e308"), ("1e-323", "1.5e-323")]:
+            lo.fill(lower)
+            hi.fill(upper)
+            apply_axis.click()
+            assert "区別できる目盛" in axis_box.locator("small").inner_text()
+            assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
+        axis_box.get_by_role("button", name="拡大を解除").click()
+        assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
         # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
         page.evaluate("""() => {
             const root = document.createElement('div');

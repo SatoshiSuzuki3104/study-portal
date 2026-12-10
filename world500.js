@@ -4341,8 +4341,22 @@ function createObservationDashboard({
     applyAxis.onclick = () => {
       const lo = minimum.valueAsNumber,
         hi = maximum.valueAsNumber;
-      if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo < hi)) {
-        hint.textContent = '下限より大きい上限を指定してください。';
+      const span = hi - lo;
+      const clock = card.style === 'clock';
+      if (
+        !Number.isFinite(span) ||
+        span <= 0 ||
+        (clock && (lo < 0 || hi > 24)) ||
+        !chartAxisTicks({ lo, hi }, clock).every(
+          (tick, index, ticks) =>
+            Number.isFinite(tick.value) &&
+            (!index ||
+              (tick.value > ticks[index - 1].value && tick.label !== ticks[index - 1].label)),
+        )
+      ) {
+        hint.textContent = clock
+          ? '0～24時の範囲で、区別できる目盛を指定してください。'
+          : '下限より大きい上限と、区別できる目盛の範囲を指定してください。';
         return;
       }
       view.zoomAxis = [lo, hi];
@@ -5056,7 +5070,9 @@ function createObservationDashboard({
     if (b.overflow) {
       const warn = el(
         'p',
-        '固定軸の範囲外に値があります。矢印で示します。「自動軸」で全値を確認できます。',
+        options.zoomAxis
+          ? '縦軸拡大の範囲外に値があります。「拡大を解除」で元の範囲に戻ります。'
+          : '固定軸の範囲外に値があります。矢印で示します。「自動軸」で全値を確認できます。',
         'muted',
       );
       root.append(warn);
@@ -5111,7 +5127,7 @@ function createObservationDashboard({
         dateLeft +
         (dateRight - dateLeft) *
           Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
-      y = (v) => y1 - ((y1 - y0) * (Math.max(b.lo, Math.min(b.hi, v)) - b.lo)) / (b.hi - b.lo);
+      y = (v) => y1 - (y1 - y0) * ((Math.max(b.lo, Math.min(b.hi, v)) - b.lo) / (b.hi - b.lo));
     const drawGridLine = (value, zero) =>
       put('line', {
         x1: x0,
