@@ -802,11 +802,7 @@ ${schema}`;
 const PAPER_RESEARCH_LENSES = [
   ['compare', '文献比較', '複数の研究の結論、対象、方法、結果、矛盾点、限界を比較する。'],
   ['theory', '原理・数式', '物理機構、式の導出、単位、仮定、境界条件、適用限界を整理する。'],
-  [
-    'engineering',
-    '技術・実務',
-    '技術報告、特許、規格、事故事例から設計・運用上の示唆を抽出する。',
-  ],
+  ['engineering', '技術・実務', '技術報告、特許、規格、事故事例から設計・運用上の示唆を抽出する。'],
   [
     'observation',
     '観測データの検証',
@@ -931,10 +927,16 @@ const PAPER_RESEARCH_SOURCE_TYPES = [
 ];
 const PAPER_RESEARCH_SCOPES = ['全文', '抄録', '書誌情報', '部分閲覧', '未確認'];
 function paperResearchParseNote(raw) {
-  if (typeof raw !== 'string' || raw.length > 64000) throw Error('入力は64,000文字以内にしてください。');
+  if (typeof raw !== 'string' || raw.length > 64000)
+    throw Error('入力は64,000文字以内にしてください。');
   let data;
   try {
-    data = JSON.parse(raw.trim().replace(/^```(?:json)?\s*\n/i, '').replace(/\n```\s*$/, ''));
+    data = JSON.parse(
+      raw
+        .trim()
+        .replace(/^```(?:json)?\s*\n/i, '')
+        .replace(/\n```\s*$/, ''),
+    );
   } catch (_) {
     throw Error('有効な研究ノートJSONを入力してください。');
   }
@@ -950,7 +952,11 @@ function paperResearchParseNote(raw) {
   if (!data || data.version !== 1 || !Array.isArray(data.sources) || data.sources.length > 10)
     throw Error('研究ノートv1形式、資料10件以内を確認してください。');
   const sources = data.sources.map((x) => {
-    if (!x || !PAPER_RESEARCH_SOURCE_TYPES.includes(x.type) || !PAPER_RESEARCH_SCOPES.includes(x.scope))
+    if (
+      !x ||
+      !PAPER_RESEARCH_SOURCE_TYPES.includes(x.type) ||
+      !PAPER_RESEARCH_SCOPES.includes(x.scope)
+    )
       throw Error('資料の種類・確認範囲が不正です。');
     const url = str(x.url, 2000, '原典URL');
     if (url && !paperUrl(url)) throw Error('原典URLは有効なHTTP(S) URLにしてください。');
@@ -1011,7 +1017,10 @@ function paperResearchLibraryRows(map) {
     .filter(([id, row]) => paperValidKey(id) && row && typeof row.savedAt === 'string')
     .map(([id, row]) => {
       try {
-        return [id, { savedAt: row.savedAt, note: paperResearchParseNote(JSON.stringify(row.note)) }];
+        return [
+          id,
+          { savedAt: row.savedAt, note: paperResearchParseNote(JSON.stringify(row.note)) },
+        ];
       } catch (_) {
         return null;
       }
@@ -1095,8 +1104,7 @@ function paperRenderResearchNotes(panel) {
   };
   input.oninput = invalidate;
   clear.onclick = () => {
-    if (input.value.trim() && !window.confirm('未保存の研究ノート入力を消去しますか？'))
-      return;
+    if (input.value.trim() && !window.confirm('未保存の研究ノート入力を消去しますか？')) return;
     input.value = '';
     invalidate();
   };
@@ -1149,7 +1157,9 @@ function paperRenderResearchNotes(panel) {
   };
   save.onclick = () => {
     if (!current) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(current)], { type: 'application/json' }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(current)], { type: 'application/json' }),
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = 'nexus-research-' + todayJST() + '.json';
