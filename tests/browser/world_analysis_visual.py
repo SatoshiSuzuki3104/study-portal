@@ -100,26 +100,6 @@ def capture(browser, root, output, theme):
             filename = f"{theme}-{name}-{width}.png"
             if card.evaluate("node => node.scrollWidth > node.clientWidth + 1"):
                 overflow.append(filename)
-                edges = card.evaluate("""card => {
-                    const frame = card.getBoundingClientRect();
-                    const elements = [...card.querySelectorAll('*')].flatMap(node => {
-                        if (!node.getClientRects().length) return [];
-                        const box = node.getBoundingClientRect();
-                        const scroll = node instanceof HTMLElement && node.scrollWidth > node.clientWidth + 1;
-                        if (!scroll && box.left >= frame.left - 1 && box.right <= frame.right + 1) return [];
-                        return [{element: node.tagName, classes: node.getAttribute('class'),
-                            width: Math.round(box.width), scrollWidth: node.scrollWidth}];
-                    }).slice(0, 10);
-                    const isolated = [...card.querySelectorAll('svg, details, .world500-chart-readout, .world500-chart-legend, .world500-observation-comment, .world500-scientific-insight')].flatMap(node => {
-                        const display = node.style.display;
-                        node.style.display = 'none';
-                        const fits = card.scrollWidth <= card.clientWidth + 1;
-                        node.style.display = display;
-                        return fits ? [node.getAttribute('class') || node.tagName] : [];
-                    });
-                    return {width: card.clientWidth, scrollWidth: card.scrollWidth, elements, isolated};
-                }""")
-                print(f"Overflow detail {filename}: {edges}", flush=True)
             card.screenshot(path=str(output / filename), animations="disabled")
 
     for category in sorted(categories):
