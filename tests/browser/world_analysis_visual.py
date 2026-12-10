@@ -102,13 +102,22 @@ def capture(browser, root, output, theme):
                 overflow.append(filename)
                 edges = card.evaluate("""card => {
                     const frame = card.getBoundingClientRect();
-                    return [...card.querySelectorAll('*')].flatMap(node => {
-                        if (node instanceof SVGElement || !node.getClientRects().length) return [];
+                    const elements = [...card.querySelectorAll('*')].flatMap(node => {
+                        if (!node.getClientRects().length) return [];
                         const box = node.getBoundingClientRect();
-                        if (box.left >= frame.left - 1 && box.right <= frame.right + 1) return [];
-                        return [{element: node.tagName, classes: node.className,
-                            width: Math.round(box.width), cardWidth: Math.round(frame.width)}];
+                        const scroll = node instanceof HTMLElement && node.scrollWidth > node.clientWidth + 1;
+                        if (!scroll && box.left >= frame.left - 1 && box.right <= frame.right + 1) return [];
+                        return [{element: node.tagName, classes: node.getAttribute('class'),
+                            width: Math.round(box.width), scrollWidth: node.scrollWidth}];
                     }).slice(0, 10);
+                    const isolated = [...card.querySelectorAll('svg, details, .world500-chart-readout, .world500-chart-legend, .world500-observation-comment, .world500-scientific-insight')].flatMap(node => {
+                        const display = node.style.display;
+                        node.style.display = 'none';
+                        const fits = card.scrollWidth <= card.clientWidth + 1;
+                        node.style.display = display;
+                        return fits ? [node.getAttribute('class') || node.tagName] : [];
+                    });
+                    return {width: card.clientWidth, scrollWidth: card.scrollWidth, elements, isolated};
                 }""")
                 print(f"Overflow detail {filename}: {edges}", flush=True)
             card.screenshot(path=str(output / filename), animations="disabled")
