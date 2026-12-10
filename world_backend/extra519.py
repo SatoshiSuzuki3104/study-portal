@@ -1,8 +1,8 @@
 """WDI annual resources, trade, health, urban and economic indicators. No forecast or daily imputation."""
 
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, os, sys
 import collect as c
-from nexus_adapters.world_bank import annual_request_url, fetch_annual, run_annual
+from nexus_adapters.world_bank import annual_request_url, fetch_annual, parse_annual, run_annual
 
 VERSION = "5.1.9"
 WB = "https://api.worldbank.org/v2/country/JPN/indicator/"
@@ -694,36 +694,14 @@ def record(s, m, y, v, now, digest, url):
 
 
 def parse(s, m, raw, digest, url, now, periods):
-    r = ROUTES[s][m]
-    data = json.loads(raw)
-    if (
-        not isinstance(data, list)
-        or len(data) != 2
-        or not isinstance(data[0], dict)
-        or str(data[0].get("pages")) != "1"
-        or not isinstance(data[1], list)
-    ):
-        raise ValueError("WDI schema/pagination mismatch")
-    if data[0].get("sourceid") is not None and str(data[0]["sourceid"]) != "2":
-        raise ValueError("WDI source mismatch")
-    seen = set()
-    out = []
-    warnings = []
-    for p in data[1]:
-        if p.get("countryiso3code") != "JPN" or p.get("indicator", {}).get("id") != r["variable"]:
-            raise ValueError("WDI country/indicator mismatch")
-        y = int(p["date"])
-        v = p.get("value")
-        if y in seen:
-            raise ValueError("duplicate WDI year")
-        seen.add(y)
-        if not now.year - 15 <= y < now.year or v is None:
-            continue
-        if not c.number(v, r["lo"], r["hi"]):
-            warnings.append(f"{m} {y} invalid numeric value")
-            continue
-        out.append(record(s, m, y, v, now, digest, url))
-    return sorted(out, key=lambda x: x["local_date"])[-min(periods, 5) :], warnings
+    return parse_annual(
+        ROUTES[s][m],
+        m,
+        raw,
+        now,
+        periods,
+        lambda year, value: record(s, m, year, value, now, digest, url),
+    )
 
 
 def run(s, now, periods):
