@@ -2,8 +2,10 @@
 
 from io import BytesIO
 from pathlib import Path
+import struct
 from tempfile import TemporaryDirectory
 import unittest
+import zlib
 
 from PIL import Image, PngImagePlugin
 
@@ -39,6 +41,27 @@ class WorldIconLosslessTests(unittest.TestCase):
         damaged = bytearray(fixture())
         damaged[50] ^= 1
         self.assertIsNone(lossless_candidate(bytes(damaged)))
+
+    def test_16bit_rgba_rejected_before_pillow_truncation(self):
+        def chunk(kind, payload):
+            return (
+                struct.pack(">I", len(payload))
+                + kind
+                + payload
+                + struct.pack(">I", zlib.crc32(kind + payload))
+            )
+
+        header = struct.pack(">IIBBBBB", 120, 120, 16, 6, 0, 0, 0)
+        for sample in (0x8000, 0x80FF):
+            row = b"\x00" + struct.pack(">HHHH", sample, 0x1111, 0x2222, 0xFFFF) * 120
+            source = (
+                b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", header)
+                + chunk(b"IDAT", zlib.compress(row * 120, 0))
+                + chunk(b"IEND", b"")
+            )
+            self.assertTrue(plain_png(source))
+            self.assertIsNone(lossless_candidate(source))
 
     def test_minimum_saving(self):
         source = fixture()
