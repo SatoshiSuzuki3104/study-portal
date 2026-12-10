@@ -386,9 +386,8 @@ def check_real_indicator_gallery(browser):
         page.add_style_tag(content=script[start:script.index("`;", start)])
     anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
     assert script.count(anchor) == 1
-    page.add_script_tag(
-        content=script.replace(anchor, anchor + "\n  window.__galleryRender = renderOfficialIndicator;")
-    )
+    exposed = script.replace(anchor, anchor + "\n  window.__galleryRender = renderOfficialIndicator;")
+    page.add_script_tag(content=exposed)
     page.add_script_tag(content=gallery)
     for width in (390, 1200):
         page.set_viewport_size({"width": width, "height": 844})
