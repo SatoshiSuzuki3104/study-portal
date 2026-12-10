@@ -59,13 +59,13 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
     page.route("**/*", route_request)
     page.goto("https://fixture.test/")
     page.evaluate("""() => {
-        window.fixture = {account: null, pending: 0, transition: false};
+        window.fixture = {account: null, pending: 0, transition: false, completed: null};
         window.portalDB = {
             ready: true, fault: null,
             stats: () => ({pending: fixture.pending}),
             read: key => {
-                const n = key === 'techStudyPortal.v1' ? 1 :
-                    key === 'account-A' ? 30 : 0;
+                const n = fixture.completed ?? (key === 'techStudyPortal.v1' ? 1 :
+                    key === 'account-A' ? 30 : 0);
                 const state = {v15: {learning: Object.fromEntries(
                     Array.from({length: n}, (_, i) => [i, {
                         completed: true, completedDate: '2026-11-01'
@@ -159,6 +159,8 @@ def run(browser, width):
     launch.click()
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
+    nav_buttons = panel.locator("nav button")
+    nav_buttons.evaluate_all("buttons => { fixture.navButtons = buttons; }")
     # The dialog must follow the actual application palette without reopening.
     theme_css = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
     palette_rules = re.findall(
@@ -327,6 +329,9 @@ def run(browser, width):
         assert panel.locator(".nx-discovery-room svg").count() == 1
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     panel.get_by_role("button", name="基本研究室").click()
+    assert nav_buttons.evaluate_all(
+        "buttons => buttons.length === 8 && buttons.every((el, i) => el === fixture.navButtons[i])"
+    )
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # A change of account dismisses the old dialog and isolates its local data.
@@ -499,8 +504,21 @@ def run(browser, width):
             added = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
             urls = {item["photo"]["url"] for item in added} if success else set()
             page, launch, panel, requests = setup_page(browser, width, urls)
+            page.evaluate("""() => {
+                fixture.observers = 0;
+                const Observe = window.IntersectionObserver;
+                window.IntersectionObserver = class extends Observe {
+                    constructor(callback, options) {
+                        super(callback, options);
+                        fixture.observers++;
+                    }
+                };
+            }""")
             launch.click()
+            panel.wait_for(state="visible")
+            before = page.evaluate("fixture.observers")
             panel.get_by_role("button", name=name, exact=True).click()
+            assert page.evaluate("fixture.observers") == before + 1
             for item in added:
                 card = panel.locator("article").filter(
                     has=page.get_by_role("heading", name=item["title"], exact=True)
@@ -529,6 +547,28 @@ def run(browser, width):
             page.close()
 
 
+def verify_equipment_milestone(browser):
+    page, launch, panel, _requests = setup_page(browser, 390, set(), automatic=False)
+    page.evaluate("fixture.completed = 249")
+    launch.click()
+    panel.get_by_role("button", name="自分だけの研究室").click()
+    room = panel.get_by_role("button", name="電気・エネルギー", exact=True)
+    room.click()
+    motor = panel.locator("article").filter(
+        has=page.get_by_role("heading", name="電動機模型", exact=True)
+    )
+    assert motor.get_by_text("解放条件：学習完了250問", exact=True).is_visible()
+    assert panel.locator("svg [data-equipment=motor]").count() == 0
+    page.evaluate("fixture.completed = 250")
+    room.click()
+    assert motor.get_by_text("研究室に設置済み", exact=True).is_visible()
+    assert panel.locator("svg [data-equipment=motor]").count() == 1
+    page.evaluate("fixture.completed = 0")
+    room.click()
+    assert panel.locator("svg [data-equipment=motor]").count() == 1
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
@@ -536,6 +576,7 @@ if __name__ == "__main__":
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
+            verify_equipment_milestone(browser)
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
