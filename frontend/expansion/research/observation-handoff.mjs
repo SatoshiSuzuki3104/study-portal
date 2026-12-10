@@ -58,9 +58,7 @@ function readSeriesIdentity(key, row) {
   }
   const scalar = (value) =>
     value === null ||
-    (typeof value === 'string' &&
-      value.length <= 160 &&
-      !/[\u0000-\u001f\u007f]/.test(value)) ||
+    (typeof value === 'string' && value.length <= 160 && !/[\u0000-\u001f\u007f]/.test(value)) ||
     (typeof value === 'number' && Number.isFinite(value));
   if (!parts.slice(0, 30).every(scalar)) return null;
   const window = parts[30];
