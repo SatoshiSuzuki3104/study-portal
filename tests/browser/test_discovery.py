@@ -542,9 +542,8 @@ def run_nature_pilot(browser, width):
         }"""
     )
     assert requests.count(fuji_url) == 2
-    assert panel.locator('[data-nature-id="M002"]').get_by_role(
-        "button", name="実写真を表示", exact=True
-    ).count() == 1
+    yari = panel.locator('[data-nature-id="M002"]')
+    assert yari.get_by_role("button", name="実写真を表示", exact=True).count() == 1
     page.close()
     print(json.dumps({"viewport": width, "nature_pilot": "passed", "network": "mocked"}))
 
