@@ -47,7 +47,9 @@ def lossless_candidate(data, minimum_saving=256):
     """Return a smaller PNG only after full decoded RGBA equality."""
     if minimum_saving < 1:
         raise ValueError("minimum_saving must be positive")
-    if not plain_png(data):
+    # Pillow can decode 16-bit RGBA PNGs as 8-bit RGBA, losing low sample bits.
+    # Only accept a native 8-bit RGBA IHDR before comparing decoded pixels.
+    if not plain_png(data) or data[24:26] != b"\x08\x06":
         return None
     try:
         with Image.open(BytesIO(data)) as original:
