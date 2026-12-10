@@ -212,8 +212,11 @@ def run(browser, width):
     assert len(requests) == 3, requests
     verify_planet_gallery(page, panel)
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
+    method = panel.get_by_role("combobox", name="発見方法で絞り込む")
+    method.evaluate("el => { el.options[0].dataset.fixtureOption = 'retained'; }")
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
+    assert method.locator('option[data-fixture-option="retained"]').count() == 1
     assert panel.locator("article img").count() == 0
     earthlike = panel.locator("article").filter(
         has=page.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
@@ -229,7 +232,6 @@ def run(browser, width):
     panel.get_by_text("物理量の計算・専門解説").click()
     assert panel.get_by_text("密度・重力・脱出速度の計算は保留。", exact=False).is_visible()
     search.fill("")
-    method = panel.get_by_role("combobox", name="発見方法で絞り込む")
     method.select_option("Transit")
     panel.get_by_text("該当 4801 件", exact=False).wait_for()
     method.select_option("")
@@ -246,8 +248,14 @@ def run(browser, width):
     assert nearest.get_by_role("heading", name="Proxima Cen b", exact=True).count() == 1
     panel.get_by_role("button", name="絞り込みを解除").click()
     panel.get_by_text("該当 6476 件", exact=False).wait_for()
+    method.select_option("Transit")
     payload = [
-        {"pl_name": f"Fixture {i:04d} b", "hostname": f"Fixture {i:04d}"} for i in range(6476)
+        {
+            "pl_name": f"Fixture {i:04d} b",
+            "hostname": f"Fixture {i:04d}",
+            "discoverymethod": "Synthetic method" if i == 0 else None,
+        }
+        for i in range(6476)
     ]
     file_input = panel.locator("input[type=file]")
     file_input.set_input_files(
@@ -258,6 +266,9 @@ def run(browser, width):
         }
     )
     panel.get_by_text("端末から読み込んだデータ", exact=False).wait_for()
+    assert method.input_value() == ""
+    assert method.locator('option[value="Transit"]').count() == 0
+    assert method.locator('option[value="Synthetic method"]').count() == 1
     assert panel.locator("article").count() == 24
     panel.get_by_role("button", name="次のページ", exact=True).click()
     assert panel.get_by_role("heading", name="Fixture 0024 b", exact=True).count() == 1
