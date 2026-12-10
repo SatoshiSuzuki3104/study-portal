@@ -374,6 +374,16 @@
       h,
       E('small', '選択日：' + c.day + ' ｜ ' + (c.entry?.content_status || '解説準備中')),
     );
+    if (p?.extra?.direct_forecast)
+      header.append(E('small', '今日の予報（日平均・Open-Meteoから直接取得）'));
+    if (p && c.r.local_date !== c.day && !c.b.periodic(c.id))
+      header.append(
+        E(
+          'small',
+          '選択日の値は未取得。表示中の参考値の対象日 ' +
+            c.b.referenceDateLabel(c.r.local_date, c.day),
+        ),
+      );
     if (fallback524.has('manifest.json') || fallback524.has(c.m.category + '.json'))
       header.append(
         E(
@@ -4696,7 +4706,15 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     const summary = E('div', null, 'official-value-row');
     const number = E('div');
     number.append(
-      E('small', '選択中の記録値', 'official-meta'),
+      E(
+        'small',
+        c.r?.payload?.extra?.direct_forecast
+          ? '今日の予報（日平均・直接取得）'
+          : c.r && c.r.local_date !== c.day && !c.b.periodic(c.id)
+            ? '別日の参考値'
+            : '選択中の記録値',
+        'official-meta',
+      ),
       E('div', c.r ? c.b.value(c.r) : isPersonalMemo ? '— 未記録' : '— 未取得', 'official-big'),
     );
     if (c.r)
@@ -4991,18 +5009,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       node.append(E('small', s.depth, 'world526-depth'), h);
       let btn = button(s.title, () => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));
       toc.append(btn);
-      for (let b of s.blocks) {
-        if (b.type === 'text') prose526(node, b.text);
-        else if (b.type === 'key') prose526(node, b.text, 'world526-key');
-        else if (b.type === 'math') mathNode526(node, b.latex, b.note);
-        else if (b.type === 'figure') figure526(node, c.entry, b.id);
-        else if (b.type === 'simulation') sim526(node, b.id);
-        else if (b.type === 'quiz') {
-          let d = E('details', null, 'world526-quiz');
-          d.append(E('summary', '理解度チェック｜' + b.question), E('p', b.answer));
-          node.append(d);
-        }
-      }
+      for (const block of s.blocks) renderDepthBlock(node, c, block);
       if (s.refs?.length) {
         let notes = E('p', null, 'world526-note');
         notes.append(document.createTextNode('章の参考資料：'));
@@ -5020,9 +5027,6 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       wrap.append(node);
     });
     if (c.tab === 0) related(body, c);
-    if (c.tab === 2) {
-      /* existing data comparison remains authoritative */
-    }
     if (c.tab === 3) {
       body.append(E('h3', '関連資格（学習上の目安）'));
       let qs = c.b.qualifications();
