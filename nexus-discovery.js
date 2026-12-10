@@ -1874,7 +1874,7 @@
   let planetPage = 0;
   let planetMethod = '';
   let planetRadius = '';
-  let planetSort = '';
+  let planetSort = 'gallery';
   const radiusBands = [
     ['small', '半径：地球以下', 0, 1],
     ['earth2', '半径：地球の1倍超～2倍', 1, 2],
@@ -1887,6 +1887,60 @@
     if (!Number.isFinite(radius) || radius <= 0) return 'unknown';
     return radiusBands.find(([, , lower, upper]) => radius > lower && radius <= upper)[0];
   }
+  const planetImages = new Map();
+  for (const [name, slug, file = slug] of [
+    ['55 Cnc e', '55-cancri-e'],
+    ['Kepler-186 f', 'kepler-186-f'],
+    ['GJ 436 b', 'gj-436-b'],
+    ...Array.from('bcdefgh', (letter) => ['TRAPPIST-1 ' + letter, 'trappist-1-' + letter]),
+    ['11 Com b', '11-comae-berenices-b', 'gas-giant'],
+    ['11 UMi b', '11-ursae-minoris-b', 'gas-giant'],
+    ['14 And b', '14-andromedae-b', 'gas-giant'],
+    ['51 Peg b', '51-pegasi-b', 'gas-giant'],
+  ]) {
+    planetImages.set(name, {
+      file,
+      kind: file === 'gas-giant' ? 'ガス惑星の代表イラスト' : '想像図',
+      credit: 'NASA Science',
+      source: 'https://science.nasa.gov/exoplanet-catalog/' + slug + '/',
+    });
+  }
+  for (const [name, file, kind, credit] of [
+    ['PDS 70 b', 'eso1821a', '観測画像', 'ESO/A. Müller et al.'],
+    ['AB Pic b', 'eso0515d', '観測画像', 'ESO'],
+    ['2MASS J12073346-3932539 b', 'eso0515a', '観測画像', 'ESO'],
+    ['bet Pic b', 'eso1024b', '想像図', 'ESO/L. Calçada'],
+  ]) {
+    planetImages.set(name, {
+      file,
+      kind,
+      credit,
+      source: 'https://www.eso.org/public/images/' + file + '/',
+    });
+  }
+  function galleryRank(planet) {
+    const image = planetImages.get(planet.pl_name);
+    if (!image) return 3;
+    if (image.kind === '観測画像') return 0;
+    return image.file === 'gas-giant' ? 2 : 1;
+  }
+  function planetImageCard(planet, image) {
+    const art = node('div', 'nx-discovery-art');
+    const photo = node('img', 'nx-discovery-photo');
+    photo.alt = planet.pl_name + '：' + image.kind;
+    photo.loading = 'lazy';
+    photo.decoding = 'async';
+    photo.addEventListener(
+      'error',
+      () => {
+        art.replaceChildren(node('span', '', '画像を読み込めませんでした'));
+      },
+      { once: true },
+    );
+    photo.src = './assets/exoplanets/gallery/' + image.file + '.webp';
+    art.append(photo, node('span', 'nx-discovery-art-label', image.kind));
+    return art;
+  }
   function selectPlanets(data, keyword, method, radius, sort) {
     const result = data.filter(
       (p) =>
@@ -1898,6 +1952,7 @@
         (!method || (method === 'unknown' ? !p.discoverymethod : p.discoverymethod === method)) &&
         (!radius || radiusBand(p) === radius),
     );
+    if (sort === 'gallery') return result.sort((a, b) => galleryRank(a) - galleryRank(b));
     if (!sort) return result;
     const [field, direction] = sort.split(':');
     return result.sort((a, b) => {
@@ -2103,6 +2158,7 @@
     const sort = makeSelect(
       '惑星を並べ替える',
       [
+        ['gallery', '画像のある惑星から'],
         ['', '収録順'],
         ['sy_dist:asc', '地球に近い順'],
         ['pl_rade:asc', '半径が小さい順'],
@@ -2123,7 +2179,7 @@
       planetSearch = '';
       planetMethod = '';
       planetRadius = '';
-      planetSort = '';
+      planetSort = 'gallery';
       planetPage = 0;
       render();
       content.querySelector('input[type=search]')?.focus();
@@ -2269,10 +2325,13 @@
       list.replaceChildren();
       for (const p of rows.slice(planetPage * 24, (planetPage + 1) * 24)) {
         const article = node('article', 'nx-discovery-card');
+        const image = planetImages.get(p.pl_name);
+        article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
+        if (image)
+          article.append(planetLink(image.kind + '・' + image.credit + '（原典）', image.source));
         article.append(
           node('small', 'nx-discovery-category', '太陽系外惑星'),
           node('h3', '', p.pl_name),
-          planetSizeDiagram(p),
           node('p', 'nx-discovery-summary', '恒星：' + (p.hostname || '未収録')),
           node('small', '', '発見方法：' + (p.discoverymethod || '未収録')),
         );
@@ -2293,6 +2352,11 @@
             node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'),
           );
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
+        if (image) {
+          const comparison = node('details');
+          comparison.append(node('summary', '', '地球との大きさ比較'), planetSizeDiagram(p));
+          article.append(comparison);
+        }
         article.append(physicsDetails(p));
         article.append(
           planetLink(
@@ -2379,7 +2443,7 @@
     planetSearch = '';
     planetMethod = '';
     planetRadius = '';
-    planetSort = '';
+    planetSort = 'gallery';
     planetPage = 0;
     planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;

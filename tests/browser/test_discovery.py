@@ -27,6 +27,10 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
 
     def route_request(route):
         url = route.request.url
+        if url.startswith("https://fixture.test/assets/exoplanets/gallery/"):
+            name = url.rsplit("/", 1)[1]
+            route.fulfill(path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp")
+            return
         requests.append(url)
         if url == "https://fixture.test/":
             route.fulfill(
@@ -160,12 +164,19 @@ def run(browser, width):
     assert panel.locator("article").count() == 24
     assert len(requests) == 3, requests
     assert panel.get_by_role("heading", name="11 Com b", exact=True).count() == 1
+    first = panel.locator("article").first
+    photo = first.locator("img")
+    photo.scroll_into_view_if_needed()
+    photo.evaluate("el => el.decode()")
+    assert photo.evaluate("el => el.naturalWidth > 0")
+    assert "観測画像" in photo.get_attribute("alt")
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
     earthlike = panel.locator("article").filter(
         has=page.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
     )
+    earthlike.get_by_text("地球との大きさ比較").click()
     diagram = earthlike.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較")
     diagram.wait_for(state="visible")
     assert diagram.count() == 1
