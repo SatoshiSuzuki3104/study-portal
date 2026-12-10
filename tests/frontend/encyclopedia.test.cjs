@@ -753,7 +753,9 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       fingerprint = Math.imul(fingerprint ^ value.charCodeAt(i), 16777619) >>> 0;
     }
   }
-  assert.equal(fingerprint, 1028048254);
+  assert.equal(fingerprint, 664341499);
+  assert.match(backgrounds.get('WX.01'), /M700 43V28M700 159v15/);
+  assert.doesNotMatch(backgrounds.get('WX.01'), /url\(#fade\)/);
   assert.match(backgrounds.get('SOC.39'), /rx='13'/);
   assert.doesNotMatch(backgrounds.get('SOC.39'), /<circle/);
   assert.match(backgrounds.get('TRD.04'), /EXPORT \/ IMPORT/);
