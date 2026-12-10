@@ -1,5 +1,6 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
+import json
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -17,6 +18,41 @@ def fixture(context):
     page.route(URL, lambda route: route.fulfill(body="<html></html>", content_type="text/html"))
     page.goto(URL)
     return page
+
+
+def check_device_download(page):
+    button = page.locator("#deviceExport")
+    with page.expect_download() as event:
+        button.evaluate("node => node.click()")
+    download = event.value
+    assert download.suggested_filename == "study-portal-device-backup.json"
+    backup = json.loads(download.path().read_text(encoding="utf-8"))
+    assert backup["format"] == "study-portal-device-v1"
+    assert backup["completeness"] == "complete"
+    assert any(entry["key"] == KEY for entry in backup["entries"])
+
+    page.evaluate("""() => {
+        const transaction = IDBDatabase.prototype.transaction;
+        IDBDatabase.prototype.transaction = function (...args) {
+            if (args[1] === 'readonly') throw new DOMException('Injected', 'InvalidStateError');
+            return transaction.apply(this, args);
+        };
+        window.restoreBackupTestTransaction = () => {
+            IDBDatabase.prototype.transaction = transaction;
+        };
+    }""")
+    try:
+        with page.expect_download() as event:
+            button.evaluate("node => node.click()")
+        download = event.value
+        assert download.suggested_filename == "study-portal-device-PARTIAL.json"
+        backup = json.loads(download.path().read_text(encoding="utf-8"))
+        assert backup["completeness"] == "partial"
+        assert "indexeddb-read-failed" in backup["reasons"]
+        assert backup["current"]["theme"] == "light"
+        assert "部分バックアップ" in page.locator("#toast").inner_text()
+    finally:
+        page.evaluate("window.restoreBackupTestTransaction()")
 
 
 def check_startup_screen(browser):
@@ -77,7 +113,66 @@ def check_startup_screen(browser):
         assert header.evaluate(opacity) == "1"
         assert main.evaluate("(node) => !node.inert")
         assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
+        if theme == "light":
+            check_device_download(page)
         context.close()
+
+
+def check_concurrent_legacy_backup(page):
+    for operation in ("add", "change", "delete", "auth"):
+        result = page.evaluate(
+            """async ({key, operation}) => {
+            const iframe = document.createElement('iframe');
+            document.body.append(iframe);
+            const other = iframe.contentWindow.localStorage;
+            const before = '{"count":4}', after = '{"count":99}';
+            const authKey = 'synthetic-auth-only';
+            const original = IDBObjectStore.prototype.getAll;
+            let fired = false;
+            try {
+                if (operation === 'change' || operation === 'delete')
+                    localStorage.setItem(key, before);
+                IDBObjectStore.prototype.getAll = function (...args) {
+                    if (!fired && this.transaction.mode === 'readonly') {
+                        fired = true;
+                        if (operation === 'delete') other.removeItem(key);
+                        else if (operation === 'auth') other.setItem(authKey, 'synthetic');
+                        else other.setItem(key, after);
+                    }
+                    return original.apply(this, args);
+                };
+                const backup = await portalDB.exportAll();
+                return {fired, backup};
+            } finally {
+                IDBObjectStore.prototype.getAll = original;
+                localStorage.removeItem(key);
+                localStorage.removeItem(authKey);
+                iframe.remove();
+            }
+        }""",
+            {"key": KEY, "operation": operation},
+        )
+        assert result["fired"], operation
+        backup = result["backup"]
+        before = backup.get("legacyAtExportStart")
+        after = backup["legacyStillLocal"]
+        if operation == "auth":
+            assert backup["completeness"] == "complete"
+            assert before is None
+            assert not backup["reasons"]
+            assert all(item["key"] != "synthetic-auth-only" for item in backup["entries"] + after)
+        else:
+            assert backup["completeness"] == "partial", operation
+            assert "legacy-changed-during-export" in backup["reasons"]
+            assert before == ([] if operation == "add" else [{"key": KEY, "raw": '{"count":4}'}])
+            assert after == ([] if operation == "delete" else [{"key": KEY, "raw": '{"count":99}'}])
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":4}' for item in backup["entries"]
+        )
+    clean = page.evaluate("() => portalDB.exportAll()")
+    assert clean["completeness"] == "complete"
+    assert "legacyAtExportStart" not in clean
+    assert page.evaluate("key => portalDB.read(key)", KEY) == {"count": 4}
 
 
 def main():
@@ -130,10 +225,62 @@ def main():
         backup = second.evaluate("() => portalDB.exportAll()")
         expected = '{"count":4}'
         assert any(item["key"] == KEY and item["raw"] == expected for item in backup["entries"])
+        assert backup["completeness"] == "partial"
+        assert "writes-unconfirmed" in backup["reasons"]
         first.reload()
         first.add_script_tag(content=SCRIPT)
         first.evaluate("() => portalDB.init()")
         assert first.evaluate("key => portalDB.read(key)", KEY) == {"count": 4}
+        clean = first.evaluate("() => portalDB.exportAll()")
+        assert clean["completeness"] == "complete"
+        assert not clean["reasons"]
+        competing = first.evaluate(
+            """async key => {
+                localStorage.setItem(key, JSON.stringify({count: 99}));
+                try {
+                    return await portalDB.exportAll();
+                } finally {
+                    localStorage.removeItem(key);
+                }
+            }""",
+            KEY,
+        )
+        assert competing["completeness"] == "partial"
+        assert "legacy-snapshot-conflict" in competing["reasons"]
+        assert any(item["key"] == KEY and item["raw"] == expected for item in competing["entries"])
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":99}'
+            for item in competing["legacyStillLocal"]
+        )
+        failure = first.evaluate(
+            """async key => {
+                const original = IDBDatabase.prototype.transaction;
+                localStorage.setItem(key, JSON.stringify({count: 99}));
+                try {
+                    IDBDatabase.prototype.transaction = function (...args) {
+                        if (args[1] === 'readonly') {
+                            throw new DOMException('Injected read failure', 'InvalidStateError');
+                        }
+                        return original.apply(this, args);
+                    };
+                    return await portalDB.exportAll();
+                } finally {
+                    IDBDatabase.prototype.transaction = original;
+                    localStorage.removeItem(key);
+                }
+            }""",
+            KEY,
+        )
+        assert failure["completeness"] == "partial"
+        assert "indexeddb-read-failed" in failure["reasons"]
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":99}'
+            for item in failure["legacyStillLocal"]
+        )
+        recovered = first.evaluate("() => portalDB.exportAll()")
+        assert recovered["completeness"] == "complete"
+        assert any(item["key"] == KEY and item["raw"] == expected for item in recovered["entries"])
+        check_concurrent_legacy_backup(first)
         assert first.evaluate(
             """key => {
             try { portalDB.put(key,undefined); return false; }

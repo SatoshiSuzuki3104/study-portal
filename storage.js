@@ -21,8 +21,9 @@
     onerror = () => {},
     onstatus = () => {};
   const rawSize = (k, v) => (k.length + String(v).length) * 2;
-  const localEntries = () =>
+  const localEntries = (include = managed) =>
     Object.keys(localStorage)
+      .filter(include)
       .map((k) => [k, localStorage.getItem(k)])
       .filter((x) => x[1] !== null);
   const txDone = (t) =>
@@ -91,7 +92,7 @@
       db.close();
       fail(Error('別タブでデータベースが更新されました'));
     };
-    let original = localEntries().filter(([k]) => managed(k));
+    const original = localEntries();
     // All existing recovery snapshots are preserved separately, with no automatic expiry.
     // If an existing IDB state differs from a legacy state, preserve the latter too.
     const targets = [];
@@ -267,29 +268,85 @@
           const parsed = parse(v);
           out.push({ key: k, data: parsed ?? v });
         }
-    } else
-      for (const [k, v] of localEntries())
-        if (k.startsWith(R)) out.push({ key: k, data: parse(v) ?? v });
+    } else {
+      for (const [k, v] of localEntries((key) => key.startsWith(R))) {
+        out.push({ key: k, data: parse(v) ?? v });
+      }
+    }
     return out;
   }
   async function exportAll() {
-    let source = localEntries().filter(([k]) => managed(k));
+    const reasons = [];
+    let legacy = [];
+    try {
+      legacy = localEntries();
+    } catch (_) {
+      reasons.push('local-storage-read-failed');
+    }
+    let source = legacy;
+    const initialTail = tail;
+    const unsettled = pending > 0 || !!fault;
+    if (!ready) reasons.push('indexeddb-not-ready');
     if (db) {
       try {
         source = await entries();
-      } catch (_) {}
+      } catch (_) {
+        reasons.push('indexeddb-read-failed');
+      }
+    } else {
+      reasons.push('indexeddb-unavailable');
     }
+    if (unsettled || pending > 0 || fault || tail !== initialTail)
+      reasons.push('writes-unconfirmed');
+    let legacyAtExportStart;
+    try {
+      const latestLegacy = localEntries();
+      const previous = new Map(legacy);
+      if (
+        latestLegacy.length !== legacy.length ||
+        latestLegacy.some(([key, raw]) => previous.get(key) !== raw)
+      ) {
+        reasons.push('legacy-changed-during-export');
+        legacyAtExportStart = legacy;
+        legacy = latestLegacy;
+      }
+    } catch (_) {
+      if (!reasons.includes('local-storage-read-failed')) reasons.push('local-storage-read-failed');
+    }
+    const persisted = new Map(source);
+    if (legacy.some(([key, raw]) => persisted.has(key) && persisted.get(key) !== raw)) {
+      reasons.push('legacy-snapshot-conflict');
+    }
+    if (ready && !reasons.includes('indexeddb-read-failed')) {
+      const divergent = [...cache].some(([key, raw]) => isState(key) && persisted.get(key) !== raw);
+      if (divergent) reasons.push('snapshot-divergence');
+    }
+    if (
+      [...source, ...legacy, ...(legacyAtExportStart || [])].some(([, raw]) => {
+        if (typeof raw !== 'string') return true;
+        try {
+          JSON.parse(raw);
+          return false;
+        } catch (_) {
+          return true;
+        }
+      })
+    )
+      reasons.push('invalid-json-entry');
+    const rawEntries = (rows) => rows.map(([key, raw]) => ({ key, raw }));
     return {
       format: 'study-portal-device-v1',
       date: new Date().toISOString(),
-      entries: source.map(([key, raw]) => ({ key, raw })),
-      legacyStillLocal: localEntries()
-        .filter(([k]) => managed(k))
-        .map(([key, raw]) => ({ key, raw })),
+      completeness: reasons.length ? 'partial' : 'complete',
+      reasons,
+      entries: rawEntries(source),
+      legacyStillLocal: rawEntries(legacy),
+      ...(legacyAtExportStart ? { legacyAtExportStart: rawEntries(legacyAtExportStart) } : {}),
     };
   }
   function stats() {
-    const vals = [...cache];
+    const vals = [...cache],
+      local = localEntries(() => true);
     return {
       ready,
       pending,
@@ -299,8 +356,8 @@
       bytes: vals.reduce((n, [k, v]) => n + rawSize(k, v), 0),
       active: vals.filter(([k]) => k.startsWith(R)).length,
       legacy: vals.filter(([k]) => k.startsWith(L)).length,
-      remaining: localEntries().filter(([k]) => managed(k)).length,
-      localBytes: localEntries().reduce((n, [k, v]) => n + rawSize(k, v), 0),
+      remaining: local.filter(([key]) => managed(key)).length,
+      localBytes: local.reduce((n, [k, v]) => n + rawSize(k, v), 0),
     };
   }
   window.portalDB = {

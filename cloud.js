@@ -1051,11 +1051,13 @@
   $('deviceExport').onclick = async () => {
     try {
       const all = await window.portalDB.exportAll();
-      download('study-portal-device-backup.json', {
+      const complete = all.completeness === 'complete';
+      download(complete ? 'study-portal-device-backup.json' : 'study-portal-device-PARTIAL.json', {
         ...all,
         current: clone(state),
         conflict: clone(conflict),
       });
+      if (!complete) toast('部分バックアップ：全データの保存は未確認です。');
     } catch (e) {
       toast('端末バックアップ出力失敗：' + e.message);
     }
