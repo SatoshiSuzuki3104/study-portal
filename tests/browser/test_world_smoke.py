@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 from check_encyclopedia_cache_update import check_encyclopedia_cache_update
+from test_forecast_detail import check_forecast_detail
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
@@ -138,6 +139,75 @@ def check_encyclopedia_study_tools(browser):
     page.close()
 
 
+def check_encyclopedia_click_affordance(browser):
+    """Use the real styles with a representative static/interactive indicator fixture."""
+    source = (ROOT / "frontend/encyclopedia/encyclopedia.template.js").read_text(encoding="utf-8")
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content("""<div class="world523-dialog">
+        <main class="world523-main">
+          <section class="official-hero">
+            <div class="official-value-row"><div>16.3 °C</div>
+              <div class="official-state">参考分類：該当なし</div>
+            </div>
+            <div class="official-zones" role="list">
+              <div class="official-zone" role="listitem" style="--zone:#528ec8">
+                <strong>真冬日</strong><small>0℃未満</small>
+                <div class="official-track"></div>
+              </div>
+              <div class="official-zone" role="listitem" aria-current="true" style="--zone:#4a9a78">
+                <span class="official-pointer">▼ 暫定値 16.3 ℃</span>
+                <strong>該当なし</strong><small>0～25℃未満</small>
+              </div>
+            </div>
+          </section>
+          <div class="world-depth-grid" role="group">
+            <button class="world-depth-card" aria-pressed="false"
+              style="--depth-color:#4282bd">3分で理解</button>
+            <button class="world-depth-card" aria-pressed="true"
+              style="--depth-color:#4a9a78">30秒で理解　✓ 選択中</button>
+            <button class="world-depth-card" disabled
+              style="--depth-color:#b6456b">準備中</button>
+          </div>
+        </main></div>""")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for token in (
+        "style.textContent = `.world-depth-grid",
+        "style.textContent += `.world523-main .official-hero",
+    ):
+        start = source.index("`", source.index(token)) + 1
+        page.add_style_tag(content=source[start : source.index("`;", start)])
+    status = page.locator(".official-state")
+    zones = page.locator(".official-zone")
+    available = page.get_by_role("button", name="3分で理解")
+    disabled = page.get_by_role("button", name="準備中")
+    for width in (1200, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator(".world523-dialog").evaluate(
+                "(node, dark) => node.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            assert status.evaluate("(node) => getComputedStyle(node).cursor") == "default"
+            assert "表示専用" in status.evaluate(
+                "(node) => getComputedStyle(node, '::before').content"
+            )
+            assert zones.evaluate_all(
+                "(nodes) => nodes.every(n => getComputedStyle(n).cursor === 'default')"
+            )
+            assert page.get_by_role("listitem").count() == 2
+            assert page.locator(".official-hero button").count() == 0
+            assert available.evaluate("(node) => getComputedStyle(node).cursor") == "pointer"
+            assert "選択する" in available.evaluate(
+                "(node) => getComputedStyle(node, '::after').content"
+            )
+            assert disabled.is_disabled()
+            assert disabled.evaluate("(node) => getComputedStyle(node).cursor") == "not-allowed"
+            available.focus()
+            assert available.evaluate("(node) => getComputedStyle(node).outlineStyle") != "none"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    page.close()
+
+
 def check_indicator_backgrounds(browser):
     """Exercise the generated background decoder and actual pseudo-element CSS."""
     script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
@@ -222,9 +292,160 @@ def check_indicator_backgrounds(browser):
             )
             assert result["count"] == 700
             measurements.append({"width": width, "dark": dark, **result})
+    # Exercise the actual optional gallery script without external network.
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    page.evaluate("""() => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'world523-dialog';
+        dialog.setAttribute('open', '');
+        dialog.append(document.querySelector('main'));
+        document.body.append(dialog);
+    }""")
+    page.add_script_tag(content=gallery)
+    toggle = page.get_by_role("button", name="背景のみ表示")
+    panel = page.locator(".official-hero")
+    panel.evaluate("""panel => {
+        const background = indicatorBackground('WX.01');
+        panel.dataset.background = background.key;
+        const uri = 'data:image/svg+xml,' + encodeURIComponent(background.svg);
+        panel.style.setProperty('--indicator-background', 'url("' + uri + '")');
+    }""")
+    geometry = """panel => {
+        const style = getComputedStyle(panel, '::before');
+        return [style.backgroundSize, style.backgroundPosition, style.backgroundImage,
+            style.backgroundRepeat, style.inset];
+    }"""
+    for width in (320, 375, 390, 768, 1024, 1200, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        for dark in (False, True):
+            page.locator("body").evaluate(
+                "(body, dark) => body.classList.toggle('world526-dark-ink', dark)", dark
+            )
+            for content in ("観測データの表示", "観測データの表示と専門的な解説。" * 24):
+                panel.locator("p").evaluate("(node, value) => node.textContent = value", content)
+                toggle.scroll_into_view_if_needed()
+                before = panel.bounding_box()
+                assert before is not None
+                before_geometry = panel.evaluate(geometry)
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "true"
+                assert panel.get_attribute("role") == "img"
+                assert not panel.locator("h3").is_visible()
+                assert panel.evaluate("""panel => {
+                    const style = getComputedStyle(panel, '::before');
+                    return style.opacity === '1'
+                        && panel.scrollWidth <= panel.clientWidth + 1;
+                }""")
+                active = panel.bounding_box()
+                assert active is not None
+                assert panel.evaluate(geometry) == before_geometry
+                toggle.click()
+                assert toggle.get_attribute("aria-pressed") == "false"
+                assert panel.locator("h3").is_visible()
+                assert panel.get_attribute("role") is None
+                restored = panel.bounding_box()
+                assert restored is not None
+                assert panel.evaluate(geometry) == before_geometry
+                for dimension in ("width", "height"):
+                    context = (width, dark, dimension)
+                    assert abs(active[dimension] - before[dimension]) <= 1, context
+                    assert abs(restored[dimension] - before[dimension]) <= 1, context
     assert not errors, errors
     assert not [url for url in requests if not url.startswith("data:")], requests
     print("Background browser checks:", json.dumps(measurements))
+    page.close()
+
+
+def check_real_indicator_gallery(browser):
+    """Data-driven gallery checks on the production indicator renderer, not a sample card."""
+    script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    assert len(metrics) == 700
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    markup = (
+        '<dialog open class="world523-dialog"><main class="world523-main">'
+        '<section id="gallery-root"></section></main></dialog>'
+    )
+    page.route(
+        "https://fixture.test/gallery.html",
+        lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
+    )
+    page.goto("https://fixture.test/gallery.html")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for marker in (
+        "style.textContent += `.world523-main .official-hero",
+        "style.textContent += `.official-hero .official-compare",
+    ):
+        start = script.index("`", script.index(marker)) + 1
+        end = script.index("`;", start)
+        page.add_style_tag(content=script[start:end])
+    anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
+    assert script.count(anchor) == 1
+    hook = "\n  window.__galleryRender = renderOfficialIndicator;"
+    page.add_script_tag(content=script.replace(anchor, anchor + hook))
+    page.add_script_tag(content=gallery)
+    for width in (390, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        result = page.evaluate(
+            """async metrics => {
+                const root = document.querySelector('#gallery-root');
+                const snapshot = panel => {
+                    const rect = panel.getBoundingClientRect();
+                    const bg = getComputedStyle(panel, '::before');
+                    return [rect.x, rect.y, rect.width, rect.height, bg.backgroundSize,
+                        bg.backgroundPosition, bg.backgroundImage, bg.backgroundRepeat, bg.inset];
+                };
+                const same = (a, b) => a.every((v, i) => typeof v === 'number'
+                    ? Math.abs(v - b[i]) <= 1 : v === b[i]);
+                let count = 0;
+                for (const m of metrics) {
+                    const ctx = {id:m.id, m, day:'2026-12-10', r:null, b:{}, depthSelector:root};
+                    if (m.id === 'WX.19') {
+                        ctx.r = {metric_id:m.id, local_date:ctx.day, data_type:'OBS',
+                            payload:{value_numeric:0, canonical_unit:'mm', extra:{}}};
+                        ctx.b = {numeric:()=>true, partial:()=>true, value:()=> '0 mm',
+                            type:()=> '実測', source:()=> 'fixture', periodic:()=>false};
+                    }
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    let panel = root.querySelector('.official-hero');
+                    let toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || root.querySelectorAll('.nexus-background-toggle').length !== 1)
+                        throw Error(m.id + ': missing or duplicate gallery control');
+                    const before = snapshot(panel);
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'true'
+                        || [...panel.children].some(n => getComputedStyle(n).opacity !== '0'))
+                        throw Error(m.id + ': geometry or content hiding changed');
+                    // The real renderer replaces the card after data/depth updates.
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    panel = root.querySelector('.official-hero');
+                    toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || toggle.getAttribute('aria-pressed') !== 'true'
+                        || !panel.classList.contains('nexus-background-only')
+                        || !same(before, snapshot(panel)))
+                        throw Error(m.id + ': gallery state lost after redraw');
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'false'
+                        || getComputedStyle(panel.querySelector('h3')).visibility !== 'visible')
+                        throw Error(m.id + ': restoration failed');
+                    count++;
+                }
+                return count;
+            }""",
+            metrics,
+        )
+        assert result == 700
+    assert not errors, errors
     page.close()
 
 
@@ -698,7 +919,8 @@ def check_metric_kind_selection(browser):
     partial_start = stats.index("  function partialRecord(")
     partial_end = stats.index("  function deltaText(", partial_start)
     page.add_script_tag(
-        content=stats[date_start:date_end]
+        content=stats[stats.index("  const today =") : stats.index("  const fmt =")]
+        + stats[date_start:date_end]
         + stats[partial_start:partial_end]
         + source[heading_start:heading_end]
         + source[start:end]
@@ -752,9 +974,9 @@ def check_metric_kind_selection(browser):
         document.body.append(iconHeader524('WX.02', el('strong', '最低気温')));
     }""")
     assert not page.locator(".world524-icon-slot").last.is_visible()
-    assert "実績値・予報値" in page.locator(".world-metric-kind").inner_text()
+    assert "実測・観測・予報値" in page.locator(".world-metric-kind").inner_text()
     selector.select_option("OBS")
-    assert "（実績値）" == page.locator(".world-metric-kind").inner_text()
+    assert "（実測・観測）" == page.locator(".world-metric-kind").inner_text()
     assert "12 ℃" in page.locator("#metric").inner_text()
     assert "15 ℃" not in page.locator("#metric").inner_text()
     assert "2026-12-01（選択日とは別）" in page.locator("#metric").inner_text()
@@ -1524,7 +1746,7 @@ def check_catalog_special_plots(page):
                             } else if (svg) {
                                 marks = [...svg.querySelectorAll('path[stroke-width="1.7"]')];
                                 shape = marks.length === series.length &&
-                                    svg.querySelectorAll('circle[fill]').length === series.length * 3;
+                                    svg.querySelectorAll('[data-point-marker]').length === series.length * 3;
                             }
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
@@ -1624,7 +1846,7 @@ def check_catalog_numeric_plots(page):
                             const svg = root.querySelector('svg.world500-interactive-plot');
                             const unit = svg?.querySelector('.world500-axis-unit');
                             const marks = svg ? [...svg.querySelectorAll(card.style === 'bar'
-                                ? 'rect[fill][opacity="0.78"]' : 'circle[fill]')] : [];
+                                ? 'rect[fill][opacity="0.78"]' : '[data-point-marker]')] : [];
                             const geometry = marks.every(mark => {
                                 const box = mark.getBBox();
                                 return [box.x, box.y, box.width, box.height].every(Number.isFinite)
@@ -1856,6 +2078,7 @@ def main():
     assert all(pane is not None for pane in panes), "Required world panes missing"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        check_forecast_detail(browser)
         check_observation_cache_migration(browser)
         check_command_center(browser, document)
         check_module_scroll(browser)
@@ -2006,7 +2229,9 @@ def main():
         )
         assert "保存値なし" in audit.locator(".world-metric-kind").inner_text()
         check_encyclopedia_study_tools(browser)
+        check_encyclopedia_click_affordance(browser)
         check_indicator_backgrounds(browser)
+        check_real_indicator_gallery(browser)
         check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
@@ -2098,7 +2323,10 @@ def main():
         assert insight.count() == 1
         ai_button = insight.get_by_role("button", name="AI考察", exact=True)
         assert ai_button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
-        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(255, 255, 255)"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).color") == "rgb(54, 36, 0)"
+        assert ai_button.evaluate("(node) => getComputedStyle(node).backgroundColor") == (
+            "rgb(244, 196, 107)"
+        )
         page.evaluate("""() => {
             const previous = window.fetch;
             window.__aiReleaseRequests = 0;
@@ -2159,10 +2387,13 @@ def main():
         }""")
         page.mouse.move(point["x"], point["y"])
         assert "2024-03-01" in readout.inner_text()
-        tooltip = first.locator(".world500-hover-tooltip")
-        assert tooltip.is_visible()
-        assert "2024-03-01" in tooltip.inner_text() and "30 ℃" in tooltip.inner_text()
-        assert "大阪・塚本周辺（モデル格子）" in tooltip.inner_text()
+        assert first.locator(".world500-hover-tooltip").count() == 0
+        assert "2024-03-01" in readout.inner_text() and "30 ℃" in readout.inner_text()
+        assert "大阪・塚本周辺（モデル格子）" in readout.inner_text()
+        plot_box = plot.bounding_box()
+        readout_box = readout.bounding_box()
+        assert plot_box and readout_box
+        assert plot_box["y"] + plot_box["height"] <= readout_box["y"] + 0.5
         sync = page.get_by_label("カーソル同期", exact=True)
         assert sync.input_value() == "theme"
         sync.select_option("all")
@@ -2186,7 +2417,53 @@ def main():
             )
             assert font_size == 14
         bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
-        bar_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
+        anomaly_plot.scroll_into_view_if_needed()
+        assert anomaly_plot.evaluate("""svg => {
+            const points = [...svg.querySelectorAll('[data-point-marker]')];
+            const dates = new Map();
+            for (const point of points) {
+                const date = point.querySelector('title').textContent.slice(0, 10);
+                if (!dates.has(date)) dates.set(date, []);
+                const bounds = point.getBBox();
+                dates.get(date).push(bounds.x + bounds.width / 2);
+            }
+            return dates.size === 3 && [...dates.values()].every(xs =>
+                xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
+        }""")
+        axis_box = bar_card.locator("details").filter(
+            has=page.get_by_text("縦軸を拡大", exact=True)
+        )
+        axis_box.locator("summary").click()
+        lo = axis_box.get_by_label("下限", exact=True)
+        hi = axis_box.get_by_label("上限", exact=True)
+        lo.fill("-2")
+        hi.fill("2")
+        apply_axis = axis_box.get_by_role("button", name="この範囲で表示")
+        apply_axis.click()
+        for lower, upper in [("-1e308", "1e308"), ("1e-323", "1.5e-323")]:
+            lo.fill(lower)
+            hi.fill(upper)
+            apply_axis.click()
+            assert "区別できる目盛" in axis_box.locator("small").inner_text()
+            assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
+        axis_box.get_by_role("button", name="拡大を解除").click()
+        assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
+        # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
+        page.evaluate("""() => {
+            const root = document.createElement('div');
+            root.id = 'signed-bar-fixture';
+            document.body.append(root);
+            const days = ['2024-02-28','2024-02-29','2024-03-01'];
+            const ids = ['WX.05','WX.06'];
+            const series = ids.map((id,i) => ({
+                id, unit:'℃', source:'om_archive', location:'fixture', kind:'ANALYSIS',
+                values:new Map(days.map((day,j) => [day, (i ? -1 : 1) * [3,-2,4][j]]))
+            }));
+            __fixturePlotAudit.draw(root, series, {title:'平年差',style:'bar',period:'day',
+                metrics:ids}, days[0], days[2], true);
+        }""")
+        bar_plot = page.locator("#signed-bar-fixture svg.world500-interactive-plot")
         bar_plot.scroll_into_view_if_needed()
         assert bar_card.locator(".world500-bar-density-note").count() == 0
         assert bar_plot.evaluate("""svg => {

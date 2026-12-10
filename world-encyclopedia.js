@@ -1,5 +1,4 @@
 /* GENERATED: edit frontend/encyclopedia sources; run python scripts/build_encyclopedia.py --write. */
-/* NEXUS World Observation Encyclopedia 5.2.8. No external API for fixed text. */
 (() => {
   'use strict';
   const VER = '5.2.8',
@@ -22,7 +21,6 @@
     Number.isFinite(n)
       ? Number(n.toPrecision(7)).toLocaleString('ja-JP', { maximumFractionDigits: 8 })
       : '—';
-  /* Existing compatibility content. Preserved verbatim from the old entrypoint. */
 const bundled524 = {
   'SW.json': {
     version: '5.2.4',
@@ -1618,7 +1616,6 @@ const bundled524 = {
     },
   },
 };
-  /* Encyclopedia content contract: no network, storage, or DOM dependencies. */
 function createEncyclopediaValidator() {
   const ID528 = /^[A-Z]+\.\d+$/,
     STATUS528 = ['未作成', '作成中', '作成済み', '出典確認済み', '検証済み', '要更新'],
@@ -1837,7 +1834,6 @@ function createEncyclopediaValidator() {
   }
   return { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 };
 }
-  /* Static content retrieval, revision precedence, and verified offline cache. */
 function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) {
   const { STATUS528, wiki528, valid528, validStatus528, path528, obj528, stable528 } = validator;
   const cache = new Map(),
@@ -2064,7 +2060,6 @@ function createEncyclopediaRepository(BASE, VER, SCHEMA, bundled524, validator) 
   }
   return { url, fallback524, json, meta528, resolve528, loadMeta528, saveMeta528, status528 };
 }
-  /* Editorial keyword annotations for registered articles. No authored HTML. */
 const editorialTerms526 = {
   'WX.01': {
     critical: ['時刻を固定した説明では不十分', '一致するとは限りません', '酷暑日', '猛暑日'],
@@ -2326,7 +2321,6 @@ function wikipediaEditorialRules526(entry) {
     result.critical.unshift('人体の熱負荷までは分からない', '取得成功を保証しない');
     result.number.unshift('地上2m');
   }
-  // Only literal matches are emphasized; an unregistered entry gets no invented facts.
   if (typeof entry?.title_ja === 'string' && entry.title_ja.length >= 2)
     result.definition.push(entry.title_ja);
   result.critical.push('取得成功を保証しない', '実測ではない', '断定できない', '区別する');
@@ -3086,6 +3080,16 @@ function studyTools526(root, entry) {
       h,
       E('small', '選択日：' + c.day + ' ｜ ' + (c.entry?.content_status || '解説準備中')),
     );
+    if (p?.extra?.direct_forecast)
+      header.append(E('small', '今日の予報（日平均・Open-Meteoから直接取得）'));
+    if (p && c.r.local_date !== c.day && !c.b.periodic(c.id))
+      header.append(
+        E(
+          'small',
+          '選択日の値は未取得。表示中の参考値の対象日 ' +
+            c.b.referenceDateLabel(c.r.local_date, c.day),
+        ),
+      );
     if (fallback524.has('manifest.json') || fallback524.has(c.m.category + '.json'))
       header.append(
         E(
@@ -3218,7 +3222,6 @@ function studyTools526(root, entry) {
     } else d.append(E('strong', f.expression));
     parent.append(d, E('small', f.note || ''));
   }
-  /* Existing embedded fallback figures. Preserved verbatim. */
 const figures525 = {
   'figures/WX.03/temperature.svg':
     'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20290%22%20role%3D%22img%22%3E%3Crect%20width%3D%22660%22%20height%3D%22290%22%20rx%3D%2212%22%20fill%3D%22%23f1f5f9%22%2F%3E%3Cg%20fill%3D%22%23223b50%22%20font-size%3D%2217%22%3E%3Ctext%20x%3D%2232%22%20y%3D%2232%22%3E%E5%90%8C%E3%81%98%E6%9C%80%E9%AB%98%E3%83%BB%E6%9C%80%E4%BD%8E%E3%81%A7%E3%82%82%E5%B9%B3%E5%9D%87%E3%81%AF%E7%95%B0%E3%81%AA%E3%82%8B%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%2277%22%3EA%EF%BC%9A12%E6%99%82%E9%96%93%E3%81%9A%E3%81%A4%20%E2%86%92%2015%E2%84%83%3C%2Ftext%3E%3Ctext%20x%3D%2231%22%20y%3D%22190%22%3EB%EF%BC%9A%E9%AB%98%E6%B8%A918%E6%99%82%E9%96%93%20%E2%86%92%2017.5%E2%84%83%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22%233b82f6%22%3E%3Crect%20x%3D%2232%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%22203%22%20width%3D%22140%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d97706%22%3E%3Crect%20x%3D%22312%22%20y%3D%2290%22%20width%3D%22280%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%22172%22%20y%3D%22203%22%20width%3D%22420%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-size%3D%2216%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22172%22%20y%3D%22116%22%3E10%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22452%22%20y%3D%22116%22%3E20%E2%84%83%E3%83%BB12h%3C%2Ftext%3E%3Ctext%20x%3D%22102%22%20y%3D%22229%22%3E10%E2%84%83%E3%83%BB6h%3C%2Ftext%3E%3Ctext%20x%3D%22382%22%20y%3D%22229%22%3E20%E2%84%83%E3%83%BB18h%3C%2Ftext%3E%3C%2Fg%3E%3Ctext%20x%3D%2232%22%20y%3D%22275%22%20fill%3D%22%23475569%22%20font-size%3D%2214%22%3E%E8%87%AA%E4%BD%9C%E6%A8%A1%E5%BC%8F%E5%9B%B3%E3%83%BB%E8%AA%AC%E6%98%8E%E7%94%A8%E4%BB%AE%E6%83%B3%E5%80%A4%EF%BC%88%E5%AE%9F%E6%B8%AC%E3%83%BB%E4%BA%88%E5%A0%B1%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%84%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E%0A',
@@ -3336,92 +3339,43 @@ const figures525 = {
     };
   }
   function hourly525(c) {
-    const p = c.r?.payload,
-      e = p?.extra || {},
-      v = e.hourly_values;
-    body.append(E('h3', '選択系列の時別気温（JST）'));
-    if (
-      !Array.isArray(v) ||
-      v.length !== 24 ||
-      e.hourly_start_jst !== c.r.local_date + 'T00:00' ||
-      e.variable !== 'temperature_2m' ||
-      p.canonical_unit !== '℃' ||
-      !v.every((x) => x === null || Number.isFinite(x))
-    ) {
-      body.append(
-        E('p', '時別配列が未取得、または時刻・単位の照合不可。平均値から時別値を復元しません。'),
-      );
+    const target = E('div');
+    body.append(target);
+    import(new URL('count-detail.mjs?v=3', BASE).href)
+      .then(({ hourly525: render }) => {
+        if (target.isConnected) render(c, { body: target, E, table, fmt });
+      })
+      .catch(() => {
+        if (target.isConnected) target.textContent = '時別気温を表示できませんでした。';
+      });
+  }
+  function isCountMetric(metric) {
+    return (
+      metric?.unit === '件' ||
+      /件数|地震数|火山性地震数|フレア数|活動領域数/.test(metric?.name || '')
+    );
+  }
+  let countDetailModule;
+  function countDetail(c) {
+    if (countDetailModule) {
+      countDetailModule(c, { body, E, section, safeLink, table });
       return;
     }
-    const a = v.filter(Number.isFinite);
-    body.append(
-      E('small', '有効 ' + a.length + ' / 24時刻。選択レコードの値のみ。欠測時刻は—、補間なし。'),
-    );
-    if (a.length) {
-      let ns = 'http://www.w3.org/2000/svg',
-        svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', '0 0 600 200');
-      svg.setAttribute('class', 'world523-chart');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', '選択日の時別気温グラフ');
-      const put = (tag, attrs, t) => {
-        let n = document.createElementNS(ns, tag);
-        for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
-        if (t != null) n.textContent = t;
-        svg.append(n);
-        return n;
-      };
-      let lo = Math.min(...a),
-        hi = Math.max(...a),
-        span = hi - lo || 1,
-        xx = (i) => 50 + i * 23,
-        yy = (x) => 150 - ((x - lo) / span) * 110;
-      for (let j = 0; j <= 4; j++) {
-        let x = lo + (span * j) / 4;
-        put('line', {
-          x1: 50,
-          y1: yy(x),
-          x2: 579,
-          y2: yy(x),
-          stroke: 'currentColor',
-          opacity: '.14',
-        });
-        put(
-          'text',
-          { x: 44, y: yy(x) + 4, 'text-anchor': 'end', 'font-size': '11', fill: 'currentColor' },
-          fmt(x),
-        );
-      }
-      for (let i = 0; i < 24; i++) {
-        if (!Number.isFinite(v[i])) continue;
-        if (i > 0 && Number.isFinite(v[i - 1]))
-          put('line', {
-            x1: xx(i - 1),
-            y1: yy(v[i - 1]),
-            x2: xx(i),
-            y2: yy(v[i]),
-            stroke: '#239786',
-            'stroke-width': 2,
-          });
-        put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
-      }
-      for (let i of [0, 6, 12, 18, 23])
-        put(
-          'text',
-          { x: xx(i), y: 175, 'text-anchor': 'middle', 'font-size': '11', fill: 'currentColor' },
-          i + '時',
-        );
-      body.append(svg);
-    }
-    table(
-      body,
-      v.map((x, i) => [
-        String(i).padStart(2, '0') + ':00',
-        Number.isFinite(x) ? fmt(x) + ' ℃' : '—',
-      ]),
-    );
-    body.append(E('small', '過去の同時刻比較は未実装。以下に日代表平均の比較を示します。'));
+    const loading = E('p', '件数詳細を読み込み中…');
+    body.append(loading);
+    import(new URL('count-detail.mjs?v=3', BASE).href)
+      .then(({ countDetail: render }) => {
+        countDetailModule = render;
+        if (loading.isConnected) draw(c);
+      })
+      .catch(() => {
+        if (loading.isConnected) {
+          loading.textContent = '件数詳細を読み込めませんでした。';
+          loading.append(button('再試行', () => draw(c)));
+        }
+      });
   }
+
   function evaluate(c) {
     section(
       body,
@@ -3584,7 +3538,6 @@ const figures525 = {
       start,
     );
   }
-  /* Structured editorial articles: all content is inserted as text, never HTML. */
   let math526Promise;
   function math526() {
     if (math526Promise) return math526Promise;
@@ -4029,8 +3982,6 @@ const figures525 = {
       value: numeric ? p.value_numeric : null,
     };
   }
-  // Structured display values transcribed from the existing reference register.
-  // These diagrams do not certify applicability of the selected observation.
   const indicatorComparisons = {
     'WX.15': {
       unit: 'm/s',
@@ -6693,7 +6644,7 @@ const figures525 = {
 <g transform='translate(774 120) scale(0.72)'>
 <g transform='translate(610 105) scale(0.8)'>
 </linearGradient>`;
-      const rowData = `WX.01|~4<defs><radialGradient id="sun"><stop stop-color="#ffcf72" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf72" stop-opacity="0"/></radialGradient><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#f9c480" stop-opacity=".3"/>^4b</defs><circle cx="724" cy="76" r="113" fill="url(#sun)"/><circle cx="724" cy="76" r="36" fill="#fff0b8" opacity=".85"/><g stroke="#ffe3a2" stroke-width="8" stroke-linecap="round"><path d="M724 22v-13M770 34l12-10M781 76h15"/></g><g fill="none" stroke="#fff8e7" stroke-width="4" opacity=".8" stroke-linecap="round"><path d="M650 116q-10 14 0 28t0 28M669 108q-10 14 0 28t0 28"/></g><path d="M340 236Q440 195 520 222T660 184T820 220V360H340Z" fill="url(#fade)"/><path d="M340 236Q440 195 520 222T660 184T820 220" fill="none" stroke="#f5bc73" stroke-opacity=".45" stroke-width="3"/><circle cx="660" cy="184" r="6" fill="#f5bc73"/><g transform="translate(756 117)" opacity=".85"><rect x="-8" y="0" width="16" height="56" rx="8" fill="#fff9ed"/><path d="M0 14V56" stroke="#ef9e74" stroke-width="6" stroke-linecap="round"/><circle cy="55" r="12" fill="#f3a27b" stroke="#fff9ed" stroke-width="3"/></g></svg>
+      const rowData = `WX.01|~4<defs><radialGradient id="sun"><stop stop-color="#ffcf72" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf72" stop-opacity="0"/></radialGradient></defs><circle cx="700" cy="101" r="100" fill="url(#sun)"/><circle cx="700" cy="101" r="42" fill="#ffe8a0"/><path d="M700 43V28M700 159v15M642 101h-15M758 101h15M659 60l-11-11M741 142l11 11M741 60l11-11M659 142l-11 11" stroke="#f9ca70" stroke-width="6" stroke-linecap="round" fill="none"/><g transform="translate(770 194)"><rect x="-8" width="16" height="58" rx="8" fill="#fff9ed"/><path d="M0 14V58" stroke="#ec9366" stroke-width="6" stroke-linecap="round"/><circle cy="58" r="12" fill="#ec9366" stroke="#fff9ed" stroke-width="3"/></g><path d="M470 260Q585 224 690 260T820 240" stroke="#f5bc73" stroke-opacity=".38" stroke-width="3" fill="none"/></svg>
 SOIL.04|~4<defs><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#cba78a" stop-opacity=".16"/><stop offset="1" stop-color="#cba78a" stop-opacity=".46"/>^4b<linearGradient id="heat"><stop stop-color="#f4bc85" stop-opacity="0"/><stop offset="1" stop-color="#f4bc85" stop-opacity=".5"/>^4b</defs><path d="M290 107Q480 116 620 97T820 95V360H290Z" fill="url(#fade)"/><path d="M430 106Q600 111 820 92" fill="none" stroke="#b5bc8d" stroke-width="5" opacity=".65"/><path d="M390 153Q590 139 820 154M390 209Q590 196 820 210M390 269Q590 256 820 270" fill="none" stroke="#b38f74" stroke-opacity=".2" stroke-width="16"/><path d="M390 220Q600 229 820 212V245Q600 260 390 246Z" fill="url(#heat)"/><g stroke="#fff6e7" stroke-width="2" fill="none" opacity=".9"><path d="M725 110V292M716 110h18M718 155h14M718 200h14M718 245h14M716 292h18"/><circle cx="725" cy="230" r="6" fill="#efb17f"/><path d="M754 95Q750 117 738 127M754 95Q760 114 771 128"/></g><path d="M754 96V72" stroke="#a7af79" stroke-width="3"/><path d="M754 78Q729 74 731 58Q753 58 754 78M754 72Q756 50 779 51Q778 71 754 72" fill="#a7af79" opacity=".8"/></svg>
 WX.02|~4<circle cx="728" cy="76" r="43" fill="#c7d9f3" opacity=".45"/><path d="M738 43a34 34 0 1 0 19 54 38 38 0 0 1-19-54Z" fill="#f1f5ff" opacity=".9"/><g fill="#fff" opacity=".8"><circle cx="665" cy="44" r="3"/><circle cx="785" cy="37" r="2.5"/><circle cx="680" cy="95" r="2"/></g><path d="M410 216Q500 250 590 267T820 210" fill="none" stroke="#779ac6" stroke-width="3" opacity=".35"/><circle cx="590" cy="267" r="6" fill="#779ac6" opacity=".45"/><g transform="translate(778 116)" opacity=".72"><rect x="-7" width="14" height="54" rx="7" fill="#f5f9ff"/><path d="M0 39V54" stroke="#739fc8" stroke-width="6" stroke-linecap="round"/><circle cy="54" r="10" fill="#739fc8" stroke="#f5f9ff" stroke-width="3"/></g></svg>
 WX.03|~4<path d="M405 210Q490 120 570 170T820 151V360H405Z" fill="#9bb9d2" opacity=".12"/><path d="M405 210Q490 120 570 170T820 151" fill="none" stroke="#7faac9" stroke-width="3" opacity=".38"/><path d="M400 183H820" stroke="#7faac9" stroke-width="3" stroke-dasharray="9 9" opacity=".5"/><g transform="translate(720 82)" opacity=".65"><circle r="44" fill="#edf5fc" stroke="#9ab7cb" stroke-width="2"/><path d="M-19 -9H19M-19 9H19" stroke="#89a9c3" stroke-width="5" stroke-linecap="round"/><circle cx="-26" cy="-27" r="4" fill="#e6b679"/><circle cx="25" cy="28" r="4" fill="#91b6d3"/></g></svg>
@@ -7465,7 +7416,15 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     const summary = E('div', null, 'official-value-row');
     const number = E('div');
     number.append(
-      E('small', '選択中の記録値', 'official-meta'),
+      E(
+        'small',
+        c.r?.payload?.extra?.direct_forecast
+          ? '今日の予報（日平均・直接取得）'
+          : c.r && c.r.local_date !== c.day && !c.b.periodic(c.id)
+            ? '別日の参考値'
+            : '選択中の記録値',
+        'official-meta',
+      ),
       E('div', c.r ? c.b.value(c.r) : isPersonalMemo ? '— 未記録' : '— 未取得', 'official-big'),
     );
     if (c.r)
@@ -7760,18 +7719,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       node.append(E('small', s.depth, 'world526-depth'), h);
       let btn = button(s.title, () => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));
       toc.append(btn);
-      for (let b of s.blocks) {
-        if (b.type === 'text') prose526(node, b.text);
-        else if (b.type === 'key') prose526(node, b.text, 'world526-key');
-        else if (b.type === 'math') mathNode526(node, b.latex, b.note);
-        else if (b.type === 'figure') figure526(node, c.entry, b.id);
-        else if (b.type === 'simulation') sim526(node, b.id);
-        else if (b.type === 'quiz') {
-          let d = E('details', null, 'world526-quiz');
-          d.append(E('summary', '理解度チェック｜' + b.question), E('p', b.answer));
-          node.append(d);
-        }
-      }
+      for (const block of s.blocks) renderDepthBlock(node, c, block);
       if (s.refs?.length) {
         let notes = E('p', null, 'world526-note');
         notes.append(document.createTextNode('章の参考資料：'));
@@ -7789,9 +7737,6 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       wrap.append(node);
     });
     if (c.tab === 0) related(body, c);
-    if (c.tab === 2) {
-      /* existing data comparison remains authoritative */
-    }
     if (c.tab === 3) {
       body.append(E('h3', '関連資格（学習上の目安）'));
       let qs = c.b.qualifications();
@@ -7817,6 +7762,16 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
   function draw(c) {
     if (context !== c) return;
     drawContent526(c);
+    const lineage = E('div', '観測機器・生成経路を読み込み中…');
+    body.prepend(lineage);
+    import(new URL('measurement-lineage.mjs', BASE))
+      .then(({ renderMeasurementLineage }) => {
+        if (lineage.isConnected)
+          lineage.replaceWith(renderMeasurementLineage(c, { E, section, safeLink }));
+      })
+      .catch(() => {
+        lineage.textContent = '観測機器・生成経路の個別資料は未取得です。';
+      });
     if (!c.entry) return;
     const rgb = getComputedStyle(dialog).backgroundColor.match(/\d+(?:\.\d+)?/g);
     if (rgb && rgb.length >= 3) {
@@ -7853,6 +7808,10 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       b.tabIndex = i === c.tab ? 0 : -1;
     }
     let e = c.entry;
+    if (c.countDetailTab != null && c.tab === c.countDetailTab) {
+      countDetail(c);
+      return;
+    }
     if (c.tab === 2) {
       if (e?.article) {
         if (c.id === 'WX.01') evalVisual526(c);
@@ -7939,7 +7898,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       const result = await c.b.ensureMetric(c.id, c.day);
       if (context !== c || ticket !== serial || !dialog.open) return;
       const selected = c.r?.record_id;
-      c.rows = result.rows;
+      c.rows = latestDetailRows(result.rows);
       c.r = c.rows.find((r) => r.record_id === selected) || c.rows[0] || null;
       c.seriesPrior = result.prior;
       c.seriesIndex = result.index;
@@ -7954,12 +7913,23 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       }
     }
   }
-  function open(b, id, day, r = null, icon = null, trigger = null) {
+  function latestDetailRows(rows) {
+    const timestamp = (row) => Date.parse(row.payload?.fetched_at) || 0;
+    return [...rows].sort(
+      (a, b) =>
+        String(b.local_date).localeCompare(String(a.local_date)) || timestamp(b) - timestamp(a),
+    );
+  }
+  function open(b, id, day, r = null, icon = null, trigger = null, cardRows = []) {
     let m = b.metric(id);
     if (!m) return;
     if (context?.depthSelector) rememberDepth(context);
     let ticket = shell('観測項目詳細解説', trigger),
-      rows = b.records(id, day);
+      rows = latestDetailRows([
+        ...new Map(
+          [...b.records(id, day), ...cardRows].map((row) => [row.record_id || row, row]),
+        ).values(),
+      ]);
     if (r && !rows.includes(r)) rows = [r, ...rows];
     let c = {
       b,
@@ -7969,7 +7939,8 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       r: r || rows[0] || null,
       rows,
       icon,
-      tab: depthMemory.get(id)?.tab ?? 0,
+      tab: Math.min(depthMemory.get(id)?.tab ?? 0, isCountMetric(m) ? 4 : 3),
+      countDetailTab: isCountMetric(m) ? 4 : null,
       depth: 'L4',
       depthPositions: depthMemory.get(id)?.positions || {},
       loading: true,
@@ -7983,7 +7954,9 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     tabbar.setAttribute('role', 'tablist');
     body.setAttribute('role', 'tabpanel');
     body.id = 'world523-panel';
-    for (let [i, t] of ['基本解説', '原理・数式', '数値の評価', '実務・資格'].entries()) {
+    const tabNames = ['基本解説', '原理・数式', '数値の評価', '実務・資格'];
+    if (c.countDetailTab != null) tabNames.push('件数の詳細');
+    for (let [i, t] of tabNames.entries()) {
       let bt = button(t, () => {
         c.positions ??= {};
         c.positions[c.tab] = dialog.scrollTop;
@@ -7998,7 +7971,11 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
         if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
           e.preventDefault();
           c.tab =
-            e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? tabNames.length - 1
+                : (i + (e.key === 'ArrowRight' ? 1 : tabNames.length - 1)) % tabNames.length;
           draw(c);
           tabbar.children[c.tab].focus();
         }
@@ -8006,6 +7983,13 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       tabbar.append(bt);
     }
     header.before(button('百科事典一覧へ戻る', () => index(b, day, null)));
+    if (c.countDetailTab != null) {
+      header.before(
+        button(c.id === 'EQ.16' ? '地震の発生場所・件数の詳細' : 'このツールに表示', () =>
+          tabbar.children[c.countDetailTab].click(),
+        ),
+      );
+    }
     showHeader(c);
     let intro = E('div');
     tabbar.before(intro);

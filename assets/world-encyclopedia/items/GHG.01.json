@@ -9,7 +9,7 @@
       "title_en": "Global monthly mean atmospheric CO2 mole fraction",
       "unit": "ppm",
       "content_status": "作成中",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "二酸化炭素は炭素原子一個と酸素原子二個からなる化合物である。大気中では微量成分として存在し、赤外線の吸収と放射に関わる温室効果ガスでもある。大気中の濃度は人間活動による排出、陸域の光合成と呼吸、海洋との交換などに伴って変化する。気象観測では乾燥空気の物質量に対する二酸化炭素の物質量の比をppmで示すことが多い。濃度そのものと一定期間の増加幅、排出量は別の物理量である。観測網から推定した全球平均と都市や室内の局所測定値も区別する。",
@@ -129,12 +129,17 @@
                 {
                   "type": "text",
                   "text": "同じ数値でも基準となる分母や期間が異なると意味が変わる。単位の換算と物理量の定義の違いを別々に扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "マウナロア観測所の単独系列とNOAAの海洋表面全球平均、WMOの全球平均は観測網や集計方法が異なるため、同じ期間でも値が一致する必要はない。各系列の対象・校正尺度・集計期間・改訂版をそろえて比較する。濃度ppm、CO₂質量排出量t-CO₂、他の温室効果ガスを換算したt-CO₂eは別の指標である。"
                 }
               ],
               "refs": [
                 "SCI",
                 "DATA",
-                "DOC"
+                "DOC",
+                "NOAAMEAN"
               ]
             },
             {
@@ -440,12 +445,17 @@
                   "type": "math",
                   "latex": "\\Delta M_C\\simeq 2.12\\Delta C",
                   "note": "GtC、代表的な全球大気の近似。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気中のCO₂の増分は、陸域・海洋・深層海洋などの炭素貯留域間で異なる時間尺度で再配分される。個々の分子の交換時間と、排出による大気濃度増分の調整時間は区別する。全過程を単一の寿命や指数減衰で表すことはできない。"
                 }
               ],
               "refs": [
                 "SCI",
                 "BUDGET",
-                "CONV"
+                "CONV",
+                "IPCCCARBON"
               ]
             },
             {
@@ -532,6 +542,10 @@
                 {
                   "type": "text",
                   "text": "現地の計測と設備の独立した保護機能を維持する。環境指標を制御設定に流用する場合には別途設計上の根拠が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "電力量計による排出量算定では、計測境界、計器倍率、欠測、運転時間、算定年度と電力契約を確認する。節電例の排出量差は施設の算定境界内の仮想値であり、そのまま全球濃度の低下量へ変換しない。"
                 }
               ],
               "refs": [
@@ -921,6 +935,14 @@
           "title": "AR5 WG1 Chapter 8 supplementary material",
           "url": "https://www.ipcc.ch/site/assets/uploads/2018/07/WGI_AR5.Chap_.8_SM.pdf",
           "section": "検索抜粋による古典的近似係数確認、PDF全文未校閲",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "IPCCCARBON",
+          "organization": "IPCC",
+          "title": "AR6 WGI Chapter 5: Global Carbon and other Biogeochemical Cycles and Feedbacks",
+          "url": "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-5/",
+          "section": "炭素貯留域間の交換・複数時間尺度（公式検索抜粋確認、全文未校閲）",
           "checked_at": "2026-12-10"
         }
       ],

@@ -1,0 +1,44 @@
+name: Public Osaka observation snapshot pilot
+on:
+  pull_request:
+    paths:
+      - 'world_backend/public_osaka_snapshot.py'
+      - 'world_backend/test_public_osaka_snapshot.py'
+      - '.github/workflows/public-osaka-snapshot-pilot.yml'
+      - 'public-observations/jma-osaka/**'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements-core.txt
+      - run: python -m unittest discover -s world_backend -p test_public_osaka_snapshot.py -v
+      - name: Verify existing collector inventory without changing it
+        run: python scripts/collector_inventory.py
+  public-source-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements-core.txt
+      - name: Fetch one completed day from JMA, never from Supabase
+        run: python world_backend/public_osaka_snapshot.py --output /tmp/public-osaka-pilot/day.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-osaka-pilot
+          path: /tmp/public-osaka-pilot/day.json
+          retention-days: 1
+          if-no-files-found: error
