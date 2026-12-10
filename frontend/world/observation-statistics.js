@@ -21,6 +21,8 @@ function createObservationStatistics(metricMap, periodicIds) {
     !isNaN(Date.parse(s)) &&
     new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
   function referenceDateLabel(date, selectedDate, periodLabel = '') {
+    if (!periodLabel && selectedDate === today() && date === shift(selectedDate, -1))
+      return date + '（昨日のデータ）';
     const suffix = periodLabel || date !== selectedDate ? '（選択日とは別）' : '';
     return (periodLabel || date) + suffix;
   }
