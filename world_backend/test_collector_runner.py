@@ -90,7 +90,10 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(
             standalone,
             [
-                ("world-operations-audit.yml", ["world_operations_audit.py"]),
+                (
+                    "world-operations-audit.yml",
+                    ["world_operations_audit.py", "world_saved_coverage.py"],
+                ),
                 (
                     "world-sea-coverage-probe.yml",
                     [

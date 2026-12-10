@@ -1,0 +1,924 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.57": {
+      "metric_id": "WX.57",
+      "title_ja": "視程 日最低",
+      "title_en": "Daily minimum visibility",
+      "unit": "m",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "視程は大気の透明度と物体の視認性に関連する距離の概念である。霧、降水、粒子などによる光の散乱や吸収が関係する。気象光学距離と肉眼視程、滑走路視距離は測定や定義の違いを考慮する必要がある。",
+        "scope": "独自初稿。Wikipedia本文の照合は未実施。",
+        "difference": "固定マスタの地上視程visibilityを単位mで扱い、24正時モデル標本の最小を求める。実測視程、MOR、RVRを区別する。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "視程",
+          "url": "https://ja.wikipedia.org/wiki/視程"
+        },
+        "en": {
+          "title": "Visibility",
+          "url": "https://en.wikipedia.org/wiki/Visibility"
+        },
+        "attribution": "参照候補。本文・ライセンスの独立照合待ち。"
+      },
+      "article": {
+        "version": 1,
+        "title": "視程 日最低",
+        "lead": "固定マスタの地上視程visibilityを単位mで扱い、24正時モデル標本の最小を求める。実測視程、MOR、RVRを区別する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "日最低視程",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WX.57は固定マスタのvisibilityを単位mで扱い、モデルの24正時値の最小を求める。これは現地観測員による肉眼視程とは区別する。対象時刻の間に発生した短時間の濃霧は正時値だけでは捕捉できない可能性がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_{min}=\\min_i V_i",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "視程と光学距離",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象光学距離MORは平行光束の光量が元の5%に低下する距離として扱う。肉眼視程は対象物のコントラストや背景、照明にも依存する。モデルのvisibilityを無条件にMORそのものとみなさず提供元の定義を照合する。"
+                }
+              ]
+            },
+            {
+              "title": "霧と湿度",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "霧は浮遊する微小水滴などにより水平視程が低下する現象である。放射霧は夜間の地表冷却、移流霧は湿潤空気の冷たい面への移流などに関連する。高湿度だけで霧を断定せず、粒子や視程を別に確認する。"
+                }
+              ]
+            },
+            {
+              "title": "降水とエアロゾル",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "雨滴、雪粒子、煙、黄砂なども光を散乱または吸収する。同じ視程でも原因は異なるため、降水量、湿度、風向、粒子濃度を併せて確認する。視程からPM2.5濃度を一意に逆算することはできない。"
+                }
+              ]
+            },
+            {
+              "title": "単位と日界",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "視程500mは0.5kmである。距離の換算をせずに消散係数と掛け合わせると指数が誤る。対象日はJSTの取得仕様を確認し、予報対象日時と取得日時を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "500\\,m=0.5\\,km",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "光の減衰",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "均質な大気で直接光のみを考えると、光束は伝搬距離に対して指数関数的に減衰する。消散係数は散乱と吸収の寄与の和である。散乱光が受光器に入る場合などには測定系の幾何条件も重要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I=I_0e^{-\\beta x}",
+                  "note": "定義・仮想条件"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\beta=\\beta_s+\\beta_a",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "気象光学距離の計算",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "透過率5%を用いるMORの理想化計算では、消散係数0.8 km⁻¹なら約3.745kmとなる。これは均質大気を仮定した仮想例である。背景の明るさや灯火強度に依存する滑走路視距離をこの式だけで決定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "MOR=-\\ln(0.05)/\\beta",
+                  "note": "定義・仮想条件"
+                },
+                {
+                  "type": "math",
+                  "latex": "2.995732/0.8\\approx3.745",
+                  "note": "定義・仮想条件"
+                },
+                {
+                  "type": "figure",
+                  "id": "attenuation"
+                }
+              ]
+            },
+            {
+              "title": "粒子の散乱",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒径が波長より十分小さい場合にはレイリー散乱の近似が適用され、散乱の強さは波長の逆四乗に依存する条件がある。霧滴など粒径が波長と同程度以上の場合はミー散乱などを考慮し、単純な逆四乗則を流用しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "q=2\\pi r/\\lambda",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "水滴と粒径分布",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独立粒子による単一散乱の近似では粒子数密度と消散断面積の積を粒径分布にわたって積分して消散係数を評価する。液水量だけでは粒径分布が決まらないので視程も一意に決まらない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\beta=\\int n(r)\\sigma_{ext}(r)\\,dr",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "非均質な大気",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "局所消散係数が場所によって変わる場合は光路に沿って積分する。谷沿いの霧やトンネル出口付近の局所煙は単一地点の気象値と異なることがある。モデル格子の代表性と施設現場の観測を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I/I_0=\\exp[-\\int_0^x\\beta(s)\\,ds]",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "標本化の限界",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同一系列から正時を抽出した集合の最小値は全標本の最小値以上となる。仮に正時2000mと1500mの間で300mが発生すれば正時の最小はその低視程を見逃す。異なるモデルと観測には部分集合関係が成立しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H\\subset F\\Rightarrow\\min H\\ge\\min F",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "欠測と範囲",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "取得コードの許容範囲は0〜200000mであるが、これは実測機器の性能保証や自然界の上限を意味しない。欠測をゼロに置き換えると日最低値を人工的に低下させる。欠測条件と有効標本数を明示する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "c=n_{valid}/n_{expected}",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "低視程継続時間",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ最低視程でも一標本だけ低下した日と長時間続いた日は交通への影響が異なる。標本を区間代表と仮定した閾値未満時間は近似値であり連続観測ではない。閾値は学習用と運用基準を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D\\approx\\Delta t\\sum_i\\mathbf1(V_i<V_c)",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "観測機器の差",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "透過率計は一定光路の透過光を測り、前方散乱式視程計は限定された角度の散乱光から消散を推定する。光学窓の汚れ、降水、校正、設置場所の影響を確認し、機器間の数値を無条件に同一視しない。"
+                }
+              ]
+            },
+            {
+              "title": "誤差評価",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同時刻のモデル値と観測値の差から平均絶対誤差を算出できる。日最低値の差は時刻別誤差の平均とは異なる。地点、高度、時間間隔、品質フラグを揃えた比較が必要である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "MAE=\\sum_i|m_i-o_i|/n",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "道路とトンネル",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "トンネル内では煙や粉じんによる視認性低下を監視し、換気や交通管理設備との関係を考える。屋外気象モデルの視程から換気機の運転設定を直接決定しない。施設固有の設計条件と安全手順を優先する。"
+                }
+              ]
+            },
+            {
+              "title": "照明設備",
+              "depth": "発展",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "照明は対象物と背景の輝度差に影響し、霧中では散乱光による光幕が視認性を低下させることもある。照度の増加が常に視認性向上につながるとは限らない。照明設計には配光、輝度、グレア、保守状態を考慮する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=(L_t-L_b)/L_b",
+                  "note": "定義・仮想条件"
+                }
+              ]
+            },
+            {
+              "title": "航空とRVR",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "滑走路視距離は滑走路上の灯火や標識の視認に関係する運用上の量であり、一般気象視程と区別する。灯火強度、背景輝度、消散などが関係する。航空運航の可否は正式な航空気象情報と運用基準で判断する。"
+                }
+              ]
+            },
+            {
+              "title": "自治体設備保全",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "視程監視装置の点検では光学窓、汚損、結露、電源、通信、校正記録、設置位置を確認する。異常値の発生時刻と設備警報を照合する。作業は施設の安全手順に従い、点検結果を設備台帳に紐付ける。"
+                }
+              ]
+            },
+            {
+              "title": "資格横断",
+              "depth": "標準",
+              "refs": [
+                "CAT",
+                "ADAPTER"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の霧と大気現象、技術士の測定不確かさ、電気設備の光学センサや監視制御を横断する。ここでの数値は仮想例であり、個別資格の過去問や施設の設計基準として確認されたものではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "固定IDは？",
+                  "answer": "WX.57。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得変数は？",
+                  "answer": "visibility。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は？",
+                  "answer": "m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集計演算は？",
+                  "answer": "24正時標本の最小。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "500mは何km？",
+                  "answer": "0.5km。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル値は現地観測か？",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正時値で短時間極小を保証できるか？",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "MORの透過率基準は？",
+                  "answer": "5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "消散係数の構成は？",
+                  "answer": "散乱と吸収。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "消散係数0.8/kmのMORは？",
+                  "answer": "約3.745km。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "非均質大気では？",
+                  "answer": "光路積分を用いる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "霧滴に常にレイリー近似を使えるか？",
+                  "answer": "使えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿度だけで霧を断定できるか？",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "視程からPM2.5を一意に求められるか？",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測をゼロにしてよいか？",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最小値で継続時間が分かるか？",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同一系列の部分集合の最小値は？",
+                  "answer": "全集合の最小値以上。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "別系列でも同じ不等式が保証されるか？",
+                  "answer": "保証されない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "透過率計の測定量は？",
+                  "answer": "光路の透過光。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "前方散乱計の測定量は？",
+                  "answer": "一定角度の散乱光。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "MORとRVRは同じか？",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "照度増加は常に有効か？",
+                  "answer": "散乱やグレアにより限界がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "200000mは自然界の上限か？",
+                  "answer": "コードの許容範囲であり上限保証ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "MAEの比較条件は？",
+                  "answer": "時刻・地点・単位などを整合する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備点検の記録項目は？",
+                  "answer": "光学窓、校正、電源、通信、時刻、設置条件。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "attenuation": {
+            "path": "figures/WX.57/attenuation.svg",
+            "alt": "光の指数減衰",
+            "caption": "均質大気での直接光減衰",
+            "source": "自作・仮想計算"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world500_catalog.json",
+          "section": "WX.57、m、24時刻最小",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ADAPTER",
+          "organization": "NEXUS",
+          "title": "extra520.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra520.py",
+          "section": "visibility、min、0〜200000m",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "光学・観測工学。個別出題未照合。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.56",
+          "relation": "高湿度と霧の関連"
+        },
+        {
+          "id": "WX.55",
+          "relation": "湿度と視程は別指標"
+        }
+      ],
+      "related_questions": [],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "固定マスタの地上視程visibilityを単位mで扱い、24正時モデル標本の最小を求める。実測視程、MOR、RVRを区別する。"
+      },
+      "emphasis": {
+        "definition": [
+          "視程"
+        ],
+        "principle": [
+          "消散係数"
+        ],
+        "contrast": [
+          "MOR",
+          "RVR"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "practice": [
+          "照明",
+          "換気"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "WX.57は固定マスタのvisibilityを単位mで扱い、モデルの24正時値の最小を求める。これは現地観測員による肉眼視程とは区別する。対象時刻の間に発生した短時間の濃霧は正時値だけでは捕捉できない可能性がある。",
+            "気象光学距離MORは平行光束の光量が元の5%に低下する距離として扱う。肉眼視程は対象物のコントラストや背景、照明にも依存する。モデルのvisibilityを無条件にMORそのものとみなさず提供元の定義を照合する。",
+            "同一系列から正時を抽出した集合の最小値は全標本の最小値以上となる。仮に正時2000mと1500mの間で300mが発生すれば正時の最小はその低視程を見逃す。異なるモデルと観測には部分集合関係が成立しない。"
+          ],
+          "figures": [
+            "attenuation"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "日最低視程"
+            }
+          ],
+          "refs": [
+            "CAT",
+            "ADAPTER"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "均質な大気で直接光のみを考えると、光束は伝搬距離に対して指数関数的に減衰する。消散係数は散乱と吸収の寄与の和である。散乱光が受光器に入る場合などには測定系の幾何条件も重要になる。",
+            "透過率5%を用いるMORの理想化計算では、消散係数0.8 km⁻¹なら約3.745kmとなる。これは均質大気を仮定した仮想例である。背景の明るさや灯火強度に依存する滑走路視距離をこの式だけで決定しない。",
+            "トンネル内では煙や粉じんによる視認性低下を監視し、換気や交通管理設備との関係を考える。屋外気象モデルの視程から換気機の運転設定を直接決定しない。施設固有の設計条件と安全手順を優先する。"
+          ],
+          "figures": [
+            "attenuation"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "光の減衰"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "気象光学距離の計算"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "道路とトンネル"
+            }
+          ],
+          "refs": [
+            "CAT",
+            "ADAPTER"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "日最低視程",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "視程と光学距離",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "霧と湿度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "降水とエアロゾル",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 4,
+              "title": "単位と日界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "光の減衰",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "気象光学距離の計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "粒子の散乱",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "水滴と粒径分布",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "非均質な大気",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "標本化の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "欠測と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "低視程継続時間",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "観測機器の差",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 4,
+              "title": "誤差評価",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "道路とトンネル",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "照明設備",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "航空とRVR",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 3,
+              "title": "自治体設備保全",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
