@@ -27,6 +27,15 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
 
     def route_request(route):
         url = route.request.url
+        if url.startswith("https://fixture.test/assets/exoplanets/gallery/"):
+            name = url.rsplit("/", 1)[1]
+            if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024b.webp"}:
+                route.fulfill(
+                    path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp"
+                )
+            else:
+                route.abort()
+            return
         requests.append(url)
         if url == "https://fixture.test/":
             route.fulfill(
@@ -97,6 +106,48 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
     return page, launch, panel, requests
 
 
+def verify_planet_gallery(page, panel):
+    expected_gallery = {
+        "PDS 70 b": ("eso1821a", "観測画像", "ESO/A. Müller et al."),
+        "AB Pic b": ("eso0515d", "観測画像", "ESO"),
+        "2MASS J12073346-3932539 b": ("eso0515a", "観測画像", "ESO"),
+        "bet Pic b": ("eso1024b", "想像図", "ESO/L. Calçada"),
+    }
+    assert panel.locator("article img").count() == 4
+    assert panel.locator("article").first.locator("img").get_attribute("alt").endswith("観測画像")
+    for name, (file, kind, credit) in expected_gallery.items():
+        card = panel.locator("article").filter(
+            has=page.get_by_role("heading", name=name, exact=True)
+        )
+        photo = card.locator("img")
+        photo.scroll_into_view_if_needed()
+        photo.evaluate("el => el.decode()")
+        assert photo.evaluate(
+            "el => el.naturalWidth > 0 && el.clientWidth <= el.parentElement.clientWidth"
+        )
+        assert photo.get_attribute("alt") == name + "：" + kind
+        assert photo.get_attribute("src") == "./assets/exoplanets/gallery/" + file + ".webp"
+        source = card.get_by_role("link", name=kind + "・" + credit + "（原典）", exact=True)
+        assert source.get_attribute("href") == "https://www.eso.org/public/images/" + file + "/"
+        license_link = card.get_by_role("link", name="CC BY 4.0", exact=True)
+        assert license_link.get_attribute("href") == "https://creativecommons.org/licenses/by/4.0/"
+        assert card.get_by_text("掲載用WebP変換画像", exact=True).is_visible()
+        card.get_by_text("地球との大きさ比較", exact=True).click()
+        assert card.locator("details .nx-discovery-art").is_visible()
+    first_art = panel.locator("article").first.locator(".nx-discovery-art").first
+    first_art.locator("img").evaluate(
+        "el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }"
+    )
+    first_art.get_by_text("画像を読み込めませんでした", exact=True).wait_for()
+    assert first_art.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較").is_visible()
+    assert first_art.locator("img").count() == 0
+    sort = panel.get_by_role("combobox", name="惑星を並べ替える")
+    sort.select_option("")
+    first = panel.locator("article").first
+    assert first.get_by_role("heading", name="11 Com b", exact=True).count() == 1
+    sort.select_option("gallery")
+
+
 def run(browser, width):
     page, launch, panel, requests = setup_page(
         browser,
@@ -159,10 +210,11 @@ def run(browser, width):
     panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
     assert panel.locator("article").count() == 24
     assert len(requests) == 3, requests
-    assert panel.get_by_role("heading", name="11 Com b", exact=True).count() == 1
+    verify_planet_gallery(page, panel)
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
+    assert panel.locator("article img").count() == 0
     earthlike = panel.locator("article").filter(
         has=page.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
     )
@@ -473,4 +525,10 @@ if __name__ == "__main__":
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
+            page, launch, panel, _requests = setup_page(browser, 768, set())
+            launch.click()
+            panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+            panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+            verify_planet_gallery(page, panel)
+            page.close()
             browser.close()
