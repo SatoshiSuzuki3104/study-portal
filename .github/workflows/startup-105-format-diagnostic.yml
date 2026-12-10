@@ -1,42 +1,29 @@
-name: NEXUS exact formatting diagnostic
+name: NEXUS read-only e-Gov parser verification
 on:
   push:
     branches: [diagnostic/startup-105-format]
 permissions:
   contents: read
 jobs:
-  format:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fc0f0fd3211d97fb14f3bbf8cf2cd699bf7a5392
+          ref: 8903b00a08585a63000ebec96c6d89aa0303f0d5
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python -m pip install -r tests/requirements-core.txt -r tests/requirements-style.txt
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify and export exact formatted source
+      - name: Verify parser and full existing preflight without provider access
         run: |
-          target=frontend/expansion/research/observation-handoff.mjs
-          test "$(git hash-object "$target")" = "36f1ba771b3a7bac5746ca4a8792650567dbcc96"
-          node node_modules/prettier/bin/prettier.cjs --debug-check "$target"
-          node node_modules/prettier/bin/prettier.cjs --write "$target"
-          node node_modules/prettier/bin/prettier.cjs --check "$target"
-          node --check "$target"
-          node --test tests/frontend/observation-research-handoff.test.cjs
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const crypto = require('node:crypto');
-          const cp = require('node:child_process');
-          const file = 'frontend/expansion/research/observation-handoff.mjs';
-          const bytes = fs.readFileSync(file);
-          const encoded = bytes.toString('base64');
-          console.log('FMTMETA:0:' + bytes.length + ':' + crypto.createHash('sha256').update(bytes).digest('hex'));
-          console.log('FMTBLOB:0:' + cp.execFileSync('git', ['hash-object', file], {encoding:'utf8'}).trim());
-          for (let offset = 0; offset < encoded.length; offset += 2000) {
-            console.log('FMTDATA:0:' + offset + ':' + encoded.slice(offset, offset + 2000));
-          }
-          NODE
-          git diff --stat -- "$target"
+          test "$(git rev-parse HEAD)" = "8903b00a08585a63000ebec96c6d89aa0303f0d5"
+          python -m unittest discover -s world_backend -p test_egov_law_updates.py -v
+          python scripts/preflight.py --fail-fast
+          git diff --exit-code
