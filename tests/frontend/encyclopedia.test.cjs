@@ -673,15 +673,24 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       append(...children) {
         this.children.push(...children);
       },
+      appendChild(child) {
+        this.append(child);
+        return child;
+      },
       setAttribute(key, val) {
         this.attrs[key] = String(val);
       },
     };
   }
-  const source = officialTemplate.slice(
-    officialStart,
-    officialTemplate.indexOf('  function renderDepthSelector(c)'),
-  );
+  const source =
+    officialTemplate.slice(
+      officialTemplate.indexOf('  function svgElement('),
+      officialTemplate.indexOf('  function graph('),
+    ) +
+    officialTemplate.slice(
+      officialStart,
+      officialTemplate.indexOf('  function renderDepthSelector(c)'),
+    );
   const renderer = vm.runInNewContext(source + '\nrenderOfficialIndicator', {
     E: node,
     fmt: (value) => String(value),
