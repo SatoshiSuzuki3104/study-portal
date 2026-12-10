@@ -167,7 +167,7 @@
     );
     return p;
   }
-  function put(k, v) {
+  function put(k, v, { afterCommit = false } = {}) {
     if (!isState(k)) throw Error('不正な保存キー');
     if (!ready || fault) throw fault || Error('IndexedDB準備中');
     const raw = JSON.stringify(v),
@@ -186,6 +186,7 @@
         };
       }),
     );
+    if (afterCommit) return p.then(() => cache.set(k, raw));
     cache.set(k, raw);
     p.catch(() => {});
     return p;
