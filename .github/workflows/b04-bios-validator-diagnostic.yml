@@ -14,34 +14,14 @@ jobs:
       matrix:
         include:
           - pr: 463
-            head: '37971f9a7a2c818d487e8a091eee5c345b14506f'
-            ids: 'GHG.01 GHG.02 GHG.03 GHG.05 GHG.06 GHG.07'
-            files: 62
+            head: '525f2a0a4f8fc08b51d7bd4fb4acf47d52710e87'
+            ids: 'GHG.01'
+            files: 13
             paths: |
               assets/world-encyclopedia/items/GHG.01.json
               assets/world-encyclopedia/status/GHG.01.json
               assets/world-encyclopedia/figures/GHG.01
               assets/world-encyclopedia/notes/GHG.01
-              assets/world-encyclopedia/items/GHG.02.json
-              assets/world-encyclopedia/status/GHG.02.json
-              assets/world-encyclopedia/figures/GHG.02
-              assets/world-encyclopedia/notes/GHG.02
-              assets/world-encyclopedia/items/GHG.03.json
-              assets/world-encyclopedia/status/GHG.03.json
-              assets/world-encyclopedia/figures/GHG.03
-              assets/world-encyclopedia/notes/GHG.03
-              assets/world-encyclopedia/items/GHG.05.json
-              assets/world-encyclopedia/status/GHG.05.json
-              assets/world-encyclopedia/figures/GHG.05
-              assets/world-encyclopedia/notes/GHG.05
-              assets/world-encyclopedia/items/GHG.06.json
-              assets/world-encyclopedia/status/GHG.06.json
-              assets/world-encyclopedia/figures/GHG.06
-              assets/world-encyclopedia/notes/GHG.06
-              assets/world-encyclopedia/items/GHG.07.json
-              assets/world-encyclopedia/status/GHG.07.json
-              assets/world-encyclopedia/figures/GHG.07
-              assets/world-encyclopedia/notes/GHG.07
     steps:
       - uses: actions/checkout@v4
         with:
