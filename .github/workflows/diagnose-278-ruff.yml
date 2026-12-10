@@ -1,4 +1,4 @@
-name: NEXUS GHG integrated candidate verification
+name: NEXUS research note preservation verification
 on:
   push:
     branches: [diagnostics/278-pinned-ruff-20261210]
@@ -7,71 +7,100 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f2818e432f4d059386c241eb6560c56c526e1d7e
+          ref: 335e33d5736357e69bdd791fbe4d2a138e8de99c
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r tests/browser/requirements.txt
-      # Standard preflight already passed for the exact candidate in run 48560048182.
-      - run: test "$(git rev-parse HEAD)" = "f2818e432f4d059386c241eb6560c56c526e1d7e"
-      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          ref: 0120ca96eba3be33d69238985d9016aaaac75a0f
-          path: diagnostic
-          persist-credentials: false
-          sparse-checkout: |
-            diagnostics/b04_render.py
-          sparse-checkout-cone-mode: false
-      - name: Stage the already validated six authored lessons
+          node-version: '22'
+      - run: python -m pip install -r tests/requirements-core.txt -r tests/requirements-style.txt -r tests/browser/requirements.txt
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact candidate regression
         run: |
-          set -euo pipefail
-          test "$(git -C diagnostic rev-parse HEAD)" = "0120ca96eba3be33d69238985d9016aaaac75a0f"
-          PACK="$RUNNER_TEMP/b04-pack"
-          mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
-          for id in GHG.01 GHG.02 GHG.03 GHG.05 GHG.06 GHG.07; do
-            for kind in items status; do
-              cp "assets/world-encyclopedia/$kind/$id.json" "$PACK/assets/world-encyclopedia/$kind/"
-            done
-            for kind in figures notes; do
-              cp -r "assets/world-encyclopedia/$kind/$id" "$PACK/assets/world-encyclopedia/$kind/"
-            done
-          done
+          test "$(git rev-parse HEAD)" = "335e33d5736357e69bdd791fbe4d2a138e8de99c"
+          node --test tests/frontend/paper-research-lab.test.cjs
+          python scripts/preflight.py --fail-fast
       - run: python -m playwright install --with-deps chromium
-      - name: Reuse actual content renderer for six lessons
+      - name: Existing storage and research note browser regressions
         run: |
+          python tests/browser/test_storage.py
           python - <<'PY'
+          import json
           from pathlib import Path
-          import os
-          p = Path("diagnostic/diagnostics/b04_render.py")
-          s = p.read_text()
-          old = 'ids=["AGR.01","AGR.02","AGR.03","AGR.04","AGR.05","AGR.06"]'
-          new = 'ids=["GHG.01","GHG.02","GHG.03","GHG.05","GHG.06","GHG.07"]'
-          assert s.count(old) == 1
-          s = s.replace(old, new).replace("groups:{AGR:'農業'}", "groups:{GHG:'温室効果ガス'}")
-          # L3 is the authored expert subset; L4 still checks all 4 x 5 chapters.
-          old_count = 'assert d.locator("article.world526-article .world526-chapter").count()==20'
-          new_count = 'assert d.locator("article.world526-article .world526-chapter").count()==len(e["learning_depth"]["L3"]["chapters"])==9'
-          assert s.count(old_count) == 1
-          s = s.replace(old_count, new_count)
-          # Prior run 48561146665 verified every block; this follow-up checks titles only.
-          marker = '        verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L1"]["figures"]))'
-          assert s.count(marker) == 1
-          s = s.replace(marker, '        pass')
-          marker = '        verify_blocks([{"type":"figure"}]*len(e["learning_depth"]["L2"]["figures"]))'
-          assert s.count(marker) == 1
-          s = s.replace(marker, '        pass')
-          marker = '        counts=verify_blocks(blocks)'
-          assert s.count(marker) == 1
-          s = s.replace(marker, '        expected_titles=[e["article"]["sections"][ref["tab"]][ref["index"]]["title"] for ref in e["learning_depth"]["L3"]["chapters"]]\n        actual_titles=d.locator("article.world526-article .world526-chapter > h3").all_text_contents()\n        assert actual_titles==expected_titles,(i,stage,actual_titles,expected_titles)\n        print("TITLE PASS",i,len(actual_titles),flush=True)')
-          marker = '            observed=verify_blocks([b for c in e["article"]["sections"][tab] for b in c["blocks"]])'
-          assert s.count(marker) == 1
-          s = s.replace(marker, '            expected=[c["title"] for c in e["article"]["sections"][tab]]\n            actual=d.locator("article.world526-article .world526-chapter > h3").all_text_contents()\n            assert actual==expected,(i,stage,actual,expected)\n            print("TAB TITLE PASS",i,tab,len(actual),flush=True)\n            observed={"math":0,"figure":0,"quiz":0}')
-          s = s.replace('"ITEM PASS"', '"TITLE CHECK PASS"')
-          Path(os.environ["RUNNER_TEMP"], "b04_render.py").write_text(s)
+          from urllib.parse import urlsplit, unquote
+          from playwright.sync_api import sync_playwright
+          root = Path.cwd()
+          origin = "https://research-fixture.nexus.test"
+          url = origin + "/app.html"
+          note = {"version":1,"question":"隔離試験の問い","context":"","findings":[],"unknowns":["未確認"],"nextSteps":["原典確認"],"sources":[]}
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              for width in (390,1200):
+                  context = browser.new_context(viewport={"width":width,"height":850}, service_workers="block")
+                  page = context.new_page()
+                  def serve(route):
+                      u = urlsplit(route.request.url)
+                      if u.netloc != "research-fixture.nexus.test":
+                          route.abort()
+                          return
+                      name = unquote(u.path).lstrip("/")
+                      asset = root / ("技術資格 Study Portal Ver.2.6.html" if name=="app.html" else name)
+                      if not asset.is_file() or not asset.resolve().is_relative_to(root):
+                          route.abort()
+                          return
+                      route.fulfill(path=asset)
+                  page.route("**/*", serve)
+                  page.on("dialog", lambda d: d.accept())
+                  def start():
+                      page.goto(url, wait_until="domcontentloaded")
+                      page.locator("#storageStartup").wait_for(state="hidden", timeout=60000)
+                      page.wait_for_function("portalDB.ready && !portalDB.fault && typeof paperRenderResearchNotes === 'function' && window.portalDiscoveryContext?.()?.scope === 'guest'")
+                      page.evaluate("""() => {
+                          const previous = document.getElementById('paperResearchNotes');
+                          if (previous) previous.remove();
+                          const host = document.createElement('section');
+                          document.body.append(host);
+                          paperRenderResearchNotes(host);
+                          host.querySelector('details').open = true;
+                      }""")
+                      return page.locator("#paperResearchNotes")
+                  box = start()
+                  assert page.evaluate("window.sp414RegistrationBlock()") == ""
+                  before = page.evaluate("JSON.stringify(paperData().researchNotes)")
+                  box.locator("#paperResearchNoteInput").fill(json.dumps(note,ensure_ascii=False))
+                  box.get_by_role("button",name="形式検査・内容確認",exact=True).click()
+                  box.get_by_text("形式検査合格。原典・内容の正確性は未検証です。").wait_for()
+                  page.evaluate("window.fixtureGuard=window.sp414RegistrationBlock; window.sp414RegistrationBlock=()=> 'fixture blocked'")
+                  box.get_by_role("button",name="研究ライブラリに保存",exact=True).click()
+                  box.get_by_text("fixture blocked",exact=True).wait_for()
+                  assert page.evaluate("JSON.stringify(paperData().researchNotes)") == before
+                  page.evaluate("window.sp414RegistrationBlock=window.fixtureGuard")
+                  result = page.evaluate("""async () => {
+                      let touched = false;
+                      try { await paperResearchLibraryPersist('not-the-active-scope',()=>{touched=true}); }
+                      catch (_) { return !touched; }
+                      return false;
+                  }""")
+                  assert result
+                  box.get_by_role("button",name="研究ライブラリに保存",exact=True).click()
+                  box.get_by_text("端末保存処理完了。クラウド反映は同期状態をご確認ください。",exact=True).wait_for()
+                  box.get_by_role("button",name="読込：隔離試験の問い",exact=True).wait_for()
+                  box = start()
+                  box.get_by_role("button",name="読込：隔離試験の問い",exact=True).wait_for()
+                  box.get_by_role("button",name="読込：隔離試験の問い",exact=True).click()
+                  assert json.loads(box.locator("#paperResearchNoteInput").input_value())["question"] == note["question"]
+                  box.get_by_role("button",name="削除",exact=True).click()
+                  box.get_by_text("端末保存処理完了。クラウド反映は同期状態をご確認ください。",exact=True).wait_for()
+                  box = start()
+                  assert box.get_by_role("button",name="読込：隔離試験の問い",exact=True).count()==0
+                  assert page.evaluate("Object.keys(paperData().researchNotes).length") == 0
+                  print("RESEARCH_BROWSER_PASS",width,"guest blocked-write scope-mismatch save reload load delete reload",flush=True)
+                  context.close()
+              browser.close()
           PY
-          python "$RUNNER_TEMP/b04_render.py"
