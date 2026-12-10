@@ -1,29 +1,42 @@
-name: NEXUS read-only e-Gov parser verification
+name: NEXUS exact research test formatting
 on:
   push:
     branches: [diagnostic/startup-105-format]
 permissions:
   contents: read
 jobs:
-  verify:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6ff1372db73a1930e10b4ef92b917a24636da032
+          ref: 1edb447ac087eb9ace9f140badba7e84e898e727
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install -r tests/requirements-core.txt -r tests/requirements-style.txt
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify parser and full existing preflight without provider access
+      - name: Format and verify exact test
         run: |
-          test "$(git rev-parse HEAD)" = "6ff1372db73a1930e10b4ef92b917a24636da032"
-          python -m unittest discover -s world_backend -p test_egov_law_updates.py -v
-          python scripts/preflight.py --fail-fast
-          git diff --exit-code
+          target=tests/frontend/science-analysis-session.test.cjs
+          test "$(git hash-object "$target")" = "6b0f91e81b19cc6d31508d1779814eaf63d69421"
+          node node_modules/prettier/bin/prettier.cjs --debug-check "$target"
+          node node_modules/prettier/bin/prettier.cjs --write "$target"
+          node node_modules/prettier/bin/prettier.cjs --check "$target"
+          node --check "$target"
+          node --test "$target"
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const cp = require('node:child_process');
+          const file = 'tests/frontend/science-analysis-session.test.cjs';
+          const bytes = fs.readFileSync(file);
+          const encoded = bytes.toString('base64');
+          console.log('FMTMETA:0:' + bytes.length + ':' + crypto.createHash('sha256').update(bytes).digest('hex'));
+          console.log('FMTBLOB:0:' + cp.execFileSync('git', ['hash-object', file], {encoding:'utf8'}).trim());
+          for (let offset = 0; offset < encoded.length; offset += 2000) {
+            console.log('FMTDATA:0:' + offset + ':' + encoded.slice(offset, offset + 2000));
+          }
+          NODE
+          git diff --stat -- "$target"
