@@ -753,7 +753,9 @@ test('all 700 indicator cards dispatch without a generic fallback', () => {
       fingerprint = Math.imul(fingerprint ^ value.charCodeAt(i), 16777619) >>> 0;
     }
   }
-  assert.equal(fingerprint, 1028048254);
+  assert.equal(fingerprint, 664341499);
+  assert.match(backgrounds.get('WX.01'), /M700 43V28M700 159v15/);
+  assert.doesNotMatch(backgrounds.get('WX.01'), /url\(#fade\)/);
   assert.match(backgrounds.get('SOC.39'), /rx='13'/);
   assert.doesNotMatch(backgrounds.get('SOC.39'), /<circle/);
   assert.match(backgrounds.get('TRD.04'), /EXPORT \/ IMPORT/);
@@ -829,4 +831,23 @@ test('report background payload and generated JS transfer sizes', () => {
   assert.ok(bundle.brotli <= 119484, 'Brotli bundle budget');
   assert.ok(background.gzip <= 26225, 'gzip background budget');
   assert.ok(background.brotli <= 20554, 'Brotli background budget');
+});
+
+test('default detail opens the newest target period even when an older year was fetched later', () => {
+  const source = read('frontend/encyclopedia/encyclopedia.template.js');
+  const sort = vm.runInNewContext(
+    source.slice(
+      source.indexOf('  function latestDetailRows'),
+      source.indexOf('  function open(b,'),
+    ) + 'latestDetailRows',
+  );
+  const rows = [
+    ['2023-12-31', '2026-12-09'],
+    ['2024-12-31', '2026-12-07'],
+    ['2024-12-31', '2026-12-08'],
+  ].map(([targetDate, fetchedAt]) => ({
+    local_date: targetDate,
+    payload: { fetched_at: fetchedAt },
+  }));
+  assert.deepEqual(Array.from(sort(rows)), [rows[2], rows[1], rows[0]]);
 });

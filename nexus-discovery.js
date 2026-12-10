@@ -771,6 +771,26 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
+      P34: [
+        'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
+        'Public Domain',
+      ],
+      P35: [
+        'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'CC BY 2.0',
+      ],
+      P04: [
+        'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
+        'https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png',
+        'CC BY-SA 3.0',
+      ],
+      P22: [
+        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/f/f7/Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'Public Domain',
+      ],
       P41: [
         'https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg',
@@ -1218,6 +1238,8 @@
     if (supplemental && photo.license === 'CC0 1.0')
       license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 2.0')
+      license.href = 'https://creativecommons.org/licenses/by/2.0/';
     if (supplemental && photo.license === 'CC BY 2.5')
       license.href = 'https://creativecommons.org/licenses/by/2.5/';
     if (supplemental && photo.license === 'CC BY 3.0')
@@ -1888,23 +1910,6 @@
     return radiusBands.find(([, , lower, upper]) => radius > lower && radius <= upper)[0];
   }
   const planetImages = new Map();
-  for (const [name, slug, file = slug] of [
-    ['55 Cnc e', '55-cancri-e'],
-    ['Kepler-186 f', 'kepler-186-f'],
-    ['GJ 436 b', 'gj-436-b'],
-    ...Array.from('bcdefgh', (letter) => ['TRAPPIST-1 ' + letter, 'trappist-1-' + letter]),
-    ['11 Com b', '11-comae-berenices-b', 'gas-giant'],
-    ['11 UMi b', '11-ursae-minoris-b', 'gas-giant'],
-    ['14 And b', '14-andromedae-b', 'gas-giant'],
-    ['51 Peg b', '51-pegasi-b', 'gas-giant'],
-  ]) {
-    planetImages.set(name, {
-      file,
-      kind: file === 'gas-giant' ? 'ガス惑星の代表イラスト' : '想像図',
-      credit: 'NASA Science',
-      source: 'https://science.nasa.gov/exoplanet-catalog/' + slug + '/',
-    });
-  }
   for (const [name, file, kind, credit] of [
     ['PDS 70 b', 'eso1821a', '観測画像', 'ESO/A. Müller et al.'],
     ['AB Pic b', 'eso0515d', '観測画像', 'ESO'],
@@ -1916,13 +1921,14 @@
       kind,
       credit,
       source: 'https://www.eso.org/public/images/' + file + '/',
+      license: 'https://creativecommons.org/licenses/by/4.0/',
     });
   }
   function galleryRank(planet) {
     const image = planetImages.get(planet.pl_name);
     if (!image) return 3;
     if (image.kind === '観測画像') return 0;
-    return image.file === 'gas-giant' ? 2 : 1;
+    return 1;
   }
   function planetImageCard(planet, image) {
     const art = node('div', 'nx-discovery-art');
@@ -1933,7 +1939,10 @@
     photo.addEventListener(
       'error',
       () => {
-        art.replaceChildren(node('span', '', '画像を読み込めませんでした'));
+        art.replaceChildren(
+          node('span', '', '画像を読み込めませんでした'),
+          ...planetSizeDiagram(planet).childNodes,
+        );
       },
       { once: true },
     );
@@ -2327,8 +2336,13 @@
         const article = node('article', 'nx-discovery-card');
         const image = planetImages.get(p.pl_name);
         article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
-        if (image)
-          article.append(planetLink(image.kind + '・' + image.credit + '（原典）', image.source));
+        if (image) {
+          article.append(
+            planetLink(image.kind + '・' + image.credit + '（原典）', image.source),
+            planetLink('CC BY 4.0', image.license),
+            node('small', '', '掲載用WebP変換画像'),
+          );
+        }
         article.append(
           node('small', 'nx-discovery-category', '太陽系外惑星'),
           node('h3', '', p.pl_name),
@@ -2457,7 +2471,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=22', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=23', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
