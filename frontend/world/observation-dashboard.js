@@ -3724,7 +3724,7 @@ function createObservationDashboard({
     const ticks = chartAxisTicks(b, card.style === 'clock');
     const x0 = chartAxisLeft(ticks),
       x1 = 715,
-      y0 = 44, // Reserve room for taller fallback-font glyphs in narrow SVGs.
+      y0 = 54, // Reserve room for taller fallback-font glyphs in narrow SVGs.
       y1 = 250,
       days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
     const barW = chartBarWidth(x1 - x0, days, series.length);
@@ -3798,7 +3798,7 @@ function createObservationDashboard({
     }
     put(
       'text',
-      { x: 4, y: 22, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
+      { x: 12, y: 28, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
     );
     if (style === 'line' && card.period === 'day') {

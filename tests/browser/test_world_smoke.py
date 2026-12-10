@@ -2524,7 +2524,7 @@ def main():
                             if (box.x < -0.5 || box.y < -0.5 ||
                                 box.x + box.width > 740.5 ||
                                 box.y + box.height > top.y - 1)
-                                failures.push(text);
+                                failures.push({text, box: box.toJSON(), tickTop: top.y});
                         }
                     } finally {
                         unit.textContent = previous;
