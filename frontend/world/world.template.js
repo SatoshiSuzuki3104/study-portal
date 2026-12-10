@@ -6272,87 +6272,101 @@
         cat.append(d);
         continue;
       }
-      for (let m of ms) {
-        let x = el('div', '', 'world500-item');
-        x.append(
-          iconHeader524(m.id, el('strong', m.id + '　' + m.name), encButton(m.id)),
-          el('small', m.stage === 'adapter_unverified' ? '取得コードあり・運用未検証' : '未実装'),
-          el('small', m.blocker || ''),
-        );
-        if (periodicIds.has(m.id)) {
-          const n = periods.get(m.id) || [];
+      appendObservationDetailOnOpen(d, (fragment) => {
+        for (let m of ms) {
+          let x = el('div', '', 'world500-item');
           x.append(
-            el(
-              'small',
-              n.length
-                ? '期間統計の保存値あり（専用欄参照）'
-                : periodStatus || '期間統計の保存値なし（専用欄・取得ログ参照）',
-            ),
+            iconHeader524(m.id, el('strong', m.id + '　' + m.name), encButton(m.id)),
+            el('small', m.stage === 'adapter_unverified' ? '取得コードあり・運用未検証' : '未実装'),
+            el('small', m.blocker || ''),
           );
-          const latestDay = n.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
-          attachMetricKinds(
-            x,
-            m.id,
-            n.filter((r) => r.local_date === latestDay),
-            periodStatus ? '保存値未確認' : '保存値なし',
-          );
-          d.append(x);
-          continue;
-        }
-        let rs = [...astronomyRows(m.id, grouped.get(m.id) || [], astronomySelection)].sort(
-          (a, b) => b.payload.fetched_at.localeCompare(a.payload.fetched_at),
-        );
-        if (code === 'WX') rs = observationFirst(rs);
-        if (m.id === 'AIR.07') {
-          x.append(air07Panel(rs));
-          attachMetricKinds(x, m.id, rs);
-          d.append(x);
-          continue;
-        }
-        if (osakaAirSupports(m.id)) {
-          x.append(osakaAirPanel(m.id, rs));
-          attachMetricKinds(x, m.id, rs);
-          d.append(x);
-          continue;
-        }
-        if (!rs.length) {
-          x.append(
-            el(
-              'p',
-              m.supported
-                ? currentDate > today()
-                  ? '— 未来の観測は対象時刻前・予報等は未取得'
-                  : '— 保存データなし（未取得・未公表・欠測等は取得ログ参照）'
-                : '— 未対応・無効',
-              'muted',
-            ),
-          );
-        } else {
-          let groups = new Map();
-          for (let r of rs) {
-            let k = r.data_type + '|' + r.source_id + '|' + r.location_id;
-            if (!groups.has(k)) groups.set(k, []);
-            groups.get(k).push(r);
+          if (periodicIds.has(m.id)) {
+            const n = periods.get(m.id) || [];
+            x.append(
+              el(
+                'small',
+                n.length
+                  ? '期間統計の保存値あり（専用欄参照）'
+                  : periodStatus || '期間統計の保存値なし（専用欄・取得ログ参照）',
+              ),
+            );
+            const latestDay = n.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
+            attachMetricKinds(
+              x,
+              m.id,
+              n.filter((r) => r.local_date === latestDay),
+              periodStatus ? '保存値未確認' : '保存値なし',
+            );
+            fragment.append(x);
+            continue;
           }
-          for (let list of groups.values()) {
-            x.append(rowDetail(list[0]));
-            if (list.length > 1) {
-              let h = el('details');
-              h.append(el('summary', '過去の取得スナップショット ' + (list.length - 1) + '件'));
-              appendObservationDetailOnOpen(h, (fragment) => {
-                for (let r of list.slice(1)) fragment.append(rowDetail(r));
-              });
-              x.append(h);
+          let rs = [...astronomyRows(m.id, grouped.get(m.id) || [], astronomySelection)].sort(
+            (a, b) => b.payload.fetched_at.localeCompare(a.payload.fetched_at),
+          );
+          if (code === 'WX') rs = observationFirst(rs);
+          if (m.id === 'AIR.07') {
+            x.append(air07Panel(rs));
+            attachMetricKinds(x, m.id, rs);
+            fragment.append(x);
+            continue;
+          }
+          if (osakaAirSupports(m.id)) {
+            x.append(osakaAirPanel(m.id, rs));
+            attachMetricKinds(x, m.id, rs);
+            fragment.append(x);
+            continue;
+          }
+          if (!rs.length) {
+            x.append(
+              el(
+                'p',
+                m.supported
+                  ? currentDate > today()
+                    ? '— 未来の観測は対象時刻前・予報等は未取得'
+                    : '— 保存データなし（未取得・未公表・欠測等は取得ログ参照）'
+                  : '— 未対応・無効',
+                'muted',
+              ),
+            );
+          } else {
+            let groups = new Map();
+            for (let r of rs) {
+              let k = r.data_type + '|' + r.source_id + '|' + r.location_id;
+              if (!groups.has(k)) groups.set(k, []);
+              groups.get(k).push(r);
+            }
+            for (let list of groups.values()) {
+              x.append(rowDetail(list[0]));
+              if (list.length > 1) {
+                let h = el('details');
+                h.append(el('summary', '過去の取得スナップショット ' + (list.length - 1) + '件'));
+                appendObservationDetailOnOpen(h, (fragment) => {
+                  for (let r of list.slice(1)) fragment.append(rowDetail(r));
+                });
+                x.append(h);
+              }
             }
           }
+          attachMetricKinds(x, m.id, rs);
+          fragment.append(x);
         }
-        attachMetricKinds(x, m.id, rs);
-        d.append(x);
-      }
+      });
       cat.append(d);
     }
   }
+  let observationRenderFrame = null;
+  function scheduleObservationRender(serial) {
+    if (observationRenderFrame !== null) return;
+    observationRenderFrame = requestAnimationFrame(() => {
+      observationRenderFrame = null;
+      if (serial === token) render();
+    });
+  }
   function render() {
+    if (observationRenderFrame !== null) {
+      cancelAnimationFrame(observationRenderFrame);
+      observationRenderFrame = null;
+    }
     const grouped = groupObservationRows(current);
     dashboard($('world500Metrics'), grouped);
     auditPanel($('world500Metrics'), grouped);
@@ -6544,7 +6558,7 @@
               if (serial !== token) return;
               marineSamplingFailed.add(id);
             }
-            if (serial === token) render();
+            if (serial === token) scheduleObservationRender(serial);
           }),
       );
       const upperGapTask = Promise.allSettled(
@@ -6560,7 +6574,7 @@
               if (serial !== token) return;
               upperGapFailed.add(id);
             }
-            if (serial === token) render();
+            if (serial === token) scheduleObservationRender(serial);
           }),
       );
       const comparisonTask = (async () => {
