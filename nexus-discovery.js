@@ -180,11 +180,10 @@
     const records = Object.create(null);
     if (value?.records && typeof value.records === 'object') {
       for (const [id, entry] of Object.entries(value.records)) {
-        const externalId =
-          /^(?:planet:|earth:).{1,1000}$/.test(id) &&
-          [...id].every((char) => char.charCodeAt(0) >= 32);
-        if (!ids.has(id) && !externalId && !(id.startsWith('lab:') && allowed.has(id.slice(4))))
-          continue;
+        const externalId = /^(?:planet:|earth:).{1,1000}$/.test(id);
+        const printableId = [...id].every((char) => char.charCodeAt(0) >= 32);
+        const laboratoryId = id.startsWith('lab:') && allowed.has(id.slice(4));
+        if (!ids.has(id) && !(externalId && printableId) && !laboratoryId) continue;
         if (!entry || typeof entry !== 'object') continue;
         const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
         const last = validDay(entry.last) ? entry.last : '';
@@ -722,9 +721,21 @@
     const today = todayKey();
     const current = summarizeRecords(summaryIds, today);
     const overall = summarizeRecords(Object.keys(state.records), today);
-    if (recordSummary)
-      recordSummary.textContent = `発見済み ${current.found} / ${summaryIds.length}｜閲覧済み ${current.viewed} / ${summaryIds.length}｜累積閲覧 ${current.count}回｜本日 ${current.dailyCount}回｜いつでも自由に閲覧できます`;
-    totalSummary.textContent = `全体：発見 ${overall.found}件｜閲覧済み ${overall.viewed}件｜累積閲覧 ${overall.count}回｜本日 ${overall.dailyCount}回`;
+    if (recordSummary) {
+      recordSummary.textContent = [
+        `発見済み ${current.found} / ${summaryIds.length}`,
+        `閲覧済み ${current.viewed} / ${summaryIds.length}`,
+        `累積閲覧 ${current.count}回`,
+        `本日 ${current.dailyCount}回`,
+        'いつでも自由に閲覧できます',
+      ].join('｜');
+    }
+    totalSummary.textContent = [
+      `全体：発見 ${overall.found}件`,
+      `閲覧済み ${overall.viewed}件`,
+      `累積閲覧 ${overall.count}回`,
+      `本日 ${overall.dailyCount}回`,
+    ].join('｜');
   }
   function showRecordSummary(ids) {
     summaryIds = [...new Set(ids)];
@@ -749,8 +760,8 @@
   }
   function updateCardRecord(label, id) {
     const entry = state.records[id];
-    label.textContent =
-      '累積閲覧 ' + (entry?.count || 0) + '回' + (entry?.last ? '｜最終閲覧 ' + entry.last : '');
+    const last = entry?.last ? '｜最終閲覧 ' + entry.last : '';
+    label.textContent = '累積閲覧 ' + (entry?.count || 0) + '回' + last;
   }
   function clearViewObserver() {
     viewObserver?.disconnect();
@@ -781,8 +792,8 @@
           if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
           let changed = false;
           for (const entry of entries) {
-            if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || !entry.target.isConnected)
-              continue;
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+            if (!entry.target.isConnected) continue;
             const card = entry.target.closest('article');
             const itemId = card?.dataset.recordId;
             const countLabel = card?.querySelector('.nx-discovery-view-count');
@@ -803,10 +814,8 @@
     viewObserver.observe(title);
   }
   function earthRecordId(change) {
-    return (
-      'earth:' +
-      JSON.stringify([comparison.today, change.metric, change.location, change.source, change.unit])
-    );
+    const parts = [comparison.today, change.metric, change.location, change.source, change.unit];
+    return 'earth:' + JSON.stringify(parts);
   }
   // Original schematic thumbnails, not photographs or measured data.
   function thumbnail(item) {
