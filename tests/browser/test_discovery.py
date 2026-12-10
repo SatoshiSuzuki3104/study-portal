@@ -30,7 +30,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
         if url.startswith("https://fixture.test/assets/exoplanets/gallery/"):
             name = url.rsplit("/", 1)[1]
             if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024b.webp"}:
-                route.fulfill(path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp")
+                route.fulfill(
+                    path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp"
+                )
             else:
                 route.abort()
             return
