@@ -422,6 +422,14 @@ function paperFiltered() {
     );
   });
   let sort = $('paperSort').value;
+  if (sort === 'views') {
+    if (rows.length < 2) return rows;
+    const counts = new Map();
+    for (const event of Object.values(paperData().events)) {
+      if (event.kind === 'view') counts.set(event.id, (counts.get(event.id) || 0) + 1);
+    }
+    return rows.sort((a, b) => (counts.get(a[0]) || 0) - (counts.get(b[0]) || 0));
+  }
   return rows.sort((a, b) =>
     sort === 'year'
       ? (b[1].year || 0) - (a[1].year || 0)
@@ -429,9 +437,7 @@ function paperFiltered() {
         ? (a[1].year || 0) - (b[1].year || 0)
         : sort === 'importance'
           ? (b[1].importance || 0) - (a[1].importance || 0)
-          : sort === 'views'
-            ? paperViews(a[0]) - paperViews(b[0])
-            : String(b[1].created).localeCompare(String(a[1].created)),
+          : String(b[1].created).localeCompare(String(a[1].created)),
   );
 }
 function paperViews(id) {

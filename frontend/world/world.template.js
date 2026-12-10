@@ -1073,6 +1073,7 @@
     x.append(v);
     if (b) {
       x.append(el('small', '基準 ' + displayValue(b)));
+      if (z.relativeLabel) x.append(el('small', z.relativeLabel));
       if (z.text === '-') x.append(el('small', z.note));
     } else
       x.append(
@@ -1141,6 +1142,21 @@
       }
     })();
   }
+  function coverageCountLabel(available, total, pending) {
+    if (!pending) return available + ' / ' + total + ' 選択日・期間統計の保存値あり';
+    if (pending === total) return '期間統計未確認（' + total + '項目）';
+    return (
+      '確認済み保存値 ' +
+      available +
+      ' / ' +
+      (total - pending) +
+      ' ｜ 期間統計未確認 ' +
+      pending +
+      '項目（全' +
+      total +
+      '項目）'
+    );
+  }
   function auditPanel(root, grouped) {
     let panel = el('details', '', 'world503-group world517-audit');
     panel.open = auditOpen;
@@ -1155,11 +1171,12 @@
         'summary',
         '全' +
           fullCount +
-          '項目 点検・増減比較 ｜ 選択日・期間統計の保存値あり ' +
-          (grouped.size + periodicCount) +
-          ' / ' +
-          fullCount +
-          (periodStatus ? '（期間統計未確認）' : ''),
+          '項目 点検・増減比較 ｜ ' +
+          coverageCountLabel(
+            grouped.size + periodicCount,
+            fullCount,
+            periodStatus ? periodicIds.size - periodicCount : 0,
+          ),
       ),
       el('p', '大阪府全局は詳細で取得。一覧の急変判定は代表局・既存系列のみ。'),
       el(
@@ -1234,6 +1251,7 @@
       ['available', '保存値あり'],
       ['unsupported', '未実装'],
       ['sharp', '急変あり'],
+      ['top', '変化が大きい上位10項目'],
     ])
       filter.append(new Option(t, v));
     input.value = auditQuery;
@@ -1251,10 +1269,65 @@
       if (!priorByMetric.has(r.metric_id)) priorByMetric.set(r.metric_id, []);
       priorByMetric.get(r.metric_id).push(r);
     }
+    function auditRows(m) {
+      let period = periodicIds.has(m.id),
+        rs = period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || [];
+      if (period) {
+        let latest = new Map();
+        for (let r of rs) {
+          let key = comparisonKey(r),
+            old = latest.get(key);
+          if (
+            !old ||
+            r.local_date > old.local_date ||
+            (r.local_date === old.local_date &&
+              String(r.payload.fetched_at) > String(old.payload.fetched_at))
+          )
+            latest.set(key, r);
+        }
+        rs = [...latest.values()];
+      } else rs = [...latestByKey(rs).values()];
+      if (m.category === 'WX') rs = observationFirst(rs);
+      rs = astronomyRows(m.id, rs, astronomySelection);
+      return rs;
+    }
+    function metricSeverity(rows) {
+      let score = 0;
+      for (const row of rows) {
+        for (const [, date] of compareDates(row)) {
+          if (!date) continue;
+          const base = comparisonIndex.get(JSON.stringify([date, comparisonKey(row)]));
+          const result = changeResult(row, base);
+          if (Number.isFinite(result.severity)) score = Math.max(score, result.severity);
+        }
+      }
+      return score;
+    }
     function draw() {
       groups.replaceChildren();
       let q = input.value.trim().toLowerCase(),
         f = filter.value;
+      const top = new Map();
+      if (f === 'top') {
+        const ranked = WORLD500_CATALOG.filter((m) => {
+          const label = m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category];
+          return !q || label.toLowerCase().includes(q);
+        })
+          .map((m) => ({ id: m.id, score: metricSeverity(auditRows(m)) }))
+          .filter((m) => m.score > 0)
+          .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+          .slice(0, 10);
+        ranked.forEach((m, i) => top.set(m.id, { rank: i + 1, score: m.score }));
+        groups.append(
+          el(
+            'p',
+            '急変上位 ' +
+              ranked.length +
+              '項目｜分類別表示・順位付き。各系列の急変目安に対する倍率で順位付け（前日・7日前・30日前、期間統計は前期比較）。欠測・不完全集計は除外。',
+            'muted',
+          ),
+        );
+      }
       for (let [code, name] of Object.entries(WORLD500_GROUPS)) {
         let group = el('details', '', 'world503-group');
         group.dataset.auditGroup = code;
@@ -1265,31 +1338,16 @@
         };
         let grid = el('div', '', 'world517-audit-grid'),
           count = 0,
-          have = 0;
+          have = 0,
+          pending = 0;
         const missingNames = [];
         const shownMetrics = [];
         const shownAvailable = new Set();
         for (let m of WORLD500_CATALOG.filter((m) => m.category === code)) {
           if (q && !(m.id + ' ' + m.name + ' ' + name).toLowerCase().includes(q)) continue;
-          let period = periodicIds.has(m.id),
-            rs = period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || [];
-          if (period) {
-            let latest = new Map();
-            for (let r of rs) {
-              let key = comparisonKey(r),
-                old = latest.get(key);
-              if (
-                !old ||
-                r.local_date > old.local_date ||
-                (r.local_date === old.local_date &&
-                  String(r.payload.fetched_at) > String(old.payload.fetched_at))
-              )
-                latest.set(key, r);
-            }
-            rs = [...latest.values()];
-          } else rs = [...latestByKey(rs).values()];
-          if (code === 'WX') rs = observationFirst(rs);
-          rs = astronomyRows(m.id, rs, astronomySelection);
+          if (f === 'top' && !top.has(m.id)) continue;
+          const period = periodicIds.has(m.id);
+          const rs = auditRows(m);
           const referenceRows = !rs.length && code === 'SEA' ? marineReferenceRows(m.id) : [];
           const stored = !!(
             rs.length ||
@@ -1316,28 +1374,24 @@
           if (has) {
             have++;
             shownAvailable.add(m.id);
-          } else if (!period || !periodStatus) missingNames.push(m.id + ' ' + m.name);
+          } else if (period && periodStatus) pending++;
+          else missingNames.push(m.id + ' ' + m.name);
           let item = el('article', '', 'world517-audit-item');
           item.dataset.metricId = m.id;
-          item.append(
-            iconHeader524(m.id, el('strong', m.id + ' ' + m.name), encButton(m.id)),
-            el(
-              'small',
-              (period
-                ? '期間統計（' + (m.period_type === 'month' ? '月次' : '年次') + '）'
-                : '日次・時別') +
-                ' ｜ ' +
-                (has
-                  ? '保存値あり'
-                  : !m.supported
-                    ? '未実装'
-                    : /probeのみ|保存.*停止/.test(m.blocker || '')
-                      ? '保存制限あり'
-                      : period
-                        ? periodStatus || '期間統計の保存値なし（理由未確定）'
-                        : missingStatus(m)),
-            ),
-          );
+          if (f === 'top') {
+            const entry = top.get(m.id);
+            item.append(
+              el(
+                'small',
+                '急変順位 ' +
+                  entry.rank +
+                  '位 ｜ 目安の' +
+                  Number(entry.score.toPrecision(3)).toLocaleString('ja-JP') +
+                  '倍',
+                'muted',
+              ),
+            );
+          }
           const selectedDate = currentDate || $('world500Date').value;
           let fallbackRows = [];
           if (!has && !period) {
@@ -1353,6 +1407,38 @@
               fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
             }
           }
+          const live = !has && forecastPreview.get(m.id);
+          const displayed =
+            rs[0] ||
+            live ||
+            (marineSamplingIds.has(m.id) ? referenceRows[0] : null) ||
+            fallbackRows[0] ||
+            referenceRows[0];
+          item.append(
+            iconHeader524(
+              m.id,
+              el('strong', m.id + ' ' + m.name),
+              encButton(m.id, displayed, '観測解説'),
+            ),
+            el(
+              'small',
+              (period
+                ? '期間統計（' + (m.period_type === 'month' ? '月次' : '年次') + '）'
+                : '日次・時別') +
+                ' ｜ ' +
+                (has
+                  ? '保存値あり'
+                  : !m.supported
+                    ? '未実装'
+                    : /probeのみ|保存.*停止/.test(m.blocker || '')
+                      ? '保存制限あり'
+                      : period
+                        ? periodStatus || '期間統計の保存値なし（理由未確定）'
+                        : live
+                          ? '当日の予報・直接取得'
+                          : missingStatus(m)),
+            ),
+          );
           if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
             marineSamplingPanel(item, has ? rs : referenceRows, selectedDate);
           } else if (
@@ -1373,7 +1459,16 @@
               ),
               rowDetail(r),
             );
+          } else if (live) {
+            item.append(
+              ...observationValueHeading(live),
+              el('small', '今日の予報（日平均） ' + selectedDate + ' ｜ Open-Meteo'),
+              el('small', fmt(live.payload.fetched_at) + ' 取得'),
+              rowDetail(live),
+            );
           } else if (!has) {
+            if (selectedDate === today() && FORECAST_FIELDS[m.id])
+              item.append(el('small', forecastNotice));
             if (fallbackRows.length) {
               item.append(el('small', '選択日の値なし・以下は直近の保存参考値'));
               for (const r of fallbackRows) {
@@ -1505,7 +1600,7 @@
               ),
             );
           }
-          const kindRows = has ? rs : referenceRows.concat(fallbackRows);
+          const kindRows = has ? rs : live ? [live] : referenceRows.concat(fallbackRows);
           const unchecked =
             !lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked;
           const periodUnchecked = period && periodStatus;
@@ -1515,8 +1610,7 @@
           grid.append(item);
         }
         if (count) {
-          const countLabel = name + ' ｜ ' + have + ' / ' + count;
-          let summary = countLabel + ' 選択日・期間統計の保存値あり';
+          let summary = name + ' ｜ ' + coverageCountLabel(have, count, pending);
           if (code === 'SEA') {
             const coverage = marineSavedCoverage(shownMetrics, shownAvailable);
             summary +=
@@ -1561,6 +1655,7 @@
               (coverage.unchecked ? '（未確認 ' + coverage.unchecked + '項目）' : '');
           }
           group.append(el('summary', summary));
+          if (pending) group.append(periodLoadButton());
           if (code === 'AST') group.append(astronomyRegionControl(grouped, 'audit'));
           if (code === 'UP') group.append(upperStationPanel());
           if (code === 'SEA') {
@@ -1580,7 +1675,9 @@
           groups.append(group);
         }
       }
-      if (!groups.childNodes.length) groups.append(el('p', '条件に該当する項目なし'));
+      if (!groups.querySelector('[data-audit-group]')) {
+        groups.append(el('p', '条件に該当する項目なし'));
+      }
     }
     input.oninput = () => {
       auditQuery = input.value;
@@ -1658,6 +1755,96 @@
         : null,
     ]);
   }
+  const FORECAST_FIELDS = {
+    'WX.29': ['cloud_cover', '%', 0, 100],
+    'WX.30': ['cloud_cover_low', '%', 0, 100],
+    'WX.31': ['cloud_cover_mid', '%', 0, 100],
+    'WX.32': ['cloud_cover_high', '%', 0, 100],
+    'WX.33': ['visibility', 'm', 0, 1000000],
+    'WX.34': ['apparent_temperature', '°C', -150, 150],
+  };
+  let forecastPreview = new Map();
+  let forecastNotice = '当日の予報を確認中';
+  async function loadForecastPreview(day, serial) {
+    if (
+      day !== today() ||
+      Object.keys(FORECAST_FIELDS).every((id) =>
+        current.some((row) => row.metric_id === id && numeric(row) && row.data_type === 'FCST'),
+      )
+    )
+      return;
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: '34.71',
+      longitude: '135.47',
+      timezone: 'Asia/Tokyo',
+      start_date: day,
+      end_date: day,
+      hourly: Object.values(FORECAST_FIELDS)
+        .map((field) => field[0])
+        .join(','),
+    });
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(8000), credentials: 'omit' });
+      if (!response.ok) throw Error('forecast unavailable');
+      const data = await response.json();
+      if (serial !== token) return;
+      const times = data.hourly?.time;
+      if (
+        data.utc_offset_seconds !== 32400 ||
+        !Number.isFinite(data.latitude) ||
+        !Number.isFinite(data.longitude) ||
+        Math.abs(data.latitude - 34.71) > 0.6 ||
+        Math.abs(data.longitude - 135.47) > 0.6 ||
+        !Array.isArray(times) ||
+        times.length !== 24 ||
+        !times.every((time, hour) => time === day + 'T' + String(hour).padStart(2, '0') + ':00')
+      )
+        throw Error('forecast coverage mismatch');
+      for (const [id, [variable, unit, min, max]] of Object.entries(FORECAST_FIELDS)) {
+        const values = data.hourly[variable];
+        if (
+          data.hourly_units?.[variable] !== unit ||
+          !Array.isArray(values) ||
+          values.length !== 24 ||
+          !values.every((v) => Number.isFinite(v) && v >= min && v <= max)
+        )
+          continue;
+        const row = {
+          metric_id: id,
+          local_date: day,
+          data_type: 'FCST',
+          source_id: 'om_hourly',
+          location_id:
+            'tsukamoto-grid:' + data.latitude.toFixed(4) + ',' + data.longitude.toFixed(4),
+        };
+        row.payload = {
+          ...row,
+          value_numeric: values.reduce((sum, v) => sum + v, 0) / 24,
+          canonical_unit: unit === '°C' ? '℃' : unit,
+          valid_from: day + 'T00:00:00+09:00',
+          valid_to: shift(day, 1) + 'T00:00:00+09:00',
+          status: 'FORECAST',
+          fetched_at: new Date().toISOString(),
+          source_url: url.href,
+          location: {
+            name: '塚本周辺モデル格子',
+            latitude: data.latitude,
+            longitude: data.longitude,
+          },
+          attribution: 'Open-Meteo',
+          coverage: { valid_hours: 24, expected: 24 },
+          extra: { variable, aggregation: 'mean', hourly_values: values, direct_forecast: true },
+        };
+        forecastPreview.set(id, row);
+      }
+      forecastNotice = '当日の予報は24時間分がそろっていません。次回の読込時に再確認します。';
+    } catch {
+      if (serial !== token) return;
+      forecastNotice = '当日の予報を取得できませんでした。次回の読込時に再確認します。';
+    }
+    render();
+  }
   function encRecords(id, day) {
     if (day !== currentDate) return [];
     let list = periodicIds.has(id)
@@ -1674,6 +1861,10 @@
           String(r.payload.fetched_at) >= String(old.payload.fetched_at))
       )
         out.set(k, r);
+    }
+    if (!out.size && FORECAST_FIELDS[id]) {
+      if (forecastPreview.has(id)) return [forecastPreview.get(id)];
+      return latestPastNumeric([...comparisonRows, ...recentReference], id, day);
     }
     return [...out.values()];
   }
@@ -2995,7 +3186,7 @@
       e = r.payload.extra,
       idx = xs.map((x, i) => (x != null ? i : -1)).filter((i) => i >= 0),
       last = idx.at(-1);
-    root.append(el('strong', osakaAirValue(r)));
+    root.append(seriesBadge('OBS'), seriesValue('OBS', osakaAirValue(r)));
     if (!idx.length) {
       root.append(
         el('small', '公式○局・対象日の有効値なし（未受信・保守・停電等。0ではありません）'),
@@ -3012,8 +3203,8 @@
           ' ' +
           e.raw_unit,
       ),
-      el(
-        'strong',
+      seriesValue(
+        'OBS',
         (idx.length === 24 ? '日' : '途中') +
           { mean: '平均', sum: '積算', mode: '最多方位' }[s.aggregation] +
           ': ' +
@@ -3113,7 +3304,8 @@
           'small',
           types[r.data_type] + '（別系列）｜ ' + (sources[r.source_id]?.[0] || r.source_id),
         ),
-        el('strong', displayValue(r)),
+        ...(r.data_type === 'OBS' || r.data_type === 'FCST' ? [seriesBadge(r.data_type)] : []),
+        seriesValue(r.data_type, displayValue(r)),
         el('small', r.payload.location?.name || r.location_id),
         compareStrip(r),
       );
@@ -3707,13 +3899,14 @@
   }
   // Labels describe persisted rows, never a catalog candidate or an inferred observation.
   const metricKindLabels = {
-    OBS: '実績値',
+    OBS: '実測・観測',
     FCST: '予報値',
     ANALYSIS: '解析・再解析値',
     CALC: '推算値',
     DERIVED: '派生計算値',
-    OBS_DERIVED: '実績由来の計算値',
-    ANALYSIS_DERIVED: '再解析由来の計算値',
+    OBS_DERIVED: '実測由来派生',
+    FCST_DERIVED: '予報由来派生',
+    ANALYSIS_DERIVED: '再解析由来派生',
     ESTIMATE: '速報推定値',
     STAT: '公表統計値',
     UNKNOWN: '種別未確認',
@@ -3722,6 +3915,12 @@
     const source = row.source_id || '';
     const id = row.metric_id;
     if (row.data_type === 'FCST') return 'FCST';
+    if (row.data_type === 'DERIVED') {
+      const parent = row.payload?.extra?.parent_data_type;
+      if (parent === 'FCST') return 'FCST_DERIVED';
+      if (parent === 'ANALYSIS') return 'ANALYSIS_DERIVED';
+      if (source === 'mlit_hirakata_gauge_probe' && id === 'RIV.02') return 'OBS_DERIVED';
+    }
     if (source.startsWith('wb_')) return 'STAT';
     const estimatedKp = ['noaa_kp_series', 'noaa_swpc'].includes(source);
     if (estimatedKp && ['SW.12', 'SW.13', 'SW.15'].includes(id)) return 'ESTIMATE';
@@ -3755,6 +3954,8 @@
     const title = card.querySelector('.world524-card-title');
     const heading = title?.firstElementChild;
     if (!heading) return;
+    const detailButton = title.querySelector('button[data-encyclopedia]');
+    if (detailButton) detailButton.observationRows = rows;
     const kinds = metricKinds(rows);
     const scope = card.classList.contains('world517-audit-item')
       ? 'audit'
@@ -3768,6 +3969,9 @@
     const available = kinds.length ? kinds.map(label).join('・') : emptyLabel;
     suffix.textContent = '（' + available + '）';
     heading.append(suffix);
+    if (!kinds.length) {
+      suffix.append(' ', provenanceBadge('CAUTION', '保存・取得状況未確認'));
+    }
     if (kinds.length < 2) return;
     const select = el('select');
     select.setAttribute('aria-label', id + ' データ種別');
@@ -3866,10 +4070,10 @@
     style.textContent = `.world524-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0}.world524-card-no-icon{grid-template-columns:minmax(0,1fr)}.world524-card-title{min-width:0;overflow-wrap:anywhere}.world524-card-title h3{margin-top:0}.world524-card-title-with-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.world524-card-title-with-filter>strong,.world524-card-title-with-filter>h3,.world524-card-title-with-filter>small{flex:0 0 100%;min-width:0}.world524-card-title-with-filter>select,.world524-card-title>button[data-encyclopedia]{box-sizing:border-box;min-width:0;min-height:40px;max-width:100%;margin:0;vertical-align:middle;flex:0 1 auto}.world524-card-title:not(.world524-card-title-with-filter)>button[data-encyclopedia]{margin-inline-start:8px;max-width:calc(100% - 8px)}.world524-icon-slot{width:clamp(48px,6vw,80px);aspect-ratio:1;justify-self:end;box-sizing:border-box;border-radius:10px;overflow:hidden;display:grid;place-items:center;pointer-events:none}.world524-icon-slot[hidden]{display:none}.world524-icon-slot img{width:100%;height:100%;object-fit:contain;opacity:0}.world524-icon-ready{border-color:transparent}.world524-icon-ready img{opacity:1}`;
     document.head.append(style);
   }
-  function encButton(id, r = null) {
+  function encButton(id, r = null, label = null) {
     let b = el(
       'button',
-      id ? (r ? 'この系列の解説' : '観測解説') : '百科事典・整備率',
+      label || (id ? (r ? 'この系列の解説' : '観測解説') : '百科事典・整備率'),
       'world523-open',
     );
     b.type = 'button';
@@ -3883,7 +4087,7 @@
         let api = await encLoad();
         if ((!id || periodicIds.has(id)) && periodStatus) await ensurePeriodReference(day);
         if (day !== encBridge.date()) return;
-        if (id) api.open(encBridge, id, day, r, icon, b);
+        if (id) api.open(encBridge, id, day, r, icon, b, b.observationRows);
         else api.index(encBridge, day, b);
       } catch (e) {
         let msg = el('small', '百科事典：' + e.message);
@@ -4829,17 +5033,19 @@
         obsStrip.append(cell);
       }
     const displayObs = el('div', '', 'world503-line');
-    displayObs.append(el('small', '実測速報（主表示）｜出来島小学校・自排局'));
+    const obsLabel = el('small', '実測速報（主表示）｜出来島小学校・自排局');
+    displayObs.append(seriesBadge('OBS'), obsLabel);
     if (ix.length) {
       const raw = oe.hourly_raw_ppb?.[last];
+      const meanLabel = ix.length === 24 ? '日平均 ' : '途中平均 ';
       displayObs.append(
-        el('strong', format(vals[last]) + ' μg/m³'),
+        seriesValue('OBS', format(vals[last]) + ' μg/m³'),
         el(
           'small',
           '最新1時間値（参考換算）' + (validVal(raw) ? '｜原値 ' + format(raw) + ' ppb' : ''),
         ),
         el('small', '測定終了 ' + jst(day, last + 1)),
-        el('strong', (ix.length === 24 ? '日平均 ' : '途中平均 ') + format(meanNow) + ' μg/m³'),
+        seriesValue('OBS', meanLabel + format(meanNow) + ' μg/m³'),
         el(
           'small',
           ix.length + '/24時間の有効実測値' + (ix.length === 24 ? '（速報）' : '（日平均未確定）'),
@@ -4849,10 +5055,11 @@
     displayObs.append(obsStrip);
     panel.append(displayObs);
     let fbox = el('div', '', 'world503-line'),
-      fval = el('strong'),
+      fval = seriesValue('FCST', ''),
       fdesc = el('small'),
       fchanges = el('div');
-    fbox.append(el('small', '予報（別系列）｜Open-Meteo / CAMS'), fval, fdesc, fchanges);
+    const forecastLabel = el('small', '予報（別系列）｜Open-Meteo / CAMS');
+    fbox.append(seriesBadge('FCST'), forecastLabel, fval, fdesc, fchanges);
     panel.append(fbox);
     const details = el('details', '', 'world503-detail');
     details.append(el('summary', '詳細：実測・予報・取得経路・乖離分析'));
@@ -5223,15 +5430,94 @@
     return name.replace(/（標高\s*0\s*m）/g, '');
   }
 
+  function seriesBadge(kind) {
+    return el(
+      'span',
+      kind === 'OBS' ? '実測・観測' : '予報値',
+      'world-series-badge world-series-' + kind.toLowerCase(),
+    );
+  }
+
+  function seriesValue(kind, value) {
+    const known = kind === 'OBS' || kind === 'FCST';
+    const className = known ? 'world-series-value world-series-' + kind.toLowerCase() : '';
+    return el('strong', value, className);
+  }
+
+  // Data provenance is independent of completeness and verification.
+  const metricBadgePalette = {
+    OBS: ['#e1f5e9', '#14532d'],
+    OBS_DERIVED: ['#e1f5e9', '#14532d'],
+    FCST: ['#e0edff', '#1e40af'],
+    FCST_DERIVED: ['#e0edff', '#1e40af'],
+    ANALYSIS: ['#eee5ff', '#581c87'],
+    ANALYSIS_DERIVED: ['#eee5ff', '#581c87'],
+    CALC: ['#e0f2fe', '#075985'],
+    STAT: ['#e5e7eb', '#374151'],
+    REFERENCE: ['#e5e7eb', '#374151'],
+    CAUTION: ['#fef3c7', '#78350f'],
+    ERROR: ['#fee2e2', '#991b1b'],
+  };
+  function provenanceBadge(kind, label) {
+    const [background, color] = metricBadgePalette[kind] || metricBadgePalette.CAUTION;
+    const badge = el('span', label, 'world-series-badge');
+    badge.style.backgroundColor = background;
+    badge.style.color = color;
+    badge.style.borderColor = color;
+    return badge;
+  }
+
+  function observationQuality(row) {
+    const p = row.payload;
+    const e = p.extra || {};
+    const flags = [p.status, p.quality_flag].map((flag) => String(flag || '').toUpperCase());
+    const has = (values) => flags.some((flag) => values.includes(flag));
+    if (has(['INVALID', 'REJECTED', 'EVIDENCE_CHANGED'])) return ['ERROR', '真正性要再確認', true];
+    if (has(['MISSING', 'EVIDENCE_MISSING', 'NOT_AVAILABLE', '欠測']))
+      return ['ERROR', '元データ不足・計算不可', true];
+    if (has(['ERROR', 'FETCH_ERROR', 'SOURCE_ERROR'])) return ['ERROR', '取得エラー', true];
+    if (has(['NOT_APPLICABLE'])) return ['REFERENCE', '該当なし', true];
+    if (!Number.isFinite(p.value_numeric) && !String(p.value_text ?? '').trim())
+      return ['ERROR', '有効値なし', true];
+    if (partialRecord(row)) return ['CAUTION', '暫定・集計途中', false];
+    if (
+      row.data_type === 'DERIVED' &&
+      row.metric_id === 'RIV.02' &&
+      row.source_id === 'mlit_hirakata_gauge_probe'
+    ) {
+      if (!Number.isFinite(e.current_m) || !Number.isFinite(e.previous_m))
+        return ['CAUTION', '計算根拠未確認', false];
+      if (
+        !Number.isFinite(p.value_numeric) ||
+        Math.abs(p.value_numeric - (e.current_m - e.previous_m)) > 1e-9
+      )
+        return ['ERROR', '計算値不一致', true];
+      return ['CAUTION', '元観測との独立照合未確認', false];
+    }
+    if (row.data_type === 'DERIVED' && metricDataKind(row) !== 'STAT')
+      return ['CAUTION', '計算根拠未照合', false];
+    return null;
+  }
+
   function observationValueHeading(row) {
+    const kind = metricDataKind(row);
+    const quality = observationQuality(row);
+    const labels = [provenanceBadge(kind, metricKindLabels[kind])];
+    if (quality) labels.push(provenanceBadge(quality[0], quality[1]));
+    if (row.payload.extra?.period_label || (currentDate && row.local_date < currentDate))
+      labels.push(provenanceBadge('REFERENCE', '参考値・対象日確認'));
+    if (quality?.[2])
+      return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
     if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
-      return [el('strong', displayValue(row))];
+      if (!quality && (kind === 'OBS' || kind === 'FCST'))
+        return [...labels, seriesValue(kind, displayValue(row))];
+      return [...labels, el('strong', displayValue(row), 'world-series-value')];
     }
     const heading = el('strong', astronomyLocationName(row), 'world-astro-location-name');
     heading.style.cssText = 'display:block;color:var(--text);font-size:1em;line-height:1.45';
     const value = el('strong', displayValue(row).replace(/\s+JST$/, ''), 'world-astro-value');
     value.style.display = 'block';
-    return [heading, value];
+    return [...labels, heading, value];
   }
 
   function updateAstronomySelection(next, control, key) {
@@ -5974,12 +6260,11 @@
       let d = el('details', '', 'world500-cat');
       d.dataset.category = code;
       d.open = opens.has(code) || !!q || filter === 'available';
-      d.append(
-        el(
-          'summary',
-          `${name}（${ms.length}項目、保存あり（日次/期間） ${ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length}）`,
-        ),
-      );
+      const available = ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length;
+      const pending = periodStatus
+        ? ms.filter((m) => periodicIds.has(m.id) && !periods.has(m.id)).length
+        : 0;
+      d.append(el('summary', name + ' ｜ ' + coverageCountLabel(available, ms.length, pending)));
       if (code === 'AST') d.append(astronomyRegionControl(grouped, 'catalog'));
       if (code === 'SEA') {
         d.append(el('small', '海洋の値・取得日・欠測状態は観測一覧に統合しました。'));
@@ -6196,6 +6481,8 @@
     recentChecked = new Set();
     referenceStatus = '過去の参考値：未読込';
     currentDate = date;
+    forecastPreview = new Map();
+    forecastNotice = '当日の予報を確認中';
     lastFresh = null;
     fromCache = false;
     $('world500Status').textContent = '代表局・選択日を読み込み中…';
@@ -6243,6 +6530,7 @@
         cachedAt: lastFresh,
         osakaCounts: [...osakaDailyCounts],
       });
+      const previewTask = loadForecastPreview(date, serial);
       const samplingTask = Promise.allSettled(
         [...marineSamplingIds]
           .filter((id) => !rr.some((r) => r.metric_id === id))
@@ -6504,6 +6792,7 @@
         comparisonTask,
         logsTask,
         refsTask,
+        previewTask,
       ]);
       return (
         serial === token &&
@@ -6525,6 +6814,7 @@
           : ' ｜ 未取得値は表示しません。');
       indexComparisons();
       render();
+      await loadForecastPreview(date, serial);
     }
   }
   async function exportDay() {
