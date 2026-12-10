@@ -1,8 +1,11 @@
 """Forecast-only extension. Distinct metric definitions, no substitution or fake zero."""
 
 import argparse, datetime as dt, math, os, statistics, sys
+from functools import partial
+
 import collect as c
 import extra512 as prev
+from nexus_adapters.open_meteo import forecast_day_values
 
 VERSION = "5.1.4"
 DOC = "https://open-meteo.com/en/docs/dwd-api"
@@ -16,6 +19,7 @@ SOURCES = {
     "om_soil514": "土壌日変化",
 }
 ROUTES = {s: {} for s in SOURCES}
+day_values = partial(forecast_day_values, ROUTES)
 FIELDS = {s: {} for s in SOURCES}
 TEMP = ("°C", -100, 80)
 RH = ("%", 0, 100)
@@ -257,20 +261,6 @@ def parse(s, data, start, end):
             )
             h[k] = [None] * n
     return h, grid
-
-
-def day_values(s, h, i):
-    out = {}
-    for m, (_, _, keys, _, fn, shift, pressure) in ROUTES[s].items():
-        z = [h[k][i + shift : i + shift + 24] for k in keys]
-        if any(len(a) != 24 or any(v is None for v in a) for a in z):
-            continue
-        if pressure and any(v < pressure for v in z[-1]):
-            continue
-        val = fn(*z)
-        if val is not None and math.isfinite(val):
-            out[m] = val
-    return out
 
 
 def rec(s, m, d, v, now, digest, url, loc):
