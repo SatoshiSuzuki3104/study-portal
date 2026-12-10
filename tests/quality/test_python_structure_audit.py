@@ -2,7 +2,7 @@
 
 import unittest
 
-from scripts.python_structure_audit import analyze, selected
+from scripts.python_structure_audit import analyze, entrypoint_evidence, selected, snapshot
 
 
 class StructureAuditTests(unittest.TestCase):
@@ -44,6 +44,34 @@ class StructureAuditTests(unittest.TestCase):
             [item["function"] for item in report["duplicate_body_candidates"][0]],
             ["one", "two"],
         )
+
+    def test_entrypoint_evidence_is_not_execution(self):
+        sources = {
+            "world_backend/a.py": 'if __name__ == "__main__":\n    pass\n',
+            "scripts/b.py": "pass\n",
+            "scripts/pkg/b.py": "pass\n",
+        }
+        references = {
+            ".github/workflows/example.yml": "# python world_backend/a.py\n# b.py\n",
+            "world_backend/collector_registry.json": '{"adapter": "a.py"}',
+            "scripts/run.sh": "python scripts/b.py\npython a.py.bak\n",
+            "docs/notes.md": "a.py",
+        }
+        evidence = entrypoint_evidence(sources, references, sources)
+        by_path = {item["path"]: item for item in evidence}
+        first = by_path["world_backend/a.py"]
+        self.assertTrue(first["main_guard"])
+        self.assertEqual(
+            [(hit["kind"], hit["match"]) for hit in first["literal_references"]],
+            [("workflow", "path"), ("collector_registry", "unique_basename")],
+        )
+        self.assertEqual(len(by_path["scripts/b.py"]["literal_references"]), 1)
+        self.assertEqual(by_path["scripts/pkg/b.py"]["literal_references"], [])
+
+    def test_repository_has_no_static_cycle_candidates(self):
+        report = snapshot("HEAD")
+        self.assertGreater(report["module_count"], 0)
+        self.assertEqual(report["possible_cycles"], [], "Review new static import cycles")
 
     def test_scope(self):
         self.assertTrue(selected("world_backend/nexus_core.py"))
