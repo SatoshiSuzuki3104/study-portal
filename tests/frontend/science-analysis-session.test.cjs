@@ -67,14 +67,20 @@ test('all seven merged methods execute and produce verifiable research records o
     request('pca', [a, b, c]),
     request('mean-shift', [series('step', (i) => (i < 32 ? 0 : 5))], { minSegment: 10 }),
   ];
-  assert.equal(JSON.stringify(session.availableMethods()), JSON.stringify(jobs.map((j) => j.methodId)));
+  assert.equal(
+    JSON.stringify(session.availableMethods()),
+    JSON.stringify(jobs.map((j) => j.methodId)),
+  );
   for (const job of jobs) {
     const before = hashes;
     const run = await session.run(job);
     assert.equal(hashes, before);
     assert.equal(run.analysis.quality.completeDays, 64);
     assert.equal(run.recordUnavailableReason, null);
-    assert.equal(run.analysis.status, job.methodId === 'mean-shift' ? 'candidate_only' : 'descriptive_only');
+    assert.equal(
+      run.analysis.status,
+      job.methodId === 'mean-shift' ? 'candidate_only' : 'descriptive_only',
+    );
     const record = await run.createRecord();
     assert.equal(hashes, before + 3);
     assert.equal(record.method, job.methodId);
