@@ -771,11 +771,6 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     const reviewedPhotos = {
-      P22: [
-        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
-        'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Red_sprite_lightning_seen_from_ISS_%28ISS031-E-010712%29.jpg/330px-Red_sprite_lightning_seen_from_ISS_%28ISS031-E-010712%29.jpg',
-        'Public Domain',
-      ],
       P29: [
         'https://commons.wikimedia.org/wiki/File:Severn_Bore_looking_W_from_Garden_Cliff.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Severn_Bore_looking_W_from_Garden_Cliff.jpg/330px-Severn_Bore_looking_W_from_Garden_Cliff.jpg',
@@ -785,11 +780,6 @@
         'https://commons.wikimedia.org/wiki/File:Sea_foam_at_beach.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sea_foam_at_beach.jpg/330px-Sea_foam_at_beach.jpg',
         'CC BY 4.0',
-      ],
-      P34: [
-        'https://commons.wikimedia.org/wiki/File:Blacksmoker_in_Atlantic_Ocean.jpg',
-        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Blacksmoker_in_Atlantic_Ocean.jpg/330px-Blacksmoker_in_Atlantic_Ocean.jpg',
-        'Public Domain',
       ],
       P51: [
         'https://commons.wikimedia.org/wiki/File:A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
@@ -906,11 +896,6 @@
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg/330px-Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
         'CC BY 4.0',
       ],
-      P35: [
-        'https://commons.wikimedia.org/wiki/File:Iceberg_near_sanderson_hope_2007-07-24_1.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Iceberg_near_sanderson_hope_2007-07-24_1.jpg/330px-Iceberg_near_sanderson_hope_2007-07-24_1.jpg',
-        'CC BY-SA 3.0',
-      ],
       P70: [
         'https://commons.wikimedia.org/wiki/File:Barrier_Lake.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Barrier_Lake.jpg/330px-Barrier_Lake.jpg',
@@ -1014,6 +999,26 @@
       P38: [
         'https://commons.wikimedia.org/wiki/File:CoralBleaching.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/6/6a/CoralBleaching.jpg',
+        'Public Domain',
+      ],
+      P34: [
+        'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
+        'Public Domain',
+      ],
+      P35: [
+        'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'CC BY 2.0',
+      ],
+      P04: [
+        'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
+        'https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png',
+        'CC BY-SA 3.0',
+      ],
+      P22: [
+        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/f/f7/Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
         'Public Domain',
       ],
       P41: [
@@ -1463,6 +1468,8 @@
     if (supplemental && photo.license === 'CC0 1.0')
       license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
     if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
+    if (supplemental && photo.license === 'CC BY 2.0')
+      license.href = 'https://creativecommons.org/licenses/by/2.0/';
     if (supplemental && photo.license === 'CC BY 2.5')
       license.href = 'https://creativecommons.org/licenses/by/2.5/';
     if (supplemental && photo.license === 'CC BY 3.0')
@@ -2638,7 +2645,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=22', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
