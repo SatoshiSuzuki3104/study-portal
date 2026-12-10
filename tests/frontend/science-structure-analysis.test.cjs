@@ -42,3 +42,48 @@ test('mean shift rejects insufficient, missing and constant observations', () =>
   values[10] = null;
   assert.equal(analysis.meanShift(values).status, 'missing_values');
 });
+
+test('PCA and mean shift retain variations at the floating-point precision boundary', () => {
+  const values = Array.from({ length: 31 }, (_, i) => (i < 12 ? 1 : 1 + Number.EPSILON));
+  const shift = analysis.meanShift(values);
+  assert.equal(shift.index, 12);
+  assert.ok(Math.abs(shift.explainedFraction - 1) < 1e-12);
+  const pca = analysis.pca(
+    values.map((value, i) => [value, i < 12 ? 0 : 1]),
+    2,
+  );
+  assert.equal(pca.status, 'descriptive_only');
+  assert.ok(Math.abs(pca.components[0].eigenvalue - 2) < 1e-10);
+  assert.ok(Math.abs(pca.components[1].eigenvalue) < 1e-10);
+});
+
+test('sparse arrays cannot masquerade as finite observations', () => {
+  const values = new Array(32).fill(0);
+  delete values[12];
+  values.fill(10, 16);
+  assert.equal(analysis.meanShift(values).status, 'missing_values');
+  const rows = Array.from({ length: 20 }, (_, i) => [i, 2 * i]);
+  delete rows[5][0];
+  const pca = analysis.pca(rows, 2);
+  assert.equal(pca.status, 'descriptive_only');
+  assert.equal(pca.n, 19);
+  assert.equal(pca.excluded, 1);
+  assert.ok(Math.abs(pca.components[0].eigenvalue - 2) < 1e-10);
+});
+
+test('opposite extreme values and subnormal values remain finite', () => {
+  for (const magnitude of [Number.MAX_VALUE, Number.MIN_VALUE]) {
+    const values = Array.from({ length: 32 }, (_, i) => (i < 16 ? -magnitude : magnitude));
+    const shift = analysis.meanShift(values);
+    assert.equal(shift.status, 'candidate_only');
+    assert.equal(shift.index, 16);
+    assert.ok(Math.abs(shift.explainedFraction - 1) < 1e-12);
+    const pca = analysis.pca(
+      values.map((value) => [value, -value]),
+      2,
+    );
+    assert.equal(pca.status, 'descriptive_only');
+    assert.ok(Math.abs(pca.components[0].eigenvalue - 2) < 1e-10);
+    assert.ok(Math.abs(pca.components[1].eigenvalue) < 1e-10);
+  }
+});

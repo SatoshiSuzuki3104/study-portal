@@ -1,21 +1,36 @@
 /* Exploratory standardized PCA and single mean-shift candidate. */
 function createScienceStructureAnalysis() {
+  function finiteDense(values) {
+    for (let i = 0; i < values.length; i++) {
+      if (!Object.hasOwn(values, i) || !Number.isFinite(values[i])) return false;
+    }
+    return true;
+  }
+
+  function scaledCentered(values) {
+    const scale = values.reduce((m, value) => Math.max(m, Math.abs(value)), 0) || 1;
+    const origin = values[0];
+    const shifted = values.map((value) => {
+      const delta = value - origin;
+      return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
+    });
+    const mean = shifted.reduce((sum, value) => sum + value, 0) / values.length;
+    return shifted.map((value) => value - mean);
+  }
+
   function pca(rows, dimensions) {
     if (!Number.isInteger(dimensions) || dimensions < 2 || dimensions > 12) {
       throw new RangeError('invalid dimensions');
     }
     const valid = rows.filter(
-      (row) => Array.isArray(row) && row.length === dimensions && row.every(Number.isFinite),
+      (row) => Array.isArray(row) && row.length === dimensions && finiteDense(row),
     );
     const n = valid.length;
     const info = { n, excluded: rows.length - n };
     if (n < Math.max(10, dimensions + 1)) return { ...info, status: 'insufficient_samples' };
     const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
     const columns = Array.from({ length: dimensions }, (_, j) => {
-      const scale = valid.reduce((m, row) => Math.max(m, Math.abs(row[j])), 0) || 1;
-      const x = valid.map((row) => row[j] / scale);
-      const mean = x.reduce((s, v) => s + v, 0) / n;
-      const centered = x.map((v) => v - mean);
+      const centered = scaledCentered(valid.map((row) => row[j]));
       const norm = Math.sqrt(dot(centered, centered));
       return norm > 0 ? centered.map((v) => v / norm) : null;
     });
@@ -73,11 +88,8 @@ function createScienceStructureAnalysis() {
     if (!Number.isInteger(minSegment) || minSegment < 2) throw new RangeError('invalid segment');
     const n = values.length;
     if (n < 2 * minSegment) return { status: 'insufficient_samples', n };
-    if (!values.every(Number.isFinite)) return { status: 'missing_values', n };
-    const scale = values.reduce((m, x) => Math.max(m, Math.abs(x)), 0) || 1;
-    const x = values.map((a) => a / scale);
-    const mean = x.reduce((s, a) => s + a, 0) / n;
-    const centered = x.map((a) => a - mean);
+    if (!finiteDense(values)) return { status: 'missing_values', n };
+    const centered = scaledCentered(values);
     const total = centered.reduce((s, a) => s + a * a, 0);
     if (!(total > 0)) return { status: 'constant_series', n };
     let prefix = 0;
