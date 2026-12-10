@@ -2518,7 +2518,11 @@
         node('p', 'nx-discovery-sub', dateFormatter.format(now) + ' JST｜毎日3つの出会い'),
       );
       const dailyItems = types.map((type, index) =>
-        daily(catalog.filter((item) => item.id[0] === type), dayNumber(now), index * 7),
+        daily(
+          catalog.filter((item) => item.id[0] === type),
+          dayNumber(now),
+          index * 7,
+        ),
       );
       showRecordSummary(dailyItems.map((item) => item.id));
       dailyItems.forEach((item, index) => {
