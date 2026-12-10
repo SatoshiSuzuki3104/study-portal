@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'db0ac8d72e55bb896e1c7fdee65448655d1fb74b'
+          ref: '2af97d14eb45277fab4476235811ff12129bd014'
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
       - run: python -m pip install jsonschema Pillow
       - uses: actions/checkout@v4
         with:
-          ref: '8adf9d573130a00e554ffd5707a201228ba76c95'
+          ref: 'f8a5affce250c545fa501b884a9b5df5dee977c9'
           path: input1
           persist-credentials: false
           sparse-checkout: |
@@ -53,7 +53,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
-          ref: '3b00431bf693d7034ac38f937a0d93fa623ed112'
+          ref: '31f1ac25603d00bdb42c980fb873cab7d0a7b249'
           path: input4
           persist-credentials: false
           sparse-checkout: |
@@ -75,7 +75,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
-          ref: 'b5ae698bb0b46655397c2839c32c3dd01ebac784'
+          ref: 'b11f02df9663a892241a2744cb2e81463d7292b5'
           path: input6
           persist-credentials: false
           sparse-checkout: |
@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           export PACK="$RUNNER_TEMP/b04-pack"
           mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
-          test "$(git -C input1 rev-parse HEAD)" = "8adf9d573130a00e554ffd5707a201228ba76c95"
+          test "$(git -C input1 rev-parse HEAD)" = "f8a5affce250c545fa501b884a9b5df5dee977c9"
           cp "input1/assets/world-encyclopedia/items/AGR.01.json" "$PACK/assets/world-encyclopedia/items/"
           cp "input1/assets/world-encyclopedia/status/AGR.01.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input1/assets/world-encyclopedia/figures/AGR.01" "$PACK/assets/world-encyclopedia/figures/"
@@ -105,7 +105,7 @@ jobs:
           cp "input3/assets/world-encyclopedia/status/AGR.03.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input3/assets/world-encyclopedia/figures/AGR.03" "$PACK/assets/world-encyclopedia/figures/"
           cp -r "input3/assets/world-encyclopedia/notes/AGR.03" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input4 rev-parse HEAD)" = "3b00431bf693d7034ac38f937a0d93fa623ed112"
+          test "$(git -C input4 rev-parse HEAD)" = "31f1ac25603d00bdb42c980fb873cab7d0a7b249"
           cp "input4/assets/world-encyclopedia/items/AGR.04.json" "$PACK/assets/world-encyclopedia/items/"
           cp "input4/assets/world-encyclopedia/status/AGR.04.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input4/assets/world-encyclopedia/figures/AGR.04" "$PACK/assets/world-encyclopedia/figures/"
@@ -115,7 +115,7 @@ jobs:
           cp "input5/assets/world-encyclopedia/status/AGR.05.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input5/assets/world-encyclopedia/figures/AGR.05" "$PACK/assets/world-encyclopedia/figures/"
           cp -r "input5/assets/world-encyclopedia/notes/AGR.05" "$PACK/assets/world-encyclopedia/notes/"
-          test "$(git -C input6 rev-parse HEAD)" = "b5ae698bb0b46655397c2839c32c3dd01ebac784"
+          test "$(git -C input6 rev-parse HEAD)" = "b11f02df9663a892241a2744cb2e81463d7292b5"
           cp "input6/assets/world-encyclopedia/items/AGR.06.json" "$PACK/assets/world-encyclopedia/items/"
           cp "input6/assets/world-encyclopedia/status/AGR.06.json" "$PACK/assets/world-encyclopedia/status/"
           cp -r "input6/assets/world-encyclopedia/figures/AGR.06" "$PACK/assets/world-encyclopedia/figures/"
