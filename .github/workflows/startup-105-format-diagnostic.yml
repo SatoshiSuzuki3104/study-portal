@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0d458831a9ef0c5c8c3494f51890488291a9a192
+          ref: fc0f0fd3211d97fb14f3bbf8cf2cd699bf7a5392
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -19,18 +19,18 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify and export exact formatted source
         run: |
-          target=tests/frontend/osaka-overview.test.cjs
-          test "$(git hash-object "$target")" = "16f64d351a554c600374e51c6a3b5fe0391c1494"
+          target=frontend/expansion/research/observation-handoff.mjs
+          test "$(git hash-object "$target")" = "36f1ba771b3a7bac5746ca4a8792650567dbcc96"
           node node_modules/prettier/bin/prettier.cjs --debug-check "$target"
           node node_modules/prettier/bin/prettier.cjs --write "$target"
           node node_modules/prettier/bin/prettier.cjs --check "$target"
           node --check "$target"
-          node --test "$target"
+          node --test tests/frontend/observation-research-handoff.test.cjs
           node - <<'NODE'
           const fs = require('node:fs');
           const crypto = require('node:crypto');
           const cp = require('node:child_process');
-          const file = 'tests/frontend/osaka-overview.test.cjs';
+          const file = 'frontend/expansion/research/observation-handoff.mjs';
           const bytes = fs.readFileSync(file);
           const encoded = bytes.toString('base64');
           console.log('FMTMETA:0:' + bytes.length + ':' + crypto.createHash('sha256').update(bytes).digest('hex'));
