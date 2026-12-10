@@ -9,8 +9,8 @@
       "title_en": "Global monthly mean atmospheric CO2 mole fraction",
       "unit": "ppm",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-10",
       "wikipedia": {
         "summary": "二酸化炭素は炭素原子一個と酸素原子二個からなる化合物である。大気中では微量成分として存在し、赤外線の吸収と放射に関わる温室効果ガスでもある。大気中の濃度は人間活動による排出、陸域の光合成と呼吸、海洋との交換などに伴って変化する。気象観測では乾燥空気の物質量に対する二酸化炭素の物質量の比をppmで示すことが多い。濃度そのものと一定期間の増加幅、排出量は別の物理量である。観測網から推定した全球平均と都市や室内の局所測定値も区別する。",
         "scope": "二酸化炭素・大気濃度・炭素循環",
@@ -95,12 +95,23 @@
                 {
                   "type": "figure",
                   "id": "series"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想400ppmなら乾燥空気100万mol中にCO₂が400molある。体積比とモル分率は理想気体近似では対応するが、質量分率と数値は異なる。乾燥空気の平均モル質量28.97g/mol、CO₂のモル質量44.01g/molを仮定すると質量分率は約608質量ppmとなる。気体の質量濃度には温度・圧力も必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "w=xM_{CO_2}/M_{\\mathrm{dry}}",
+                  "note": "xは無次元モル分率、wは質量分率。"
                 }
               ],
               "refs": [
                 "SCI",
                 "DATA",
-                "DOC"
+                "DOC",
+                "NOAAMOLE",
+                "CAL"
               ]
             },
             {
@@ -159,12 +170,30 @@
                   "type": "math",
                   "latex": "\\rho_{CO_2}=x_{CO_2}10^{-6}p_dM/(RT)",
                   "note": "Mはkg/mol、質量濃度kg/m³。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の炭素貯留量は人為起源排出と陸域・海洋などとの正味交換で変化する。簡略炭素収支では大気への流入を正、吸収を負とする。濃度の増加量は排出全量ではない。呼吸、分解、光合成、海洋との交換などの大きな自然の流束は互いに部分的に打ち消し合うため、収支では正味の流束と総流束を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "収支の単位は例えばGtC/年で統一する。仮想排出10GtC/年、正味陸域吸収3GtC/年、海洋吸収2GtC/年なら大気増加5GtC/年となる。十分混合した大気を仮定した粗い換算では約2.36ppm/年となるが、観測の年増加量をこの仮定だけで再現できるとは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta M_A=E-S_L-S_O",
+                  "note": "期間積算の簡略炭素収支、同一単位。"
+                },
+                {
+                  "type": "figure",
+                  "id": "carbon"
                 }
               ],
               "refs": [
                 "SCI",
                 "BUDGET",
-                "CONV"
+                "CONV",
+                "BUDGET16"
               ]
             },
             {
@@ -187,12 +216,36 @@
                   "type": "math",
                   "latex": "x_{dry}=x_{wet}/(1-x_{H_2O})",
                   "note": "水蒸気モル分率は無次元。"
+                },
+                {
+                  "type": "text",
+                  "text": "赤外線吸収に関する学習用近似として、CO₂放射強制力の変化は5.35 ln(C/C₀) W/m²で表せる。仮想基準280ppm、比較420ppmなら約2.17W/m²、倍増なら約3.71W/m²である。これは古典的な近似であり現行の精密な有効放射強制力計算法を置き換えない。温度変化を求めるには気候応答と時間発展が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "対数近似の微分は5.35/Cであり、420ppm付近では約0.0127W/m²/ppmとなる。同じ1ppmでも基準濃度によって放射強制力の増分が変わる。濃度を倍増させる場合には対数比が一定になる。非線形な放射物理と、線形近似が成立する範囲の区別を学ぶ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta F\\approx5.35\\ln(C/C_0)",
+                  "note": "古典的近似、W/m²。"
+                },
+                {
+                  "type": "math",
+                  "latex": "dF/dC\\approx5.35/C",
+                  "note": "局所微分W/(m²·ppm)。"
+                },
+                {
+                  "type": "figure",
+                  "id": "forcing"
                 }
               ],
               "refs": [
                 "SCI",
                 "BUDGET",
-                "CONV"
+                "CONV",
+                "RAD",
+                "IPCCAR5"
               ]
             },
             {
@@ -210,13 +263,29 @@
                 {
                   "type": "figure",
                   "id": "pipeline"
+                },
+                {
+                  "type": "text",
+                  "text": "NOAAは観測所の時系列を平滑化し、緯度方向に代表化した値から全球平均を構成している。地点の単純平均ではない。面積平均の考え方は球面の面積要素が緯度の余弦に比例することから理解できる。観測網の空間的偏り、採取時刻、校正尺度へのトレーサビリティを考慮する必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "非分散型赤外線分析は気体の赤外線吸収の差を信号として利用する。理想化した単色光では透過率は吸収係数、数密度、光路長に関係するが、現実の機器は広い波長域、圧力、温度、水蒸気、校正ガスなどを考慮する。測器の応答を全球平均の算出式と混同しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\tfrac12\\int_{-\\pi/2}^{\\pi/2}x(\\phi)\\cos\\phi\\,d\\phi",
+                  "note": "経度平均が得られた理想球面の面積平均、原典の全実装ではない。"
                 }
               ],
               "refs": [
                 "CAT",
                 "CODE",
                 "DATA",
-                "DOC"
+                "DOC",
+                "MBL",
+                "CAL",
+                "NOAAMEAN"
               ]
             },
             {
@@ -602,12 +671,40 @@
                   "type": "quiz",
                   "question": "全球濃度だけから施設排出量を算出できるか",
                   "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "420ppmと280ppmの古典的放射強制力差は",
+                  "answer": "約2.17W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "倍増の古典的近似は",
+                  "answer": "約3.71W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "放射強制力の単位は",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1ppmの全球十分混合近似の炭素量は",
+                  "answer": "約2.12GtC。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "排出10、吸収3と2GtCの大気増加は",
+                  "answer": "5GtC。"
                 }
               ],
               "refs": [
                 "SCI",
                 "DATA",
-                "DOC"
+                "DOC",
+                "RAD",
+                "IPCCAR5",
+                "BUDGET16"
               ]
             }
           ]
@@ -648,6 +745,18 @@
             "alt": "施設との区別",
             "caption": "自作模式図・仮想条件。",
             "source": "自作図"
+          },
+          "carbon": {
+            "path": "figures/GHG.01/carbon.svg",
+            "alt": "仮想炭素収支",
+            "caption": "自作模式図・仮想例（実測データではない）。",
+            "source": "自作図・本文の仮想条件"
+          },
+          "forcing": {
+            "path": "figures/GHG.01/forcing.svg",
+            "alt": "対数放射強制力",
+            "caption": "自作模式図・仮想例（実測データではない）。",
+            "source": "自作図・本文の仮想条件"
           }
         }
       },
@@ -707,6 +816,62 @@
           "url": "https://archive.ipcc.ch/publications_and_data/ar4/wg1/en/ch7s7-3-1-3.html",
           "section": "2.12GtC/ppm換算の検索抜粋確認",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MBL",
+          "organization": "NOAA GML",
+          "title": "Marine Boundary Layer Reference",
+          "url": "https://gml.noaa.gov/ccgg/mbl/mbl.html",
+          "section": "本文・検索抜粋：緯度集約と不確かさ",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAL",
+          "organization": "NOAA GML",
+          "title": "How CO₂ is measured",
+          "url": "https://gml.noaa.gov/ccgg/about/co2_measurements_ndir.html",
+          "section": "検索抜粋：乾燥基準・計測",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "RAD",
+          "organization": "Penn State",
+          "title": "Carbon Emission Scenarios",
+          "url": "https://courses.ems.psu.edu/meteo469/book/export/html/144",
+          "section": "検索抜粋：古典的対数放射強制力",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "BUDGET16",
+          "organization": "Earth System Science Data",
+          "title": "Global Carbon Budget 2016",
+          "url": "https://doi.org/10.5194/essd-8-605-2016",
+          "section": "検索抜粋：2.12 GtC/ppmの十分混合近似",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "NOAAMEAN",
+          "organization": "NOAA GML",
+          "title": "NOAA/GML calculation of global means",
+          "url": "https://gmd-prod.cmdl.noaa.gov/ccgg/about/global_means.html",
+          "section": "全球表面平均・海洋境界層観測網の公式説明",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "NOAAMOLE",
+          "organization": "NOAA GML",
+          "title": "CO₂ measurements",
+          "url": "https://gml.noaa.gov/ccgg/about/co2_measurements.html",
+          "section": "乾燥空気モル分率・計測の公式説明",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "IPCCAR5",
+          "organization": "IPCC",
+          "title": "AR5 WG1 Chapter 8 supplementary material",
+          "url": "https://www.ipcc.ch/site/assets/uploads/2018/07/WGI_AR5.Chap_.8_SM.pdf",
+          "section": "検索抜粋による古典的近似係数確認、PDF全文未校閲",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [
