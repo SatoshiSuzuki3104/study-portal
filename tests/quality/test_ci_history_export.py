@@ -124,10 +124,44 @@ class TestCiHistoryExport(unittest.TestCase):
         start = datetime(2026, 12, 8, tzinfo=timezone.utc)
         end = datetime(2026, 12, 9, tzinfo=timezone.utc)
         pages = [[{"number": 10, "created_at": "2026-12-08T00:00:00Z"}]]
-        snapshot = EXPORT.capture_pr_snapshot(start, end, [sample()], [], lambda *a, **k: pages)
+        snapshot = EXPORT.capture_pr_snapshot(start, end, [sample()], [], lambda *a, **k: pages[0])
         self.assertEqual(len(snapshot["prs"][0]["runs"]), 1)
         self.assertFalse(snapshot["cohort_complete"])
         self.assertIsNone(REPORT.report(snapshot)["first_pass_rate"])
+
+
+    def test_pr_snapshot_stops_after_crossing_cohort_start(self):
+        start = datetime(2026, 12, 8, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 9, tzinfo=timezone.utc)
+        pages = [
+            [{"number": n, "created_at": "2026-12-08T00:00:00Z"} for n in range(1, 101)],
+            [{"number": n, "created_at": "2026-12-07T23:59:59Z"} for n in range(101, 201)],
+        ]
+        calls = []
+
+        def get(endpoint, paginate=False):
+            self.assertFalse(paginate)
+            self.assertIn("sort=created&direction=desc", endpoint)
+            calls.append(endpoint)
+            self.assertTrue(endpoint.endswith(f"&page={len(calls)}"))
+            return pages[len(calls) - 1]
+
+        snapshot = EXPORT.capture_pr_snapshot(start, end, [sample()], [], get)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(snapshot["prs"]), 100)
+        self.assertEqual(snapshot["pr_pages"], pages)
+        self.assertFalse(snapshot["cohort_complete"])
+        self.assertEqual(len(snapshot["prs"][9]["runs"]), 1)
+
+    def test_pr_snapshot_rejects_unsorted_pages(self):
+        start = datetime(2026, 12, 8, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 9, tzinfo=timezone.utc)
+        page = [
+            {"number": 1, "created_at": "2026-12-07T00:00:00Z"},
+            {"number": 2, "created_at": "2026-12-08T00:00:00Z"},
+        ]
+        with self.assertRaisesRegex(ValueError, "not sorted"):
+            EXPORT.capture_pr_snapshot(start, end, [], [], lambda *a, **k: page)
 
 
 if __name__ == "__main__":

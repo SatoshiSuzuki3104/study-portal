@@ -1,0 +1,196 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.7;
+}
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+header,
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 1rem;
+}
+header h1 {
+  margin-bottom: 0;
+  letter-spacing: 0.09em;
+}
+section {
+  border: 1px solid GrayText;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.notice {
+  border-left: 4px solid #b7791f;
+  padding: 0.5rem 1rem;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-top: 0.7rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.55rem;
+  max-width: 100%;
+}
+input {
+  width: 100%;
+}
+button {
+  cursor: pointer;
+}
+nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+h3 {
+  border-bottom: 1px solid GrayText;
+  padding-bottom: 0.25rem;
+  margin-top: 1.5rem;
+}
+:focus-visible {
+  outline: 3px solid #3274da;
+  outline-offset: 3px;
+}
+a {
+  overflow-wrap: anywhere;
+}
+
+/* Article editorial layout; scoped to LAW LAB. */
+.law-editorial {
+  --law-accent: #146a63;
+  --law-key: #145d91;
+  --law-note: #eef6f5;
+  --law-figure: #f3f7f9;
+  --law-border: #d3e0e2;
+  --law-warning: #92400e;
+  --law-ink: #173948;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.law-editorial .law-kicker {
+  color: var(--law-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 1.5rem 0 0.25rem;
+}
+.law-editorial strong {
+  color: var(--law-key);
+  font-weight: 700;
+}
+.law-callout {
+  border-left: 3px solid var(--law-accent);
+  background: var(--law-note);
+  padding: 0.65rem 0.9rem;
+  margin: 1rem 0;
+  border-radius: 0 4px 4px 0;
+}
+.law-callout p {
+  margin: 0;
+}
+.law-callout-warning {
+  border-left-color: var(--law-warning);
+}
+.law-callout-warning strong {
+  color: var(--law-warning);
+}
+.law-figure {
+  margin: 1.3rem 0;
+  padding: 0.7rem;
+  border: 1px solid var(--law-border);
+  border-radius: 12px;
+}
+.law-figure h3 {
+  border: 0;
+  color: var(--law-ink);
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+.law-figure svg {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  margin: auto;
+  background: var(--law-figure);
+  border-radius: 8px;
+}
+.law-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+.law-svg-box {
+  fill: var(--law-note);
+  stroke: var(--law-border);
+}
+.law-axis {
+  stroke: var(--law-ink);
+  stroke-width: 1.4;
+  fill: none;
+}
+.law-bar {
+  fill: var(--law-accent);
+}
+.law-svg-text,
+.law-svg-small,
+.law-svg-value {
+  fill: var(--law-ink);
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  text-anchor: middle;
+}
+.law-svg-small {
+  font-size: 9px;
+}
+.law-svg-value {
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (prefers-color-scheme: dark) {
+  .law-editorial {
+    --law-accent: #8bd5c9;
+    --law-key: #92c7fa;
+    --law-note: #192f32;
+    --law-figure: #1a292f;
+    --law-border: #43616b;
+    --law-warning: #fbbf77;
+    --law-ink: #d5e8ef;
+  }
+}
+
+.law-grid {
+  stroke: var(--law-border);
+  stroke-width: 0.7;
+  fill: none;
+}
+.law-curve {
+  stroke: var(--law-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.law-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+.law-data-table th,
+.law-data-table td {
+  padding: 0.35rem;
+  border-bottom: 1px solid var(--law-border);
+  text-align: right;
+}

@@ -191,14 +191,32 @@ def capture_pr_snapshot(start, end, originals, evidence, get=api):
 
     REST pages cannot establish that deleted or unlinked historical runs never existed.
     """
-    pages = get(f"repos/{REPO}/pulls?state=all&base=main&per_page=100", paginate=True)
+    endpoint = (
+        f"repos/{REPO}/pulls?state=all&base=main"
+        "&sort=created&direction=desc&per_page=100"
+    )
+    pages = []
     prs = {}
-    for page in pages:
+    previous = None
+    page_number = 1
+    while True:
+        page = get(f"{endpoint}&page={page_number}")
+        if not isinstance(page, list) or len(page) > 100:
+            raise ValueError("Invalid PR page")
+        pages.append(page)
         for pr in page:
             created = datetime.fromisoformat(pr["created_at"])
+            if previous is not None and created > previous:
+                raise ValueError("PR pages are not sorted by descending creation time")
+            previous = created
             if start <= created < end:
                 number = pr["number"]
                 prs[number] = {"number": number, "history_complete": False, "runs": []}
+        # Once the ordered prefix crosses the cohort start, older pages cannot add PRs.
+        # This is an observed prefix, not proof of a complete historical cohort.
+        if len(page) < 100 or (previous is not None and previous < start):
+            break
+        page_number += 1
     jobs_by_run = {item["run"]["id"]: item["job_pages"] for item in evidence}
     unlinked = []
     link_diagnostics = []

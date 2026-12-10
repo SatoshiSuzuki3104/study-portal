@@ -5,6 +5,7 @@ import ast
 from collections import defaultdict
 import json
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,6 +132,58 @@ def analyze(sources):
     }
 
 
+def reference_kind(path):
+    if path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml")):
+        return "workflow"
+    if path == "world_backend/collector_registry.json":
+        return "collector_registry"
+    if path.endswith((".sh", ".ps1", ".bat", ".cmd")):
+        return "shell"
+    if path.endswith(".py"):
+        return "python_literal"
+    return None
+
+
+def entrypoint_evidence(sources, references, candidates):
+    """Report lexical evidence, never prove that a command actually runs."""
+    basename_counts = defaultdict(int)
+    for path in sources:
+        basename_counts[PurePosixPath(path).name] += 1
+    evidence = []
+    for path in sorted(candidates):
+        basename = PurePosixPath(path).name
+        full = re.compile(r"(?<![\w.-])" + re.escape(path) + r"(?![\w./-])")
+        bare = re.compile(r"(?<![\w./-])" + re.escape(basename) + r"(?![\w./-])")
+        hits = []
+        for origin, content in sorted(references.items()):
+            kind = reference_kind(origin)
+            if origin == path or kind is None:
+                continue
+            for number, line in enumerate(content.splitlines(), 1):
+                if full.search(line):
+                    match = "path"
+                elif basename_counts[basename] == 1 and bare.search(line):
+                    match = "unique_basename"
+                else:
+                    continue
+                hits.append({"path": origin, "line": number, "kind": kind, "match": match})
+        tree = ast.parse(sources[path], filename=path)
+        has_main_guard = any(
+            isinstance(node, ast.If)
+            and isinstance(node.test, ast.Compare)
+            and isinstance(node.test.left, ast.Name)
+            and node.test.left.id == "__name__"
+            and len(node.test.ops) == 1
+            and isinstance(node.test.ops[0], ast.Eq)
+            and len(node.test.comparators) == 1
+            and isinstance(node.test.comparators[0], ast.Constant)
+            and node.test.comparators[0].value == "__main__"
+            for node in tree.body
+        )
+        evidence.append({"path": path, "main_guard": has_main_guard, "literal_references": hits})
+    return evidence
+
+
 def snapshot(ref):
     sha = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
     paths = git("ls-tree", "-r", "--name-only", "-z", sha).decode().split("\0")
@@ -139,7 +192,16 @@ def snapshot(ref):
         for path in sorted(paths)
         if path and selected(path)
     }
-    return {"commit": sha, **analyze(sources)}
+    report = analyze(sources)
+    references = {
+        path: sources[path] if path in sources else git("show", sha + ":" + path).decode("utf-8")
+        for path in sorted(paths)
+        if path and reference_kind(path) is not None
+    }
+    report["entrypoint_evidence"] = entrypoint_evidence(
+        sources, references, report["no_inbound_static_import"]
+    )
+    return {"commit": sha, **report}
 
 
 def main():
