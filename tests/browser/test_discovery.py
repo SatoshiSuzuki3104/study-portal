@@ -515,6 +515,31 @@ def run_nature_pilot(browser, width):
     panel.get_by_role("button", name="閉じる", exact=True).click()
     panel.wait_for(state="detached")
     page.close()
+    # Without IntersectionObserver, no photo is requested until a user acts.
+    allowed = set()
+    page, launch, panel, requests = setup_page(browser, width, allowed, automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="日本百名山", exact=True).click()
+    fuji = panel.locator('[data-nature-id="M001"]')
+    assert panel.get_by_role("button", name="実写真を表示", exact=True).count() == 2
+    assert not any("wikimedia.org" in url for url in requests)
+    fuji.get_by_role("button", name="実写真を表示", exact=True).click()
+    retry = fuji.get_by_role("button", name="取得できませんでした・再試行")
+    retry.wait_for()
+    assert fuji_url in requests
+    allowed.add(fuji_url)
+    retry.click()
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('[data-nature-id="M001"] img');
+            return img && img.complete && img.naturalWidth > 0;
+        }"""
+    )
+    assert requests.count(fuji_url) == 2
+    assert panel.locator('[data-nature-id="M002"]').get_by_role(
+        "button", name="実写真を表示", exact=True
+    ).count() == 1
+    page.close()
     print(json.dumps({"viewport": width, "nature_pilot": "passed", "network": "mocked"}))
 
 
