@@ -2329,6 +2329,337 @@
     }
     draw();
   }
+  // Independent photo-backed nature pilot; no account state or storage writes.
+  const natureItems = [
+    {
+      id: 'M001',
+      kind: 'mountains',
+      name: '富士山',
+      reading: 'ふじさん',
+      region: '山梨県・静岡県',
+      stats: '標高 3,776 m（剣ヶ峯）',
+      summary: '日本最高峰。山頂から山麓へ広がる火山地形と、周囲の湖沼から見た山容を観察できる。',
+      study: '標高・気温の鉛直変化、火山地形、降水と地下水涵養を関連付けて学ぶ。',
+      source: 'https://maps.gsi.go.jp/3d/mountain/mountain.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Lake_Kawaguchi_s2.jpg',
+      author: 'Alpsdake',
+      license: '4.0',
+      date: '2018-03-13',
+      caption: '河口湖から望む富士山',
+    },
+    {
+      id: 'M002',
+      kind: 'mountains',
+      name: '槍ヶ岳',
+      reading: 'やりがたけ',
+      region: '北アルプス',
+      stats: '標高 3,180 m',
+      summary: '飛騨山脈南部の鋭い岩峰。雪の残る槍沢からの山容を写真で確認できる。',
+      study: '高山の積雪・風・地形と、登山時の気象変化を学ぶ。',
+      source: 'https://maps.gsi.go.jp/3d/mountain/mountain.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Mount_Yari_from_Yarisawa.jpg/330px-Mount_Yari_from_Yarisawa.jpg',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:Mount_Yari_from_Yarisawa.jpg',
+      author: 'Alpsdake',
+      license: '3.0',
+      date: '1995-05-05',
+      caption: '槍沢上部から望む槍ヶ岳',
+    },
+    {
+      id: 'R001',
+      kind: 'rivers',
+      name: '淀川',
+      reading: 'よどがわ',
+      region: '近畿地方・淀川水系',
+      stats: '幹川流路延長 75.1 km｜流域面積 8,240 km²',
+      summary: '琵琶湖から瀬田川・宇治川を経て桂川・木津川と合流し、大阪湾へ注ぐ。',
+      study: '水位観測、洪水時の流量、堰・水門の遠隔監視、上水道の取水を学ぶ。',
+      source:
+        'https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0616_yodogawa/0616_yodogawa_00.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/%E6%B7%80%E5%B7%9D%E6%B2%B3%E5%B7%9D%E5%85%AC%E5%9C%92%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E5%AF%BE%E5%B2%B8.jpg/330px-%E6%B7%80%E5%B7%9D%E6%B2%B3%E5%B7%9D%E5%85%AC%E5%9C%92%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E5%AF%BE%E5%B2%B8.jpg',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:淀川河川公園から見た対岸.jpg',
+      author: 'jz5',
+      license: '4.0',
+      date: '2025-01-12',
+      caption: '淀川河川公園から見た対岸',
+    },
+    {
+      id: 'R002',
+      kind: 'rivers',
+      name: '信濃川',
+      reading: 'しなのがわ',
+      region: '長野県・新潟県など｜信濃川水系',
+      stats: '幹川流路延長 367 km｜流域面積 11,900 km²',
+      summary: '長野県では千曲川と呼ばれ、新潟県で信濃川となり日本海へ注ぐ。日本で最も長い河川。',
+      study: '流域面積と流量の違い、分水路、洪水対策と発電設備を学ぶ。',
+      source:
+        'https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0405_shinano/0405_shinano_00.html',
+      image:
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Shinano_river.JPG/330px-Shinano_river.JPG',
+      photoSource: 'https://commons.wikimedia.org/wiki/File:Shinano_river.JPG',
+      author: 'Sengoku40',
+      license: '3.0',
+      date: '2012-03-27',
+      caption: '信濃川河口付近',
+    },
+    {
+      id: 'V001',
+      kind: 'volcanoes',
+      name: '桜島',
+      reading: 'さくらじま',
+      region: '鹿児島県',
+      stats: '安山岩～デイサイトの成層火山',
+      summary: '姶良カルデラの南縁に位置し、北岳・中岳・南岳を持つ。1914年の噴火で地形が変化した。',
+      study: '噴煙・降灰・火山性地震・地殻変動と観測計器、砂防を関連付けて学ぶ。',
+      source: 'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html',
+      image: 'https://www.jma-net.go.jp/kagoshima/vol/photogallery/photos/p1_22.jpg',
+      photoSource: 'https://www.jma-net.go.jp/kagoshima/vol/photogallery/index.html',
+      author: '鹿児島地方気象台',
+      license: 'P-DATA-1.0',
+      date: '未確認',
+      caption: '桜島の噴煙（過去の記録写真・現在の状況ではない）',
+    },
+  ];
+  // Classification is separate from identity: Fuji belongs to both catalogues.
+  const natureTopics = {
+    M001: ['地形', '火山', '気象', '水循環', '防災'],
+    M002: ['地形', '気象', '水循環', '防災'],
+    R001: ['水循環', '生態系', '橋梁', '交通', '防災', '電気設備'],
+    R002: ['水循環', '生態系', '橋梁', '交通', '防災', '電気設備'],
+    V001: ['地形', '火山', '気象', '防災', '電気設備'],
+  };
+  const natureExtras = {
+    M001: [
+      [
+        '活火山としての富士山',
+        '地震計・傾斜計・空振計・GNSS・監視カメラで火山活動を観測。',
+        'https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html',
+      ],
+      [
+        '噴火履歴',
+        '火山活動史は気象庁の資料を参照。現在の警戒情報と区別する。',
+        'https://ds.data.jma.go.jp/svd/vois/data/tokyo/314_Fujisan/314_history.html',
+      ],
+    ],
+    V001: [
+      [
+        '地形の変化',
+        '1914年の噴火の溶岩で大隅半島と陸続きになった。',
+        'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html',
+      ],
+      [
+        '観測技術',
+        '地震計・傾斜計・空振計・GNSS・監視カメラ。',
+        'https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html',
+      ],
+    ],
+    R001: [
+      [
+        '河川の深さ',
+        '地点別の水深情報図あり。水位と水深は別であり、基準面・測量時期・河床の変化を考慮する。単一の水深値は未登録。',
+        'https://www.kkr.mlit.go.jp/yodogawa/use/ship/index.html',
+      ],
+      [
+        '河川幅',
+        '測線と水位によって異なる。水面幅・低水路幅・堤防間幅を区別する。地点別実測値は未確認。',
+        'https://maps.gsi.go.jp/',
+      ],
+      [
+        '釣りの記録',
+        '淀川下流右岸（姫島～十三）で2026年9月27日にハゼ釣り大会が開催された。釣果の保証ではない。',
+        'https://oftca.or.jp/archives/3105',
+      ],
+      [
+        '生態系・保護',
+        '淀川水系はイタセンパラ等の重要な生息地。生息確認は捕獲可能という意味ではない。遊漁規則・保護指定を別途確認する。',
+        'https://www.env.go.jp/nature/important_wetland/wetland/w317.html',
+      ],
+      [
+        '橋梁：淀川大橋',
+        '国道2号。1926年8月架設。2016年の工事報告資料では橋長724.516 m、全幅員20.828 m、中央径間は鋼ワーレントラス。',
+        'https://www.kkr.mlit.go.jp/gijyutu/sougouhyouka/kouji/qgl8vl0000006i0c-att/160418kishahaihu.pdf#page=2',
+      ],
+      [
+        '橋梁の利用状況',
+        '同じ2016年報告資料に34,797台/24h、23,998台/12hと記載。調査年は資料の表では未確認。現在値・通行人数ではない。歩行者・自転車の通行人数は未確認。',
+        'https://www.kkr.mlit.go.jp/gijyutu/sougouhyouka/kouji/qgl8vl0000006i0c-att/160418kishahaihu.pdf#page=2',
+      ],
+      [
+        '交通量の調べ方',
+        '道路交通センサスの調査区間・年・観測時間を照合。車両数と人数を区別。',
+        'https://www.pref.osaka.lg.jp/o130060/doroseibi/census/index.html',
+      ],
+    ],
+    R002: [
+      [
+        '河川の深さ・幅',
+        '地点・観測時点・測定方法に対応した原典値を今後登録する。未確認の数値は表示しない。',
+        'https://maps.gsi.go.jp/',
+      ],
+      [
+        '河川観測',
+        '水位・雨量の観測情報は川の防災情報を参照。水位と水深を区別する。',
+        'https://www.river.go.jp/',
+      ],
+    ],
+  };
+  const natureLabels = {
+    mountains: '日本百名山',
+    rivers: '一級水系・代表本川',
+    volcanoes: '活火山',
+  };
+  function natureKind(item) {
+    return item.kind;
+  }
+  function natureMatches(item, kind) {
+    return item.kind === kind || (item.id === 'M001' && kind === 'volcanoes');
+  }
+  function natureRelated(item) {
+    const own = natureTopics[item.id] || [];
+    return natureItems
+      .filter((other) => other.id !== item.id)
+      .map((other) => ({
+        item: other,
+        topics: own.filter((topic) => (natureTopics[other.id] || []).includes(topic)),
+      }))
+      .filter((other) => other.topics.length)
+      .sort((a, b) => b.topics.length - a.topics.length);
+  }
+  function natureLink(label, href) {
+    const link = node('a', '', label);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+  function renderNature(list, kind) {
+    const items = natureItems.filter((item) => natureMatches(item, kind));
+    const target = { mountains: 100, rivers: 109, volcanoes: 111 }[kind];
+    content.append(
+      node(
+        'p',
+        'nx-discovery-sub',
+        '先行収録 ' + items.length + ' / ' + target + '件｜実写真・原典付き',
+      ),
+    );
+    for (const item of items) {
+      const article = node('article', 'nx-discovery-card');
+      article.dataset.natureId = item.id;
+      const art = node('div', 'nx-discovery-art');
+      let observer = null;
+      let loading = false;
+      const show = action('実写真を表示', loadNaturePhoto);
+      function stopObserving() {
+        if (!observer) return;
+        observer.disconnect();
+        photoObservers.delete(observer);
+        observer = null;
+      }
+      function loadNaturePhoto() {
+        if (loading || !art.isConnected) return;
+        stopObserving();
+        loading = true;
+        show.disabled = true;
+        show.textContent = '画像取得中';
+        const img = node('img', 'nx-discovery-photo');
+        img.alt = item.caption;
+        img.referrerPolicy = 'no-referrer';
+        img.decoding = 'async';
+        img.addEventListener(
+          'load',
+          () => {
+            if (art.isConnected) art.replaceChildren(img);
+          },
+          { once: true },
+        );
+        img.addEventListener(
+          'error',
+          () => {
+            loading = false;
+            if (!art.isConnected) return;
+            show.disabled = false;
+            show.textContent = '取得できませんでした・再試行';
+          },
+          { once: true },
+        );
+        img.src = item.image;
+      }
+      art.append(show);
+      if (typeof IntersectionObserver === 'function') {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) loadNaturePhoto();
+          },
+          { root: dialog },
+        );
+        observer.observe(art);
+        photoObservers.add(observer);
+      }
+      article.append(
+        art,
+        node('small', '', item.caption + '｜撮影 ' + item.date),
+        node('small', '', '撮影・提供: ' + item.author),
+        natureLink('写真原典', item.photoSource),
+        natureLink(
+          item.license === 'P-DATA-1.0'
+            ? '気象庁利用条件（公共データ利用規約）'
+            : 'CC BY-SA ' + item.license,
+          item.license === 'P-DATA-1.0'
+            ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
+            : 'https://creativecommons.org/licenses/by-sa/' + item.license + '/',
+        ),
+        node('small', 'nx-discovery-category', natureLabels[kind]),
+        node('h3', '', item.name),
+        node('small', '', item.reading + '｜' + item.region),
+        node('p', 'nx-discovery-summary-label', item.stats),
+        node('p', 'nx-discovery-summary', item.summary),
+        node('p', 'nx-discovery-summary-label', '科学・技術の視点'),
+        node('p', '', item.study),
+        natureLink('公的資料・原典', item.source),
+        node('small', '', '共通テーマ：' + (natureTopics[item.id] || []).join('・')),
+      );
+      if (item.id === 'M001') {
+        const otherKind = kind === 'volcanoes' ? 'mountains' : 'volcanoes';
+        article.append(
+          action('富士山を' + natureLabels[otherKind] + 'で見る', () => {
+            tab = otherKind;
+            render();
+          }),
+        );
+      }
+      if (kind === 'volcanoes') {
+        article.append(
+          natureLink(
+            '最新の火山情報（気象庁）',
+            'https://www.data.jma.go.jp/vois/data/report/activity_info/index.html',
+          ),
+        );
+      }
+      const details = node('details');
+      details.append(node('summary', '', '関連情報・調査資料'));
+      for (const [label, description, url] of natureExtras[item.id] || []) {
+        const section = node('section', 'nx-discovery-section');
+        section.append(node('h3', '', label), node('p', '', description), natureLink('出典', url));
+        details.append(section);
+      }
+      article.append(details, node('p', 'nx-discovery-summary-label', '共通テーマでつながる図鑑'));
+      for (const related of natureRelated(item)) {
+        article.append(
+          action(related.item.name + '｜' + related.topics.join('・'), () => {
+            tab = natureKind(related.item);
+            render();
+            content
+              .querySelector('[data-nature-id="' + related.item.id + '"]')
+              ?.scrollIntoView({ block: 'start' });
+          }),
+        );
+      }
+      list.append(article);
+    }
+  }
   function render() {
     if (!dialog) return;
     clearPhotoObservers();
@@ -2342,6 +2673,9 @@
       ['saved', '行きたいリスト'],
       ['lab', '自分だけの研究室'],
       ['earth', '地球の変化'],
+      ['mountains', '日本百名山'],
+      ['rivers', '一級河川図鑑'],
+      ['volcanoes', '活火山図鑑'],
     ];
     for (const [id, title] of options) {
       const control = action(title, () => {
@@ -2367,6 +2701,8 @@
         section.append(node('h2', '', labels[type]), card(item));
         list.append(section);
       });
+    } else if (tab === 'mountains' || tab === 'rivers' || tab === 'volcanoes') {
+      renderNature(list, tab);
     } else if (tab === 'planets') {
       renderPlanets(list);
     } else if (tab === 'lab') {

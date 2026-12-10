@@ -466,6 +466,88 @@ def run(browser, width):
             page.close()
 
 
+def run_nature_pilot(browser, width):
+    """Test navigation, photo outcomes and read-only nature pilot with mocked network."""
+    fuji_url = (
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/"
+        "Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg"
+    )
+    page, launch, panel, requests = setup_page(browser, width, {fuji_url})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    launch.click()
+    panel.wait_for(state="visible")
+    before = page.evaluate("JSON.stringify(localStorage)")
+    for tab_name, ids in (
+        ("日本百名山", ["M001", "M002"]),
+        ("一級河川図鑑", ["R001", "R002"]),
+        ("活火山図鑑", ["M001", "V001"]),
+    ):
+        panel.get_by_role("button", name=tab_name, exact=True).click()
+        cards = panel.locator("article[data-nature-id]")
+        assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        for card in cards.all():
+            assert card.get_by_role("link", name="写真原典", exact=True).count() == 1
+            assert card.get_by_role("link", name="公的資料・原典", exact=True).count() == 1
+    fuji = panel.locator('[data-nature-id="M001"]')
+    fuji.locator(".nx-discovery-art").scroll_into_view_if_needed()
+    fuji.locator("img").wait_for(state="visible")
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('[data-nature-id="M001"] img');
+            return img && img.complete && img.naturalWidth > 0;
+        }"""
+    )
+    assert fuji.get_by_role("link", name="CC BY-SA 4.0", exact=True).count() == 1
+    assert fuji_url in requests
+    sakurajima = panel.locator('[data-nature-id="V001"]')
+    sakurajima.locator(".nx-discovery-art").scroll_into_view_if_needed()
+    sakurajima.get_by_role("button", name="取得できませんでした・再試行").wait_for()
+    assert sakurajima.get_by_text("現在の状況ではない", exact=False).count() == 1
+    fuji.get_by_role("button", name="富士山を日本百名山で見る").click()
+    assert panel.locator('[data-nature-id="M002"]').count() == 1
+    fuji.get_by_role("button", name="富士山を活火山で見る").click()
+    assert panel.locator('[data-nature-id="V001"]').count() == 1
+    panel.get_by_role("button", name="一級河川図鑑", exact=True).click()
+    yodo = panel.locator('[data-nature-id="R001"]')
+    yodo.get_by_text("関連情報・調査資料", exact=True).click()
+    assert yodo.get_by_text("河川の深さ", exact=True).is_visible()
+    assert yodo.get_by_text("橋梁：淀川大橋", exact=True).is_visible()
+    yodo.get_by_role("button", name=re.compile(r"^信濃川｜")).click()
+    assert panel.locator('[data-nature-id="R002"]').count() == 1
+    assert page.evaluate("JSON.stringify(localStorage)") == before
+    assert not errors, errors
+    panel.get_by_role("button", name="閉じる", exact=True).click()
+    panel.wait_for(state="detached")
+    page.close()
+    # Without IntersectionObserver, no photo is requested until a user acts.
+    allowed = set()
+    page, launch, panel, requests = setup_page(browser, width, allowed, automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="日本百名山", exact=True).click()
+    fuji = panel.locator('[data-nature-id="M001"]')
+    assert panel.get_by_role("button", name="実写真を表示", exact=True).count() == 2
+    assert not any("wikimedia.org" in url for url in requests)
+    fuji.get_by_role("button", name="実写真を表示", exact=True).click()
+    retry = fuji.get_by_role("button", name="取得できませんでした・再試行")
+    retry.wait_for()
+    assert fuji_url in requests
+    allowed.add(fuji_url)
+    retry.click()
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('[data-nature-id="M001"] img');
+            return img && img.complete && img.naturalWidth > 0;
+        }"""
+    )
+    assert requests.count(fuji_url) == 2
+    yari = panel.locator('[data-nature-id="M002"]')
+    assert yari.get_by_role("button", name="実写真を表示", exact=True).count() == 1
+    page.close()
+    print(json.dumps({"viewport": width, "nature_pilot": "passed", "network": "mocked"}))
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
@@ -473,4 +555,5 @@ if __name__ == "__main__":
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
+                run_nature_pilot(browser, width)
             browser.close()
