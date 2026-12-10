@@ -238,7 +238,21 @@ def run(browser, width):
             )
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
-    panel.get_by_role("button", name="発見として記録").click()
+    phenomenon = panel.locator('article[data-kind="P"]')
+    phenomenon.get_by_role("button", name="発見として記録").click()
+    assert phenomenon.get_by_role("button", name="発見済み").is_visible()
+    assert "累積閲覧 1回" in phenomenon.locator(".nx-discovery-view-count").inner_text()
+    technology = panel.locator('article[data-kind="T"]')
+    technology.get_by_role("button", name="発見として記録").click()
+    assert technology.get_by_role("button", name="発見済み").is_visible()
+    panel.get_by_role("button", name="行きたいリスト", exact=True).click()
+    saved = panel.locator("article")
+    assert saved.get_by_role("button", name="発見済み").is_visible()
+    saved.get_by_role("button", name="発見済み").click()
+    assert "累積閲覧 1回" in saved.locator(".nx-discovery-view-count").inner_text()
+    assert "発見済み 1 / 1" in panel.locator(".nx-discovery-record-summary").inner_text()
+    assert "累積閲覧 1回" in panel.locator(".nx-discovery-record-summary").inner_text()
+    assert "発見済み" in panel.locator(".nx-discovery-record-summary").inner_text()
     panel.get_by_role("button", name="自分だけの研究室").click()
     panel.locator(".nx-discovery-room svg").wait_for(state="visible")
     assert panel.locator("svg [data-equipment=library]").count() == 1
@@ -466,10 +480,43 @@ def run(browser, width):
             page.close()
 
 
+def run_record_regression(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set())
+    page.evaluate("""() => localStorage.setItem('nexus.discovery.v1',
+        JSON.stringify({saved: [], seen: ['P01'], unlocked: []}))""")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first = panel.locator("article").first
+    first.locator("h3").scroll_into_view_if_needed()
+    page.wait_for_function("""() => {
+        const entry = JSON.parse(localStorage.getItem('nexus.discovery.v1')).records?.P01;
+        return entry?.found && entry.count === 1;
+    }""")
+    assert first.get_by_role("button", name="発見済み").count() == 1
+    first.get_by_role("button", name="発見済み").click()
+    assert "累積閲覧 1回" in first.locator(".nx-discovery-view-count").inner_text()
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first = panel.locator("article").first
+    first.locator("h3").scroll_into_view_if_needed()
+    page.wait_for_function("""() =>
+        JSON.parse(localStorage.getItem('nexus.discovery.v1')).records?.P01?.count === 2
+    """)
+    page.evaluate("switchFixture('account-A')")
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    assert panel.locator("article").first.get_by_role("button", name="発見として記録").count() == 1
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
             browser = getattr(playwright, engine).launch()
+            run_record_regression(browser)
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
