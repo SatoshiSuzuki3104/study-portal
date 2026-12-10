@@ -1010,7 +1010,7 @@
                   "type": "text"
                 },
                 {
-                  "index": 2,
+                  "index": 3,
                   "type": "math"
                 }
               ]
@@ -1090,7 +1090,7 @@
                   "type": "text"
                 },
                 {
-                  "index": 2,
+                  "index": 3,
                   "type": "math"
                 }
               ]
@@ -1136,7 +1136,7 @@
                   "type": "text"
                 },
                 {
-                  "index": 2,
+                  "index": 3,
                   "type": "figure"
                 }
               ]
