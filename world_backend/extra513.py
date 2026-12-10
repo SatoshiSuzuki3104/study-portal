@@ -354,10 +354,8 @@ def main():
         if not rows:
             raise ValueError("no valid records; no placeholder inserted")
         if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                batch = rows[i : i + 100]
-                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += int(response) if s == "om_wave513" else len(batch)
+            for count in c.ingest_batches(rows, count_response=s == "om_wave513"):
+                accepted += count
             audit_marine_rows(rows)
         if missing:
             required_missing = missing - (OPTIONAL_WAVE_METRICS if s == "om_wave513" else set())
@@ -369,20 +367,14 @@ def main():
         err = type(ex).__name__ + ": " + str(ex)[:500]
         print(err, file=sys.stderr)
     if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "partial" if partial else "success",
-                    "accepted": accepted,
-                    "error": err or partial,
-                    "adapter_version": VERSION,
-                }
-            },
+        c.log_extension(
+            s,
+            now,
+            o.mode,
+            VERSION,
+            "failed" if err else "partial" if partial else "success",
+            accepted,
+            err or partial,
         )
     if err:
         sys.exit(1)

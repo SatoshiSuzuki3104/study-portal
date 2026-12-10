@@ -1,6 +1,6 @@
 """Daily forecast, hydrology, earthquake and Treasury extension. 5.2.0."""
 
-import argparse, datetime as dt, hashlib, math, os, statistics as st, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import argparse, datetime as dt, hashlib, math, os, statistics as st, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 import collect as c
@@ -714,61 +714,14 @@ def main():
         p.error("days 1..31")
     if o.mode == "collect" and os.getenv("WORLD_520_ENABLED") != "true":
         p.error("WORLD_520_ENABLED must be true")
-    s = o.source
-    now = dt.datetime.now(c.UTC)
-    err = None
-    warnings = []
-    accepted = 0
-    try:
-        rows, warnings = run(s, now, o.days)
-        seen = {r["metric_id"] for r in rows}
-        print(s, "validated", len(rows), "records; metric coverage", len(seen), "/", len(ROUTES[s]))
-        for m in sorted(seen):
-            rs = [r for r in rows if r["metric_id"] == m]
-            last = max(rs, key=lambda r: r["local_date"])
-            print(
-                m,
-                len(rs),
-                "dates; latest",
-                last["local_date"],
-                last["value_numeric"],
-                last["canonical_unit"],
-            )
-        missing = set(ROUTES[s]) - seen
-        if missing:
-            warnings.append("no values in window: " + ",".join(sorted(missing)))
-        if not rows:
-            raise ValueError(
-                "no valid values; no zero/placeholder saved; " + "; ".join(warnings)[:400]
-            )
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                batch = rows[i : i + 100]
-                c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += len(batch)
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:500]
-        print(err, file=sys.stderr)
-    for w in warnings:
-        print("::warning::" + w)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "partial" if warnings else "success",
-                    "accepted": accepted,
-                    "error": err or ("; ".join(warnings)[:500] if warnings else None),
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_coverage(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error=lambda warnings: "no valid values; no zero/placeholder saved; "
+        + "; ".join(warnings)[:400],
+    )
 
 
 if __name__ == "__main__":
