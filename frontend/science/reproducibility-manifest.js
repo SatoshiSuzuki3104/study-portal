@@ -59,8 +59,40 @@ function createScienceReproducibility(cryptoProvider) {
   }
 
   async function verify(record) {
-    if (!record || record.schema !== 'nexus.analysis.v1') return false;
-    const { manifestHash, ...body } = record;
+    let snapshot;
+    try {
+      snapshot = JSON.parse(canonical(record));
+    } catch (error) {
+      if (error?.name !== 'TypeError' && error?.name !== 'RangeError') throw error;
+      return false;
+    }
+    const required = [
+      'schema',
+      'method',
+      'revision',
+      'sourceRevision',
+      'parameters',
+      'input',
+      'result',
+      'inputHash',
+      'resultHash',
+      'manifestHash',
+    ];
+    if (
+      !snapshot ||
+      snapshot.schema !== 'nexus.analysis.v1' ||
+      Object.keys(snapshot).length !== required.length ||
+      !required.every((key) => Object.hasOwn(snapshot, key)) ||
+      ![snapshot.method, snapshot.revision, snapshot.sourceRevision].every(
+        (value) => typeof value === 'string' && value.trim(),
+      ) ||
+      ![snapshot.inputHash, snapshot.resultHash, snapshot.manifestHash].every(
+        (value) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value),
+      )
+    ) {
+      return false;
+    }
+    const { manifestHash, ...body } = snapshot;
     return (
       (await digest(body.input)) === body.inputHash &&
       (await digest(body.result)) === body.resultHash &&

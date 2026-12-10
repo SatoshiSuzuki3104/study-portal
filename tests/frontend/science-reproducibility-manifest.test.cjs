@@ -51,3 +51,55 @@ test('unsupported values cannot silently become null or disappear', async () => 
   }
   await assert.rejects(() => replay.manifest({ ...args, revision: '' }));
 });
+
+test('rehashing malformed manifest envelopes does not make them valid', async () => {
+  const record = await replay.manifest(args);
+  const { manifestHash, ...body } = record;
+  const missingParameters = { ...body };
+  delete missingParameters.parameters;
+  const missingRevision = { ...body };
+  delete missingRevision.revision;
+  for (const malformed of [
+    { ...body, method: '' },
+    { ...body, revision: 1 },
+    { ...body, sourceRevision: ' ' },
+    missingParameters,
+    missingRevision,
+    { ...body, extra: true },
+    { ...body, inputHash: 'invalid' },
+  ]) {
+    assert.equal(
+      await replay.verify({ ...malformed, manifestHash: await replay.digest(malformed) }),
+      false,
+    );
+  }
+  assert.equal(await replay.verify({ ...record, manifestHash: manifestHash.toUpperCase() }), false);
+});
+
+test('unsupported nested values and missing fields return false instead of rejecting', async () => {
+  const record = await replay.manifest(args);
+  const cyclic = {};
+  cyclic.self = cyclic;
+  for (const invalid of [undefined, NaN, Infinity, -0, [NaN], { nested: undefined }, cyclic]) {
+    assert.equal(await replay.verify({ ...record, input: invalid }), false);
+  }
+  const missingInput = { ...record };
+  delete missingInput.input;
+  assert.equal(await replay.verify(missingInput), false);
+  assert.equal(await replay.verify(null), false);
+});
+
+test('crypto provider failures remain visible and valid snapshots preserve zero and null', async () => {
+  const record = await replay.manifest(args);
+  const broken = factory({
+    subtle: {
+      digest: async () => {
+        throw new Error('crypto unavailable');
+      },
+    },
+  });
+  await assert.rejects(() => broken.verify(record), /crypto unavailable/);
+  assert.equal(record.input[0].x, 0);
+  assert.equal(record.result.r, null);
+  assert.equal(await replay.verify(record), true);
+});
