@@ -34,6 +34,20 @@ function verify(source) {
     titles.add(row[1]);
     check(facts[i].length === 2, 'Concept notes missing: ' + i);
     const svg = row[4]();
+    if (row[1] === '層流の速度分布') {
+      const durations = [...svg.matchAll(/animation-duration:([\d.]+)s/g)].map(
+        (match) => Number(match[1]),
+      );
+      check(durations.length === 9, 'Laminar flow must show nine moving traces');
+      check(
+        durations.every((duration, index) => duration === durations[8 - index]),
+        'Laminar flow velocity must be symmetric',
+      );
+      check(
+        durations[4] > 0 && durations.slice(0, 4).every((value, i) => value > durations[i + 1]),
+        'Laminar flow must be fastest at the center',
+      );
+    }
     check(!/\b(?:NaN|Infinity|undefined)\b/.test(svg), 'Invalid numeric output: ' + i);
     check(!/<(?:script|image|foreignObject)\b/i.test(svg), 'Unexpected SVG resource: ' + i);
     const localIds = [...svg.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
