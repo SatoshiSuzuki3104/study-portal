@@ -631,6 +631,13 @@
     if (message !== undefined) el.textContent = message;
     return el;
   }
+  function externalLink(label, href) {
+    const link = node('a', '', label);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
   function action(label, fn) {
     const el = node('button', '', label);
     el.type = 'button';
@@ -660,20 +667,28 @@
       ? '保存・発見履歴はこの端末内のみ。発見は図鑑を閲覧した記録で、実際の観測ではありません。'
       : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
   }
+  function schematic(viewBox, label) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    if (label) {
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', label);
+    } else svg.setAttribute('aria-hidden', 'true');
+    function shape(tag, attrs, text) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (text) element.textContent = text;
+      svg.append(element);
+    }
+    return { svg, shape };
+  }
   // Original schematic thumbnails, not photographs or measured data.
   function thumbnail(item) {
     const subject = item.title + ' ' + item.category;
     const type = item.id[0];
     const art = node('div', 'nx-discovery-art');
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 320 160');
-    svg.setAttribute('aria-hidden', 'true');
-    function shape(tag, attrs) {
-      const element = doc.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      svg.append(element);
-    }
+    const { svg, shape } = schematic('0 0 320 160');
     const path = (d, fill, stroke = 'none') =>
       shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
     const circle = (cx, cy, r, fill) => shape('circle', { cx, cy, r, fill });
@@ -762,6 +777,7 @@
     return art;
   }
   const photoObservers = new Set();
+  let reviewedPhotos, reviewedNasaSources, hubbleImages;
   function clearPhotoObservers() {
     for (const observer of photoObservers) observer.disconnect();
     photoObservers.clear();
@@ -770,7 +786,7 @@
     const photo = item.photo;
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
-    const reviewedPhotos = {
+    reviewedPhotos ??= {
       P34: [
         'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
@@ -1148,7 +1164,7 @@
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
     const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
-    const reviewedNasaSources = {
+    reviewedNasaSources ??= {
       P06: 'https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/',
       P07: 'https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/',
       P11: 'https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/',
@@ -1193,7 +1209,7 @@
       photo.url ===
         'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
       photo.license === 'Public Domain';
-    const hubbleImages = {
+    hubbleImages ??= {
       V95: [
         'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/',
         'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg',
@@ -1229,34 +1245,19 @@
     else if (usgs) provider = 'USGS';
     else if (hubble) provider = 'NASA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
-    const source = node('a', '', '画像原典・クレジット');
-    source.href = photo.source;
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    const license = node('a', '', photo.license);
-    license.href = 'https://creativecommons.org/licenses/by/4.0/';
-    if (supplemental && photo.license === 'CC0 1.0')
-      license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
-    if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
-    if (supplemental && photo.license === 'CC BY 2.0')
-      license.href = 'https://creativecommons.org/licenses/by/2.0/';
-    if (supplemental && photo.license === 'CC BY 2.5')
-      license.href = 'https://creativecommons.org/licenses/by/2.5/';
-    if (supplemental && photo.license === 'CC BY 3.0')
-      license.href = 'https://creativecommons.org/licenses/by/3.0/';
-    if (supplemental && photo.license === 'CC BY-SA 4.0')
-      license.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
-    if (supplemental && photo.license === 'CC BY-SA 3.0')
-      license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
-    if (supplemental && photo.license === 'CC BY-SA 2.0')
-      license.href = 'https://creativecommons.org/licenses/by-sa/2.0/';
-    if (supplemental && photo.license === 'CC BY-SA 2.5')
-      license.href = 'https://creativecommons.org/licenses/by-sa/2.5/';
-    if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
-    if (usgs || junoNC) license.href = photo.source;
-    if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
-    license.target = '_blank';
-    license.rel = 'noopener noreferrer';
+    const source = externalLink('画像原典・クレジット', photo.source);
+    let licenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
+    if (supplemental) {
+      const cc = /^CC (BY(?:-SA)?) (2\.[05]|[34]\.0)$/.exec(photo.license);
+      if (cc) licenseUrl = `https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/`;
+      else if (photo.license === 'CC0 1.0')
+        licenseUrl = 'https://creativecommons.org/publicdomain/zero/1.0/';
+      else if (photo.license === 'Public Domain') licenseUrl = photo.source;
+    }
+    if (nasa) licenseUrl = 'https://science.nasa.gov/earth/faq/';
+    if (usgs || junoNC) licenseUrl = photo.source;
+    if (planet || hubble) licenseUrl = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
+    const license = externalLink(photo.license, licenseUrl);
     const credit = node('span', '', photo.credit + ' ／ ');
     const separator = node('span', '', ' ／ ');
     caption.append(credit, source, separator, license);
@@ -1267,10 +1268,12 @@
       if (loading || !art.isConnected) return;
       loading = true;
       show.hidden = true;
-      const image = node('img', 'nx-discovery-photo');
-      image.alt = item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像');
-      image.referrerPolicy = 'no-referrer';
-      image.decoding = 'async';
+      const image = discoveryPhoto(
+        item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像'),
+        {
+          referrerPolicy: 'no-referrer',
+        },
+      );
       image.addEventListener(
         'load',
         () => {
@@ -1310,14 +1313,10 @@
       show.hidden = false;
       show.textContent = '観測画像を表示';
     }
-    const summarySource = node(
-      'a',
-      '',
+    const summarySource = externalLink(
       (supplemental ? '写真の原典（' : '原典の解説（') + provider + '）',
+      photo.source,
     );
-    summarySource.href = photo.source;
-    summarySource.target = '_blank';
-    summarySource.rel = 'noopener noreferrer';
     caption.hidden = true;
     article.append(summarySource, show, caption);
   }
@@ -1339,14 +1338,10 @@
       article.append(details);
     }
     addPhoto(article, art, item);
-    const link = node(
-      'a',
-      '',
+    const link = externalLink(
       type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
+      item.url,
     );
-    link.href = item.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
     article.append(link, node('small', '', '出典：' + item.credit));
     if (type === 'V')
       article.append(
@@ -1930,12 +1925,14 @@
     if (image.kind === '観測画像') return 0;
     return 1;
   }
+  function discoveryPhoto(alt, attributes) {
+    return Object.assign(node('img', 'nx-discovery-photo'), { alt }, attributes, {
+      decoding: 'async',
+    });
+  }
   function planetImageCard(planet, image) {
     const art = node('div', 'nx-discovery-art');
-    const photo = node('img', 'nx-discovery-photo');
-    photo.alt = planet.pl_name + '：' + image.kind;
-    photo.loading = 'lazy';
-    photo.decoding = 'async';
+    const photo = discoveryPhoto(planet.pl_name + '：' + image.kind, { loading: 'lazy' });
     photo.addEventListener(
       'error',
       () => {
@@ -2015,17 +2012,7 @@
       art.append(node('span', '', '半径不明・比較図なし'));
       return art;
     }
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 144');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '地球と対象惑星の同一縮尺半径比較');
-    function shape(tag, attrs, text) {
-      const element = doc.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      if (text) element.textContent = text;
-      svg.append(element);
-    }
+    const { svg, shape } = schematic('0 0 280 144', '地球と対象惑星の同一縮尺半径比較');
     for (const [i, cx, fill, label] of [
       [0, 72, '#74b9e8', '地球 1 R⊕'],
       [1, 208, '#e4bc81', p.pl_rade.toPrecision(3) + ' R⊕'],
@@ -2084,19 +2071,12 @@
         '',
         '半径や平均密度だけでは大気・内部組成・液体の海・生命の有無は確定できません。',
       ),
-      planetLink(
+      externalLink(
         'NASA公式データの計算方法',
         'https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html',
       ),
     );
     return details;
-  }
-  function planetLink(label, href) {
-    const link = node('a', '', label);
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    return link;
   }
   function renderPlanets(list) {
     if (planetRows === planetSeed && snapshotRows) {
@@ -2133,14 +2113,19 @@
     search.placeholder = '惑星名・恒星名・発見方法';
     search.setAttribute('aria-label', '太陽系外惑星を検索');
     search.value = planetSearch;
+    function setOptions(select, options) {
+      select.replaceChildren(
+        ...options.map(([value, title]) => {
+          const option = node('option', '', title);
+          option.value = value;
+          return option;
+        }),
+      );
+    }
     function makeSelect(label, options, current, change) {
       const select = node('select');
       select.setAttribute('aria-label', label);
-      for (const [value, title] of options) {
-        const option = node('option', '', title);
-        option.value = value;
-        select.append(option);
-      }
+      setOptions(select, options);
       select.value = current;
       select.addEventListener('change', () => {
         change(select.value);
@@ -2149,7 +2134,7 @@
       });
       return select;
     }
-    const method = makeSelect('発見方法で絞り込む', [['', '発見方法：すべて']], '', (v) => {
+    const method = makeSelect('発見方法で絞り込む', [], '', (v) => {
       planetMethod = v;
     });
     const radius = makeSelect(
@@ -2277,13 +2262,13 @@
     content.append(
       controls,
       importLabel,
-      planetLink('NASA公式JSONを開く', planetURL),
-      planetLink(
+      externalLink('NASA公式JSONを開く', planetURL),
+      externalLink(
         '全件JSON生成・検査結果（GitHub Actions）',
         'https://github.com/SatoshiSuzuki3104/study-portal/actions/workflows/exoplanet-snapshot.yml',
       ),
-      planetLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
-      planetLink(
+      externalLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
+      externalLink(
         'NASA 惑星3Dカタログ（想像図）',
         'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
       ),
@@ -2301,20 +2286,23 @@
       ['質量（地球比・推定含む）', 'pl_bmasse', ' M⊕'],
       ['平衡温度', 'pl_eqt', ' K'],
     ];
+    let methodSource;
     function draw() {
       const keyword = planetSearch.trim().toLowerCase();
-      const methods = [...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean))].sort();
-      method.replaceChildren();
-      for (const value of ['', ...methods, 'unknown']) {
-        const label =
-          value === '' ? '発見方法：すべて' : value === 'unknown' ? '発見方法不明' : value;
-        const option = node('option', '', label);
-        option.value = value;
-        method.append(option);
+      if (methodSource !== planetRows) {
+        methodSource = planetRows;
+        const methods = [
+          ...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean)),
+        ].sort();
+        setOptions(method, [
+          ['', '発見方法：すべて'],
+          ...methods.map((value) => [value, value]),
+          ['unknown', '発見方法不明'],
+        ]);
+        if (planetMethod && planetMethod !== 'unknown' && !methods.includes(planetMethod))
+          planetMethod = '';
+        method.value = planetMethod;
       }
-      if (planetMethod && planetMethod !== 'unknown' && !methods.includes(planetMethod))
-        planetMethod = '';
-      method.value = planetMethod;
       const rows = selectPlanets(planetRows, keyword, planetMethod, planetRadius, planetSort);
       const pages = Math.max(1, Math.ceil(rows.length / 24));
       planetPage = Math.max(0, Math.min(planetPage, pages - 1));
@@ -2338,8 +2326,8 @@
         article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
         if (image) {
           article.append(
-            planetLink(image.kind + '・' + image.credit + '（原典）', image.source),
-            planetLink('CC BY 4.0', image.license),
+            externalLink(image.kind + '・' + image.credit + '（原典）', image.source),
+            externalLink('CC BY 4.0', image.license),
             node('small', '', '掲載用WebP変換画像'),
           );
         }
@@ -2373,7 +2361,7 @@
         }
         article.append(physicsDetails(p));
         article.append(
-          planetLink(
+          externalLink(
             '公式原典・詳細を見る',
             p.source ||
               'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
