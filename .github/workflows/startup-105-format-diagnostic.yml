@@ -8,45 +8,29 @@ jobs:
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - pr: 418
-            ref: 1572be4135c672abc570559e60db8592799115b1
-            file: paper.js
-            blob: fb181f4afeb2cc1bb9038b1b32242b19ec605b89
-          - pr: 517
-            ref: 00ed4760ddbf9ac8f0c2b4224a61164ad1b6d33c
-            file: nexus-discovery.js
-            blob: d9f1c7344445062bc18485877fc2694faa16b8e1
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.ref }}
+          ref: 0d458831a9ef0c5c8c3494f51890488291a9a192
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify and export exact formatted source
-        env:
-          TARGET: ${{ matrix.file }}
-          EXPECTED: ${{ matrix.blob }}
         run: |
-          test "$(git hash-object "$TARGET")" = "$EXPECTED"
-          node node_modules/prettier/bin/prettier.cjs --debug-check "$TARGET"
-          node node_modules/prettier/bin/prettier.cjs --write "$TARGET"
-          node node_modules/prettier/bin/prettier.cjs --check "$TARGET"
-          node --check "$TARGET"
-          if [ "$TARGET" = paper.js ]; then
-            node --test tests/frontend/paper-research-lab.test.cjs
-          fi
+          target=tests/frontend/osaka-overview.test.cjs
+          test "$(git hash-object "$target")" = "16f64d351a554c600374e51c6a3b5fe0391c1494"
+          node node_modules/prettier/bin/prettier.cjs --debug-check "$target"
+          node node_modules/prettier/bin/prettier.cjs --write "$target"
+          node node_modules/prettier/bin/prettier.cjs --check "$target"
+          node --check "$target"
+          node --test "$target"
           node - <<'NODE'
           const fs = require('node:fs');
           const crypto = require('node:crypto');
           const cp = require('node:child_process');
-          const file = process.env.TARGET;
+          const file = 'tests/frontend/osaka-overview.test.cjs';
           const bytes = fs.readFileSync(file);
           const encoded = bytes.toString('base64');
           console.log('FMTMETA:0:' + bytes.length + ':' + crypto.createHash('sha256').update(bytes).digest('hex'));
@@ -55,4 +39,4 @@ jobs:
             console.log('FMTDATA:0:' + offset + ':' + encoded.slice(offset, offset + 2000));
           }
           NODE
-          git diff --stat -- "$TARGET"
+          git diff --stat -- "$target"
