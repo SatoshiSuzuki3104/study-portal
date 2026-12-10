@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4c285fba28d89d798b2a5a0aae1499b0b6b6a4d5
+          ref: 40d7f015df1541957ee977cda7b967b4a8c2df7c
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -23,11 +23,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Standard preflight on exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "4c285fba28d89d798b2a5a0aae1499b0b6b6a4d5"
+          test "$(git rev-parse HEAD)" = "40d7f015df1541957ee977cda7b967b4a8c2df7c"
           python scripts/preflight.py --fail-fast
       - uses: actions/checkout@v4
         with:
-          ref: e9fecb4a426a56b1b3a7f8cf47f3365acd02a5a1
+          ref: 722eec55295505c5df9b0cc7ce5159f7fcbe878b
           path: validation-base
           persist-credentials: false
           sparse-checkout: |
@@ -43,10 +43,10 @@ jobs:
           sparse-checkout: |
             diagnostics/b04_render.py
           sparse-checkout-cone-mode: false
-      - name: Validate exact WX.51 revision 3
+      - name: Validate exact WX.51 revision 4
         run: |
           set -euo pipefail
-          test "$(git -C validation-base rev-parse HEAD)" = "e9fecb4a426a56b1b3a7f8cf47f3365acd02a5a1"
+          test "$(git -C validation-base rev-parse HEAD)" = "722eec55295505c5df9b0cc7ce5159f7fcbe878b"
           test "$(git -C diagnostic rev-parse HEAD)" = "0120ca96eba3be33d69238985d9016aaaac75a0f"
           PACK="$RUNNER_TEMP/b04-pack"
           mkdir -p "$PACK/assets/world-encyclopedia/"{items,status,figures,notes}
@@ -67,7 +67,7 @@ jobs:
           data = json.loads((Path(os.environ["RUNNER_TEMP"])/"wx-validation.json").read_text())
           assert data["result"] == "PASS" and len(data["items"]) == 1
           assert {x["id"] for x in data["items"]} == {"WX.51"}
-          assert data["items"][0]["revision"] == 3 and data["items"][0]["quizzes"] == 25
+          assert data["items"][0]["revision"] == 4 and data["items"][0]["quizzes"] == 25
           PY
       - run: python -m playwright install --with-deps chromium
       - name: Reuse actual content renderer for WX.51
