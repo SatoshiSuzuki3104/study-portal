@@ -2275,7 +2275,13 @@
           ) +
           label(24, 22, 'FULLY DEVELOPED PIPE FLOW') +
           label(23, 155, 'NO SLIP AT WALL') +
-          flow('M45 86H220', C);
+          many(9, (i) => {
+            const y = 35 + (i + 1) * 10.2;
+            const ratio = 1 - ((i - 4) / 5) ** 2;
+            const len = 175 * ratio;
+            const trace = path('M45 ' + n(y) + 'h' + n(len), C, 1.6, dash);
+            return `<g class="nx-ob-flow" style="animation-duration:${n(2 / ratio)}s">${trace}</g>`;
+          });
         break;
       case 51:
         s =
