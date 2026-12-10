@@ -180,12 +180,10 @@
     const records = Object.create(null);
     if (value?.records && typeof value.records === 'object') {
       for (const [id, entry] of Object.entries(value.records)) {
-        if (
-          !ids.has(id) &&
-          !(/^(?:planet:|earth:).{1,1000}$/.test(id) &&
-            [...id].every((char) => char.charCodeAt(0) >= 32)) &&
-          !(id.startsWith('lab:') && allowed.has(id.slice(4)))
-        )
+        const externalId =
+          /^(?:planet:|earth:).{1,1000}$/.test(id) &&
+          [...id].every((char) => char.charCodeAt(0) >= 32);
+        if (!ids.has(id) && !externalId && !(id.startsWith('lab:') && allowed.has(id.slice(4))))
           continue;
         if (!entry || typeof entry !== 'object') continue;
         const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
@@ -696,6 +694,7 @@
   const viewedThisOpening = new Set();
   let viewObserver;
   let recordSummary;
+  let totalSummary;
   let summaryIds = [];
   function todayKey() {
     return new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
@@ -703,14 +702,12 @@
   function itemRecord(id) {
     return (state.records[id] ||= { count: 0, last: '', today: 0, found: false });
   }
-  function updateRecordSummary() {
-    if (!recordSummary) return;
-    const today = todayKey();
+  function summarizeRecords(ids, today) {
     let found = 0;
     let viewed = 0;
     let count = 0;
     let dailyCount = 0;
-    for (const id of summaryIds) {
+    for (const id of ids) {
       const entry = state.records[id];
       if (!entry) continue;
       found += Number(entry.found);
@@ -718,10 +715,16 @@
       count += entry.count;
       if (entry.last === today) dailyCount += entry.today;
     }
-    recordSummary.textContent =
-      '発見済み ' + found + ' / ' + summaryIds.length +
-      '｜閲覧済み ' + viewed + ' / ' + summaryIds.length +
-      '｜累積閲覧 ' + count + '回｜本日 ' + dailyCount + '回｜いつでも自由に閲覧できます';
+    return { found, viewed, count, dailyCount };
+  }
+  function updateRecordSummary() {
+    if (!totalSummary) return;
+    const today = todayKey();
+    const current = summarizeRecords(summaryIds, today);
+    const overall = summarizeRecords(Object.keys(state.records), today);
+    if (recordSummary)
+      recordSummary.textContent = `発見済み ${current.found} / ${summaryIds.length}｜閲覧済み ${current.viewed} / ${summaryIds.length}｜累積閲覧 ${current.count}回｜本日 ${current.dailyCount}回｜いつでも自由に閲覧できます`;
+    totalSummary.textContent = `全体：発見 ${overall.found}件｜閲覧済み ${overall.viewed}件｜累積閲覧 ${overall.count}回｜本日 ${overall.dailyCount}回`;
   }
   function showRecordSummary(ids) {
     summaryIds = [...new Set(ids)];
@@ -747,8 +750,7 @@
   function updateCardRecord(label, id) {
     const entry = state.records[id];
     label.textContent =
-      '累積閲覧 ' + (entry?.count || 0) + '回' +
-      (entry?.last ? '｜最終閲覧 ' + entry.last : '');
+      '累積閲覧 ' + (entry?.count || 0) + '回' + (entry?.last ? '｜最終閲覧 ' + entry.last : '');
   }
   function clearViewObserver() {
     viewObserver?.disconnect();
@@ -757,7 +759,8 @@
   function addRecordControls(article, id) {
     const label = node('small', 'nx-discovery-view-count');
     const discover = action(state.records[id]?.found ? '発見済み' : '発見として記録', () => {
-      recordView(id);
+      const viewed = recordView(id);
+      if (state.records[id]?.found && !viewed) return;
       itemRecord(id).found = true;
       // Research-room rewards continue to depend only on natural-phenomenon discoveries.
       if (id.startsWith('P') && !state.seen.includes(id)) state.seen.push(id);
@@ -773,33 +776,37 @@
     const title = article.querySelector('h3');
     if (!title || !doc.defaultView.IntersectionObserver) return;
     if (!viewObserver) {
-      viewObserver = new doc.defaultView.IntersectionObserver((entries, observer) => {
-        if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
-        let changed = false;
-        for (const entry of entries) {
-          if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || !entry.target.isConnected)
-            continue;
-          const card = entry.target.closest('article');
-          const itemId = card?.dataset.recordId;
-          const countLabel = card?.querySelector('.nx-discovery-view-count');
-          if (!itemId || !countLabel) continue;
-          changed = recordView(itemId) || changed;
-          updateCardRecord(countLabel, itemId);
-          observer.unobserve(entry.target);
-        }
-        if (changed) {
-          persist();
-          updateRecordSummary();
-        }
-      }, { root: dialog, threshold: 0.5 });
+      viewObserver = new doc.defaultView.IntersectionObserver(
+        (entries, observer) => {
+          if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
+          let changed = false;
+          for (const entry of entries) {
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || !entry.target.isConnected)
+              continue;
+            const card = entry.target.closest('article');
+            const itemId = card?.dataset.recordId;
+            const countLabel = card?.querySelector('.nx-discovery-view-count');
+            if (!itemId || !countLabel) continue;
+            changed = recordView(itemId) || changed;
+            updateCardRecord(countLabel, itemId);
+            observer.unobserve(entry.target);
+          }
+          if (changed) {
+            persist();
+            updateRecordSummary();
+          }
+        },
+        { root: dialog, threshold: 0.5 },
+      );
     }
     article.dataset.recordId = id;
     viewObserver.observe(title);
   }
   function earthRecordId(change) {
-    return 'earth:' + JSON.stringify([
-      comparison.today, change.metric, change.location, change.source, change.unit
-    ]);
+    return (
+      'earth:' +
+      JSON.stringify([comparison.today, change.metric, change.location, change.source, change.unit])
+    );
   }
   // Original schematic thumbnails, not photographs or measured data.
   function thumbnail(item) {
@@ -2492,6 +2499,9 @@
       nav.append(control);
     }
     content.replaceChildren();
+    totalSummary = node('p', 'nx-discovery-sub nx-discovery-total-summary');
+    content.append(totalSummary);
+    updateRecordSummary();
     const list = node('div', 'nx-discovery-grid');
     if (tab === 'today') {
       const now = new Date();
@@ -2532,6 +2542,7 @@
     clearViewObserver();
     viewedThisOpening.clear();
     recordSummary = null;
+    totalSummary = null;
     summaryIds = [];
     const current = dialog;
     dialog = null;
