@@ -252,7 +252,10 @@ def run(browser, width):
     assert "累積閲覧 1回" in saved.locator(".nx-discovery-view-count").inner_text()
     assert "発見済み 1 / 1" in panel.locator(".nx-discovery-record-summary").inner_text()
     assert "累積閲覧 1回" in panel.locator(".nx-discovery-record-summary").inner_text()
-    assert "発見済み" in panel.locator(".nx-discovery-record-summary").inner_text()
+    total = panel.locator(".nx-discovery-total-summary").inner_text()
+    assert "発見 2件" in total
+    assert "閲覧済み 2件" in total
+    assert "累積閲覧 2回" in total
     panel.get_by_role("button", name="自分だけの研究室").click()
     panel.locator(".nx-discovery-room svg").wait_for(state="visible")
     assert panel.locator("svg [data-equipment=library]").count() == 1
