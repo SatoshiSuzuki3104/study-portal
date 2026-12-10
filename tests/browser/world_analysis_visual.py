@@ -124,6 +124,70 @@ def capture(browser, root, output, theme):
     return {"palette": palette, "overflow": overflow, "categories": sorted(categories)}
 
 
+def capture_mode_styles(browser, root, themes):
+    """Compare real workspace markup and all touched layout properties without network state."""
+    entry = root / "技術資格 Study Portal Ver.2.6.html"
+    document = BeautifulSoup(entry.read_text(encoding="utf-8"), "html.parser")
+    styles = "".join(str(style) for style in document.head.find_all("style"))
+    layout = document.select_one(".layout")
+    assert layout is not None
+    for script in layout.find_all("script"):
+        script.decompose()
+    modes = (
+        ("", None),
+        ("paper-mode", "paperPane"),
+        ("practice-mode", "practicePane"),
+        ("text-mode", "text417Pane"),
+        ("diary-mode", "diary418Pane"),
+        ("memory-mode", "memoryPane"),
+        ("world527-log-mode", "world527LogPane"),
+        ("world527-stats-mode", "world527StatsPane"),
+    )
+    page = browser.new_page()
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(
+        "<!doctype html><html lang='ja'><head>" + styles + "</head><body>" + str(layout)
+    )
+    page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
+    results = {}
+    for theme in themes:
+        for width in (320, 390, 560, 680, 768, 1200, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            for mode, pane in modes:
+                results[(theme, width, mode)] = page.evaluate(
+                    """([theme, mode, pane]) => {
+                    document.documentElement.dataset.theme = theme;
+                    document.body.className = mode;
+                    const main = document.querySelector('main');
+                    const workspace = pane ? document.getElementById(pane) : main;
+                    if (!workspace) throw Error('Missing workspace '+pane);
+                    const hidden = workspace.hidden;
+                    workspace.hidden = false;
+                    const fixture = document.createElement('section');
+                    fixture.className = 'card';
+                    fixture.innerHTML = '<h2>見出し</h2><div class="card"><h3>比較</h3>'
+                        + '<input><button class="world500-ai-button">AI考察</button></div>';
+                    workspace.append(fixture);
+                    const properties = ['display','boxSizing','width','minWidth','maxWidth',
+                        'padding','borderRadius','margin','fontSize','letterSpacing','gridTemplateColumns',
+                        'backgroundColor','color','flexWrap','fontWeight'];
+                    const nodes = [document.body, main, main.closest('.layout'),
+                        document.querySelector('aside'), ...main.children,
+                        ...workspace.querySelectorAll('.card,h2,h3,.titlebar,input,select,textarea,button')];
+                    const result = nodes.filter(Boolean).map(node => {
+                        const style = getComputedStyle(node);
+                        return [node.id || node.tagName, ...properties.map(key => style[key])];
+                    });
+                    fixture.remove();
+                    workspace.hidden = hidden;
+                    return result;
+                }""",
+                    [theme, mode, pane],
+                )
+    page.close()
+    return results
+
+
 def compare_image(baseline, candidate, diff_path):
     with Image.open(baseline) as before, Image.open(candidate) as after:
         before = before.convert("RGB")
@@ -184,6 +248,17 @@ def main():
                 layouts[label][theme] = capture(browser, root, args.output / label, theme)
             palettes = {tuple(entry["palette"]) for entry in layouts[label].values()}
             assert len(palettes) == len(themes), (label, layouts[label])
+        if (args.base / "portal4.css").read_bytes() != (args.head / "portal4.css").read_bytes():
+            base_styles = capture_mode_styles(browser, args.base, themes)
+            head_styles = capture_mode_styles(browser, args.head, themes)
+            differences = []
+            for case, before in base_styles.items():
+                after = head_styles[case]
+                if before != after:
+                    sample = [(old, new) for old, new in zip(before, after) if old != new][:2]
+                    differences.append((case, len(before), len(after), sample))
+            assert not differences, differences[:5]
+            print(f"Workspace styles match for {len(base_styles)} theme/width/mode conditions.")
         browser.close()
     results = compare_sets(args.output / "base", args.output / "head", args.output)
     changed = [item for item in results if item["status"] != "within_tolerance"]
