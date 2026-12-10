@@ -31,3 +31,7 @@ No changes to production schema, source IDs, credentials, or collection schedule
 ## Progress
 - Pure calculation module and eight synthetic regression tests: proposed.
 - Data integration, real datasets, UI, archive, GIS, qualification links and provider rollout: not implemented by this PR.
+
+## Integration recovery (2026-12-10)
+
+Do not merge this draft as a second general analysis engine. Reuse the existing daily input/engine/registry (#302/#313/#317) and existing world graph analysis for compatible daily correlation/coverage; the old interval-specific checks remain historical evidence pending scope review. The current `nexus-ai/forecast-verification.cjs` already checks same-location, same-interval UTC pairs, provenance and observation availability; its signed error is observation minus forecast, whereas this draft's aggregate bias is forecast minus observation. Do not combine them without an explicit sign conversion and time/location contract. Forecast lead buckets and explicit station/grid mapping, past-only MAD anomaly detection, and the educational plume remain recovery candidates, not deployed features. The MAD calculation now refuses unrepresentable intermediate differences and uses an overflow-safe even median. No UI, provider, or storage change. Retain draft until the shared integration owner agrees the non-overlapping scope and all gates pass.

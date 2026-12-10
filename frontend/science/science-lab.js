@@ -7,7 +7,9 @@ function createScienceLab() {
     const mean = a => a.reduce((s,v)=>s+v,0)/a.length;
     const median = a => {
         const sorted = [...a].sort((x,y)=>x-y), m = Math.floor(sorted.length/2);
-        return sorted.length%2 ? sorted[m] : (sorted[m-1]+sorted[m])/2;
+        if(sorted.length%2)return sorted[m];
+        const lo=sorted[m-1],hi=sorted[m];
+        return lo<0&&hi>0 ? (lo+hi)/2 : lo+(hi-lo)/2;
     };
     function timestamp(v) {
         if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(v)) throw Error('Explicit offset timestamp required');
@@ -96,7 +98,10 @@ function createScienceLab() {
         const previous=[...index(history).values()].filter(x=>x.end<=t.start&&usable(x.sample)).map(x=>x.sample.value);
         const out={sampleCount:previous.length,median:null,mad:null,robustZ:null,flag:null};
         if(!usable(target)||previous.length<minSamples)return {...out,reason:'insufficient_valid_data'};
-        const center=median(previous),mad=median(previous.map(x=>Math.abs(x-center))),delta=target.value-center;
+        const center=median(previous),deviations=previous.map(x=>Math.abs(x-center)),delta=target.value-center;
+        if(!finite(center)||!deviations.every(finite)||!finite(delta))return {...out,reason:'numeric_overflow'};
+        const mad=median(deviations);
+        if(!finite(mad))return {...out,reason:'numeric_overflow'};
         if(!mad)return {...out,median:center,mad,flag:absoluteThreshold===null?null:Math.abs(delta)>=absoluteThreshold,reason:'zero_mad'};
         const z=0.67448975*delta/mad;
         if(!finite(z))return {...out,median:center,mad,reason:'numeric_overflow'};

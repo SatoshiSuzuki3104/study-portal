@@ -62,3 +62,22 @@ test('educational Gaussian plume has expected scaling and rejects calm wind',()=
     assert.equal(b,a/2);
     assert.throws(()=>lab.gaussianPlume({...p,windMs:0}),/Invalid/);
 });
+
+test('anomaly extreme finite values never create a nonfinite baseline or a false flag',()=>{
+    const max=Number.MAX_VALUE;
+    const tiny=Number.MIN_VALUE;
+    const small=lab.anomalies([sample(0,tiny),sample(1,tiny),sample(2,tiny),sample(3,tiny)],sample(4,tiny),{minSamples:3});
+    assert.equal(small.median,tiny);
+    assert.equal(small.mad,0);
+    const stable=lab.anomalies([sample(0,max),sample(1,max),sample(2,max),sample(3,max)],sample(4,max),{minSamples:3});
+    assert.equal(stable.median,max);
+    assert.equal(stable.mad,0);
+    assert.equal(stable.flag,null);
+    assert.equal(stable.reason,'zero_mad');
+    const overflow=lab.anomalies([sample(0,-max),sample(1,max),sample(2,max)],sample(3,-max),{minSamples:3});
+    assert.equal(overflow.reason,'numeric_overflow');
+    assert.equal(overflow.median,null);
+    assert.equal(overflow.mad,null);
+    assert.equal(overflow.robustZ,null);
+    assert.equal(overflow.flag,null);
+});
