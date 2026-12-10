@@ -2001,7 +2001,7 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout"
+        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit"
     )
 
     def serve_script(route):
@@ -2069,10 +2069,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=7") == 1
+    assert scripts.count("world-loader.js?v=8") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=7") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=7").has_attr("defer")
+    assert scripts.index("world-loader.js?v=8") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=8").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2175,12 +2175,31 @@ def main():
             "document.getElementById('world500Status').textContent.includes('接続設定')"
         )
         assert page.locator("#world500LogContent").is_visible()
-        assert page.locator(".world517-audit [data-metric-id]").count() == count
+        inventory = page.locator(".world517-audit")
+        audit_groups = inventory.locator("details[data-audit-group]")
+        assert audit_groups.count() == page.evaluate("Object.keys(WORLD500_GROUPS).length")
+        assert inventory.locator("[data-metric-id]").count() == 0
+        weather_heading = inventory.locator('[data-audit-group="WX"] > summary')
+        weather_heading.evaluate("node => { window.auditWeatherHeading = node; }")
+        inventory.get_by_role("button", name="全分類を展開").click()
+        inventory.locator("[data-metric-id]").last.wait_for(state="attached")
+        page.wait_for_function(
+            "count => document.querySelectorAll('.world517-audit [data-metric-id]').length === count",
+            arg=count,
+        )
         # Sea metrics have exactly one canonical heading, including unavailable records.
         assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
         assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
         assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
         assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
+        inventory.get_by_role("button", name="全分類を折りたたむ").click()
+        search_audit = inventory.get_by_placeholder("全項目から検索（ID・名称・分類）")
+        search_audit.fill("WX.01")
+        assert inventory.locator("[data-metric-id]").count() == 1
+        assert inventory.locator("[data-metric-id='WX.01']").is_visible()
+        assert weather_heading.evaluate("node => node === window.auditWeatherHeading")
+        search_audit.fill("")
+        inventory.get_by_role("button", name="全分類を折りたたむ").click()
         assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
         # Closed catalog groups keep headings only; opening builds their details once.
         weather_catalog = page.locator('details[data-category="WX"]')
@@ -2227,6 +2246,8 @@ def main():
 
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
+        audit.wait_for(state="attached")
+        assert weather_heading.evaluate("node => node === window.auditWeatherHeading")
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
         assert explain.evaluate("(node) => getComputedStyle(node).marginInlineStart") == "8px"
         assert explain.evaluate(
