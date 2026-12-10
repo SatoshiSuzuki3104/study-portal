@@ -357,6 +357,98 @@ def check_indicator_backgrounds(browser):
     page.close()
 
 
+def check_real_indicator_gallery(browser):
+    """Data-driven gallery checks on the production indicator renderer, not a sample card."""
+    script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    assert len(metrics) == 700
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        "https://fixture.test/gallery.html",
+        lambda route: route.fulfill(
+            content_type="text/html; charset=utf-8",
+            body='<dialog open class="world523-dialog"><main class="world523-main">'
+            '<section id="gallery-root"></section></main></dialog>',
+        ),
+    )
+    page.goto("https://fixture.test/gallery.html")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for marker in (
+        "style.textContent += `.world523-main .official-hero",
+        "style.textContent += `.official-hero .official-compare",
+    ):
+        start = script.index("`", script.index(marker)) + 1
+        page.add_style_tag(content=script[start:script.index("`;", start)])
+    anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
+    assert script.count(anchor) == 1
+    page.add_script_tag(content=script.replace(
+        anchor, anchor + "\n  window.__galleryRender = renderOfficialIndicator;"
+    ))
+    page.add_script_tag(content=gallery)
+    for width in (390, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        result = page.evaluate(
+            """async metrics => {
+                const root = document.querySelector('#gallery-root');
+                const snapshot = panel => {
+                    const rect = panel.getBoundingClientRect();
+                    const bg = getComputedStyle(panel, '::before');
+                    return [rect.x, rect.y, rect.width, rect.height, bg.backgroundSize,
+                        bg.backgroundPosition, bg.backgroundImage, bg.backgroundRepeat, bg.inset];
+                };
+                const same = (a, b) => a.every((v, i) => typeof v === 'number'
+                    ? Math.abs(v - b[i]) <= 1 : v === b[i]);
+                let count = 0;
+                for (const m of metrics) {
+                    const ctx = {id:m.id, m, day:'2026-12-10', r:null, b:{}, depthSelector:root};
+                    if (m.id === 'WX.19') {
+                        ctx.r = {metric_id:m.id, local_date:ctx.day, data_type:'OBS',
+                            payload:{value_numeric:0, canonical_unit:'mm', extra:{}}};
+                        ctx.b = {numeric:()=>true, partial:()=>true, value:()=> '0 mm',
+                            type:()=> '実測', source:()=> 'fixture', periodic:()=>false};
+                    }
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    let panel = root.querySelector('.official-hero');
+                    let toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || root.querySelectorAll('.nexus-background-toggle').length !== 1)
+                        throw Error(m.id + ': missing or duplicate gallery control');
+                    const before = snapshot(panel);
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'true'
+                        || [...panel.children].some(n => getComputedStyle(n).opacity !== '0'))
+                        throw Error(m.id + ': geometry or content hiding changed');
+                    // The real renderer replaces the card after data/depth updates.
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    panel = root.querySelector('.official-hero');
+                    toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || toggle.getAttribute('aria-pressed') !== 'true'
+                        || !panel.classList.contains('nexus-background-only')
+                        || !same(before, snapshot(panel)))
+                        throw Error(m.id + ': gallery state lost after redraw');
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'false'
+                        || getComputedStyle(panel.querySelector('h3')).visibility !== 'visible')
+                        throw Error(m.id + ': restoration failed');
+                    count++;
+                }
+                return count;
+            }""",
+            metrics,
+        )
+        assert result == 700
+    assert not errors, errors
+    page.close()
+
+
 def check_module_scroll(browser):
     page = browser.new_page(viewport={"width": 390, "height": 600})
     page.set_content('<main style="height: 3000px"></main>')
@@ -2139,6 +2231,7 @@ def main():
         check_encyclopedia_study_tools(browser)
         check_encyclopedia_click_affordance(browser)
         check_indicator_backgrounds(browser)
+        check_real_indicator_gallery(browser)
         check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
