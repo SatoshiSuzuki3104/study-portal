@@ -510,20 +510,24 @@ def run(browser, width):
             urls = {item["photo"]["url"] for item in added} if success else set()
             page, launch, panel, requests = setup_page(browser, width, urls)
             page.evaluate("""() => {
-                fixture.observers = 0;
+                fixture.photoObservers = new Set();
+                fixture.historyObservers = new Set();
                 const Observe = window.IntersectionObserver;
                 window.IntersectionObserver = class extends Observe {
-                    constructor(callback, options) {
-                        super(callback, options);
-                        fixture.observers++;
+                    observe(target) {
+                        const observers = target.matches('h3')
+                            ? fixture.historyObservers : fixture.photoObservers;
+                        observers.add(this);
+                        super.observe(target);
                     }
                 };
             }""")
             launch.click()
             panel.wait_for(state="visible")
-            before = page.evaluate("fixture.observers")
+            counts = "[fixture.photoObservers.size, fixture.historyObservers.size]"
+            before = page.evaluate(counts)
             panel.get_by_role("button", name=name, exact=True).click()
-            assert page.evaluate("fixture.observers") == before + 1
+            assert page.evaluate(counts) == [count + 1 for count in before]
             for item in added:
                 card = panel.locator("article").filter(
                     has=page.get_by_role("heading", name=item["title"], exact=True)
