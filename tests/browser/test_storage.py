@@ -264,6 +264,17 @@ def check_guest_restore(browser):
         device_backup(ACCOUNT, {"state": incoming}),
         device_backup(KEY, incoming, legacyStillLocal=[{"key": KEY, "raw": json.dumps(original)}]),
     ]
+    for sp32 in (
+        {"cards": {}, "cardReviews": {}},
+        {"cards": {"broken-card": {"q": "missing answer and problem key"}}},
+        {"cardReviews": {"broken-review": {"correct": "true"}}},
+    ):
+        invalid.append(
+            device_backup(
+                KEY,
+                {**incoming, "records": {}, "v15": {"sp32": sp32}},
+            )
+        )
     for payload in invalid:
         page.evaluate("o => portalImport(o)", payload)
         assert saved_records(page) == original["records"], payload
@@ -288,6 +299,42 @@ def check_guest_restore(browser):
     page.evaluate("o => portalImport(o)", legacy)
     expected.update(legacy["records"])
     assert saved_records(page) == expected
+
+    card_id = "synthetic-card"
+    card = {
+        "key": "den|理論|2024|1",
+        "q": "Synthetic question",
+        "a": "Synthetic answer",
+        "created": "2026-12-07T03:00:00Z",
+    }
+    review = {
+        "key": card_id,
+        "correct": True,
+        "date": "2026-12-07",
+        "time": "2026-12-07T04:00:00Z",
+    }
+    packs = {
+        "cards": {card_id: card},
+        "cardReviews": {"synthetic-review": review},
+    }
+    for field, entries in packs.items():
+        card_state = {
+            "sel": original["sel"],
+            "records": {},
+            "prompts": {},
+            "v15": {"sp32": {field: entries}},
+        }
+        dialog_count = len(dialogs)
+        page.evaluate("o => portalImport(o)", device_backup(KEY, card_state))
+        assert len(dialogs) == dialog_count + 1, field
+        assert (
+            page.evaluate("field => portalDB.read('techStudyPortal.v1')?.v15?.sp32?.[field]", field)
+            == entries
+        )
+        assert saved_records(page) == expected
+    persisted_cards = page.evaluate("() => portalDB.exportAll()")
+    raw = next(entry["raw"] for entry in persisted_cards["entries"] if entry["key"] == KEY)
+    assert json.loads(raw)["v15"]["sp32"] == packs
 
     # Delay the safety archive to exercise a concurrent edit and a duplicate restore attempt.
     extra = backup_state(3, "synthetic must not be restored")
