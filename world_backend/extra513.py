@@ -1,9 +1,12 @@
 """Daily model forecasts; no substitution for station or marine observations."""
 
 import argparse, datetime as dt, math, os, statistics, sys
+from functools import partial
+
 import collect as c
 from sea_readback import audit_marine_rows
 import extra512 as prev
+from nexus_adapters.open_meteo import forecast_day_values
 
 VERSION = "5.1.3a"
 DOC = "https://open-meteo.com/en/docs/dwd-api"
@@ -16,6 +19,7 @@ SOURCES = {
     "om_balance513": "地表環境・水収支",
 }
 ROUTES = {s: {} for s in SOURCES}
+day_values = partial(forecast_day_values, ROUTES)
 FIELDS = {s: {} for s in SOURCES}
 TEMP = ("°C", -100, 80)
 RH = ("%", 0, 100)
@@ -225,20 +229,6 @@ def install():
         )
 
 
-def day_values(s, h, i):
-    out = {}
-    for m, (_, _, keys, _, fn, shift, pressure) in ROUTES[s].items():
-        z = [h[k][i + shift : i + shift + 24] for k in keys]
-        if any(len(a) != 24 or any(v is None for v in a) for a in z):
-            continue
-        if pressure and any(v < pressure for v in z[-1]):
-            continue
-        val = fn(*z)
-        if val is not None and math.isfinite(val):
-            out[m] = val
-    return out
-
-
 def rec(s, m, d, v, now, digest, url, loc):
     n, u, k, formula, fn, shift, pressure = ROUTES[s][m]
     r = c.record(
@@ -364,10 +354,8 @@ def main():
         if not rows:
             raise ValueError("no valid records; no placeholder inserted")
         if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                batch = rows[i : i + 100]
-                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += int(response) if s == "om_wave513" else len(batch)
+            for count in c.ingest_batches(rows, count_response=s == "om_wave513"):
+                accepted += count
             audit_marine_rows(rows)
         if missing:
             required_missing = missing - (OPTIONAL_WAVE_METRICS if s == "om_wave513" else set())
@@ -379,20 +367,14 @@ def main():
         err = type(ex).__name__ + ": " + str(ex)[:500]
         print(err, file=sys.stderr)
     if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "partial" if partial else "success",
-                    "accepted": accepted,
-                    "error": err or partial,
-                    "adapter_version": VERSION,
-                }
-            },
+        c.log_extension(
+            s,
+            now,
+            o.mode,
+            VERSION,
+            "failed" if err else "partial" if partial else "success",
+            accepted,
+            err or partial,
         )
     if err:
         sys.exit(1)

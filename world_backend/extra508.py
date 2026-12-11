@@ -1,6 +1,6 @@
 """Public-data adapters for power and Dst. Explicit opt-in; never fill missing samples."""
 
-import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, unicodedata, urllib.request, urllib.parse
+import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, unicodedata, urllib.request, urllib.parse
 from collections import defaultdict
 import collect as c
 from nexus_core import inclusive_date_window
@@ -709,51 +709,14 @@ def main():
         p.error("days 1..30")
     if o.mode == "collect" and os.getenv("WORLD_508_ENABLED") != "true":
         p.error("WORLD_508_ENABLED must be true for writes")
-    now = dt.datetime.now(c.UTC)
-    s = o.source
-    accepted = 0
-    err = None
-    try:
-        rows = run(s, now, o.days)
-        if not rows:
-            raise ValueError("no valid data in window; no zero inserted")
-        print(
-            s,
-            "validated records",
-            len(rows),
-            "metrics",
-            sorted({r["metric_id"] for r in rows}),
-            "missing metrics",
-            sorted(set(ROUTES[s]) - {r["metric_id"] for r in rows}),
-        )
-        for m in sorted({r["metric_id"] for r in rows}):
-            r = max((r for r in rows if r["metric_id"] == m), key=lambda r: r["local_date"])
-            print(m, r["local_date"], r["value_numeric"], r["canonical_unit"])
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:500]
-        print(err, file=sys.stderr)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "success",
-                    "accepted": accepted,
-                    "error": err,
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_recent(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error="no valid data in window; no zero inserted",
+        numeric_only=True,
+    )
 
 
 if __name__ == "__main__":
