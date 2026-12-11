@@ -60,6 +60,26 @@ class EvidenceTests(unittest.TestCase):
     def test_full_traffic_sum(self):
         self.assertEqual(verify_osaka(fixture()), "complete")
 
+    def test_day_window_accepts_equivalent_utc(self):
+        row = fixture()
+        payload = row["payload"]
+        for field in ("valid_from", "valid_to"):
+            timestamp = dt.datetime.fromisoformat(payload[field])
+            payload[field] = timestamp.astimezone(dt.UTC).isoformat()
+        self.assertEqual(verify_osaka(row), "complete")
+
+    def test_day_window_rejects_shifted_short_and_naive_bounds(self):
+        for field, timestamp, reason in (
+            ("valid_from", "2026-11-30T01:00:00+09:00", "day start mismatch"),
+            ("valid_to", "2026-11-30T01:00:00+09:00", "day end mismatch"),
+            ("valid_from", "2026-11-30T00:00:00", "day start mismatch"),
+        ):
+            with self.subTest(field=field, timestamp=timestamp):
+                row = fixture()
+                row["payload"][field] = timestamp
+                with self.assertRaisesRegex(ValueError, reason):
+                    verify_osaka(row)
+
     def test_partial_not_daily_sum(self):
         row = fixture(partial=True)
         self.assertEqual(verify_osaka(row), "partial")

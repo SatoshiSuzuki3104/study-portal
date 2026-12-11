@@ -68,6 +68,9 @@ def verify_osaka(row):
     expected = []
     day = dt.date.fromisoformat(row["local_date"])
     start = dt.datetime.combine(day, dt.time(), JST)
+    end = start + dt.timedelta(days=1)
+    require(dt.datetime.fromisoformat(payload["valid_from"]) == start, "day start mismatch")
+    require(dt.datetime.fromisoformat(payload["valid_to"]) == end, "day end mismatch")
     fetched = dt.datetime.fromisoformat(payload["fetched_at"])
     require(fetched.tzinfo is not None, "fetch timezone")
     require(extra["hourly_start_jst"] == day.isoformat() + "T00:00", "hourly start")
