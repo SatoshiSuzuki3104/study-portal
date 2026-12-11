@@ -1,0 +1,57 @@
+name: Upper-air 21-metric source audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_multimetric_audit.py'
+      - 'world_backend/test_upper_air_multimetric_audit.py'
+      - '.github/workflows/upper-air-multimetric-audit.yml'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Completed JST observation date (YYYY-MM-DD)
+        required: true
+        type: string
+      station:
+        description: JMA station ID or all
+        default: '47778'
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_upper_air_multimetric_audit.py -v
+      - name: Real JMA source comparison, without DB access
+        run: python world_backend/upper_air_multimetric_audit.py --date 2026-12-07 --station 47778 --source-only
+  production-readback:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit saved data against original observations
+        env:
+          DATE: ${{ inputs.date }}
+          STATION: ${{ inputs.station }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: |
+          set -o pipefail
+          python world_backend/upper_air_multimetric_audit.py --date "$DATE" --station "$STATION" | tee upper-air-21-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upper-air-21-audit
+          path: upper-air-21-audit.json
+          retention-days: 14
