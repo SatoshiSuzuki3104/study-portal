@@ -21,7 +21,7 @@ jobs:
   verify:
     if: github.event_name == 'pull_request' || (vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false')
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
           PYTHONPATH: world_backend
         run: |
           python tests/browser/test_astro_production_ui.py
-          python tests/browser/test_astro_production_ui.py --national
+          python tests/browser/test_astro_production_ui.py --national --all-locations
       - name: Test real database rows in browser without exposing credentials
         if: github.event_name != 'pull_request'
         env:
@@ -45,3 +45,10 @@ jobs:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
         run: python tests/browser/test_astro_production_ui.py --live
+      - name: Verify all national locations using saved rows
+        if: github.event_name != 'pull_request' && vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true'
+        env:
+          PYTHONPATH: world_backend
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python tests/browser/test_astro_production_ui.py --live --national --all-locations
