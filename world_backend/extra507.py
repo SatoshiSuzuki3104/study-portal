@@ -2,6 +2,7 @@
 
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, urllib.request, urllib.parse, unicodedata
 from collections import defaultdict
+import time
 import collect as c
 from nexus_core import inclusive_date_window
 
@@ -369,12 +370,24 @@ def run(s, now, days):
         if s in FRED_SERIES
         else None
     )
-    raw, digest, url = fetch(s, params)
     if s in FRED_SERIES:
+        raw, digest, url = fetch(s, params)
         return parse_fred(s, raw, digest, url, now, days)
     if s == "mof_jgb10":
+        raw, digest, url = fetch(s, params)
         return parse_jgb(raw, digest, url, now, days)
-    return parse_goes(s, raw, digest, url, now, days)
+    # A rolling NOAA JSON feed may be malformed during a transient publication failure.
+    # Retry only decoding failures; never repair bytes or suppress schema validation.
+    for attempt in range(3):
+        raw, digest, url = fetch(s, params)
+        try:
+            return parse_goes(s, raw, digest, url, now, days)
+        except json.JSONDecodeError:
+            if attempt == 2:
+                raise
+            delay = 2**attempt
+            print(f"{s}: invalid JSON; retry in {delay}s", file=sys.stderr)
+            time.sleep(delay)
 
 
 def main():
@@ -388,56 +401,14 @@ def main():
         p.error("days 1..30")
     if o.mode == "collect" and os.getenv("WORLD_507_ENABLED") != "true":
         p.error("WORLD_507_ENABLED must be true for writes")
-    now = dt.datetime.now(c.UTC)
-    s = o.source
-    accepted = 0
-    err = None
-    try:
-        rows = run(s, now, o.days)
-        if not rows:
-            raise ValueError("no valid data in window (no zero inserted)")
-        print(
-            s,
-            "validated records",
-            len(rows),
-            "metrics",
-            sorted({r["metric_id"] for r in rows}),
-            "missing metrics",
-            sorted(set(ROUTES[s]) - {r["metric_id"] for r in rows}),
-        )
-        for mid in sorted({r["metric_id"] for r in rows}):
-            r = max((r for r in rows if r["metric_id"] == mid), key=lambda r: r["local_date"])
-            print(
-                mid,
-                r["local_date"],
-                r["value_numeric"] if r["value_numeric"] is not None else r["value_text"],
-                r["canonical_unit"],
-            )
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:180]
-        print(err, file=sys.stderr)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "success",
-                    "accepted": accepted,
-                    "error": err,
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_recent(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error="no valid data in window (no zero inserted)",
+        error_limit=180,
+    )
 
 
 if __name__ == "__main__":
