@@ -1,5 +1,6 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
+import json
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -9,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 URL = "https://mock.nexus.test/storage-fixture.html"
 SCRIPT = (ROOT / "storage.js").read_text(encoding="utf-8")
 KEY = "techStudyPortal.v1"
+APP_HOST = "startup.nexus.test"
+APP_URL = f"https://{APP_HOST}/startup.html"
+PROJECT = "https://restore-fixture.supabase.co"
+AUTH = "techStudyPortal.v2.session"
+CFG = "techStudyPortal.v2.config"
+ACCOUNT = "techStudyPortal.v2.account.https%3A%2F%2Frestore-fixture.supabase.co.synthetic"
 
 
 def fixture(context):
@@ -19,10 +26,64 @@ def fixture(context):
     return page
 
 
+def serve_portal(page, storage_override=None, cloud=None):
+    def serve(route):
+        address = urlsplit(route.request.url)
+        if address.netloc == urlsplit(PROJECT).netloc and cloud:
+            cloud(route)
+            return
+        if address.netloc != APP_HOST:
+            route.abort()
+            return
+        name = unquote(address.path).lstrip("/")
+        asset = ROOT / ("技術資格 Study Portal Ver.2.6.html" if name == "startup.html" else name)
+        if not asset.is_file() or not asset.resolve().is_relative_to(ROOT):
+            route.abort()
+        elif name == "storage.js" and storage_override:
+            route.fulfill(content_type="application/javascript", body=storage_override)
+        else:
+            route.fulfill(path=asset)
+
+    page.route("**/*", serve)
+    page.goto(APP_URL, wait_until="domcontentloaded")
+
+
+def check_device_download(page):
+    button = page.locator("#deviceExport")
+    with page.expect_download() as event:
+        button.evaluate("node => node.click()")
+    download = event.value
+    assert download.suggested_filename == "study-portal-device-backup.json"
+    backup = json.loads(download.path().read_text(encoding="utf-8"))
+    assert backup["format"] == "study-portal-device-v1"
+    assert backup["completeness"] == "complete"
+    assert any(entry["key"] == KEY for entry in backup["entries"])
+
+    page.evaluate("""() => {
+        const transaction = IDBDatabase.prototype.transaction;
+        IDBDatabase.prototype.transaction = function (...args) {
+            if (args[1] === 'readonly') throw new DOMException('Injected', 'InvalidStateError');
+            return transaction.apply(this, args);
+        };
+        window.restoreBackupTestTransaction = () => {
+            IDBDatabase.prototype.transaction = transaction;
+        };
+    }""")
+    try:
+        with page.expect_download() as event:
+            button.evaluate("node => node.click()")
+        download = event.value
+        assert download.suggested_filename == "study-portal-device-PARTIAL.json"
+        backup = json.loads(download.path().read_text(encoding="utf-8"))
+        assert backup["completeness"] == "partial"
+        assert "indexeddb-read-failed" in backup["reasons"]
+        assert backup["current"]["theme"] == "light"
+        assert "部分バックアップ" in page.locator("#toast").inner_text()
+    finally:
+        page.evaluate("window.restoreBackupTestTransaction()")
+
+
 def check_startup_screen(browser):
-    html = ROOT / "技術資格 Study Portal Ver.2.6.html"
-    origin = "https://startup.nexus.test"
-    url = origin + "/startup.html"
     delay_script = """
     ;(() => {
         const init = portalDB.init.bind(portalDB);
@@ -39,24 +100,7 @@ def check_startup_screen(browser):
         seed = f"localStorage.setItem('{KEY}', JSON.stringify({{theme: '{theme}'}}));"
         page.add_init_script(seed)
 
-        def serve(route):
-            address = urlsplit(route.request.url)
-            if address.netloc != "startup.nexus.test":
-                route.abort()
-                return
-            name = unquote(address.path).lstrip("/")
-            asset = html if name == "startup.html" else ROOT / name
-            if not asset.is_file() or not asset.resolve().is_relative_to(ROOT):
-                route.abort()
-                return
-            if name == "storage.js":
-                body = SCRIPT + delay_script
-                route.fulfill(content_type="application/javascript", body=body)
-            else:
-                route.fulfill(path=asset)
-
-        page.route("**/*", serve)
-        page.goto(url, wait_until="domcontentloaded")
+        serve_portal(page, storage_override=SCRIPT + delay_script)
         page.wait_for_function("typeof window.releaseStartupTest === 'function'")
         loader = page.locator("#storageStartup")
         header = page.locator("header")
@@ -77,7 +121,345 @@ def check_startup_screen(browser):
         assert header.evaluate(opacity) == "1"
         assert main.evaluate("(node) => !node.inert")
         assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
+        if theme == "light":
+            check_device_download(page)
         context.close()
+
+
+def check_concurrent_legacy_backup(page):
+    for operation in ("add", "change", "delete", "auth"):
+        result = page.evaluate(
+            """async ({key, operation}) => {
+            const iframe = document.createElement('iframe');
+            document.body.append(iframe);
+            const other = iframe.contentWindow.localStorage;
+            const before = '{"count":4}', after = '{"count":99}';
+            const authKey = 'synthetic-auth-only';
+            const original = IDBObjectStore.prototype.getAll;
+            let fired = false;
+            try {
+                if (operation === 'change' || operation === 'delete')
+                    localStorage.setItem(key, before);
+                IDBObjectStore.prototype.getAll = function (...args) {
+                    if (!fired && this.transaction.mode === 'readonly') {
+                        fired = true;
+                        if (operation === 'delete') other.removeItem(key);
+                        else if (operation === 'auth') other.setItem(authKey, 'synthetic');
+                        else other.setItem(key, after);
+                    }
+                    return original.apply(this, args);
+                };
+                const backup = await portalDB.exportAll();
+                return {fired, backup};
+            } finally {
+                IDBObjectStore.prototype.getAll = original;
+                localStorage.removeItem(key);
+                localStorage.removeItem(authKey);
+                iframe.remove();
+            }
+        }""",
+            {"key": KEY, "operation": operation},
+        )
+        assert result["fired"], operation
+        backup = result["backup"]
+        before = backup.get("legacyAtExportStart")
+        after = backup["legacyStillLocal"]
+        if operation == "auth":
+            assert backup["completeness"] == "complete"
+            assert before is None
+            assert not backup["reasons"]
+            assert all(item["key"] != "synthetic-auth-only" for item in backup["entries"] + after)
+        else:
+            assert backup["completeness"] == "partial", operation
+            assert "legacy-changed-during-export" in backup["reasons"]
+            assert before == ([] if operation == "add" else [{"key": KEY, "raw": '{"count":4}'}])
+            assert after == ([] if operation == "delete" else [{"key": KEY, "raw": '{"count":99}'}])
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":4}' for item in backup["entries"]
+        )
+    clean = page.evaluate("() => portalDB.exportAll()")
+    assert clean["completeness"] == "complete"
+    assert "legacyAtExportStart" not in clean
+    assert page.evaluate("key => portalDB.read(key)", KEY) == {"count": 4}
+
+
+def backup_state(question, note):
+    return {
+        "sel": {"id": "den", "sub": 0, "year": "2024", "q": 1},
+        "records": {f"den|0|2024|{question}": {"note": note}},
+        "prompts": {},
+    }
+
+
+def device_backup(key, state, **fields):
+    return {
+        "format": "study-portal-device-v1",
+        "completeness": "complete",
+        "reasons": [],
+        "entries": [{"key": key, "raw": json.dumps(state)}],
+        "legacyStillLocal": [],
+        **fields,
+    }
+
+
+def saved_records(page, key=KEY):
+    return page.evaluate(
+        """key => {
+        const saved = portalDB.read(key);
+        return (saved?.state ?? saved)?.records;
+    }""",
+        key,
+    )
+
+
+def hold_restore(page, payload):
+    page.evaluate(
+        """o => {
+        const archive = portalDB.archive;
+        delete window.releaseRestoreArchive;
+        portalDB.archive = (data) => new Promise((resolve) => {
+            window.releaseRestoreArchive = () => {
+                portalDB.archive = archive;
+                resolve(archive(data));
+            };
+        });
+        window.pendingRestoreTest = portalImport(o);
+    }""",
+        payload,
+    )
+    page.wait_for_function("typeof window.releaseRestoreArchive === 'function'")
+
+
+def release_restore(page):
+    page.evaluate("() => { window.releaseRestoreArchive(); return window.pendingRestoreTest; }")
+
+
+def check_guest_restore(browser):
+    context = browser.new_context(service_workers="block")
+    page = context.new_page()
+    dialogs = []
+
+    def confirm(dialog):
+        dialogs.append(dialog.message)
+        dialog.accept()
+
+    page.on("dialog", confirm)
+    original = backup_state(1, "synthetic previous note")
+    incoming = backup_state(2, "synthetic incoming note")
+    page.add_init_script(
+        f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(original))})"
+    )
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    invalid = [
+        {},
+        {**incoming, "records": {}},
+        {**incoming, "records": {"bad": 42}},
+        {**incoming, "format": "unrecognized"},
+        {**incoming, "historyEpoch": "invalid"},
+        device_backup(KEY, incoming, completeness="partial"),
+        device_backup(KEY, incoming, completeness=None),
+        device_backup(KEY, incoming, reasons=["indexeddb-read-failed"]),
+        device_backup(KEY, incoming, legacyAtExportStart=[]),
+        device_backup(ACCOUNT, {"state": incoming}),
+        device_backup(KEY, incoming, legacyStillLocal=[{"key": KEY, "raw": json.dumps(original)}]),
+    ]
+    for payload in invalid:
+        page.evaluate("o => portalImport(o)", payload)
+        assert saved_records(page) == original["records"], payload
+    assert not dialogs
+    file_input = page.locator("#importFile")
+    file_input.set_input_files(
+        {"name": "broken.json", "mimeType": "application/json", "buffer": b"{"}
+    )
+    page.get_by_text("バックアップファイルを読み込めません", exact=True).wait_for()
+    assert not dialogs
+    file_input.set_input_files(
+        {
+            "name": "device.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(device_backup(KEY, incoming)).encode(),
+        }
+    )
+    page.get_by_text("記録を統合しました", exact=True).wait_for()
+    expected = {**original["records"], **incoming["records"]}
+    assert saved_records(page) == expected and "ゲスト" in dialogs[-1]
+    legacy = backup_state(4, "synthetic old-format note")
+    page.evaluate("o => portalImport(o)", legacy)
+    expected.update(legacy["records"])
+    assert saved_records(page) == expected
+
+    # Delay the safety archive to exercise a concurrent edit and a duplicate restore attempt.
+    extra = backup_state(3, "synthetic must not be restored")
+    hold_restore(page, extra)
+    dialog_count = len(dialogs)
+    page.evaluate("o => portalImport(o)", extra)
+    assert len(dialogs) == dialog_count
+    page.evaluate("""() => {
+        state.records['den|0|2024|1'].note = 'synthetic concurrent local edit';
+        portalStore(state);
+    }""")
+    release_restore(page)
+    expected["den|0|2024|1"] = {"note": "synthetic concurrent local edit"}
+    assert saved_records(page) == expected
+
+    conflicted = backup_state(1, "synthetic chosen replacement")
+    page.evaluate("o => portalImport(o)", conflicted)
+    assert saved_records(page) == expected
+    page.locator("#conflictList select").select_option("remote")
+    page.evaluate("() => document.querySelector('#conflictApply').onclick()")
+    expected.update(conflicted["records"])
+    assert page.locator("#syncConflict").is_hidden() and saved_records(page) == expected
+
+    # A declined archive and a real IndexedDB transaction abort cannot publish the new view.
+    page.evaluate(
+        """async o => {
+        const archive = portalDB.archive;
+        try {
+            portalDB.archive = async () => false;
+            await portalImport(o);
+        } finally {
+            portalDB.archive = archive;
+        }
+    }""",
+        extra,
+    )
+    assert saved_records(page) == expected
+    page.evaluate(
+        """async o => {
+        const put = IDBObjectStore.prototype.put;
+        try {
+            IDBObjectStore.prototype.put = function (value, key) {
+                if (key === 'techStudyPortal.v1') return this.transaction.abort();
+                return put.call(this, value, key);
+            };
+            await portalImport(o);
+        } finally {
+            IDBObjectStore.prototype.put = put;
+        }
+    }""",
+        extra,
+    )
+    assert page.evaluate("Boolean(portalDB.fault)")
+    assert page.evaluate("state.records") == expected
+    assert saved_records(page) == expected
+    persisted = page.evaluate("() => portalDB.exportAll()")
+    raw = next(entry["raw"] for entry in persisted["entries"] if entry["key"] == KEY)
+    assert json.loads(raw)["records"] == expected
+    context.close()
+
+
+def check_cloud_restore(browser):
+    remote = {"revision": 7, "payload": backup_state(1, "synthetic cloud history")}
+    remote["payload"].pop("sel")
+    commits = []
+    reads = []
+    unavailable = True
+
+    def cloud(route):
+        path = urlsplit(route.request.url).path
+        headers = {
+            "Access-Control-Allow-Origin": f"https://{APP_HOST}",
+            "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        }
+        if route.request.method == "OPTIONS":
+            route.fulfill(status=204, headers=headers)
+        elif path == "/rest/v1/study_portal_state":
+            reads.append(unavailable)
+            if unavailable:
+                route.fulfill(status=503, json={"message": "synthetic outage"}, headers=headers)
+            else:
+                route.fulfill(json=[remote], headers=headers)
+        elif path == "/rest/v1/rpc/study_portal_commit":
+            body = route.request.post_data_json
+            commits.append(body["p_expected"])
+            if body["p_expected"] != remote["revision"]:
+                route.fulfill(json={"conflict": True}, headers=headers)
+            else:
+                remote.update(revision=remote["revision"] + 1, payload=body["p_payload"])
+                route.fulfill(json={"ok": True, "revision": remote["revision"]}, headers=headers)
+        else:
+            route.abort()
+
+    def open_device(width):
+        context = browser.new_context(
+            viewport={"width": width, "height": 844}, service_workers="block"
+        )
+        page = context.new_page()
+        page.on("dialog", lambda dialog: dialog.accept())
+        config = {"url": PROJECT, "key": "sb_publishable_synthetic"}
+        auth = {
+            "project": PROJECT,
+            "user": {"id": "synthetic", "email": "example@fixture.test"},
+            "access": "synthetic",
+        }
+        page.add_init_script(f"""
+            localStorage.setItem({json.dumps(CFG)}, {json.dumps(json.dumps(config))});
+            localStorage.setItem({json.dumps(AUTH)}, JSON.stringify({{
+                ...{json.dumps(auth)}, expires: Date.now() + 3_600_000
+            }}));
+        """)
+        serve_portal(page, cloud=cloud)
+        page.locator("#storageStartup").wait_for(state="hidden")
+        return context, page
+
+    desktop_context, desktop = open_device(1200)
+    try:
+        desktop.wait_for_function(
+            "document.querySelector('#syncBadge').textContent.includes('同期エラー')"
+        )
+        assert "履歴未復元" in desktop.locator("#syncBadge").inner_text()
+        assert (
+            desktop.locator("#guestImport").is_disabled()
+            and desktop.locator("#resetStudy").is_disabled()
+        )
+        extra = backup_state(2, "synthetic restored from device")
+        desktop.evaluate("o => portalImport(o)", extra)
+        assert not saved_records(desktop, ACCOUNT) and not commits
+
+        unavailable = False
+        desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        assert not commits
+        desktop.evaluate(
+            "o => portalImport(o)", device_backup(ACCOUNT + "-another", {"state": extra})
+        )
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        scoped = device_backup(ACCOUNT, {"state": extra})
+        hold_restore(desktop, scoped)
+        original_auth = desktop.evaluate("key => localStorage.getItem(key)", AUTH)
+        desktop.evaluate(
+            "key => { const auth = JSON.parse(localStorage.getItem(key)); auth.user.id = 'another'; localStorage.setItem(key, JSON.stringify(auth)); }",
+            AUTH,
+        )
+        release_restore(desktop)
+        desktop.evaluate("([key, raw]) => localStorage.setItem(key, raw)", [AUTH, original_auth])
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"] and not commits
+        hold_restore(desktop, scoped)
+        read_count = len(reads)
+        desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        assert len(reads) == read_count and not commits
+        with desktop.expect_response(
+            lambda response: response.url.endswith("/rpc/study_portal_commit")
+        ):
+            release_restore(desktop)
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert commits == [7] and remote["revision"] == 8
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+
+        phone_context, phone = open_device(390)
+        try:
+            phone.wait_for_function(
+                "document.querySelector('#syncBadge').textContent === '同期済み'"
+            )
+            assert saved_records(phone, ACCOUNT) == saved_records(desktop, ACCOUNT)
+            assert len(saved_records(phone, ACCOUNT)) == 2 and commits == [7]
+        finally:
+            phone_context.close()
+    finally:
+        desktop_context.close()
 
 
 def main():
@@ -130,10 +512,62 @@ def main():
         backup = second.evaluate("() => portalDB.exportAll()")
         expected = '{"count":4}'
         assert any(item["key"] == KEY and item["raw"] == expected for item in backup["entries"])
+        assert backup["completeness"] == "partial"
+        assert "writes-unconfirmed" in backup["reasons"]
         first.reload()
         first.add_script_tag(content=SCRIPT)
         first.evaluate("() => portalDB.init()")
         assert first.evaluate("key => portalDB.read(key)", KEY) == {"count": 4}
+        clean = first.evaluate("() => portalDB.exportAll()")
+        assert clean["completeness"] == "complete"
+        assert not clean["reasons"]
+        competing = first.evaluate(
+            """async key => {
+                localStorage.setItem(key, JSON.stringify({count: 99}));
+                try {
+                    return await portalDB.exportAll();
+                } finally {
+                    localStorage.removeItem(key);
+                }
+            }""",
+            KEY,
+        )
+        assert competing["completeness"] == "partial"
+        assert "legacy-snapshot-conflict" in competing["reasons"]
+        assert any(item["key"] == KEY and item["raw"] == expected for item in competing["entries"])
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":99}'
+            for item in competing["legacyStillLocal"]
+        )
+        failure = first.evaluate(
+            """async key => {
+                const original = IDBDatabase.prototype.transaction;
+                localStorage.setItem(key, JSON.stringify({count: 99}));
+                try {
+                    IDBDatabase.prototype.transaction = function (...args) {
+                        if (args[1] === 'readonly') {
+                            throw new DOMException('Injected read failure', 'InvalidStateError');
+                        }
+                        return original.apply(this, args);
+                    };
+                    return await portalDB.exportAll();
+                } finally {
+                    IDBDatabase.prototype.transaction = original;
+                    localStorage.removeItem(key);
+                }
+            }""",
+            KEY,
+        )
+        assert failure["completeness"] == "partial"
+        assert "indexeddb-read-failed" in failure["reasons"]
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":99}'
+            for item in failure["legacyStillLocal"]
+        )
+        recovered = first.evaluate("() => portalDB.exportAll()")
+        assert recovered["completeness"] == "complete"
+        assert any(item["key"] == KEY and item["raw"] == expected for item in recovered["entries"])
+        check_concurrent_legacy_backup(first)
         assert first.evaluate(
             """key => {
             try { portalDB.put(key,undefined); return false; }
@@ -143,6 +577,8 @@ def main():
         )
         context.close()
         check_startup_screen(browser)
+        check_guest_restore(browser)
+        check_cloud_restore(browser)
         browser.close()
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")
 

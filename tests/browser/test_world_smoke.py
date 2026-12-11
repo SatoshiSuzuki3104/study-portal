@@ -357,6 +357,98 @@ def check_indicator_backgrounds(browser):
     page.close()
 
 
+def check_real_indicator_gallery(browser):
+    """Data-driven gallery checks on the production indicator renderer, not a sample card."""
+    script = (ROOT / "world-encyclopedia.js").read_text(encoding="utf-8")
+    html = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
+    gallery = html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    assert len(metrics) == 700
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    markup = (
+        '<dialog open class="world523-dialog"><main class="world523-main">'
+        '<section id="gallery-root"></section></main></dialog>'
+    )
+    page.route(
+        "https://fixture.test/gallery.html",
+        lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=markup),
+    )
+    page.goto("https://fixture.test/gallery.html")
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    for marker in (
+        "style.textContent += `.world523-main .official-hero",
+        "style.textContent += `.official-hero .official-compare",
+    ):
+        start = script.index("`", script.index(marker)) + 1
+        end = script.index("`;", start)
+        page.add_style_tag(content=script[start:end])
+    anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
+    assert script.count(anchor) == 1
+    hook = "\n  window.__galleryRender = renderOfficialIndicator;"
+    page.add_script_tag(content=script.replace(anchor, anchor + hook))
+    page.add_script_tag(content=gallery)
+    for width in (390, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        result = page.evaluate(
+            """async metrics => {
+                const root = document.querySelector('#gallery-root');
+                const snapshot = panel => {
+                    const rect = panel.getBoundingClientRect();
+                    const bg = getComputedStyle(panel, '::before');
+                    return [rect.x, rect.y, rect.width, rect.height, bg.backgroundSize,
+                        bg.backgroundPosition, bg.backgroundImage, bg.backgroundRepeat, bg.inset];
+                };
+                const same = (a, b) => a.every((v, i) => typeof v === 'number'
+                    ? Math.abs(v - b[i]) <= 1 : v === b[i]);
+                let count = 0;
+                for (const m of metrics) {
+                    const ctx = {id:m.id, m, day:'2026-12-10', r:null, b:{}, depthSelector:root};
+                    if (m.id === 'WX.19') {
+                        ctx.r = {metric_id:m.id, local_date:ctx.day, data_type:'OBS',
+                            payload:{value_numeric:0, canonical_unit:'mm', extra:{}}};
+                        ctx.b = {numeric:()=>true, partial:()=>true, value:()=> '0 mm',
+                            type:()=> '実測', source:()=> 'fixture', periodic:()=>false};
+                    }
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    let panel = root.querySelector('.official-hero');
+                    let toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || root.querySelectorAll('.nexus-background-toggle').length !== 1)
+                        throw Error(m.id + ': missing or duplicate gallery control');
+                    const before = snapshot(panel);
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'true'
+                        || [...panel.children].some(n => getComputedStyle(n).opacity !== '0'))
+                        throw Error(m.id + ': geometry or content hiding changed');
+                    // The real renderer replaces the card after data/depth updates.
+                    root.replaceChildren();
+                    window.__galleryRender(ctx);
+                    await Promise.resolve();
+                    panel = root.querySelector('.official-hero');
+                    toggle = root.querySelector('.nexus-background-toggle');
+                    if (!panel || !toggle || toggle.getAttribute('aria-pressed') !== 'true'
+                        || !panel.classList.contains('nexus-background-only')
+                        || !same(before, snapshot(panel)))
+                        throw Error(m.id + ': gallery state lost after redraw');
+                    toggle.click();
+                    if (!same(before, snapshot(panel)) || toggle.getAttribute('aria-pressed') !== 'false'
+                        || getComputedStyle(panel.querySelector('h3')).visibility !== 'visible')
+                        throw Error(m.id + ': restoration failed');
+                    count++;
+                }
+                return count;
+            }""",
+            metrics,
+        )
+        assert result == 700
+    assert not errors, errors
+    page.close()
+
+
 def check_module_scroll(browser):
     page = browser.new_page(viewport={"width": 390, "height": 600})
     page.set_content('<main style="height: 3000px"></main>')
@@ -1909,7 +2001,8 @@ def check_lazy_world_loader(browser, panes):
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
-        "lazy-world.html", "world500.js?v=6.0-regression-8-clock-axis-10"
+        "lazy-world.html",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis",
     )
 
     def serve_script(route):
@@ -1977,10 +2070,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=6") == 1
+    assert scripts.count("world-loader.js?v=11") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=6") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=6").has_attr("defer")
+    assert scripts.index("world-loader.js?v=11") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=11").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2083,13 +2176,42 @@ def main():
             "document.getElementById('world500Status').textContent.includes('接続設定')"
         )
         assert page.locator("#world500LogContent").is_visible()
-        assert page.locator(".world517-audit [data-metric-id]").count() == count
+        inventory = page.locator(".world517-audit")
+        audit_groups = inventory.locator("details[data-audit-group]")
+        assert audit_groups.count() == page.evaluate("Object.keys(WORLD500_GROUPS).length")
+        assert inventory.locator("[data-metric-id]").count() == 0
+        weather_heading = inventory.locator('[data-audit-group="WX"] > summary')
+        weather_heading.evaluate("node => { window.auditWeatherHeading = node; }")
+        inventory.get_by_role("button", name="全分類を展開").click()
+        inventory.locator("[data-metric-id]").last.wait_for(state="attached")
+        page.wait_for_function(
+            "count => document.querySelectorAll('.world517-audit [data-metric-id]').length === count",
+            arg=count,
+        )
         # Sea metrics have exactly one canonical heading, including unavailable records.
         assert page.locator('#world500Metrics [data-icon-metric="SEA.17"]').count() == 1
         assert page.locator('#world500Catalog [data-icon-metric="SEA.17"]').count() == 0
         assert page.locator('#world500Metrics [data-icon-metric="SEA.20"]').count() == 1
         assert page.locator('#world500Metrics [data-icon-metric="SEA.29"]').count() == 1
+        inventory.get_by_role("button", name="全分類を折りたたむ").click()
+        search_audit = inventory.get_by_placeholder("全項目から検索（ID・名称・分類）")
+        search_audit.fill("WX.01")
+        assert inventory.locator("[data-metric-id]").count() == 1
+        assert inventory.locator("[data-metric-id='WX.01']").is_visible()
+        assert weather_heading.evaluate("node => node === window.auditWeatherHeading")
+        search_audit.fill("")
+        inventory.get_by_role("button", name="全分類を折りたたむ").click()
         assert page.locator("#world500Catalog [data-marine-audit-link]").count() == 1
+        # Closed catalog groups keep headings only; opening builds their details once.
+        weather_catalog = page.locator('details[data-category="WX"]')
+        assert not weather_catalog.evaluate("node => node.open")
+        assert weather_catalog.locator('[data-icon-metric="WX.01"]').count() == 0
+        weather_catalog.locator("summary").click()
+        weather_catalog.locator('[data-icon-metric="WX.01"]').wait_for(state="attached")
+        assert weather_catalog.locator('[data-icon-metric="WX.01"]').count() == 1
+        weather_catalog.locator("summary").click()
+        weather_catalog.locator("summary").click()
+        assert weather_catalog.locator('[data-icon-metric="WX.01"]').count() == 1
         page.evaluate("""() => {
             window.catalogScopeNodes = ['world500Metrics', 'world500Sources'].map(
                 id => document.getElementById(id).firstElementChild
@@ -2125,6 +2247,8 @@ def main():
 
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')
+        audit.wait_for(state="attached")
+        assert weather_heading.evaluate("node => node === window.auditWeatherHeading")
         explain = audit.locator('button[data-encyclopedia="WX.01"]')
         assert explain.evaluate("(node) => getComputedStyle(node).marginInlineStart") == "8px"
         assert explain.evaluate(
@@ -2139,6 +2263,7 @@ def main():
         check_encyclopedia_study_tools(browser)
         check_encyclopedia_click_affordance(browser)
         check_indicator_backgrounds(browser)
+        check_real_indicator_gallery(browser)
         check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)
@@ -2421,7 +2546,7 @@ def main():
                             if (box.x < -0.5 || box.y < -0.5 ||
                                 box.x + box.width > 740.5 ||
                                 box.y + box.height > top.y - 1)
-                                failures.push(text);
+                                failures.push({text, box: box.toJSON(), tickTop: top.y});
                         }
                     } finally {
                         unit.textContent = previous;
@@ -2572,20 +2697,27 @@ def main():
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
-        page.set_viewport_size({"width": 390, "height": 844})
-        assert grid.evaluate(columns) == 1
-        assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
-        for width, height in [(768, 1024), (1024, 768)]:
+        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
+        for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768)]:
             page.set_viewport_size({"width": width, "height": height})
+            assert grid.evaluate(columns) == 2, width
             assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+            assert first.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1"), width
             assert first.locator(".world500-chart-legend").evaluate(
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
             assert first.locator(".world500-chart-readout").evaluate(
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
-        page.set_viewport_size({"width": 1200, "height": 900})
+        page.set_viewport_size({"width": 390, "height": 844})
+        first.get_by_role("button", name="横幅いっぱいに拡大").click()
+        assert first.evaluate("(node) => getComputedStyle(node).gridColumn") == "1 / -1"
+        first.get_by_role("button", name="元の幅に戻す").click()
+        assert grid.evaluate(columns) == 2
         layout.select_option("one")
+        assert grid.evaluate(columns) == 1
+        assert plot.get_attribute("data-layout-test") == "preserved"
+        page.set_viewport_size({"width": 1200, "height": 900})
         assert grid.evaluate(columns) == 1
         page.get_by_label("縦軸", exact=True).select_option("fixed")
         first.scroll_into_view_if_needed()

@@ -4,6 +4,7 @@
   const button = doc.getElementById('nx-discovery-open');
   if (!button) return;
   const key = 'nexus.discovery.v1';
+  const recordKey = 'nexus.discovery.records.v1';
   const types = ['V', 'T', 'P'];
   const labels = {
     V: '今日の科学の絶景',
@@ -28,162 +29,168 @@
     const index = (((day + offset) % list.length) + list.length) % list.length;
     return list[index];
   }
-  function validCatalog(value) {
-    if (!Array.isArray(value) || value.length < 3 || value.length > 930) return false;
+  function indexCatalog(value) {
+    if (!Array.isArray(value) || value.length < 3 || value.length > 930) return null;
     const ids = new Set();
+    const byType = Object.fromEntries(types.map((type) => [type, []]));
     for (const item of value) {
-      if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return false;
-      if (ids.has(item.id)) return false;
+      if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return null;
+      if (ids.has(item.id)) return null;
       if (
         item.summary !== undefined &&
         (typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 500)
       )
-        return false;
+        return null;
       ids.add(item.id);
       if (
         !['title', 'category', 'body', 'credit', 'url'].every(
           (k) => typeof item[k] === 'string' && item[k].length > 0 && item[k].length < 2000,
         )
       )
-        return false;
+        return null;
       try {
         const url = new URL(item.url);
-        if (url.protocol !== 'https:' || url.username || url.password) return false;
+        if (url.protocol !== 'https:' || url.username || url.password) return null;
       } catch (_) {
-        return false;
+        return null;
       }
+      byType[item.id[0]].push(item);
     }
-    return types.every((type) => value.some((item) => item.id.startsWith(type)));
+    return types.every((type) => byType[type].length) ? { ids, byType } : null;
   }
+  // ID, title, threshold metric, minimum, optional icon and condition wording.
   const equipment = [
-    ['desk', '研究机', '▤', 'いつでも使える場所', () => true],
-    ['globe', '地球儀', '◎', '自然現象を1件発見', (x) => x.seen >= 1],
-    ['telescope', '望遠鏡', '◉', '自然現象を5件発見', (x) => x.seen >= 5],
-    ['library', '専門書棚', '▥', '学習完了を1問記録', (x) => x.completed >= 1],
-    ['meter', '計測器', '▧', '学習完了を10問記録', (x) => x.completed >= 10],
-    ['microscope', '顕微鏡', '✧', '学習完了を30問記録', (x) => x.completed >= 30],
-    ['map', '技術探訪地図', '◇', '訪ねたい施設を1件保存', (x) => x.saved >= 1],
-    ['monitor', '観測モニター', '▣', '観測CSVから比較可能な変動を確認', (x) => x.compared],
-    ['oscilloscope', 'オシロスコープ', '∿', '学習完了50問', (x) => x.completed >= 50],
-    ['transformer', '変圧器模型', '▧', '学習完了75問', (x) => x.completed >= 75],
-    ['circuit', '回路実験ボード', '▥', '学習完了100問', (x) => x.completed >= 100],
-    ['rainGauge', '雨量計模型', '☂', '現象を7件発見', (x) => x.seen >= 7],
-    ['weatherShelter', '百葉箱模型', '▤', '現象を10件発見', (x) => x.seen >= 10],
-    ['spectroscope', '分光器模型', '✧', '現象を15件発見', (x) => x.seen >= 15],
-    ['radioDish', '電波望遠鏡模型', '◉', '現象を20件発見', (x) => x.seen >= 20],
-    ['bridgeModel', '橋梁模型', '⌒', '施設を3件保存', (x) => x.saved >= 3],
-    ['waterTank', '水理実験水槽', '≈', '施設を5件保存', (x) => x.saved >= 5],
-    ['seismograph', '地震計模型', '∿', '学習完了150問', (x) => x.completed >= 150],
-    ['rockCase', '岩石標本棚', '◇', '施設を8件保存', (x) => x.saved >= 8],
-    ['serverRack', '計算機ラック', '▣', '学習完了200問', (x) => x.completed >= 200],
-    ['motor', '電動機模型', '◇', '学習完了250問', (x) => x.completed >= 250],
-    ['generator', '発電機模型', '◇', '学習完了300問', (x) => x.completed >= 300],
-    ['solarPanel', '太陽電池パネル', '◇', '学習完了350問', (x) => x.completed >= 350],
-    ['windTurbine', '風力発電機模型', '◇', '学習完了400問', (x) => x.completed >= 400],
-    ['batteryCell', '蓄電池模型', '◇', '学習完了450問', (x) => x.completed >= 450],
-    ['switchgear', '受配電盤模型', '◇', '学習完了500問', (x) => x.completed >= 500],
-    ['relay', '保護継電器模型', '◇', '学習完了550問', (x) => x.completed >= 550],
-    ['inverter', 'インバータ模型', '◇', '学習完了600問', (x) => x.completed >= 600],
-    ['powerMeter', '電力量計模型', '◇', '学習完了650問', (x) => x.completed >= 650],
-    ['fuelCell', '燃料電池模型', '◇', '学習完了700問', (x) => x.completed >= 700],
-    ['barometer', '気圧計模型', '◇', '学習完了750問', (x) => x.completed >= 750],
-    ['anemometer', '風速計模型', '◇', '学習完了800問', (x) => x.completed >= 800],
-    ['radiosonde', 'ラジオゾンデ模型', '◇', '学習完了850問', (x) => x.completed >= 850],
-    ['weatherRadar', '気象レーダー模型', '◇', '学習完了900問', (x) => x.completed >= 900],
-    ['satelliteModel', '人工衛星模型', '◇', '学習完了950問', (x) => x.completed >= 950],
-    ['magnetometer', '磁力計模型', '◇', '学習完了1000問', (x) => x.completed >= 1000],
-    ['lunarGlobe', '月球儀', '◇', '学習完了1050問', (x) => x.completed >= 1050],
-    ['oceanBuoy', '海洋観測ブイ模型', '◇', '学習完了1100問', (x) => x.completed >= 1100],
-    ['tideGauge', '潮位計模型', '◇', '学習完了1150問', (x) => x.completed >= 1150],
-    ['solarSystem', '太陽系模型', '◇', '学習完了1200問', (x) => x.completed >= 1200],
-    ['damModel', 'ダム模型', '◇', '施設を9件保存', (x) => x.saved >= 9],
-    ['pumpModel', '遠心ポンプ模型', '◇', '施設を10件保存', (x) => x.saved >= 10],
-    ['filterModel', 'ろ過装置模型', '◇', '施設を11件保存', (x) => x.saved >= 11],
-    ['treatmentTank', '沈殿池模型', '◇', '施設を12件保存', (x) => x.saved >= 12],
-    ['tunnelModel', 'トンネル断面模型', '◇', '施設を13件保存', (x) => x.saved >= 13],
-    ['buildingFrame', '建築構造模型', '◇', '施設を14件保存', (x) => x.saved >= 14],
-    ['craneModel', 'クレーン模型', '◇', '施設を15件保存', (x) => x.saved >= 15],
-    ['centrifuge', '遠心分離機模型', '◇', '学習完了1250問', (x) => x.completed >= 1250],
-    ['tensileTester', '材料引張試験機模型', '◇', '学習完了1300問', (x) => x.completed >= 1300],
-    ['robotArm', '産業用ロボット模型', '◇', '学習完了1350問', (x) => x.completed >= 1350],
-    ['prism', '光学プリズム', '◇', '学習完了35問', (x) => x.completed >= 35],
-    ['laserBench', '光学実験台', '◇', '学習完了45問', (x) => x.completed >= 45],
-    ['interferometer', '干渉計模型', '◇', '学習完了55問', (x) => x.completed >= 55],
-    ['polarizer', '偏光観察器', '◇', '学習完了65問', (x) => x.completed >= 65],
-    ['diffraction', '回折格子模型', '◇', '学習完了85問', (x) => x.completed >= 85],
-    ['crystalModel', '結晶格子模型', '◇', '学習完了95問', (x) => x.completed >= 95],
-    ['hardnessTester', '硬さ試験機模型', '◇', '学習完了115問', (x) => x.completed >= 115],
-    ['thermalCamera', '熱画像カメラ模型', '◇', '学習完了125問', (x) => x.completed >= 125],
-    ['metallograph', '金属組織標本', '◇', '学習完了140問', (x) => x.completed >= 140],
-    ['vacuumChamber', '真空チャンバー模型', '◇', '学習完了160問', (x) => x.completed >= 160],
-    ['gearTrain', '歯車機構模型', '◇', '学習完了175問', (x) => x.completed >= 175],
-    ['bearing', '軸受模型', '◇', '学習完了190問', (x) => x.completed >= 190],
-    ['hydraulicJack', '油圧シリンダ模型', '◇', '学習完了210問', (x) => x.completed >= 210],
-    ['venturi', 'ベンチュリ管模型', '◇', '学習完了225問', (x) => x.completed >= 225],
-    ['flowMeter', '流量計模型', '◇', '学習完了240問', (x) => x.completed >= 240],
-    ['windTunnel', '風洞模型', '◇', '学習完了260問', (x) => x.completed >= 260],
-    ['turbineRunner', '水車ランナ模型', '◇', '学習完了280問', (x) => x.completed >= 280],
-    ['heatExchanger', '熱交換器模型', '◇', '学習完了320問', (x) => x.completed >= 320],
-    ['refrigeration', '冷凍サイクル模型', '◇', '学習完了340問', (x) => x.completed >= 340],
-    ['vibrationRig', '振動実験装置模型', '◇', '学習完了360問', (x) => x.completed >= 360],
-    ['testTubes', '試験管ラック', '◇', '学習完了12問', (x) => x.completed >= 12],
-    ['phMeter', 'pH計模型', '◇', '学習完了22問', (x) => x.completed >= 22],
-    ['pipette', 'マイクロピペット模型', '◇', '学習完了32問', (x) => x.completed >= 32],
-    ['petriDish', '培養皿標本', '◇', '学習完了42問', (x) => x.completed >= 42],
-    ['dnaModel', 'DNA模型', '◇', '学習完了52問', (x) => x.completed >= 52],
-    ['cellModel', '細胞模型', '◇', '学習完了62問', (x) => x.completed >= 62],
-    ['chromatograph', 'クロマトグラフ模型', '◇', '学習完了72問', (x) => x.completed >= 72],
-    ['spectrometer', '吸光光度計模型', '◇', '学習完了82問', (x) => x.completed >= 82],
-    ['bioreactor', 'バイオリアクター模型', '◇', '学習完了92問', (x) => x.completed >= 92],
-    ['moleculeModel', '分子構造模型', '◇', '学習完了102問', (x) => x.completed >= 102],
-    ['logicGate', '論理回路模型', '◇', '学習完了380問', (x) => x.completed >= 380],
-    ['microcontroller', 'マイコンボード', '◇', '学習完了420問', (x) => x.completed >= 420],
-    ['networkSwitch', 'ネットワークスイッチ模型', '◇', '学習完了460問', (x) => x.completed >= 460],
-    ['fiberLink', '光ファイバー模型', '◇', '学習完了480問', (x) => x.completed >= 480],
-    ['antennaArray', 'アンテナアレイ模型', '◇', '学習完了520問', (x) => x.completed >= 520],
-    [
-      'spectrumAnalyzer',
-      'スペクトラムアナライザ模型',
-      '◇',
-      '学習完了560問',
-      (x) => x.completed >= 560,
-    ],
-    ['gpuBoard', 'GPU基板模型', '◇', '学習完了580問', (x) => x.completed >= 580],
-    ['storageArray', 'ストレージ装置模型', '◇', '学習完了620問', (x) => x.completed >= 620],
-    ['sensorNode', 'IoTセンサーノード模型', '◇', '学習完了640問', (x) => x.completed >= 640],
-    ['dataTerminal', 'データ解析端末模型', '◇', '学習完了680問', (x) => x.completed >= 680],
-    ['digitalCaliper', 'ノギス模型', '◇', '学習完了710問', (x) => x.completed >= 710],
-    ['micrometer', 'マイクロメータ模型', '◇', '学習完了730問', (x) => x.completed >= 730],
-    ['precisionBalance', '精密天びん模型', '◇', '学習完了770問', (x) => x.completed >= 770],
-    ['thermalProbe', '熱電対模型', '◇', '学習完了810問', (x) => x.completed >= 810],
-    ['soundMeter', '騒音計模型', '◇', '学習完了830問', (x) => x.completed >= 830],
-    ['lightMeter', '照度計模型', '◇', '学習完了870問', (x) => x.completed >= 870],
-    ['particleCounter', '粒子計数器模型', '◇', '学習完了910問', (x) => x.completed >= 910],
-    ['waterProbe', '水質計測プローブ模型', '◇', '学習完了930問', (x) => x.completed >= 930],
-    ['radiationMeter', '放射線測定器模型', '◇', '学習完了970問', (x) => x.completed >= 970],
-    ['calibrationBench', '校正実験台模型', '◇', '学習完了990問', (x) => x.completed >= 990],
+    ['desk', '研究机', 'always', 1, '▤', 'いつでも使える場所'],
+    ['globe', '地球儀', 'seen', 1, '◎', '自然現象を1件発見'],
+    ['telescope', '望遠鏡', 'seen', 5, '◉', '自然現象を5件発見'],
+    ['library', '専門書棚', 'completed', 1, '▥', '学習完了を1問記録'],
+    ['meter', '計測器', 'completed', 10, '▧', '学習完了を10問記録'],
+    ['microscope', '顕微鏡', 'completed', 30, '✧', '学習完了を30問記録'],
+    ['map', '技術探訪地図', 'saved', 1, '◇', '訪ねたい施設を1件保存'],
+    ['monitor', '観測モニター', 'compared', 1, '▣', '観測CSVから比較可能な変動を確認'],
+    ['oscilloscope', 'オシロスコープ', 'completed', 50, '∿'],
+    ['transformer', '変圧器模型', 'completed', 75, '▧'],
+    ['circuit', '回路実験ボード', 'completed', 100, '▥'],
+    ['rainGauge', '雨量計模型', 'seen', 7, '☂'],
+    ['weatherShelter', '百葉箱模型', 'seen', 10, '▤'],
+    ['spectroscope', '分光器模型', 'seen', 15, '✧'],
+    ['radioDish', '電波望遠鏡模型', 'seen', 20, '◉'],
+    ['bridgeModel', '橋梁模型', 'saved', 3, '⌒'],
+    ['waterTank', '水理実験水槽', 'saved', 5, '≈'],
+    ['seismograph', '地震計模型', 'completed', 150, '∿'],
+    ['rockCase', '岩石標本棚', 'saved', 8],
+    ['serverRack', '計算機ラック', 'completed', 200, '▣'],
+    ['motor', '電動機模型', 'completed', 250],
+    ['generator', '発電機模型', 'completed', 300],
+    ['solarPanel', '太陽電池パネル', 'completed', 350],
+    ['windTurbine', '風力発電機模型', 'completed', 400],
+    ['batteryCell', '蓄電池模型', 'completed', 450],
+    ['switchgear', '受配電盤模型', 'completed', 500],
+    ['relay', '保護継電器模型', 'completed', 550],
+    ['inverter', 'インバータ模型', 'completed', 600],
+    ['powerMeter', '電力量計模型', 'completed', 650],
+    ['fuelCell', '燃料電池模型', 'completed', 700],
+    ['barometer', '気圧計模型', 'completed', 750],
+    ['anemometer', '風速計模型', 'completed', 800],
+    ['radiosonde', 'ラジオゾンデ模型', 'completed', 850],
+    ['weatherRadar', '気象レーダー模型', 'completed', 900],
+    ['satelliteModel', '人工衛星模型', 'completed', 950],
+    ['magnetometer', '磁力計模型', 'completed', 1000],
+    ['lunarGlobe', '月球儀', 'completed', 1050],
+    ['oceanBuoy', '海洋観測ブイ模型', 'completed', 1100],
+    ['tideGauge', '潮位計模型', 'completed', 1150],
+    ['solarSystem', '太陽系模型', 'completed', 1200],
+    ['damModel', 'ダム模型', 'saved', 9],
+    ['pumpModel', '遠心ポンプ模型', 'saved', 10],
+    ['filterModel', 'ろ過装置模型', 'saved', 11],
+    ['treatmentTank', '沈殿池模型', 'saved', 12],
+    ['tunnelModel', 'トンネル断面模型', 'saved', 13],
+    ['buildingFrame', '建築構造模型', 'saved', 14],
+    ['craneModel', 'クレーン模型', 'saved', 15],
+    ['centrifuge', '遠心分離機模型', 'completed', 1250],
+    ['tensileTester', '材料引張試験機模型', 'completed', 1300],
+    ['robotArm', '産業用ロボット模型', 'completed', 1350],
+    ['prism', '光学プリズム', 'completed', 35],
+    ['laserBench', '光学実験台', 'completed', 45],
+    ['interferometer', '干渉計模型', 'completed', 55],
+    ['polarizer', '偏光観察器', 'completed', 65],
+    ['diffraction', '回折格子模型', 'completed', 85],
+    ['crystalModel', '結晶格子模型', 'completed', 95],
+    ['hardnessTester', '硬さ試験機模型', 'completed', 115],
+    ['thermalCamera', '熱画像カメラ模型', 'completed', 125],
+    ['metallograph', '金属組織標本', 'completed', 140],
+    ['vacuumChamber', '真空チャンバー模型', 'completed', 160],
+    ['gearTrain', '歯車機構模型', 'completed', 175],
+    ['bearing', '軸受模型', 'completed', 190],
+    ['hydraulicJack', '油圧シリンダ模型', 'completed', 210],
+    ['venturi', 'ベンチュリ管模型', 'completed', 225],
+    ['flowMeter', '流量計模型', 'completed', 240],
+    ['windTunnel', '風洞模型', 'completed', 260],
+    ['turbineRunner', '水車ランナ模型', 'completed', 280],
+    ['heatExchanger', '熱交換器模型', 'completed', 320],
+    ['refrigeration', '冷凍サイクル模型', 'completed', 340],
+    ['vibrationRig', '振動実験装置模型', 'completed', 360],
+    ['testTubes', '試験管ラック', 'completed', 12],
+    ['phMeter', 'pH計模型', 'completed', 22],
+    ['pipette', 'マイクロピペット模型', 'completed', 32],
+    ['petriDish', '培養皿標本', 'completed', 42],
+    ['dnaModel', 'DNA模型', 'completed', 52],
+    ['cellModel', '細胞模型', 'completed', 62],
+    ['chromatograph', 'クロマトグラフ模型', 'completed', 72],
+    ['spectrometer', '吸光光度計模型', 'completed', 82],
+    ['bioreactor', 'バイオリアクター模型', 'completed', 92],
+    ['moleculeModel', '分子構造模型', 'completed', 102],
+    ['logicGate', '論理回路模型', 'completed', 380],
+    ['microcontroller', 'マイコンボード', 'completed', 420],
+    ['networkSwitch', 'ネットワークスイッチ模型', 'completed', 460],
+    ['fiberLink', '光ファイバー模型', 'completed', 480],
+    ['antennaArray', 'アンテナアレイ模型', 'completed', 520],
+    ['spectrumAnalyzer', 'スペクトラムアナライザ模型', 'completed', 560],
+    ['gpuBoard', 'GPU基板模型', 'completed', 580],
+    ['storageArray', 'ストレージ装置模型', 'completed', 620],
+    ['sensorNode', 'IoTセンサーノード模型', 'completed', 640],
+    ['dataTerminal', 'データ解析端末模型', 'completed', 680],
+    ['digitalCaliper', 'ノギス模型', 'completed', 710],
+    ['micrometer', 'マイクロメータ模型', 'completed', 730],
+    ['precisionBalance', '精密天びん模型', 'completed', 770],
+    ['thermalProbe', '熱電対模型', 'completed', 810],
+    ['soundMeter', '騒音計模型', 'completed', 830],
+    ['lightMeter', '照度計模型', 'completed', 870],
+    ['particleCounter', '粒子計数器模型', 'completed', 910],
+    ['waterProbe', '水質計測プローブ模型', 'completed', 930],
+    ['radiationMeter', '放射線測定器模型', 'completed', 970],
+    ['calibrationBench', '校正実験台模型', 'completed', 990],
   ];
-  function cleanState(value, ids) {
+  const equipmentIds = new Set(equipment.map(([id]) => id));
+  const thresholdLabels = {
+    completed: (minimum) => `学習完了${minimum}問`,
+    saved: (minimum) => `施設を${minimum}件保存`,
+    seen: (minimum) => `現象を${minimum}件発見`,
+  };
+  function cleanState(value) {
     const clean = (list, type) =>
       Array.isArray(list)
         ? [
             ...new Set(
-              list.filter((id) => typeof id === 'string' && id.startsWith(type) && ids.has(id)),
+              list.filter(
+                (id) => typeof id === 'string' && id.startsWith(type) && catalog.ids.has(id),
+              ),
             ),
           ]
         : [];
-    const allowed = new Set(equipment.map((item) => item[0]));
     const unlocked = Array.isArray(value?.unlocked)
-      ? [...new Set(value.unlocked.filter((id) => allowed.has(id)))]
+      ? [...new Set(value.unlocked.filter((id) => equipmentIds.has(id)))]
       : [];
-    const seen = clean(value?.seen, 'P');
+    return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P'), unlocked };
+  }
+  function cleanRecords(value, seen) {
     const records = Object.create(null);
-    if (value?.records && typeof value.records === 'object') {
-      for (const [id, entry] of Object.entries(value.records)) {
-        const externalId = /^(?:planet:|earth:).{1,1000}$/.test(id);
-        const printableId = [...id].every((char) => char.charCodeAt(0) >= 32);
-        const laboratoryId = id.startsWith('lab:') && allowed.has(id.slice(4));
-        if (!ids.has(id) && !(externalId && printableId) && !laboratoryId) continue;
+    if (value && typeof value === 'object') {
+      for (const [id, entry] of Object.entries(value)) {
+        const planetId = /^planet:[^\x00-\x1f]{1,1000}$/.test(id);
+        const earthId = /^earth:[a-f0-9]{64}$/.test(id);
+        const laboratoryId = id.startsWith('lab:') && equipmentIds.has(id.slice(4));
+        if (!catalog.ids.has(id) && !planetId && !earthId && !laboratoryId) continue;
         if (!entry || typeof entry !== 'object') continue;
         const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
         const last = validDay(entry.last) ? entry.last : '';
@@ -200,7 +207,7 @@
       if (!records[id]) records[id] = { count: 0, last: '', today: 0, found: true };
       else records[id].found = true;
     }
-    return { saved: clean(value?.saved, 'T'), seen, unlocked, records };
+    return records;
   }
   let catalog;
   let pending;
@@ -228,22 +235,38 @@
       ? context.completed
       : null;
   }
-  function storageKey(scope) {
-    return scope === 'guest' ? key : key + '.account.' + encodeURIComponent(scope);
+  function storageKey(scope, namespace = key) {
+    return scope === 'guest' ? namespace : namespace + '.account.' + encodeURIComponent(scope);
   }
   function scopeMatches() {
     return activeScope !== null && currentContext()?.scope === activeScope;
   }
   function loadState(scope) {
-    const ids = new Set(catalog.map((item) => item.id));
     activeScope = scope;
     persistent = true;
+    const memory = memoryStates.get(scope);
+    const progress = cleanState(readStored(storageKey(scope), memory));
+    const records = cleanRecords(
+      readStored(storageKey(scope, recordKey), memory?.records),
+      progress.seen,
+    );
+    progress.seen = [
+      ...new Set([
+        ...progress.seen,
+        ...Object.keys(records).filter(
+          (id) => id.startsWith('P') && catalog.ids.has(id) && records[id].found,
+        ),
+      ]),
+    ];
+    state = { ...progress, records };
+  }
+  function readStored(storageId, fallback) {
     try {
-      const raw = doc.defaultView.localStorage.getItem(storageKey(scope));
-      state = cleanState(raw === null ? memoryStates.get(scope) : JSON.parse(raw), ids);
+      const raw = doc.defaultView.localStorage.getItem(storageId);
+      return raw === null ? fallback : JSON.parse(raw);
     } catch (_) {
       persistent = false;
-      state = cleanState(memoryStates.get(scope), ids);
+      return fallback;
     }
   }
   function unlockEquipment() {
@@ -252,9 +275,12 @@
       saved: state.saved.length,
       seen: state.seen.length,
       completed: completedStudyCount() ?? 0,
-      compared: Boolean(comparison?.changes.length),
+      always: 1,
+      compared: Number(Boolean(comparison?.changes.length)),
     };
-    const next = equipment.filter((e) => e[4](stats)).map((e) => e[0]);
+    const next = equipment
+      .filter(([, , metric, minimum]) => stats[metric] >= minimum)
+      .map(([id]) => id);
     const unlocked = [...new Set([...state.unlocked, ...next])];
     if (unlocked.length !== state.unlocked.length) {
       state.unlocked = unlocked;
@@ -398,7 +424,7 @@
       }
     }
     const changes = [];
-    for (const days of groups.values()) {
+    for (const [series, days] of groups) {
       const latest = days.get(today);
       if (!latest) continue;
       const before = [...days.values()].filter(
@@ -413,6 +439,7 @@
       const max = values[values.length - 1];
       if (latest.value <= max && latest.value >= min) continue;
       changes.push({
+        series,
         metric: latest.metric_id,
         location: latest.location_id,
         source: latest.source_id,
@@ -432,31 +459,45 @@
     }
     return { today, changes: changes.slice(0, 30), total: changes.length, accepted, excluded };
   }
+  async function sha256Hex(text) {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('');
+  }
+  let importRevision = 0;
   async function importObservations(files) {
     const activeDialog = dialog;
-    const scope = activeScope;
+    const selectedDay = comparisonDay;
+    const revision = ++importRevision;
+    const isCurrent = () =>
+      dialog === activeDialog &&
+      selectedDay === comparisonDay &&
+      revision === importRevision &&
+      scopeMatches();
     try {
       if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
         throw Error('CSVを1〜31件、合計8MB以内で選択してください');
-      const selectedDay = comparisonDay;
       const texts = await Promise.all(files.map((f) => f.text()));
-      if (
-        dialog !== activeDialog ||
-        !dialog ||
-        selectedDay !== comparisonDay ||
-        scope !== activeScope ||
-        !scopeMatches()
-      )
-        return;
-      comparison = analyzeExports(texts, selectedDay);
+      if (!isCurrent()) return;
+      const result = analyzeExports(texts, selectedDay);
+      if (doc.defaultView.crypto?.subtle) {
+        await Promise.allSettled(
+          result.changes.map(async (change) => {
+            const identity = JSON.stringify([selectedDay, change.series]);
+            change.recordId = 'earth:' + (await sha256Hex(identity));
+          }),
+        );
+      }
+      if (!isCurrent()) return;
+      comparison = result;
       comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
       unlockEquipment();
     } catch (e) {
-      if (dialog !== activeDialog || !dialog || scope !== activeScope || !scopeMatches()) return;
+      if (!isCurrent()) return;
       comparison = null;
       comparisonStatus = e.message || 'CSV読取失敗';
     }
-    if (dialog && tab === 'earth') render();
+    if (tab === 'earth') render();
   }
   // Static, dependency-free vector room. All markup is authored locally; only known equipment IDs select layers.
   let labView = 'room';
@@ -541,7 +582,7 @@
         : labView === 'shelf'
           ? equipment.slice(8, 20)
           : equipment.filter(([id]) => Object.hasOwn(specialistRooms[labView].layers, id));
-    for (const [id, title, icon, condition] of visibleEquipment) {
+    for (const [id, title, metric, minimum, icon = '◇', condition] of visibleEquipment) {
       const owned = state.unlocked.includes(id);
       const item = node('article', 'nx-discovery-card');
       const art = node('div', 'nx-discovery-art', owned ? icon : '·');
@@ -549,7 +590,13 @@
       item.append(
         art,
         node('h3', '', title),
-        node('p', '', owned ? '研究室に設置済み' : '解放条件：' + condition),
+        node(
+          'p',
+          '',
+          owned
+            ? '研究室に設置済み'
+            : '解放条件：' + (condition ?? thresholdLabels[metric](minimum)),
+        ),
       );
       addRecordControls(item, 'lab:' + id);
       list.append(item);
@@ -587,7 +634,7 @@
       node('p', 'nx-discovery-sub', comparisonStatus || '未読込：発見を作りません。追加通信なし。'),
     );
     if (!comparison) return;
-    showRecordSummary(comparison.changes.map(earthRecordId));
+    showRecordSummary(comparison.changes.map((change) => change.recordId).filter(Boolean));
     content.append(
       node(
         'p',
@@ -644,7 +691,7 @@
             change.fetched,
         ),
       );
-      addRecordControls(item, earthRecordId(change));
+      if (change.recordId) addRecordControls(item, change.recordId);
       list.append(item);
     }
   }
@@ -659,6 +706,18 @@
     if (message !== undefined) el.textContent = message;
     return el;
   }
+  function disclosure(label, ...children) {
+    const details = node('details');
+    details.append(node('summary', '', label), ...children);
+    return details;
+  }
+  function externalLink(label, href) {
+    const link = node('a', '', label);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
   function action(label, fn) {
     const el = node('button', '', label);
     el.type = 'button';
@@ -671,16 +730,23 @@
     });
     return el;
   }
-  function persist() {
+  function persist({ progress = true, records = false } = {}) {
     if (!scopeMatches()) return;
+    const { saved, seen, unlocked, records: history } = state;
     memoryStates.clear();
-    memoryStates.set(activeScope, cleanState(state, new Set(catalog.map((item) => item.id))));
-    try {
-      doc.defaultView.localStorage.setItem(storageKey(activeScope), JSON.stringify(state));
-    } catch (_) {
-      persistent = false;
-    }
+    memoryStates.set(activeScope, state);
+    const storage = doc.defaultView;
+    // Keep history outside the legacy key, which older versions replace on every save.
+    if (records) writeStored(storageKey(activeScope, recordKey), history);
+    if (progress) writeStored(storageKey(activeScope), { saved, seen, unlocked });
     updateNotice();
+    function writeStored(storageId, value) {
+      try {
+        storage.localStorage.setItem(storageId, JSON.stringify(value));
+      } catch (_) {
+        persistent = false;
+      }
+    }
   }
   function updateNotice() {
     if (!notice) return;
@@ -774,8 +840,9 @@
       if (state.records[id]?.found && !viewed) return;
       itemRecord(id).found = true;
       // Research-room rewards continue to depend only on natural-phenomenon discoveries.
-      if (id.startsWith('P') && !state.seen.includes(id)) state.seen.push(id);
-      persist();
+      const natural = id.startsWith('P');
+      if (natural && !state.seen.includes(id)) state.seen.push(id);
+      persist({ progress: natural, records: true });
       updateCardRecord(label, id);
       updateRecordSummary();
       discover.textContent = '発見済み';
@@ -803,7 +870,7 @@
             observer.unobserve(entry.target);
           }
           if (changed) {
-            persist();
+            persist({ progress: false, records: true });
             updateRecordSummary();
           }
         },
@@ -813,24 +880,28 @@
     article.dataset.recordId = id;
     viewObserver.observe(title);
   }
-  function earthRecordId(change) {
-    const parts = [comparison.today, change.metric, change.location, change.source, change.unit];
-    return 'earth:' + JSON.stringify(parts);
+  function schematic(viewBox, label) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    if (label) {
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', label);
+    } else svg.setAttribute('aria-hidden', 'true');
+    function shape(tag, attrs, text) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (text) element.textContent = text;
+      svg.append(element);
+    }
+    return { svg, shape };
   }
   // Original schematic thumbnails, not photographs or measured data.
   function thumbnail(item) {
     const subject = item.title + ' ' + item.category;
     const type = item.id[0];
     const art = node('div', 'nx-discovery-art');
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 320 160');
-    svg.setAttribute('aria-hidden', 'true');
-    function shape(tag, attrs) {
-      const element = doc.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      svg.append(element);
-    }
+    const { svg, shape } = schematic('0 0 320 160');
     const path = (d, fill, stroke = 'none') =>
       shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
     const circle = (cx, cy, r, fill) => shape('circle', { cx, cy, r, fill });
@@ -918,16 +989,19 @@
     art.append(svg, node('span', 'nx-discovery-art-label', '模式図・イメージ'));
     return art;
   }
-  const photoObservers = new Set();
-  function clearPhotoObservers() {
-    for (const observer of photoObservers) observer.disconnect();
-    photoObservers.clear();
+  const pendingPhotos = new Map();
+  let photoObserver;
+  let reviewedPhotos, reviewedNasaSources, hubbleImages;
+  function clearPhotoObserver() {
+    photoObserver?.disconnect();
+    photoObserver = null;
+    pendingPhotos.clear();
   }
   function addPhoto(article, art, item) {
     const photo = item.photo;
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
-    const reviewedPhotos = {
+    reviewedPhotos ??= {
       P34: [
         'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
@@ -1305,7 +1379,7 @@
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
     const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
-    const reviewedNasaSources = {
+    reviewedNasaSources ??= {
       P06: 'https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/',
       P07: 'https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/',
       P11: 'https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/',
@@ -1350,7 +1424,7 @@
       photo.url ===
         'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
       photo.license === 'Public Domain';
-    const hubbleImages = {
+    hubbleImages ??= {
       V95: [
         'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/',
         'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg',
@@ -1386,34 +1460,19 @@
     else if (usgs) provider = 'USGS';
     else if (hubble) provider = 'NASA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
-    const source = node('a', '', '画像原典・クレジット');
-    source.href = photo.source;
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    const license = node('a', '', photo.license);
-    license.href = 'https://creativecommons.org/licenses/by/4.0/';
-    if (supplemental && photo.license === 'CC0 1.0')
-      license.href = 'https://creativecommons.org/publicdomain/zero/1.0/';
-    if (supplemental && photo.license === 'Public Domain') license.href = photo.source;
-    if (supplemental && photo.license === 'CC BY 2.0')
-      license.href = 'https://creativecommons.org/licenses/by/2.0/';
-    if (supplemental && photo.license === 'CC BY 2.5')
-      license.href = 'https://creativecommons.org/licenses/by/2.5/';
-    if (supplemental && photo.license === 'CC BY 3.0')
-      license.href = 'https://creativecommons.org/licenses/by/3.0/';
-    if (supplemental && photo.license === 'CC BY-SA 4.0')
-      license.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
-    if (supplemental && photo.license === 'CC BY-SA 3.0')
-      license.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
-    if (supplemental && photo.license === 'CC BY-SA 2.0')
-      license.href = 'https://creativecommons.org/licenses/by-sa/2.0/';
-    if (supplemental && photo.license === 'CC BY-SA 2.5')
-      license.href = 'https://creativecommons.org/licenses/by-sa/2.5/';
-    if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
-    if (usgs || junoNC) license.href = photo.source;
-    if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
-    license.target = '_blank';
-    license.rel = 'noopener noreferrer';
+    const source = externalLink('画像原典・クレジット', photo.source);
+    let licenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
+    if (supplemental) {
+      const cc = /^CC (BY(?:-SA)?) (2\.[05]|[34]\.0)$/.exec(photo.license);
+      if (cc) licenseUrl = `https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/`;
+      else if (photo.license === 'CC0 1.0')
+        licenseUrl = 'https://creativecommons.org/publicdomain/zero/1.0/';
+      else if (photo.license === 'Public Domain') licenseUrl = photo.source;
+    }
+    if (nasa) licenseUrl = 'https://science.nasa.gov/earth/faq/';
+    if (usgs || junoNC) licenseUrl = photo.source;
+    if (planet || hubble) licenseUrl = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
+    const license = externalLink(photo.license, licenseUrl);
     const credit = node('span', '', photo.credit + ' ／ ');
     const separator = node('span', '', ' ／ ');
     caption.append(credit, source, separator, license);
@@ -1424,10 +1483,12 @@
       if (loading || !art.isConnected) return;
       loading = true;
       show.hidden = true;
-      const image = node('img', 'nx-discovery-photo');
-      image.alt = item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像');
-      image.referrerPolicy = 'no-referrer';
-      image.decoding = 'async';
+      const image = discoveryPhoto(
+        item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像'),
+        {
+          referrerPolicy: 'no-referrer',
+        },
+      );
       image.addEventListener(
         'load',
         () => {
@@ -1452,29 +1513,28 @@
     }
     // Observe only visible artwork; do not download the entire catalog on entry.
     if (typeof IntersectionObserver === 'function') {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((entry) => entry.isIntersecting)) return;
-          observer.disconnect();
-          photoObservers.delete(observer);
-          loadPhoto();
+      photoObserver ??= new IntersectionObserver(
+        (entries, observer) => {
+          if (observer !== photoObserver) return;
+          for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            pendingPhotos.get(target)?.();
+            pendingPhotos.delete(target);
+          }
         },
         { root: dialog },
       );
-      observer.observe(art);
-      photoObservers.add(observer);
+      pendingPhotos.set(art, loadPhoto);
+      photoObserver.observe(art);
     } else {
       show.hidden = false;
       show.textContent = '観測画像を表示';
     }
-    const summarySource = node(
-      'a',
-      '',
+    const summarySource = externalLink(
       (supplemental ? '写真の原典（' : '原典の解説（') + provider + '）',
+      photo.source,
     );
-    summarySource.href = photo.source;
-    summarySource.target = '_blank';
-    summarySource.rel = 'noopener noreferrer';
     caption.hidden = true;
     article.append(summarySource, show, caption);
   }
@@ -1490,20 +1550,12 @@
       node('small', 'nx-discovery-summary-label', item.summary ? '原典の要約' : '紹介・見どころ'),
       node('p', 'nx-discovery-summary', item.summary || item.body),
     );
-    if (item.summary) {
-      const details = node('details');
-      details.append(node('summary', '', '従来の紹介文'), node('p', '', item.body));
-      article.append(details);
-    }
+    if (item.summary) article.append(disclosure('従来の紹介文', node('p', '', item.body)));
     addPhoto(article, art, item);
-    const link = node(
-      'a',
-      '',
+    const link = externalLink(
       type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
+      item.url,
     );
-    link.href = item.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
     article.append(link, node('small', '', '出典：' + item.credit));
     if (type === 'V')
       article.append(
@@ -2024,11 +2076,7 @@
         const raw = packet.rows.map((row) =>
           Object.fromEntries(columns.map((key, i) => [key, row[i]])),
         );
-        const bytes = new TextEncoder().encode(JSON.stringify(raw) + '\n');
-        const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
-        const hex = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
-          '',
-        );
+        const hex = await sha256Hex(JSON.stringify(raw) + '\n');
         if (hex !== snapshotHash) throw new Error('snapshot checksum mismatch');
         snapshotRows = normalizePlanets(raw);
         return snapshotRows;
@@ -2040,11 +2088,8 @@
     return snapshotPending;
   }
   let planetStatus = '初期収録（暫定値・原典で要確認）';
-  let planetSearch = '';
-  let planetPage = 0;
-  let planetMethod = '';
-  let planetRadius = '';
-  let planetSort = '';
+  const planetDefaults = { search: '', method: '', radius: '', sort: 'gallery', page: 0 };
+  const planetView = { ...planetDefaults };
   const radiusBands = [
     ['small', '半径：地球以下', 0, 1],
     ['earth2', '半径：地球の1倍超～2倍', 1, 2],
@@ -2057,6 +2102,49 @@
     if (!Number.isFinite(radius) || radius <= 0) return 'unknown';
     return radiusBands.find(([, , lower, upper]) => radius > lower && radius <= upper)[0];
   }
+  const planetImages = new Map();
+  for (const [name, file, kind, credit] of [
+    ['PDS 70 b', 'eso1821a', '観測画像', 'ESO/A. Müller et al.'],
+    ['AB Pic b', 'eso0515d', '観測画像', 'ESO'],
+    ['2MASS J12073346-3932539 b', 'eso0515a', '観測画像', 'ESO'],
+    ['bet Pic b', 'eso1024b', '想像図', 'ESO/L. Calçada'],
+  ]) {
+    planetImages.set(name, {
+      file,
+      kind,
+      credit,
+      source: 'https://www.eso.org/public/images/' + file + '/',
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+    });
+  }
+  function galleryRank(planet) {
+    const image = planetImages.get(planet.pl_name);
+    if (!image) return 3;
+    if (image.kind === '観測画像') return 0;
+    return 1;
+  }
+  function discoveryPhoto(alt, attributes) {
+    return Object.assign(node('img', 'nx-discovery-photo'), { alt }, attributes, {
+      decoding: 'async',
+    });
+  }
+  function planetImageCard(planet, image) {
+    const art = node('div', 'nx-discovery-art');
+    const photo = discoveryPhoto(planet.pl_name + '：' + image.kind, { loading: 'lazy' });
+    photo.addEventListener(
+      'error',
+      () => {
+        art.replaceChildren(
+          node('span', '', '画像を読み込めませんでした'),
+          ...planetSizeDiagram(planet).childNodes,
+        );
+      },
+      { once: true },
+    );
+    photo.src = './assets/exoplanets/gallery/' + image.file + '.webp';
+    art.append(photo, node('span', 'nx-discovery-art-label', image.kind));
+    return art;
+  }
   function selectPlanets(data, keyword, method, radius, sort) {
     const result = data.filter(
       (p) =>
@@ -2068,6 +2156,7 @@
         (!method || (method === 'unknown' ? !p.discoverymethod : p.discoverymethod === method)) &&
         (!radius || radiusBand(p) === radius),
     );
+    if (sort === 'gallery') return result.sort((a, b) => galleryRank(a) - galleryRank(b));
     if (!sort) return result;
     const [field, direction] = sort.split(':');
     return result.sort((a, b) => {
@@ -2121,17 +2210,7 @@
       art.append(node('span', '', '半径不明・比較図なし'));
       return art;
     }
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 144');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '地球と対象惑星の同一縮尺半径比較');
-    function shape(tag, attrs, text) {
-      const element = doc.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      if (text) element.textContent = text;
-      svg.append(element);
-    }
+    const { svg, shape } = schematic('0 0 280 144', '地球と対象惑星の同一縮尺半径比較');
     for (const [i, cx, fill, label] of [
       [0, 72, '#74b9e8', '地球 1 R⊕'],
       [1, 208, '#e4bc81', p.pl_rade.toPrecision(3) + ' R⊕'],
@@ -2157,8 +2236,7 @@
     return [density, gravity, escape].every(Number.isFinite) ? { density, gravity, escape } : null;
   }
   function physicsDetails(p) {
-    const details = node('details');
-    details.append(node('summary', '', '物理量の計算・専門解説'));
+    const details = disclosure('物理量の計算・専門解説');
     const values = planetPhysics(p);
     if (values) {
       details.append(
@@ -2190,19 +2268,12 @@
         '',
         '半径や平均密度だけでは大気・内部組成・液体の海・生命の有無は確定できません。',
       ),
-      planetLink(
+      externalLink(
         'NASA公式データの計算方法',
         'https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html',
       ),
     );
     return details;
-  }
-  function planetLink(label, href) {
-    const link = node('a', '', label);
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    return link;
   }
   function renderPlanets(list) {
     if (planetRows === planetSeed && snapshotRows) {
@@ -2218,7 +2289,7 @@
         .catch(() => {
           if (dialog !== active || !scopeMatches() || planetRows !== planetSeed) return;
           snapshotFailed = true;
-          planetStatus = '公式収録を読み込めません。暫定54件を表示しています。';
+          planetStatus = '公式収録を読み込めません。暫定データを表示しています。';
           if (tab === 'planets') render();
         });
     }
@@ -2238,26 +2309,29 @@
     search.type = 'search';
     search.placeholder = '惑星名・恒星名・発見方法';
     search.setAttribute('aria-label', '太陽系外惑星を検索');
-    search.value = planetSearch;
-    function makeSelect(label, options, current, change) {
+    search.value = planetView.search;
+    function setOptions(select, options) {
+      select.replaceChildren(
+        ...options.map(([value, title]) => {
+          const option = node('option', '', title);
+          option.value = value;
+          return option;
+        }),
+      );
+    }
+    function makeSelect(label, options, field) {
       const select = node('select');
       select.setAttribute('aria-label', label);
-      for (const [value, title] of options) {
-        const option = node('option', '', title);
-        option.value = value;
-        select.append(option);
-      }
-      select.value = current;
+      setOptions(select, options);
+      select.value = planetView[field];
       select.addEventListener('change', () => {
-        change(select.value);
-        planetPage = 0;
+        planetView[field] = select.value;
+        planetView.page = 0;
         draw();
       });
       return select;
     }
-    const method = makeSelect('発見方法で絞り込む', [['', '発見方法：すべて']], '', (v) => {
-      planetMethod = v;
-    });
+    const method = makeSelect('発見方法で絞り込む', [], 'method');
     const radius = makeSelect(
       '半径で絞り込む',
       [
@@ -2265,14 +2339,12 @@
         ...radiusBands.map(([id, label]) => [id, label]),
         ['unknown', '半径不明'],
       ],
-      planetRadius,
-      (v) => {
-        planetRadius = v;
-      },
+      'radius',
     );
     const sort = makeSelect(
       '惑星を並べ替える',
       [
+        ['gallery', '画像のある惑星から'],
         ['', '収録順'],
         ['sy_dist:asc', '地球に近い順'],
         ['pl_rade:asc', '半径が小さい順'],
@@ -2284,26 +2356,19 @@
         ['pl_bmasse:desc', '質量が大きい順（推定含む）'],
         ['disc_year:desc', '発見年が新しい順'],
       ],
-      planetSort,
-      (v) => {
-        planetSort = v;
-      },
+      'sort',
     );
     const reset = action('絞り込みを解除', () => {
-      planetSearch = '';
-      planetMethod = '';
-      planetRadius = '';
-      planetSort = '';
-      planetPage = 0;
+      Object.assign(planetView, planetDefaults);
       render();
       content.querySelector('input[type=search]')?.focus();
     });
     const prev = action('前のページ', () => {
-      planetPage--;
+      planetView.page--;
       draw();
     });
     const next = action('次のページ', () => {
-      planetPage++;
+      planetView.page++;
       draw();
     });
     const refresh = action('NASA全件データを取得', async () => {
@@ -2335,7 +2400,7 @@
         if (rows.length !== before || before !== after) throw new Error('incomplete archive');
         if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
         planetRows = rows;
-        planetPage = 0;
+        planetView.page = 0;
         planetStatus = 'NASA PSCompPars取得日 ' + dateFormatter.format(new Date());
       } catch (_) {
         if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
@@ -2371,7 +2436,7 @@
         const rows = normalizePlanets(JSON.parse(await selected.text()));
         if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
         planetRows = rows;
-        planetPage = 0;
+        planetView.page = 0;
         planetStatus = '端末から読み込んだデータ（真正性は利用者が原典で確認）';
       } catch (_) {
         if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
@@ -2382,20 +2447,20 @@
     content.append(
       controls,
       importLabel,
-      planetLink('NASA公式JSONを開く', planetURL),
-      planetLink(
+      externalLink('NASA公式JSONを開く', planetURL),
+      externalLink(
         '全件JSON生成・検査結果（GitHub Actions）',
         'https://github.com/SatoshiSuzuki3104/study-portal/actions/workflows/exoplanet-snapshot.yml',
       ),
-      planetLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
-      planetLink(
+      externalLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
+      externalLink(
         'NASA 惑星3Dカタログ（想像図）',
         'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
       ),
     );
     search.addEventListener('input', () => {
-      planetSearch = search.value;
-      planetPage = 0;
+      planetView.search = search.value;
+      planetView.page = 0;
       draw();
     });
     const fields = [
@@ -2406,23 +2471,38 @@
       ['質量（地球比・推定含む）', 'pl_bmasse', ' M⊕'],
       ['平衡温度', 'pl_eqt', ' K'],
     ];
+    let methodSource;
+    let planetRecordIds;
     function draw() {
-      const keyword = planetSearch.trim().toLowerCase();
-      const methods = [...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean))].sort();
-      method.replaceChildren();
-      for (const value of ['', ...methods, 'unknown']) {
-        const label =
-          value === '' ? '発見方法：すべて' : value === 'unknown' ? '発見方法不明' : value;
-        const option = node('option', '', label);
-        option.value = value;
-        method.append(option);
+      const keyword = planetView.search.trim().toLowerCase();
+      if (methodSource !== planetRows) {
+        methodSource = planetRows;
+        planetRecordIds = planetRows.map((p) => 'planet:' + p.pl_name);
+        const methods = [
+          ...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean)),
+        ].sort();
+        setOptions(method, [
+          ['', '発見方法：すべて'],
+          ...methods.map((value) => [value, value]),
+          ['unknown', '発見方法不明'],
+        ]);
+        if (
+          planetView.method &&
+          planetView.method !== 'unknown' &&
+          !methods.includes(planetView.method)
+        )
+          planetView.method = '';
+        method.value = planetView.method;
       }
-      if (planetMethod && planetMethod !== 'unknown' && !methods.includes(planetMethod))
-        planetMethod = '';
-      method.value = planetMethod;
-      const rows = selectPlanets(planetRows, keyword, planetMethod, planetRadius, planetSort);
+      const rows = selectPlanets(
+        planetRows,
+        keyword,
+        planetView.method,
+        planetView.radius,
+        planetView.sort,
+      );
       const pages = Math.max(1, Math.ceil(rows.length / 24));
-      planetPage = Math.max(0, Math.min(planetPage, pages - 1));
+      planetView.page = Math.max(0, Math.min(planetView.page, pages - 1));
       summary.textContent =
         planetStatus +
         '｜全 ' +
@@ -2430,21 +2510,29 @@
         ' 件・該当 ' +
         rows.length +
         ' 件｜' +
-        (planetPage + 1) +
+        (planetView.page + 1) +
         ' / ' +
         pages +
         ' ページ';
-      prev.disabled = planetPage === 0;
-      next.disabled = planetPage >= pages - 1;
+      prev.disabled = planetView.page === 0;
+      next.disabled = planetView.page >= pages - 1;
       clearViewObserver();
-      showRecordSummary(planetRows.map((p) => 'planet:' + p.pl_name));
+      showRecordSummary(planetRecordIds);
       list.replaceChildren();
-      for (const p of rows.slice(planetPage * 24, (planetPage + 1) * 24)) {
+      for (const p of rows.slice(planetView.page * 24, (planetView.page + 1) * 24)) {
         const article = node('article', 'nx-discovery-card');
+        const image = planetImages.get(p.pl_name);
+        article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
+        if (image) {
+          article.append(
+            externalLink(image.kind + '・' + image.credit + '（原典）', image.source),
+            externalLink('CC BY 4.0', image.license),
+            node('small', '', '掲載用WebP変換画像'),
+          );
+        }
         article.append(
           node('small', 'nx-discovery-category', '太陽系外惑星'),
           node('h3', '', p.pl_name),
-          planetSizeDiagram(p),
           node('p', 'nx-discovery-summary', '恒星：' + (p.hostname || '未収録')),
           node('small', '', '発見方法：' + (p.discoverymethod || '未収録')),
         );
@@ -2465,9 +2553,10 @@
             node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'),
           );
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
+        if (image) article.append(disclosure('地球との大きさ比較', planetSizeDiagram(p)));
         article.append(physicsDetails(p));
         article.append(
-          planetLink(
+          externalLink(
             '公式原典・詳細を見る',
             p.source ||
               'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
@@ -2480,14 +2569,10 @@
     }
     draw();
   }
-  function render() {
-    if (!dialog) return;
-    clearPhotoObservers();
-    clearViewObserver();
-    recordSummary = null;
-    summaryIds = [];
-    nav.replaceChildren();
-    const options = [
+  function buildNavigation() {
+    const navigation = node('nav');
+    navigation.setAttribute('aria-label', '発見のカテゴリ');
+    for (const [id, title] of [
       ['today', '今日の3つ'],
       ['V', '絶景一覧'],
       ['T', '技術探訪'],
@@ -2496,16 +2581,28 @@
       ['saved', '行きたいリスト'],
       ['lab', '自分だけの研究室'],
       ['earth', '地球の変化'],
-    ];
-    for (const [id, title] of options) {
+    ]) {
       const control = action(title, () => {
         tab = id;
         render();
-        nav.querySelector('[data-active="true"]')?.focus();
+        control.focus();
       });
-      control.dataset.active = String(tab === id);
-      control.setAttribute('aria-pressed', String(tab === id));
-      nav.append(control);
+      control.value = id;
+      navigation.append(control);
+    }
+    return navigation;
+  }
+  function render() {
+    if (!dialog) return;
+    clearPhotoObserver();
+    clearViewObserver();
+    recordSummary = null;
+    summaryIds = [];
+    for (const control of nav.children) {
+      const active = String(tab === control.value);
+      if (control.dataset.active === active) continue;
+      control.dataset.active = active;
+      control.setAttribute('aria-pressed', active);
     }
     content.replaceChildren();
     totalSummary = node('p', 'nx-discovery-sub nx-discovery-total-summary');
@@ -2518,11 +2615,7 @@
         node('p', 'nx-discovery-sub', dateFormatter.format(now) + ' JST｜毎日3つの出会い'),
       );
       const dailyItems = types.map((type, index) =>
-        daily(
-          catalog.filter((item) => item.id[0] === type),
-          dayNumber(now),
-          index * 7,
-        ),
+        daily(catalog.byType[type], dayNumber(now), index * 7),
       );
       showRecordSummary(dailyItems.map((item) => item.id));
       dailyItems.forEach((item, index) => {
@@ -2540,8 +2633,8 @@
     } else {
       const items =
         tab === 'saved'
-          ? catalog.filter((item) => state.saved.includes(item.id))
-          : catalog.filter((item) => item.id[0] === tab);
+          ? catalog.byType.T.filter((item) => state.saved.includes(item.id))
+          : catalog.byType[tab];
       showRecordSummary(items.map((item) => item.id));
       items.forEach((item) => list.append(card(item)));
       if (!items.length)
@@ -2551,7 +2644,7 @@
     updateNotice();
   }
   function close() {
-    clearPhotoObservers();
+    clearPhotoObserver();
     clearViewObserver();
     viewedThisOpening.clear();
     recordSummary = null;
@@ -2565,11 +2658,7 @@
     labView = 'room';
     planetRows = planetSeed;
     snapshotFailed = false;
-    planetSearch = '';
-    planetMethod = '';
-    planetRadius = '';
-    planetSort = '';
-    planetPage = 0;
+    Object.assign(planetView, planetDefaults);
     planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
     state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
@@ -2586,9 +2675,9 @@
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
-        const value = await response.json();
-        if (!validCatalog(value)) throw new Error('invalid catalog');
-        catalog = value;
+        const indexed = indexCatalog(await response.json());
+        if (!indexed) throw new Error('invalid catalog');
+        catalog = indexed;
       })();
     }
     try {
@@ -2651,8 +2740,7 @@
     heading.id = 'nx-discovery-title';
     const dismiss = action('閉じる', () => dialog.close());
     header.append(heading, dismiss);
-    nav = node('nav');
-    nav.setAttribute('aria-label', '発見のカテゴリ');
+    nav = buildNavigation();
     content = node('div');
     notice = node('p', 'nx-discovery-notice');
     dialog.append(
