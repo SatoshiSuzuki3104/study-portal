@@ -10,7 +10,6 @@ import hashlib
 import importlib.metadata
 import json
 import platform
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -74,12 +73,20 @@ def create(input_path, directory):
             "comparison": "exact canonical numerical report; PNG integrity only",
         }
         (stage / "manifest.json").write_bytes(canonical(manifest))
-        shutil.copytree(stage, directory)
+        # Reserve the destination exclusively; publish the manifest only after
+        # all payloads are present. Failed destinations remain quarantined.
+        directory.mkdir()
+        for name in sorted(files):
+            (directory / name).hardlink_to(stage / name)
+        (directory / "manifest.json").hardlink_to(stage / "manifest.json")
     return manifest
 
 
 def replay(directory):
-    manifest = json.loads((directory / "manifest.json").read_bytes())
+    marker = directory / "manifest.json"
+    if not marker.is_file():
+        raise ValueError("incomplete replay; retain failed output and retry in a new directory")
+    manifest = json.loads(marker.read_bytes())
     expected_names = {"observation.json", "analysis-source.txt", "analysis.json", "emagram.png"}
     if manifest["schema"] != SCHEMA or set(manifest["sha256"]) != expected_names:
         raise ValueError("invalid replay manifest")
