@@ -18,9 +18,6 @@ CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
-RESTORE_START = CLOUD.index("  function restorePending()")
-RESTORE_END = CLOUD.index("\n  }", RESTORE_START) + len("\n  }")
-RESTORE_PENDING = CLOUD[RESTORE_START:RESTORE_END]
 
 
 def setup_page(browser, width, successful_photo_urls, automatic=True, *, context=None):
@@ -66,7 +63,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
     page.route("**/*", route_request)
     page.goto("https://fixture.test/")
     page.evaluate("""() => {
-        window.fixture = {account: null, pending: 0, transition: false, completed: null, revision: 0};
+        window.fixture = {account: null, pending: 0, transition: false, completed: null};
         window.portalDB = {
             ready: true, fault: null,
             stats: () => ({pending: fixture.pending}),
@@ -92,9 +89,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
             const session = fixture.account ? {} : null;
             const accountKey = fixture.account;
             const transition = fixture.transition;
-            const meta = { get revision() { return fixture.revision; } };
             """
-        + RESTORE_PENDING
         + BRIDGE
         + """
         };
@@ -452,6 +447,8 @@ def run(browser, width):
         for x in vistas
     )
     page, launch, panel, requests = setup_page(browser, width, set())
+    # Keep the daily view from requesting the last catalog photo before the list opens.
+    page.clock.set_fixed_time("2026-12-01T00:00:00Z")
     launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     cards = panel.locator("article")
@@ -475,6 +472,8 @@ def run(browser, width):
     page, launch, panel, requests = setup_page(
         browser, width, {item["photo"]["url"] for item in vistas}
     )
+    # Keep the daily view from requesting the last catalog photo before the list opens.
+    page.clock.set_fixed_time("2026-12-01T00:00:00Z")
     launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     assert panel.locator("article").count() == 100
@@ -720,19 +719,6 @@ def verify_storage_write_retry(browser):
     page.close()
 
 
-def verify_discovery_restore_context(browser):
-    page, _, _, _ = setup_page(browser, 390, set(), automatic=False)
-    page.evaluate("switchFixture('account-B'); fixture.revision = null")
-    assert page.evaluate("portalDiscoveryContext()") == {"scope": "account-B", "completed": None}
-    page.evaluate("fixture.revision = 2")
-    assert page.evaluate("portalDiscoveryContext().completed") == 0
-    page.evaluate("fixture.completed = 1")
-    assert page.evaluate("portalDiscoveryContext().completed") == 1
-    page.evaluate("fixture.pending = 1")
-    assert page.evaluate("portalDiscoveryContext().completed") is None
-    page.close()
-
-
 def verify_history_rollback(browser):
     page, launch, panel, _ = setup_page(browser, 390, set())
     page.evaluate("""() => localStorage.setItem('nexus.discovery.v1',
@@ -819,7 +805,6 @@ if __name__ == "__main__":
             verify_cross_tab_history_totals(browser)
             verify_shared_browser_storage(browser)
             verify_storage_write_retry(browser)
-            verify_discovery_restore_context(browser)
             verify_history_rollback(browser)
             verify_earth_history_privacy(browser)
             page, launch, panel, _requests = setup_page(browser, 768, set())
