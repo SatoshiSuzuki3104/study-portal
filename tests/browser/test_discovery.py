@@ -303,7 +303,7 @@ def run(browser, width):
             )
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
-    panel.get_by_role("button", name="発見として記録").click()
+    panel.locator('article[data-kind="P"]').get_by_role("button", name="発見として記録").click()
     panel.get_by_role("button", name="自分だけの研究室").click()
     panel.locator(".nx-discovery-room svg").wait_for(state="visible")
     assert panel.locator("svg [data-equipment=library]").count() == 1
@@ -368,7 +368,12 @@ def run(browser, width):
         assert page.locator(".nx-discovery-room").count() == 0
     assert len(requests) == 4, requests
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
-    assert len(keys) == 3, keys
+    assert set(keys) == {
+        "nexus.discovery.v1",
+        "nexus.discovery.v1.account.account-A",
+        "nexus.discovery.v1.account.account-B",
+        "nexus.discovery.records.v1",
+    }, keys
     print(
         json.dumps(
             {
@@ -569,6 +574,81 @@ def verify_equipment_milestone(browser):
     page.close()
 
 
+def verify_history_rollback(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set())
+    page.evaluate("""() => localStorage.setItem('nexus.discovery.v1',
+        JSON.stringify({saved: [], seen: ['P01'], unlocked: []}))""")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first = panel.locator("article").first
+    first.locator("h3").scroll_into_view_if_needed()
+    page.wait_for_function("""() => {
+        const entry = JSON.parse(localStorage.getItem('nexus.discovery.records.v1'))?.P01;
+        return entry?.found && entry.count === 1;
+    }""")
+    assert first.get_by_role("button", name="発見済み").count() == 1
+    first.get_by_role("button", name="発見済み").click()
+    assert "累積閲覧 1回" in first.locator(".nx-discovery-view-count").inner_text()
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    # Simulate the previous release replacing its entire progress object on save.
+    page.evaluate("""() => {
+        const k = 'nexus.discovery.v1';
+        const {saved, seen, unlocked} = JSON.parse(localStorage.getItem(k));
+        localStorage.setItem(k, JSON.stringify({saved, seen, unlocked}));
+    }""")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first.locator("h3").scroll_into_view_if_needed()
+    page.wait_for_function("""() =>
+        JSON.parse(localStorage.getItem('nexus.discovery.records.v1'))?.P01?.count === 2
+    """)
+    page.evaluate("switchFixture('account-A')")
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first.get_by_role("button", name="発見として記録").click()
+    histories = page.evaluate("""() => {
+        const key = 'nexus.discovery.records.v1';
+        return [JSON.parse(localStorage.getItem(key)).P01,
+                JSON.parse(localStorage.getItem(key + '.account.account-A')).P01];
+    }""")
+    assert [entry["count"] for entry in histories] == [2, 1]
+    assert all(entry["found"] for entry in histories)
+    page.close()
+
+
+def verify_earth_history_privacy(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set(), automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="地球の変化", exact=True).click()
+    panel.get_by_label("比較対象日").fill("2026-11-08")
+    csv = [
+        "metric_id,local_date,data_type,source_id,location_id,value_numeric,canonical_unit,"
+        "valid_from,valid_to,status,quality_flag,source_url"
+    ]
+    for day in range(1, 9):
+        value = 29 if day == 8 else 11
+        csv.append(
+            f"WX.01,2026-11-{day:02},OBS,fixture-source,fixture-private-location,{value},C,"
+            f"2026-11-{day:02}T00:00:00Z,2026-11-{day + 1:02}T00:00:00Z,OK,,https://fixture.test/raw"
+        )
+    panel.get_by_label("NEXUS観測CSVを選択").set_input_files(
+        {
+            "name": "fixture.csv",
+            "mimeType": "text/csv",
+            "buffer": "\n".join(csv).encode(),
+        }
+    )
+    panel.locator("article").get_by_role("button", name="発見として記録").click()
+    raw = page.evaluate("localStorage.getItem('nexus.discovery.records.v1')")
+    [(key, entry)] = json.loads(raw).items()
+    assert re.fullmatch(r"earth:[a-f0-9]{64}", key)
+    assert "fixture-private-location" not in raw and "https://fixture.test/raw" not in raw
+    assert entry["found"] and entry["count"] == 1
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
@@ -577,6 +657,8 @@ if __name__ == "__main__":
                 print(engine)
                 run(browser, width)
             verify_equipment_milestone(browser)
+            verify_history_rollback(browser)
+            verify_earth_history_privacy(browser)
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()

@@ -4,6 +4,7 @@
   const button = doc.getElementById('nx-discovery-open');
   if (!button) return;
   const key = 'nexus.discovery.v1';
+  const recordKey = 'nexus.discovery.records.v1';
   const types = ['V', 'T', 'P'];
   const labels = {
     V: '今日の科学の絶景',
@@ -182,11 +183,37 @@
       : [];
     return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P'), unlocked };
   }
+  function cleanRecords(value, seen) {
+    const records = Object.create(null);
+    if (value && typeof value === 'object') {
+      for (const [id, entry] of Object.entries(value)) {
+        const planetId = /^planet:[^\x00-\x1f]{1,1000}$/.test(id);
+        const earthId = /^earth:[a-f0-9]{64}$/.test(id);
+        const laboratoryId = id.startsWith('lab:') && equipmentIds.has(id.slice(4));
+        if (!catalog.ids.has(id) && !planetId && !earthId && !laboratoryId) continue;
+        if (!entry || typeof entry !== 'object') continue;
+        const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
+        const last = validDay(entry.last) ? entry.last : '';
+        const today =
+          last && Number.isSafeInteger(entry.today) && entry.today >= 0 && entry.today <= count
+            ? entry.today
+            : 0;
+        if (count || entry.found === true)
+          records[id] = { count, last, today, found: entry.found === true };
+      }
+    }
+    // Old discoveries remain discoveries; unknown historical views are never invented.
+    for (const id of seen) {
+      if (!records[id]) records[id] = { count: 0, last: '', today: 0, found: true };
+      else records[id].found = true;
+    }
+    return records;
+  }
   let catalog;
   let pending;
   let dialog;
   let style;
-  let state = { saved: [], seen: [], unlocked: [] };
+  let state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
   let comparison = null;
   let comparisonStatus = '';
   let comparisonDay = '';
@@ -208,8 +235,8 @@
       ? context.completed
       : null;
   }
-  function storageKey(scope) {
-    return scope === 'guest' ? key : key + '.account.' + encodeURIComponent(scope);
+  function storageKey(scope, namespace = key) {
+    return scope === 'guest' ? namespace : namespace + '.account.' + encodeURIComponent(scope);
   }
   function scopeMatches() {
     return activeScope !== null && currentContext()?.scope === activeScope;
@@ -217,12 +244,29 @@
   function loadState(scope) {
     activeScope = scope;
     persistent = true;
+    const memory = memoryStates.get(scope);
+    const progress = cleanState(readStored(storageKey(scope), memory));
+    const records = cleanRecords(
+      readStored(storageKey(scope, recordKey), memory?.records),
+      progress.seen,
+    );
+    progress.seen = [
+      ...new Set([
+        ...progress.seen,
+        ...Object.keys(records).filter(
+          (id) => id.startsWith('P') && catalog.ids.has(id) && records[id].found,
+        ),
+      ]),
+    ];
+    state = { ...progress, records };
+  }
+  function readStored(storageId, fallback) {
     try {
-      const raw = doc.defaultView.localStorage.getItem(storageKey(scope));
-      state = cleanState(raw === null ? memoryStates.get(scope) : JSON.parse(raw));
+      const raw = doc.defaultView.localStorage.getItem(storageId);
+      return raw === null ? fallback : JSON.parse(raw);
     } catch (_) {
       persistent = false;
-      state = cleanState(memoryStates.get(scope));
+      return fallback;
     }
   }
   function unlockEquipment() {
@@ -380,7 +424,7 @@
       }
     }
     const changes = [];
-    for (const days of groups.values()) {
+    for (const [series, days] of groups) {
       const latest = days.get(today);
       if (!latest) continue;
       const before = [...days.values()].filter(
@@ -395,6 +439,7 @@
       const max = values[values.length - 1];
       if (latest.value <= max && latest.value >= min) continue;
       changes.push({
+        series,
         metric: latest.metric_id,
         location: latest.location_id,
         source: latest.source_id,
@@ -414,31 +459,45 @@
     }
     return { today, changes: changes.slice(0, 30), total: changes.length, accepted, excluded };
   }
+  async function sha256Hex(text) {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('');
+  }
+  let importRevision = 0;
   async function importObservations(files) {
     const activeDialog = dialog;
-    const scope = activeScope;
+    const selectedDay = comparisonDay;
+    const revision = ++importRevision;
+    const isCurrent = () =>
+      dialog === activeDialog &&
+      selectedDay === comparisonDay &&
+      revision === importRevision &&
+      scopeMatches();
     try {
       if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
         throw Error('CSVを1〜31件、合計8MB以内で選択してください');
-      const selectedDay = comparisonDay;
       const texts = await Promise.all(files.map((f) => f.text()));
-      if (
-        dialog !== activeDialog ||
-        !dialog ||
-        selectedDay !== comparisonDay ||
-        scope !== activeScope ||
-        !scopeMatches()
-      )
-        return;
-      comparison = analyzeExports(texts, selectedDay);
+      if (!isCurrent()) return;
+      const result = analyzeExports(texts, selectedDay);
+      if (doc.defaultView.crypto?.subtle) {
+        await Promise.allSettled(
+          result.changes.map(async (change) => {
+            const identity = JSON.stringify([selectedDay, change.series]);
+            change.recordId = 'earth:' + (await sha256Hex(identity));
+          }),
+        );
+      }
+      if (!isCurrent()) return;
+      comparison = result;
       comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
       unlockEquipment();
     } catch (e) {
-      if (dialog !== activeDialog || !dialog || scope !== activeScope || !scopeMatches()) return;
+      if (!isCurrent()) return;
       comparison = null;
       comparisonStatus = e.message || 'CSV読取失敗';
     }
-    if (dialog && tab === 'earth') render();
+    if (tab === 'earth') render();
   }
   // Static, dependency-free vector room. All markup is authored locally; only known equipment IDs select layers.
   let labView = 'room';
@@ -516,6 +575,7 @@
           : '保存済み資格学習完了：' + count + '問。',
       ),
     );
+    showRecordSummary(equipment.map(([id]) => 'lab:' + id));
     const visibleEquipment =
       labView === 'room'
         ? equipment.slice(0, 8)
@@ -538,6 +598,7 @@
             : '解放条件：' + (condition ?? thresholdLabels[metric](minimum)),
         ),
       );
+      addRecordControls(item, 'lab:' + id);
       list.append(item);
     }
   }
@@ -573,6 +634,7 @@
       node('p', 'nx-discovery-sub', comparisonStatus || '未読込：発見を作りません。追加通信なし。'),
     );
     if (!comparison) return;
+    showRecordSummary(comparison.changes.map((change) => change.recordId).filter(Boolean));
     content.append(
       node(
         'p',
@@ -629,6 +691,7 @@
             change.fetched,
         ),
       );
+      if (change.recordId) addRecordControls(item, change.recordId);
       list.append(item);
     }
   }
@@ -667,22 +730,155 @@
     });
     return el;
   }
-  function persist() {
+  function persist({ progress = true, records = false } = {}) {
     if (!scopeMatches()) return;
+    const { saved, seen, unlocked, records: history } = state;
     memoryStates.clear();
-    memoryStates.set(activeScope, cleanState(state));
-    try {
-      doc.defaultView.localStorage.setItem(storageKey(activeScope), JSON.stringify(state));
-    } catch (_) {
-      persistent = false;
-    }
+    memoryStates.set(activeScope, state);
+    const storage = doc.defaultView;
+    // Keep history outside the legacy key, which older versions replace on every save.
+    if (records) writeStored(storageKey(activeScope, recordKey), history);
+    if (progress) writeStored(storageKey(activeScope), { saved, seen, unlocked });
     updateNotice();
+    function writeStored(storageId, value) {
+      try {
+        storage.localStorage.setItem(storageId, JSON.stringify(value));
+      } catch (_) {
+        persistent = false;
+      }
+    }
   }
   function updateNotice() {
     if (!notice) return;
     notice.textContent = persistent
-      ? '保存・発見履歴はこの端末内のみ。発見は図鑑を閲覧した記録で、実際の観測ではありません。'
+      ? '発見・閲覧履歴はこの端末内のみ。閲覧は各項目につき画面を開くたびに1回まで。発見は実際の観測ではありません。'
       : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
+  }
+  // One account-scoped record per stable item ID, regardless of the originating tab.
+  // A title entering the dialog viewport counts once per dialog opening.
+  const viewedThisOpening = new Set();
+  let viewObserver;
+  let recordSummary;
+  let totalSummary;
+  let summaryIds = [];
+  function todayKey() {
+    return new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
+  }
+  function itemRecord(id) {
+    return (state.records[id] ||= { count: 0, last: '', today: 0, found: false });
+  }
+  function summarizeRecords(ids, today) {
+    let found = 0;
+    let viewed = 0;
+    let count = 0;
+    let dailyCount = 0;
+    for (const id of ids) {
+      const entry = state.records[id];
+      if (!entry) continue;
+      found += Number(entry.found);
+      viewed += Number(entry.count > 0);
+      count += entry.count;
+      if (entry.last === today) dailyCount += entry.today;
+    }
+    return { found, viewed, count, dailyCount };
+  }
+  function updateRecordSummary() {
+    if (!totalSummary) return;
+    const today = todayKey();
+    const current = summarizeRecords(summaryIds, today);
+    const overall = summarizeRecords(Object.keys(state.records), today);
+    if (recordSummary) {
+      recordSummary.textContent = [
+        `発見済み ${current.found} / ${summaryIds.length}`,
+        `閲覧済み ${current.viewed} / ${summaryIds.length}`,
+        `累積閲覧 ${current.count}回`,
+        `本日 ${current.dailyCount}回`,
+        'いつでも自由に閲覧できます',
+      ].join('｜');
+    }
+    totalSummary.textContent = [
+      `全体：発見 ${overall.found}件`,
+      `閲覧済み ${overall.viewed}件`,
+      `累積閲覧 ${overall.count}回`,
+      `本日 ${overall.dailyCount}回`,
+    ].join('｜');
+  }
+  function showRecordSummary(ids) {
+    summaryIds = [...new Set(ids)];
+    if (!recordSummary) {
+      recordSummary = node('p', 'nx-discovery-sub nx-discovery-record-summary');
+      content.append(recordSummary);
+    }
+    updateRecordSummary();
+  }
+  function recordView(id) {
+    if (!scopeMatches() || viewedThisOpening.has(id)) return false;
+    viewedThisOpening.add(id);
+    const entry = itemRecord(id);
+    const today = todayKey();
+    if (entry.last !== today) entry.today = 0;
+    entry.last = today;
+    if (entry.count < Number.MAX_SAFE_INTEGER) {
+      entry.count += 1;
+      entry.today += 1;
+    }
+    return true;
+  }
+  function updateCardRecord(label, id) {
+    const entry = state.records[id];
+    const last = entry?.last ? '｜最終閲覧 ' + entry.last : '';
+    label.textContent = '累積閲覧 ' + (entry?.count || 0) + '回' + last;
+  }
+  function clearViewObserver() {
+    viewObserver?.disconnect();
+    viewObserver = null;
+  }
+  function addRecordControls(article, id) {
+    const label = node('small', 'nx-discovery-view-count');
+    const discover = action(state.records[id]?.found ? '発見済み' : '発見として記録', () => {
+      const viewed = recordView(id);
+      if (state.records[id]?.found && !viewed) return;
+      itemRecord(id).found = true;
+      // Research-room rewards continue to depend only on natural-phenomenon discoveries.
+      const natural = id.startsWith('P');
+      if (natural && !state.seen.includes(id)) state.seen.push(id);
+      persist({ progress: natural, records: true });
+      updateCardRecord(label, id);
+      updateRecordSummary();
+      discover.textContent = '発見済み';
+      discover.setAttribute('aria-pressed', 'true');
+    });
+    discover.setAttribute('aria-pressed', String(Boolean(state.records[id]?.found)));
+    article.append(label, discover);
+    updateCardRecord(label, id);
+    const title = article.querySelector('h3');
+    if (!title || !doc.defaultView.IntersectionObserver) return;
+    if (!viewObserver) {
+      viewObserver = new doc.defaultView.IntersectionObserver(
+        (entries, observer) => {
+          if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
+          let changed = false;
+          for (const entry of entries) {
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+            if (!entry.target.isConnected) continue;
+            const card = entry.target.closest('article');
+            const itemId = card?.dataset.recordId;
+            const countLabel = card?.querySelector('.nx-discovery-view-count');
+            if (!itemId || !countLabel) continue;
+            changed = recordView(itemId) || changed;
+            updateCardRecord(countLabel, itemId);
+            observer.unobserve(entry.target);
+          }
+          if (changed) {
+            persist({ progress: false, records: true });
+            updateRecordSummary();
+          }
+        },
+        { root: dialog, threshold: 0.5 },
+      );
+    }
+    article.dataset.recordId = id;
+    viewObserver.observe(title);
   }
   function schematic(viewBox, label) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -1388,16 +1584,7 @@
       save.setAttribute('aria-pressed', String(state.saved.includes(item.id)));
       article.append(save);
     }
-    if (type === 'P') {
-      const discover = action(state.seen.includes(item.id) ? '発見済み' : '発見として記録', () => {
-        if (!state.seen.includes(item.id)) state.seen.push(item.id);
-        persist();
-        discover.textContent = '発見済み';
-        discover.setAttribute('aria-pressed', 'true');
-      });
-      discover.setAttribute('aria-pressed', String(state.seen.includes(item.id)));
-      article.append(discover);
-    }
+    addRecordControls(article, item.id);
     return article;
   }
   // Confirmed-planets starter snapshot; no simulated physical measurements.
@@ -1889,11 +2076,7 @@
         const raw = packet.rows.map((row) =>
           Object.fromEntries(columns.map((key, i) => [key, row[i]])),
         );
-        const bytes = new TextEncoder().encode(JSON.stringify(raw) + '\n');
-        const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
-        const hex = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
-          '',
-        );
+        const hex = await sha256Hex(JSON.stringify(raw) + '\n');
         if (hex !== snapshotHash) throw new Error('snapshot checksum mismatch');
         snapshotRows = normalizePlanets(raw);
         return snapshotRows;
@@ -2289,10 +2472,12 @@
       ['平衡温度', 'pl_eqt', ' K'],
     ];
     let methodSource;
+    let planetRecordIds;
     function draw() {
       const keyword = planetView.search.trim().toLowerCase();
       if (methodSource !== planetRows) {
         methodSource = planetRows;
+        planetRecordIds = planetRows.map((p) => 'planet:' + p.pl_name);
         const methods = [
           ...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean)),
         ].sort();
@@ -2331,6 +2516,8 @@
         ' ページ';
       prev.disabled = planetView.page === 0;
       next.disabled = planetView.page >= pages - 1;
+      clearViewObserver();
+      showRecordSummary(planetRecordIds);
       list.replaceChildren();
       for (const p of rows.slice(planetView.page * 24, (planetView.page + 1) * 24)) {
         const article = node('article', 'nx-discovery-card');
@@ -2375,6 +2562,7 @@
               'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
           ),
         );
+        addRecordControls(article, 'planet:' + p.pl_name);
         list.append(article);
       }
       if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
@@ -2407,6 +2595,9 @@
   function render() {
     if (!dialog) return;
     clearPhotoObserver();
+    clearViewObserver();
+    recordSummary = null;
+    summaryIds = [];
     for (const control of nav.children) {
       const active = String(tab === control.value);
       if (control.dataset.active === active) continue;
@@ -2414,15 +2605,21 @@
       control.setAttribute('aria-pressed', active);
     }
     content.replaceChildren();
+    totalSummary = node('p', 'nx-discovery-sub nx-discovery-total-summary');
+    content.append(totalSummary);
+    updateRecordSummary();
     const list = node('div', 'nx-discovery-grid');
     if (tab === 'today') {
       const now = new Date();
       content.append(
         node('p', 'nx-discovery-sub', dateFormatter.format(now) + ' JST｜毎日3つの出会い'),
       );
-      types.forEach((type, index) => {
-        const items = catalog.byType[type];
-        const item = daily(items, dayNumber(now), index * 7);
+      const dailyItems = types.map((type, index) =>
+        daily(catalog.byType[type], dayNumber(now), index * 7),
+      );
+      showRecordSummary(dailyItems.map((item) => item.id));
+      dailyItems.forEach((item, index) => {
+        const type = types[index];
         const section = node('section', 'nx-discovery-section');
         section.append(node('h2', '', labels[type]), card(item));
         list.append(section);
@@ -2438,9 +2635,7 @@
         tab === 'saved'
           ? catalog.byType.T.filter((item) => state.saved.includes(item.id))
           : catalog.byType[tab];
-      const status =
-        tab === 'P' ? '発見済み ' + state.seen.length + ' / ' + items.length : items.length + '件';
-      content.append(node('p', 'nx-discovery-sub', status + '｜いつでも自由に閲覧できます'));
+      showRecordSummary(items.map((item) => item.id));
       items.forEach((item) => list.append(card(item)));
       if (!items.length)
         list.append(node('p', '', '気になる施設を見つけたら、ここに保存できます。'));
@@ -2450,6 +2645,11 @@
   }
   function close() {
     clearPhotoObserver();
+    clearViewObserver();
+    viewedThisOpening.clear();
+    recordSummary = null;
+    totalSummary = null;
+    summaryIds = [];
     const current = dialog;
     dialog = null;
     comparison = null;
@@ -2461,7 +2661,7 @@
     Object.assign(planetView, planetDefaults);
     planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
-    state = { saved: [], seen: [], unlocked: [] };
+    state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
     if (current) current.remove();
     if (style) style.remove();
     style = null;
@@ -2554,7 +2754,7 @@
       node(
         'p',
         'nx-discovery-future',
-        '科学を自由に楽しむ場所。記録は端末内、観測CSVの比較結果は画面内だけで扱います。',
+        '科学を自由に楽しむ場所。記録は端末内のみ。観測CSVの数値・比較結果は保存せず、項目識別子と閲覧・発見記録だけを保存します。',
       ),
     );
     dialog.addEventListener('close', close, { once: true });
