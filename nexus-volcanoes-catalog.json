@@ -1,0 +1,3016 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "nexus-japan-active-volcanoes",
+  "title": "日本の活火山図鑑・対象マスター",
+  "targetCount": 111,
+  "sourceBasis": "Japan Meteorological Agency official List of Active Volcanoes in Japan",
+  "sourceUrl": "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+  "historyUrl": "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html",
+  "verifiedOn": "2026-12-11",
+  "notes": [
+    "対象111件の名称・番号は気象庁の日本の活火山表を基準にした。",
+    "本ファイルは対象マスターであり、111件すべての詳細解説・写真・観測値・監視区分を収録済みと示すものではない。",
+    "標高・緯度経度は原典上で複数峰・火口・海底火山の注記を含むため、対象単位を保持した個別精査後に別途収録する。",
+    "火山活動・噴火警戒レベル・常時観測の区分は変動し得るため固定値として格納せず、気象庁の最新情報にリンクする。",
+    "写真は対象の実景・撮影者・撮影日・ライセンスを照合するまで登録済みにしない。"
+  ],
+  "items": [
+    {
+      "id": "JMA-001",
+      "number": 1,
+      "name": "知床硫黄山",
+      "roman": "Shiretoko-Iozan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-002",
+      "number": 2,
+      "name": "羅臼岳",
+      "roman": "Rausudake",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-003",
+      "number": 3,
+      "name": "天頂山",
+      "roman": "Tenchozan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-004",
+      "number": 4,
+      "name": "摩周",
+      "roman": "Mashu",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-005",
+      "number": 5,
+      "name": "アトサヌプリ",
+      "roman": "Atosanupuri",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-006",
+      "number": 6,
+      "name": "雄阿寒岳",
+      "roman": "Oakandake",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-007",
+      "number": 7,
+      "name": "雌阿寒岳",
+      "roman": "Meakandake",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-008",
+      "number": 8,
+      "name": "丸山",
+      "roman": "Maruyama",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-009",
+      "number": 9,
+      "name": "大雪山",
+      "roman": "Taisetsuzan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-010",
+      "number": 10,
+      "name": "十勝岳",
+      "roman": "Tokachidake",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-011",
+      "number": 11,
+      "name": "利尻山",
+      "roman": "Rishirizan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-012",
+      "number": 12,
+      "name": "樽前山",
+      "roman": "Tarumaesan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-013",
+      "number": 13,
+      "name": "恵庭岳",
+      "roman": "Eniwadake",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-014",
+      "number": 14,
+      "name": "倶多楽",
+      "roman": "Kuttara",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-015",
+      "number": 15,
+      "name": "有珠山",
+      "roman": "Usuzan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-016",
+      "number": 16,
+      "name": "羊蹄山",
+      "roman": "Yoteizan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-017",
+      "number": 17,
+      "name": "ニセコ",
+      "roman": "Niseko",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-018",
+      "number": 18,
+      "name": "北海道駒ヶ岳",
+      "roman": "Hokkaido-Komagatake",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-019",
+      "number": 19,
+      "name": "恵山",
+      "roman": "Esan",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-020",
+      "number": 20,
+      "name": "渡島大島",
+      "roman": "Oshima-Oshima",
+      "region": "北海道",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-021",
+      "number": 21,
+      "name": "恐山",
+      "roman": "Osorezan",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-022",
+      "number": 22,
+      "name": "岩木山",
+      "roman": "Iwakisan",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-023",
+      "number": 23,
+      "name": "八甲田山",
+      "roman": "Hakkodasan",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-024",
+      "number": 24,
+      "name": "十和田",
+      "roman": "Towada",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-025",
+      "number": 25,
+      "name": "秋田焼山",
+      "roman": "Akita-Yakeyama",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-026",
+      "number": 26,
+      "name": "八幡平",
+      "roman": "Hachimantai",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-027",
+      "number": 27,
+      "name": "岩手山",
+      "roman": "Iwatesan",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-028",
+      "number": 28,
+      "name": "秋田駒ヶ岳",
+      "roman": "Akita-Komagatake",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-029",
+      "number": 29,
+      "name": "鳥海山",
+      "roman": "Chokaisan",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-030",
+      "number": 30,
+      "name": "栗駒山",
+      "roman": "Kurikomayama",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-031",
+      "number": 31,
+      "name": "鳴子",
+      "roman": "Naruko",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-032",
+      "number": 32,
+      "name": "肘折",
+      "roman": "Hijiori",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-033",
+      "number": 33,
+      "name": "蔵王山",
+      "roman": "Zaozan (Zaosan)",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-034",
+      "number": 34,
+      "name": "吾妻山",
+      "roman": "Azumayama",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-035",
+      "number": 35,
+      "name": "安達太良山",
+      "roman": "Adatarayama",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-036",
+      "number": 36,
+      "name": "磐梯山",
+      "roman": "Bandaisan",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-037",
+      "number": 37,
+      "name": "沼沢",
+      "roman": "Numazawa",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-038",
+      "number": 38,
+      "name": "燧ヶ岳",
+      "roman": "Hiuchigatake",
+      "region": "東北",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-039",
+      "number": 39,
+      "name": "那須岳",
+      "roman": "Nasudake",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-040",
+      "number": 40,
+      "name": "高原山",
+      "roman": "Takaharayama",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-041",
+      "number": 41,
+      "name": "男体山",
+      "roman": "Nantaisan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-042",
+      "number": 42,
+      "name": "日光白根山",
+      "roman": "Nikko-Shiranesan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-043",
+      "number": 43,
+      "name": "赤城山",
+      "roman": "Akagisan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-044",
+      "number": 44,
+      "name": "榛名山",
+      "roman": "Harunasan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-045",
+      "number": 45,
+      "name": "草津白根山",
+      "roman": "Kusatsu-Shiranesan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-046",
+      "number": 46,
+      "name": "浅間山",
+      "roman": "Asamayama",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-047",
+      "number": 47,
+      "name": "横岳",
+      "roman": "Yokodake",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-048",
+      "number": 48,
+      "name": "新潟焼山",
+      "roman": "Niigata-Yakeyama",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-049",
+      "number": 49,
+      "name": "妙高山",
+      "roman": "Myokosan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-050",
+      "number": 50,
+      "name": "弥陀ヶ原",
+      "roman": "Midagahara",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-051",
+      "number": 51,
+      "name": "焼岳",
+      "roman": "Yakedake",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-052",
+      "number": 52,
+      "name": "アカンダナ山",
+      "roman": "Akandanayama",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-053",
+      "number": 53,
+      "name": "乗鞍岳",
+      "roman": "Norikuradake",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-054",
+      "number": 54,
+      "name": "御嶽山",
+      "roman": "Ontakesan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-055",
+      "number": 55,
+      "name": "白山",
+      "roman": "Hakusan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-056",
+      "number": 56,
+      "name": "富士山",
+      "roman": "Fujisan",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-057",
+      "number": 57,
+      "name": "箱根山",
+      "roman": "Hakoneyama",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-058",
+      "number": 58,
+      "name": "伊豆東部火山群",
+      "roman": "Izu-Tobu Volcanoes",
+      "region": "関東・中部",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-059",
+      "number": 59,
+      "name": "伊豆大島",
+      "roman": "Izu-Oshima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-060",
+      "number": 60,
+      "name": "利島",
+      "roman": "Toshima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-061",
+      "number": 61,
+      "name": "新島",
+      "roman": "Niijima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-062",
+      "number": 62,
+      "name": "神津島",
+      "roman": "Kozushima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-063",
+      "number": 63,
+      "name": "三宅島",
+      "roman": "Miyakejima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-064",
+      "number": 64,
+      "name": "御蔵島",
+      "roman": "Mikurajima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-065",
+      "number": 65,
+      "name": "八丈島",
+      "roman": "Hachijojima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-066",
+      "number": 66,
+      "name": "青ヶ島",
+      "roman": "Aogashima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-067",
+      "number": 67,
+      "name": "ベヨネース列岩",
+      "roman": "Beyonesu Rocks",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-068",
+      "number": 68,
+      "name": "須美寿島",
+      "roman": "Sumisujima (Smith Rocks)",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-069",
+      "number": 69,
+      "name": "伊豆鳥島",
+      "roman": "Izu-Torishima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-070",
+      "number": 70,
+      "name": "孀婦岩",
+      "roman": "Sofugan",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-071",
+      "number": 71,
+      "name": "西之島",
+      "roman": "Nishinoshima",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-072",
+      "number": 72,
+      "name": "海形海山",
+      "roman": "Kaikata Seamount",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-073",
+      "number": 73,
+      "name": "海徳海山",
+      "roman": "Kaitoku Seamount",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-074",
+      "number": 74,
+      "name": "噴火浅根",
+      "roman": "Funka Asane",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-075",
+      "number": 75,
+      "name": "硫黄島",
+      "roman": "Ioto",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-076",
+      "number": 76,
+      "name": "北福徳堆",
+      "roman": "Kita-Fukutokutai",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-077",
+      "number": 77,
+      "name": "福徳岡ノ場",
+      "roman": "Fukutoku-Oka-no-Ba",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-078",
+      "number": 78,
+      "name": "南日吉海山",
+      "roman": "Minami-Hiyoshi Seamount",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-079",
+      "number": 79,
+      "name": "日光海山",
+      "roman": "Nikko Seamount",
+      "region": "伊豆・小笠原",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-080",
+      "number": 80,
+      "name": "三瓶山",
+      "roman": "Sanbesan",
+      "region": "中国",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-081",
+      "number": 81,
+      "name": "阿武火山群",
+      "roman": "Abu Volcanoes",
+      "region": "中国",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-082",
+      "number": 82,
+      "name": "鶴見岳・伽藍岳",
+      "roman": "Tsurumidake and Garandake",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-083",
+      "number": 83,
+      "name": "由布岳",
+      "roman": "Yufudake",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-084",
+      "number": 84,
+      "name": "九重山",
+      "roman": "Kujusan",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-085",
+      "number": 85,
+      "name": "阿蘇山",
+      "roman": "Asosan",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-086",
+      "number": 86,
+      "name": "雲仙岳",
+      "roman": "Unzendake",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-087",
+      "number": 87,
+      "name": "福江火山群",
+      "roman": "Fukue Volcanoes",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-088",
+      "number": 88,
+      "name": "霧島山",
+      "roman": "Kirishimayama",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-089",
+      "number": 89,
+      "name": "米丸・住吉池",
+      "roman": "Yonemaru and Sumiyoshiike",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-090",
+      "number": 90,
+      "name": "若尊",
+      "roman": "Wakamiko",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-091",
+      "number": 91,
+      "name": "桜島",
+      "roman": "Sakurajima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-092",
+      "number": 92,
+      "name": "池田・山川",
+      "roman": "Ikeda and Yamagawa",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-093",
+      "number": 93,
+      "name": "開聞岳",
+      "roman": "Kaimondake",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-094",
+      "number": 94,
+      "name": "薩摩硫黄島",
+      "roman": "Satsuma-Iojima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-095",
+      "number": 95,
+      "name": "口永良部島",
+      "roman": "Kuchinoerabujima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-096",
+      "number": 96,
+      "name": "口之島",
+      "roman": "Kuchinoshima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-097",
+      "number": 97,
+      "name": "中之島",
+      "roman": "Nakanoshima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-098",
+      "number": 98,
+      "name": "諏訪之瀬島",
+      "roman": "Suwanosejima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-099",
+      "number": 99,
+      "name": "硫黄鳥島",
+      "roman": "Io-Torishima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-100",
+      "number": 100,
+      "name": "西表島北北東海底火山",
+      "roman": "Submarine Volcano NNE of Iriomotejima",
+      "region": "九州・沖縄",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-101",
+      "number": 101,
+      "name": "茂世路岳",
+      "roman": "Moyorodake",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-102",
+      "number": 102,
+      "name": "散布山",
+      "roman": "Chirippusan",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-103",
+      "number": 103,
+      "name": "指臼岳",
+      "roman": "Sashiusudake",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-104",
+      "number": 104,
+      "name": "小田萌山",
+      "roman": "Odamoisan",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-105",
+      "number": 105,
+      "name": "択捉焼山",
+      "roman": "Etorofu-Yakeyama",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-106",
+      "number": 106,
+      "name": "択捉阿登佐岳",
+      "roman": "Etorofu-Atosanupuri",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-107",
+      "number": 107,
+      "name": "ベルタルベ山",
+      "roman": "Berutarubesan",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-108",
+      "number": 108,
+      "name": "ルルイ岳",
+      "roman": "Ruruidake",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-109",
+      "number": 109,
+      "name": "爺爺岳",
+      "roman": "Chachadake",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-110",
+      "number": 110,
+      "name": "羅臼山",
+      "roman": "Raususan",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    },
+    {
+      "id": "JMA-111",
+      "number": 111,
+      "name": "泊山",
+      "roman": "Tomariyama",
+      "region": "北方領土",
+      "verification": "official_catalog_name_checked",
+      "photo": {
+        "status": "not_registered"
+      },
+      "geomorphology": {
+        "status": "not_registered"
+      },
+      "observations": {
+        "status": "not_registered"
+      },
+      "activity": {
+        "status": "live_data_not_embedded"
+      },
+      "monitoring": {
+        "status": "to_be_verified"
+      },
+      "references": [
+        "https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html",
+        "https://www.jma.go.jp/jma/kishou/know/kazan/rireki/rireki.html"
+      ]
+    }
+  ]
+}
