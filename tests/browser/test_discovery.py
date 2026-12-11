@@ -4,6 +4,7 @@ import json
 import re
 import statistics
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -18,11 +19,16 @@ CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
+RESTORE_GUARD_START = CLOUD.index("  function restorePending()")
+RESTORE_GUARD_END = CLOUD.index("  function restoreBlocked(", RESTORE_GUARD_START)
+RESTORE_GUARD = CLOUD[RESTORE_GUARD_START:RESTORE_GUARD_END]
 
 
 def setup_page(browser, width, successful_photo_urls, automatic=True):
     # A fresh browser context isolates WebKit decoded-image memory caches.
     page = browser.new_page(viewport={"width": width, "height": 850})
+    # Keep the initial daily selection from depending on the CI runner's JST date.
+    page.clock.set_fixed_time(datetime(2026, 12, 11, 12, tzinfo=timezone.utc))
     requests = []
 
     def route_request(route):
@@ -85,7 +91,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
             const session = fixture.account ? {} : null;
             const accountKey = fixture.account;
             const transition = fixture.transition;
+            const meta = {revision: accountKey ? 1 : null};
             """
+        + RESTORE_GUARD
         + BRIDGE
         + """
         };
