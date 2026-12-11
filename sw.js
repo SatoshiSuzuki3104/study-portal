@@ -123,7 +123,7 @@ async function retainedEncyclopediaMatch(request) {
   return undefined;
 }
 
-// Only the six measured public static assets may use an exact-URL validator.
+// Only measured public static assets may use an exact-URL validator.
 const REVALIDATABLE = new Set(
   [
     './world500-catalog.js',
@@ -132,6 +132,7 @@ const REVALIDATABLE = new Set(
     './memory.js',
     './nexus-discovery-lab.mjs',
     './nexus-discovery-catalog.json',
+    './chart-layers.js',
   ].map((asset) => new URL(asset, APP_ROOT).pathname),
 );
 

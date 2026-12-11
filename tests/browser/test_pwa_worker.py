@@ -86,13 +86,13 @@ def check_asset_payload_traffic(browser, validators=False):
     assert len(catalog_urls) == 1, catalog_urls
     assert catalog_urls[0] in urls, (catalog_urls, urls)
     targets = (
-        "chart-layers.js?v=2",
         "world500-catalog.js?v=6.0",
         "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
         "world-encyclopedia.js?v=6.0-chart-layers",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
         catalog_urls[0].removeprefix("./"),
+        "chart-layers.js?v=2",
     )
     expected = {
         asset: [

@@ -64,8 +64,9 @@
       const cuts = [...breaks].sort((a, b) => a - b);
       const y = (line, t) => line.a + line.dy * t;
       const x = (t) => first.x + (last.x - first.x) * t;
-      let active = new Map();
-      const emit = (upper, { lower, start }, end) => {
+      // With one band or no crossings there is no subdivision to coalesce.
+      let active = lines.length > 2 && cuts.length > 2 ? new Map() : null;
+      const emit = (upper, lower, start, end) => {
         const polygon = `M${x(start)} ${y(upper, start)}L${x(end)} ${y(upper, end)}L${x(end)} ${y(lower, end)}L${x(start)} ${y(lower, start)}Z`;
         paths.set(upper.color, (paths.get(upper.color) || '') + polygon);
       };
@@ -74,19 +75,25 @@
         const b = cuts[i];
         const mid = (a + b) / 2;
         lines.sort((upper, lower) => y(upper, mid) - y(lower, mid));
-        const next = new Map();
+        const next = active && new Map();
         for (let j = 1; j < lines.length; j++) {
           const upper = lines[j - 1];
           const lower = lines[j];
           if (y(lower, mid) - y(upper, mid) < 1e-8) continue;
-          const previous = active.get(upper);
-          next.set(upper, { lower, start: previous?.lower === lower ? previous.start : a });
+          if (next) {
+            const previous = active.get(upper);
+            next.set(upper, { lower, start: previous?.lower === lower ? previous.start : a });
+          } else {
+            emit(upper, lower, a, b);
+          }
         }
-        for (const [upper, band] of active)
-          if (next.get(upper)?.lower !== band.lower) emit(upper, band, a);
-        active = next;
+        if (active) {
+          for (const [upper, band] of active)
+            if (next.get(upper)?.lower !== band.lower) emit(upper, band.lower, band.start, a);
+          active = next;
+        }
       }
-      for (const [upper, band] of active) emit(upper, band, 1);
+      if (active) for (const [upper, band] of active) emit(upper, band.lower, band.start, 1);
     }
     return paths;
   }
