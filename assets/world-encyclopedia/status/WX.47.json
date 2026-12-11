@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.47",
+  "title_ja": "高湿度 時間数（90%以上）",
+  "unit": "h",
+  "revision": 2,
+  "status": "作成中"
+}
