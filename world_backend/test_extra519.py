@@ -126,7 +126,19 @@ class Annual(unittest.TestCase):
                 self.assertEqual(len(e.saveable(s, out)), int(r["allowed"]))
                 total += 1
                 allowed += int(r["allowed"])
-        self.assertEqual((total, allowed), (56, 44))
+        self.assertEqual((total, allowed), (56, 45))
+
+    def test_reviewed_trade_permission(self):
+        source, metric = "wb_trade519", "TRD.04"
+        record = e.record(source, metric, 2024, 89.6, NOW, "x", "u")
+        self.assertEqual(e.saveable(source, [record]), [record])
+        self.assertIn("United Nations Trade and Development Data Hub", record["attribution"])
+        self.assertEqual(record["extra"]["license_reviewed_on"], "2026-12-09")
+        self.assertEqual(record["local_date"], "2024-12-31")
+        self.assertTrue(record["extra"]["reference_only"])
+        for held in ("TRD.05", "TRD.06", "TRD.08"):
+            held_record = e.record(source, held, 2024, 1, NOW, "x", "u")
+            self.assertEqual(e.saveable(source, [held_record]), [])
 
     def test_signed_growth(self):
         s = "wb_economy519"
