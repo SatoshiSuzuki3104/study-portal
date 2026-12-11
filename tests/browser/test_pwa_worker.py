@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "/study-portal/"
 WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
 HTML = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
-STUDY_STYLESHEET = re.search(r'href="(portal4\.css\?v=[^"]+)"', HTML).group(1)
 STUDY_SCRIPT = re.search(r'src="(portal4\.js\?v=[^"]+)"', HTML).group(1)
 
 
@@ -42,13 +41,6 @@ class FixtureHandler(BaseHTTPRequestHandler):
                 else "/* old study chart */"
             )
             mime = "application/javascript"
-        elif path == PREFIX + "portal4.css":
-            body = (
-                "/* current chart surface */"
-                if self.path == PREFIX + STUDY_STYLESHEET
-                else "/* old chart surface */"
-            )
-            mime = "text/css"
         elif path.endswith(".js"):
             body, mime = "/* offline fixture asset */", "application/javascript"
         else:
@@ -95,11 +87,12 @@ def check_asset_payload_traffic(browser, validators=False):
     assert catalog_urls[0] in urls, (catalog_urls, urls)
     targets = (
         "world500-catalog.js?v=6.0",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-surface",
-        "world-encyclopedia.js?v=6.0",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
+        "world-encyclopedia.js?v=6.0-chart-layers",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
         catalog_urls[0].removeprefix("./"),
+        "chart-layers.js?v=2",
     )
     expected = {
         asset: [
@@ -280,7 +273,6 @@ def main():
                 """async () => {
                 const old = await caches.open('study-portal-v6.0-stability3');
                 await old.put('./portal4.js', new Response('/* old study chart */'));
-                await old.put('./portal4.css', new Response('/* old chart surface */'));
                 await navigator.serviceWorker.register('./sw.js');
                 await navigator.serviceWorker.ready;
             }"""
@@ -296,7 +288,6 @@ def main():
             )
             assert cached >= 15, cached
             assert "./" + STUDY_SCRIPT in WORKER
-            assert "./" + STUDY_STYLESHEET in WORKER
             assert page.evaluate(
                 """async () => !(await caches.keys()).includes('study-portal-v6.0-stability3')"""
             )
@@ -309,14 +300,6 @@ def main():
                 STUDY_SCRIPT,
             )
             assert study_content == [200, "/* current study chart */"], study_content
-            stylesheet = page.evaluate(
-                """async path => {
-                    const r = await fetch('./' + path);
-                    return [r.status, await r.text()];
-                }""",
-                STUDY_STYLESHEET,
-            )
-            assert stylesheet == [200, "/* current chart surface */"], stylesheet
             content = page.evaluate(
                 """async () => {
                 const r = await fetch('./world500.js?v=6.0');
@@ -325,11 +308,12 @@ def main():
             )
             assert content == [200, "/* offline fixture asset */"], content
             for asset in (
+                "chart-layers.js?v=2",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
-                "world-loader.js?v=14",
+                "world-loader.js?v=13",
                 "world500-catalog.js?v=6.0",
-                "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-surface",
+                "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
             ):
                 content = page.evaluate(
                     """async path => {

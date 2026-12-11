@@ -913,7 +913,7 @@
     return rows;
   }
 
-  function validate(rows, date) {
+  function validate(rows, date, allowPeriodStatus = false) {
     return rows.filter(
       (x) =>
         x &&
@@ -929,7 +929,8 @@
         x.payload.data_type === x.data_type &&
         x.payload.source_id === x.source_id &&
         x.payload.location_id === x.location_id &&
-        (typeof x.payload.value_text === 'string' ||
+        ((allowPeriodStatus && typeof x.payload.status === 'string' && x.payload.status !== '') ||
+          typeof x.payload.value_text === 'string' ||
           (typeof x.payload.value_numeric === 'number' &&
             Number.isFinite(x.payload.value_numeric))),
     );
@@ -1756,7 +1757,7 @@
     if (!encScript) {
       encScript = new Promise((resolve, reject) => {
         let sc = el('script');
-        sc.src = './world-encyclopedia.js?v=6.0';
+        sc.src = './world-encyclopedia.js?v=6.0-chart-layers';
         sc.onload = () =>
           window.WorldEncyclopedia
             ? resolve(window.WorldEncyclopedia)
@@ -4321,7 +4322,13 @@
           }),
         );
       }
-      const point = node('circle', { cx: horizontal, cy: vertical, r: 3, fill: 'currentColor' });
+      const point = node('circle', {
+        cx: horizontal,
+        cy: vertical,
+        r: 3,
+        fill: 'currentColor',
+        class: 'nexus-chart-marker',
+      });
       point.append(node('title', {}, level.pressure + ' hPa：' + value + ' ' + unit));
       graph.append(point);
       previous = { x: horizontal, y: vertical };

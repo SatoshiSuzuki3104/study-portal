@@ -740,7 +740,10 @@ def check_balanced_study(browser, document):
 def check_activity_chart_readout(browser, document):
     page = browser.new_page(viewport={"width": 900, "height": 900})
     page.route("**/*", lambda route: route.abort())
-    markup = '<div id="activityChart"></div><input id="activityDate" value="2026-12-08">'
+    markup = (
+        '<div id="activityChart"></div><div id="dailyChart"></div>'
+        '<input id="activityDate" value="2026-12-08">'
+    )
     page.set_content(markup)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     script = (ROOT / "portal4.js").read_text(encoding="utf-8")
@@ -766,12 +769,18 @@ def check_activity_chart_readout(browser, document):
             window.selectedDay = '';
         }"""
     )
+    page.add_script_tag(content=(ROOT / "chart-layers.js").read_text(encoding="utf-8"))
     page.add_script_tag(content=script[start:end])
     draw = "sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"
     page.evaluate(draw)
     assert page.locator("#activityChart .g40legend label").count() == 2
     assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
     assert page.locator("#activityChart polyline").count() == 2
+    assert page.locator("#activityChart .nexus-chart-between").count() == 1
+    page.evaluate("sp40Draw($('dailyChart'), dates, series, () => {})")
+    assert page.locator("#dailyChart polyline").count() == 3
+    assert page.locator("#dailyChart .nexus-chart-between").count() == 0
+    page.locator("#dailyChart").evaluate("node => node.remove()")
     labels = page.locator("#activityChart svg text").all_text_contents()
     assert "11/25" not in labels and "12/02" not in labels and "12/06" not in labels
     assert {"12/05", "12/07", "12/08"}.issubset(labels)
@@ -2002,7 +2011,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-surface",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
     )
 
     def serve_script(route):
@@ -2070,10 +2079,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=14") == 1
+    assert scripts.count("world-loader.js?v=13") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=14") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=14").has_attr("defer")
+    assert scripts.index("world-loader.js?v=13") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=13").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
