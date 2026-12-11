@@ -214,6 +214,7 @@ def check_view(day, rows, forecasts=(), *, national_mode=False):
         audit = page.locator('details[data-audit-group="AST"]')
         audit.evaluate("node => node.open = true")
         controls = audit.locator('[data-astro-control="audit"]')
+        controls.wait_for(state="attached")
         if national_mode:
             for region in ("hokkaido", "tokyo", "okinawa", "nemuro", "ogasawara"):
                 point = regional.get_location(region)["id"]

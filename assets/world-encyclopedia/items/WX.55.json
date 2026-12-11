@@ -1,0 +1,968 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.55": {
+      "metric_id": "WX.55",
+      "title_ja": "相対湿度 日最低",
+      "title_en": "Daily minimum relative humidity (24 hourly model values)",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 3,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "湿度は空気中の水蒸気の状態を表す概念で、質量密度、乾燥空気に対する質量比、湿潤空気に対する質量比など複数の表し方がある。相対湿度は同じ温度での飽和状態に対する割合であり、温度の変化によって水蒸気の量を取り除かなくても変化する。露点は水蒸気圧を固定した冷却で飽和に達する温度を表す。建築設備では室内の湿度と冷たい表面の温度を合わせて考える必要がある。日最低値は時系列を圧縮した統計量であり、湿度が低い状態の継続時間は別に評価する。",
+        "scope": "日英Wikipediaの湿度分類を確認。物理定義は気象庁を優先。",
+        "difference": "地上2mモデル24時刻の最小値。",
+        "ja": {
+          "title": "湿度",
+          "url": "https://ja.wikipedia.org/wiki/湿度"
+        },
+        "en": {
+          "title": "Humidity",
+          "url": "https://en.wikipedia.org/wiki/Humidity"
+        },
+        "attribution": "日英Wikipediaを2026-12-09取得。独自要約、原ページの履歴・ライセンス参照。",
+        "checked_at": "2026-12-09"
+      },
+      "article": {
+        "version": 1,
+        "title": "相対湿度 日最低",
+        "lead": "地上2mのrelative_humidity_2mを対象に、日本時間0時から23時までの24時刻の最小値を求める。単位は%。モデル値であり現地の湿度計による実測ではない。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 日最低湿度の意味",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "相対湿度の低下は乾燥の一側面を示すが、水蒸気量そのものの低下とは限らない。施設管理では最低値だけでなく夜間の高湿度や局所的な結露も評価する。 日最低値が同じ二日でも、低湿度が一時間だけ続く場合と八時間続く場合では乾燥環境への曝露が異なる。時間別の分布と継続時間を確認することで、日極値の情報圧縮による限界を補える。"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT",
+                "OMDOC",
+                "JMA"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上2mのrelative_humidity_2mを対象に、日本時間0時から23時までの24時刻の最小値を求める。単位は%。モデル値であり現地の湿度計による実測ではない。 相対湿度は百分率で表した無次元量である。水蒸気圧と飽和水蒸気圧には同じ単位を用いる。気圧そのものと水蒸気分圧を取り違えると、比の物理的意味が失われる。"
+                }
+              ]
+            },
+            {
+              "title": "B03 温度と湿度",
+              "depth": "発展",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水蒸気圧15hPaを固定した仮想条件では15℃で87.93%、30℃で35.34%となる。水蒸気量を除去しなくても加熱によって相対湿度は低下する。 仮想的に15℃から30℃に加熱する場合、15hPaの水蒸気圧を一定と仮定している。密閉剛体容器では温度に伴い分圧も変化するため、この計算を任意の密閉容器にそのまま適用できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH=100e/e_s(T)",
+                  "note": "%"
+                },
+                {
+                  "type": "figure",
+                  "id": "temperature"
+                }
+              ]
+            },
+            {
+              "title": "B04 混同しやすい指標",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "相対湿度と絶対湿度、混合比、露点は別の量である。湿度40%から50%への変化は10ポイント、相対増加率は25%となる。 絶対湿度を水蒸気質量密度として扱う場合には単位g/m³を使う。空調分野では乾燥空気質量当たりの水蒸気質量も使用されるため、用語だけではなく単位と定義を確認する。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連指標",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WX.56は同じ系列の日最高。WX.53とWX.54は体感温度の極値である。各指標の極値が同時刻に発生したとは限らない。 日最高気温と日最低湿度の組合せを使って水蒸気圧を逆算するには、両者が同時刻であることを確認する必要がある。異なる時刻の極値から求めた結果は実際の時系列を代表しない。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 水蒸気の熱力学",
+              "depth": "発展",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT",
+                "JMA"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "飽和水蒸気圧は温度に依存する。相対湿度は水蒸気圧と同温度における飽和水蒸気圧の比である。氷面と水面の飽和条件は異なる。 理想気体近似では水蒸気密度は水蒸気圧を水蒸気の比気体定数と絶対温度の積で割って求める。例えば15hPa、20℃では約11.09g/m³となる。圧力はPa、温度はKに換算する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s=6.11\\times10^{7.5T/(237.3+T)}",
+                  "note": "hPa、近似"
+                }
+              ]
+            },
+            {
+              "title": "T02 近似式と露点",
+              "depth": "発展",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Tetens近似を用いると水蒸気圧15hPaに対応する露点は約13.02℃となる。この式は学習用でありAPIの内部実装と同一であるとは確認していない。 露点の逆算に用いる対数は常用対数である。15hPaは1500Paに相当するが、近似式の係数6.11はhPaなので圧力単位を合わせる必要がある。露点が負の場合は氷面との平衡も区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T_d=237.3\\frac{\\log_{10}(e/6.11)}{7.5-\\log_{10}(e/6.11)}",
+                  "note": "℃"
+                },
+                {
+                  "type": "figure",
+                  "id": "dewpoint"
+                }
+              ]
+            },
+            {
+              "title": "T03 取得原理",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定マスタとextra520.pyを実読し、relative_humidity_2mの24時刻最小、%単位、欠測日の非出力を確認した。モデル格子と測定地点を混同しない。 モデルの格子値は個別の建物の壁際や地下ピット内を直接表すものではない。設備の局所環境を調べる場合、設置高さ、通風、日射遮蔽、測定器の応答時間を記録する。"
+                }
+              ]
+            },
+            {
+              "title": "T04 不確かさ",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時間間隔が1時間の場合、時刻間に現れる短時間の極小を捉えない可能性がある。観測機器の応答遅れや校正誤差とは別にモデルの代表性を評価する。 湿度計の誤差を仮に±3ポイントとした場合、表示40%に対する単純な範囲は37〜43%となる。ただしこれは仮定した誤差幅であり、NEXUSのモデル予報精度を示す数値ではない。"
+                }
+              ]
+            },
+            {
+              "title": "T05 日極値の計算",
+              "depth": "発展",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想24時刻値78,80,82,84,85,83,80,76,68,60,53,47,42,39,38,40,45,51,58,63,68,71,74,76の最小は38%、最大85%。14時が欠測なら日最低値を出力しない。 24値の合計を24で割った平均と、最小値38%と最大値85%の中点61.5%は別の統計量である。時系列の形が変化すると極値を保ったまま平均も変化する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH_{min}=\\min_{0\\le i<24}RH_i",
+                  "note": "24値有効"
+                },
+                {
+                  "type": "math",
+                  "latex": "85-38=47",
+                  "note": "ポイント"
+                },
+                {
+                  "type": "figure",
+                  "id": "daily"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 評価の順序",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象日、時刻境界、モデル、取得時刻、単位、欠測、格子の順に確認する。モデル更新で同一対象日の値が改訂される場合がある。 同じ対象日で予報版を比較するには、取得日時と対象日時を別々に記録する。前日予報と当日予報の差は、観測された湿度の変化そのものではない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "異なる日付境界やモデル版を無条件で比較しない。湿度最小から露点を求める場合はその時刻の気温が必要である。 比較対象の観測地点が異なる場合、標高、海岸からの距離、局所的な土地利用を考慮する。モデルとの誤差評価では対応する時刻を揃えて残差を求める。"
+                }
+              ]
+            },
+            {
+              "title": "E03 資料と実測の区別",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT",
+                "JMA",
+                "OMDOC"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "今回は仮想値を用いた学習例であり、塚本の実測値を取得していない。Open-Meteoの公開仕様ではrelative_humidity_2mは地上2mの瞬時値を百分率で表す。気象庁の用語資料では相対湿度と露点温度の定義が確認できる。実測との照合では観測の欠測フラグを確認し、欠測時刻を除いた比較と完全な日極値の比較を区別する。本稿では観測値を作成せず、比較手順だけを提示する。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日最低38%だけでは乾燥状態の継続時間も結露の有無も判断できない。局所の表面温度と水蒸気圧が必要である。 日最低湿度から乾燥の持続時間を推定することはできない。さらに結露の発生は材料の熱容量、表面の冷却、気流や湿気供給にも左右される。露点比較は局所的な熱力学条件の確認である。"
+                }
+              ]
+            },
+            {
+              "title": "E05 品質チェック",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "有効標本数24、単位%、対象日の整合、欠測非出力、モデル情報を確認する。欠測をゼロとして埋めない。 単位が割合0〜1で提供される系列と百分率0〜100の系列を取り違えない。例えば0.38を38%と解釈するには元データの単位契約を確認する。無条件の倍率補正は行わない。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 産業設備への応用",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "制御盤の防湿ヒーターは表面温度を高めるが水蒸気を直接除去しない。除湿機は水分を除去する。機器仕様と現場測定を優先する。 防湿ヒーターを選定する際は盤の放熱、設置環境、温度制御、消費電力、機器の許容温度も考慮する。湿度の最低値からヒーター容量を直接決定することはできない。"
+                }
+              ]
+            },
+            {
+              "title": "P02 結露の計算例",
+              "depth": "発展",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想露点13.02℃に対し金属表面温度10℃なら凝結が起こり得る。表面温度16℃なら同じ水蒸気圧の仮定では露点を上回る。局所条件の変動には注意する。 仮想的に10℃の表面へ湿った空気が触れる場合、表面付近で空気が露点以下まで冷却される可能性がある。表面温度16℃の場合でも局所的な水蒸気圧増加があれば条件は変わる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "10-13.02=-3.02",
+                  "note": "K"
+                },
+                {
+                  "type": "math",
+                  "latex": "16-13.02=2.98",
+                  "note": "K"
+                },
+                {
+                  "type": "figure",
+                  "id": "surface"
+                }
+              ]
+            },
+            {
+              "title": "P03 自治体電気職",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浄水施設の盤内湿度、配管表面温度、換気状態、停止時の温度低下を記録する。絶縁性能や腐食の判断を屋外日最低湿度だけに依存させない。 点検記録には測定場所、日時、計測機器、温湿度、表面温度、運転状態を記載する。結露痕や腐食があれば写真と位置を記録し、停電を伴う点検は施設の安全手順に従う。"
+                }
+              ]
+            },
+            {
+              "title": "P04 資格横断",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では飽和水蒸気圧と露点、エネルギー管理士では湿り空気と潜熱、技術士では測定不確かさを学ぶ。個別出題は未照合。 資格学習では圧力の単位換算、絶対温度、潜熱、熱収支を横断して理解する。実務の規格値やメーカーの許容湿度は機種・設置条件に依存し、本稿では一律の基準値を設定しない。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題",
+              "depth": "標準",
+              "refs": [
+                "API",
+                "ADAPTER",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下の独自問題は定義、計算、欠測、モデル値、結露、設備管理の区別を確認する。 確認問題の解答は、日極値という集計結果と物理状態の区別を重視する。数値計算では仮定を明記し、観測値がない場合は仮想値と明示する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は？",
+                  "answer": "relative_humidity_2m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集計演算は？",
+                  "answer": "24時刻の最小。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は？",
+                  "answer": "%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24値のうち1値欠測なら？",
+                  "answer": "現行規則では出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最低湿度は日最低水蒸気圧か？",
+                  "answer": "一致するとは限らない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気温のみ上昇すると？",
+                  "answer": "水蒸気圧固定なら相対湿度は低下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RHの定義は？",
+                  "answer": "水蒸気圧と飽和水蒸気圧の比×100。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "露点とは？",
+                  "answer": "水蒸気圧を固定して冷却し飽和に達する温度。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最低湿度は結露リスクを直接表すか？",
+                  "answer": "表さない。表面温度と局所露点を比較。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル値は観測値か？",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最小値から継続時間が分かるか？",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間標本間の極値を保証するか？",
+                  "answer": "保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "異なる日付境界で比較できるか？",
+                  "answer": "境界を統一する必要がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最低湿度と最高気温の時刻は必ず一致するか？",
+                  "answer": "水蒸気圧も変動するため一致しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "飽和水蒸気圧の単位は？",
+                  "answer": "ここではhPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RH 40%から50%の差は？",
+                  "answer": "10パーセントポイント。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同変化の相対増加率は？",
+                  "answer": "25%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最小と日最大が同じなら？",
+                  "answer": "24標本がすべて同じ値。標本間は不明。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥した屋外でも盤内結露するか？",
+                  "answer": "局所的な冷却や湿気侵入で起こり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "防湿対策を日最低湿度のみで設計できるか？",
+                  "answer": "不可。温湿度範囲と機器仕様が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "除湿と加熱は同じか？",
+                  "answer": "加熱だけでは通常水蒸気の除去にならない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿度計の応答遅れの影響は？",
+                  "answer": "短時間の極値を捉えにくい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿度の日平均は日極値の平均か？",
+                  "answer": "一般には異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "飽和水蒸気圧式は厳密式か？",
+                  "answer": "経験近似式。温度範囲と水・氷の区別が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実務で必要な追加記録は？",
+                  "answer": "現地温湿度、表面温度、時刻、測定条件、機器仕様。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "temperature": {
+            "path": "figures/WX.55/temperature.svg",
+            "alt": "温度と相対湿度",
+            "caption": "温度と相対湿度",
+            "source": "自作・仮想計算。実測ではない。"
+          },
+          "dewpoint": {
+            "path": "figures/WX.55/dewpoint.svg",
+            "alt": "露点と表面温度",
+            "caption": "露点と表面温度",
+            "source": "自作・仮想計算。実測ではない。"
+          },
+          "daily": {
+            "path": "figures/WX.55/daily.svg",
+            "alt": "仮想24時刻湿度",
+            "caption": "仮想24時刻湿度",
+            "source": "自作・仮想計算。実測ではない。"
+          },
+          "surface": {
+            "path": "figures/WX.55/surface.svg",
+            "alt": "表面温度と露点の差",
+            "caption": "表面温度と露点の差",
+            "source": "自作・仮想計算。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "DWD ICONの地上2m相対湿度とモデル系列。公開仕様確認、稼働版未照合。",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADAPTER",
+          "organization": "NEXUS",
+          "title": "extra520.py 固定参照",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/82db3ea268088784f006461047f14f5c92761290/world_backend/extra520.py",
+          "section": "24時刻、欠測処理、最小値",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
+          "section": "固定530、%",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "気温、湿度",
+          "url": "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html",
+          "section": "相対湿度と露点温度の定義",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OMDOC",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "relative_humidity_2m、瞬時値、%、地上2m",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "湿度・熱力学・設備管理。個別出題未照合。"
+        },
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "湿度・熱力学・設備管理。個別出題未照合。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.56",
+          "relation": "同系列の日最高"
+        },
+        {
+          "id": "WX.54",
+          "relation": "体感温度との区別"
+        }
+      ],
+      "related_questions": [],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "地上2mのrelative_humidity_2mを対象に、日本時間0時から23時までの24時刻の最小値を求める。単位は%。モデル値であり現地の湿度計による実測ではない。 固定マスタとextra520.pyを実読し、relative_humidity_2mの24時刻最小、%単位、欠測日の非出力を確認した。モデル格子と測定地点を混同しない。"
+      },
+      "emphasis": {
+        "definition": [
+          "相対湿度"
+        ],
+        "principle": [
+          "露点",
+          "飽和水蒸気圧"
+        ],
+        "contrast": [
+          "モデル",
+          "実測"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "practice": [
+          "結露",
+          "除湿"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "相対湿度の低下は乾燥の一側面を示すが、水蒸気量そのものの低下とは限らない。施設管理では最低値だけでなく夜間の高湿度や局所的な結露も評価する。",
+            "地上2mのrelative_humidity_2mを対象に、日本時間0時から23時までの24時刻の最小値を求める。単位は%。モデル値であり現地の湿度計による実測ではない。",
+            "水蒸気圧15hPaを固定した仮想条件では15℃で87.93%、30℃で35.34%となる。水蒸気量を除去しなくても加熱によって相対湿度は低下する。 仮想的に15℃から30℃に加熱する場合、15hPaの水蒸気圧を一定と仮定している。密閉剛体容器では温度に伴い分圧も変化するため、この計算を任意の密閉容器にそのまま適用できない。"
+          ],
+          "figures": [
+            "temperature"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位"
+            }
+          ],
+          "refs": [
+            "CAT",
+            "ADAPTER"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "地上2mのrelative_humidity_2mを対象に、日本時間0時から23時までの24時刻の最小値を求める。単位は%。モデル値であり現地の湿度計による実測ではない。",
+            "水蒸気圧15hPaを固定した仮想条件では15℃で87.93%、30℃で35.34%となる。水蒸気量を除去しなくても加熱によって相対湿度は低下する。",
+            "仮想24時刻値78,80,82,84,85,83,80,76,68,60,53,47,42,39,38,40,45,51,58,63,68,71,74,76の最小は38%、最大85%。14時が欠測なら日最低値を出力しない。",
+            "仮想露点13.02℃に対し金属表面温度10℃なら凝結が起こり得る。表面温度16℃なら同じ水蒸気圧の仮定では露点を上回る。局所条件の変動には注意する。"
+          ],
+          "figures": [
+            "temperature",
+            "daily",
+            "surface"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 温度と湿度"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 日極値の計算"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 結露の計算例"
+            }
+          ],
+          "refs": [
+            "API",
+            "ADAPTER",
+            "CAT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 日最低湿度の意味",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 温度と湿度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 混同しやすい指標",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 4,
+              "title": "B05 関連指標",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 水蒸気の熱力学",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 近似式と露点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 日極値の計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 評価の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 比較基準",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 資料と実測の区別",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 4,
+              "title": "E05 品質チェック",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 産業設備への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 結露の計算例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 自治体電気職",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 3,
+              "title": "P04 資格横断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
