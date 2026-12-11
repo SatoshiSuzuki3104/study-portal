@@ -102,7 +102,7 @@
         catalogLoaded = true;
       }
       await script(
-        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse',
+        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite',
       );
     } catch (_) {
       state = 'failed';

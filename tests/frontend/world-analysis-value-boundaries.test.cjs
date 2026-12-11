@@ -70,6 +70,22 @@ test('all absent series do not produce a misleading zero summary', () => {
   assert.equal(result.median, 0);
 });
 
+test('summary keeps finite means, medians and population spread at IEEE 754 limits', () => {
+  const max = Number.MAX_VALUE;
+  for (const [samples, mean, median, sd] of [
+    [[max, max], max, max, 0],
+    [[-max, max], 0, 0, max],
+    [[1e-300, 2e-300], 1.5e-300, 1.5e-300, 5e-301],
+    [[1e16, 1e16 + 2], 1e16, 1e16, 1],
+    [[max, 3, -max], 1, 3, max * Math.sqrt(2 / 3)],
+  ]) {
+    const result = dashboard.summary(samples);
+    assert.equal(result.mean, mean);
+    assert.equal(result.median, median);
+    assert.ok(sd === 0 ? result.sd === 0 : Math.abs(result.sd / sd - 1) < 1e-15);
+  }
+});
+
 test('ordinary large, small and constant series have finite nondegenerate axis bounds', () => {
   const cases = [
     [1e-12, 2e-12],

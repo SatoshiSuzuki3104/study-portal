@@ -2011,7 +2011,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite",
     )
 
     def serve_script(route):
@@ -2074,6 +2074,52 @@ def check_lazy_world_loader(browser, panes):
     assert not errors, errors
     assert not page.evaluate("window.__lazyErrors")
     page.close()
+
+
+def check_extreme_chart_geometry(page):
+    # Drive the production SVG renderer with synthetic values at the numeric limits.
+    page.evaluate("""() => {
+        const api = window.__fixturePlotAudit;
+        const max = Number.MAX_VALUE;
+        const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+        const series = (id, values) => ({
+            id, unit: 'MW', source: 'fixture', location: 'fixture', kind: 'ANALYSIS',
+            values: new Map(dates.map((date, i) => [date, values[i]]))
+        });
+        const fixtures = document.createElement('div');
+        fixtures.id = 'extreme-chart-fixtures';
+        document.body.append(fixtures);
+        const root = id => {
+            const element = document.createElement('div');
+            element.id = id;
+            fixtures.append(element);
+            return element;
+        };
+        const line = [series('PWR.01', [-max, 0, max])];
+        api.draw(root('extreme-line'), line, {title: '極端値', style: 'line', period: 'day'},
+            dates[0], dates[2], true);
+        for (const [id, value] of [['finite-stack', max / 2], ['overflow-stack', max]]) {
+            const items = [series('PWR.01', [value, value, value]),
+                series('PWR.02', [value, value, value])];
+            api.draw(root(id), items, {title: '積み上げ', style: 'stack', period: 'day',
+                metrics: items}, dates[0], dates[2], true);
+        }
+        const pairs = [-max, 0, max].map((x, i) => ({x, y: -x, dateA: dates[i], dateB: dates[i]}));
+        api.appendScatter(root('extreme-scatter'), pairs, api.pairRegression(pairs), line[0], line[0]);
+    }""")
+    extreme_line = page.locator("#extreme-line svg path[stroke-linejoin='round']")
+    coordinates = extreme_line.get_attribute("d").split()
+    assert [float(coordinates[i]) for i in (1, 3, 5)] == [250, 152, 54]
+    assert page.locator("#finite-stack svg > polygon").count() == 2
+    assert page.locator("#overflow-stack svg > polygon").count() == 0
+    assert page.locator("#overflow-stack svg path[stroke-linejoin='round']").count() == 2
+    assert "合計が数値の表現範囲外" in page.locator("#overflow-stack").inner_text()
+    assert page.locator("#extreme-scatter svg circle").count() == 3
+    assert page.locator("#extreme-scatter svg line[stroke-dasharray]").count() == 1
+    assert not page.locator(
+        "#extreme-line svg, #finite-stack svg, #overflow-stack svg, #extreme-scatter svg"
+    ).evaluate_all("""plots => plots.some(svg => /NaN|Infinity/.test(svg.outerHTML))""")
+    page.locator("#extreme-chart-fixtures").evaluate("element => element.remove()")
 
 
 def check_review_first(browser, document):
@@ -2179,10 +2225,10 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=15") == 1
+    assert scripts.count("world-loader.js?v=16") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=15") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=15").has_attr("defer")
+    assert scripts.index("world-loader.js?v=16") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=16").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2250,7 +2296,7 @@ def main():
                 fixture_export += "      dates.get(r.local_date).push(r);\n"
                 fixture_export += "    }\n    const ds = [...dates];\n"
                 fixture_export += ledger_source
-                fixture_export += "  }\n  return {\n    draw,\n"
+                fixture_export += "  }\n  return {\n    draw,\n    appendScatter,\n"
                 fixture_export += "    fixtureRenderEventRows,\n    makeCards,\n"
                 content = content.replace(export_anchor, fixture_export)
                 content = content.replace(
@@ -2642,6 +2688,7 @@ def main():
                     return x >= 72 - 1e-6 && x + Number(bar.getAttribute('width')) <= 715 + 1e-6;
                 });
         }""")
+        check_extreme_chart_geometry(page)
         first.scroll_into_view_if_needed()
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
