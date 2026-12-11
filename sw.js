@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -14,16 +14,17 @@ const ASSETS = [
   './portal4.js?v=6.0-shared-ui-final',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=11',
+  './world-loader.js?v=13',
   './world500-catalog.js',
-  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis',
-  './world-encyclopedia.js',
+  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps',
+  './world-encyclopedia.js?v=6.0-chart-layers',
   './memory-loader.js?v=1',
   './memory.js',
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-shared-ui-final-v91',
+  './portal4.css?v=6.0-shared-ui-final-v112',
+  './chart-layers.js?v=2',
   './manifest.webmanifest?v=6.0-watercolor-20261209',
   './icon-192.png?v=20261209-watercolor',
   './icon-512.png?v=20261209-watercolor',
@@ -122,7 +123,7 @@ async function retainedEncyclopediaMatch(request) {
   return undefined;
 }
 
-// Only the six measured public static assets may use an exact-URL validator.
+// Only measured public static assets may use an exact-URL validator.
 const REVALIDATABLE = new Set(
   [
     './world500-catalog.js',
@@ -131,6 +132,7 @@ const REVALIDATABLE = new Set(
     './memory.js',
     './nexus-discovery-lab.mjs',
     './nexus-discovery-catalog.json',
+    './chart-layers.js',
   ].map((asset) => new URL(asset, APP_ROOT).pathname),
 );
 
