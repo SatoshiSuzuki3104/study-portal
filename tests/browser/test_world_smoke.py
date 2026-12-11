@@ -2077,10 +2077,13 @@ def check_extreme_chart_geometry(page):
             id, unit: 'MW', source: 'fixture', location: 'fixture', kind: 'ANALYSIS',
             values: new Map(dates.map((date, i) => [date, values[i]]))
         });
+        const fixtures = document.createElement('div');
+        fixtures.id = 'extreme-chart-fixtures';
+        document.body.append(fixtures);
         const root = id => {
             const element = document.createElement('div');
             element.id = id;
-            document.body.append(element);
+            fixtures.append(element);
             return element;
         };
         const line = [series('PWR.01', [-max, 0, max])];
@@ -2107,6 +2110,7 @@ def check_extreme_chart_geometry(page):
     assert not page.locator(
         "#extreme-line svg, #finite-stack svg, #overflow-stack svg, #extreme-scatter svg"
     ).evaluate_all("""plots => plots.some(svg => /NaN|Infinity/.test(svg.outerHTML))""")
+    page.locator("#extreme-chart-fixtures").evaluate("element => element.remove()")
 
 
 def main():
