@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "source_id": "jma_osaka_daily",
+  "scope": "pilot; not live production feed",
+  "snapshots": [
+    {
+      "local_date": "2026-12-09",
+      "path": "2026-12-09.json",
+      "records": 18,
+      "bytes": 24336,
+      "sha256": "3ffd9a1e0a1757cb65db4a551ffdf507f6e4ccdb93343944d03f1104670357d1",
+      "fetched_at": "2026-12-09T16:30:37.701826Z"
+    }
+  ]
+}

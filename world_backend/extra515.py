@@ -491,10 +491,8 @@ def main():
             held = seen - {r["metric_id"] for r in save}
             if held:
                 warnings.append("license verification pending; not saved " + ",".join(sorted(held)))
-            for i in range(0, len(save), 100):
-                batch = save[i : i + 100]
-                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += int(response) if s == "cpc_nino515" else len(batch)
+            for count in c.ingest_batches(save, count_response=s == "cpc_nino515"):
+                accepted += count
             audit_marine_rows(save)
         for w in warnings:
             print("::warning::" + w)
@@ -502,20 +500,14 @@ def main():
         error = type(e).__name__ + ": " + str(e)[:400]
         print(error, file=sys.stderr)
     if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if error else "partial" if warnings else "success",
-                    "accepted": accepted,
-                    "error": error or ("; ".join(warnings)[:500] if warnings else None),
-                    "adapter_version": VERSION,
-                }
-            },
+        c.log_extension(
+            s,
+            now,
+            o.mode,
+            VERSION,
+            "failed" if error else "partial" if warnings else "success",
+            accepted,
+            error or ("; ".join(warnings)[:500] if warnings else None),
         )
     if error:
         sys.exit(1)
