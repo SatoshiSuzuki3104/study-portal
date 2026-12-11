@@ -2362,18 +2362,23 @@ def main():
         page.evaluate("""() => {
             const previous = window.fetch;
             window.__aiReleaseRequests = 0;
-            window.fetch = (url, ...args) => {
+            window.__aiPayload = null;
+            window.fetch = async (url, ...args) => {
                 if (String(url).includes('/functions/v1/nexus-ai-insight')) {
                     window.__aiReleaseRequests++;
-                    throw new Error('Disabled AI must not contact Edge');
+                    window.__aiPayload = JSON.parse(args[0].body);
+                    return {ok:true,status:200,json:async()=>({
+                        provider:'Fixture AI',model:'fixture-model',promptVersion:'fixture-version',
+                        sections:[{kind:'conclusion',text:'模擬考察。',evidenceIds:['S1'],
+                            emphasis:[{phrase:'模擬考察',kind:'important'}]}]
+                    })};
                 }
                 return previous(url, ...args);
             };
         }""")
-        insight.get_by_role("button", name="AI考察", exact=True).click()
-        assert "AI考察は準備中" in insight.inner_text()
+        ai_button.click()
+        assert "クラウド同期にログイン" in insight.inner_text()
         assert page.evaluate("window.__aiReleaseRequests") == 0
-        # A valid-looking session must not bypass the release gate.
         page.evaluate("""() => {
             window.__mockAiSession = JSON.stringify({
                 access: 'fixture-only', expires: Date.now() + 60000,
@@ -2381,9 +2386,13 @@ def main():
             });
         }""")
         try:
-            insight.get_by_role("button", name="AI考察", exact=True).click()
-            assert "AI考察は準備中" in insight.inner_text()
-            assert page.evaluate("window.__aiReleaseRequests") == 0
+            ai_button.click()
+            insight.get_by_text("模擬考察", exact=True).wait_for()
+            assert "Fixture AI" in insight.inner_text()
+            assert "fixture-model" in insight.inner_text()
+            assert insight.locator(".world500-comment-important").count() == 1
+            assert page.evaluate("window.__aiReleaseRequests") == 1
+            assert page.evaluate("window.__aiPayload.series.some(s => s.role === 'primary')")
         finally:
             page.evaluate("""() => {
                 delete window.__mockAiSession;

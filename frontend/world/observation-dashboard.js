@@ -3188,7 +3188,7 @@ function createObservationDashboard({
     return collectSeries(rows, relatedCard, kind);
   }
   // Cloud scientific AI: no request is made until an individual chart is selected.
-  const cloudInsightReleaseApproved = false;
+  const cloudInsightReleaseApproved = true;
   let insightBusy = false;
   let insightController = null;
   const insightCache = new Map();
