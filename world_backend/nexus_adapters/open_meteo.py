@@ -1,6 +1,23 @@
 """Daily Open-Meteo forecasts and reanalysis. Context supplied by the compatibility facade."""
 
 import datetime as dt
+import math
+
+
+def forecast_day_values(routes, source, hourly, offset):
+    """Apply each forecast formula to a complete, optionally shifted 24-hour window."""
+    values = {}
+    for metric, (_, _, keys, _, calculate, shift, pressure) in routes[source].items():
+        start = offset + shift
+        samples = [hourly[key][start : start + 24] for key in keys]
+        if any(len(series) != 24 or any(value is None for value in series) for series in samples):
+            continue
+        if pressure and any(value < pressure for value in samples[-1]):
+            continue
+        value = calculate(*samples)
+        if value is not None and math.isfinite(value):
+            values[metric] = value
+    return values
 
 
 def parse_weather(ctx, data, digest, url, source, now, start, end, snapshot):

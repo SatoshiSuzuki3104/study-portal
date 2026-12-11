@@ -123,12 +123,15 @@ def gauge_samples(row):
     out = {}
     for item in row.get("extra", {}).get("hourly_samples") or []:
         stamp = dt.datetime.fromisoformat(item["at"].replace("Z", "+00:00"))
+        if stamp.utcoffset() is None:
+            raise ValueError("gauge sample timestamp must include a timezone")
+        local = stamp.astimezone(JST)
         value = item["value"]
         if (
-            stamp.astimezone(JST).date().isoformat() != row["local_date"]
-            or stamp.minute
-            or stamp.second
-            or stamp.microsecond
+            local.date().isoformat() != row["local_date"]
+            or local.minute
+            or local.second
+            or local.microsecond
             or not isinstance(value, (float, int))
             or isinstance(value, bool)
             or not -30 <= value <= 40

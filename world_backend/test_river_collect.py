@@ -36,6 +36,25 @@ def gauge(day, value):
 
 
 class RiverTests(unittest.TestCase):
+    def test_gauge_samples_use_jst_hour_and_require_timezone(self):
+        day = dt.date(2026, 12, 8)
+        cases = (
+            ("2026-12-07T15:00:00Z", True),
+            ("2026-12-08T00:00:00+09:00", True),
+            ("2026-12-07T20:30:00+05:30", True),
+            ("2026-12-07T21:00:00+05:30", False),
+            ("2026-12-08T00:00:00", False),
+        )
+        for stamp, valid in cases:
+            with self.subTest(stamp=stamp):
+                row = gauge(day, -3.61)
+                row["extra"]["hourly_samples"][0]["at"] = stamp
+                if valid:
+                    self.assertEqual(set(river.gauge_samples(row)), {"2026-12-07T15:00:00Z"})
+                else:
+                    with self.assertRaises(ValueError):
+                        river.gauge_samples(row)
+
     def test_pair(self):
         day = dt.date(2026, 12, 8)
         now = dt.datetime.combine(day, dt.time(12), JST)
