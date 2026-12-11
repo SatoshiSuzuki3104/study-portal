@@ -740,7 +740,10 @@ def check_balanced_study(browser, document):
 def check_activity_chart_readout(browser, document):
     page = browser.new_page(viewport={"width": 900, "height": 900})
     page.route("**/*", lambda route: route.abort())
-    markup = '<div id="activityChart"></div><input id="activityDate" value="2026-12-08">'
+    markup = (
+        '<div id="activityChart"></div><div id="dailyChart"></div>'
+        '<input id="activityDate" value="2026-12-08">'
+    )
     page.set_content(markup)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     script = (ROOT / "portal4.js").read_text(encoding="utf-8")
@@ -766,12 +769,18 @@ def check_activity_chart_readout(browser, document):
             window.selectedDay = '';
         }"""
     )
+    page.add_script_tag(content=(ROOT / "chart-layers.js").read_text(encoding="utf-8"))
     page.add_script_tag(content=script[start:end])
     draw = "sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"
     page.evaluate(draw)
     assert page.locator("#activityChart .g40legend label").count() == 2
     assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
     assert page.locator("#activityChart polyline").count() == 2
+    assert page.locator("#activityChart .nexus-chart-between").count() == 1
+    page.evaluate("sp40Draw($('dailyChart'), dates, series, () => {})")
+    assert page.locator("#dailyChart polyline").count() == 3
+    assert page.locator("#dailyChart .nexus-chart-between").count() == 0
+    page.locator("#dailyChart").evaluate("node => node.remove()")
     labels = page.locator("#activityChart svg text").all_text_contents()
     assert "11/25" not in labels and "12/02" not in labels and "12/06" not in labels
     assert {"12/05", "12/07", "12/08"}.issubset(labels)
@@ -2002,7 +2011,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-audit-collapse",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse",
     )
 
     def serve_script(route):
