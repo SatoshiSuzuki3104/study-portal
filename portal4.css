@@ -848,7 +848,7 @@ body.practice-mode main {
   flex: 1 1 170px;
 }
 .sp41chart .g40chartscroll {
-  background: var(--field);
+  background: var(--nexus-chart-surface);
   border-radius: 10px;
   padding: 6px 4px;
 }
@@ -2320,10 +2320,22 @@ body:is(
 .world500-item a {
   overflow-wrap: anywhere;
 }
+/* Shared chart surface: retain the original #532 theme-relative gradient. */
+:root {
+  --nexus-chart-surface: linear-gradient(180deg, rgba(81, 151, 192, 0.09), rgba(82, 163, 148, 0.035));
+}
 #world500Chart svg,
 .world523-chart,
-#activityChart {
-  background: linear-gradient(180deg, rgba(81, 151, 192, 0.09), rgba(82, 163, 148, 0.035));
+.g40chartscroll,
+.g40heatscroll,
+#topicHeat,
+#dailyChart:not(.sp41chart),
+#activityChart:not(.sp41chart),
+#paperActivityChart:not(.sp41chart),
+#workChart:not(.sp41chart),
+#diary418Chart svg,
+#paperMap svg {
+  background: var(--nexus-chart-surface);
   border-radius: 8px;
 }
 #world500Chart svg {
