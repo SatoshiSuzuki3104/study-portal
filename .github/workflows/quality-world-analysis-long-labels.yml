@@ -1,0 +1,41 @@
+name: World analysis long label audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/world/**'
+      - 'world500*.js'
+      - 'portal4.css'
+      - '*.html'
+      - 'tests/browser/world_analysis_long_labels.py'
+      - '.github/workflows/quality-world-analysis-long-labels.yml'
+permissions:
+  contents: read
+jobs:
+  long-label-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser tools
+        run: |
+          python -m pip install -r tests/browser/requirements.txt
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Audit long series labels (review only)
+        run: |
+          python tests/browser/world_analysis_long_labels.py --engine ${{ matrix.engine }} --output /tmp/nexus-long-labels
+      - name: Publish layout evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-analysis-long-labels-${{ matrix.engine }}
+          path: /tmp/nexus-long-labels/
+          retention-days: 7
+          if-no-files-found: ignore
