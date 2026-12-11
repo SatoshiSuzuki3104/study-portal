@@ -57,21 +57,39 @@ def check_forecast_detail(browser):
                     hourly_values:[0, null, ...Array(22).fill(2)]
                   }}
                 };
-                const legacy = {...station, source_id:'osaka_so2_obs'};
+                const legacy = {...station, source_id:'osaka_so2_obs', location_id:'osaka-air:252',
+                  record_id:'observed', payload:{...station.payload, fetched_at:day+'T23:00:00+09:00'}};
+                currentDate = day;
                 const forecast = {
-                  ...station, source_id:'om_air', data_type:'FCST',
+                  ...station, source_id:'om_air', data_type:'FCST', record_id:'forecast',
                   payload:{canonical_unit:'μg/m³', fetched_at:day+'T00:30:00+09:00',
                     extra:{variable:'sulphur_dioxide', hourly_start_jst:day+'T00:00',
                       hourly_values:Array(24).fill(4)}}
                 };
                 const bad = extra => ({...station, payload:{...station.payload,
                   extra:{...station.payload.extra, ...extra}}});
+                const panel = air07Panel([legacy,forecast]);
+                const compare = [...panel.querySelectorAll('button')].find(b => b.textContent === '比較・乖離');
+                compare.click();
+                const regional = document.createElement('div');
+                air07RegionHeader({
+                  day, rows:[legacy,forecast],
+                  air07Region:{id:'obs:252',kind:'OBS',filter:'all',snapshot:null,
+                    pins:[{id:'obs:252',record:legacy},{id:'fc:tsukamoto',record:forecast}]}
+                }, regional, () => {});
+                const signed = {...forecast,payload:{...forecast.payload,fetched_at:day+'T00:00:00+09:00',
+                  extra:{...forecast.payload.extra, hourly_values:[-2, 4, null, ...Array(21).fill(6)]}}};
+                const invalidTime = {...forecast,payload:{...forecast.payload,fetched_at:'invalid'}};
                 return {
                   first:osakaAirValid(station).slice(0,3),
                   malformed:[{hourly_time_convention:'instant'}, {hourly_start_jst:day+'T01:00'},
                     {hourly_values:Array(23).fill(2)}].map(extra => osakaAirValid(bad(extra)).length),
                   wrongUnit:osakaAirValid({...station,payload:{...station.payload,canonical_unit:'ppb'}}).length,
                   forecast:osakaAirModelPairs(station,forecast),
+                  signedPair:osakaAirModelPairs(station,signed)[0],
+                  invalidTime:osakaAirModelPairs(station,invalidTime).length,
+                  legacyPairs:panel.querySelector('table').rows.length - 1,
+                  regionalPairs:/共通有効時間：([0-9]+) [/ ]+23/.exec(regional.textContent)?.[1],
                   legacy:air07Value(legacy), expanded:osakaAirValue(station)
                 };
               };
@@ -84,6 +102,10 @@ def check_forecast_detail(browser):
         "malformed": [0, 0, 0],
         "wrongUnit": 0,
         "forecast": [[2, 4]] * 21,
+        "signedPair": [0, 1],
+        "invalidTime": 0,
+        "legacyPairs": 21,
+        "regionalPairs": "21",
         "legacy": "2.000 μg/m³（最新1時間値）",
         "expanded": "2 μg/m³（最新1時間値）",
     }
