@@ -307,7 +307,7 @@
     if (session && (!accountKey || accountKey !== account())) return null;
     const scope = accountKey || 'guest';
     let completed = null;
-    if (!db.stats().pending) {
+    if (!restorePending() && !db.stats().pending) {
       const record = accountKey
         ? db.read(accountKey, null)?.state
         : db.read('techStudyPortal.v1', null);
@@ -357,15 +357,17 @@
     const detail = prior ? '端末記録を読み込みました。' : 'クラウド履歴を確認します。';
     label('同期待ち', detail);
   }
-  function dirty() {
+  function dirty(navigationControl = null) {
+    const active = document.activeElement;
     return (
       !!$('packet40')?.value.trim() ||
       !!$('conversation40')?.value.trim() ||
       !!$('paperPacket')?.value.trim() ||
       !!$('paperUrl')?.value.trim() ||
       draft.size > 0 ||
-      (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
-        document.activeElement?.closest('main') &&
+      (active !== navigationControl &&
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) &&
+        active.closest('main') &&
         ![
           'filter',
           'answerSearch',
@@ -392,10 +394,10 @@
           'diary418Month',
           'diary418Search',
           'diary418Length',
-        ].includes(document.activeElement.id))
+        ].includes(active.id))
     );
   }
-  window.portalHasDraft = () => dirty();
+  window.portalHasDraft = (navigationControl) => dirty(navigationControl);
   window.sp414RegistrationBlock = () => {
     if (
       !window.portalDB.ready ||

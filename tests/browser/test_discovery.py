@@ -4,6 +4,7 @@ import json
 import re
 import statistics
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -18,6 +19,9 @@ CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
+RESTORE_GUARD_START = CLOUD.index("  function restorePending()")
+RESTORE_GUARD_END = CLOUD.index("  function restoreBlocked(", RESTORE_GUARD_START)
+RESTORE_GUARD = CLOUD[RESTORE_GUARD_START:RESTORE_GUARD_END]
 
 
 def setup_page(browser, width, successful_photo_urls, automatic=True, *, context=None):
@@ -27,6 +31,8 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         if context is None
         else context.new_page()
     )
+    # Keep the initial daily selection from depending on the CI runner's JST date.
+    page.clock.set_fixed_time(datetime(2026, 12, 11, 12, tzinfo=timezone.utc))
     requests = []
 
     def route_request(route):
@@ -89,7 +95,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
             const session = fixture.account ? {} : null;
             const accountKey = fixture.account;
             const transition = fixture.transition;
+            const meta = {revision: accountKey ? 1 : null};
             """
+        + RESTORE_GUARD
         + BRIDGE
         + """
         };
@@ -447,8 +455,6 @@ def run(browser, width):
         for x in vistas
     )
     page, launch, panel, requests = setup_page(browser, width, set())
-    # Keep the daily view from requesting the last catalog photo before the list opens.
-    page.clock.set_fixed_time("2026-12-01T00:00:00Z")
     launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     cards = panel.locator("article")
@@ -472,8 +478,6 @@ def run(browser, width):
     page, launch, panel, requests = setup_page(
         browser, width, {item["photo"]["url"] for item in vistas}
     )
-    # Keep the daily view from requesting the last catalog photo before the list opens.
-    page.clock.set_fixed_time("2026-12-01T00:00:00Z")
     launch.click()
     panel.get_by_role("button", name="絶景一覧", exact=True).click()
     assert panel.locator("article").count() == 100
