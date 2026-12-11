@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "BIO.08",
+  "title_ja": "積算気温",
+  "unit": "℃・日",
+  "revision": 3,
+  "status": "作成中"
+}
