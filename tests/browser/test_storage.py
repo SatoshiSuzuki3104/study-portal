@@ -396,9 +396,70 @@ def check_guest_restore(browser):
     context.close()
 
 
+def check_study_navigation_drafts(browser):
+    draft_title = "Synthetic explanation title"
+    draft_url = "https://chatgpt.com/c/synthetic-study-draft"
+    for width in (320, 390):
+        with browser.new_context(
+            viewport={"width": width, "height": 844}, service_workers="block"
+        ) as context:
+            page = context.new_page()
+            dialogs = []
+            accept = False
+
+            def confirm(dialog):
+                dialogs.append(dialog.message)
+                dialog.accept() if accept else dialog.dismiss()
+
+            page.on("dialog", confirm)
+            serve_portal(page)
+            page.locator("#storageStartup").wait_for(state="hidden")
+            page.locator("#next").click()
+            selection = page.evaluate("({...state.sel})")
+            assert selection["q"] == 2 and not dialogs
+            page.locator("#answerTitle").fill(draft_title)
+            page.locator("#answerUrl").fill(draft_url)
+            for selector in (
+                "#prev",
+                "#next",
+                "#questions button:not(.current)",
+                "#subject",
+                "#year",
+            ):
+                control = page.locator(selector).first
+                if selector in ("#subject", "#year"):
+                    other = control.evaluate(
+                        "select => [...select.options].find(o => o.value !== select.value).value"
+                    )
+                    control.focus()
+                    control.select_option(other)
+                    expected = selection["sub" if selector == "#subject" else "year"]
+                    assert control.input_value() == str(expected)
+                else:
+                    control.click()
+                assert page.evaluate("state.sel") == selection
+                assert page.locator("#answerTitle").input_value() == draft_title
+                assert page.locator("#answerUrl").input_value() == draft_url
+            assert len(dialogs) == 5 and all("未保存の入力" in message for message in dialogs)
+            page.locator("#questions button.current").click()
+            assert len(dialogs) == 5
+            accept = True
+            page.locator("#next").click()
+            assert len(dialogs) == 6
+            assert page.evaluate("state.sel.q") == 3
+            assert page.locator("#answerUrl").input_value() == ""
+            subject = page.locator("#subject")
+            subject.focus()
+            subject.select_option("1")
+            assert len(dialogs) == 6 and page.evaluate("state.sel.sub") == 1
+
+
 def check_cloud_restore(browser):
     remote = {"revision": 7, "payload": backup_state(1, "synthetic cloud history")}
     remote["payload"].pop("sel")
+    remote["payload"]["v15"] = {
+        "learning": {"den|理論|2024|1": {"completed": True, "completedDate": "2026-12-11"}}
+    }
     commits = []
     reads = []
     unavailable = True
@@ -457,6 +518,7 @@ def check_cloud_restore(browser):
             "document.querySelector('#syncBadge').textContent.includes('同期エラー')"
         )
         assert "履歴未復元" in desktop.locator("#syncBadge").inner_text()
+        assert desktop.evaluate("portalDiscoveryContext()") == {"scope": ACCOUNT, "completed": None}
         assert (
             desktop.locator("#guestImport").is_disabled()
             and desktop.locator("#resetStudy").is_disabled()
@@ -469,6 +531,7 @@ def check_cloud_restore(browser):
         desktop.evaluate("() => document.querySelector('#syncNow').click()")
         desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
         assert not commits
         desktop.evaluate(
             "o => portalImport(o)", device_backup(ACCOUNT + "-another", {"state": extra})
@@ -625,6 +688,7 @@ def main():
         context.close()
         check_startup_screen(browser)
         check_guest_restore(browser)
+        check_study_navigation_drafts(browser)
         check_cloud_restore(browser)
         browser.close()
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")

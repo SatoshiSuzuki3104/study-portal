@@ -87,7 +87,7 @@ def check_asset_payload_traffic(browser, validators=False):
     assert catalog_urls[0] in urls, (catalog_urls, urls)
     targets = (
         "world500-catalog.js?v=6.0",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite",
         "world-encyclopedia.js?v=6.0-chart-layers",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
@@ -311,9 +311,9 @@ def main():
                 "chart-layers.js?v=2",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
-                "world-loader.js?v=13",
+                "world-loader.js?v=16",
                 "world500-catalog.js?v=6.0",
-                "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
+                "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite",
             ):
                 content = page.evaluate(
                     """async path => {

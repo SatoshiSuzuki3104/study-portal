@@ -2011,7 +2011,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite",
     )
 
     def serve_script(route):
@@ -2122,13 +2122,113 @@ def check_extreme_chart_geometry(page):
     page.locator("#extreme-chart-fixtures").evaluate("element => element.remove()")
 
 
+def check_review_first(browser, document):
+    page = browser.new_page()
+    page.route("**/*", lambda route: route.abort())
+    page.set_content(str(document.find(id="recommendPanel")))
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.el = (tag, text, cls) => {
+                const node = document.createElement(tag);
+                node.textContent = text;
+                if (cls) node.className = cls;
+                return node;
+            };
+            window.state = {sel: {id: 'current'}};
+            window.recommendKey = sel => sel.id;
+            window.recommendationGroups = () => [[{id:'seen'}, {id:'unread'}]];
+            window.randomItem = xs => xs[0];
+            window.recommendLabel = sel => sel.id;
+            window.answerEntries = k => [{id:k, url:'https://chatgpt.com/c/' + k}];
+            window.questionViewStats = k => ({total: k==='unread' ? 0 : 1});
+            window.viewEvents = k => k==='unread' ? [] : [{}];
+            window.bindAnswerLink = (a,k,e) => {
+                a.href = e.url;
+                a.addEventListener('click', event => {
+                    event.preventDefault();
+                    window.opened = k;
+                });
+                return a;
+            };
+            window.render = () => {};
+            window.toast = () => {};
+        }"""
+    )
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function chooseRecommendation()")
+    end = script.index("function recommendLabel(", start)
+    render_start = script.index("function renderRecommendation()", end)
+    render_end = script.index("// Avoid moving a problem", render_start)
+    page.add_script_tag(
+        content="let recommended=null,recommendStatus='fixture',recommendTouched=false;\n"
+        + script[start:end]
+        + script[render_start:render_end]
+    )
+    page.evaluate("chooseRecommendation()")
+    assert page.locator("#recommendTarget").inner_text() == "unread"
+    assert page.locator("#recommendBadge").inner_text() == "未閲覧"
+    assert page.evaluate("state.sel.id") == "current"
+    page.locator("#recommendRead a").click()
+    assert page.evaluate("opened") == "unread"
+    assert page.evaluate("state.sel.id") == "current"
+    page.locator("#recommendNext").click()
+    assert page.evaluate("state.sel.id") == "current"
+    page.locator("#recommendOpen").click()
+    assert page.evaluate("state.sel.id") == "unread"
+    page.evaluate("window.recommendationGroups = () => []; chooseRecommendation()")
+    assert page.locator("#recommendOpen").is_disabled()
+    assert page.locator("#recommendRead a").count() == 0
+    page.close()
+
+
+def check_recall_nonzero_days(browser, document):
+    page = browser.new_page()
+    ids = (
+        "sp412CustomWrap",
+        "sp412DayButtons",
+        "sp412ViewSummary",
+        "sp412NoCards",
+        "sp32CardFilter",
+        "sp412ViewFilter",
+    )
+    page.set_content("".join(str(document.find(id=key)) for key in ids))
+    page.evaluate(
+        """() => {
+            window.$ = id => document.getElementById(id);
+            window.el = (tag, text, cls) => {
+                const node = document.createElement(tag);
+                node.textContent = text;
+                if (cls) node.className = cls;
+                return node;
+            };
+            window.sp412Days = [0,1,3];
+            window.sp32Shift = (d,n) => String(n);
+            window.sp32Read = () => ({});
+            window.ctx = {
+                today:'2026-12-08', days:new Map([['-1',{opened:new Map([['q',1]])}]]),
+                base:[['card',{key:'q'}]], filter:'all', dates:null, keys:null, rows:[]
+            };
+        }"""
+    )
+    script = HTML.read_text(encoding="utf-8")
+    start = script.index("function sp412RenderFilters(ctx)")
+    end = script.index("\n$('sp412ViewFilter').onchange", start)
+    page.add_script_tag(content=script[start:end])
+    page.evaluate("sp412RenderFilters(ctx)")
+    assert page.locator("#sp412DayButtons button").all_text_contents() == ["1日前 1枚"]
+    page.evaluate("ctx.days.clear(); sp412RenderFilters(ctx)")
+    assert page.locator("#sp412DayButtons").inner_text() == "データなし"
+    page.close()
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=13") == 1
+    assert scripts.count("world-loader.js?v=16") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=13") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=13").has_attr("defer")
+    assert scripts.index("world-loader.js?v=16") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=16").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2141,6 +2241,8 @@ def main():
         check_shared_ui(browser, document)
         check_quick_learning(browser, document)
         check_study_source_policy(browser, document)
+        check_review_first(browser, document)
+        check_recall_nonzero_days(browser, document)
         check_study_resume_and_review(browser, document)
         check_compact_prompt(browser, document)
         check_balanced_study(browser, document)
@@ -2299,6 +2401,16 @@ def main():
         assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
         sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
         assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
+        sea_group = inventory.locator('details[data-audit-group="SEA"]')
+        sea_heading = sea_group.locator(":scope > summary")
+        sea_heading.evaluate("node => { window.auditSeaHeading = node; }")
+        sea_heading.click()
+        sea.wait_for(state="detached")
+        assert sea_group.locator("[data-metric-id]").count() == 0
+        sea_heading.click()
+        sea.wait_for(state="visible")
+        assert sea.count() == 1
+        assert sea_heading.evaluate("node => node === window.auditSeaHeading")
 
         page.locator('details[data-audit-group="WX"]').evaluate("group => group.open = true")
         audit = page.locator('.world517-audit [data-metric-id="WX.01"]')

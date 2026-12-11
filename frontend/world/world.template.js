@@ -1582,11 +1582,6 @@
         group.dataset.auditGroup = code;
         group.open =
           auditExpandAll || (previousGroup?.open ?? auditGroups.has(code)) || !!q || f !== 'all';
-        group.ontoggle = () => {
-          if (group.parentElement !== groups) return;
-          if (group.open) auditGroups.add(code);
-          else auditGroups.delete(code);
-        };
         let have = 0,
           pending = 0;
         const cards = [];
@@ -1681,9 +1676,8 @@
           if (group !== cursor) groups.insertBefore(group, cursor);
           cursor = group.nextElementSibling;
           previousGroups.delete(code);
-          pendingAuditDetails.set(
-            group,
-            appendObservationDetailOnOpen(
+          const populateOnOpen = () => {
+            const cancel = appendObservationDetailOnOpen(
               group,
               (fragment) => {
                 const body = el('div');
@@ -1710,8 +1704,23 @@
                 fragment.append(body);
               },
               panel,
-            ),
-          );
+            );
+            pendingAuditDetails.set(group, cancel);
+          };
+          group.ontoggle = () => {
+            if (group.parentElement !== groups) return;
+            if (group.open) {
+              auditGroups.add(code);
+              return;
+            }
+            auditGroups.delete(code);
+            const body = group.querySelector(':scope > [data-audit-body]');
+            if (body) {
+              body.remove();
+              populateOnOpen();
+            }
+          };
+          populateOnOpen();
         }
       }
       for (const group of previousGroups.values()) group.remove();
