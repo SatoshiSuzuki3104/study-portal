@@ -1,6 +1,8 @@
 """Official JMA CSV daily extrema: Osaka station 47772; provisional observations."""
 
 import argparse, csv, datetime as dt, hashlib, io, os, sys, urllib.request, unicodedata, re
+from html.parser import HTMLParser
+
 import collect as c
 
 SOURCE = "jma_osaka_temp_live"
@@ -20,6 +22,37 @@ c.ATTR[SOURCE] = "気象庁 最新の気象データ（速報値、後日訂正�
 
 def norm(value):
     return unicodedata.normalize("NFKC", value).strip()
+
+
+class DailyTable(HTMLParser):
+    def __init__(self, *, clear_unclosed_cell=True):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.row = None
+        self.cell = None
+        self.text = []
+        self.clear_unclosed_cell = clear_unclosed_cell
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.row = []
+        elif tag in ("td", "th") and self.row is not None:
+            self.cell = []
+
+    def handle_data(self, data):
+        self.text.append(data)
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None:
+            self.row.append(norm("".join(self.cell)))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+            if self.clear_unclosed_cell:
+                self.cell = None
 
 
 def select_station(rows):
@@ -179,36 +212,6 @@ def parse_history(raw, metric, day, now, url):
     # Independent official daily table fallback, past dates only.
     if day >= now.astimezone(c.JST).date():
         raise ValueError("history fallback cannot be used for today")
-    from html.parser import HTMLParser
-
-    class DailyTable(HTMLParser):
-        def __init__(self):
-            super().__init__(convert_charrefs=True)
-            self.rows = []
-            self.row = None
-            self.cell = None
-            self.text = []
-
-        def handle_starttag(self, tag, attrs):
-            if tag == "tr":
-                self.row = []
-            elif tag in ("td", "th") and self.row is not None:
-                self.cell = []
-
-        def handle_data(self, data):
-            self.text.append(data)
-            if self.cell is not None:
-                self.cell.append(data)
-
-        def handle_endtag(self, tag):
-            if tag in ("td", "th") and self.cell is not None:
-                self.row.append(norm("".join(self.cell)))
-                self.cell = None
-            elif tag == "tr" and self.row is not None:
-                self.rows.append(self.row)
-                self.row = None
-                self.cell = None
-
     p = DailyTable()
     p.feed(raw.decode("utf-8-sig"))
     title = norm("".join(p.text))

@@ -2,7 +2,7 @@
 All adapters are read-only in probe; absent data are never replaced by zero.
 """
 
-import argparse, csv, io, datetime as dt, hashlib, json, math, os, re, statistics as st, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import argparse, csv, io, datetime as dt, hashlib, json, math, os, re, statistics as st, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 import collect as c
@@ -967,62 +967,16 @@ def main():
         p.error("days 1..31")
     if o.mode == "collect" and os.getenv("WORLD_521_ENABLED") != "true":
         p.error("WORLD_521_ENABLED must be true")
-    s = o.source
-    now = dt.datetime.now(c.UTC)
-    err = None
-    warnings = []
-    accepted = 0
-    try:
-        rows, warnings = run(s, now, o.days)
-        seen = {r["metric_id"] for r in rows}
-        print(s, "validated", len(rows), "records; metric coverage", len(seen), "/", len(ROUTES[s]))
-        for m in sorted(seen):
-            rs = [r for r in rows if r["metric_id"] == m]
-            last = max(rs, key=lambda r: r["local_date"])
-            print(
-                m,
-                len(rs),
-                "dates; latest",
-                last["local_date"],
-                last["value_numeric"],
-                last["canonical_unit"],
-            )
-        if set(ROUTES[s]) - seen:
-            warnings.append("no values in window: " + ",".join(sorted(set(ROUTES[s]) - seen)))
-        if not rows:
-            raise ValueError("no valid rows; no placeholders saved")
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                batch = rows[i : i + 100]
-                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                if s in ("marine_osaka521", "marine_kii521"):
-                    accepted += int(response)
-                else:
-                    accepted += len(batch)
-            audit_marine_rows(rows)
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:500]
-        print(err, file=sys.stderr)
-    for w in warnings[:100]:
-        print("::warning::" + w)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "partial" if warnings else "success",
-                    "accepted": accepted,
-                    "error": err or ("; ".join(warnings)[:500] if warnings else None),
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_coverage(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error=lambda _warnings: "no valid rows; no placeholders saved",
+        warn_limit=100,
+        count_response=o.source in ("marine_osaka521", "marine_kii521"),
+        readback=audit_marine_rows,
+    )
 
 
 if __name__ == "__main__":

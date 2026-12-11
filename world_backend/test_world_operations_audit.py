@@ -171,6 +171,27 @@ class TestOperationsAudit(unittest.TestCase):
                     result["diagnostics"]["publication_deadline_status"], "not_verified"
                 )
 
+    def test_zero_acceptance_remains_in_followup(self):
+        for positive in (False, True):
+            with self.subTest(positive=positive):
+
+                def fetch(source, accepted_only):
+                    if source == "another":
+                        return [] if accepted_only else [row(source, 5, "success", 0)]
+                    if source == "om_archive" and positive:
+                        return [row(source, 5, "success", 1)]
+                    return []
+
+                result = audit([metric()], NOW, fetch)
+                followup = result["followup"]
+                self.assertIn("another", followup["review_source_ids"])
+                self.assertEqual(
+                    followup["all_routes_need_review_metric_ids"],
+                    [] if positive else ["WX.01"],
+                )
+                self.assertEqual(result["metrics"][0]["source_log_states"]["another"], "success")
+                self.assertEqual(result["diagnostic_state_counts"]["success_zero"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

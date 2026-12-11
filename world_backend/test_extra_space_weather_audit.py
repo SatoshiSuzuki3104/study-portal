@@ -434,7 +434,7 @@ class SpaceWeatherAuditTest(unittest.TestCase):
             source_url=url,
             coverage={"samples": 2, "expected_samples": 24, "complete_time_window": False},
         )
-        data = "2026-12-08T00:00:00Z,-10\n2026-12-08T01:00:00Z,-20\n"
+        data = "2026-12-08T00:29:30Z,-10\n2026-12-08T01:29:30Z,-20\n"
         self.assertEqual(compare_origin("SW.14", record, data, "b" * 64)["status"], "matched")
         self.assertEqual(
             compare_origin("SW.14", record, data.replace("-20", "-21"), "b" * 64)["status"],
@@ -467,6 +467,44 @@ class SpaceWeatherAuditTest(unittest.TestCase):
             compare_origin("SW.20", record, data, "b" * 64)["status"],
             "origin_unavailable_or_changed",
         )
+
+    def test_goes_saved_window_is_not_extended_by_late_publication(self):
+        stamp = "2026-12-08T05:00:00Z"
+        record = row("SW.03", value=1e-5)
+        record["payload"].update(
+            source_url=ORIGIN_ROUTES["SW.03"][1],
+            coverage={"from": stamp, "through": stamp, "samples": 1},
+            extra={"peak_time": stamp, "satellite_at_peak": 19, "channel": "0.1-0.8nm"},
+        )
+        original = {"time_tag": stamp, "satellite": 19, "energy": "0.1-0.8nm", "flux": 1e-5}
+        late = {**original, "time_tag": "2026-12-08T06:00:00Z", "flux": 2e-5}
+        result = compare_origin("SW.03", record, [original, late], "c" * 64)
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["outside_saved_window"], 1)
+        self.assertFalse(result["original_hash_matches"])
+        result = compare_origin("SW.03", record, [late], "c" * 64)
+        self.assertEqual(result["status"], "origin_unavailable_or_changed")
+        self.assertEqual(result["comparison_reason"], "saved window coverage mismatch")
+        changed = {**original, "satellite": 18}
+        result = compare_origin("SW.03", record, [changed], "c" * 64)
+        self.assertEqual(result["status"], "origin_unavailable_or_changed")
+        self.assertEqual(result["comparison_reason"], "saved peak time or satellite mismatch")
+
+    def test_dst_rejects_wrong_hour_timestamp(self):
+        params = {
+            "id": "hour_dst",
+            "parameters": "dstValue",
+            "time.min": "2026-12-08T00:00:00Z",
+            "time.max": "2026-12-08T07:00:00Z",
+            "format": "csv",
+        }
+        record = row("SW.14", value=-20)
+        record["payload"].update(
+            source_url=DST_URL + "?" + urllib.parse.urlencode(params),
+            coverage={"samples": 1, "expected_samples": 24, "complete_time_window": False},
+        )
+        with self.assertRaisesRegex(ValueError, "DST sample timestamp"):
+            compare_origin("SW.14", record, "2026-12-08T00:00:00Z,-20", "b" * 64)
 
 
 if __name__ == "__main__":

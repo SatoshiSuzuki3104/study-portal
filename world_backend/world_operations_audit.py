@@ -204,6 +204,9 @@ def catalog_consistency(catalog, ledger):
 
 def operation_followup(metrics, sources):
     by_source = {item["source_id"]: item for item in sources}
+    positive_sources = {
+        item["source_id"] for item in sources if item["diagnostics"]["state"] == "success_positive"
+    }
     groups = {}
     for item in metrics:
         category = item["category"]
@@ -215,14 +218,16 @@ def operation_followup(metrics, sources):
         item["source_log_states"] = states
         if not states:
             state = "unrouted"
-        elif "success" in states.values():
+        elif positive_sources.intersection(states):
             state = "at_least_one_source_success"
         else:
             state = "all_routes_need_review"
         item["operation_log_state"] = state
         if state in ("unrouted", "all_routes_need_review"):
             group[state] += 1
-    review_sources = [item["source_id"] for item in sources if item["status"] != "success"]
+    review_sources = [
+        item["source_id"] for item in sources if item["source_id"] not in positive_sources
+    ]
     return {
         "categories": groups,
         "unrouted_metric_ids": [

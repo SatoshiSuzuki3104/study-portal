@@ -35,6 +35,37 @@ POLICY = {
 }
 HASH = re.compile(r"[0-9a-f]{64}")
 LIMIT = 100
+# Only definition-level bounds, not regional climatological limits.
+NONNEGATIVE = frozenset(
+    {
+        5,
+        10,
+        11,
+        13,
+        14,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        39,
+        46,
+        48,
+        49,
+        50,
+        52,
+        53,
+        55,
+    }
+)
+DIRECTION = frozenset({12, 19, 42, 43, 51, 56})
+ABSOLUTE_TEMPERATURE = frozenset({15, 29, 31, 33, 35, 37, 38, 54})
 
 
 def catalog():
@@ -102,6 +133,13 @@ def inspect(row, metric, now):
     if value is not None:
         if not numeric(value):
             return "invalid", "nonfinite value"
+        number = int(metric["id"].split(".")[1])
+        if number in NONNEGATIVE and value < 0:
+            return "invalid", "negative physical magnitude"
+        if number in DIRECTION and not 0 <= value <= 360:
+            return "invalid", "direction outside full circle"
+        if number in ABSOLUTE_TEMPERATURE and value < -273.15:
+            return "invalid", "temperature below absolute zero"
         return "valid", None
     if not isinstance(text, str) or not text.strip():
         return "invalid", "missing value"
@@ -150,6 +188,10 @@ def metric_summary(metric, rows, now):
     alerts = []
     if counts["invalid"]:
         alerts.append("invalid_records")
+    if counts["partial"]:
+        alerts.append("partial_records")
+    if rows and not counts["valid"] and counts["partial"]:
+        alerts.append("no_complete_record")
     if not dates:
         alerts.append("no_valid_record")
     elif kind == "FCST":
@@ -168,6 +210,126 @@ def metric_summary(metric, rows, now):
         "latest_saved_fetch_at": newest.isoformat() if newest else None,
         "alerts": alerts,
     }
+
+
+# Verified against ExpandedAdapter.MARINE and its daily aggregation contract.
+HOURLY_MEAN = {
+    "SEA.10": ("wave_height", "m", 0, 40),
+    "SEA.11": ("wave_period", "s", 0, 60),
+    "SEA.13": ("swell_wave_height", "m", 0, 40),
+    "SEA.14": ("swell_wave_period", "s", 0, 60),
+    "SEA.15": ("sea_surface_temperature", "°C", -5, 50),
+}
+
+
+def replay_hourly_mean(row):
+    """Replay saved samples, not independently retrieved original source bytes."""
+    payload = row["payload"]
+    variable, unit, low, high = HOURLY_MEAN[row["metric_id"]]
+    extra = payload.get("extra") or {}
+    coverage = payload.get("coverage") or {}
+    if (
+        extra.get("variable") != variable
+        or extra.get("raw_unit") != unit
+        or extra.get("aggregation") != "mean"
+        or extra.get("resolution") != "day_with_hourly_samples"
+        or extra.get("hourly_start_jst") != row["local_date"] + "T00:00"
+    ):
+        return "unverified"
+    day = dt.date.fromisoformat(row["local_date"])
+    start = dt.datetime.combine(day, dt.time.min, tzinfo=JST)
+    if timestamp(payload["valid_from"]) != start or timestamp(
+        payload["valid_to"]
+    ) != start + dt.timedelta(days=1):
+        return "failed"
+    values = extra.get("hourly_values")
+    if not isinstance(values, list) or len(values) != 24:
+        return "failed"
+    if any(v is not None and (not numeric(v) or not low <= v <= high) for v in values):
+        return "failed"
+    valid = [v for v in values if v is not None]
+    if not valid or coverage.get("expected") != 24 or coverage.get("valid_hours") != len(valid):
+        return "failed"
+    saved = payload.get("value_numeric")
+    expected = round(math.fsum(valid) / len(valid), 5)
+    # Allow one last-place unit for floating-point tie differences.
+    if not numeric(saved) or not math.isclose(saved, expected, rel_tol=0, abs_tol=0.000010000001):
+        return "failed"
+    return "passed" if len(valid) == 24 else "partial"
+
+
+def hourly_replay_summary(definitions, records, now):
+    result = {}
+    for mid in HOURLY_MEAN:
+        counts = {"passed": 0, "partial": 0, "failed": 0, "unverified": 0}
+        for row in records.get(mid, []):
+            status = inspect(row, definitions[mid], now)[0]
+            outcome = replay_hourly_mean(row) if status == "valid" else "unverified"
+            counts[outcome] += 1
+        result[mid] = counts
+    return result
+
+
+def cross_checks(definitions, records, now):
+    """Compare only unique, valid records from identical source snapshots."""
+    rules = (
+        ("sst_min_max", ("SEA.37", "SEA.38"), False),
+        ("wind_wave_mean_max", ("SEA.22", "SEA.23"), False),
+        ("sea_level_min_max", ("SEA.44", "SEA.45"), False),
+        ("sea_level_range", ("SEA.44", "SEA.45", "SEA.46"), True),
+        ("current_vector_bound", ("SEA.39", "SEA.40", "SEA.41"), False),
+    )
+    result = {}
+    for name, ids, difference in rules:
+        groups = {}
+        for mid in ids:
+            for row in records.get(mid, []):
+                if inspect(row, definitions[mid], now)[0] != "valid":
+                    continue
+                payload = row["payload"]
+                value = payload.get("value_numeric")
+                if not numeric(value):
+                    continue
+                if name == "current_vector_bound" and payload.get("coverage") != {
+                    "expected_samples": 24,
+                    "valid_samples": 24,
+                }:
+                    continue
+                key = (
+                    row["location_id"],
+                    row["local_date"],
+                    row["source_id"],
+                    row["data_type"],
+                    payload["source_url"],
+                    payload["raw_hash"],
+                    timestamp(payload["valid_from"]),
+                    timestamp(payload["valid_to"]),
+                    timestamp(payload["fetched_at"]),
+                    json.dumps(payload.get("coverage"), sort_keys=True),
+                )
+                groups.setdefault(key, {}).setdefault(mid, []).append(value)
+        counts = {"passed": 0, "failed": 0, "unverified": 0}
+        for group in groups.values():
+            if any(len(group.get(mid, [])) != 1 for mid in ids):
+                counts["unverified"] += 1
+                continue
+            values = [group[mid][0] for mid in ids]
+            if name == "current_vector_bound":
+                # Maximum speed bounds the magnitude of the mean vector.
+                ok = math.hypot(values[1], values[2]) <= values[0] + 2e-10
+            else:
+                ok = values[0] <= values[1]
+            if difference:
+                # Provisional tolerance for independently rounded metre values.
+                ok = ok and math.isclose(values[1] - values[0], values[2], rel_tol=0, abs_tol=0.002)
+            counts["passed" if ok else "failed"] += 1
+        result[name] = {
+            **counts,
+            "status": "failed"
+            if counts["failed"]
+            else ("unverified" if counts["unverified"] or not groups else "passed"),
+        }
+    return result
 
 
 def request(table, params):
@@ -227,7 +389,11 @@ def main():
     parser.add_argument("--output", default="sea_quality_audit.json")
     args = parser.parse_args()
     now = dt.datetime.now(UTC)
-    metrics = {mid: metric_summary(m, fetch_metric(m), now) for mid, m in catalog().items()}
+    definitions = catalog()
+    records = {mid: fetch_metric(m) for mid, m in definitions.items()}
+    metrics = {mid: metric_summary(m, records[mid], now) for mid, m in definitions.items()}
+    cross = cross_checks(definitions, records, now)
+    replay = hourly_replay_summary(definitions, records, now)
     runs = {}
     for source in sorted(POLICY):
         rows = request(
@@ -245,11 +411,23 @@ def main():
         for alert in item["alerts"]:
             print(f"::warning::{name}: {alert}")
             alerts += 1
+    for name, item in cross.items():
+        if item["failed"]:
+            print(f"::warning::cross-check {name}: {item['failed']} inconsistent groups")
+            alerts += 1
+    for mid, item in replay.items():
+        if item["failed"] or item["partial"]:
+            print(f"::warning::{mid}: hourly replay failed or partial")
+            alerts += 1
     report = {
         "as_of": now.isoformat(),
         "scope": "latest up to 100 records per canonical metric; structural and freshness audit",
         "thresholds_are_monitoring_heuristics": True,
         "metrics": metrics,
+        "cross_checks": cross,
+        "hourly_replay": replay,
+        "hourly_replay_scope": "saved hourly samples only; not raw source replay",
+        "cross_check_scope": "same snapshot and coverage only; unverified is not passed",
         "runs": runs,
         "metrics_without_alert": sum(not item["alerts"] for item in metrics.values()),
         "alerts": alerts,
